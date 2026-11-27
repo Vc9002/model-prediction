@@ -1,0 +1,111 @@
+{
+  "id": "ncaab-pm-gap-rule-1",
+  "plan": "quick-261127-2zu Task 3 (Stream A, short secondary)",
+  "pinned_before": "any outcome join, historical or 2026-27; the sha256 of the canonical JSON (sort_keys, separators ',' ':') is committed with this file before pm_gap.py loads a score or computes a CLV",
+  "operator_rules": {
+    "outcome_join_2027": "no",
+    "hard_rule_2026_11_27": "NO testing on settled 2026-27 games. Never read, join, print or score game results/margins/totals/settled status/graded outcomes for any 2026-27 game, from the ledger, the ESPN archive or anywhere else. Use only seasons before 2026-27 for every outcome-based statistic. For 2026-27 rows compute only outcome-free quantities (Polymarket ask vs fair price gap, CLV against close-fair, maker-fill and coherence appendix) and never filter or split by settled status or result.",
+    "realised_roi_field_value": "not run: operator rule, no tests on settled 2026-27 games",
+    "seal": "protocol 261120 seals season year 2027 (2026-27) for grid reads; nothing here is a model-vs-line statistic"
+  },
+  "historical_outcome_use": {
+    "declared": "final scores of season years 2019, 2020, 2022, 2023, 2024, 2025 (fit) and 2026 (out-of-sample calibration test) only",
+    "sources": {
+      "lines": "data/research/ncaab_market/espn_lines.jsonl (season years 2023-2026 used) and data/research/ncaab_market/backfill_261120/espn_lines.jsonl (2019, 2020, 2022 used); rule ncaab-espn-lines-rule-1 unchanged",
+      "scores": "data/research/ncaab_market/scoreboard.jsonl and backfill_261120/scoreboard.jsonl"
+    },
+    "season_2027_guard": "scoreboard records whose date is on or after 2026-07-01 are dropped before any event field is parsed; line records with season_year 2027 are dropped before the join; a 2027 row reaching the join raises",
+    "population": "scoreboard events with completed true and both scores present, joined by event_id to a line record with a non-null rule-1 close line for the market"
+  },
+  "fair_map": {
+    "kind": "empirical residual distribution, not a normal assumption",
+    "fit_season_years": [2019, 2020, 2022, 2023, 2024, 2025],
+    "spread": {
+      "residual": "r = home_margin + L, L = rule-1 close home_spread_line (negative = home favoured), home_margin = home_score - away_score",
+      "buckets_abs_line": [[0.0, 4.0], [4.0, 9.0], [9.0, 15.0], [15.0, null]],
+      "bucket_semantics": "half-open [low, high); null = no upper bound; bucket chosen by |L| of the line being priced",
+      "home_covers_h": "P(home_margin + h > 0) = P(r > L - h); the offset d = h - L gives P(r > -d)",
+      "away_covers_a": "P(-home_margin + a > 0) = P(r < L + a)"
+    },
+    "total": {
+      "residual": "r = (home_score + away_score) - T, T = rule-1 close total_line",
+      "buckets_total_line": [[0.0, 137.5], [137.5, 146.0], [146.0, null]],
+      "bucket_cut_provenance": "terciles (1/3, 2/3 quantiles) of the 33,876 non-null rule-1 close total lines of the fit seasons, computed from line files only before any score was read",
+      "over_x": "P(total > x) = P(r > x - T); under_x = P(r < x - T)"
+    },
+    "moneyline": "P(home win) = P(home_margin > 0) = P(r > L) from the SPREAD map at the priced spread line L; away = 1 - home. The ESPN de-vigged decimal moneyline probability (espn_extend decimal_probs) is reported beside it as a descriptive comparator only",
+    "ties": "an empirical residual exactly equal to the threshold counts one half (push mass on whole numbers split evenly); contracts priced at a whole-number line are counted and flagged",
+    "decision_vs_benchmark": "the SAME close-residual map is applied to the ESPN opening line (open-fair, the decision input) and to the ESPN closing line (close-fair, the CLV benchmark)",
+    "decision_line_assumption": "UNVERIFIED: the ESPN OPENING line (rule-1 open median) is treated as known at every Polymarket quote time. No timestamp exists for it. Everything built on open-fair carries this label",
+    "closing_line_role": "benchmark only (CLV), never a decision input",
+    "sensitivity_descriptive": "a second map fit on main-archive season years 2023-2025 only (the backfill and 2022-24 medians include projection providers, 1m8 caveat 0); reported beside the primary map, carries no verdict"
+  },
+  "fair_map_calibration": {
+    "test_season_year": 2026,
+    "spread_rungs": "for each 2026 game with a HALF-POINT close line L, rungs h = L + d for d in [-6, -4, -3, -2, -1, 0, 1, 2, 3, 4, 6] (all x.5 rungs, as priced on Polymarket); realised = 1 if home_margin + h > 0 else 0",
+    "total_rungs": "for each 2026 game with a half-point close total T, rungs x = T + d, same d grid; realised = 1 if total > x",
+    "moneyline": "P(home win) at the 2026 close spread line, every lined game; realised home win",
+    "metrics": "mean predicted, mean realised, Brier, ECE over 10 equal-width probability bins, reported pooled and by offset band |d| in {0}, {1,2}, {3,4}, {6}; a per-bucket normal comparator (sd of train residuals) is reported for context only"
+  },
+  "polymarket_universe": {
+    "source": "$MODEL_PREDICTION_RUNTIME_ROOT/odds/ncaab/<date>/polymarket_snapshots.jsonl, read only; root from env or --runtime-root, fail closed",
+    "row_filter": "provider polymarket_us, timestamp_valid true, market_state MARKET_STATE_OPEN, observed_at_utc < event_start_utc, long bid and long ask both present",
+    "width": "long.ask - long.bid, in probability units",
+    "quote_choice": "each contract's (market_slug) first pre-start observation with width <= 0.05",
+    "orientation": "spread: long = team T covers at line x (T margin + x > 0), short = the opponent covers at -x; total: long = over x, short = under x; moneyline: long = T wins, short = the opponent wins. T = the row's team field. Buyable sides: long at long.ask, short at short.ask (= 1 - long.bid)",
+    "orientation_check": "outcome-free validity check before any gap is trusted: sign agreement between the Polymarket spread rung nearest a 50c mid and the ESPN open line, and moneyline long mid against the ESPN de-vigged decimal probability for T; a failure is a bug to fix, not a rule change",
+    "matching": "event_title split on ' vs. ' into two names, each resolved with TeamCrosswalk(load_espn_teams(data/research/ncaab_external/espn_teams/teams.json)).resolve([name]); both must resolve to distinct ESPN ids; matched to the espn_extend scoreboard event with the same unordered team-id pair and |start difference| <= 36 h, nearest start wins, an exact tie is unmatched; the row's team must resolve to one of the two ids, else the contract is dropped. Unmatched counts are reported by reason",
+    "espn_lines_2027": "data/research/ncaab_market/pm_gap_261127/espn_lines_2027_ext.jsonl (rule-1 unchanged, outcome-free); decision line = open_home_spread_line / open_total_line, benchmark = home_spread_line / total_line",
+    "close_final_guard": "an ESPN close counts only when the event start is at least 4 h before that odds record's fetched_at_utc; otherwise the event is excluded from CLV and counted",
+    "near_line": "spread: |h - L_open| <= 3.0 with h the contract's home-oriented line; total: |x - T_open| <= 3.0; moneyline: every matched contract"
+  },
+  "statistics": {
+    "fee": "taker_fee_per_share(ask) = 0.07 x ask x (1 - ask) (src/model_prediction/portfolio/auto_buyer_ledger.py)",
+    "gap_cents": "100 x (open_fair - (ask + fee))",
+    "clv_cents": "100 x (close_fair - (ask + fee))",
+    "rule": "buy a side when ask + fee < open_fair - t/100, t in {0, 2} cents, separately for spread, total, moneyline",
+    "one_trade_per_event_market": "per (ESPN event, market) at most one trade: the qualifying side with the largest gap; ties broken by lower ask then market_slug",
+    "k_a": 6,
+    "alpha_one_sided": "0.05 / 6",
+    "bootstrap": {"resamples": 4000, "seed": 17, "cluster": "Eastern calendar date of event start", "statistic": "mean CLV in cents"},
+    "lower_bound": "percentile bootstrap lower bound at quantile 0.05/6 of the resampled mean CLV; a plain 95% interval is reported beside it",
+    "p_value": "share of resampled means <= 0 (one-sided), for the Task 4 Holm table",
+    "mde": "minimum detectable hit-rate excess, one-sided alpha 0.05/6 and 80% power, sqrt(p(1-p)/n) x (z(1-0.05/6) + z(0.8)) at the realised n and mean price p",
+    "min_trades": 100
+  },
+  "verdicts": {
+    "go": "CLV lower bound > 0 AND realised fee-netted ROI lower bound > 0; unreachable here because realised ROI is not run (operator rule)",
+    "promising_underpowered": "n >= 100 and CLV Bonferroni lower bound > 0 (ROI not run); next step a forward paper cohort plus line capture",
+    "no_go": "otherwise",
+    "insufficient_n": "a rule with fewer than 100 trades is INSUFFICIENT-N, a NO-GO, never a pass",
+    "market_verdict": "the better of the market's two rule verdicts (NO-GO < PROMISING-UNDERPOWERED); both rules are reported",
+    "no_go_conditions": [
+      "NO-GO if the CLV point estimate net of the fee is at or below 0 for every rule",
+      "NO-GO if fewer than 100 matched trades exist for a rule (INSUFFICIENT-N, never a pass)",
+      "NO-GO if positive CLV appears only in a descriptive segment",
+      "an open-line assumption can never support anything stronger than PROMISING-UNDERPOWERED, because its timestamp is unverified"
+    ],
+    "shared_error_check": "CLV is reported by offset band (|contract line - ESPN open| 0-1 and 1.5-3 points) beside the 2026 calibration error of the same band; positive CLV only on off-line rungs with calibration error of similar size is not evidence and the card says so"
+  },
+  "segments_descriptive": {
+    "conference_tier": "high-major when both teams' ESPN conferenceId is in [2, 4, 7, 8, 21, 23] (ACC, Big East, Big Ten, Big 12, Pac-12, SEC), low-major when neither is, else mixed",
+    "width": "first-observation width <= 0.02 vs wider (depth is null on about 97% of rows)"
+  },
+  "first_sighting_keys": {
+    "source": "$MODEL_PREDICTION_RUNTIME_ROOT/ledgers/ledgers.db opened mode=ro; Flat tier, sport ncaab, the SCOPES models and since-dates of src/model_prediction/ncaab_first_sighting_report.py",
+    "columns_read": "pick_id, model_id, market_type, selection, line, edge, market_probability (the ask), created_at_utc, event_id, market_quote_provenance, market_quote_observed_at_utc, home_team, away_team, and a boolean status = 'archived' (collision exclusion only). No result, score, settled status, pnl or grade is read",
+    "key": "(model, event, market, selection), first row by (created_at_utc, pick_id) with provenance archived_two_sided_bbo; events with any archived row excluded",
+    "denominator": "every BBO first-sighting key regardless of settlement, so counts differ from the graded counts of the T4 report",
+    "orientation": "the ledger home_team must resolve through the crosswalk to the matched ESPN home id, else the key is excluded and counted",
+    "reported": "keys, matched to an ESPN event, with an ESPN close line, with an ESPN open line, per model; descriptive gap and CLV of the keys at their own ask"
+  },
+  "execution_appendix": {
+    "maker_premise": "compare the auto_buyer_ledger.py fee comment with the NCAAB fallback rows of $MODEL_PREDICTION_RUNTIME_ROOT/auto_buyer_ledger.jsonl, reading only fee and fill fields (no status, pnl or result); CONFIRMED only if a filled resting remainder shows zero fee against an exchange position cost, else UNVERIFIED",
+    "fill_rule": "a resting bid on side S at S's best bid at the key's first-sighting observation (the first snapshot observation of the matched contract at or after market_quote_observed_at_utc), live until event_start_utc (cancel at start); filled only when a LATER pre-start observation of the same market_slug shows S's best ask <= the resting bid; fill price = bid, maker fee 0; fill CLV = last pre-start mid of S - bid; taker comparator = last pre-start mid - (ask + fee) at the same observation. Also run on the near-line universe",
+    "cadence": "median inter-observation gap per market_slug over pre-start snapshot rows, and per (event_id, market_type, selection) in market_quotes.db (mode=ro, sport ncaab, source polymarket_us) on dense days 2026-11-15 .. 2026-11-18",
+    "cadence_verdict": "if the median inter-observation gap is over 30 min, UNRESOLVABLE AT THIS CADENCE, and the next step is the design (not the build) of a paper resting-order cohort",
+    "coherence": "per snapshot instant (event_id, observed_at_utc), pre-start rows only: spread ladder monotonicity in home orientation (mid of home-covers-h non-decreasing in h), total ladder monotonicity (mid of over-x non-increasing in x), moneyline against spread contracts at -1.5 and +1.5 (home ML inside the bounds); executable arbitrage only where the dominating leg's ask plus the dominated leg's opposite ask plus both taker fees is under 100 cents; persistence = share of arbitrage instances whose same pair is still an arbitrage at the event's next instant",
+    "verdict_tests": "none; descriptive counts only"
+  },
+  "register_rows": ["line-move lag", "late news and lineups", "referees", "public betting splits", "Polymarket resolution rules (one fetch of the Polymarket US rules or fees page)", "live in-play"]
+}
