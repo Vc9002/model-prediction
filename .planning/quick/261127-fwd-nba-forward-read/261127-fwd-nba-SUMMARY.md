@@ -70,3 +70,15 @@ The second and last logged read ran at 2026-11-27T20:26Z under `nba-forward-adde
 - Feature-lab candidates: NOT-BUILDABLE (no 2026-27 team box locally).
 - Tests: 23 pass across both files. Mutation proof: the one-read guard test fails when the guard is removed;
   restored from HEAD.
+
+## Addendum-3: accuracy-only read (operator clarification, same day)
+
+The third and last logged read ran at 2026-11-27T21:41Z under `nba-forward-addendum-3-accuracy` (sha256 ced2a964b387).
+- Commits: 0458db5b (pin, bias intercepts, `accuracy.py`, tests), 8b15820a (outcome-free n and MDE), then the
+  results and doc commit.
+- Verdict doc: `outputs/nba/nba_forward_accuracy_261127.md`.
+- Pinned family, K = 4: all INSUFFICIENT-N (MDE above the phase-1 reference effects).
+- Line baseline vs v9 margin MAE: +0.68 [+0.18, +1.22] points, Holm p 0.034, K-adjusted interval above 0; reported
+  descriptively.
+- ARM B vs ARM A: no difference.
+- Tests: 9 pass. Mutation proof: the one-read guard test fails when the guard is removed; restored from HEAD.
