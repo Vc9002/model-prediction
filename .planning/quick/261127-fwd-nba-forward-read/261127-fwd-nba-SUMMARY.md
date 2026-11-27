@@ -58,3 +58,15 @@ All three family tests are **INSUFFICIENT-N**, a verdict fixed before the read. 
 - Lint: `ruff check` is clean on the touched files.
 
 ## Self-Check: PASSED
+
+## Addendum-2: descriptive PnL read (operator request, same day)
+
+The second and last logged read ran at 2026-11-27T20:26Z under `nba-forward-addendum-2-pnl` (sha256 f2246e23f149).
+- Commits: 2ea0f825 (pin, `pnl.py`, tests), 5b01644c (outcome-free counts), then the results and doc commit.
+- Verdict doc: `outputs/nba/nba_forward_pnl_261127.md`.
+- Reconciliation with read 1 passed.
+- Net PnL: all served models lost (v9 spread -9.6 U, v9 total -17.2 U, v9.2 -5.8 U, lr-v5 -11.5 U); V10 ARM A
+  -5.8 U, ARM B -5.0 U; S2 -10.9 U; anchor first-sighting per game 31-37, -9.7 U (last pre-tip 46-22, +18.7 U).
+- Feature-lab candidates: NOT-BUILDABLE (no 2026-27 team box locally).
+- Tests: 23 pass across both files. Mutation proof: the one-read guard test fails when the guard is removed;
+  restored from HEAD.
