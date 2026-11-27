@@ -1,0 +1,1309 @@
+{
+  "coherence": {
+    "arbitrage_pairs_with_next_instant": 0,
+    "arbitrage_persistence_pct": null,
+    "arbitrage_persisting_next_instant": 0,
+    "instants": 13259,
+    "ml_outside_spread_bounds_instants": 132,
+    "ml_with_pm1p5_instants": 2819,
+    "spread_crossed_before_fees_instants": 2,
+    "spread_instants": 3528,
+    "spread_instants_with_tight_pair": 3078,
+    "spread_monotonicity_violation_instants": 2988,
+    "spread_tight_violation_instants": 499,
+    "spread_tight_violation_over_2c_instants": 5,
+    "spread_violation_over_2c_instants": 1561,
+    "total_crossed_before_fees_instants": 0,
+    "total_instants": 3595,
+    "total_instants_with_tight_pair": 3108,
+    "total_monotonicity_violation_instants": 2345,
+    "total_tight_violation_instants": 125,
+    "total_tight_violation_over_2c_instants": 2,
+    "total_violation_over_2c_instants": 1217
+  },
+  "execution": {
+    "cadence": {
+      "limit_min": 30.0,
+      "market_quotes_dense_days": {
+        "available": true,
+        "median_gap_min_pooled": 149.85968981666667,
+        "median_of_series_median_gap_min": 164.846340825,
+        "note": "market_quotes rows carry no event start, so these gaps include post-start rows if any",
+        "rows": 274176,
+        "series": 9171
+      },
+      "snapshots": {
+        "contracts": 29013,
+        "median_gap_min_pooled": 118.92154194999999,
+        "median_of_contract_median_gap_min": 134.94201110833333,
+        "p90_gap_min": 323.39817123333336
+      },
+      "verdict": "UNRESOLVABLE AT THIS CADENCE"
+    },
+    "maker_premise": {
+      "code_comment": "auto_buyer_ledger.py: 'A post-only resting remainder is a maker fill and is not charged here'",
+      "fallback_rows": 1,
+      "fallback_rows_detail": [
+        {
+          "fallback_filled_shares": null,
+          "fallback_reconciled": true,
+          "fallback_resting_shares": 0.27,
+          "fee_source": null,
+          "fee_usd": null,
+          "order_state": "ORDER_STATE_PARTIALLY_FILLED",
+          "primary_fee_usd": null
+        }
+      ],
+      "filled_resting_with_exchange_cost": 0,
+      "ncaab_rows": 24,
+      "status": "UNVERIFIED"
+    },
+    "resting_bid_first_sighting_keys": {
+      "fill_rate_pct": 36.31436314363144,
+      "filled": 134,
+      "mean_fill_clv_cents_vs_last_mid": -1.3582089552238805,
+      "mean_taker_clv_cents_vs_last_mid_all": -3.025500542005421,
+      "mean_taker_clv_cents_vs_last_mid_same_filled_keys": -5.426578358208957,
+      "median_observations_per_contract": 10.0,
+      "n": 369
+    },
+    "resting_bid_first_sighting_keys_by_model": {
+      "ncaab-moneyline-v7m": {
+        "fill_rate_pct": 46.15384615384615,
+        "filled": 30,
+        "mean_fill_clv_cents_vs_last_mid": -0.7666666666666667,
+        "mean_taker_clv_cents_vs_last_mid_all": -2.3591323076923065,
+        "mean_taker_clv_cents_vs_last_mid_same_filled_keys": -3.7203633333333315,
+        "median_observations_per_contract": 16.0,
+        "n": 65
+      },
+      "ncaab-spread-v7": {
+        "fill_rate_pct": 38.311688311688314,
+        "filled": 59,
+        "mean_fill_clv_cents_vs_last_mid": -1.0508474576271187,
+        "mean_taker_clv_cents_vs_last_mid_all": -2.9349038961038976,
+        "mean_taker_clv_cents_vs_last_mid_same_filled_keys": -5.439161016949155,
+        "median_observations_per_contract": 11.0,
+        "n": 154
+      },
+      "ncaab-total-v6": {
+        "fill_rate_pct": 30.0,
+        "filled": 45,
+        "mean_fill_clv_cents_vs_last_mid": -2.1555555555555554,
+        "mean_taker_clv_cents_vs_last_mid_all": -3.407272666666667,
+        "mean_taker_clv_cents_vs_last_mid_same_filled_keys": -6.547557777777781,
+        "median_observations_per_contract": 7.0,
+        "n": 150
+      }
+    },
+    "resting_bid_near_line_t0_trades": {
+      "fill_rate_pct": 21.590023382696803,
+      "filled": 277,
+      "mean_fill_clv_cents_vs_last_mid": -1.7906137184115523,
+      "mean_taker_clv_cents_vs_last_mid_all": -2.31037209664848,
+      "mean_taker_clv_cents_vs_last_mid_same_filled_keys": -5.099692418772564,
+      "median_observations_per_contract": 5.0,
+      "n": 1283
+    }
+  },
+  "fair_map_calibration": {
+    "fit_rows_by_season": {
+      "2019": 6049,
+      "2020": 5767,
+      "2022": 5976,
+      "2023": 6228,
+      "2024": 6243,
+      "2025": 6292,
+      "2026": 6300
+    },
+    "primary": {
+      "moneyline": {
+        "brier": 0.17409445734342383,
+        "ece_pct": 1.7850708815989709,
+        "mean_pred_pct": 64.12217932162075,
+        "mean_real_pct": 63.66643454038997,
+        "n": 5744
+      },
+      "n_games": 6300,
+      "spread": {
+        "by_abs_offset": {
+          "0": {
+            "brier": 0.2500040059404413,
+            "brier_normal_comparator": 0.25013848992080695,
+            "ece_pct": 0.8402036351468485,
+            "mean_pred_pct": 50.02110904293266,
+            "mean_real_pct": 49.1809054077858,
+            "n": 5677
+          },
+          "1": {
+            "brier": 0.24878972322180434,
+            "brier_normal_comparator": 0.24889860163637684,
+            "ece_pct": 0.7862099058088103,
+            "mean_pred_pct": 49.993537719795064,
+            "mean_real_pct": 49.20732781398626,
+            "n": 11354
+          },
+          "2": {
+            "brier": 0.24492395094473907,
+            "brier_normal_comparator": 0.24509530884906863,
+            "ece_pct": 0.48380312638313105,
+            "mean_pred_pct": 50.02581475224186,
+            "mean_real_pct": 49.54201162585873,
+            "n": 11354
+          },
+          "3": {
+            "brier": 0.23899432592931136,
+            "brier_normal_comparator": 0.23918519846151778,
+            "ece_pct": 1.03369952412759,
+            "mean_pred_pct": 50.03781972849469,
+            "mean_real_pct": 49.76219834419588,
+            "n": 11354
+          },
+          "4": {
+            "brier": 0.23095964975477115,
+            "brier_normal_comparator": 0.23119856867127592,
+            "ece_pct": 0.5634214634723578,
+            "mean_pred_pct": 50.03778772056061,
+            "mean_real_pct": 49.77981328166285,
+            "n": 11354
+          },
+          "6": {
+            "brier": 0.20795978877238225,
+            "brier_normal_comparator": 0.208074982055725,
+            "ece_pct": 0.54702262199383,
+            "mean_pred_pct": 49.86279810304065,
+            "mean_real_pct": 49.374669719922494,
+            "n": 11354
+          }
+        },
+        "by_band": {
+          "0": {
+            "brier": 0.2500040059404413,
+            "brier_normal_comparator": 0.25013848992080695,
+            "ece_pct": 0.8402036351468485,
+            "mean_pred_pct": 50.02110904293266,
+            "mean_real_pct": 49.1809054077858,
+            "n": 5677
+          },
+          "1-2": {
+            "brier": 0.2468568370832717,
+            "brier_normal_comparator": 0.24699695524272272,
+            "ece_pct": 0.6350065160959678,
+            "mean_pred_pct": 50.009676236018464,
+            "mean_real_pct": 49.374669719922494,
+            "n": 22708
+          },
+          "3-4": {
+            "brier": 0.2349769878420412,
+            "brier_normal_comparator": 0.2351918835663969,
+            "ece_pct": 0.6458369815126728,
+            "mean_pred_pct": 50.03780372452764,
+            "mean_real_pct": 49.77100581292937,
+            "n": 22708
+          },
+          "6": {
+            "brier": 0.20795978877238225,
+            "brier_normal_comparator": 0.208074982055725,
+            "ece_pct": 0.54702262199383,
+            "mean_pred_pct": 49.86279810304065,
+            "mean_real_pct": 49.374669719922494,
+            "n": 11354
+          },
+          "pooled": {
+            "brier": 0.2357508075624052,
+            "brier_normal_comparator": 0.23591307356988503,
+            "ece_pct": 0.5011386585211628,
+            "mean_pred_pct": 49.9942386446544,
+            "mean_real_pct": 49.50117699809438,
+            "n": 62447
+          }
+        }
+      },
+      "test_season_year": 2026,
+      "total": {
+        "by_abs_offset": {
+          "0": {
+            "brier": 0.25005757694252057,
+            "brier_normal_comparator": 0.2505053109966731,
+            "ece_pct": 0.8354826710004438,
+            "mean_pred_pct": 50.031453690615216,
+            "mean_real_pct": 49.195971019614774,
+            "n": 5659
+          },
+          "1": {
+            "brier": 0.2494892709839843,
+            "brier_normal_comparator": 0.24987267438977157,
+            "ece_pct": 0.7430845239277839,
+            "mean_pred_pct": 50.106929726260354,
+            "mean_real_pct": 49.36384520233257,
+            "n": 11318
+          },
+          "2": {
+            "brier": 0.24787073035705665,
+            "brier_normal_comparator": 0.24817875349566026,
+            "ece_pct": 0.44590638240956937,
+            "mean_pred_pct": 50.05714511716835,
+            "mean_real_pct": 49.611238734758786,
+            "n": 11318
+          },
+          "3": {
+            "brier": 0.24510831726409477,
+            "brier_normal_comparator": 0.24536646086686886,
+            "ece_pct": 0.27148219396066764,
+            "mean_pred_pct": 50.05943059473819,
+            "mean_real_pct": 49.78794840077752,
+            "n": 11318
+          },
+          "4": {
+            "brier": 0.24141424156398264,
+            "brier_normal_comparator": 0.2416851666869305,
+            "ece_pct": 0.4069838494939632,
+            "mean_pred_pct": 50.02310105305826,
+            "mean_real_pct": 49.70842905106909,
+            "n": 11318
+          },
+          "6": {
+            "brier": 0.23071335055756043,
+            "brier_normal_comparator": 0.2308971498563773,
+            "ece_pct": 0.31465701759960946,
+            "mean_pred_pct": 50.206261089041305,
+            "mean_real_pct": 49.902809683689696,
+            "n": 11318
+          }
+        },
+        "by_band": {
+          "0": {
+            "brier": 0.25005757694252057,
+            "brier_normal_comparator": 0.2505053109966731,
+            "ece_pct": 0.8354826710004438,
+            "mean_pred_pct": 50.031453690615216,
+            "mean_real_pct": 49.195971019614774,
+            "n": 5659
+          },
+          "1-2": {
+            "brier": 0.24868000067052046,
+            "brier_normal_comparator": 0.24902571394271591,
+            "ece_pct": 0.594495453168678,
+            "mean_pred_pct": 50.082037421714354,
+            "mean_real_pct": 49.48754196854568,
+            "n": 22636
+          },
+          "3-4": {
+            "brier": 0.24326127941403874,
+            "brier_normal_comparator": 0.2435258137768997,
+            "ece_pct": 0.29307709797490444,
+            "mean_pred_pct": 50.041265823898215,
+            "mean_real_pct": 49.748188725923306,
+            "n": 22636
+          },
+          "6": {
+            "brier": 0.23071335055756043,
+            "brier_normal_comparator": 0.2308971498563773,
+            "ece_pct": 0.31465701759960946,
+            "mean_pred_pct": 50.206261089041305,
+            "mean_real_pct": 49.902809683689696,
+            "n": 11318
+          },
+          "pooled": {
+            "brier": 0.24356812712689802,
+            "brier_normal_comparator": 0.24386415650798998,
+            "ece_pct": 0.45591699188854407,
+            "mean_pred_pct": 50.08519898646801,
+            "mean_real_pct": 49.63131937862455,
+            "n": 62249
+          }
+        }
+      }
+    },
+    "sensitivity_main_archive_2023_2025": {
+      "moneyline": {
+        "brier": 0.1741496262013778,
+        "ece_pct": 1.9689873710921049,
+        "mean_pred_pct": 64.3021006738195,
+        "mean_real_pct": 63.66643454038997,
+        "n": 5744
+      },
+      "n_games": 6300,
+      "spread": {
+        "by_abs_offset": {
+          "0": {
+            "brier": 0.25011290002640146,
+            "brier_normal_comparator": 0.2502249773926719,
+            "ece_pct": 1.313928644199831,
+            "mean_pred_pct": 50.493499587026,
+            "mean_real_pct": 49.1809054077858,
+            "n": 5677
+          },
+          "1": {
+            "brier": 0.2489065056965186,
+            "brier_normal_comparator": 0.24898755769165684,
+            "ece_pct": 1.2106898085897655,
+            "mean_pred_pct": 50.418017622576016,
+            "mean_real_pct": 49.20732781398626,
+            "n": 11354
+          },
+          "2": {
+            "brier": 0.24500561664877257,
+            "brier_normal_comparator": 0.24514930043833105,
+            "ece_pct": 0.9103310926210834,
+            "mean_pred_pct": 50.45234271847981,
+            "mean_real_pct": 49.54201162585873,
+            "n": 11354
+          },
+          "3": {
+            "brier": 0.23903188823355462,
+            "brier_normal_comparator": 0.23921290966664255,
+            "ece_pct": 1.2823304127390593,
+            "mean_pred_pct": 50.29528778651981,
+            "mean_real_pct": 49.76219834419588,
+            "n": 11354
+          },
+          "4": {
+            "brier": 0.2309831494218874,
+            "brier_normal_comparator": 0.23121791595440552,
+            "ece_pct": 0.5050072306920368,
+            "mean_pred_pct": 50.28482051235488,
+            "mean_real_pct": 49.77981328166285,
+            "n": 11354
+          },
+          "6": {
+            "brier": 0.20796420988391925,
+            "brier_normal_comparator": 0.20810015206494895,
+            "ece_pct": 0.6812435958498464,
+            "mean_pred_pct": 50.01407212015274,
+            "mean_real_pct": 49.374669719922494,
+            "n": 11354
+          }
+        },
+        "by_band": {
+          "0": {
+            "brier": 0.25011290002640146,
+            "brier_normal_comparator": 0.2502249773926719,
+            "ece_pct": 1.313928644199831,
+            "mean_pred_pct": 50.493499587026,
+            "mean_real_pct": 49.1809054077858,
+            "n": 5677
+          },
+          "1-2": {
+            "brier": 0.24695606117264557,
+            "brier_normal_comparator": 0.2470684290649939,
+            "ece_pct": 1.0605104506054204,
+            "mean_pred_pct": 50.435180170527914,
+            "mean_real_pct": 49.374669719922494,
+            "n": 22708
+          },
+          "3-4": {
+            "brier": 0.235007518827721,
+            "brier_normal_comparator": 0.23521541281052402,
+            "ece_pct": 0.8936688217155474,
+            "mean_pred_pct": 50.290054149437346,
+            "mean_real_pct": 49.77100581292937,
+            "n": 22708
+          },
+          "6": {
+            "brier": 0.20796420988391925,
+            "brier_normal_comparator": 0.20810015206494895,
+            "ece_pct": 0.6812435958498464,
+            "mean_pred_pct": 50.01407212015274,
+            "mean_real_pct": 49.374669719922494,
+            "n": 11354
+          },
+          "pooled": {
+            "brier": 0.23580869452688236,
+            "brier_normal_comparator": 0.23596005900224018,
+            "ece_pct": 0.8099667389231162,
+            "mean_pred_pct": 50.3111437370175,
+            "mean_real_pct": 49.50117699809438,
+            "n": 62447
+          }
+        }
+      },
+      "test_season_year": 2026,
+      "total": {
+        "by_abs_offset": {
+          "0": {
+            "brier": 0.250269133232337,
+            "brier_normal_comparator": 0.2509041751110902,
+            "ece_pct": 1.676774340233289,
+            "mean_pred_pct": 50.87274535984806,
+            "mean_real_pct": 49.195971019614774,
+            "n": 5659
+          },
+          "1": {
+            "brier": 0.24968671254877675,
+            "brier_normal_comparator": 0.25024880606664296,
+            "ece_pct": 1.5501387571168341,
+            "mean_pred_pct": 50.913983959449396,
+            "mean_real_pct": 49.36384520233257,
+            "n": 11318
+          },
+          "2": {
+            "brier": 0.2480348698919192,
+            "brier_normal_comparator": 0.2485177757687146,
+            "ece_pct": 1.209198111486226,
+            "mean_pred_pct": 50.82043684624501,
+            "mean_real_pct": 49.611238734758786,
+            "n": 11318
+          },
+          "3": {
+            "brier": 0.24525598636959992,
+            "brier_normal_comparator": 0.24567618437150945,
+            "ece_pct": 1.016504313644745,
+            "mean_pred_pct": 50.80445271442227,
+            "mean_real_pct": 49.78794840077752,
+            "n": 11318
+          },
+          "4": {
+            "brier": 0.2416016624852125,
+            "brier_normal_comparator": 0.2420071925524183,
+            "ece_pct": 1.1690019795939708,
+            "mean_pred_pct": 50.87743103066307,
+            "mean_real_pct": 49.70842905106909,
+            "n": 11318
+          },
+          "6": {
+            "brier": 0.23092636040054437,
+            "brier_normal_comparator": 0.2311774525284791,
+            "ece_pct": 1.224935094303814,
+            "mean_pred_pct": 51.12774477799351,
+            "mean_real_pct": 49.902809683689696,
+            "n": 11318
+          }
+        },
+        "by_band": {
+          "0": {
+            "brier": 0.250269133232337,
+            "brier_normal_comparator": 0.2509041751110902,
+            "ece_pct": 1.676774340233289,
+            "mean_pred_pct": 50.87274535984806,
+            "mean_real_pct": 49.195971019614774,
+            "n": 5659
+          },
+          "1-2": {
+            "brier": 0.248860791220348,
+            "brier_normal_comparator": 0.24938329091767872,
+            "ece_pct": 1.379668434301523,
+            "mean_pred_pct": 50.867210402847206,
+            "mean_real_pct": 49.48754196854568,
+            "n": 22636
+          },
+          "3-4": {
+            "brier": 0.24342882442740618,
+            "brier_normal_comparator": 0.24384168846196388,
+            "ece_pct": 1.0927531466193525,
+            "mean_pred_pct": 50.840941872542665,
+            "mean_real_pct": 49.748188725923306,
+            "n": 22636
+          },
+          "6": {
+            "brier": 0.23092636040054437,
+            "brier_normal_comparator": 0.2311774525284791,
+            "ece_pct": 1.224935094303814,
+            "mean_pred_pct": 51.12774477799351,
+            "mean_real_pct": 49.902809683689696,
+            "n": 11318
+          },
+          "pooled": {
+            "brier": 0.24375275605676752,
+            "brier_normal_comparator": 0.24419627251696535,
+            "ece_pct": 1.2742118956840445,
+            "mean_pred_pct": 50.9055312743086,
+            "mean_real_pct": 49.63131937862455,
+            "n": 62249
+          }
+        }
+      }
+    },
+    "spread_bucket_n": {
+      "0": 10314,
+      "1": 12253,
+      "2": 6763,
+      "3": 4493
+    },
+    "total_bucket_n": {
+      "0": 10490,
+      "1": 11918,
+      "2": 11468
+    }
+  },
+  "first_sighting_keys_detail": {
+    "ncaab-moneyline-v7m": {
+      "clv_vs_close_fair": {
+        "ci95_cents": [
+          -2.782735858715697,
+          -0.4344659434035556
+        ],
+        "days": 5,
+        "lb_bonferroni_cents": -2.9726990214381743,
+        "mean_clv_cents": -1.5363464421269453,
+        "n": 65,
+        "p_one_sided": 0.99725,
+        "share_positive": 0.38461538461538464
+      },
+      "counts": {
+        "keys": 116,
+        "ledger_home_away_reversed": 44,
+        "ledger_home_away_reversed_neutral_site": 44,
+        "matched_espn_event": 109,
+        "no_espn_match": 7,
+        "with_espn_close_line": 65,
+        "with_espn_open_line": 65
+      },
+      "gap_vs_open_fair_cents": {
+        "mean": -2.112542370528554,
+        "n": 65,
+        "p25": -3.729886852199471,
+        "p5": -9.08863221640489,
+        "p50": -1.017299281808537,
+        "p75": 0.9575734729493801,
+        "p95": 3.9772906618787207
+      }
+    },
+    "ncaab-spread-v7": {
+      "clv_vs_close_fair": {
+        "ci95_cents": [
+          -3.2631748676691275,
+          -2.374814261904719
+        ],
+        "days": 5,
+        "lb_bonferroni_cents": -3.3476093106404314,
+        "mean_clv_cents": -2.9039242786300234,
+        "n": 155,
+        "p_one_sided": 1.0,
+        "share_positive": 0.2709677419354839
+      },
+      "counts": {
+        "keys": 269,
+        "ledger_home_away_reversed": 67,
+        "ledger_home_away_reversed_neutral_site": 67,
+        "matched_espn_event": 222,
+        "no_espn_match": 47,
+        "with_espn_close_line": 155,
+        "with_espn_open_line": 155
+      },
+      "gap_vs_open_fair_cents": {
+        "mean": -3.085126142077345,
+        "n": 155,
+        "p25": -5.279615880189068,
+        "p5": -10.709695470732251,
+        "p50": -3.3391366685709634,
+        "p75": -0.5392751337513102,
+        "p95": 5.916900431253379
+      }
+    },
+    "ncaab-total-v6": {
+      "clv_vs_close_fair": {
+        "ci95_cents": [
+          -3.4570457652617024,
+          -2.402368511322945
+        ],
+        "days": 12,
+        "lb_bonferroni_cents": -3.623831572912592,
+        "mean_clv_cents": -2.9228952100892367,
+        "n": 150,
+        "p_one_sided": 1.0,
+        "share_positive": 0.17333333333333334
+      },
+      "counts": {
+        "keys": 221,
+        "ledger_home_away_reversed": 46,
+        "ledger_home_away_reversed_neutral_site": 46,
+        "matched_espn_event": 197,
+        "no_espn_match": 24,
+        "with_espn_close_line": 150,
+        "with_espn_open_line": 150
+      },
+      "gap_vs_open_fair_cents": {
+        "mean": -0.7288182827784756,
+        "n": 150,
+        "p25": -4.031314955772622,
+        "p5": -9.138323004883153,
+        "p50": -1.016364325272584,
+        "p75": 2.8749740151121665,
+        "p95": 7.854309985347495
+      }
+    }
+  },
+  "first_sighting_keys_reoriented_descriptive": {
+    "detail": {
+      "ncaab-moneyline-v7m": {
+        "clv_vs_close_fair": {
+          "ci95_cents": [
+            -2.2762676079391455,
+            -1.3057349815698358
+          ],
+          "days": 5,
+          "lb_bonferroni_cents": -2.3786982714219502,
+          "mean_clv_cents": -1.763651471748071,
+          "n": 108,
+          "p_one_sided": 1.0,
+          "share_positive": 0.37037037037037035
+        },
+        "counts": {
+          "keys": 116,
+          "ledger_home_away_reversed": 44,
+          "ledger_home_away_reversed_neutral_site": 44,
+          "matched_espn_event": 109,
+          "no_espn_match": 7,
+          "reoriented_by_team_identity": 44,
+          "with_espn_close_line": 108,
+          "with_espn_open_line": 109
+        },
+        "gap_vs_open_fair_cents": {
+          "mean": -2.138189745860008,
+          "n": 109,
+          "p25": -3.729886852199471,
+          "p5": -15.214450250145429,
+          "p50": -0.3526519301395581,
+          "p75": 1.7938122164048775,
+          "p95": 5.957204790663516
+        }
+      },
+      "ncaab-spread-v7": {
+        "clv_vs_close_fair": {
+          "ci95_cents": [
+            -3.7003976543546337,
+            -2.8790090906331454
+          ],
+          "days": 5,
+          "lb_bonferroni_cents": -3.7262466312163554,
+          "mean_clv_cents": -3.4130968009189493,
+          "n": 220,
+          "p_one_sided": 1.0,
+          "share_positive": 0.2545454545454545
+        },
+        "counts": {
+          "keys": 269,
+          "ledger_home_away_reversed": 67,
+          "ledger_home_away_reversed_neutral_site": 67,
+          "matched_espn_event": 222,
+          "no_espn_match": 47,
+          "reoriented_by_team_identity": 67,
+          "with_espn_close_line": 220,
+          "with_espn_open_line": 222
+        },
+        "gap_vs_open_fair_cents": {
+          "mean": -2.442715069337765,
+          "n": 222,
+          "p25": -5.455435563311997,
+          "p5": -10.935688985844477,
+          "p50": -2.9916889858444815,
+          "p75": 0.05587853912725482,
+          "p95": 9.479867908751329
+        }
+      },
+      "ncaab-total-v6": {
+        "clv_vs_close_fair": {
+          "ci95_cents": [
+            -3.419302154668776,
+            -2.4016967216401452
+          ],
+          "days": 12,
+          "lb_bonferroni_cents": -3.562855793129303,
+          "mean_clv_cents": -2.8895137783319034,
+          "n": 193,
+          "p_one_sided": 1.0,
+          "share_positive": 0.17098445595854922
+        },
+        "counts": {
+          "keys": 221,
+          "ledger_home_away_reversed": 46,
+          "ledger_home_away_reversed_neutral_site": 46,
+          "matched_espn_event": 197,
+          "no_espn_match": 24,
+          "reoriented_by_team_identity": 46,
+          "with_espn_close_line": 193,
+          "with_espn_open_line": 196
+        },
+        "gap_vs_open_fair_cents": {
+          "mean": -1.0335071972108703,
+          "n": 196,
+          "p25": -4.23043594046734,
+          "p5": -10.377521555633068,
+          "p50": -1.0623456637327666,
+          "p75": 2.827616881757933,
+          "p95": 7.632290756888727
+        }
+      }
+    },
+    "note": "post-hoc, descriptive: neutral-site keys whose ledger home/away are ESPN away/home, re-oriented by team identity",
+    "resting_bid": {
+      "fill_rate_pct": 38.78326996197718,
+      "filled": 204,
+      "mean_fill_clv_cents_vs_last_mid": -1.9313725490196076,
+      "mean_taker_clv_cents_vs_last_mid_all": -3.282156083650191,
+      "mean_taker_clv_cents_vs_last_mid_same_filled_keys": -5.8695352941176475,
+      "median_observations_per_contract": 10.0,
+      "n": 526
+    }
+  },
+  "gap_distribution": {
+    "moneyline": {
+      "clv_vs_close_fair_cents": {
+        "mean": -1.9056595384615385,
+        "n": 1300,
+        "p25": -3.9583931937172743,
+        "p5": -8.290312216404882,
+        "p50": -1.4008956376585848,
+        "p75": 0.05999563765858307,
+        "p95": 3.743016609351216
+      },
+      "gap_vs_open_fair_cents": {
+        "mean": -1.9062861196319016,
+        "n": 1304,
+        "p25": -3.9502154159394953,
+        "p5": -8.409305645724254,
+        "p50": -1.4583662586245272,
+        "p75": 0.05999563765858307,
+        "p95": 3.7973128032433956
+      },
+      "whole_number_line_sides": 0
+    },
+    "spread": {
+      "clv_vs_close_fair_cents": {
+        "mean": -3.0210106560891936,
+        "n": 4664,
+        "p25": -5.496411014155511,
+        "p5": -9.913150212332749,
+        "p50": -2.862564669876755,
+        "p75": -0.5549337987201919,
+        "p95": 3.710832212519388
+      },
+      "gap_vs_open_fair_cents": {
+        "mean": -3.0209385683760677,
+        "n": 4680,
+        "p25": -5.756231916314264,
+        "p5": -10.697251279768526,
+        "p50": -3.121804627438174,
+        "p75": -0.28356778748062084,
+        "p95": 5.164659800976329
+      },
+      "whole_number_line_sides": 0
+    },
+    "total": {
+      "clv_vs_close_fair_cents": {
+        "mean": -3.1077589992531744,
+        "n": 5356,
+        "p25": -5.210215521451,
+        "p5": -10.008022881060342,
+        "p50": -3.0295388559469782,
+        "p75": -1.0588655862726393,
+        "p95": 3.2824167309951413
+      },
+      "gap_vs_open_fair_cents": {
+        "mean": -3.107284543761639,
+        "n": 5370,
+        "p25": -6.265984478549013,
+        "p5": -11.3203061963775,
+        "p50": -3.2124028024836493,
+        "p75": -0.010638855946976111,
+        "p95": 5.168441750959197
+      },
+      "whole_number_line_sides": 0
+    }
+  },
+  "generated_at_utc": "2026-11-27T08:12:38+00:00",
+  "matched_first_sighting_keys": {
+    "ncaab-moneyline-v7m": {
+      "keys": 116,
+      "matched_espn_event": 109,
+      "with_espn_close_line": 65,
+      "with_espn_open_line": 65
+    },
+    "ncaab-spread-v7": {
+      "keys": 269,
+      "matched_espn_event": 222,
+      "with_espn_close_line": 155,
+      "with_espn_open_line": 155
+    },
+    "ncaab-total-v6": {
+      "keys": 221,
+      "matched_espn_event": 197,
+      "with_espn_close_line": 150,
+      "with_espn_open_line": 150
+    }
+  },
+  "operator_rule": "not run: operator rule, no tests on settled 2026-27 games",
+  "outcome_join_2027": "no",
+  "rule_id": "ncaab-pm-gap-rule-1",
+  "rule_sha256": "b7946dc8243bd1acd7fc4ae47178d08d479151eb45f53f453f1d51b7963bb1b5",
+  "rules": {
+    "moneyline": {
+      "t0": {
+        "ci95_cents": [
+          -1.8960096024348148,
+          -1.016679926974966
+        ],
+        "days": 22,
+        "lb_bonferroni_cents": -2.0083606198783284,
+        "mde_hit_rate_points": 8.701549027977968,
+        "mean_ask_pct": 60.29909365558912,
+        "mean_clv_cents": -1.4322611074705731,
+        "mean_gap_cents": 3.8705961233212247,
+        "n": 331,
+        "p_one_sided": 1.0,
+        "realised_roi": "not run: operator rule, no tests on settled 2026-27 games",
+        "rule": "moneyline t=0c",
+        "segments": {
+          "abs_offset_points": {},
+          "tier": {
+            "high-major": {
+              "mean_clv_cents": -3.3005198213405103,
+              "n": 48
+            },
+            "low-major": {
+              "mean_clv_cents": -1.316157483465722,
+              "n": 214
+            },
+            "mixed": {
+              "mean_clv_cents": -0.4926923722717494,
+              "n": 69
+            }
+          },
+          "width": {
+            "<=2c": {
+              "mean_clv_cents": -1.349057058847645,
+              "n": 317
+            },
+            ">2c": {
+              "mean_clv_cents": -3.316238494146876,
+              "n": 14
+            }
+          }
+        },
+        "share_positive": 0.4078549848942598,
+        "verdict": "NO-GO",
+        "whole_number_line_trades": 0
+      },
+      "t2": {
+        "ci95_cents": [
+          -3.1148456213397933,
+          -1.4297723445944452
+        ],
+        "days": 21,
+        "lb_bonferroni_cents": -3.381496865895702,
+        "mde_hit_rate_points": 14.03953795967987,
+        "mean_ask_pct": 53.84090909090909,
+        "mean_clv_cents": -2.287478459178317,
+        "mean_gap_cents": 8.432969050175625,
+        "n": 132,
+        "p_one_sided": 1.0,
+        "realised_roi": "not run: operator rule, no tests on settled 2026-27 games",
+        "rule": "moneyline t=2c",
+        "segments": {
+          "abs_offset_points": {},
+          "tier": {
+            "high-major": {
+              "mean_clv_cents": -4.213535086594641,
+              "n": 29
+            },
+            "low-major": {
+              "mean_clv_cents": -1.7234270657075137,
+              "n": 91
+            },
+            "mixed": {
+              "mean_clv_cents": -1.9102313434091203,
+              "n": 12
+            }
+          },
+          "width": {
+            "<=2c": {
+              "mean_clv_cents": -2.064345519263646,
+              "n": 127
+            },
+            ">2c": {
+              "mean_clv_cents": -7.955055133010944,
+              "n": 5
+            }
+          }
+        },
+        "share_positive": 0.3484848484848485,
+        "verdict": "NO-GO",
+        "whole_number_line_trades": 0
+      }
+    },
+    "spread": {
+      "t0": {
+        "ci95_cents": [
+          -2.543248836010302,
+          -1.8785365086187629
+        ],
+        "days": 23,
+        "lb_bonferroni_cents": -2.619606120737292,
+        "mde_hit_rate_points": 7.3724892956122305,
+        "mean_ask_pct": 47.18333333333333,
+        "mean_clv_cents": -2.2145209515057402,
+        "mean_gap_cents": 4.021668513333828,
+        "n": 480,
+        "p_one_sided": 1.0,
+        "realised_roi": "not run: operator rule, no tests on settled 2026-27 games",
+        "rule": "spread t=0c",
+        "segments": {
+          "abs_offset_points": {
+            "0.0": {
+              "mean_clv_cents": -1.618616004653932,
+              "n": 93
+            },
+            "1.0": {
+              "mean_clv_cents": -1.9802347782660439,
+              "n": 157
+            },
+            "2.0": {
+              "mean_clv_cents": -2.5808289538232247,
+              "n": 122
+            },
+            "3.0": {
+              "mean_clv_cents": -2.6544516271827536,
+              "n": 108
+            }
+          },
+          "tier": {
+            "high-major": {
+              "mean_clv_cents": -2.1156256559099167,
+              "n": 67
+            },
+            "low-major": {
+              "mean_clv_cents": -2.193702903701787,
+              "n": 274
+            },
+            "mixed": {
+              "mean_clv_cents": -2.3032269220323824,
+              "n": 139
+            }
+          },
+          "width": {
+            "<=2c": {
+              "mean_clv_cents": -2.1915683731810796,
+              "n": 376
+            },
+            ">2c": {
+              "mean_clv_cents": -2.2975033500641286,
+              "n": 104
+            }
+          }
+        },
+        "share_positive": 0.26875,
+        "verdict": "NO-GO",
+        "whole_number_line_trades": 0
+      },
+      "t2": {
+        "ci95_cents": [
+          -2.7133701857854238,
+          -1.8085483989970916
+        ],
+        "days": 23,
+        "lb_bonferroni_cents": -2.8064737058670346,
+        "mde_hit_rate_points": 9.496230653735381,
+        "mean_ask_pct": 46.74048442906574,
+        "mean_clv_cents": -2.2702973353568807,
+        "mean_gap_cents": 6.139646896018332,
+        "n": 289,
+        "p_one_sided": 1.0,
+        "realised_roi": "not run: operator rule, no tests on settled 2026-27 games",
+        "rule": "spread t=2c",
+        "segments": {
+          "abs_offset_points": {
+            "0.0": {
+              "mean_clv_cents": -1.447625747416762,
+              "n": 36
+            },
+            "1.0": {
+              "mean_clv_cents": -1.337125549278888,
+              "n": 78
+            },
+            "2.0": {
+              "mean_clv_cents": -2.791015949925915,
+              "n": 79
+            },
+            "3.0": {
+              "mean_clv_cents": -2.9084932304503597,
+              "n": 96
+            }
+          },
+          "tier": {
+            "high-major": {
+              "mean_clv_cents": -2.1068125339061763,
+              "n": 48
+            },
+            "low-major": {
+              "mean_clv_cents": -2.136858757206876,
+              "n": 154
+            },
+            "mixed": {
+              "mean_clv_cents": -2.596697467595211,
+              "n": 87
+            }
+          },
+          "width": {
+            "<=2c": {
+              "mean_clv_cents": -2.1115932400229918,
+              "n": 232
+            },
+            ">2c": {
+              "mean_clv_cents": -2.9162508461895533,
+              "n": 57
+            }
+          }
+        },
+        "share_positive": 0.23875432525951557,
+        "verdict": "NO-GO",
+        "whole_number_line_trades": 0
+      }
+    },
+    "total": {
+      "t0": {
+        "ci95_cents": [
+          -2.482275253182606,
+          -1.7918453270872199
+        ],
+        "days": 22,
+        "lb_bonferroni_cents": -2.56451133935982,
+        "mde_hit_rate_points": 7.429759765093161,
+        "mean_ask_pct": 46.646186440677965,
+        "mean_clv_cents": -2.1391788544498085,
+        "mean_gap_cents": 3.9180686912732314,
+        "n": 472,
+        "p_one_sided": 1.0,
+        "realised_roi": "not run: operator rule, no tests on settled 2026-27 games",
+        "rule": "total t=0c",
+        "segments": {
+          "abs_offset_points": {
+            "0.0": {
+              "mean_clv_cents": -0.9435941923454764,
+              "n": 63
+            },
+            "1.0": {
+              "mean_clv_cents": -2.0366898571541237,
+              "n": 122
+            },
+            "2.0": {
+              "mean_clv_cents": -2.1120177573759027,
+              "n": 168
+            },
+            "3.0": {
+              "mean_clv_cents": -2.9155532720217647,
+              "n": 119
+            }
+          },
+          "tier": {
+            "high-major": {
+              "mean_clv_cents": -1.735080353085086,
+              "n": 63
+            },
+            "low-major": {
+              "mean_clv_cents": -2.113918778045443,
+              "n": 277
+            },
+            "mixed": {
+              "mean_clv_cents": -2.385051935889102,
+              "n": 132
+            }
+          },
+          "width": {
+            "<=2c": {
+              "mean_clv_cents": -2.2095431951491937,
+              "n": 339
+            },
+            ">2c": {
+              "mean_clv_cents": -1.9598291439453603,
+              "n": 133
+            }
+          }
+        },
+        "share_positive": 0.18220338983050846,
+        "verdict": "NO-GO",
+        "whole_number_line_trades": 0
+      },
+      "t2": {
+        "ci95_cents": [
+          -2.455266049382075,
+          -1.6428723727602188
+        ],
+        "days": 22,
+        "lb_bonferroni_cents": -2.5500839808589326,
+        "mde_hit_rate_points": 8.98497395236371,
+        "mean_ask_pct": 45.87888198757765,
+        "mean_clv_cents": -2.054028206906798,
+        "mean_gap_cents": 5.284139016112699,
+        "n": 322,
+        "p_one_sided": 1.0,
+        "realised_roi": "not run: operator rule, no tests on settled 2026-27 games",
+        "rule": "total t=2c",
+        "segments": {
+          "abs_offset_points": {
+            "0.0": {
+              "mean_clv_cents": -0.13574077036294255,
+              "n": 29
+            },
+            "1.0": {
+              "mean_clv_cents": -1.6976717436995177,
+              "n": 68
+            },
+            "2.0": {
+              "mean_clv_cents": -2.0167016128396784,
+              "n": 118
+            },
+            "3.0": {
+              "mean_clv_cents": -2.8415713214655556,
+              "n": 107
+            }
+          },
+          "tier": {
+            "high-major": {
+              "mean_clv_cents": -1.9014273596969515,
+              "n": 45
+            },
+            "low-major": {
+              "mean_clv_cents": -2.116098468412248,
+              "n": 186
+            },
+            "mixed": {
+              "mean_clv_cents": -2.0026212781642627,
+              "n": 91
+            }
+          },
+          "width": {
+            "<=2c": {
+              "mean_clv_cents": -2.068619521873427,
+              "n": 232
+            },
+            ">2c": {
+              "mean_clv_cents": -2.016415039437264,
+              "n": 90
+            }
+          }
+        },
+        "share_positive": 0.18012422360248448,
+        "verdict": "NO-GO",
+        "whole_number_line_trades": 0
+      }
+    }
+  },
+  "rules_probe": {
+    "chars": 328008,
+    "fetched_at_utc": "2026-11-27T08:06:09.555608+00:00",
+    "keyword_counts": {
+      "cancel": 12,
+      "fee": 353,
+      "maker": 116,
+      "overtime": 0,
+      "postpone": 0,
+      "rebate": 161,
+      "taker": 211,
+      "void": 8
+    },
+    "snippets": [
+      "data-depth=\"1\"><a data-layout-item=\"toc-item-link\" href=\"#rebate-tiers\">Rebate Tiers</a></li><li class=\"toc-item\" data-layout-item=\"toc-item\" data-depth=\"2\"><a data-layout-item=\"toc-item-link\" href=\"#maker-rebate-tiers\">Maker rebate tiers</a></li><li class=\"toc-item\" data-layout-item=\"toc-item\" data-depth=\"2\"><a data-layout-item=\"toc-item-link\" href=\"#taker-rebate-tiers\">Taker rebate tiers</a></li><li class=\"toc-item\" data-layout-item=\"toc-item\" data-depth=\"2\"><a data-layout-item=\"toc-item-link\"",
+      "ribute(attr, shouldShow ? \"visible\" : \"hidden\"); } catch (e) { console.error(e); document.documentElement.setAttribute(attr, \"hidden\"); } })( {\"global\":{\"content\":\"**Polymarket US** \u00b7 70% API taker rebate through Dec 31 \u00b7 [Learn more \u2192](/getting-started/quickstart)\",\"dismissible\":true}}, \"en\", [], \"data-banner-state\", \"bannerDismissed\", )</script><style>:root { --font-family-headings-custom: var(--font-inter), -apple-system, BlinkMacSystemFont, \"Segoe UI\", system-ui, sans-serif"
+    ],
+    "status": 200,
+    "url": "https://docs.polymarket.us/fees"
+  },
+  "sensitivity_gap_test": {
+    "moneyline": {
+      "t0": {
+        "mean_clv_cents": -1.2128649102403508,
+        "n": 343,
+        "verdict": "NO-GO"
+      },
+      "t2": {
+        "mean_clv_cents": -2.0837675981905077,
+        "n": 136,
+        "verdict": "NO-GO"
+      }
+    },
+    "spread": {
+      "t0": {
+        "mean_clv_cents": -2.1798533678069014,
+        "n": 465,
+        "verdict": "NO-GO"
+      },
+      "t2": {
+        "mean_clv_cents": -2.307500021920202,
+        "n": 285,
+        "verdict": "NO-GO"
+      }
+    },
+    "total": {
+      "t0": {
+        "mean_clv_cents": -1.9999333965616661,
+        "n": 497,
+        "verdict": "NO-GO"
+      },
+      "t2": {
+        "mean_clv_cents": -2.001904380631209,
+        "n": 345,
+        "verdict": "NO-GO"
+      }
+    }
+  },
+  "universe": {
+    "contract_filter": {
+      "event_unmatched": 4778,
+      "near_line_moneyline": 652,
+      "near_line_spread": 2340,
+      "near_line_total": 2685,
+      "no_espn_open": 34,
+      "no_tight_quote": 6846,
+      "not_near_line": 15575,
+      "team_unresolved": 279
+    },
+    "espn_ext": {
+      "records": 1451,
+      "spread_close": 1134,
+      "spread_open": 1134,
+      "total_close": 1134,
+      "total_open": 1134
+    },
+    "event_matching": {
+      "crosswalk_unresolved": 180,
+      "matched": 732,
+      "no_espn_event_within_36h": 42
+    },
+    "orientation_check": {
+      "moneyline_mid_vs_espn_devig": {
+        "mean_abs_diff_pct": 2.2014288671523654,
+        "n": 646,
+        "share_abs_diff_over_25pct": 0.0
+      },
+      "spread_sign_agreement": {
+        "agree": 528,
+        "events": 544,
+        "rate_pct": 97.05882352941177
+      }
+    },
+    "snapshots": {
+      "contracts": 33189,
+      "drop_provider_or_timestamp": 2245,
+      "events": 954,
+      "pre_start_rows": 212099,
+      "rows": 214344
+    }
+  },
+  "verdicts": {
+    "moneyline": {
+      "reason": "CLV point estimate net of fee at or below 0 for every rule",
+      "rules": {
+        "t0": "NO-GO",
+        "t2": "NO-GO"
+      },
+      "verdict": "NO-GO"
+    },
+    "spread": {
+      "reason": "CLV point estimate net of fee at or below 0 for every rule",
+      "rules": {
+        "t0": "NO-GO",
+        "t2": "NO-GO"
+      },
+      "verdict": "NO-GO"
+    },
+    "total": {
+      "reason": "CLV point estimate net of fee at or below 0 for every rule",
+      "rules": {
+        "t0": "NO-GO",
+        "t2": "NO-GO"
+      },
+      "verdict": "NO-GO"
+    }
+  }
+}
