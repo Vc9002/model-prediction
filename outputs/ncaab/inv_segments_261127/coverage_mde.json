@@ -1,0 +1,91 @@
+{
+ "as_of_utc": "2026-11-27T22:54:39+00:00",
+ "last_game_day": "2026-11-26",
+ "markets": {
+  "spread": {
+   "callable_games": 255,
+   "correction_mean_points": 0.09490377894983237,
+   "correction_sd_points": 0.5386952475883852,
+   "date_range": [
+    "2026-11-21",
+    "2026-11-26"
+   ],
+   "dates": 6,
+   "insufficient_n_pre_declared": true,
+   "keys": 229,
+   "keys_callable": 229,
+   "mde_mae_points_vs_counterpart": 0.06917349734820992,
+   "mde_mae_points_vs_served": 0.06917349734820992,
+   "pinned_levels": {
+    "spread_line:home_dog_3_7": {
+     "n_2027": 31,
+     "testable": true
+    },
+    "spread_line:home_dog_7plus": {
+     "n_2027": 14,
+     "testable": false
+    },
+    "spread_line:home_fav_18plus": {
+     "n_2027": 36,
+     "testable": true
+    },
+    "tier:HL": {
+     "n_2027": 51,
+     "testable": true
+    }
+   },
+   "sd_ae_diff_validation": {
+    "vs_counterpart": 0.33078888866938877,
+    "vs_raw": 0.33078888866938877
+   },
+   "served_games": 255
+  },
+  "total": {
+   "callable_games": 497,
+   "correction_mean_points": 0.011686173034002883,
+   "correction_sd_points": 1.513407092582831,
+   "date_range": [
+    "2026-11-11",
+    "2026-11-26"
+   ],
+   "dates": 16,
+   "insufficient_n_pre_declared": false,
+   "keys": 205,
+   "keys_callable": 205,
+   "mde_mae_points_vs_counterpart": 0.23980829328232767,
+   "mde_mae_points_vs_served": 0.2844523867964294,
+   "pinned_levels": {
+    "games_played:8_15": {
+     "n_2027": 0,
+     "testable": false
+    },
+    "month:dec": {
+     "n_2027": 0,
+     "testable": false
+    },
+    "total_line:130_140": {
+     "n_2027": 73,
+     "testable": true
+    },
+    "total_line:150_160": {
+     "n_2027": 165,
+     "testable": true
+    },
+    "total_line:160plus": {
+     "n_2027": 80,
+     "testable": true
+    },
+    "total_line:lt130": {
+     "n_2027": 11,
+     "testable": false
+    }
+   },
+   "sd_ae_diff_validation": {
+    "vs_counterpart": 1.6009710605502854,
+    "vs_raw": 1.8990170570514615
+   },
+   "served_games": 497
+  }
+ },
+ "outcome_free": true
+}
