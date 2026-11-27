@@ -18,7 +18,7 @@ served, promoted, calibrated or bought was changed.
   `lab_common.is_locked` are all unedited. The phase-1 `verify-pin` passes, and the 71 phase-1 guard tests pass.
   2026-27 data entered only through `forward.py`'s own loaders, behind `--allow-2027-history` and
   `--allow-2027-outcomes`.
-- **Pins, all committed before the join:**
+- **Pins** (everything above the Read row was committed before the join):
 
   | Pin | sha (12) | Commit |
   |---|---|---|
@@ -29,6 +29,9 @@ served, promoted, calibrated or bought was changed.
   | Read (`read_log.jsonl`, one line) | - | af9d3de7 |
 
   `outputs/ncaab/research_261120/read_log.jsonl` was not touched.
+- **ARM B and naming.** ARM B (the operator's walk-forward addition) is pinned in addendum-1 itself, before any
+  join, as the K+1 = 5th family member. Its primary contrast is total V10 because spread has only 5 forward
+  dates. "A2" here is this executor's plumbing amendment, not an ARM B addendum.
 - **A2.** A dry run on *synthetic* outcomes showed that ARM B's paired contrast "passes" the shuffled check 5 of 5
   or 0 of 5 seeds per dataset. It tracks the realized base rate, not leakage. A2 therefore counts only the three
   ARM A members in the leak share and reports ARM B's shuffled result without counting it. A2 was made before any
@@ -48,6 +51,16 @@ served, promoted, calibrated or bought was changed.
   line. The maximum difference is 0.00018.
 - **Outcomes.** Taken from the locally ingested ESPN finals (`data/features/ncaab/boxscores` and
   `player_boxes`); no new fetch. 546 of 549 joined: 2 have conflicting sources and 1 has no local final.
+- **Post-read join validation** (read-only, after the read, no re-scoring):
+  - Scores: all 546 joined (away, home) pairs equal the ledger's settled score pair for the event, including the
+    161 name-reversed rows among them.
+  - Grading: all 546 `grade_rows` results agree with `pricing.grade_pick`.
+- **Rows are not games.** Some events carry both sides as separate first-sighting keys:
+  - spread: 229 rows on 204 events;
+  - total: 205 rows on 203 events;
+  - N3: 204 rows on 202 events.
+
+  Both sides of an event are scored, so the effective n is slightly below the row count.
 
 ## Verdict table (family K = 5, Holm)
 
@@ -63,6 +76,8 @@ resamples). MDE uses one-sided alpha 0.05/5 and 80% power.
 | a:total N3 (over Brier) | 202 | 12 | +0.0003 [-0.0028, +0.0028] | -0.0033 | 1.00 | 0.0051 | +0.0009 | **INSUFFICIENT-N** (PROVISIONAL) |
 | ARM B vs A, total V10 (two-sided) | 203 | 12 | +0.0012 [-0.0004, +0.0026] (B better if > 0) | - | 0.64 | 0.0022 | bar 0.0072 | **NO-DIFFERENCE** |
 
+- **Optimistic MDE.** MDE and "rows needed" count rows, assume independent rows and ignore date clustering.
+  They are optimistic, which only strengthens the INSUFFICIENT-N calls.
 - **INSUFFICIENT-N.** The rule was pinned before the join: n = 0, or fewer than 10 dates, or MDE above the
   phase-1 effect. It takes precedence over the CI. Spread V10 fails all three conditions except n = 0: 5 dates,
   and an MDE 2.4 times its effect. To reach MDE = effect: spread V10 needs about 1,347 rows, total V10 about 1,539,
@@ -109,6 +124,10 @@ ledger first sightings only, not every 2026-27 game.
 
 - **ARM B is mostly "more history".** The 2025-26 pool holds 22,873 total rows and 38,932 spread rows, against at
   most 184-204 forward rows. B's maps sit within 0.3-1.6 points of probability of A's.
+- **ARM B ROI not run.** The operator addition listed first-sighting fee-netted ROI as a descriptive A-vs-B item,
+  but this read did not compute it. Doing so would need a second outcome join, which the one-shot read does not
+  allow without authorisation. It would also be near-empty: the V10 gate fires on only 4 spread and 30 total rows,
+  and B's maps sit within about a point of probability of A's. A labelled supplement is the orchestrator's call.
 - **Spread contrast.** The spread V10 contrast's CI excludes 0. With only 5 date clusters that interval is too
   narrow to trust, and the size (+0.0003) is negligible.
 
@@ -178,7 +197,8 @@ negative CLV against the ESPN close-fair price. The CIs come from 5-12 date clus
 ## What this means
 
 - **V10.** The phase-1 V10 result can neither be confirmed nor refuted at this sample size. A confirmation at the
-  phase-1 effect needs roughly 1,350-1,550 first-sighting rows per market. At the observed pace (about 46 spread
+  phase-1 effect needs roughly 1,350-1,550 first-sighting rows per market. That is a lower bound: it counts rows,
+  not independent games, and ignores date clustering. At the observed pace (about 46 spread
   first sightings a day over 11-22..11-26, about 12 total first sightings a day over 11-10..11-26) that is a
   re-read around late December for spread and around April for totals.
 - **Next read.** It needs a new addendum that pins the window. This read's sha is spent.
