@@ -27,12 +27,16 @@ Other accuracy measures on the same games (descriptive):
 | Total | 0.6905 / 0.6924 | 53.9% / 53.9% | 0.2500 | 40-50%: 180, 47.0 vs 39.4; 50-60%: 255, 55.1 vs 50.6; 60-70%: 53, 62.2 vs 49.1 | 40-50%: 187, 49.8 vs 40.1; 50-60%: 308, 50.5 vs 50.3 |
 | Moneyline | 0.6665 / 0.6538 | 56.4% / 57.3% | 0.2500 | 50-60%: 15, 55.3 vs 26.7; 70-80%: 16, 74.6 vs 43.8 | 50-60%: 27, 57.1 vs 44.4; 70-80%: 13, 76.2 vs 53.8 |
 
-Point accuracy of the line-anchored blend, with no shrink of the probability (descriptive, train-window fit):
+Point accuracy of the line-anchored blends (descriptive, train-window fits). The pinned C4 shrink changes only the
+probability, so its point forecast is the served mean. M6's margin MAE was not scored.
 
-| Market | Served MAE | Polymarket decision-line MAE | Blend C5a MAE (served - blend [95% CI]) | Served bias (actual - served) | Line bias |
-|---|---|---|---|---|---|
-| Spread | 9.890 | 9.858 | 9.836 (+0.054 [-0.165, +0.189]) | -0.85 | -1.10 |
-| Total | 12.829 | 12.912 | 12.866 (-0.038 [-0.327, +0.243]) | -2.01 | -0.71 |
+| Market | Served MAE | Polymarket decision-line MAE | Blend C5a MAE (served - blend [95% CI]) | Blend C5b MAE (served - blend [95% CI]) | Served bias (actual - served) | Line bias |
+|---|---|---|---|---|---|---|
+| Spread | 9.890 | 9.858 | 9.836 (+0.054 [-0.165, +0.189]) | 9.850 (+0.040 [-0.188, +0.180]) | -0.85 | -1.10 |
+| Total | 12.829 | 12.912 | 12.866 (-0.038 [-0.327, +0.243]) | 12.993 (-0.164 [-0.455, +0.136]) | -2.01 | -0.71 |
+
+**Plumbing confirmation.** The served rows reproduce the earlier reads exactly: spread 228 bets / -14.23U, total
+203 / -6.87U, moneyline 115 / -14.36U. The controls match the addendum-4 read too (spread +6.26U, total -10.19U).
 
 **Plumbing.** Outcomes were shuffled within date, 3 markets x 5 seeds. The within-date resolution of the frozen
 calibrated probability passed 0 of 15 tests, so there is no leak and the read was not stopped.
@@ -47,7 +51,11 @@ Basis: first-sighting keys at the real two-sided Polymarket ask, on each key's o
 0.07 x p x (1 - p) taker fee. Pushes are excluded. Spread uses ncaab-spread-v7 rows from 2026-11-21 only. Rules are
 the pinned set.
 
-- ES = edge-scaled sizing, 1.0-2.0U (the ledger rule `1 + min(1, edge/0.08)` when edge > 1%).
+- ES = edge-scaled sizing, 1.0-2.0U. **This is an approximation** of the live `ledger._edge_sized_units`. I used
+  only its fallback bump, `1 + min(1, edge/0.08)` when edge > 1%. The live rule first applies
+  `units.edge_scaled_units`: `1 + max(0, p - 0.02 - market p) / 0.15`, rounded to 0.25U and capped at 2U, with the
+  bump only when that rounds to 1.0U. The live rule therefore stakes less than ES above about a 4% edge: 1.5U rather
+  than 2.0U at an 8% edge. Bet selection is unaffected.
 - QK = quarter-Kelly at 1U = 1% of bankroll, capped at 2U, staking 0 when Kelly <= 0. Served-as-served under QK is
   the same bet set as the control, because negative-Kelly keys stake 0.
 
@@ -155,13 +163,20 @@ The change is Brier vs served; > 0 means more accurate.
 
 - **Heteroscedastic SD adds nothing.** C6 and C7 coefficients on |line|, total level, early season, neutral site
   and log days since the opener are all within about ±0.05 of 0 in log-SD.
+- **The pinned grid stood in for two of the brief's covariates:** days since the opener for games played, and total
+  line level for pace.
+  - The post-read supplement adds log1p(n_min), the games played, and the tempo total, `v6t_mean_total`, to C6.
+  - The extra coefficients are -0.01 to +0.02, and the Brier change vs C6 is 0.0000 in both windows.
 - **Re-deriving probabilities with a better SD around the served mean (C7) barely helps**, because the error is in
   the mean, not the spread. Every spec that pulls the probability to about 50% gains the same +0.008, whichever form
   it takes.
 - **Point accuracy (validation).** Spread blend MAE 8.864, close 8.858, served 9.051. Total blend 12.768-12.780,
   close 12.760, served 13.210. The close is the best point forecast, and the blend only matches it.
 
-**Moneyline.** History uses v7 margin through t8 as the served stand-in. Phase 1 had no historical v7m.
+**Moneyline.** Discovery uses the v7 margin through t8 as the served stand-in. The library also has a
+`served_p_home_ml_export` column. Whether that column is v7m is UNVERIFIED. It is about 0.033 from the stand-in on
+average and slightly worse on Brier (validation -0.0012 [-0.0020, -0.0004], holdout -0.0008; post-read supplement).
+The no-line conclusions below are therefore about the stand-in.
 
 | Spec | Val log-loss | Val Brier change vs served [CI] | Holdout change |
 |---|---|---|---|
@@ -176,7 +191,12 @@ The change is Brier vs served; > 0 means more accurate.
 | M7 logistic on (mu, line) | 0.5253 | +0.0043 | +0.0049 |
 
 - **The win probability is not overconfident.** Without a line, nothing beats served.
-- **Adding the spread line is the one real gain:** about +0.0045 Brier in both windows. M6 needs a spread line
+- **Adding the spread line is the one real gain:** about +0.0045 Brier in both windows.
+- **Post-read supplement, prior seasons only:** the gain is the line itself, not the blend.
+  - The line-only probability, margin ~ N(line + 0.12, 11.1) with zero weight on the served margin, is as accurate
+    as M6. M6 minus line-only is -0.0000 [-0.0002, +0.0002] on validation and -0.0002 [-0.0004, -0.0001] on holdout.
+  - M5 and M7 also fail to beat line-only.
+  - So the served v7 margin adds nothing to the closing spread for win probability. M6 needs a spread line
   observed at or before the moneyline decision. That was 97.5% of 2026-27 games, from ncaab-spread-v7 flat rows,
   counted outcome-free, which cleared the pinned 80% gate.
 
@@ -203,7 +223,8 @@ Validation (holdout in parentheses, PROVISIONAL), 1U flat, ROI net:
 | Calibrated edge after fee >= 0 | 0 bets (0) | 277 bets, 53.1%, +0.6% [-10.0, +11.7] (191 bets, -2.7%) | 4 bets | 1,606, -1.1% [-6.4, +4.5] |
 | Calibrated band 5-12% | 0 | 0 | 0 | 0 |
 
-- **No served edge band, no minimum edge and no sizing turns positive at the close.** The served side hits 49-51%
+- **No served edge band, no minimum edge and no sizing turns positive at the close**, in either window. At 50-51c,
+  served rules lose -3.8% to -7.0% on validation and -2.3% to -4.9% on holdout. The served side hits 49-51%
   in every band, the price of an uninformed pick, so ROI is about minus the fee and spread.
 - At 52.4c, every served rule is -7% to -10%.
 - The calibrated probabilities almost never clear the price.
@@ -215,9 +236,10 @@ Validation (holdout in parentheses, PROVISIONAL), 1U flat, ROI net:
 | Served, validation | -32.3% (1,310) | -0.6% (1,270) | -6.1% (1,395) | -11.7% (572) | -1.1% (671) | +0.4% (302) |
 | Served, holdout | -33.6% | -11.5% | -1.4% | -15.5% | -4.4% | -4.0% |
 
-- **Longshots below 20c are the clear loser in both windows.** This is a model-vs-proxy longshot effect: the served
-  probabilities on big underdogs are too high. It is not a measured market longshot bias, because the price is
-  model-derived.
+- **Longshots below 20c are the clear loser in both windows (about -33%).**
+  - This is a model-vs-proxy longshot effect: the served probabilities on big underdogs are too high.
+  - It is not a measured market longshot bias, because the price is model-derived.
+  - Part of the -33% is the proxy itself: the flat +1c plus the fee is about 15% of a 10c price.
 - Favourite caps (65c / 75c / 85c) do not rescue served moneyline: -11% to -13% on validation.
 - The calibrated rule's +12.8% on validation (249 bets, mostly asks below 35c, CI [-13, +47]) flips to -18.2% on
   the holdout. The pinned 75c cap and t = 0 are therefore noise picks, as the 2026-27 read then showed.
@@ -246,19 +268,27 @@ Validation (holdout in parentheses, PROVISIONAL), 1U flat, ROI net:
 
 1. **Change nothing served on this evidence.**
    - Spread and moneyline are INSUFFICIENT-N (6 dates). Total is NO-DIFFERENCE.
-   - On 2026-27 totals the shrink was slightly *worse* than served (-0.0010). Live v6 already shrinks toward the
-     Polymarket mid (its mu - line SD is 2.89, against 4.40 in history), so the prior-season shrink factor
-     over-corrects it.
-2. **The structural finding stands on 7 prior seasons.** Against the close, the served spread and total means are
-   worth about 0-13% of their gap to the line. Any cover/over probability built as a CDF of (mu - line) at the
-   residual SD is overconfident by construction.
-   - The honest calibrated cover/over probability is about 50% ± 1 point.
-   - At that probability, no Polymarket ask above about 48c is a bet.
-   - The buyer's 5-12% "edges" on spread v7 and total v6 are therefore almost entirely the overconfidence, not
-     edge. Prior seasons price every served edge band at -4% to -7% at 50-51c.
-3. **Moneyline is different.** v7m's win probability is not overconfident, but it ignores the market spread.
-   Blending the served margin with the PIT spread line (M6) is the one robust accuracy gain: +0.0045 Brier in both
-   validation and holdout, +0.0034 point estimate on 2026-27 (INSUFFICIENT-N). It is worth a shadow log.
+   - On 2026-27 totals the shrink was slightly *worse* than served (-0.0010), and served total Brier 0.2486 beat a
+     constant 50%.
+   - Hypothesis, untested: live v6 already shrinks toward the Polymarket mid (its mu - line SD is 2.89, against 4.40
+     in history), so the prior-season shrink factor over-corrects it.
+2. **Prior-season finding, against the ESPN close.** Over 7 seasons, the served spread and total means are worth
+   about 0-13% of their gap to the close. So a cover/over probability built as a CDF of (mu - close) at the residual
+   SD is overconfident against the close.
+   - At the close, every served edge band loses: -3.8% to -7.0% on validation and -2.3% to -4.9% on holdout, at
+     50-51c.
+   - **2026-27 did not confirm this against the Polymarket decision line.**
+     - Totals: the shrink did not help, and served MAE (12.83) beat the decision line (12.91).
+     - Spread: INSUFFICIENT-N.
+   - So this read does not show that the live 5-12% buyer band is fictitious edge at Polymarket asks. It shows only
+     that no prior-season evidence supports it.
+3. **Moneyline: the gain is the market spread line, not the model.**
+   - Blending the served margin with the PIT spread line (M6) gains about +0.0045 Brier over served in validation and
+     holdout, and +0.0034 on 2026-27 (INSUFFICIENT-N).
+   - The post-read supplement shows a line-only win probability (served weight 0) does as well on both prior windows.
+     The v7 margin adds nothing beyond the spread line.
+   - The useful shadow candidate is therefore a line-implied win probability, with or without M6. A fresh read would
+     need to test it against both served v7m and line-only.
 4. **Selection rules.**
    - No prior-season edge band, minimum edge, favourite cap or price range is positive at the consensus proxy.
    - The only consistent pattern is to avoid served moneyline longshots below 20c, which lose about 33% in both
@@ -267,13 +297,37 @@ Validation (holdout in parentheses, PROVISIONAL), 1U flat, ROI net:
 5. **Sizing.** Kelly or edge-scaled sizing cannot create edge. On calibrated probabilities Kelly correctly stakes
    about 0. Edge-scaled sizing on served probabilities scales up stakes on fictitious edges.
 
+### Post-read supplement (prior seasons only; labelled)
+
+`scripts/ncaab_research/inv_calibration_261127/supplement_post_read.py` writes
+`outputs/ncaab/inv_calibration_261127/supplement_post_read.json`. It was written after the 2026-27 read to answer
+review questions. It reads no 2026-27 outcome and changes no pinned artifact. It covers:
+
+- moneyline M5/M6/M7 vs line-only;
+- the `served_p_home_ml_export` column vs the t8 stand-in;
+- heteroscedastic SD with games played and pace.
+
+It also includes one outcome-free check on the cohort: whether the PIT spread line pick for moneyline rows ever had
+two different lines at the latest timestamp. None of the 229 rows with a line did, so `max()` tie-breaking never
+fired.
+
+| Comparison (Brier change, > 0 = second better) | Validation [95% CI] | Holdout [95% CI] |
+|---|---|---|
+| M6 vs line-only | -0.0000 [-0.0002, +0.0002] | -0.0002 [-0.0004, -0.0001] |
+| M5 vs line-only | -0.0001 [-0.0002, +0.0001] | -0.0001 [-0.0003, +0.0000] |
+| M7 vs line-only | -0.0002 [-0.0004, -0.0000] | -0.0002 [-0.0005, -0.0000] |
+| Served t8 stand-in vs line-only | -0.0045 [-0.0058, -0.0031] | -0.0051 [-0.0067, -0.0035] |
+| `served_p_home_ml_export` vs t8 stand-in | -0.0012 [-0.0020, -0.0004] | -0.0008 [-0.0016, +0.0001] |
+| M6 vs `served_p_home_ml_export` | +0.0057 [+0.0042, +0.0071] | +0.0057 [+0.0042, +0.0071] |
+| C6 + games played + pace vs C6 (spread / total) | +0.0000 / -0.0000 | +0.0000 / -0.0000 |
+
 ### Shadow-wiring plan (a plan only; no code was changed)
 
 - **Logger.** A standalone research script, for example `scripts/ncaab_research/inv_calibration_261127/shadow_log.py`.
   - It reads the runtime ledger read-only: new ncaab-moneyline-v7m, ncaab-spread-v7 and ncaab-total-v6 flat rows,
     pre-tip.
   - It appends one line per row to `<runtime_root>/research/ncaab_calib_shadow/<date>.jsonl`, with:
-    - the M6 home-win probability, using the latest pre-tip v7 spread line at or before the row;
+    - the line-only and M6 home-win probabilities, using the latest pre-tip v7 spread line at or before the row;
     - the C4-shrunk cover/over probabilities;
     - the served probabilities;
     - `artifact_sha256`, `pick_id` and `observed_at_utc`.
@@ -281,7 +335,7 @@ Validation (holdout in parentheses, PROVISIONAL), 1U flat, ROI net:
   - It writes NO_CALL when no PIT spread line exists.
 - **Scheduling.** A separate supervisor task or a manual run. It is never part of `cli/daily.py`, and the
   production.yaml, model.yaml, calibrator and auto_buyer_state files stay untouched.
-- **Fresh read.** Re-pin the moneyline M6 test on fresh game days, from 2026-11-27, at 10 or more dates and about
+- **Fresh read.** Re-pin the moneyline test (line-only and M6, each against served v7m) on fresh game days, from 2026-11-27, at 10 or more dates and about
   700 games. At the holdout per-game SD that gives a Brier MDE near the +0.0045 effect. Any promotion afterwards goes
   through `production_feature_ablation` / `roadmap_challenger` and `model_promotion`, run by the operator.
 
@@ -312,6 +366,8 @@ Validation (holdout in parentheses, PROVISIONAL), 1U flat, ROI net:
   and challenger addendum-4 `f0d010e6...`.
 - Read log: `outputs/ncaab/inv_calibration_261127/read_log.jsonl` (one line). `research_261120/read_log.jsonl`
   was not touched.
-- Tests: `tests/research/test_ncaab_inv_calibration_261127.py`, 7 passed. The opt-in guard test was mutation-checked:
-  with the `require_opt_in` line removed, it fails with "2026-27 outcomes reached without the opt-in"; with the line
-  restored, it passes.
+- Tests: `tests/research/test_ncaab_inv_calibration_261127.py`, 7 passed. Both guards were mutation-checked:
+  - with the `require_opt_in` line removed, the opt-in test fails with "2026-27 outcomes reached without the opt-in";
+  - with the one-read refusal disabled, `test_one_read_only` fails with "DID NOT RAISE";
+  - after each check the file was restored (`git diff` clean, sha `b2b6403f...`, matching the read log).
+- Supplement: `supplement_post_read.py` (POST-READ, prior seasons only).
