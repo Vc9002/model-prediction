@@ -294,3 +294,7 @@ sealed forward check"`.
 5. **The 2026-27 first-sighting step was not run.** The step-0 baseline above stands as the last graded read.
 6. **ESPN terms (clause (x))** gate any new ESPN play-by-play or predictor backfill. This is an operator decision,
    not a finding.
+
+
+---
+**CORRECTION 2026-11-27 (later the same day):** this document and the phase-1 work state "no tests on settled 2026-27 games" as an operator rule. That was a misreading. The operator's words were "NO IM TELLING U TO TEST ON 26-27 SETTLED GAMES": the settled 2026-27 games are the intended forward test. The phase-1 results here use prior seasons only and are NOT a read of 2026-27. The forward read is in the matching *_forward_261127.md. Do not reinstate the ban.

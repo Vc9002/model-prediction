@@ -152,6 +152,9 @@ None yet.
 | 261127-2zu | NCAAB model improvement phase 1 (research only): feature lab (new + improved features, amended rule A1), price-gap stream; verdict: nothing beats the close, two provisional recalibration gains (V10, J1), no serving change | 2026-11-27 | 22eebb10 | [261127-2zu-ncaab-model-improvement-phase-1-consensu](./quick/261127-2zu-ncaab-model-improvement-phase-1-consensu/) |
 | 261127-3kq | NCAAF model improvement phase 1 (research only): baseline vs close, feature lab, structural tests; verdict: no betting edge, v7.1 beats v5.2 but trails the close | 2026-11-27 | 6bd95ab7 | [261127-3kq-ncaaf-model-improvement-phase-1-new-and-](./quick/261127-3kq-ncaaf-model-improvement-phase-1-new-and-/) |
 | 261127-3kr | NBA model improvement phase 1 (research only): baseline vs close, feature lab, structure tests; verdict: no edge, stale-total value confirmed but not actionable, no serving change | 2026-11-27 | 255bccbe | [261127-3kr-nba-model-improvement-phase-1-new-and-im](./quick/261127-3kr-nba-model-improvement-phase-1-new-and-im/) |
+| 261127-fwd-ncaab | NCAAB forward read of pinned phase-1 rules on settled 2026-27 games (research only): all four passers INSUFFICIENT-N (202-228 rows), ARM B refit NO-DIFFERENCE, J1 data gap | 2026-11-27 | b951553d | [261127-fwd-ncaab-forward-read](./quick/261127-fwd-ncaab-forward-read/) |
+| 261127-fwd-ncaaf | NCAAF forward read (research only): V6 calibration CONFIRMED-FORWARD (provisional, 737 games, calibration not edge); ARM B NO-DIFFERENCE | 2026-11-27 | d4e3b492 | [261127-fwd-ncaaf-forward-read](./quick/261127-fwd-ncaaf-forward-read/) |
+| 261127-fwd-nba | NBA forward read (research only): all three tests INSUFFICIENT-N (129 games, 31 stale-total bets); V10 = coin flip, ARM B NO-DIFFERENCE, stale-total premise not supported | 2026-11-27 | e5e8c0bb | [261127-fwd-nba-forward-read](./quick/261127-fwd-nba-forward-read/) |
 
 ## Milestone History
 

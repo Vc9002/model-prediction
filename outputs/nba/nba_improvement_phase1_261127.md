@@ -380,3 +380,7 @@ near the close are mostly noise.
 - NBA.com terms completeness (client-side loading), pbpstats terms, Basketball-Reference terms.
 - Whether the n 2,145 (holdout.json) vs n 2,155 (baseline prod-root holdout) row difference matters; neither card
   explains it, and this document does not.
+
+
+---
+**CORRECTION 2026-11-27 (later the same day):** this document and the phase-1 work state "no tests on settled 2026-27 games" as an operator rule. That was a misreading. The operator's words were "NO IM TELLING U TO TEST ON 26-27 SETTLED GAMES": the settled 2026-27 games are the intended forward test. The phase-1 results here use prior seasons only and are NOT a read of 2026-27. The forward read is in the matching *_forward_261127.md. Do not reinstate the ban.

@@ -22,6 +22,8 @@ Other session's uncommitted edits remain in `auto_executor.py`, `auto_buyer_work
 Next phase: model improvement (line-anchored residual model, pregame availability capture, soft segments, tempo for totals), judged on (model - line) vs
 (result - line) with a positive lower bound; promotion only via `model_promotion` with operator approval.
 
+FORWARD READ ON SETTLED 2026-27 GAMES DONE (11-27, research only): the phase-1 "no tests on 2026-27" rule was a misreading; operator said test on them. NCAAB/NBA all passers INSUFFICIENT-N (NBA 129 games; NCAAB 202-228 rows); NCAAF V6 calibration CONFIRMED-FORWARD (provisional, calibration not edge). In-season refit (ARM B) NO-DIFFERENCE in all three. Verdicts: outputs/ncaab/ncaab_forward_261127.md, outputs/ncaaf/ncaaf_forward_261127.md, outputs/nba/nba_forward_261127.md. Open: second reads need new addenda (NBA ~12-05, NCAAB spread ~late Dec); NCAAB J1 needs 2026-27 PIT player features (CBBD fetch = operator decision); NBA anchor-v10 one-row-per-game recount; PnL-basis tables (first sighting, real ask, fee) not yet built; pinned frozen_fits CRLF/LF sha mismatch in NCAAB.
+
 MODEL IMPROVEMENT PHASE 1 DONE (11-27, research only, nothing served/promoted/changed): quick-261127-2zu (NCAAB), -3kq (NCAAF), -3kr (NBA). Verdict documents:
 `outputs/ncaab/ncaab_improvement_phase1_261127.md`, `outputs/ncaaf/ncaaf_improvement_phase1_261127.md`, `outputs/nba/nba_improvement_phase1_261127.md` (plus SUMMARY.md in each quick dir).
 Result: no new or improved feature, price gap or structural rule beats the close net of the taker fee in any sport (0 GO). Provisional model-side gains only:
