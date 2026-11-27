@@ -1,0 +1,276 @@
+{
+  "metrics": {
+    "candidate": {
+      "cover_accuracy_pct": 48.35566382460414,
+      "cover_brier": 0.25021551813369414,
+      "cover_logloss": 0.6935782394855246,
+      "margin_abs": 12.291850476101537,
+      "margin_bias": 0.3841770477088363,
+      "margin_rmse": 15.5164559313736,
+      "ml_accuracy_pct": 74.2755765819042,
+      "ml_brier": 0.1675600109086339,
+      "ml_logloss": 0.4968385509880038,
+      "n_cover": 1642,
+      "n_margin": 1691,
+      "n_ml": 1691,
+      "n_over": 1651,
+      "n_total": 1691,
+      "over_brier": 0.2546817821025757,
+      "over_logloss": 0.7031889636147232,
+      "total_abs": 12.7778780427454,
+      "total_bias": 0.11146002028032145,
+      "total_rmse": 15.97068976273383
+    },
+    "served": {
+      "cover_accuracy_pct": 51.339829476248475,
+      "cover_brier": 0.26590448361952257,
+      "cover_logloss": 0.7307166530460171,
+      "margin_abs": 12.848394488468362,
+      "margin_bias": 1.320936546422236,
+      "margin_rmse": 16.15115643899896,
+      "ml_accuracy_pct": 73.32939089296275,
+      "ml_brier": 0.17434046471582168,
+      "ml_logloss": 0.5171384942544996,
+      "n_cover": 1642,
+      "n_margin": 1691,
+      "n_ml": 1691,
+      "n_over": 1651,
+      "n_total": 1691,
+      "over_brier": 0.24996682014097332,
+      "over_logloss": 0.6930808205512435,
+      "total_abs": 12.927147321111768,
+      "total_bias": -0.18376127735067369,
+      "total_rmse": 16.18391275420721
+    }
+  },
+  "n_games": 1691,
+  "outcome_audit": {
+    "max_kickoff_utc": "2026-01-20T00:30:00Z",
+    "max_season": 2025,
+    "n_current_season": 0,
+    "n_joined": 1691,
+    "source": "E:\\MP\\data\\research\\ncaaf_v7_work\\v5_replay_rows.jsonl",
+    "source_sha256": "68caa21f0fc0f4e39ac2fa9139f3adbc8d332a3836d11e9cb9f910a3313ce74f"
+  },
+  "paired": {
+    "cover_brier": {
+      "ci95": [
+        0.00959066119018136,
+        0.02235599691206602
+      ],
+      "ci95_date": [
+        0.009085404149359275,
+        0.022915448884974914
+      ],
+      "estimate": 0.01568896548582845,
+      "mde": 0.009104566450252163,
+      "n": 1642,
+      "n_clusters": 28,
+      "p": 0.0004998750312421895,
+      "verdict": "IMPROVES-ACCURACY"
+    },
+    "margin_abs": {
+      "ci95": [
+        0.2884592282633233,
+        0.8327377896911843
+      ],
+      "ci95_date": [
+        0.31430773129598505,
+        0.7785551095802047
+      ],
+      "estimate": 0.5565440123668259,
+      "mde": 0.389973144253896,
+      "n": 1691,
+      "n_clusters": 28,
+      "p": 0.0014996250937265683,
+      "verdict": "IMPROVES-ACCURACY"
+    },
+    "margin_sq": {
+      "ci95": [
+        9.254478003875604,
+        31.25750605453388
+      ],
+      "ci95_date": [
+        10.439207284429159,
+        28.872325518719165
+      ],
+      "estimate": 20.099449646758668,
+      "mde": Infinity,
+      "n": 1691,
+      "n_clusters": 28,
+      "p": 0.000999750062484379,
+      "verdict": "IMPROVES-ACCURACY"
+    },
+    "ml_brier": {
+      "ci95": [
+        0.002516588555628805,
+        0.01134031098383938
+      ],
+      "ci95_date": [
+        0.002416826486479445,
+        0.010956770541470238
+      ],
+      "estimate": 0.006780453807187799,
+      "mde": 0.006348719921321701,
+      "n": 1691,
+      "n_clusters": 28,
+      "p": 0.003999000249937516,
+      "verdict": "IMPROVES-ACCURACY"
+    },
+    "ml_logloss": {
+      "ci95": [
+        0.009815589009471486,
+        0.031208150254213047
+      ],
+      "ci95_date": [
+        0.009451917832443984,
+        0.030468406284556337
+      ],
+      "estimate": 0.020299943266495868,
+      "mde": Infinity,
+      "n": 1691,
+      "n_clusters": 28,
+      "p": 0.000999750062484379,
+      "verdict": "IMPROVES-ACCURACY"
+    },
+    "ml_wrong": {
+      "ci95": [
+        -0.006873444720938499,
+        0.0267971710027785
+      ],
+      "ci95_date": [
+        -0.009153692722452754,
+        0.028171159923530108
+      ],
+      "estimate": 0.009461856889414548,
+      "mde": Infinity,
+      "n": 1691,
+      "n_clusters": 28,
+      "p": 0.28242939265183703,
+      "verdict": "INSUFFICIENT-N"
+    },
+    "over_brier": {
+      "ci95": [
+        -0.00949975330649508,
+        0.00021621963520234935
+      ],
+      "ci95_date": [
+        -0.009745965811871583,
+        0.00010938366996392873
+      ],
+      "estimate": -0.004714961961602389,
+      "mde": 0.00675611564645075,
+      "n": 1651,
+      "n_clusters": 28,
+      "p": 0.060484878780304924,
+      "verdict": "INSUFFICIENT-N"
+    },
+    "total_abs": {
+      "ci95": [
+        -0.02367234971812099,
+        0.322786094663452
+      ],
+      "ci95_date": [
+        -0.01559395686428266,
+        0.32364357000082355
+      ],
+      "estimate": 0.14926927836636938,
+      "mde": 0.2474905097737003,
+      "n": 1691,
+      "n_clusters": 28,
+      "p": 0.08847788052986753,
+      "verdict": "NO-DIFFERENCE"
+    },
+    "total_sq": {
+      "ci95": [
+        -0.26646864018321936,
+        14.734737912576115
+      ],
+      "ci95_date": [
+        0.7447446456391612,
+        13.616315985428262
+      ],
+      "estimate": 6.856100538299743,
+      "mde": Infinity,
+      "n": 1691,
+      "n_clusters": 28,
+      "p": 0.059485128717820544,
+      "verdict": "INSUFFICIENT-N"
+    }
+  },
+  "pnl": "not available: no Polymarket quotes exist for prior seasons",
+  "read": {
+    "head": "768f7535b2c3b979aa09a84cdef5e305283982b9",
+    "read_at_utc": "2026-11-27T22:09:37Z",
+    "rule_sha256": "01669542b355320ca8d904e99059b0cbf93fc1e2813f2580cf70cf1fba84352e:W1",
+    "what": "addendum-4 challenger read, window W1"
+  },
+  "rule_sha256": "01669542b355320ca8d904e99059b0cbf93fc1e2813f2580cf70cf1fba84352e",
+  "shuffle": {
+    "pass_share": 0.0,
+    "status": "OK",
+    "trials": [
+      {
+        "estimate": -6.687897920292937,
+        "metric": "margin_abs",
+        "pass": false,
+        "seed": 101
+      },
+      {
+        "estimate": -6.430694231940022,
+        "metric": "margin_abs",
+        "pass": false,
+        "seed": 102
+      },
+      {
+        "estimate": -6.598791879639208,
+        "metric": "margin_abs",
+        "pass": false,
+        "seed": 103
+      },
+      {
+        "estimate": -6.5979930512964255,
+        "metric": "margin_abs",
+        "pass": false,
+        "seed": 104
+      },
+      {
+        "estimate": -6.653368945240477,
+        "metric": "margin_abs",
+        "pass": false,
+        "seed": 105
+      },
+      {
+        "estimate": -1.0739736468803582,
+        "metric": "total_abs",
+        "pass": false,
+        "seed": 101
+      },
+      {
+        "estimate": -1.1945518493703353,
+        "metric": "total_abs",
+        "pass": false,
+        "seed": 102
+      },
+      {
+        "estimate": -1.3149264488927834,
+        "metric": "total_abs",
+        "pass": false,
+        "seed": 103
+      },
+      {
+        "estimate": -1.2559792346209797,
+        "metric": "total_abs",
+        "pass": false,
+        "seed": 104
+      },
+      {
+        "estimate": -1.3164199678910633,
+        "metric": "total_abs",
+        "pass": false,
+        "seed": 105
+      }
+    ]
+  },
+  "window": "W1"
+}
