@@ -1,0 +1,98 @@
+{
+  "as_of_utc": "2026-11-27T23:03:25.822680Z",
+  "f2026": {
+    "close_margin": 747,
+    "close_total": 747,
+    "games_by_week": {
+      "2026-01": 99,
+      "2026-02": 86,
+      "2026-03": 75,
+      "2026-04": 71,
+      "2026-05": 60,
+      "2026-06": 58,
+      "2026-07": 7,
+      "2026-08": 59,
+      "2026-09": 56,
+      "2026-10": 57,
+      "2026-11": 65,
+      "2026-12": 71
+    },
+    "kickoff_range": [
+      "2026-08-29T16:00:00+00:00",
+      "2026-11-21T01:00:00+00:00"
+    ],
+    "open_margin": 730,
+    "open_total": 723,
+    "rows": 764
+  },
+  "family": {
+    "M1_margin_mae_vs_close": {
+      "deff_week": 1.2371677089928748,
+      "label_if_not_significant": "NO-DIFFERENCE",
+      "mde": 0.0537742334722344,
+      "n_games_max": 747,
+      "n_used_for_mde": 747,
+      "proxy": "S_LINE:line",
+      "sd": 0.34138298507503817,
+      "smallest_effect": 0.25
+    },
+    "M2_total_mae_vs_close": {
+      "deff_week": 1.1272134457693546,
+      "label_if_not_significant": "NO-DIFFERENCE",
+      "mde": 0.115351485062623,
+      "n_games_max": 747,
+      "n_used_for_mde": 747,
+      "proxy": "T_LINE:line",
+      "sd": 0.8037356809576173,
+      "smallest_effect": 0.25
+    },
+    "M3_cover_brier_vs_50": {
+      "deff_week": 1.2247425414576443,
+      "label_if_not_significant": "NO-DIFFERENCE",
+      "mde": 0.001678446550367724,
+      "n_games_max": 747,
+      "n_used_for_mde": 724,
+      "proxy": "S_COVER:line",
+      "sd": 0.010596633500224575,
+      "smallest_effect": 0.0043
+    },
+    "M4_over_brier_vs_50": {
+      "deff_week": 1.1455387875689207,
+      "label_if_not_significant": "NO-DIFFERENCE",
+      "mde": 0.0026612237530061577,
+      "n_games_max": 747,
+      "n_used_for_mde": 724,
+      "proxy": "T_OVER:line",
+      "sd": 0.017962914125558886,
+      "smallest_effect": 0.0043
+    },
+    "M5_cover_brier_vs_base_rate": {
+      "deff_week": 0.9407073614581017,
+      "label_if_not_significant": "NO-DIFFERENCE",
+      "mde": 0.001578577276657947,
+      "n_games_max": 747,
+      "n_used_for_mde": 724,
+      "proxy": "S_COVER:base_rate",
+      "sd": 0.01297527304652857,
+      "smallest_effect": 0.0043
+    },
+    "M6_over_brier_vs_base_rate": {
+      "deff_week": 1.0890339607614692,
+      "label_if_not_significant": "NO-DIFFERENCE",
+      "mde": 0.003784762985616287,
+      "n_games_max": 747,
+      "n_used_for_mde": 724,
+      "proxy": "T_OVER:base_rate",
+      "sd": 0.02687215315141172,
+      "smallest_effect": 0.0043
+    }
+  },
+  "id": "ncaaf-inv-linecorr-coverage-2026",
+  "note": "MDE: prior-holdout per-game SD x week design effect of the paired difference, two-sided alpha 0.05 / K (Bonferroni bound for Holm), 80% power",
+  "outcome_free_2026": true,
+  "w3": {
+    "capture_line_margin": 62,
+    "rows": 62,
+    "served": 62
+  }
+}
