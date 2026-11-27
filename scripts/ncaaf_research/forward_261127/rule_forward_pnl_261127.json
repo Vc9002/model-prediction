@@ -1,0 +1,61 @@
+{
+  "arms": {
+    "A": "frozen through 2025 (v7.1 spec; heads and calibrators fit on the phase-1 train window)",
+    "B": "weekly walk-forward: v7.1 stage 2, total SDs and every head / calibrator refit before each 2026 ESPN week on all seasons <= 2025 plus the 2026 games settled >= 5 h before the week's first decision (forward_core.assert_settled_before). The margin pmf (SD model and key multipliers) is HELD at ARM A's fit. Heads in B fit on ARM A's v7.1 base features (prior and 2026 rows) and are applied on ARM B's base; calibrators in B fit on ARM B's own probabilities",
+    "paired": "keys both arms bet (paired unit difference), keys only one arm bets, and the per-key difference with no-bet = 0"
+  },
+  "extends": {
+    "a1_sha256": "162eb8ca0d810689ddf7d6e034e4bab8810ff54b301cde95c532b12f4175b51d",
+    "a2_sha256": "0645a27b4348f88e7e0a932e0fe210c2c10926a6216db2af19b6a6955d35ac46",
+    "addendum_sha256": "3df67b188bb87e02d6557e76a1087e3e430811897329ff325590ecfbfa024044",
+    "feature_lab_rule_sha256": "ab1c496a81b95c50a8174b9f418f85bf3db12e296ad3db6cb56d25a35a01f39c"
+  },
+  "frozen_heads": {
+    "file": "outputs/ncaaf/forward_261127/frozen_heads.json",
+    "reproduced": {
+      "a_moneyline:V5": 0.000278366868197499,
+      "a_moneyline:V6": 0.0005771041571885991,
+      "a_spread:V5": 0.011835964919915403,
+      "a_spread:V6": 0.009806356599289115,
+      "a_total:V6": 0.00783772271118552,
+      "a_total:V7": 0.02658490602879656,
+      "b_spread:V5": 0.37224293820872617,
+      "b_total:V7": 0.5292755201069036
+    },
+    "sha256": "7c789945b8f3d4d4b4ea6489200c632418acf26654123e19063f5a5c0a1bb8fa"
+  },
+  "id": "ncaaf-forward-addendum-2-pnl",
+  "keys": "earliest sighting per (event, market, contract selection) across every model and tier; served-baseline rules use each model's own first sightings per tier instead (what that model actually bet)",
+  "operator": "verbatim 2026-11-27: 'the pnl when test new and improved feature, and the comparison of training of using today's years games vs previous season'",
+  "outcomes": "cohort games: pinned v5 replay rows; other settled games (served baseline only): local finals data/processed/ncaaf/games.jsonl (completed, both scores)",
+  "read": "one logged read per this sha in outputs/ncaaf/forward_261127/read_log.jsonl; a second is refused",
+  "rules": {
+    "V6": "spread (beta, the PROVISIONAL phase-1 passer and F1 CONFIRMED-FORWARD), total (isotonic), moneyline (beta): the frozen calibrator applied to v7.1's contract probability; bet a key's contract when the rule's probability for it minus (ask + taker fee) is >= 0",
+    "a_cells": "V5 a_spread (ridge 1.0), V5 a_moneyline (ridge 1.0), V7 a_total (ridge 1.0): the head's mean adjustment shifts v7.1's contract probability Phi(Phi^-1(p) + adj / sd) (phase-1 D8); bet a key's contract when the rule's probability for it minus (ask + taker fee) is >= 0",
+    "b_cells": "V5 b_spread (ridge 100, threshold 1 point), V7 b_total (ridge 1, threshold 1 point), the phase-1 validation-chosen thresholds: predicted actual-minus-close residual on [v7.1 - close gap, features]; bet the contract whose side the candidate has covering its line by >= the threshold (candidate margin = ESPN close + prediction); keys without an ESPN close are not bet",
+    "not_built": {
+      "J1/J2": "joint models need every group above",
+      "N1-N6": "need 2026 play-by-play extras (pbp_extra was never run on 2026 summaries) and the library state",
+      "N10": "needs 2026 CFBD coaches (not held)",
+      "N11": "needs 2026 CFBD games / series context (not held)",
+      "N12": "needs the library state machine (form, SOS) re-run with 2026 admitted",
+      "N7": "needs 2026 venues and schedule context from the CFBD games file (not held for 2026)",
+      "N8": "DROPPED in phase 1 (coverage rule)",
+      "N9": "needs 2026 SP+ / preseason poll context built by the library builder (not run for 2026)",
+      "V1": "needs a re-walk of v7.1 at half-lives 15/30/90 through 2026 (the phase-1 alternate walks hold prior seasons only)",
+      "V2": "needs transformed play-by-play inputs (capped / garbage-filtered points) and a re-walk through 2026",
+      "V3": "needs the phase-1 library state machine (per-team home residuals accumulated over every cohort game 2016-2026) re-run with 2026 admitted",
+      "V4": "needs 2026 CFBD FCS conference / prior-rating context (no 2026 CFBD games file held)"
+    },
+    "served": "per tier and model_id, every own first-sighting key (as actually bet)",
+    "structural": "the 16 phase-1 rules with the card's frozen sides / C1 fit / 0.5 cut, betting the key on the rule's side (R1 favourite / underdog / over / under from the ESPN close; R2 v7.1's side when |v7.1 - close| >= 3; C1 the moneyline side the spread says is underpriced), whatever the key's line; reported where n > 0; R1 and C1 are model-free (one arm)",
+    "v71_raw": "spread / total / moneyline: v7.1's probability for the key's contract; bet a key's contract when the rule's probability for it minus (ask + taker fee) is >= 0"
+  },
+  "statistics": {
+    "by_week": "cumulative units by ISO week",
+    "ci": "bootstrap 4000, seed 17, of the mean return per bet, clustered by ISO week of the Eastern date (primary) and by game (event) alongside",
+    "mde": "iid ROI MDE = (1.96 + 0.84) x sd(per-bet return) / sqrt(n); with tens of bets it is tens of ROI points: a descriptive read, not a test"
+  },
+  "status": "DESCRIPTIVE only: no confirmation family, no verdict label; one logged read under this sha",
+  "unit": "1 unit flat per first-sighting key at the recovered Polymarket ask (verified decision_time_executable_quote, identity match, full-game family; A2 contract), cost ask + 0.07 ask (1 - ask); win pays 1 / cost - 1, loss -1, push 0 (counted). Gross = the same without the fee"
+}

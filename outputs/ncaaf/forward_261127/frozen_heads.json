@@ -1,0 +1,312 @@
+{
+  "as_of_utc": "2026-11-27T20:22:29Z",
+  "heads": {
+    "a_moneyline:V5": {
+      "abs_diff": 0.0,
+      "alpha": 1.0,
+      "candidate": "V5",
+      "cell": "a_moneyline",
+      "chosen": {
+        "alpha": 1.0,
+        "model": "ridge",
+        "n_cols": 4
+      },
+      "head": {
+        "beta": [
+          0.01780922836117882,
+          -0.22184595457059134,
+          0.5560347405918318,
+          -0.11049527556965834
+        ],
+        "cols": [
+          "V5__mu_w0_4__s",
+          "V5__mu_w5_9__s",
+          "V5__mu_w10p__s",
+          "V5__mu_post__s"
+        ],
+        "icpt": 0.026890539049079013,
+        "ind": [],
+        "kind": "ridge",
+        "mean": [
+          4.7678351388732985,
+          1.0484637830163774,
+          0.914732077673501,
+          0.08257400920036431
+        ],
+        "sd": [
+          11.460506523515992,
+          7.494313104495512,
+          8.229450465107584,
+          1.5214527616220312
+        ]
+      },
+      "max_abs_dev_vs_evaluate": 0.0,
+      "threshold_points": null,
+      "validation_reproduced": 0.000278366868197499,
+      "validation_screen": 0.000278366868197499
+    },
+    "a_moneyline:V6": {
+      "abs_diff": 0.0,
+      "beta": [
+        0.9578205045803388,
+        1.142038933061171,
+        -0.0993238617075312
+      ],
+      "candidate": "V6",
+      "cell": "a_moneyline",
+      "chosen": {
+        "calibrator": "beta"
+      },
+      "max_abs_dev_vs_evaluate": 2.220446049250313e-16,
+      "threshold_points": null,
+      "validation_reproduced": 0.0005771041571885991,
+      "validation_screen": 0.0005771041571885991
+    },
+    "a_spread:V5": {
+      "abs_diff": 0.0,
+      "alpha": 1.0,
+      "candidate": "V5",
+      "cell": "a_spread",
+      "chosen": {
+        "alpha": 1.0,
+        "model": "ridge",
+        "n_cols": 4
+      },
+      "head": {
+        "beta": [
+          0.01780922836117882,
+          -0.22184595457059134,
+          0.5560347405918318,
+          -0.11049527556965834
+        ],
+        "cols": [
+          "V5__mu_w0_4__s",
+          "V5__mu_w5_9__s",
+          "V5__mu_w10p__s",
+          "V5__mu_post__s"
+        ],
+        "icpt": 0.026890539049079013,
+        "ind": [],
+        "kind": "ridge",
+        "mean": [
+          4.7678351388732985,
+          1.0484637830163774,
+          0.914732077673501,
+          0.08257400920036431
+        ],
+        "sd": [
+          11.460506523515992,
+          7.494313104495512,
+          8.229450465107584,
+          1.5214527616220312
+        ]
+      },
+      "max_abs_dev_vs_evaluate": 0.0,
+      "threshold_points": null,
+      "validation_reproduced": 0.011835964919915403,
+      "validation_screen": 0.011835964919915403
+    },
+    "a_spread:V6": {
+      "abs_diff": 0.0,
+      "beta": [
+        0.004529501407456075,
+        0.05294652660030277,
+        -0.06444236742807799
+      ],
+      "candidate": "V6",
+      "cell": "a_spread",
+      "chosen": {
+        "calibrator": "beta"
+      },
+      "max_abs_dev_vs_evaluate": 1.1102230246251565e-16,
+      "threshold_points": null,
+      "validation_reproduced": 0.009806356599289115,
+      "validation_screen": 0.009806356599289115
+    },
+    "a_total:V6": {
+      "abs_diff": 0.0,
+      "candidate": "V6",
+      "cell": "a_total",
+      "chosen": {
+        "calibrator": "isotonic"
+      },
+      "isotonic": {
+        "x": [
+          0.018445372023066516,
+          0.09305754335083682,
+          0.0965441720737631,
+          0.3234974186100927,
+          0.323816769317643,
+          0.43764341203494694,
+          0.43764968994220205,
+          0.6402053096806171,
+          0.6402246772704328,
+          0.8526406392560234
+        ],
+        "y": [
+          0.3333333333333333,
+          0.3333333333333333,
+          0.4268292682926829,
+          0.4268292682926829,
+          0.4863088718510404,
+          0.4863088718510404,
+          0.4891837323334295,
+          0.4891837323334295,
+          0.497191011235955,
+          0.497191011235955
+        ]
+      },
+      "max_abs_dev_vs_evaluate": 0.0,
+      "threshold_points": null,
+      "validation_reproduced": 0.00783772271118552,
+      "validation_screen": 0.00783772271118552
+    },
+    "a_total:V7": {
+      "abs_diff": 0.0,
+      "alpha": 1.0,
+      "candidate": "V7",
+      "cell": "a_total",
+      "chosen": {
+        "alpha": 1.0,
+        "model": "ridge",
+        "n_cols": 3
+      },
+      "head": {
+        "beta": [
+          0.4897783750713706,
+          -0.455992350375612,
+          0.024734444578424174
+        ],
+        "cols": [
+          "V7__ppd_h_x_plays__t",
+          "V7__ppd_a_x_plays__t",
+          "V7__ppd_sum_x_plays__t"
+        ],
+        "icpt": 0.1317373091608055,
+        "ind": [],
+        "kind": "ridge",
+        "mean": [
+          355.10948669841844,
+          248.62905919066245,
+          603.7385458890826
+        ],
+        "sd": [
+          106.42258894093547,
+          108.76772847130721,
+          102.13411195994281
+        ]
+      },
+      "max_abs_dev_vs_evaluate": 0.0,
+      "threshold_points": null,
+      "validation_reproduced": 0.02658490602879656,
+      "validation_screen": 0.02658490602879656
+    },
+    "b_spread:V5": {
+      "abs_diff": 0.0,
+      "alpha": 100.0,
+      "candidate": "V5",
+      "cell": "b_spread",
+      "chosen": {
+        "alpha": 100.0,
+        "model": "ridge",
+        "n_cols": 4
+      },
+      "head": {
+        "beta": [
+          0.5526043198243228,
+          0.18880640347185051,
+          -0.22221405171911804,
+          0.27224139562683825,
+          0.04840332863783093
+        ],
+        "cols": [
+          "V5__mu_w0_4__s",
+          "V5__mu_w5_9__s",
+          "V5__mu_w10p__s",
+          "V5__mu_post__s"
+        ],
+        "icpt": -0.1762092793682135,
+        "ind": [],
+        "kind": "ridge",
+        "mean": [
+          -0.1554636392991256,
+          4.710937950658119,
+          1.0490315935978916,
+          0.9044741129467948,
+          0.07792093646943714
+        ],
+        "sd": [
+          5.649117056858991,
+          11.361854007017198,
+          7.52241213112403,
+          8.26222098705041,
+          1.508969559243656
+        ]
+      },
+      "max_abs_dev_vs_evaluate": 0.0,
+      "threshold_points": 1.0,
+      "validation_reproduced": 0.37224293820872617,
+      "validation_screen": 0.37224293820872617
+    },
+    "b_total:V7": {
+      "abs_diff": 0.0,
+      "alpha": 1.0,
+      "candidate": "V7",
+      "cell": "b_total",
+      "chosen": {
+        "alpha": 1.0,
+        "model": "ridge",
+        "n_cols": 3
+      },
+      "head": {
+        "beta": [
+          0.2925109414307989,
+          -0.16141846591919037,
+          -0.08604487512467317,
+          -0.25495203952726675
+        ],
+        "cols": [
+          "V7__ppd_h_x_plays__t",
+          "V7__ppd_a_x_plays__t",
+          "V7__ppd_sum_x_plays__t"
+        ],
+        "icpt": 0.25615415657788465,
+        "ind": [],
+        "kind": "ridge",
+        "mean": [
+          0.20472336300415567,
+          352.1845757180153,
+          252.84021708897,
+          605.024792806987
+        ],
+        "sd": [
+          4.212434548889614,
+          104.81693730003089,
+          106.74022646792606,
+          102.38725184074195
+        ]
+      },
+      "max_abs_dev_vs_evaluate": 0.0,
+      "threshold_points": 1.0,
+      "validation_reproduced": 0.5292755201069036,
+      "validation_screen": 0.5292755201069036
+    }
+  },
+  "id": "ncaaf-forward-pnl-frozen-heads-261127",
+  "prior_season_audit": {
+    "current_season": 2026,
+    "files": {},
+    "kickoff_cutoff_utc": "2026-08-01T00:00:00Z",
+    "outcome_join": {
+      "max_kickoff_utc": "2026-01-20T00:30:00Z",
+      "max_season": 2025,
+      "n_current_season": 0,
+      "n_joined": 8620,
+      "source": "E:\\MP\\data\\research\\ncaaf_v7_work\\v5_replay_rows.jsonl",
+      "source_sha256": "68caa21f0fc0f4e39ac2fa9139f3adbc8d332a3836d11e9cb9f910a3313ce74f"
+    },
+    "rule": "OPERATOR HARD RULE (2026-11-27): no fit, screen, holdout or outcome-based statistic touches a game of the current NCAAF season. Prior seasons means season <= 2025 AND kickoff before 2026-08-01T00:00:00Z, both required. Season is the football season (a 2025-season bowl dated January 2026 is prior-season). A source with no season field gets season_of(kickoff) (kickoff year when the month is July or later, else year - 1) or the season cross-walked from the v5 replay rows by event id. A missing or unparseable season or kickoff is refused, never assumed. Every input is read through load_prior_season_jsonl, which drops current-season rows at parse time; every target-game outcome comes from join_outcomes, which raises CurrentSeasonOutcomeError on a current-season event; every result JSON carries a prior_season_audit block."
+  },
+  "screen_sha256": "e88534724b2c245978ce77b28682e8b2ff0a42db5051eb1e1ca39071e9b4184c",
+  "seconds": 5.0
+}

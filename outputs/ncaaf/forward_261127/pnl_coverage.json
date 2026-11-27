@@ -1,0 +1,288 @@
+{
+  "arm_A_bets": {
+    "V5_a:moneyline": {
+      "arm_A_bets_on_cohort_keys": 43,
+      "iid_roi_mde_pts": 33.6,
+      "label": "V5 week-calibrated margin, ML (improved)"
+    },
+    "V5_a:spread": {
+      "arm_A_bets_on_cohort_keys": 44,
+      "iid_roi_mde_pts": 40.3,
+      "label": "V5 week-calibrated margin, spread (improved)"
+    },
+    "V5_b:spread": {
+      "arm_A_bets_on_cohort_keys": 14,
+      "iid_roi_mde_pts": 70.6,
+      "label": "V5 vs close, spread, 1 point (improved)"
+    },
+    "V6:moneyline": {
+      "arm_A_bets_on_cohort_keys": 49,
+      "iid_roi_mde_pts": 30.2,
+      "label": "V6 beta, ML"
+    },
+    "V6:spread": {
+      "arm_A_bets_on_cohort_keys": 17,
+      "iid_roi_mde_pts": 68.6,
+      "label": "V6 beta, spread (PROVISIONAL passer; F1 CONFIRMED-FORWARD)"
+    },
+    "V6:total": {
+      "arm_A_bets_on_cohort_keys": 8,
+      "iid_roi_mde_pts": 98.8,
+      "label": "V6 isotonic, total"
+    },
+    "V7_a:total": {
+      "arm_A_bets_on_cohort_keys": 44,
+      "iid_roi_mde_pts": 40.4,
+      "label": "V7 pace x ppd, total (improved)"
+    },
+    "V7_b:total": {
+      "arm_A_bets_on_cohort_keys": 16,
+      "iid_roi_mde_pts": 66.2,
+      "label": "V7 vs close, total, 1 point (improved)"
+    },
+    "v71_raw:moneyline": {
+      "arm_A_bets_on_cohort_keys": 38,
+      "iid_roi_mde_pts": 38.0,
+      "label": "v7.1 raw, ML"
+    },
+    "v71_raw:spread": {
+      "arm_A_bets_on_cohort_keys": 47,
+      "iid_roi_mde_pts": 39.0,
+      "label": "v7.1 raw, spread"
+    },
+    "v71_raw:total": {
+      "arm_A_bets_on_cohort_keys": 41,
+      "iid_roi_mde_pts": 41.8,
+      "label": "v7.1 raw, total"
+    }
+  },
+  "as_of_utc": "2026-11-27T20:26:20Z",
+  "cohort_keys": 286,
+  "cohort_keys_by_market": {
+    "moneyline": 101,
+    "spread": 95,
+    "total": 90
+  },
+  "id": "ncaaf-forward-pnl-coverage-261127",
+  "note": "ARM B bet counts need 2026 outcomes (its refits use settled games) and are not shown here",
+  "outcome_free": true,
+  "quote_gap": {
+    "by_tier_model": [
+      {
+        "keys": 302,
+        "model": "cfb-spread-v1",
+        "tier": "flat",
+        "verified": false
+      },
+      {
+        "keys": 204,
+        "model": "cfb-structural-v2",
+        "tier": "flat",
+        "verified": false
+      },
+      {
+        "keys": 28,
+        "model": "cfb-structural-v2",
+        "tier": "flat",
+        "verified": true
+      },
+      {
+        "keys": 144,
+        "model": "cfb-structural-v3",
+        "tier": "flat",
+        "verified": false
+      },
+      {
+        "keys": 153,
+        "model": "cfb-structural-v3",
+        "tier": "flat",
+        "verified": true
+      },
+      {
+        "keys": 317,
+        "model": "cfb-structural-v4",
+        "tier": "flat",
+        "verified": false
+      },
+      {
+        "keys": 34,
+        "model": "cfb-structural-v4",
+        "tier": "flat",
+        "verified": true
+      },
+      {
+        "keys": 101,
+        "model": "cfb-structural-v5",
+        "tier": "flat",
+        "verified": false
+      },
+      {
+        "keys": 302,
+        "model": "cfb-structural-v5",
+        "tier": "flat",
+        "verified": true
+      },
+      {
+        "keys": 50,
+        "model": "cfb-structural-v5.1",
+        "tier": "flat",
+        "verified": true
+      },
+      {
+        "keys": 57,
+        "model": "cfb-structural-v5.2",
+        "tier": "flat",
+        "verified": true
+      },
+      {
+        "keys": 238,
+        "model": "cfb-structural-v6.2",
+        "tier": "flat",
+        "verified": true
+      },
+      {
+        "keys": 48,
+        "model": "cfb-structural-v7",
+        "tier": "flat",
+        "verified": true
+      },
+      {
+        "keys": 49,
+        "model": "cfb-structural-v7.1",
+        "tier": "flat",
+        "verified": true
+      },
+      {
+        "keys": 302,
+        "model": "cfb-total-v1",
+        "tier": "flat",
+        "verified": false
+      },
+      {
+        "keys": 254,
+        "model": "college-football-v1",
+        "tier": "flat",
+        "verified": false
+      },
+      {
+        "keys": 294,
+        "model": "cfb-spread-v1",
+        "tier": "main",
+        "verified": false
+      },
+      {
+        "keys": 115,
+        "model": "cfb-structural-v2",
+        "tier": "main",
+        "verified": false
+      },
+      {
+        "keys": 7,
+        "model": "cfb-structural-v2",
+        "tier": "main",
+        "verified": true
+      },
+      {
+        "keys": 47,
+        "model": "cfb-structural-v3",
+        "tier": "main",
+        "verified": false
+      },
+      {
+        "keys": 50,
+        "model": "cfb-structural-v3",
+        "tier": "main",
+        "verified": true
+      },
+      {
+        "keys": 89,
+        "model": "cfb-structural-v4",
+        "tier": "main",
+        "verified": false
+      },
+      {
+        "keys": 6,
+        "model": "cfb-structural-v4",
+        "tier": "main",
+        "verified": true
+      },
+      {
+        "keys": 33,
+        "model": "cfb-structural-v5",
+        "tier": "main",
+        "verified": false
+      },
+      {
+        "keys": 79,
+        "model": "cfb-structural-v5",
+        "tier": "main",
+        "verified": true
+      },
+      {
+        "keys": 12,
+        "model": "cfb-structural-v5.2",
+        "tier": "main",
+        "verified": true
+      },
+      {
+        "keys": 293,
+        "model": "cfb-total-v1",
+        "tier": "main",
+        "verified": false
+      },
+      {
+        "keys": 245,
+        "model": "college-football-v1",
+        "tier": "main",
+        "verified": false
+      }
+    ],
+    "keys": 3853,
+    "with_verified_quote": 1113,
+    "without_verified_quote": 2740
+  },
+  "rule_sha256": "b936a33df0de43b5ad676ce2457e31196bce73ef78ce1acfe0aab4fcc69c1e72",
+  "served_keys_usable": {
+    "flat|cfb-structural-v2|moneyline": 10,
+    "flat|cfb-structural-v2|spread": 10,
+    "flat|cfb-structural-v2|total": 8,
+    "flat|cfb-structural-v3|moneyline": 44,
+    "flat|cfb-structural-v3|spread": 36,
+    "flat|cfb-structural-v3|total": 35,
+    "flat|cfb-structural-v4|moneyline": 8,
+    "flat|cfb-structural-v4|spread": 8,
+    "flat|cfb-structural-v4|total": 7,
+    "flat|cfb-structural-v5.1|moneyline": 17,
+    "flat|cfb-structural-v5.1|spread": 16,
+    "flat|cfb-structural-v5.1|total": 17,
+    "flat|cfb-structural-v5.2|moneyline": 16,
+    "flat|cfb-structural-v5.2|spread": 19,
+    "flat|cfb-structural-v5.2|total": 22,
+    "flat|cfb-structural-v5|moneyline": 96,
+    "flat|cfb-structural-v5|spread": 102,
+    "flat|cfb-structural-v5|total": 104,
+    "flat|cfb-structural-v6.2|moneyline": 76,
+    "flat|cfb-structural-v6.2|spread": 83,
+    "flat|cfb-structural-v6.2|total": 79,
+    "flat|cfb-structural-v7.1|moneyline": 16,
+    "flat|cfb-structural-v7.1|spread": 17,
+    "flat|cfb-structural-v7.1|total": 16,
+    "flat|cfb-structural-v7|moneyline": 16,
+    "flat|cfb-structural-v7|spread": 16,
+    "flat|cfb-structural-v7|total": 16,
+    "main|cfb-structural-v2|spread": 3,
+    "main|cfb-structural-v2|total": 4,
+    "main|cfb-structural-v3|moneyline": 10,
+    "main|cfb-structural-v3|spread": 22,
+    "main|cfb-structural-v3|total": 14,
+    "main|cfb-structural-v4|moneyline": 1,
+    "main|cfb-structural-v4|spread": 4,
+    "main|cfb-structural-v4|total": 1,
+    "main|cfb-structural-v5.2|moneyline": 5,
+    "main|cfb-structural-v5.2|spread": 6,
+    "main|cfb-structural-v5.2|total": 1,
+    "main|cfb-structural-v5|moneyline": 17,
+    "main|cfb-structural-v5|spread": 31,
+    "main|cfb-structural-v5|total": 31
+  }
+}
