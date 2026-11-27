@@ -1,0 +1,621 @@
+{
+  "edge_buckets": [
+    "below 0%",
+    "0-5%",
+    "5-8%",
+    "8-12%",
+    "12%+"
+  ],
+  "generated_at_et": "2026-11-27T03:24:09-05:00",
+  "held_data": {
+    "closing_archive": {
+      "ml_devig_by_season": {
+        "2008": 1314,
+        "2009": 1315,
+        "2010": 1311,
+        "2011": 1310,
+        "2012": 1074,
+        "2013": 1307,
+        "2014": 1318,
+        "2015": 1311,
+        "2016": 1316,
+        "2017": 1309,
+        "2018": 1312,
+        "2019": 1312,
+        "2020": 1143,
+        "2021": 1171,
+        "2022": 1323,
+        "2023": 664
+      },
+      "open_close_2025_26_rows": 1315,
+      "rows": 24440,
+      "with_ml_devig": 19810
+    },
+    "current_season_espn_pretip_capture": {
+      "dates": [
+        "2026-11-21",
+        "2026-11-22",
+        "2026-11-23",
+        "2026-11-24",
+        "2026-11-25"
+      ],
+      "files": 5,
+      "rows": 1719
+    },
+    "current_season_injury_reports": {
+      "dates": 7,
+      "first": "2026-11-21",
+      "last": "2026-11-27"
+    },
+    "current_season_market_quotes_db": {
+      "moneyline": {
+        "first": "2026-10-04T20:21:29.878977Z",
+        "last": "2026-11-26T02:50:14.320245Z",
+        "rows": 3941
+      },
+      "spread": {
+        "first": "2026-10-04T20:21:29.942159Z",
+        "last": "2026-11-26T02:50:46.531142Z",
+        "rows": 51398
+      },
+      "total": {
+        "first": "2026-10-04T20:21:29.908603Z",
+        "last": "2026-11-26T02:50:36.390026Z",
+        "rows": 48080
+      }
+    },
+    "current_season_polymarket_snapshots": {
+      "contracts": 12434,
+      "dates": 47,
+      "events": 315,
+      "first": "2026-10-04",
+      "last": "2026-11-27",
+      "pre_start_rows_by_market": {
+        "moneyline": 2850,
+        "spread": 50617,
+        "total": 47641
+      },
+      "rows": 107757
+    },
+    "espn_lines": {
+      "by_season": {
+        "2017": {
+          "close_ml_devig": 1265,
+          "close_spread": 1274,
+          "events": 1309,
+          "open_books": 0,
+          "tr_spread_movement": 1309,
+          "tr_total_movement": 1309
+        },
+        "2018": {
+          "close_ml_devig": 1312,
+          "close_spread": 1312,
+          "events": 1313,
+          "open_books": 0,
+          "tr_spread_movement": 1312,
+          "tr_total_movement": 1312
+        },
+        "2019": {
+          "close_ml_devig": 1312,
+          "close_spread": 1312,
+          "events": 1313,
+          "open_books": 0,
+          "tr_spread_movement": 1312,
+          "tr_total_movement": 1312
+        },
+        "2020": {
+          "close_ml_devig": 1143,
+          "close_spread": 1143,
+          "events": 1144,
+          "open_books": 0,
+          "tr_spread_movement": 1143,
+          "tr_total_movement": 1143
+        },
+        "2021": {
+          "close_ml_devig": 1171,
+          "close_spread": 1171,
+          "events": 1171,
+          "open_books": 0,
+          "tr_spread_movement": 1170,
+          "tr_total_movement": 1169
+        },
+        "2022": {
+          "close_ml_devig": 1323,
+          "close_spread": 1323,
+          "events": 1323,
+          "open_books": 0,
+          "tr_spread_movement": 1323,
+          "tr_total_movement": 1323
+        },
+        "2023": {
+          "close_ml_devig": 1320,
+          "close_spread": 1320,
+          "events": 1320,
+          "open_books": 0,
+          "tr_spread_movement": 1320,
+          "tr_total_movement": 1320
+        },
+        "2024": {
+          "close_ml_devig": 1319,
+          "close_spread": 1319,
+          "events": 1319,
+          "open_books": 1314,
+          "tr_spread_movement": 0,
+          "tr_total_movement": 0
+        },
+        "2025": {
+          "close_ml_devig": 1321,
+          "close_spread": 1320,
+          "events": 1321,
+          "open_books": 1320,
+          "tr_spread_movement": 0,
+          "tr_total_movement": 0
+        },
+        "2026": {
+          "close_ml_devig": 1322,
+          "close_spread": 1322,
+          "events": 1322,
+          "open_books": 1322,
+          "tr_spread_movement": 0,
+          "tr_total_movement": 0
+        },
+        "2027": {
+          "close_ml_devig": 226,
+          "close_spread": 226,
+          "events": 226,
+          "open_books": 226,
+          "tr_spread_movement": 0,
+          "tr_total_movement": 0
+        }
+      },
+      "rows": 13081
+    },
+    "harness_cache": {
+      "files": 15,
+      "first_history_n": 204,
+      "v9_dates": [
+        "2024-01-29",
+        "2026-02-22"
+      ],
+      "v9_rows": 2811
+    },
+    "injury_report_rows": {
+      "first": "2021-10.jsonl.gz",
+      "last": "2026-11.jsonl.gz",
+      "monthly_files": 52
+    },
+    "live_summary_captures": {
+      "by_season": {
+        "0": 44,
+        "2024": 751,
+        "2025": 1234,
+        "2026": 1235,
+        "2027": 226
+      },
+      "files": 3490
+    },
+    "paper_auto_buyer_ledger": {
+      "nba_rows": 2,
+      "rows": 18
+    },
+    "player_files": {
+      "features_rows": 11077,
+      "injury_index_rows": 1033
+    },
+    "polymarket_intl": {
+      "event_files": 151,
+      "history_files": 10864
+    },
+    "production_games": {
+      "rows": 3959
+    },
+    "research_boxscores": {
+      "boxscore_files": 10212,
+      "player_box_rows": 262939,
+      "plays_files": 10212,
+      "team_box_rows": 20424
+    },
+    "root_auto_buyer_ledger": {
+      "nba_rows": 0,
+      "rows": 25
+    },
+    "scoreboard_index": {
+      "regular_season_by_season": {
+        "2008": 1231,
+        "2009": 1231,
+        "2010": 1231,
+        "2011": 1231,
+        "2012": 991,
+        "2013": 1230,
+        "2014": 1231,
+        "2015": 1231,
+        "2016": 1231,
+        "2017": 1231,
+        "2018": 1232,
+        "2019": 1232,
+        "2020": 1061,
+        "2021": 1081,
+        "2022": 1231,
+        "2023": 1231,
+        "2024": 1232,
+        "2025": 1234,
+        "2026": 1235,
+        "2027": 226
+      },
+      "rows": 26461,
+      "seasons": [
+        2008,
+        2027
+      ]
+    }
+  },
+  "ledger": {
+    "all_models_rows": {
+      "nba-anchor-v10": 642,
+      "nba-elo-trend-lr-v4": 448,
+      "nba-elo-trend-lr-v5": 751,
+      "nba-moneyline-v7": 121,
+      "nba-moneyline-v9": 93,
+      "nba-spread-margin-v2": 57,
+      "nba-spread-margin-v3": 3,
+      "nba-spread-margin-v4": 15,
+      "nba-spread-margin-v5": 90,
+      "nba-spread-margin-v7": 74,
+      "nba-spread-margin-v9": 931,
+      "nba-total-margin-v2": 72,
+      "nba-total-margin-v3": 3,
+      "nba-total-margin-v4": 15,
+      "nba-total-margin-v5": 93,
+      "nba-total-margin-v7": 70,
+      "nba-total-margin-v9": 728,
+      "nba-total-margin-v9.2": 193
+    },
+    "blank_provenance_rows_by_model": {
+      "nba-elo-trend-lr-v4": 84,
+      "nba-elo-trend-lr-v5": 12,
+      "nba-moneyline-v7": 121,
+      "nba-moneyline-v9": 4
+    },
+    "ledger": "E:\\model-prediction-runtime\\ledgers\\ledgers.db",
+    "per_model": {
+      "nba-anchor-v10": {
+        "spread": {
+          "distinct_keys": 75,
+          "first_row_utc": "2026-11-21T19:21:29.156063Z",
+          "first_sighting_edge_buckets": {
+            "0-5%": 4,
+            "12%+": 0,
+            "5-8%": 1,
+            "8-12%": 0,
+            "below 0%": 70
+          },
+          "first_to_last_bucket_changes": 17,
+          "keys_without_qualifying_row": 0,
+          "provenance_rows": {
+            "archived_two_sided_bbo": 0,
+            "blank": 0,
+            "decision_time_executable_quote": 321,
+            "other": {}
+          },
+          "qualifying_first_sighting_keys": 75,
+          "raw_rows": 321,
+          "reprice_inflation_rows_per_key": 4.28,
+          "side_flips_first_vs_last": {
+            "event_markets": 45,
+            "flipped_event_markets": 16
+          },
+          "stored_vs_recovered_ask_cents": {
+            "causes": {
+              "recovered": 321
+            },
+            "max_abs": 0.08290000000000797,
+            "median_abs": 0.05159999999999609,
+            "median_signed": -0.019599999999997397,
+            "n_recovered": 321,
+            "p95_abs": 0.07690000000000197,
+            "share_unrecoverable": 0.0
+          }
+        },
+        "total": {
+          "distinct_keys": 75,
+          "first_row_utc": "2026-11-21T19:21:29.876829Z",
+          "first_sighting_edge_buckets": {
+            "0-5%": 6,
+            "12%+": 0,
+            "5-8%": 1,
+            "8-12%": 0,
+            "below 0%": 68
+          },
+          "first_to_last_bucket_changes": 16,
+          "keys_without_qualifying_row": 0,
+          "provenance_rows": {
+            "archived_two_sided_bbo": 0,
+            "blank": 0,
+            "decision_time_executable_quote": 321,
+            "other": {}
+          },
+          "qualifying_first_sighting_keys": 75,
+          "raw_rows": 321,
+          "reprice_inflation_rows_per_key": 4.28,
+          "side_flips_first_vs_last": {
+            "event_markets": 45,
+            "flipped_event_markets": 17
+          },
+          "stored_vs_recovered_ask_cents": {
+            "causes": {
+              "recovered": 321
+            },
+            "max_abs": 0.07690000000000197,
+            "median_abs": 0.019599999999997397,
+            "median_signed": -0.019599999999997397,
+            "n_recovered": 321,
+            "p95_abs": 0.07690000000000197,
+            "share_unrecoverable": 0.0
+          }
+        }
+      },
+      "nba-elo-trend-lr-v5": {
+        "moneyline": {
+          "distinct_keys": 107,
+          "first_row_utc": "2026-11-13T19:02:41.112315Z",
+          "first_sighting_edge_buckets": {
+            "0-5%": 31,
+            "12%+": 4,
+            "5-8%": 13,
+            "8-12%": 8,
+            "below 0%": 51
+          },
+          "first_to_last_bucket_changes": 29,
+          "keys_without_qualifying_row": 0,
+          "provenance_rows": {
+            "archived_two_sided_bbo": 0,
+            "blank": 12,
+            "decision_time_executable_quote": 739,
+            "other": {}
+          },
+          "qualifying_first_sighting_keys": 107,
+          "raw_rows": 751,
+          "reprice_inflation_rows_per_key": 7.02,
+          "side_flips_first_vs_last": {
+            "event_markets": 107,
+            "flipped_event_markets": 0
+          },
+          "stored_vs_recovered_ask_cents": {
+            "causes": {
+              "no_path_or_id": 12,
+              "recovered": 739
+            },
+            "max_abs": 0.08290000000000797,
+            "median_abs": 0.0164000000000053,
+            "median_signed": 0.0,
+            "n_recovered": 739,
+            "p95_abs": 0.08150000000000102,
+            "share_unrecoverable": 0.016
+          }
+        }
+      },
+      "nba-spread-margin-v9": {
+        "spread": {
+          "distinct_keys": 167,
+          "first_row_utc": "2026-11-08T11:08:24.238660Z",
+          "first_sighting_edge_buckets": {
+            "0-5%": 58,
+            "12%+": 41,
+            "5-8%": 20,
+            "8-12%": 27,
+            "below 0%": 21
+          },
+          "first_to_last_bucket_changes": 57,
+          "keys_without_qualifying_row": 0,
+          "provenance_rows": {
+            "archived_two_sided_bbo": 0,
+            "blank": 0,
+            "decision_time_executable_quote": 931,
+            "other": {}
+          },
+          "qualifying_first_sighting_keys": 167,
+          "raw_rows": 931,
+          "reprice_inflation_rows_per_key": 5.57,
+          "side_flips_first_vs_last": {
+            "event_markets": 140,
+            "flipped_event_markets": 21
+          },
+          "stored_vs_recovered_ask_cents": {
+            "causes": {
+              "recovered": 931
+            },
+            "max_abs": 0.08290000000000797,
+            "median_abs": 0.01960000000000295,
+            "median_signed": 0.0,
+            "n_recovered": 931,
+            "p95_abs": 0.07690000000000197,
+            "share_unrecoverable": 0.0
+          }
+        }
+      },
+      "nba-total-margin-v9": {
+        "total": {
+          "distinct_keys": 142,
+          "first_row_utc": "2026-11-08T11:08:24.210474Z",
+          "first_sighting_edge_buckets": {
+            "0-5%": 62,
+            "12%+": 4,
+            "5-8%": 15,
+            "8-12%": 19,
+            "below 0%": 42
+          },
+          "first_to_last_bucket_changes": 57,
+          "keys_without_qualifying_row": 0,
+          "provenance_rows": {
+            "archived_two_sided_bbo": 0,
+            "blank": 0,
+            "decision_time_executable_quote": 728,
+            "other": {}
+          },
+          "qualifying_first_sighting_keys": 142,
+          "raw_rows": 728,
+          "reprice_inflation_rows_per_key": 5.13,
+          "side_flips_first_vs_last": {
+            "event_markets": 117,
+            "flipped_event_markets": 20
+          },
+          "stored_vs_recovered_ask_cents": {
+            "causes": {
+              "recovered": 728
+            },
+            "max_abs": 0.08290000000000797,
+            "median_abs": 0.019599999999997397,
+            "median_signed": -0.019599999999997397,
+            "n_recovered": 728,
+            "p95_abs": 0.07690000000000197,
+            "share_unrecoverable": 0.0
+          }
+        }
+      },
+      "nba-total-margin-v9.2": {
+        "total": {
+          "distinct_keys": 36,
+          "first_row_utc": "2026-11-23T18:46:28.555765Z",
+          "first_sighting_edge_buckets": {
+            "0-5%": 20,
+            "12%+": 0,
+            "5-8%": 0,
+            "8-12%": 0,
+            "below 0%": 16
+          },
+          "first_to_last_bucket_changes": 9,
+          "keys_without_qualifying_row": 0,
+          "provenance_rows": {
+            "archived_two_sided_bbo": 0,
+            "blank": 0,
+            "decision_time_executable_quote": 193,
+            "other": {}
+          },
+          "qualifying_first_sighting_keys": 36,
+          "raw_rows": 193,
+          "reprice_inflation_rows_per_key": 5.36,
+          "side_flips_first_vs_last": {
+            "event_markets": 33,
+            "flipped_event_markets": 3
+          },
+          "stored_vs_recovered_ask_cents": {
+            "causes": {
+              "recovered": 193
+            },
+            "max_abs": 0.07690000000000197,
+            "median_abs": 0.019599999999997397,
+            "median_signed": -0.019599999999997397,
+            "n_recovered": 193,
+            "p95_abs": 0.07690000000000197,
+            "share_unrecoverable": 0.0
+          }
+        }
+      }
+    },
+    "rows_all_nba_models": 4399,
+    "status_counts_by_model": {
+      "nba-anchor-v10": {
+        "open": 22,
+        "settled": 70,
+        "superseded": 550
+      },
+      "nba-elo-trend-lr-v4": {
+        "settled": 94,
+        "superseded": 354
+      },
+      "nba-elo-trend-lr-v5": {
+        "open": 11,
+        "settled": 93,
+        "superseded": 647
+      },
+      "nba-moneyline-v7": {
+        "settled": 15,
+        "superseded": 106
+      },
+      "nba-moneyline-v9": {
+        "settled": 11,
+        "superseded": 82
+      },
+      "nba-spread-margin-v2": {
+        "settled": 21,
+        "superseded": 36
+      },
+      "nba-spread-margin-v3": {
+        "superseded": 3
+      },
+      "nba-spread-margin-v4": {
+        "settled": 8,
+        "superseded": 7
+      },
+      "nba-spread-margin-v5": {
+        "settled": 31,
+        "superseded": 59
+      },
+      "nba-spread-margin-v7": {
+        "settled": 25,
+        "superseded": 49
+      },
+      "nba-spread-margin-v9": {
+        "open": 11,
+        "settled": 130,
+        "superseded": 790
+      },
+      "nba-total-margin-v2": {
+        "settled": 22,
+        "superseded": 50
+      },
+      "nba-total-margin-v3": {
+        "superseded": 3
+      },
+      "nba-total-margin-v4": {
+        "settled": 8,
+        "superseded": 7
+      },
+      "nba-total-margin-v5": {
+        "settled": 33,
+        "superseded": 60
+      },
+      "nba-total-margin-v7": {
+        "settled": 24,
+        "superseded": 46
+      },
+      "nba-total-margin-v9": {
+        "settled": 107,
+        "superseded": 621
+      },
+      "nba-total-margin-v9.2": {
+        "open": 11,
+        "settled": 23,
+        "superseded": 159
+      }
+    },
+    "tier": "flat"
+  },
+  "outcome_fields_selected": [],
+  "qualifying_provenance": "decision_time_executable_quote with polymarket_us, timestamp_valid, not reconstructed; or archived_two_sided_bbo",
+  "rule": "operator hard rule 2026-11-27: outcome-free inventory replaces the 2026-27 first-sighting ROI",
+  "selected_columns": [
+    "pick_id",
+    "model_id",
+    "market_type",
+    "selection",
+    "line",
+    "edge",
+    "market_probability",
+    "model_probability",
+    "status",
+    "created_at_utc",
+    "event_id",
+    "event_start_utc",
+    "provenance",
+    "quote_source",
+    "quote_observed_at_utc",
+    "quote_timestamp_valid",
+    "quote_reconstructed",
+    "snapshot_path",
+    "snapshot_record_id",
+    "home_team",
+    "away_team"
+  ],
+  "task": "quick-261127-3kr T1"
+}

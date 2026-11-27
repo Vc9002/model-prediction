@@ -1,0 +1,251 @@
+{
+  "id": "nba-baseline-rule-1",
+  "task": "quick-261127-3kr T1",
+  "statement": "descriptive baseline, no verdict tests",
+  "current_season_ban": {
+    "source": "operator hard rule 2026-11-27",
+    "banned_season_year_min": 2027,
+    "outcome_date_cutoff_et": "2026-07-01",
+    "rule": "no outcome of any 2026-27 game reaches any fit, screen, holdout or outcome-based statistic; every outcome join goes through lab_common.join_outcomes, which calls assert_prior_season on every row and builds its score lookup only from season_year <= 2026 records dated before the cutoff; unparseable labels fail closed",
+    "replaces": "the brief's first-sighting fee-netted ROI on settled 2026-27 ledger rows (forbidden); replaced by the outcome-free ledger inventory plus this prior-season replay"
+  },
+  "cohort": {
+    "source": "data/research/nba_v10/games/scoreboard_index.jsonl",
+    "definition": "season_type regular-season, season_year 2018-2026 (2017-18 .. 2025-26), both team ids <= 30 (All-Star and non-NBA excluded), archive closing spread and total present; playoffs, play-in and every 2026-27 game excluded; 2016-17 is feature burn-in only",
+    "competition_types_included": [
+      "STD",
+      "CC"
+    ],
+    "expected_n": 10749,
+    "note": "planning count 10,752 includes 3 games whose archive row has no spread (2019-20: 1, 2021-22: 2)"
+  },
+  "split": {
+    "method": "validation.chronological_split semantics: complete ET dates of the cohort, floor(0.60 n) train, floor(0.20 n) validation, rest holdout",
+    "n_dates": 1445,
+    "train_start": "2017-10-17",
+    "validation_start": "2023-01-05",
+    "holdout_start": "2024-12-03",
+    "last_date": "2026-04-12",
+    "planning_estimate": {
+      "validation_start": "2023-01-11",
+      "holdout_start": "2024-12-03"
+    }
+  },
+  "lines": {
+    "source": "data/research/nba_v10/closing_lines/nba_closing_lines_2007_2026.jsonl (Kaggle CC0 / CC BY 4.0); no capture time: BENCHMARK ONLY",
+    "convention": "harness home_margin_line (+6.5 = home favoured by 6.5) = -archive home_spread; ESPN close_home_spread negated likewise; teamrankings movement line is AWAY-signed and equals the harness value",
+    "cache_mismatch_handling": "on the 2,811 cached-harness overlap rows, rows whose archive line differs from the cached line are SOURCE-MISMATCH (archive agrees with the ESPN book-median close); probability parity uses exact-line rows only; model mean parity uses all overlap rows",
+    "moneyline_close_precedence": [
+      "archive ml_devig_prob_home",
+      "ESPN selected.close_ml_devig_home (book median)",
+      "else not computable for that game"
+    ]
+  },
+  "parity": {
+    "purpose": "decide target_a_branch for Task 2 from model numbers only (no score field)",
+    "reference": "data/research/nba_v10/harness/v9.jsonl and v91_total_final.jsonl (production-root replays, 2,811 rows, 2024-01-29 .. 2026-02-22)",
+    "wiring_check": "a production-history replay of 3 cached dates must reproduce the cache before any depth comparison",
+    "compared_fields": [
+      "model_margin",
+      "model_total",
+      "line_margin",
+      "line_total",
+      "p_away_cover",
+      "p_over"
+    ],
+    "tolerances": {
+      "model_margin": {
+        "median_abs": 0.25,
+        "p95_abs": 1.0
+      },
+      "model_total": {
+        "median_abs": 0.5,
+        "p95_abs": 2.0
+      },
+      "p_away_cover": {
+        "median_abs": 0.01,
+        "p95_abs": 0.04
+      },
+      "p_over": {
+        "median_abs": 0.01,
+        "p95_abs": 0.04
+      }
+    },
+    "order": [
+      "deep: replay root with every season_year <= 2026 game (2007-08 on)",
+      "window: games with season_year in [target - 2, target], tried once only if deep fails"
+    ],
+    "selection": "the first variant that passes every tolerance decides target_a_branch = extended with that variant; if neither passes, target_a_branch = fallback and the deep rows are labelled parity-FAIL (target (a) is then limited to rows from 2024-01-29 on)",
+    "lr5": {
+      "reference": "production-root build_walk_forward_rows on the same overlap",
+      "tolerance_median_abs_dp": 0.01
+    },
+    "observed_before_any_outcome_join": {
+      "wiring_check": "PASS (3 dates, 21 games, every field within tolerance; v9.2 engine equals the manual shrink within 1e-6)",
+      "deep": {
+        "model_margin": {
+          "median": 0.0564,
+          "p95": 1.3139
+        },
+        "model_total": {
+          "median": 0.5531,
+          "p95": 2.4248
+        },
+        "p_away_cover": {
+          "median": 0.0015,
+          "p95": 0.0366
+        },
+        "p_over": {
+          "median": 0.0118,
+          "p95": 0.0511
+        },
+        "pass": false
+      },
+      "window": {
+        "model_margin": {
+          "median": 0.0466,
+          "p95": 1.3412
+        },
+        "model_total": {
+          "median": 0.1777,
+          "p95": 1.7142
+        },
+        "p_away_cover": {
+          "median": 0.0013,
+          "p95": 0.0371
+        },
+        "p_over": {
+          "median": 0.0038,
+          "p95": 0.0362
+        },
+        "pass": false
+      },
+      "target_a_branch": "fallback",
+      "lr5": {
+        "median_abs_dp": 0.0034,
+        "p95_abs_dp": 0.0368,
+        "n": 2811,
+        "pass": true,
+        "use": "lr-v5 deep-history rows serve the season windows; the prod-root view uses the production-root build"
+      }
+    }
+  },
+  "models": {
+    "v9_spread": {
+      "artifact": "config/models/nba-spread-margin-v9.json",
+      "engine": "nba_v10_engines v9",
+      "pred": "v9_model_margin",
+      "prob": "v9_p_away_cover (away covers iff home margin < line)"
+    },
+    "v92_total": {
+      "artifact": "config/models/nba-total-margin-v9.2.json",
+      "engine": "nba_v10_engines v91_total_final",
+      "pred": "v91t_model_total",
+      "prob": "v92_p_over = sigmoid(0.105 * logit(v9.1 P(over)))"
+    },
+    "lr5_moneyline": {
+      "artifact": "config/models/nba-elo-trend-lr-v5.json",
+      "construction": "validation.build_walk_forward_rows(minimum_history_games=200, end_date=2026-07-01)",
+      "prob": "lr5_p_home"
+    },
+    "anchor_v10_proxy": {
+      "definition": "side = book-median devig lean at the close where per-book prices exist; otherwise NOT-COMPUTABLE for that season",
+      "status": "NOT-COMPUTABLE for every season: the held ESPN archive stores per-book spread and total LINES but no spread or total prices, so no close devig lean exists for those markets. With lambda 0 the anchored probability at the anchor line is exactly 50% and the artifact takes its side from the raw model direction, so at the close its record is identical to the v9 / v9.2 side record at edge >= 0 (reported there, not as a separate model)."
+    }
+  },
+  "metrics": {
+    "point": [
+      "n",
+      "MAE",
+      "RMSE",
+      "bias (actual - pred)",
+      "MAE delta model minus close",
+      "corr(model - line, actual - line)",
+      "through-origin lambda of (actual - line) on (model - line)"
+    ],
+    "probability": [
+      "cover / over Brier and log loss at the close, pushes excluded",
+      "moneyline Brier and log loss vs close-devig Brier on identical rows"
+    ],
+    "pushes": "a spread or total landing exactly on the line is excluded from Brier, log loss, hit rate and ROI",
+    "windows": [
+      "each season 2017-18 .. 2025-26",
+      "train",
+      "validation",
+      "holdout",
+      "all"
+    ],
+    "season_label": "the scoreboard season_year attached by join_outcomes"
+  },
+  "roi": {
+    "side": "spread / total: the side with model probability >= 50%; moneyline: home when lr5_p_home >= close devig home, else away",
+    "edge": "model probability of the side minus the pinned fee-netted taker cost (moneyline: minus the side's close devig + 0.5 cents + taker fee)",
+    "edge_thresholds": [
+      0.0,
+      0.02,
+      0.05
+    ],
+    "stake": "flat, $1-payout contracts; ROI = mean per-bet return on cost",
+    "ml_half_spread": 0.005,
+    "ml_maker_reference": "side close devig - 0.5 cents, zero fee",
+    "label": "PROXY: the close has no capture time; never an execution claim"
+  },
+  "price_pin": {
+    "taker_ask": 0.505,
+    "taker_fee_per_share": 0.017498,
+    "taker_cost": 0.522498,
+    "taker_fee_source": "portfolio/auto_buyer_ledger.py::taker_fee_per_share (0.07 * p * (1-p))",
+    "maker_cost": 0.495,
+    "maker_label": "UNVERIFIED-MAKER-PREMISE",
+    "sensitivity_coefficient": 0.06,
+    "sensitivity_cost": 0.519999
+  },
+  "bootstrap": {
+    "draws": 4000,
+    "seed": 17,
+    "cluster": "ET date",
+    "interval": "percentile 95%"
+  },
+  "g1_reproduction_gate": {
+    "rows": "cached production-root harness v9 rows (scores never read from the cache; joined through join_outcomes)",
+    "start": "2025-11-03",
+    "end": "2026-02-22",
+    "expected_n": 762,
+    "targets": {
+      "close_rmse_spread": 13.967,
+      "close_rmse_total": 18.183,
+      "v9_rmse_spread": 14.591
+    },
+    "tolerance": 0.01,
+    "scorer": "model_prediction.nba_replay_harness.score_market",
+    "on_miss": "join or sign error: stop, publish no baseline",
+    "target_sources": {
+      "close_rmse_spread": "outputs/nba/v10_harness/G1.md (v9 spread row, 762 validation games)",
+      "close_rmse_total": "outputs/nba/v10_harness/G1.md (v9 total row)",
+      "v9_rmse_spread": "outputs/nba/v10_harness/V91_ABLATION.md (v9 val 762 row, spread RMSE 14.591)"
+    }
+  },
+  "in_sample_windows": {
+    "lr-v5 fit": [
+      "2024-01-08",
+      "2025-06-22"
+    ],
+    "v9.2 shrink fit": [
+      "2025-11-03",
+      "2026-02-22"
+    ]
+  },
+  "in_sample_notes": "v9 hand-set constants (HCA 1.75, b2b) come from undocumented history; every season is potentially in-sample for them",
+  "prior_reads": "the 2025-11-03 .. 2026-02-22 harness validation window and the 2026-02-23+ registry holdout were read by earlier NBA work; this baseline is descriptive and claims nothing",
+  "fallback_view": {
+    "table": "data/research/nba_lab_261127/base/served_prod_rows.parquet",
+    "rows": "cached production-root harness rows 2024-01-29 .. 2026-02-22 (model fields only, their own lines) plus one production-root replay of cohort games 2026-02-23 .. 2026-04-12; lr-v5 from a production-root build_walk_forward_rows",
+    "baseline_windows": [
+      "prod-root all (2024-01-29 on)",
+      "prod-root validation part",
+      "prod-root holdout part"
+    ],
+    "cohort_filter": "in_cohort true (regular season, cohort definition above)",
+    "deep_rows_label": "parity-FAIL: the 2017-18 .. 2025-26 season windows come from the deep-history replay and are reported as the current implementation run on deep history, not as production numbers"
+  }
+}
