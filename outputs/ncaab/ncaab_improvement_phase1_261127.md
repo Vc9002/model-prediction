@@ -87,8 +87,9 @@ Bootstrap p-values come in steps of 1/4001 (4000 resamples); three tests sit at 
 | 13-15 | B | b:total: 3 empty slots | 1 (by convention) | 1.000 | not scored |
 | 16-21 | A | spread, total, moneyline at t=0c and t=2c | 1.000 each | 1.000 | NO-GO |
 
-Result: J1 spread, V10 spread and V10 total survive Holm at m = 21 (adjusted p 0.0052). Every Stream A test and every
-target (b) test sits at an adjusted p of 1.000.
+Result: four tests sit below 0.05 at m = 21. J1 spread, V10 spread and V10 total (adjusted p 0.0052) are pinned
+passes. J2 spread (0.0315) is not upgraded, see note 1. N3 total is a pinned pass at an adjusted 0.1147, see note 2.
+Every Stream A test and every target (b) test sits at an adjusted p of 1.000.
 
 Two disagreements with the pinned verdicts are stated, not resolved. The pinned verdicts govern:
 
@@ -120,7 +121,7 @@ market. Our own forecasts did get modestly better in two narrow ways, both provi
 
 - **V10 (spread and total) is a recalibration, not an edge.** It is a beta calibration of the served cover and over
   probabilities; the mean (the served margin or total) is unchanged. It improves cover Brier by 0.0071 and over
-  Brier by 0.0072 on the holdout, on a Brier scale near 0.25. That says the served cover and over probabilities are
+  Brier by 0.0072 on the holdout (the cards pin the deltas, not the baseline Brier level). That says the served cover and over probabilities are
   overconfident relative to the close. It is not a better margin and not a reason to bet more.
   - Caveat: v7 is in-sample for its 2023-24 fit seasons, and those include 2023 train rows, so part of the beta map
     was fit on in-sample served probabilities.
@@ -220,9 +221,11 @@ From `scripts/ncaab_research/feature_lab_261127/SOURCE_REGISTER.md` (library: 39
 
 **ESPN terms.** The Disney Terms of Use, clause (x), prohibit automated extraction ("robot, spider, script ... data
 mining or web scraping"). That ESPN's API falls under these terms is UNVERIFIED. Any new bulk ESPN backfill
-(play-by-play, the BPI predictor) therefore needs an operator decision before it is built. This includes the ESPN BPI
-predictor pre-tip, which is the strongest untested external source: one probe showed it last modified before tip, and
-it would be a ready-made independent forecast.
+(play-by-play, the BPI predictor) therefore needs an operator decision before it is built. That includes the ESPN BPI
+predictor pre-tip, which the orchestrator's dispatch names as the most promising untested source: one probe showed it
+last modified before tip, and it would be a ready-made independent forecast. The source register itself calls the
+cbbdata Torvik T-Rank archive "the strongest external-rating candidate"; it needs an operator-registered cbbdata
+account (cost UNVERIFIED).
 
 Era caveats from the card: 2019-2022 lines include projection providers; arenas are today's applied to the past; 7-9%
 of 2019-2023 player lists miss a player (N6/N13 use complete sides only, while N7, N8, V9 and N12 come from the same
@@ -247,8 +250,9 @@ forward check, after 2027-04-15 or on an explicit operator go-ahead.
   the edges the buyer sees. That is consistent with our first-sighting keys' negative CLV, but this phase does not
   test it.
 
-**Precondition (UNVERIFIED, must be settled first).** Live calibrator files exist:
-`data/calibration/models/ncaab-spread-v7.spread_calibrator.json` and `ncaab-total-v6.total_calibrator.json`. The
+**Precondition (UNVERIFIED, must be settled first).** Repo copies of calibrator files exist:
+`data/calibration/models/ncaab-spread-v7.spread_calibrator.json` and `ncaab-total-v6.total_calibrator.json` (a
+directory listing only; which copy serving reads, repo or runtime root, was not checked). The
 lab's "served" probability is the t8 or normal CDF of the exported served mean and scale. No card establishes whether
 live serving already shrinks those probabilities after that point. If it does, a V10 shadow log may add nothing, and
 the comparison has to be against the post-calibrator probability instead.
@@ -268,11 +272,9 @@ sealed forward check"`.
 ## Seal conflicts for the operator
 
 1. **Every pass is PROVISIONAL.** The holdout (2025-02-09 onward, inside 2024-25 and 2025-26) overlaps windows that
-   earlier grids read:
-   - protocol 261120's development window 2023-2026;
-   - 1m8's validation season 2025;
-   - 1m8's unscored 2026 holdout season.
-   It is "unscored for this rule, not unread". Confirmation needs the sealed 2026-27 forward check, not before
+   earlier grids read: protocol 261120's development window 2023-2026 and 1m8's validation season 2025. It is
+   "unscored for this rule, not unread". It also covers 1m8's 2026 holdout season, which 1m8 never scored; this
+   phase's holdout read is what spends it (this follows from the plan's window dates, not from a card). Confirmation needs the sealed 2026-27 forward check, not before
    2027-04-15 without an explicit operator go-ahead.
 2. **The 261120 confirmation window is spent.** 2019, 2020 and 2022 were protocol 261120 addendum v2's once-only
    confirmation seasons. They were used here as TRAINING rows, which spends that window for any future confirmation
@@ -281,11 +283,12 @@ sealed forward check"`.
    the holdout result under sha `58833750...` counts. It was read once, after the amendment, with no holdout outcome
    loaded under the superseded sha.
 4. **No 2026-27 outcome was joined or scored** (`OUTCOME_JOIN_2027 = no`; `rows_2027_reaching_outcome_join: 0` in
-   every Stream B JSON). Two disclosures from the Task 3 executor's report to the orchestrator; neither is in the
-   cards:
+   every Stream B JSON). Two Task 3 disclosures:
    - scratch probes touched 2026-27 outcome fields of one played game (the ESPN `moneylineWinner` / `spreadWinner`
-     flags were printed);
-   - the maker-fee check parsed whole auto-buyer rows before keeping only the fee and fill fields.
+     flags were printed). This rests only on the Task 3 executor's report to the orchestrator; no committed card
+     records it.
+   - the maker-fee check parsed whole auto-buyer rows before keeping only the fee and fill fields (recorded in
+     `pm_gap_card.md`, Seal note).
    Nothing outcome-bearing was stored or scored. Separately, Task 3 fetched outcome-free 2026-27 ESPN lines
    (2026-11-02 to 11-26) into new files, and Task 1 read 2026-27 Polymarket prices for the price assumption.
 5. **The 2026-27 first-sighting step was not run.** The step-0 baseline above stands as the last graded read.

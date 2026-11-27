@@ -25,14 +25,17 @@ key-files:
 decisions:
   - "Stream B ran under amended rule A1 (sha 58833750...; target (a) baseline = served + train mean residual); post-hoc for train/validation, clean for the single holdout read"
   - "Verdicts: a:spread and a:total IMPROVES-MODEL-PROVISIONAL (V10 calibration; J1 small spread margin gain); a:moneyline NO-IMPROVEMENT; all target (b) and all Stream A NO-GO"
-  - "Holm m=21 over pinned primary p: J1 spread, V10 spread, V10 total survive (0.0052); J2 spread 0.0315 disagrees with its pinned 'no' (prior-K charge governs); N3 pinned PASS via over Brier only"
+  - "Holm m=21 over pinned primary p: four below 0.05; J1 spread, V10 spread, V10 total (0.0052) are pinned passes; J2 spread 0.0315 keeps its pinned 'no' (prior-K charge governs); N3 is a pinned PASS via over Brier only, Holm 0.115 on its primary p"
   - "Next step: shadow-only forward log of V10 beside served probabilities, after a read-only check that the live v7 spread / v6 total calibrators do not already apply an equivalent shrink"
 metrics:
   duration: "about 20 min (Task 4)"
   completed: 2026-11-27
 actuals:
-  tasks: 1
-  commits: 1
+  tasks: 4
+  commits: 16   # counted from `git log --grep quick-261127-2zu` (plan, T1-T4 incl. notes and the T4 fix-up); rev-list is unusable because other sessions' commits interleave on this branch
+  tokens: not measured  # no chars/4 count taken over the realized diff
+plan_head_before: not recorded  # no gsd-plan-head-before-*2zu* ledger exists in the git dir
+plan_head_after: see the T4 fix-up commit (a SUMMARY cannot carry its own hash)
 ---
 
 # Quick 261127-2zu Plan 1: NCAAB model improvement phase 1 Summary
@@ -49,9 +52,12 @@ recommended.
 | 1 (B library + pin) | 6e280bb0, a588382c, a1be8c98 (+ notes 82b267ed, 6b950e59) | inventory, source register, outcome-free library, pinned rule, pre-outcome amendment |
 | 2 (B evaluation) | fdcdbeb4, 5b4c2758 (LEAK_SUSPECT stop), 83ae2e69 (amendment A1), 14c645d2, 5f7bd9b1 | evaluator, plumbing, screen, one-shot holdout, card |
 | 3 (A price gap) | a5258d62, 5aa02aaa, 2a4ea58a | pinned gap rule, ESPN 2026-27 line extension (outcome-free), card |
-| 4 (synthesis) | this commit (`docs(ncaab-research): phase 1 synthesis and verdict (quick-261127-2zu T4)`) | synthesis + this SUMMARY |
+| 4 (synthesis) | 22eebb10 (`docs(ncaab-research): phase 1 synthesis and verdict (quick-261127-2zu T4)`), plus one fix-up commit | synthesis + this SUMMARY |
 
-Task 4 commits exactly two files: `outputs/ncaab/ncaab_improvement_phase1_261127.md` and this SUMMARY.
+Each Task 4 commit holds exactly two files: `outputs/ncaab/ncaab_improvement_phase1_261127.md` and this SUMMARY.
+The fix-up corrects wording in the synthesis: the Holm result now counts four tests below 0.05; the disclosure
+sourcing; the 1m8 holdout wording; the Brier-scale claim was dropped; the BPI-vs-Torvik attribution; and "repo copies"
+of the calibrators.
 
 ## Verdicts (from the synthesis)
 
@@ -82,8 +88,9 @@ ok
 - The plan's reference close-line RMSE 11.13 is from a different window and was not used. The holdout close-line
   RMSE 11.162 is my square root of the pinned b:spread `mse_baseline` 124.59 (labelled in the document).
 - Execution and coherence have no verdict tests; the dispatch's verdict labels are applied to them as a stated mapping.
-- The Task 3 scratch-probe disclosure (2026-27 ESPN winner flags of one played game printed; auto-buyer rows parsed
-  before field filtering) comes from the Task 3 executor's report via the dispatch, not from a committed card.
+- The Task 3 scratch-probe disclosure (2026-27 ESPN winner flags of one played game printed) comes only from the
+  Task 3 executor's report via the dispatch, not from a committed card. The auto-buyer row parsing is recorded in
+  `pm_gap_card.md`'s Seal note.
 
 ## Auth gates
 
@@ -99,6 +106,9 @@ None.
   shrink cover/over probabilities the way V10 does (precondition of the next step; not investigated).
 - Applicability of the Polymarket "70% API taker rebate through Dec 31" banner to our orders.
 - Whether ESPN's APIs are governed by the Disney Terms of Use clause (x).
+- Which calibrator copy serving reads (repo `data/calibration/models/` was listed, the runtime root was not).
+- Whether the J1 RMSE rows and the b:spread close-line MSE rows are the identical set (same n, 7,407).
+- The scratch-probe disclosure, which has no committed source.
 
 ## Self-Check
 
