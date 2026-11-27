@@ -15,12 +15,22 @@ import numpy as np
 import pytest
 
 LAB = Path(__file__).resolve().parents[2] / "scripts" / "nba_research" / "lab_261127"
+# The NCAAB lab also ships a bare ``lab_common`` module. Import ours with the others' entries set aside,
+# then restore them, so one pytest process can collect both labs without binding the wrong module.
+_LAB_MODULES = ("lab_common", "baseline", "build_base", "inventory")
+_saved = {name: sys.modules.pop(name) for name in _LAB_MODULES if name in sys.modules}
 sys.path.insert(0, str(LAB))
-
-import baseline
-import build_base
-import inventory
-import lab_common as lc
+try:
+    import baseline
+    import build_base
+    import inventory
+    import lab_common as lc
+finally:
+    sys.path.remove(str(LAB))
+    for _name in _LAB_MODULES:
+        sys.modules.pop(_name, None)
+    sys.modules.update(_saved)
+assert Path(lc.__file__).resolve().parent == LAB
 
 SIGNED_PRICE = re.compile(r"(?<![\w.])[+-]\d{3}(?![\d.%])")
 
