@@ -81,13 +81,23 @@ def raw2026_files() -> dict[str, Path]:
 
 
 def inv_outcomes_2026(events: Iterable[str], *, opt_in: str | None) -> dict[str, dict[str, float]]:
-    """2026 target-game finals (margin, total) for the one logged read: the forward module's local finals file."""
+    """2026 target-game finals (margin, total) for the one logged read. W2 cohort games (the v7.1 2026 walk
+    cohort) come from the sha-pinned v5 replay rows, the source every earlier 2026 forward read used (the local
+    finals file lacks a completed row for about a third of them); every other event (W3) from the local finals file."""
     require_opt_in(opt_in)
     import forward_core as fc
 
     want = {str(e) for e in events}
+    cohort = want & set(fc.forward_meta())
+    out: dict[str, dict[str, float]] = {}
+    if cohort:
+        o, _ = fc.forward_outcomes(sorted(cohort), opt_in=fc.OPT_IN_TOKEN)
+        out.update(o)
     scores, _ = fc.forward_scores(opt_in=fc.OPT_IN_TOKEN)
-    return {e: v for e, v in scores.items() if e in want}
+    for e in want - set(out):
+        if e in scores:
+            out[e] = scores[e]
+    return out
 
 
 def drop_outcomes(r: Mapping[str, Any]) -> dict[str, Any]:

@@ -725,10 +725,19 @@ def cmd_run(args: argparse.Namespace) -> int:
     models = frozen_models()
     fr = forward_frame()
     pnl_context()  # ledger, served probabilities and pmfs before the claim
-    w2_ids = [e for e, ok in zip(fr.event_id, _d().usable(fr) & (fr.window == "W2"), strict=True) if ok]
-    pres = final_presence(w2_ids)
-    if pres["missing"]:
-        raise SystemExit(f"{len(pres['missing'])} usable W2 events have no local final; read not claimed")
+    import forward_core as fc
+
+    w2_all = set(fr.event_id[fr.window == "W2"])
+    v5_has = {  # outcome-free presence: the pinned v5 replay row carries a margin field (value not used here)
+        str(r["event_id"])
+        for r in ic.jsonl(fc.V5_REPLAY)
+        if str(r["event_id"]) in w2_all and r.get("margin") is not None
+    }
+    if w2_all - v5_has:
+        raise SystemExit(f"{len(w2_all - v5_has)} W2 events have no pinned outcome row; read not claimed")
+    w3_ids = [e for e, ok in zip(fr.event_id, _d().usable(fr) & (fr.window == "W3"), strict=True) if ok]
+    if final_presence(w3_ids)["missing"]:
+        raise SystemExit("usable W3 events without a local final; read not claimed")
     entry = claim_read(sha)
     scores = ic.inv_outcomes_2026(fr.event_id.tolist(), opt_in=args.opt_in)
     res = pipeline(fr, models, scores, rule["confirmation_family"]["members"], synthetic=False)
