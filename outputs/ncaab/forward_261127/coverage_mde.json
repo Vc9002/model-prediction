@@ -1,0 +1,84 @@
+{
+ "alpha_one_sided_bonferroni": 0.01,
+ "forward_rows_sha256": "5878d1d5bee3e1f22f66a31ea3f69a89e766c350abd42a02fda755572388da88",
+ "k_family": 5,
+ "members": {
+  "B:a:total:V10": {
+   "date_range": [
+    "2026-11-10",
+    "2026-11-26"
+   ],
+   "effect_bar": 0.007169423099260379,
+   "insufficient_n_pre_join": false,
+   "mde": 0.002165766784264389,
+   "n_events": 203,
+   "n_game_dates": 12,
+   "n_rows_pre_join": 205,
+   "paired_sd_proxy": 0.009073741066637608,
+   "sd_source": "outcome-free proxy: sqrt(mean((pA - pB_hist)^2 * 4 p (1 - p))) on forward rows"
+  },
+  "a:spread:J1": {
+   "date_range": null,
+   "insufficient_n_pre_join": true,
+   "mde": null,
+   "n_events": 0,
+   "n_game_dates": 0,
+   "n_rows_pre_join": 0,
+   "no_call": "NO_CALL_J1_DATA_GAP",
+   "phase1_effect": 0.06605052670570413,
+   "reason": "J1's design includes N7/N8 (2026-27 PIT player features: none built) and N13/N15 (CBBD 2027 roster / AP poll: not cached; fetching is new scraping). Whole groups would be imputed, which is not the fitted model; fail closed."
+  },
+  "a:spread:V10": {
+   "date_range": [
+    "2026-11-22",
+    "2026-11-26"
+   ],
+   "effect_bar": 0.007089362270054359,
+   "holdout_row_sd": 0.08211782947367334,
+   "insufficient_n_pre_join": true,
+   "mde": 0.01719098092369974,
+   "n_events": 204,
+   "n_game_dates": 5,
+   "n_needed_for_mde_eq_effect": 1347,
+   "n_rows_pre_join": 229,
+   "phase1_effect": 0.007089362270054359,
+   "primary_metric": "cover_brier"
+  },
+  "a:total:N3": {
+   "date_range": [
+    "2026-11-10",
+    "2026-11-26"
+   ],
+   "effect_bar": 0.0009251825047822074,
+   "holdout_row_sd": 0.02288446953376766,
+   "insufficient_n_pre_join": true,
+   "mde": 0.005075825743582826,
+   "n_events": 202,
+   "n_game_dates": 12,
+   "n_needed_for_mde_eq_effect": 6141,
+   "n_rows_pre_join": 204,
+   "phase1_effect": 0.0009251825047822074,
+   "primary_metric": "over_brier"
+  },
+  "a:total:V10": {
+   "date_range": [
+    "2026-11-10",
+    "2026-11-26"
+   ],
+   "effect_bar": 0.007169423099260379,
+   "holdout_row_sd": 0.08877223044682983,
+   "insufficient_n_pre_join": true,
+   "mde": 0.01964179342839005,
+   "n_events": 203,
+   "n_game_dates": 12,
+   "n_needed_for_mde_eq_effect": 1539,
+   "n_rows_pre_join": 205,
+   "phase1_effect": 0.007169423099260379,
+   "primary_metric": "over_brier"
+  }
+ },
+ "n3_rows_sha256": "022a92706080ef27c5c2c302f6fbe76706eb92012a3dcd3025953ba2a04dd8b2",
+ "n_min_dates": 10,
+ "outcome_free": true,
+ "power": 0.8
+}
