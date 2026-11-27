@@ -1,0 +1,74 @@
+{
+ "addendum3_sha256": "ced2a964b387345f18e1a83e83e86abd5aa788650398f35a26f9d270ed6d9271",
+ "dates": {
+  "v9 spread": [
+   "2026-11-08",
+   "2026-11-25"
+  ]
+ },
+ "family_n_games": {
+  "anchor_cover_brier": 34,
+  "bias_total_mae": 129,
+  "line_margin_mae": 129,
+  "v10_cover_brier": 129
+ },
+ "games": {
+  "anchor spread": 34,
+  "anchor total": 34,
+  "lr-v5 moneyline": 96,
+  "served total": 129,
+  "served total by model": {
+   "nba-total-margin-v9": 107,
+   "nba-total-margin-v9.2": 22
+  },
+  "v9 spread": 129,
+  "v9 spread games with an executable-quote earliest row": 129
+ },
+ "generated_utc": "2026-11-27T21:40:49.328011+00:00",
+ "insufficient_n_pre_read": {
+  "anchor_cover_brier": true,
+  "bias_total_mae": true,
+  "line_margin_mae": true,
+  "v10_cover_brier": true
+ },
+ "label": "OUTCOME-FREE: n, MDE and fabricated-null plumbing before the addendum-3 accuracy read",
+ "mde": {
+  "anchor_cover_brier": 0.05470225421015347,
+  "bias_total_mae": 0.6452739367524075,
+  "line_margin_mae": 1.182450584728299,
+  "v10_cover_brier": 0.03374405795963278
+ },
+ "mde_method": "median over 50 fabricated null scoreboards of the date-clustered bootstrap SE (500 draws) of the paired difference, x (z(1 - 0.05/(2K)) + z(0.80)), K = 4",
+ "parse_causes": {
+  "nba-anchor-v10|spread": {
+   "ok": 34
+  },
+  "nba-anchor-v10|total": {
+   "ok": 34
+  },
+  "nba-elo-trend-lr-v5|moneyline": {
+   "ok": 96
+  },
+  "nba-spread-margin-v9|spread": {
+   "ok": 129
+  },
+  "nba-total-margin-v9.2|total": {
+   "ok": 22
+  },
+  "nba-total-margin-v9|total": {
+   "ok": 117
+  }
+ },
+ "plumbing_k_bound_excludes_0": {
+  "anchor_cover_brier": "7/50",
+  "bias_total_mae": "1/50",
+  "line_margin_mae": "7/50",
+  "v10_cover_brier": "6/50"
+ },
+ "reference_effect": {
+  "anchor_cover_brier": 0.0155,
+  "bias_total_mae": 0.10993756270167805,
+  "line_margin_mae": 0.5,
+  "v10_cover_brier": 0.0155
+ }
+}
