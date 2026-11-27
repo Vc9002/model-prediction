@@ -1,6 +1,22 @@
 {
+ "amendments": [
+  {
+   "change": "target (a) baseline = served + train-window mean residual on the candidate's own eligible train rows, for the spread, total and moneyline cells (baselines.a, holdout.a_pass, no_go[1], screen.metrics_a). V10 calibrators keep the raw served probability as their input (candidate definition unchanged); only the scored baseline is shifted. a:moneyline:V10 uses its own moneyline-eligible train rows; the a:moneyline @spread-fit re-scores use the spread candidate's constant",
+   "date": "2026-11-27",
+   "diagnosis": "baseline-intercept asymmetry on the total cell, not feature leakage: the ridge carries an intercept (train mean residual) while the target (a) baseline was the raw served number; the within-date shuffle keeps the residual mean. Train mean residual of served totals -1.79 points; intercept-only reference improves validation MAE by 0.101 [0.060, 0.144] (seed 1, shuffled); 0 of 23 ridge candidates beat it with a plain 95% LB above 0",
+   "holdout_status": "clean for the locked holdout: no holdout outcome was loaded and no read_log.jsonl line exists under the superseded sha, so the no_go clause 'a pass on a re-read after any rule edit' is not triggered; the holdout read under this sha is the first and only one",
+   "id": "A1-target-a-baseline-intercept",
+   "operator_decision": "option 1 (delegated to the orchestrator while the operator was asleep)",
+   "pin_note": "hand edit of the pinned JSON; build_library.py pin does NOT reproduce it and must not be rerun (re-pinning after an outcome read is itself forbidden)",
+   "post_hoc": "POST-HOC with respect to the train and validation windows: their outcomes were joined under the superseded sha and this amendment was motivated by what that run showed",
+   "supersedes_rule_commit": "a1be8c98",
+   "supersedes_rule_sha256": "f03973e4968c3c291bb83f7e593ceb0303f1919d3d90602c53d559aa0d1d0faf",
+   "trigger": "shuffled-outcome plumbing under the superseded sha stopped at LEAK_SUSPECT (commit fdcdbeb4): share of candidates with plain 95% LB > 0 per seed 24.7 / 21.6 / 24.7 / 26.8 / 24.7%; a:total 21-22 of 24 in every seed, every other cell 12 of 365 candidate-seeds",
+   "unchanged": "K (screen 97, K_h 15), every prior-read charge, candidates, grids, estimators, split, cohort, target (b), betting, price, shortlist and stop rules"
+  }
+ ],
  "baselines": {
-  "a": "served numbers (v7 spread, v6 total via v7_served_export mu_total, v7m moneyline); 2019/2020/2022 spread from confirmation_v5_preds mu_v7",
+  "a": "AMENDED 2026-11-27: served number + the train-window mean residual (actual minus served) on the candidate's own eligible train rows, i.e. the same train-only intercept the candidate's fit carries. Served numbers: v7 spread, v6 total via v7_served_export mu_total, v7m moneyline; 2019/2020/2022 spread from confirmation_v5_preds mu_v7. The baseline mean, cover / over probability and moneyline probability are all taken at that shifted mean (served scale and dist); outcome labels stay the actual results. Deltas against the raw served number are descriptive only",
   "b": "line-only: closing line plus the train-window mean residual"
  },
  "betting": {
@@ -1633,7 +1649,7 @@
   }
  },
  "holdout": {
-  "a_pass": "IMPROVES-MODEL iff the K-adjusted lower bound of the MAE improvement OR the cover-Brier improvement (moneyline cell: moneyline Brier) vs the served number is > 0",
+  "a_pass": "IMPROVES-MODEL iff the K-adjusted lower bound of the MAE improvement OR the cover-Brier improvement (moneyline cell: moneyline Brier) vs the bias-corrected served baseline (served + train-window mean residual (baselines.a)) is > 0",
   "alpha_one_sided": "0.05 / 15 (fixed denominator even if fewer are shortlisted); ALREADY-TESTED candidates use 0.05 / (15 + prior K of their market), and so do the joint models J1/J2 (their columns include ALREADY-TESTED groups: joint.prior_k_by_market)",
   "any_go_is_provisional": "confirmation needs the sealed 2026-27 forward check (not before 2027-04-15 without an operator go-ahead)",
   "b_pass": "GO-PROVISIONAL iff the K-adjusted lower bounds of BOTH the fee-netted ROI at the pinned taker price AND the MSE delta vs line-only are > 0",
@@ -1695,7 +1711,7 @@
  },
  "no_go": [
   "Target (b) is NO-GO unless a shortlisted candidate's holdout K_h-adjusted (alpha 0.05/15) lower bound is above 0 for BOTH the fee-netted ROI at the pinned taker price AND the MSE delta vs line-only.",
-  "Target (a) is NO-IMPROVEMENT unless the holdout K_h-adjusted lower bound of the MAE or cover-Brier improvement vs the served number is above 0.",
+  "Target (a) is NO-IMPROVEMENT unless the holdout K_h-adjusted lower bound of the MAE or cover-Brier improvement vs the bias-corrected served baseline (served + train-window mean residual (baselines.a)) is above 0.",
   "Never a pass: a positive point estimate; a validation-only pass; a subgroup-only pass; a pass on a re-read after any rule edit; an ALREADY-TESTED group passing without its prior K charged; any result built on a feature whose coverage rule was changed after outcomes were seen.",
   "Any first-sighting ROI on 2026-27 rows: not run: operator rule, no tests on settled 2026-27 games."
  ],
@@ -1754,7 +1770,7 @@
  "screen": {
   "ci": "day-clustered bootstrap 95%, 4000 resamples, seed 17",
   "holm": "Holm-adjusted p over all screen tests (reported; no verdict from the screen)",
-  "metrics_a": "MAE, RMSE of margin/total; cover Brier and log loss at the closing line (served scale and dist shifted by the adjustment); moneyline Brier and log loss for spread-market candidates and V10",
+  "metrics_a": "MAE, RMSE of margin/total; cover Brier and log loss at the closing line (served scale and dist shifted by the adjustment); moneyline Brier and log loss for spread-market candidates and V10; every delta vs the bias-corrected served baseline (baselines.a): baseline mean = served + train-window mean residual, candidate mean = served + its adjustment; deltas vs the raw served number descriptive only",
   "metrics_b": "MSE delta and OLS slope of (actual - line) on the prediction; cover Brier; side record at the chosen threshold (pushes excluded); fee-netted ROI at the taker price + maker reference",
   "per_season_splits": true,
   "primary_metric": {
