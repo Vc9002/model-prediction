@@ -22,17 +22,35 @@ Fee premises:
 - **P1** = the API's 0.0695 with the 70% rebate, which is 0.02085 x p x (1 - p) net. It applies from 2026-11-21
   to 2026-12-31, so it is a forward-looking counterfactual for these games.
 
-| Set, market | Graded keys | Fill % L / V / U | Hit %: taker all / V-filled / V-unfilled | Taker ROI % P0 / P1 | Maker ROI % on V fills [95% CI, game] | Hybrid minus taker, units per 100 keys, P0 [CI] / P1 [CI] | Break-even adverse selection, pts, P0 / P1 |
-|---|---|---|---|---|---|---|---|
-| **served v5/v5.2, spread** | 107 | 33.6 / 35.5 / 45.8 | 56.1 / 57.9 / 55.1 | +8.0 / +10.6 | +16.4 [-15.0, +46.3] | **+1.02 [+0.17, +1.89]** / +0.03 [-0.62, +0.61] | 2.2 / 0.9 |
-| **V6 candidate (v7.1 + V6), spread** | 17 | 17.6 / 17.6 / 41.2 | 47.1 / 66.7 / 42.9 | -4.0 / -1.6 | +41.1 (3 fills) | +0.62 [-1.02, +2.34] / -0.01 [-1.21, +1.05] | 2.1 / 1.0 |
-| **control (all keys), spread** | 95 | 25.3 / 25.3 / 61.1 | 47.4 / 62.5 / 42.3 | -9.2 / -7.0 | +23.5 [-17.1, +58.8] | +0.69 [-0.17, +1.50] / -0.05 [-0.72, +0.51] | 1.4 / 0.3 |
-| served v5/v5.2, total | 108 | 24.1 / 25.9 / 39.8 | 47.2 / 39.3 / 50.0 | -9.3 / -7.2 | -20.0 [-56.4, +17.1] | +0.61 [-0.09, +1.33] / +0.11 [-0.41, +0.60] | 2.6 / 1.5 |
-| control (all keys), total | 90 | 23.3 / 25.6 / 63.3 | 37.8 / 30.4 / 40.3 | -27.8 / -26.0 | -37.5 [-73.2, -1.1] | +0.36 [-0.39, +1.13] / -0.04 [-0.64, +0.51] | 2.2 / 1.3 |
-| V6 candidate, total | 8 | 12.5 / 12.5 / 50.0 | 12.5 / 0.0 / 14.3 | -75.4 / -74.8 | 1 fill | 0.00 / 0.00 | 0.8 / 0.5 |
-| served v5/v5.2, moneyline | 99 | 35.4 / 35.4 / 40.4 | 71.7 / 77.1 / 68.8 | +2.5 / +4.0 | +21.2 [-5.0, +45.1] | +0.70 [-0.04, +1.44] / -0.05 [-0.61, +0.44] | 5.1 / 4.2 |
-| control (all keys), moneyline | 101 | 23.8 / 23.8 / 53.5 | 59.4 / 58.3 / 59.7 | -11.1 / -9.6 | -0.6 [-36.5, +35.6] | +0.44 [-0.17, +1.08] / -0.04 [-0.51, +0.38] | 4.3 / 3.5 |
-| V6 candidate, moneyline | 49 | 18.4 / 18.4 / 51.0 | 57.1 / 44.4 / 60.0 | -9.8 / -8.1 | -20.1 (9 fills) | -0.17 [-1.16, +0.86] / -0.51 [-1.40, +0.25] | 1.7 / 0.8 |
+| Set, market | Graded keys | Fill % L / V / U | Hit %: taker all / V-filled / V-unfilled | Taker ROI % P0 / P1 | Maker ROI % on V fills [95% CI, game] | Hybrid minus taker, units per 100 keys, P0 [CI] / P1 [CI] (DESCRIPTIVE) | Break-even adverse selection A*, pts, P0 / P1 (b) | Adverse price drift on V fills, c (c) | Hybrid break-even fill rate f*, P0 / P1 (d) |
+|---|---|---|---|---|---|---|---|---|---|
+| **served v5/v5.2, spread** | 107 | 33.6 / 35.5 / 45.8 | 56.1 / 57.9 / 55.1 | +8.0 / +10.6 | +16.4 [-15.0, +46.3] | +1.02 [+0.17, +1.89] / +0.03 [-0.62, +0.61] | 2.5 / 1.2 | 1.3 | 28% / 45% |
+| **V6 candidate (v7.1 + V6), spread** | 17 | 17.6 / 17.6 / 41.2 | 47.1 / 66.7 / 42.9 | -4.0 / -1.6 | +41.1 (3 fills) | +0.62 [-1.02, +2.34] / -0.01 [-1.21, +1.05] | 2.1 / 1.0 | 1.5 (3 fills) | 32% / 51% |
+| **control (all keys), spread** | 95 | 25.3 / 25.3 / 61.1 | 47.4 / 62.5 / 42.3 | -9.2 / -7.0 | +23.5 [-17.1, +58.8] | +0.69 [-0.17, +1.50] / -0.05 [-0.72, +0.51] | 2.0 / 1.0 | 1.5 | 22% / 38% |
+| served v5/v5.2, total | 108 | 24.1 / 25.9 / 39.8 | 47.2 / 39.3 / 50.0 | -9.3 / -7.2 | -20.0 [-56.4, +17.1] | +0.61 [-0.09, +1.33] / +0.11 [-0.41, +0.60] | 2.5 / 1.4 | 1.7 | 18% / 29% |
+| control (all keys), total | 90 | 23.3 / 25.6 / 63.3 | 37.8 / 30.4 / 40.3 | -27.8 / -26.0 | -37.5 [-73.2, -1.1] | +0.36 [-0.39, +1.13] / -0.04 [-0.64, +0.51] | 2.0 / 1.2 | 1.9 | 14% / 23% |
+| V6 candidate, total | 8 | 12.5 / 12.5 / 50.0 | 12.5 / 0.0 / 14.3 | -75.4 / -74.8 | 1 fill | 0.00 / 0.00 | n/a (1 fill) | n/a | n/a |
+| served v5/v5.2, moneyline | 99 | 35.4 / 35.4 / 40.4 | 71.7 / 77.1 / 68.8 | +2.5 / +4.0 | +21.2 [-5.0, +45.1] | +0.70 [-0.04, +1.44] / -0.05 [-0.61, +0.44] | 2.0 / 1.0 | 1.6 | 32% / 49% |
+| control (all keys), moneyline | 101 | 23.8 / 23.8 / 53.5 | 59.4 / 58.3 / 59.7 | -11.1 / -9.6 | -0.6 [-36.5, +35.6] | +0.44 [-0.17, +1.08] / -0.04 [-0.51, +0.38] | 1.8 / 0.9 | 1.3 | 20% / 36% |
+| V6 candidate, moneyline | 49 | 18.4 / 18.4 / 51.0 | 57.1 / 44.4 / 60.0 | -9.8 / -8.1 | -20.1 (9 fills) | -0.17 [-1.16, +0.86] / -0.51 [-1.40, +0.25] | 1.8 / 0.9 | 1.9 | 27% / 45% |
+
+Notes on the last three columns. They were computed after the read from the frozen, outcome-free
+`key_fills.jsonl` prices, plus the taker-all hit rate already in `result.json`; no second outcome read was made.
+They cover every key of the cell, including the 45 ungraded keys, because prices need no outcome.
+- (b) **A\*** = h x (1 - b / (ask + fee)), with b and ask + fee averaged over the same V-filled keys. It is the
+  adverse selection at which a maker fill's ROI equals a taker bet's ROI.
+  - `result.json` holds the pinned version, `break_even_adverse_selection_pts`. That version averaged ask + fee over
+    all keys of the cell and is SUPERSEDED: the price mix between filled and all keys inflated the moneyline cells
+    to 4 to 5 points and deflated control spreads to 0.3.
+  - The corrected value is about 2 points under P0 and about 1 point under P1 in every market. This is the saved
+    spread plus fee, converted to hit rate.
+- (c) **Drift** = mean (last pre-start mid minus placement mid) on all keys, minus the same mean on V-filled keys.
+  It is the price move against a filled resting order, relative to an average key.
+- (d) **f\*** = d / (s + d), where s is the price saved per filled key (ask + fee minus the bid) and d is the mean
+  rise in ask + fee from placement to the last pre-start quote on unfilled keys. The hybrid beats the taker per key
+  when the fill rate exceeds f\*.
+  - Adverse selection does not enter. Both arms hold every key, so on a filled key the hybrid can only gain
+    (won x (1/b - 1/(ask + fee))).
 
 **Confirmatory family (K = 3, spreads).** The test is maker per-bet ROI on V fills minus taker ROI on all keys,
 under P0, one-sided, with Holm correction.
@@ -43,8 +61,11 @@ under P0, one-sided, with Holm correction.
 | V6 candidate, spread | 3 | +45.2 | [-85.1, +143.2] | 0.212 | 0.424 | **INSUFFICIENT-N** |
 | control, spread | 24 | +32.7 | [-2.9, +67.3] | 0.036 | 0.108 | **INSUFFICIENT-N** |
 
-The shuffled-outcome check passed: the adverse-selection test passed in 2.0% to 6.0% of 200 within-cell shuffles,
-against a stop threshold of 10%.
+The shuffled-outcome check passed: the adverse-selection test passed in 2.0% to 6.0% of 200 shuffles, against a
+stop threshold of 10%. Deviation from the addendum wording: the addendum says the test compares "hit filled vs
+taker all", with shuffles within market. The code compares hit(filled) against hit(unfilled) with a
+two-proportion test, shuffled within each (group, market) cell. That is the cleaner null; the deviation is
+disclosed here.
 
 ## What this says
 
@@ -52,23 +73,29 @@ against a stop threshold of 10%.
    hit-rate difference and 42 to 57 points on filled-bet ROI. No cell can detect a 2-point adverse selection.
    - The hit rate on filled minus all keys swings from -15 points (control spreads: fills won 62.5% vs 47.4% for
      all keys) to +14 points (control totals) with no pattern. Read it as noise, in both directions.
-2. **The paired per-key comparison is tight, and it shows that the fee premise decides the answer.**
-   - The hybrid and the taker bet the same key with the same outcome. Only the price differs (the bid on a fill,
-     the later ask otherwise), so most of the outcome noise cancels.
-   - **Under P0 (0.07 taker fee)** the hybrid beats taking by about +0.4 to +1.0 units per 100 keys at level V,
-     and +1.4 to +2.1 at level U. At V it is positive in 7 of 9 cells (V6 moneyline -0.17, V6 total 0), and the
-     CI excludes 0 for served spreads.
-   - **Under P1 (rebated API fee)** the gain is about 0 in every cell (-0.5 to +0.1 per 100 keys at V).
-   - The reason: first-sighting books are tight. The mean width is 0.53c on spreads and moneylines and 1.03c on
-     totals.
-   - So the maker saves half a cent of spread plus the fee: 1.75c at 50c under P0, but only 0.52c under P1.
-     Adverse drift on fills takes most of that back.
-3. **The outcome-free mark-out agrees and has no outcome noise.**
-   - Spread keys, level V, last pre-start mid minus the price paid: the maker on fills scores -0.90c (served) and
-     -1.08c (control).
-   - The taker scores -1.89c and -1.86c on all keys under P0, but only -0.67c and -0.63c under P1.
-   - Implied adverse drift on filled keys is about 0.8 to 0.9c, about 0.8 to 0.9 points of win probability.
-     That is under the P0 break-even of 1.4 to 2.2 points, and at or above the P1 break-even of 0.3 to 0.9 points.
+2. **The paired hybrid comparison (DESCRIPTIVE, one of 27 or more uncorrected cells) shows the fee premise decides
+   the answer.**
+   - The hybrid and the taker bet the same key with the same outcome; only the price differs. Most of the outcome
+     noise cancels.
+   - **Under P0 (0.07)**: about +0.4 to +1.0 units per 100 keys at level V, and +1.4 to +2.1 at U. At V it is
+     positive in 7 of 9 cells (V6 moneyline -0.17, V6 total 0). The served-spread interval excludes 0 at V but
+     not at L.
+   - **Under P1 (rebated API fee)**: about 0 everywhere (-0.5 to +0.1 per 100 keys at V).
+   - The mechanism is fill rate x price saved, minus the non-fill rate x the higher later ask paid on unfilled keys.
+     - First-sighting books are tight: the mean width is 0.53c on spreads and moneylines and 1.03c on totals.
+     - So a fill saves about 2.3c under P0 but only about 1.0c under P1 (half the spread plus the fee).
+     - The ask on unfilled keys rises 0.5 to 0.9c by the last pre-start quote. Unfilled keys are the ones the
+       market moved away from.
+     - Hence the hybrid break-even fill rate f\*: 14 to 32% under P0, which observed V fill rates (18 to 36%) mostly
+       clear, but 23 to 51% under P1, which they mostly do not.
+3. **The outcome-free mark-out says a maker fill is adversely selected by about 1.3 to 1.9c.**
+   - On V-filled keys the mid moved 1.2 to 2.0c against the order, by the last pre-start quote. On all keys it
+     moved +0.1 to +0.2c.
+   - In hit-rate terms that is about 1.3 to 1.9 points.
+   - Under P1 that clearly exceeds A\* (0.9 to 1.4): **a maker fill is worth less than a taker bet.**
+   - Under P0 it sits just under A\* (1.8 to 2.5): **a thin margin for the maker.**
+   - Caveat: at a 5.5 h cadence an observed cross is a move that persisted. The drift overstates adverse selection
+     for transient fills. The sign and size are suggestive, not measured fills.
 4. **Maker-only (never take) loses volume.** It fills only 13 to 36% of keys at V, so its units per key sit at a
    fraction of the taker's.
    - It "beats" the taker per key only where the taker loses money, and that is trivial.
@@ -80,9 +107,9 @@ against a stop threshold of 10%.
    - So phase-1's 49% maker break-even (fair minus 1c) fills about one key in seven at this cadence.
 
 **Recommendation.** Do not switch NCAAF execution to maker for ROI. Under the fee this account sees through
-2026-12-31 (if P1 applies), resting at the bid is break-even against taking at best.
+2026-12-31 (if P1 applies), resting at the bid is worth about 0 against taking.
 - Under the 0.07 / 0.0695 no-rebate premise, a rest-then-take hybrid is worth about +1 unit per 100 keys. That is
-  real but small, and it rests on the fill premise below, which archived data cannot verify.
+  small and descriptive, and it rests on fill premises this archive cannot verify.
 - Execution does not fix NCAAF's problem: the models' picks have no edge on the close (phase 1, forward reads).
 - The one piece of evidence worth buying is fill rate and fill mark-out from live resting orders (proposal at the
   end).
@@ -180,8 +207,9 @@ one cent under the ask breaks even 1 point lower.
 
 **Source.**
 - All `odds/<sport>/*/polymarket_snapshots.jsonl` in the runtime root: 175,057 NCAAF rows over 62,978 market slugs.
-- `market_quotes.db` mirrors them (298,680 of 298,693 NCAAF rows land on a snapshot minute, with 0 new instants),
-  so it adds nothing.
+- `market_quotes.db` adds no new observation instants: 298,680 of 298,693 NCAAF rows land on a snapshot minute.
+  Bid and ask agree exactly on 184,860 of those; the rest presumably differ within the minute. So it adds no
+  observations. (`fill_model.json` calls this a mirror; read that as no new instants.)
 - No snapshot row carries a last-trade price, so "crossed by the last trade" cannot be observed.
 - `transact_time_utc` changes between 95% of consecutive observations and cannot separate a trade from a quote
   update.
@@ -299,8 +327,8 @@ distinguishable from 0. The direction flips between markets, which is what noise
 - **Per bet.** A maker fill beats a taker bet on the same set when the adverse selection A (in points of hit rate)
   is under A* = h x (1 - b / (ask + fee)).
   - Near 50c with a 0.5c book: A* is about 2.2 points under P0 or P2, and about 1.0 point under P1.
-  - Measured A* per cell is in the result table: 1.4 to 2.6 under P0 and 0.3 to 1.5 under P1 for spreads and
-    totals. Moneylines are higher because the fill price is higher.
+  - Measured A\* per cell (corrected, on the filled keys' own prices) is in the result table: 1.8 to 2.5 under P0
+    and 0.9 to 1.4 under P1. Against it, the outcome-free adverse drift on fills is 1.3 to 1.9c.
 - **Per key, maker only.** Units per key = fill rate x maker per-fill ROI. It beats the taker only where the taker
   loses money, or where fill rate x maker ROI exceeds the taker ROI.
   - Served spreads at A = 0: maker per fill +12.7% vs taker +8.1% (P0) or +10.8% (P1). Maker-only needs a fill rate
@@ -311,6 +339,8 @@ distinguishable from 0. The direction flips between markets, which is what noise
   (spread/2 + fee, about 2.25c under P0 and 1.0c under P1, on 13 to 46% of keys), minus the adverse drift on fills
   and the later-ask penalty on unfilled keys.
   - Observed: about +1 unit per 100 keys under P0, and 0 under P1.
+  - Break-even fill rate f\* = d / (s + d): 14 to 32% under P0 and 23 to 51% under P1. Spreads: served 28% / 45%,
+    control 22% / 38%. Observed V fill: served 35.5%, control 25.3%.
 
 Sensitivity grid, served v5/v5.2 spreads (h = 56.1%, mean resting price 49.8c, mean ask 50.1c). Columns are maker
 units per key at each fill rate. The taker gets +0.081 units per key (P0) and +0.108 (P1) at every A.
