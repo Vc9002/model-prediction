@@ -1,0 +1,4450 @@
+{
+  "anchor_v10_proxy": "NOT-COMPUTABLE for every season: the held ESPN archive stores per-book spread and total LINES but no spread or total prices, so no close devig lean exists for those markets. With lambda 0 the anchored probability at the anchor line is exactly 50% and the artifact takes its side from the raw model direction, so at the close its record is identical to the v9 / v9.2 side record at edge >= 0 (reported there, not as a separate model).",
+  "g1_reproduction": {
+    "checks": {
+      "close_rmse_spread": true,
+      "close_rmse_total": true,
+      "v9_rmse_spread": true
+    },
+    "expected_n": 762,
+    "got": {
+      "close_rmse_spread": 13.96677722818447,
+      "close_rmse_total": 18.182825893691962,
+      "v9_rmse_spread": 14.59062603322702
+    },
+    "n_joined": 762,
+    "pass": true,
+    "targets": {
+      "close_rmse_spread": 13.967,
+      "close_rmse_total": 18.183,
+      "v9_rmse_spread": 14.591
+    },
+    "tolerance": 0.01
+  },
+  "generated_at_et": "2026-11-27T04:01:12-05:00",
+  "outcome_join_audit": {
+    "banned_season_year_min": 2027,
+    "guard": "lab_common.assert_prior_season + prior-season-only scoreboard lookup",
+    "max_et_date": "2026-04-12",
+    "min_et_date": "2017-10-17",
+    "n_input": 14519,
+    "n_joined": 14519,
+    "n_joins": 3,
+    "n_unjoinable": 0,
+    "outcome_date_cutoff_et": "2026-07-01",
+    "rule_source": "operator hard rule 2026-11-27",
+    "seasons": [
+      2018,
+      2019,
+      2020,
+      2021,
+      2022,
+      2023,
+      2024,
+      2025,
+      2026
+    ]
+  },
+  "prod_root_join_audit": {
+    "banned_season_year_min": 2027,
+    "guard": "lab_common.assert_prior_season + prior-season-only scoreboard lookup",
+    "max_et_date": "2026-04-12",
+    "min_et_date": "2024-01-29",
+    "n_input": 3008,
+    "n_joined": 3008,
+    "n_unjoinable": 0,
+    "outcome_date_cutoff_et": "2026-07-01",
+    "rule_source": "operator hard rule 2026-11-27",
+    "seasons": [
+      2024,
+      2025,
+      2026
+    ]
+  },
+  "rule_commit": "0fea32942525a10c71a8302f9a995dc39cdb3ebc",
+  "rule_id": "nba-baseline-rule-1",
+  "rule_sha256": "6ff34210f65a6d1a817debd54f5511e29b8cf97d35ca7d35c37514ff63fc210e",
+  "served_join_audit": {
+    "banned_season_year_min": 2027,
+    "guard": "lab_common.assert_prior_season + prior-season-only scoreboard lookup",
+    "max_et_date": "2026-04-12",
+    "min_et_date": "2017-10-17",
+    "n_input": 10749,
+    "n_joined": 10749,
+    "n_unjoinable": 0,
+    "outcome_date_cutoff_et": "2026-07-01",
+    "rule_source": "operator hard rule 2026-11-27",
+    "seasons": [
+      2018,
+      2019,
+      2020,
+      2021,
+      2022,
+      2023,
+      2024,
+      2025,
+      2026
+    ]
+  },
+  "statement": "descriptive baseline, no verdict tests",
+  "target_a_branch": "fallback",
+  "task": "quick-261127-3kr T1",
+  "windows": {
+    "all": {
+      "anchor_v10_proxy": "NOT-COMPUTABLE for every season: the held ESPN archive stores per-book spread and total LINES but no spread or total prices, so no close devig lean exists for those markets. With lambda 0 the anchored probability at the anchor line is exactly 50% and the artifact takes its side from the raw model direction, so at the close its record is identical to the v9 / v9.2 side record at edge >= 0 (reported there, not as a separate model).",
+      "flags": [
+        "lr-v5 fit in-sample 18%",
+        "v9.2 shrink fit in-sample 7%"
+      ],
+      "lr5_moneyline": {
+        "brier_delta_model_minus_close": {
+          "ci95": [
+            0.01154205609062018,
+            0.015402109687803317
+          ],
+          "point": 0.013473315112480804
+        },
+        "close_devig": {
+          "brier": {
+            "ci95": [
+              0.20202947391786005,
+              0.20864576310968988
+            ],
+            "point": 0.20540092351619124
+          },
+          "log_loss": 0.5966997119449786,
+          "n": 10749
+        },
+        "model": {
+          "brier": {
+            "ci95": [
+              0.21585574614728245,
+              0.22172230988188255
+            ],
+            "point": 0.21887423862867203
+          },
+          "log_loss": 0.627548105746,
+          "n": 10749
+        },
+        "roi": {
+          "edge>=0%": {
+            "hit_rate": 0.36350793305803086,
+            "maker_ref": {
+              "point": -0.0008269128495235214
+            },
+            "n": 9202,
+            "sens_0.06": {
+              "point": -0.07083817607678998
+            },
+            "taker": {
+              "ci95": [
+                -0.10640890480360286,
+                -0.04695288235790043
+              ],
+              "point": -0.07635030468917575
+            }
+          },
+          "edge>=2%": {
+            "hit_rate": 0.34592910011686795,
+            "maker_ref": {
+              "point": 0.0017974238454166972
+            },
+            "n": 7701,
+            "sens_0.06": {
+              "point": -0.07122751568256509
+            },
+            "taker": {
+              "ci95": [
+                -0.11173083514170336,
+                -0.04173921908854013
+              ],
+              "point": -0.07689740111197793
+            }
+          },
+          "edge>=5%": {
+            "hit_rate": 0.3258785942492013,
+            "maker_ref": {
+              "point": -0.002917782361463183
+            },
+            "n": 5634,
+            "sens_0.06": {
+              "point": -0.07878508990316631
+            },
+            "taker": {
+              "ci95": [
+                -0.12614289288437236,
+                -0.040803048477053135
+              ],
+              "point": -0.08456668208073817
+            }
+          }
+        }
+      },
+      "n_games": 10749,
+      "v92_total": {
+        "over": {
+          "brier": {
+            "ci95": [
+              0.2500222719624942,
+              0.2504343355153971
+            ],
+            "point": 0.25022695437633763
+          },
+          "log_loss": 0.6936013428890823,
+          "n": 10651
+        },
+        "point": {
+          "bias_close": 0.5325146525258163,
+          "bias_model": 1.0278784000506322,
+          "corr_vs_close": {
+            "ci95": [
+              -0.033717527608566084,
+              0.003971360963560992
+            ],
+            "point": -0.015238732761670122
+          },
+          "lambda_vs_close": {
+            "ci95": [
+              -0.14658496949747118,
+              0.0030487592974124214
+            ],
+            "point": -0.0738538411923898
+          },
+          "mae_close": 14.364499023164946,
+          "mae_delta_model_minus_close": {
+            "ci95": [
+              0.4071454453904956,
+              0.5685568336718856
+            ],
+            "point": 0.4875532136577052
+          },
+          "mae_model": 14.85205223682265,
+          "n": 10749,
+          "rmse_close": 18.144444266888136,
+          "rmse_model": 18.777094755253753,
+          "rmse_model_ci": [
+            18.52415186935578,
+            19.048776850116283
+          ]
+        },
+        "pushes": 98,
+        "roi": {
+          "edge>=0%": {
+            "hit_rate": 0.48405797101449277,
+            "maker_ref": {
+              "point": -0.022105109061630858
+            },
+            "n": 345,
+            "sens_0.06": {
+              "point": -0.06911749635193
+            },
+            "taker": {
+              "ci95": [
+                -0.1757318380612057,
+                0.030552343667417735
+              ],
+              "point": -0.07356971507165057
+            }
+          },
+          "edge>=2%": {
+            "hit_rate": 0.5,
+            "maker_ref": {
+              "point": 0.010101010101010055
+            },
+            "n": 6,
+            "sens_0.06": {
+              "point": -0.038459689345556436
+            },
+            "taker": {
+              "ci95": [
+                -0.6810195126743707,
+                0.5949024366281465
+              ],
+              "point": -0.0430585380231121
+            }
+          },
+          "edge>=5%": {
+            "n": 0
+          }
+        }
+      },
+      "v9_spread": {
+        "cover": {
+          "brier": {
+            "ci95": [
+              0.25927606191372554,
+              0.26343014940263615
+            ],
+            "point": 0.2613711842018952
+          },
+          "log_loss": 0.7175979150902524,
+          "n": 10616
+        },
+        "point": {
+          "bias_close": -0.1490371197320681,
+          "bias_model": 0.4672963615738056,
+          "corr_vs_close": {
+            "ci95": [
+              -0.026391045416933108,
+              0.01205853842498236
+            ],
+            "point": -0.007118271960563851
+          },
+          "lambda_vs_close": {
+            "ci95": [
+              -0.08443609185665392,
+              0.047879431742646854
+            ],
+            "point": -0.01799516748121334
+          },
+          "mae_close": 10.249325518652897,
+          "mae_delta_model_minus_close": {
+            "ci95": [
+              0.4282116023674141,
+              0.5699538072202228
+            ],
+            "point": 0.4986232151229692
+          },
+          "mae_model": 10.747948733775868,
+          "n": 10749,
+          "rmse_close": 13.17611514193429,
+          "rmse_model": 13.731780034402153,
+          "rmse_model_ci": [
+            13.517397303699992,
+            13.94414507081386
+          ]
+        },
+        "pushes": 133,
+        "roi": {
+          "edge>=0%": {
+            "hit_rate": 0.4970167736125183,
+            "maker_ref": {
+              "point": 0.004074290126299513
+            },
+            "n": 8883,
+            "sens_0.06": {
+              "point": -0.04419667420029981
+            },
+            "taker": {
+              "ci95": [
+                -0.06928792566231687,
+                -0.028917975856881595
+              ],
+              "point": -0.048768084064401654
+            }
+          },
+          "edge>=2%": {
+            "hit_rate": 0.5002708559046587,
+            "maker_ref": {
+              "point": 0.010648193746785216
+            },
+            "n": 7384,
+            "sens_0.06": {
+              "point": -0.03793881160414013
+            },
+            "taker": {
+              "ci95": [
+                -0.06564869094091112,
+                -0.01943177014614599
+              ],
+              "point": -0.042540151532333724
+            }
+          },
+          "edge>=5%": {
+            "hit_rate": 0.4977661950856292,
+            "maker_ref": {
+              "point": 0.005588272900260914
+            },
+            "n": 5372,
+            "sens_0.06": {
+              "point": -0.04275547628816749
+            },
+            "taker": {
+              "ci95": [
+                -0.07305358426214122,
+                -0.02102030195171421
+              ],
+              "point": -0.04733377910417043
+            }
+          }
+        }
+      }
+    },
+    "holdout": {
+      "anchor_v10_proxy": "NOT-COMPUTABLE for every season: the held ESPN archive stores per-book spread and total LINES but no spread or total prices, so no close devig lean exists for those markets. With lambda 0 the anchored probability at the anchor line is exactly 50% and the artifact takes its side from the raw model direction, so at the close its record is identical to the v9 / v9.2 side record at edge >= 0 (reported there, not as a separate model).",
+      "flags": [
+        "lr-v5 fit in-sample 43%",
+        "v9.2 shrink fit in-sample 35%"
+      ],
+      "lr5_moneyline": {
+        "brier_delta_model_minus_close": {
+          "ci95": [
+            0.010749649464228817,
+            0.018241058637009113
+          ],
+          "point": 0.014444811436910402
+        },
+        "close_devig": {
+          "brier": {
+            "ci95": [
+              0.1871742000517075,
+              0.20321806638202827
+            ],
+            "point": 0.19526427548099304
+          },
+          "log_loss": 0.5722193806485208,
+          "n": 2155
+        },
+        "model": {
+          "brier": {
+            "ci95": [
+              0.20256996947523784,
+              0.21652976277703698
+            ],
+            "point": 0.20970908691790344
+          },
+          "log_loss": 0.6072596166428647,
+          "n": 2155
+        },
+        "roi": {
+          "edge>=0%": {
+            "hit_rate": 0.3477789815817985,
+            "maker_ref": {
+              "point": -0.05127239764189115
+            },
+            "n": 1846,
+            "sens_0.06": {
+              "point": -0.11649695997318786
+            },
+            "taker": {
+              "ci95": [
+                -0.18721538650538916,
+                -0.05371010969570299
+              ],
+              "point": -0.12171849283595493
+            }
+          },
+          "edge>=2%": {
+            "hit_rate": 0.327319587628866,
+            "maker_ref": {
+              "point": -0.07049641179865276
+            },
+            "n": 1552,
+            "sens_0.06": {
+              "point": -0.13631992664280096
+            },
+            "taker": {
+              "ci95": [
+                -0.2129025772122654,
+                -0.06949555471014313
+              ],
+              "point": -0.14154101222933005
+            }
+          },
+          "edge>=5%": {
+            "hit_rate": 0.31055363321799306,
+            "maker_ref": {
+              "point": -0.08930921309742605
+            },
+            "n": 1156,
+            "sens_0.06": {
+              "point": -0.1550909462110227
+            },
+            "taker": {
+              "ci95": [
+                -0.24368896126225392,
+                -0.07528758765691186
+              ],
+              "point": -0.1602886970487523
+            }
+          }
+        }
+      },
+      "n_games": 2155,
+      "v92_total": {
+        "over": {
+          "brier": {
+            "ci95": [
+              0.25010333918475103,
+              0.25111715216932606
+            ],
+            "point": 0.25059905781402003
+          },
+          "log_loss": 0.6943461353867267,
+          "n": 2145
+        },
+        "point": {
+          "bias_close": 0.6155452436194896,
+          "bias_model": 1.281545950201912,
+          "corr_vs_close": {
+            "ci95": [
+              -0.07350950217404068,
+              0.014358940685033397
+            ],
+            "point": -0.0299965233293088
+          },
+          "lambda_vs_close": {
+            "ci95": [
+              -0.28889328747457,
+              0.03562790602862521
+            ],
+            "point": -0.12500199171371623
+          },
+          "mae_close": 14.232250580046404,
+          "mae_delta_model_minus_close": {
+            "ci95": [
+              0.453452447650988,
+              0.8617824552547222
+            ],
+            "point": 0.6563583996090174
+          },
+          "mae_model": 14.88860897965542,
+          "n": 2155,
+          "rmse_close": 17.873534207257517,
+          "rmse_model": 18.698977255444955,
+          "rmse_model_ci": [
+            18.13836570304887,
+            19.292842324976128
+          ]
+        },
+        "pushes": 10,
+        "roi": {
+          "edge>=0%": {
+            "hit_rate": 0.45652173913043476,
+            "maker_ref": {
+              "point": -0.07773386034255603
+            },
+            "n": 92,
+            "sens_0.06": {
+              "point": -0.12207189027202978
+            },
+            "taker": {
+              "ci95": [
+                -0.32216646443303776,
+                0.063268291085431
+              ],
+              "point": -0.12627083906458061
+            }
+          },
+          "edge>=2%": {
+            "hit_rate": 0.3333333333333333,
+            "maker_ref": {
+              "point": -0.3265993265993266
+            },
+            "n": 3,
+            "sens_0.06": {
+              "point": -0.358973126230371
+            },
+            "taker": {
+              "ci95": [
+                -1.0,
+                0.9138829239537758
+              ],
+              "point": -0.3620390253487414
+            }
+          },
+          "edge>=5%": {
+            "n": 0
+          }
+        }
+      },
+      "v9_spread": {
+        "cover": {
+          "brier": {
+            "ci95": [
+              0.2607875979634001,
+              0.2705476733018883
+            ],
+            "point": 0.2655749640033268
+          },
+          "log_loss": 0.7268503979591685,
+          "n": 2145
+        },
+        "point": {
+          "bias_close": -0.2877030162412993,
+          "bias_model": 0.030079502327019517,
+          "corr_vs_close": {
+            "ci95": [
+              -0.06004913561857079,
+              0.018608936385391968
+            ],
+            "point": -0.020967669353137205
+          },
+          "lambda_vs_close": {
+            "ci95": [
+              -0.19236851734307603,
+              0.0648647951058287
+            ],
+            "point": -0.06316356819024253
+          },
+          "mae_close": 10.786078886310905,
+          "mae_delta_model_minus_close": {
+            "ci95": [
+              0.49958363217162893,
+              0.8257834083124348
+            ],
+            "point": 0.6603779688168028
+          },
+          "mae_model": 11.446456855127709,
+          "n": 2155,
+          "rmse_close": 13.886914837799539,
+          "rmse_model": 14.602991123541525,
+          "rmse_model_ci": [
+            14.11161354617463,
+            15.098315342827856
+          ]
+        },
+        "pushes": 10,
+        "roi": {
+          "edge>=0%": {
+            "hit_rate": 0.4832325453545904,
+            "maker_ref": {
+              "point": -0.023772635647292126
+            },
+            "n": 1819,
+            "sens_0.06": {
+              "point": -0.07070485644281922
+            },
+            "taker": {
+              "ci95": [
+                -0.11775242473102733,
+                -0.031656013340135576
+              ],
+              "point": -0.07514948314713088
+            }
+          },
+          "edge>=2%": {
+            "hit_rate": 0.49034749034749037,
+            "maker_ref": {
+              "point": -0.009399009399009471
+            },
+            "n": 1554,
+            "sens_0.06": {
+              "point": -0.05702224360529472
+            },
+            "taker": {
+              "ci95": [
+                -0.10709187994592835,
+                -0.014283927881214539
+              ],
+              "point": -0.06153231142034931
+            }
+          },
+          "edge>=5%": {
+            "hit_rate": 0.4957627118644068,
+            "maker_ref": {
+              "point": 0.0015408320493065489
+            },
+            "n": 1180,
+            "sens_0.06": {
+              "point": -0.0466083360460178
+            },
+            "taker": {
+              "ci95": [
+                -0.10645000187229922,
+                0.001647386221760388
+              ],
+              "point": -0.0511682114296959
+            }
+          }
+        }
+      }
+    },
+    "prod-root all (2024-01-29 on)": {
+      "anchor_v10_proxy": "NOT-COMPUTABLE for every season: the held ESPN archive stores per-book spread and total LINES but no spread or total prices, so no close devig lean exists for those markets. With lambda 0 the anchored probability at the anchor line is exactly 50% and the artifact takes its side from the raw model direction, so at the close its record is identical to the v9 / v9.2 side record at edge >= 0 (reported there, not as a separate model).",
+      "flags": [
+        "lr-v5 fit in-sample 59%",
+        "v9.2 shrink fit in-sample 25%"
+      ],
+      "lr5_moneyline": {
+        "brier_delta_model_minus_close": {
+          "ci95": [
+            0.011961490328586623,
+            0.018808932112855444
+          ],
+          "point": 0.015349069541112231
+        },
+        "close_devig": {
+          "brier": {
+            "ci95": [
+              0.18978198227355017,
+              0.203153452070558
+            ],
+            "point": 0.19655465257676163
+          },
+          "log_loss": 0.5755514813997116,
+          "n": 3008
+        },
+        "model": {
+          "brier": {
+            "ci95": [
+              0.20620651471090962,
+              0.2175255450332386
+            ],
+            "point": 0.2119037221178739
+          },
+          "log_loss": 0.6119079117992237,
+          "n": 3008
+        },
+        "roi": {
+          "edge>=0%": {
+            "hit_rate": 0.33887171561051005,
+            "maker_ref": {
+              "point": -0.04502071530657966
+            },
+            "n": 2588,
+            "sens_0.06": {
+              "point": -0.11255731792725582
+            },
+            "taker": {
+              "ci95": [
+                -0.17559380635888852,
+                -0.0595735779923842
+              ],
+              "point": -0.117897145014613
+            }
+          },
+          "edge>=2%": {
+            "hit_rate": 0.3181818181818182,
+            "maker_ref": {
+              "point": -0.06082448177700761
+            },
+            "n": 2178,
+            "sens_0.06": {
+              "point": -0.1294780449580748
+            },
+            "taker": {
+              "ci95": [
+                -0.1972405065219937,
+                -0.07214807902096226
+              ],
+              "point": -0.1348469533208602
+            }
+          },
+          "edge>=5%": {
+            "hit_rate": 0.2987730061349693,
+            "maker_ref": {
+              "point": -0.07476357102922254
+            },
+            "n": 1630,
+            "sens_0.06": {
+              "point": -0.14470628104382385
+            },
+            "taker": {
+              "ci95": [
+                -0.22316341178252727,
+                -0.07671070473495908
+              ],
+              "point": -0.15010826815090872
+            }
+          }
+        }
+      },
+      "n_games": 3008,
+      "v92_total": {
+        "over": {
+          "brier": {
+            "ci95": [
+              0.24978127043986928,
+              0.2506812305543365
+            ],
+            "point": 0.2502415345610621
+          },
+          "log_loss": 0.6936306496786453,
+          "n": 2998
+        },
+        "point": {
+          "bias_close": 0.3897938829787234,
+          "bias_model": 0.7678553706745251,
+          "corr_vs_close": {
+            "ci95": [
+              -0.048260974358015386,
+              0.02608679892117927
+            ],
+            "point": -0.011793349347713181
+          },
+          "lambda_vs_close": {
+            "ci95": [
+              -0.1711114526105792,
+              0.08586092025250701
+            ],
+            "point": -0.045573126092456936
+          },
+          "mae_close": 14.266123670212766,
+          "mae_delta_model_minus_close": {
+            "ci95": [
+              0.4608343516044235,
+              0.8171669839026228
+            ],
+            "point": 0.6410008079138118
+          },
+          "mae_model": 14.907124478126576,
+          "n": 3008,
+          "rmse_close": 17.86116904649432,
+          "rmse_model": 18.677218398613128,
+          "rmse_model_ci": [
+            18.18219960933559,
+            19.170975531948493
+          ]
+        },
+        "pushes": 10,
+        "roi": {
+          "edge>=0%": {
+            "hit_rate": 0.4895833333333333,
+            "maker_ref": {
+              "point": -0.01094276094276101
+            },
+            "n": 192,
+            "sens_0.06": {
+              "point": -0.05849177915085734
+            },
+            "taker": {
+              "ci95": [
+                -0.19773219150962704,
+                0.06953002719786401
+              ],
+              "point": -0.06299481848096396
+            }
+          },
+          "edge>=2%": {
+            "hit_rate": 0.3333333333333333,
+            "maker_ref": {
+              "point": -0.3265993265993266
+            },
+            "n": 3,
+            "sens_0.06": {
+              "point": -0.358973126230371
+            },
+            "taker": {
+              "ci95": [
+                -1.0,
+                0.9138829239537758
+              ],
+              "point": -0.3620390253487414
+            }
+          },
+          "edge>=5%": {
+            "n": 0
+          }
+        }
+      },
+      "v9_spread": {
+        "cover": {
+          "brier": {
+            "ci95": [
+              0.2614161532251545,
+              0.2697923559024359
+            ],
+            "point": 0.2655456480759877
+          },
+          "log_loss": 0.7269648197484518,
+          "n": 2998
+        },
+        "point": {
+          "bias_close": -0.2160904255319149,
+          "bias_model": 0.1281310069892179,
+          "corr_vs_close": {
+            "ci95": [
+              -0.05822795089650581,
+              0.011936183909787205
+            ],
+            "point": -0.02264722382322147
+          },
+          "lambda_vs_close": {
+            "ci95": [
+              -0.17992697055027557,
+              0.04321562773389184
+            ],
+            "point": -0.06814535200849522
+          },
+          "mae_close": 10.67220744680851,
+          "mae_delta_model_minus_close": {
+            "ci95": [
+              0.531067705115931,
+              0.8163381597002423
+            ],
+            "point": 0.6721336635826798
+          },
+          "mae_model": 11.344341110391191,
+          "n": 3008,
+          "rmse_close": 13.689537033885685,
+          "rmse_model": 14.429489962621322,
+          "rmse_model_ci": [
+            14.013216543650199,
+            14.829911006456598
+          ]
+        },
+        "pushes": 10,
+        "roi": {
+          "edge>=0%": {
+            "hit_rate": 0.4910436137071651,
+            "maker_ref": {
+              "point": -0.0079926995814847
+            },
+            "n": 2568,
+            "sens_0.06": {
+              "point": -0.055683542262263734
+            },
+            "taker": {
+              "ci95": [
+                -0.09735512221715022,
+                -0.02439525467199059
+              ],
+              "point": -0.060200012809302456
+            }
+          },
+          "edge>=2%": {
+            "hit_rate": 0.4916779127305443,
+            "maker_ref": {
+              "point": -0.00671128741304187
+            },
+            "n": 2223,
+            "sens_0.06": {
+              "point": -0.054463734102288046
+            },
+            "taker": {
+              "ci95": [
+                -0.09688029095192974,
+                -0.020514701857622497
+              ],
+              "point": -0.05898603873977647
+            }
+          },
+          "edge>=5%": {
+            "hit_rate": 0.4944216089254257,
+            "maker_ref": {
+              "point": -0.001168466817321851
+            },
+            "n": 1703,
+            "sens_0.06": {
+              "point": -0.049187385119152674
+            },
+            "taker": {
+              "ci95": [
+                -0.09625461861420945,
+                -0.010785112919463418
+              ],
+              "point": -0.053734925443875974
+            }
+          }
+        }
+      }
+    },
+    "prod-root holdout part": {
+      "anchor_v10_proxy": "NOT-COMPUTABLE for every season: the held ESPN archive stores per-book spread and total LINES but no spread or total prices, so no close devig lean exists for those markets. With lambda 0 the anchored probability at the anchor line is exactly 50% and the artifact takes its side from the raw model direction, so at the close its record is identical to the v9 / v9.2 side record at edge >= 0 (reported there, not as a separate model).",
+      "flags": [
+        "lr-v5 fit in-sample 43%",
+        "v9.2 shrink fit in-sample 35%"
+      ],
+      "lr5_moneyline": {
+        "brier_delta_model_minus_close": {
+          "ci95": [
+            0.010632711468096016,
+            0.018170350854431323
+          ],
+          "point": 0.014325697885054028
+        },
+        "close_devig": {
+          "brier": {
+            "ci95": [
+              0.1871742000517075,
+              0.20321806638202827
+            ],
+            "point": 0.19526427548099304
+          },
+          "log_loss": 0.5722193806485208,
+          "n": 2155
+        },
+        "model": {
+          "brier": {
+            "ci95": [
+              0.20247441891494217,
+              0.21638655212325808
+            ],
+            "point": 0.20958997336604707
+          },
+          "log_loss": 0.6069493228892311,
+          "n": 2155
+        },
+        "roi": {
+          "edge>=0%": {
+            "hit_rate": 0.3504875406283857,
+            "maker_ref": {
+              "point": -0.04957860773900377
+            },
+            "n": 1846,
+            "sens_0.06": {
+              "point": -0.11468253774767656
+            },
+            "taker": {
+              "ci95": [
+                -0.18393053008164123,
+                -0.04996234731148245
+              ],
+              "point": -0.119896288405487
+            }
+          },
+          "edge>=2%": {
+            "hit_rate": 0.33118556701030927,
+            "maker_ref": {
+              "point": -0.061829013609976995
+            },
+            "n": 1552,
+            "sens_0.06": {
+              "point": -0.12812831792077545
+            },
+            "taker": {
+              "ci95": [
+                -0.20434673782754104,
+                -0.06019779515065174
+              ],
+              "point": -0.13339212803649803
+            }
+          },
+          "edge>=5%": {
+            "hit_rate": 0.31141868512110726,
+            "maker_ref": {
+              "point": -0.08272480405455403
+            },
+            "n": 1156,
+            "sens_0.06": {
+              "point": -0.1491272600052852
+            },
+            "taker": {
+              "ci95": [
+                -0.23997084902883897,
+                -0.06921136702967072
+              ],
+              "point": -0.15437384786419892
+            }
+          }
+        }
+      },
+      "n_games": 2155,
+      "v92_total": {
+        "over": {
+          "brier": {
+            "ci95": [
+              0.25009025875928453,
+              0.2511628003198558
+            ],
+            "point": 0.25061861665966717
+          },
+          "log_loss": 0.6943852998293494,
+          "n": 2145
+        },
+        "point": {
+          "bias_close": 0.62877030162413,
+          "bias_model": 1.3099968199833634,
+          "corr_vs_close": {
+            "ci95": [
+              -0.07286437061939392,
+              0.01636409476364245
+            ],
+            "point": -0.028727569345669432
+          },
+          "lambda_vs_close": {
+            "ci95": [
+              -0.2730333179795655,
+              0.04126898326270245
+            ],
+            "point": -0.1154747984666063
+          },
+          "mae_close": 14.231554524361949,
+          "mae_delta_model_minus_close": {
+            "ci95": [
+              0.4898578222973627,
+              0.92090178821745
+            ],
+            "point": 0.7009182073938142
+          },
+          "mae_model": 14.932472731755764,
+          "n": 2155,
+          "rmse_close": 17.87215490962657,
+          "rmse_model": 18.755714656564038,
+          "rmse_model_ci": [
+            18.19363032175363,
+            19.34826707850894
+          ]
+        },
+        "pushes": 10,
+        "roi": {
+          "edge>=0%": {
+            "hit_rate": 0.4473684210526316,
+            "maker_ref": {
+              "point": -0.09622541201488576
+            },
+            "n": 114,
+            "sens_0.06": {
+              "point": -0.13967445888812943
+            },
+            "taker": {
+              "ci95": [
+                -0.3153867397895313,
+                0.026547813773233415
+              ],
+              "point": -0.1437892182312056
+            }
+          },
+          "edge>=2%": {
+            "hit_rate": 0.3333333333333333,
+            "maker_ref": {
+              "point": -0.3265993265993266
+            },
+            "n": 3,
+            "sens_0.06": {
+              "point": -0.358973126230371
+            },
+            "taker": {
+              "ci95": [
+                -1.0,
+                0.9138829239537758
+              ],
+              "point": -0.3620390253487414
+            }
+          },
+          "edge>=5%": {
+            "n": 0
+          }
+        }
+      },
+      "v9_spread": {
+        "cover": {
+          "brier": {
+            "ci95": [
+              0.2608771212652109,
+              0.27066418283076876
+            ],
+            "point": 0.2656849884386704
+          },
+          "log_loss": 0.7270803764546058,
+          "n": 2145
+        },
+        "point": {
+          "bias_close": -0.28839907192575404,
+          "bias_model": 0.02855428183463633,
+          "corr_vs_close": {
+            "ci95": [
+              -0.06009560833974883,
+              0.01880719492080077
+            ],
+            "point": -0.02073768188845066
+          },
+          "lambda_vs_close": {
+            "ci95": [
+              -0.1908389262706574,
+              0.06692903455389128
+            ],
+            "point": -0.0622509859355818
+          },
+          "mae_close": 10.78584686774942,
+          "mae_delta_model_minus_close": {
+            "ci95": [
+              0.5014050763578226,
+              0.8307717097338237
+            ],
+            "point": 0.6637831840963574
+          },
+          "mae_model": 11.449630051845778,
+          "n": 2155,
+          "rmse_close": 13.887487065115803,
+          "rmse_model": 14.606557830187503,
+          "rmse_model_ci": [
+            14.112807815749672,
+            15.101371012005362
+          ]
+        },
+        "pushes": 10,
+        "roi": {
+          "edge>=0%": {
+            "hit_rate": 0.48380010982976385,
+            "maker_ref": {
+              "point": -0.022626040747951857
+            },
+            "n": 1821,
+            "sens_0.06": {
+              "point": -0.06961338419926985
+            },
+            "taker": {
+              "ci95": [
+                -0.11708938023858348,
+                -0.029993372263431843
+              ],
+              "point": -0.07406323118985365
+            }
+          },
+          "edge>=2%": {
+            "hit_rate": 0.4885204081632653,
+            "maker_ref": {
+              "point": -0.013090084518656024
+            },
+            "n": 1568,
+            "sens_0.06": {
+              "point": -0.06053586994731661
+            },
+            "taker": {
+              "ci95": [
+                -0.10933661948731473,
+                -0.017452240751690575
+              ],
+              "point": -0.0650291328133978
+            }
+          },
+          "edge>=5%": {
+            "hit_rate": 0.49746621621621623,
+            "maker_ref": {
+              "point": 0.004982254982254897
+            },
+            "n": 1184,
+            "sens_0.06": {
+              "point": -0.04333235983873772
+            },
+            "taker": {
+              "ci95": [
+                -0.10343059987946501,
+                0.004949648254344493
+              ],
+              "point": -0.047907903539886866
+            }
+          }
+        }
+      }
+    },
+    "prod-root validation part": {
+      "anchor_v10_proxy": "NOT-COMPUTABLE for every season: the held ESPN archive stores per-book spread and total LINES but no spread or total prices, so no close devig lean exists for those markets. With lambda 0 the anchored probability at the anchor line is exactly 50% and the artifact takes its side from the raw model direction, so at the close its record is identical to the v9 / v9.2 side record at edge >= 0 (reported there, not as a separate model).",
+      "flags": [
+        "lr-v5 fit in-sample 100%"
+      ],
+      "lr5_moneyline": {
+        "brier_delta_model_minus_close": {
+          "ci95": [
+            0.011326236360114223,
+            0.024451988131097124
+          ],
+          "point": 0.017934492658117418
+        },
+        "close_devig": {
+          "brier": {
+            "ci95": [
+              0.18802255506654086,
+              0.21208842253734525
+            ],
+            "point": 0.19981463222668114
+          },
+          "log_loss": 0.583969625735955,
+          "n": 853
+        },
+        "model": {
+          "brier": {
+            "ci95": [
+              0.20787997974649824,
+              0.22800213035538272
+            ],
+            "point": 0.21774912488479853
+          },
+          "log_loss": 0.6244351792095802,
+          "n": 853
+        },
+        "roi": {
+          "edge>=0%": {
+            "hit_rate": 0.30997304582210244,
+            "maker_ref": {
+              "point": -0.03368126863507713
+            },
+            "n": 742,
+            "sens_0.06": {
+              "point": -0.10727004597510402
+            },
+            "taker": {
+              "ci95": [
+                -0.2244238334770369,
+                -0.001107540396859043
+              ],
+              "point": -0.11292353490739819
+            }
+          },
+          "edge>=2%": {
+            "hit_rate": 0.28594249201277955,
+            "maker_ref": {
+              "point": -0.058334013079294346
+            },
+            "n": 626,
+            "sens_0.06": {
+              "point": -0.13282433307610764
+            },
+            "taker": {
+              "ci95": [
+                -0.25381269636819254,
+                -0.0160125668775624
+              ],
+              "point": -0.1384538045050936
+            }
+          },
+          "edge>=5%": {
+            "hit_rate": 0.2679324894514768,
+            "maker_ref": {
+              "point": -0.055347568123561744
+            },
+            "n": 474,
+            "sens_0.06": {
+              "point": -0.13392431547536546
+            },
+            "taker": {
+              "ci95": [
+                -0.28485957605405554,
+                0.02028527121541919
+              ],
+              "point": -0.13970529315393942
+            }
+          }
+        }
+      },
+      "n_games": 853,
+      "v92_total": {
+        "over": {
+          "brier": {
+            "ci95": [
+              0.24855228550135935,
+              0.25006465267429207
+            ],
+            "point": 0.2492933034924713
+          },
+          "log_loss": 0.691732965536488,
+          "n": 853
+        },
+        "point": {
+          "bias_close": -0.21395076201641267,
+          "bias_model": -0.6017985839099363,
+          "corr_vs_close": {
+            "ci95": [
+              -0.02369069099765957,
+              0.09113131913756631
+            ],
+            "point": 0.03453532430530435
+          },
+          "lambda_vs_close": {
+            "ci95": [
+              -0.08140993210534561,
+              0.30053269762553714
+            ],
+            "point": 0.10948994172639026
+          },
+          "mae_close": 14.35345838218054,
+          "mae_delta_model_minus_close": {
+            "ci95": [
+              0.1865543458678485,
+              0.8058554471948179
+            ],
+            "point": 0.48962683853584565
+          },
+          "mae_model": 14.843085220716386,
+          "n": 853,
+          "rmse_close": 17.833384463045693,
+          "rmse_model": 18.47742184432768,
+          "rmse_model_ci": [
+            17.593356698352284,
+            19.38184272599313
+          ]
+        },
+        "pushes": 0,
+        "roi": {
+          "edge>=0%": {
+            "hit_rate": 0.5512820512820513,
+            "maker_ref": {
+              "point": 0.11370111370111366
+            },
+            "n": 78,
+            "sens_0.06": {
+              "point": 0.060159829695924996
+            },
+            "taker": {
+              "ci95": [
+                -0.13878735601290149,
+                0.2472495459474044
+              ],
+              "point": 0.05508930423092768
+            }
+          },
+          "edge>=2%": {
+            "n": 0
+          },
+          "edge>=5%": {
+            "n": 0
+          }
+        }
+      },
+      "v9_spread": {
+        "cover": {
+          "brier": {
+            "ci95": [
+              0.2574883868797745,
+              0.27321064230217595
+            ],
+            "point": 0.2651952552530633
+          },
+          "log_loss": 0.7266742345963997,
+          "n": 853
+        },
+        "point": {
+          "bias_close": -0.03341148886283705,
+          "bias_model": 0.37969940406790864,
+          "corr_vs_close": {
+            "ci95": [
+              -0.0906902953614314,
+              0.037851379701489773
+            ],
+            "point": -0.027421166517516162
+          },
+          "lambda_vs_close": {
+            "ci95": [
+              -0.2771241525396432,
+              0.11946343012320483
+            ],
+            "point": -0.08278068551083476
+          },
+          "mae_close": 10.385111371629543,
+          "mae_delta_model_minus_close": {
+            "ci95": [
+              0.417765409838883,
+              0.9624128969065483
+            ],
+            "point": 0.6932301269977148
+          },
+          "mae_model": 11.078341498627259,
+          "n": 853,
+          "rmse_close": 13.17620016845713,
+          "rmse_model": 13.972157563376385,
+          "rmse_model_ci": [
+            13.289334264077562,
+            14.653908579245313
+          ]
+        },
+        "pushes": 0,
+        "roi": {
+          "edge>=0%": {
+            "hit_rate": 0.5087014725568942,
+            "maker_ref": {
+              "point": 0.02767974253918021
+            },
+            "n": 747,
+            "sens_0.06": {
+              "point": -0.02172605609454201
+            },
+            "taker": {
+              "ci95": [
+                -0.09602010508339036,
+                0.044163301849370847
+              ],
+              "point": -0.0264049382832198
+            }
+          },
+          "edge>=2%": {
+            "hit_rate": 0.49923664122137407,
+            "maker_ref": {
+              "point": 0.008558871154290935
+            },
+            "n": 655,
+            "sens_0.06": {
+              "point": -0.039927689819838005
+            },
+            "taker": {
+              "ci95": [
+                -0.11732862163922878,
+                0.029695749275968374
+              ],
+              "point": -0.04451951735437452
+            }
+          },
+          "edge>=5%": {
+            "hit_rate": 0.48747591522157996,
+            "maker_ref": {
+              "point": -0.015200171269535488
+            },
+            "n": 519,
+            "sens_0.06": {
+              "point": -0.06254451408256559
+            },
+            "taker": {
+              "ci95": [
+                -0.14054727935081823,
+                0.008669323244801205
+              ],
+              "point": -0.06702817001867963
+            }
+          }
+        }
+      }
+    },
+    "season 2017-18": {
+      "anchor_v10_proxy": "NOT-COMPUTABLE for every season: the held ESPN archive stores per-book spread and total LINES but no spread or total prices, so no close devig lean exists for those markets. With lambda 0 the anchored probability at the anchor line is exactly 50% and the artifact takes its side from the raw model direction, so at the close its record is identical to the v9 / v9.2 side record at edge >= 0 (reported there, not as a separate model).",
+      "flags": [],
+      "lr5_moneyline": {
+        "brier_delta_model_minus_close": {
+          "ci95": [
+            0.00809814266982773,
+            0.019068191875536364
+          ],
+          "point": 0.013542075943288063
+        },
+        "close_devig": {
+          "brier": {
+            "ci95": [
+              0.19341271577789493,
+              0.213687421832872
+            ],
+            "point": 0.20366868678850814
+          },
+          "log_loss": 0.59229944311502,
+          "n": 1230
+        },
+        "model": {
+          "brier": {
+            "ci95": [
+              0.207699146112136,
+              0.22634624491000094
+            ],
+            "point": 0.2172107627317962
+          },
+          "log_loss": 0.6238600667583543,
+          "n": 1230
+        },
+        "roi": {
+          "edge>=0%": {
+            "hit_rate": 0.3533906399235912,
+            "maker_ref": {
+              "point": -0.0027037622307440334
+            },
+            "n": 1047,
+            "sens_0.06": {
+              "point": -0.07332526854597964
+            },
+            "taker": {
+              "ci95": [
+                -0.1678141945526722,
+                0.011709276832996322
+              ],
+              "point": -0.07890729496438893
+            }
+          },
+          "edge>=2%": {
+            "hit_rate": 0.3275663206459054,
+            "maker_ref": {
+              "point": -0.02195434664142056
+            },
+            "n": 867,
+            "sens_0.06": {
+              "point": -0.0942788063798028
+            },
+            "taker": {
+              "ci95": [
+                -0.20432280187387128,
+                0.006767922649009549
+              ],
+              "point": -0.09989795593047007
+            }
+          },
+          "edge>=5%": {
+            "hit_rate": 0.2961165048543689,
+            "maker_ref": {
+              "point": -0.030828896906956043
+            },
+            "n": 618,
+            "sens_0.06": {
+              "point": -0.10758740322789008
+            },
+            "taker": {
+              "ci95": [
+                -0.24882140401784203,
+                0.028563844648389732
+              ],
+              "point": -0.11336562133247395
+            }
+          }
+        }
+      },
+      "n_games": 1230,
+      "v92_total": {
+        "over": {
+          "brier": {
+            "ci95": [
+              0.24970909998027216,
+              0.250928590333536
+            ],
+            "point": 0.25033047880567516
+          },
+          "log_loss": 0.6938084319413476,
+          "n": 1213
+        },
+        "point": {
+          "bias_close": 0.2369918699186992,
+          "bias_model": 0.8765730759276453,
+          "corr_vs_close": {
+            "ci95": [
+              -0.06739035068488482,
+              0.046476078974201834
+            ],
+            "point": -0.011384518742429127
+          },
+          "lambda_vs_close": {
+            "ci95": [
+              -0.2951094022199578,
+              0.18338204934509275
+            ],
+            "point": -0.05515084191782447
+          },
+          "mae_close": 14.418292682926829,
+          "mae_delta_model_minus_close": {
+            "ci95": [
+              0.28673402480804006,
+              0.7475371736483611
+            ],
+            "point": 0.5214870365571076
+          },
+          "mae_model": 14.939779719483937,
+          "n": 1230,
+          "rmse_close": 17.979216773050982,
+          "rmse_model": 18.54338687714892,
+          "rmse_model_ci": [
+            17.832369024013285,
+            19.277393477614403
+          ]
+        },
+        "pushes": 17,
+        "roi": {
+          "edge>=0%": {
+            "hit_rate": 0.47619047619047616,
+            "maker_ref": {
+              "point": -0.03799903799903804
+            },
+            "n": 42,
+            "sens_0.06": {
+              "point": -0.08424732318624423
+            },
+            "taker": {
+              "ci95": [
+                -0.37798804971502287,
+                0.20191613366901354
+              ],
+              "point": -0.08862717906963058
+            }
+          },
+          "edge>=2%": {
+            "n": 0
+          },
+          "edge>=5%": {
+            "n": 0
+          }
+        }
+      },
+      "v9_spread": {
+        "cover": {
+          "brier": {
+            "ci95": [
+              0.25341428498399016,
+              0.2658330356093671
+            ],
+            "point": 0.2594998298959031
+          },
+          "log_loss": 0.7135509163799753,
+          "n": 1197
+        },
+        "point": {
+          "bias_close": -0.4345528455284553,
+          "bias_model": 0.4625079532260369,
+          "corr_vs_close": {
+            "ci95": [
+              -0.05516256122998276,
+              0.055711557662221516
+            ],
+            "point": 0.001991988887800671
+          },
+          "lambda_vs_close": {
+            "ci95": [
+              -0.1605329995446516,
+              0.23375883016411542
+            ],
+            "point": 0.04022290231325126
+          },
+          "mae_close": 9.445934959349593,
+          "mae_delta_model_minus_close": {
+            "ci95": [
+              0.2632353178349738,
+              0.6471661072890297
+            ],
+            "point": 0.4512344588396447
+          },
+          "mae_model": 9.897169418189238,
+          "n": 1230,
+          "rmse_close": 12.230052616071196,
+          "rmse_model": 12.66184432735439,
+          "rmse_model_ci": [
+            12.088857048479682,
+            13.247617318689292
+          ]
+        },
+        "pushes": 33,
+        "roi": {
+          "edge>=0%": {
+            "hit_rate": 0.5020408163265306,
+            "maker_ref": {
+              "point": 0.014223871366728431
+            },
+            "n": 980,
+            "sens_0.06": {
+              "point": -0.034535035016354604
+            },
+            "taker": {
+              "ci95": [
+                -0.10805744850769808,
+                0.026868862998801833
+              ],
+              "point": -0.03915265450483909
+            }
+          },
+          "edge>=2%": {
+            "hit_rate": 0.5056320400500626,
+            "maker_ref": {
+              "point": 0.021478868788005135
+            },
+            "n": 799,
+            "sens_0.06": {
+              "point": -0.027628822266845536
+            },
+            "taker": {
+              "ci95": [
+                -0.10817141424715573,
+                0.04131508398271082
+              ],
+              "point": -0.03227947274427356
+            }
+          },
+          "edge>=5%": {
+            "hit_rate": 0.4946808510638298,
+            "maker_ref": {
+              "point": -0.0006447453255964565
+            },
+            "n": 564,
+            "sens_0.06": {
+              "point": -0.048688841586561143
+            },
+            "taker": {
+              "ci95": [
+                -0.13911314974473568,
+                0.030283846451212078
+              ],
+              "point": -0.05323876634201517
+            }
+          }
+        }
+      }
+    },
+    "season 2018-19": {
+      "anchor_v10_proxy": "NOT-COMPUTABLE for every season: the held ESPN archive stores per-book spread and total LINES but no spread or total prices, so no close devig lean exists for those markets. With lambda 0 the anchored probability at the anchor line is exactly 50% and the artifact takes its side from the raw model direction, so at the close its record is identical to the v9 / v9.2 side record at edge >= 0 (reported there, not as a separate model).",
+      "flags": [],
+      "lr5_moneyline": {
+        "brier_delta_model_minus_close": {
+          "ci95": [
+            0.010639614412503723,
+            0.020673503173643235
+          ],
+          "point": 0.01564753026099166
+        },
+        "close_devig": {
+          "brier": {
+            "ci95": [
+              0.19300437651567795,
+              0.21425985885056964
+            ],
+            "point": 0.2035671640574073
+          },
+          "log_loss": 0.5930143813125687,
+          "n": 1230
+        },
+        "model": {
+          "brier": {
+            "ci95": [
+              0.2099522642638836,
+              0.22870459158187015
+            ],
+            "point": 0.21921469431839896
+          },
+          "log_loss": 0.628623652074313,
+          "n": 1230
+        },
+        "roi": {
+          "edge>=0%": {
+            "hit_rate": 0.33583489681050654,
+            "maker_ref": {
+              "point": -0.022633210278544456
+            },
+            "n": 1066,
+            "sens_0.06": {
+              "point": -0.09657223547377515
+            },
+            "taker": {
+              "ci95": [
+                -0.1917650302228509,
+                -0.010198139500020737
+              ],
+              "point": -0.10208883442982539
+            }
+          },
+          "edge>=2%": {
+            "hit_rate": 0.31549609810479373,
+            "maker_ref": {
+              "point": -0.005025420251873593
+            },
+            "n": 897,
+            "sens_0.06": {
+              "point": -0.08463259868833545
+            },
+            "taker": {
+              "ci95": [
+                -0.19559995798485358,
+                0.01857384562325315
+              ],
+              "point": -0.09044853696235182
+            }
+          },
+          "edge>=5%": {
+            "hit_rate": 0.291350531107739,
+            "maker_ref": {
+              "point": 0.01612351270012366
+            },
+            "n": 659,
+            "sens_0.06": {
+              "point": -0.07126752354384762
+            },
+            "taker": {
+              "ci95": [
+                -0.2096786348661985,
+                0.05265589378595772
+              ],
+              "point": -0.07742762579629345
+            }
+          }
+        }
+      },
+      "n_games": 1230,
+      "v92_total": {
+        "over": {
+          "brier": {
+            "ci95": [
+              0.24946357860987284,
+              0.2507687104866328
+            ],
+            "point": 0.2501142965855985
+          },
+          "log_loss": 0.6933766353034247,
+          "n": 1218
+        },
+        "point": {
+          "bias_close": 0.6699186991869919,
+          "bias_model": 1.8322581419599977,
+          "corr_vs_close": {
+            "ci95": [
+              -0.08265615197322257,
+              0.039393814993728814
+            ],
+            "point": -0.02107197847771185
+          },
+          "lambda_vs_close": {
+            "ci95": [
+              -0.38775452938512434,
+              0.1306457884414642
+            ],
+            "point": -0.12283230544197307
+          },
+          "mae_close": 14.503252032520326,
+          "mae_delta_model_minus_close": {
+            "ci95": [
+              0.17204477078389663,
+              0.6760056887324538
+            ],
+            "point": 0.4223461740155823
+          },
+          "mae_model": 14.925598206535907,
+          "n": 1230,
+          "rmse_close": 18.68540363340031,
+          "rmse_model": 19.349412448078144,
+          "rmse_model_ci": [
+            18.404688191210585,
+            20.239081190749886
+          ]
+        },
+        "pushes": 12,
+        "roi": {
+          "edge>=0%": {
+            "hit_rate": 0.3170731707317073,
+            "maker_ref": {
+              "point": -0.3594481399359449
+            },
+            "n": 41,
+            "sens_0.06": {
+              "point": -0.3902427298288894
+            },
+            "taker": {
+              "ci95": [
+                -0.6379140414141506,
+                -0.15420716519587938
+              ],
+              "point": -0.39315907289270524
+            }
+          },
+          "edge>=2%": {
+            "hit_rate": 0.0,
+            "maker_ref": {
+              "point": -1.0
+            },
+            "n": 1,
+            "sens_0.06": {
+              "point": -1.0
+            },
+            "taker": {
+              "ci95": [
+                -1.0,
+                -1.0
+              ],
+              "point": -1.0
+            }
+          },
+          "edge>=5%": {
+            "n": 0
+          }
+        }
+      },
+      "v9_spread": {
+        "cover": {
+          "brier": {
+            "ci95": [
+              0.25489702926791474,
+              0.2656399876304633
+            ],
+            "point": 0.2602078538252812
+          },
+          "log_loss": 0.7145805188803337,
+          "n": 1216
+        },
+        "point": {
+          "bias_close": 0.11951219512195121,
+          "bias_model": 1.2980185613903465,
+          "corr_vs_close": {
+            "ci95": [
+              -0.07722051458113681,
+              0.03310135674036561
+            ],
+            "point": -0.022210559302523525
+          },
+          "lambda_vs_close": {
+            "ci95": [
+              -0.3130846743308082,
+              0.12814177962833007
+            ],
+            "point": -0.09164506298528945
+          },
+          "mae_close": 9.920325203252032,
+          "mae_delta_model_minus_close": {
+            "ci95": [
+              0.28374938885737433,
+              0.6318172130755055
+            ],
+            "point": 0.4547309787817556
+          },
+          "mae_model": 10.375056182033788,
+          "n": 1230,
+          "rmse_close": 12.810263288803055,
+          "rmse_model": 13.322846797102427,
+          "rmse_model_ci": [
+            12.659048162167663,
+            14.004264413588558
+          ]
+        },
+        "pushes": 14,
+        "roi": {
+          "edge>=0%": {
+            "hit_rate": 0.4884653961885657,
+            "maker_ref": {
+              "point": -0.01320121982107947
+            },
+            "n": 997,
+            "sens_0.06": {
+              "point": -0.060641662409801345
+            },
+            "taker": {
+              "ci95": [
+                -0.12652402050791164,
+                -0.008416409847491478
+              ],
+              "point": -0.06513441929238835
+            }
+          },
+          "edge>=2%": {
+            "hit_rate": 0.4952038369304556,
+            "maker_ref": {
+              "point": 0.00041179177869818856
+            },
+            "n": 834,
+            "sens_0.06": {
+              "point": -0.04768309760123454
+            },
+            "taker": {
+              "ci95": [
+                -0.11863959391580568,
+                0.011196102586385663
+              ],
+              "point": -0.05223783262241079
+            }
+          },
+          "edge>=5%": {
+            "hit_rate": 0.4833040421792619,
+            "maker_ref": {
+              "point": -0.023628197617652873
+            },
+            "n": 569,
+            "sens_0.06": {
+              "point": -0.07056736228480849
+            },
+            "taker": {
+              "ci95": [
+                -0.15693967115357654,
+                0.004618543641885422
+              ],
+              "point": -0.07501264659527533
+            }
+          }
+        }
+      }
+    },
+    "season 2019-20": {
+      "anchor_v10_proxy": "NOT-COMPUTABLE for every season: the held ESPN archive stores per-book spread and total LINES but no spread or total prices, so no close devig lean exists for those markets. With lambda 0 the anchored probability at the anchor line is exactly 50% and the artifact takes its side from the raw model direction, so at the close its record is identical to the v9 / v9.2 side record at edge >= 0 (reported there, not as a separate model).",
+      "flags": [],
+      "lr5_moneyline": {
+        "brier_delta_model_minus_close": {
+          "ci95": [
+            0.0002374083261860001,
+            0.013892056661518536
+          ],
+          "point": 0.0072001955702394515
+        },
+        "close_devig": {
+          "brier": {
+            "ci95": [
+              0.20044635318246065,
+              0.22158157367386552
+            ],
+            "point": 0.21071893396299052
+          },
+          "log_loss": 0.6110725312792621,
+          "n": 1058
+        },
+        "model": {
+          "brier": {
+            "ci95": [
+              0.20850747178834628,
+              0.22779429439745288
+            ],
+            "point": 0.21791912953323
+          },
+          "log_loss": 0.6253011112371111,
+          "n": 1058
+        },
+        "roi": {
+          "edge>=0%": {
+            "hit_rate": 0.4025974025974026,
+            "maker_ref": {
+              "point": 0.1518950299614764
+            },
+            "n": 924,
+            "sens_0.06": {
+              "point": 0.06614795519294524
+            },
+            "taker": {
+              "ci95": [
+                -0.04844760237807618,
+                0.1775866685677063
+              ],
+              "point": 0.05969547928198444
+            }
+          },
+          "edge>=2%": {
+            "hit_rate": 0.3893805309734513,
+            "maker_ref": {
+              "point": 0.1662299648040896
+            },
+            "n": 791,
+            "sens_0.06": {
+              "point": 0.0762134326872931
+            },
+            "taker": {
+              "ci95": [
+                -0.04985722620527952,
+                0.19660019184784497
+              ],
+              "point": 0.0695435836994317
+            }
+          },
+          "edge>=5%": {
+            "hit_rate": 0.38030560271646857,
+            "maker_ref": {
+              "point": 0.2155903441411336
+            },
+            "n": 589,
+            "sens_0.06": {
+              "point": 0.1166662164392004
+            },
+            "taker": {
+              "ci95": [
+                -0.039725509080196036,
+                0.26603126314133346
+              ],
+              "point": 0.10952916993151258
+            }
+          }
+        }
+      },
+      "n_games": 1058,
+      "v92_total": {
+        "over": {
+          "brier": {
+            "ci95": [
+              0.24942698284334255,
+              0.25073016868519354
+            ],
+            "point": 0.25008513991338893
+          },
+          "log_loss": 0.6933174495241635,
+          "n": 1044
+        },
+        "point": {
+          "bias_close": 1.2249527410207939,
+          "bias_model": 1.082745541798618,
+          "corr_vs_close": {
+            "ci95": [
+              -0.05644184185180668,
+              0.06799223154568877
+            ],
+            "point": 0.00653338959492728
+          },
+          "lambda_vs_close": {
+            "ci95": [
+              -0.2304661000719764,
+              0.2998875689102071
+            ],
+            "point": 0.037341812466574434
+          },
+          "mae_close": 14.857277882797732,
+          "mae_delta_model_minus_close": {
+            "ci95": [
+              0.1139469505240433,
+              0.626381760280688
+            ],
+            "point": 0.36562280831195815
+          },
+          "mae_model": 15.22290069110969,
+          "n": 1058,
+          "rmse_close": 18.688813208185124,
+          "rmse_model": 19.148742061117407,
+          "rmse_model_ci": [
+            18.23432727915184,
+            20.02513679350433
+          ]
+        },
+        "pushes": 14,
+        "roi": {
+          "edge>=0%": {
+            "hit_rate": 0.44,
+            "maker_ref": {
+              "point": -0.11111111111111115
+            },
+            "n": 25,
+            "sens_0.06": {
+              "point": -0.1538445266240897
+            },
+            "taker": {
+              "ci95": [
+                -0.5406680982510939,
+                0.22488507133041652
+              ],
+              "point": -0.15789151346033864
+            }
+          },
+          "edge>=2%": {
+            "n": 0
+          },
+          "edge>=5%": {
+            "n": 0
+          }
+        }
+      },
+      "v9_spread": {
+        "cover": {
+          "brier": {
+            "ci95": [
+              0.2495802792399676,
+              0.2627692516556781
+            ],
+            "point": 0.25615751127081954
+          },
+          "log_loss": 0.7066159457510224,
+          "n": 1031
+        },
+        "point": {
+          "bias_close": -0.1275992438563327,
+          "bias_model": 0.7823423413295028,
+          "corr_vs_close": {
+            "ci95": [
+              0.025169521139659118,
+              0.13919540309635078
+            ],
+            "point": 0.08156255095047758
+          },
+          "lambda_vs_close": {
+            "ci95": [
+              0.09164229016992555,
+              0.47570863831400567
+            ],
+            "point": 0.2781609472102351
+          },
+          "mae_close": 9.90453686200378,
+          "mae_delta_model_minus_close": {
+            "ci95": [
+              0.02267473627495346,
+              0.4727969540903954
+            ],
+            "point": 0.25215942136602004
+          },
+          "mae_model": 10.156696283369802,
+          "n": 1058,
+          "rmse_close": 12.756498770021702,
+          "rmse_model": 12.997404972681775,
+          "rmse_model_ci": [
+            12.455873384343723,
+            13.541085733403621
+          ]
+        },
+        "pushes": 27,
+        "roi": {
+          "edge>=0%": {
+            "hit_rate": 0.5125570776255708,
+            "maker_ref": {
+              "point": 0.03546884368802169
+            },
+            "n": 876,
+            "sens_0.06": {
+              "point": -0.014311416703549846
+            },
+            "taker": {
+              "ci95": [
+                -0.08496209133821496,
+                0.04848069259517735
+              ],
+              "point": -0.01902576158077017
+            }
+          },
+          "edge>=2%": {
+            "hit_rate": 0.5154929577464789,
+            "maker_ref": {
+              "point": 0.041399914639351186
+            },
+            "n": 710,
+            "sens_0.06": {
+              "point": -0.008665482536545489
+            },
+            "taker": {
+              "ci95": [
+                -0.08606831346411846,
+                0.06141390825619708
+              ],
+              "point": -0.013406830750588813
+            }
+          },
+          "edge>=5%": {
+            "hit_rate": 0.5311284046692607,
+            "maker_ref": {
+              "point": 0.07298667609951648
+            },
+            "n": 514,
+            "sens_0.06": {
+              "point": 0.021402742446159924
+            },
+            "taker": {
+              "ci95": [
+                -0.07100653965100744,
+                0.11039903060031045
+              ],
+              "point": 0.016517584123308934
+            }
+          }
+        }
+      }
+    },
+    "season 2020-21": {
+      "anchor_v10_proxy": "NOT-COMPUTABLE for every season: the held ESPN archive stores per-book spread and total LINES but no spread or total prices, so no close devig lean exists for those markets. With lambda 0 the anchored probability at the anchor line is exactly 50% and the artifact takes its side from the raw model direction, so at the close its record is identical to the v9 / v9.2 side record at edge >= 0 (reported there, not as a separate model).",
+      "flags": [],
+      "lr5_moneyline": {
+        "brier_delta_model_minus_close": {
+          "ci95": [
+            0.0069009403853269435,
+            0.01951380881285268
+          ],
+          "point": 0.013129592840493786
+        },
+        "close_devig": {
+          "brier": {
+            "ci95": [
+              0.20518033916042286,
+              0.22403191027835828
+            ],
+            "point": 0.2145993396733796
+          },
+          "log_loss": 0.6164871731339258,
+          "n": 1080
+        },
+        "model": {
+          "brier": {
+            "ci95": [
+              0.21938656697245457,
+              0.23623145245259347
+            ],
+            "point": 0.2277289325138734
+          },
+          "log_loss": 0.6471614700557656,
+          "n": 1080
+        },
+        "roi": {
+          "edge>=0%": {
+            "hit_rate": 0.3855042016806723,
+            "maker_ref": {
+              "point": 0.026664859700950866
+            },
+            "n": 952,
+            "sens_0.06": {
+              "point": -0.04123588645090062
+            },
+            "taker": {
+              "ci95": [
+                -0.1282937574185056,
+                0.03703860639376329
+              ],
+              "point": -0.046835161337598054
+            }
+          },
+          "edge>=2%": {
+            "hit_rate": 0.37344913151364767,
+            "maker_ref": {
+              "point": 0.04249371573345527
+            },
+            "n": 806,
+            "sens_0.06": {
+              "point": -0.028998177197393143
+            },
+            "taker": {
+              "ci95": [
+                -0.12962608954396138,
+                0.062295691501753736
+              ],
+              "point": -0.03482408086107446
+            }
+          },
+          "edge>=5%": {
+            "hit_rate": 0.36156351791530944,
+            "maker_ref": {
+              "point": 0.03224675871225689
+            },
+            "n": 614,
+            "sens_0.06": {
+              "point": -0.03967710131195955
+            },
+            "taker": {
+              "ci95": [
+                -0.1559653004568573,
+                0.0672232786489961
+              ],
+              "point": -0.0455115392643535
+            }
+          }
+        }
+      },
+      "n_games": 1080,
+      "v92_total": {
+        "over": {
+          "brier": {
+            "ci95": [
+              0.24964965326257557,
+              0.25076270916463916
+            ],
+            "point": 0.2502091218256839
+          },
+          "log_loss": 0.6935650852268321,
+          "n": 1066
+        },
+        "point": {
+          "bias_close": 0.05694444444444444,
+          "bias_model": 0.6097577537560251,
+          "corr_vs_close": {
+            "ci95": [
+              -0.09483215240544882,
+              0.01827696081593859
+            ],
+            "point": -0.03709958951668681
+          },
+          "lambda_vs_close": {
+            "ci95": [
+              -0.4024376708698322,
+              0.08416310988081362
+            ],
+            "point": -0.15729260771527734
+          },
+          "mae_close": 14.366203703703704,
+          "mae_delta_model_minus_close": {
+            "ci95": [
+              0.21267198134210194,
+              0.6682378271609358
+            ],
+            "point": 0.43941220539747716
+          },
+          "mae_model": 14.805615909101181,
+          "n": 1080,
+          "rmse_close": 18.16719545611652,
+          "rmse_model": 18.8230590210958,
+          "rmse_model_ci": [
+            18.040199726637905,
+            19.61513644432069
+          ]
+        },
+        "pushes": 14,
+        "roi": {
+          "edge>=0%": {
+            "hit_rate": 0.6,
+            "maker_ref": {
+              "point": 0.21212121212121207
+            },
+            "n": 25,
+            "sens_0.06": {
+              "point": 0.15384837278533228
+            },
+            "taker": {
+              "ci95": [
+                -0.20254878168592674,
+                0.5151573147967391
+              ],
+              "point": 0.14832975437226548
+            }
+          },
+          "edge>=2%": {
+            "n": 0
+          },
+          "edge>=5%": {
+            "n": 0
+          }
+        }
+      },
+      "v9_spread": {
+        "cover": {
+          "brier": {
+            "ci95": [
+              0.2573542547581363,
+              0.27008128929397757
+            ],
+            "point": 0.2637004751419437
+          },
+          "log_loss": 0.7221411521034752,
+          "n": 1067
+        },
+        "point": {
+          "bias_close": -0.28564814814814815,
+          "bias_model": -0.5251403384014935,
+          "corr_vs_close": {
+            "ci95": [
+              -0.09623545296177398,
+              0.01918473620381834
+            ],
+            "point": -0.03878627927772396
+          },
+          "lambda_vs_close": {
+            "ci95": [
+              -0.3398325459919527,
+              0.06309673441505866
+            ],
+            "point": -0.13816579824437533
+          },
+          "mae_close": 10.702314814814814,
+          "mae_delta_model_minus_close": {
+            "ci95": [
+              0.29850524040398113,
+              0.7133841137036964
+            ],
+            "point": 0.5071021478108544
+          },
+          "mae_model": 11.209416962625669,
+          "n": 1080,
+          "rmse_close": 13.566903833580808,
+          "rmse_model": 14.27377298313285,
+          "rmse_model_ci": [
+            13.54610507577623,
+            15.011818726540108
+          ]
+        },
+        "pushes": 13,
+        "roi": {
+          "edge>=0%": {
+            "hit_rate": 0.4889867841409692,
+            "maker_ref": {
+              "point": -0.012147910826325
+            },
+            "n": 908,
+            "sens_0.06": {
+              "point": -0.059638991342350324
+            },
+            "taker": {
+              "ci95": [
+                -0.1259979574106958,
+                -0.0033883724739567985
+              ],
+              "point": -0.06413654379352814
+            }
+          },
+          "edge>=2%": {
+            "hit_rate": 0.494148244473342,
+            "maker_ref": {
+              "point": -0.001720718235672801
+            },
+            "n": 769,
+            "sens_0.06": {
+              "point": -0.04971308699950958
+            },
+            "taker": {
+              "ci95": [
+                -0.11707770248897788,
+                0.010469085811549261
+              ],
+              "point": -0.05425811300073497
+            }
+          },
+          "edge>=5%": {
+            "hit_rate": 0.49214659685863876,
+            "maker_ref": {
+              "point": -0.005764450790628878
+            },
+            "n": 573,
+            "sens_0.06": {
+              "point": -0.053562416738034586
+            },
+            "taker": {
+              "ci95": [
+                -0.13707986545390607,
+                0.021627705125656104
+              ],
+              "point": -0.05808903219028835
+            }
+          }
+        }
+      }
+    },
+    "season 2021-22": {
+      "anchor_v10_proxy": "NOT-COMPUTABLE for every season: the held ESPN archive stores per-book spread and total LINES but no spread or total prices, so no close devig lean exists for those markets. With lambda 0 the anchored probability at the anchor line is exactly 50% and the artifact takes its side from the raw model direction, so at the close its record is identical to the v9 / v9.2 side record at edge >= 0 (reported there, not as a separate model).",
+      "flags": [],
+      "lr5_moneyline": {
+        "brier_delta_model_minus_close": {
+          "ci95": [
+            0.007247902559479324,
+            0.019374096027718758
+          ],
+          "point": 0.013336254644286635
+        },
+        "close_devig": {
+          "brier": {
+            "ci95": [
+              0.19888182743659408,
+              0.2190491049451886
+            ],
+            "point": 0.20896461818348613
+          },
+          "log_loss": 0.605047426549085,
+          "n": 1228
+        },
+        "model": {
+          "brier": {
+            "ci95": [
+              0.21199732074398703,
+              0.23225168364230483
+            ],
+            "point": 0.22230087282777278
+          },
+          "log_loss": 0.6362947676996524,
+          "n": 1228
+        },
+        "roi": {
+          "edge>=0%": {
+            "hit_rate": 0.3967339097022094,
+            "maker_ref": {
+              "point": 0.013701770430751556
+            },
+            "n": 1041,
+            "sens_0.06": {
+              "point": -0.05384615386679966
+            },
+            "taker": {
+              "ci95": [
+                -0.15067244727224746,
+                0.034584469814899266
+              ],
+              "point": -0.059215283966230964
+            }
+          },
+          "edge>=2%": {
+            "hit_rate": 0.37630662020905925,
+            "maker_ref": {
+              "point": 0.026902507716009553
+            },
+            "n": 861,
+            "sens_0.06": {
+              "point": -0.04524076044596994
+            },
+            "taker": {
+              "ci95": [
+                -0.15530197007066657,
+                0.055053562453231016
+              ],
+              "point": -0.05087966636277407
+            }
+          },
+          "edge>=5%": {
+            "hit_rate": 0.3474714518760196,
+            "maker_ref": {
+              "point": -0.02518193655287788
+            },
+            "n": 613,
+            "sens_0.06": {
+              "point": -0.09539901579395083
+            },
+            "taker": {
+              "ci95": [
+                -0.2224120959637343,
+                0.022393589048805677
+              ],
+              "point": -0.10082585679703333
+            }
+          }
+        }
+      },
+      "n_games": 1228,
+      "v92_total": {
+        "over": {
+          "brier": {
+            "ci95": [
+              0.24980873715377053,
+              0.25108022906941424
+            ],
+            "point": 0.25045584840046103
+          },
+          "log_loss": 0.6940593621152182,
+          "n": 1206
+        },
+        "point": {
+          "bias_close": 0.34527687296416937,
+          "bias_model": 1.3427635133211824,
+          "corr_vs_close": {
+            "ci95": [
+              -0.07280069776676898,
+              0.03683154872984489
+            ],
+            "point": -0.018901542000258842
+          },
+          "lambda_vs_close": {
+            "ci95": [
+              -0.3199305368883473,
+              0.143510601835478
+            ],
+            "point": -0.09436271810254661
+          },
+          "mae_close": 14.13029315960912,
+          "mae_delta_model_minus_close": {
+            "ci95": [
+              0.24956458542515045,
+              0.7379060043730811
+            ],
+            "point": 0.49706835101305885
+          },
+          "mae_model": 14.627361510622178,
+          "n": 1228,
+          "rmse_close": 17.943881938499295,
+          "rmse_model": 18.55690932620453,
+          "rmse_model_ci": [
+            17.807190292063808,
+            19.292205612117584
+          ]
+        },
+        "pushes": 22,
+        "roi": {
+          "edge>=0%": {
+            "hit_rate": 0.45454545454545453,
+            "maker_ref": {
+              "point": -0.08172635445362722
+            },
+            "n": 33,
+            "sens_0.06": {
+              "point": -0.12587244485959678
+            },
+            "taker": {
+              "ci95": [
+                -0.4370932576606541,
+                0.19617682747110987
+              ],
+              "point": -0.13005321638464737
+            }
+          },
+          "edge>=2%": {
+            "n": 0
+          },
+          "edge>=5%": {
+            "n": 0
+          }
+        }
+      },
+      "v9_spread": {
+        "cover": {
+          "brier": {
+            "ci95": [
+              0.25316519437374996,
+              0.2666899814307401
+            ],
+            "point": 0.25975595513084726
+          },
+          "log_loss": 0.7143951489660036,
+          "n": 1205
+        },
+        "point": {
+          "bias_close": -0.5146579804560261,
+          "bias_model": 0.1361973631352641,
+          "corr_vs_close": {
+            "ci95": [
+              -0.09802168668148134,
+              0.022020182649549323
+            ],
+            "point": -0.03954662363718334
+          },
+          "lambda_vs_close": {
+            "ci95": [
+              -0.3354969533483796,
+              0.11092685858665399
+            ],
+            "point": -0.11966238037113819
+          },
+          "mae_close": 10.62214983713355,
+          "mae_delta_model_minus_close": {
+            "ci95": [
+              0.28715682138651294,
+              0.7507676138037672
+            ],
+            "point": 0.5142223741978641
+          },
+          "mae_model": 11.136372211331414,
+          "n": 1228,
+          "rmse_close": 13.6117644077893,
+          "rmse_model": 14.207991494745013,
+          "rmse_model_ci": [
+            13.545939713978278,
+            14.845589878644825
+          ]
+        },
+        "pushes": 23,
+        "roi": {
+          "edge>=0%": {
+            "hit_rate": 0.5035246727089627,
+            "maker_ref": {
+              "point": 0.017221561028207485
+            },
+            "n": 993,
+            "sens_0.06": {
+              "point": -0.03168145956249387
+            },
+            "taker": {
+              "ci95": [
+                -0.09711944144890666,
+                0.025559542221150443
+              ],
+              "point": -0.03631272711290243
+            }
+          },
+          "edge>=2%": {
+            "hit_rate": 0.5055624227441285,
+            "maker_ref": {
+              "point": 0.021338227765916193
+            },
+            "n": 809,
+            "sens_0.06": {
+              "point": -0.027762701958794992
+            },
+            "taker": {
+              "ci95": [
+                -0.10434428640580937,
+                0.038966558816864255
+              ],
+              "point": -0.03241271211731236
+            }
+          },
+          "edge>=5%": {
+            "hit_rate": 0.5044091710758377,
+            "maker_ref": {
+              "point": 0.019008426415833748
+            },
+            "n": 567,
+            "sens_0.06": {
+              "point": -0.029980497893577217
+            },
+            "taker": {
+              "ci95": [
+                -0.12453871727231706,
+                0.05431793231553053
+              ],
+              "point": -0.03461990079227535
+            }
+          }
+        }
+      }
+    },
+    "season 2022-23": {
+      "anchor_v10_proxy": "NOT-COMPUTABLE for every season: the held ESPN archive stores per-book spread and total LINES but no spread or total prices, so no close devig lean exists for those markets. With lambda 0 the anchored probability at the anchor line is exactly 50% and the artifact takes its side from the raw model direction, so at the close its record is identical to the v9 / v9.2 side record at edge >= 0 (reported there, not as a separate model).",
+      "flags": [],
+      "lr5_moneyline": {
+        "brier_delta_model_minus_close": {
+          "ci95": [
+            0.008719322436592656,
+            0.020492495999326458
+          ],
+          "point": 0.0146622917161307
+        },
+        "close_devig": {
+          "brier": {
+            "ci95": [
+              0.20808265836993597,
+              0.22540967556447786
+            ],
+            "point": 0.21663139208386198
+          },
+          "log_loss": 0.6235625993727606,
+          "n": 1230
+        },
+        "model": {
+          "brier": {
+            "ci95": [
+              0.22396424010786772,
+              0.23873883344883454
+            ],
+            "point": 0.23129368379999274
+          },
+          "log_loss": 0.6548695471219075,
+          "n": 1230
+        },
+        "roi": {
+          "edge>=0%": {
+            "hit_rate": 0.36266924564796904,
+            "maker_ref": {
+              "point": 0.0012269288649839722
+            },
+            "n": 1034,
+            "sens_0.06": {
+              "point": -0.06818999962412178
+            },
+            "taker": {
+              "ci95": [
+                -0.1544795833174243,
+                0.013341139994753875
+              ],
+              "point": -0.07373878469171403
+            }
+          },
+          "edge>=2%": {
+            "hit_rate": 0.35648148148148145,
+            "maker_ref": {
+              "point": 0.03458361445161392
+            },
+            "n": 864,
+            "sens_0.06": {
+              "point": -0.03965673761217529
+            },
+            "taker": {
+              "ci95": [
+                -0.14004409807002077,
+                0.055379555096117576
+              ],
+              "point": -0.045534710997219556
+            }
+          },
+          "edge>=5%": {
+            "hit_rate": 0.32440944881889766,
+            "maker_ref": {
+              "point": -0.01101367875001888
+            },
+            "n": 635,
+            "sens_0.06": {
+              "point": -0.08450083284281247
+            },
+            "taker": {
+              "ci95": [
+                -0.21036838264574587,
+                0.034765550339639545
+              ],
+              "point": -0.09024689687862664
+            }
+          }
+        }
+      },
+      "n_games": 1230,
+      "v92_total": {
+        "over": {
+          "brier": {
+            "ci95": [
+              0.24951881780609247,
+              0.2506036643871679
+            ],
+            "point": 0.2500443191482719
+          },
+          "log_loss": 0.6932358539710186,
+          "n": 1221
+        },
+        "point": {
+          "bias_close": 0.9752032520325203,
+          "bias_model": 1.0782097348725928,
+          "corr_vs_close": {
+            "ci95": [
+              -0.06566006613778644,
+              0.04614413447688041
+            ],
+            "point": -0.0084856017050269
+          },
+          "lambda_vs_close": {
+            "ci95": [
+              -0.29817656426715183,
+              0.20144202175848794
+            ],
+            "point": -0.04358083206535614
+          },
+          "mae_close": 14.18089430894309,
+          "mae_delta_model_minus_close": {
+            "ci95": [
+              0.20100975264812043,
+              0.6207985678250126
+            ],
+            "point": 0.40407413792810715
+          },
+          "mae_model": 14.584968446871198,
+          "n": 1230,
+          "rmse_close": 18.272413566931316,
+          "rmse_model": 18.76871805757142,
+          "rmse_model_ci": [
+            17.815109588518656,
+            19.709811302776483
+          ]
+        },
+        "pushes": 9,
+        "roi": {
+          "edge>=0%": {
+            "hit_rate": 0.68,
+            "maker_ref": {
+              "point": 0.3737373737373737
+            },
+            "n": 25,
+            "sens_0.06": {
+              "point": 0.30769482249004326
+            },
+            "taker": {
+              "ci95": [
+                -0.0430585380231121,
+                0.6303447129976608
+              ],
+              "point": 0.30144038828856756
+            }
+          },
+          "edge>=2%": {
+            "n": 0
+          },
+          "edge>=5%": {
+            "n": 0
+          }
+        }
+      },
+      "v9_spread": {
+        "cover": {
+          "brier": {
+            "ci95": [
+              0.2582641237201584,
+              0.26948057717612645
+            ],
+            "point": 0.26383120735675103
+          },
+          "log_loss": 0.7227435627867038,
+          "n": 1217
+        },
+        "point": {
+          "bias_close": 0.266260162601626,
+          "bias_model": 1.0013528657721638,
+          "corr_vs_close": {
+            "ci95": [
+              -0.03766439794848846,
+              0.07791627040815192
+            ],
+            "point": 0.019618695098786484
+          },
+          "lambda_vs_close": {
+            "ci95": [
+              -0.13713353291500144,
+              0.23239829829084813
+            ],
+            "point": 0.04827066812927871
+          },
+          "mae_close": 9.760569105691056,
+          "mae_delta_model_minus_close": {
+            "ci95": [
+              0.35477890286213337,
+              0.7545565547275211
+            ],
+            "point": 0.5555850893425317
+          },
+          "mae_model": 10.316154195033588,
+          "n": 1230,
+          "rmse_close": 12.475170461712356,
+          "rmse_model": 13.029499642240244,
+          "rmse_model_ci": [
+            12.453180244183542,
+            13.57626232576911
+          ]
+        },
+        "pushes": 13,
+        "roi": {
+          "edge>=0%": {
+            "hit_rate": 0.4892156862745098,
+            "maker_ref": {
+              "point": -0.01168548227371764
+            },
+            "n": 1020,
+            "sens_0.06": {
+              "point": -0.05919879408516206
+            },
+            "taker": {
+              "ci95": [
+                -0.12101879885305748,
+                -0.006326499281100312
+              ],
+              "point": -0.0636984519088881
+            }
+          },
+          "edge>=2%": {
+            "hit_rate": 0.4865497076023392,
+            "maker_ref": {
+              "point": -0.017071297773052233
+            },
+            "n": 855,
+            "sens_0.06": {
+              "point": -0.06432568600643619
+            },
+            "taker": {
+              "ci95": [
+                -0.13215818189172032,
+                -0.004680519138123326
+              ],
+              "point": -0.06880082296518043
+            }
+          },
+          "edge>=5%": {
+            "hit_rate": 0.4827586206896552,
+            "maker_ref": {
+              "point": -0.024730059212817897
+            },
+            "n": 638,
+            "sens_0.06": {
+              "point": -0.07161625178191655
+            },
+            "taker": {
+              "ci95": [
+                -0.14466887812957094,
+                -0.005156728954386164
+              ],
+              "point": -0.076056519470591
+            }
+          }
+        }
+      }
+    },
+    "season 2023-24": {
+      "anchor_v10_proxy": "NOT-COMPUTABLE for every season: the held ESPN archive stores per-book spread and total LINES but no spread or total prices, so no close devig lean exists for those markets. With lambda 0 the anchored probability at the anchor line is exactly 50% and the artifact takes its side from the raw model direction, so at the close its record is identical to the v9 / v9.2 side record at edge >= 0 (reported there, not as a separate model).",
+      "flags": [
+        "lr-v5 fit in-sample 56%"
+      ],
+      "lr5_moneyline": {
+        "brier_delta_model_minus_close": {
+          "ci95": [
+            0.01087243669226294,
+            0.021228821083314097
+          ],
+          "point": 0.015994464628389053
+        },
+        "close_devig": {
+          "brier": {
+            "ci95": [
+              0.18866871930269538,
+              0.20805071064204494
+            ],
+            "point": 0.1984199389023698
+          },
+          "log_loss": 0.5809249084774016,
+          "n": 1231
+        },
+        "model": {
+          "brier": {
+            "ci95": [
+              0.20595309801939493,
+              0.22345214164749064
+            ],
+            "point": 0.21441440353075888
+          },
+          "log_loss": 0.6166341584852508,
+          "n": 1231
+        },
+        "roi": {
+          "edge>=0%": {
+            "hit_rate": 0.3433559650824442,
+            "maker_ref": {
+              "point": -0.06449065232435937
+            },
+            "n": 1031,
+            "sens_0.06": {
+              "point": -0.12978581548711773
+            },
+            "taker": {
+              "ci95": [
+                -0.22369358752788512,
+                -0.04785111790847264
+              ],
+              "point": -0.13491844211186932
+            }
+          },
+          "edge>=2%": {
+            "hit_rate": 0.31861575178997614,
+            "maker_ref": {
+              "point": -0.09405414670514792
+            },
+            "n": 838,
+            "sens_0.06": {
+              "point": -0.15937363728287085
+            },
+            "taker": {
+              "ci95": [
+                -0.2646826448203161,
+                -0.056643160087193827
+              ],
+              "point": -0.16445256799477945
+            }
+          },
+          "edge>=5%": {
+            "hit_rate": 0.3063973063973064,
+            "maker_ref": {
+              "point": -0.0725734716942384
+            },
+            "n": 594,
+            "sens_0.06": {
+              "point": -0.1425397137246871
+            },
+            "taker": {
+              "ci95": [
+                -0.27490979504895086,
+                -0.016942277247672707
+              ],
+              "point": -0.1478917863956652
+            }
+          }
+        }
+      },
+      "n_games": 1231,
+      "v92_total": {
+        "over": {
+          "brier": {
+            "ci95": [
+              0.2492163194705458,
+              0.2503605498123014
+            ],
+            "point": 0.24977991658349555
+          },
+          "log_loss": 0.6927064498759318,
+          "n": 1231
+        },
+        "point": {
+          "bias_close": 0.17262388302193338,
+          "bias_model": -0.11329503183308672,
+          "corr_vs_close": {
+            "ci95": [
+              -0.053963765199406585,
+              0.05185184597960534
+            ],
+            "point": -0.0009080556721076429
+          },
+          "lambda_vs_close": {
+            "ci95": [
+              -0.19334851062339525,
+              0.18913770610658612
+            ],
+            "point": -0.0012204292578653331
+          },
+          "mae_close": 14.226238830219334,
+          "mae_delta_model_minus_close": {
+            "ci95": [
+              0.24087056230000636,
+              0.7376310484252047
+            ],
+            "point": 0.48752888803170125
+          },
+          "mae_model": 14.713767718251031,
+          "n": 1231,
+          "rmse_close": 17.71326475193711,
+          "rmse_model": 18.37896837034174,
+          "rmse_model_ci": [
+            17.614725293573585,
+            19.1240681927922
+          ]
+        },
+        "pushes": 0,
+        "roi": {
+          "edge>=0%": {
+            "hit_rate": 0.54,
+            "maker_ref": {
+              "point": 0.09090909090909087
+            },
+            "n": 50,
+            "sens_0.06": {
+              "point": 0.03846353550679905
+            },
+            "taker": {
+              "ci95": [
+                -0.21882329634539768,
+                0.30306922481959203
+              ],
+              "point": 0.033496778935038926
+            }
+          },
+          "edge>=2%": {
+            "hit_rate": 1.0,
+            "maker_ref": {
+              "point": 1.02020202020202
+            },
+            "n": 2,
+            "sens_0.06": {
+              "point": 0.9230806213088871
+            },
+            "taker": {
+              "ci95": [
+                0.9138829239537758,
+                0.9138829239537758
+              ],
+              "point": 0.9138829239537758
+            }
+          },
+          "edge>=5%": {
+            "n": 0
+          }
+        }
+      },
+      "v9_spread": {
+        "cover": {
+          "brier": {
+            "ci95": [
+              0.255475396760882,
+              0.2673234810625583
+            ],
+            "point": 0.2612514100147076
+          },
+          "log_loss": 0.7175241067525532,
+          "n": 1231
+        },
+        "point": {
+          "bias_close": 0.06661251015434606,
+          "bias_model": 0.7298460157682434,
+          "corr_vs_close": {
+            "ci95": [
+              -0.07571162755457167,
+              0.033540397216463624
+            ],
+            "point": -0.020297991917955747
+          },
+          "lambda_vs_close": {
+            "ci95": [
+              -0.285682863937315,
+              0.12385895331963884
+            ],
+            "point": -0.07672124798937159
+          },
+          "mae_close": 10.543460601137287,
+          "mae_delta_model_minus_close": {
+            "ci95": [
+              0.3218130541027828,
+              0.7300764678065466
+            ],
+            "point": 0.5232137770148196
+          },
+          "mae_model": 11.066674378152106,
+          "n": 1231,
+          "rmse_close": 13.571590123822386,
+          "rmse_model": 14.137816147282045,
+          "rmse_model_ci": [
+            13.520545384797297,
+            14.756790274011317
+          ]
+        },
+        "pushes": 0,
+        "roi": {
+          "edge>=0%": {
+            "hit_rate": 0.5034347399411188,
+            "maker_ref": {
+              "point": 0.01703987866892668
+            },
+            "n": 1019,
+            "sens_0.06": {
+              "point": -0.03185440752555533
+            },
+            "taker": {
+              "ci95": [
+                -0.09764359992107349,
+                0.024278960389982788
+              ],
+              "point": -0.03648484790158295
+            }
+          },
+          "edge>=2%": {
+            "hit_rate": 0.5083732057416268,
+            "maker_ref": {
+              "point": 0.02701657725581162
+            },
+            "n": 836,
+            "sens_0.06": {
+              "point": -0.022357339645601635
+            },
+            "taker": {
+              "ci95": [
+                -0.09305098154373184,
+                0.04021440839339308
+              ],
+              "point": -0.02703320253546086
+            }
+          },
+          "edge>=5%": {
+            "hit_rate": 0.49263502454991814,
+            "maker_ref": {
+              "point": -0.004777728181983567
+            },
+            "n": 611,
+            "sens_0.06": {
+              "point": -0.052623130910024504
+            },
+            "taker": {
+              "ci95": [
+                -0.13446787170448649,
+                0.02271359962503235
+              ],
+              "point": -0.057154238772362496
+            }
+          }
+        }
+      }
+    },
+    "season 2024-25": {
+      "anchor_v10_proxy": "NOT-COMPUTABLE for every season: the held ESPN archive stores per-book spread and total LINES but no spread or total prices, so no close devig lean exists for those markets. With lambda 0 the anchored probability at the anchor line is exactly 50% and the artifact takes its side from the raw model direction, so at the close its record is identical to the v9 / v9.2 side record at edge >= 0 (reported there, not as a separate model).",
+      "flags": [
+        "lr-v5 fit in-sample 100%"
+      ],
+      "lr5_moneyline": {
+        "brier_delta_model_minus_close": {
+          "ci95": [
+            0.00881989997798416,
+            0.01896561476022207
+          ],
+          "point": 0.013786266889993603
+        },
+        "close_devig": {
+          "brier": {
+            "ci95": [
+              0.18906927633240322,
+              0.20964124037710383
+            ],
+            "point": 0.1992390431447181
+          },
+          "log_loss": 0.5816447214890514,
+          "n": 1231
+        },
+        "model": {
+          "brier": {
+            "ci95": [
+              0.20411762983864615,
+              0.22203811262862436
+            ],
+            "point": 0.2130253100347117
+          },
+          "log_loss": 0.6141350465173617,
+          "n": 1231
+        },
+        "roi": {
+          "edge>=0%": {
+            "hit_rate": 0.3565965583173996,
+            "maker_ref": {
+              "point": -0.03587231137022616
+            },
+            "n": 1046,
+            "sens_0.06": {
+              "point": -0.10181910918080321
+            },
+            "taker": {
+              "ci95": [
+                -0.1889125441134012,
+                -0.024734525468632435
+              ],
+              "point": -0.10710005139956909
+            }
+          },
+          "edge>=2%": {
+            "hit_rate": 0.3426028921023359,
+            "maker_ref": {
+              "point": -0.050200706744655016
+            },
+            "n": 899,
+            "sens_0.06": {
+              "point": -0.11649922617156833
+            },
+            "taker": {
+              "ci95": [
+                -0.20954715741090987,
+                -0.031233075225352784
+              ],
+              "point": -0.1217693507193834
+            }
+          },
+          "edge>=5%": {
+            "hit_rate": 0.32727272727272727,
+            "maker_ref": {
+              "point": -0.06177491233403008
+            },
+            "n": 660,
+            "sens_0.06": {
+              "point": -0.1290416819588711
+            },
+            "taker": {
+              "ci95": [
+                -0.2406907512102755,
+                -0.02652733145780027
+              ],
+              "point": -0.1343337287103591
+            }
+          }
+        }
+      },
+      "n_games": 1231,
+      "v92_total": {
+        "over": {
+          "brier": {
+            "ci95": [
+              0.2498962349695033,
+              0.2512595434686686
+            ],
+            "point": 0.2505758908951576
+          },
+          "log_loss": 0.6942995825524301,
+          "n": 1231
+        },
+        "point": {
+          "bias_close": 0.7282696994313567,
+          "bias_model": 1.5026031766631198,
+          "corr_vs_close": {
+            "ci95": [
+              -0.08149014446049935,
+              0.03343578619409486
+            ],
+            "point": -0.024156065062206578
+          },
+          "lambda_vs_close": {
+            "ci95": [
+              -0.3179183456536718,
+              0.09816180135425988
+            ],
+            "point": -0.11069365117428435
+          },
+          "mae_close": 14.126320064987814,
+          "mae_delta_model_minus_close": {
+            "ci95": [
+              0.40166644746097663,
+              0.9434222581348262
+            ],
+            "point": 0.6693163634445141
+          },
+          "mae_model": 14.795636428432328,
+          "n": 1231,
+          "rmse_close": 17.63051021193268,
+          "rmse_model": 18.426004250774735,
+          "rmse_model_ci": [
+            17.65662910786651,
+            19.18609917434411
+          ]
+        },
+        "pushes": 0,
+        "roi": {
+          "edge>=0%": {
+            "hit_rate": 0.5,
+            "maker_ref": {
+              "point": 0.010101010101010052
+            },
+            "n": 58,
+            "sens_0.06": {
+              "point": -0.03845968934555643
+            },
+            "taker": {
+              "ci95": [
+                -0.2912477417580535,
+                0.19225493623349968
+              ],
+              "point": -0.0430585380231121
+            }
+          },
+          "edge>=2%": {
+            "n": 0
+          },
+          "edge>=5%": {
+            "n": 0
+          }
+        }
+      },
+      "v9_spread": {
+        "cover": {
+          "brier": {
+            "ci95": [
+              0.2566370518627406,
+              0.26996108652177864
+            ],
+            "point": 0.2630971197715183
+          },
+          "log_loss": 0.721781341941234,
+          "n": 1231
+        },
+        "point": {
+          "bias_close": -0.26929325751421607,
+          "bias_model": 0.05797861305124856,
+          "corr_vs_close": {
+            "ci95": [
+              -0.05299533489813146,
+              0.0557614506369468
+            ],
+            "point": 0.001114541852155845
+          },
+          "lambda_vs_close": {
+            "ci95": [
+              -0.1655564676032416,
+              0.19422572358639803
+            ],
+            "point": 0.009098907817899826
+          },
+          "mae_close": 10.525182778229082,
+          "mae_delta_model_minus_close": {
+            "ci95": [
+              0.3480558087038438,
+              0.7821124923229228
+            ],
+            "point": 0.5613632410012742
+          },
+          "mae_model": 11.086546019230356,
+          "n": 1231,
+          "rmse_close": 13.569442602503916,
+          "rmse_model": 14.150043260060222,
+          "rmse_model_ci": [
+            13.499924007382988,
+            14.788357645403297
+          ]
+        },
+        "pushes": 0,
+        "roi": {
+          "edge>=0%": {
+            "hit_rate": 0.5062200956937799,
+            "maker_ref": {
+              "point": 0.02266685998743407
+            },
+            "n": 1045,
+            "sens_0.06": {
+              "point": -0.026497943854161415
+            },
+            "taker": {
+              "ci95": [
+                -0.08816561294359129,
+                0.029074565109224924
+              ],
+              "point": -0.03115400308942833
+            }
+          },
+          "edge>=2%": {
+            "hit_rate": 0.5079545454545454,
+            "maker_ref": {
+              "point": 0.026170798898071543
+            },
+            "n": 880,
+            "sens_0.06": {
+              "point": -0.02316245713059936
+            },
+            "taker": {
+              "ci95": [
+                -0.08981793308567446,
+                0.03677541314187352
+              ],
+              "point": -0.027834469309843426
+            }
+          },
+          "edge>=5%": {
+            "hit_rate": 0.500768049155146,
+            "maker_ref": {
+              "point": 0.011652624555850293
+            },
+            "n": 651,
+            "sens_0.06": {
+              "point": -0.03698266889908264
+            },
+            "taker": {
+              "ci95": [
+                -0.10586364118793413,
+                0.02771490147006365
+              ],
+              "point": -0.04158858186032119
+            }
+          }
+        }
+      }
+    },
+    "season 2025-26": {
+      "anchor_v10_proxy": "NOT-COMPUTABLE for every season: the held ESPN archive stores per-book spread and total LINES but no spread or total prices, so no close devig lean exists for those markets. With lambda 0 the anchored probability at the anchor line is exactly 50% and the artifact takes its side from the raw model direction, so at the close its record is identical to the v9 / v9.2 side record at edge >= 0 (reported there, not as a separate model).",
+      "flags": [
+        "v9.2 shrink fit in-sample 62%"
+      ],
+      "lr5_moneyline": {
+        "brier_delta_model_minus_close": {
+          "ci95": [
+            0.007986478453668504,
+            0.018014267964461966
+          ],
+          "point": 0.013039854848571647
+        },
+        "close_devig": {
+          "brier": {
+            "ci95": [
+              0.1844488047950865,
+              0.2055508445040846
+            ],
+            "point": 0.19468979777622503
+          },
+          "log_loss": 0.5707269399293801,
+          "n": 1231
+        },
+        "model": {
+          "brier": {
+            "ci95": [
+              0.19891393212156447,
+              0.2170044939409583
+            ],
+            "point": 0.20772965262479667
+          },
+          "log_loss": 0.6031845995915089,
+          "n": 1231
+        },
+        "roi": {
+          "edge>=0%": {
+            "hit_rate": 0.34213006597549483,
+            "maker_ref": {
+              "point": -0.05457799450861661
+            },
+            "n": 1061,
+            "sens_0.06": {
+              "point": -0.11981641283312108
+            },
+            "taker": {
+              "ci95": [
+                -0.20889154130548257,
+                -0.03330095221123762
+              ],
+              "point": -0.12505922348886067
+            }
+          },
+          "edge>=2%": {
+            "hit_rate": 0.3200455580865604,
+            "maker_ref": {
+              "point": -0.06543183055913827
+            },
+            "n": 878,
+            "sens_0.06": {
+              "point": -0.1324334830741146
+            },
+            "taker": {
+              "ci95": [
+                -0.23645316411590553,
+                -0.035760943668866764
+              ],
+              "point": -0.13775911700720087
+            }
+          },
+          "edge>=5%": {
+            "hit_rate": 0.30368098159509205,
+            "maker_ref": {
+              "point": -0.0743617293156534
+            },
+            "n": 652,
+            "sens_0.06": {
+              "point": -0.14233407821956498
+            },
+            "taker": {
+              "ci95": [
+                -0.25955106399824873,
+                -0.02719706276672986
+              ],
+              "point": -0.14771704239053518
+            }
+          }
+        }
+      },
+      "n_games": 1231,
+      "v92_total": {
+        "over": {
+          "brier": {
+            "ci95": [
+              0.24981931006297026,
+              0.25105016621168164
+            ],
+            "point": 0.2504287725117559
+          },
+          "log_loss": 0.6940055207889263,
+          "n": 1221
+        },
+        "point": {
+          "bias_close": 0.42120227457351744,
+          "bias_model": 0.9970507492490074,
+          "corr_vs_close": {
+            "ci95": [
+              -0.08486621402963249,
+              0.0320390707979283
+            ],
+            "point": -0.026101170434723896
+          },
+          "lambda_vs_close": {
+            "ci95": [
+              -0.33283582868055966,
+              0.11430861824066563
+            ],
+            "point": -0.10812886114384644
+          },
+          "mae_close": 14.540617384240456,
+          "mae_delta_model_minus_close": {
+            "ci95": [
+              0.30191964861093995,
+              0.8071219913539747
+            ],
+            "point": 0.5580121058619887
+          },
+          "mae_model": 15.098629490102443,
+          "n": 1231,
+          "rmse_close": 18.268292302663777,
+          "rmse_model": 19.032345950088462,
+          "rmse_model_ci": [
+            18.263459341399177,
+            19.81170512992421
+          ]
+        },
+        "pushes": 10,
+        "roi": {
+          "edge>=0%": {
+            "hit_rate": 0.43478260869565216,
+            "maker_ref": {
+              "point": -0.12165129556433908
+            },
+            "n": 46,
+            "sens_0.06": {
+              "point": -0.16387799073526646
+            },
+            "taker": {
+              "ci95": [
+                -0.44178414718014875,
+                0.09946465844153078
+              ],
+              "point": -0.16787698958531488
+            }
+          },
+          "edge>=2%": {
+            "hit_rate": 0.3333333333333333,
+            "maker_ref": {
+              "point": -0.3265993265993266
+            },
+            "n": 3,
+            "sens_0.06": {
+              "point": -0.358973126230371
+            },
+            "taker": {
+              "ci95": [
+                -1.0,
+                0.9138829239537758
+              ],
+              "point": -0.3620390253487414
+            }
+          },
+          "edge>=5%": {
+            "n": 0
+          }
+        }
+      },
+      "v9_spread": {
+        "cover": {
+          "brier": {
+            "ci95": [
+              0.2580274105973273,
+              0.27009386800672774
+            ],
+            "point": 0.26425397076251517
+          },
+          "log_loss": 0.7237619833018718,
+          "n": 1221
+        },
+        "point": {
+          "bias_close": -0.17627944760357434,
+          "bias_model": 0.18540035826078344,
+          "corr_vs_close": {
+            "ci95": [
+              -0.0755128705737948,
+              0.027975944873461243
+            ],
+            "point": -0.02524530523338114
+          },
+          "lambda_vs_close": {
+            "ci95": [
+              -0.2461270621869258,
+              0.09792901227411532
+            ],
+            "point": -0.0776933422806026
+          },
+          "mae_close": 10.826157595450853,
+          "mae_delta_model_minus_close": {
+            "ci95": [
+              0.41686886301621623,
+              0.8387052670441978
+            ],
+            "point": 0.6344105760011365
+          },
+          "mae_model": 11.460568171451989,
+          "n": 1231,
+          "rmse_close": 13.875710328638645,
+          "rmse_model": 14.625813711686392,
+          "rmse_model_ci": [
+            13.969815589813054,
+            15.273228785019631
+          ]
+        },
+        "pushes": 10,
+        "roi": {
+          "edge>=0%": {
+            "hit_rate": 0.48038277511961724,
+            "maker_ref": {
+              "point": -0.02952974723309658
+            },
+            "n": 1045,
+            "sens_0.06": {
+              "point": -0.07618519435687908
+            },
+            "taker": {
+              "ci95": [
+                -0.13326726445354753,
+                -0.024676344092790112
+              ],
+              "point": -0.08060360973703785
+            }
+          },
+          "edge>=2%": {
+            "hit_rate": 0.48654708520179374,
+            "maker_ref": {
+              "point": -0.017076595551931962
+            },
+            "n": 892,
+            "sens_0.06": {
+              "point": -0.06433072909410646
+            },
+            "taker": {
+              "ci95": [
+                -0.13062924810965648,
+                -0.006084898531493153
+              ],
+              "point": -0.06880584193280416
+            }
+          },
+          "edge>=5%": {
+            "hit_rate": 0.5021897810218978,
+            "maker_ref": {
+              "point": 0.014524810145248047
+            },
+            "n": 685,
+            "sens_0.06": {
+              "point": -0.03424856389743476
+            },
+            "taker": {
+              "ci95": [
+                -0.110641867966197,
+                0.03137141335318865
+              ],
+              "point": -0.03886755351810384
+            }
+          }
+        }
+      }
+    },
+    "train": {
+      "anchor_v10_proxy": "NOT-COMPUTABLE for every season: the held ESPN archive stores per-book spread and total LINES but no spread or total prices, so no close devig lean exists for those markets. With lambda 0 the anchored probability at the anchor line is exactly 50% and the artifact takes its side from the raw model direction, so at the close its record is identical to the v9 / v9.2 side record at edge >= 0 (reported there, not as a separate model).",
+      "flags": [],
+      "lr5_moneyline": {
+        "brier_delta_model_minus_close": {
+          "ci95": [
+            0.009814200154086837,
+            0.01487812136807346
+          ],
+          "point": 0.012360027867241859
+        },
+        "close_devig": {
+          "brier": {
+            "ci95": [
+              0.20543150578001138,
+              0.21404152891818826
+            ],
+            "point": 0.2098108706243501
+          },
+          "log_loss": 0.6070681505153672,
+          "n": 6401
+        },
+        "model": {
+          "brier": {
+            "ci95": [
+              0.2182450404530772,
+              0.22609202725838123
+            ],
+            "point": 0.22217089849159194
+          },
+          "log_loss": 0.6351181935797225,
+          "n": 6401
+        },
+        "roi": {
+          "edge>=0%": {
+            "hit_rate": 0.37420642118628694,
+            "maker_ref": {
+              "point": 0.03148313654243823
+            },
+            "n": 5513,
+            "sens_0.06": {
+              "point": -0.04126738385199764
+            },
+            "taker": {
+              "ci95": [
+                -0.08696451198581273,
+                -0.006862200514246587
+              ],
+              "point": -0.046963147173759795
+            }
+          },
+          "edge>=2%": {
+            "hit_rate": 0.3576989619377163,
+            "maker_ref": {
+              "point": 0.044522020270861884
+            },
+            "n": 4624,
+            "sens_0.06": {
+              "point": -0.03246659319561188
+            },
+            "taker": {
+              "ci95": [
+                -0.08421975603120427,
+                0.0077795721234902825
+              ],
+              "point": -0.03839739720285112
+            }
+          },
+          "edge>=5%": {
+            "hit_rate": 0.3362910381543922,
+            "maker_ref": {
+              "point": 0.04201459752611767
+            },
+            "n": 3381,
+            "sens_0.06": {
+              "point": -0.03857657737648009
+            },
+            "taker": {
+              "ci95": [
+                -0.10169448797533884,
+                0.009846643469889739
+              ],
+              "point": -0.04464448637883531
+            }
+          }
+        }
+      },
+      "n_games": 6401,
+      "v92_total": {
+        "over": {
+          "brier": {
+            "ci95": [
+              0.25000033703470287,
+              0.25051836169575253
+            ],
+            "point": 0.25026212771513856
+          },
+          "log_loss": 0.6936717198938124,
+          "n": 6316
+        },
+        "point": {
+          "bias_close": 0.5589751601312295,
+          "bias_model": 1.1692179377711762,
+          "corr_vs_close": {
+            "ci95": [
+              -0.04076576816564527,
+              0.009201911158074241
+            ],
+            "point": -0.015528582898632234
+          },
+          "lambda_vs_close": {
+            "ci95": [
+              -0.19065350624358748,
+              0.02147580924594686
+            ],
+            "point": -0.0827644865288151
+          },
+          "mae_close": 14.389470395250742,
+          "mae_delta_model_minus_close": {
+            "ci95": [
+              0.35141105289408087,
+              0.5536829349362514
+            ],
+            "point": 0.4542231131240244
+          },
+          "mae_model": 14.843693508374765,
+          "n": 6401,
+          "rmse_close": 18.240848610681645,
+          "rmse_model": 18.832214910335004,
+          "rmse_model_ci": [
+            18.485126278096356,
+            19.187106316400854
+          ]
+        },
+        "pushes": 85,
+        "roi": {
+          "edge>=0%": {
+            "hit_rate": 0.4606741573033708,
+            "maker_ref": {
+              "point": -0.06934513676086713
+            },
+            "n": 178,
+            "sens_0.06": {
+              "point": -0.1140864553520857
+            },
+            "taker": {
+              "ci95": [
+                -0.25571219624019825,
+                0.02073755944201375
+              ],
+              "point": -0.11832359683028307
+            }
+          },
+          "edge>=2%": {
+            "hit_rate": 0.0,
+            "maker_ref": {
+              "point": -1.0
+            },
+            "n": 1,
+            "sens_0.06": {
+              "point": -1.0
+            },
+            "taker": {
+              "ci95": [
+                -1.0,
+                -1.0
+              ],
+              "point": -1.0
+            }
+          },
+          "edge>=5%": {
+            "n": 0
+          }
+        }
+      },
+      "v9_spread": {
+        "cover": {
+          "brier": {
+            "ci95": [
+              0.2569827080459021,
+              0.26230193819993464
+            ],
+            "point": 0.2596830348602234
+          },
+          "log_loss": 0.7138798266439214,
+          "n": 6279
+        },
+        "point": {
+          "bias_close": -0.1404468051866896,
+          "bias_model": 0.5661227322240012,
+          "corr_vs_close": {
+            "ci95": [
+              -0.025287712211933166,
+              0.024642456315516526
+            ],
+            "point": -0.0002581467963468932
+          },
+          "lambda_vs_close": {
+            "ci95": [
+              -0.08267146530237125,
+              0.0966136000775971
+            ],
+            "point": 0.006682388995591436
+          },
+          "mae_close": 10.092173097953445,
+          "mae_delta_model_minus_close": {
+            "ci95": [
+              0.33617931073216145,
+              0.515813011497999
+            ],
+            "point": 0.42497196710314716
+          },
+          "mae_model": 10.517145065056592,
+          "n": 6401,
+          "rmse_close": 12.96384358248674,
+          "rmse_model": 13.452173322558268,
+          "rmse_model_ci": [
+            13.190090591372261,
+            13.715345066837324
+          ]
+        },
+        "pushes": 122,
+        "roi": {
+          "edge>=0%": {
+            "hit_rate": 0.5008602561651692,
+            "maker_ref": {
+              "point": 0.011838901343776057
+            },
+            "n": 5231,
+            "sens_0.06": {
+              "point": -0.03680534738495806
+            },
+            "taker": {
+              "ci95": [
+                -0.06874222772574526,
+                -0.014632874890643324
+              ],
+              "point": -0.041412108438368844
+            }
+          },
+          "edge>=2%": {
+            "hit_rate": 0.503121387283237,
+            "maker_ref": {
+              "point": 0.0164068429964383
+            },
+            "n": 4325,
+            "sens_0.06": {
+              "point": -0.03245700994956337
+            },
+            "taker": {
+              "ci95": [
+                -0.06782473499614515,
+                -0.006834178765240967
+              ],
+              "point": -0.03708456820267835
+            }
+          },
+          "edge>=5%": {
+            "hit_rate": 0.5022756827048115,
+            "maker_ref": {
+              "point": 0.0146983488986089
+            },
+            "n": 3076,
+            "sens_0.06": {
+              "point": -0.03408336803568575
+            },
+            "taker": {
+              "ci95": [
+                -0.07456583482062729,
+                -0.003410066997966886
+              ],
+              "point": -0.03870314775403655
+            }
+          }
+        }
+      }
+    },
+    "validation": {
+      "anchor_v10_proxy": "NOT-COMPUTABLE for every season: the held ESPN archive stores per-book spread and total LINES but no spread or total prices, so no close devig lean exists for those markets. With lambda 0 the anchored probability at the anchor line is exactly 50% and the artifact takes its side from the raw model direction, so at the close its record is identical to the v9 / v9.2 side record at edge >= 0 (reported there, not as a separate model).",
+      "flags": [
+        "lr-v5 fit in-sample 46%"
+      ],
+      "lr5_moneyline": {
+        "brier_delta_model_minus_close": {
+          "ci95": [
+            0.011849201556410957,
+            0.019756980941695892
+          ],
+          "point": 0.01576815190118519
+        },
+        "close_devig": {
+          "brier": {
+            "ci95": [
+              0.19597886374440374,
+              0.20925221816172798
+            ],
+            "point": 0.20249002751825557
+          },
+          "log_loss": 0.5904921144323518,
+          "n": 2193
+        },
+        "model": {
+          "brier": {
+            "ci95": [
+              0.21234637129377587,
+              0.22468235297220945
+            ],
+            "point": 0.21825817941944078
+          },
+          "log_loss": 0.6253892191949735,
+          "n": 2193
+        },
+        "roi": {
+          "edge>=0%": {
+            "hit_rate": 0.34725990233315246,
+            "maker_ref": {
+              "point": -0.046948962426937774
+            },
+            "n": 1843,
+            "sens_0.06": {
+              "point": -0.11356072760285063
+            },
+            "taker": {
+              "ci95": [
+                -0.17852137156496756,
+                -0.057046927786624194
+              ],
+              "point": -0.11881461508718652
+            }
+          },
+          "edge>=2%": {
+            "hit_rate": 0.3291803278688525,
+            "maker_ref": {
+              "point": -0.05417536366387033
+            },
+            "n": 1525,
+            "sens_0.06": {
+              "point": -0.12251084930183431
+            },
+            "taker": {
+              "ci95": [
+                -0.19912324828751393,
+                -0.05775068782664742
+              ],
+              "point": -0.1278463411917628
+            }
+          },
+          "edge>=5%": {
+            "hit_rate": 0.3099361896080219,
+            "maker_ref": {
+              "point": -0.05036343638984766
+            },
+            "n": 1097,
+            "sens_0.06": {
+              "point": -0.12229959396956934
+            },
+            "taker": {
+              "ci95": [
+                -0.21930934145782566,
+                -0.03301649229466466
+              ],
+              "point": -0.1278139877918678
+            }
+          }
+        }
+      },
+      "n_games": 2193,
+      "v92_total": {
+        "over": {
+          "brier": {
+            "ci95": [
+              0.24934217145337662,
+              0.25017068180525576
+            ],
+            "point": 0.24976105634816623
+          },
+          "log_loss": 0.6926688857798027,
+          "n": 2190
+        },
+        "point": {
+          "bias_close": 0.3736890104879161,
+          "bias_model": 0.3660599087030674,
+          "corr_vs_close": {
+            "ci95": [
+              -0.03524927210649051,
+              0.04025178348933461
+            ],
+            "point": 0.0016856270764820085
+          },
+          "lambda_vs_close": {
+            "ci95": [
+              -0.1392480312693929,
+              0.1582932759787468
+            ],
+            "point": 0.006782029251094687
+          },
+          "mae_close": 14.42156862745098,
+          "mae_delta_model_minus_close": {
+            "ci95": [
+              0.24694174301415317,
+              0.588804705349708
+            ],
+            "point": 0.41895804621174654
+          },
+          "mae_model": 14.840526673662726,
+          "n": 2193,
+          "rmse_close": 18.12652811301239,
+          "rmse_model": 18.69238524181844,
+          "rmse_model_ci": [
+            18.058944680017916,
+            19.32414631124666
+          ]
+        },
+        "pushes": 3,
+        "roi": {
+          "edge>=0%": {
+            "hit_rate": 0.5733333333333334,
+            "maker_ref": {
+              "point": 0.15824915824915817
+            },
+            "n": 75,
+            "sens_0.06": {
+              "point": 0.10256622288376196
+            },
+            "taker": {
+              "ci95": [
+                -0.12280365985451944,
+                0.3108787150368326
+              ],
+              "point": 0.0972928764001648
+            }
+          },
+          "edge>=2%": {
+            "hit_rate": 1.0,
+            "maker_ref": {
+              "point": 1.02020202020202
+            },
+            "n": 2,
+            "sens_0.06": {
+              "point": 0.9230806213088871
+            },
+            "taker": {
+              "ci95": [
+                0.9138829239537758,
+                0.9138829239537758
+              ],
+              "point": 0.9138829239537758
+            }
+          },
+          "edge>=5%": {
+            "n": 0
+          }
+        }
+      },
+      "v9_spread": {
+        "cover": {
+          "brier": {
+            "ci95": [
+              0.25770173830837495,
+              0.2664992851098042
+            ],
+            "point": 0.2620932563014781
+          },
+          "log_loss": 0.7191943118058938,
+          "n": 2192
+        },
+        "point": {
+          "bias_close": -0.03784769721842225,
+          "bias_model": 0.6084795504223791,
+          "corr_vs_close": {
+            "ci95": [
+              -0.04934926561641493,
+              0.032667806013999746
+            ],
+            "point": -0.008643498955667645
+          },
+          "lambda_vs_close": {
+            "ci95": [
+              -0.16528613224750832,
+              0.11232095671224991
+            ],
+            "point": -0.02731908030192568
+          },
+          "mae_close": 10.180574555403556,
+          "mae_delta_model_minus_close": {
+            "ci95": [
+              0.3973654384094107,
+              0.710362094210272
+            ],
+            "point": 0.5546469927630376
+          },
+          "mae_model": 10.735221548166596,
+          "n": 2193,
+          "rmse_close": 13.07298255093373,
+          "rmse_model": 13.656114876097723,
+          "rmse_model_ci": [
+            13.205708554454237,
+            14.096999539311714
+          ]
+        },
+        "pushes": 1,
+        "roi": {
+          "edge>=0%": {
+            "hit_rate": 0.49972722313147844,
+            "maker_ref": {
+              "point": 0.009549945720158404
+            },
+            "n": 1833,
+            "sens_0.06": {
+              "point": -0.038984261255351524
+            },
+            "taker": {
+              "ci95": [
+                -0.08753308675885232,
+                -0.0005860032373644755
+              ],
+              "point": -0.04358060101382508
+            }
+          },
+          "edge>=2%": {
+            "hit_rate": 0.5023255813953489,
+            "maker_ref": {
+              "point": 0.014799154334037974
+            },
+            "n": 1505,
+            "sens_0.06": {
+              "point": -0.03398740883088459
+            },
+            "taker": {
+              "ci95": [
+                -0.08572593607803837,
+                0.010412361341541053
+              ],
+              "point": -0.03860764750228937
+            }
+          },
+          "edge>=5%": {
+            "hit_rate": 0.4874551971326165,
+            "maker_ref": {
+              "point": -0.015242025994714227
+            },
+            "n": 1116,
+            "sens_0.06": {
+              "point": -0.0625843566379618
+            },
+            "taker": {
+              "ci95": [
+                -0.12135590188211669,
+                -0.014366749506405603
+              ],
+              "point": -0.06706782201536376
+            }
+          }
+        }
+      }
+    }
+  }
+}
