@@ -167,6 +167,77 @@ def test_umass_and_rutgers_never_resolve_to_lookalike_schools():
     assert resolve("Rutgers Camden", "") == "Rutgers-Camden RUTGERS-CAMDEN"
 
 
+def test_mascot_contradiction_rejects_lookalike_d1_school():
+    # 229923 "Harvard vs. Chicago" (2026-11-08) priced the non-D1 UChicago Maroons as Chicago State
+    # Cougars; Point Skyhawks, Morris Hornets and Greensboro Pride fell onto D1 lookalikes the same way.
+    names = {
+        "Chicago State Cougars",
+        "High Point Panthers",
+        "Robert Morris Colonials",
+        "UNC Greensboro Spartans",
+        "Harvard Crimson",
+    }
+    normalized = {_normalize_name(n): n for n in names}
+    for school, mascot in (
+        ("Chicago", "Maroons"),
+        ("Point", "Skyhawks"),
+        ("Morris", "Hornets"),
+        ("Greensboro", "Pride"),
+    ):
+        resolved = _resolve_ncaab_team(school, mascot, names, normalized)
+        assert resolved == f"{school} {mascot}", (school, mascot, resolved)
+        assert resolved not in names
+
+
+def test_consistent_mascot_prefix_and_school_only_resolution_unchanged():
+    names = {
+        "Chicago State Cougars",
+        "High Point Panthers",
+        "Robert Morris Colonials",
+        "UNC Greensboro Spartans",
+        "Harvard Crimson",
+        "Hawaii Rainbow Warriors",
+        "Arizona Wildcats",
+    }
+    normalized = {_normalize_name(n): n for n in names}
+
+    def resolve(school, mascot=""):
+        return _resolve_ncaab_team(school, mascot, names, normalized)
+
+    # The guard needs a mascot, and a mascot that agrees with the candidate still resolves.
+    assert resolve("Greensboro", "") == "UNC Greensboro Spartans"
+    assert resolve("Chicago", "") == "Chicago State Cougars"
+    assert resolve("Hawaii", "Warriors") == "Hawaii Rainbow Warriors"
+    assert resolve("Chicago", "Cougars") == "Chicago State Cougars"
+    assert resolve("Greensboro", "Spartans") == "UNC Greensboro Spartans"
+
+
+def test_polymarket_spellings_of_six_d1_teams_resolve():
+    # These declined as non-D1 on every slate through 2026-11-25. "Southeastern Louisiana Lions" is
+    # deliberately absent from the name set, so only the alias can reach the school.
+    names = {
+        "App State Mountaineers",
+        "New Mexico State Aggies",
+        "Delaware Blue Hens",
+        "Grambling Tigers",
+        "SE Louisiana Lions",
+        "IU Indianapolis Jaguars",
+        "New Mexico Lobos",
+        "Delaware State Hornets",
+    }
+    normalized = {_normalize_name(n): n for n in names}
+    for school, mascot, expected in (
+        ("Appalachian State", "Mountaineers", "App State Mountaineers"),
+        ("NM State", "Aggies", "New Mexico State Aggies"),
+        ("Delaware", "Fightin' Blue Hens", "Delaware Blue Hens"),
+        ("Grambling State", "Tigers", "Grambling Tigers"),
+        ("Southeastern Louisiana", "Lions", "SE Louisiana Lions"),
+        ("IU Indy", "Jaguars", "IU Indianapolis Jaguars"),
+        ("Delaware State", "Hornets", "Delaware State Hornets"),
+    ):
+        assert _resolve_ncaab_team(school, mascot, names, normalized) == expected, school
+
+
 def test_main_sample_gate_uses_current_season_and_fails_closed():
     assert not _main_sample_eligible(None, 8)
     assert not _main_sample_eligible(True, 8)

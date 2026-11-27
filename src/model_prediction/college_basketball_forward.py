@@ -209,6 +209,15 @@ _NCAAB_ALIASES: dict[str, str] = {
     "uca": "central arkansas bears",
     "uncw": "unc wilmington seahawks",
     "nau": "northern arizona lumberjacks",
+    # Polymarket spellings that declined as non-D1 every slate through 2026-11-25 (0 ledger games since
+    # 11-15 against 4 ESPN games each). Targets checked against the history names and the D1 map on
+    # 2026-11-26. "delaware state" needs no entry: it is a different normalized school key.
+    "appalachian state": "app state mountaineers",
+    "nm state": "new mexico state aggies",
+    "delaware": "delaware blue hens",
+    "grambling state": "grambling tigers",
+    "southeastern louisiana": "se louisiana lions",
+    "iu indy": "iu indianapolis jaguars",
 }
 
 
@@ -273,6 +282,19 @@ def _event_team_names(event: dict[str, Any]) -> tuple[str | None, str | None, st
     return away_school, home_school, away_mascot, home_mascot
 
 
+def _mascot_contradicts(candidate_key: str, school_tokens: set[str], mascot_tokens: set[str]) -> bool:
+    """True when a known mascot shares no token with what the candidate adds after the school words.
+
+    229923 "Harvard vs. Chicago" on 2026-11-08 priced the D3 UChicago Maroons as Chicago State
+    Cougars (Harvard 65.4%) through the unique-prefix rule. Point Skyhawks, Morris Hornets and
+    Greensboro Pride fell into the token-subset rule the same way (audit 261126-uwm WP2). Without a
+    mascot there is nothing to contradict, so school-only resolution is unchanged.
+    """
+    if not mascot_tokens:
+        return False
+    return mascot_tokens.isdisjoint(set(candidate_key.split()) - school_tokens)
+
+
 def _resolve_ncaab_team(
     school: str,
     mascot: str,
@@ -281,6 +303,8 @@ def _resolve_ncaab_team(
 ) -> str:
     norm_school = _normalize_name(school)
     norm_mascot = _normalize_name(mascot) if mascot and not any(c in mascot for c in "+-0123456789") else ""
+    school_tokens = set(norm_school.split())
+    mascot_tokens = set(norm_mascot.split())
 
     if norm_school in _NCAAB_ALIASES:
         target = _NCAAB_ALIASES[norm_school]
@@ -302,9 +326,11 @@ def _resolve_ncaab_team(
             if k == combined:
                 return v
 
-    exact_prefix = [v for k, v in normalized_names.items() if k.startswith(norm_school + " ")]
-    if len(exact_prefix) == 1:
-        return exact_prefix[0]
+    # Uniqueness and ranking below run on the unfiltered candidate lists; only the single winner is
+    # rejected on a mascot contradiction, so no pair that is ambiguous today becomes resolvable.
+    exact_prefix = [(k, v) for k, v in normalized_names.items() if k.startswith(norm_school + " ")]
+    if len(exact_prefix) == 1 and not _mascot_contradicts(exact_prefix[0][0], school_tokens, mascot_tokens):
+        return exact_prefix[0][1]
 
     if norm_mascot:
         mascot_cands = [
@@ -313,27 +339,29 @@ def _resolve_ncaab_team(
         if len(mascot_cands) == 1:
             return mascot_cands[0]
 
+    st_variant = ""
     if norm_school.startswith("saint "):
         st_variant = "st " + norm_school[6:]
-        cands = [v for k, v in normalized_names.items() if k.startswith(st_variant + " ")]
-        if len(cands) == 1:
-            return cands[0]
     elif norm_school.startswith("st "):
         st_variant = "saint " + norm_school[3:]
-        cands = [v for k, v in normalized_names.items() if k.startswith(st_variant + " ")]
-        if len(cands) == 1:
-            return cands[0]
+    if st_variant:
+        cands = [(k, v) for k, v in normalized_names.items() if k.startswith(st_variant + " ")]
+        if len(cands) == 1 and not _mascot_contradicts(cands[0][0], set(st_variant.split()), mascot_tokens):
+            return cands[0][1]
 
-    school_tokens = set(norm_school.split())
     ranked = []
     for k, v in normalized_names.items():
         k_tokens = set(k.split())
         if school_tokens.issubset(k_tokens):
             diff = len(k_tokens) - len(school_tokens)
-            ranked.append((diff, v))
+            ranked.append((diff, k, v))
     ranked.sort(key=lambda x: x[0])
-    if ranked and (len(ranked) == 1 or ranked[0][0] < ranked[1][0]):
-        return ranked[0][1]
+    if (
+        ranked
+        and (len(ranked) == 1 or ranked[0][0] < ranked[1][0])
+        and not _mascot_contradicts(ranked[0][1], school_tokens, mascot_tokens)
+    ):
+        return ranked[0][2]
 
     if school in names:
         return school
