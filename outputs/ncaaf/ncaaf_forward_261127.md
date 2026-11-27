@@ -58,9 +58,14 @@ calibration, not edge**. It says v7.1's cover probabilities carry no usable info
 overconfident, so pricing them near 50% scores better. It changes no margin forecast and creates no bet: the
 V6-calibrated v7.1 bets almost nothing at a Polymarket ask plus fee (D5). It is PROVISIONAL because the v7.1 holdout
 read of 2026-11-22 already scored these 2026 games' v7.1 margins, and every lined window 2016-2025 was read before.
-The estimate (0.0161) is about the size of the realised MDE (0.0166, the effect with 80% power at alpha / K), so the
-test was only just powered for an effect this large; an effect the size of the phase-1 holdout (0.0086) would most
-likely not have been detected at this n.
+The two standard errors disagree, but the verdict holds under both:
+- **Bootstrap:** the date-clustered CI implies an SE of about 0.0037.
+- **Pinned MDE:** the outcome-free MDE (0.0166, using the phase-1 holdout design effect) implies about 0.0059. A
+  dozen Saturdays carry most rows, so the cluster variance is noisy.
+- **At the larger SE**, z is about 2.7, the one-sided p is about 0.003 and the Holm p about 0.006. That is still
+  CONFIRMED.
+- **Effect size:** an effect as small as the phase-1 holdout's (0.0086) would probably not have been detected at
+  this n.
 
 **F2 / ARM B, what it means.** This was a partial refit. The operator asked for the same model code refit weekly.
 ARM B refits v7.1's stage 2 (the margin and total means), the total bucket SDs and the V6 calibrator once per 2026
@@ -81,9 +86,9 @@ pmf at ARM A's fit. That was pinned before the read.
 
 ## Descriptive items
 
-**D1. v7.1 vs v5.2 vs the close, 2026 (identical 747 lined rows, date-clustered 95% CI).** This is the first
-out-of-sample season number for v7.1 here. It is PROVISIONAL: the v7.1 holdout read of 2026-11-22 already scored
-these margins.
+**D1. v7.1 vs v5.2 vs the close, 2026 (identical 747 lined rows, date-clustered 95% CI).** These rows are
+out-of-sample for v7.1's fit (stage 2 to 2022-11-11, grid to 2024-11-14), but this is a second look at the outcomes:
+the v7.1 holdout read of 2026-11-22 already scored these margins. PROVISIONAL.
 
 | Points | v7.1 (A) | v7.1 (B) | v5.2 | ESPN close |
 |---|---|---|---|---|
@@ -158,7 +163,7 @@ opportunities on cohort events (2026-10-20 to 2026-11-21, 4 weeks).
 This is F1's point in money terms: raw v7.1 against a near-close price bets heavily and loses. The calibration cuts
 the bets to a handful and the loss to about break-even.
 
-## Flag for the operator (found, not investigated in serving code)
+## Quote identity check (confirms known, already-handled bugs)
 
 Recovering each served row's ask from its snapshot record (outcome-free, `precheck.json`) shows this for the 1,113
 first sightings:
@@ -166,17 +171,22 @@ first sightings:
 - **25 priced on a different game's quote.**
   - All are v3 rows on the 2026-10-24 slate. Examples: Oklahoma State v Colorado quoted from "Oklahoma vs. Mississippi
     State"; New Mexico v North Dakota State and two others from "New Haven vs. Central Connecticut State".
-  - These rows are pre-fix.
-- **4 priced on the other team's contract at the same line**, so the ledger's selection does not match the quote it
-  stored:
-  - one v2 row, 2026-10-21: NM State +3.5 stored at the Sam Houston +3.5 ask;
-  - three rows on the 2026-11-22 Arizona at Kansas State spread, one each from v5, v6.2 and v7. They store Arizona
-    +10.5 at the Kansas State +10.5 ask.
-  - The three 11-22 rows are after the 2026-11-21 integrity fix.
+  - This is the bug `docs/DEBUG.md` (2026-11-22 entry) records as the "pre-32528f57 one-word team join". Its settled
+    rows were archived that day.
+- **4 priced on the other team's contract at the same line.**
+  - One v2 row, 2026-10-21: NM State +3.5 stored at the Sam Houston +3.5 ask.
+  - Three Flat rows, one each from v5, v6.2 and v7, on Arizona at Kansas State (kickoff 2026-11-22T00:00Z), created
+    2026-11-21. They store Arizona +10.5 at the Kansas State +10.5 ask.
+  - Both cases are the `_match_cfb_spread` team-label bug in the same `docs/DEBUG.md` 2026-11-22 entry. It was fixed
+    on 2026-11-22; the three Arizona rows were voided by the operator, and v5 Main's edge gate kept the bug out of
+    Main and the buyer.
+  - D4 grades these rows on the snapshot contract, so their D4 numbers differ from the ledger's voided status.
 - **28** with no snapshot record.
 
-This is the same family of risk as phase 1's OPEN ITEM (serving-side quote matching). Whether the 11-22 spread
-mismatch also reached the auto-buyer was not checked.
+The independent check finds no case beyond those already documented.
+
+**Erratum:** the commit message of 2771db1f says "3 after the 11-21 fix". That is wrong. The three Arizona rows were
+created on 2026-11-21, before the 2026-11-22 quote-side fix, and are the known, voided case above.
 
 ## Deviations
 
@@ -207,4 +217,4 @@ mismatch also reached the auto-buyer was not checked.
 - F1 confirms forward, PROVISIONALLY, that v7.1's spread cover probabilities are overconfident against the close.
   That is information for the operator's separate v7.1 / v7.2 decision, not a promotion case.
 - ARM B (in-season refit) adds nothing measurable.
-- The quote-identity flag above is the one item that may deserve a look on the serving side.
+- The quote-identity check only confirms bugs already found, fixed and handled on 2026-11-22. Nothing new is owed.
