@@ -1,0 +1,102 @@
+{
+ "arm_a_frozen_fits": {
+  "definition": "the exact phase-1 holdout fits: train window game_date < 2023-12-18, grid/alpha from validation_screen.json's shortlist; refit with the identical code (fits were not persisted), reproducing holdout.json's points to 1e-9 (a reproduction of an already-read holdout, not a new read)",
+  "fit_sha256": {
+   "a:spread:J1": "cd910cfca9f99a00d18e727c174abf44988ee8efa14fa2e6b9d222101011523d",
+   "a:spread:V10": "c75aac743a578a5a67a8713204526e3c1f3f0e586730d40d3bf3a3073aa73787",
+   "a:total:N3": "6828e58c651750789a5faa1082cdb289288ac0c1dfb17fc7770ad81e60431b43",
+   "a:total:V10": "95c08375b2c59f55444523c44d0a3a3173d3abe0959e386457228faacc4a0490"
+  },
+  "frozen_fits_sha256": "b470bae7a7a881f3ba77b882ce78d3c96efd2d811369597649af9f550c8b8d13",
+  "k0_a1_intercepts": {
+   "a:spread:J1": 0.06584532974006566,
+   "a:spread:V10": 0.06584532974006566,
+   "a:total:N3": -1.7865418176936503,
+   "a:total:V10": -1.7865418176936503
+  },
+  "no_refit_no_threshold_on_2026_27": true
+ },
+ "arm_b_walk_forward": {
+  "2026_27_rows_in_pool": "only forward ledger rows (the served probability exists only there), not every 2026-27 game",
+  "anchors": "daily at 09:00 UTC; a row is scored with the latest anchor <= its decision time",
+  "arm_b_hist_fit_sha256": "8659415e7d03155cf05429f4c8469af4505db76d81127d11fe6bf7c8363bdb03",
+  "never_on_scored_game": "the scored row's tip is after its decision >= its anchor, so it is never in its own pool",
+  "pool": "all <= 2025-26 phase-1 library rows eligible for the member (every window: train, validation, holdout) PLUS forward first-sighting rows of the same member whose tip + 3 h (game end) + 3 h buffer <= the refit anchor",
+  "same_code": "V10: identical beta estimator; N3: evaluate.fit_ridge at the shortlisted alpha 1.0; no tuning"
+ },
+ "date": "2026-11-27",
+ "descriptive_extras": {
+  "1_calibrator": "every forward row's calibration_method; current calibrator files read read-only for their champion_method only (applying today's file to past rows would be a PIT error)",
+  "2_roi": "first-sighting taker-fee-netted ROI per model (flat $1 at the ask, fee 0.07 p (1 - p)), plus V10-gated (V10 side prob > ask + fee) and N3-gated subsets",
+  "3_clv": "close = last two-sided snapshot of the same slug and token side observed after the decision and before tip; stale if > 120 min before tip (excluded); CLV = close mid - ask (and net of fee)"
+ },
+ "disclosures": [
+  "Pre-pin schema probe (2026-11-27, this executor) printed one settled 2026-11-27 spread v7 row's full payload, including pnl_units, status and settle time (scores were redacted). That game day (11-27) is outside this read's window.",
+  "Phase-1 V10 beta coefficients are about 0.06 on both terms: V10 maps served probabilities close to 50%."
+ ],
+ "extends_rule": {
+  "amendment": "A1",
+  "id": "ncaab-feature-lab-rule-1",
+  "sha256": "58833750c854d0de6f119c406e231c2bcf945ec1479431bfa9d1469cc4a3c615"
+ },
+ "family": {
+  "K": 5,
+  "arm_b_primary_choice": "a:total:V10 was pre-named as the single ARM B contrast because it is the only member with >= 10 forward game dates (spread v7 rows from 2026-11-21 span 5 dates); chosen outcome-free",
+  "everything_else": "DESCRIPTIVE only and labelled so (ARM B contrasts other than total V10, MAE, raw-served deltas, ROI, CLV, extras)",
+  "members": [
+   "a:spread:V10 (cover Brier, ARM A frozen fit)",
+   "a:total:V10 (over Brier, ARM A frozen fit)",
+   "a:spread:J1 (margin MAE, ARM A frozen fit)",
+   "a:total:N3 (over Brier only, ARM A frozen fit)",
+   "B:a:total:V10 (ARM B walk-forward vs ARM A, over Brier, two-sided)"
+  ],
+  "multiplicity": "Holm over the K = 5 p-values (members one-sided, ARM B two-sided); J1 at p = 1 if n = 0"
+ },
+ "id": "ncaab-forward-261127-addendum-1",
+ "metrics": {
+  "B:a:total:V10": "Brier(ARM A V10) - Brier(ARM B V10), paired on the same rows; > 0 means B better",
+  "a:spread:J1": "margin MAE; NO_CALL on every row (data gap), INSUFFICIENT-N with n = 0",
+  "a:spread:V10": "cover Brier(A1 baseline) - Brier(V10(p_served)); outcome = home margin > home line, push excluded",
+  "a:total:N3": "over Brier(A1 baseline) - Brier(served + N3 adjustment); over Brier only",
+  "a:total:V10": "over Brier(A1 baseline) - Brier(V10(p_served)); outcome = total > line, push excluded",
+  "baseline": "A1: served mean + frozen k0 (spread +0.066 points, total -1.787 points) at served scale/dist; raw served = labelled companion",
+  "ci": "date-clustered bootstrap (Eastern game day), 4000 resamples, seed 17 (phase-1 Boot)"
+ },
+ "operator_go_ahead": {
+  "date": "2026-11-27",
+  "quote": "NO IM TELLING U TO TEST ON 26-27 SETTLED GAMES",
+  "supersedes_reading": "phase 1 read 'NO TEST ON SETTLED 26-27 GAMES' as a ban; it was a go-ahead"
+ },
+ "pit": {
+  "fail_closed": "any null N3 input -> NO_CALL (stricter than phase-1 imputation)",
+  "n3_d1_set": "teams D1 in 2025-26 (Season.d1 of 2026); 2026 finals computed from 2025-26 data with the phase-1 code",
+  "n3_history": "2026-27 games on Eastern days strictly before the cut; cut = min(decision day, game day), stepped back a day while any history game had not ended (tip + 3 h) by the decision",
+  "n3_sources": "data/features/ncaab/player_boxes + boxscores (ESPN finals, backfilled: observed_at is fetch time, finals are immutable)"
+ },
+ "plumbing": {
+  "candidates": "a:spread:V10, a:total:V10, a:total:N3, B:a:total:V10 (V10 counts like any candidate)",
+  "check": "residual (actual - served mean) shuffled within game date per market, seeds 1-5, after the read-log line and join",
+  "pass": "plain 95% CI excludes 0 in the favourable direction (ARM B: either direction)",
+  "stop": "> 10% of candidate-seeds pass -> LEAK_SUSPECT, no real scoring"
+ },
+ "price_format": "percent or cents only",
+ "quick_task": "261127-fwd-ncaab-forward-read",
+ "read_log": "outputs/ncaab/forward_261127/read_log.jsonl (one line; outputs/ncaab/research_261120/read_log.jsonl is not touched)",
+ "rows": {
+  "baseline": "what was SERVED: Flat-tier first sighting per (model, event, market, selection) among archived_two_sided_bbo rows; spread ncaab-spread-v7 from 2026-11-21 only (never v6-id rows), total ncaab-total-v6, moneyline ncaab-moneyline-v7m; Eastern game day <= 2026-11-26; first sighting before tip; events with any archived NCAAB row (2026-11-18 collision) excluded",
+  "espn_mapping": "team identity (unordered name pair) on the Eastern game day; unmatched/ambiguous -> NO_CALL",
+  "forward_rows_sha256": "5878d1d5bee3e1f22f66a31ea3f69a89e766c350abd42a02fda755572388da88",
+  "metric_line": "the row's own decision line (Polymarket), not the ESPN close",
+  "n3_rows_sha256": "022a92706080ef27c5c2c302f6fbe76706eb92012a3dcd3025953ba2a04dd8b2",
+  "served_probability": "the row's serving_probability, re-oriented to home cover / over before any map; recomputed from expected_margin + margin_scale (t8) or expected_total + effective_total_sd (normal) at the row's own line; |diff| > 0.005 -> NO_CALL_SERVED_NOT_REPRODUCED (max seen 0.00018)",
+  "stale_close_filter": "clv_exclusions.is_pre_fix_ncaab_close applies to stored closes; this read never uses a stored close"
+ },
+ "seal_spend": "Protocol 261120 sealed season 2027 (2026-27) as its confirmation window (OUTCOME_JOIN_2027 = no). This read SPENDS the 2026-27 games with Eastern game day <= 2026-11-26 (one logged read). The phase-1 rule JSON, its stamp, its guards and lab_common.is_locked stay unedited; 2026-27 data enters only through forward.py's own loaders behind --allow-2027-history / --allow-2027-outcomes.",
+ "verdicts": {
+  "arm_b": "B-BETTER / A-BETTER iff Holm-adjusted two-sided p < 0.05 with that sign; else NO-DIFFERENCE; INSUFFICIENT-N first",
+  "bars": "members: the phase-1 holdout point effect; ARM B: the phase-1 total V10 gain 0.0072",
+  "insufficient_n": "n = 0, or < 10 Eastern game dates, or MDE (alpha 0.05/K, power 80%) above the bar; takes precedence over the CI",
+  "member": "CONFIRMED-FORWARD iff Holm-adjusted one-sided p < 0.05 (K = 5) and not INSUFFICIENT-N; else NOT-CONFIRMED",
+  "provisional": "every member is PROVISIONAL: phase-1 holdouts overlapping earlier grids were already read"
+ }
+}

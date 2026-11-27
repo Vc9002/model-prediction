@@ -1,0 +1,20 @@
+{
+ "box_ok_games": 1140,
+ "cbbd_2027_cached": false,
+ "d1_set_2026": 367,
+ "events_2027_d1_vs_d1": 1141,
+ "forward_rows_sha256": "5878d1d5bee3e1f22f66a31ea3f69a89e766c350abd42a02fda755572388da88",
+ "input_sha256": {
+  "data/features/ncaab/boxscores/(2026-27)": "b967c93f953ddc61a8f22177830f4bc86b7f4f84917c7a395716843c937cfcbd",
+  "data/features/ncaab/player_boxes/(2026-27)": "f2f0934411831703c883a03f23873254da1e612345b888ab95ab4c38b63061bc"
+ },
+ "n3_rows_sha256": "022a92706080ef27c5c2c302f6fbe76706eb92012a3dcd3025953ba2a04dd8b2",
+ "orb_tov_source": {
+  "team_box": 1141
+ },
+ "season_2027_teams_rated": 366,
+ "status": {
+  "NO_CALL_N3_MISSING": 1,
+  "OK": 204
+ }
+}
