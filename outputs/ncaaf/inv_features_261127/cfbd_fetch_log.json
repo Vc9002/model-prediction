@@ -1,0 +1,13 @@
+{
+  "body_sha256": "0a2ffb2129265fdb0513af8b7cce8105886f5e0185f2ffb8b43787fdfa99c1d7",
+  "calls_made_this_process": 2,
+  "endpoint": "/games",
+  "fetched_at_utc": "2026-11-27T22:56:34.269978+00:00",
+  "params": {
+    "seasonType": "both",
+    "year": 2026
+  },
+  "remaining_after": 2712,
+  "remaining_before": 2713,
+  "rows": 3768
+}
