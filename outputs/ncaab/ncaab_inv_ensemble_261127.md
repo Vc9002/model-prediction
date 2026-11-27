@@ -66,6 +66,28 @@ the paired difference, so its MAE level is not shown.
 | Total | 13.108 / 16.801 | -0.021 [-0.067, +0.029] | LX (line-level OLS): -0.001 [-0.028, +0.024] |
 | Win (Brier) | close + k pmf 0.1487 | ESPN moneyline close-fair beats it by 0.0025 [0.0010, 0.0036] on the 1,040 shared games | RL_a1000 pmf: +0.0005 vs close + k |
 
+**Calibration on 2026-27** (probability bin: n, mean predicted % vs observed %; at the served row's line)
+
+| Cohort | Served | Candidate |
+|---|---|---|
+| Total v6 (over) | 30-40%: 7, 36.0 vs 57.1; 40-50%: 180, 47.0 vs 39.4; 50-60%: 255, 55.1 vs 50.6; 60-70%: 53, 62.2 vs 49.1 | close + k: 30-40%: 17, 38.2 vs 17.6; 40-50%: 212, 47.2 vs 42.0; 50-60%: 246, 53.5 vs 50.4; 60-70%: 20, 63.2 vs 70.0 |
+| Spread v7 (home cover) | 30-40%: 40, 36.5 vs 47.5; 40-50%: 89, 45.2 vs 43.8; 50-60%: 90, 54.7 vs 40.0; 60-70%: 29, 63.5 vs 48.3 | RS_a1: 30-40%: 15, 38.7 vs 40.0; 40-50%: 75, 45.8 vs 36.0; 50-60%: 157, 52.0 vs 46.5; 60-70%: 6, 61.6 vs 66.7 |
+| Moneyline v7m (home win) | 40-50%: 26, 44.7 vs 57.7; 50-60%: 15, 55.3 vs 26.7; 60-70%: 21, 65.8 vs 66.7; 70-80%: 16, 74.6 vs 43.8 | close + k: 40-50%: 26, 44.2 vs 42.3; 50-60%: 31, 57.4 vs 54.8; 60-70%: 26, 65.8 vs 42.3; 70-80%: 10, 76.5 vs 80.0 |
+
+Bins with fewer than 5 games are omitted.
+
+- **Totals:** served v6 is overconfident on overs, and the close + k bins sit closer to observed in the two big
+  bins.
+- **Spread:** the 50-60% bin of the candidate still over-predicts covers (52.0 vs 46.5).
+- **Moneyline:** every bin holds 10-31 games, so these are noise-level.
+
+**Reproduction check.** The served rows reproduce the earlier forward reads exactly:
+
+- total v6: MAE 12.829, bias -2.01, Brier 0.2486;
+- S0: +0.185 [+0.031, +0.328];
+- ESPN cohort close + k: 9.494 / 13.129;
+- total control: 76-79, -10.19U.
+
 ### Pinned family (K = 6, Holm, two-sided; every label PROVISIONAL: the <= 11-26 window was read before for other candidates)
 
 | Member | n / dates | Served loss - candidate loss [95% CI] | p | Holm p | MDE (iid, Holm K) | Verdict |
@@ -103,6 +125,16 @@ Paired against the control, per key (no bet = 0):
 - **Spread anchor:** -8.81U (no bets, so this is just minus the control's PnL).
 - **Total anchor/candidate:** +10.19U, +0.051 [-0.119, +0.180] per key. Also no bets: it is minus the control's
   -10.19U.
+
+**Why these rows differ from `ncaab_challenger_261127.md`.** The challenger doc shows served spread at 228 bets
+and -14.23U, and served total at 104-99 and -6.87U. This table counts only keys with a two-sided decision quote
+(`decision_quotes.jsonl`: 199 of 229 spread keys and 203 of 205 total keys), because the anchor needs both asks.
+It is the same ledger and the same asks, over a smaller set of keys.
+
+**Not built: moneyline PnL.** The moneyline keys have no extracted decision quotes.
+
+**Stale-close filter.** It does not apply. As in addendum-1, `clv_exclusions` acts on stored Polymarket closes,
+and no read here uses one: the anchors are the ESPN close (accuracy) and the decision-time quote (PnL).
 
 **Reading the PnL.**
 
@@ -151,6 +183,11 @@ Paired against the control, per key (no bet = 0):
 - **Totals:**
   - B1 is worse than close + k by 0.017 [0.008, 0.027].
   - Close + k is worse than the raw close by 0.019 [0.001, 0.037]: the train k = +0.72 did not carry.
+- **Multiplicity.**
+  - RS_a1 was the only one of 34 mean specs whose validation gain over L0 cleared a plain 95% bound, which is about
+    what chance gives at 34 looks.
+  - Only L0, B1, the chosen specs and the raw / served baselines were scored on the holdout. The RL / GS / GL / B2
+    / B3 verdicts rest on validation alone.
 - **Best blend's gain vs served** (holdout): spread +0.184 [+0.129, +0.247], total +0.372 [+0.286, +0.462]. The
   close alone gives the same: +0.185 / +0.390. **The gain is the line, not the blend.**
 - **Answer to question (4).** Nothing beats the line on prior-season out-of-sample accuracy by more than noise.
@@ -187,8 +224,31 @@ win Brier for spread:
   with CIs including 0;
 - the t8 was worse.
 
-The ESPN moneyline close-fair price is a better win probability than any pmf off the spread: it beats close + k
-by 0.0025 Brier on 1,040 2026-27 games.
+Validation criteria (mean Brier at offsets / win Brier), spread L:
+
+| pmf | Offsets | Win |
+|---|---|---|
+| normal | 0.20431 | 0.17766 |
+| t8 | 0.20445 | 0.17806 |
+| empirical | 0.20425 | 0.17770 |
+| bucket | 0.20427 | 0.17762 |
+
+Totals, offset Brier: normal 0.22523, t8 0.22515, empirical 0.22504, bucket 0.22523.
+
+**On the holdout (PROVISIONAL), normal pmf:**
+
+| Market | Family | Brier at close | Brier at offsets | Win Brier |
+|---|---|---|---|---|
+| Spread | L (= close + k) | 0.25006 | 0.20571 | 0.17566 |
+| Spread | S (RS_a1) | 0.25023 | 0.20587 | 0.17606 |
+| Total | L = S | 0.25050 | 0.22773 | n/a |
+
+On spread S, RS_a1 is worse than close + k on every measure: -0.00017 [-0.00094, +0.00060],
+-0.00015 [-0.00063, +0.00032] and -0.0004 [-0.0010, +0.0002].
+
+The ESPN moneyline close-fair price is a better win probability than any pmf off the spread. On 1,040 2026-27
+ESPN-cohort games it beats close + k by 0.0025 Brier [0.0010, 0.0036]. On the 118-game v7m cohort it is ahead of
+served v7m by 0.0067 [-0.0100, +0.0165], which is not distinguishable from 0 over 6 dates.
 
 ## Log of ideas tried (discovery K = 50, all on <= 2025-26)
 
@@ -243,6 +303,8 @@ by 0.0025 Brier on 1,040 2026-27 games.
    - **Stop line: max(10%, null baseline + 5 points) = 14.25%.** An outcome-free dry run on synthetic actuals
      measured the null baseline at 9.25%: few-cluster bootstrap undercoverage.
    - The amendment also added the construction check and NaN-on-unrated (fail-closed) for RS_a1.
+   - The stop margin was first set at +3 points (12.25%) and raised to +5 points (14.25%) before the final pin.
+     The reason: a real leak drives the share toward 100%. The 10.5% read clears either line.
 2. **Plumbing on the real read: NO_LEAK.**
    - The stop share is 10.5% (F1 11.25%, F6 9.75%; F2 9.75%, F5 10.25% reported).
    - **Under the first pin's literal 10% line, 10.5% would have been a STOP.** The line was moved pre-read, on the
@@ -269,8 +331,9 @@ by 0.0025 Brier on 1,040 2026-27 games.
 - **The one deployable, like-for-like idea is the decision-time market-implied centre** from the key's own
   Polymarket quote, + k. It is +0.29 MAE on totals now, with the CI spanning 0. It is worth a shadow log, not a
   change.
-- **Win probabilities: benchmark against the ESPN moneyline close-fair price.** It beats both our spread-derived
-  pmf and served v7m.
+- **Win probabilities: benchmark against the ESPN moneyline close-fair price.**
+  - It beats our spread-derived pmf on 1,040 games (CI excludes 0).
+  - It is ahead of served v7m, but only on 6 dates (CI includes 0).
 - **No betting change.** A line-anchored model has no reason to disagree with the market, so it does not bet.
   The spread candidate's 59-bet result is descriptive noise until it survives a fresh window.
 
@@ -300,4 +363,4 @@ by 0.0025 Brier on 1,040 2026-27 games.
 | Coverage + MDE (outcome-free) | `outputs/ncaab/inv_ensemble_261127/coverage_mde.json` | 738d5deb |
 | Null dry run (synthetic actuals) | `outputs/ncaab/inv_ensemble_261127/plumbing_null_dryrun.json` | 4bd4b38c |
 | Read log / result / plumbing | `outputs/ncaab/inv_ensemble_261127/read_log.jsonl`, `read_result.json`, `plumbing.json` | one line, 2026-11-27T23:02:58Z |
-| Tests | `tests/research/test_ncaab_inv_ensemble_261127.py` | 8 pass. The opt-in test was shown to fail with the opt-in check removed, then the check was restored byte-identical. |
+| Tests | `tests/research/test_ncaab_inv_ensemble_261127.py` | 8 pass. Removal proofs: (1) the opt-in test fails ("reached guard without the opt-in") with the opt-in check removed; (2) the one-read test fails ("DID NOT RAISE SystemExit") with the refusal in `append_read_line` removed. Both were restored byte-identical (clean vs HEAD). |
