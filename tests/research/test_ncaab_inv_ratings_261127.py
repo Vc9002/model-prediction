@@ -144,6 +144,23 @@ def test_opt_in_required_for_2027_history_and_outcomes():
         inv.fw.require_opt_in(False, "2026-27 target-game outcomes (inv ratings read)")
 
 
+def test_cmd_read_refuses_without_outcome_opt_in(monkeypatch):
+    """The read stage itself must refuse before logging a read or touching any 2026-27 final."""
+    import argparse
+
+    calls: list[str] = []
+
+    def no_finals(*_a, **_k):
+        raise AssertionError("2026-27 finals were read without the outcome opt-in")
+
+    monkeypatch.setattr(inv, "guard", lambda git=None: "sha")
+    monkeypatch.setattr(inv, "append_read_line", lambda sha, path=None: calls.append(sha))
+    monkeypatch.setattr(inv.fw, "index_final_scores", no_finals)
+    with pytest.raises(SystemExit):
+        inv.cmd_read(argparse.Namespace(allow_2027_outcomes=False))
+    assert not calls
+
+
 def test_one_read_guard(tmp_path):
     log = tmp_path / "read_log.jsonl"
     inv.append_read_line("abc", log)

@@ -21,17 +21,29 @@ was changed. Prices are in percent or cents.
      16 or more games. Totals trail by 0.71 against 0.30.
    - No carry-over, recency, Kalman, margin-cap or home-court variant beats served v7 margins on its own.
    - The best blend gains at most 0.01 points.
-3. **Prior seasons contradict "train on this season weighted heavily", for margins at least.** More carry-over
-   was better every time:
-   - a stronger prior (lambda 5 vs 2 games-equivalent);
-   - more of a team's own rating rather than its conference mean (rho 0.8 vs 0.5);
-   - a slower Kalman (low process noise).
+3. **Prior seasons do not support "train on this season weighted heavily", for margins at least.** On the clean
+   comparisons (no recency decay), more carry-over was better:
+   - a stronger prior (lambda 5 vs 2 games-equivalent): validation < 8 MAE 9.68 vs 9.91;
+   - more of a team's own rating rather than its conference mean (rho 0.8 vs 0.5): 9.68 vs 9.73;
+   - a slower Kalman (p0 16, q 0.02/day): 9.66, against 9.87 for the fastest.
 
-   Recency decay (30-day half-life) and margin capping (20 points) were worse.
+   Caveats:
+   - **The optimum is not bracketed.** Every best setting sits at the grid edge toward more carry-over, so the
+     trend was still improving there.
+   - **In-season recency decay is roughly neutral.** The pinned 30-day arm looked 0.23 worse, but it was
+     confounded: it also decayed the season-end state that seeds next season's prior. With flat season-end
+     finals, the 30-day arm is 9.682 vs 9.679 early (post-read check on prior seasons below).
+   - **Margin capping at 20 is clearly worse** (+0.5).
 4. **The one prior-season winner did not hold up on 2026-27.**
    - The total blend gained +0.13 [+0.01, +0.26] on the validation early subset and +0.10 [+0.05, +0.16] on the
-     whole holdout (PROVISIONAL). It improved every prior season's early subset.
-   - On 2026-27 it lowered the served bias (from -2.01 to -1.25) but added team-level error.
+     whole holdout (PROVISIONAL). It also gained on each prior season's early subset, but 2022-23 and early
+     2023-24 are inside its beta fit window.
+   - **Much of the prior-season gain was a level shift.** The engine's carried-forward scoring level sits below
+     served v6, which runs high in most seasons. The post-read check shows the team-level part alone gains:
+     - +0.09 on all validation games, -0.04 on validation < 8;
+     - +0.11 on all holdout games, +0.14 on holdout < 8.
+   - On 2026-27 the blend lowered the served bias (-2.01 to -1.25), yet MAE and RMSE got worse. So the
+     team-level deviations from served were net harmful this season.
    - Reading: in 2026-27, last season's team ratings were worse information than the market line that served v6
      is anchored to early in the season.
 5. **PnL: no rule's ROI is distinguishable from 0 or from the control.** This is descriptive.
@@ -183,7 +195,9 @@ date clusters. Everything else is descriptive.
 
 - Served holdout MAE reproduces phase 1 (9.032 margin and 13.606 total, vs 9.031 and 13.606).
 - The event margins match the phase-1 outcome join exactly.
-- 2026-27 games-played counts match the phase-1 build of the same rows to within 0.04 games on average.
+- 2026-27 games-played counts match the phase-1 build of the same rows: 96.5% (home) and 95.9% (away) exact, mean
+  absolute difference 0.04 games, on the 752 of 953 rows where phase 1 has a count (201 are NaN on the phase-1
+  side).
 - There are 0 reversed non-neutral rows, and 0 unrated served rows.
 
 ### Prior-season results for the two pinned candidates
@@ -198,7 +212,44 @@ Caveats:
 - Served v7's combiner was fit on 2022-23 and 2023-24, so served may be flattered there. The 2024-25 and 2025-26
   early reads carry the most weight.
 - The total betas were fit on train rows from 2022-23 and early 2023-24 only. Served totals exist only from
-  2022-23.
+  2022-23. That makes the 2022-23 (+0.65) and 2023-24 early gains partly in-sample.
+- The moneyline was not scored. No moneyline arm was pinned, and the v7m cohort was not joined.
+- **Stale-close filter.** It is inherited from the addendum-1 keys. It applies only to stored closes, and this
+  read uses no close (no CLV).
+
+## Post-read robustness checks (prior seasons only; descriptive, not pinned)
+
+`scripts/ncaab_research/inv_ratings_261127/post_checks.py` writes
+`outputs/ncaab/inv_ratings_261127/post_checks_prior_seasons.json`. It reads no 2026-27 data, and `engine.py` and the
+pin are unchanged.
+
+**(a) The recency confound.** The ridge engine has lambda 5 and rho 0.8 in every row. The `flat-finals` arm decays
+in-season games with a 30-day half-life but seeds next season's prior from undecayed season-end weights.
+
+| Arm | Validation <8 | Validation all | Holdout <8 | Holdout all |
+|---|---|---|---|---|
+| Served v7 | 9.630 | 9.051 | 9.831 | 9.032 |
+| No decay | 9.679 | 9.069 | 9.886 | 9.063 |
+| 30-day decay (pinned grid: season-end prior also decayed) | 9.912 | 9.179 | 10.152 | 9.163 |
+| 30-day decay, flat season-end prior | 9.682 | 9.089 | 9.922 | 9.104 |
+
+In-season recency decay is neutral to slightly worse. Almost all of the grid's +0.23 came from building next season's
+prior out of the last month.
+
+**(b) The total level decomposition** (pinned total blend; "team part" = the blend with its per-date mean shift
+removed).
+
+| Window | Mean actual - served | Mean frozen engine - served | Mean candidate - served | MAE served / candidate / team part | <8 MAE served / candidate / team part |
+|---|---|---|---|---|---|
+| Train | -1.79 | -2.71 | -1.81 | 13.549 / 13.198 / 13.392 | 13.966 / 13.565 / 13.866 |
+| Validation | -1.49 | -1.82 | -1.25 | 13.210 / 13.032 / 13.123 | 13.261 / 13.130 / 13.298 |
+| Holdout (PROVISIONAL) | +0.26 | -0.50 | -0.38 | 13.606 / 13.502 / 13.498 | 14.277 / 14.147 / 14.142 |
+
+- **Train and validation.** About half the gain overall, and all of the < 8 gain, is the level shift: the frozen
+  engine runs below served v6, which ran high.
+- **Holdout.** The gain is all team-level, and the level shift worked against it.
+- **2026-27.** The level shift helped the bias (-2.01 to -1.25), but MAE still got worse, so the team-level part
+  hurt.
 
 ## Log of ideas tried
 
@@ -207,21 +258,22 @@ games with fewer than 8 games played; served is 9.630 (margin) and 13.261 (total
 
 | Family | n | Best variant | Validation <8 | Holdout all (PROVISIONAL) | Note |
 |---|---|---|---|---|---|
-| Ridge margin solo (lambda0 {2, 5} x rho {0.5, 0.8} x half-life {none, 30 d} x cap {none, 20}) | 16 | lambda 5, rho 0.8, no decay, no cap | 9.679 | 9.063 | stronger prior and more own-rating carry are better; 30-day decay +0.23 worse; cap 20 +0.5 worse |
-| Kalman margin solo (p0 {16, 49} x q {0.02, 0.15}/day) | 4 | p0 16, q 0.02 (slow) | 9.662 | 9.051 | slow updates are best; the fast ones are worst |
+| Ridge margin solo (lambda0 {2, 5} x rho {0.5, 0.8} x half-life {none, 30 d} x cap {none, 20}) | 16 | lambda 5, rho 0.8, no decay, no cap | 9.679 | 9.063 | stronger prior and more own-rating carry are better (best at the grid edge); the 30-day decay +0.23 is CONFOUNDED with a decayed season-end prior (flat finals: +0.003); cap 20 +0.5 worse |
+| Kalman margin solo (p0 {16, 49} x q {0.02, 0.15}/day) | 4 | p0 16, q 0.02 (slow) | 9.662 | 9.051 | slow updates are best (at the grid edge); the fast ones are worst |
 | Points O/D margin solo | 10 | lambda 5, rho 0.8, no decay | 9.675 | 9.061 | none beats served |
 | Ridge / Kalman / points margin blends by games played | 30 | Kalman p16 q0.02 | 9.623 | 9.026 | gain at most 0.01 |
 | Phase-1 library margin blends (V1 lambda 3, V2 half-life 8, V3 winsorised 20, V4 k 6) | 4 | V4 k6 | 9.631 | 9.034 | nothing |
 | Home-edge correction by games played (`hca:venue`) | 1 | - | 9.622 | 9.030 | PINNED (spread); early home edge +0.5 points in prior seasons |
 | Points O/D total solo (lambda0 x rho x half-life, + frozen-level arm) | 10 | lambda 5, rho 0.8, 30 d, frozen mu | 13.229 | 13.557 | a 30-day half-life helps totals slightly |
-| Points O/D total blends | 10 | lambda 5, rho 0.8, 30 d, frozen mu | 13.130 | 13.502 | PINNED (total); frozen level beats in-season level (13.210) |
+| Points O/D total blends | 10 | lambda 5, rho 0.8, 30 d, frozen mu | 13.130 | 13.502 | PINNED (total); a frozen last-season level beats the in-season level (13.210); much of its gain is a level shift (see the post-read checks) |
 | Phase-1 library total blends (V1, V2, V4) | 3 | V4 k6 | 13.226 | 13.614 | small |
 
 **Disclosure.** I added the `_mufix` (frozen league level) arm and the `hca:venue` arm after the first discovery
 pass, on prior-season data only.
 
-- `_mufix` was a decomposition: was the total gain the in-season scoring level, or team ratings? It showed the
-  gain came from team ratings, and it then won the pre-declared selection.
+- `_mufix` was a decomposition, to see whether the total gain came from the in-season scoring level. It showed
+  that the in-season level estimate did not beat last season's level. It does NOT show the gain came from team
+  ratings: the frozen level itself runs below served. It then won the pre-declared selection.
 - Both arms are counted in K, and the addendum was pinned after them.
 
 **Not buildable forward.** Returning-production priors (phase-1 N12/N8) need 2026-27 player features, which do not
@@ -234,7 +286,8 @@ and tested here as a blend: nothing.
   - The total blend failed its forward read, leaning worse.
   - The spread home-edge correction is within noise everywhere.
 - **For early-season accuracy, the remaining gap is to the market, not to a better rating engine.**
-  - Prior seasons say served v7 already sits near the best carry-over / shrinkage setting in this grid.
+  - No grid setting beats served v7 margins on its own. The carry-over trend was still improving at the grid
+    edge, though, so a stronger-prior engine was not ruled out (prior seasons only).
   - The early-season gap is the line knowing more about roster turnover.
   - The early totals gap is mostly a season-level scoring bias that changes sign between seasons.
 - **If anything is revisited**, the promising direction from prior seasons is:
@@ -243,7 +296,7 @@ and tested here as a blend: nothing.
 
 ## Files
 
-- Code: `scripts/ncaab_research/inv_ratings_261127/engine.py` and `inv.py`. Tests:
+- Code: `scripts/ncaab_research/inv_ratings_261127/engine.py`, `inv.py` and `post_checks.py` (prior seasons only). Tests:
   `tests/research/test_ncaab_inv_ratings_261127.py`.
 - Pin: `scripts/ncaab_research/inv_ratings_261127/addendum_inv_ratings_261127.json` and its `.sha256` (verify with
   `python scripts/ncaab_research/inv_ratings_261127/inv.py verify-pin`).
