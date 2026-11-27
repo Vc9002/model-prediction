@@ -145,3 +145,18 @@ def test_one_read_guard_per_window(tmp_path: Path, window: str) -> None:
 def test_forward_reads_refuse_without_opt_in(cmd: str, capsys: pytest.CaptureFixture[str]) -> None:
     assert ch.main([cmd]) == 2
     assert "REFUSED" in capsys.readouterr().out
+
+
+def test_resume_after_crash_is_narrow(tmp_path: Path) -> None:
+    log, results = tmp_path / "read_log_w1.jsonl", tmp_path / "w1_results.json"
+    with pytest.raises(fw.ForwardGuardError):
+        ch.assert_resume_after_crash(log, results)  # no logged attempt
+    log.write_text('{"window": "W1"}\n', encoding="utf-8")
+    ch.assert_resume_after_crash(log, results)  # one crashed attempt, no results: allowed once
+    results.write_text("{}", encoding="utf-8")
+    with pytest.raises(fw.ForwardGuardError):
+        ch.assert_resume_after_crash(log, results)
+    results.unlink()
+    log.write_text('{"window": "W1"}\n{"window": "W1", "attempt": 2}\n', encoding="utf-8")
+    with pytest.raises(fw.ForwardGuardError):
+        ch.assert_resume_after_crash(log, results)

@@ -651,6 +651,17 @@ def assert_one_read(read_log: Path) -> None:
         raise fw.ForwardGuardError(f"{read_log.name} already has an entry: this window's read is one-shot")
 
 
+def assert_resume_after_crash(read_log: Path, results: Path) -> None:
+    """The one narrow exception to the one-read rule: exactly one logged attempt, which produced no results."""
+    lines = (
+        [x for x in read_log.read_text(encoding="utf-8").splitlines() if x.strip()]
+        if read_log.is_file()
+        else []
+    )
+    if len(lines) != 1 or results.exists():
+        raise fw.ForwardGuardError("resume-after-crash needs exactly one logged attempt and no results file")
+
+
 def verify_addendum4() -> dict[str, str]:
     try:
         return lc.verify_pin(ADDENDUM4, ADDENDUM4_SHA)
@@ -712,15 +723,21 @@ def cmd_read_w1(args: argparse.Namespace) -> int:
     pin = verify_addendum4()
     cand = load_candidate(rule)
     log = OUT / "read_log_w1.jsonl"
-    assert_one_read(log)
-    _log(
-        log,
-        {
-            "window": "W1",
-            "addendum4_sha256": pin["rule_sha256"],
-            "timestamp_utc": datetime.now(UTC).isoformat(),
-        },
-    )
+    entry = {
+        "window": "W1",
+        "addendum4_sha256": pin["rule_sha256"],
+        "timestamp_utc": datetime.now(UTC).isoformat(),
+    }
+    if args.resume_after_crash:
+        assert_resume_after_crash(log, OUT / "w1_results.json")
+        entry |= {
+            "attempt": 2,
+            "reason": "attempt 1 crashed in reporting code (AttributeError) before any result "
+            "was written or printed; fixed and re-run once",
+        }
+    else:
+        assert_one_read(log)
+    _log(log, entry)
     h = w1_rows(cand)
     fam = w1_family(h)
     holm, labels = verdicts(fam)
@@ -729,15 +746,15 @@ def cmd_read_w1(args: argparse.Namespace) -> int:
     sig, sigt = cand["margin"]["sigma"], cand["total"]["sigma"]
     cover_keep = (y != s["line_margin"]).to_numpy()
     oc = (y > s["line_margin"]).astype(int).to_numpy()[cover_keep]
-    p_c = norm.cdf((s["cand_margin"] - s["line_margin"]) / sig).to_numpy()[cover_keep]
-    p_v9 = norm.cdf((s["v9_model_margin"] - s["line_margin"]) / ev.SIGMA["spread"]).to_numpy()[cover_keep]
+    p_c = np.asarray(norm.cdf((s["cand_margin"] - s["line_margin"]) / sig))[cover_keep]
+    p_v9 = np.asarray(norm.cdf((s["v9_model_margin"] - s["line_margin"]) / ev.SIGMA["spread"]))[cover_keep]
     over_keep = (yt != s["line_total"]).to_numpy()
     oo = (yt > s["line_total"]).astype(int).to_numpy()[over_keep]
-    po_c = norm.cdf((s["cand_total"] - s["line_total"]) / sigt).to_numpy()[over_keep]
-    po_v9 = norm.cdf((s["v9_model_total"] - s["line_total"]) / ev.SIGMA["total"]).to_numpy()[over_keep]
+    po_c = np.asarray(norm.cdf((s["cand_total"] - s["line_total"]) / sigt))[over_keep]
+    po_v9 = np.asarray(norm.cdf((s["v9_model_total"] - s["line_total"]) / ev.SIGMA["total"]))[over_keep]
     ml = s.dropna(subset=["lr5_p_home"])
     oml = (ml["y_margin"] > 0).astype(int).to_numpy()
-    p_ml_c = norm.cdf(ml["cand_margin"] / sig).to_numpy()
+    p_ml_c = np.asarray(norm.cdf(ml["cand_margin"] / sig))
     descr = {
         "margin": {
             "candidate": point(s["cand_margin"], y),
@@ -1334,6 +1351,8 @@ def main(argv: Sequence[str] | None = None) -> int:
     for name in ("inventory", "build", "verify-pin", "counts", "read-w1", "read-w2", "read-w3"):
         p = sub.add_parser(name)
         p.add_argument("--runtime-root")
+        if name == "read-w1":
+            p.add_argument("--resume-after-crash", action="store_true")
         if name in ("read-w2", "read-w3"):
             p.add_argument("--allow-2026-27-outcomes", dest="allow_2026_27_outcomes", action="store_true")
     args = ap.parse_args(argv)

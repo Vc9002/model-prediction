@@ -82,3 +82,19 @@ The third and last logged read ran at 2026-11-27T21:41Z under `nba-forward-adden
   descriptively.
 - ARM B vs ARM A: no difference.
 - Tests: 9 pass. Mutation proof: the one-read guard test fails when the guard is removed; restored from HEAD.
+
+## Addendum-4: v9-avail-candidate research challenger (operator, same day)
+
+- **Pin.** Addendum-4, sha256 716669dfb4ed, commit 66a7e6d7; candidate hash 4d00aa3c8196.
+- **Counts.** Committed in 013f54d6 before any read.
+- **Doc.** `outputs/nba/nba_challenger_261127.md`.
+- **Candidate.** Line + availability correction. The PIT N11 rebuild matches the phase-1 library exactly on 400 of
+  400 games.
+- **W2 (primary: settled 2026-27, n 123).** P1 vs the line: −0.049 [−0.094, −0.007]. P2 vs v9: +0.66
+  [+0.13, +1.25]. P3: +0.47 [−0.01, +0.96]. All INSUFFICIENT-N (n < 200).
+- **W1 (2025-26 holdout, n 1,203).** P1 NO-DIFFERENCE; P2 and P3 IMPROVES-ACCURACY. Those gains come from
+  starting at the line, and the served side is a replay.
+- **W3.** 0 fresh games, so the read refused; about 200 games by 2026-12-24.
+- **Recommendation.** No shadow wiring for this candidate.
+- **Deviation.** The W1 read crashed in its reporting code before any result was written. I fixed it and re-ran once
+  through a narrow resume-after-crash guard; both attempts are logged.

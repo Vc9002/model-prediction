@@ -1,0 +1,2 @@
+{"addendum4_sha256": "716669dfb4ed838e1d0bd585e8d98ce9f2dbb4e7e454479197f7bec3a7350bf4", "timestamp_utc": "2026-11-27T22:21:20.879112+00:00", "window": "W1"}
+{"addendum4_sha256": "716669dfb4ed838e1d0bd585e8d98ce9f2dbb4e7e454479197f7bec3a7350bf4", "attempt": 2, "reason": "attempt 1 crashed in reporting code (AttributeError) before any result was written or printed; fixed and re-run once", "timestamp_utc": "2026-11-27T22:23:06.625595+00:00", "window": "W1"}
