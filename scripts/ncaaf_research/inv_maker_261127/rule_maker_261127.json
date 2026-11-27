@@ -1,0 +1,87 @@
+{
+  "committed_before_outcome_join": true,
+  "confirmatory": {
+    "K": 3,
+    "everything_else": "DESCRIPTIVE",
+    "members": [
+      "served_v5_v52|spread",
+      "v6_candidate|spread",
+      "control_all_keys|spread"
+    ],
+    "test": "per-bet ROI difference maker-filled (primary rule bid, level V) minus taker-all on the same set, premise P0, one-sided H1 > 0, Holm across K; INSUFFICIENT-N when filled n < 30"
+  },
+  "extends": {
+    "brief": ".planning/quick/261127-fwd-forward-read-2026-27/BRIEF-NCAAF-SPREAD.md (D)",
+    "forward_pnl_addendum_2_sha256": "b936a33df0de43b5ad676ce2457e31196bce73ef78ce1acfe0aab4fcc69c1e72"
+  },
+  "fee_premises": {
+    "P0_legacy_0.07": {
+      "applies": "the coefficient this repo models (portfolio.auto_buyer_ledger.TAKER_FEE_COEFFICIENT, calibrated on 2026-11-25 NCAAB position costs); the period-correct premise for the settled cohort (2026-10-20 to 2026-11-21), whose API coefficient before 2026-11-21 is UNVERIFIED",
+      "maker_theta": 0.0,
+      "taker_theta": 0.07
+    },
+    "P1_api_0.0695_rebate70": {
+      "applies": "docs.polymarket.us/fees (fetched 2026-11-27): API taker 0.0695 gross with a 70% rebate, 2026-11-21 through 2026-12-31; rebate paid weekly, so it is invisible in the fill-time position cost. A forward-looking counterfactual for the settled cohort, which almost entirely predates 2026-11-21",
+      "maker_theta": 0.0,
+      "taker_theta": 0.02085
+    },
+    "P2_api_0.0695_no_rebate": {
+      "applies": "API taker 0.0695 with taker rebate tier 1 (below $250,000: no rebate) once the program ends after 2026-12-31 unless extended",
+      "maker_theta": 0.0,
+      "taker_theta": 0.0695
+    }
+  },
+  "fill_model": {
+    "path": "outputs/ncaaf/inv_maker_261127/fill_model.json",
+    "sha256": "598071db6163e39cda66469a8b646fee7ac5d275fd0273d5825adc3a6bd0a070"
+  },
+  "id": "ncaaf-inv-maker-addendum-261127",
+  "key_fills": {
+    "path": "outputs/ncaaf/inv_maker_261127/key_fills.jsonl",
+    "sha256": "bcd219cd2e6204909bf582231a5baa9e8ba8ce7e52ca72174b829df3bc815264"
+  },
+  "outcomes": "fc.forward_outcomes (pinned v5 replay rows, cohort) + fc.forward_scores (local finals), as in forward_261127/pnl.py; graded with fc.grade_contract on the contract the ask pays on",
+  "pick_sets": {
+    "definition": "Outcome-free pick sets, one row per (event, market, contract selection), earliest sighting:\n\n    served_v5_v52     ledger first sightings of cfb-structural-v5 / -v5.2 (any tier), the served engines.\n    v6_candidate      phase-1 V6 rule (v7.1 + V6 calibrator, arm A, frozen through 2025) at the taker hurdle\n                      (ask + 0.07 fee) on the cohort keys: pnl.decide, unchanged.\n    control_all_keys  every cohort first-sighting key, no model filter (defined here: the model-free control of\n                      the execution rule; the line-correction control of the sibling task bets ~nothing at a\n                      taker hurdle on near-line contracts).",
+    "groups": [
+      "served_v5_v52",
+      "v6_candidate",
+      "control_all_keys"
+    ],
+    "markets": [
+      "spread",
+      "total",
+      "moneyline"
+    ]
+  },
+  "read": "one logged read per this sha in outputs/ncaaf/inv_maker_261127/read_log.jsonl; a second is refused; opt-in token 'I-ACCEPT-NCAAF-2026-MAKER-READ'",
+  "shuffled_outcome_check": "200 within-market shuffles of the outcome across keys: the adverse selection test (hit filled vs taker all, two-sided 5%) must pass in <= 10% of shuffles or the read stops; the maker-vs-taker ROI difference under shuffled outcomes is reported as the price-only advantage",
+  "simulation": {
+    "cancel": "at kickoff; an unfilled maker order is no bet (0 units)",
+    "descriptive_price_rules": [
+      "mid-1c",
+      "ask-1c",
+      "ask-2c",
+      "ask-3c",
+      "ask-5c"
+    ],
+    "hybrid": "rest at the bid; if unfilled at the level, take at the last pre-start observed ask + fee (t0 ask when no later observation)",
+    "levels": [
+      "L_cross",
+      "V_cross_or_vacated",
+      "U_unknown_as_filled"
+    ],
+    "maker_fill_price": "the resting price, maker fee 0 (tier 1, no rebate)",
+    "placement": "a resting buy on the key's own contract side at the key's first-sighting snapshot quote (t0); cancelled at kickoff; only later pre-start observations of the same market slug can fill it",
+    "primary_level": "V_cross_or_vacated",
+    "primary_price_rule": "bid",
+    "taker": "buy every key at its t0 ask + taker fee (theta x p x (1 - p)) per premise"
+  },
+  "statistics": {
+    "adverse_selection": "A = hit(taker, all keys) - hit(maker-filled keys), and hit(unfilled) - hit(filled); pushes excluded from hit rates",
+    "break_even": "A* = h x (1 - b_mean / (ask_mean + fee_mean)): the adverse selection at which maker per-bet ROI equals taker per-bet ROI; sensitivity grid over fill rate 10-100% x A 0-15 pts",
+    "ci": "game-clustered bootstrap 4000, seed 17",
+    "per_bet": "ROI per 1U bet: maker on filled keys at the resting price (win 1/b - 1, loss -1, push 0); taker on all keys at ask + fee; taker on the same filled keys",
+    "per_key": "units per attempted key: maker-only (unfilled = 0), taker, hybrid"
+  }
+}

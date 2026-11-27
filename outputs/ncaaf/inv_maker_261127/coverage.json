@@ -1,0 +1,207 @@
+{
+  "as_of_utc": "2026-11-27T23:07:51Z",
+  "cells": {
+    "control_all_keys|moneyline": {
+      "L_cross": {
+        "fill_pct": 23.8,
+        "filled": 24,
+        "filled_roi_mde_pts": 57.2,
+        "hit_diff_mde_pts": 32.7
+      },
+      "U_unknown_as_filled": {
+        "fill_pct": 53.5,
+        "filled": 54,
+        "filled_roi_mde_pts": 38.1,
+        "hit_diff_mde_pts": 27.9
+      },
+      "V_cross_or_vacated": {
+        "fill_pct": 23.8,
+        "filled": 24,
+        "filled_roi_mde_pts": 57.2,
+        "hit_diff_mde_pts": 32.7
+      },
+      "keys": 101,
+      "with_a_later_obs": 71
+    },
+    "control_all_keys|spread": {
+      "L_cross": {
+        "fill_pct": 25.3,
+        "filled": 24,
+        "filled_roi_mde_pts": 57.2,
+        "hit_diff_mde_pts": 33.1
+      },
+      "U_unknown_as_filled": {
+        "fill_pct": 61.1,
+        "filled": 58,
+        "filled_roi_mde_pts": 36.8,
+        "hit_diff_mde_pts": 29.5
+      },
+      "V_cross_or_vacated": {
+        "fill_pct": 25.3,
+        "filled": 24,
+        "filled_roi_mde_pts": 57.2,
+        "hit_diff_mde_pts": 33.1
+      },
+      "keys": 95,
+      "with_a_later_obs": 61
+    },
+    "control_all_keys|total": {
+      "L_cross": {
+        "fill_pct": 23.3,
+        "filled": 21,
+        "filled_roi_mde_pts": 61.1,
+        "hit_diff_mde_pts": 34.9
+      },
+      "U_unknown_as_filled": {
+        "fill_pct": 63.3,
+        "filled": 57,
+        "filled_roi_mde_pts": 37.1,
+        "hit_diff_mde_pts": 30.6
+      },
+      "V_cross_or_vacated": {
+        "fill_pct": 25.6,
+        "filled": 23,
+        "filled_roi_mde_pts": 58.4,
+        "hit_diff_mde_pts": 33.9
+      },
+      "keys": 90,
+      "with_a_later_obs": 56
+    },
+    "served_v5_v52|moneyline": {
+      "L_cross": {
+        "fill_pct": 33.0,
+        "filled": 37,
+        "filled_roi_mde_pts": 46.1,
+        "hit_diff_mde_pts": 28.1
+      },
+      "U_unknown_as_filled": {
+        "fill_pct": 37.5,
+        "filled": 42,
+        "filled_roi_mde_pts": 43.2,
+        "hit_diff_mde_pts": 27.3
+      },
+      "V_cross_or_vacated": {
+        "fill_pct": 33.0,
+        "filled": 37,
+        "filled_roi_mde_pts": 46.1,
+        "hit_diff_mde_pts": 28.1
+      },
+      "keys": 112,
+      "with_a_later_obs": 107
+    },
+    "served_v5_v52|spread": {
+      "L_cross": {
+        "fill_pct": 35.5,
+        "filled": 43,
+        "filled_roi_mde_pts": 42.7,
+        "hit_diff_mde_pts": 26.6
+      },
+      "U_unknown_as_filled": {
+        "fill_pct": 46.3,
+        "filled": 56,
+        "filled_roi_mde_pts": 37.4,
+        "hit_diff_mde_pts": 25.5
+      },
+      "V_cross_or_vacated": {
+        "fill_pct": 37.2,
+        "filled": 45,
+        "filled_roi_mde_pts": 41.8,
+        "hit_diff_mde_pts": 26.3
+      },
+      "keys": 121,
+      "with_a_later_obs": 110
+    },
+    "served_v5_v52|total": {
+      "L_cross": {
+        "fill_pct": 23.0,
+        "filled": 29,
+        "filled_roi_mde_pts": 52.0,
+        "hit_diff_mde_pts": 29.6
+      },
+      "U_unknown_as_filled": {
+        "fill_pct": 36.5,
+        "filled": 46,
+        "filled_roi_mde_pts": 41.3,
+        "hit_diff_mde_pts": 25.9
+      },
+      "V_cross_or_vacated": {
+        "fill_pct": 24.6,
+        "filled": 31,
+        "filled_roi_mde_pts": 50.3,
+        "hit_diff_mde_pts": 29.0
+      },
+      "keys": 126,
+      "with_a_later_obs": 111
+    },
+    "v6_candidate|moneyline": {
+      "L_cross": {
+        "fill_pct": 18.4,
+        "filled": 9,
+        "filled_roi_mde_pts": 93.4,
+        "hit_diff_mde_pts": 51.7
+      },
+      "U_unknown_as_filled": {
+        "fill_pct": 51.0,
+        "filled": 25,
+        "filled_roi_mde_pts": 56.0,
+        "hit_diff_mde_pts": 40.0
+      },
+      "V_cross_or_vacated": {
+        "fill_pct": 18.4,
+        "filled": 9,
+        "filled_roi_mde_pts": 93.4,
+        "hit_diff_mde_pts": 51.7
+      },
+      "keys": 49,
+      "with_a_later_obs": 33
+    },
+    "v6_candidate|spread": {
+      "L_cross": {
+        "fill_pct": 17.6,
+        "filled": 3,
+        "filled_roi_mde_pts": 161.7,
+        "hit_diff_mde_pts": 89.1
+      },
+      "U_unknown_as_filled": {
+        "fill_pct": 41.2,
+        "filled": 7,
+        "filled_roi_mde_pts": 105.9,
+        "hit_diff_mde_pts": 69.0
+      },
+      "V_cross_or_vacated": {
+        "fill_pct": 17.6,
+        "filled": 3,
+        "filled_roi_mde_pts": 161.7,
+        "hit_diff_mde_pts": 89.1
+      },
+      "keys": 17,
+      "with_a_later_obs": 13
+    },
+    "v6_candidate|total": {
+      "L_cross": {
+        "fill_pct": 12.5,
+        "filled": 1,
+        "filled_roi_mde_pts": 280.2,
+        "hit_diff_mde_pts": 149.8
+      },
+      "U_unknown_as_filled": {
+        "fill_pct": 50.0,
+        "filled": 4,
+        "filled_roi_mde_pts": 140.1,
+        "hit_diff_mde_pts": 99.1
+      },
+      "V_cross_or_vacated": {
+        "fill_pct": 12.5,
+        "filled": 1,
+        "filled_roi_mde_pts": 280.2,
+        "hit_diff_mde_pts": 149.8
+      },
+      "keys": 8,
+      "with_a_later_obs": 5
+    }
+  },
+  "id": "ncaaf-inv-maker-coverage-261127",
+  "key_fills_sha256": "bcd219cd2e6204909bf582231a5baa9e8ba8ce7e52ca72174b829df3bc815264",
+  "note": "no 2026 result, score, margin, settled status or pnl was read to build this file",
+  "outcome_free": true
+}
