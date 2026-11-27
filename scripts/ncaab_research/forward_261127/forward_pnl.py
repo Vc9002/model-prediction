@@ -406,6 +406,8 @@ def rule_sides(c: Any, spec: dict, fit: Any, d: pd.DataFrame, x: np.ndarray) -> 
 
 # ============================================================================================ stats
 def block(d: pd.DataFrame, side: np.ndarray, ask: np.ndarray, actual: np.ndarray) -> dict[str, Any]:
+    # a side without an executable ask cannot be bought: no bet (fixed after the read, see the PnL doc)
+    side = np.where(np.isnan(np.asarray(ask, float)), 0.0, np.asarray(side, float))
     won = side_won(side, actual, d["line_home"].to_numpy(float))
     bet = side != 0
     graded = bet & ~np.isnan(won)

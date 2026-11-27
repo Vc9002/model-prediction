@@ -113,3 +113,10 @@ def test_addendum2_pin():
     assert lc.canonical_sha256(add) == fp.ADD2_STAMP.read_text(encoding="utf-8").split()[0]
     assert add["descriptive_only"] is True
     assert add["relation"]["addendum_1_sha256"].startswith("e2a2258e")
+
+
+def test_block_skips_a_side_without_an_ask():
+    d = pd.DataFrame({"line_home": [0.5, 0.5], "game_day": ["2026-11-20", "2026-11-21"]})
+    b = fp.block(d, np.array([1.0, 1.0]), np.array([0.5, np.nan]), np.array([5.0, 5.0]))
+    assert (b["bets"], b["graded"], b["wins"]) == (1, 1, 1)
+    assert b["mean_ask_cents"] == pytest.approx(50.0)
