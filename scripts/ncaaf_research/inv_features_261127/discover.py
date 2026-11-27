@@ -24,6 +24,10 @@ Rule fixed in this file BEFORE any validation number was computed (written and c
 * Shuffled plumbing: the group's feature block permuted within date (5 seeds); leak suspect if > 10% of candidates
   reach a plain validation 95% lower bound > 0.
 
+ERRATUM 2026-11-27 (after the read): the group list above has 19 entries per arm, so K_screen = 38, not 40; the
+code always applied Holm over the 38 live candidates, and the pinned rule records K_screen 38. The "20 per arm,
+K_screen = 40" text (and the d1a6da1a / 043dde1b commit messages) is a miscount; nothing else changes.
+
 ``screen`` writes outputs/ncaaf/inv_features_261127/discovery_screen.json and .md (train + validation outcomes only,
 through the phase-1 guarded ``join_outcomes``; the holdout is not joined here).
 """

@@ -28,19 +28,21 @@ References reproduce the forward accuracy read on the same rows (close 11.8675 /
 
 | Member | Pinned as | Improvement vs its control, points [95% CI week; date] | Holm p | MDE (80%) | vs served v5.2 | vs close | Verdict |
 |---|---|---|---|---|---|---|---|
-| V:V2 | best-of-screen (failed the prior screen) | **+0.037** [0.008, 0.066; 0.008, 0.064] | 0.017 | 0.035 | +0.833 [0.236, 1.466] | **-0.982** [-1.360, -0.568] | **CONFIRMED-FORWARD (PROVISIONAL)** |
+| V:V2 | best-of-screen (failed the prior screen) | **+0.037** [0.008, 0.066; 0.008, 0.064] | 0.017 | 0.035 | +0.833 [0.236, 1.466] | **-0.982** [-1.360, -0.568] | **CONFIRMED-FORWARD (PROVISIONAL; V:V2 itself passes the shuffled-residual null in 2 of 5 seeds)** |
 | L:N2 | best-of-screen (failed the prior screen) | -0.001 [-0.059, 0.050; -0.063, 0.058] | 0.500 | 0.049 | +1.801 [0.960, 2.620] | -0.014 [-0.071, 0.044] | NOT-CONFIRMED |
 
 How to read it:
 - **V:V2 is real-looking but tiny.** It closes 0.037 of v7.1's 0.98-point gap to the close (about 4%). Its cover
   and ML Brier do not move (0.2661 vs 0.2664; 0.1611 vs 0.1610). Why PROVISIONAL:
   - it failed the prior screen (Holm 0.33) and failed the phase-1 locked holdout (-0.0028 [-0.017, 0.012]);
-  - in the shuffled-outcome check it reached a lower bound above 0 in 2 of 5 seeds. That check permutes residuals
-    within week, which keeps each week's mean residual. So part of V2's gain is a mean shift: its correction lowers
-    v7.1's home margin by 0.19 points on average (outcome-free figure), toward v7.1's 2026 over-prediction (bias
-    -1.66). Under normal errors that shift alone is worth roughly 0.015 points, about 40% of the 0.037. This is an
-    approximation, not a measured split; a post-hoc re-scoring of the 2026 outcomes was not run, because it would
-    be a second look at the one-read set.
+  - in the shuffled-outcome check, V:V2 itself reached a lower bound above 0 in 2 of 5 seeds (201 and 204). That
+    check permutes residuals within week, which keeps each week's mean residual. So part of V2's gain is a mean
+    shift: its correction lowers v7.1's home margin by 0.19 points on average (outcome-free figure), toward v7.1's
+    2026 over-prediction (bias -1.66).
+  - The exact split, in squared error, from the logged RMSE and bias (MSE = RMSE squared, error variance = MSE minus
+    bias squared): the MSE gain is 1.308. Of that, 0.599 (46%) is the smaller squared bias and 0.709 (54%) is
+    smaller game-to-game error variance. So roughly half of V2's gain is a mean shift. This is arithmetic on the
+    logged numbers; no 2026 outcome was re-read. The same split for MAE is not computable without a re-read.
 - **L:N2 adds nothing on top of the close.** Its MDE (0.049) is above its validation effect (0.028), so the read could
   not rule out an effect that size. It does rule out anything as large as the 0.25-point bar.
 - **"vs served" is not a feature win.** Any line-anchored predictor beats served v5.2 by about 1.8 points, and any
@@ -65,7 +67,9 @@ game-clustered CI is shown. Bet when P(selection) - ask - fee >= 0.
   V2 loses about 7 ROI points less than its control on nearly the same keys. That is well inside an MDE of about 40
   points.
 - The line arm bets rarely (13 to 29 keys), because its probabilities sit near 50%.
-- No rule's game CI excludes 0. **No PnL conclusion is possible at this n.**
+- No rule in this table has a game CI that excludes 0. In the full table (`result_card.md`), V:N10 (-26.8%
+  [-52.3, -0.6]) and V:N12 (-26.7% [-51.8, -1.4]) exclude 0 on the negative side (descriptive, 38 rules, no
+  multiplicity correction). **No positive PnL conclusion is possible at this n.**
 
 ## What was built for 2026 (the "Not built" list from `ncaaf_forward_pnl_261127.md`)
 
@@ -82,17 +86,20 @@ game-clustered CI is shown. Bet when P(selection) - ask - fee >= 0.
 Coverage on W2: 100% for every group except P (98%). W3 (62 fresh games, 11-21 to 11-26) has no V1 / V2 (the walks
 end at the 11-21 research crawl), and only about 50% of W3 for N9, N10 and P (FCS-heavy).
 
-## Discovery on prior seasons (the ideas log, K_screen = 40)
+## Discovery on prior seasons (the ideas log, K_screen = 38)
 
 Phase-1 chronological split: train to 2022-09-17, validation to 2024-09-07. Fits on train only, choices on validation
-only, outcomes through the phase-1 guarded `join_outcomes`. There are two arms of 20 groups each:
+only, outcomes through the phase-1 guarded `join_outcomes`. There are two arms of 19 groups each (V1-V5, N1-N7,
+N9-N12, Q, P, J1):
 - **L:** close + ridge(group) on (actual - close).
 - **V:** v7.1 + ridge(group) on (actual - v7.1).
 
 Each control carries the train mean residual, so an intercept alone cannot pass. Configs are alpha {1, 10, 100,
 1000} times the ladder variants. Full table: `outputs/ncaaf/inv_features_261127/discovery_screen.md`.
 
-- **Nothing passed the screen** (Holm over 40 at 0.05). The best results:
+- **Erratum:** the `discover.py` docstring and the d1a6da1a / 043dde1b commit messages say "20 per arm, K_screen
+  40". The list has 19 per arm; the code applied Holm over the 38 live candidates, and the pinned rule records 38.
+- **Nothing passed the screen** (Holm over 38 at 0.05). The best results:
   - L:N2: +0.028 [0.006, 0.051], raw p 0.0075, Holm 0.28.
   - V:V2 cap35: +0.020 [0.004, 0.034], Holm 0.33.
   - V:V5: +0.018, Holm 1.0.
@@ -109,12 +116,15 @@ Each control carries the train mean residual, so an intercept alone cannot pass.
 
 ### All 38 candidates on 2026 (W2, DESCRIPTIVE except the family; full table in `result_card.md`)
 
-- **Within ±0.04 points of their control:** every group except P and J1. Three 95% CIs exclude 0:
+- **Within ±0.045 points of their control:** every group except P and J1 (the largest positive is V:V4, +0.043
+  [-0.026, 0.153]). Four 95% CIs exclude 0:
   - V:V2 (family);
   - L:N11 rivalry / motivation, +0.036 [0.003, 0.074] (descriptive, no multiplicity correction);
-  - L:P, negative.
+  - L:P, -0.127 [-0.249, -0.008];
+  - V:P, -0.207 [-0.435, -0.005].
 - **Harmful:** P (L -0.127, V -0.207) and J1 (L -0.147, V -0.237), which overfit.
-- **Cover Brier** moves by at most 0.001 for any group. **ML Brier** moves by at most 0.005.
+- **Cover Brier** moves by at most 0.001 for every group except P (0.002 to 0.003 worse). **ML Brier** moves by at
+  most 0.005.
 - **W3 (62 fresh games, capture line, descriptive):** close 10.06, served 10.47, v7.1 10.76. Most groups are within
   ±0.2 of their control. P and J1 hurt (-0.6 to -1.2). V1 and V2 are not built for W3 and show 0.
 
@@ -134,7 +144,8 @@ Each control carries the train mean residual, so an intercept alone cannot pass.
 ## Recommendation (recommendation only; nothing changed)
 
 1. **Do not add any of these feature groups to a served model.** The one forward confirmation (V2's cap-35
-   transformed-points walk) is worth 0.037 margin points. Part of that is a mean shift. It failed the phase-1 holdout,
+   transformed-points walk) is worth 0.037 margin points, and about half of it (in squared error) is a mean shift. It
+   failed the phase-1 holdout,
    moves no probability, and loses money on the same keys as v7.1.
 2. **If anything, record V2 cap-35 as a candidate component for a future v7.x walk** and re-test it on a fresh window
    (2027 or 2026 post-11-21 with walks extended) before any use. Do not refit or tune it on 2026.
