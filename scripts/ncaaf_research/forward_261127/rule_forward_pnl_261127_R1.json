@@ -1,0 +1,12 @@
+{
+  "amends": {
+    "addendum_2_sha256": "b936a33df0de43b5ad676ce2457e31196bce73ef78ce1acfe0aab4fcc69c1e72"
+  },
+  "change": "ARM B process pool 7 -> 2 workers (pnl.ARM_B_WORKERS); nothing else",
+  "failed_claim": {
+    "read_log_entry_read_at_utc": "2026-11-27T20:28:07Z",
+    "what_happened": "numpy ArrayMemoryError (17.4 MiB, shape 8719 x 262) inside the ARM B process pool (7 workers) while refitting the weekly v7.1 arms, before any PnL, bet decision or outcome statistic was computed or printed; only the traceback was seen"
+  },
+  "id": "ncaaf-forward-addendum-2-retry-R1",
+  "read": "one read under this R1 sha (its own read_log entry); the addendum-2 entry stays as the failed claim"
+}

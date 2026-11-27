@@ -50,6 +50,9 @@ RULE_SHA_PATH = HERE / "rule_forward_pnl_261127.sha256"
 SCREEN = REPO / "outputs" / "ncaaf" / "feature_lab_261127" / "validation_screen.json"
 FL_RULE = HERE.parent / "feature_lab_261127" / "rule_feature_lab_261127.json"
 N_BOOT, SEED = 4000, 17
+ARM_B_WORKERS = 2  # R1: the first claim died with MemoryError in a 7-process pool (host had about 5 GB free)
+R1_PATH = HERE / "rule_forward_pnl_261127_R1.json"
+R1_SHA_PATH = HERE / "rule_forward_pnl_261127_R1.sha256"
 Z_MDE = 1.959963984540054 + 0.8416212335729143  # two-sided 95%, 80% power
 
 # the phase-1 heads buildable point-in-time for 2026 from local data (cell, candidate)
@@ -868,7 +871,7 @@ def pipeline(
         {**r, "margin": cohort_out[r["event_id"]]["margin"], "total": cohort_out[r["event_id"]]["total"]}
         for r in prep.called
     ]
-    fits, _b0 = fw.arm_b(prep, cur)
+    fits, _b0 = fw.arm_b(prep, cur, workers=ARM_B_WORKERS)
     prior = prior_head_data()
     b_states = b_week_models(prep, fits, cur, prior, frozen)
     a_state = ArmState(prep.fit_a, frozen["v6"], frozen["heads"])
@@ -1050,9 +1053,56 @@ def cmd_dryrun(args: argparse.Namespace) -> int:
     return 0
 
 
+def build_r1() -> dict[str, Any]:
+    ok, sha = rule_sha()
+    if not ok:
+        raise SystemExit("addendum-2 sha mismatch")
+    return {
+        "id": "ncaaf-forward-addendum-2-retry-R1",
+        "amends": {"addendum_2_sha256": sha},
+        "failed_claim": {
+            "read_log_entry_read_at_utc": "2026-11-27T20:28:07Z",
+            "what_happened": "numpy ArrayMemoryError (17.4 MiB, shape 8719 x 262) inside the ARM B process pool "
+            "(7 workers) while refitting the weekly v7.1 arms, before any PnL, bet decision or outcome statistic was "
+            "computed or printed; only the traceback was seen",
+        },
+        "change": "ARM B process pool 7 -> 2 workers (pnl.ARM_B_WORKERS); nothing else",
+        "read": "one read under this R1 sha (its own read_log entry); the addendum-2 entry stays as the failed claim",
+    }
+
+
+def r1_sha() -> tuple[bool, str]:
+    r1 = json.loads(R1_PATH.read_text(encoding="utf-8"))
+    sha = nc.canonical_sha256(r1)
+    stamp = R1_SHA_PATH.read_text(encoding="utf-8").split()[0] if R1_SHA_PATH.exists() else ""
+    return sha == stamp and r1["amends"]["addendum_2_sha256"] == rule_sha()[1], sha
+
+
+def cmd_r1(_: argparse.Namespace) -> int:
+    r = build_r1()
+    nc.write_json(R1_PATH, r)
+    sha = nc.canonical_sha256(r)
+    R1_SHA_PATH.write_text(f"{sha}  {R1_PATH.name}" + chr(10), encoding="utf-8", newline=chr(10))
+    print(sha)
+    return 0
+
+
 def cmd_run(args: argparse.Namespace) -> int:
     fc.require_opt_in(args.opt_in)
     sha = pin_guard()
+    if R1_PATH.exists():  # the retry authorised by R1 claims its own single read
+        ok_r1, sha_r1 = r1_sha()
+        committed = fw._git("log", "-1", "--format=%H", "--", R1_PATH.relative_to(REPO).as_posix())
+        dirty = fw._git(
+            "status",
+            "--porcelain",
+            "--",
+            R1_PATH.relative_to(REPO).as_posix(),
+            R1_SHA_PATH.relative_to(REPO).as_posix(),
+        )
+        if not (ok_r1 and committed and not dirty):
+            raise SystemExit("R1 not pinned / committed")
+        sha = sha_r1
     prep = fw.Prep()
     entry = claim_read(sha)
     oc, o_audit = fc.forward_outcomes([r["event_id"] for r in prep.walk], opt_in=args.opt_in)
@@ -1158,6 +1208,7 @@ def main(argv: Sequence[str] | None = None) -> int:
     sub.add_parser("freeze-heads").set_defaults(fn=cmd_freeze_heads)
     sub.add_parser("rule").set_defaults(fn=cmd_rule)
     sub.add_parser("verify-pin").set_defaults(fn=cmd_verify_pin)
+    sub.add_parser("r1").set_defaults(fn=cmd_r1)
     sub.add_parser("coverage").set_defaults(fn=cmd_coverage)
     d = sub.add_parser("dryrun")
     d.add_argument("--out", required=True)
