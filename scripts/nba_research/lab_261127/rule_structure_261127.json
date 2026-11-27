@@ -1,0 +1,84 @@
+{
+  "id": "nba-structure-rule-1",
+  "task": "quick-261127-3kr T3 (Stream S, short secondary)",
+  "statement": "Pre-registered before any outcome join. Fixed parameters, no grid search. Three one-sided verdict tests on PRIOR seasons only (K_S = 3, Bonferroni alpha 0.05/3). Section 3 (current season) is price-only, outcome-free, descriptive and carries NO verdict; no Polymarket number in this task is outcome-based.",
+  "current_season_ban": {
+    "source": "operator hard rule 2026-11-27",
+    "banned_season_year_min": 2027,
+    "outcome_date_cutoff_et": "2026-07-01",
+    "rule": "No outcome of a 2026-27 game (ESPN season_year 2027, or an ET date on or after 2026-07-01) reaches any fit, test or statistic. All outcome joins go through lab_common.join_outcomes. Current-season rows feed only price-only descriptives (no score, result, pnl or settled-status field is loaded or filtered on).",
+    "current_season_outcome_joins": 0
+  },
+  "split": {
+    "source": "outputs/nba/lab_261127/base_manifest.json",
+    "validation_start": "2023-01-05",
+    "holdout_start": "2024-12-03",
+    "note": "Task 1's exact split supersedes the plan's hardcoded 2023-01-11 for S1."
+  },
+  "multiplicity": {
+    "K_S": 3,
+    "tests": ["S1", "S2_spread", "S2_total"],
+    "one_sided_alpha_per_test": 0.016666666666666666,
+    "bootstrap_two_sided_alpha_for_k_bound": 0.03333333333333333,
+    "plain_bound_two_sided_alpha": 0.05,
+    "verdict_uses": "the K_S-adjusted lower bound; the plain 95% bound is reported beside it",
+    "min_n": 200,
+    "min_n_verdict": "INSUFFICIENT-N",
+    "mde": "(z_{1-0.05/3} + z_{0.80}) x the date-clustered bootstrap standard error of the statistic at the realised n, reported in %"
+  },
+  "bootstrap": {"draws": 4000, "seed": 17, "cluster": "ET date", "impl": "lab_common.cluster_bootstrap"},
+  "price_pin": {
+    "taker_fee": "portfolio/auto_buyer_ledger.py::taker_fee_per_share (0.07 x p x (1 - p))",
+    "pinned_break_even": 0.5225,
+    "pinned_break_even_source": "lab_common.PINNED_PRICE taker_cost (50.5 c ask + fee)",
+    "fee_sensitivity_coefficient": 0.06,
+    "maker_reference": "UNVERIFIED-MAKER-PREMISE, descriptive only"
+  },
+  "S1": {
+    "name": "ML vs spread coherence at the close",
+    "universe": "outputs base cohort.parquet: regular season, season_year 2018-2026, both team ids <= 30",
+    "map_fit": {
+      "window": "train: et_date < 2023-01-05",
+      "x": "espn_line_margin (ESPN book-median close home spread, harness convention: + = home favoured)",
+      "y": "home win (1/0), outcomes via lab_common.join_outcomes",
+      "estimator": "sklearn IsotonicRegression(increasing=True, out_of_bounds='clip', y_min=0, y_max=1)",
+      "rows_skipped": "rows without espn_line_margin are skipped and counted"
+    },
+    "test_window": "validation + holdout: et_date >= 2023-01-05",
+    "line_ml_pairing": "the map is read at the line from the same source as the ML close: ml_close_source espn_book_median -> espn_line_margin; archive -> line_margin; missing line or ML -> skipped and counted",
+    "threshold_pp": 3.0,
+    "bet": "map(line) - ml_home >= 0.03 -> buy home ML; ml_home - map(line) >= 0.03 -> buy away ML; one pooled statistic",
+    "cost": "side close devig probability + 0.005 (ask) + taker_fee_per_share(ask)",
+    "statistic": "fee-netted flat-stake ROI per bet = win ? (1 - cost) / cost : -1; ratio of sums, date-clustered",
+    "verdicts": {"pass": "GO-PROVISIONAL", "fail": "NO-GO", "rule": "GO-PROVISIONAL iff the K_S-adjusted lower bound of ROI > 0 and n >= 200; the close has no capture time, so it is a PROXY"},
+    "descriptive_only": ["maker reference ROI (devig - 0.005, no fee)", "0.06 fee sensitivity", "per-window (validation / holdout) and per-direction split"]
+  },
+  "S2": {
+    "name": "stale-line value per lag (teamrankings movement)",
+    "source": "data/research/nba_v10/espn_odds/espn_lines.jsonl tr_spread_movement / tr_total_movement (lineDate UTC)",
+    "universe": "season_year 2017-2023 (2016-17 .. 2022-23), filtered first; scoreboard season_type regular-season; both team ids <= 30",
+    "line_convention": "tr spread line is AWAY-signed (home_spread = -line); converted by lab_common.to_home_margin_line(value, 'tr_away_signed') to the harness convention (+ = home favoured)",
+    "move": "consecutive movement items (sorted by line_date_utc) whose LATER item is at least 30 min before tip, with |line_b - line_a| >= 1.0 pt; only the event's FIRST qualifying move counts",
+    "bet_time": "after the later item's timestamp (never conditioned on anything after it)",
+    "grade": "the moved-toward side at the PRE-move line: spread up (home more favoured) -> home covers iff home_margin > pre_line; spread down -> away covers iff home_margin < pre_line; total up -> over iff total > pre_line; total down -> under iff total < pre_line; equality = push, excluded",
+    "statistic": "hit rate (pushes excluded) vs the pinned 52.25% break-even, date-clustered",
+    "verdicts": {"pass": "VALUE-CONFIRMED", "fail": "NO-GO", "rule": "VALUE-CONFIRMED iff the K_S-adjusted lower bound of the hit rate > 0.5225 and n >= 200. Best verdict: value per lag confirmed; never an execution GO"},
+    "untested_premise": "That Polymarket still offers the pre-move price after a book has moved. No prior-season data can test this; only a forward synchronized capture can.",
+    "descriptive_only": ["split: pre-move item is the series' first item (opening jump) vs a later item", "per season"]
+  },
+  "section_3_current_season_descriptives": {
+    "verdicts": "none; the synthesis must not depend on them",
+    "label": "outcome-free, current season, descriptive",
+    "reading_of_operator_rule": "price-only descriptives (no results, no settled-status filtering, no verdict) are this task's reading of the operator rule; the orchestrator can veto them",
+    "inputs_read_only": ["runtime odds/nba/<date>/polymarket_snapshots.jsonl", "runtime market_quotes.db (explicit outcome-free columns)", "runtime odds/nba/<date>/espn_odds.jsonl", "data/research/nba_v10/polymarket_intl (allowlisted keys, history strictly before gameStartTime)", "ledger keys via inventory.load_ledger with status dropped"],
+    "i_maker_vs_taker": "per qualifying first-sighting key: chosen side ask + taker_fee_per_share(ask) - bid in cents from the key's archived snapshot row; trade-through = a later pre-start observation of the same market_slug whose chosen-side ask <= the first-sighting bid (resting bid cancelled at event_start_utc); cadence median about 61 min so fills are a lower-resolution estimate; maker-fee premise CONFIRMED only if a held NBA row shows a maker fill with zero fee, else UNVERIFIED",
+    "ii_ladder_coherence": "per (event, observed_at) instant, half-point rungs only, oriented to YES = home_margin > x / total > x; four tiers: adjacent mid violation (mid rises with x), the same with both mids in 10-90%, crossed pair (higher-x YES bid above lower-x YES ask, pre-fee), executable arbitrage (YES ask at the lower x + NO ask at the higher x + both taker fees < 100 c); ML vs spread-ladder implied ML = S1 train map read at the ladder median margin (mid interpolated to 50%), gap counts at >= 3 pp and at > the cost to take (ask - mid + fee); persistence = the same pair in the same tier present at the event's next instant",
+    "iii_polymarket_lag": "DraftKings pre-tip capture 2026-11-21..25: a move = consecutive DK observations of one event with |delta home line| >= 1 pt, |delta total| >= 1 pt or |delta ML home devig| >= 3 pp; NOT REFLECTED = at the first Polymarket observation at or after the DK move, the moved-toward side's Polymarket ask on the contract at the NEW DK line is below the DK devig fair probability of that side; gap in cents = fair - ask (and net of fee); persistence = minutes until the Polymarket ask reaches the fair value (or start); base rate = the same check at DK observations with no move. Intl: the same check with the intl price history (moneyline) as the reference, plus the US mid - intl price gap distribution"
+  },
+  "no_go": [
+    "S1 is NO-GO if its K_S-adjusted lower bound is at or below 0; a positive S1 is GO-PROVISIONAL only (the close is a proxy)",
+    "S2 is NO-GO if the K_S-adjusted lower bound of the hit rate is at or below 52.25%; a positive S2 is VALUE-CONFIRMED only, never an execution GO",
+    "No current-season descriptive can support any verdict",
+    "A point estimate, a descriptive split or a re-run after any rule edit is never a pass"
+  ]
+}
