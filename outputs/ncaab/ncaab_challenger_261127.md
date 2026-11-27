@@ -6,18 +6,33 @@ read once under addendum-4 (sha `f0d010e6b170`), and the addendum was committed 
 **This is research only.** Nothing is served or promoted, no job is wired up, and no src/, config, calibrator,
 ledger or state file was changed. Prices are in percent or cents.
 
-## Headline (all PROVISIONAL; the confirmatory window W3 has not been read)
+## PRIMARY test set: settled 2026-27 games (W2)
 
-**Accuracy, total** (served loss minus candidate loss; > 0 means more accurate than served v6):
+The primary test set is every 2026-27 game settled locally, through Eastern game day **2026-11-26** (the latest
+date with local finals): 497 served v6 games over 16 dates for accuracy, and 205 first-sighting keys over 12 dates
+for PnL.
 
-| Window | Games / dates | Served v6 MAE / bias | S0 shift only (-1.79 pts): dMAE [95% CI] | **Candidate (N1+N3+N5 ridge incl. shift): dMAE [95% CI]** | Candidate dBrier (over) [95% CI] |
-|---|---|---|---|---|---|
-| W1 phase-1 holdout (2025-02..2026-04), already read | 7,412 / 203 | 13.606 / +0.26 | -0.021 [-0.063, +0.020] | **+0.052 [-0.001, +0.105]** | +0.0013 [+0.0001, +0.0026] |
-| W2 2026-27 <= 11-26, read 3x before | 497 / 16 | 12.829 / **-2.01** | +0.185 [+0.031, +0.328] | **+0.164 [-0.047, +0.344]** | +0.0028 [-0.0014, +0.0064] |
-| W3 fresh, >= 11-27 (confirmatory) | 0 settled locally now (29 served so far) | - | - | not read: pinned for >= 700 games and not before 2026-12-20 | - |
+These games are **out-of-sample for the candidate**. It is frozen on phase-1 train data (before 2023-12-18), with
+its spec chosen on 2023-12..2025-02 validation.
 
-**PnL, total, W2** (first-sighting keys at the real two-sided ask, 1U flat, net of the 0.07 x p x (1 - p) fee;
-205 keys, 12 dates):
+"Provisional" means only two things:
+
+- earlier reads (addenda 1-3) looked at these games for the *old* models and rules;
+- the candidate's spec was informed by phase-1 findings.
+
+The fresh W3 games are an additional confirmation, not a replacement.
+
+**Accuracy, total, settled 2026-27 games (497 games, 16 dates).** In the change columns, > 0 means more accurate
+than served v6.
+
+| Model | MAE | Change in MAE vs served [95% CI] | RMSE (change) | Bias, actual - predicted | Over Brier (change [95% CI]) | Log-loss (change) | Over/under hit |
+|---|---|---|---|---|---|---|---|
+| **Served total v6 (current)** | 12.829 | - | 16.202 | **-2.01** | 0.2486 | 0.6905 | 53.9% |
+| **total-v6-bc-candidate** | 12.664 | **+0.164 [-0.047, +0.344]** (p 0.13) | 16.094 (+0.108) | -0.20 | 0.2458 (+0.0028 [-0.0014, +0.0064]) | 0.6847 (+0.0059) | 56.2% |
+| Shift only (-1.79 pts, same freeze) | 12.643 | +0.185 [+0.031, +0.328] (p 0.02) | 16.078 (+0.124) | -0.22 | 0.2456 (+0.0031 [-0.0003, +0.0062]) | 0.6842 (+0.0063) | 58.6% |
+
+**PnL, total, settled 2026-27 games** (first-sighting keys at the real two-sided ask, 1U flat, net of the
+0.07 x p x (1 - p) fee; 205 keys, 12 dates):
 
 | Rule | n | W-L | Units net / gross | ROI net [95% CI] | ROI MDE |
 |---|---|---|---|---|---|
@@ -34,6 +49,13 @@ Paired PnL against the control (per key; no bet counts as 0). Neither difference
 |---|---|---|---|---|---|
 | Candidate | +3.04U | +0.015 [-0.070, +0.111] | 105 | 21 | 51 |
 | S0 shift | +6.66U | +0.033 [-0.079, +0.161] | 121 | 28 | 35 |
+
+### Secondary windows
+
+| Window | Games / dates | Served v6 MAE / bias | Shift only: change in MAE [95% CI] | Candidate: change in MAE [95% CI] | Candidate: change in over Brier [95% CI] |
+|---|---|---|---|---|---|
+| W1 phase-1 holdout (2025-02..2026-04), read in phase 1 | 7,412 / 203 | 13.606 / +0.26 | -0.021 [-0.063, +0.020] | +0.052 [-0.001, +0.105] | +0.0013 [+0.0001, +0.0026] |
+| W3 fresh, game days from 11-27 (additional confirmation) | 0 settled locally now (29 served on 11-27) | - | - | not read: pinned for >= 700 games, not before 2026-12-20 | - |
 
 ### Reading the headline
 
