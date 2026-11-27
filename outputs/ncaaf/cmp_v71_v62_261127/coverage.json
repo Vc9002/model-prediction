@@ -1,0 +1,276 @@
+{
+  "as_of_utc": "2026-11-27T23:02:53Z",
+  "cohort_A": {
+    "cover_brier": {
+      "label_if_not_significant": "INSUFFICIENT-N",
+      "mde": 0.03908441062723173,
+      "n_games_max": 56,
+      "smallest": 0.0043
+    },
+    "margin_abs": {
+      "label_if_not_significant": "INSUFFICIENT-N",
+      "mde": 1.7682202721686144,
+      "n_games_max": 61,
+      "smallest": 0.25
+    },
+    "ml_brier": {
+      "label_if_not_significant": "INSUFFICIENT-N",
+      "mde": 0.029813267741146593,
+      "n_games_max": 61,
+      "smallest": 0.0043
+    },
+    "over_brier": {
+      "label_if_not_significant": "INSUFFICIENT-N",
+      "mde": 0.03801051210881166,
+      "n_games_max": 52,
+      "smallest": 0.0043
+    },
+    "total_abs": {
+      "label_if_not_significant": "INSUFFICIENT-N",
+      "mde": 1.3668705980260654,
+      "n_games_max": 61,
+      "smallest": 0.25
+    }
+  },
+  "cohort_A_by_date": {
+    "2026-11-21": 58,
+    "2026-11-24": 2,
+    "2026-11-26": 1
+  },
+  "cohort_A_by_week": {
+    "2026-W47": 58,
+    "2026-W48": 3
+  },
+  "cohort_A_game_class": {
+    "FBS-FBS": 57,
+    "FBS-FCS": 4
+  },
+  "cohort_A_no_aligned_v62_row": 4,
+  "decision_gap_hours_v71_fit_minus_v62_first": {
+    "max": 7.163173942222222,
+    "median": 1.6400033313888889,
+    "min": -4.357192560555555,
+    "v62_first_after_v71_fit": 4
+  },
+  "id": "ncaaf-cmp-v71-v62-coverage-261127",
+  "outcome_free_for_2026": true,
+  "pnl": {
+    "A_aligned": {
+      "keys": 255,
+      "keys_by_market": {
+        "moneyline": 71,
+        "spread": 93,
+        "total": 91
+      },
+      "v62:all": {
+        "n_bets": 33,
+        "roi_mde_pts": 92.08496103622676
+      },
+      "v62:moneyline": {
+        "n_bets": 25,
+        "roi_mde_pts": 117.51666536280383
+      },
+      "v62:spread": {
+        "n_bets": 4,
+        "roi_mde_pts": 135.14314378293636
+      },
+      "v62:total": {
+        "n_bets": 4,
+        "roi_mde_pts": 139.36354340311036
+      },
+      "v62_no_call_no_prior_row": 0,
+      "v71:all": {
+        "n_bets": 117,
+        "roi_mde_pts": 35.07541953249965
+      },
+      "v71:moneyline": {
+        "n_bets": 38,
+        "roi_mde_pts": 87.54548907712334
+      },
+      "v71:spread": {
+        "n_bets": 40,
+        "roi_mde_pts": 42.9912573404143
+      },
+      "v71:total": {
+        "n_bets": 39,
+        "roi_mde_pts": 43.03609109500678
+      },
+      "v71_V6:all": {
+        "n_bets": 59,
+        "roi_mde_pts": 59.37654563404514
+      },
+      "v71_V6:moneyline": {
+        "n_bets": 39,
+        "roi_mde_pts": 83.87946623003482
+      },
+      "v71_V6:spread": {
+        "n_bets": 15,
+        "roi_mde_pts": 73.23994844333495
+      },
+      "v71_V6:total": {
+        "n_bets": 5,
+        "roi_mde_pts": 120.69881282749137
+      },
+      "v71_no_call_timing": 0
+    },
+    "A_lookahead": {
+      "keys": 312,
+      "keys_by_market": {
+        "moneyline": 109,
+        "spread": 102,
+        "total": 101
+      },
+      "quote_before_v62_first_row": 90,
+      "v62:all": {
+        "n_bets": 45,
+        "roi_mde_pts": 70.66396293149323
+      },
+      "v62:moneyline": {
+        "n_bets": 26,
+        "roi_mde_pts": 113.6101207193242
+      },
+      "v62:spread": {
+        "n_bets": 10,
+        "roi_mde_pts": 85.23159751255213
+      },
+      "v62:total": {
+        "n_bets": 9,
+        "roi_mde_pts": 90.25862991175744
+      },
+      "v71:all": {
+        "n_bets": 134,
+        "roi_mde_pts": 31.516674217041313
+      },
+      "v71:moneyline": {
+        "n_bets": 45,
+        "roi_mde_pts": 74.78327862803674
+      },
+      "v71:spread": {
+        "n_bets": 45,
+        "roi_mde_pts": 40.552257013545024
+      },
+      "v71:total": {
+        "n_bets": 44,
+        "roi_mde_pts": 40.53321069213703
+      },
+      "v71_V6:all": {
+        "n_bets": 70,
+        "roi_mde_pts": 51.04459777734098
+      },
+      "v71_V6:moneyline": {
+        "n_bets": 47,
+        "roi_mde_pts": 70.4619298743225
+      },
+      "v71_V6:spread": {
+        "n_bets": 17,
+        "roi_mde_pts": 68.65733351692768
+      },
+      "v71_V6:total": {
+        "n_bets": 6,
+        "roi_mde_pts": 110.23651563143974
+      },
+      "v71_not_known_at_quote": 90
+    },
+    "B_v71": {
+      "keys": 602,
+      "keys_by_market": {
+        "moneyline": 211,
+        "spread": 198,
+        "total": 193
+      },
+      "v71:all": {
+        "n_bets": 218,
+        "roi_mde_pts": 22.52695503617234
+      },
+      "v71:moneyline": {
+        "n_bets": 66,
+        "roi_mde_pts": 54.80745828998768
+      },
+      "v71:spread": {
+        "n_bets": 78,
+        "roi_mde_pts": 30.628864248195857
+      },
+      "v71:total": {
+        "n_bets": 74,
+        "roi_mde_pts": 31.18178510536552
+      },
+      "v71_V6:all": {
+        "n_bets": 117,
+        "roi_mde_pts": 34.39196743120917
+      },
+      "v71_V6:moneyline": {
+        "n_bets": 76,
+        "roi_mde_pts": 47.36246187243626
+      },
+      "v71_V6:spread": {
+        "n_bets": 29,
+        "roi_mde_pts": 52.58071085575814
+      },
+      "v71_V6:total": {
+        "n_bets": 12,
+        "roi_mde_pts": 79.47626226425635
+      },
+      "v71_no_call_timing": 115
+    },
+    "served_cfb-structural-v6.2": {
+      "moneyline": {
+        "n_bets": 62,
+        "roi_mde_pts": 67.1533664509432
+      },
+      "spread": {
+        "n_bets": 68,
+        "roi_mde_pts": 33.184860505813845
+      },
+      "total": {
+        "n_bets": 63,
+        "roi_mde_pts": 33.98102630097031
+      }
+    },
+    "served_cfb-structural-v7.1": {
+      "moneyline": {
+        "n_bets": 3,
+        "roi_mde_pts": 263.491878078512
+      },
+      "spread": {
+        "n_bets": 4,
+        "roi_mde_pts": 134.05928897118184
+      },
+      "total": {
+        "n_bets": 3,
+        "roi_mde_pts": 153.32592607129388
+      }
+    }
+  },
+  "proxy_prior_season_holdout": {
+    "cover_brier": {
+      "deff_week": 0.9756677343316252,
+      "mean": -0.00858022102409207,
+      "n": 1640,
+      "sd": 0.10439837616618286
+    },
+    "margin_abs": {
+      "deff_week": 1.2197347483290235,
+      "mean": -0.4325707391326609,
+      "n": 1642,
+      "sd": 4.041401973279419
+    },
+    "ml_brier": {
+      "deff_week": 1.05805610498908,
+      "mean": -0.00269522440944772,
+      "n": 1640,
+      "sd": 0.0785528530192369
+    },
+    "over_brier": {
+      "deff_week": 1.0730202476266828,
+      "mean": -0.005178512442741208,
+      "n": 1640,
+      "sd": 0.09117875089120474
+    },
+    "total_abs": {
+      "deff_week": 1.0370124867102481,
+      "mean": -0.2211783768516141,
+      "n": 1651,
+      "sd": 3.6745528338531224
+    }
+  }
+}

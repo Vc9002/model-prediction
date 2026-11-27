@@ -1,0 +1,43 @@
+{
+  "by_construction": "v6.2's margin and total equal the timestamped DraftKings line at its decision time (blend w = 1.000), so v7.1 vs v6.2 is v7.1 vs that line; v6.2's cover / over probability at a line equal to its anchor is 50% (balanced pmf)",
+  "cis": "bootstrap 4000 seed 17 clustered by game (primary for A), Eastern date and ISO week, with n_clusters; a CI on fewer than 5 clusters is shown but marked not usable",
+  "early_late": "A: ISO week 2026-W47 early, later late. B_v71: season weeks 1-6 early, later (and every W3 game) late",
+  "game_sets": {
+    "A": "every v6.2 game with a pre-kickoff v6.2 row, final in the local finals file at build, and priced by the v7.1 serving path (frozen list: cohort_A.jsonl)",
+    "B_v62": "v6.2's own full set = A (every final v6.2 game is in W3)",
+    "B_v71": "v7.1's own full 2026 set: forward walk (764, to 2026-11-21T01:00Z) + W3 (121), final ones"
+  },
+  "id": "ncaaf-cmp-v71-v62-addendum-261127",
+  "inputs": {
+    "code_sha256": "b96be018f8737482c87c68babae1e58202a087d3c9ded6d1cc707c07d53d852b",
+    "cohort_sha256": "9249e33960aab41dfcdc21bc325eb534629fb0f52f3a2d7ed11d50f2a11abcfa",
+    "coverage_sha256": "09dfa85e33c6346a73f6dcd12bf7254e1ac58d15b41e3c02f31aa961692dc1e1",
+    "keys_sha256": "f6c3f1238adeb7665a745fc72abe65bb2754954381eac9a7483c4bbaf24a8b0c",
+    "manifest_sha256": "3e4f873950f94c30fd46c433a762239344e596f28edf4380a253032d627db75f",
+    "v71_own_set_sha256": "99067b6bacc4eb9c8e305252470983d043ff2252d1aca0fce2da3b54686acd4f",
+    "w3_rows_sha256": "5a35d48a104ab1f73b19206c75dcf0e71569aea83b17fd641213e36965ca7bdf"
+  },
+  "interpretation": "'7.1' = cfb-structural-v7.1 (production serving path inputs, frozen spec through 2025); 'v6' = cfb-structural-v6.2, the Flat-tier v6 challenger with settled ledger rows. Because 'v6' could also mean the phase-1 V6 calibration, V6-calibrated v7.1 is reported in the same tables",
+  "kind": "DESCRIPTIVE comparison: no discovery, no tuning, no fit, no confirmatory family, no promotion input",
+  "labels": "IMPROVES-ACCURACY / WORSE only if n >= 100 and p < 0.05; else INSUFFICIENT-N if n < 100 or MDE > smallest effect (MAE 0.25 points, Brier 0.0043); else NO-DIFFERENCE. MDE from the prior-season proxy (v6.2 rebuilt on the ESPN close vs v7.1, phase-1 holdout). DESCRIPTIVE",
+  "metrics": "margin MAE / RMSE / bias, total MAE / RMSE / bias, winner accuracy, ML Brier / log-loss, cover Brier and over Brier at v6.2's earliest Polymarket contract line (pushes excluded, no-push conditional probabilities), calibration bins (10 points); paired per game v6.2 loss minus v7.1 loss (positive = v7.1 more accurate) and v6.2 minus V6-calibrated v7.1 for probabilities",
+  "operator": "2026-11-27: 'compare 7.1 and v6 on all settled games'",
+  "plumbing": "v7.1 on the 764 walk games must reproduce acc_result.json (margin MAE / RMSE, ML Brier) to 1e-6; a mismatch is a bug",
+  "pnl": {
+    "as_served": "each model's own first-sighting Flat rows (verified quote, recovered ask)",
+    "keys_B_v71": "all-model first sightings on v7.1's own final games, same v7.1 timing rule",
+    "keys_lookahead_A": "the original all-model first sightings; v6.2 earliest run and v7.1 regardless of timing: LOOK-AHEAD, shown for reference only",
+    "keys_primary_A": "time-aligned: earliest verified sighting per (event, market, contract) at or after v6.2's first pre-kickoff row for the event; v6.2 priced from its latest run at or before the quote; v7.1 priced only if no scheduled game is admitted (kickoff + 5 h) between the quote and its fit, else NO_CALL",
+    "report": "by market, all, early / late; paired per key v7.1 minus v6.2; ROI MDE; descriptive",
+    "rule": "same for both: bet the key's contract when probability - ask - fee >= 0 (v7.1 raw, V6-calibrated v7.1, v6.2)",
+    "stake": "1 unit flat at the recovered real snapshot ask, fee 0.07 p (1 - p), push 0"
+  },
+  "reads": "one logged read under this sha in outputs/ncaaf/cmp_v71_v62_261127/read_log.jsonl",
+  "secondary_accuracy": "v6.2 aligned: its latest run at or before v7.1's fit time",
+  "shuffle": "within-ISO-week derangement of v7.1 margin and total on A (5 seeds each); LEAK_SUSPECT if more than 10% of trials give a 97.5% game-bootstrap lower bound above 0",
+  "sources": {
+    "V6": "phase-1 V6 calibrators (spread beta, total isotonic, ML beta; prior-season train window)",
+    "v62": "earliest pre-kickoff ledger row per game and market (read-only); probabilities rebuilt from the row's rationale parameters with the src pmfs; parity with every stored v6.2 probability <= 1e-3",
+    "v71": "W3 serving-path inputs (challenger_261127/w3_rows.jsonl, sha pinned), frozen v7.1 spec, research reproduction; parity with every served v7.1 ledger probability <= 1e-3. Own set adds the phase-1 walk"
+  }
+}
