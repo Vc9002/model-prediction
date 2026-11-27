@@ -17,7 +17,7 @@ affects: [nba-v9, nba-v9.2, nba-lr-v5, nba-anchor-v10, polymarket-capture, auto-
 actuals:
   tokens: 228521   # chars/4 over the added lines of this plan's 9 task commits plus the two Task 4 files
   tasks: 4
-  commits: 10      # this plan's commits by hash (9 for T1-T3 plus the T4 commit); not a branch rev-list, other sessions' commits interleave
+  commits: 11      # this plan's commits by hash (9 for T1-T3 plus 2 for T4); not a branch rev-list, other sessions' commits interleave; no plan_head_before / plan_head_after for the same reason
 
 tech-stack:
   added: []
@@ -84,8 +84,8 @@ untested Polymarket premise.**
 | S2 stale line, spread | `a46f84a644ab` | NO-GO (53.3%, K_S bound 51.7%) |
 | S2 stale line, total | `a46f84a644ab` | VALUE-CONFIRMED (54.4%, K_S bound 53.2%; not actionable) |
 
-GO-PROVISIONAL 0, INSUFFICIENT-N 0. Every pass PROVISIONAL (holdout windows read before, close has no capture time,
-no forward window under the ban).
+GO-PROVISIONAL 0, INSUFFICIENT-N 0. a|cover|V10 is PROVISIONAL (holdout windows read before, close has no capture
+time, no forward window under the ban). S2 total is capped at VALUE-CONFIRMED by its untested Polymarket premise.
 
 ## Exact next step
 
@@ -108,7 +108,8 @@ built, scheduled or bought before that.
 | 2 | 39d54ff8 | feature-lab plumbing, validation screen, one-shot holdout and card |
 | 3 | 349939c1 | pin Stream S structure rule before any outcome join |
 | 3 | 71164ece | Stream S structure card |
-| 4 | (this commit) | docs(nba-research): phase 1 synthesis and verdict (quick-261127-3kr T4) |
+| 4 | 6737aa98 | docs(nba-research): phase 1 synthesis and verdict (quick-261127-3kr T4) |
+| 4 | (fix-up commit) | docs(nba-research): phase 1 synthesis fix-ups: S2 limit attribution, status counts, descriptive wording (quick-261127-3kr T4) |
 
 ## Verification (Task 4 verify, real output)
 

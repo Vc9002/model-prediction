@@ -85,8 +85,9 @@ pinned taker cost of 52.25 cents per $1 (ask 50.5 cents plus the 0.07-coefficien
 | v9.2 total | 345 | 48.4% | -7.4% [-17.6%, 3.1%] (interval spans 0, small n) | -2.2% | -6.9% |
 
 On the holdout window alone (deep-history) the spread and moneyline results are worse: v9 spread -7.5%
-[-11.8%, -3.2%] on 1,819 bets, lr-v5 -12.2% [-18.7%, -5.4%] on 1,846. The v9.2 shrink keeps its probabilities near
-50%, so it rarely clears the cost (92 holdout bets).
+[-11.8%, -3.2%] on 1,819 bets, lr-v5 -12.2% [-18.7%, -5.4%] on 1,846. v9.2 total had 92 holdout bets (-12.6%
+[-32.2%, 6.3%]). Inference, not from the card: the 0.105 shrink keeps v9.2's probabilities near 50%, which would
+explain why so few of its games clear the cost.
 
 - **anchor-v10 proxy: NOT-COMPUTABLE** in every season. The held ESPN archive has per-book spread and total lines but
   no spread or total prices (a post-commit scan found only ML price keys), so no close devig lean exists. At lambda 0
@@ -108,8 +109,7 @@ On the holdout window alone (deep-history) the spread and moneyline results are 
 | nba-elo-trend-lr-v5 | moneyline | 751 | 107 | 7.02 | 0 of 107 | 29 | 0.02 / 0.08 cents |
 | nba-anchor-v10 | spread / total | 321 / 321 | 75 / 75 | 4.28 | 16 of 45 / 17 of 45 | 17 / 16 | 0.05 / 0.08 and 0.02 / 0.08 cents |
 
-- Re-price inflation: rows outnumber distinct (event, selection) keys 4.3 to 7.0 times. Planning-time status counts
-  across all NBA rows: open 61, settled 900, superseded 4,302 (statuses counted, never graded).
+- Re-price inflation: rows outnumber distinct (event, selection) keys 4.3 to 7.0 times.
 - **Provenance:** ZERO NBA rows carry `archived_two_sided_bbo` (the NCAAB provenance). The NBA analog is
   `decision_time_executable_quote` with `market_quote_source = polymarket_us`, timestamp valid and not reconstructed;
   those flags are stored as the strings 'True' / 'False'. Blank provenance: lr-v4 84, lr-v5 12, ML v7 121, ML v9 4.
@@ -137,9 +137,12 @@ Totals: GO-PROVISIONAL **0**. VALUE-CONFIRMED 1 (S2 total). IMPROVES-MODEL-PROVI
 NO-IMPROVEMENT 2. NO-GO 4 (b spread, b total, S1, S2 spread). INSUFFICIENT-N **0** (every structure test has at least
 1,155 qualifying bets).
 
-Every pass is PROVISIONAL: the holdout (2024-12-03 to 2026-04-12) contains windows earlier NBA work already read
-(the 2026-02-23 on registry holdout and the 2025-11-03 to 2026-02-22 v10 harness validation window), the close has
-no capture time, and the current-season ban leaves no forward window in this phase.
+Why each pass stays limited:
+- **a|cover|V10 is PROVISIONAL:** the holdout (2024-12-03 to 2026-04-12) contains windows earlier NBA work already
+  read (the 2026-02-23 on registry holdout and the 2025-11-03 to 2026-02-22 v10 harness validation window), the close
+  has no capture time, and the current-season ban leaves no forward window in this phase.
+- **S2 total is capped at VALUE-CONFIRMED** by its untested Polymarket premise. Its window (2016-17 to 2022-23) is
+  not the feature-lab holdout, and the structure card's prior-read caveat names S1 only.
 
 MDEs at the realised n: a|cover|V10 Brier MDE 0.0088 (alpha 0.05/15, 80% power). For the empty target-(b) cells, at
 the holdout n 2,155 an edge GO would need a hit rate near 56.1% at the 52.25-cent taker cost (3.8 points of excess).
@@ -179,7 +182,9 @@ Context charged but not folded into the adjusted number:
   was read for v9, the v9.1 B1 / B5 / B6 / B7 ablation, the v9.2 shrink, player-v10 G1 (4 tests, all FAIL) and the
   anchor-v10 lambda. These reads carry no pinned K that could be added here.
 
-That unquantified charge is why both survivors stay PROVISIONAL.
+That unquantified charge (screen plus prior reads of the holdout windows) is why a|cover|V10 stays PROVISIONAL. It
+does not apply to S2 total, which is a Stream S test on 2016-17 to 2022-23; S2 total is limited instead by its
+untested Polymarket premise (see Honest verdict).
 
 ## Honest verdict
 
@@ -213,11 +218,13 @@ moneyline. Nothing produced a betting edge against the close net of the taker fe
 - **S2 total is not actionable.** Its premise, that Polymarket still offers the pre-move price after a book has
   moved, is untested; no prior-season data can test it. The current-season price-only descriptive (no verdict; 35
   events, 2026-11-21 to 25) points the other way: the stale gap net of the fee had a median of -0.7 cents on totals
-  (-1.0 cents on spreads); the card counts 6 net-of-fee-positive cases among 96 DraftKings total moves checked. Polymarket reflected a DraftKings move with a median
+  (96 DraftKings moves checked, 6 net-of-fee-positive cases), -1.0 cents on spreads (81 moves, 6) and 0.1 cents on
+  moneylines (14 moves, 2). Polymarket reflected a DraftKings move with a median
   delay of 23 to 38 minutes, against a Polymarket snapshot cadence of about 61 minutes.
 - **Current-season price-only descriptives carry no verdicts**: maker vs taker cost 2.7 cents (median per first-sighting
   key), resting-bid trade-through 47-58% of keys, ladder coherence with 2 after-fee arbitrages on totals and none on
-  spreads, neither persisting to the next observation.
+  spreads. For those 2, the card records 0 persisted and 0 gone at the event's next instant, so persistence was not
+  observed either way.
 
 ## What is new versus already tested
 
@@ -319,8 +326,9 @@ Not chosen, and why:
 
 1. **The DraftKings line source for the synchronized capture** (the first action above), including the ESPN and
    Polymarket terms flags.
-2. **The confirmation window.** None exists under the current-season ban. Both survivors (S2 total, a|cover|V10)
-   stay PROVISIONAL until the operator names one. a|cover|V10 needs none in practice: it is not a better model.
+2. **The confirmation window.** None exists under the current-season ban. a|cover|V10 stays PROVISIONAL until the
+   operator names one, though it needs none in practice: it is not a better model. S2 total needs the price-only
+   premise test first, and a graded forward confirmation would need a window the operator names.
 3. **The price-only descriptive reading of the rule.** Task 3 read the rule as allowing outcome-free, price-only
    current-season descriptives (maker vs taker, trade-through, ladder coherence, Polymarket lag). The operator can
    veto that reading; no verdict depends on them.
@@ -367,7 +375,8 @@ near the close are mostly noise.
 - The Polymarket fee-page rebate (0.0695, 70% API taker rebate through 2026-12-31): in no NBA artifact; carried from
   the orchestrator's report.
 - The maker-fee premise (UNVERIFIED in Task 3).
-- The Odds API terms, NBA coverage and whether its free tier includes historical odds.
+- The Odds API terms, NBA coverage, whether it offers a live NBA DraftKings feed at a 5-minute cadence, and whether
+  its free tier includes historical odds.
 - NBA.com terms completeness (client-side loading), pbpstats terms, Basketball-Reference terms.
 - Whether the n 2,145 (holdout.json) vs n 2,155 (baseline prod-root holdout) row difference matters; neither card
   explains it, and this document does not.
