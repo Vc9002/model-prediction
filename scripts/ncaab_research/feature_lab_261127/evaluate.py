@@ -1275,6 +1275,35 @@ def plumbing_table(plumbing: dict[str, Any], rule: dict[str, Any]) -> list[str]:
     return [*L, ""]
 
 
+def candidate_verdict_lines(holdout: dict[str, Any]) -> list[str]:
+    """Per-candidate holdout verdict detail (render only, from holdout.json): which verdict metric cleared its
+    K-adjusted bound, and, descriptively, whether the same metric's plain 95% CI against the RAW served number
+    also clears 0 (target (a)); target (b) ROI and MSE bounds."""
+    L = [
+        (
+            "Per-candidate holdout verdicts (a pass needs the K-adjusted LB of a verdict metric above 0; the "
+            "raw-served column is descriptive and carries no verdict):"
+        ),
+        "",
+        "| id | pass | verdict metrics: K-adjusted LB | raw-served plain 95% CI of the passing metrics |",
+        "|---|---|---|---|",
+    ]
+    for t in ("a", "b"):
+        for v in holdout["verdicts"][t].values():
+            for cid, d in (v.get("candidates") or {}).items():
+                r = holdout["results"][cid]
+                if t == "a":
+                    lbs = "; ".join(f"{k} {_f(x)}" for k, x in d["lb_adj"].items())
+                    passing = [k for k, x in d["lb_adj"].items() if x is not None and x > 0]
+                    raw = r.get("vs_raw_served") or {}
+                    rob = "; ".join(f"{k} {_ci(raw.get(k))}" for k in passing) or "n/a"
+                else:
+                    lbs = f"taker ROI {_f(d['roi_taker_lb_adj'])}; mse_delta {_f(d['mse_delta_lb_adj'])}"
+                    rob = "n/a (target b)"
+                L.append(f"| {cid} | {'PASS' if d['pass'] else 'no'} | {lbs} | {rob} |")
+    return L
+
+
 def render_card(rule: dict[str, Any], sha: str, plumbing: dict, screen: dict, holdout: dict) -> str:
     k_h = rule["holdout"]["k_holdout"]
     L = [
@@ -1367,6 +1396,7 @@ def render_card(rule: dict[str, Any], sha: str, plumbing: dict, screen: dict, ho
                 f"{r['alpha_one_sided']:.5f} | {_f(p['p_one_sided'])} | {_f(r['bonferroni_p'])} | "
                 f"{_f(r['holm_p_kh'])} |"
             )
+        L += ["", *candidate_verdict_lines(holdout)]
         L += [
             "",
             (

@@ -502,6 +502,7 @@ def test_holdout_scores_every_candidate_kind(tmp_path: Path) -> None:
     }
     card = ev.render_card(rule, "s", plumbing, screen, hold)
     assert "POST-HOC" in card and "BIAS-CORRECTED" in card and "vs RAW served" in card
+    assert "Per-candidate holdout verdicts" in card and "| a:spread:N1 | PASS |" in card
     assert not re.search(ev.AMERICAN, card)
     md = ev.render_screen_md("s", screen)
     assert "vs RAW served" in md
