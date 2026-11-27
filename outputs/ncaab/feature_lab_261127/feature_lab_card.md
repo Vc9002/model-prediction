@@ -28,7 +28,7 @@ Share per seed: seed 1: 24.7%, seed 2: 21.6%, seed 3: 24.7%, seed 4: 26.8%, seed
 | b:spread | 24 | 0, 0, 1, 5, 1 |
 | b:total | 23 | 1, 0, 0, 0, 0 |
 
-Outside a:total: 12 of 365 candidate-seeds (3.3%), near the 2.5% expected for a one-sided null. a:total: nearly every candidate in every seed.
+Outside a:total: 12 of 365 candidate-seeds (3.3%), near the 2.5% expected for a one-sided null. a:total: nearly every candidate in every seed. The b:spread spike in one seed (seed 4: V1, V2, V3, N10, N12) is the correlated rating-minus-line families (N10 carries a V1 interaction) moving together on one permutation.
 
 ## Diagnosis (POST-HOC, after the stop; no rule change, no re-run of the check)
 
@@ -66,7 +66,8 @@ Real aggregates now seen (disclosed): the train-window mean residual of served t
 
 ## Operator decision needed (resume point)
 
-1. Amend the rule: target (a) baseline = served number plus the train mean residual (or fit target (a) candidates without an intercept), re-pin (new sha, committed before any outcome join), rerun plumbing, then screen and the one holdout read. The holdout is still unread, so an amended rule can still use it.
+1. Amend the rule: target (a) baseline = served number plus the train mean residual (or fit target (a) candidates without an intercept), re-pin (new sha), rerun plumbing, then screen and the one holdout read. Such an amendment is a POST-OUTCOME edit for the train and validation windows (their outcomes were joined under this sha and the amendment is motivated by the bias seen above; the rule's no_go lists 'a pass on a re-read after any rule edit'). It is clean only for the still-unread holdout; the operator decides whether a holdout result under the amended rule can count.
+Outcome-free context: on the a:total train rows the served total sits on average +3.03 points above the ESPN closing total (7,449 rows), so the bias is largely a model-versus-line offset of the v7_served_export total reproduction on its train rows (2022-23 plus early 2023-24), not a serving finding.
 2. Or an explicit go-ahead under the current sha, with a:total marked non-attributable (intercept-driven) and its verdicts reported only through the excess-over-intercept-only rows.
 
 Either way the holdout stays PROVISIONAL (it lies inside 2024-25 / 2025-26, which earlier grids read; confirmation needs the sealed 2026-27 forward check).

@@ -1582,7 +1582,9 @@ def render_stop_card(
         "",
         (
             f"Outside a:total: {pos_other} of {n_other} candidate-seeds ({pos_other / n_other:.1%}), near the 2.5% "
-            "expected for a one-sided null. a:total: nearly every candidate in every seed."
+            "expected for a one-sided null. a:total: nearly every candidate in every seed. The b:spread "
+            "spike in one seed (seed 4: V1, V2, V3, N10, N12) is the correlated rating-minus-line families "
+            "(N10 carries a V1 interaction) moving together on one permutation."
         ),
         "",
         "## Diagnosis (POST-HOC, after the stop; no rule change, no re-run of the check)",
@@ -1628,8 +1630,17 @@ def render_stop_card(
         "",
         (
             "1. Amend the rule: target (a) baseline = served number plus the train mean residual (or fit target (a) "
-            "candidates without an intercept), re-pin (new sha, committed before any outcome join), rerun plumbing, "
-            "then screen and the one holdout read. The holdout is still unread, so an amended rule can still use it."
+            "candidates without an intercept), re-pin (new sha), rerun plumbing, then screen and the one holdout "
+            "read. Such an amendment is a POST-OUTCOME edit for the train and validation windows (their outcomes "
+            "were joined under this sha and the amendment is motivated by the bias seen above; the rule's no_go "
+            "lists 'a pass on a re-read after any rule edit'). It is clean only for the still-unread holdout; the "
+            "operator decides whether a holdout result under the amended rule can count."
+        ),
+        (
+            "Outcome-free context: on the a:total train rows the served total sits on average "
+            "+3.03 points above the ESPN closing total (7,449 rows), so the bias is largely a "
+            "model-versus-line offset of the v7_served_export total reproduction on its train rows (2022-23 plus "
+            "early 2023-24), not a serving finding."
         ),
         (
             "2. Or an explicit go-ahead under the current sha, with a:total marked non-attributable (intercept-driven) "
