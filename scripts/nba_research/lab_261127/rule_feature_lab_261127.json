@@ -8,6 +8,12 @@
   "rule_commits": "holdout.json records the first-add commit (verify_pin) and the latest commit touching the rule",
   "unchanged": "every grid, candidate, K, metric, threshold rule and NO-GO condition is unchanged"
  },
+ "amendment_2": {
+  "date": "2026-11-27",
+  "made": "after a second FABRICATED-score dry run (planted signal) and BEFORE any real target-game outcome join",
+  "plumbing_permutation_v10": "the V10 cover and over calibration candidates are line-relative outcomes: in the plumbing check they permute the residual (actual - close) within ET date like target (b); permuting raw outcomes made them trip in every seed of both dry runs because the served probability carries the line",
+  "unchanged": "every grid, candidate, K, metric, threshold rule and NO-GO condition is unchanged"
+ },
  "bootstrap": {
   "cluster": "ET date",
   "draws": 4000,
