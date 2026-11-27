@@ -1,0 +1,98 @@
+{
+  "id": "nba-forward-addendum-1",
+  "task": "quick-261127-fwd NBA (forward read of the phase-1 pinned rules on settled 2026-27 games)",
+  "statement": "Pinned and committed BEFORE any 2026-27 outcome is joined. Extends the three phase-1 NBA rules without editing them. Every fitted number comes from seasons through 2025-26. Nothing is chosen on 2026-27 in either arm. One logged read.",
+  "operator_basis": "operator 2026-11-27, verbatim: 'NO IM TELLING U TO TEST ON 26-27 SETTLED GAMES' (corrects phase 1's reading of 'NO TEST ON SETTLED 26-27 GAMES' as a ban); ARM B paired comparison added by operator instruction relayed by the coordinator before any join",
+  "extends": {
+    "nba-baseline-rule-1": {"sha256": "6ff34210f65a6d1a817debd54f5511e29b8cf97d35ca7d35c37514ff63fc210e", "commit": "0fea3294"},
+    "nba-feature-lab-rule-1": {"sha256": "9b248c3c8e9ad15f5609da0a4af45aea911e29c224e0ae097a5ab637a48b6a9d", "first_commit": "faa59819", "last_commit": "d50353d5"},
+    "nba-structure-rule-1": {"sha256": "a46f84a644abbc02fc1797be9b0132330acc608d45195a6b41b44f7c63d53599", "commit": "349939c1"}
+  },
+  "guard": {
+    "phase1_guard_unchanged": "scripts/nba_research/lab_261127 is not edited; lab_common.py guard-selftest and the three verify_pin checks must keep passing",
+    "forward_join": "forward_261127/forward.py::join_forward_outcomes is the only path that attaches a 2026-27 score; without allow_current_season=True it IS lab_common.join_outcomes (refuses 2026-27); with it, it accepts 2026-27 rows only and raises on a prior-season row",
+    "cli_opt_in": "forward.py read --allow-2026-27-outcomes (refuses without it)",
+    "scores_source": "data/historical/nba_games_all.jsonl (locally ingested ESPN scoreboard; no new scraping); completed regular-season season_year 2027 only; the file is ingest-ordered, so duplicate event ids must agree or the read fails closed",
+    "read_log": "outputs/nba/forward_261127/read_log.jsonl, appended BEFORE the join; a second real read is refused"
+  },
+  "frozen_fits": {
+    "file": "outputs/nba/forward_261127/frozen_fits.json",
+    "fit_hash": "22b23cd58c41642b5d1a86564c9d8bd845326ce4e75bd80d25b8634bc236d50a",
+    "how": "phase-1 coefficients were not persisted, so the V10 logit slope was refit with the identical code (evaluate.load_frames, Evaluator._prob_rows, LogisticRegression C=1e6 on logit(p)) on the identical phase-1 train rows (et_date < 2023-01-05, n 6,279)",
+    "identity_proof": "reproduces the phase-1 validation point for a|cover|V10 (n 853, 0.015259785072568713 vs pinned 0.015259785072568715) and matches phase 1's calibrator object to 0.0 max abs deviation",
+    "v10_arm_a": {"intercept": -0.023117956153240436, "slope": 0.0013192686726054164, "train_base_rate": 0.494186972447842, "n": 6279},
+    "v10_b0_all_prior": {"intercept": -0.017885725362162125, "slope": -0.02899411509114459, "n": 10616, "role": "descriptive only"},
+    "plain_reading": "ARM A maps every served cover probability to about 49.4% (slope 0.0013): it is a near-constant forecast, as phase 1 found"
+  },
+  "baseline_served": {
+    "rows": "flat ledger, sport nba, read-only (mode=ro); one row per (event_id, market, selection) key, the EARLIEST row whose quote is the NBA executable class: market_quote_provenance = decision_time_executable_quote, market_quote_source = polymarket_us, market_quote_timestamp_valid 'True', market_quote_reconstructed 'False' (string flags; inventory.is_qualifying)",
+    "price": "the real ask of the chosen side recovered from the archived snapshot row (inventory.recovered_ask); the stored market_probability is not the ask",
+    "stale_close_filter": "clv_exclusions.is_pre_fix_ncaab_close applies to NCAAB rows only; for NBA it excludes nothing, and no CLV or close field is used anywhere here",
+    "no_replay": "v9 / v9.2 / lr-v5 are NOT replayed (phase-1 parity failed); served probabilities come from the ledger payload"
+  },
+  "family": {
+    "K": 3,
+    "multiplicity": "Holm across the 3 tests at family alpha 0.05 on one-sided date-clustered bootstrap p-values (share of draws on the wrong side of 0, +1 smoothing); the K-adjusted bound is the one-sided 0.05/3 percentile",
+    "members": {
+      "v10": {
+        "name": "a|cover|V10 (ARM A) vs served",
+        "unit": "first-sighting nba-spread-margin-v9 spread key with a settled game; n_games reported beside n_keys; a side-flipped game gives two near-duplicate home-cover rows (dependence handled by ET-date clustering)",
+        "served_probability": "p_home_cover = Phi((inference_inputs.mean - inference_inputs.line) / 14), read from the served payload; every v9 spread row is checked: ledger line must equal -L for a home row and +L for an away row, sd must be 14, and the selected side's probability must reproduce model_probability within 0.0015; any failure is NO_CALL and counted",
+        "outcome": "home margin > L (L = the key's own decision-time Polymarket line); push excluded",
+        "statistic": "mean over rows of Brier(served) - Brier(ARM A); > 0 means V10 improves",
+        "bar": "CONFIRMED-FORWARD iff Holm-adjusted p < 0.05 and the K-adjusted lower bound > 0; else NOT-CONFIRMED",
+        "input_shifts_vs_phase1": [
+          "phase 1 fit and scored at the CLOSE line; forward scores at the Polymarket DECISION-TIME line of the first sighting",
+          "the forward served margin includes the live ESPN availability term, which phase 1 says is absent from every replayed training row"
+        ]
+      },
+      "s2": {
+        "name": "S2 stale total, priced on Polymarket",
+        "unit": "first qualifying DraftKings TOTAL move per game from the runtime pre-tip capture odds/nba/<date>/espn_odds.jsonl (consensus total line), phase-1 semantics via structure.first_qualifying_move: consecutive observations, |delta| >= 1.0 pt, the later observation >= 30 min before tip, first such move only",
+        "bet": "the moved-toward side (up -> over, down -> under) of the Polymarket contract at the PRE-move line, at the first Polymarket snapshot instant at or after the move and before tip, at that instant's real ask; NO_CALL (counted) when the pre-move line is an integer (no half-point rung) or no rung at that line is quoted before tip",
+        "statistic": "fee-netted flat ROI per bet: win -> (1 - cost) / cost, loss -> -1, cost = ask + 0.07 x ask x (1 - ask) (portfolio/auto_buyer_ledger.py::taker_fee_per_share); half-point lines cannot push",
+        "bar": "CONFIRMED-FORWARD iff Holm-adjusted p < 0.05 and the K-adjusted lower bound of ROI > 0; else NOT-CONFIRMED. Hit rate vs the 52.25 c pinned break-even is reported beside it",
+        "thresholds_frozen": {"min_move_pts": 1.0, "min_lead_minutes": 30, "source": "nba-structure-rule-1 S2"},
+        "left_truncation": "the DK capture covers only some hours before tip and only 2026-11-20 .. 2026-11-25 and 2026-11-27, so the 'first move' is the first inside the capture window"
+      },
+      "arm_b_vs_a": {
+        "name": "ARM B (walk-forward in-season refit) vs ARM A (frozen) on the V10 cover shrink",
+        "unit": "the same rows as v10 (paired)",
+        "arm_b": "same estimator and feature (logit slope on logit(p)); training = every prior-season library row (2017-18 .. 2025-26, the phase-1 deep replay at the close, n 10,616) PLUS the 2026-27 forward rows (served p at the decision line, home-cover outcome) whose game settled strictly before the refit cutoff",
+        "cutoff": "refits at 00:00 ET on the first forward decision date and every 7 days after; each scored row uses the latest cutoff at or before its decision time (created_at_utc); a game is settled before a cutoff iff event_start_utc + 4 h < cutoff (one predicate: forward.settled_before); a refit that would train on a game it scores raises",
+        "in_season_weight": "in-season rows are at most about 1.5% of ARM B's training rows (at most ~156 of ~10,770), so B differs from A mainly through the extra prior seasons; the all-prior fit without in-season rows (B0) is reported as a descriptive decomposition",
+        "statistic": "paired mean of Brier(ARM A) - Brier(ARM B); > 0 means B better",
+        "labels": "B-BETTER iff Holm-adjusted p (B > A) < 0.05 and K-adjusted lower bound > 0; A-BETTER iff Holm-adjusted p (A > B) < 0.05 and K-adjusted upper bound < 0; NO-DIFFERENCE otherwise; INSUFFICIENT-N per the pre-read rule. The Holm entry uses the smaller of the two one-sided p-values",
+        "same_read": "ARM B's use of 2026-27 outcomes for training and the scoring of both arms happen inside the one logged read"
+      }
+    },
+    "s2_arm_b": "NOT APPLICABLE: S2 has no fitted parameter (its 1.0 pt / 30 min thresholds were fixed by rule, no grid). A walk-forward 'refit' would have to invent a threshold search on 2026-27 data, which the operator banned in both arms, so ARM B is identical to ARM A by construction and no S2 A-vs-B test is run. This departs from the coordinator's wording ('S2 stale-total threshold refits') and is flagged in the hand-back",
+    "not_refit": "v9 spread, v9 / v9.2 totals and lr-v5 moneyline are not refit in either arm: their replay failed phase-1 parity (served values hit a fallback branch), so a refit would not be the served model"
+  },
+  "insufficient_n_rule": {
+    "decided": "outcome-free, in coverage.json, before the read; the verdict stays INSUFFICIENT-N whatever the read shows, and the numbers are reported descriptively",
+    "v10": "n_games < 200, or MDE > 0.0155 Brier (the phase-1 holdout effect)",
+    "s2": "n < 200 (the phase-1 structure rule's min_n)",
+    "arm_b_vs_a": "n_games < 200",
+    "mde": "median over 100 fabricated null scoreboards (margin ~ N(first decision line, 13), total ~ N(pre-move line, 18)) of the date-clustered bootstrap SE run through the real pipeline, times z(1 - 0.05/3) + z(0.80)"
+  },
+  "plumbing": {
+    "before_read": "fabricated null scoreboards (100 seeds) through the real pipeline; V10 against the constant train base rate (phase-1 plumbing reference); stop (LEAK_SUSPECT) if any member passes its K-adjusted bound in more than 10% of seeds",
+    "after_read": "within-ET-date permutation of the real residual (margin - line), 200 seeds, V10 vs constant base rate; descriptive"
+  },
+  "bootstrap": {"draws": 4000, "seed": 17, "cluster": "ET date of the game", "impl": "forward.boot (phase-1 resampling stream)"},
+  "fee": {"primary": "0.07 x p x (1 - p) taker", "sensitivity": "0.06 (anchor-v10 artifact / nba_v10_forward_report)", "maker": "not used"},
+  "descriptive_only": [
+    "S2 premise: per priced move, Polymarket ask on the pre-move contract after the DK move vs the same contract at the last Polymarket instant before the move; delay; cost; hit rate and ROI at 0.06",
+    "all-model edge buckets on settled first-sighting keys with real ask: real edge = model_probability - recovered ask, buckets below 0 / 0-5 / 5-8 / 8-12 / 12%+ and edge >= 2%, hit rate and fee-netted ROI with CI, per model and pooled",
+    "anchor-v10 forward numbers (spread and total) at 0.07 and 0.06 fees",
+    "ARM B decomposition: B0 (all prior, no in-season) vs A",
+    "transparent baseline: home margin = a + b x line (Normal residual), ARM A (train) vs B0 vs walk-forward ARM B, cover Brier",
+    "grading sanity: our ESPN-score grade vs the ledger's own settled result on the same pick ids (read after the join only)"
+  ],
+  "labels": "every verdict is PROVISIONAL: the phase-1 holdout windows had been read before",
+  "deviations_before_pin": [
+    "D1 score exposure: while locating the scores file, a `tail` of data/historical/nba_games_all.jsonl printed the final scores of three 2026-11-25 games (event ids 401909323, 401909324, 401909325) before this pin. No parameter, threshold, unit or rule here depends on them; no other score, result or pnl field was printed before the logged read.",
+    "D2 orientation inspection: one open (unsettled) v9 spread payload was printed in full to learn the field layout (result/pnl empty)."
+  ]
+}
