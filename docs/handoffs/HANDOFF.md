@@ -22,6 +22,16 @@ Other session's uncommitted edits remain in `auto_executor.py`, `auto_buyer_work
 Next phase: model improvement (line-anchored residual model, pregame availability capture, soft segments, tempo for totals), judged on (model - line) vs
 (result - line) with a positive lower bound; promotion only via `model_promotion` with operator approval.
 
+MODEL IMPROVEMENT PHASE 1 DONE (11-27, research only, nothing served/promoted/changed): quick-261127-2zu (NCAAB), -3kq (NCAAF), -3kr (NBA). Verdict documents:
+`outputs/ncaab/ncaab_improvement_phase1_261127.md`, `outputs/ncaaf/ncaaf_improvement_phase1_261127.md`, `outputs/nba/nba_improvement_phase1_261127.md` (plus SUMMARY.md in each quick dir).
+Result: no new or improved feature, price gap or structural rule beats the close net of the taker fee in any sport (0 GO). Provisional model-side gains only:
+NCAAB V10 beta calibration of cover/over probabilities (cover Brier +0.0071, over +0.0072) and joint ridge J1 (spread MAE -0.066 pts); NBA a|cover|V10 (v9 cover prob is ~50% at the close);
+NCAAF V6 (same). These show served probabilities are overconfident vs the close, not an edge; check first whether the live calibrators already apply an equivalent shrink.
+NBA S2 stale total line: value confirmed on 2016-23 history (54.4%) but not actionable (Polymarket still offering the pre-move price is untested; live stale gap net of fee -0.7c).
+Operator decisions open: (1) The Odds API vs ESPN capture for a synchronized pre-tip book+Polymarket ladder (ESPN/Disney and Polymarket terms flag automated extraction); (2) maker (resting) order fee premise: Polymarket fee page showed 0.0695 with a 70% API taker rebate through 2026-12-31, applicability unverified;
+(3) whether to shadow-log V10 probabilities forward (proposed first action in the NCAAB doc); (4) 261120 sealed seasons were spent as training rows; the 2026-27 forward check stays sealed to 2027-04-15; (5) NCAAB rule A1 amendment was post-hoc for train/validation, holdout read once.
+Disclosure: during probing, one executor's scratch commands printed 2026-27 winner flags of one played game and parsed auto-buyer rows; nothing outcome-bearing was stored or scored. Serving ingestion already drops half/quarter/team-total spread/total markets (polymarket_us.py FULL_GAME_LINE_*).
+
 0. **Auto-buyer (LIVE OFF, PAPER ON since 11-26 ~12:55 ET; $50/day loss stop saved for live; open items), section 0 below.**
 1. **Operator, hardware (blocks trust in everything else):** run a real RAM test, see section 1.
 2. Check the first scheduled daily runs after the daily-speed merge, section 2.
