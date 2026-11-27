@@ -75,6 +75,14 @@ Started 2026-11-27 ~07:45 UTC (~02:45 ET). Operator asleep; conservative default
   split validation_start 2023-12-18, holdout_start 2025-02-09 (1,009 dates; rows 23,843 / 8,091 / 7,412);
   97 screen tests (a 50, b 47), K_h 15. verify-pin exit 0; 13 tests pass; ruff clean. The committed blobs
   of build_library.py and lab_common.py hash to the manifest code_sha256.
+  SUPERSEDED (before any outcome join) by the amendment below.
+- [x] Rule amendment committed: a1be8c98. J1/J2 contain ALREADY-TESTED groups, so they charge the union prior
+  K (30 spread / 29 total / 14 moneyline); added caveats; fixed two doc slips. NEW rule sha256
+  f03973e4968c3c291bb83f7e593ceb0303f1919d3d90602c53d559aa0d1d0faf (old 42e32a7d superseded; no outcome was
+  ever joined under either). Library sha unchanged (bbca9a5d..., reproduced byte for byte by the rebuild).
+  Line-ending note: core.autocrlf=true; the manifest code_sha256 for build_library.py (46106870...) is over the
+  CRLF working-tree bytes, the committed blob is LF (b86c80ff...); identical after CR stripping. lab_common.py
+  matches as committed (f2da1a98...).
   TASK 1 COMPLETE. Task 2 may start: no outcome was read or joined in Task 1.
 
 ## Decisions added in 1a/1b
