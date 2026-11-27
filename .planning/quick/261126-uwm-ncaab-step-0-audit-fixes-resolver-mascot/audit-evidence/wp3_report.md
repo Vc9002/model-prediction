@@ -1,0 +1,24 @@
+# WP3 report (model quality vs market) — agent output, unverified until synthesis
+
+Population: flat tier, settled, one row per (model,event,market); primary set provenance archived_two_sided_bbo: spread v7 n=192, total v6 n=132, v7m n=97. Regrade from stored scores matched stored result on every scored row. z=(wins-sum ask)/sqrt(sum ask(1-ask)). ~40 cells so |z|<2.9 is noise.
+
+HIGH: v7m beta calibrator now live and removes nearly all ML edge. college_basketball_forward.py:845-846 loads calibrators from Path(data_root)/calibration; data_root=E:\MP\data (config.py:192, ledger_path data/picks.xlsx, nothing sets MODEL_PREDICTION_LEDGER); odds paths remapped to runtime root only (college_contract_evidence.py:23-24). Artifact data/calibration/models/ncaab-moneyline-v7m.moneyline_calibrator.json untracked: beta a=0.7913 b=0.9392 c=-0.622 n=102; passes serving_guard_reason (calibration_pipeline.py:704-735; min 100 rows, min Brier gain 0.001, OOF gain 0.0072). Repro raw 0.50->0.373, 0.60->0.459, 0.70->0.556, 0.80->0.671. First beta row 2026-11-26T20:16Z; last identity v7m row 19:04Z. Example 6651b67256814a57 raw 0.7315 served 0.5904 ask 0.53 edge +20.2pp -> +6.0pp (earlier f4d0abd1591f433e). On 102 settled v7m rows served edge >0 on 12/102; rows >=12% drop 19->0 => paper cohort ncaab-moneyline-v7m:[0.12,inf) goes silent; flat ML mostly declines via moneyline_nonpositive_edge (:975). Direction supported: raw v7m picked rows 56 wins vs sum p 69.2 z=-2.92; chrono holdouts beta Brier better than raw (cut50 .2487->.2333, cut60 .2393->.2183, cut70 .2378->.2201; ask .2299/.2222/.2260). Fitted shape unstable (a,b,c) cut50 (1.96,0.91,-0.01) vs cut60 (1.93,0.32,0.65); fit uses selected rows (raw>=0.5, edge>0) = winner's curse. HANDOFF s3 already says calibration can change served transform without promotion record: leave.
+
+HIGH (confirmed null): no edge bucket beats break-even. W-L (excess pp, z):
+spread v7: <5% 38-41 (-3.2,-0.57); 5-8% 19-21 (-3.0,-0.38); 8-12% 23-14 (+11.5,+1.40); 12%+ 16-20 (-5.8,-0.69). overall 96-96 -0.8pp z -0.22.
+total v6: <5% 31-25 (+4.7,0.70); 5-8% 17-11 (+10.4,1.10); 8-12% 17-17 (-0.1); 12%+ 6-8 (-7.4,-0.56). overall 71-61 +3.4pp z 0.78.
+v7m: <5% 23-21 (-13.6,-2.02); 5-8% 11-8; 8-12% 7-9; 12%+ 12-6 (+14.1,1.21). overall 53-44 -6.2pp z -1.31.
+Re-price dependence: first BBO sighting vs settled (last re-price): spread 5-8% 22-13 vs 19-21; spread 8-12% 18-15 vs 23-14; total 8-12% 13-27 (z -2.32) vs 17-17. Different populations (totals 176 first-sight vs 132 settled). Settled = last re-price before tip (same bias as DEBUG.md ~1200 NBA). Bucket records from settled rows are not evidence.
+
+MED: totals edge = systematic over-lean. baseline_scorecard totals (n=22,946): model bias -1.02 (actual-pred), close bias +0.83 => model ~1.85 pts above close; over Brier 0.2584 (worse than coin). Over share 61% of 490 flat settled, 63% of BBO subset, 13/13 of live+paper cohort total buys ("~78%" figure matches none). Conditional on selection: over picks projected +3.33 above line landed +0.35; unders -2.19 landed -0.12.
+
+MED: served probs score worse than ask; shrink lambda ~0 (CIs include 0). Brier model/ask: spread .2575/.2494, total .2547/.2497, v7m .2437/.2370. lambda (95% CI): spread 0.00 (-0.65,0.85), total 0.10 (-0.75,1.35), v7m -0.05 (-0.7,0.7). lambda=1 excluded for spread and v7m not totals. Spread reliability p .60-.65 hit .486 (n37); p .70+ 1/4.
+
+MED (hyp): 5-8% totals window post hoc: set 2026-11-27 01:40Z; before that settled BBO 5-8% 17-11, 15-6 of it before 11-25; 5-8 vs 8-12 z~0.85; first sighting 5-8% 23-21; 2-5 since 11-25 not out of sample. Exact 27 bets not located.
+
+LOW: spread v7 calibrator pool n=432 fit_model_versions [v7,v6] pools v6-id rows (11-16..11-21), no serving effect (identity). Archived collision rows excluded (calibration_pipeline.py:190). NCAAB OOF temporal split uses loader order, not decision time (:93-98,:127) unverified.
+
+Books: live all 24 7-17 Wilson [0.149,0.492] mean entry ~0.50 z~-2.05; live spread 5-11 [0.14,0.56]; live total 2-6 all overs [0.07,0.59]; paper 12 settled 7-5 [0.32,0.81]. Books not independent (3c7f66e4f87544ca paper = 8e6c7ca6509042dc flat, same Michigan +1.5 @ .5871). Consistent with zero edge + correlated same-slate overs.
+
+TAINTED: flat ncaab-total-v6 settled with provenance '' (64 rows 25-39, -11.2pp) and Main ncaab-total-v6 settled 59 rows 23-36 => exclude from any bucket/ROI; indicative_slate rows (spread v7 53, total v6 294, v7m 5) separate; ncaab-spread-v7 moneyline rows (13) never pooled with v7m; 42112b3d8bbc414f (total over 149.5, PARTIALLY_FILLED, "loss" -$1.10 on $9.80) and 630c191a58c44f61 (spread "loss" -$0.70 on $6.29): Wake Forest-Mississippi State, no stored scores, settled by resolution, PnL doesn't fit full loss, affects -$74.90.
+Open Qs: keep v7m serving beta calibrator? re-cut 12%+ cohort? source of ~78% overs; switch bucket tracking to first-sighting; OOF fold order vs decision time.

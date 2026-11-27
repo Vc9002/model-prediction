@@ -7,6 +7,21 @@ version (NCAAB, NFL 7-12, NCAAF, NBA v10 logs) is archived verbatim in `docs/DEB
 
 ## Next action
 
+NCAAB. **Audit DONE (11-26); step-0 fixes DONE (11-27, quick-261126-uwm, commits 6a089478 5d99fd88 7dcb4d51 11c5fcbf).** Audit: no grading, identity,
+quote or PIT defect explains the live 7-17 / -$74.90; no edge bucket beats break-even. Evidence: `.planning/quick/261126-uwm-ncaab-step-0-audit-fixes-resolver-mascot/`
+(`audit-evidence/`, `261126-uwm-SUMMARY.md`, T1..T4-NOTES.md). Fixed: resolver mascot guard + six aliases; buyer CLV close bounded by send time and 415 stale
+NCAAB closes filtered from CLV pools (no ledger mutation); buyer refuses v7/v7m cohort rows not tagged `margin_engine == v7`, v7->v6 fallback count on
+`result["margin_engine"]`, season-rollover guard; first-sighting fee-netted report: `python -m model_prediction.ncaab_first_sighting_report --ledgers-db E:/model-prediction-runtime/ledgers/ledgers.db`.
+First-sighting result: spread v7 98-93 (-3.9% net), total v6 95-88 (-1.3%), v7m 63-51 (-13.1%); nothing significant.
+Open operator decisions: (a) v7m beta calibrator (item 4, recommend only; live since 11-26 ~20:16Z, n=102, maps raw 0.73 -> 0.59, silences 12%+ paper cohort; calibrators
+live untracked under repo `data/calibration`, a git checkout could revert what is served); (b) keep the total 5-8% window?; (c) a buyer direction cap (correlated same-slate overs);
+(d) blank the 12 live 11-25 closes observed before the fill (governed ledger edit) and whether to correct the 415 stale closes by mutation instead of the filter;
+(e) any NCAAB cohort paper-only; (f) `ncaab-moneyline-v7m` `serving_status: candidate` label (`tests/test_model_lifecycle.py` asserts production/active);
+(g) docs drift: CLAUDE.md/PROJECT_STATUS say 5-12% and $250/day, state says total 5-8% and $50. Not gated: `ncaab_paper_trial` (other session's file).
+Other session's uncommitted edits remain in `auto_executor.py`, `auto_buyer_worker.py`, `ncaab_paper_trial.py`, display_names, nba_ml_v6_paper_trial: stage only own hunks.
+Next phase: model improvement (line-anchored residual model, pregame availability capture, soft segments, tempo for totals), judged on (model - line) vs
+(result - line) with a positive lower bound; promotion only via `model_promotion` with operator approval.
+
 0. **Auto-buyer (LIVE OFF, PAPER ON since 11-26 ~12:55 ET; $50/day loss stop saved for live; open items), section 0 below.**
 1. **Operator, hardware (blocks trust in everything else):** run a real RAM test, see section 1.
 2. Check the first scheduled daily runs after the daily-speed merge, section 2.

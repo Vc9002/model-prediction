@@ -148,6 +148,7 @@ None yet.
 | 261125-1bw | Moneylines and NCAAF Overs sized by edge; one stake rule for Flat, qualified and downgraded Main | 2026-11-25 | f5efea7f | [261125-1bw-remove-the-1u-cap-so-moneylines-and-ncaa](./quick/261125-1bw-remove-the-1u-cap-so-moneylines-and-ncaa/) |
 | 261125-31d | Auto-buyer per-model cohorts: live ncaab spread v7 + total v6 5-12%, paper ML v7m and NBA spread v9 12%+ | 2026-11-25 | 7ffe43a4 | [261125-31d-auto-buyer-per-model-cohorts-paper-ml-v7](./quick/261125-31d-auto-buyer-per-model-cohorts-paper-ml-v7/) |
 | 261125-hih | Live auto-buyer safety: idempotent order POSTs, intent audited before send, GTD fallback with read-back, kill-switch cancels, cancel-only backstop task (registered 2026-11-26 00:18 ET), drawdown report, wrong-team spread refusal; live later switched OFF and paper ON by the operator | 2026-11-26 | eb82edd5 | [261125-hih-live-auto-buyer-safety-no-duplicate-orde](./quick/261125-hih-live-auto-buyer-safety-no-duplicate-orde/) |
+| 261126-uwm | NCAAB step-0 audit fixes: resolver mascot guard + six aliases, fill-time CLV close + stale-close filter, margin_engine v7 cohort gate + v7->v6 fallback count, first-sighting fee-netted bucket report | 2026-11-27 | 11c5fcbf | [261126-uwm-ncaab-step-0-audit-fixes-resolver-mascot](./quick/261126-uwm-ncaab-step-0-audit-fixes-resolver-mascot/) |
 
 ## Milestone History
 

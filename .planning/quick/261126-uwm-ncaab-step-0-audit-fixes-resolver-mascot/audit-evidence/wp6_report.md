@@ -1,0 +1,13 @@
+# WP6 report (auto-buyer cohorts and caps) — agent output, unverified until synthesis
+
+HIGH-1: forecast same-direction total cap (college_basketball_forward.py:491-502, called :1013) keeps max 8 totals/direction per run; declined rows never written, not logged. 27/34 runs (11-24..11-27) wrote exactly 8 overs; 15/27 had zero overs in 5-8%. Buyer has no direction cap: live bought 8/8 overs 11-25 (2-6, -$29.67), twin 6/6 overs 11-26 -> 14/14 overs, Wilson95 [0.785,1.0]. Fix: apply cap inside cohort window or in buyer per ET day+direction; log declined slots.
+MED-2: paper twin != live. No overlap in time (live 11-25 15:53Z..11-26 00:52Z; twin first buy 11-26 18:40Z) so _twin_comparison (auto_buyer_report.py:660-694) has no pairs. Twin max_model_age 720 vs live 180/360 (auto_executor.py:3823-3838); twin loss stop net vs live gross (:1598); twin dedup own ledger only; live-only: calibration refusal :4062-4096, tip-time check :3989-3994, cash check, >2c move refusal; paper assumes full fill at limit (:2361-2389).
+MED-3: auto_buyer_report._match_cohort (:179-194) falls back to same[0] when saved edge outside current windows -> 6 of 8 live total rows (saved edge 10.07-11.56%) labelled 5-8% cohort (7bb36546, f92896a5, ee140462, 421033ef, f0501272, 42112b3d). auto_buyer_drawdown.py:120-130 filters on approved_at_utc re-stamped 11-26 -> live_drawdown total cohort rows:0 though JSONL has 8 live total rows.
+LOW-4: $50 loss stop = settled losses only; 11-25 replay: trips at 00:01Z with $64.57 open; day ended gross -$119.06 net -$74.90.
+LOW-5: $25/game cap can't bind (max 2 live orders/game, <=$10 each); per book, not shared with twin or v7m paper.
+LOW-6: edge-scaled sizing uses global 3.5-12% span, not cohort window; 5-8% totals stake 0.59-0.76 of 2U.
+LOW-7: paper ledger model_units always 1.0 (auto_executor.py:2383-2387; auto_buyer_ledger.py:519).
+LOW-8 (hyp): calibrate_for_serving(data_root=<runtime>) -> no_artifact for all three models (no calibration/ in runtime root) so buyer B7 check never acts.
+Answers: cohort membership uses saved edge, execution uses live ask at rounded limit; 10/24 live buys went at different edge than saved (f92896a5 saved 10.07% bought 6.07% @56c). Cohort rows bypass blacklist/whitelist/disabled-market/ML price ceiling/min win prob (0d43e328 bought 66c vs 65c ceiling; 4aabfbb6 at 21.3% edge vs 12% max). Superseded re-prices not bought. 24/33 in-window slots bought live 11-25.
+TAINTED: af0d856d69c443ec (live buy on indicative_slate row, empty quote_observed_at, OD-2); 42112b3d8bbc414f, 630c191a58c44f61 (manual-sell exits graded loss); 3c7f66e4f87544ca, 4038676834c34d7a (twin, superseded before tip).
+Open Qs: why 9 in-window slots unbought 11-25; should twin copy live gates; was drawdown reset intended.
