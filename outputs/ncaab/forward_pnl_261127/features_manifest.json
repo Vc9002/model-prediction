@@ -1,0 +1,113 @@
+{
+ "decision_points": {
+  "spread": 204,
+  "total": 203
+ },
+ "features_sha256": "a17d6b57296418daedba0873ffc16e9a9bca1991b9ceddccd1ec0a42a4fba430",
+ "forward_rows_sha256": "5878d1d5bee3e1f22f66a31ea3f69a89e766c350abd42a02fda755572388da88",
+ "groups": {
+  "N1": {
+   "cols": 8,
+   "complete_rows": 406
+  },
+  "N10": {
+   "cols": 4,
+   "complete_rows": 179
+  },
+  "N11": {
+   "cols": 8,
+   "complete_rows": 203
+  },
+  "N12": {
+   "cols": 4,
+   "complete_rows": 0
+  },
+  "N13": {
+   "cols": 6,
+   "complete_rows": 0
+  },
+  "N15": {
+   "cols": 4,
+   "complete_rows": 0
+  },
+  "N2": {
+   "cols": 8,
+   "complete_rows": 406
+  },
+  "N3": {
+   "cols": 8,
+   "complete_rows": 406
+  },
+  "N4": {
+   "cols": 6,
+   "complete_rows": 406
+  },
+  "N5": {
+   "cols": 2,
+   "complete_rows": 406
+  },
+  "N6": {
+   "cols": 10,
+   "complete_rows": 0
+  },
+  "N7": {
+   "cols": 10,
+   "complete_rows": 0
+  },
+  "N8": {
+   "cols": 10,
+   "complete_rows": 0
+  },
+  "N9": {
+   "cols": 8,
+   "complete_rows": 399
+  },
+  "V1": {
+   "cols": 6,
+   "complete_rows": 406
+  },
+  "V2": {
+   "cols": 6,
+   "complete_rows": 406
+  },
+  "V3": {
+   "cols": 5,
+   "complete_rows": 406
+  },
+  "V4": {
+   "cols": 6,
+   "complete_rows": 407
+  },
+  "V5": {
+   "cols": 2,
+   "complete_rows": 407
+  },
+  "V6": {
+   "cols": 2,
+   "complete_rows": 406
+  },
+  "V7": {
+   "cols": 10,
+   "complete_rows": 406
+  },
+  "V8": {
+   "cols": 20,
+   "complete_rows": 202
+  },
+  "V9": {
+   "cols": 2,
+   "complete_rows": 0
+  },
+  "raw": {
+   "cols": 2,
+   "complete_rows": 406
+  }
+ },
+ "input_sha256": {
+  "data/features/ncaab/boxscores/(2026-27)": "b967c93f953ddc61a8f22177830f4bc86b7f4f84917c7a395716843c937cfcbd",
+  "data/features/ncaab/player_boxes/(2026-27)": "f2f0934411831703c883a03f23873254da1e612345b888ab95ab4c38b63061bc"
+ },
+ "rated": 407,
+ "rows": 407,
+ "season_2027_teams_rated": 366
+}
