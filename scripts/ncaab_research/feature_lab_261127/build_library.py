@@ -1940,6 +1940,9 @@ def build_rule(
         if target is not None:
             target["prior_grids_charged"] = grids
             target["prior_k_by_market"] = {m: _prior_k(grids, m) for m in ("spread", "total", "moneyline")}
+    # joint models contain every retained group, so they carry the union of the groups' prior reads
+    joint_grids = sorted({x for g in groups for x in PRIOR_GRIDS.get(g, [])})
+    joint_k = {m: _prior_k(joint_grids, m) for m in ("spread", "total", "moneyline")}
     n_cond = sum(1 for g in groups if g in ("N13", "N14", "N15"))
     mk = price["markets"]
     rule: dict[str, Any] = {
@@ -2008,6 +2011,8 @@ def build_rule(
             "J1": "ridge over the union of every retained N-group design column (+ missing indicators)",
             "J2": "HistGradientBoostingRegressor over the same columns, fixed hyperparameters below",
             "markets": ["spread", "total"],
+            "prior_grids_charged": joint_grids,
+            "prior_k_by_market": joint_k,
         },
         "dropped_before_pin": dropped,
         "coverage_rule": f"source data present (box / player file / P1-P2 row / arena / CBBD roster / AP poll) for "
@@ -2128,7 +2133,8 @@ def build_rule(
             "touched": "once; one read_log.jsonl line with the rule sha and shortlist before scoring",
             "k_holdout": 15,
             "alpha_one_sided": "0.05 / 15 (fixed denominator even if fewer are shortlisted); ALREADY-TESTED "
-            "candidates use 0.05 / (15 + prior K of their market)",
+            "candidates use 0.05 / (15 + prior K of their market), and so do the joint models J1/J2 (their columns "
+            "include ALREADY-TESTED groups: joint.prior_k_by_market)",
             "bootstrap": {"resamples": 4000, "cluster": "game_date", "seed": 17},
             "a_pass": "IMPROVES-MODEL iff the K-adjusted lower bound of the MAE improvement OR the cover-Brier "
             "improvement (moneyline cell: moneyline Brier) vs the served number is > 0",
@@ -2178,7 +2184,14 @@ def build_rule(
                 "confirmation window for related candidates (seal conflict for the operator)"
             ),
             "ORB/TOV for seasons without a team box follow orb_tov (era caveat)",
-            "player-box per-player lists miss a player on 7-9% of 2019-2023 sides; N6/N13 use complete sides only",
+            (
+                "player-box per-player lists miss a player on 7-9% of 2019-2023 sides; N6/N13 use complete sides only; "
+                "the P1/P2 feature files (N7, N8, V9, N12) were built from the same lists"
+            ),
+            (
+                "served scale_margin: 2019-2022 and 2025-2026 rows carry the frozen v7 bucket scales; 2023-2024 export "
+                "rows carry fold-specific bucket scales"
+            ),
         ],
     }
     cands = enumerate_candidates(rule)

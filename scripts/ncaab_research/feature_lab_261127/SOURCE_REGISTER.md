@@ -36,7 +36,7 @@ Point-in-time labels used in the table:
 | 5 | CBBD ratings/adjusted | DATA-GAP (leaky in season; prior-season use covered internally by V9/N12) | free key | leaky |
 | 6 | CBBD teams/roster | USE: N13 | free key, 7 calls | PIT backfill (season roster; caveat below) |
 | 7 | CBBD coaches | DATA-GAP (HTTP 404 on the single probe), so N14 is dropped | n/a | n/a |
-| 8 | CBBD recruiting/players | USE-LATER (not in this rule) | free key | PIT backfill (pre-season) |
+| 8 | CBBD recruiting/players | USE (available; not used by this rule, candidate for a later grid) | free key | PIT backfill (pre-season) |
 | 9 | cbbdata Torvik ratings archive | DATA-GAP (no cbbdata credentials) | UNVERIFIED (home page ConnectError) | PIT backfill, per the existing fetcher's docstring (UNVERIFIED here) |
 | 10 | Barttorvik direct | EXCLUDED-OPERATOR-RULE (never scrape barttorvik; no request sent) | n/a | n/a |
 | 11 | Sports-Reference CBB | DATA-GAP (HTTP 403 on both its bot-traffic and terms pages; terms UNVERIFIED) | UNVERIFIED | history input (scrape only) |

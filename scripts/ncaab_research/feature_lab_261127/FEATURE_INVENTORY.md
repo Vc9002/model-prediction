@@ -96,7 +96,7 @@ Grids are chosen on validation only. Each family counts once per market in K.
 | Four factors, defense | N2 | NEW | same ridge, D terms |
 | 3PA rate, FT points share (shot profile) | N3 | NEW | offense and defense |
 | Rim / mid-range / three shot shares | none | DATA-GAP | needs play-by-play shot coordinates. ESPN summary has them, but a bulk backfill is held by the ESPN terms note. CBBD plays: `shotInfo` null in 2018, and quota-bound |
-| Steal, block and foul rates (defensive style) | N4 | NEW | player-box sums |
+| Steal, block and foul rates (defensive style) | N4 | NEW | player-box team totals block (per-player sums miss a player on older sides) |
 | Pace mismatch | N5 | IMPROVED | 1m8 tempo_adj charged |
 | Bench minutes, minutes concentration (HHI), top usage, star dependence, starters' minutes | N6 | NEW | star_dep = top usage x (1 - P1 top1_out_prev1) |
 | Injuries / availability | N7 | ALREADY-TESTED | P1 CONFIRMED vs v7, edge False; 261120 K charged |

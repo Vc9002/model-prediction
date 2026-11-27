@@ -22,7 +22,8 @@
   "2019/2020/2022 served baseline reads another session's untracked confirmation_v5_preds.jsonl",
   "2019, 2020 and 2022 are TRAINING rows here; that spends the protocol 261120 addendum-v2 confirmation window for related candidates (seal conflict for the operator)",
   "ORB/TOV for seasons without a team box follow orb_tov (era caveat)",
-  "player-box per-player lists miss a player on 7-9% of 2019-2023 sides; N6/N13 use complete sides only"
+  "player-box per-player lists miss a player on 7-9% of 2019-2023 sides; N6/N13 use complete sides only; the P1/P2 feature files (N7, N8, V9, N12) were built from the same lists",
+  "served scale_margin: 2019-2022 and 2025-2026 rows carry the frozen v7 bucket scales; 2023-2024 export rows carry fold-specific bucket scales"
  ],
  "cohort": {
   "burn_in_only": [
@@ -1633,7 +1634,7 @@
  },
  "holdout": {
   "a_pass": "IMPROVES-MODEL iff the K-adjusted lower bound of the MAE improvement OR the cover-Brier improvement (moneyline cell: moneyline Brier) vs the served number is > 0",
-  "alpha_one_sided": "0.05 / 15 (fixed denominator even if fewer are shortlisted); ALREADY-TESTED candidates use 0.05 / (15 + prior K of their market)",
+  "alpha_one_sided": "0.05 / 15 (fixed denominator even if fewer are shortlisted); ALREADY-TESTED candidates use 0.05 / (15 + prior K of their market), and so do the joint models J1/J2 (their columns include ALREADY-TESTED groups: joint.prior_k_by_market)",
   "any_go_is_provisional": "confirmation needs the sealed 2026-27 forward check (not before 2027-04-15 without an operator go-ahead)",
   "b_pass": "GO-PROVISIONAL iff the K-adjusted lower bounds of BOTH the fee-netted ROI at the pinned taker price AND the MSE delta vs line-only are > 0",
   "bootstrap": {
@@ -1651,7 +1652,18 @@
   "markets": [
    "spread",
    "total"
-  ]
+  ],
+  "prior_grids_charged": [
+   "1m8 ncaab-residual-rule-1 (tempo_adj) NO PICK",
+   "261120 P1_player_availability DEV_ELIGIBLE then CONFIRMED on 2018-2020+2022 (edge False)",
+   "261120 P2_returning_production_early NOT_ELIGIBLE",
+   "261120 P2_returning_production_early NOT_ELIGIBLE (same returning-minutes input, early window)"
+  ],
+  "prior_k_by_market": {
+   "moneyline": 14,
+   "spread": 30,
+   "total": 29
+  }
  },
  "library": {
   "manifest": "outputs/ncaab/feature_lab_261127/library_manifest.json",

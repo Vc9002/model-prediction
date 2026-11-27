@@ -1,7 +1,7 @@
 {
- "built_at_utc": "2026-11-27T08:55:10+00:00",
+ "built_at_utc": "2026-11-27T09:06:20+00:00",
  "code_sha256": {
-  "build_library.py": "056566df19862b33f9e136853813a04f55a4cdfc923b9622eec2109f135f71fb",
+  "build_library.py": "46106870db51b94fcfd312703a7ed345076eabf3523b2e34779fe289da2c5f98",
   "lab_common.py": "f2da1a98c1c8b46529a9768848ece17f7b9c7c63f9ed274ba3f857b7749e8e5f"
  },
  "cohort_counts": {
@@ -2058,8 +2058,8 @@
   "2025": 5763,
   "2026": 5749
  },
- "rule_sha256": "42e32a7dd615871f9802968b1e1a77e0696cab2cdf381b582f6e7b4bd62737d5",
- "runtime_seconds": 291.2,
+ "rule_sha256": "f03973e4968c3c291bb83f7e593ceb0303f1919d3d90602c53d559aa0d1d0faf",
+ "runtime_seconds": 228.6,
  "shooting_gate": {
   "2019": {
    "complete_player_list_share": 0.92735,
