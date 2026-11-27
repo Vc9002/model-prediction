@@ -1,0 +1,61 @@
+{
+  "id": "nba-forward-addendum-3-accuracy",
+  "task": "quick-261127-fwd NBA, operator clarification 2026-11-27: 'we are not trying to beat the market, we are trying to be more accurate with predicting result'",
+  "statement": "ACCURACY ONLY: no PnL, no market asks, no fees, no S2. Pinned and committed before a third, single logged read of settled 2026-27 outcomes. Addendum-1 and addendum-2 are not edited, and their results stand.",
+  "extends": {
+    "nba-forward-addendum-1": {"sha256": "ec6d2107e156de06c650c56aef7ce36449c8aa80f21f02f53b5da49b42ee9c13", "commit": "d6650a04"},
+    "nba-forward-addendum-2-pnl": {"sha256": "f2246e23f14910c68f83547d657e882f7d392e64d8c6ff2f79d507398a588f4b", "commit": "2ea0f825"}
+  },
+  "provisional": "Reads 1 and 2 already joined outcomes for the quoted subset. Outcome-free counts show that the earliest pre-game v9 spread row of every one of the 129 settled v9 games is a quoted row, so this read covers essentially the same games. Every label is PROVISIONAL",
+  "guard": {
+    "module": "scripts/nba_research/forward_261127/accuracy.py; scores only via forward.join_forward_outcomes with the explicit opt-in",
+    "cli_opt_in": "accuracy.py read --allow-2026-27-outcomes",
+    "one_read": "outputs/nba/forward_261127/accuracy/read_log.jsonl is appended BEFORE the join; a second read is refused. accuracy_fits.json and accuracy_counts.json must be committed first"
+  },
+  "rows": {
+    "source": "flat ledger, sport nba, read-only (mode=ro), every quote provenance. production.db has no NBA predictions",
+    "unit": "one row per (settled game, model, market): the EARLIEST row created before tip. If that row fails its input check it is NO_CALL for that game, never replaced by a later row",
+    "models": {
+      "v9 spread": "nba-spread-margin-v9: served margin = inference_inputs.mean; line L = inference_inputs.line (+ = home favoured); P(home cover) = Phi((mean - L) / 14), checked against the row (forward.v10_input)",
+      "served total": "nba-total-margin-v9.2 where it has a row for the game (from 2026-11-23 ET), else nba-total-margin-v9 (served until 2026-11-24): served total = inference_inputs.mean, line = inference_inputs.line, served P(over) = model_probability oriented to over",
+      "lr-v5 moneyline": "nba-elo-trend-lr-v5, served P(home win) = model_probability oriented to home (no replay)",
+      "anchor-v10": "spread and total: anchor_mean, contract_line and sigma from the payload, with the selected side's probability reproduced; its P(cover) and P(over) are evaluated at the v9 / served line of the same game"
+    },
+    "outcomes": "data/historical/nba_games_all.jsonl, completed regular-season 2026-27 games (forward.forward_score_lookup)"
+  },
+  "frozen_models": {
+    "v10_arm_a": "frozen_fits.json v10_arm_a (fit hash 22b23cd58c41, phase-1 train split)",
+    "line_baseline_arm_a": "frozen_fits.json margin_on_line_a: home margin = a + b x line, a -0.0611, b 0.9631, sigma 13.09 (phase-1 train split, close line); applied to the v9 served line",
+    "arm_b": "V10 and the line baseline refit at 00:00 ET on the first v9 decision date and every 7 days after: all prior seasons (2017-18 .. 2025-26, close line) plus the 2026-27 v9 games settled strictly before the cutoff (tip + 4 h < cutoff, forward.settled_before; decision line, served p and final margin). Each game uses the latest cutoff at or before its decision. A refit that would train on a game it scores raises",
+    "bias_shift": {
+      "file": "outputs/nba/forward_261127/accuracy/accuracy_fits.json",
+      "fit_hash": "f5e64a3f9e8cd0c1185bd15d16863f1800b345f1f18b452373ad1ac343e932c2",
+      "how": "mean residual (actual - prediction) of the phase-1 prod-root REPLAY of the served model on 2024-01-29 .. 2026-04-12 regular-season games (n 3,008, prior seasons only, phase-1 guarded join)",
+      "intercepts": {"v9 margin": 0.1281, "v9 total": 2.4757, "v9.2 total (= v9.1 total mean)": 0.7679},
+      "caveat": "a replay, not served history: the phase-1 deep parity check failed, and the replay lacks the live availability term the forward served mean carries, so the shift is 'computable from the replay', not a reconstruction of the served model"
+    },
+    "not_refit": "v9, v9 / v9.2 totals, lr-v5 and anchor-v10 are not refit (replay parity failed; anchor's lambda is fixed). Only V10 and the line baseline have an ARM B"
+  },
+  "family": {
+    "K": 4,
+    "members": {
+      "v10_cover_brier": "V10 ARM A vs served v9: per game Brier(served P(home cover)) - Brier(V10), at the v9 line, pushes excluded",
+      "line_margin_mae": "line baseline ARM A vs served v9 margin: per game |actual - v9 margin| - |actual - (a + b x L)|",
+      "bias_total_mae": "bias-shifted served total vs served total: per game |actual - served| - |actual - (served + intercept)|, intercept by serving model",
+      "anchor_cover_brier": "anchor-v10 vs v9: per game Brier(v9 P(home cover)) - Brier(anchor P(home cover)), both at the v9 line, on games where both have an earliest row"
+    },
+    "statistic": "mean per-game improvement (> 0 = candidate more accurate); bootstrap clustered by game ET date (4000 draws, seed 17)",
+    "p_value": "two-sided: 2 x min(share of draws <= 0, share >= 0), +1 smoothing, capped at 1; Holm across the K members",
+    "labels": "INSUFFICIENT-N per the pre-read rule; else IMPROVES-ACCURACY iff Holm p < 0.05 and the two-sided K-adjusted (alpha 0.05/4) lower bound > 0; WORSE iff Holm p < 0.05 and the K-adjusted upper bound < 0; else NO-DIFFERENCE",
+    "insufficient_n_rule": "fixed outcome-free before the read in accuracy_counts.json: INSUFFICIENT-N iff MDE > reference effect. MDE = (z(1 - 0.05/8) + z(0.80)) x the median date-clustered SE over 50 fabricated null scoreboards (margin ~ N(v9 line, 13), total ~ N(served line, 18)) run through the real pipeline. Reference effects are the phase-1 prior-season effects: V10 0.0155 Brier (holdout); line-vs-v9 margin MAE 0.50 (deep-history v9 10.75 vs close 10.25); anchor vs v9 0.0155 Brier (same scale); bias shift = the expected MAE gain of removing the frozen intercept under Normal errors with the replay residual sd, averaged over the games (outcome-free)"
+  },
+  "descriptive_only": [
+    "margin MAE / RMSE / bias: served v9, bias-shifted v9, line baseline A and B, and the served line itself",
+    "cover at the v9 line: Brier, log loss, accuracy, calibration bins (10 equal-width bins) for served v9, V10 A and B, line baseline A and B, and a 50% coin flip",
+    "ARM B vs ARM A paired: V10 cover Brier, line cover Brier, line margin MAE",
+    "total MAE / RMSE / bias: served total (and per model), bias-shifted total, served line; over Brier, log loss and calibration at the served line",
+    "anchor-v10 games: margin and total points vs v9 and the line; over at the served line",
+    "lr-v5 moneyline: winner accuracy, Brier, log loss, calibration bins; home-win base rate"
+  ],
+  "disclosure": "Outcome-free counts (games per model, all earliest v9 rows quoted) were seen before this pin. The 2026-27 outcome cells already reported by reads 1 and 2 (Brier of v9 / V10 / ARM B on the quoted keys, PnL) were seen too. No threshold here was chosen on 2026-27 data"
+}
