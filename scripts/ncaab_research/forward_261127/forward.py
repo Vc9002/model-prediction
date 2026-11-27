@@ -59,6 +59,10 @@ import lab_common as lc
 
 ADDENDUM_PATH = HERE / "addendum_forward_261127.json"
 STAMP_PATH = HERE / "addendum_forward_261127.sha256"
+A2_PATH = HERE / "addendum_forward_261127_A2.json"
+A2_STAMP = HERE / "addendum_forward_261127_A2.sha256"
+A2_REL = "scripts/ncaab_research/forward_261127/addendum_forward_261127_A2.json"
+A2_STAMP_REL = "scripts/ncaab_research/forward_261127/addendum_forward_261127_A2.sha256"
 ADDENDUM_REL = "scripts/ncaab_research/forward_261127/addendum_forward_261127.json"
 STAMP_REL = "scripts/ncaab_research/forward_261127/addendum_forward_261127.sha256"
 OUT = REPO / "outputs" / "ncaab" / "forward_261127"
@@ -1205,6 +1209,51 @@ def cmd_pin(_a: argparse.Namespace) -> int:
     return 0
 
 
+def build_a2(addendum1_sha: str) -> dict[str, Any]:
+    return {
+        "id": "ncaab-forward-261127-addendum-A2",
+        "amends": {"id": "ncaab-forward-261127-addendum-1", "sha256": addendum1_sha, "commit": "b25719ae"},
+        "date": "2026-11-27",
+        "pre_join": (
+            "made BEFORE any 2026-27 target outcome was joined: no read_log.jsonl line exists; the trigger is a "
+            "dry run of the read pipeline on SYNTHETIC outcomes (served mean + scale x t8 noise), not real data"
+        ),
+        "change": (
+            "plumbing.candidates = a:spread:V10, a:total:V10, a:total:N3 (the ARM A members); the leak share and "
+            "the > 10% stop rule count these 15 candidate-seeds only. B:a:total:V10's shuffled result is still "
+            "computed and reported, but not counted"
+        ),
+        "reason": (
+            "ARM B is a paired contrast of two calibration maps (A and walk-forward B). Under any within-date "
+            "residual permutation its expected Brier difference is (pA - pB)(pA + pB - 2 E[o]), not 0, so its "
+            "'pass' tracks the realized base rate, not leakage: on 4 synthetic outcome sets it passed 5/5, 0/5, "
+            "5/5, 0/5 seeds, which alone would stop the read at LEAK_SUSPECT half the time. ARM B leakage is "
+            "guarded instead by the walk-forward cutoff (unit test: flipping outcomes of games not ended by the "
+            "anchor never changes an ARM B prediction)"
+        ),
+        "unchanged": "everything else in addendum-1: K = 5 family, verdict rules, MDE rule, rows, fits, metrics",
+        "one_shot": "the read log stays keyed on addendum-1's sha; the read line records both shas",
+    }
+
+
+def cmd_pin_a2(_a: argparse.Namespace) -> int:
+    a2 = build_a2(addendum_sha())
+    A2_PATH.write_text(json.dumps(a2, indent=1, sort_keys=True) + "\n", encoding="utf-8")
+    sha = lc.canonical_sha256(json.loads(A2_PATH.read_text(encoding="utf-8")))
+    A2_STAMP.write_text(f"{sha}  addendum_forward_261127_A2.json\n", encoding="utf-8")
+    print(sha)
+    return 0
+
+
+def a2_sha() -> str:
+    sha = lc.canonical_sha256(json.loads(A2_PATH.read_text(encoding="utf-8")))
+    if sha != A2_STAMP.read_text(encoding="utf-8").split()[0]:
+        refuse("amendment A2 sha differs from its stamp")
+    if json.loads(A2_PATH.read_text(encoding="utf-8"))["amends"]["sha256"] != addendum_sha():
+        refuse("amendment A2 does not amend this addendum")
+    return sha
+
+
 def addendum_sha() -> str:
     return lc.canonical_sha256(json.loads(ADDENDUM_PATH.read_text(encoding="utf-8")))
 
@@ -1232,8 +1281,15 @@ def guard_read(git: Callable[[list[str]], bool] | None = _git) -> str:
         refuse("N3 rows differ from the pinned sha")
     if add["arm_a_frozen_fits"]["frozen_fits_sha256"] != sha_file(FITS_PATH):
         refuse("frozen fits differ from the pinned sha")
+    a2_sha()
     if git is not None:
-        for rel in (ADDENDUM_REL, STAMP_REL, "outputs/ncaab/forward_261127/coverage_mde.json"):
+        for rel in (
+            ADDENDUM_REL,
+            STAMP_REL,
+            A2_REL,
+            A2_STAMP_REL,
+            "outputs/ncaab/forward_261127/coverage_mde.json",
+        ):
             if not git(["ls-files", "--error-unmatch", rel]) or not git(
                 ["diff", "--quiet", "HEAD", "--", rel]
             ):
@@ -1487,15 +1543,19 @@ def shuffled_actuals(d: pd.DataFrame, seed: int) -> dict[str, np.ndarray]:
 
 
 def plumbing(d: pd.DataFrame, fits: dict, pools: dict) -> dict[str, Any]:
+    # Amendment A2 (pre-join): the leak share counts the three ARM A members only. ARM B's paired contrast
+    # of two calibration maps has a non-zero expected difference under any residual permutation (it passed
+    # 5 of 5 or 0 of 5 seeds per synthetic dataset), so its shuffled result is reported, not counted.
     res: dict[str, Any] = {
         "seeds": {},
-        "candidates": ["a:spread:V10", "a:total:V10", "a:total:N3", ARM_B_PRIMARY],
+        "candidates": ["a:spread:V10", "a:total:V10", "a:total:N3"],
+        "descriptive_not_counted": [ARM_B_PRIMARY],
     }
     passes = total = 0
     for seed in PLUMB_SEEDS:
         sh = shuffled_actuals(d, seed)
         rec = {}
-        for member in res["candidates"]:
+        for member in res["candidates"] + res["descriptive_not_counted"]:
             market = "spread" if "spread" in member else "total"
             act = sh[market]
             if member == ARM_B_PRIMARY:
@@ -1510,8 +1570,9 @@ def plumbing(d: pd.DataFrame, fits: dict, pools: dict) -> dict[str, Any]:
             lo, hi = s["ci95"]
             ok = (lo > 0 or hi < 0) if member == ARM_B_PRIMARY else lo > 0
             rec[member] = {"point": s["point"], "ci95": s["ci95"], "pass": bool(ok)}
-            passes += int(ok)
-            total += 1
+            if member in res["candidates"]:
+                passes += int(ok)
+                total += 1
         res["seeds"][str(seed)] = rec
     res["share_pass"] = passes / total if total else 0.0
     res["verdict"] = "LEAK_SUSPECT" if res["share_pass"] > LEAK_SHARE else "NO_LEAK"
@@ -1739,6 +1800,7 @@ def cmd_read(a: argparse.Namespace) -> int:
             json.dumps(
                 {
                     "addendum_sha256": sha,
+                    "amendment_a2_sha256": a2_sha(),
                     "phase1_rule_sha256": PHASE1_RULE_SHA,
                     "kind": "forward_2026_27",
                     "at_utc": datetime.now(UTC).isoformat(timespec="seconds"),
@@ -1753,7 +1815,12 @@ def cmd_read(a: argparse.Namespace) -> int:
     finals = index_final_scores()
     d, jstats = join_outcomes(df, finals, True)
     pools = hist_pools(fits)
-    res: dict[str, Any] = {"addendum_sha256": sha, "join": dict(jstats), "rows": len(d)}
+    res: dict[str, Any] = {
+        "addendum_sha256": sha,
+        "amendment_a2_sha256": a2_sha(),
+        "join": dict(jstats),
+        "rows": len(d),
+    }
     res["plumbing"] = plumbing(d, fits, pools)
     if res["plumbing"]["verdict"] == "LEAK_SUSPECT":
         write_json(RESULT_PATH, res)
@@ -1882,6 +1949,7 @@ STAGES: dict[str, Callable[[argparse.Namespace], int]] = {
     "n3-build": cmd_n3_build,
     "coverage": cmd_coverage,
     "pin": cmd_pin,
+    "pin-a2": cmd_pin_a2,
     "verify-pin": cmd_verify_pin,
     "read": cmd_read,
 }
