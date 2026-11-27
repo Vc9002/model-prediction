@@ -25,9 +25,11 @@ Plain reading:
   (holdout 0.2657 to 0.2501). With n this small, the improvement does not clear the K-adjusted bound or Holm. ARM A is a
   near-constant 49.4% (slope 0.0013), so this says the served probability carries no information. It does not show a
   better model.
-- **S2:** 11 of 31 hit (35.5%; vs the 52.25 c bar: -16.8 points [-29.4, -0.4]); mean cost 54.6 c. On these 31 bets the
-  rule lost money. With 5 game dates the interval is wide, and the result can neither confirm nor reject phase 1's
-  54.4% history.
+- **S2:** the price evidence comes first. After a DraftKings move, the Polymarket ask on the pre-move contract had
+  already risen a median 1.0 c, only 10 of 29 were still at or below the pre-move ask, and the median cost was 54.7 c.
+  Outcomes: 11 of 31 hit (35.5%), mean cost 54.6 c. With only 5 game dates the bootstrap is degenerate (the plain and
+  K-adjusted lower bounds are both -58.4%), so the interval is unreliable, not just wide, and the hit rate is noise. It
+  neither confirms nor rejects phase 1's 54.4% history.
 - **ARM B vs ARM A:** no difference. Both arms predict about 49-50% on every game, so the test only asks which constant
   sits nearer this sample's cover rate.
 
@@ -88,9 +90,9 @@ Plain reading:
 - Does Polymarket still offer the pre-move price? Partly. On the 29 moves with a pre-move Polymarket quote, the
   moved-toward ask rose a median 1.0 c (p25 0.0, p75 2.0). Only 10 of 29 were still at or below the pre-move ask.
 - Cost was a median 54.7 c, against about 52.3 c on a coin-flip contract.
-- Result: hit rate 35.5%; ROI -35.0% at the 0.07 fee and -34.7% at 0.06.
-- This agrees with phase 1's price-only look (the median stale gap net of the fee was -0.7 c). The premise is not
-  supported on this sample, and n is tiny.
+- This agrees with phase 1's price-only look (the median stale gap net of the fee was -0.7 c). On price alone, the
+  premise is not supported on this sample.
+- Outcomes (noise at this n): hit rate 35.5%; ROI -35.0% at the 0.07 fee and -34.7% at 0.06.
 
 **(2) All-model edge buckets.** Settled first-sighting keys, real edge = model probability - recovered ask, fee-netted
 ROI at 0.07 with a date-clustered 95% interval.
@@ -106,6 +108,11 @@ ROI at 0.07 with a date-clustered 95% interval.
 
 - Edge is not predictive: hit rate does not rise with edge, and every bucket loses money. This matches memory
   (2026-11-18).
+- 116 of the 285 "below 0%" rows are anchor-v10 rows, which log both sides (see (3)); the 0%+ buckets are mostly v9,
+  lr-v5 and older models.
+- Grading check (outcome-free): every priced spread first sighting was compared with its snapshot's (team, line)
+  orientation. All passed: v9 156 of 156, anchor-v10 64 of 64, v7 26 of 26, v5 16 of 16. So v5's 2 of 16 is the
+  model's result, not an inverted line.
 - Served models, all keys:
 
 | Model | n | Hit | ROI [95%] |
@@ -117,14 +124,22 @@ ROI at 0.07 with a date-clustered 95% interval.
 
 - lr-v5 ML at real edge 5-12%: n 20, +7.0% [-31.9, +44.0].
 
-**(3) anchor-v10 (flat ledger, first sighting per key, both sides logged).**
+**(3) anchor-v10 (flat ledger, first sighting per key, both sides logged). CAVEAT: the all-keys numbers are largely
+mechanical.**
+- Of the 34 games, 30 have both selections logged. On the same line, exactly one side wins: 13 spread games and 7
+  total games. The rest sit on different ladder rungs.
+- The all-keys hit rate is therefore close to 50% by construction, and its ROI is close to minus the vig. The
+  meaningful unit is one row per (event, market) at the earliest sighting. That re-cut needs the scores again, and it
+  was not run, because only one logged read is allowed. It is offered to the coordinator as a second logged,
+  descriptive-only read.
 - Spread: 64 keys over 34 games, hit 53.1%, ROI -0.3% [-7.5, +8.6] at 0.07 (+0.1% at 0.06).
 - Total: 64 keys, hit 51.6%, ROI -2.7% [-9.1, +6.0] (-2.3% at 0.06).
 - Only 15 of 167 anchor first sightings carry a non-negative edge; the median real edge is -0.5%. Of those with real
   edge 0% or more: spread n 5 (2 wins), total n 7 (6 wins, +63.5%). Both are far too small to read.
 - The fee constant matters little here: about 0.4 ROI points.
-- These first-sighting numbers cannot be reconciled with the earlier anchor-v10 tallies in memory (43-19 on all rows;
-  27-35 on first sightings). The flat-ledger rows here carry a stored edge near -0.5% on both sides.
+- These numbers cannot be reconciled with the earlier anchor-v10 tallies in memory (43-19 +31.5% on 31 games;
+  first-sighting 27-35). Those probably counted one row per (event, market); this read did not. The flat-ledger rows
+  here carry a stored edge near -0.5% on both sides.
 
 ## Deviations and disclosures
 
@@ -147,5 +162,5 @@ ROI at 0.07 with a date-clustered 95% interval.
 - **The expected V10 outcome is already clear:** a constant near 50%. There is nothing to promote, and phase 1
   declined the "v9 + V10" challenger for the same reason.
 - **S2 needs a synchronized DraftKings + Polymarket capture.** The current 61-minute Polymarket cadence and partial
-  DraftKings days give about 6 bets a day. A test at 200 bets would take months, and on this sample the premise looks
-  false.
+  DraftKings days give about 6 bets a day. A test at 200 bets would take about a month of full captures. On this sample's price
+  data (not its hit rate), the premise is not supported.
