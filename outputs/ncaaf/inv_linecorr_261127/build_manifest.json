@@ -1,0 +1,51 @@
+{
+  "as_of_utc": "2026-11-27T23:01:00.821148Z",
+  "f2026": {
+    "close_margin": 747,
+    "close_total": 747,
+    "kickoff_range": [
+      "2026-08-29T16:00:00+00:00",
+      "2026-11-21T01:00:00+00:00"
+    ],
+    "open_margin": 730,
+    "open_total": 723,
+    "pa_mu_dev": 0.0,
+    "rest_h_missing": 89,
+    "rows": 764,
+    "sha256": "7549325ec06fb933a28f61f5e9361cb1f8af0e1ad7df4a99525ac45e0849e018"
+  },
+  "id": "ncaaf-inv-linecorr-build-261127",
+  "outcome_free_2026": true,
+  "prior": {
+    "by_window": {
+      "holdout": 1691,
+      "train": 5166,
+      "validation": 1763
+    },
+    "close_margin": 8422,
+    "close_total": 8322,
+    "open_margin": 4230,
+    "open_total": 4228,
+    "parity": {
+      "mu_max_abs_dev": 0.0,
+      "tot_max_abs_dev": 0.0,
+      "v7adj_max_abs_dev": 0.0,
+      "week_mismatch": 0
+    },
+    "rest_h_missing": 751,
+    "rows": 8620,
+    "sha256": "71183151a2ada10162ca5cb2dc91bd2cc7e89343e5b818b5a078618b2bf85218"
+  },
+  "seconds": 12.5,
+  "w3": {
+    "capture_line_margin": 62,
+    "capture_line_total": 62,
+    "dropped": {
+      "NO_CALL_CONF_UNKNOWN": 59
+    },
+    "rows": 62,
+    "served_mu": 62,
+    "serving_mu_dev": 7.052687764419474e-05,
+    "sha256": "9bd75f17507731a04822b7a9df1440bacedec201f04580532ecbc0c068d8411e"
+  }
+}

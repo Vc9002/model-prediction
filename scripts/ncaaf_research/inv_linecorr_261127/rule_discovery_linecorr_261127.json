@@ -1,0 +1,210 @@
+{
+  "K": 12,
+  "base_lines": {
+    "close": "ESPN close home margin / total",
+    "opener": "CFBD median opener (no timestamp)"
+  },
+  "brief": ".planning/quick/261127-fwd-forward-read-2026-27/BRIEF-NCAAF-SPREAD.md task (C)",
+  "columns": {
+    "S_GBM": [
+      "L",
+      "absL",
+      "d",
+      "d_w0_4",
+      "d_w5_9",
+      "d_w10p",
+      "d_post",
+      "d_g",
+      "early",
+      "fcs",
+      "neutral",
+      "conf",
+      "post",
+      "rest_h",
+      "rest_a",
+      "rest_diff",
+      "bye_h",
+      "bye_a",
+      "short_h",
+      "short_a"
+    ],
+    "S_LINE": [
+      "L",
+      "absL",
+      "early",
+      "fcs",
+      "neutral",
+      "conf",
+      "post",
+      "rest_h",
+      "rest_a",
+      "rest_diff",
+      "bye_h",
+      "bye_a",
+      "short_h",
+      "short_a"
+    ],
+    "S_RIDGE": [
+      "L",
+      "absL",
+      "d",
+      "d_w0_4",
+      "d_w5_9",
+      "d_w10p",
+      "d_post",
+      "d_g",
+      "early",
+      "fcs",
+      "neutral",
+      "conf",
+      "post",
+      "rest_h",
+      "rest_a",
+      "rest_diff",
+      "bye_h",
+      "bye_a",
+      "short_h",
+      "short_a"
+    ],
+    "T_GBM": [
+      "Lt",
+      "absL",
+      "dt",
+      "dt7",
+      "dt_w0_4",
+      "dt_w5_9",
+      "dt_w10p",
+      "dt_post",
+      "dt_g",
+      "v7_pace_ppd",
+      "early",
+      "fcs",
+      "neutral",
+      "conf",
+      "post",
+      "rest_h",
+      "rest_a",
+      "rest_diff",
+      "bye_h",
+      "bye_a",
+      "short_h",
+      "short_a"
+    ],
+    "T_LINE": [
+      "Lt",
+      "absL",
+      "early",
+      "fcs",
+      "neutral",
+      "conf",
+      "post",
+      "rest_h",
+      "rest_a",
+      "rest_diff",
+      "bye_h",
+      "bye_a",
+      "short_h",
+      "short_a"
+    ],
+    "T_RIDGE": [
+      "Lt",
+      "absL",
+      "dt",
+      "dt7",
+      "dt_w0_4",
+      "dt_w5_9",
+      "dt_w10p",
+      "dt_post",
+      "dt_g",
+      "v7_pace_ppd",
+      "early",
+      "fcs",
+      "neutral",
+      "conf",
+      "post",
+      "rest_h",
+      "rest_a",
+      "rest_diff",
+      "bye_h",
+      "bye_a",
+      "short_h",
+      "short_a"
+    ]
+  },
+  "data": "prior seasons only (season <= 2025, kickoff < 2026-08-01): phase-1 library cohort (8,620 v7.1-called games) with phase-1 windows (train to 2022-09-17, validation 2022-09-18..2024-09-07, holdout after); ESPN closes (phase-1 selected), CFBD multi-book median opener (2021 on); outcomes via nc.join_outcomes",
+  "ens": {
+    "buckets_min_games_played": [
+      [
+        0,
+        1
+      ],
+      [
+        2,
+        3
+      ],
+      [
+        4,
+        6
+      ],
+      [
+        7,
+        99
+      ]
+    ],
+    "fit": "OLS of y - L on d x bucket, no intercept, train"
+  },
+  "features_note": "v7.1 is in-sample on train (stage 2 to 2022-11-11): train-fit v7.1 weights are inflated, hence the validation shrink",
+  "gbm": {
+    "l2_regularization": 1.0,
+    "learning_rate": 0.03,
+    "loss": "squared_error",
+    "max_depth": 3,
+    "max_iter": 300,
+    "min_samples_leaf": 200,
+    "random_state": 0
+  },
+  "id": "ncaaf-inv-linecorr-discovery-rule-1",
+  "ideas_K": [
+    "S_ENS",
+    "S_RIDGE",
+    "S_GBM",
+    "S_LINE",
+    "S_COVER",
+    "T_ENS",
+    "T_RIDGE",
+    "T_GBM",
+    "T_LINE",
+    "T_OVER",
+    "O_S",
+    "O_T"
+  ],
+  "not_buildable": {
+    "N1-N6 play-by-play groups": "2026 play-by-play extras never extracted (the other agent's task B)",
+    "N8 QB continuity, injuries, portal-in": "no point-in-time prior-season source",
+    "V4 / N9 / N10 / N11 (CFBD SP+, polls, coaches, rivalry)": "need 2026 CFBD, not held",
+    "decision-time lines before 2026-11-15": "only the CFBD opener (no timestamp) exists before the ESPN capture",
+    "travel distance / time zones (N7 travel, tz)": "prior-season values come from CFBD venue context; no 2026 CFBD venue context is held and the 2026 ledger travel field has a different definition and coverage",
+    "weather": "no point-in-time prior-season weather in the library (observed weather NOT_WORTH_BUILDING); 2026 ledger weather is forecast-only for served rows"
+  },
+  "opener_specs": "O_S / O_T: the selected margin / total recipe refit with the opener as base on train rows with an opener (2021 on); its own shrink / SD / temperature on validation",
+  "prior_check": "one logged read of the phase-1 holdout (PROVISIONAL: every lined window was read before): paired per game line loss minus candidate loss (MAE; Brier vs 50% and vs the train base rate), date-clustered bootstrap 4000 seed 17, one-sided p, Holm over K = 12; 2024 vs 2025 split descriptive (2025 is the only season outside v7.1's fit / selection samples)",
+  "probability": "cover / over from the selected point spec: v7.1 keyed margin pmf (theta) balanced at line + correction (total: discretised normal at line + correction) with a heteroscedastic SD exp(Z gamma), Z = [1, |L|/10, (Lt - 55)/10, early, fcs, post] fit by normal NLL on train residuals, then one temperature on the logit fit on validation (pushes excluded); zero correction gives exactly 50% at the line",
+  "ridge": {
+    "alphas": [
+      1.0,
+      10.0,
+      100.0,
+      1000.0,
+      10000.0
+    ],
+    "prep": "train-only mean impute, z-scale, missing indicators"
+  },
+  "selection": "per idea: (alpha, shrink) minimising validation MAE; per market: the point idea (ENS / RIDGE / GBM / LINE) with the lowest validation MAE (ties to the simpler, in that order); thresholds and choices on validation only",
+  "shrink_grid": [
+    0.0,
+    0.25,
+    0.5,
+    0.75,
+    1.0
+  ]
+}
