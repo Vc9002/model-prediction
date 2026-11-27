@@ -1,0 +1,20 @@
+{
+  "amends": {
+    "a1_sha256": "162eb8ca0d810689ddf7d6e034e4bab8810ff54b301cde95c532b12f4175b51d",
+    "addendum_sha256": "3df67b188bb87e02d6557e76a1087e3e430811897329ff325590ecfbfa024044"
+  },
+  "change": {
+    "B0_v6_brier": "descriptive: Brier(V6_A) - Brier(V6_B0) and Brier(V6_B0) - Brier(V6_B) on the F1 rows, week-clustered (splits the extra prior seasons from the in-season refit)",
+    "D4_D5_contract": "grade each first-sighting row on the contract its recovered ask actually pays (snapshot side: spread long = team covers line, short = the other team covers -line; moneyline long = team wins; total = the Over / Under side at line), with home / away from the snapshot title 'Away vs. Home' checked against the ESPN canonical names (forward_core.name_match: qualifiers state / tech / A&M / compass / central / atlantic must agree, then a distinctive token, prefix or initialism). Rows whose snapshot event is not the ledger event (identity mismatch or unresolved) are excluded and counted; rows whose contract differs from the ledger selection / line (orientation disagree) are graded on the snapshot contract and counted. D5 keys opportunities on that contract",
+    "D4_ci": "the 95% CI is shown only with at least 5 Eastern-date clusters",
+    "robustness": "the family result is written to forward_result.partial.json before any descriptive block; a failing descriptive block records its error instead of aborting the read"
+  },
+  "everything_else": "unchanged",
+  "id": "ncaaf-forward-addendum-rule-1-amendment-A2",
+  "outcome_free_precheck": {
+    "file": "outputs/ncaaf/forward_261127/precheck.json",
+    "sha256": "9680c936de2a72b004d1e48a875ac87c87f9c0c49a33f745bdb2dc3aa2255bf6",
+    "summary": "no null outcome field in the 765 cohort rows (presence only); quote identity on 1,113 first sightings: 1,056 match and agree, 4 match with the contract on the other team (v2 2026-10-21; v5 / v6.2 / v7 on the 2026-11-22 Arizona at Kansas State spread), 25 wrong-event quotes (v3, 2026-10-24 slate), 28 without a snapshot record; v7.1-vs-close alignment 2026 corr 0.941, mean |mu - close| 4.78 points vs phase-1 holdout 0.955 and 3.38"
+  },
+  "pinned_before_any_2026_outcome_join": true
+}

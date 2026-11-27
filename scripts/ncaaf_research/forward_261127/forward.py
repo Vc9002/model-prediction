@@ -46,6 +46,9 @@ RULE_PATH = HERE / "rule_forward_261127.json"
 RULE_SHA_PATH = HERE / "rule_forward_261127.sha256"
 A1_PATH = HERE / "rule_forward_261127_A1.json"
 A1_SHA_PATH = HERE / "rule_forward_261127_A1.sha256"
+A2_PATH = HERE / "rule_forward_261127_A2.json"
+A2_SHA_PATH = HERE / "rule_forward_261127_A2.sha256"
+PRECHECK = OUT / "precheck.json"
 V5_2026_CACHE = DATA / "v5_2026.jsonl"
 PHASE1_RULES = {
     "baseline": HERE.parent / "baseline_261127" / "rule_baseline_261127.json",
@@ -441,13 +444,66 @@ def build_a1() -> dict[str, Any]:
     }
 
 
-def cmd_amend(_: argparse.Namespace) -> int:
-    a1 = build_a1()
-    nc.write_json(A1_PATH, a1)
-    sha = nc.canonical_sha256(a1)
-    A1_SHA_PATH.write_text(f"{sha}  {A1_PATH.name}\n", encoding="utf-8", newline="\n")
+def cmd_amend(args: argparse.Namespace) -> int:
+    which = getattr(args, "which", "A1")
+    obj, path, spath = (
+        (build_a1(), A1_PATH, A1_SHA_PATH) if which == "A1" else (build_a2(), A2_PATH, A2_SHA_PATH)
+    )
+    nc.write_json(path, obj)
+    sha = nc.canonical_sha256(obj)
+    spath.write_text(f"{sha}  {path.name}\n", encoding="utf-8", newline="\n")
     print(sha)
     return 0
+
+
+def build_a2() -> dict[str, Any]:
+    ok, sha = rule_sha()
+    ok_a1, sha_a1 = a1_sha()
+    if not (ok and ok_a1):
+        raise SystemExit("addendum or A1 sha mismatch")
+    return {
+        "id": "ncaaf-forward-addendum-rule-1-amendment-A2",
+        "amends": {"addendum_sha256": sha, "a1_sha256": sha_a1},
+        "pinned_before_any_2026_outcome_join": True,
+        "change": {
+            "D4_D5_contract": "grade each first-sighting row on the contract its recovered ask actually pays "
+            "(snapshot side: spread long = team covers line, short = the other team covers -line; moneyline long = "
+            "team wins; total = the Over / Under side at line), with home / away from the snapshot title 'Away vs. "
+            "Home' checked against the ESPN canonical names (forward_core.name_match: qualifiers state / tech / "
+            "A&M / compass / central / atlantic must agree, then a distinctive token, prefix or initialism). Rows "
+            "whose snapshot event is not the ledger event (identity mismatch or unresolved) are excluded and "
+            "counted; rows whose contract differs from the ledger selection / line (orientation disagree) are "
+            "graded on the snapshot contract and counted. D5 keys opportunities on that contract",
+            "D4_ci": "the 95% CI is shown only with at least 5 Eastern-date clusters",
+            "B0_v6_brier": "descriptive: Brier(V6_A) - Brier(V6_B0) and Brier(V6_B0) - Brier(V6_B) on the F1 rows, "
+            "week-clustered (splits the extra prior seasons from the in-season refit)",
+            "robustness": "the family result is written to forward_result.partial.json before any descriptive "
+            "block; a failing descriptive block records its error instead of aborting the read",
+        },
+        "outcome_free_precheck": {
+            "file": PRECHECK.relative_to(REPO).as_posix(),
+            "sha256": nc.file_sha256(PRECHECK),
+            "summary": "no null outcome field in the 765 cohort rows (presence only); quote identity on 1,113 "
+            "first sightings: 1,056 match and agree, 4 match with the contract on the other team (v2 2026-10-21; "
+            "v5 / v6.2 / v7 on the 2026-11-22 Arizona at Kansas State spread), 25 wrong-event quotes (v3, "
+            "2026-10-24 slate), 28 without a snapshot record; v7.1-vs-close alignment 2026 corr 0.941, mean "
+            "|mu - close| 4.78 points vs phase-1 holdout 0.955 and 3.38",
+        },
+        "everything_else": "unchanged",
+    }
+
+
+def a2_sha() -> tuple[bool, str]:
+    a2 = json.loads(A2_PATH.read_text(encoding="utf-8"))
+    sha = nc.canonical_sha256(a2)
+    stamp = A2_SHA_PATH.read_text(encoding="utf-8").split()[0] if A2_SHA_PATH.exists() else ""
+    ok = (
+        sha == stamp
+        and a2["amends"]["addendum_sha256"] == rule_sha()[1]
+        and a2["amends"]["a1_sha256"] == a1_sha()[1]
+        and nc.file_sha256(PRECHECK) == a2["outcome_free_precheck"]["sha256"]
+    )
+    return ok, sha
 
 
 def a1_sha() -> tuple[bool, str]:
@@ -479,6 +535,10 @@ def cmd_verify_pin(_: argparse.Namespace) -> int:
         ok_a1, sha_a1 = a1_sha()
         print(("OK A1 " if ok_a1 else "MISMATCH A1 ") + sha_a1)
         ok = ok and ok_a1
+    if A2_PATH.exists():
+        ok_a2, sha_a2 = a2_sha()
+        print(("OK A2 " if ok_a2 else "MISMATCH A2 ") + sha_a2)
+        ok = ok and ok_a2
     return 0 if ok else 2
 
 
@@ -509,7 +569,17 @@ def pin_guard() -> str:
         A1_PATH.relative_to(REPO).as_posix(),
         A1_SHA_PATH.relative_to(REPO).as_posix(),
     )
-    ok = ok and ok_a1 and bool(a1_commit)
+    ok_a2, _ = a2_sha()
+    a2_commit = _git("log", "-1", "--format=%H", "--", A2_PATH.relative_to(REPO).as_posix())
+    dirty += _git(
+        "status",
+        "--porcelain",
+        "--",
+        A2_PATH.relative_to(REPO).as_posix(),
+        A2_SHA_PATH.relative_to(REPO).as_posix(),
+        PRECHECK.relative_to(REPO).as_posix(),
+    )
+    ok = ok and ok_a1 and bool(a1_commit) and ok_a2 and bool(a2_commit)
     if not (ok and commit and cov_commit and not dirty and fz_ok):
         print(
             json.dumps(
@@ -1093,11 +1163,18 @@ def ledger_block(prep: Prep, scores: Mapping[str, Mapping[str, Any]]) -> dict[st
         if not fam.endswith(":full"):
             skipped[f"family_{fam or 'unknown'}"] += 1
             continue
+        if r.get("identity") != "match" or r.get("contract") is None:
+            skipped[f"identity_{r.get('identity', 'unknown')}"] += 1  # A2: wrong-event or unresolved quote
+            continue
         sc = scores.get(str(r["event_id"]))
         if sc is None:
             skipped["no_final_score"] += 1
             continue
-        w = fc.grade(r, sc)
+        if r.get("orientation") == "disagree":
+            skipped["graded_on_snapshot_contract_orientation_disagree"] += 1
+        w = fc.grade_contract(
+            r["contract"], str(r["market_type"]).lower(), sc
+        )  # A2: the contract the ask pays
         if w is None:
             skipped["push_or_unparsed"] += 1
             continue
@@ -1146,17 +1223,19 @@ def arm_roi_block(
             continue
         if not str(r.get("family", "")).endswith(":full"):
             continue
-        key = (eid, mt, str(r["selection"]).lower())
+        if r.get("identity") != "match" or r.get("contract") is None:
+            continue
+        key = (eid, mt, str(r["contract"][0]))
         if key not in best or str(r["created_at_utc"]) < str(best[key]["created_at_utc"]):
             best[key] = r
     recs: list[dict[str, Any]] = []
     for (eid, mt, sel), r in sorted(best.items()):
         i = idx[eid]
         row = prep.called[i]
-        w = fc.grade(r, outcomes[eid])
+        w = fc.grade_contract(r["contract"], mt, outcomes[eid])
         if w is None:
             continue
-        line, ask = float(r["line"]), float(r["ask"])
+        line, ask = float(r["contract"][1]), float(r["ask"])
         hurdle = ask + float(fc.taker_fee(ask))
         rec: dict[str, Any] = {
             "event_id": eid,
@@ -1214,12 +1293,21 @@ def arm_roi_block(
     return out
 
 
+def _safe(result: dict[str, Any], key: str, fn: Any, *args: Any) -> None:
+    """A descriptive block that fails records its error instead of burning the logged read."""
+    try:
+        result[key] = fn(*args)
+    except Exception as exc:  # noqa: BLE001 - descriptive only; the family is already on disk
+        result[key] = {"error": f"{type(exc).__name__}: {exc}"}
+
+
 def pipeline(
     prep: Prep,
     outcomes: Mapping[str, Mapping[str, float]],
     scores: Mapping[str, Mapping[str, Any]],
     *,
     synthetic: bool,
+    out_dir: Path | None = None,
 ) -> dict[str, Any]:
     t0 = time.time()
     rows = prep.called
@@ -1294,29 +1382,51 @@ def pipeline(
         "holm_m4_sensitivity": dict(zip(["F1", "F2", "margin_mae_AB", "total_mae_AB"], adj4, strict=True)),
     }
     result["F1_mean_abs_shift_pts"] = 100 * float(np.mean(np.abs(pa - pa_cal)))
+    # A2 descriptive: B0 (pre-season refit on <= 2025, held all season) splits extra seasons from in-season refit
+    pb0_cal = arms["B0"]["pcal"][ok]
+    result["B0_v6_brier_descriptive"] = {
+        "A_minus_B0": fc.summarise(
+            brier(pa_cal, y[ok]) - brier(pb0_cal, y[ok]), weeks[ok], two_sided=True, alpha=0.05
+        ),
+        "B0_minus_B": fc.summarise(
+            brier(pb0_cal, y[ok]) - brier(pb_cal, y[ok]), weeks[ok], two_sided=True, alpha=0.05
+        ),
+    }
+    if out_dir is not None:  # the family is on disk before any descriptive block runs
+        nc.write_json(out_dir / "forward_result.partial.json", result)
     v5mu = np.array([(prep.v5.get(r["event_id"]) or {}).get("v5_mu", np.nan) for r in rows], dtype=float)
     v5tot = np.array([(prep.v5.get(r["event_id"]) or {}).get("v5_tot", np.nan) for r in rows], dtype=float)
-    result["D1_mae"] = {
-        "margin": mae_block(
-            ym,
-            {"A": arms["A"]["mu"], "B": arms["B"]["mu"], "B0": arms["B0"]["mu"], "v52": v5mu, "close": -hsl},
-            dates,
-        ),
-        "total": mae_block(
-            yt,
-            {
-                "A": arms["A"]["tot"],
-                "B": arms["B"]["tot"],
-                "B0": arms["B0"]["tot"],
-                "v52": v5tot,
-                "close": tcl,
-            },
-            dates,
-        ),
-        "margin_all_called_A_B": mae_block(ym, {"A": arms["A"]["mu"], "B": arms["B"]["mu"]}, dates),
-        "A_vs_B_week_cluster": mae_ab,
-        "label": "PROVISIONAL: the v7.1 holdout read of 2026-11-22 already scored these 2026 v7.1 margins",
-    }
+    _safe(
+        result,
+        "D1_mae",
+        lambda: {
+            "margin": mae_block(
+                ym,
+                {
+                    "A": arms["A"]["mu"],
+                    "B": arms["B"]["mu"],
+                    "B0": arms["B0"]["mu"],
+                    "v52": v5mu,
+                    "close": -hsl,
+                },
+                dates,
+            ),
+            "total": mae_block(
+                yt,
+                {
+                    "A": arms["A"]["tot"],
+                    "B": arms["B"]["tot"],
+                    "B0": arms["B0"]["tot"],
+                    "v52": v5tot,
+                    "close": tcl,
+                },
+                dates,
+            ),
+            "margin_all_called_A_B": mae_block(ym, {"A": arms["A"]["mu"], "B": arms["B"]["mu"]}, dates),
+            "A_vs_B_week_cluster": mae_ab,
+            "label": "PROVISIONAL: the v7.1 holdout read of 2026-11-22 already scored these 2026 v7.1 margins",
+        },
+    )
     mu_walk = np.full(len(prep.walk), np.nan)
     pos = {r["event_id"]: i for i, r in enumerate(rows)}
     for j, r in enumerate(prep.walk):
@@ -1325,10 +1435,29 @@ def pipeline(
     ym_w = np.array([outcomes[r["event_id"]]["margin"] for r in prep.walk], dtype=float)
     yt_w = np.array([outcomes[r["event_id"]]["total"] for r in prep.walk], dtype=float)
     dates_w = np.array([nc.eastern_date(r["start_utc"]) for r in prep.walk])
-    result["D2_structural"] = structural_block(prep, ym_w, yt_w, mu_walk, dates_w)
+    _safe(result, "D2_structural", structural_block, prep, ym_w, yt_w, mu_walk, dates_w)
     result["D3_maker_taker"] = prep.maker_taker
-    result["D4_served_baseline"] = ledger_block(prep, scores)
-    result["D5_arm_roi"] = arm_roi_block(prep, arms, fits, outcomes)
+    _safe(result, "D4_served_baseline", ledger_block, prep, scores)
+    _safe(result, "D5_arm_roi", arm_roi_block, prep, arms, fits, outcomes)
+    result["quote_identity_counts"] = prep.ask_counts
+    if out_dir is not None:
+        np.savez_compressed(
+            DATA / ("scored_rows_synthetic.npz" if synthetic else "scored_rows.npz"),
+            event_id=np.array([r["event_id"] for r in rows]),
+            ym=ym,
+            yt=yt,
+            hsl=hsl,
+            tcl=tcl,
+            ok=ok,
+            pa=arms["A"]["pc"],
+            pa_cal=arms["A"]["pcal"],
+            pb=arms["B"]["pc"],
+            pb_cal=arms["B"]["pcal"],
+            mu_a=arms["A"]["mu"],
+            mu_b=arms["B"]["mu"],
+            tot_a=arms["A"]["tot"],
+            tot_b=arms["B"]["tot"],
+        )
     over = [e for e in outcomes if e in scores]
     result["outcome_cross_check"] = {
         "overlap": len(over),
@@ -1386,7 +1515,13 @@ def cmd_dryrun(args: argparse.Namespace) -> int:
     prep = Prep()
     outcomes = synthetic_outcomes(prep, args.seed)
     scores = {e: {**v, "start_utc": prep.meta[e]["start_utc"]} for e, v in outcomes.items()}
-    res = pipeline(prep, outcomes, scores, synthetic=True)
+    rng = np.random.default_rng(args.seed + 1000)
+    for r in prep.ledger:  # every ledger event gets a fake final, so D4 exercises every model and tier
+        e = str(r["event_id"])
+        if e not in scores and r.get("event_start_utc"):
+            m, t = float(round(rng.normal(3, 15))), float(max(3, round(rng.normal(52, 14))))
+            scores[e] = {"margin": m, "total": t, "start_utc": r["event_start_utc"]}
+    res = pipeline(prep, outcomes, scores, synthetic=True, out_dir=out)
     res["rule_sha256"] = rule_sha()[1]
     res["forward_audit"] = forward_audit(prep, {"synthetic": True}, {"synthetic": True})
     write_outputs(out, res)
@@ -1426,9 +1561,10 @@ def cmd_run(args: argparse.Namespace) -> int:
         f.write(json.dumps(entry, sort_keys=True) + "\n")
     outcomes, o_audit = fc.forward_outcomes([r["event_id"] for r in prep.walk], opt_in=args.opt_in)
     scores, s_audit = fc.forward_scores(opt_in=args.opt_in)
-    res = pipeline(prep, outcomes, scores, synthetic=False)
+    res = pipeline(prep, outcomes, scores, synthetic=False, out_dir=OUT)
     res["rule_sha256"] = sha
     res["a1_sha256"] = a1_sha()[1]
+    res["a2_sha256"] = a2_sha()[1]
     res["read"] = entry
     res["forward_audit"] = forward_audit(prep, o_audit, s_audit)
     write_outputs(OUT, res)
@@ -1539,7 +1675,7 @@ def render_card(r: Mapping[str, Any]) -> str:
         L.append(
             f"| {x['tier']} | {x['model']} | {x['market']} | {x['n_bets']} | {x['n_dates']} | {_p(x['hit_pct'])} | "
             f"{_p(x['mean_ask_cents'])} | {_p(x['mean_all_in_cents'])} | {_p(x['roi_pct'])} | "
-            f"{_ci(x['ci95_pct'], 2)} |"
+            f"{_ci(x['ci95_pct'], 2) if x['n_dates'] >= 5 else 'n/a (< 5 dates)'} |"
         )
     L += [
         "",
@@ -1557,6 +1693,19 @@ def render_card(r: Mapping[str, Any]) -> str:
             f"{_p(blk['A']['roi_pct'])}%; B {blk['B']['n_bets']} bets ROI {_p(blk['B']['roi_pct'])}%; paired "
             f"B - A per opportunity {_p(pr.get('estimate'), 4)} {_ci(pr.get('ci95'))}"
         )
+    b0 = r.get("B0_v6_brier_descriptive") or {}
+    if b0:
+        L += [
+            "## B0 (pre-season refit on <= 2025, held fixed): V6 cover Brier, week-clustered (descriptive)",
+            "",
+        ]
+        for k, v in b0.items():
+            L.append(f"- {k}: {v['estimate']:.5f} {_ci(v['ci95'], 5)} (n {v['n']}, {v['n_clusters']} weeks)")
+        L.append("")
+    qc = r.get("quote_identity_counts") or {}
+    L.append(
+        "Quote identity (first sightings): " + ", ".join(f"{k} {v}" for k, v in sorted(qc.items())) + "."
+    )
     cc = r["outcome_cross_check"]
     L += [
         "",
@@ -1569,6 +1718,68 @@ def render_card(r: Mapping[str, Any]) -> str:
     return "\n".join(L) + "\n"
 
 
+# ================================================================================================ precheck
+def cmd_precheck(_: argparse.Namespace) -> int:
+    """Outcome-free pre-read checks (A2): outcome-field presence (never values) in the 2026 cohort rows, ledger
+    event ids vs the local finals file (ids and kickoffs only), and v7.1-vs-close alignment against the phase-1
+    holdout (predictions and lines only)."""
+    import pandas as pd
+
+    null_rows = 0
+    n_rows = 0
+    for r in fc._jsonl(fc.V5_REPLAY):
+        if r.get("season") == fc.FORWARD_SEASON and fc.in_cohort(r.get("start_utc")):
+            n_rows += 1
+            null_rows += int(r.get("margin") is None or r.get("total") is None)  # presence only
+    ids_final = set()
+    for g in fc._jsonl(fc.SCORES):
+        k = nc.parse_kickoff(g.get("event_start_utc") or g.get("game_start_utc"))
+        if k is not None and k >= fc._kick(fc.COHORT_KICKOFF_FROM):
+            ids_final.add(str(g.get("event_id")))  # ids only; no status, score or result field is read
+    prep = Prep()
+    led_ids = {str(r["event_id"]) for r in prep.ledger}
+    post = {str(r["event_id"]) for r in prep.ledger if str(r.get("event_start_utc") or "") >= "2026-11-21"}
+    hsl = np.array([(prep.closes.get(r["event_id"]) or {}).get("hsl") for r in prep.called], dtype=float)
+    m = np.isfinite(hsl)
+    mu = prep.pa["mu"][m]
+    close = -hsl[m]
+    base = pd.read_parquet(_b().PARQUET)
+    bounds = json.loads(PHASE1_RULES["baseline"].read_text(encoding="utf-8"))["split"]
+    base["window"] = [nc.window_of(d, bounds) for d in base["eastern_date"]]
+    h = base[(base["window"] == "holdout") & base["v71_mu"].notna() & base["close_home_margin"].notna()]
+    out = {
+        "id": "ncaaf-forward-precheck-261127",
+        "as_of_utc": now_iso(),
+        "outcome_free": True,
+        "v5_2026_cohort_rows": n_rows,
+        "v5_2026_rows_with_null_margin_or_total": null_rows,
+        "ledger_event_ids": len(led_ids),
+        "ledger_event_ids_in_games_jsonl": len(led_ids & ids_final),
+        "ledger_event_ids_from_2026_11_21": len(post),
+        "ledger_event_ids_from_2026_11_21_in_games_jsonl": len(post & ids_final),
+        "close_alignment": {
+            "2026": {
+                "n": int(m.sum()),
+                "corr_v71_mu_close": float(np.corrcoef(mu, close)[0, 1]),
+                "mean_abs_v71_minus_close": float(np.mean(np.abs(mu - close))),
+                "share_abs_ge_3": float(np.mean(np.abs(mu - close) >= 3)),
+                "sd_close": float(np.std(close)),
+            },
+            "phase1_holdout": {
+                "n": len(h),
+                "corr_v71_mu_close": float(np.corrcoef(h["v71_mu"], h["close_home_margin"])[0, 1]),
+                "mean_abs_v71_minus_close": float(np.mean(np.abs(h["v71_mu"] - h["close_home_margin"]))),
+                "share_abs_ge_3": float(np.mean(np.abs(h["v71_mu"] - h["close_home_margin"]) >= 3)),
+                "sd_close": float(np.std(h["close_home_margin"])),
+            },
+        },
+        "quote_identity_counts": prep.ask_counts,
+    }
+    nc.write_json(PRECHECK, out)
+    print(json.dumps(out, indent=1))
+    return 0
+
+
 # ================================================================================================ main
 def main(argv: Sequence[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
@@ -1576,7 +1787,10 @@ def main(argv: Sequence[str] | None = None) -> int:
     sub.add_parser("freeze").set_defaults(fn=cmd_freeze)
     sub.add_parser("rule").set_defaults(fn=cmd_rule)
     sub.add_parser("verify-pin").set_defaults(fn=cmd_verify_pin)
-    sub.add_parser("amend").set_defaults(fn=cmd_amend)
+    am = sub.add_parser("amend")
+    am.add_argument("--which", choices=("A1", "A2"), default="A1")
+    am.set_defaults(fn=cmd_amend)
+    sub.add_parser("precheck").set_defaults(fn=cmd_precheck)
     sub.add_parser("coverage").set_defaults(fn=cmd_coverage)
     d = sub.add_parser("dryrun")
     d.add_argument("--out", required=True)

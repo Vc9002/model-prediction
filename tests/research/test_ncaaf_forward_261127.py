@@ -296,3 +296,65 @@ def test_first_sightings_filter_string_flags_and_keep_earliest(tmp_path):
 
 def test_no_american_odds_in_coverage_report():
     nc.assert_no_american_odds(fw.COVERAGE_MD.read_text(encoding="utf-8"))
+
+
+# ------------------------------------------------------------------------------------------------ A2 quote identity
+def test_amendment_a2_pin():
+    ok, _ = fw.a2_sha()
+    assert ok
+
+
+@pytest.mark.parametrize(
+    ("pm", "espn", "expected"),
+    [
+        ("NM State", "New Mexico State Aggies", True),
+        ("Oklahoma", "Oklahoma State Cowboys", False),
+        ("South Florida", "Florida Atlantic Owls", False),
+        ("K-State", "Kansas State Wildcats", True),
+        ("UMass", "Massachusetts Minutemen", True),
+        ("LA Tech", "Louisiana Tech Bulldogs", True),
+        ("Texas", "Texas A&M Aggies", False),
+        ("New Haven", "New Mexico Lobos", False),
+        ("Ohio", "Miami (OH) RedHawks", False),
+    ],
+)
+def test_name_match(pm, espn, expected):
+    assert fc.name_match(pm, espn) is expected
+
+
+def _snap(team: str, line: float) -> dict:
+    return {
+        "event_title": "NM State vs. Sam Houston",
+        "event_start_utc": "2026-10-22T00:00:00Z",
+        "team": team,
+        "line": line,
+        "long": {"ask": 0.46, "description": "-3.50"},
+        "short": {"ask": 0.545, "description": "+3.50"},
+    }
+
+
+def test_snapshot_contract_short_side_is_the_other_team():
+    row = {
+        "market_type": "spread",
+        "selection": "away",
+        "line": 3.5,
+        "home_name": "Sam Houston Bearkats",
+        "away_name": "New Mexico State Aggies",
+    }
+    info = fc.snapshot_contract(row, _snap("NM State", -3.5), "short")
+    assert info["identity"] == "match"
+    assert info["contract"] == ("home", 3.5)  # Sam Houston +3.5, not the ledger's NM State +3.5
+    assert fc.orientation(row, info["contract"]) == "disagree"
+    assert fc.grade_contract(info["contract"], "spread", {"margin": -2.0, "total": 40.0}) is True
+
+
+def test_snapshot_contract_wrong_event_is_a_mismatch():
+    row = {
+        "market_type": "spread",
+        "selection": "home",
+        "line": -2.5,
+        "home_name": "Oklahoma State Cowboys",
+        "away_name": "Colorado Buffaloes",
+    }
+    snap = dict(_snap("Oklahoma", -2.5), event_title="Oklahoma vs. Mississippi State")
+    assert fc.snapshot_contract(row, snap, "long")["identity"] == "mismatch"

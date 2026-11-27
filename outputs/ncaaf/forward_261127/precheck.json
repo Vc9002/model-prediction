@@ -1,0 +1,37 @@
+{
+  "as_of_utc": "2026-11-27T20:06:45Z",
+  "close_alignment": {
+    "2026": {
+      "corr_v71_mu_close": 0.9414917930323669,
+      "mean_abs_v71_minus_close": 4.776670705451685,
+      "n": 747,
+      "sd_close": 16.77671914684134,
+      "share_abs_ge_3": 0.5742971887550201
+    },
+    "phase1_holdout": {
+      "corr_v71_mu_close": 0.9553362358338556,
+      "mean_abs_v71_minus_close": 3.3751227601514353,
+      "n": 1642,
+      "sd_close": 14.675420023229623,
+      "share_abs_ge_3": 0.4518879415347138
+    }
+  },
+  "id": "ncaaf-forward-precheck-261127",
+  "ledger_event_ids": 187,
+  "ledger_event_ids_from_2026_11_21": 78,
+  "ledger_event_ids_from_2026_11_21_in_games_jsonl": 65,
+  "ledger_event_ids_in_games_jsonl": 174,
+  "outcome_free": true,
+  "quote_identity_counts": {
+    "ask_recovered": 1085,
+    "match:agree": 1056,
+    "match:disagree": 4,
+    "mismatch:n/a": 25,
+    "no_record_id": 0,
+    "no_snapshot:n/a": 28,
+    "record_found": 1085,
+    "rows": 1113
+  },
+  "v5_2026_cohort_rows": 765,
+  "v5_2026_rows_with_null_margin_or_total": 0
+}

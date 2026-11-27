@@ -549,7 +549,9 @@ LEDGER_SELECT = (
     "json_extract(decision_payload_json, '$.market_quote_timestamp_valid'), "
     "json_extract(decision_payload_json, '$.market_quote_reconstructed'), "
     "json_extract(decision_payload_json, '$.market_snapshot_record_id'), "
-    "json_extract(decision_payload_json, '$.market_snapshot_archive_path')"
+    "json_extract(decision_payload_json, '$.market_snapshot_archive_path'), "
+    "json_extract(decision_payload_json, '$.canonical_home_team_name'), "
+    "json_extract(decision_payload_json, '$.canonical_away_team_name')"
 )
 LEDGER_NAMES = (
     "pick_id",
@@ -568,6 +570,8 @@ LEDGER_NAMES = (
     "reconstructed",
     "record_id",
     "archive_path",
+    "home_name",
+    "away_name",
 )
 
 
@@ -613,6 +617,137 @@ def snapshot_digest(row: Mapping[str, Any]) -> str:
     ).hexdigest()
 
 
+_QUALIFIERS = frozenset(
+    {
+        "state",
+        "tech",
+        "international",
+        "am",
+        "south",
+        "north",
+        "east",
+        "west",
+        "southern",
+        "northern",
+        "eastern",
+        "western",
+        "central",
+        "atlantic",
+    }
+)
+
+
+_GENERIC = frozenset({"new", "san", "old", "the", "of", "university", "college"})
+
+
+def _toks(name: str) -> list[str]:
+    import unicodedata
+
+    text = str(name or "").replace("&", "")
+    folded = "".join(
+        "" if unicodedata.combining(c) else (c.lower() if c.isalnum() else " ")
+        for c in unicodedata.normalize("NFKD", text)
+    )
+    alias = {"st": "state", "la": "louisiana"}
+    return [alias.get(t, t) for t in folded.split()]
+
+
+def name_match(pm: str, espn: str) -> bool:
+    """Polymarket short team name vs ESPN canonical name. The qualifier tokens (state, tech, A&M, compass words,
+    central, atlantic) must agree ('Oklahoma' is not 'Oklahoma State', 'South Florida' is not 'Florida
+    Atlantic'); then a shared distinctive token, a prefix ('LA' / 'Louisiana', 'App' / 'Appalachian', 'K' /
+    'Kansas' when a qualifier also matched), the ESPN initials ('NM' / New Mexico) or 'U'+prefix ('UMass')."""
+    la, lb = _toks(pm), _toks(espn)
+    a, b = set(la), set(lb)
+    qa, qb = a & _QUALIFIERS, b & _QUALIFIERS
+    if not a or not b or qa != qb:
+        return False
+    core_a = [t for t in la if t not in _QUALIFIERS]
+    core_b = [t for t in lb if t not in _QUALIFIERS]
+    if not core_a:
+        return False
+    initials = "".join(t[0] for t in core_b)
+    core_a = [t for t in core_a if t not in _GENERIC] or core_a
+    core_b = [t for t in core_b if t not in _GENERIC]
+    if {t for t in core_a if len(t) >= 3} & set(core_b):
+        return True
+    for t in core_a:
+        if len(t) >= 2 and initials.startswith(t):
+            return True
+        if any((len(t) >= 2 or qa) and x.startswith(t) for x in core_b):
+            return True
+        if core_b and len(core_b[0]) >= 2 and t.startswith(core_b[0]):  # 'ULM' / 'UL Monroe'
+            return True
+        if t.startswith("u") and len(t) >= 4 and any(x.startswith(t[1:]) for x in core_b):
+            return True
+    return False
+
+
+def snapshot_contract(r: Mapping[str, Any], snap: Mapping[str, Any], side: str) -> dict[str, Any]:
+    """The contract a snapshot side pays on, in ledger terms (selection, line), and the event identity check.
+
+    Spread: long pays when ``team`` covers ``line``; short when the other team covers ``-line``. Moneyline: long
+    pays when ``team`` wins. Total: the side whose description starts with Over / Under at ``line``."""
+    title = str(snap.get("event_title") or "")
+    parts = title.split(" vs. ")
+    out: dict[str, Any] = {"snap_title": title, "snap_start": snap.get("event_start_utc")}
+    home, away = str(r.get("home_name") or ""), str(r.get("away_name") or "")
+    if len(parts) != 2:
+        out["identity"] = "unresolved"
+        return out
+    x, y = parts
+    straight = name_match(x, away) and name_match(y, home)
+    swapped = name_match(x, home) and name_match(y, away)
+    out["identity"] = (
+        "match"
+        if (straight or swapped) and not (straight and swapped)
+        else ("unresolved" if straight and swapped else "mismatch")
+    )
+    mt = str(r["market_type"]).lower()
+    if out["identity"] != "match":
+        return out
+    team = str(snap.get("team") or "")
+    t_side = None
+    if name_match(team, away) and not name_match(team, home):
+        t_side = "away"
+    elif name_match(team, home) and not name_match(team, away):
+        t_side = "home"
+    other = {"home": "away", "away": "home"}
+    if mt == "total":
+        desc = str((snap.get(side) or {}).get("description") or "").lower()
+        sel = "over" if desc.startswith("o") else "under" if desc.startswith("u") else None
+        line = snap.get("line")
+        out["contract"] = None if sel is None or line is None else (sel, float(line))
+        return out
+    if t_side is None:
+        out["identity"] = "unresolved"
+        return out
+    sel = t_side if side == "long" else other[t_side]
+    if mt == "moneyline":
+        out["contract"] = (sel, None)
+        return out
+    line = snap.get("line")
+    if line is None:
+        out["identity"] = "unresolved"
+        return out
+    out["contract"] = (sel, float(line) if side == "long" else -float(line))
+    return out
+
+
+def orientation(r: Mapping[str, Any], contract: tuple[str, float | None] | None) -> str:
+    if contract is None:
+        return "unresolved"
+    sel = str(r["selection"]).lower()
+    if contract[0] != sel:
+        return "disagree"
+    if contract[1] is None:
+        return "agree"
+    try:
+        return "agree" if abs(float(r["line"]) - contract[1]) < 1e-6 else "disagree"
+    except (TypeError, ValueError):
+        return "unresolved"
+
+
 def recover_asks(rows: Sequence[dict[str, Any]], runtime_root: Path) -> dict[str, Any]:
     """Attach the executable ask and the market family to each first-sighting row from its snapshot record
     (matched by digest in the archive date's runtime snapshot file). The ask is the snapshot side whose ask is
@@ -646,16 +781,38 @@ def recover_asks(rows: Sequence[dict[str, Any]], runtime_root: Path) -> dict[str
                 str(snap.get("market_slug") or ""), str(snap.get("market_type") or "")
             )[0]
             mp = float(r["market_probability"]) if r.get("market_probability") is not None else math.nan
-            cands = [
+            [
                 float((snap.get(s) or {}).get("ask"))
                 for s in ("long", "short")
                 if (snap.get(s) or {}).get("ask") is not None
             ]
-            near = [a for a in cands if abs(a - mp) <= 0.006]
-            if near:
-                r["ask"] = min(near, key=lambda a: abs(a - mp))
-                counts["ask_recovered"] += 1
+            sides = [
+                sd
+                for sd in ("long", "short")
+                if (snap.get(sd) or {}).get("ask") is not None and abs(float(snap[sd]["ask"]) - mp) <= 0.006
+            ]
+            if not sides:
+                continue
+            # both sides within 0.6 cents (a 50/50 book): take the side whose contract is the ledger's selection
+            info = {sd: snapshot_contract(r, snap, sd) for sd in sides}
+            agree = [sd for sd in sides if orientation(r, info[sd].get("contract")) == "agree"]
+            side = agree[0] if agree else min(sides, key=lambda sd: abs(float(snap[sd]["ask"]) - mp))
+            r.update(info[side])
+            r["snap_side"] = side
+            r["ask"] = float(snap[side]["ask"])
+            r["orientation"] = (
+                orientation(r, info[side].get("contract")) if r["identity"] == "match" else "n/a"
+            )
+            counts["ask_recovered"] += 1
+    for r in rows:
+        key = f"{r.get('identity', 'no_snapshot')}:{r.get('orientation', 'n/a')}"
+        counts[key] = counts.get(key, 0) + 1
     return counts
+
+
+def grade_contract(contract: tuple[str, float | None], market: str, score: Mapping[str, Any]) -> bool | None:
+    """Grade the contract the ask actually pays on (selection, line) with the ledger convention."""
+    return grade({"market_type": market, "selection": contract[0], "line": contract[1]}, score)
 
 
 def grade(row: Mapping[str, Any], score: Mapping[str, Any]) -> bool | None:
