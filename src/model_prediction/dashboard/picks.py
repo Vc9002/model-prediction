@@ -17,6 +17,7 @@ except ImportError:  # pragma: no cover
     load_workbook = None  # type: ignore[assignment]
 
 
+from model_prediction.clv_exclusions import is_pre_fix_ncaab_close
 from model_prediction.dashboard.common import (
     _CACHE_LOCK,
     _FLAT_PICKS_CACHE,
@@ -580,7 +581,7 @@ def performance(picks: list[dict]) -> dict:
     clv = [
         _number(row.get("probability_clv"), None)
         for row in settled
-        if row.get("probability_clv") not in (None, "")
+        if row.get("probability_clv") not in (None, "") and not is_pre_fix_ncaab_close(row)
     ]
     clv = [value for value in clv if value is not None]
     brier_values = [

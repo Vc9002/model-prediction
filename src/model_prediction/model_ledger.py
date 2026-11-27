@@ -38,6 +38,7 @@ from openpyxl.utils import get_column_letter
 
 from model_prediction.filelock import lock_exclusive, unlock
 
+from .clv_exclusions import is_pre_fix_ncaab_close
 from .domain import iso_utc, utc_now
 from .xlsx_ledger import _replace_with_retry, _sweep_orphaned_temp_files
 
@@ -961,7 +962,11 @@ def compute_model_evidence(ledger: ModelLedger) -> dict[str, Any]:
         [float(row["model_probability"]) for row in calibration_rows],
         [1 if row["result"] == "win" else 0 for row in calibration_rows],
     )
-    clv_values = [float(row["probability_clv"]) for row in settled if row["probability_clv"]]
+    clv_values = [
+        float(row["probability_clv"])
+        for row in settled
+        if row["probability_clv"] and not is_pre_fix_ncaab_close(row)
+    ]
     pnl_values = [float(row["pnl_units"]) for row in settled if row["pnl_units"]]
     missing_input_rows = [row for row in rows if row["missing_inputs"]]
     observed_dates = sorted(row["observed_at_utc"] for row in rows if row["observed_at_utc"])

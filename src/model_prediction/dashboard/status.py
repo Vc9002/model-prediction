@@ -359,6 +359,7 @@ def _auto_buyer_daily_loss_alert() -> dict[str, Any] | None:
 
 def _clv_summary(sport: str | None = None) -> dict:
     """Calculate rolling 30-day closing-line value (CLV) and beat rate across sports."""
+    from model_prediction.clv_exclusions import is_pre_fix_ncaab_close
     from model_prediction.dashboard.picks import read_flat_picks, read_picks
     from model_prediction.pricing import implied_probability
 
@@ -370,6 +371,8 @@ def _clv_summary(sport: str | None = None) -> dict:
 
     clv_records: list[dict[str, Any]] = []
     for p in picks:
+        if is_pre_fix_ncaab_close(p):
+            continue
         raw_clv = p.get("probability_clv")
         if raw_clv not in (None, ""):
             try:

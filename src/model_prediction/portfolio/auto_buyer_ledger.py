@@ -150,6 +150,12 @@ def _earliest_utc(*values: Any) -> str | None:
 # position cost in settle_auto_buyer_ledger. A post-only resting remainder is a maker fill and is
 # not charged here.
 TAKER_FEE_COEFFICIENT = 0.07
+# The buy cycle refreshes snapshots after its pass-start stamp (executed_at_utc) and before it posts,
+# so on 2026-11-25 12 of 24 live closes were observed 66-306 s before the fill (975491ee89d246ee:
+# pass 15:53:03, close 15:53:07, fill 15:54:13). A close inside this window after the send is the
+# cycle's own capture, not a close. Same window as auto_buyer_report.INDEPENDENT_CLOSE_SECONDS (a
+# test pins the two); defined here because the ledger must not import the report module.
+CLV_CLOSE_MIN_SECONDS_AFTER_SEND = 300.0
 # A position-cost difference above this per share is not one order's fee (the position aggregates
 # something else); the modeled fee stays.
 _MAX_PLAUSIBLE_FEE_PER_SHARE = 0.05
@@ -2128,6 +2134,23 @@ def manually_settle_auto_buyer_order(
     }
 
 
+def _clv_close_bound_utc(row: dict[str, Any]) -> str | None:
+    """The earliest time a close for ``row`` may be observed after; None when it has no send time.
+
+    Anchored like ``auto_buyer_report._buy_anchor``'s first source: the persisted send time, floored
+    at the observed time of the quote that priced the order. Never the pass start
+    (``executed_at_utc``), which precedes the cycle's own fresh captures. No send time means no
+    close, the rule the resolver already applies to a missing decision time.
+    """
+    try:
+        anchor = parse_utc(str(row.get("submitted_at_utc") or ""))
+    except (TypeError, ValueError, OverflowError):
+        return None
+    with suppress(TypeError, ValueError, OverflowError):
+        anchor = max(anchor, parse_utc(str(row.get("quote_observed_at_utc") or "")))
+    return iso_utc(anchor + timedelta(seconds=CLV_CLOSE_MIN_SECONDS_AFTER_SEND))
+
+
 def _resolve_closing_probability_for_auto_buyer(
     data_root: Path | str,
     sport: str,
@@ -2143,9 +2166,11 @@ def _resolve_closing_probability_for_auto_buyer(
     """Resolve pregame closing ask probability for an auto-buyer order.
 
     For ``CLOSE_AFTER_DECISION_SPORTS`` the close must be observed strictly after
-    ``decided_at_utc`` (the row's ``executed_at_utc``, the fill the entry price came from), the
-    same bound settlement applies, so the buy's own price never comes back as its close. Such a
-    row with no usable decision time, or no quote after it, gets no close, never an earlier one.
+    ``decided_at_utc``, which settlement passes as ``_clv_close_bound_utc`` (the order's send time
+    plus ``CLV_CLOSE_MIN_SECONDS_AFTER_SEND``), so the buy's own price never comes back as its
+    close. The row's ``executed_at_utc`` is the pass start, and the pass captures fresh snapshots
+    before it posts, so bounding by it let pre-fill quotes through. Such a row with no usable
+    decision time, or no quote after it, gets no close, never an earlier one.
     """
     if not slug or not event_start_utc:
         return None
@@ -2388,7 +2413,7 @@ def settle_auto_buyer_ledger(
                     selection=sel,
                     home_team=home,
                     away_team=away,
-                    decided_at_utc=r.get("executed_at_utc"),
+                    decided_at_utc=_clv_close_bound_utc(r),
                 )
                 if c_prob is not None:
                     r["closing_price"] = f"{c_prob:.6f}"
@@ -2604,7 +2629,7 @@ def settle_auto_buyer_ledger(
                     selection=sel,
                     home_team=home,
                     away_team=away,
-                    decided_at_utc=r.get("executed_at_utc"),
+                    decided_at_utc=_clv_close_bound_utc(r),
                 )
                 if c_prob is not None:
                     r["closing_price"] = f"{c_prob:.6f}"
@@ -3042,7 +3067,7 @@ def settle_auto_buyer_ledger(
                 selection=sel,
                 home_team=home,
                 away_team=away,
-                decided_at_utc=r.get("executed_at_utc"),
+                decided_at_utc=_clv_close_bound_utc(r),
             )
             if c_prob is not None:
                 r["closing_price"] = f"{c_prob:.6f}"

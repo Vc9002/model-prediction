@@ -46,6 +46,7 @@ from model_prediction.filelock import lock_exclusive, unlock
 
 from .audit import AuditLog
 from .calibration import calibration_metrics
+from .clv_exclusions import is_pre_fix_ncaab_close
 from .domain import (
     EASTERN,
     LOSS_CLASSIFICATIONS,
@@ -2056,8 +2057,16 @@ class PickLedger:
         settled_qualified = [row for row in qualified if row["status"] == PickStatus.SETTLED.value]
         wagered = sum(float(row["units"] or 0) for row in settled_qualified)
         pnl = sum(float(row["pnl_units"] or 0) for row in settled_qualified)
-        clv = [float(row["probability_clv"]) for row in settled_qualified if row["probability_clv"]]
-        research_clv = [float(row["probability_clv"]) for row in research if row["probability_clv"]]
+        clv = [
+            float(row["probability_clv"])
+            for row in settled_qualified
+            if row["probability_clv"] and not is_pre_fix_ncaab_close(row)
+        ]
+        research_clv = [
+            float(row["probability_clv"])
+            for row in research
+            if row["probability_clv"] and not is_pre_fix_ncaab_close(row)
+        ]
         scored_research = [row for row in research if row["research_score_units"]]
         research_staked = sum(float(row["research_score_units"]) for row in scored_research)
         research_pnl = sum(float(row["research_pnl_units"] or 0) for row in scored_research)
@@ -2299,7 +2308,11 @@ class PickLedger:
             float(row["decision_decimal_odds"] or row["decimal_odds"]) - 1 if row["result"] == "win" else -1.0
             for row in binary
         )
-        clv = [float(row["probability_clv"]) for row in binary if row["probability_clv"]]
+        clv = [
+            float(row["probability_clv"])
+            for row in binary
+            if row["probability_clv"] and not is_pre_fix_ncaab_close(row)
+        ]
         return {
             "count": len(binary),
             "win_rate": sum(outcomes) / len(outcomes),

@@ -15,6 +15,7 @@ from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
 
+from ..clv_exclusions import is_pre_fix_ncaab_close
 from ..domain import is_qualified_row
 from ..lifecycle import model_enabled
 
@@ -553,7 +554,7 @@ def _version_ledger_evidence(
     clv_values = [
         _number(row.get("probability_clv"), None)
         for row in rows
-        if row.get("probability_clv") not in (None, "")
+        if row.get("probability_clv") not in (None, "") and not is_pre_fix_ncaab_close(row)
     ]
     clv_values = [value for value in clv_values if value is not None]
     expected_hash = artifact.get("declared_hash") if artifact.get("valid") else None
@@ -823,7 +824,11 @@ def _model_evidence_from_rows(model_id: str, rows: list[dict]) -> dict:
         ]
         brier = sum((p - y) ** 2 for p, y in pairs) / len(pairs)
         log_loss = -sum(y * math.log(p) + (1 - y) * math.log(1 - p) for p, y in pairs) / len(pairs)
-    clv_values = [float(r["probability_clv"]) for r in settled if r.get("probability_clv")]
+    clv_values = [
+        float(r["probability_clv"])
+        for r in settled
+        if r.get("probability_clv") and not is_pre_fix_ncaab_close(r)
+    ]
     pnl_values = [float(r["pnl_units"]) for r in settled if r.get("pnl_units")]
     missing_input_rows = [r for r in rows if r.get("missing_inputs")]
     observed = sorted(r["observed_at_utc"] for r in rows if r.get("observed_at_utc"))
