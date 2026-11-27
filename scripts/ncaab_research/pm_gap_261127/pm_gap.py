@@ -1559,24 +1559,24 @@ def _render_rules(card: dict[str, Any], a: Any) -> None:
     a("### Shared-error check (CLV by offset vs 2026 calibration error at the same offset)")
     a("")
     a(
-        "| Market | abs offset (pts) | t=0 trades | Mean CLV | 2026 mean pred | 2026 mean realised | pred - realised |"
+        "| Market | abs offset (pts) | t=0 trades | Mean CLV | 2026 calibration n at this abs offset | 2026 ECE |"
     )
-    a("|---|---|---|---|---|---|---|")
+    a("|---|---|---|---|---|---|")
     for m in ("spread", "total"):
         seg = card["rules"][m]["t0"]["segments"].get("abs_offset_points", {})
         cal = card["fair_map_calibration"]["primary"][m]["by_abs_offset"]
         for k, g in seg.items():
             cb = cal.get(str(round(float(k))), {})
-            diff = None if not cb.get("n") else cb["mean_pred_pct"] - cb["mean_real_pct"]
             a(
-                f"| {m} | {k} | {g['n']} | {_c(g['mean_clv_cents'])} | {_pct(cb.get('mean_pred_pct'))} "
-                f"| {_pct(cb.get('mean_real_pct'))} | {_num(diff, '+.2f', ' pts')} |"
+                f"| {m} | {k} | {g['n']} | {_c(g['mean_clv_cents'])} | {cb.get('n', 0)} "
+                f"| {_pct(cb.get('ece_pct'), 2)} |"
             )
     a("")
     a(
         "Selecting sides on fair minus ask also selects on fair-map error, and open-fair and close-fair share the "
         "map. Positive CLV that sits only on off-line rungs whose calibration error is of similar size is not "
-        "evidence of a price gap."
+        "evidence of a price gap. The calibration pools +d and -d rungs, so its mean error nets out by symmetry; "
+        "the ECE is the comparable size. CLV is negative at every offset here, so the check is moot for the verdict."
     )
     a("")
 
@@ -1586,7 +1586,8 @@ def _render_calibration(card: dict[str, Any], a: Any) -> None:
     a("## Fair-map calibration (out of sample, season year 2026 = 2025-26)")
     a("")
     a(
-        f"Fit rows by season: {cal['fit_rows_by_season']}. Spread bucket n: {cal['spread_bucket_n']}; "
+        "Joined events with a rule-1 line record and final scores, by season year (2019-2025 fit the map, 2026 is "
+        f"the test season only): {cal['fit_rows_by_season']}. Spread bucket n: {cal['spread_bucket_n']}; "
         f"total bucket n: {cal['total_bucket_n']}."
     )
     a("")
@@ -1838,8 +1839,10 @@ def render(card: dict[str, Any]) -> str:
     a("")
     a(
         "- OUTCOME_JOIN_2027 = **no**. Operator rule (2026-11-27): no test reads, joins, prints or scores any "
-        "2026-27 result. No 2026-27 score, margin, total, settled status or grade was read from the ledger, the ESPN "
-        "archive or anywhere else, and 2026-27 rows were never filtered or split by settlement."
+        "2026-27 result. espn_extend.py and pm_gap.py read no 2026-27 score, margin, total, settled status or grade "
+        "from the ledger, the ESPN archive or anywhere else, and never filter or split 2026-27 rows by settlement. "
+        "(maker_premise parses each auto-buyer row and keeps only fee and fill fields; nothing else is retained or "
+        "printed.)"
     )
     a("- Outcomes used: season years 2019-2025 (fair-map fit) and 2026 (out-of-sample calibration) only.")
     a(
@@ -1872,6 +1875,10 @@ def render(card: dict[str, Any]) -> str:
     a(
         "- ESPN close lines count only when the event start was at least 4 h before the odds fetch; later events are "
         "excluded from CLV."
+    )
+    a(
+        "- The fair map was calibrated at 2026 CLOSE lines only; how well the same map prices off the OPENING line "
+        "(open-fair, the decision input) is untested."
     )
     a("- Prices are shown in cents or percent only.")
     a("")

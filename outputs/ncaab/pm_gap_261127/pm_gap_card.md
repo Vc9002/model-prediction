@@ -1,10 +1,10 @@
 # NCAAB Polymarket ask vs empirical ESPN fair price (quick-261127-2zu T3)
 
-Rule `ncaab-pm-gap-rule-1`, sha256 `b7946dc8243bd1acd7fc4ae47178d08d479151eb45f53f453f1d51b7963bb1b5`, committed before any outcome join. Generated 2026-11-27T08:12:38+00:00.
+Rule `ncaab-pm-gap-rule-1`, sha256 `b7946dc8243bd1acd7fc4ae47178d08d479151eb45f53f453f1d51b7963bb1b5`, committed before any outcome join. Generated 2026-11-27T08:17:30+00:00.
 
 ## Seal note
 
-- OUTCOME_JOIN_2027 = **no**. Operator rule (2026-11-27): no test reads, joins, prints or scores any 2026-27 result. No 2026-27 score, margin, total, settled status or grade was read from the ledger, the ESPN archive or anywhere else, and 2026-27 rows were never filtered or split by settlement.
+- OUTCOME_JOIN_2027 = **no**. Operator rule (2026-11-27): no test reads, joins, prints or scores any 2026-27 result. espn_extend.py and pm_gap.py read no 2026-27 score, margin, total, settled status or grade from the ledger, the ESPN archive or anywhere else, and never filter or split 2026-27 rows by settlement. (maker_premise parses each auto-buyer row and keeps only fee and fill fields; nothing else is retained or printed.)
 - Outcomes used: season years 2019-2025 (fair-map fit) and 2026 (out-of-sample calibration) only.
 - Realised ROI: **not run: operator rule, no tests on settled 2026-27 games**. GO is unreachable; the best reachable verdict is PROMISING-UNDERPOWERED.
 - Decision line: the ESPN OPENING line is assumed known at every Polymarket quote time. **UNVERIFIED** (no timestamp exists). The close is a benchmark only.
@@ -34,22 +34,22 @@ Rule `ncaab-pm-gap-rule-1`, sha256 `b7946dc8243bd1acd7fc4ae47178d08d479151eb45f5
 
 ### Shared-error check (CLV by offset vs 2026 calibration error at the same offset)
 
-| Market | abs offset (pts) | t=0 trades | Mean CLV | 2026 mean pred | 2026 mean realised | pred - realised |
-|---|---|---|---|---|---|---|
-| spread | 0.0 | 93 | -1.62c | 50.0% | 49.2% | +0.84 pts |
-| spread | 1.0 | 157 | -1.98c | 50.0% | 49.2% | +0.79 pts |
-| spread | 2.0 | 122 | -2.58c | 50.0% | 49.5% | +0.48 pts |
-| spread | 3.0 | 108 | -2.65c | 50.0% | 49.8% | +0.28 pts |
-| total | 0.0 | 63 | -0.94c | 50.0% | 49.2% | +0.84 pts |
-| total | 1.0 | 122 | -2.04c | 50.1% | 49.4% | +0.74 pts |
-| total | 2.0 | 168 | -2.11c | 50.1% | 49.6% | +0.45 pts |
-| total | 3.0 | 119 | -2.92c | 50.1% | 49.8% | +0.27 pts |
+| Market | abs offset (pts) | t=0 trades | Mean CLV | 2026 calibration n at this abs offset | 2026 ECE |
+|---|---|---|---|---|---|
+| spread | 0.0 | 93 | -1.62c | 5677 | 0.84% |
+| spread | 1.0 | 157 | -1.98c | 11354 | 0.79% |
+| spread | 2.0 | 122 | -2.58c | 11354 | 0.48% |
+| spread | 3.0 | 108 | -2.65c | 11354 | 1.03% |
+| total | 0.0 | 63 | -0.94c | 5659 | 0.84% |
+| total | 1.0 | 122 | -2.04c | 11318 | 0.74% |
+| total | 2.0 | 168 | -2.11c | 11318 | 0.45% |
+| total | 3.0 | 119 | -2.92c | 11318 | 0.27% |
 
-Selecting sides on fair minus ask also selects on fair-map error, and open-fair and close-fair share the map. Positive CLV that sits only on off-line rungs whose calibration error is of similar size is not evidence of a price gap.
+Selecting sides on fair minus ask also selects on fair-map error, and open-fair and close-fair share the map. Positive CLV that sits only on off-line rungs whose calibration error is of similar size is not evidence of a price gap. The calibration pools +d and -d rungs, so its mean error nets out by symmetry; the ECE is the comparable size. CLV is negative at every offset here, so the check is moot for the verdict.
 
 ## Fair-map calibration (out of sample, season year 2026 = 2025-26)
 
-Fit rows by season: {2019: 6049, 2020: 5767, 2022: 5976, 2023: 6228, 2024: 6243, 2025: 6292, 2026: 6300}. Spread bucket n: {'0': 10314, '1': 12253, '2': 6763, '3': 4493}; total bucket n: {'0': 10490, '1': 11918, '2': 11468}.
+Joined events with a rule-1 line record and final scores, by season year (2019-2025 fit the map, 2026 is the test season only): {2019: 6049, 2020: 5767, 2022: 5976, 2023: 6228, 2024: 6243, 2025: 6292, 2026: 6300}. Spread bucket n: {'0': 10314, '1': 12253, '2': 6763, '3': 4493}; total bucket n: {'0': 10490, '1': 11918, '2': 11468}.
 
 | Map | Market | Band (abs offset) | n | Mean pred | Mean realised | Brier | Brier (normal comparator) | ECE |
 |---|---|---|---|---|---|---|---|---|
@@ -145,4 +145,5 @@ Most mid violations come from far ladder rungs quoted one-sided (a 1c bid agains
 - 2019-2024 rule-1 medians include projection providers (1m8 caveat 0); the sensitivity map is reported beside the primary.
 - Whole-number lines: ties at the threshold count one half (push split evenly); Polymarket's push handling is UNVERIFIED.
 - ESPN close lines count only when the event start was at least 4 h before the odds fetch; later events are excluded from CLV.
+- The fair map was calibrated at 2026 CLOSE lines only; how well the same map prices off the OPENING line (open-fair, the decision input) is untested.
 - Prices are shown in cents or percent only.
