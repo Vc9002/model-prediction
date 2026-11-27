@@ -1,7 +1,8 @@
 # NCAAF (A): is v7.1's 2026 gap to the close an early-season problem?
 
 **Mostly yes. The gap is concentrated in weeks 1-4, and from week 5 on it cannot be told apart from prior seasons.**
-A smaller, undetectable excess of about 0.3 points may persist later in the season. On the same 2026 games
+Weeks 1-4 hold 79% of the excess. A smaller, undetectable excess of +0.18 points (week 5 on) may persist, and the
+served v5 engine was also above prior early. On the same 2026 games
 (weeks 1-12) the gap is 1.02 points. The pinned prior-season model expects 0.56 for that schedule, a 0.47-point
 excess. That is higher than in all 9 reference seasons (their weeks 1-12 gaps run 0.39-0.80) and 3.1 between-season
 SDs above the prior mean. Read once under addendum inv-weekly-1 r2 (sha `3c69dcb6`) at 2026-11-27T23:12:59Z.
@@ -26,11 +27,17 @@ Notes on the table:
   predicted, in home-margin points.
 - **W3** is PROVISIONAL: its outcomes were read under addendum-4, its line is the last ESPN pre-kickoff capture, and
   the served model has no cover probability at that line.
-- **Late cover Brier:** v7.1 minus candidate +0.0126 [0.0054, 0.0201]; served minus candidate +0.0184
+- **Late cover Brier:** v7.1 minus candidate +0.0126 [0.0054, 0.0201]; served minus candidate +0.0187
   [0.0058, 0.0310].
+- **"Late" includes week 4.** With N = 3, 94% of week 4's games fall in the late bucket, and week 4 is the worst
+  week 4 of the 10 seasons. See the week split below.
+- **RMSE and bias** are on lined games only for all three models, which is why they differ slightly from the
+  accuracy doc's all-games figures.
+- **W3's date CI** rests on 4 dates, with 58 of the 62 games on 11-21, so it is as weak as the per-week CIs omitted
+  below.
 
 **Spread PnL** is 1 unit per first-sighting verified-quote key, at the recovered real ask, net of the 0.07 p (1 - p)
-fee. A rule bets when prob - ask - fee >= 0. The table is descriptive: the ROI MDE is 39-65 points.
+fee. A rule bets when prob - ask - fee >= 0. The table is descriptive: the ROI MDE is 38-65 points.
 
 | Rule | Early, gpmin < 3 | Late W2 (weeks 9-12) | W3 fresh (weeks 13-14) | All |
 |---|---|---|---|---|
@@ -65,8 +72,24 @@ What the verdicts mean:
 - **It is not an FCS-opponent effect.** On FBS-vs-FBS games alone the excess is larger (z 5.1).
 
 **Decomposition of the weeks 1-12 excess** (sum of per-game excess):
-- Early games (262, 35% of games) carry 53% of it (185 excess points in total, 0.71 per game).
-- Late games (485) carry 47% (162 excess points, 0.33 per game).
+- **By week:** weeks 1-4 (331 games, 44%) carry **79%** of it: 274 of 348 excess points, 0.83 per game. Weeks 5-12
+  (416 games) carry 21%, 0.18 per game.
+- **By games of history:** early games (gpmin < 3; 262 games, 35%) carry 53% (185 excess points, 0.71 per game).
+  Late games (485) carry 47% (162 excess points, 0.33 per game). The late bucket includes week 4: the 2026 gap is
+  still 1.63 at gpmin 3 and 1.16 at gpmin 4, and settles only from gpmin 5.
+
+**Served v5 engine, same pinned test (descriptive):** it also ran above prior early.
+
+| Subset | v5 engine 2026 gap | Expected (v5 beta) | Excess | 95% PI verdict |
+|---|---|---|---|---|
+| Weeks 1-12 | 1.82 | 1.12 | +0.69 | ABOVE-PRIOR |
+| Early, gpmin < 3 | 3.03 | 1.51 | +1.52 | ABOVE-PRIOR |
+| Late, gpmin >= 3 | 1.16 | 0.91 | +0.25 | WITHIN-PRIOR |
+| FBS-FBS weeks 1-12 | 1.26 | 0.90 | +0.36 | WITHIN-PRIOR |
+
+Both engines are above prior early in 2026, so part of the early excess is common to them. It may come from the
+season, such as a sharper early market or unusual early results. On FBS-vs-FBS games they part: v7.1's excess grows
+(+0.56) while the v5 engine's shrinks (+0.36).
 
 ## When does the gap become indistinguishable? Week 5
 
@@ -145,8 +168,8 @@ Mean |v7.1 margin - close| by week, 2026 vs the 2017-2025 mean:
 | 2026 | 8.27 | 7.20 | 5.77 | 4.84 | 3.98 | 3.66 | 3.20 | 2.76 | 3.31 | 3.13 | 2.83 | 2.96 |
 | Prior | 5.89 | 4.78 | 4.80 | 4.00 | 3.86 | 3.18 | 2.76 | 2.76 | 2.67 | 2.79 | 2.91 | 2.72 |
 
-- **v7.1 departed from the close far more than usual in weeks 1-3** (by 1.0-2.4 points), and converged to the usual
-  level from week 5.
+- **v7.1 departed from the close far more than usual in weeks 1-3** (by 1.0-2.4 points). It was near the usual level
+  in weeks 5, 9 and 12, but still 0.3-0.6 above prior in weeks 6, 8, 10 and 11.
 - **The v5 engine** shows a smaller early elevation: weeks 1-3 are 6.89, 7.62 and 7.66 in 2026, against a prior 6.69,
   6.72 and 6.19.
 - **The CFBD team-season prior file holds 2026 rows**, 221 teams with the same 40 fields as 2021-2025. So the early
@@ -176,11 +199,13 @@ Mean |v7.1 margin - close| by week, 2026 vs the 2017-2025 mean:
 
 ## Recommendation (recommendation only, no decision)
 
-1. **Treat the 2026 gap as mainly an early-season problem.** Look for a fix in v7.1's preseason prior and its first
-   1-3 games of data. Add an early-season shrink toward the market and recheck the 2026 CFBD preseason inputs as
-   published. Do not reshape the late-season model.
-2. **Expect a residual of about 0.3 points even late in the season.** It is undetectable at n 485 (MDE 0.63). A full
-   2027 season (about 500 late games, plus prior seasons) would be needed to separate it from noise.
+1. **Treat the 2026 gap as mainly a weeks 1-4 problem**, which holds 79% of the excess. The served v5 engine was
+   also above prior early, so part of it is likely season-wide, not specific to v7.1. The lead to check is v7.1's
+   preseason prior and its first 1-4 games of data. Options: an early-season shrink toward the market, and a recheck
+   of the 2026 CFBD preseason inputs as published. Do not reshape the late-season model on this evidence.
+2. **Expect a possible residual later in the season:** +0.18 points from week 5 on, +0.33 on gpmin >= 3 games
+   (which include week 4). Neither is detectable (tail PI about 0.4; Q2 MDE 0.63). A full 2027 season would be
+   needed to separate it from noise.
 3. **Expect no early-season PnL evidence from 2026.** There are no verified Polymarket spread quotes on early games.
    Late-season spread results by rule are noise (ROI MDE 39-65 points).
 
@@ -201,5 +226,8 @@ Mean |v7.1 margin - close| by week, 2026 vs the 2017-2025 mean:
 - **Exposure during orientation:** a raw v7.1 walk file was printed, which showed one 2026 row's outcome (event
   401856804). That was before any pin, and it does not affect anything pinned.
 - **Reuse:** the code imports the phase-1, forward and challenger modules unchanged (`scripts/ncaaf_research/
-  inv_weekly_261127/`). Tests are in `tests/research/test_ncaaf_inv_weekly_261127.py`; the opt-in test was shown
-  to fail with the opt-in check removed.
+  inv_weekly_261127/`). Tests are in `tests/research/test_ncaaf_inv_weekly_261127.py`. Both guard tests were shown
+  to fail with their check removed (the opt-in check, and the one-read log check), and `read.py` was then restored
+  byte-exact (`verify-pin` OK).
+- **Coverage commit message (cddcb3b5):** it says "no verified-quote spread key before week 9". The precise
+  statement is that no key is on an early game, and one v7.1 bet falls in weeks 5-8.
