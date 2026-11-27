@@ -56,7 +56,9 @@ def synth_rule() -> dict:
     }
 
 
-def synth_library(signal: float, seed: int = 3) -> tuple[pd.DataFrame, dict[str, tuple[float, float]]]:
+def synth_library(
+    signal: float, seed: int = 3, total_bias: float = 0.0
+) -> tuple[pd.DataFrame, dict[str, tuple[float, float]]]:
     rng = np.random.default_rng(seed)
     n = N_DAYS * PER_DAY
     days = pd.date_range("2023-11-01", periods=N_DAYS, freq="D").strftime("%Y-%m-%d")
@@ -82,9 +84,11 @@ def synth_library(signal: float, seed: int = 3) -> tuple[pd.DataFrame, dict[str,
     df["line_spread_home"] = np.round(df["served_mu_margin"] + rng.normal(0, 1, n)) + 0.5
     df["line_total"] = np.round(df["served_mu_total"]) + 0.5
     margin = np.round(df["served_mu_margin"] + signal * (df["f_h"] - df["f_a"]) + rng.normal(0, 10, n))
-    total = np.round(df["served_mu_total"] + rng.normal(0, 15, n))
+    total = np.round(df["served_mu_total"] + total_bias + rng.normal(0, 15, n))
     home = (total + margin) / 2
     scores = {e: (float(h), float(t - h)) for e, h, t in zip(df["event_id"], home, total, strict=True)}
+    # second pure-noise group, drawn last so the earlier synthetic draws stay identical
+    df["g_h"], df["g_a"], df["miss_N2"] = rng.normal(0, 1, n), rng.normal(0, 1, n), 0.0
     return ev.add_window(df, synth_rule()), scores
 
 
@@ -383,3 +387,121 @@ def test_stop_card_reports_not_scored_without_price_tokens() -> None:
     assert "NOT-SCORED" in card and "NO-GO" not in card.replace("not NO-GO", "")
     assert "| a:total | 1 | 1, 1 |" in card
     assert not re.search(ev.AMERICAN, card)
+
+
+# ----------------------------------------------------------------------------------------------- amended baseline
+def test_target_a_baseline_carries_the_train_intercept() -> None:
+    """Amended rule: a served-total bias with zero feature signal must NOT pass the a:total screen; the same
+    candidate does clear against the raw served number (so the test can see the intercept). Removing the
+    baseline intercept from the target (a) metrics makes this test fail."""
+    rule = {**synth_rule(), "screen_candidates": ["a:total:N1"]}
+    lib, scores = synth_library(0.0, total_bias=-6.0)
+    pre = ev.attach_outcomes(lib[lib["window"] != "holdout"].reset_index(drop=True), scores)
+    screen = ev.run_screen(rule, pre, full=True)
+    e = screen["entries"][0]
+    assert e["base_const"] == pytest.approx(-6.0, abs=0.5)
+    assert e["metrics"]["baseline_train_mean_residual"] == e["base_const"]
+    assert e["primary"]["ci95"][0] <= 0 and screen["shortlist"] == []
+    assert e["metrics"]["vs_raw_served"]["mae"]["ci95"][0] > 0
+    assert e["metrics"]["intercept_vs_raw_served"]["mae"]["ci95"][0] > 0
+    assert abs(e["metrics"]["over_brier"]["point"]) < abs(
+        e["metrics"]["vs_raw_served"]["over_brier"]["point"]
+    )
+
+
+def test_served_prob_shift_moves_baseline_not_labels() -> None:
+    lib, scores = synth_library(0.0)
+    df = ev.attach_outcomes(lib, scores).iloc[:200]
+    z = np.zeros(len(df))
+    for m in ("spread", "total", "moneyline"):
+        p0, _, o0 = ev.served_prob(df, m, z)
+        p1, pc, o1 = ev.served_prob(df, m, z, 3.0)
+        assert np.array_equal(np.nan_to_num(o0, nan=-1), np.nan_to_num(o1, nan=-1))
+        assert np.allclose(pc, p0) and (p1 > p0).all()
+
+
+def synth_full_rule() -> dict:
+    rule = synth_rule()
+    g2 = ["g_h", "g_a", "miss_N2"]
+    rule["groups"] = {**rule["groups"], "N2": {"paired": ["g"], "status": "NEW"}}
+    rule["design_columns"] = {**rule["design_columns"], "N2": {"spread": g2, "total": g2}}
+    rule["families"] = {
+        "V10": {
+            "grid": {"beta": {}, "isotonic": {}},
+            "prior_k_by_market": {"spread": 21, "total": 20, "moneyline": 14},
+        }
+    }
+    rule["estimators"] = {
+        **rule["estimators"],
+        "gbm": {
+            "max_iter": 20,
+            "max_depth": 2,
+            "min_samples_leaf": 50,
+            "learning_rate": 0.1,
+            "random_state": 17,
+        },
+    }
+    rule["screen_candidates"] = [
+        "a:spread:N1",
+        "a:total:N1",
+        "a:spread:V10",
+        "a:total:V10",
+        "a:moneyline:V10",
+        "a:spread:J1",
+        "a:spread:J2",
+        "b:spread:N1",
+        "b:total:N1",
+        "b:spread:J1",
+    ]
+    return rule
+
+
+def test_holdout_scores_every_candidate_kind(tmp_path: Path) -> None:
+    """Every kind reaching the one-shot holdout (ridge, GBM, V10, total cell, moneyline @spread-fit, joint
+    ablations) must score without error: a crash after the read-log line cannot be retried."""
+    rule = synth_full_rule()
+    lib, scores = synth_library(3.0, total_bias=-4.0)
+    pre = ev.attach_outcomes(lib[lib["window"] != "holdout"].reset_index(drop=True), scores)
+    screen = ev.run_screen(rule, pre, full=True)
+    keys = ("id", "cell", "grid", "alpha", "threshold", "primary_metric")
+    sl = [
+        {**{k: e[k] for k in keys}, "source_id": e.get("source_id", e["id"]), "rank_value": 0.0}
+        for e in screen["entries"]
+    ]
+    assert len(sl) <= 15 and any(s["id"].endswith("@spread-fit") for s in sl)
+    screen = {**screen, "shortlist": sl, "rule_sha256": "s"}
+
+    def join(d: pd.DataFrame) -> pd.DataFrame:
+        return ev.attach_outcomes(d[d["window"].isin(["train", "holdout"])].reset_index(drop=True), scores)
+
+    hold = ev.run_holdout(rule, "s", lib, screen, tmp_path / "log.jsonl", {}, join)
+    assert set(hold["results"]) == {s["id"] for s in sl}
+    joint = {
+        "a:spread:J1",
+        "a:spread:J2",
+        "b:spread:J1",
+        "a:moneyline:J1@spread-fit",
+        "a:moneyline:J2@spread-fit",
+    }
+    assert set(hold["ablations"]) == joint
+    assert all(set(ab) == {"N1", "N2"} for ab in hold["ablations"].values())
+    for s in sl:
+        r = hold["results"][s["id"]]
+        assert r[s["primary_metric"]]["n"] > 0 and "lb_adj" in r[s["primary_metric"]]
+        if s["cell"].startswith("a:"):
+            assert "vs_raw_served" in r and "baseline_train_mean_residual" in r
+    tot = hold["results"]["a:total:N1"]["baseline_train_mean_residual"]
+    assert tot == pytest.approx(-4.0, abs=0.6)
+    assert hold["verdicts"]["a"]["spread"]["verdict"] == "IMPROVES-MODEL"
+    assert len((tmp_path / "log.jsonl").read_text().splitlines()) == 1
+    plumbing = {
+        "verdict": "NO_LEAK",
+        "seeds": [1],
+        "share_lb_pos_by_seed": {"1": 0.0},
+        "detail": {"1": {"n_tests": 10, "lb_pos": []}},
+    }
+    card = ev.render_card(rule, "s", plumbing, screen, hold)
+    assert "POST-HOC" in card and "BIAS-CORRECTED" in card and "vs RAW served" in card
+    assert not re.search(ev.AMERICAN, card)
+    md = ev.render_screen_md("s", screen)
+    assert "vs RAW served" in md

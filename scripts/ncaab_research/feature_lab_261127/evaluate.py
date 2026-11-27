@@ -53,7 +53,7 @@ RULE_PATH = HERE / "rule_feature_lab_261127.json"
 STAMP_PATH = HERE / "rule_feature_lab_261127.sha256"
 RULE_REL = "scripts/ncaab_research/feature_lab_261127/rule_feature_lab_261127.json"
 STAMP_REL = "scripts/ncaab_research/feature_lab_261127/rule_feature_lab_261127.sha256"
-RULE_COMMIT = "a1be8c98"  # amended rule (supersedes 42e32a7d's a588382c pin; no outcome read under either)
+RULE_COMMIT = "83ae2e69"  # amendment A1 (target (a) baseline intercept); supersedes a1be8c98 (rule f03973e4)
 OUT = REPO / "outputs" / "ncaab" / "feature_lab_261127"
 MANIFEST_PATH = OUT / "library_manifest.json"
 READ_LOG = OUT / "read_log.jsonl"
@@ -618,13 +618,18 @@ def window_rows(df: pd.DataFrame, c: Cand, cols: list[str], window: str, market:
     return Rows(sub, x, sub[y_col(c.target, m)].to_numpy(float), sub["game_date"].to_numpy())
 
 
-def served_prob(sub: pd.DataFrame, market: str, adj: np.ndarray) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
-    """(p_base, p_cand, outcome mask-valid) for target (a). Outcome labels = baseline + residual."""
+def served_prob(
+    sub: pd.DataFrame, market: str, adj: np.ndarray, base_shift: float = 0.0
+) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
+    """(p_base, p_cand, outcome mask-valid) for target (a). Outcome labels = RAW served + residual, never
+    shifted. ``base_shift`` moves only the baseline mean (amended rule: served + train mean residual);
+    ``base_shift=0`` gives the raw served probability (V10 calibrator input, descriptive rows)."""
     if market == "moneyline":
         mu, sc, dist = (sub[k].to_numpy() for k in ("served_mu_margin", "served_scale_margin", "served_dist"))
-        actual = mu.astype(float) + sub["y_a_spread"].to_numpy(float)
+        mu = mu.astype(float)
+        actual = mu + sub["y_a_spread"].to_numpy(float)
         o = (actual > 0).astype(float)
-        return p_home_from_margin(mu, sc, dist), p_home_from_margin(mu.astype(float) + adj, sc, dist), o
+        return p_home_from_margin(mu + base_shift, sc, dist), p_home_from_margin(mu + adj, sc, dist), o
     if market == "spread":
         mu, sc, dist, line = (
             sub[k].to_numpy()
@@ -637,9 +642,9 @@ def served_prob(sub: pd.DataFrame, market: str, adj: np.ndarray) -> tuple[np.nda
             for k in ("served_mu_total", "served_scale_total", "served_dist_total", "line_total")
         )
         actual = mu.astype(float) + sub["y_a_total"].to_numpy(float)
-    line = line.astype(float)
+    line, mu = line.astype(float), mu.astype(float)
     o = np.where(actual > line, 1.0, np.where(actual < line, 0.0, np.nan))
-    return p_above_line(mu, sc, line, dist), p_above_line(mu.astype(float) + adj, sc, line, dist), o
+    return p_above_line(mu + base_shift, sc, line, dist), p_above_line(mu + adj, sc, line, dist), o
 
 
 def prob_metrics(
@@ -680,18 +685,21 @@ def fit_cand(c: Cand, df: pd.DataFrame, grid: str, alpha: float | None, rule: di
     return fit_ridge(tr.x, tr.y, float(alpha))
 
 
-def point_primary(c: Cand, rows: Rows, pred: np.ndarray, market: str, b_const: float) -> float:
+def point_primary(c: Cand, rows: Rows, pred: np.ndarray, market: str, base_const: float) -> float:
+    """Validation point improvement vs the baseline: (b) line + train mean residual; (a) amended rule:
+    served + train mean residual (``base_const``), never the raw served number."""
     y = rows.y
     if c.target == "b":
-        return float(((y - b_const) ** 2 - (y - pred) ** 2).mean()) if len(y) else float("nan")
+        return float(((y - base_const) ** 2 - (y - pred) ** 2).mean()) if len(y) else float("nan")
     name = primary_name(c, market)
     if name == "mae":
-        return float((np.abs(y) - np.abs(y - pred)).mean()) if len(y) else float("nan")
+        return float((np.abs(y - base_const) - np.abs(y - pred)).mean()) if len(y) else float("nan")
     if c.kind == "v10":
-        pb, _, o = served_prob(rows.df, market, np.zeros(len(y)))
+        pb = served_prob(rows.df, market, np.zeros(len(y)), base_const)[0]
+        _, _, o = served_prob(rows.df, market, np.zeros(len(y)))
         pc = pred
     else:
-        pb, pc, o = served_prob(rows.df, market, pred)
+        pb, pc, o = served_prob(rows.df, market, pred, base_const)
     ok = ~np.isnan(o)
     return float(brier_diff(pb[ok], pc[ok], o[ok]).mean()) if ok.any() else float("nan")
 
@@ -704,7 +712,7 @@ class Choice:
     val_point: float
 
 
-def choose(c: Cand, df: pd.DataFrame, rule: dict[str, Any], b_const: float) -> Choice:
+def choose(c: Cand, df: pd.DataFrame, rule: dict[str, Any], base_const: float) -> Choice:
     """Grid value (and ridge alpha) chosen on the validation primary-metric point estimate."""
     best: Choice | None = None
     alphas: list[float | None] = (
@@ -714,16 +722,19 @@ def choose(c: Cand, df: pd.DataFrame, rule: dict[str, Any], b_const: float) -> C
         va = window_rows(df, c, c.grids[grid], "validation")
         for alpha in alphas:
             fit = fit_cand(c, df, grid, alpha, rule)
-            pt = point_primary(c, va, predict_cand(c, fit, va, c.market), c.market, b_const)
+            pt = point_primary(c, va, predict_cand(c, fit, va, c.market), c.market, base_const)
             if best is None or (not math.isnan(pt) and (math.isnan(best.val_point) or pt > best.val_point)):
                 best = Choice(grid, alpha, fit, pt)
     assert best is not None
     return best
 
 
-def b_const_for(df: pd.DataFrame, c: Cand) -> float:
-    tr = window_rows(df, c, [], "train") if c.target == "b" else None
-    return float(tr.y.mean()) if tr is not None and len(tr.y) else 0.0
+def train_const(df: pd.DataFrame, c: Cand) -> float:
+    """Train-window mean residual on the candidate's own eligible train rows: the baseline intercept for
+    BOTH targets ((b) line-only; (a) amended rule: served + this constant). For ridge / GBM it equals the
+    fit's own intercept (``Fit.ymean``: same rows), so a target (a) pass must come from the features."""
+    tr = window_rows(df, c, [], "train")
+    return float(tr.y.mean()) if len(tr.y) else 0.0
 
 
 def score(
@@ -733,54 +744,64 @@ def score(
     window: str,
     bt: Boot,
     rule: dict[str, Any],
-    b_const: float,
+    base_const: float,
     alphas: dict[str, float] | None = None,
     threshold: float | None = None,
     full: bool = True,
     market: str | None = None,
     sigmas: tuple[float, float] = (1.0, 1.0),
 ) -> dict[str, Any]:
-    """Every metric of one candidate on one window, deltas vs the baseline on identical rows."""
+    """Every metric of one candidate on one window, deltas vs the baseline on identical rows.
+
+    Target (a), amended rule: the baseline is served + the train-window mean residual (``base_const``) for
+    the mean, the cover / over and the moneyline probabilities alike; deltas against the RAW served number
+    are reported only in the descriptive ``vs_raw_served`` / ``intercept_vs_raw_served`` blocks."""
     m = market or c.market
     rows = window_rows(df, c, c.grids[ch.grid], window, m)
     y, dates = rows.y, rows.dates
     pred = predict_cand(c, ch.fit, rows, m)
     out: dict[str, Any] = {"n_rows": len(y), "n_dates": len(set(dates.tolist()))}
     if c.target == "a":
+        k0, z0 = base_const, np.zeros(len(y))
+        fit_ym = getattr(ch.fit, "ymean", None)
+        if fit_ym is not None and not math.isclose(fit_ym, k0, rel_tol=1e-9, abs_tol=1e-9):
+            raise AssertionError(f"{c.cid}: baseline intercept {k0} != fit intercept {fit_ym} (row mismatch)")
         if c.kind == "v10":
-            pb, _, o = served_prob(rows.df, m, np.zeros(len(y)))
+            prim = primary_name(c, m)
+            pb = served_prob(rows.df, m, z0, k0)[0]
+            praw, _, o = served_prob(rows.df, m, z0)
             pm = prob_metrics(bt, dates, pb, pred, o, alphas)
-            out[primary_name(c, m)] = pm["brier"]
-            out[primary_name(c, m).replace("brier", "logloss")] = pm["logloss"]
+            out[prim] = pm["brier"]
+            out[prim.replace("brier", "logloss")] = pm["logloss"]
+            raw = {prim: prob_metrics(bt, dates, praw, pred, o)["brier"]}
+            icpt = {prim: prob_metrics(bt, dates, praw, pb, o)["brier"]}
         else:
-            ym = ch.fit.ymean
-            out["mae"] = mean_stat(bt, dates, np.abs(y) - np.abs(y - pred), alphas)
-            if full:
-                out["rmse"] = rmse_stat(bt, dates, y, y - pred)
-            pb, pc, o = served_prob(rows.df, m, pred)
-            pm = prob_metrics(bt, dates, pb, pc, o, alphas)
+            e0 = y - k0
             key = {"spread": "cover", "total": "over", "moneyline": "ml"}[m]
+            out["mae"] = mean_stat(bt, dates, np.abs(e0) - np.abs(y - pred), alphas)
+            if full:
+                out["rmse"] = rmse_stat(bt, dates, e0, y - pred)
+            pb, pc, o = served_prob(rows.df, m, pred, k0)
+            praw = served_prob(rows.df, m, z0)[0]
+            pm = prob_metrics(bt, dates, pb, pc, o, alphas)
             out[f"{key}_brier"], out[f"{key}_logloss"] = pm["brier"], pm["logloss"]
             if m == "spread" and full:
-                pb2, pc2, o2 = served_prob(rows.df, "moneyline", pred)
+                pb2, pc2, o2 = served_prob(rows.df, "moneyline", pred, k0)
                 ml = prob_metrics(bt, dates, pb2, pc2, o2, alphas)
                 out["ml_brier"], out["ml_logloss"] = ml["brier"], ml["logloss"]
-            # intercept-only reference on identical rows (descriptive): served + train mean residual
-            const = np.full(len(y), ym)
-            ref: dict[str, Any] = {"mae": mean_stat(bt, dates, np.abs(y) - np.abs(y - const))}
-            _, pr, _ = served_prob(rows.df, m, const)
-            ref[f"{key}_brier"] = prob_metrics(bt, dates, pb, pr, o)["brier"]
-            prim = primary_name(c, m)
-            if prim == "mae":
-                excess = mean_stat(bt, dates, np.abs(y - const) - np.abs(y - pred), alphas)
-            else:
-                ok = ~np.isnan(o)
-                excess = mean_stat(bt, dates[ok], (pr[ok] - o[ok]) ** 2 - (pc[ok] - o[ok]) ** 2, alphas)
-            out["intercept_only"] = ref
-            out["excess_over_intercept_only"] = {"metric": prim, **excess}
-            out["intercept_train_mean_residual"] = ym
+            raw = {
+                "mae": mean_stat(bt, dates, np.abs(y) - np.abs(y - pred)),
+                f"{key}_brier": prob_metrics(bt, dates, praw, pc, o)["brier"],
+            }
+            icpt = {
+                "mae": mean_stat(bt, dates, np.abs(y) - np.abs(e0)),
+                f"{key}_brier": prob_metrics(bt, dates, praw, pb, o)["brier"],
+            }
+        out["vs_raw_served"] = raw  # descriptive only: candidate vs the raw served number
+        out["intercept_vs_raw_served"] = icpt  # descriptive only: the baseline intercept's own gain
+        out["baseline_train_mean_residual"] = k0
     else:
-        base = np.full(len(y), b_const)
+        base = np.full(len(y), base_const)
         out["mse_delta"] = mean_stat(bt, dates, (y - base) ** 2 - (y - pred) ** 2, alphas)
         if full:
             out["mse_baseline"] = float(((y - base) ** 2).mean()) if len(y) else None
@@ -815,13 +836,13 @@ def choose_threshold(side: dict[str, Any], min_bets: int = 200) -> float:
     return 2.0 if best_t is None else best_t
 
 
-def sigma_attrs(c: Cand, ch: Choice, df: pd.DataFrame, b_const: float) -> tuple[float, float]:
+def sigma_attrs(c: Cand, ch: Choice, df: pd.DataFrame, base_const: float) -> tuple[float, float]:
     if c.target != "b":
         return 1.0, 1.0
     tr = window_rows(df, c, c.grids[ch.grid], "train")
     pred = predict_cand(c, ch.fit, tr, c.market)
     sc = float(np.sqrt(np.mean((tr.y - pred) ** 2))) if len(tr.y) else 1.0
-    sb = float(np.std(tr.y - b_const)) if len(tr.y) else 1.0
+    sb = float(np.std(tr.y - base_const)) if len(tr.y) else 1.0
     return max(sc, EPS), max(sb, EPS)
 
 
@@ -842,10 +863,10 @@ def run_screen(
     bt = Boot(val["game_date"], bs["resamples"], bs["seed"])
     entries: list[dict[str, Any]] = []
     for c in cands:
-        b_const = b_const_for(df, c)
-        ch = choose(c, df, rule, b_const)
-        sig_c, sig_b = sigma_attrs(c, ch, df, b_const)
-        res = score(c, ch, df, "validation", bt, rule, b_const, full=full, sigmas=(sig_c, sig_b))
+        base_const = train_const(df, c)
+        ch = choose(c, df, rule, base_const)
+        sig_c, sig_b = sigma_attrs(c, ch, df, base_const)
+        res = score(c, ch, df, "validation", bt, rule, base_const, full=full, sigmas=(sig_c, sig_b))
         threshold = choose_threshold(res["side"]) if c.target == "b" else None
         prim = primary_name(c)
         e = {
@@ -857,7 +878,7 @@ def run_screen(
             "grid": ch.grid,
             "alpha": ch.alpha,
             "threshold": threshold,
-            "b_const": b_const,
+            "base_const": base_const,
             "sigma_cand": sig_c,
             "sigma_base": sig_b,
             "n_design_cols": len(
@@ -870,7 +891,7 @@ def run_screen(
             "is_screen_test": True,
         }
         if full:
-            e["splits"] = splits(c, ch, df, bt, b_const, prim)
+            e["splits"] = splits(c, ch, df, bt, base_const, prim)
         entries.append(e)
         if full and c.target == "a" and c.market == "spread" and c.kind != "v10":
             ml = res["ml_brier"]
@@ -884,7 +905,7 @@ def run_screen(
                             "status",
                             "grid",
                             "alpha",
-                            "b_const",
+                            "base_const",
                             "n_design_cols",
                             "prior_k",
                         )
@@ -910,22 +931,23 @@ def run_screen(
     }
 
 
-def splits(c: Cand, ch: Choice, df: pd.DataFrame, bt: Boot, b_const: float, prim: str) -> dict[str, Any]:
+def splits(c: Cand, ch: Choice, df: pd.DataFrame, bt: Boot, base_const: float, prim: str) -> dict[str, Any]:
     """Descriptive per-season and pre-registered subgroup splits of the primary metric (validation)."""
     rows = window_rows(df, c, c.grids[ch.grid], "validation")
     pred = predict_cand(c, ch.fit, rows, c.market)
     y, dates, sub = rows.y, rows.dates, rows.df
     if c.target == "b":
-        diff = (y - b_const) ** 2 - (y - pred) ** 2
+        diff = (y - base_const) ** 2 - (y - pred) ** 2
         ok = np.ones(len(y), bool)
     elif prim == "mae":
-        diff, ok = np.abs(y) - np.abs(y - pred), np.ones(len(y), bool)
+        diff, ok = np.abs(y - base_const) - np.abs(y - pred), np.ones(len(y), bool)
     else:
         if c.kind == "v10":
-            pb, _, o = served_prob(sub, c.market, np.zeros(len(y)))
+            pb = served_prob(sub, c.market, np.zeros(len(y)), base_const)[0]
+            _, _, o = served_prob(sub, c.market, np.zeros(len(y)))
             pc = pred
         else:
-            pb, pc, o = served_prob(sub, c.market, pred)
+            pb, pc, o = served_prob(sub, c.market, pred, base_const)
         ok = ~np.isnan(o)
         diff = np.where(ok, brier_diff(pb, pc, np.nan_to_num(o)), 0.0)
     groups = {f"season_{s}": sub["season"].to_numpy() == s for s in sorted(sub["season"].unique())}
@@ -1055,10 +1077,10 @@ def run_holdout(
         c = cand_by_id[s["source_id"]]
         market = s["cell"].split(":")[1]
         alpha = cell_alpha(rule, c.prior_k, market)
-        b_const = b_const_for(joined, c)
+        base_const = train_const(joined, c)
         fit = fit_cand(c, joined, s["grid"], s["alpha"], rule)
         ch = Choice(s["grid"], s["alpha"], fit, float("nan"))
-        sig_c, sig_b = sigma_attrs(c, ch, joined, b_const)
+        sig_c, sig_b = sigma_attrs(c, ch, joined, base_const)
         res = score(
             c,
             ch,
@@ -1066,7 +1088,7 @@ def run_holdout(
             "holdout",
             bt,
             rule,
-            b_const,
+            base_const,
             alphas={"adj": alpha},
             threshold=s["threshold"],
             market=market,
@@ -1078,7 +1100,7 @@ def run_holdout(
         prim = s["primary_metric"]
         pvals.append(res[prim]["p_one_sided"])
         if c.unit in ("J1", "J2"):
-            out["ablations"][s["id"]] = ablations(c, ch, joined, bt, rule, b_const, market, prim)
+            out["ablations"][s["id"]] = ablations(c, ch, joined, bt, rule, base_const, market, prim)
     for s, hp in zip(sl, holm(pvals, m=k_h), strict=True):
         r = out["results"][s["id"]]
         r["holm_p_kh"] = hp
@@ -1103,11 +1125,13 @@ def run_holdout(
                     else [k for k in ("mae", "cover_brier" if m == "spread" else "over_brier") if k in r]
                 )
                 ok = any(r[k].get("lb_adj", float("nan")) > 0 for k in keys)
-                ex = r.get("excess_over_intercept_only", {})
                 details[s["id"]] = {
                     "pass": ok,
+                    "baseline": "served + train-window mean residual (amended rule)",
                     "lb_adj": {k: r[k].get("lb_adj") for k in keys},
-                    "excess_over_intercept_only_lb_adj": ex.get("lb_adj"),
+                    "vs_raw_served_point_descriptive": {
+                        k: v.get("point") for k, v in r.get("vs_raw_served", {}).items()
+                    },
                 }
             else:
                 side = r["side"][str(float(s["threshold"]))]
@@ -1133,7 +1157,7 @@ def ablations(
     df: pd.DataFrame,
     bt: Boot,
     rule: dict[str, Any],
-    b_const: float,
+    base_const: float,
     market: str,
     prim: str,
 ) -> dict[str, Any]:
@@ -1162,7 +1186,7 @@ def ablations(
             "holdout",
             bt,
             rule,
-            b_const,
+            base_const,
             threshold=2.0,
             full=False,
             market=market,
@@ -1187,14 +1211,79 @@ def _ci(s: dict[str, Any] | None, nd: int = 4) -> str:
     return f"{_f(s['point'], nd)} [{_f(s['ci95'][0], nd)}, {_f(s['ci95'][1], nd)}]"
 
 
+# The stop under the superseded rule (commit fdcdbeb4): constants, because the new plumbing run overwrites
+# shuffled_plumbing.json and the seed-1 diagnostic JSON is gitignored.
+PRIOR_STOP: dict[str, Any] = {
+    "rule_sha256": "f03973e4968c3c291bb83f7e593ceb0303f1919d3d90602c53d559aa0d1d0faf",
+    "commit": "fdcdbeb4",
+    "share_pct_by_seed": {"1": 24.7, "2": 21.6, "3": 24.7, "4": 26.8, "5": 24.7},
+    "a_total_lb_pos_by_seed": [22, 21, 22, 21, 21],
+    "a_total_tests": 24,
+    "other_lb_pos": (12, 365),
+    "train_mean_residual_total": -1.79,
+    "intercept_only_val_mae_gain": (0.101, 0.060, 0.144),
+    "excess_lb_pos": (0, 23),
+}
+
+
+def amendment_lines() -> list[str]:
+    ps = PRIOR_STOP
+    g = ps["intercept_only_val_mae_gain"]
+    return [
+        "## Rule amendment (POST-HOC for train and validation; clean for the holdout)",
+        "",
+        (
+            f"The first plumbing run under rule `{ps['rule_sha256'][:12]}...` (commit {ps['commit']}) stopped at "
+            "LEAK_SUSPECT: share of candidates with plain 95% LB > 0 per seed "
+            + ", ".join(f"{k}: {v}%" for k, v in ps["share_pct_by_seed"].items())
+            + f" (stop above {LEAK_SHARE:.0%}). The a:total cell had "
+            + ", ".join(str(x) for x in ps["a_total_lb_pos_by_seed"])
+            + f" of {ps['a_total_tests']} per seed; every other cell together {ps['other_lb_pos'][0]} of "
+            f"{ps['other_lb_pos'][1]} candidate-seeds."
+        ),
+        (
+            "Diagnosis: a baseline-intercept asymmetry on the total cell, not feature leakage. Each target (a) "
+            "candidate is a ridge with an intercept (the train mean residual) while the baseline was the raw served "
+            "number; the within-date shuffle keeps the residual mean, so a served-total bias survives it. Train mean "
+            f"residual of served totals {ps['train_mean_residual_total']} points; the intercept-only reference "
+            f"improved validation MAE by {g[0]:.3f} [{g[1]:.3f}, {g[2]:.3f}] points (seed 1, shuffled); "
+            f"{ps['excess_lb_pos'][0]} of {ps['excess_lb_pos'][1]} ridge candidates had an excess over "
+            "intercept-only with a plain 95% LB above 0. This was seen on shuffled data and the train / validation "
+            "windows only, never on the holdout."
+        ),
+        (
+            "Amendment (operator option 1): the target (a) baseline is served + the train-window mean residual, "
+            "the same train-only intercept the candidates get, for the spread, total and moneyline cells. K and "
+            "every prior-read charge are unchanged. This amendment is POST-HOC with respect to the train and "
+            "validation windows: their outcomes were joined under the superseded sha and the amendment was "
+            "motivated by what that run showed. It is clean for the locked holdout: no holdout outcome was loaded "
+            "and no read_log.jsonl line exists under the superseded sha, so the holdout read below is the first "
+            "and only one."
+        ),
+        "",
+    ]
+
+
+def plumbing_table(plumbing: dict[str, Any], rule: dict[str, Any]) -> list[str]:
+    if not plumbing.get("detail"):
+        return []
+    cells = plumbing_by_cell(plumbing, rule)
+    seeds = sorted(plumbing["detail"])
+    L = ["| cell | tests | LB > 0 per seed |", "|---|---|---|"]
+    for cell, d in sorted(cells.items()):
+        L.append(f"| {cell} | {d['tests']} | " + ", ".join(str(d["lb_pos_by_seed"][x]) for x in seeds) + " |")
+    return [*L, ""]
+
+
 def render_card(rule: dict[str, Any], sha: str, plumbing: dict, screen: dict, holdout: dict) -> str:
     k_h = rule["holdout"]["k_holdout"]
     L = [
         "# NCAAB feature lab card (quick 261127-2zu, Task 2)",
         "",
         (
-            f"Rule `{rule['id']}` sha256 `{sha}`. Research only; no serving change, no promotion. Prices in cents "
-            "or percent only."
+            f"Rule `{rule['id']}` sha256 `{sha}` (amended rule, commit {RULE_COMMIT}; supersedes "
+            f"`{PRIOR_STOP['rule_sha256'][:12]}...`). Research only; no serving change, no promotion. Prices in "
+            "cents or percent only."
         ),
         "",
         "## Verdicts",
@@ -1207,7 +1296,13 @@ def render_card(rule: dict[str, Any], sha: str, plumbing: dict, screen: dict, ho
             L.append(f"| {t} | {m} | {v['verdict']} |")
     L += [
         "",
-        "Target (a) = our served number (v7 spread, v6/v7-export total, v7m moneyline) moved toward the outcome.",
+        (
+            "Target (a) = our served number (v7 spread, v6/v7-export total, v7m moneyline) moved toward the outcome. "
+            "Under the amended rule every target (a) delta is against a BIAS-CORRECTED served baseline: served + "
+            "the train-window mean residual on the candidate's own train rows (the same intercept the candidate "
+            "fits), for MAE, RMSE, cover / over Brier and moneyline Brier alike. Deltas against the raw served "
+            "number are descriptive only. Any IMPROVES-MODEL is PROVISIONAL like any GO."
+        ),
         (
             "Target (b) = an edge against the ESPN closing line at the pinned taker price "
             f"({rule['price']['taker_price_cents']['spread']:.3f}c all-in: {rule['price']['ask_median_cents']['spread']:.1f}c "
@@ -1235,13 +1330,15 @@ def render_card(rule: dict[str, Any], sha: str, plumbing: dict, screen: dict, ho
             "down to about 4 (0.05/45) tail draws."
         ),
         "",
-        "## Shuffled plumbing",
+        *amendment_lines(),
+        "## Shuffled plumbing (amended rule)",
         "",
         f"Verdict: **{plumbing['verdict']}**. Residual targets permuted within game date, seeds "
         f"{plumbing['seeds']}; share of candidates with plain 95% LB > 0 per seed: "
         + ", ".join(f"{k}: {v:.3f}" for k, v in plumbing["share_lb_pos_by_seed"].items())
         + f" (stop above {LEAK_SHARE:.2f}).",
         "",
+        *plumbing_table(plumbing, rule),
         "## Validation shortlist",
         "",
     ]
@@ -1284,8 +1381,10 @@ def render_card(rule: dict[str, Any], sha: str, plumbing: dict, screen: dict, ho
             for k in ("mae", "rmse", "cover_brier", "over_brier", "ml_brier", "mse_delta"):
                 if k in r and isinstance(r[k], dict) and "point" in r[k]:
                     bits.append(f"{k} {_ci(r[k])}")
-            if "excess_over_intercept_only" in r:
-                bits.append(f"excess over intercept-only {_ci(r['excess_over_intercept_only'])}")
+            for k, v in (r.get("vs_raw_served") or {}).items():
+                bits.append(f"{k} vs RAW served (descriptive) {_ci(v)}")
+            for k, v in (r.get("intercept_vs_raw_served") or {}).items():
+                bits.append(f"intercept alone {k} vs RAW served (descriptive) {_ci(v)}")
             if "side" in r:
                 for t_s, sd in r["side"].items():
                     roi = sd["roi_taker"]
@@ -1358,8 +1457,9 @@ def render_card(rule: dict[str, Any], sha: str, plumbing: dict, screen: dict, ho
         "- Box-score player lists are incomplete in 2019-2023 (N6/N13 use complete sides only).",
         "- ESPN play-by-play and predictor were EXCLUDED (pending an operator decision) and not fetched.",
         (
-            "- Target (a) candidates carry a ridge intercept (train mean residual); the intercept-only reference is "
-            "reported on identical rows, and the excess over it shows what the features themselves add."
+            "- Target (a) candidates carry a ridge intercept (train mean residual) and, under the amended rule, so "
+            "does their baseline; a target (a) pass therefore comes from the features, not from correcting a "
+            "served-number bias. The intercept's own gain over the raw served number is reported descriptively."
         ),
         "",
         "## 2026-27 first-sighting step",
@@ -1388,11 +1488,11 @@ def render_screen_md(sha: str, screen: dict[str, Any]) -> str:
             "minus candidate (positive = candidate better). Screen carries no verdict."
         ),
         "",
-        "| id | grid | alpha | primary | point [95% CI] | p | Holm p | excess over intercept-only |",
+        "| id | grid | alpha | primary | point [95% CI] | p | Holm p | vs RAW served (descriptive) |",
         "|---|---|---|---|---|---|---|---|",
     ]
     for e in screen["entries"]:
-        ex = e.get("metrics", {}).get("excess_over_intercept_only")
+        ex = (e.get("metrics", {}).get("vs_raw_served") or {}).get(e["primary_metric"])
         L.append(
             f"| {e['id']} | {e['grid']} | {e['alpha']} | {e['primary_metric']} | {_ci(e['primary'])} | "
             f"{_f(e['primary']['p_one_sided'])} | {_f(e.get('holm_p'))} | {_ci(ex) if ex else 'n/a'} |"
