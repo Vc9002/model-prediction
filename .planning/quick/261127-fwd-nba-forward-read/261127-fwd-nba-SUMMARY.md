@@ -1,0 +1,60 @@
+---
+phase: quick-261127-fwd-nba
+plan: 1
+status: complete
+subsystem: nba-research
+tags: [nba, forward-test, 2026-27, v10-calibration, s2-stale-total, arm-b-refit]
+completed: 2026-11-27
+key-files:
+  created:
+    - scripts/nba_research/forward_261127/forward.py
+    - scripts/nba_research/forward_261127/rule_forward_addendum_261127.json
+    - scripts/nba_research/forward_261127/rule_forward_addendum_261127.sha256
+    - tests/research/test_nba_forward_261127.py
+    - outputs/nba/forward_261127/frozen_fits.json
+    - outputs/nba/forward_261127/coverage.json
+    - outputs/nba/forward_261127/coverage.md
+    - outputs/nba/forward_261127/read_log.jsonl
+    - outputs/nba/forward_261127/forward_results.json
+    - outputs/nba/nba_forward_261127.md
+decisions:
+  - "Family K=3 (V10 cover, S2 stale total, ARM B vs ARM A on V10), one addendum pinned before any join (no A2 needed)"
+  - "S2 ARM B not applicable: no fitted parameter; a threshold search on 2026-27 would be the banned tuning"
+  - "INSUFFICIENT-N fixed outcome-free before the read: min 200 games; V10 also when MDE > 0.0155"
+---
+
+# Quick 261127-fwd (NBA): forward read of the phase-1 rules on settled 2026-27 games
+
+All three family tests are **INSUFFICIENT-N**, a verdict fixed before the read. The descriptive numbers repeat phase 1:
+- v9's served cover probability scores worse than a coin flip (Brier 0.2603). The frozen V10 shrink reaches 0.2501,
+  an improvement of +0.0102 [+0.0003, +0.0215], with Holm p 0.066.
+- Walk-forward in-season refitting (ARM B) changes nothing: -0.0001 [-0.0006, +0.0004].
+- The S2 stale-total rule lost money on real Polymarket asks: -35.0% [-58.4%, -4.8%] ROI over 31 bets.
+
+## Commits
+
+| Step | Commit |
+|---|---|
+| Addendum pin, frozen fits, forward module, PLAN | d6650a04 |
+| Outcome-free coverage, MDE, plumbing (before the read) | fb10df8c |
+| One logged read + tests | 9ed70656 |
+| Verdict doc + SUMMARY | (this commit) |
+
+## Deviations
+
+- **D1.** A `tail` of the scores file printed three 2026-11-25 final scores before the pin. This is disclosed in the
+  addendum; no parameter depends on them.
+- **Commit trailer.** Commits carry the executing model (`Claude Opus 5.5`), not the brief's `Sonnet 5.5`.
+- **S2 ARM B** is not run; see decisions.
+- **Out of scope.** No file under `lab_261127/`, `src/`, `config/`, calibrators, the ledger or buyer state was
+  touched, and nothing under `outputs/ncaab/` was touched.
+
+## Verification
+
+- Tests: `pytest tests/research/test_nba_forward_261127.py -o addopts='' -q`: 15 passed.
+- Mutation proofs: removing the opt-in fails 4 tests, and removing the cutoff fails 2. Both were restored from HEAD.
+- Phase-1 integrity: `lab_common.py guard-selftest` passes, `forward.py verify-pin` passes (addendum plus all three
+  phase-1 pins), and `git diff` on `lab_261127/` is empty.
+- Lint: `ruff check` is clean on the touched files.
+
+## Self-Check: PASSED
