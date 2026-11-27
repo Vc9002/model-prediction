@@ -595,7 +595,7 @@ def read_logged(sha: str, path: Path | None = None) -> bool:
 def append_read_line(sha: str, path: Path | None = None) -> None:
     p = path or READ_LOG
     if read_logged(sha, p):
-        pass  # MUTATION
+        fw.refuse("a PnL read under this addendum-2 sha is already logged (one read only)")
     p.parent.mkdir(parents=True, exist_ok=True)
     with open(p, "a", encoding="utf-8", newline="\n") as fh:
         fh.write(
