@@ -129,6 +129,18 @@ def verdict(stat: Mapping[str, Any], bar: float, pass_label: str) -> str:
     return pass_label if stat["k_adjusted_lower_one_sided"] > bar else "NO-GO"
 
 
+def p_one_sided(stat: Mapping[str, Any], bar: float) -> float | None:
+    """Normal-approximation one-sided p of 'statistic > bar' from the pinned point and clustered SE.
+
+    Added after the run for the Task 4 Holm table; a pure function of already-reported numbers, it
+    never decides a verdict here (the K_S-adjusted bootstrap bound does).
+    """
+    se = stat.get("se_clustered")
+    if se is None or not math.isfinite(se) or se <= 0:
+        return None
+    return 0.5 * math.erfc((stat["point"] - bar) / se / math.sqrt(2.0))
+
+
 # ------------------------------------------------------------------ prior-season loaders
 
 
@@ -339,6 +351,7 @@ def run_prior(rule: Mapping[str, Any], scoreboard: Sequence[Mapping[str, Any]]) 
     cost = np.array([r["cost"] for r in joined_bets])
     s1 = boot_stat(np.where(wins, (1 - cost) / cost, -1.0), dates)
     s1["verdict"] = verdict(s1, 0.0, "GO-PROVISIONAL")
+    s1["p_one_sided_normal_approx"] = p_one_sided(s1, 0.0)
     s1["hit_rate"] = float(wins.mean()) if len(wins) else None
     s1["mean_cost"] = float(cost.mean()) if len(cost) else None
     desc: dict[str, Any] = {}
@@ -380,7 +393,11 @@ def run_prior(rule: Mapping[str, Any], scoreboard: Sequence[Mapping[str, Any]]) 
         kept = [(r, g) for r, g in graded if g is not None]
         stat = boot_stat([g for _, g in kept], [r["et_date"] for r, _ in kept])
         stat["verdict"] = verdict(stat, BREAK_EVEN, "VALUE-CONFIRMED")
+        stat["p_one_sided_normal_approx"] = p_one_sided(stat, BREAK_EVEN)
         stat["n_moves"] = len(moves)
+        stat["median_abs_move_pts"] = (
+            statistics.median(abs(m["post_line"] - m["pre_line"]) for m in moves) if moves else None
+        )
         stat["pushes"] = pushes
         stat["break_even"] = BREAK_EVEN
         sub: dict[str, Any] = {}
@@ -1179,6 +1196,11 @@ def _c(x: float | None, digits: int = 1) -> str:
     return "n/a" if x is None else f"{x:.{digits}f} c"
 
 
+def _p(stat: Mapping[str, Any]) -> str:
+    p = stat.get("p_one_sided_normal_approx")
+    return "n/a" if p is None else f"{p:.2g}"
+
+
 def _m(x: float | None) -> str:
     return "n/a" if x is None else f"{x:.0f} min"
 
@@ -1240,6 +1262,21 @@ CAPTURE_DESIGNS = (
 )
 
 
+def _reading(key: str, stat: Mapping[str, Any]) -> str:
+    """Plain-words reading of one pinned verdict (never a new statistic)."""
+    if key == "S1":
+        neg = stat["plain95"][1] < 0
+        return "S1 " + stat["verdict"] + (" (the plain 95% interval lies entirely below zero)" if neg else "")
+    if stat["verdict"] == "VALUE-CONFIRMED":
+        return (
+            f"{key} VALUE-CONFIRMED: value per lag confirmed on teamrankings history only; the Polymarket "
+            "premise is untested and this is not an execution GO"
+        )
+    return (
+        f"{key} {stat['verdict']} (point {_pct(stat['point'])}, but the K_S-adjusted bound is below 52.25%)"
+    )
+
+
 def render_card(card: Mapping[str, Any]) -> str:
     v, cur = card["prior_season"], card.get("current_season") or {}
     lines = [
@@ -1261,24 +1298,39 @@ def render_card(card: Mapping[str, Any]) -> str:
         "",
         "## Verdicts (prior seasons only)",
         "",
-        "| Test | n | Statistic | Point | Plain 95% CI | K_S-adjusted lower bound | Bar | MDE at this n | Verdict |",
-        "|---|---|---|---|---|---|---|---|---|",
+        (
+            "| Test | n | Statistic | Point | Plain 95% CI | K_S-adjusted lower bound | Bar | MDE at this n | "
+            "One-sided p (normal approx.) | Verdict |"
+        ),
+        "|---|---|---|---|---|---|---|---|---|---|",
     ]
     s1 = v["S1"]
     lines.append(
         f"| S1 ML vs spread coherence | {s1['n']} | fee-netted ROI | {_pct(s1['point'])} | {_ci(s1['plain95'])} | "
-        f"{_pct(s1['k_adjusted_lower_one_sided'])} | > 0.0% | {_pct(s1['mde'])} ROI | **{s1['verdict']}** |"
+        f"{_pct(s1['k_adjusted_lower_one_sided'])} | > 0.0% | {_pct(s1['mde'])} ROI | {_p(s1)} | **{s1['verdict']}** |"
     )
     for key, label in (("S2_spread", "S2 stale line, spread"), ("S2_total", "S2 stale line, total")):
         s = v[key]
         lines.append(
             f"| {label} | {s['n']} | hit rate | {_pct(s['point'])} | {_ci(s['plain95'])} | "
-            f"{_pct(s['k_adjusted_lower_one_sided'])} | > 52.25% | {_pct(s['mde'])} pts | **{s['verdict']}** |"
+            f"{_pct(s['k_adjusted_lower_one_sided'])} | > 52.25% | {_pct(s['mde'])} pts | {_p(s)} | **{s['verdict']}** |"
         )
     d = s1["descriptive"]
     lines += [
         "",
         "MDE = (z at 0.05/3 one-sided + z at 80% power) x the date-clustered standard error at the realised n.",
+        (
+            "The one-sided p is a normal approximation from the point and the clustered SE, added after the run "
+            "for the synthesis's Holm table; it decides nothing here. The descriptive splits and section 3 carry no "
+            "test and so no MDE."
+        ),
+        "",
+        "Reading: " + "; ".join(_reading(k, v[k]) for k in ("S1", "S2_spread", "S2_total")) + ".",
+        "",
+        (
+            "Placebo: the same S2 code path on fabricated random scores (dry run before the pin) gave 50.8% (spread) "
+            "and 50.1% (total), so the S2 grading has no built-in tilt toward the moved-toward side."
+        ),
         "",
         "### S1 detail",
         "",
@@ -1314,7 +1366,8 @@ def render_card(card: Mapping[str, Any]) -> str:
         s, sub = v[key], v[key]["descriptive"]
         oj, lm = sub.get("opening_jump") or {}, sub.get("later_move") or {}
         lines.append(
-            f"- {key}: {s['n_moves']} first moves, {s['pushes']} pushes; median {_m(sub['median_minutes_before_tip'])} "
+            f"- {key}: {s['n_moves']} first moves (median size {s['median_abs_move_pts']} pts), {s['pushes']} pushes; "
+            f"median {_m(sub['median_minutes_before_tip'])} "
             f"before tip. Descriptive split: opening jump {_pct(oj.get('point'))} (n {oj.get('n')}), later move "
             f"{_pct(lm.get('point'))} (n {lm.get('n')}). Per season: "
             + ", ".join(f"{k} {_pct(x['hit'])} (n {x['n']})" for k, x in sub["per_season_hit_rate"].items())

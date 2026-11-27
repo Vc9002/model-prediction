@@ -316,7 +316,9 @@ def test_verdict_rules_and_card_has_no_signed_three_digit_price_token():
     s2 = _stat(0.51, 0.49, 0.53) | {
         "verdict": "NO-GO",
         "n_moves": 520,
+        "median_abs_move_pts": 1.0,
         "pushes": 20,
+        "p_one_sided_normal_approx": 0.04,
         "descriptive": {
             "per_season_hit_rate": {"2019": {"n": 500, "hit": 0.51}},
             "median_minutes_before_tip": 600,
@@ -334,3 +336,11 @@ def test_verdict_rules_and_card_has_no_signed_three_digit_price_token():
     text = st.render_card(card)
     assert not SIGNED_PRICE.search(text), SIGNED_PRICE.findall(text)
     assert "Untested premise" in text and "orchestrator can veto" in text
+
+
+def test_p_one_sided_is_a_normal_approximation_of_point_over_bar():
+    assert st.p_one_sided({"point": 0.5225, "se_clustered": 0.01}, 0.5225) == pytest.approx(0.5)
+    assert st.p_one_sided({"point": 0.5225 + 1.959964 * 0.01, "se_clustered": 0.01}, 0.5225) == pytest.approx(
+        0.025, abs=1e-6
+    )
+    assert st.p_one_sided({"point": 0.6, "se_clustered": float("nan")}, 0.5) is None
