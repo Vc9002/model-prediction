@@ -49,7 +49,33 @@ Started 2026-11-27 ~07:45 UTC (~02:45 ET). Operator asleep; conservative default
   with program) and N15 (AP poll points) retained pending the 90% coverage rule.
   ESPN terms (Disney ToU clause x) restrict automated extraction: NEW bulk ESPN backfills (PBP, predictor)
   labelled EXCLUDED-TERMS pending operator decision. Surface to orchestrator.
-- [ ] 1b: tracer (2019) running; then full library, rule pin, verify-pin -> commit
+- [x] 1a committed: 6e280bb0.
+- 1b:
+  - Tracer (2019, all families) built and inspected (counts, null rates, ranges only).
+  - Full build: 39,346 rows; 2019 5,593 / 2020 5,325 / 2022 5,476 / 2023 5,716 / 2024 5,724 / 2025 5,763 /
+    2026 5,749.
+  - orb_tov rule (pinned before measurement): player-box `totals` equals the team box on 100% of 56,848 overlap
+    sides, so use_totals = True for 2017-2021 (instead of the plan's sums-plus-gap).
+  - HARD GATE: the per-player SUMS fail the 1% gate (2019 7.3%, 2020 9.1%, 2022 8.6%, 2023 7.6%, 2024 3.4%;
+    2025/2026 <= 0.2%); a player is missing from the list. The team `totals` block passes (<= 0.16%).
+    Decided outcome-free before the pin: the gate is applied to the totals block; stl/blk/pf come from it;
+    N6/N13 per-player lists are used only on complete sides (sums == totals). Complete share: 91-93% in
+    2019-2023, added as coverage source `player_list_complete` for N6/N13 (all pass 0.90; 2020 0.909).
+    The same incomplete lists underlie the P1/P2 feature files (N7/N8/V9/N12): caveat for the orchestrator.
+  - Outcome-free orientation checks: corr(line_spread_home, served_mu) 0.957-0.967 every season; line_total
+    vs v1_l3_total 0.895-0.927; echo of game_date/neutral/home_team vs both served files: 0 mismatches.
+  - PIT tests proven by mutation: a bisect_right (same-day-inclusive) cutoff fails both PIT tests.
+  - Advisor-driven rule fixes before the pin: literal point-improvement ranking except the two mixed
+    (a, spread)/(a, total) cells; expanded design columns asserted to exist; row eligibility per cell;
+    N12 charged P2's K.
+
+- [x] 1b committed: a588382c (exactly the eight owned files). Rule sha256
+  42e32a7dd615871f9802968b1e1a77e0696cab2cdf381b582f6e7b4bd62737d5; library sha256
+  bbca9a5dd909ad6afdfa8968896a322cf931c307ba3a65444f33380fd5eb012b (rebuild reproduced it byte for byte);
+  split validation_start 2023-12-18, holdout_start 2025-02-09 (1,009 dates; rows 23,843 / 8,091 / 7,412);
+  97 screen tests (a 50, b 47), K_h 15. verify-pin exit 0; 13 tests pass; ruff clean. The committed blobs
+  of build_library.py and lab_common.py hash to the manifest code_sha256.
+  TASK 1 COMPLETE. Task 2 may start: no outcome was read or joined in Task 1.
 
 ## Decisions added in 1a/1b
 
