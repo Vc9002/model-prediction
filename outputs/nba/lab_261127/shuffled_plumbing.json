@@ -1,0 +1,82 @@
+{
+ "draws": 1000,
+ "max_share": 0.054945054945054944,
+ "mode": "real",
+ "outcome_join_audit": {
+  "banned_season_year_min": 2027,
+  "guard": "lab_common.assert_prior_season + prior-season-only scoreboard lookup",
+  "max_et_date": "2024-12-02",
+  "min_et_date": "2017-10-17",
+  "n_input": 8594,
+  "n_joined": 8594,
+  "n_unjoinable": 0,
+  "outcome_date_cutoff_et": "2026-07-01",
+  "rule_source": "operator hard rule 2026-11-27",
+  "seasons": [
+   2018,
+   2019,
+   2020,
+   2021,
+   2022,
+   2023,
+   2024,
+   2025
+  ]
+ },
+ "permutation": "target a margin / total / moneyline: outcomes permuted within ET date; target b and V10 cover / over: actual - close permuted within ET date (rule amendments 1 and 2)",
+ "reference": "target a margin / total candidates vs the same-pipeline B0; probability candidates vs the train base rate; target b vs line-only",
+ "rule_commit": "faa598193c47df3a840b16c539092e9a8f21ccdb",
+ "rule_id": "nba-feature-lab-rule-1",
+ "rule_last_commit": "d50353d5201347a36c546b45abeeb6d61b72addd",
+ "rule_sha256": "9b248c3c8e9ad15f5609da0a4af45aea911e29c224e0ae097a5ab637a48b6a9d",
+ "seeds": {
+  "101": {
+   "candidates": 91,
+   "ids": [
+    "a|spread|V1",
+    "a|spread|V4",
+    "a|total|V7",
+    "a|moneyline|V10"
+   ],
+   "plain_lo95_above_0": 4,
+   "share": 0.04395604395604396
+  },
+  "102": {
+   "candidates": 91,
+   "ids": [
+    "a|total|V4",
+    "a|total|V7",
+    "a|total|V9",
+    "a|spread|N1",
+    "b|total|N6"
+   ],
+   "plain_lo95_above_0": 5,
+   "share": 0.054945054945054944
+  },
+  "103": {
+   "candidates": 91,
+   "ids": [],
+   "plain_lo95_above_0": 0,
+   "share": 0.0
+  },
+  "104": {
+   "candidates": 91,
+   "ids": [
+    "a|total|V7",
+    "a|total|V8",
+    "a|spread|N6"
+   ],
+   "plain_lo95_above_0": 3,
+   "share": 0.03296703296703297
+  },
+  "105": {
+   "candidates": 91,
+   "ids": [
+    "a|total|V7"
+   ],
+   "plain_lo95_above_0": 1,
+   "share": 0.01098901098901099
+  }
+ },
+ "verdict": "NO-LEAK"
+}

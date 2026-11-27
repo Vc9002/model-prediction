@@ -808,9 +808,11 @@ def run(args: argparse.Namespace) -> int:
 def write_card(rule: Mapping[str, Any], out_dir: Path) -> None:
     """Render the card from the saved JSONs only (no join); refuses a signed three-digit price token."""
     payload = json.loads((out_dir / "holdout.json").read_text(encoding="utf-8"))
-    results = json.loads((out_dir / "validation_screen.json").read_text(encoding="utf-8"))["results"]
+    screen_doc = json.loads((out_dir / "validation_screen.json").read_text(encoding="utf-8"))
+    results = screen_doc["results"]
     plumb = json.loads((out_dir / "shuffled_plumbing.json").read_text(encoding="utf-8"))
-    card = render_card(rule, payload, results, plumb)
+    hold_n = payload["outcome_join_audit"]["n_joined"] - screen_doc["outcome_join_audit"]["n_joined"]
+    card = render_card(rule, {**payload, "holdout_rows": hold_n}, results, plumb)
     if PRICE_TOKEN.search(card):
         raise AssertionError("signed three-digit price token in the card")
     (out_dir / "feature_lab_card.md").write_text(card, encoding="utf-8")
@@ -902,6 +904,56 @@ def render_screen(rule, results, short, meta) -> str:
     return "\n".join(lines) + "\n"
 
 
+def plain_reading(payload: Mapping[str, Any], results: Sequence[Mapping[str, Any]]) -> list[str]:
+    """Data-driven plain-language reading of the verdicts (rendering only; no number is recomputed)."""
+    out = ["## Plain reading", ""]
+    for sid, r in payload["holdout"].items():
+        sec = r.get("secondary") or {}
+        if sid.endswith("|V10") and r.get("pass_kh"):
+            out.append(
+                f"- {sid} passes at K_h: a recalibration of the served probability ({r['chosen']['option']}), "
+                f"Brier {_fmt(sec.get('brier_served'), 4)} -> {_fmt(sec.get('brier_candidate'), 4)} (a coin flip "
+                f"scores 0.2500; log loss {_fmt(sec.get('logloss_candidate'), 4)} vs ln 2 = 0.6931). It shrinks the "
+                "served probability toward 50%: it is not a better margin and not an edge against the close."
+            )
+    for target, label in (("a", "margin / total / moneyline"), ("b", "residual vs the close")):
+        rows = [r for r in results if r["id"].startswith(target + "|") and not r["id"].endswith("|V10")]
+        if not rows:
+            continue
+        best = max(rows, key=lambda r: r["stat"]["point"])
+        passing = [r["id"] for r in rows if r["stat"]["lo95"] > 0]
+        extra = ""
+        if target == "a" and best.get("b0_vs_served") is not None:
+            extra = (
+                f"; the same-pipeline B0 alone sits {_fmt(best['b0_vs_served'], 3)} vs served on that metric, "
+                f"and the best candidate's increment over B0 is {_fmt(best['increment_vs_b0']['point'], 3)}"
+            )
+        out.append(
+            f"- Target ({target}) {label}: {len(passing)} of {len(rows)} non-calibration candidates had a plain 95% "
+            f"validation lower bound above 0. Best validation point: {best['id']} {_fmt(best['stat']['point'], 4)} "
+            f"[{_fmt(best['stat']['lo95'], 4)}, {_fmt(best['stat']['hi95'], 4)}]{extra}."
+        )
+    hold_n = payload.get("holdout_rows")
+    if hold_n:
+        z = norm.ppf(1 - 0.05 / K_H) + norm.ppf(0.8)
+        out.append(
+            f"- MDE for the markets with no holdout read (empty shortlist): at the realised holdout n {hold_n} the "
+            f"hit-rate excess over break-even detectable at K_h = {K_H} (one-sided, 80% power) is "
+            f"{100 * z * 0.5 / math.sqrt(hold_n):.1f} pts if every game were bet; an edge GO would need a hit "
+            f"rate near {100 * (lc.PINNED_PRICE['taker_cost'] + z * 0.5 / math.sqrt(hold_n)):.1f}% at the "
+            f"{100 * lc.PINNED_PRICE['taker_cost']:.2f} cents taker cost."
+        )
+    floor = (1.0 / (lc.BOOTSTRAP_DRAWS + 1)) * len(results)
+    out += [
+        (
+            f"- Holm floor: with {lc.BOOTSTRAP_DRAWS} draws the smallest one-sided p is 1 / {lc.BOOTSTRAP_DRAWS + 1}, so "
+            f"no Holm-adjusted p over {len(results)} tests can fall below {floor:.3f}."
+        ),
+        "",
+    ]
+    return out
+
+
 def render_card(rule, payload, results, plumb) -> str:
     v = payload["verdicts"]
     a = payload["outcome_join_audit"]
@@ -941,6 +993,7 @@ def render_card(rule, payload, results, plumb) -> str:
         ),
         "",
     ]
+    lines += plain_reading(payload, results)
     lines += [
         "## One-shot holdout (shortlist only)",
         "",
