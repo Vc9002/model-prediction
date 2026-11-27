@@ -6,11 +6,25 @@ commit 5c073f81. **Research only.** Nothing served, promoted, configured, calibr
 file. Runtime databases were opened read-only, and nothing was scraped. Prices are percentages or cents.
 
 **Verdict: no correction beats the line.**
-- **2026:** on the settled 2026 games, adding a correction to the ESPN close does not move accuracy. On margin,
-  total, cover and over, every confirmatory member reads NO-DIFFERENCE (K = 6, Holm). The MDE is below the smallest
-  effect that matters, so this is a real null, not an underpowered one.
-- **Prior seasons:** the same holds on the phase-1 holdout (K = 12, Holm, nothing survives). The best correction found
-  is worth about 0.01 to 0.03 points of MAE.
+
+**What was tested where (read this first):**
+- **Corrections that use v7.1** were tested on prior seasons only, and every one failed on the phase-1 holdout (K = 12,
+  Holm, nothing survives). These are S_ENS (the precision-weighted ensemble), S_RIDGE and S_GBM (v7.1-minus-line plus
+  V5 form, rest, FCS, conference), and T_ENS, T_RIDGE and T_GBM (adding V7 pace x points per drive).
+- **Validation selected the line-only corrections** (S_LINE, T_LINE): line, |line|, rest, bye / short week,
+  conference, FCS, neutral, early season, postseason. So **the single 2026 read tested a line-only correction with no
+  model input**. No v7.1, V5 or V7 term reached 2026.
+- **Existing 2026 evidence on model-based corrections:** the forward-accuracy b cells (close plus the V5 / V7 residual
+  head) scored 11.84 vs the close's 11.87 on margin and 12.30 vs 12.25 on total. That is `ncaaf_forward_accuracy_261127.md`;
+  it is not re-read here.
+- **Not done:** a 2026 read of S_ENS (the only v7.1-based idea with a positive prior point estimate, +0.006
+  [-0.010, 0.022]) would need a new addendum. That is the orchestrator's call.
+
+**Results:**
+- **2026 (line-only spec):** adding the correction to the ESPN close does not move accuracy. Every confirmatory member
+  reads NO-DIFFERENCE (K = 6, Holm) on margin, total, cover and over. The MDE is below the smallest effect that
+  matters, so this is an informative null.
+- **Prior seasons:** the best correction found is worth about 0.01 to 0.03 points of MAE, inside noise.
 - **Money:** being "the line plus a little" makes no money that can be told from noise.
 
 ## Served vs candidate, settled 2026 cohort (W2)
@@ -24,7 +38,7 @@ Same games, 747 with an ESPN close (all 764 for the first two rows). Kickoffs ru
 | v7.1 (frozen through 2025) | 764 | 12.93 | 16.16 | -1.53 | 12.90 | 15.91 | -0.28 | 74.5 | 0.1618 | 0.2664 | 0.2614 |
 | v7.1, lined games only | 747 | 12.89 | 16.06 | -1.68 | 12.89 | 15.92 | -0.33 | 74.7 | 0.1610 | 0.2664 | 0.2614 |
 | **ESPN close (correction zero = CONTROL)** | 747 | **11.87** | 14.96 | +0.70 | **12.25** | 15.28 | +0.56 | 78.2 | 0.1496 | 0.2500 | 0.2500 |
-| **candidate: close + correction** | 747 | **11.87** | 14.96 | +0.85 | 12.29 | 15.32 | +0.11 | 78.3 | 0.1491 | 0.2499 | 0.2509 |
+| **candidate: close + line-only correction (S_LINE / T_LINE)** | 747 | **11.87** | 14.96 | +0.85 | 12.29 | 15.32 | +0.11 | 78.3 | 0.1491 | 0.2499 | 0.2509 |
 | train base-rate constant | 737 | | | | | | | | | 0.2505 | 0.2501 |
 
 How to read the table:
@@ -101,7 +115,9 @@ What the log shows:
 
 ## PnL on 2026 first-sighting keys (descriptive; one row per key)
 
-**What was priced:** 602 graded first-sighting keys over W2 and W3 (211 moneyline, 198 spread, 193 total). Each key is
+**What was priced:** 602 graded first-sighting keys (211 moneyline, 198 spread, 193 total). That is 286 W2 cohort keys
+(the same count as `ncaaf_forward_pnl_261127.md`) plus 316 keys on the 62 W3 games, most of which kicked off on
+2026-11-21. More than half of every PnL row therefore comes from about one Saturday of fresh games. Each key is
 the earliest sighting per event, market and contract, over every model and tier, with a verified Polymarket quote at
 the recovered snapshot ask.
 
@@ -114,7 +130,7 @@ see Deviations). Otherwise NO_CALL (66 keys).
 
 | Rule | Market | n | W-L-P | Units net | ROI net % | 95% CI game | ROI MDE (points) |
 |---|---|---|---|---|---|---|---|
-| **candidate (PIT line + correction)** | spread | 34 | 20-14-0 | +4.54 | +13.3 | [-20.1, 45.4] | 46 |
+| **candidate (PIT line + line-only correction)** | spread | 34 | 20-14-0 | +4.54 | +13.3 | [-20.1, 45.4] | 46 |
 | **CONTROL (PIT line, correction zero, same pmf and SD)** | spread | 31 | 18-13-0 | +3.49 | +11.3 | [-21.0, 43.8] | 48 |
 | literal flat 50% control | spread | 25 | 13-12-0 | +1.65 | +6.6 | [-32.1, 46.2] | 59 |
 | raw v7.1 | spread | 92 | 43-49-0 | -9.21 | -10.0 | [-30.2, 9.6] | 28 |
@@ -140,6 +156,12 @@ Reading it:
   literal 50% rule (+1.7U). Whatever spread PnL exists comes from buying contracts priced off the line, not from the
   correction.
 - **On totals, the line-based rules lose** (-12U each).
+- **Opener-fit bets are stale-line bets.** 28 of the control's 31 spread bets and 24 of its 27 total bets used the
+  CFBD opener, so they bet an older line against a newer Polymarket quote. They measure line movement after the
+  opener, not a correction.
+- **The candidate and control moneyline rows are not calibrated.** Their probabilities are a spread-to-moneyline
+  conversion (keyed margin pmf at the line) that was never fit or calibrated on moneyline outcomes. Do not read the
+  look-ahead control's -44.8% as a finding.
 - **Raw v7.1 reproduces the challenger's numbers on these keys:** moneyline +2.71U on 83 bets matches
   `ncaaf_challenger_261127.md`. That checks the plumbing.
 - **Served v5.2 itself** has only 2 to 5 settled first sightings per market. The challenger doc gives its as-served
@@ -181,17 +203,24 @@ Candidate vs line, margin: -0.009 [-0.183, 0.159] (date CI). Total: +0.027.
 - **Features with no PIT source:** N8 QB, injuries and portal-in.
 - **A timestamped decision-time line before 2026-11-15.** Only the untimestamped CFBD opener exists.
 
-**Used:** v7.1 margin, total and SD; games played; the week bucket (V5 form); V7 pace x points per drive and the frozen
-V7 head; FCS; neutral site; conference game; postseason; and rest, bye and short week derived from walk kickoffs.
+**Built and offered to the ideas:** v7.1 margin, total and SD; games played; the week bucket (V5 form); V7 pace x
+points per drive and the frozen V7 head; FCS; neutral site; conference game; postseason; and rest, bye and short week
+derived from walk kickoffs.
+
+**Reached the 2026 read:** only the line-only subset (the line, |line|, rest, bye / short week, conference, FCS,
+neutral, early season, postseason). Validation chose S_LINE and T_LINE over every v7.1-based idea.
 
 **Parity:** on prior seasons, the research v7.1 path matches the phase-1 baseline export and library exactly (mu,
 total and V7 deviation 0.0, 0 week mismatches).
 
 ## Recommendation (recommendation only)
 
-**Do not build a "line plus correction" model for NCAAF from these inputs.** With v7.1 and every PIT-buildable phase-1
-feature, the best correction is worth 0.00 to 0.03 points on prior seasons and nothing on 2026. That is below an MDE
-of 0.05 to 0.12 points.
+**Do not build a "line plus correction" model for NCAAF from these inputs.**
+- **Prior seasons:** with v7.1 and every PIT-buildable phase-1 feature, the best correction is worth 0.00 to 0.03
+  points.
+- **2026:** the selected line-only correction is worth nothing, below an MDE of 0.05 to 0.12 points.
+- **Model-based corrections on 2026:** the existing evidence is the forward b cells (close plus the V5 / V7 head,
+  about equal to the close). It is not this read.
 
 The one structural signal is that v7.1 carries a little information early in the season, before ratings converge (the
 ensemble weights and the weekly gap). Even there, it does not survive out-of-sample against the close. Any edge
