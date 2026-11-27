@@ -82,7 +82,8 @@ promotion, config, calibrator, ledger, quotes-db, auto_buyer_state or runtime-ro
 On the prediction side: none, because the market is efficient to our data. The most promising untested source is a
 prior-season (2020-2025) backfill of timestamped multi-book lines from The Odds API. Its expected value is low.
 
-First operator action: read The Odds API terms page and decide yes or no on one month of the 100K-credit tier.
+First operator action: read The Odds API terms page, then decide yes or no on one month of a paid tier ($59 for
+100K credits or $119 for 5M). The credits are sized in a pinned rule before any spend.
 
 ## Open item
 
@@ -91,9 +92,19 @@ serving-side quote matching separates them is unchecked.
 
 ## Verification
 
-Plan T4 verify (`.venv/Scripts/python -c ...` over the report headers, the three prior_season_audit outcome joins,
-the rule shas and the statuses) passed. Its output is recorded in the T4 handback. An American-odds pattern grep
-over both files is clean. Task 4 opened no database and read no outcome.
+- **Plan T4 verify** (`.venv/Scripts/python -c ...` over the report headers, the three prior_season_audit outcome
+  joins, the rule shas and the statuses) printed:
+
+  ```
+  ok ['OK', 'OK', 'OK']
+  ```
+
+- **American-odds grep.** The pattern `(^|[^0-9.,])[+-][1-9][0-9]{2}([^0-9.%]|$)` and a case-insensitive "american"
+  search over both files returned no match.
+- **Isolation.** Task 4 opened no database and read no outcome. It committed with `git commit --only` and the two
+  paths; `git show --stat HEAD` lists only those two files.
+- **Not checked.** `commits: 8` in the frontmatter is a hand count of this plan's commits on a branch shared with
+  other sessions, not a measured rev-list.
 
 ## Deviations
 

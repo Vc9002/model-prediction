@@ -96,7 +96,7 @@ Context charged but not folded into a second adjusted number:
   holdout (PASS vs v5 on outcomes, NO_MARKET_SKILL), v7.1 holdout (NOT_CONFIRMED), totals sources (weather and post-hoc
   QB NOT_WORTH_BUILDING, line movement INSUFFICIENT_DATA), v5.1 prereg. The feature-lab rule names them but does not
   restate their K ("see its rule file"), so no pinned number exists to add.
-- The V6 p-value sits at the bootstrap's resolution (4000 resamples, p = 4/4001); it cannot be read as more extreme.
+- The pinned bootstrap p-values are resolved in steps of 1/4001 (4000 resamples). V6's p is 4/4001.
 
 That unquantified charge (screen plus prior reads of every lined window 2016-2025) is why the one survivor stays
 PROVISIONAL.
@@ -133,8 +133,8 @@ produced a betting edge against the ESPN close net of the taker fee, on any mark
   the candidates and flatters v7.1 against the close.
 
 Information for the operator's separate v7.1 / v7.2 decision, not a recommendation: V6 shows that v7.1's spread
-cover probabilities are overconfident relative to the close, by about 8 points of distance from 50%. Served, that
-would show as spread edges that are mostly noise. The inventory describes v7.2 as v7.1 plus a total shrink. Whether
+cover probabilities are overconfident relative to the close, by about 8 points of distance from 50%. Inference, not
+tested here: served against Polymarket asks near the close, that would show as spread edges that are mostly noise. The inventory describes v7.2 as v7.1 plus a total shrink. Whether
 its spread path is shrunk was not checked here.
 
 ## The baseline
@@ -188,8 +188,10 @@ From `scripts/ncaaf_research/FEATURE_INVENTORY_261127.md` (written before any ou
 
 From `scripts/ncaaf_research/SOURCE_REGISTER_261127.md`, probed 2026-11-27 with one public GET per endpoint.
 
-- **CFBD quota:** 2,731 remaining before Task 1, **2,713 after** (19 calls; floor 2,300). Tasks 2 and 3 made no CFBD
-  calls. The quota is shared with CBBD and the concurrent NCAAB plan, so the current figure is not verified here.
+- **CFBD quota:** 2,731 remaining before Task 1, **2,713 after** (19 calls; floor 2,300).
+  - Task 2 made no CFBD calls (T2 notes D26).
+  - Task 3 reused Task 1's CFBD cache (T3 notes D3). Its notes do not state a call count.
+  - The quota is shared with CBBD and the concurrent NCAAB plan, so the current figure is not verified here.
 - **CFBD values are current-revised** (`as_published_verified: false`): SP+, polls, priors, coaches and venues are
   not as-published. Portal-in is EXCLUDED because it leaks post-kickoff commitments.
 - **Current-season-only sources (leaky, unusable for walk-forward):** ESPN rosters / depth charts; CFBD `/roster`
@@ -267,9 +269,9 @@ most promising untested information source.
   2020-06-06 at 10-minute snapshots and 5-minute snapshots from September 2022. NCAAF-specific coverage is
   unverified.
 - **Cost (read from its pricing page).** 20K credits $30/month, 100K $59, 5M $119, 15M $249. Historical calls cost 10
-  credits per region per market. My own estimate, unverified: one region and three markets is 30 credits per
-  snapshot call. About 60 game dates x 6 seasons x 4 pre-kickoff timestamps is about 43,000 credits, which fits one
-  month of the 100K tier.
+  credits per region per market. The credit count is not estimated here: per-game offsets (T-48 h to T-1 h) over
+  staggered kickoffs scale with the number of kickoff slots, not with game dates. It is sized in the pinned rule
+  before any spend.
 - **Design.**
   1. Pin a new rule (for example `ncaaf-timestamped-lines-rule-1`) before any call. It holds the prior-season guard,
      the same split, and the tests below.
@@ -280,9 +282,9 @@ most promising untested information source.
 - **Honest expected value: low.** v7.1 already trails the opener. Every 2020-2025 outcome window has been read, so any
   result is PROVISIONAL, and confirmation would need a new 2027 forward gate. Nothing touches the 2026 season.
 
-**First action for the operator:** read The Odds API terms page (UNVERIFIED in the register) and decide yes or no on
-one month of the 100K-credit tier for this research use. No spend, capture job or rule is started before that
-decision.
+**First action for the operator:** read The Odds API terms page (UNVERIFIED in the register), then decide yes or no
+on one month of a paid tier for this research use ($59 for 100K credits or $119 for 5M, per the register). The
+credits are sized in the pinned rule before any spend. No spend, capture job or rule is started before that decision.
 
 Not chosen, and why:
 - **The 2014-2015 backcast:** it confirms a GO, and there is none.
