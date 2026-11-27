@@ -1,0 +1,119 @@
+{
+ "K": 3,
+ "as_of_utc": "2026-11-27T22:53:57+00:00",
+ "last_game_day": "2026-11-26",
+ "markets": {
+  "moneyline": {
+   "brier_mde": 0.018605669423069012,
+   "date_range": [
+    "2026-11-21",
+    "2026-11-26"
+   ],
+   "dates": 6,
+   "family_member": "M6_line_hetero",
+   "games": 120,
+   "games_with_candidate": 117,
+   "key_dates": 5,
+   "keys": 115,
+   "p_cal_home_range": [
+    0.17975632436220929,
+    0.9985842059715421
+   ],
+   "p_cal_home_sd": 0.17715878579189503,
+   "p_served_home_sd": 0.2077241486975776,
+   "phase1_holdout_effect": 0.004887843704022891,
+   "pinned_cap": 0.75,
+   "pinned_rule_bet_counts": {
+    "calibrated_band_5_12": 0,
+    "calibrated_edge_after_fee_ge_t": 36,
+    "calibrated_edge_ge_t_cap": 32,
+    "control_served_p_edge_after_fee_ge_0": 85,
+    "served_as_served": 115,
+    "served_ledger_edge_5_12": 48
+   },
+   "pinned_t": 0.0,
+   "pit_spread_line_coverage_games": 0.975,
+   "pit_spread_line_coverage_keys": 0.9739130434782609,
+   "verdict_if_run": "INSUFFICIENT-N"
+  },
+  "spread": {
+   "brier_mde": 0.0222500753262742,
+   "date_range": [
+    "2026-11-21",
+    "2026-11-26"
+   ],
+   "dates": 6,
+   "family_member": "C4_shrink",
+   "games": 255,
+   "games_with_candidate": 255,
+   "key_dates": 5,
+   "keys": 229,
+   "mu_minus_line_2027": {
+    "mean": -0.2565490196078432,
+    "sd": 2.701122516102716
+   },
+   "mu_minus_line_history": {
+    "mean": -0.011113496696740966,
+    "sd": 2.4390888070568795
+   },
+   "p_cal_home_range": [
+    0.4911017298838664,
+    0.5056713893547923
+   ],
+   "p_cal_home_sd": 0.002367557946034452,
+   "p_served_home_sd": 0.09366469891595065,
+   "phase1_holdout_effect": 0.0071053329106133415,
+   "pinned_cap": null,
+   "pinned_rule_bet_counts": {
+    "calibrated_band_5_12": 0,
+    "calibrated_edge_after_fee_ge_t": 2,
+    "control_served_p_edge_after_fee_ge_0": 151,
+    "price_only_p50_edge_after_fee_ge_0": 2,
+    "served_as_served": 229,
+    "served_ledger_edge_5_12": 73
+   },
+   "pinned_t": 0.0,
+   "verdict_if_run": "INSUFFICIENT-N"
+  },
+  "total": {
+   "brier_mde": 0.010056705120731495,
+   "date_range": [
+    "2026-11-11",
+    "2026-11-26"
+   ],
+   "dates": 16,
+   "family_member": "C4_shrink",
+   "games": 497,
+   "games_with_candidate": 497,
+   "key_dates": 12,
+   "keys": 205,
+   "mu_minus_line_2027": {
+    "mean": 1.305392354124749,
+    "sd": 2.885688109254539
+   },
+   "mu_minus_line_history": {
+    "mean": 1.851529345126574,
+    "sd": 4.403843508070238
+   },
+   "p_cal_home_range": [
+    0.48669863058127816,
+    0.5126171891043961
+   ],
+   "p_cal_home_sd": 0.004254537449372771,
+   "p_served_home_sd": 0.05929287021323583,
+   "phase1_holdout_effect": 0.007124353180568035,
+   "pinned_cap": null,
+   "pinned_rule_bet_counts": {
+    "calibrated_band_5_12": 0,
+    "calibrated_edge_after_fee_ge_t": 7,
+    "control_served_p_edge_after_fee_ge_0": 156,
+    "price_only_p50_edge_after_fee_ge_0": 5,
+    "served_as_served": 205,
+    "served_ledger_edge_5_12": 93
+   },
+   "pinned_t": 0.0,
+   "verdict_if_run": "scorable"
+  }
+ },
+ "outcome_free": true
+}

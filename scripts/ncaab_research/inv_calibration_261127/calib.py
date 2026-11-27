@@ -802,8 +802,11 @@ def build_cohort(ledger_db: Path) -> list[dict[str, Any]]:
             rec["role"] = role
             if mk == "moneyline":
                 lr = by_pick.get(r["pick_id"], {})
-                mu = r.get("mu") if r.get("mu") is not None else fw._float(lr.get("f_expected_margin"))
-                p_home = r.get("p_home_or_over_served")
+                # forward_rows carry NaN (not None) for the moneyline mean and home probability
+                mu = fw._float(r.get("mu"))
+                if mu is None:
+                    mu = fw._float(lr.get("f_expected_margin"))
+                p_home = fw._float(r.get("p_home_or_over_served"))
                 if p_home is None:
                     ps = fw._float(r.get("p_serving"))
                     p_home = None if ps is None else (ps if str(r["selection"]).lower() == "home" else 1 - ps)
@@ -1053,6 +1056,28 @@ def build_addendum() -> dict[str, Any]:
         "plumbing": f"within-date shuffled outcomes, seeds {list(PLUMB_SEEDS)}: share of (member x seed) whose "
         f"within-date resolution cov(p, o) has a date-clustered LB > 0; STOP if > {LEAK_SHARE}",
         "price_format": "percent or cents only",
+        "transfer_caveats_stated_before_the_read": [
+            (
+                "history is the served export against the ESPN close; 2026-27 is live v6 / v7 / v7m against the "
+                "Polymarket decision line, a less efficient line than the close"
+            ),
+            (
+                "outcome-free spread/total mu - line SD: see coverage_mde.json (total 2.89 in 2026-27 vs 4.40 history: "
+                "live v6 shrinks toward the Polymarket mid, so a frozen shrink of served p does not transfer exactly)"
+            ),
+            (
+                "C4 shrink acts on served p; live scales differ from history (spread 10.71 vs ~9.97, total ~19.5 vs "
+                "~18.4), which makes live p slightly less extreme before the shrink"
+            ),
+            (
+                "moneyline served p in 2026-27 is the stored v7m probability (about 1.5 points below a plain t8 of "
+                "mu/scale); the M6 calibrator uses mu and the PIT spread line only, not served p"
+            ),
+            (
+                "the <= 11-26 window has been read four times before; the -2.0 total bias was known. No intercept, "
+                "shift or spec choice here used 2026-27 outcomes: every choice is the pre-stated validation rule"
+            ),
+        ],
     }
 
 

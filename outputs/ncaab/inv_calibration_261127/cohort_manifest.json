@@ -1,0 +1,11 @@
+{
+ "artifacts_sha256": "0f5a603c1a232d9ce5d165ecaf1a8b03091b12b2013e1ad7a847250b000f4023",
+ "ledger": "read-only mode=ro; moneyline mu from f_expected_margin; PIT spread line = latest pre-tip ncaab-spread-v7 flat row for the event created at or before the moneyline row",
+ "outcome_free": true,
+ "rows": 1421,
+ "sha256": "8eeaf1edeae928535e40855d1a8291ff11a17f14692995945d80a21759e83067",
+ "sources": {
+  "forward_rows": "5878d1d5bee3e1f22f66a31ea3f69a89e766c350abd42a02fda755572388da88",
+  "served_event_rows": "3dfa6cd46be04a9aaaae5213ceec54aa865845bf6fb1e9a5b42fcf95f7e28db7"
+ }
+}

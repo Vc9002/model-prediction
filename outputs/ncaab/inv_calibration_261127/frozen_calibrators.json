@@ -1,10 +1,11 @@
 {
- "artifact_sha256": "807b233abeb5ca42cd9dcd564aaa70df7714826a213a49b23cf59512b381d318",
+ "artifact_sha256": "e65fca901b454e1e47c395bf926d4511c7c54bc2a30ee5fe68ff7b1ed21c8636",
  "fit_window": "all <= 2025-26 rows (train + validation + holdout)",
  "markets": {
   "moneyline": {
    "chosen": "M6_line_hetero",
    "chosen_no_line": "M4s_shrink",
+   "family_member": "M6_line_hetero",
    "fits": {
     "M4s_shrink": {
      "desc": "linear shrink of served p toward 50%",
@@ -42,6 +43,7 @@
   "spread": {
    "chosen": "C4_shrink",
    "chosen_no_line": null,
+   "family_member": "C4_shrink",
    "fits": {
     "C4_shrink": {
      "desc": "linear shrink of served p toward 50%",
@@ -61,6 +63,7 @@
   "total": {
    "chosen": "C4_shrink",
    "chosen_no_line": null,
+   "family_member": "C4_shrink",
    "fits": {
     "C4_shrink": {
      "desc": "linear shrink of served p toward 50%",
@@ -77,5 +80,6 @@
    "pinned_cap": null,
    "pinned_t": 0.0
   }
- }
+ },
+ "ml_pit_spread_line_coverage_games": 0.975
 }
