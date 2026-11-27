@@ -1,0 +1,1907 @@
+{
+ "baselines": {
+  "a": "served numbers (v7 spread, v6 total via v7_served_export mu_total, v7m moneyline); 2019/2020/2022 spread from confirmation_v5_preds mu_v7",
+  "b": "line-only: closing line plus the train-window mean residual"
+ },
+ "betting": {
+  "bet_threshold_grid_points": [
+   0.5,
+   1.0,
+   1.5,
+   2.0
+  ],
+  "roi": "per unit staked at the pinned taker price p: win +(1/p - 1), loss -1",
+  "side": "|adjusted prediction - line| >= threshold, side = sign; pushes excluded",
+  "threshold_selection": "validation fee-netted ROI at the pinned taker price, among thresholds with >= 200 validation bets; ties -> larger threshold; none qualifies -> 2.0"
+ },
+ "caveats": [
+  "served v7 fit seasons 2023-2024 are in-sample for v7",
+  "served v6 total uses the market line as an input",
+  "2019-2022 lines (backfill_261120) include projection providers (numberfire, teamrankings)",
+  "arena coordinates and elevation are today's arenas applied to the past",
+  "2019/2020/2022 served baseline reads another session's untracked confirmation_v5_preds.jsonl",
+  "2019, 2020 and 2022 are TRAINING rows here; that spends the protocol 261120 addendum-v2 confirmation window for related candidates (seal conflict for the operator)",
+  "ORB/TOV for seasons without a team box follow orb_tov (era caveat)",
+  "player-box per-player lists miss a player on 7-9% of 2019-2023 sides; N6/N13 use complete sides only"
+ ],
+ "cohort": {
+  "burn_in_only": [
+   2017,
+   2018
+  ],
+  "d1_definition": "team with >= 8 completed scoreboard games in the season",
+  "definition": "completed D1-vs-D1 games of season years 2019, 2020, 2022-2026 with a served baseline row and a rule-1 ESPN closing line (main archive first, then backfill_261120)",
+  "excluded_sealed": [
+   2027
+  ],
+  "history_only": [
+   2021
+  ],
+  "outcome_join": "Task 2 only: final scores from the scoreboard archives by event_id; any season >= 2027 or Eastern date >= 2026-07-01 refused before a score is read",
+  "seasons": [
+   2019,
+   2020,
+   2022,
+   2023,
+   2024,
+   2025,
+   2026
+  ]
+ },
+ "coverage_measured": {
+  "arena": {
+   "2019": 0.9834,
+   "2020": 0.9887,
+   "2022": 0.989,
+   "2023": 0.9913,
+   "2024": 1.0,
+   "2025": 0.9899,
+   "2026": 0.9847
+  },
+  "box": {
+   "2019": 0.9996,
+   "2020": 1.0,
+   "2022": 0.9991,
+   "2023": 0.9997,
+   "2024": 0.9997,
+   "2025": 0.9991,
+   "2026": 1.0
+  },
+  "cbbd_ap_poll": {
+   "2019": 1.0,
+   "2020": 1.0,
+   "2022": 1.0,
+   "2023": 1.0,
+   "2024": 1.0,
+   "2025": 1.0,
+   "2026": 1.0
+  },
+  "cbbd_roster": {
+   "2019": 1.0,
+   "2020": 1.0,
+   "2022": 1.0,
+   "2023": 1.0,
+   "2024": 1.0,
+   "2025": 1.0,
+   "2026": 1.0
+  },
+  "pit_player_features": {
+   "2019": 1.0,
+   "2020": 1.0,
+   "2022": 1.0,
+   "2023": 1.0,
+   "2024": 1.0,
+   "2025": 1.0,
+   "2026": 1.0
+  },
+  "player_box": {
+   "2019": 1.0,
+   "2020": 1.0,
+   "2022": 0.9993,
+   "2023": 0.9998,
+   "2024": 1.0,
+   "2025": 1.0,
+   "2026": 1.0
+  },
+  "player_list_complete": {
+   "2019": 0.92735,
+   "2020": 0.90948,
+   "2022": 0.91399,
+   "2023": 0.92453,
+   "2024": 0.96587,
+   "2025": 0.99889,
+   "2026": 0.99968
+  }
+ },
+ "coverage_restrictions": {
+  "N1": {
+   "failing": {},
+   "seasons": [
+    2019,
+    2020,
+    2022,
+    2023,
+    2024,
+    2025,
+    2026
+   ]
+  },
+  "N10": {
+   "reason": "scoreboard-only inputs",
+   "seasons": [
+    2019,
+    2020,
+    2022,
+    2023,
+    2024,
+    2025,
+    2026
+   ]
+  },
+  "N11": {
+   "failing": {},
+   "seasons": [
+    2019,
+    2020,
+    2022,
+    2023,
+    2024,
+    2025,
+    2026
+   ]
+  },
+  "N12": {
+   "failing": {},
+   "seasons": [
+    2019,
+    2020,
+    2022,
+    2023,
+    2024,
+    2025,
+    2026
+   ]
+  },
+  "N13": {
+   "failing": {},
+   "seasons": [
+    2019,
+    2020,
+    2022,
+    2023,
+    2024,
+    2025,
+    2026
+   ]
+  },
+  "N15": {
+   "failing": {},
+   "seasons": [
+    2019,
+    2020,
+    2022,
+    2023,
+    2024,
+    2025,
+    2026
+   ]
+  },
+  "N2": {
+   "failing": {},
+   "seasons": [
+    2019,
+    2020,
+    2022,
+    2023,
+    2024,
+    2025,
+    2026
+   ]
+  },
+  "N3": {
+   "failing": {},
+   "seasons": [
+    2019,
+    2020,
+    2022,
+    2023,
+    2024,
+    2025,
+    2026
+   ]
+  },
+  "N4": {
+   "failing": {},
+   "seasons": [
+    2019,
+    2020,
+    2022,
+    2023,
+    2024,
+    2025,
+    2026
+   ]
+  },
+  "N5": {
+   "failing": {},
+   "seasons": [
+    2019,
+    2020,
+    2022,
+    2023,
+    2024,
+    2025,
+    2026
+   ]
+  },
+  "N6": {
+   "failing": {},
+   "seasons": [
+    2019,
+    2020,
+    2022,
+    2023,
+    2024,
+    2025,
+    2026
+   ]
+  },
+  "N7": {
+   "failing": {},
+   "seasons": [
+    2019,
+    2020,
+    2022,
+    2023,
+    2024,
+    2025,
+    2026
+   ]
+  },
+  "N8": {
+   "failing": {},
+   "seasons": [
+    2019,
+    2020,
+    2022,
+    2023,
+    2024,
+    2025,
+    2026
+   ]
+  },
+  "N9": {
+   "reason": "scoreboard-only inputs",
+   "seasons": [
+    2019,
+    2020,
+    2022,
+    2023,
+    2024,
+    2025,
+    2026
+   ]
+  },
+  "V1": {
+   "failing": {},
+   "seasons": [
+    2019,
+    2020,
+    2022,
+    2023,
+    2024,
+    2025,
+    2026
+   ]
+  },
+  "V10": {
+   "reason": "scoreboard-only inputs",
+   "seasons": [
+    2019,
+    2020,
+    2022,
+    2023,
+    2024,
+    2025,
+    2026
+   ]
+  },
+  "V2": {
+   "failing": {},
+   "seasons": [
+    2019,
+    2020,
+    2022,
+    2023,
+    2024,
+    2025,
+    2026
+   ]
+  },
+  "V3": {
+   "reason": "scoreboard-only inputs",
+   "seasons": [
+    2019,
+    2020,
+    2022,
+    2023,
+    2024,
+    2025,
+    2026
+   ]
+  },
+  "V4": {
+   "reason": "scoreboard-only inputs",
+   "seasons": [
+    2019,
+    2020,
+    2022,
+    2023,
+    2024,
+    2025,
+    2026
+   ]
+  },
+  "V5": {
+   "reason": "scoreboard-only inputs",
+   "seasons": [
+    2019,
+    2020,
+    2022,
+    2023,
+    2024,
+    2025,
+    2026
+   ]
+  },
+  "V6": {
+   "failing": {},
+   "seasons": [
+    2019,
+    2020,
+    2022,
+    2023,
+    2024,
+    2025,
+    2026
+   ]
+  },
+  "V7": {
+   "reason": "scoreboard-only inputs",
+   "seasons": [
+    2019,
+    2020,
+    2022,
+    2023,
+    2024,
+    2025,
+    2026
+   ]
+  },
+  "V8": {
+   "failing": {},
+   "seasons": [
+    2019,
+    2020,
+    2022,
+    2023,
+    2024,
+    2025,
+    2026
+   ]
+  },
+  "V9": {
+   "failing": {},
+   "seasons": [
+    2019,
+    2020,
+    2022,
+    2023,
+    2024,
+    2025,
+    2026
+   ]
+  }
+ },
+ "coverage_rule": "source data present (box / player file / P1-P2 row / arena / CBBD roster / AP poll) for >= 90% of cohort games in a season; structural nulls never count; a group failing a season is restricted to the passing seasons, failing all is dropped",
+ "design_columns": {
+  "N1": {
+   "spread": [
+    "n1_efg_o_h",
+    "n1_efg_o_a",
+    "n1_tov_o_h",
+    "n1_tov_o_a",
+    "n1_orb_o_h",
+    "n1_orb_o_a",
+    "n1_ftr_o_h",
+    "n1_ftr_o_a",
+    "miss_N1"
+   ],
+   "total": [
+    "n1_efg_o_h",
+    "n1_efg_o_a",
+    "n1_tov_o_h",
+    "n1_tov_o_a",
+    "n1_orb_o_h",
+    "n1_orb_o_a",
+    "n1_ftr_o_h",
+    "n1_ftr_o_a",
+    "miss_N1"
+   ]
+  },
+  "N10": {
+   "spread": [
+    "n10_homeaway_split_h",
+    "n10_homeaway_split_a",
+    "n10_neutral_x_v1",
+    "n10_conf_game",
+    "miss_N10"
+   ],
+   "total": [
+    "n10_homeaway_split_h",
+    "n10_homeaway_split_a",
+    "n10_neutral_x_v1",
+    "n10_conf_game",
+    "miss_N10"
+   ]
+  },
+  "N11": {
+   "spread": [
+    "n11_games_last7_h",
+    "n11_games_last7_a",
+    "n11_travel_km_h",
+    "n11_travel_km_a",
+    "n11_elev_diff_h",
+    "n11_elev_diff_a",
+    "n11_tz_change_h",
+    "n11_tz_change_a",
+    "miss_N11"
+   ],
+   "total": [
+    "n11_games_last7_h",
+    "n11_games_last7_a",
+    "n11_travel_km_h",
+    "n11_travel_km_a",
+    "n11_elev_diff_h",
+    "n11_elev_diff_a",
+    "n11_tz_change_h",
+    "n11_tz_change_a",
+    "miss_N11"
+   ]
+  },
+  "N12": {
+   "spread": [
+    "n12_prior_ret_h",
+    "n12_prior_ret_a",
+    "n12_prior_ret_tot_h",
+    "n12_prior_ret_tot_a",
+    "miss_N12"
+   ],
+   "total": [
+    "n12_prior_ret_h",
+    "n12_prior_ret_a",
+    "n12_prior_ret_tot_h",
+    "n12_prior_ret_tot_a",
+    "miss_N12"
+   ]
+  },
+  "N13": {
+   "spread": [
+    "n13_height_h",
+    "n13_height_a",
+    "n13_tenure_h",
+    "n13_tenure_a",
+    "miss_N13"
+   ],
+   "total": [
+    "n13_height_h",
+    "n13_height_a",
+    "n13_tenure_h",
+    "n13_tenure_a",
+    "miss_N13"
+   ]
+  },
+  "N15": {
+   "spread": [
+    "n15_ap_points_h",
+    "n15_ap_points_a",
+    "n15_ap_ranked_h",
+    "n15_ap_ranked_a",
+    "miss_N15"
+   ],
+   "total": [
+    "n15_ap_points_h",
+    "n15_ap_points_a",
+    "n15_ap_ranked_h",
+    "n15_ap_ranked_a",
+    "miss_N15"
+   ]
+  },
+  "N2": {
+   "spread": [
+    "n2_efg_d_h",
+    "n2_efg_d_a",
+    "n2_tov_d_h",
+    "n2_tov_d_a",
+    "n2_orb_d_h",
+    "n2_orb_d_a",
+    "n2_ftr_d_h",
+    "n2_ftr_d_a",
+    "miss_N2"
+   ],
+   "total": [
+    "n2_efg_d_h",
+    "n2_efg_d_a",
+    "n2_tov_d_h",
+    "n2_tov_d_a",
+    "n2_orb_d_h",
+    "n2_orb_d_a",
+    "n2_ftr_d_h",
+    "n2_ftr_d_a",
+    "miss_N2"
+   ]
+  },
+  "N3": {
+   "spread": [
+    "n3_par3_o_h",
+    "n3_par3_o_a",
+    "n3_par3_d_h",
+    "n3_par3_d_a",
+    "n3_ftpts_o_h",
+    "n3_ftpts_o_a",
+    "n3_ftpts_d_h",
+    "n3_ftpts_d_a",
+    "miss_N3"
+   ],
+   "total": [
+    "n3_par3_o_h",
+    "n3_par3_o_a",
+    "n3_par3_d_h",
+    "n3_par3_d_a",
+    "n3_ftpts_o_h",
+    "n3_ftpts_o_a",
+    "n3_ftpts_d_h",
+    "n3_ftpts_d_a",
+    "miss_N3"
+   ]
+  },
+  "N4": {
+   "spread": [
+    "n4_stl_h",
+    "n4_stl_a",
+    "n4_blk_h",
+    "n4_blk_a",
+    "n4_pf_h",
+    "n4_pf_a",
+    "miss_N4"
+   ],
+   "total": [
+    "n4_stl_h",
+    "n4_stl_a",
+    "n4_blk_h",
+    "n4_blk_a",
+    "n4_pf_h",
+    "n4_pf_a",
+    "miss_N4"
+   ]
+  },
+  "N5": {
+   "spread": [
+    "n5_tempo_absdiff",
+    "n5_slow_share",
+    "miss_N5"
+   ],
+   "total": [
+    "n5_tempo_absdiff",
+    "n5_slow_share",
+    "miss_N5"
+   ]
+  },
+  "N6": {
+   "spread": [
+    "n6_bench_share_h",
+    "n6_bench_share_a",
+    "n6_min_hhi_h",
+    "n6_min_hhi_a",
+    "n6_top_usage_h",
+    "n6_top_usage_a",
+    "n6_star_dep_h",
+    "n6_star_dep_a",
+    "n6_top5_min_share_h",
+    "n6_top5_min_share_a",
+    "miss_N6"
+   ],
+   "total": [
+    "n6_bench_share_h",
+    "n6_bench_share_a",
+    "n6_min_hhi_h",
+    "n6_min_hhi_a",
+    "n6_top_usage_h",
+    "n6_top_usage_a",
+    "n6_star_dep_h",
+    "n6_star_dep_a",
+    "n6_top5_min_share_h",
+    "n6_top5_min_share_a",
+    "miss_N6"
+   ]
+  },
+  "N7": {
+   "spread": [
+    "n7_avail_top7_prev1_h",
+    "n7_avail_top7_prev1_a",
+    "n7_top7_minutes_share_out_3plus_h",
+    "n7_top7_minutes_share_out_3plus_a",
+    "n7_roster_minutes_share_out_prev1_h",
+    "n7_roster_minutes_share_out_prev1_a",
+    "n7_top7_n_out_prev1_h",
+    "n7_top7_n_out_prev1_a",
+    "n7_top1_out_prev1_h",
+    "n7_top1_out_prev1_a",
+    "miss_N7"
+   ],
+   "total": [
+    "n7_avail_top7_prev1_h",
+    "n7_avail_top7_prev1_a",
+    "n7_top7_minutes_share_out_3plus_h",
+    "n7_top7_minutes_share_out_3plus_a",
+    "n7_roster_minutes_share_out_prev1_h",
+    "n7_roster_minutes_share_out_prev1_a",
+    "n7_top7_n_out_prev1_h",
+    "n7_top7_n_out_prev1_a",
+    "n7_top1_out_prev1_h",
+    "n7_top1_out_prev1_a",
+    "miss_N7"
+   ]
+  },
+  "N8": {
+   "spread": [
+    "n8_continuity_same_team_h",
+    "n8_continuity_same_team_a",
+    "n8_ret_min_share_same_h",
+    "n8_ret_min_share_same_a",
+    "n8_ret_min_share_transfer_in_h",
+    "n8_ret_min_share_transfer_in_a",
+    "n8_ret_gmsc_share_same_h",
+    "n8_ret_gmsc_share_same_a",
+    "n8_ret_gmsc_share_transfer_in_h",
+    "n8_ret_gmsc_share_transfer_in_a",
+    "miss_N8"
+   ],
+   "total": [
+    "n8_continuity_same_team_h",
+    "n8_continuity_same_team_a",
+    "n8_ret_min_share_same_h",
+    "n8_ret_min_share_same_a",
+    "n8_ret_min_share_transfer_in_h",
+    "n8_ret_min_share_transfer_in_a",
+    "n8_ret_gmsc_share_same_h",
+    "n8_ret_gmsc_share_same_a",
+    "n8_ret_gmsc_share_transfer_in_h",
+    "n8_ret_gmsc_share_transfer_in_a",
+    "miss_N8"
+   ]
+  },
+  "N9": {
+   "spread": [
+    "n9_ewma_minus_mean_h",
+    "n9_ewma_minus_mean_a",
+    "n9_margin_sd_h",
+    "n9_margin_sd_a",
+    "n9_close_luck_h",
+    "n9_close_luck_a",
+    "n9_sos5_h",
+    "n9_sos5_a",
+    "miss_N9"
+   ],
+   "total": [
+    "n9_ewma_minus_mean_h",
+    "n9_ewma_minus_mean_a",
+    "n9_margin_sd_h",
+    "n9_margin_sd_a",
+    "n9_close_luck_h",
+    "n9_close_luck_a",
+    "n9_sos5_h",
+    "n9_sos5_a",
+    "miss_N9"
+   ]
+  },
+  "V1": {
+   "spread": {
+    "lam1": [
+     "v1_l1_margin",
+     "miss_V1"
+    ],
+    "lam10": [
+     "v1_l10_margin",
+     "miss_V1"
+    ],
+    "lam3": [
+     "v1_l3_margin",
+     "miss_V1"
+    ]
+   },
+   "total": {
+    "lam1": [
+     "v1_l1_total",
+     "miss_V1"
+    ],
+    "lam10": [
+     "v1_l10_total",
+     "miss_V1"
+    ],
+    "lam3": [
+     "v1_l3_total",
+     "miss_V1"
+    ]
+   }
+  },
+  "V2": {
+   "spread": {
+    "flat": [
+     "v1_l3_margin",
+     "miss_V2"
+    ],
+    "hl15": [
+     "v2_h15_margin",
+     "miss_V2"
+    ],
+    "hl4": [
+     "v2_h4_margin",
+     "miss_V2"
+    ],
+    "hl8": [
+     "v2_h8_margin",
+     "miss_V2"
+    ]
+   },
+   "total": {
+    "flat": [
+     "v1_l3_total",
+     "miss_V2"
+    ],
+    "hl15": [
+     "v2_h15_total",
+     "miss_V2"
+    ],
+    "hl4": [
+     "v2_h4_total",
+     "miss_V2"
+    ],
+    "hl8": [
+     "v2_h8_total",
+     "miss_V2"
+    ]
+   }
+  },
+  "V3": {
+   "spread": {
+    "huber": [
+     "v3_huber_margin",
+     "miss_V3"
+    ],
+    "raw": [
+     "v3_raw_margin",
+     "miss_V3"
+    ],
+    "w15": [
+     "v3_w15_margin",
+     "miss_V3"
+    ],
+    "w20": [
+     "v3_w20_margin",
+     "miss_V3"
+    ],
+    "w25": [
+     "v3_w25_margin",
+     "miss_V3"
+    ]
+   }
+  },
+  "V4": {
+   "spread": {
+    "k12": [
+     "v4_k12_margin",
+     "miss_V4"
+    ],
+    "k3": [
+     "v4_k3_margin",
+     "miss_V4"
+    ],
+    "k6": [
+     "v4_k6_margin",
+     "miss_V4"
+    ]
+   },
+   "total": {
+    "k12": [
+     "v4_k12_total",
+     "miss_V4"
+    ],
+    "k3": [
+     "v4_k3_total",
+     "miss_V4"
+    ],
+    "k6": [
+     "v4_k6_total",
+     "miss_V4"
+    ]
+   }
+  },
+  "V5": {
+   "spread": {
+    "k20": [
+     "v5_k20_hca_dev",
+     "miss_V5"
+    ],
+    "k50": [
+     "v5_k50_hca_dev",
+     "miss_V5"
+    ]
+   }
+  },
+  "V6": {
+   "total": {
+    "h60": [
+     "v6t_h60_total",
+     "miss_V6"
+    ],
+    "mean": [
+     "v6t_mean_total",
+     "miss_V6"
+    ]
+   }
+  },
+  "V7": {
+   "spread": {
+    "m3_100_mft_100": [
+     "v7r_3p_m100_margin",
+     "v7r_ft_m100_margin",
+     "miss_V7"
+    ],
+    "m3_100_mft_300": [
+     "v7r_3p_m100_margin",
+     "v7r_ft_m300_margin",
+     "miss_V7"
+    ],
+    "m3_250_mft_100": [
+     "v7r_3p_m250_margin",
+     "v7r_ft_m100_margin",
+     "miss_V7"
+    ],
+    "m3_250_mft_300": [
+     "v7r_3p_m250_margin",
+     "v7r_ft_m300_margin",
+     "miss_V7"
+    ],
+    "m3_500_mft_100": [
+     "v7r_3p_m500_margin",
+     "v7r_ft_m100_margin",
+     "miss_V7"
+    ],
+    "m3_500_mft_300": [
+     "v7r_3p_m500_margin",
+     "v7r_ft_m300_margin",
+     "miss_V7"
+    ]
+   },
+   "total": {
+    "m3_100_mft_100": [
+     "v7r_3p_m100_total",
+     "v7r_ft_m100_total",
+     "miss_V7"
+    ],
+    "m3_100_mft_300": [
+     "v7r_3p_m100_total",
+     "v7r_ft_m300_total",
+     "miss_V7"
+    ],
+    "m3_250_mft_100": [
+     "v7r_3p_m250_total",
+     "v7r_ft_m100_total",
+     "miss_V7"
+    ],
+    "m3_250_mft_300": [
+     "v7r_3p_m250_total",
+     "v7r_ft_m300_total",
+     "miss_V7"
+    ],
+    "m3_500_mft_100": [
+     "v7r_3p_m500_total",
+     "v7r_ft_m100_total",
+     "miss_V7"
+    ],
+    "m3_500_mft_300": [
+     "v7r_3p_m500_total",
+     "v7r_ft_m300_total",
+     "miss_V7"
+    ]
+   }
+  },
+  "V8": {
+   "spread": {
+    "single": [
+     "v8_rest_b1_h",
+     "v8_rest_b1_a",
+     "v8_rest_b2_h",
+     "v8_rest_b2_a",
+     "v8_rest_b3_h",
+     "v8_rest_b3_a",
+     "v8_rest_b4_h",
+     "v8_rest_b4_a",
+     "v8_travel_b1_h",
+     "v8_travel_b1_a",
+     "v8_travel_b2_h",
+     "v8_travel_b2_a",
+     "v8_travel_b3_h",
+     "v8_travel_b3_a",
+     "n11_tz_change_h",
+     "n11_tz_change_a",
+     "miss_V8"
+    ]
+   },
+   "total": {
+    "single": [
+     "v8_rest_b1_h",
+     "v8_rest_b1_a",
+     "v8_rest_b2_h",
+     "v8_rest_b2_a",
+     "v8_rest_b3_h",
+     "v8_rest_b3_a",
+     "v8_rest_b4_h",
+     "v8_rest_b4_a",
+     "v8_travel_b1_h",
+     "v8_travel_b1_a",
+     "v8_travel_b2_h",
+     "v8_travel_b2_a",
+     "v8_travel_b3_h",
+     "v8_travel_b3_a",
+     "n11_tz_change_h",
+     "n11_tz_change_a",
+     "miss_V8"
+    ]
+   }
+  },
+  "V9": {
+   "spread": {
+    "single": [
+     "v9_margin",
+     "miss_V9"
+    ]
+   },
+   "total": {
+    "single": [
+     "v9_total",
+     "miss_V9"
+    ]
+   }
+  }
+ },
+ "dropped_before_pin": {
+  "N14": "DATA-GAP: CBBD /coaches returned HTTP 404 on the single probe; ESPN coach is current-season only"
+ },
+ "estimators": {
+  "gbm": {
+   "class": "sklearn HistGradientBoostingRegressor",
+   "early_stopping": false,
+   "l2_regularization": 1.0,
+   "learning_rate": 0.05,
+   "max_depth": 3,
+   "max_iter": 200,
+   "min_samples_leaf": 200,
+   "random_state": 17
+  },
+  "grid_selection": "each family's grid value chosen on validation only",
+  "ridge": {
+   "alpha_grid": [
+    1,
+    10,
+    100,
+    1000
+   ],
+   "intercept": true,
+   "selection": "validation primary metric"
+  },
+  "v10": {
+   "beta": "logistic regression on [ln p, -ln(1-p)] (beta calibration)",
+   "isotonic": "sklearn IsotonicRegression(out_of_bounds='clip')"
+  }
+ },
+ "families": {
+  "V1": {
+   "descriptive_comparators": [
+    "raw_avg_margin",
+    "raw_avg_total",
+    "served v7 (rg ridge) itself"
+   ],
+   "grid": {
+    "lam1": {
+     "spread": [
+      "v1_l1_margin"
+     ],
+     "total": [
+      "v1_l1_total"
+     ]
+    },
+    "lam10": {
+     "spread": [
+      "v1_l10_margin"
+     ],
+     "total": [
+      "v1_l10_total"
+     ]
+    },
+    "lam3": {
+     "spread": [
+      "v1_l3_margin"
+     ],
+     "total": [
+      "v1_l3_total"
+     ]
+    }
+   },
+   "markets": [
+    "spread",
+    "total"
+   ],
+   "prior_grids_charged": [
+    "261120 C1_ppp_adjusted NOT_ELIGIBLE",
+    "261120 C2_ppp_into_v7 NOT_ELIGIBLE"
+   ],
+   "prior_k_by_market": {
+    "moneyline": 14,
+    "spread": 21,
+    "total": 20
+   },
+   "title": "opponent adjustment: ridge AdjO/AdjD per 100 poss with home term, season to date",
+   "transform": "prediction minus baseline (target a: served; target b: closing line)"
+  },
+  "V10": {
+   "grid": {
+    "beta": {},
+    "isotonic": {}
+   },
+   "markets": [
+    "spread",
+    "total",
+    "moneyline"
+   ],
+   "prior_grids_charged": [
+    "261120 B1_scale_linear_mu NOT_ELIGIBLE",
+    "261120 B3_early_scale_floor NOT_ELIGIBLE",
+    "261121 T3_total_scale NOT_ELIGIBLE",
+    "261120 A_ml_w0 CONFIRMED (is v7m)"
+   ],
+   "prior_k_by_market": {
+    "moneyline": 14,
+    "spread": 21,
+    "total": 20
+   },
+   "probabilities": {
+    "moneyline": "v7m: P(margin >= 1) = 1 - F((0.5 - mu)/scale) under served dist (grader.p_home_from_margin)",
+    "spread": "P(home covers closing line) from served mu/scale/dist",
+    "total": "P(over closing total) from served mu_total/scale_total/dist_total"
+   },
+   "targets": [
+    "a"
+   ],
+   "title": "final-probability calibration (isotonic, beta) fit on train-window served probabilities"
+  },
+  "V2": {
+   "grid": {
+    "flat": {
+     "spread": [
+      "v1_l3_margin"
+     ],
+     "total": [
+      "v1_l3_total"
+     ]
+    },
+    "hl15": {
+     "spread": [
+      "v2_h15_margin"
+     ],
+     "total": [
+      "v2_h15_total"
+     ]
+    },
+    "hl4": {
+     "spread": [
+      "v2_h4_margin"
+     ],
+     "total": [
+      "v2_h4_total"
+     ]
+    },
+    "hl8": {
+     "spread": [
+      "v2_h8_margin"
+     ],
+     "total": [
+      "v2_h8_total"
+     ]
+    }
+   },
+   "markets": [
+    "spread",
+    "total"
+   ],
+   "title": "recency weighting, half-life in team games (base lambda 3)",
+   "transform": "prediction minus baseline (target a: served; target b: closing line)"
+  },
+  "V3": {
+   "grid": {
+    "huber": {
+     "spread": [
+      "v3_huber_margin"
+     ]
+    },
+    "raw": {
+     "spread": [
+      "v3_raw_margin"
+     ]
+    },
+    "w15": {
+     "spread": [
+      "v3_w15_margin"
+     ]
+    },
+    "w20": {
+     "spread": [
+      "v3_w20_margin"
+     ]
+    },
+    "w25": {
+     "spread": [
+      "v3_w25_margin"
+     ]
+    }
+   },
+   "markets": [
+    "spread"
+   ],
+   "prior_grids_charged": [
+    "261120 B2_target_cap NOT_ELIGIBLE"
+   ],
+   "prior_k_by_market": {
+    "moneyline": 14,
+    "spread": 21,
+    "total": 20
+   },
+   "title": "margin handling: winsorised margins and Huber rating vs raw (margin ridge, lambda 3)",
+   "transform": "prediction minus baseline (target a: served; target b: closing line)"
+  },
+  "V4": {
+   "grid": {
+    "k12": {
+     "spread": [
+      "v4_k12_margin"
+     ],
+     "total": [
+      "v4_k12_total"
+     ]
+    },
+    "k3": {
+     "spread": [
+      "v4_k3_margin"
+     ],
+     "total": [
+      "v4_k3_total"
+     ]
+    },
+    "k6": {
+     "spread": [
+      "v4_k6_margin"
+     ],
+     "total": [
+      "v4_k6_total"
+     ]
+    }
+   },
+   "markets": [
+    "spread",
+    "total"
+   ],
+   "title": "EB shrink n/(n+k) toward the as-of conference prior (prior-season ratings)",
+   "transform": "prediction minus baseline (target a: served; target b: closing line)"
+  },
+  "V5": {
+   "grid": {
+    "k20": {
+     "spread": [
+      "v5_k20_hca_dev"
+     ]
+    },
+    "k50": {
+     "spread": [
+      "v5_k50_hca_dev"
+     ]
+    }
+   },
+   "markets": [
+    "spread"
+   ],
+   "title": "team-specific home court, EB-shrunk (k home games), v6 altitude kept in served",
+   "transform": "adjustment used as-is"
+  },
+  "V6": {
+   "grid": {
+    "h60": {
+     "total": [
+      "v6t_h60_total"
+     ]
+    },
+    "mean": {
+     "total": [
+      "v6t_mean_total"
+     ]
+    }
+   },
+   "markets": [
+    "total"
+   ],
+   "prior_grids_charged": [
+    "261121 T1_tempo_eff_total NOT_ELIGIBLE",
+    "261121 T2_total_combiner NOT_ELIGIBLE"
+   ],
+   "prior_k_by_market": {
+    "moneyline": 14,
+    "spread": 21,
+    "total": 20
+   },
+   "title": "tempo-adjusted totals: projected possessions x adjusted efficiencies",
+   "transform": "prediction minus baseline (target a: served; target b: closing line)"
+  },
+  "V7": {
+   "grid": {
+    "m3_100_mft_100": {
+     "spread": [
+      "v7r_3p_m100_margin",
+      "v7r_ft_m100_margin"
+     ],
+     "total": [
+      "v7r_3p_m100_total",
+      "v7r_ft_m100_total"
+     ]
+    },
+    "m3_100_mft_300": {
+     "spread": [
+      "v7r_3p_m100_margin",
+      "v7r_ft_m300_margin"
+     ],
+     "total": [
+      "v7r_3p_m100_total",
+      "v7r_ft_m300_total"
+     ]
+    },
+    "m3_250_mft_100": {
+     "spread": [
+      "v7r_3p_m250_margin",
+      "v7r_ft_m100_margin"
+     ],
+     "total": [
+      "v7r_3p_m250_total",
+      "v7r_ft_m100_total"
+     ]
+    },
+    "m3_250_mft_300": {
+     "spread": [
+      "v7r_3p_m250_margin",
+      "v7r_ft_m300_margin"
+     ],
+     "total": [
+      "v7r_3p_m250_total",
+      "v7r_ft_m300_total"
+     ]
+    },
+    "m3_500_mft_100": {
+     "spread": [
+      "v7r_3p_m500_margin",
+      "v7r_ft_m100_margin"
+     ],
+     "total": [
+      "v7r_3p_m500_total",
+      "v7r_ft_m100_total"
+     ]
+    },
+    "m3_500_mft_300": {
+     "spread": [
+      "v7r_3p_m500_margin",
+      "v7r_ft_m300_margin"
+     ],
+     "total": [
+      "v7r_3p_m500_total",
+      "v7r_ft_m300_total"
+     ]
+    }
+   },
+   "markets": [
+    "spread",
+    "total"
+   ],
+   "title": "regression to the mean: 3P% (off and def) and FT% EB-shrunk, expected-points correction",
+   "transform": "adjustment used as-is"
+  },
+  "V8": {
+   "grid": {
+    "single": {
+     "paired": [
+      "v8_rest_b1",
+      "v8_rest_b2",
+      "v8_rest_b3",
+      "v8_rest_b4",
+      "v8_travel_b1",
+      "v8_travel_b2",
+      "v8_travel_b3",
+      "n11_tz_change"
+     ]
+    }
+   },
+   "markets": [
+    "spread",
+    "total"
+   ],
+   "prior_grids_charged": [
+    "1m8 ncaab-residual-rule-1 (rest_diff) NO PICK"
+   ],
+   "prior_k_by_market": {
+    "moneyline": 0,
+    "spread": 9,
+    "total": 9
+   },
+   "title": "rest buckets, travel-km buckets and time-zone change (vs 1m8 linear rest_diff)",
+   "transform": "paired columns: spread = home - away, total = home + away"
+  },
+  "V9": {
+   "grid": {
+    "single": {
+     "spread": [
+      "v9_margin"
+     ],
+     "total": [
+      "v9_total"
+     ]
+    }
+   },
+   "markets": [
+    "spread",
+    "total"
+   ],
+   "prior_grids_charged": [
+    "261120 D1_prior_regression NOT_ELIGIBLE",
+    "261120 P2_returning_production_early NOT_ELIGIBLE"
+   ],
+   "prior_k_by_market": {
+    "moneyline": 14,
+    "spread": 21,
+    "total": 20
+   },
+   "title": "cross-season carry: prior final rating x returning+transfer-in minutes, decay g0/(n+g0)",
+   "transform": "prediction minus baseline (target a: served; target b: closing line)"
+  }
+ },
+ "fixed_definitions": {
+  "high_major": "conference in the top 7 by prior-season mean final margin rating",
+  "huber_delta": 10.0,
+  "lambda_base": 3.0,
+  "n13_min_matched_minutes_share": 0.5,
+  "n9_close_game_abs_margin": 3.0,
+  "n9_close_luck_prior_games": 4.0,
+  "n9_ewma_half_life_games": 5.0,
+  "orb_tov": {
+   "orb_gap": 1.6171193357725866,
+   "orb_team_gt_players_share": 0.7638,
+   "overlap_sides": 56848,
+   "totals_equal_team_box_share": 1.0,
+   "tov_gap": 0.6756790036588798,
+   "tov_team_gt_players_share": 0.4495,
+   "use_totals": true
+  },
+  "player_box_gate": {
+   "measured": {
+    "2019": {
+     "complete_player_list_share": 0.92735,
+     "gate_pass": true,
+     "player_sums_mismatch_share": 0.07298,
+     "sides": 12086,
+     "totals_block_mismatch_share": 0.00017
+    },
+    "2020": {
+     "complete_player_list_share": 0.90948,
+     "gate_pass": true,
+     "player_sums_mismatch_share": 0.09087,
+     "sides": 11533,
+     "totals_block_mismatch_share": 0.0
+    },
+    "2022": {
+     "complete_player_list_share": 0.91399,
+     "gate_pass": true,
+     "player_sums_mismatch_share": 0.08618,
+     "sides": 11929,
+     "totals_block_mismatch_share": 0.00034
+    },
+    "2023": {
+     "complete_player_list_share": 0.92453,
+     "gate_pass": true,
+     "player_sums_mismatch_share": 0.07587,
+     "sides": 12442,
+     "totals_block_mismatch_share": 8e-05
+    },
+    "2024": {
+     "complete_player_list_share": 0.96587,
+     "gate_pass": true,
+     "player_sums_mismatch_share": 0.03437,
+     "sides": 12481,
+     "totals_block_mismatch_share": 0.0016
+    },
+    "2025": {
+     "complete_player_list_share": 0.99889,
+     "gate_pass": true,
+     "player_sums_mismatch_share": 0.00215,
+     "sides": 12572,
+     "totals_block_mismatch_share": 0.00016
+    },
+    "2026": {
+     "complete_player_list_share": 0.99968,
+     "gate_pass": true,
+     "player_sums_mismatch_share": 0.00119,
+     "sides": 12598,
+     "totals_block_mismatch_share": 8e-05
+    }
+   },
+   "rule": "scoreboard FGA/FTA/points vs the player-box team totals block, mismatch <= 1% per season; a failing season counts as player_box coverage 0. Steals/blocks/fouls from the totals block; per-player lists (N6, N13) only from sides whose sums equal the totals block"
+  },
+  "possessions": "FGA - ORB + TOV + 0.44 FTA averaged over both teams; box kept if 45 <= poss <= 110",
+  "prior_season_for_2022": "2021 (history-only season) supplies 2022's prior-season ratings",
+  "rest_buckets": "0-1 | 2 | 3 | 4-6 | 7+ days; no previous game -> 7+",
+  "time_zone": "round(longitude / 15) difference, game arena vs own arena (approximation)",
+  "travel_buckets_km": "<300 | 300-1000 | 1000-2000 | >2000; neutral floor -> null (no venue data)",
+  "v4_conference_prior": "mean prior-season final margin-ridge rating (and points O/D) of the team's CURRENT conference members",
+  "v5_home_residuals": "home-game residuals vs that season's final margin-ridge ratings, two completed prior seasons, EB toward the mean prior league home edge",
+  "v9_g0": 10.0
+ },
+ "group_transform": "paired columns (_h, _a): spread = home - away, total = home + away; game-level columns as-is",
+ "groups": {
+  "N1": {
+   "paired": [
+    "n1_efg_o",
+    "n1_tov_o",
+    "n1_orb_o",
+    "n1_ftr_o"
+   ],
+   "status": "NEW",
+   "title": "four factors, offense (opponent-adjusted ridge, lambda 3)"
+  },
+  "N10": {
+   "game": [
+    "n10_neutral_x_v1",
+    "n10_conf_game"
+   ],
+   "paired": [
+    "n10_homeaway_split"
+   ],
+   "status": "NEW",
+   "title": "splits and context"
+  },
+  "N11": {
+   "paired": [
+    "n11_games_last7",
+    "n11_travel_km",
+    "n11_elev_diff",
+    "n11_tz_change"
+   ],
+   "status": "NEW",
+   "title": "schedule and travel"
+  },
+  "N12": {
+   "paired": [
+    "n12_prior_ret",
+    "n12_prior_ret_tot"
+   ],
+   "prior_grids_charged": [
+    "261120 P2_returning_production_early NOT_ELIGIBLE (same returning-minutes input, early window)"
+   ],
+   "prior_k_by_market": {
+    "moneyline": 14,
+    "spread": 21,
+    "total": 20
+   },
+   "rows": "early28 == True only",
+   "status": "NEW form; reuses P2's returning-minutes input on P2's early window, so P2's prior K is charged",
+   "title": "early-season internal prior: prior final rating x returning share"
+  },
+  "N13": {
+   "note": "class/experience proper is DATA-GAP: CBBD startSeason is per program, not career",
+   "paired": [
+    "n13_height",
+    "n13_tenure"
+   ],
+   "status": "NEW (conditional)",
+   "title": "roster attributes: minutes-weighted height and seasons-with-program (CBBD roster)"
+  },
+  "N15": {
+   "paired": [
+    "n15_ap_points",
+    "n15_ap_ranked"
+   ],
+   "status": "NEW (conditional)",
+   "title": "external poll: AP Top 25 points as of the latest poll strictly before game day (CBBD)"
+  },
+  "N2": {
+   "paired": [
+    "n2_efg_d",
+    "n2_tov_d",
+    "n2_orb_d",
+    "n2_ftr_d"
+   ],
+   "status": "NEW",
+   "title": "four factors, defense (opponent-adjusted ridge, lambda 3)"
+  },
+  "N3": {
+   "paired": [
+    "n3_par3_o",
+    "n3_par3_d",
+    "n3_ftpts_o",
+    "n3_ftpts_d"
+   ],
+   "status": "NEW",
+   "title": "shot profile: 3PA rate and FT points share, offense and defense (adjusted)"
+  },
+  "N4": {
+   "paired": [
+    "n4_stl",
+    "n4_blk",
+    "n4_pf"
+   ],
+   "status": "NEW",
+   "title": "defensive style: steals, blocks, fouls per opponent possession / 2PA (adjusted)"
+  },
+  "N5": {
+   "game": [
+    "n5_tempo_absdiff",
+    "n5_slow_share"
+   ],
+   "prior_grids_charged": [
+    "1m8 ncaab-residual-rule-1 (tempo_adj) NO PICK"
+   ],
+   "prior_k_by_market": {
+    "moneyline": 0,
+    "spread": 9,
+    "total": 9
+   },
+   "status": "IMPROVED (1m8 tempo_adj charged)",
+   "title": "pace mismatch"
+  },
+  "N6": {
+   "paired": [
+    "n6_bench_share",
+    "n6_min_hhi",
+    "n6_top_usage",
+    "n6_star_dep",
+    "n6_top5_min_share"
+   ],
+   "status": "NEW",
+   "title": "roster structure"
+  },
+  "N7": {
+   "paired": [
+    "n7_avail_top7_prev1",
+    "n7_top7_minutes_share_out_3plus",
+    "n7_roster_minutes_share_out_prev1",
+    "n7_top7_n_out_prev1",
+    "n7_top1_out_prev1"
+   ],
+   "prior_grids_charged": [
+    "261120 P1_player_availability DEV_ELIGIBLE then CONFIRMED on 2018-2020+2022 (edge False)"
+   ],
+   "prior_k_by_market": {
+    "moneyline": 14,
+    "spread": 21,
+    "total": 20
+   },
+   "status": "ALREADY-TESTED",
+   "title": "P1 availability"
+  },
+  "N8": {
+   "paired": [
+    "n8_continuity_same_team",
+    "n8_ret_min_share_same",
+    "n8_ret_min_share_transfer_in",
+    "n8_ret_gmsc_share_same",
+    "n8_ret_gmsc_share_transfer_in"
+   ],
+   "prior_grids_charged": [
+    "261120 P2_returning_production_early NOT_ELIGIBLE"
+   ],
+   "prior_k_by_market": {
+    "moneyline": 14,
+    "spread": 21,
+    "total": 20
+   },
+   "status": "ALREADY-TESTED",
+   "title": "P2 continuity, returning minutes, transfer-in"
+  },
+  "N9": {
+   "paired": [
+    "n9_ewma_minus_mean",
+    "n9_margin_sd",
+    "n9_close_luck",
+    "n9_sos5"
+   ],
+   "status": "NEW",
+   "title": "form and consistency"
+  }
+ },
+ "holdout": {
+  "a_pass": "IMPROVES-MODEL iff the K-adjusted lower bound of the MAE improvement OR the cover-Brier improvement (moneyline cell: moneyline Brier) vs the served number is > 0",
+  "alpha_one_sided": "0.05 / 15 (fixed denominator even if fewer are shortlisted); ALREADY-TESTED candidates use 0.05 / (15 + prior K of their market)",
+  "any_go_is_provisional": "confirmation needs the sealed 2026-27 forward check (not before 2027-04-15 without an operator go-ahead)",
+  "b_pass": "GO-PROVISIONAL iff the K-adjusted lower bounds of BOTH the fee-netted ROI at the pinned taker price AND the MSE delta vs line-only are > 0",
+  "bootstrap": {
+   "cluster": "game_date",
+   "resamples": 4000,
+   "seed": 17
+  },
+  "k_holdout": 15,
+  "touched": "once; one read_log.jsonl line with the rule sha and shortlist before scoring"
+ },
+ "id": "ncaab-feature-lab-rule-1",
+ "joint": {
+  "J1": "ridge over the union of every retained N-group design column (+ missing indicators)",
+  "J2": "HistGradientBoostingRegressor over the same columns, fixed hyperparameters below",
+  "markets": [
+   "spread",
+   "total"
+  ]
+ },
+ "library": {
+  "manifest": "outputs/ncaab/feature_lab_261127/library_manifest.json",
+  "path": "data/research/ncaab_market/feature_lab_261127/library.parquet",
+  "rows_by_season": {
+   "2019": 5593,
+   "2020": 5325,
+   "2022": 5476,
+   "2023": 5716,
+   "2024": 5724,
+   "2025": 5763,
+   "2026": 5749
+  },
+  "sha256": "bbca9a5dd909ad6afdfa8968896a322cf931c307ba3a65444f33380fd5eb012b"
+ },
+ "multiplicity": {
+  "conditional_groups_retained": 2,
+  "k_holdout": 15,
+  "phase_verdict_tests": 21,
+  "prior_reads_charged": {
+   "1m8": "ncaab-residual-rule-1 K 9 per market",
+   "261120": "K 21 spread / 20 total / 14 moneyline"
+  },
+  "screen_plan_core": 89,
+  "screen_plan_max": 99,
+  "screen_tests_target_a": 50,
+  "screen_tests_target_b": 47,
+  "screen_tests_total": 97
+ },
+ "no_go": [
+  "Target (b) is NO-GO unless a shortlisted candidate's holdout K_h-adjusted (alpha 0.05/15) lower bound is above 0 for BOTH the fee-netted ROI at the pinned taker price AND the MSE delta vs line-only.",
+  "Target (a) is NO-IMPROVEMENT unless the holdout K_h-adjusted lower bound of the MAE or cover-Brier improvement vs the served number is above 0.",
+  "Never a pass: a positive point estimate; a validation-only pass; a subgroup-only pass; a pass on a re-read after any rule edit; an ALREADY-TESTED group passing without its prior K charged; any result built on a feature whose coverage rule was changed after outcomes were seen.",
+  "Any first-sighting ROI on 2026-27 rows: not run: operator rule, no tests on settled 2026-27 games."
+ ],
+ "operator_rules": [
+  "OPERATOR HARD RULE 2026-11-27: no testing on settled 2026-27 games. Never read, join, print or score results, margins, totals, settled status or graded outcomes of any 2026-27 game, from any source, in any script, test, fixture or report. Every fit, screen, holdout and outcome-based statistic uses seasons before 2026-27 only. 2026-27 data is used only for outcome-free inventory (row counts, coverage dates) and for Polymarket pre-start bid/ask prices (price assumption). Any step needing 2026-27 outcomes is skipped with 'not run: operator rule, no tests on settled 2026-27 games'.",
+  "Protocol 261120 seal: season year 2027 (2026-27) is sealed; OUTCOME_JOIN_2027 = no.",
+  "Task 1 is outcome-free: no target-game outcome is read or joined before this rule and its sha256 are committed."
+ ],
+ "preprocessing": {
+  "fit": "every coefficient, scaler and imputation mean fit on the train window only",
+  "missing": "null -> train mean (0 after z-scoring) plus the group's miss_<group> indicator column",
+  "z_score": "train-window mean and SD only (never validation or holdout)"
+ },
+ "price": {
+  "ask_median_cents": {
+   "moneyline": 51.0,
+   "spread": 51.0,
+   "total": 51.0
+  },
+  "ask_p75_cents": {
+   "moneyline": 53.0,
+   "spread": 53.0,
+   "total": 53.0
+  },
+  "format": "prices in cents or percent only; no American odds",
+  "maker_fee_cents": 0.0,
+  "maker_reference_cents": {
+   "moneyline": 49.0,
+   "spread": 49.0,
+   "total": 49.0
+  },
+  "n_sides": {
+   "moneyline": 218,
+   "spread": 2558,
+   "total": 3251
+  },
+  "selection": "first pre-start observation per contract; side midpoint 45-55 cents; ask-bid <= 5 cents",
+  "source": "runtime odds/ncaab/<date>/polymarket_snapshots.jsonl (read-only)",
+  "taker_fee": "0.07 * p * (1 - p) (auto_buyer_ledger.taker_fee_per_share)",
+  "taker_price_cents": {
+   "moneyline": 52.749,
+   "spread": 52.749,
+   "total": 52.749
+  }
+ },
+ "quick_task": "261127-2zu",
+ "research_only": "no serving change, no promotion, no calibrator change; runtime root read-only",
+ "row_eligibility": {
+  "a_moneyline": "served_mu_margin, served_scale_margin, served_dist non-null",
+  "a_spread": "served_mu_margin, served_scale_margin, served_dist and line_spread_home non-null (line for cover Brier); all cohort seasons",
+  "a_total": "served_mu_total, served_scale_total, served_dist_total and line_total non-null; seasons 2023-2026 only",
+  "b_spread": "line_spread_home non-null",
+  "b_total": "line_total non-null",
+  "group_seasons": "a candidate is fit and scored only on rows of its coverage_restrictions seasons; N12 only on early28 rows; outcome nulls (incomplete game) are excluded in Task 2"
+ },
+ "screen": {
+  "ci": "day-clustered bootstrap 95%, 4000 resamples, seed 17",
+  "holm": "Holm-adjusted p over all screen tests (reported; no verdict from the screen)",
+  "metrics_a": "MAE, RMSE of margin/total; cover Brier and log loss at the closing line (served scale and dist shifted by the adjustment); moneyline Brier and log loss for spread-market candidates and V10",
+  "metrics_b": "MSE delta and OLS slope of (actual - line) on the prediction; cover Brier; side record at the chosen threshold (pushes excluded); fee-netted ROI at the taker price + maker reference",
+  "per_season_splits": true,
+  "primary_metric": {
+   "a_moneyline": "moneyline Brier improvement (V10-moneyline and every spread-market candidate re-scored on moneyline Brier; same fit, not a new test)",
+   "a_spread": "MAE improvement (V10: cover Brier improvement)",
+   "a_total": "MAE improvement (V10: over Brier improvement)",
+   "b": "MSE delta vs line-only"
+  },
+  "subgroups_descriptive": [
+   "early28 (within 28 days of the season opener)",
+   "tier_pair (HH / HL / LL)"
+  ]
+ },
+ "screen_candidates": [
+  "a:spread:V1",
+  "a:total:V1",
+  "a:spread:V2",
+  "a:total:V2",
+  "a:spread:V3",
+  "a:spread:V4",
+  "a:total:V4",
+  "a:spread:V5",
+  "a:total:V6",
+  "a:spread:V7",
+  "a:total:V7",
+  "a:spread:V8",
+  "a:total:V8",
+  "a:spread:V9",
+  "a:total:V9",
+  "a:spread:V10",
+  "a:total:V10",
+  "a:moneyline:V10",
+  "a:spread:N1",
+  "a:total:N1",
+  "a:spread:N2",
+  "a:total:N2",
+  "a:spread:N3",
+  "a:total:N3",
+  "a:spread:N4",
+  "a:total:N4",
+  "a:spread:N5",
+  "a:total:N5",
+  "a:spread:N6",
+  "a:total:N6",
+  "a:spread:N7",
+  "a:total:N7",
+  "a:spread:N8",
+  "a:total:N8",
+  "a:spread:N9",
+  "a:total:N9",
+  "a:spread:N10",
+  "a:total:N10",
+  "a:spread:N11",
+  "a:total:N11",
+  "a:spread:N12",
+  "a:total:N12",
+  "a:spread:N13",
+  "a:total:N13",
+  "a:spread:N15",
+  "a:total:N15",
+  "a:spread:J1",
+  "a:total:J1",
+  "a:spread:J2",
+  "a:total:J2",
+  "b:spread:V1",
+  "b:total:V1",
+  "b:spread:V2",
+  "b:total:V2",
+  "b:spread:V3",
+  "b:spread:V4",
+  "b:total:V4",
+  "b:spread:V5",
+  "b:total:V6",
+  "b:spread:V7",
+  "b:total:V7",
+  "b:spread:V8",
+  "b:total:V8",
+  "b:spread:V9",
+  "b:total:V9",
+  "b:spread:N1",
+  "b:total:N1",
+  "b:spread:N2",
+  "b:total:N2",
+  "b:spread:N3",
+  "b:total:N3",
+  "b:spread:N4",
+  "b:total:N4",
+  "b:spread:N5",
+  "b:total:N5",
+  "b:spread:N6",
+  "b:total:N6",
+  "b:spread:N7",
+  "b:total:N7",
+  "b:spread:N8",
+  "b:total:N8",
+  "b:spread:N9",
+  "b:total:N9",
+  "b:spread:N10",
+  "b:total:N10",
+  "b:spread:N11",
+  "b:total:N11",
+  "b:spread:N12",
+  "b:total:N12",
+  "b:spread:N13",
+  "b:total:N13",
+  "b:spread:N15",
+  "b:total:N15",
+  "b:spread:J1",
+  "b:total:J1",
+  "b:spread:J2",
+  "b:total:J2"
+ ],
+ "shortlist": {
+  "cells": {
+   "a": [
+    "spread",
+    "total",
+    "moneyline"
+   ],
+   "b": [
+    "spread",
+    "total"
+   ]
+  },
+  "max": 15,
+  "ranking": {
+   "a_moneyline": "validation point improvement (moneyline Brier)",
+   "a_spread": "mixed cell (MAE for mean adjusters, cover Brier for V10): ranked by validation improvement divided by its day-clustered bootstrap SE",
+   "a_total": "mixed cell (MAE for mean adjusters, over Brier for V10): ranked by validation improvement divided by its day-clustered bootstrap SE",
+   "b_spread": "validation point improvement (MSE delta vs line-only)",
+   "b_total": "validation point improvement (MSE delta vs line-only)",
+   "ties": "fewer design columns first, then candidate id"
+  },
+  "rule": "per (target, market) cell at most 3 candidates whose plain 95% validation lower bound of the primary-metric improvement is > 0, ranked by validation point improvement of the primary metric"
+ },
+ "split": {
+  "holdout": "game_date >= 2025-02-09 (locked, touched once; unscored for this rule but NOT unread: earlier grids read 2024-25/2025-26)",
+  "holdout_start": "2025-02-09",
+  "method": "60/20/20 on complete Eastern dates of the cohort (validation.chronological_split semantics)",
+  "n_dates": 1009,
+  "rows": {
+   "holdout": 7412,
+   "train": 23843,
+   "validation": 8091
+  },
+  "train": "game_date < 2023-12-18",
+  "validation": "2023-12-18 <= game_date < 2025-02-09",
+  "validation_start": "2023-12-18"
+ },
+ "targets": {
+  "a": {
+   "moneyline": "home win vs v7m probability",
+   "spread": "actual home margin - served_mu_margin",
+   "total": "actual total - served_mu_total",
+   "totals_restriction": "served totals exist for 2023-2026 only, so target (a) total uses those seasons only"
+  },
+  "b": {
+   "spread": "actual home margin - line_spread_home",
+   "total": "actual total - line_total"
+  }
+ }
+}

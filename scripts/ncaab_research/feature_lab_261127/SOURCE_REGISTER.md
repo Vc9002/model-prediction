@@ -10,6 +10,8 @@ Probed 2026-11-27 between 07:45 and 08:30 UTC. Rules followed:
 
 Costs and terms are marked UNVERIFIED unless the source's own page was read in this task. An HTML page that answered with HTTP 403 was not read.
 
+Some home-page URLs were GUESSED, not taken from a link: `cbbdata.aweatherman.com`, `synergysports.com`, `shotquality.com` and the ESPN core weekly-ranks path. A ConnectError or 404 on a guessed URL says nothing about the source itself.
+
 API call budget used by this task:
 
 - **CBBD:** 19 calls (7 probes and 12 season pulls), against a cap of 100. 2,731 calls remained after the last pull, as reported by `x-calllimit-remaining`. The CBBD home page says "Football and basketball API calls share one monthly limit".
@@ -107,9 +109,11 @@ None was used. Every cost and term for these sites is UNVERIFIED.
 
 **17. ESPN site and core APIs: terms note (important)**
 
-ESPN's terms are the Disney Terms of Use. The page `disneytermsofuse.com/english/` was read in one fetch. Its clause (x) prohibits users to "access, monitor, copy or extract the Disney Products using a robot, spider, script, or other automated means, including ... data mining or web scraping or otherwise compiling, building, creating or contributing to any collection of data, data set or database".
+The page `disneytermsofuse.com/english/` (the Disney Terms of Use) was read in one fetch. Its clause (x) prohibits users to "access, monitor, copy or extract the Disney Products using a robot, spider, script, or other automated means, including ... data mining or web scraping or otherwise compiling, building, creating or contributing to any collection of data, data set or database".
 
-The project's existing ESPN archives predate this task and were not re-fetched here. Any NEW bulk ESPN backfill falls under this clause: play-by-play (17a, 21) and the predictor (17b). Each is therefore labelled EXCLUDED-TERMS pending an explicit operator decision, rather than USE.
+That ESPN's API endpoints are governed by these terms is UNVERIFIED: no ESPN page was read to confirm the link. Treat this as a flag for the operator, not a finding.
+
+The project's existing ESPN archives predate this task and were not re-fetched here. Any NEW bulk ESPN backfill would fall under the clause if it applies: play-by-play (17a, 21) and the predictor (17b). Each is therefore labelled EXCLUDED-TERMS pending an explicit operator decision, rather than USE.
 
 Probe results, one each, on a 2018 burn-in event outside the cohort:
 

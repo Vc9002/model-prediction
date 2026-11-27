@@ -104,7 +104,7 @@ Grids are chosen on validation only. Each family counts once per market in K.
 | Form (EWMA minus mean), consistency (margin SD), close-game luck, SOS of the last 5 | N9 | NEW | |
 | Home/away split, neutral interaction, in-conference flag | N10 | NEW | |
 | Games in the last 7 days, travel km, elevation difference, time-zone change | N11 | NEW | today's arenas applied to the past |
-| Early-season prior from internal data | N12 | NEW | scored on rows within 28 days of the opener |
+| Early-season prior from internal data | N12 | NEW form, P2 charged | scored on rows within 28 days of the opener. It reuses P2's returning-minutes input on P2's early window, so the 261120 K is charged at the holdout |
 | Experience / class | N13 (partial) | DATA-GAP for class | CBBD `startSeason` is first season with the PROGRAM, so N13 uses seasons-with-program (tenure) |
 | Height | N13 | NEW (conditional) | CBBD roster, minutes-weighted |
 | Coach tenure | N14 | DATA-GAP, dropped before the pin | CBBD `coaches` returned 404; ESPN coach is current-season only |
@@ -122,4 +122,11 @@ Grids are chosen on validation only. Each family counts once per market in K.
   - from team boxes (the C1 cache and espn_boxscores) for 2022-2026;
   - for 2017-2021, under the pinned `orb_tov` rule, from the player-box `totals` block if it matched the team box on at least 98% of overlap sides, otherwise from player sums plus the mean team-credited gap.
   - The measured choice is in the manifest (`orb_tov_rule`).
+  - Measured: the player-box `totals` block equals the team box on 100% of 56,848 overlap sides, so 2017-2021 use `totals`.
+- **Player-box hard gate:** the plan's 600-game planning check covered 2024-25 only.
+  - On every cohort season, per-player SUMS disagree with the scoreboard on FGA, FTA or points on 7-9% of sides in 2019-2023 (2024: 3.4%; 2025-2026: at most 0.2%). A player is missing from the list.
+  - The team `totals` block of the same files agrees with the scoreboard.
+  - So the gate is applied to the totals block. Steals, blocks and fouls (N4) come from the totals block.
+  - Per-player lists feed N6/N13 only on sides whose sums equal the totals block (`complete`).
+  - Measured shares are in the manifest (`shooting_gate`). This was decided outcome-free, before the pin.
 - **Group coverage:** each group's source coverage per season, and any restriction, is in `library_manifest.json` (`coverage`) and `rule_feature_lab_261127.json` (`coverage_restrictions`, `dropped_before_pin`).
