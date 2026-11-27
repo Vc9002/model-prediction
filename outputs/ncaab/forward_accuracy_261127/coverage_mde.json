@@ -1,0 +1,109 @@
+{
+ "K": 6,
+ "alpha_two_sided_bonferroni": 0.008333333333333333,
+ "espn_cohort": {
+  "dates": 25,
+  "games": 1134,
+  "rated": 1128
+ },
+ "members": {
+  "A1_total_mae": {
+   "bar_phase1_holdout_effect_vs_raw_served": -0.021298713605458295,
+   "candidate": "A1:total",
+   "holdout_row_sd": 1.7601056928116645,
+   "insufficient_n_pre_join": false,
+   "mde": 0.2747417340069937,
+   "mde_above_phase1_effect": true,
+   "n_dates": 16,
+   "n_for_mde_eq_bar": 82699,
+   "n_games_pre_join": 497
+  },
+  "A1_total_over_brier": {
+   "bar_phase1_holdout_effect_vs_raw_served": -0.00020428804742459675,
+   "candidate": "A1:total",
+   "holdout_row_sd": 0.03889349446333026,
+   "insufficient_n_pre_join": false,
+   "mde": 0.0060710366167710346,
+   "mde_above_phase1_effect": true,
+   "n_dates": 16,
+   "n_for_mde_eq_bar": 438931,
+   "n_games_pre_join": 497
+  },
+  "J1_margin_mae": {
+   "bar_phase1_holdout_effect_vs_raw_served": 0.06605052670570413,
+   "candidate": "a:spread:J1",
+   "holdout_row_sd": 1.649906165009986,
+   "insufficient_n_pre_join": true,
+   "mde": null,
+   "mde_above_phase1_effect": true,
+   "n_dates": 0,
+   "n_for_mde_eq_bar": 7557,
+   "n_games_pre_join": 0
+  },
+  "N3_total_over_brier": {
+   "bar_phase1_holdout_effect_vs_raw_served": 0.0009251825047822074,
+   "candidate": "a:total:N3",
+   "holdout_row_sd": 0.02288446953376766,
+   "insufficient_n_pre_join": false,
+   "mde": 0.003572125734957386,
+   "mde_above_phase1_effect": true,
+   "n_dates": 16,
+   "n_for_mde_eq_bar": 7409,
+   "n_games_pre_join": 497
+  },
+  "V10_spread_cover_brier": {
+   "bar_phase1_holdout_effect_vs_raw_served": 0.007077048045783462,
+   "candidate": "a:spread:V10",
+   "holdout_row_sd": 0.08222607982789064,
+   "insufficient_n_pre_join": true,
+   "mde": 0.017918579463910487,
+   "mde_above_phase1_effect": true,
+   "n_dates": 6,
+   "n_for_mde_eq_bar": 1635,
+   "n_games_pre_join": 255
+  },
+  "V10_total_over_brier": {
+   "bar_phase1_holdout_effect_vs_raw_served": 0.006965135051835784,
+   "candidate": "a:total:V10",
+   "holdout_row_sd": 0.07949408717614152,
+   "insufficient_n_pre_join": false,
+   "mde": 0.012408540829833685,
+   "mde_above_phase1_effect": true,
+   "n_dates": 16,
+   "n_for_mde_eq_bar": 1578,
+   "n_games_pre_join": 497
+  }
+ },
+ "n_min_dates": 10,
+ "outcome_free": true,
+ "power": 0.8,
+ "served": {
+  "ncaab-moneyline-v7m": {
+   "dates": 6,
+   "games": 120,
+   "range": [
+    "2026-11-21",
+    "2026-11-26"
+   ],
+   "with_features": 0
+  },
+  "ncaab-spread-v7": {
+   "dates": 6,
+   "games": 255,
+   "range": [
+    "2026-11-21",
+    "2026-11-26"
+   ],
+   "with_features": 255
+  },
+  "ncaab-total-v6": {
+   "dates": 16,
+   "games": 497,
+   "range": [
+    "2026-11-11",
+    "2026-11-26"
+   ],
+   "with_features": 497
+  }
+ }
+}

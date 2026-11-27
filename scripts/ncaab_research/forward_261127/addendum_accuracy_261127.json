@@ -1,0 +1,51 @@
+{
+ "candidates": {
+  "A1": "served mean + frozen phase-1 k0 (spread +0.066, total -1.787 points) at served scale/dist",
+  "V10": "frozen phase-1 beta map of the served probability (mean unchanged)",
+  "a_cell": "every buildable phase-1 (a)-cell ridge (V1-V8, N1-N5, N9-N11): served mean + adjustment; nulls follow phase-1 preprocessing; NO_CALL if a team is unrated",
+  "arms": "A = phase-1 train-window fit; A_full = all <= 2025-26 rows; B = A_full + cohort games ended (tip + 3 h + 3 h) by the daily 09:00 UTC anchor; pinned grid/alpha; no tuning on 2026-27",
+  "b_cell_espn": "every buildable (b)-cell ridge: ESPN close + predicted residual vs line-only (close + train intercept); cover probability from the train residual SD",
+  "not_buildable": "V9, N6, N7, N8, N12, N13, N15, J1, J2 (2027 player-feature rows / CBBD absent)"
+ },
+ "cohorts": {
+  "espn": "every 2026-27 event with an ESPN closing line (ext archive, outcome-free), game day <= 2026-11-26",
+  "espn_rows_sha256": "7eec32147fb5bae8ba9915d325d144445f6743446ef6cdcab5a93802708bb08f",
+  "features_manifest_sha256": "b9d82a6fc8ee865ff826728cfa98d06bf465e1aa1dfb6b8e67822c5725297c63",
+  "served": "earliest pre-tip Flat ledger row per (model, event), any quote provenance; spread v7 from 2026-11-21; game day <= 2026-11-26; archived-collision events excluded; ESPN id by team identity; served probability re-derived from mean/scale and checked (|diff| <= 0.005) for spread/total",
+  "served_rows_sha256": "3dfa6cd46be04a9aaaae5213ceec54aa865845bf6fb1e9a5b42fcf95f7e28db7"
+ },
+ "date": "2026-11-27",
+ "family": {
+  "K": 6,
+  "descriptive": "everything else: other candidates, arms A_full/B, RMSE, log-loss, accuracy, ESPN cohort, moneyline",
+  "members": [
+   "V10_spread_cover_brier (a:spread:V10, cover_brier; arm A vs served as served)",
+   "V10_total_over_brier (a:total:V10, over_brier; arm A vs served as served)",
+   "J1_margin_mae (a:spread:J1, mae; arm A vs served as served)",
+   "N3_total_over_brier (a:total:N3, over_brier; arm A vs served as served)",
+   "A1_total_mae (A1:total, mae; arm A vs served as served)",
+   "A1_total_over_brier (A1:total, over_brier; arm A vs served as served)"
+  ],
+  "provisional": "every label is PROVISIONAL (phase-1 holdouts overlapped earlier reads)",
+  "test": "two-sided date-clustered bootstrap p of the paired loss difference vs served; Holm over K",
+  "verdict": "INSUFFICIENT-N if n = 0 or < 10 Eastern game dates; else IMPROVES-ACCURACY (Holm p < 0.05, candidate better) / WORSE (Holm p < 0.05, candidate worse) / NO-DIFFERENCE. The MDE (two-sided alpha 0.05/K, power 80%, per-row SD from the <= 2025-26 holdout) is reported beside every label; a NO-DIFFERENCE whose MDE exceeds the phase-1 effect cannot rule that effect out (flagged, not relabelled)"
+ },
+ "id": "ncaab-forward-261127-addendum-3-accuracy",
+ "metrics": {
+  "calibration": "served probability in 10 bins vs observed rate; bias = mean(actual - served mean)",
+  "moneyline": "winner accuracy, Brier, log-loss of the served home-win probability",
+  "paired": "served loss - candidate loss per game (> 0 = candidate more accurate), date-clustered bootstrap",
+  "spread": "margin MAE/RMSE of the mean; cover Brier/log-loss/accuracy at the served row's line (push excluded)",
+  "total": "total MAE/RMSE; over Brier/log-loss/accuracy at the served row's line (push excluded)"
+ },
+ "no_market_inputs": "no ask, fee, CLV or quote filter; the served row's own line is used only to define cover/over",
+ "operator_clarification": "we are not trying to beat the market, we are trying to be more accurate with predicting result",
+ "price_format": "no prices are used",
+ "relation": {
+  "a2_sha256": "dad6fbe0197432f9f1daac1f261c288911bf6429e883023ccf90d72437e87e5f",
+  "addendum_1_sha256": "e2a2258e6c7aa9dc094fd4a3a2e6a970e634259a092ddd1a2324c8db2776b26a",
+  "addendum_2_sha256": "a658aa1295b086df62a3259e39aa7c46c5e8b93083ff4bdaf0d8da33067c5a3e",
+  "earlier_addenda_unedited": true
+ },
+ "seal_spend": "THIRD look at 2026-27 outcomes through Eastern game day 2026-11-26, now over every served game (not only Polymarket-quoted first sightings) plus every ESPN-lined D1 game. Outcomes of a subset were seen under addendum-1 (Brier) and addendum-2 (PnL). One read under this sha, own read_log.jsonl."
+}

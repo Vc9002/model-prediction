@@ -1,0 +1,37 @@
+{
+ "espn_cohort_games": 1134,
+ "espn_rows_sha256": "7eec32147fb5bae8ba9915d325d144445f6743446ef6cdcab5a93802708bb08f",
+ "event_stats": {
+  "ncaab-moneyline-v7m:after_window": 3,
+  "ncaab-moneyline-v7m:events": 123,
+  "ncaab-spread-v7:after_window": 48,
+  "ncaab-spread-v7:events": 303,
+  "ncaab-total-v6:after_window": 29,
+  "ncaab-total-v6:archived_collision": 2,
+  "ncaab-total-v6:events": 610
+ },
+ "ledger_open_mode": "sqlite mode=ro URI; explicit outcome-free columns only",
+ "provenance_by_model": {
+  "ncaab-moneyline-v7m": {
+   "archived_two_sided_bbo": 115,
+   "indicative_slate": 5
+  },
+  "ncaab-spread-v7": {
+   "archived_two_sided_bbo": 201,
+   "indicative_slate": 54
+  },
+  "ncaab-total-v6": {
+   "": 81,
+   "archived_two_sided_bbo": 170,
+   "indicative_slate": 328
+  }
+ },
+ "served_rows_sha256": "3dfa6cd46be04a9aaaae5213ceec54aa865845bf6fb1e9a5b42fcf95f7e28db7",
+ "status_by_model": {
+  "ncaab-moneyline-v7m|OK": 120,
+  "ncaab-spread-v7|OK": 255,
+  "ncaab-total-v6|NO_CALL_ESPN_UNMATCHED": 1,
+  "ncaab-total-v6|NO_CALL_MISSING_SERVED": 81,
+  "ncaab-total-v6|OK": 497
+ }
+}
