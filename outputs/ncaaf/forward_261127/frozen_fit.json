@@ -1,0 +1,92 @@
+{
+  "arm_a": {
+    "spec": "outputs/ncaaf/cfb_v71_spec.json",
+    "spec_sha256": "061e32d02542fe16439e897ab79c58be4e9aace148b782330172008c00bf5da7"
+  },
+  "arm_b_proxy_2025": {
+    "fit": "ARM-B-style refit (stage 2, total SDs, V6 calibrator; margin pmf held at ARM A's) on every called walk row of seasons <= 2024; scored on the 2025 season (read before; prior-season)",
+    "fit_hash": "7c0108be36d52362c2379254ea4296f5d8779ab037b9a3d8365ca2f2ce82ab45",
+    "fit_info": {
+      "n_cal": 7376,
+      "n_fit": 7679,
+      "pmf_nit": 0,
+      "pmf_seconds": 0.0
+    },
+    "fit_seconds": 0.6,
+    "margin_abs_err_A_minus_B": {
+      "deff_week": 0.9315556292802496,
+      "mean": 0.01189689740136014,
+      "n": 941,
+      "n_week_clusters": 15,
+      "sd_per_row": 0.3015020079626024,
+      "se_iid": 0.009828684559790121,
+      "se_week_cluster": 0.009155966430092359
+    },
+    "pmf_refit_timing_run": {
+      "maxiter": 40,
+      "nit": 0,
+      "note": "first freeze run 2026-11-27: the warm-started pmf MLE ended at its start point; so ARM B holds the pmf at ARM A's fit",
+      "seconds": 318.0,
+      "x0": "ARM A fitted"
+    },
+    "total_abs_err_A_minus_B": {
+      "deff_week": 1.2107257921277266,
+      "mean": 0.0061787668559115634,
+      "n": 941,
+      "n_week_clusters": 15,
+      "sd_per_row": 0.47155512916791753,
+      "se_iid": 0.015372257878021935,
+      "se_week_cluster": 0.018611589096159793
+    },
+    "v6_brier_A_minus_B": {
+      "deff_week": 0.9165232023535897,
+      "mean": 2.280399913974697e-05,
+      "n": 924,
+      "n_week_clusters": 15,
+      "sd_per_row": 0.0009205478397264078,
+      "se_iid": 3.028380057197719e-05,
+      "se_week_cluster": 2.775580587966601e-05
+    }
+  },
+  "as_of_utc": "2026-11-27T19:44:58Z",
+  "head": "8a312b9bcda9ffd407958e34074634c262e4af00",
+  "id": "ncaaf-forward-frozen-fit-261127",
+  "phase1_holdout_design_effect": {
+    "deff": 1.1399093039754749,
+    "formula": "per-row Brier improvement d = (p0^2 - p1^2) - 2y(p0 - p1); var at P(y)=0.5 is (p0 - p1)^2",
+    "se_date_cluster_bootstrap": 0.0028666854622319835,
+    "se_iid_outcome_free_formula": 0.0025148364455262486
+  },
+  "prior_season_audit": {
+    "current_season": 2026,
+    "files": {},
+    "kickoff_cutoff_utc": "2026-08-01T00:00:00Z",
+    "outcome_join": {
+      "max_kickoff_utc": "2026-01-20T00:30:00Z",
+      "max_season": 2025,
+      "n_current_season": 0,
+      "n_joined": 8746,
+      "source": "E:\\MP\\data\\research\\ncaaf_v7_work\\v5_replay_rows.jsonl",
+      "source_sha256": "68caa21f0fc0f4e39ac2fa9139f3adbc8d332a3836d11e9cb9f910a3313ce74f"
+    },
+    "rule": "OPERATOR HARD RULE (2026-11-27): no fit, screen, holdout or outcome-based statistic touches a game of the current NCAAF season. Prior seasons means season <= 2025 AND kickoff before 2026-08-01T00:00:00Z, both required. Season is the football season (a 2025-season bowl dated January 2026 is prior-season). A source with no season field gets season_of(kickoff) (kickoff year when the month is July or later, else year - 1) or the season cross-walked from the v5 replay rows by event id. A missing or unparseable season or kickoff is refused, never assumed. Every input is read through load_prior_season_jsonl, which drops current-season rows at parse time; every target-game outcome comes from join_outcomes, which raises CurrentSeasonOutcomeError on a current-season event; every result JSON carries a prior_season_audit block."
+  },
+  "seconds": 4.7,
+  "v6_frozen_calibrator": {
+    "coef_log_p": 0.004529501407458502,
+    "coef_neg_log_1mp": 0.052946526600301594,
+    "fit_hash": "bc0bf860c641accd4fded68037f63d965bfa2051420e17d783b14d633f1a79a4",
+    "intercept": -0.0644423674280758,
+    "method": "beta: logistic on [log p, -log(1-p)] (evaluate.fit_calibrator 'beta', LogisticRegression C=1e6 max_iter 500) of v7.1's push-excluded P(home cover) at the ESPN close; fit on the phase-1 train window (<= 2022-09-17) only",
+    "n_train": 4976,
+    "reproduction": {
+      "abs_diff": 6.938893903907228e-18,
+      "max_abs_dev_vs_evaluate_fit_calibrator": 1.1102230246251565e-16,
+      "phase1_holdout_estimate": 0.008637484367749726,
+      "phase1_holdout_n": 1642,
+      "reproduced_estimate": 0.008637484367749719,
+      "reproduced_n": 1642
+    },
+    "train_base_rate": 0.492564308681672
+  }
+}
