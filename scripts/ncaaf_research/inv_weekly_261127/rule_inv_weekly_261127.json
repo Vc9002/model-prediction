@@ -1,6 +1,6 @@
 {
   "code": {
-    "scripts/ncaaf_research/inv_weekly_261127/read.py": "a1c36570225bd0cc50e4d21369b28c24a76cc752a544081410bfbfd2635db7f6",
+    "scripts/ncaaf_research/inv_weekly_261127/read.py": "1694ebd30c69cb0ef01ec16eb12e0e39e5b87c3c327b38c62ac86c5c8b962e51",
     "scripts/ncaaf_research/inv_weekly_261127/weekly.py": "7c7e8eb4c2f83560e0ff152a51f84d099077167941b7177eeefc243827eed6c2"
   },
   "constraints": "no src / config / calibrator / ledger / buyer-state change; runtime DBs read-only; prices in percent or cents",
@@ -17,7 +17,9 @@
     "weekly table (weeks 1..12 W2, 13..14 W3) with prior same-week raw gap range and 2026 rank",
     "trend: OLS slope of per-game gap on week, date-cluster bootstrap 2000, vs prior per-season slopes",
     "games-played and class tables; v5 engine analogues",
-    "late vs early accuracy (margin MAE / RMSE / bias, cover Brier) for served / v7.1 / candidate",
+    "late vs early accuracy (margin MAE / RMSE / bias, cover Brier, ML Brier) for served / v7.1 / candidate",
+    "excess decomposition: sum of per-game excess over early (gpmin < N) vs late games, weeks 1-12",
+    "week cells with fewer than 30 lined games are flagged not comparable with the week-cell PI",
     "spread PnL: 1 unit per first-sighting verified-quote key, recovered ask, fee 0.07 p (1 - p), bet when prob - ask - fee >= 0 for served (same rule), v7.1 raw (CONTROL: correction neutral) and candidate"
   ],
   "discovery": {
@@ -74,5 +76,6 @@
     "yardstick": "leave-one-season-out residual SD of each pinned subset (discovery loso_v71 / loso_v5)"
   },
   "read": "ONE logged read for this sha in outputs/ncaaf/inv_weekly_261127/read_log.jsonl; opt-in token required",
+  "revision": "r2 (before any 2026 outcome read; supersedes r1 sha 3e519d55, never read): strictly additive descriptive items (ML Brier, excess decomposition, week-cell comparability flag); family, expected-gap form, beta, N, PI levels and gates unchanged",
   "w_star": "the smallest week w such that the 2026 tail excess over weeks [w', 12] is inside its 95% prior PI for every w' >= w; null = does not become indistinguishable through week 12"
 }

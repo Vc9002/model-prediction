@@ -5,7 +5,7 @@
   "W3_conf_unknown_teams_games": 11,
   "W3_games": 62,
   "W3_lined": 62,
-  "as_of_utc": "2026-11-27T23:02:25Z",
+  "as_of_utc": "2026-11-27T23:10:38Z",
   "conf_component_agreement_W2": 1.0,
   "family_mde": {
     "Q1_all_w1_12": {
@@ -37,7 +37,7 @@
     "proxy": "W1 (phase-1 holdout) per-game SD and week design effect of served-minus-candidate margin MAE"
   },
   "outcome_free": true,
-  "rule_sha256": "3e519d55996db7512f573a7df7f48c13bff9a10c8bca287c065d1595250e711d",
+  "rule_sha256": "3c69dcb6236f3903c90fb03b362e55f3c8bb9df030e779834c5c0909359ddbed",
   "spread_keys_and_bets": {
     "candidate W3": 17,
     "candidate late": 17,

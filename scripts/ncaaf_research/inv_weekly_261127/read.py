@@ -39,6 +39,7 @@ W3_LAST_WEEK13_DATE = (
     "2026-11-25"  # W3 Eastern dates <= this are ESPN week 13; 2026-11-26 (Thanksgiving) is 14
 )
 N_SHUFFLE = 10
+MIN_CELL = 30
 CODE_FILES = (HERE / "weekly.py", Path(__file__).resolve())
 
 
@@ -130,6 +131,8 @@ def frame_w2(prep: Any) -> dict[str, Any]:
         "pc_v71": pc_raw,
         "pc_cand": np.asarray(f["cand"]["p_cover"], float),
         "pc_v5": np.asarray(f["served"]["p_cover"], float),
+        "ph_v71": np.asarray(f["cand"]["p_home"], float),
+        "ph_v5": np.asarray(f["served"]["p_home"], float),
         "_c": f["c"],
     }
 
@@ -170,6 +173,8 @@ def frame_w3(uf: UnionFind) -> dict[str, Any]:
         ),
         "pc_cand": np.asarray(f["cand"]["p_cover"], float),
         "pc_v5": np.full(n, np.nan),  # the served model has no probability at the capture line
+        "ph_v71": np.asarray(f["cand"]["p_home"], float),
+        "ph_v5": np.asarray(f["served"]["p_home"], float),
         "_c": f["c"],
         "_served_probs": {r["event_id"]: {(a, b, c): p for a, b, c, p in r["served"]["probs"]} for r in rows},
         "_conf_unknown": unknown,
@@ -303,6 +308,9 @@ def analyse(
                 "rank_2026_of_10_high_is_worst": 1 + sum(1 for x in raw if x > g),
             }
         blk["window"] = "W2" if w <= wk.MAX_WEEK_2026 else "W3 (fresh; pre-kickoff capture line; PROVISIONAL)"
+        # a cell far smaller than the prior ~50-game week cells (2026 week 7: the 10-17 slate is not in the
+        # cohort) is not comparable with the week-cell PI
+        blk["cell_comparable"] = bool(m.sum() >= MIN_CELL)
         weekly[str(w)] = blk
     res["weekly"] = weekly
 
@@ -339,6 +347,16 @@ def analyse(
         if name.startswith("Q"):
             fam[name]["verdict"] = fam[name]["pi_bonferroni"]["verdict"]
     res["family"] = fam
+    # decomposition of the total weeks 1-12 excess into early (gpmin < N) and late games (sum of per-game excess)
+    tot = float(np.nansum((L2["gap_v71"] - exp2)[reg]))
+    res["excess_decomposition"] = {
+        lab: {
+            "n": int(mm.sum()),
+            "sum_excess_points": float(np.nansum((L2["gap_v71"] - exp2)[mm])),
+            "share_of_total": float(np.nansum((L2["gap_v71"] - exp2)[mm])) / tot if tot else None,
+        }
+        for lab, mm in (("early gpmin < N", reg & (a2["gp"] < N)), ("late gpmin >= N", reg & (a2["gp"] >= N)))
+    }
 
     # --- tails and w*
     tails, inside = {}, {}
@@ -416,6 +434,14 @@ def analyse(
             b["cover_brier_served_minus_cand"] = wk.ci(L["cb_v5"][mm] - L["cb_cand"][mm], dd[mm])
             b["cover_brier_v71_minus_cand"] = wk.ci(L["cb_v71"][mm] - L["cb_cand"][mm], dd[mm])
             b["n_cover"] = int(np.isfinite(L["cb_cand"][mm]).sum())
+        # ML Brier (added before the read; candidate P(home win) = v7.1's)
+        yw = (a["y"] > 0).astype(float)
+        okm = mm & (a["y"] != 0)
+        bv71 = np.where(okm & np.isfinite(a["ph_v71"]), (a["ph_v71"] - yw) ** 2, np.nan)
+        bv5 = np.where(okm & np.isfinite(a["ph_v5"]), (a["ph_v5"] - yw) ** 2, np.nan)
+        b["ml_brier_v71"] = wk.mean(bv71)
+        b["ml_brier_v5"] = wk.mean(bv5)
+        b["ml_brier_served_minus_v71"] = wk.ci(bv5 - bv71, dd)
         acc_tab[lab] = b
     res["late_vs_early_accuracy"] = acc_tab
 
@@ -478,6 +504,9 @@ def build_rule() -> dict[str, Any]:
         "operator": "2026-11-27 (A): 'check whether the 2026 gap to the close is an early-season problem (weekly "
         "breakdown)'",
         "extends": {"addendum_3_sha256": sha3, "addendum_4_sha256": sha4},
+        "revision": "r2 (before any 2026 outcome read; supersedes r1 sha 3e519d55, never read): strictly additive "
+        "descriptive items (ML Brier, excess decomposition, week-cell comparability flag); family, expected-gap "
+        "form, beta, N, PI levels and gates unchanged",
         "discovery": {
             "file": wk.DISCOVERY.relative_to(REPO).as_posix(),
             "sha256": nc.file_sha256(wk.DISCOVERY),
@@ -519,7 +548,9 @@ def build_rule() -> dict[str, Any]:
             "weekly table (weeks 1..12 W2, 13..14 W3) with prior same-week raw gap range and 2026 rank",
             "trend: OLS slope of per-game gap on week, date-cluster bootstrap 2000, vs prior per-season slopes",
             "games-played and class tables; v5 engine analogues",
-            "late vs early accuracy (margin MAE / RMSE / bias, cover Brier) for served / v7.1 / candidate",
+            "late vs early accuracy (margin MAE / RMSE / bias, cover Brier, ML Brier) for served / v7.1 / candidate",
+            "excess decomposition: sum of per-game excess over early (gpmin < N) vs late games, weeks 1-12",
+            f"week cells with fewer than {MIN_CELL} lined games are flagged not comparable with the week-cell PI",
             (
                 "spread PnL: 1 unit per first-sighting verified-quote key, recovered ask, fee 0.07 p (1 - p), bet "
                 "when prob - ask - fee >= 0 for served (same rule), v7.1 raw (CONTROL: correction neutral) and "
