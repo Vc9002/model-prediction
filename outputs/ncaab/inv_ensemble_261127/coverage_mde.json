@@ -1,0 +1,83 @@
+{
+ "K": 6,
+ "descriptive_cohorts": {
+  "espn_dates": 25,
+  "espn_rated_games": 1128,
+  "keys_with_two_sided_quote": {
+   "spread": 199,
+   "total": 203
+  },
+  "served_minus_close_mean_outcome_free": {
+   "spread_v7": 0.010117647058823492,
+   "total_v6": 1.7383064516129039
+  },
+  "served_rows_by_model": {
+   "ncaab-moneyline-v7m": 120,
+   "ncaab-spread-v7": 255,
+   "ncaab-total-v6": 497
+  },
+  "served_rows_with_close": {
+   "ncaab-moneyline-v7m": 120,
+   "ncaab-spread-v7": 255,
+   "ncaab-total-v6": 496
+  }
+ },
+ "members": {
+  "F1_total_mae_candS_vs_served": {
+   "first_day": "2026-11-11",
+   "holdout_row_sd": 3.9356808725387813,
+   "last_day": "2026-11-26",
+   "mde_two_sided_holm_k": 0.614954692155508,
+   "n": 496,
+   "n_dates": 16,
+   "pre_read_status": "testable"
+  },
+  "F2_total_mae_candS_vs_served_S0": {
+   "first_day": "2026-11-11",
+   "holdout_row_sd": 4.37376570156925,
+   "last_day": "2026-11-26",
+   "mde_two_sided_holm_k": 0.6834059538048419,
+   "n": 496,
+   "n_dates": 16,
+   "pre_read_status": "testable"
+  },
+  "F3_margin_mae_candS_vs_served": {
+   "first_day": "2026-11-21",
+   "holdout_row_sd": 2.4415181665638763,
+   "last_day": "2026-11-26",
+   "mde_two_sided_holm_k": 0.5320518425750925,
+   "n": 255,
+   "n_dates": 6,
+   "pre_read_status": "INSUFFICIENT-N (< 10 game dates)"
+  },
+  "F4_win_brier_candL_vs_served": {
+   "first_day": "2026-11-21",
+   "holdout_row_sd": 0.06038250731491659,
+   "last_day": "2026-11-26",
+   "mde_two_sided_holm_k": 0.01918158988777503,
+   "n": 120,
+   "n_dates": 6,
+   "pre_read_status": "INSUFFICIENT-N (< 10 game dates)"
+  },
+  "F5_over_brier_candS_vs_served": {
+   "first_day": "2026-11-11",
+   "holdout_row_sd": 0.08758779018970823,
+   "last_day": "2026-11-26",
+   "mde_two_sided_holm_k": 0.01368569360603373,
+   "n": 496,
+   "n_dates": 16,
+   "pre_read_status": "testable"
+  },
+  "F6_total_mae_pit_centre_vs_served": {
+   "first_day": "2026-11-10",
+   "holdout_row_sd": 3.9356808725387813,
+   "last_day": "2026-11-26",
+   "mde_two_sided_holm_k": 0.9612490837585786,
+   "n": 203,
+   "n_dates": 12,
+   "pre_read_status": "testable"
+  }
+ },
+ "outcome_free": true,
+ "window_last_game_day": "2026-11-26"
+}
