@@ -44,6 +44,8 @@ CARD_MD = OUT / "forward_card.md"
 READ_LOG = OUT / "read_log.jsonl"
 RULE_PATH = HERE / "rule_forward_261127.json"
 RULE_SHA_PATH = HERE / "rule_forward_261127.sha256"
+A1_PATH = HERE / "rule_forward_261127_A1.json"
+A1_SHA_PATH = HERE / "rule_forward_261127_A1.sha256"
 V5_2026_CACHE = DATA / "v5_2026.jsonl"
 PHASE1_RULES = {
     "baseline": HERE.parent / "baseline_261127" / "rule_baseline_261127.json",
@@ -400,6 +402,61 @@ def build_rule() -> dict[str, Any]:
     }
 
 
+def build_a1() -> dict[str, Any]:
+    ok, sha = rule_sha()
+    if not ok:
+        raise SystemExit("addendum sha mismatch")
+    return {
+        "id": "ncaaf-forward-addendum-rule-1-amendment-A1",
+        "amends": {"path": RULE_PATH.relative_to(REPO).as_posix(), "sha256": sha},
+        "pinned_before_any_2026_outcome_join": True,
+        "change": {
+            "shuffled_plumbing.definition": "derange each arm's P(home cover) within ESPN week (a random cyclic "
+            "derangement: no row keeps its own value), apply that arm's calibrator, and score against a constant "
+            "equal to the trial's own mean calibrated probability over the scored rows (outcome-free); ARM B's "
+            "trials use their own seeds (201-205; ARM A keeps 101-105) so the 10 trials are independent; the stop "
+            "rule (more than 10% of the 10 trials with a plain 95% lower bound above 0 -> LEAK_SUSPECT) is "
+            "unchanged",
+        },
+        "dry_runs_behind_the_change": "synthetic outcomes only (v7.1 plus noise, so v7.1 IS informative there); "
+        "no 2026 outcome was joined for any of them",
+        "reason": "the synthetic-outcome dry run (no leak possible: outcomes drawn from v7.1 plus noise, then the "
+        "probabilities permuted within date) passed 6 of 10 trials against the frozen train base rate (0.4926): "
+        "when the scored cover share differs from the train base rate, any near-50% calibrated forecast beats "
+        "that constant without any outcome information. Against the trial's own mean the statistic is "
+        "2 cov(c, y) - var(c), which is negative in expectation when c carries no outcome information. With one "
+        "shared permutation per seed the A and B trials are near-duplicates (their calibrators are similar "
+        "monotone maps), so one chance pass counts twice (false-stop risk about 12% instead of about 3% for 2 of "
+        "10 independent trials at 2.5% each); the second dry run showed exactly that (seed 101 passed in both "
+        "arms, every other trial failed). A within-date permutation also leaves the 8 single-game dates and "
+        "chance fixed points (about 53 of 764 rows) unshuffled, and those rows carry the real signal into the "
+        "null (third set of dry runs: synthetic seeds 7, 8, 9 gave 1, 1 and 4 passes of 10); a within-week "
+        "cyclic derangement has no fixed point",
+        "verdict_clarification": {
+            "F1": "NOT-CONFIRMED (not INSUFFICIENT-N) when n >= 100 and the plain 95% CI upper bound is below 0: a "
+            "frozen V6 that significantly worsens the cover Brier is a read, not a lack of power"
+        },
+        "everything_else": "unchanged (family, K, alphas, other verdict rules, frozen fits, cohort, descriptive "
+        "items)",
+    }
+
+
+def cmd_amend(_: argparse.Namespace) -> int:
+    a1 = build_a1()
+    nc.write_json(A1_PATH, a1)
+    sha = nc.canonical_sha256(a1)
+    A1_SHA_PATH.write_text(f"{sha}  {A1_PATH.name}\n", encoding="utf-8", newline="\n")
+    print(sha)
+    return 0
+
+
+def a1_sha() -> tuple[bool, str]:
+    a1 = json.loads(A1_PATH.read_text(encoding="utf-8"))
+    sha = nc.canonical_sha256(a1)
+    stamp = A1_SHA_PATH.read_text(encoding="utf-8").split()[0] if A1_SHA_PATH.exists() else ""
+    return sha == stamp and a1["amends"]["sha256"] == rule_sha()[1], sha
+
+
 def rule_sha() -> tuple[bool, str]:
     sha = nc.canonical_sha256(json.loads(RULE_PATH.read_text(encoding="utf-8")))
     stamp = RULE_SHA_PATH.read_text(encoding="utf-8").split()[0] if RULE_SHA_PATH.exists() else ""
@@ -418,6 +475,10 @@ def cmd_rule(_: argparse.Namespace) -> int:
 def cmd_verify_pin(_: argparse.Namespace) -> int:
     ok, sha = rule_sha()
     print(("OK " if ok else "MISMATCH ") + sha)
+    if A1_PATH.exists():
+        ok_a1, sha_a1 = a1_sha()
+        print(("OK A1 " if ok_a1 else "MISMATCH A1 ") + sha_a1)
+        ok = ok and ok_a1
     return 0 if ok else 2
 
 
@@ -439,6 +500,16 @@ def pin_guard() -> str:
         == json.loads(RULE_PATH.read_text(encoding="utf-8"))["frozen_fits"]["frozen_fit_json_sha256"]
     )
     cov_commit = _git("log", "-1", "--format=%H", "--", COVERAGE_JSON.relative_to(REPO).as_posix())
+    ok_a1, _ = a1_sha()
+    a1_commit = _git("log", "-1", "--format=%H", "--", A1_PATH.relative_to(REPO).as_posix())
+    dirty += _git(
+        "status",
+        "--porcelain",
+        "--",
+        A1_PATH.relative_to(REPO).as_posix(),
+        A1_SHA_PATH.relative_to(REPO).as_posix(),
+    )
+    ok = ok and ok_a1 and bool(a1_commit)
     if not (ok and commit and cov_commit and not dirty and fz_ok):
         print(
             json.dumps(
@@ -857,6 +928,20 @@ def label_pair(est: float, p_adj: float, n: int, mde: float, smallest: float) ->
     return "NO-DIFFERENCE"
 
 
+def within_week_derangement(weeks: np.ndarray, ok: np.ndarray, rng: np.random.Generator) -> np.ndarray:
+    """A1: a random cyclic derangement of the ``ok`` rows within each ESPN week (no row keeps its own value). A
+    within-date permutation leaves single-game dates and chance fixed points unshuffled (about 7% of 2026 rows),
+    and those rows carry the real signal into the null."""
+    perm = np.arange(len(weeks))
+    for w in np.unique(weeks[ok]):
+        ix = np.where(ok & (weeks == w))[0]
+        if len(ix) < 2:
+            continue
+        order = rng.permutation(ix)
+        perm[order] = np.roll(order, -1)
+    return perm
+
+
 def shuffle_gate(
     prep: Prep,
     arms: Mapping[str, Mapping[str, np.ndarray]],
@@ -864,18 +949,16 @@ def shuffle_gate(
     y: np.ndarray,
     ok: np.ndarray,
     dates: np.ndarray,
+    weeks: np.ndarray,
 ) -> dict[str, Any]:
     trials = []
     rows = prep.called
     for arm in ("A", "B"):
         pc = arms[arm]["pc"]
-        for seed in SHUFFLE_SEEDS:
+        for base_seed in SHUFFLE_SEEDS:
+            seed = base_seed if arm == "A" else base_seed + 100  # A1: independent permutations per arm
             rng = np.random.default_rng(seed)
-            perm = np.arange(len(pc))
-            for d in np.unique(dates[ok]):
-                ix = np.where(ok & (dates == d))[0]
-                perm[ix] = rng.permutation(ix)
-            pp = pc[perm]
+            pp = pc[within_week_derangement(weeks, ok, rng)]
             if arm == "A":
                 cal = fc.apply_beta(prep.cal_a, np.nan_to_num(pp, nan=0.5))
             else:
@@ -885,7 +968,10 @@ def shuffle_gate(
                         for r, q in zip(rows, pp, strict=True)
                     ]
                 )
-            imp = brier(np.full(len(y), prep.base_rate), y) - brier(cal, y)
+            # amendment A1: the reference is the trial's own mean calibrated probability (outcome-free), not the
+            # frozen train base rate, whose drift alone passes a leak-free shuffle (synthetic dry run: 6 of 10)
+            ref = float(np.mean(cal[ok]))
+            imp = brier(np.full(len(y), ref), y) - brier(cal, y)
             s = fc.summarise(imp[ok], dates[ok], two_sided=False, alpha=0.025)
             trials.append(
                 {
@@ -1156,7 +1242,7 @@ def pipeline(
     res = ym + hsl
     ok = np.isfinite(res) & (res != 0) & np.isfinite(arms["A"]["pc"]) & np.isfinite(arms["B"]["pc"])
     y = (res > 0).astype(float)
-    shuffle = shuffle_gate(prep, arms, fits, y, ok, dates)
+    shuffle = shuffle_gate(prep, arms, fits, y, ok, dates, weeks)
     result: dict[str, Any] = {"synthetic": synthetic, "shuffled_plumbing": shuffle}
     result["arm_b_fits"] = {w: f.info for w, f in sorted(fits.items())} | {"B0": b0.info}
     if shuffle["status"] != "OK":
@@ -1177,6 +1263,8 @@ def pipeline(
     f1["verdict"] = (
         "CONFIRMED-FORWARD"
         if n1 >= MIN_N and adj[0] < ALPHA
+        else "NOT-CONFIRMED"
+        if n1 >= MIN_N and f1["ci95"][1] < 0  # A1: significantly worse is a read, not a lack of power
         else "INSUFFICIENT-N"
         if (n1 < MIN_N or f1["mde_realised"] > PHASE1_V6_HOLDOUT["estimate"])
         else "NOT-CONFIRMED"
@@ -1296,7 +1384,7 @@ def cmd_dryrun(args: argparse.Namespace) -> int:
         print("dryrun output must not be under outputs/", file=sys.stderr)
         return 2
     prep = Prep()
-    outcomes = synthetic_outcomes(prep)
+    outcomes = synthetic_outcomes(prep, args.seed)
     scores = {e: {**v, "start_utc": prep.meta[e]["start_utc"]} for e, v in outcomes.items()}
     res = pipeline(prep, outcomes, scores, synthetic=True)
     res["rule_sha256"] = rule_sha()[1]
@@ -1340,6 +1428,7 @@ def cmd_run(args: argparse.Namespace) -> int:
     scores, s_audit = fc.forward_scores(opt_in=args.opt_in)
     res = pipeline(prep, outcomes, scores, synthetic=False)
     res["rule_sha256"] = sha
+    res["a1_sha256"] = a1_sha()[1]
     res["read"] = entry
     res["forward_audit"] = forward_audit(prep, o_audit, s_audit)
     write_outputs(OUT, res)
@@ -1443,12 +1532,12 @@ def render_card(r: Mapping[str, Any]) -> str:
         "",
         "## D4 served first-sighting baseline (fee-netted, per tier and model)",
         "",
-        "| Tier | Model | Market | n | Hit % | Mean ask cents | All-in cents | ROI % | 95% CI |",
-        "|---|---|---|---|---|---|---|---|---|",
+        "| Tier | Model | Market | n | Dates | Hit % | Mean ask cents | All-in cents | ROI % | 95% CI |",
+        "|---|---|---|---|---|---|---|---|---|---|",
     ]
     for x in r["D4_served_baseline"]["rows"]:
         L.append(
-            f"| {x['tier']} | {x['model']} | {x['market']} | {x['n_bets']} | {_p(x['hit_pct'])} | "
+            f"| {x['tier']} | {x['model']} | {x['market']} | {x['n_bets']} | {x['n_dates']} | {_p(x['hit_pct'])} | "
             f"{_p(x['mean_ask_cents'])} | {_p(x['mean_all_in_cents'])} | {_p(x['roi_pct'])} | "
             f"{_ci(x['ci95_pct'], 2)} |"
         )
@@ -1487,9 +1576,11 @@ def main(argv: Sequence[str] | None = None) -> int:
     sub.add_parser("freeze").set_defaults(fn=cmd_freeze)
     sub.add_parser("rule").set_defaults(fn=cmd_rule)
     sub.add_parser("verify-pin").set_defaults(fn=cmd_verify_pin)
+    sub.add_parser("amend").set_defaults(fn=cmd_amend)
     sub.add_parser("coverage").set_defaults(fn=cmd_coverage)
     d = sub.add_parser("dryrun")
     d.add_argument("--out", required=True)
+    d.add_argument("--seed", type=int, default=7)
     d.set_defaults(fn=cmd_dryrun)
     r = sub.add_parser("run")
     r.add_argument("--opt-in", default=None)
