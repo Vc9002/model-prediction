@@ -353,7 +353,7 @@ def cmd_coverage(_: argparse.Namespace) -> int:
         cov = fr.x[f["cols"]].notna().mean(axis=1).to_numpy() > 0.5
         cov_groups[f"{f['arm']}:{f['group']}"] = round(float(cov[w2].mean()), 4)
     dates = sorted(fr.date[w2])
-    prep_keys = pnl_key_counts(set(fr.event_id[w2]))
+    prep_keys = pnl_key_counts(set(fr.event_id[fr.window == "W2"]))  # the PnL set: no close needed
     res = {
         "id": "ncaaf-inv-features-coverage-261127",
         "rule_sha256": sha,
@@ -386,15 +386,52 @@ def prep_ledger() -> Any:
     return _PREP
 
 
-def pnl_key_counts(events: set[str]) -> dict[str, Any]:
-    import pnl
+def pnl_context() -> dict[str, Any]:
+    """Outcome-free PnL inputs (ledger keys, served probabilities, v7.1 pmfs); built BEFORE the read is claimed."""
+    global _PNL_CTX
+    if _PNL_CTX is None:
+        import challenger as ch
+        import forward_core as fc
+        import pnl
 
-    prep = prep_ledger()
-    keys = [k for k in pnl.key_rows(prep, per_model=False) if str(k["event_id"]) in events]
+        prep = prep_ledger()
+        _PNL_CTX = {
+            "prep": prep,
+            "keys": pnl.key_rows(prep, per_model=False),
+            "own_keys": pnl.key_rows(prep, per_model=True),
+            "called_pos": {r["event_id"]: i for i, r in enumerate(prep.called)},
+            "pr": fc.arm_probs(prep.called, prep.fit_a),
+            "served_p": ch.served_probs_w2(prep),
+        }
+    return _PNL_CTX
+
+
+_PNL_CTX: dict[str, Any] | None = None
+
+
+def pnl_key_counts(events: set[str]) -> dict[str, Any]:
+    ctx = pnl_context()
+    keys = [
+        k for k in ctx["keys"] if str(k["event_id"]) in events and str(k["event_id"]) in ctx["called_pos"]
+    ]
     return {
+        "events": "every W2 event with a v7.1 call (the PnL needs no close)",
         "cohort_keys_by_market": dict(Counter(k["market"] for k in keys)),
         "spread_keys": sum(1 for k in keys if k["market"] == "spread"),
     }
+
+
+def final_presence(events: Sequence[str]) -> dict[str, Any]:
+    """Outcome-free: which events the local finals file marks completed with both scores present (no score read)."""
+    import forward_core as fc
+
+    done = set()
+    for g in ic.jsonl(fc.SCORES):
+        status = str(g.get("status") or g.get("state") or "").lower()
+        if status == "completed" and g.get("home_score") is not None and g.get("away_score") is not None:
+            done.add(str(g["event_id"]))
+    missing = sorted(set(events) - done)
+    return {"n": len(set(events)), "final": len(set(events) & done), "missing": missing}
 
 
 # ================================================================================================ the read
@@ -490,26 +527,24 @@ def pnl_block(
     outcomes: Mapping[str, Mapping[str, float]],
     family: set[str],
 ) -> dict[str, Any]:
-    import challenger as ch
     import forward_core as fc
     import pnl
     from scipy.stats import norm
 
     ev = _d()._ev()
-    prep = prep_ledger()
+    ctx = pnl_context()
     pos = {e: i for i, e in enumerate(fr.event_id)}
     w2 = set(fr.event_id[fr.window == "W2"])
-    called_pos = {r["event_id"]: i for i, r in enumerate(prep.called)}
-    pr = fc.arm_probs(prep.called, prep.fit_a)
+    called_pos, pr = ctx["called_pos"], ctx["pr"]
     keys = [
         k
-        for k in pnl.key_rows(prep, per_model=False)
+        for k in ctx["keys"]
         if k["market"] == "spread"
         and str(k["event_id"]) in w2
         and str(k["event_id"]) in outcomes
         and str(k["event_id"]) in called_pos
     ]
-    served_p = ch.served_probs_w2(prep)
+    served_p = ctx["served_p"]
     adjs = {f"{m['arm']}:{m['group']}": m["model"].adj(fr.x[m["cols"]].to_numpy(float)) for m in models}
     out: dict[str, Any] = {"keys": len(keys)}
     bets: dict[str, list] = defaultdict(list)
@@ -546,7 +581,7 @@ def pnl_block(
         if ps is not None and ps >= hurdle:
             bets["served|same_rule"].append(g)
     own = defaultdict(list)
-    for k in pnl.key_rows(prep, per_model=True):
+    for k in ctx["own_keys"]:
         if (
             k["market"] == "spread"
             and str(k["event_id"]) in w2
@@ -689,6 +724,11 @@ def cmd_run(args: argparse.Namespace) -> int:
     rule = json.loads(RULE_PATH.read_text(encoding="utf-8"))
     models = frozen_models()
     fr = forward_frame()
+    pnl_context()  # ledger, served probabilities and pmfs before the claim
+    w2_ids = [e for e, ok in zip(fr.event_id, _d().usable(fr) & (fr.window == "W2"), strict=True) if ok]
+    pres = final_presence(w2_ids)
+    if pres["missing"]:
+        raise SystemExit(f"{len(pres['missing'])} usable W2 events have no local final; read not claimed")
     entry = claim_read(sha)
     scores = ic.inv_outcomes_2026(fr.event_id.tolist(), opt_in=args.opt_in)
     res = pipeline(fr, models, scores, rule["confirmation_family"]["members"], synthetic=False)
@@ -734,6 +774,10 @@ def _ci(s: Mapping[str, Any], nd: int = 3) -> str:
 
 
 def render(r: Mapping[str, Any], rule: Mapping[str, Any]) -> str:
+    if r.get("status") != "OK":
+        return (
+            f"# NCAAF new features: read {r.get('status')}\n\n{json.dumps(r.get('shuffled_outcome_check'))}\n"
+        )
     ref = r["references"]["W2"]
     L = [
         "# NCAAF new features on settled 2026 games: the one logged read",
@@ -793,17 +837,21 @@ def render(r: Mapping[str, Any], rule: Mapping[str, Any]) -> str:
         "",
         "## PnL (spread, W2 first-sighting verified-quote keys, 1U, real ask, fee)",
         "",
-        "| Rule | Bets | W-L-P | Units net | ROI net % | 95% CI week | Mean ask (cents) | iid ROI MDE (pts) |",
-        "|---|---|---|---|---|---|---|---|",
+        (
+            "| Rule | Bets | W-L-P | Units net | ROI net % | 95% CI game | 95% CI week | Mean ask (cents) | "
+            "iid ROI MDE (pts) |"
+        ),
+        "|---|---|---|---|---|---|---|---|---|",
     ]
     for name, s in r["pnl"]["rules"].items():
         if not s.get("n"):
-            L.append(f"| {name} | 0 | | | | | | |")
+            L.append(f"| {name} | 0 | | | | | | | |")
             continue
-        ci = s.get("ci95_week_pct")
+        ci, cg = s.get("ci95_week_pct"), s.get("ci95_game_pct")
         L.append(
             f"| {name} | {s['n']} | {'-'.join(map(str, s['w_l_p']))} | {_f(s['units_net'], 2)} | "
-            f"{_f(s['roi_net_pct'], 1)} | {'n/a' if ci is None else f'[{ci[0]:.1f}, {ci[1]:.1f}]'} | "
+            f"{_f(s['roi_net_pct'], 1)} | {'n/a' if cg is None else f'[{cg[0]:.1f}, {cg[1]:.1f}]'} | "
+            f"{'n/a' if ci is None else f'[{ci[0]:.1f}, {ci[1]:.1f}]'} | "
             f"{_f(s['mean_ask_cents'], 1)} | {_f(s['iid_roi_mde_pts'], 1)} |"
         )
     sh = r["shuffled_outcome_check"]

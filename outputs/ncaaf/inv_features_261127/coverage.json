@@ -72,11 +72,12 @@
   "outcome_free": true,
   "pnl_keys": {
     "cohort_keys_by_market": {
-      "moneyline": 86,
-      "spread": 79,
-      "total": 74
+      "moneyline": 101,
+      "spread": 95,
+      "total": 90
     },
-    "spread_keys": 79
+    "events": "every W2 event with a v7.1 call (the PnL needs no close)",
+    "spread_keys": 95
   },
   "rule_sha256": "705de79982b193787f1f47a8820888a6f4c33fe1ec254f0fb0c10644eca58e53"
 }
