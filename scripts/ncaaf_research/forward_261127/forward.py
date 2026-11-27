@@ -508,7 +508,17 @@ class Prep:
         self.v5 = v5_2026(self.meta)
         self.cfbd = fc.cfbd_consensus_2026(fc.cfbd_lines_2026(self.meta))
         card = json.loads(STRUCTURAL_CARD.read_text(encoding="utf-8"))
-        self.sides, self.c1_fit = card["sides"], card["c1_pmf_fit"]
+        self.sides = card["sides"]
+        # the card stores the C1 pmf fit without theta; the full fit is structural's PMF_CACHE for the same rule
+        pmf_cache = json.loads(
+            (nc.LAB_DIR / "structural" / "c1_consensus_pmf_fit.json").read_text(encoding="utf-8")
+        )
+        if (
+            pmf_cache["rule_sha256"] != card["rule_sha256"]
+            or pmf_cache["fit"]["sd_coef"] != card["c1_pmf_fit"]["sd_coef"]
+        ):
+            raise nc.PriorSeasonGuardError("C1 pmf cache does not match the structural card")
+        self.c1_fit = pmf_cache["fit"]
         self.cut = float(card["low_liquidity_cut_points"])
         self.maker_taker = card["maker_vs_taker_finding"]
         self.ledger: list[dict[str, Any]] = []

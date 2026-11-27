@@ -1,0 +1,488 @@
+{
+  "D1_mae": {
+    "mde_A_vs_B_margin_mae": 0.03168221979501533,
+    "mde_A_vs_B_total_mae": 0.06440133447202875,
+    "rows_called_with_close_spread": 747,
+    "rows_called_with_close_total": 747,
+    "smallest_effect_points": 0.25,
+    "v5_engine_rows": 765
+  },
+  "D2_structural": {
+    "C1": {
+      "eligible": 657,
+      "triggered": 94
+    },
+    "R2_triggers_v71_3pts": 429,
+    "g5_vs_g5": "DATA-GAP (no 2026 CFBD games file; no conference proxy)",
+    "segments": {
+      "fbs_vs_fcs": {
+        "iid_hit_mde_pts": 15.97,
+        "iid_roi_mde_pts": 30.27,
+        "lined_rows": 125
+      },
+      "low_liquidity": {
+        "iid_hit_mde_pts": 16.1,
+        "iid_roi_mde_pts": 30.52,
+        "lined_rows": 123
+      },
+      "postseason": {
+        "iid_hit_mde_pts": null,
+        "iid_roi_mde_pts": null,
+        "lined_rows": 0
+      },
+      "weeks_0_4": {
+        "iid_hit_mde_pts": 9.81,
+        "iid_roi_mde_pts": 18.6,
+        "lined_rows": 331
+      }
+    }
+  },
+  "D4_D5_ledger": {
+    "ask_recovery": {
+      "ask_recovered": 1085,
+      "no_record_id": 0,
+      "record_found": 1085,
+      "rows": 1113
+    },
+    "first_sighting_keys": [
+      {
+        "ask_recovered": true,
+        "family": "moneyline:full",
+        "keys": 10,
+        "market": "moneyline",
+        "model": "cfb-structural-v2",
+        "tier": "flat"
+      },
+      {
+        "ask_recovered": true,
+        "family": "spread:full",
+        "keys": 10,
+        "market": "spread",
+        "model": "cfb-structural-v2",
+        "tier": "flat"
+      },
+      {
+        "ask_recovered": true,
+        "family": "total:full",
+        "keys": 8,
+        "market": "total",
+        "model": "cfb-structural-v2",
+        "tier": "flat"
+      },
+      {
+        "ask_recovered": true,
+        "family": "moneyline:full",
+        "keys": 44,
+        "market": "moneyline",
+        "model": "cfb-structural-v3",
+        "tier": "flat"
+      },
+      {
+        "ask_recovered": false,
+        "family": "no_record",
+        "keys": 2,
+        "market": "moneyline",
+        "model": "cfb-structural-v3",
+        "tier": "flat"
+      },
+      {
+        "ask_recovered": false,
+        "family": "no_record",
+        "keys": 8,
+        "market": "spread",
+        "model": "cfb-structural-v3",
+        "tier": "flat"
+      },
+      {
+        "ask_recovered": true,
+        "family": "spread:full",
+        "keys": 47,
+        "market": "spread",
+        "model": "cfb-structural-v3",
+        "tier": "flat"
+      },
+      {
+        "ask_recovered": false,
+        "family": "no_record",
+        "keys": 7,
+        "market": "total",
+        "model": "cfb-structural-v3",
+        "tier": "flat"
+      },
+      {
+        "ask_recovered": true,
+        "family": "total:full",
+        "keys": 45,
+        "market": "total",
+        "model": "cfb-structural-v3",
+        "tier": "flat"
+      },
+      {
+        "ask_recovered": true,
+        "family": "moneyline:full",
+        "keys": 8,
+        "market": "moneyline",
+        "model": "cfb-structural-v4",
+        "tier": "flat"
+      },
+      {
+        "ask_recovered": false,
+        "family": "no_record",
+        "keys": 6,
+        "market": "spread",
+        "model": "cfb-structural-v4",
+        "tier": "flat"
+      },
+      {
+        "ask_recovered": true,
+        "family": "spread:full",
+        "keys": 8,
+        "market": "spread",
+        "model": "cfb-structural-v4",
+        "tier": "flat"
+      },
+      {
+        "ask_recovered": false,
+        "family": "no_record",
+        "keys": 5,
+        "market": "total",
+        "model": "cfb-structural-v4",
+        "tier": "flat"
+      },
+      {
+        "ask_recovered": true,
+        "family": "total:full",
+        "keys": 7,
+        "market": "total",
+        "model": "cfb-structural-v4",
+        "tier": "flat"
+      },
+      {
+        "ask_recovered": true,
+        "family": "moneyline:full",
+        "keys": 96,
+        "market": "moneyline",
+        "model": "cfb-structural-v5",
+        "tier": "flat"
+      },
+      {
+        "ask_recovered": true,
+        "family": "spread:full",
+        "keys": 102,
+        "market": "spread",
+        "model": "cfb-structural-v5",
+        "tier": "flat"
+      },
+      {
+        "ask_recovered": true,
+        "family": "total:full",
+        "keys": 104,
+        "market": "total",
+        "model": "cfb-structural-v5",
+        "tier": "flat"
+      },
+      {
+        "ask_recovered": true,
+        "family": "moneyline:full",
+        "keys": 17,
+        "market": "moneyline",
+        "model": "cfb-structural-v5.1",
+        "tier": "flat"
+      },
+      {
+        "ask_recovered": true,
+        "family": "spread:full",
+        "keys": 16,
+        "market": "spread",
+        "model": "cfb-structural-v5.1",
+        "tier": "flat"
+      },
+      {
+        "ask_recovered": true,
+        "family": "total:full",
+        "keys": 17,
+        "market": "total",
+        "model": "cfb-structural-v5.1",
+        "tier": "flat"
+      },
+      {
+        "ask_recovered": true,
+        "family": "moneyline:full",
+        "keys": 16,
+        "market": "moneyline",
+        "model": "cfb-structural-v5.2",
+        "tier": "flat"
+      },
+      {
+        "ask_recovered": true,
+        "family": "spread:full",
+        "keys": 19,
+        "market": "spread",
+        "model": "cfb-structural-v5.2",
+        "tier": "flat"
+      },
+      {
+        "ask_recovered": true,
+        "family": "total:full",
+        "keys": 22,
+        "market": "total",
+        "model": "cfb-structural-v5.2",
+        "tier": "flat"
+      },
+      {
+        "ask_recovered": true,
+        "family": "moneyline:full",
+        "keys": 76,
+        "market": "moneyline",
+        "model": "cfb-structural-v6.2",
+        "tier": "flat"
+      },
+      {
+        "ask_recovered": true,
+        "family": "spread:full",
+        "keys": 83,
+        "market": "spread",
+        "model": "cfb-structural-v6.2",
+        "tier": "flat"
+      },
+      {
+        "ask_recovered": true,
+        "family": "total:full",
+        "keys": 79,
+        "market": "total",
+        "model": "cfb-structural-v6.2",
+        "tier": "flat"
+      },
+      {
+        "ask_recovered": true,
+        "family": "moneyline:full",
+        "keys": 16,
+        "market": "moneyline",
+        "model": "cfb-structural-v7",
+        "tier": "flat"
+      },
+      {
+        "ask_recovered": true,
+        "family": "spread:full",
+        "keys": 16,
+        "market": "spread",
+        "model": "cfb-structural-v7",
+        "tier": "flat"
+      },
+      {
+        "ask_recovered": true,
+        "family": "total:full",
+        "keys": 16,
+        "market": "total",
+        "model": "cfb-structural-v7",
+        "tier": "flat"
+      },
+      {
+        "ask_recovered": true,
+        "family": "moneyline:full",
+        "keys": 16,
+        "market": "moneyline",
+        "model": "cfb-structural-v7.1",
+        "tier": "flat"
+      },
+      {
+        "ask_recovered": true,
+        "family": "spread:full",
+        "keys": 17,
+        "market": "spread",
+        "model": "cfb-structural-v7.1",
+        "tier": "flat"
+      },
+      {
+        "ask_recovered": true,
+        "family": "total:full",
+        "keys": 16,
+        "market": "total",
+        "model": "cfb-structural-v7.1",
+        "tier": "flat"
+      },
+      {
+        "ask_recovered": true,
+        "family": "spread:full",
+        "keys": 3,
+        "market": "spread",
+        "model": "cfb-structural-v2",
+        "tier": "main"
+      },
+      {
+        "ask_recovered": true,
+        "family": "total:full",
+        "keys": 4,
+        "market": "total",
+        "model": "cfb-structural-v2",
+        "tier": "main"
+      },
+      {
+        "ask_recovered": true,
+        "family": "moneyline:full",
+        "keys": 10,
+        "market": "moneyline",
+        "model": "cfb-structural-v3",
+        "tier": "main"
+      },
+      {
+        "ask_recovered": true,
+        "family": "spread:full",
+        "keys": 25,
+        "market": "spread",
+        "model": "cfb-structural-v3",
+        "tier": "main"
+      },
+      {
+        "ask_recovered": true,
+        "family": "total:full",
+        "keys": 15,
+        "market": "total",
+        "model": "cfb-structural-v3",
+        "tier": "main"
+      },
+      {
+        "ask_recovered": true,
+        "family": "moneyline:full",
+        "keys": 1,
+        "market": "moneyline",
+        "model": "cfb-structural-v4",
+        "tier": "main"
+      },
+      {
+        "ask_recovered": true,
+        "family": "spread:full",
+        "keys": 4,
+        "market": "spread",
+        "model": "cfb-structural-v4",
+        "tier": "main"
+      },
+      {
+        "ask_recovered": true,
+        "family": "total:full",
+        "keys": 1,
+        "market": "total",
+        "model": "cfb-structural-v4",
+        "tier": "main"
+      },
+      {
+        "ask_recovered": true,
+        "family": "moneyline:full",
+        "keys": 17,
+        "market": "moneyline",
+        "model": "cfb-structural-v5",
+        "tier": "main"
+      },
+      {
+        "ask_recovered": true,
+        "family": "spread:full",
+        "keys": 31,
+        "market": "spread",
+        "model": "cfb-structural-v5",
+        "tier": "main"
+      },
+      {
+        "ask_recovered": true,
+        "family": "total:full",
+        "keys": 31,
+        "market": "total",
+        "model": "cfb-structural-v5",
+        "tier": "main"
+      },
+      {
+        "ask_recovered": true,
+        "family": "moneyline:full",
+        "keys": 5,
+        "market": "moneyline",
+        "model": "cfb-structural-v5.2",
+        "tier": "main"
+      },
+      {
+        "ask_recovered": true,
+        "family": "spread:full",
+        "keys": 6,
+        "market": "spread",
+        "model": "cfb-structural-v5.2",
+        "tier": "main"
+      },
+      {
+        "ask_recovered": true,
+        "family": "total:full",
+        "keys": 1,
+        "market": "total",
+        "model": "cfb-structural-v5.2",
+        "tier": "main"
+      }
+    ],
+    "keys_in_cohort": 439
+  },
+  "F1_v6_confirm": {
+    "expected_label_if_not_significant": "INSUFFICIENT-N",
+    "mde_brier": 0.01648707145753376,
+    "mean_abs_shift_pts": 10.859802905445108,
+    "n_candidate_rows": 747,
+    "note": "pushes are excluded at scoring (they need the outcome), so the scored n is at most this",
+    "reference_phase1_estimate": 0.008637484367749726,
+    "rows_per_week": {
+      "2026-01": 99,
+      "2026-02": 86,
+      "2026-03": 75,
+      "2026-04": 71,
+      "2026-05": 59,
+      "2026-06": 58,
+      "2026-07": 7,
+      "2026-08": 59,
+      "2026-09": 56,
+      "2026-10": 57,
+      "2026-11": 64,
+      "2026-12": 56
+    }
+  },
+  "F2_arm_b_vs_a": {
+    "expected_label_if_not_significant": "NO-DIFFERENCE",
+    "mde_brier": 9.51713930396286e-05,
+    "n_candidate_rows": 747,
+    "n_week_clusters": 12,
+    "proxy": {
+      "deff_week": 0.9165232023535897,
+      "mean": 2.280399913974697e-05,
+      "n": 924,
+      "n_week_clusters": 15,
+      "sd_per_row": 0.0009205478397264078,
+      "se_iid": 3.028380057197719e-05,
+      "se_week_cluster": 2.775580587966601e-05
+    },
+    "smallest_effect": 0.0043
+  },
+  "as_of_utc": "2026-11-27T19:46:56Z",
+  "cohort": {
+    "closes_kept": 747,
+    "espn_close_audit": {
+      "espn_lines.jsonl": {
+        "kept": 731,
+        "no_line": 0,
+        "not_final_at_fetch": 0,
+        "rows_2026": 731,
+        "sha256": "2b19a2545fb2e5f9df4c55a1b57ee9f88b11eab371828a4a7ed88e8bdfb7fa54"
+      },
+      "espn_lines_20261114.jsonl": {
+        "kept": 16,
+        "no_line": 0,
+        "not_final_at_fetch": 4,
+        "rows_2026": 55,
+        "sha256": "5447ef0ecf8348bac3e1fc685998085dde9928e0a8492f819269b0db20c9b31a"
+      }
+    },
+    "kickoff_range": [
+      "2026-08-29T16:00:00+00:00",
+      "2026-11-21T01:00:00+00:00"
+    ],
+    "v5_rows_2026": 765,
+    "v71_called": 764,
+    "v71_no_call": 0,
+    "v71_walk_rows_2026": 764
+  },
+  "id": "ncaaf-forward-coverage-261127",
+  "outcome_free": true,
+  "rule_sha256": "3df67b188bb87e02d6557e76a1087e3e430811897329ff325590ecfbfa024044"
+}
