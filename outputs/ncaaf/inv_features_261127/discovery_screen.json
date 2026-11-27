@@ -1,0 +1,1366 @@
+{
+  "K_screen": 38,
+  "dropped": [],
+  "id": "ncaaf-inv-discovery-screen-261127",
+  "note": "train + validation outcomes only; the prior holdout was not joined by this command",
+  "outcome_join": {
+    "max_kickoff_utc": "2024-09-08T03:00:00Z",
+    "max_season": 2024,
+    "n_current_season": 0,
+    "n_joined": 6929,
+    "source": "E:\\MP\\data\\research\\ncaaf_v7_work\\v5_replay_rows.jsonl",
+    "source_sha256": "68caa21f0fc0f4e39ac2fa9139f3adbc8d332a3836d11e9cb9f910a3313ce74f"
+  },
+  "pinned_family": [
+    {
+      "arm": "L",
+      "group": "N2",
+      "label": "BEST-OF-SCREEN (FAILED SCREEN)"
+    },
+    {
+      "arm": "V",
+      "group": "V2",
+      "label": "BEST-OF-SCREEN (FAILED SCREEN)"
+    }
+  ],
+  "rows_usable": {
+    "holdout": 1642,
+    "train": 5065,
+    "validation": 1715
+  },
+  "screen": [
+    {
+      "arm": "L",
+      "chosen": {
+        "alpha": 1.0,
+        "n_cols": 1,
+        "variant": "hl15"
+      },
+      "cover_brier": {
+        "alpha_one_sided": 0.025,
+        "ci95": [
+          -0.00017764323325898744,
+          0.0007224147232324834
+        ],
+        "estimate": 0.00027069124166386154,
+        "lower_bound": -0.00017764323325898744,
+        "n": 1682,
+        "p_one_sided": 0.11222194451387153
+      },
+      "dropped": false,
+      "group": "V1",
+      "mae": {
+        "alpha_one_sided": 0.025,
+        "ci95": [
+          -0.009646313473308585,
+          0.025758981040391746
+        ],
+        "estimate": 0.008048382473596844,
+        "holm_p": 1.0,
+        "lower_bound": -0.009646313473308585,
+        "n": 1715,
+        "p_one_sided": 0.17720569857535617
+      },
+      "restrict_seasons": null,
+      "screen_pass": false
+    },
+    {
+      "arm": "L",
+      "chosen": {
+        "alpha": 1000.0,
+        "n_cols": 1,
+        "variant": "cap21"
+      },
+      "cover_brier": {
+        "alpha_one_sided": 0.025,
+        "ci95": [
+          -0.000147599152042276,
+          6.787920449775708e-06
+        ],
+        "estimate": -7.1584225771102e-05,
+        "lower_bound": -0.000147599152042276,
+        "n": 1682,
+        "p_one_sided": 0.9595101224693826
+      },
+      "dropped": false,
+      "group": "V2",
+      "mae": {
+        "alpha_one_sided": 0.025,
+        "ci95": [
+          -0.0056834353840976674,
+          0.0002891096424152471
+        ],
+        "estimate": -0.0027560580861818,
+        "holm_p": 1.0,
+        "lower_bound": -0.0056834353840976674,
+        "n": 1715,
+        "p_one_sided": 0.9612596850787303
+      },
+      "restrict_seasons": null,
+      "screen_pass": false
+    },
+    {
+      "arm": "L",
+      "chosen": {
+        "alpha": 1000.0,
+        "n_cols": 1,
+        "variant": "k10"
+      },
+      "cover_brier": {
+        "alpha_one_sided": 0.025,
+        "ci95": [
+          -0.00022127807807716037,
+          0.00013643614444320282
+        ],
+        "estimate": -4.0359725047673455e-05,
+        "lower_bound": -0.00022127807807716037,
+        "n": 1682,
+        "p_one_sided": 0.675331167208198
+      },
+      "dropped": false,
+      "group": "V3",
+      "mae": {
+        "alpha_one_sided": 0.025,
+        "ci95": [
+          -0.00976271217851787,
+          0.005087451970492123
+        ],
+        "estimate": -0.0022694334781994652,
+        "holm_p": 1.0,
+        "lower_bound": -0.00976271217851787,
+        "n": 1715,
+        "p_one_sided": 0.7310672331917021
+      },
+      "restrict_seasons": null,
+      "screen_pass": false
+    },
+    {
+      "arm": "L",
+      "chosen": {
+        "alpha": 1.0,
+        "n_cols": 3
+      },
+      "cover_brier": {
+        "alpha_one_sided": 0.025,
+        "ci95": [
+          -0.00030910441381897685,
+          0.00030631793651124904
+        ],
+        "estimate": -8.428072865843574e-06,
+        "lower_bound": -0.00030910441381897685,
+        "n": 1682,
+        "p_one_sided": 0.5371157210697326
+      },
+      "dropped": false,
+      "group": "V4",
+      "mae": {
+        "alpha_one_sided": 0.025,
+        "ci95": [
+          -0.010267147604918602,
+          0.013072504298013777
+        ],
+        "estimate": 0.0010700270330132788,
+        "holm_p": 1.0,
+        "lower_bound": -0.010267147604918602,
+        "n": 1715,
+        "p_one_sided": 0.43439140214946265
+      },
+      "restrict_seasons": null,
+      "screen_pass": false
+    },
+    {
+      "arm": "L",
+      "chosen": {
+        "alpha": 1000.0,
+        "n_cols": 4
+      },
+      "cover_brier": {
+        "alpha_one_sided": 0.025,
+        "ci95": [
+          -0.00021741847396058536,
+          0.0006283550866619083
+        ],
+        "estimate": 0.00017999389181520576,
+        "lower_bound": -0.00021741847396058536,
+        "n": 1682,
+        "p_one_sided": 0.18070482379405148
+      },
+      "dropped": false,
+      "group": "V5",
+      "mae": {
+        "alpha_one_sided": 0.025,
+        "ci95": [
+          -0.009323801841101905,
+          0.023846339032686934
+        ],
+        "estimate": 0.006299112171525432,
+        "holm_p": 1.0,
+        "lower_bound": -0.009323801841101905,
+        "n": 1715,
+        "p_one_sided": 0.20894776305923518
+      },
+      "restrict_seasons": null,
+      "screen_pass": false
+    },
+    {
+      "arm": "L",
+      "chosen": {
+        "alpha": 1000.0,
+        "n_cols": 7
+      },
+      "cover_brier": {
+        "alpha_one_sided": 0.025,
+        "ci95": [
+          -0.0003985450029720134,
+          0.0010749245389554127
+        ],
+        "estimate": 0.00032714101289752114,
+        "lower_bound": -0.0003985450029720134,
+        "n": 1682,
+        "p_one_sided": 0.19070232441889529
+      },
+      "dropped": false,
+      "group": "N1",
+      "mae": {
+        "alpha_one_sided": 0.025,
+        "ci95": [
+          -0.02009792932907968,
+          0.037662935158249755
+        ],
+        "estimate": 0.008403145948564868,
+        "holm_p": 1.0,
+        "lower_bound": -0.02009792932907968,
+        "n": 1715,
+        "p_one_sided": 0.2809297675581105
+      },
+      "restrict_seasons": null,
+      "screen_pass": false
+    },
+    {
+      "arm": "L",
+      "chosen": {
+        "alpha": 1.0,
+        "n_cols": 4
+      },
+      "cover_brier": {
+        "alpha_one_sided": 0.025,
+        "ci95": [
+          0.0001708714669422591,
+          0.0013744271889355292
+        ],
+        "estimate": 0.0007557382592098249,
+        "lower_bound": 0.0001708714669422591,
+        "n": 1682,
+        "p_one_sided": 0.0047488127968008
+      },
+      "dropped": false,
+      "group": "N2",
+      "mae": {
+        "alpha_one_sided": 0.025,
+        "ci95": [
+          0.0055372537070285804,
+          0.051288402969878376
+        ],
+        "estimate": 0.027700740443246122,
+        "holm_p": 0.284928767808048,
+        "lower_bound": 0.0055372537070285804,
+        "n": 1715,
+        "p_one_sided": 0.007498125468632842
+      },
+      "restrict_seasons": null,
+      "screen_pass": false
+    },
+    {
+      "arm": "L",
+      "chosen": {
+        "alpha": 1000.0,
+        "n_cols": 4
+      },
+      "cover_brier": {
+        "alpha_one_sided": 0.025,
+        "ci95": [
+          -0.0008138639812001015,
+          0.0003764352205965015
+        ],
+        "estimate": -0.0002366239787557342,
+        "lower_bound": -0.0008138639812001015,
+        "n": 1682,
+        "p_one_sided": 0.789052736815796
+      },
+      "dropped": false,
+      "group": "N3",
+      "mae": {
+        "alpha_one_sided": 0.025,
+        "ci95": [
+          -0.030572063239915306,
+          0.016945797226857004
+        ],
+        "estimate": -0.007682158976615541,
+        "holm_p": 1.0,
+        "lower_bound": -0.030572063239915306,
+        "n": 1715,
+        "p_one_sided": 0.7393151712071983
+      },
+      "restrict_seasons": null,
+      "screen_pass": false
+    },
+    {
+      "arm": "L",
+      "chosen": {
+        "alpha": 1000.0,
+        "n_cols": 4
+      },
+      "cover_brier": {
+        "alpha_one_sided": 0.025,
+        "ci95": [
+          -0.0005851298714271289,
+          3.4200206438511296e-05
+        ],
+        "estimate": -0.0002836326274193956,
+        "lower_bound": -0.0005851298714271289,
+        "n": 1682,
+        "p_one_sided": 0.963259185203699
+      },
+      "dropped": false,
+      "group": "N4",
+      "mae": {
+        "alpha_one_sided": 0.025,
+        "ci95": [
+          -0.023157159173921367,
+          -0.0011991636238767095
+        ],
+        "estimate": -0.012230165140864887,
+        "holm_p": 1.0,
+        "lower_bound": -0.023157159173921367,
+        "n": 1715,
+        "p_one_sided": 0.9837540614846289
+      },
+      "restrict_seasons": null,
+      "screen_pass": false
+    },
+    {
+      "arm": "L",
+      "chosen": {
+        "alpha": 1000.0,
+        "n_cols": 6
+      },
+      "cover_brier": {
+        "alpha_one_sided": 0.025,
+        "ci95": [
+          -0.00043619729261743266,
+          0.0002590385710794151
+        ],
+        "estimate": -9.02789341597117e-05,
+        "lower_bound": -0.00043619729261743266,
+        "n": 1682,
+        "p_one_sided": 0.6793301674581355
+      },
+      "dropped": false,
+      "group": "N5",
+      "mae": {
+        "alpha_one_sided": 0.025,
+        "ci95": [
+          -0.017198680641594733,
+          0.0090294700468957
+        ],
+        "estimate": -0.004216563669397081,
+        "holm_p": 1.0,
+        "lower_bound": -0.017198680641594733,
+        "n": 1715,
+        "p_one_sided": 0.7138215446138465
+      },
+      "restrict_seasons": null,
+      "screen_pass": false
+    },
+    {
+      "arm": "L",
+      "chosen": {
+        "alpha": 1000.0,
+        "n_cols": 2
+      },
+      "cover_brier": {
+        "alpha_one_sided": 0.025,
+        "ci95": [
+          -7.12766291714599e-05,
+          0.0002522162716118968
+        ],
+        "estimate": 9.415416318877333e-05,
+        "lower_bound": -7.12766291714599e-05,
+        "n": 1682,
+        "p_one_sided": 0.12996750812296926
+      },
+      "dropped": false,
+      "group": "N6",
+      "mae": {
+        "alpha_one_sided": 0.025,
+        "ci95": [
+          -0.002704122749365852,
+          0.010053055897819305
+        ],
+        "estimate": 0.0038009708155219567,
+        "holm_p": 1.0,
+        "lower_bound": -0.002704122749365852,
+        "n": 1715,
+        "p_one_sided": 0.12021994501374657
+      },
+      "restrict_seasons": null,
+      "screen_pass": false
+    },
+    {
+      "arm": "L",
+      "chosen": {
+        "alpha": 1000.0,
+        "n_cols": 14
+      },
+      "cover_brier": {
+        "alpha_one_sided": 0.025,
+        "ci95": [
+          -0.00040487552224902356,
+          0.0009174396408876445
+        ],
+        "estimate": 0.0002903176610396196,
+        "lower_bound": -0.00040487552224902356,
+        "n": 1682,
+        "p_one_sided": 0.2034491377155711
+      },
+      "dropped": false,
+      "group": "N7",
+      "mae": {
+        "alpha_one_sided": 0.025,
+        "ci95": [
+          -0.019078664389204684,
+          0.02856941291459003
+        ],
+        "estimate": 0.005394711587934484,
+        "holm_p": 1.0,
+        "lower_bound": -0.019078664389204684,
+        "n": 1715,
+        "p_one_sided": 0.33266683329167707
+      },
+      "restrict_seasons": null,
+      "screen_pass": false
+    },
+    {
+      "arm": "L",
+      "chosen": {
+        "alpha": 1000.0,
+        "n_cols": 6
+      },
+      "cover_brier": {
+        "alpha_one_sided": 0.025,
+        "ci95": [
+          -0.00032016426637562767,
+          0.0005867040268887198
+        ],
+        "estimate": 0.00015166523701939846,
+        "lower_bound": -0.00032016426637562767,
+        "n": 1682,
+        "p_one_sided": 0.2519370157460635
+      },
+      "dropped": false,
+      "group": "N9",
+      "mae": {
+        "alpha_one_sided": 0.025,
+        "ci95": [
+          -0.014003827299678093,
+          0.021027024727006655
+        ],
+        "estimate": 0.004205885576440959,
+        "holm_p": 1.0,
+        "lower_bound": -0.014003827299678093,
+        "n": 1715,
+        "p_one_sided": 0.31442139465133717
+      },
+      "restrict_seasons": null,
+      "screen_pass": false
+    },
+    {
+      "arm": "L",
+      "chosen": {
+        "alpha": 1000.0,
+        "n_cols": 2
+      },
+      "cover_brier": {
+        "alpha_one_sided": 0.025,
+        "ci95": [
+          -0.0007313197993334531,
+          0.0002238177882020063
+        ],
+        "estimate": -0.00024283789865191732,
+        "lower_bound": -0.0007313197993334531,
+        "n": 1682,
+        "p_one_sided": 0.8490377405648588
+      },
+      "dropped": false,
+      "group": "N10",
+      "mae": {
+        "alpha_one_sided": 0.025,
+        "ci95": [
+          -0.02745569057304363,
+          0.009124088838019812
+        ],
+        "estimate": -0.008979004062585557,
+        "holm_p": 1.0,
+        "lower_bound": -0.02745569057304363,
+        "n": 1715,
+        "p_one_sided": 0.8347913021744564
+      },
+      "restrict_seasons": null,
+      "screen_pass": false
+    },
+    {
+      "arm": "L",
+      "chosen": {
+        "alpha": 1000.0,
+        "n_cols": 7
+      },
+      "cover_brier": {
+        "alpha_one_sided": 0.025,
+        "ci95": [
+          -0.0012131799243110717,
+          0.0007606087871051133
+        ],
+        "estimate": -0.00023705222043291576,
+        "lower_bound": -0.0012131799243110717,
+        "n": 1682,
+        "p_one_sided": 0.6610847288177956
+      },
+      "dropped": false,
+      "group": "N11",
+      "mae": {
+        "alpha_one_sided": 0.025,
+        "ci95": [
+          -0.051371148613903544,
+          0.02403349719512603
+        ],
+        "estimate": -0.014274160876115242,
+        "holm_p": 1.0,
+        "lower_bound": -0.051371148613903544,
+        "n": 1715,
+        "p_one_sided": 0.7585603599100225
+      },
+      "restrict_seasons": null,
+      "screen_pass": false
+    },
+    {
+      "arm": "L",
+      "chosen": {
+        "alpha": 1000.0,
+        "n_cols": 12
+      },
+      "cover_brier": {
+        "alpha_one_sided": 0.025,
+        "ci95": [
+          -0.0002549795372201013,
+          0.0008119537791297276
+        ],
+        "estimate": 0.0002703830750986171,
+        "lower_bound": -0.0002549795372201013,
+        "n": 1682,
+        "p_one_sided": 0.1472131967008248
+      },
+      "dropped": false,
+      "group": "N12",
+      "mae": {
+        "alpha_one_sided": 0.025,
+        "ci95": [
+          -0.011017696877783175,
+          0.030814861155227566
+        ],
+        "estimate": 0.009726724895610562,
+        "holm_p": 1.0,
+        "lower_bound": -0.011017696877783175,
+        "n": 1715,
+        "p_one_sided": 0.16420894776305925
+      },
+      "restrict_seasons": null,
+      "screen_pass": false
+    },
+    {
+      "arm": "L",
+      "chosen": {
+        "alpha": 1000.0,
+        "n_cols": 6
+      },
+      "cover_brier": {
+        "alpha_one_sided": 0.025,
+        "ci95": [
+          -0.0003847525978029666,
+          0.0009681123249346567
+        ],
+        "estimate": 0.000288053329074906,
+        "lower_bound": -0.0003847525978029666,
+        "n": 1682,
+        "p_one_sided": 0.18770307423144214
+      },
+      "dropped": false,
+      "group": "Q",
+      "mae": {
+        "alpha_one_sided": 0.025,
+        "ci95": [
+          -0.020448675707649563,
+          0.03349437631771993
+        ],
+        "estimate": 0.006648584706798808,
+        "holm_p": 1.0,
+        "lower_bound": -0.020448675707649563,
+        "n": 1715,
+        "p_one_sided": 0.2991752061984504
+      },
+      "restrict_seasons": null,
+      "screen_pass": false
+    },
+    {
+      "arm": "L",
+      "chosen": {
+        "alpha": 1000.0,
+        "n_cols": 10
+      },
+      "cover_brier": {
+        "alpha_one_sided": 0.025,
+        "ci95": [
+          -0.0015254382635090794,
+          0.0017545389254658838
+        ],
+        "estimate": 0.00012133495408587493,
+        "lower_bound": -0.0015254382635090794,
+        "n": 1682,
+        "p_one_sided": 0.42764308922769306
+      },
+      "dropped": false,
+      "group": "P",
+      "mae": {
+        "alpha_one_sided": 0.025,
+        "ci95": [
+          -0.06994790558644526,
+          0.05673802862323664
+        ],
+        "estimate": -0.006094871103348065,
+        "holm_p": 1.0,
+        "lower_bound": -0.06994790558644526,
+        "n": 1715,
+        "p_one_sided": 0.5611097225693576
+      },
+      "restrict_seasons": null,
+      "screen_pass": false
+    },
+    {
+      "arm": "L",
+      "chosen": {
+        "alpha": 1000.0,
+        "n_cols": 100
+      },
+      "cover_brier": {
+        "alpha_one_sided": 0.025,
+        "ci95": [
+          -0.0032937721251340042,
+          0.004037876028182969
+        ],
+        "estimate": 0.00042401650990463077,
+        "lower_bound": -0.0032937721251340042,
+        "n": 1682,
+        "p_one_sided": 0.3936515871032242
+      },
+      "dropped": false,
+      "group": "J1",
+      "mae": {
+        "alpha_one_sided": 0.025,
+        "ci95": [
+          -0.14631502623250867,
+          0.12513668654958202
+        ],
+        "estimate": -0.010331296913193264,
+        "holm_p": 1.0,
+        "lower_bound": -0.14631502623250867,
+        "n": 1715,
+        "p_one_sided": 0.5458635341164709
+      },
+      "restrict_seasons": null,
+      "screen_pass": false
+    },
+    {
+      "arm": "V",
+      "chosen": {
+        "alpha": 1000.0,
+        "n_cols": 1,
+        "variant": "hl90"
+      },
+      "cover_brier": {
+        "alpha_one_sided": 0.025,
+        "ci95": [
+          -0.00024119585096669634,
+          0.000127969468375317
+        ],
+        "estimate": -5.542010009719573e-05,
+        "lower_bound": -0.00024119585096669634,
+        "n": 1682,
+        "p_one_sided": 0.725568607848038
+      },
+      "dropped": false,
+      "group": "V1",
+      "mae": {
+        "alpha_one_sided": 0.025,
+        "ci95": [
+          -0.012273368202858254,
+          0.00570825988815571
+        ],
+        "estimate": -0.0032433235841566126,
+        "holm_p": 1.0,
+        "lower_bound": -0.012273368202858254,
+        "n": 1715,
+        "p_one_sided": 0.7708072981754561
+      },
+      "restrict_seasons": null,
+      "screen_pass": false
+    },
+    {
+      "arm": "V",
+      "chosen": {
+        "alpha": 1.0,
+        "n_cols": 1,
+        "variant": "cap35"
+      },
+      "cover_brier": {
+        "alpha_one_sided": 0.025,
+        "ci95": [
+          -3.168212149827628e-05,
+          0.0007022978168358274
+        ],
+        "estimate": 0.00034904396675451737,
+        "lower_bound": -3.168212149827628e-05,
+        "n": 1682,
+        "p_one_sided": 0.03649087728067983
+      },
+      "dropped": false,
+      "group": "V2",
+      "mae": {
+        "alpha_one_sided": 0.025,
+        "ci95": [
+          0.003510918034538101,
+          0.03416162178502281
+        ],
+        "estimate": 0.020072237178989885,
+        "holm_p": 0.33291677080729815,
+        "lower_bound": 0.003510918034538101,
+        "n": 1715,
+        "p_one_sided": 0.00899775056235941
+      },
+      "restrict_seasons": null,
+      "screen_pass": false
+    },
+    {
+      "arm": "V",
+      "chosen": {
+        "alpha": 1.0,
+        "n_cols": 1,
+        "variant": "k25"
+      },
+      "cover_brier": {
+        "alpha_one_sided": 0.025,
+        "ci95": [
+          -0.00016094250685978252,
+          0.00029643928040086584
+        ],
+        "estimate": 6.10776642485788e-05,
+        "lower_bound": -0.00016094250685978252,
+        "n": 1682,
+        "p_one_sided": 0.295426143464134
+      },
+      "dropped": false,
+      "group": "V3",
+      "mae": {
+        "alpha_one_sided": 0.025,
+        "ci95": [
+          -0.004655093729183553,
+          0.013039921192045889
+        ],
+        "estimate": 0.003875042698848253,
+        "holm_p": 1.0,
+        "lower_bound": -0.004655093729183553,
+        "n": 1715,
+        "p_one_sided": 0.1937015746063484
+      },
+      "restrict_seasons": null,
+      "screen_pass": false
+    },
+    {
+      "arm": "V",
+      "chosen": {
+        "alpha": 1000.0,
+        "n_cols": 3
+      },
+      "cover_brier": {
+        "alpha_one_sided": 0.025,
+        "ci95": [
+          -0.0008166341255524095,
+          0.0011798465926166348
+        ],
+        "estimate": 0.0001816595840494548,
+        "lower_bound": -0.0008166341255524095,
+        "n": 1682,
+        "p_one_sided": 0.37490627343164207
+      },
+      "dropped": false,
+      "group": "V4",
+      "mae": {
+        "alpha_one_sided": 0.025,
+        "ci95": [
+          -0.033098408263786135,
+          0.053725182991245686
+        ],
+        "estimate": 0.009260152457906241,
+        "holm_p": 1.0,
+        "lower_bound": -0.033098408263786135,
+        "n": 1715,
+        "p_one_sided": 0.3514121469632592
+      },
+      "restrict_seasons": null,
+      "screen_pass": false
+    },
+    {
+      "arm": "V",
+      "chosen": {
+        "alpha": 1.0,
+        "n_cols": 4
+      },
+      "cover_brier": {
+        "alpha_one_sided": 0.025,
+        "ci95": [
+          -0.0003167783201657459,
+          0.0012411896858993206
+        ],
+        "estimate": 0.0004330227065979963,
+        "lower_bound": -0.0003167783201657459,
+        "n": 1682,
+        "p_one_sided": 0.12471882029492627
+      },
+      "dropped": false,
+      "group": "V5",
+      "mae": {
+        "alpha_one_sided": 0.025,
+        "ci95": [
+          -0.009572414161974624,
+          0.05051058810201894
+        ],
+        "estimate": 0.01843457855793419,
+        "holm_p": 1.0,
+        "lower_bound": -0.009572414161974624,
+        "n": 1715,
+        "p_one_sided": 0.10172456885778555
+      },
+      "restrict_seasons": null,
+      "screen_pass": false
+    },
+    {
+      "arm": "V",
+      "chosen": {
+        "alpha": 1.0,
+        "n_cols": 7
+      },
+      "cover_brier": {
+        "alpha_one_sided": 0.025,
+        "ci95": [
+          -0.0006265496704931509,
+          0.0010210368820267723
+        ],
+        "estimate": 0.00016415982859523866,
+        "lower_bound": -0.0006265496704931509,
+        "n": 1682,
+        "p_one_sided": 0.35241189702574355
+      },
+      "dropped": false,
+      "group": "N1",
+      "mae": {
+        "alpha_one_sided": 0.025,
+        "ci95": [
+          -0.03259199699637192,
+          0.03487782903407059
+        ],
+        "estimate": 0.00016720889215251494,
+        "holm_p": 1.0,
+        "lower_bound": -0.03259199699637192,
+        "n": 1715,
+        "p_one_sided": 0.5073731567108223
+      },
+      "restrict_seasons": null,
+      "screen_pass": false
+    },
+    {
+      "arm": "V",
+      "chosen": {
+        "alpha": 1.0,
+        "n_cols": 4
+      },
+      "cover_brier": {
+        "alpha_one_sided": 0.025,
+        "ci95": [
+          2.7023910732403177e-05,
+          0.0015128597387506415
+        ],
+        "estimate": 0.0007217940574970806,
+        "lower_bound": 2.7023910732403177e-05,
+        "n": 1682,
+        "p_one_sided": 0.019995001249687578
+      },
+      "dropped": false,
+      "group": "N2",
+      "mae": {
+        "alpha_one_sided": 0.025,
+        "ci95": [
+          -0.013198031117403032,
+          0.0520154046006381
+        ],
+        "estimate": 0.017284388570603285,
+        "holm_p": 1.0,
+        "lower_bound": -0.013198031117403032,
+        "n": 1715,
+        "p_one_sided": 0.13871532116970758
+      },
+      "restrict_seasons": null,
+      "screen_pass": false
+    },
+    {
+      "arm": "V",
+      "chosen": {
+        "alpha": 1000.0,
+        "n_cols": 4
+      },
+      "cover_brier": {
+        "alpha_one_sided": 0.025,
+        "ci95": [
+          -0.0009072961650177583,
+          0.0003190899464265493
+        ],
+        "estimate": -0.0003070219840721093,
+        "lower_bound": -0.0009072961650177583,
+        "n": 1682,
+        "p_one_sided": 0.8410397400649837
+      },
+      "dropped": false,
+      "group": "N3",
+      "mae": {
+        "alpha_one_sided": 0.025,
+        "ci95": [
+          -0.033442916084726756,
+          0.015864352096070015
+        ],
+        "estimate": -0.009777275514566313,
+        "holm_p": 1.0,
+        "lower_bound": -0.033442916084726756,
+        "n": 1715,
+        "p_one_sided": 0.7853036740814796
+      },
+      "restrict_seasons": null,
+      "screen_pass": false
+    },
+    {
+      "arm": "V",
+      "chosen": {
+        "alpha": 1.0,
+        "n_cols": 4
+      },
+      "cover_brier": {
+        "alpha_one_sided": 0.025,
+        "ci95": [
+          -0.0001644166415392569,
+          0.0005986412230177276
+        ],
+        "estimate": 0.0002125310640773859,
+        "lower_bound": -0.0001644166415392569,
+        "n": 1682,
+        "p_one_sided": 0.12546863284178955
+      },
+      "dropped": false,
+      "group": "N4",
+      "mae": {
+        "alpha_one_sided": 0.025,
+        "ci95": [
+          -0.0008062033139343293,
+          0.02539099703888633
+        ],
+        "estimate": 0.012045724418762432,
+        "holm_p": 1.0,
+        "lower_bound": -0.0008062033139343293,
+        "n": 1715,
+        "p_one_sided": 0.03549112721819545
+      },
+      "restrict_seasons": null,
+      "screen_pass": false
+    },
+    {
+      "arm": "V",
+      "chosen": {
+        "alpha": 1.0,
+        "n_cols": 6
+      },
+      "cover_brier": {
+        "alpha_one_sided": 0.025,
+        "ci95": [
+          -0.00046617000746704973,
+          0.0005760692974954786
+        ],
+        "estimate": 4.8823228819155996e-05,
+        "lower_bound": -0.00046617000746704973,
+        "n": 1682,
+        "p_one_sided": 0.4161459635091227
+      },
+      "dropped": false,
+      "group": "N5",
+      "mae": {
+        "alpha_one_sided": 0.025,
+        "ci95": [
+          -0.016946754324043464,
+          0.024164089339539244
+        ],
+        "estimate": 0.0033158115954197123,
+        "holm_p": 1.0,
+        "lower_bound": -0.016946754324043464,
+        "n": 1715,
+        "p_one_sided": 0.36440889777555613
+      },
+      "restrict_seasons": null,
+      "screen_pass": false
+    },
+    {
+      "arm": "V",
+      "chosen": {
+        "alpha": 1000.0,
+        "n_cols": 2
+      },
+      "cover_brier": {
+        "alpha_one_sided": 0.025,
+        "ci95": [
+          -1.7163904303671396e-05,
+          0.00014805847846146756
+        ],
+        "estimate": 6.848055437894654e-05,
+        "lower_bound": -1.7163904303671396e-05,
+        "n": 1682,
+        "p_one_sided": 0.06273431642089478
+      },
+      "dropped": false,
+      "group": "N6",
+      "mae": {
+        "alpha_one_sided": 0.025,
+        "ci95": [
+          -0.000970526095411887,
+          0.006459617385625928
+        ],
+        "estimate": 0.002719299235120209,
+        "holm_p": 1.0,
+        "lower_bound": -0.000970526095411887,
+        "n": 1715,
+        "p_one_sided": 0.07223194201449637
+      },
+      "restrict_seasons": null,
+      "screen_pass": false
+    },
+    {
+      "arm": "V",
+      "chosen": {
+        "alpha": 1000.0,
+        "n_cols": 14
+      },
+      "cover_brier": {
+        "alpha_one_sided": 0.025,
+        "ci95": [
+          -0.0006645571808023546,
+          0.0009041782921640084
+        ],
+        "estimate": 0.0001655512763449654,
+        "lower_bound": -0.0006645571808023546,
+        "n": 1682,
+        "p_one_sided": 0.335166208447888
+      },
+      "dropped": false,
+      "group": "N7",
+      "mae": {
+        "alpha_one_sided": 0.025,
+        "ci95": [
+          -0.029621362824469866,
+          0.027719904180370278
+        ],
+        "estimate": 0.0017344237438849774,
+        "holm_p": 1.0,
+        "lower_bound": -0.029621362824469866,
+        "n": 1715,
+        "p_one_sided": 0.42939265183704073
+      },
+      "restrict_seasons": null,
+      "screen_pass": false
+    },
+    {
+      "arm": "V",
+      "chosen": {
+        "alpha": 1000.0,
+        "n_cols": 6
+      },
+      "cover_brier": {
+        "alpha_one_sided": 0.025,
+        "ci95": [
+          -0.0021907481356335822,
+          0.0005386463184520653
+        ],
+        "estimate": -0.0008622329651874382,
+        "lower_bound": -0.0021907481356335822,
+        "n": 1682,
+        "p_one_sided": 0.8987753061734567
+      },
+      "dropped": false,
+      "group": "N9",
+      "mae": {
+        "alpha_one_sided": 0.025,
+        "ci95": [
+          -0.09360854307366252,
+          0.023738292126543437
+        ],
+        "estimate": -0.03682844816246227,
+        "holm_p": 1.0,
+        "lower_bound": -0.09360854307366252,
+        "n": 1715,
+        "p_one_sided": 0.8967758060484878
+      },
+      "restrict_seasons": null,
+      "screen_pass": false
+    },
+    {
+      "arm": "V",
+      "chosen": {
+        "alpha": 1000.0,
+        "n_cols": 2
+      },
+      "cover_brier": {
+        "alpha_one_sided": 0.025,
+        "ci95": [
+          -0.0018196020296895254,
+          0.00023410643257354698
+        ],
+        "estimate": -0.0007851352053399881,
+        "lower_bound": -0.0018196020296895254,
+        "n": 1682,
+        "p_one_sided": 0.9390152461884529
+      },
+      "dropped": false,
+      "group": "N10",
+      "mae": {
+        "alpha_one_sided": 0.025,
+        "ci95": [
+          -0.083454632535331,
+          -0.0008601412405873494
+        ],
+        "estimate": -0.041428046083655884,
+        "holm_p": 1.0,
+        "lower_bound": -0.083454632535331,
+        "n": 1715,
+        "p_one_sided": 0.9770057485628593
+      },
+      "restrict_seasons": null,
+      "screen_pass": false
+    },
+    {
+      "arm": "V",
+      "chosen": {
+        "alpha": 1000.0,
+        "n_cols": 7
+      },
+      "cover_brier": {
+        "alpha_one_sided": 0.025,
+        "ci95": [
+          -0.0005109284758148853,
+          0.0011007554543788958
+        ],
+        "estimate": 0.0002894799090157551,
+        "lower_bound": -0.0005109284758148853,
+        "n": 1682,
+        "p_one_sided": 0.22894276430892277
+      },
+      "dropped": false,
+      "group": "N11",
+      "mae": {
+        "alpha_one_sided": 0.025,
+        "ci95": [
+          -0.017338092073105025,
+          0.05014996697499966
+        ],
+        "estimate": 0.014673094744700072,
+        "holm_p": 1.0,
+        "lower_bound": -0.017338092073105025,
+        "n": 1715,
+        "p_one_sided": 0.184703824043989
+      },
+      "restrict_seasons": null,
+      "screen_pass": false
+    },
+    {
+      "arm": "V",
+      "chosen": {
+        "alpha": 1000.0,
+        "n_cols": 12
+      },
+      "cover_brier": {
+        "alpha_one_sided": 0.025,
+        "ci95": [
+          -0.001241942758572181,
+          0.0006424468997716309
+        ],
+        "estimate": -0.0002682566676440008,
+        "lower_bound": -0.001241942758572181,
+        "n": 1682,
+        "p_one_sided": 0.7113221694576356
+      },
+      "dropped": false,
+      "group": "N12",
+      "mae": {
+        "alpha_one_sided": 0.025,
+        "ci95": [
+          -0.05815315528792109,
+          0.016737354077111265
+        ],
+        "estimate": -0.020162956868967453,
+        "holm_p": 1.0,
+        "lower_bound": -0.05815315528792109,
+        "n": 1715,
+        "p_one_sided": 0.860284928767808
+      },
+      "restrict_seasons": null,
+      "screen_pass": false
+    },
+    {
+      "arm": "V",
+      "chosen": {
+        "alpha": 1000.0,
+        "n_cols": 6
+      },
+      "cover_brier": {
+        "alpha_one_sided": 0.025,
+        "ci95": [
+          -0.000837695421575341,
+          0.0010102821929819446
+        ],
+        "estimate": 4.6934796089784665e-05,
+        "lower_bound": -0.000837695421575341,
+        "n": 1682,
+        "p_one_sided": 0.4416395901024744
+      },
+      "dropped": false,
+      "group": "Q",
+      "mae": {
+        "alpha_one_sided": 0.025,
+        "ci95": [
+          -0.04025170961812517,
+          0.024632575837211963
+        ],
+        "estimate": -0.008523044415836649,
+        "holm_p": 1.0,
+        "lower_bound": -0.04025170961812517,
+        "n": 1715,
+        "p_one_sided": 0.6718320419895026
+      },
+      "restrict_seasons": null,
+      "screen_pass": false
+    },
+    {
+      "arm": "V",
+      "chosen": {
+        "alpha": 1000.0,
+        "n_cols": 10
+      },
+      "cover_brier": {
+        "alpha_one_sided": 0.025,
+        "ci95": [
+          -0.0034646296989347416,
+          0.0022676631734707573
+        ],
+        "estimate": -0.00046296509271776947,
+        "lower_bound": -0.0034646296989347416,
+        "n": 1682,
+        "p_one_sided": 0.6153461634591352
+      },
+      "dropped": false,
+      "group": "P",
+      "mae": {
+        "alpha_one_sided": 0.025,
+        "ci95": [
+          -0.165766185025719,
+          0.06825144717863678
+        ],
+        "estimate": -0.04387309223952446,
+        "holm_p": 1.0,
+        "lower_bound": -0.165766185025719,
+        "n": 1715,
+        "p_one_sided": 0.7685578605348663
+      },
+      "restrict_seasons": null,
+      "screen_pass": false
+    },
+    {
+      "arm": "V",
+      "chosen": {
+        "alpha": 1000.0,
+        "n_cols": 100
+      },
+      "cover_brier": {
+        "alpha_one_sided": 0.025,
+        "ci95": [
+          -0.003953304429256046,
+          0.006792678902100021
+        ],
+        "estimate": 0.0014739547418047342,
+        "lower_bound": -0.003953304429256046,
+        "n": 1682,
+        "p_one_sided": 0.28742814296425895
+      },
+      "dropped": false,
+      "group": "J1",
+      "mae": {
+        "alpha_one_sided": 0.025,
+        "ci95": [
+          -0.20914043133860086,
+          0.218084627271932
+        ],
+        "estimate": 0.008546048844139406,
+        "holm_p": 1.0,
+        "lower_bound": -0.20914043133860086,
+        "n": 1715,
+        "p_one_sided": 0.4598850287428143
+      },
+      "restrict_seasons": null,
+      "screen_pass": false
+    }
+  ],
+  "shuffled_plumbing": {
+    "leak_suspect": false,
+    "runs": [
+      {
+        "lb_above_0": [
+          "L:V4"
+        ],
+        "n": 38,
+        "seed": 101
+      },
+      {
+        "lb_above_0": [
+          "L:V2"
+        ],
+        "n": 38,
+        "seed": 102
+      },
+      {
+        "lb_above_0": [],
+        "n": 38,
+        "seed": 103
+      },
+      {
+        "lb_above_0": [],
+        "n": 38,
+        "seed": 104
+      },
+      {
+        "lb_above_0": [],
+        "n": 38,
+        "seed": 105
+      }
+    ],
+    "worst_share": 0.02631578947368421
+  }
+}
