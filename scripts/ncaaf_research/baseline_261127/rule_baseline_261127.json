@@ -1,0 +1,106 @@
+{
+  "arms": {
+    "cfbd_ml_novig": "CFBD median no-vig moneyline close, ML reference only",
+    "cfbd_open": "CFBD multi-book median opener (2021 on), MAE reference only",
+    "close": "ESPN close (espn-lines-rule-1 selected home_spread_line, total_line)",
+    "v52": "cfb-structural-v5.2 served (v5 arithmetic via cfb_v7_fit.v5_arm on sentinel-margin copies; cover/over at the close from a second engine call, same SDs and seed; total probability logit-shrunk with total_probability_logit_slope); descriptive",
+    "v71": "cfb-structural-v7.1 (outputs/ncaaf/cfb_v71_spec.json selected stage-2, calibration, keyed margin pmf, total bucket SDs) on the guarded walk copy; best existing implementation; verdict comparator"
+  },
+  "bootstrap": {
+    "clustering": "eastern date",
+    "resamples": 4000,
+    "seed": 17
+  },
+  "caveats": [
+    "CFBD values are current-revised (as_published_verified false)",
+    "ESPN lines are closes with no timestamp; 2024 on is a single book",
+    "every lined window 2016-2025 has been read before (v5 recheck, v6, v6.1, v6.2, v7, v7.1)",
+    "v7.1 stage-2 was fit on <= 2022-11-11 and selected on 2022-11-12..2024-11-14: in-sample on part of the new validation window"
+  ],
+  "cohort": {
+    "definition": "v5 replay rows 2016-2025 (every completed FBS-involved game, guarded copy) intersected with v7.1 calls (walk cfbd_portal_m0.5_hl45); v7.1 no-calls are counted and never scored",
+    "parquet_sha256": "3f7aec7d43e579f3aba95adc4c36c3a95bbfab59c385bf10d15b0abf4e521f93",
+    "rows": 8746,
+    "v71_no_call_counts": {
+      "CALLED": 8620,
+      "NO_CALL_V7_NO_RATING_HISTORY": 126
+    }
+  },
+  "edge_thresholds_points": [
+    3.0,
+    7.0
+  ],
+  "holdout": "never scored in Task 1; the holdout baseline appears only inside the Task 2 and Task 3 one-shot reads",
+  "id": "ncaaf-baseline-rule-1",
+  "maker_reference": "fill at fair - 1 cent, zero fee, fill not assured",
+  "metrics": [
+    "margin MAE, RMSE, bias (actual - model); total MAE and bias",
+    "cover Brier and log loss at the ESPN close (push excluded); over Brier; ML Brier and log loss",
+    "corr(model - close, actual - close); orthogonalised slope: OLS of (actual - close) on [1, close, model - close], coefficient on model - close; spreads and totals",
+    "side record at |model - close| >= 3 and >= 7 (pushes excluded), fee-netted ROI at each grid price, gross ROI at each grid price, maker reference at fair - 1 cent with zero fee",
+    "MAE vs the CFBD opener, 2021 on",
+    "per-season and per-window splits"
+  ],
+  "plan": "quick-261127-3kq Task 1",
+  "price_grid_premium_cents": [
+    0,
+    1,
+    2
+  ],
+  "prior_season_rule": "OPERATOR HARD RULE (2026-11-27): no fit, screen, holdout or outcome-based statistic touches a game of the current NCAAF season. Prior seasons means season <= 2025 AND kickoff before 2026-08-01T00:00:00Z, both required. Season is the football season (a 2025-season bowl dated January 2026 is prior-season). A source with no season field gets season_of(kickoff) (kickoff year when the month is July or later, else year - 1) or the season cross-walked from the v5 replay rows by event id. A missing or unparseable season or kickoff is refused, never assumed. Every input is read through load_prior_season_jsonl, which drops current-season rows at parse time; every target-game outcome comes from join_outcomes, which raises CurrentSeasonOutcomeError on a current-season event; every result JSON carries a prior_season_audit block.",
+  "reproduction_anchors": {
+    "forbidden": "published holdout anchors n 1,948 / 1,949 include 2026 rows and are not used",
+    "v5_per_event": {
+      "check": "mu and tot within 1e-6; p exact (same seed per event, N_SIM 200000); outcome-free",
+      "on_fail": "OK_V5_UNVERIFIED (v5.2 numbers flagged unverified; descriptive only)",
+      "source": "outputs/ncaaf/cfb_v7_v5_repro.json per_event (guarded copy; 2026 events dropped)"
+    },
+    "v71_train_scores": {
+      "margin_mae": 13.0741,
+      "ml_brier": 0.16665,
+      "ml_log_loss": 0.49792,
+      "n": 5578,
+      "on_fail": "REPRODUCTION_FAILED, stop",
+      "source": "outputs/ncaaf/cfb_v71_spec.json train_scores",
+      "tolerance": "abs 1e-4 (MAE), 1e-5 (Brier, log loss), n exact",
+      "total_mae": 13.341,
+      "window": "walk window == train (date <= 2022-11-11)"
+    }
+  },
+  "split": {
+    "chronological_split_check": {
+      "agrees_with_split_boundaries": true,
+      "holdout": 1691,
+      "train": 5292,
+      "validation": 1763
+    },
+    "first_date": "2016-08-26",
+    "helper": "validation.chronological_split(train_end_date, validation_end_date) semantics",
+    "holdout_start_after": "2024-09-07",
+    "last_date": "2026-01-19",
+    "method": "game_weighted_complete_eastern_dates_60_20_20",
+    "n_games": 8746,
+    "n_holdout": 1691,
+    "n_train": 5292,
+    "n_validation": 1763,
+    "train_end_date": "2022-09-17",
+    "validation_end_date": "2024-09-07"
+  },
+  "verdict_price": {
+    "all_in_cents": 52.7493,
+    "break_even_pct": 52.749,
+    "fair_cents": 50,
+    "fee_cents": 1.7493,
+    "fee_formula": "0.07 x p x (1 - p) (portfolio/auto_buyer_ledger.taker_fee_per_share)",
+    "premium_cents": 1,
+    "price_cents": 51.0
+  },
+  "verdict_tests": {
+    "K": 0,
+    "statement": "descriptive baseline: this rule has no verdict tests"
+  },
+  "windows_scored_by_task1": [
+    "train",
+    "validation"
+  ]
+}

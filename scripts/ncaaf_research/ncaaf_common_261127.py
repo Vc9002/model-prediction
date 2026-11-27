@@ -212,6 +212,8 @@ def _classify(
         season = season_of(kick)
     else:
         season = None
+    if (season is not None and season >= CURRENT_SEASON) or (kick is not None and kick >= KICKOFF_CUTOFF):
+        return "drop", season, kick, eid  # either field alone marks the row current-season
     if season is None or kick is None:
         return "refuse", season, kick, eid
     if season <= CURRENT_SEASON - 1 and kick < KICKOFF_CUTOFF:
@@ -616,9 +618,21 @@ def write_result_json(path: Path, obj: Mapping[str, Any]) -> None:
     write_json(path, obj)
 
 
-def crosswalk_from(rows: Iterable[Mapping[str, Any]], season_key: str, kickoff_key: str) -> dict[str, tuple]:
-    """event id -> (season, kickoff) from already-guarded rows (prior-season only by construction)."""
-    return {str(r["event_id"]): (int(r[season_key]), str(r[kickoff_key])) for r in rows}
+def kickoff_index(
+    path: str | Path, season_key: str | None, kickoff_key: str, event_key: str = "event_id"
+) -> dict[str, tuple[int, str]]:
+    """event id -> (season, kickoff) over EVERY row, reading only the three permitted fields (no outcome or other
+    field is kept). Used to classify sources that lack a kickoff or a season; current-season ids are included so
+    their rows are classified as dropped rather than refused."""
+    out: dict[str, tuple[int, str]] = {}
+    for raw in _jsonl_records(guard_path(path)):
+        eid, kick = raw.get(event_key), parse_kickoff(raw.get(kickoff_key))
+        if eid is None or kick is None:
+            continue
+        season = _season_int(raw.get(season_key)) if season_key is not None else season_of(kick)
+        if season is not None:
+            out.setdefault(str(eid), (season, iso_utc(kick)))
+    return out
 
 
 __all__ = [

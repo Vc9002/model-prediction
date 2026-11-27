@@ -1,0 +1,1280 @@
+{
+  "as_of_utc": "2026-11-27T08:41:28Z",
+  "cfbd_quota": {
+    "calls_made": 19,
+    "floor": 2300,
+    "remaining_after": 2713,
+    "remaining_before": 2731
+  },
+  "current_season_use": "outcome-free counts, coverage and price-level distributions only; no CLV",
+  "id": "ncaaf-data-inventory-261127",
+  "ledger": {
+    "analog_provenance": {
+      "definition": "flat tier, market_quote_provenance decision_time_executable_quote, source polymarket_us, timestamp_valid 'True', reconstructed not 'True'",
+      "event_date_range": [
+        "2026-10-20",
+        "2026-11-28"
+      ],
+      "reconstructed_storage": {
+        "str:False": 2787
+      },
+      "rows": 2444,
+      "timestamp_valid_storage": {
+        "str:True": 2787
+      }
+    },
+    "archived_two_sided_bbo_rows": 0,
+    "columns_selected": [
+      "pick_id",
+      "model_id",
+      "market_type",
+      "selection",
+      "line",
+      "edge",
+      "market_probability",
+      "status",
+      "created_at_utc",
+      "event_id",
+      "ledger_tier",
+      "sport",
+      "market_quote_provenance",
+      "market_quote_source",
+      "market_quote_timestamp_valid",
+      "market_quote_reconstructed",
+      "event_start_utc",
+      "market_quote_observed_at_utc",
+      "market_snapshot_record_id"
+    ],
+    "first_sighting_edge_buckets": {
+      "cfb-structural-v2": {
+        "12%+": 4,
+        "5-8%": 4,
+        "8-12%": 3,
+        "<5%": 7,
+        "below 0%": 10
+      },
+      "cfb-structural-v3": {
+        "12%+": 40,
+        "5-8%": 23,
+        "8-12%": 16,
+        "<5%": 43,
+        "below 0%": 31
+      },
+      "cfb-structural-v4": {
+        "12%+": 12,
+        "5-8%": 3,
+        "8-12%": 2,
+        "<5%": 6,
+        "below 0%": 11
+      },
+      "cfb-structural-v5": {
+        "12%+": 66,
+        "5-8%": 41,
+        "8-12%": 41,
+        "<5%": 84,
+        "below 0%": 70
+      },
+      "cfb-structural-v5.1": {
+        "12%+": 4,
+        "5-8%": 11,
+        "8-12%": 10,
+        "<5%": 23
+      },
+      "cfb-structural-v5.2": {
+        "12%+": 2,
+        "5-8%": 2,
+        "8-12%": 4,
+        "<5%": 21,
+        "below 0%": 22
+      },
+      "cfb-structural-v6.2": {
+        "12%+": 1,
+        "<5%": 216,
+        "below 0%": 3
+      },
+      "cfb-structural-v7": {
+        "12%+": 3,
+        "5-8%": 9,
+        "8-12%": 4,
+        "<5%": 32
+      },
+      "cfb-structural-v7.1": {
+        "12%+": 2,
+        "5-8%": 4,
+        "8-12%": 6,
+        "<5%": 36
+      }
+    },
+    "first_sighting_keys": {
+      "cfb-structural-v2": {
+        "moneyline": 10,
+        "spread": 10,
+        "total": 8
+      },
+      "cfb-structural-v3": {
+        "moneyline": 46,
+        "spread": 55,
+        "total": 52
+      },
+      "cfb-structural-v4": {
+        "moneyline": 8,
+        "spread": 14,
+        "total": 12
+      },
+      "cfb-structural-v5": {
+        "moneyline": 96,
+        "spread": 102,
+        "total": 104
+      },
+      "cfb-structural-v5.1": {
+        "moneyline": 16,
+        "spread": 16,
+        "total": 16
+      },
+      "cfb-structural-v5.2": {
+        "moneyline": 16,
+        "spread": 18,
+        "total": 17
+      },
+      "cfb-structural-v6.2": {
+        "moneyline": 73,
+        "spread": 78,
+        "total": 69
+      },
+      "cfb-structural-v7": {
+        "moneyline": 16,
+        "spread": 16,
+        "total": 16
+      },
+      "cfb-structural-v7.1": {
+        "moneyline": 16,
+        "spread": 17,
+        "total": 15
+      }
+    },
+    "forbidden_names_checked": [
+      "american_odds",
+      "away_score",
+      "closing_american_odds",
+      "closing_line",
+      "closing_market_probability",
+      "closing_probability",
+      "home_score",
+      "loss_cause",
+      "loss_classification",
+      "pnl_units",
+      "probability_clv",
+      "research_pnl_units",
+      "result",
+      "settled_at_utc"
+    ],
+    "ledgers_db": "RuntimePaths.resolve(require_external_runtime=True).ledgers_db (mode=ro)",
+    "never_graded": "These current-season keys are never graded in this plan (operator hard rule). A future NCAAF first-sighting report must use the analog provenance, and only once the operator lifts the current-season rule or the season has ended.",
+    "provenance_counts": {
+      "(blank)": 3719,
+      "decision_time_executable_quote": 2444,
+      "espn_consensus_indicative": 21,
+      "indicative_slate": 284
+    },
+    "rows_by_tier": {
+      "flat": 6468,
+      "main": 2052
+    },
+    "rows_by_tier_model_market": [
+      {
+        "market": "spread",
+        "model": "cfb-spread-v1",
+        "rows": 308,
+        "tier": "flat"
+      },
+      {
+        "market": "moneyline",
+        "model": "cfb-structural-v2",
+        "rows": 262,
+        "tier": "flat"
+      },
+      {
+        "market": "spread",
+        "model": "cfb-structural-v2",
+        "rows": 263,
+        "tier": "flat"
+      },
+      {
+        "market": "total",
+        "model": "cfb-structural-v2",
+        "rows": 263,
+        "tier": "flat"
+      },
+      {
+        "market": "moneyline",
+        "model": "cfb-structural-v3",
+        "rows": 138,
+        "tier": "flat"
+      },
+      {
+        "market": "spread",
+        "model": "cfb-structural-v3",
+        "rows": 138,
+        "tier": "flat"
+      },
+      {
+        "market": "total",
+        "model": "cfb-structural-v3",
+        "rows": 138,
+        "tier": "flat"
+      },
+      {
+        "market": "moneyline",
+        "model": "cfb-structural-v4",
+        "rows": 449,
+        "tier": "flat"
+      },
+      {
+        "market": "spread",
+        "model": "cfb-structural-v4",
+        "rows": 454,
+        "tier": "flat"
+      },
+      {
+        "market": "total",
+        "model": "cfb-structural-v4",
+        "rows": 447,
+        "tier": "flat"
+      },
+      {
+        "market": "moneyline",
+        "model": "cfb-structural-v5",
+        "rows": 693,
+        "tier": "flat"
+      },
+      {
+        "market": "spread",
+        "model": "cfb-structural-v5",
+        "rows": 700,
+        "tier": "flat"
+      },
+      {
+        "market": "total",
+        "model": "cfb-structural-v5",
+        "rows": 697,
+        "tier": "flat"
+      },
+      {
+        "market": "moneyline",
+        "model": "cfb-structural-v5.1",
+        "rows": 38,
+        "tier": "flat"
+      },
+      {
+        "market": "spread",
+        "model": "cfb-structural-v5.1",
+        "rows": 40,
+        "tier": "flat"
+      },
+      {
+        "market": "total",
+        "model": "cfb-structural-v5.1",
+        "rows": 41,
+        "tier": "flat"
+      },
+      {
+        "market": "moneyline",
+        "model": "cfb-structural-v5.2",
+        "rows": 41,
+        "tier": "flat"
+      },
+      {
+        "market": "spread",
+        "model": "cfb-structural-v5.2",
+        "rows": 41,
+        "tier": "flat"
+      },
+      {
+        "market": "total",
+        "model": "cfb-structural-v5.2",
+        "rows": 41,
+        "tier": "flat"
+      },
+      {
+        "market": "moneyline",
+        "model": "cfb-structural-v6.2",
+        "rows": 256,
+        "tier": "flat"
+      },
+      {
+        "market": "spread",
+        "model": "cfb-structural-v6.2",
+        "rows": 142,
+        "tier": "flat"
+      },
+      {
+        "market": "total",
+        "model": "cfb-structural-v6.2",
+        "rows": 133,
+        "tier": "flat"
+      },
+      {
+        "market": "moneyline",
+        "model": "cfb-structural-v7",
+        "rows": 21,
+        "tier": "flat"
+      },
+      {
+        "market": "spread",
+        "model": "cfb-structural-v7",
+        "rows": 21,
+        "tier": "flat"
+      },
+      {
+        "market": "total",
+        "model": "cfb-structural-v7",
+        "rows": 20,
+        "tier": "flat"
+      },
+      {
+        "market": "moneyline",
+        "model": "cfb-structural-v7.1",
+        "rows": 39,
+        "tier": "flat"
+      },
+      {
+        "market": "spread",
+        "model": "cfb-structural-v7.1",
+        "rows": 40,
+        "tier": "flat"
+      },
+      {
+        "market": "total",
+        "model": "cfb-structural-v7.1",
+        "rows": 40,
+        "tier": "flat"
+      },
+      {
+        "market": "total",
+        "model": "cfb-total-v1",
+        "rows": 308,
+        "tier": "flat"
+      },
+      {
+        "market": "moneyline",
+        "model": "college-football-v1",
+        "rows": 256,
+        "tier": "flat"
+      },
+      {
+        "market": "spread",
+        "model": "cfb-spread-v1",
+        "rows": 296,
+        "tier": "main"
+      },
+      {
+        "market": "moneyline",
+        "model": "cfb-structural-v2",
+        "rows": 62,
+        "tier": "main"
+      },
+      {
+        "market": "spread",
+        "model": "cfb-structural-v2",
+        "rows": 148,
+        "tier": "main"
+      },
+      {
+        "market": "total",
+        "model": "cfb-structural-v2",
+        "rows": 147,
+        "tier": "main"
+      },
+      {
+        "market": "moneyline",
+        "model": "cfb-structural-v3",
+        "rows": 31,
+        "tier": "main"
+      },
+      {
+        "market": "spread",
+        "model": "cfb-structural-v3",
+        "rows": 55,
+        "tier": "main"
+      },
+      {
+        "market": "total",
+        "model": "cfb-structural-v3",
+        "rows": 44,
+        "tier": "main"
+      },
+      {
+        "market": "moneyline",
+        "model": "cfb-structural-v4",
+        "rows": 41,
+        "tier": "main"
+      },
+      {
+        "market": "spread",
+        "model": "cfb-structural-v4",
+        "rows": 111,
+        "tier": "main"
+      },
+      {
+        "market": "total",
+        "model": "cfb-structural-v4",
+        "rows": 112,
+        "tier": "main"
+      },
+      {
+        "market": "moneyline",
+        "model": "cfb-structural-v5",
+        "rows": 76,
+        "tier": "main"
+      },
+      {
+        "market": "spread",
+        "model": "cfb-structural-v5",
+        "rows": 156,
+        "tier": "main"
+      },
+      {
+        "market": "total",
+        "model": "cfb-structural-v5",
+        "rows": 209,
+        "tier": "main"
+      },
+      {
+        "market": "moneyline",
+        "model": "cfb-structural-v5.2",
+        "rows": 15,
+        "tier": "main"
+      },
+      {
+        "market": "spread",
+        "model": "cfb-structural-v5.2",
+        "rows": 9,
+        "tier": "main"
+      },
+      {
+        "market": "total",
+        "model": "cfb-structural-v5.2",
+        "rows": 1,
+        "tier": "main"
+      },
+      {
+        "market": "total",
+        "model": "cfb-total-v1",
+        "rows": 294,
+        "tier": "main"
+      },
+      {
+        "market": "moneyline",
+        "model": "college-football-v1",
+        "rows": 245,
+        "tier": "main"
+      }
+    ],
+    "rows_by_tier_status": [
+      {
+        "rows": 63,
+        "status": "archived",
+        "tier": "flat"
+      },
+      {
+        "rows": 142,
+        "status": "open",
+        "tier": "flat"
+      },
+      {
+        "rows": 1115,
+        "status": "settled",
+        "tier": "flat"
+      },
+      {
+        "rows": 5148,
+        "status": "superseded",
+        "tier": "flat"
+      },
+      {
+        "rows": 4,
+        "status": "archived",
+        "tier": "main"
+      },
+      {
+        "rows": 6,
+        "status": "open",
+        "tier": "main"
+      },
+      {
+        "rows": 1140,
+        "status": "settled",
+        "tier": "main"
+      },
+      {
+        "rows": 902,
+        "status": "superseded",
+        "tier": "main"
+      }
+    ],
+    "rows_per_key": {
+      "keys": 932,
+      "max": 10,
+      "mean": 2.62,
+      "median": 2.0
+    }
+  },
+  "never_read_2014_2015": {
+    "files_scanned_pattern": "outputs/ncaaf/**/*{rule,report,prereg,gate,spec,summary,recheck,card}*.{json,md}",
+    "files_with_hits": [],
+    "hits": [],
+    "n_hits": 0
+  },
+  "never_read_verdict": "NEVER-READ CONFIRMED: no committed rule/report under outputs/ncaaf has a window covering 2014 or 2015, and every market-relative read joins on ESPN event ids from 2016 on (scripts/cfbd_backfill.py: 2014-2015 CFBD games are unmatched to ESPN by design). The 2014-2015 CFBD lines (2,303 + 2,320 rows) are a never-read backcast window; ESPN play-by-play for 2013-2015 is not held, so the backcast is a proposed next step, not used here.",
+  "pregame": {
+    "events": 144,
+    "observed_range": [
+      "2026-11-15",
+      "2026-11-27"
+    ],
+    "providers": {
+      "Draft Kings": 66,
+      "DraftKings": 6767
+    },
+    "qb_depth": {
+      "endpoint_unavailable": 7779
+    },
+    "rows": 7779
+  },
+  "prior": {
+    "cfbd_lines_by_season": {
+      "2014": {
+        "espn_matched": 0,
+        "ml_novig_close": 0,
+        "rows": 2303,
+        "spread_open": 0,
+        "total_open": 0
+      },
+      "2015": {
+        "espn_matched": 0,
+        "ml_novig_close": 0,
+        "rows": 2320,
+        "spread_open": 0,
+        "total_open": 0
+      },
+      "2016": {
+        "espn_matched": 2347,
+        "ml_novig_close": 0,
+        "rows": 2347,
+        "spread_open": 0,
+        "total_open": 0
+      },
+      "2017": {
+        "espn_matched": 2400,
+        "ml_novig_close": 0,
+        "rows": 2400,
+        "spread_open": 0,
+        "total_open": 0
+      },
+      "2018": {
+        "espn_matched": 3034,
+        "ml_novig_close": 0,
+        "rows": 3034,
+        "spread_open": 0,
+        "total_open": 0
+      },
+      "2019": {
+        "espn_matched": 3506,
+        "ml_novig_close": 0,
+        "rows": 3506,
+        "spread_open": 0,
+        "total_open": 0
+      },
+      "2020": {
+        "espn_matched": 2752,
+        "ml_novig_close": 0,
+        "rows": 2752,
+        "spread_open": 0,
+        "total_open": 0
+      },
+      "2021": {
+        "espn_matched": 3541,
+        "ml_novig_close": 738,
+        "rows": 3541,
+        "spread_open": 878,
+        "total_open": 879
+      },
+      "2022": {
+        "espn_matched": 4310,
+        "ml_novig_close": 718,
+        "rows": 4310,
+        "spread_open": 852,
+        "total_open": 855
+      },
+      "2023": {
+        "espn_matched": 3072,
+        "ml_novig_close": 1484,
+        "rows": 3072,
+        "spread_open": 1605,
+        "total_open": 1331
+      },
+      "2024": {
+        "espn_matched": 3172,
+        "ml_novig_close": 2339,
+        "rows": 3172,
+        "spread_open": 2334,
+        "total_open": 1773
+      },
+      "2025": {
+        "espn_matched": 3289,
+        "ml_novig_close": 2373,
+        "rows": 3289,
+        "spread_open": 2495,
+        "total_open": 1879
+      }
+    },
+    "cfbd_priors_by_season": {
+      "2014": 231,
+      "2015": 249,
+      "2016": 251,
+      "2017": 235,
+      "2018": 251,
+      "2019": 245,
+      "2020": 239,
+      "2021": 236,
+      "2022": 239,
+      "2023": 244,
+      "2024": 194,
+      "2025": 232
+    },
+    "cfbd_venues": {
+      "n": 854,
+      "with_elevation": 379,
+      "with_lat_lon": 806,
+      "with_timezone": 364
+    },
+    "copies_audit": {
+      "cfbd_lines": {
+        "copy_path": "E:\\MP\\data\\research\\ncaaf_lab_261127\\inputs\\cfbd_lines.jsonl",
+        "copy_sha256": "bf0fa02d1d6f7d5d9250e7b63ac37eedd41f77d15f3f18996de4559de37490f4",
+        "max_kickoff_kept": "2026-01-20T00:30:00Z",
+        "max_season_kept": 2025,
+        "rows_dropped_current_season": 2304,
+        "rows_kept": 36046,
+        "rows_read": 38350,
+        "rows_refused_unverifiable": 0,
+        "season_source": "field",
+        "source_path": "E:\\MP\\data\\research\\ncaaf_v7\\cfbd\\lines.jsonl",
+        "source_sha256": "ff95a377064ac67dfa2741c6f0bc52db7f10d55ae4533e251299ed8319d2daa6"
+      },
+      "cfbd_priors": {
+        "copy_path": "E:\\MP\\data\\research\\ncaaf_lab_261127\\inputs\\cfbd_priors.jsonl",
+        "copy_sha256": "38d5d05197948a8b61f44e769aa3f3888a244c43fe6e232565cfb785d4467826",
+        "max_kickoff_kept": "2025-08-23T16:00:00Z",
+        "max_season_kept": 2025,
+        "rows_dropped_current_season": 221,
+        "rows_kept": 2846,
+        "rows_read": 3067,
+        "rows_refused_unverifiable": 0,
+        "season_source": "field",
+        "source_path": "E:\\MP\\data\\research\\ncaaf_v7\\cfbd\\team_season_priors.jsonl",
+        "source_sha256": "e4c203249daadf8d32ab68f7c051e9ad8e806c515f7a54866177702dfa9711aa"
+      },
+      "espn_lines": {
+        "copy_path": "E:\\MP\\data\\research\\ncaaf_lab_261127\\inputs\\espn_lines.jsonl",
+        "copy_sha256": "3ce51c61c272d2f392cdd4d96d11690924b512354e8b4003d650a0eab4a2e6f7",
+        "max_kickoff_kept": "2026-01-20T00:30:00Z",
+        "max_season_kept": 2025,
+        "rows_dropped_current_season": 731,
+        "rows_kept": 8633,
+        "rows_read": 9364,
+        "rows_refused_unverifiable": 0,
+        "season_source": "field",
+        "source_path": "E:\\MP\\data\\research\\ncaaf_v6\\espn_lines.jsonl",
+        "source_sha256": "2b19a2545fb2e5f9df4c55a1b57ee9f88b11eab371828a4a7ed88e8bdfb7fa54"
+      },
+      "history_snapshot": {
+        "copy_path": "E:\\MP\\data\\research\\ncaaf_lab_261127\\inputs\\history_snapshot.jsonl",
+        "copy_sha256": "429870f9c869e2a4346b49fd3dd9c0ada044083debf679c519b4b30559245546",
+        "max_kickoff_kept": "2026-01-20T00:30:00Z",
+        "max_season_kept": 2025,
+        "rows_dropped_current_season": 1384,
+        "rows_kept": 14994,
+        "rows_read": 16378,
+        "rows_refused_unverifiable": 0,
+        "season_source": "season_of(kickoff)",
+        "source_path": "E:\\MP\\data\\research\\ncaaf_v6\\history_snapshot.jsonl",
+        "source_sha256": "1fe90e1a11b8e5248003bff92ae62eec5bb17c4bd421a275b2f64ed36f1ced0c"
+      },
+      "team_game_pbp": {
+        "copy_path": "E:\\MP\\data\\research\\ncaaf_lab_261127\\inputs\\team_game_pbp.jsonl",
+        "copy_sha256": "75fb0ecd22c79111ca0332d05f42ee5fbcaf93dc362e43177d3da6284d3c70f3",
+        "max_kickoff_kept": "2026-01-20T00:30:00Z",
+        "max_season_kept": 2025,
+        "rows_dropped_current_season": 2830,
+        "rows_kept": 28236,
+        "rows_read": 31066,
+        "rows_refused_unverifiable": 0,
+        "season_source": "field",
+        "source_path": "E:\\MP\\data\\research\\ncaaf_v7\\team_game_pbp.jsonl",
+        "source_sha256": "10b992fc7b054272e9a09a6ff21f083561411ef8c66b1da6ba6fe84aa4feb3be"
+      },
+      "v5_replay_rows": {
+        "copy_path": "E:\\MP\\data\\research\\ncaaf_lab_261127\\inputs\\v5_replay_rows.jsonl",
+        "copy_sha256": "5cab58027f83e1a61c101c01aadf48bc4a4a28ef3173c66cef225f7db596c05e",
+        "max_kickoff_kept": "2026-01-20T00:30:00Z",
+        "max_season_kept": 2025,
+        "rows_dropped_current_season": 765,
+        "rows_kept": 8746,
+        "rows_read": 9511,
+        "rows_refused_unverifiable": 0,
+        "season_source": "field",
+        "source_path": "E:\\MP\\data\\research\\ncaaf_v7_work\\v5_replay_rows.jsonl",
+        "source_sha256": "68caa21f0fc0f4e39ac2fa9139f3adbc8d332a3836d11e9cb9f910a3313ce74f"
+      },
+      "v5_repro_per_event": {
+        "copy_path": "E:\\MP\\data\\research\\ncaaf_lab_261127\\inputs\\v5_repro_per_event.jsonl",
+        "copy_sha256": "197cc7cbe57e757bc49fec9a0d8efd718b8800558d6d1e05b00362a2cece2b7a",
+        "max_kickoff_kept": "2026-01-20T00:30:00Z",
+        "max_season_kept": 2025,
+        "rows_dropped_current_season": 765,
+        "rows_kept": 1184,
+        "rows_read": 1949,
+        "rows_refused_unverifiable": 0,
+        "season_source": "crosswalk",
+        "source_path": "E:\\MP\\outputs\\ncaaf\\cfb_v7_v5_repro.json#per_event",
+        "source_sha256": "76b1801ed58d180390526caa6d15227e49a2a8b348121a37c56220f5f96a04d1"
+      },
+      "v71_walk": {
+        "copy_path": "E:\\MP\\data\\research\\ncaaf_lab_261127\\inputs\\v71_walk.jsonl",
+        "copy_sha256": "718c3ca795cd21625c6d09f5a203b588e9d9a3e2763901dacc96acda74812149",
+        "max_kickoff_kept": "2024-11-14T00:00:00Z",
+        "max_season_kept": 2024,
+        "rows_dropped_current_season": 0,
+        "rows_kept": 7562,
+        "rows_read": 7562,
+        "rows_refused_unverifiable": 0,
+        "season_source": "field",
+        "source_path": "E:\\MP\\data\\research\\ncaaf_v71_work\\walk_cfbd_portal_m0.5_hl45.jsonl",
+        "source_sha256": "4f757d56f43ed165a3553b5ef76e4ce80f2bc85a6ab39a831aed1c9902563e9c"
+      },
+      "v71_walk_holdout": {
+        "copy_path": "E:\\MP\\data\\research\\ncaaf_lab_261127\\inputs\\v71_walk_holdout.jsonl",
+        "copy_sha256": "4af08e5e8488fb8da4caf2edeb250ff0eb6d374131f5349d84faa3bee603a9ed",
+        "max_kickoff_kept": "2026-01-20T00:30:00Z",
+        "max_season_kept": 2025,
+        "rows_dropped_current_season": 764,
+        "rows_kept": 1184,
+        "rows_read": 1948,
+        "rows_refused_unverifiable": 0,
+        "season_source": "field",
+        "source_path": "E:\\MP\\data\\research\\ncaaf_v71_work\\walk_cfbd_portal_m0.5_hl45.holdout.jsonl",
+        "source_sha256": "5260b2de400d504616cf354003fa26945da53ff13c693247c9da1f55fae17d75"
+      }
+    },
+    "espn_lines_by_season": {
+      "2016": {
+        "events": 873,
+        "spread": 867,
+        "total": 864
+      },
+      "2017": {
+        "events": 874,
+        "spread": 874,
+        "total": 785
+      },
+      "2018": {
+        "events": 884,
+        "spread": 870,
+        "total": 852
+      },
+      "2019": {
+        "events": 888,
+        "spread": 884,
+        "total": 884
+      },
+      "2020": {
+        "events": 568,
+        "spread": 567,
+        "total": 567
+      },
+      "2021": {
+        "events": 887,
+        "spread": 882,
+        "total": 882
+      },
+      "2022": {
+        "events": 896,
+        "spread": 894,
+        "total": 894
+      },
+      "2023": {
+        "events": 910,
+        "spread": 910,
+        "total": 910
+      },
+      "2024": {
+        "events": 919,
+        "spread": 875,
+        "total": 877
+      },
+      "2025": {
+        "events": 934,
+        "spread": 924,
+        "total": 931
+      }
+    },
+    "history_snapshot_by_football_season": {
+      "2016": 1550,
+      "2017": 1552,
+      "2018": 1559,
+      "2019": 1622,
+      "2020": 592,
+      "2021": 1569,
+      "2022": 1597,
+      "2023": 1602,
+      "2024": 1665,
+      "2025": 1686
+    },
+    "pbp_usable_share_by_season": {
+      "2016": {
+        "both_teams_pbp": 871,
+        "games": 888,
+        "share_pct": 98.1
+      },
+      "2017": {
+        "both_teams_pbp": 883,
+        "games": 888,
+        "share_pct": 99.4
+      },
+      "2018": {
+        "both_teams_pbp": 893,
+        "games": 898,
+        "share_pct": 99.4
+      },
+      "2019": {
+        "both_teams_pbp": 898,
+        "games": 899,
+        "share_pct": 99.9
+      },
+      "2020": {
+        "both_teams_pbp": 563,
+        "games": 568,
+        "share_pct": 99.1
+      },
+      "2021": {
+        "both_teams_pbp": 855,
+        "games": 903,
+        "share_pct": 94.7
+      },
+      "2022": {
+        "both_teams_pbp": 866,
+        "games": 906,
+        "share_pct": 95.6
+      },
+      "2023": {
+        "both_teams_pbp": 919,
+        "games": 927,
+        "share_pct": 99.1
+      },
+      "2024": {
+        "both_teams_pbp": 910,
+        "games": 928,
+        "share_pct": 98.1
+      },
+      "2025": {
+        "both_teams_pbp": 939,
+        "games": 941,
+        "share_pct": 99.8
+      }
+    },
+    "qb_starters_audit": {
+      "max_kickoff_kept": "2026-01-20T00:30:00Z",
+      "max_season_kept": 2025,
+      "path": "E:\\MP\\data\\research\\ncaaf_v6\\qb_starters.jsonl",
+      "rows_dropped_current_season": 731,
+      "rows_kept": 3659,
+      "rows_read": 4390,
+      "rows_refused_unverifiable": 0,
+      "season_source": "field",
+      "sha256": "87f5e024a7d9c1b625133f7d0c53d1cf4142f9827c2363d17ca7b89aee696315"
+    },
+    "qb_starters_by_season": {
+      "2022": 896,
+      "2023": 910,
+      "2024": 919,
+      "2025": 934
+    },
+    "raw_pbp_2026": "never listed or opened (path guard)",
+    "raw_pbp_files_by_season_2016_2025": {
+      "2016": 1550,
+      "2017": 1552,
+      "2018": 1559,
+      "2019": 1622,
+      "2020": 592,
+      "2021": 1568,
+      "2022": 1597,
+      "2023": 1597,
+      "2024": 1665,
+      "2025": 1686
+    },
+    "season_of_vs_v5_mismatches": 0,
+    "team_game_pbp_by_season": {
+      "2016": 2868,
+      "2017": 2972,
+      "2018": 2912,
+      "2019": 3106,
+      "2020": 1172,
+      "2021": 2808,
+      "2022": 2836,
+      "2023": 3032,
+      "2024": 3182,
+      "2025": 3348
+    },
+    "v5_replay_rows_by_season": {
+      "2016": 888,
+      "2017": 888,
+      "2018": 898,
+      "2019": 899,
+      "2020": 568,
+      "2021": 903,
+      "2022": 906,
+      "2023": 927,
+      "2024": 928,
+      "2025": 941
+    },
+    "v5_replay_rows_prior_total": 8746,
+    "v71_walk_holdout_prior_by_season": {
+      "2024": 243,
+      "2025": 941
+    },
+    "v71_walk_train_validation_by_season": {
+      "2016": 888,
+      "2017": 888,
+      "2018": 898,
+      "2019": 899,
+      "2020": 568,
+      "2021": 903,
+      "2022": 906,
+      "2023": 927,
+      "2024": 685
+    },
+    "weather_archive": {
+      "kind": "observed archive weather (not forecasts)",
+      "venue_season_files": 1266,
+      "with_request_lat_lon": 1266
+    }
+  },
+  "prior_season_audit": {
+    "current_season": 2026,
+    "files": {
+      "cfbd_lines": {
+        "copy_path": "E:\\MP\\data\\research\\ncaaf_lab_261127\\inputs\\cfbd_lines.jsonl",
+        "copy_sha256": "bf0fa02d1d6f7d5d9250e7b63ac37eedd41f77d15f3f18996de4559de37490f4",
+        "max_kickoff_kept": "2026-01-20T00:30:00Z",
+        "max_season_kept": 2025,
+        "rows_dropped_current_season": 2304,
+        "rows_kept": 36046,
+        "rows_read": 38350,
+        "rows_refused_unverifiable": 0,
+        "season_source": "field",
+        "source_path": "E:\\MP\\data\\research\\ncaaf_v7\\cfbd\\lines.jsonl",
+        "source_sha256": "ff95a377064ac67dfa2741c6f0bc52db7f10d55ae4533e251299ed8319d2daa6"
+      },
+      "cfbd_priors": {
+        "copy_path": "E:\\MP\\data\\research\\ncaaf_lab_261127\\inputs\\cfbd_priors.jsonl",
+        "copy_sha256": "38d5d05197948a8b61f44e769aa3f3888a244c43fe6e232565cfb785d4467826",
+        "max_kickoff_kept": "2025-08-23T16:00:00Z",
+        "max_season_kept": 2025,
+        "rows_dropped_current_season": 221,
+        "rows_kept": 2846,
+        "rows_read": 3067,
+        "rows_refused_unverifiable": 0,
+        "season_source": "field",
+        "source_path": "E:\\MP\\data\\research\\ncaaf_v7\\cfbd\\team_season_priors.jsonl",
+        "source_sha256": "e4c203249daadf8d32ab68f7c051e9ad8e806c515f7a54866177702dfa9711aa"
+      },
+      "espn_lines": {
+        "copy_path": "E:\\MP\\data\\research\\ncaaf_lab_261127\\inputs\\espn_lines.jsonl",
+        "copy_sha256": "3ce51c61c272d2f392cdd4d96d11690924b512354e8b4003d650a0eab4a2e6f7",
+        "max_kickoff_kept": "2026-01-20T00:30:00Z",
+        "max_season_kept": 2025,
+        "rows_dropped_current_season": 731,
+        "rows_kept": 8633,
+        "rows_read": 9364,
+        "rows_refused_unverifiable": 0,
+        "season_source": "field",
+        "source_path": "E:\\MP\\data\\research\\ncaaf_v6\\espn_lines.jsonl",
+        "source_sha256": "2b19a2545fb2e5f9df4c55a1b57ee9f88b11eab371828a4a7ed88e8bdfb7fa54"
+      },
+      "history_snapshot": {
+        "copy_path": "E:\\MP\\data\\research\\ncaaf_lab_261127\\inputs\\history_snapshot.jsonl",
+        "copy_sha256": "429870f9c869e2a4346b49fd3dd9c0ada044083debf679c519b4b30559245546",
+        "max_kickoff_kept": "2026-01-20T00:30:00Z",
+        "max_season_kept": 2025,
+        "rows_dropped_current_season": 1384,
+        "rows_kept": 14994,
+        "rows_read": 16378,
+        "rows_refused_unverifiable": 0,
+        "season_source": "season_of(kickoff)",
+        "source_path": "E:\\MP\\data\\research\\ncaaf_v6\\history_snapshot.jsonl",
+        "source_sha256": "1fe90e1a11b8e5248003bff92ae62eec5bb17c4bd421a275b2f64ed36f1ced0c"
+      },
+      "team_game_pbp": {
+        "copy_path": "E:\\MP\\data\\research\\ncaaf_lab_261127\\inputs\\team_game_pbp.jsonl",
+        "copy_sha256": "75fb0ecd22c79111ca0332d05f42ee5fbcaf93dc362e43177d3da6284d3c70f3",
+        "max_kickoff_kept": "2026-01-20T00:30:00Z",
+        "max_season_kept": 2025,
+        "rows_dropped_current_season": 2830,
+        "rows_kept": 28236,
+        "rows_read": 31066,
+        "rows_refused_unverifiable": 0,
+        "season_source": "field",
+        "source_path": "E:\\MP\\data\\research\\ncaaf_v7\\team_game_pbp.jsonl",
+        "source_sha256": "10b992fc7b054272e9a09a6ff21f083561411ef8c66b1da6ba6fe84aa4feb3be"
+      },
+      "v5_replay_rows": {
+        "copy_path": "E:\\MP\\data\\research\\ncaaf_lab_261127\\inputs\\v5_replay_rows.jsonl",
+        "copy_sha256": "5cab58027f83e1a61c101c01aadf48bc4a4a28ef3173c66cef225f7db596c05e",
+        "max_kickoff_kept": "2026-01-20T00:30:00Z",
+        "max_season_kept": 2025,
+        "rows_dropped_current_season": 765,
+        "rows_kept": 8746,
+        "rows_read": 9511,
+        "rows_refused_unverifiable": 0,
+        "season_source": "field",
+        "source_path": "E:\\MP\\data\\research\\ncaaf_v7_work\\v5_replay_rows.jsonl",
+        "source_sha256": "68caa21f0fc0f4e39ac2fa9139f3adbc8d332a3836d11e9cb9f910a3313ce74f"
+      },
+      "v5_repro_per_event": {
+        "copy_path": "E:\\MP\\data\\research\\ncaaf_lab_261127\\inputs\\v5_repro_per_event.jsonl",
+        "copy_sha256": "197cc7cbe57e757bc49fec9a0d8efd718b8800558d6d1e05b00362a2cece2b7a",
+        "max_kickoff_kept": "2026-01-20T00:30:00Z",
+        "max_season_kept": 2025,
+        "rows_dropped_current_season": 765,
+        "rows_kept": 1184,
+        "rows_read": 1949,
+        "rows_refused_unverifiable": 0,
+        "season_source": "crosswalk",
+        "source_path": "E:\\MP\\outputs\\ncaaf\\cfb_v7_v5_repro.json#per_event",
+        "source_sha256": "76b1801ed58d180390526caa6d15227e49a2a8b348121a37c56220f5f96a04d1"
+      },
+      "v71_walk": {
+        "copy_path": "E:\\MP\\data\\research\\ncaaf_lab_261127\\inputs\\v71_walk.jsonl",
+        "copy_sha256": "718c3ca795cd21625c6d09f5a203b588e9d9a3e2763901dacc96acda74812149",
+        "max_kickoff_kept": "2024-11-14T00:00:00Z",
+        "max_season_kept": 2024,
+        "rows_dropped_current_season": 0,
+        "rows_kept": 7562,
+        "rows_read": 7562,
+        "rows_refused_unverifiable": 0,
+        "season_source": "field",
+        "source_path": "E:\\MP\\data\\research\\ncaaf_v71_work\\walk_cfbd_portal_m0.5_hl45.jsonl",
+        "source_sha256": "4f757d56f43ed165a3553b5ef76e4ce80f2bc85a6ab39a831aed1c9902563e9c"
+      },
+      "v71_walk_holdout": {
+        "copy_path": "E:\\MP\\data\\research\\ncaaf_lab_261127\\inputs\\v71_walk_holdout.jsonl",
+        "copy_sha256": "4af08e5e8488fb8da4caf2edeb250ff0eb6d374131f5349d84faa3bee603a9ed",
+        "max_kickoff_kept": "2026-01-20T00:30:00Z",
+        "max_season_kept": 2025,
+        "rows_dropped_current_season": 764,
+        "rows_kept": 1184,
+        "rows_read": 1948,
+        "rows_refused_unverifiable": 0,
+        "season_source": "field",
+        "source_path": "E:\\MP\\data\\research\\ncaaf_v71_work\\walk_cfbd_portal_m0.5_hl45.holdout.jsonl",
+        "source_sha256": "5260b2de400d504616cf354003fa26945da53ff13c693247c9da1f55fae17d75"
+      }
+    },
+    "kickoff_cutoff_utc": "2026-08-01T00:00:00Z",
+    "outcome_join": {
+      "max_kickoff_utc": "",
+      "max_season": 0,
+      "n_current_season": 0,
+      "n_joined": 0
+    },
+    "rule": "OPERATOR HARD RULE (2026-11-27): no fit, screen, holdout or outcome-based statistic touches a game of the current NCAAF season. Prior seasons means season <= 2025 AND kickoff before 2026-08-01T00:00:00Z, both required. Season is the football season (a 2025-season bowl dated January 2026 is prior-season). A source with no season field gets season_of(kickoff) (kickoff year when the month is July or later, else year - 1) or the season cross-walked from the v5 replay rows by event id. A missing or unparseable season or kickoff is refused, never assumed. Every input is read through load_prior_season_jsonl, which drops current-season rows at parse time; every target-game outcome comes from join_outcomes, which raises CurrentSeasonOutcomeError on a current-season event; every result JSON carries a prior_season_audit block."
+  },
+  "season_labelling": {
+    "all_label_football_season_2025": true,
+    "calendar_year_sources": [],
+    "event_id": "401769076",
+    "guard_action": "season field used directly",
+    "history_snapshot": "no season field; season_of(kickoff), cross-checked against v5 replay season on overlapping ids (see copies audit season_of_vs_v5_mismatches)",
+    "kickoff_utc": "2026-01-20T00:30:00Z",
+    "labels": {
+      "cfbd_lines.season": 2025,
+      "espn_lines.season_year": 2025,
+      "team_game_pbp.season": 2025,
+      "v5_replay_rows.season": 2025,
+      "walk_holdout.season": 2025
+    }
+  },
+  "snapshots": {
+    "date_range": [
+      "2026-09-04",
+      "2026-11-28"
+    ],
+    "dates": 51,
+    "events": 1354,
+    "first_prestart_near_line_cents": {
+      "moneyline": {
+        "ask_median": 50.5,
+        "ask_p75": 76.0,
+        "bid_ask_width_median": 0.5,
+        "bid_ask_width_p75": 0.5,
+        "both_asks_sum_median": 100.5,
+        "both_asks_sum_p75": 100.5,
+        "n_markets": 979
+      },
+      "spread": {
+        "ask_median": 51.0,
+        "ask_p75": 64.5,
+        "bid_ask_width_median": 5.0,
+        "bid_ask_width_p75": 24.0,
+        "both_asks_sum_median": 105.0,
+        "both_asks_sum_p75": 124.0,
+        "n_markets": 1052
+      },
+      "total": {
+        "ask_median": 51.0,
+        "ask_p75": 58.0,
+        "bid_ask_width_median": 4.0,
+        "bid_ask_width_p75": 16.0,
+        "both_asks_sum_median": 104.0,
+        "both_asks_sum_p75": 116.0,
+        "n_markets": 1026
+      }
+    },
+    "near_line_rule": "per event and market type: the first pre-start open-market observation minute; the line whose long ask is nearest 50 cents; both sides' asks and widths",
+    "rows": 173195,
+    "rows_by_market_type": {
+      "moneyline": 3923,
+      "spread": 94999,
+      "total": 74273
+    },
+    "two_sided_check": {
+      "both_asks_present": 20,
+      "matched_by_record_id": 20,
+      "record_id_rule": "sha256 of the snapshot row's canonical JSON (cli/forecast.py market_snapshot_record_id)",
+      "rows": [
+        {
+          "found": true,
+          "long_ask": true,
+          "pick_id": "e19892e5a4434938",
+          "short_ask": true
+        },
+        {
+          "found": true,
+          "long_ask": true,
+          "pick_id": "afabcae38a884509",
+          "short_ask": true
+        },
+        {
+          "found": true,
+          "long_ask": true,
+          "pick_id": "7e54db8ebfc94aa9",
+          "short_ask": true
+        },
+        {
+          "found": true,
+          "long_ask": true,
+          "pick_id": "99f4f6097d4647b6",
+          "short_ask": true
+        },
+        {
+          "found": true,
+          "long_ask": true,
+          "pick_id": "78457f660d1247ba",
+          "short_ask": true
+        },
+        {
+          "found": true,
+          "long_ask": true,
+          "pick_id": "48987f84cf504d50",
+          "short_ask": true
+        },
+        {
+          "found": true,
+          "long_ask": true,
+          "pick_id": "e8283cdb43f04418",
+          "short_ask": true
+        },
+        {
+          "found": true,
+          "long_ask": true,
+          "pick_id": "7386f288d18b405b",
+          "short_ask": true
+        },
+        {
+          "found": true,
+          "long_ask": true,
+          "pick_id": "2dadea96a2bb477c",
+          "short_ask": true
+        },
+        {
+          "found": true,
+          "long_ask": true,
+          "pick_id": "0af396370184402e",
+          "short_ask": true
+        },
+        {
+          "found": true,
+          "long_ask": true,
+          "pick_id": "697f4f54415142b9",
+          "short_ask": true
+        },
+        {
+          "found": true,
+          "long_ask": true,
+          "pick_id": "a341b83fccae4e16",
+          "short_ask": true
+        },
+        {
+          "found": true,
+          "long_ask": true,
+          "pick_id": "b1b37da5040c464e",
+          "short_ask": true
+        },
+        {
+          "found": true,
+          "long_ask": true,
+          "pick_id": "6aed06bdd21f4b31",
+          "short_ask": true
+        },
+        {
+          "found": true,
+          "long_ask": true,
+          "pick_id": "d7d0439582ae404b",
+          "short_ask": true
+        },
+        {
+          "found": true,
+          "long_ask": true,
+          "pick_id": "83f3c8b82cab44d5",
+          "short_ask": true
+        },
+        {
+          "found": true,
+          "long_ask": true,
+          "pick_id": "aa116e52c324418b",
+          "short_ask": true
+        },
+        {
+          "found": true,
+          "long_ask": true,
+          "pick_id": "3972d9cb40104f6e",
+          "short_ask": true
+        },
+        {
+          "found": true,
+          "long_ask": true,
+          "pick_id": "ed031dc12ac54134",
+          "short_ask": true
+        },
+        {
+          "found": true,
+          "long_ask": true,
+          "pick_id": "188c837795d1441b",
+          "short_ask": true
+        }
+      ],
+      "sampled": 20
+    }
+  }
+}
