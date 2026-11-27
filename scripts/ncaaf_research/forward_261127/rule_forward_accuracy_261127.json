@@ -1,0 +1,80 @@
+{
+  "close_metrics": "cover and over at the ESPN core-odds close fetched >= kickoff + 5 h (747 games); pushes excluded",
+  "cohort": "every 2026 game in the v7.1 walk (v5 replay cohort, kickoffs 2026-08-29..2026-11-21T01:00Z; 764 called), one row per game. COHORT END 2026-11-21: the local 2026 play-by-play (team_game_pbp.jsonl) ends at kickoff 2026-11-21T01:00Z and the v5 replay rows at 2026-11-21T02:00Z, so neither v7.1 nor the served v5 engine can be produced point-in-time for later games from local data; no new scraping",
+  "descriptive": "every other candidate x metric (ML accuracy / Brier / log-loss, margin and total MAE / RMSE, cover Brier / log-loss / accuracy, over Brier / log-loss), ARM A vs ARM B, served ledger moneyline, calibration bins (10 bins) and bias (mean actual - predicted) of served and candidate models",
+  "extends": {
+    "a1_sha256": "162eb8ca0d810689ddf7d6e034e4bab8810ff54b301cde95c532b12f4175b51d",
+    "a2_sha256": "0645a27b4348f88e7e0a932e0fe210c2c10926a6216db2af19b6a6955d35ac46",
+    "addendum_2_sha256": "b936a33df0de43b5ad676ce2457e31196bce73ef78ce1acfe0aab4fcc69c1e72",
+    "addendum_sha256": "3df67b188bb87e02d6557e76a1087e3e430811897329ff325590ecfbfa024044",
+    "r1_sha256": "f0b2f695cb723053ce38551810e5a80d4f66676a6784cffbfcbadf1256f8d130"
+  },
+  "family": {
+    "K": 5,
+    "mde": "(z(1 - 0.05/(2K)) + z(0.8)) x per-game SD x week design effect / sqrt(n_2026); SD and design effect from the phase-1 holdout (acc_proxy.json)",
+    "members": {
+      "K1_v71_vs_v52_margin_mae": {
+        "candidate": "A",
+        "comparator": "v52",
+        "loss": "margin_abs"
+      },
+      "K2_v71_vs_v52_total_mae": {
+        "candidate": "A",
+        "comparator": "v52",
+        "loss": "total_abs"
+      },
+      "K3_v6_vs_v71_cover_brier": {
+        "candidate": "V6",
+        "comparator": "A",
+        "loss": "cover_brier"
+      },
+      "K4_v5_vs_v71_margin_mae": {
+        "candidate": "V5",
+        "comparator": "A",
+        "loss": "margin_abs"
+      },
+      "K5_v7_vs_v71_total_mae": {
+        "candidate": "V7",
+        "comparator": "A",
+        "loss": "total_abs"
+      }
+    },
+    "paired_difference": "per game loss(comparator) - loss(candidate); positive = the candidate is more accurate",
+    "prior_reads": "K1 / K2 (v7.1 vs v5.2) were read on these games by the 2026-11-22 v7.1 holdout read and the forward read (D1); K3 is the forward read's F1 on the same games: all PROVISIONAL; K4 / K5 were never read on 2026",
+    "test": "two-sided; bootstrap 4000, seed 17, clustered by ESPN week (primary, operator 'game/week'); date- and game-clustered intervals alongside; p = 2 min(share <= 0, share >= 0); Holm over K = 5",
+    "verdict": "IMPROVES-ACCURACY / WORSE if n >= 100 and Holm p < 0.05 (by sign); else INSUFFICIENT-N if n < 100 or the outcome-free MDE exceeds the smallest effect (MAE 0.25 points, Brier 0.0043); else NO-DIFFERENCE"
+  },
+  "id": "ncaaf-forward-addendum-3-accuracy",
+  "models": {
+    "A": "v7.1 frozen spec (ARM A)",
+    "B": "ARM B weekly refit (stage 2, total SDs, heads, calibrators; the margin pmf is HELD at ARM A's fit), pool 2 workers",
+    "V5": "a_spread head: v7.1 mu + week-bucket ridge adjustment; a_moneyline head via the normal shift",
+    "V5b_V7b": "b cells: ESPN close + predicted residual (lined games only)",
+    "V6": "frozen beta (spread), isotonic (total), beta (moneyline) calibrators of v7.1",
+    "V7": "a_total head: v7.1 total + pace x points-per-drive ridge adjustment",
+    "not_built": {
+      "J1/J2": "joint models need every group above",
+      "N1-N6": "need 2026 play-by-play extras (pbp_extra was never run on 2026 summaries) and the library state",
+      "N10": "needs 2026 CFBD coaches (not held)",
+      "N11": "needs 2026 CFBD games / series context (not held)",
+      "N12": "needs the library state machine (form, SOS) re-run with 2026 admitted",
+      "N7": "needs 2026 venues and schedule context from the CFBD games file (not held for 2026)",
+      "N8": "DROPPED in phase 1 (coverage rule)",
+      "N9": "needs 2026 SP+ / preseason poll context built by the library builder (not run for 2026)",
+      "V1": "needs a re-walk of v7.1 at half-lives 15/30/90 through 2026 (the phase-1 alternate walks hold prior seasons only)",
+      "V2": "needs transformed play-by-play inputs (capped / garbage-filtered points) and a re-walk through 2026",
+      "V3": "needs the phase-1 library state machine (per-team home residuals accumulated over every cohort game 2016-2026) re-run with 2026 admitted",
+      "V4": "needs 2026 CFBD FCS conference / prior-rating context (no 2026 CFBD games file held)"
+    },
+    "served_ledger": "descriptive: each served model_id's earliest moneyline row per event (any tier, with or without a quote), P(home win) from model_probability and selection; only model_probability, selection, event and model fields are read",
+    "v52": "served champion as a model: the v5 engine replay (baseline._v5_worker, frozen artifact) mean, P(home win), P(home cover) at the close; v5.2's total-probability logit shrink on P(over)"
+  },
+  "operator": "verbatim 2026-11-27: 'we are not trying to beat the market, we are trying to be more accurate with predicting result'",
+  "outcomes": "pinned v5 replay rows (sha prefix 68caa21f); the served-ledger moneyline comparison uses local finals (games.jsonl, completed, both scores)",
+  "proxy": {
+    "file": "outputs/ncaaf/forward_261127/acc_proxy.json",
+    "sha256": "cffd6c24193190e11b1d0cae6d79f1f97468ab0127d228b6e0cfec2deec99d06"
+  },
+  "read": "one logged read per this sha in outputs/ncaaf/forward_261127/read_log.jsonl",
+  "scope": "accuracy only: no PnL, no Polymarket quote, no ask, no fee"
+}

@@ -1,0 +1,68 @@
+{
+  "as_of_utc": "2026-11-27T21:36:49Z",
+  "cohort_games": 764,
+  "family": {
+    "K1_v71_vs_v52_margin_mae": {
+      "label_if_not_significant": "INSUFFICIENT-N",
+      "mde": 0.7077147135513973,
+      "n_games": 764,
+      "smallest_effect": 0.25
+    },
+    "K2_v71_vs_v52_total_mae": {
+      "label_if_not_significant": "INSUFFICIENT-N",
+      "mde": 0.44833373261489773,
+      "n_games": 764,
+      "smallest_effect": 0.25
+    },
+    "K3_v6_vs_v71_cover_brier": {
+      "label_if_not_significant": "INSUFFICIENT-N",
+      "mde": 0.012972618305695459,
+      "n_games": 747,
+      "smallest_effect": 0.0043
+    },
+    "K4_v5_vs_v71_margin_mae": {
+      "label_if_not_significant": "NO-DIFFERENCE",
+      "mde": 0.07679974056871369,
+      "n_games": 764,
+      "smallest_effect": 0.25
+    },
+    "K5_v7_vs_v71_total_mae": {
+      "label_if_not_significant": "NO-DIFFERENCE",
+      "mde": 0.11395626283407648,
+      "n_games": 764,
+      "smallest_effect": 0.25
+    }
+  },
+  "id": "ncaaf-forward-accuracy-coverage-261127",
+  "kickoff_range": [
+    "2026-08-29T16:00:00+00:00",
+    "2026-11-21T01:00:00+00:00"
+  ],
+  "outcome_free": true,
+  "rule_sha256": "a2ca79ffcf7c986a61e78d96baa64acd72f2aac3efdfcf490fb713c90db9cb8c",
+  "served_ledger_ml_events": {
+    "cfb-structural-v2": 75,
+    "cfb-structural-v3": 98,
+    "cfb-structural-v4": 108,
+    "cfb-structural-v5": 127,
+    "cfb-structural-v5.1": 16,
+    "cfb-structural-v5.2": 16,
+    "cfb-structural-v6.2": 72,
+    "cfb-structural-v7": 16,
+    "cfb-structural-v7.1": 16,
+    "college-football-v1": 254
+  },
+  "served_ledger_ml_events_in_cohort": {
+    "cfb-structural-v2": 75,
+    "cfb-structural-v3": 98,
+    "cfb-structural-v4": 108,
+    "cfb-structural-v5": 71,
+    "cfb-structural-v5.1": 0,
+    "cfb-structural-v5.2": 0,
+    "cfb-structural-v6.2": 0,
+    "cfb-structural-v7": 0,
+    "cfb-structural-v7.1": 0,
+    "college-football-v1": 254
+  },
+  "with_espn_close": 747
+}
