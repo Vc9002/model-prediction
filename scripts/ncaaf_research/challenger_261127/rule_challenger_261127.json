@@ -1,0 +1,44 @@
+{
+  "W3_family": {
+    "holm": true,
+    "members": [
+      "margin_abs",
+      "total_abs",
+      "ml_brier"
+    ],
+    "verdict": "IMPROVES-ACCURACY / WORSE if n >= 100 and Holm p < 0.05; else INSUFFICIENT-N if n < 100 or MDE > smallest effect (MAE 0.25 points, Brier 0.0043); else NO-DIFFERENCE"
+  },
+  "candidate": {
+    "file": "outputs/ncaaf/challenger_261127/candidate_spec.json",
+    "id": "ncaaf-research-v71-v6-v7-candidate-261127",
+    "sha256": "827d292c7f3980023d9bc832529af83b8e0800ee5619dfdfd0dedaa9c25317ed"
+  },
+  "coverage": {
+    "file": "outputs/ncaaf/challenger_261127/coverage.json",
+    "sha256": "7c25782f6dcf17a49f772e2b670c34f42f4d67493c0f680acc965d94c972c141"
+  },
+  "extends": {
+    "addendum_2_sha256": "b936a33df0de43b5ad676ce2457e31196bce73ef78ce1acfe0aab4fcc69c1e72",
+    "addendum_3_sha256": "a2ca79ffcf7c986a61e78d96baa64acd72f2aac3efdfcf490fb713c90db9cb8c",
+    "addendum_sha256": "3df67b188bb87e02d6557e76a1087e3e430811897329ff325590ecfbfa024044"
+  },
+  "id": "ncaaf-forward-addendum-4-challenger",
+  "metrics": "margin MAE / RMSE, total MAE / RMSE, ML winner accuracy / Brier / log-loss, cover / over Brier; paired per game served loss minus candidate loss (positive = candidate more accurate); bootstrap 4000 seed 17 clustered by week (primary) and Eastern date",
+  "operator": "2026-11-27: 'build and test, and then compare with current model PnL and accuracy'",
+  "other_labels": "every other metric and every W1 / W2 number: same labels from its own p (no Holm), DESCRIPTIVE / PROVISIONAL",
+  "pnl": "1 unit flat per first-sighting key (earliest over every model and tier), verified Polymarket quote, recovered ask, fee 0.07 p (1 - p); bet when prob - ask - fee >= 0, same rule for the candidate and for the served champion's own as-served probability at that contract (W2: Main-tier champion rows; W3: v5 / v5.2 rows); plus the served model's own first-sighting bets as served; ROI MDE reported; descriptive",
+  "reads": "one logged read per (rule sha, window) in outputs/ncaaf/challenger_261127/read_log.jsonl",
+  "research_only": "not served, not promoted, not wired; no src/ or config edit; no ledger / state write",
+  "served_comparator": "W1 / W2: v5.2 as the v5 engine replay (mean, P(home win), cover at the close, v5.2's over shrink). W3: the served champion as served (cfb-structural-v5 before 2026-11-23, v5.2 after): earliest ledger row's projected margin / total and its moneyline P(home win)",
+  "shuffle": "within-week derangement of the candidate's margin and total (5 seeds each); LEAK_SUSPECT if more than 10% of trials show a plain 95% lower bound above 0",
+  "w3_rows": {
+    "file": "outputs/ncaaf/challenger_261127/w3_rows.jsonl",
+    "manifest_sha256": "4846db09a8a7a3eb80836b8cd51b1d004c56a8ef38c720e47d1e88d2959f118b",
+    "sha256": "5a35d48a104ab1f73b19206c75dcf0e71569aea83b17fd641213e36965ca7bdf"
+  },
+  "windows": {
+    "W1": "phase-1 holdout 2024-09-08..2026-01-20 (prior seasons, read before): PROVISIONAL; no Polymarket quotes exist, so no PnL",
+    "W2": "2026 games to kickoff 2026-11-21T01:00Z (read three times before): PROVISIONAL, head-to-head only",
+    "W3": "FRESH: 2026 games with kickoff in (2026-11-21T01:00:00Z, 2026-11-27T12:00:00Z) that are final in the local finals file and priced by both the candidate (production v7.1 serving path, read-only, from the runtime crawl, fit at each game's research decision time) and the served champion; the ONLY confirmatory window. Lines for cover / over: the last ESPN core-odds pre-kickoff capture (not a post-final close)"
+  }
+}

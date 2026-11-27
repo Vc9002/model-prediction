@@ -1,0 +1,29 @@
+{
+  "as_of_utc": "2026-11-27T22:07:31Z",
+  "games": 121,
+  "id": "ncaaf-challenger-w3-rows-261127",
+  "no_call": {},
+  "outcome_free": true,
+  "pit": "price_v7_slate fits each game's ratings at its research decision time (min(kickoff, 08:00 ET)) and admits only games with kickoff + 5 h <= that time; the run clock is the build time",
+  "priced": 121,
+  "repro_max_abs_mu_dev": 7.052687764419474e-05,
+  "rows_sha256": "5a35d48a104ab1f73b19206c75dcf0e71569aea83b17fd641213e36965ca7bdf",
+  "run_decision_utc": "2026-11-27T22:07:04.544203+00:00",
+  "seconds": 26.8,
+  "served_events": 62,
+  "served_with_projection": 62,
+  "slate_summary": {
+    "decision_utc": "2026-11-27T22:07:04.544203+00:00",
+    "games": 121,
+    "model_version": "cfb-structural-v7.1",
+    "no_call": {},
+    "priced": 121,
+    "season": 2026
+  },
+  "spec_sha256": "827d292c7f3980023d9bc832529af83b8e0800ee5619dfdfd0dedaa9c25317ed",
+  "window": [
+    "2026-11-21T01:00:00Z",
+    "2026-11-27T12:00:00Z"
+  ],
+  "with_capture_line": 62
+}
