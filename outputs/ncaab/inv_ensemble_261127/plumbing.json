@@ -1,0 +1,42 @@
+{
+ "addendum_sha256": "7d26f053bfc8b0fb298b7200fd8700702cf51cdfa459e2e4cfd6d1220edcd76d",
+ "per_member": {
+  "F1_total_mae_candS_vs_served": {
+   "passes": 45,
+   "seeds": 400,
+   "share": 0.1125,
+   "testable": true
+  },
+  "F2_total_mae_candS_vs_served_S0": {
+   "passes": 39,
+   "seeds": 400,
+   "share": 0.0975,
+   "testable": true
+  },
+  "F3_margin_mae_candS_vs_served": {
+   "testable": false
+  },
+  "F4_win_brier_candL_vs_served": {
+   "testable": false
+  },
+  "F5_over_brier_candS_vs_served": {
+   "passes": 41,
+   "seeds": 400,
+   "share": 0.1025,
+   "testable": true
+  },
+  "F6_total_mae_pit_centre_vs_served": {
+   "passes": 39,
+   "seeds": 400,
+   "share": 0.0975,
+   "testable": true
+  }
+ },
+ "stop_line": 0.14250000000000002,
+ "stop_members": [
+  "F1_total_mae_candS_vs_served",
+  "F6_total_mae_pit_centre_vs_served"
+ ],
+ "stop_share": 0.10500000000000001,
+ "verdict": "NO_LEAK"
+}
