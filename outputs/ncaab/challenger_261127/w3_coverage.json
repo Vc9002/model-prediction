@@ -1,0 +1,14 @@
+{
+ "as_of_utc": "2026-11-27T22:06:26+00:00",
+ "local_final_box_days_from_w3_start": [],
+ "mde_total_mae_points_at_min": 0.186,
+ "outcome_free": true,
+ "pace_games_per_day_from_w2": 31.1,
+ "pinned_earliest_read": "2026-12-20",
+ "pinned_min_games": 700,
+ "w3_game_days_so_far": [
+  "2026-11-27"
+ ],
+ "w3_served_total_v6_events_so_far": 29,
+ "w3_settled_locally_now": 0
+}

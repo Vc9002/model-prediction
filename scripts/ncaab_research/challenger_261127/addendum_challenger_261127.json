@@ -1,0 +1,124 @@
+{
+ "accuracy_metrics": "total MAE/RMSE, bias (mean actual - mean), over Brier/log-loss/accuracy at the served line (pushes excluded), 10-bin calibration; paired differences served - candidate, date-clustered",
+ "artifacts": {
+  "moneyline": "none: phase-1 a:moneyline NO-IMPROVEMENT; nothing plausible to build",
+  "spread-v7-bc-exploratory": {
+   "artifact_sha256": "136cd3c4877ef535392d4ff8aeb62b2b4fb599727ac7bb320c8eb566c7b5d74a",
+   "file_sha256": "ede0c87b6eab6f2f47297c5fd3d8ab5a97a1b86fd774e5335fb98b9d63fce6ef",
+   "path": "outputs/ncaab/challenger_261127/spread_v7_bc_exploratory.json"
+  },
+  "total-v6-bc-candidate": {
+   "artifact_sha256": "2f33a234919ed383b2c2b4b0b51ca69fc68dab97abc519a6f2a81eedf9b5982e",
+   "file_sha256": "87afb28aead188a39ca11af09bd9683775ff0fe28c5bcaba947b9b3aa15de748",
+   "path": "outputs/ncaab/challenger_261127/total_v6_bc_candidate.json"
+  }
+ },
+ "date": "2026-11-27",
+ "id": "ncaab-forward-261127-addendum-4-challenger",
+ "key_features_sha256": "2997895be3148a9868f35527129b6b27110af0a4618e74974b12bfbfa775e106",
+ "not_a_promotion": "research artifact only; not served, not wired into any job, no src/config/ledger/state edit",
+ "operator_instruction": "build and test, and then compare with current model PnL and accuracy",
+ "pnl": {
+  "paired": "candidate rule - control rule per key (no bet = 0), date-clustered CI; ROI MDE reported",
+  "rules": [
+   "served as served (every key)",
+   "served 5-12% band (ledger edge)",
+   "CONTROL: served probability of the key's selection - ask - fee >= 0 (correction = 0)",
+   "S0: shift-only probability - ask - fee >= 0",
+   "CANDIDATE: candidate probability - ask - fee >= 0",
+   "candidate band: candidate probability - ask in [5%, 12%)"
+  ],
+  "unit": "1U flat per first-sighting key at the ledger ask (archived_two_sided_bbo), net of 0.07 p (1 - p); pushes 0 and excluded"
+ },
+ "price_format": "percent or cents only",
+ "relation": {
+  "a2": "dad6fbe0197432f9f1daac1f261c288911bf6429e883023ccf90d72437e87e5f",
+  "addendum_1": "e2a2258e6c7aa9dc094fd4a3a2e6a970e634259a092ddd1a2324c8db2776b26a",
+  "addendum_2": "a658aa1295b086df62a3259e39aa7c46c5e8b93083ff4bdaf0d8da33067c5a3e",
+  "addendum_3": "17b97780090f04bbecad289558a2e394d932bf74a947b0fb2f2aa0fbcc6c8168",
+  "phase1_rule": "58833750c854d0de6f119c406e231c2bcf945ec1479431bfa9d1469cc4a3c615"
+ },
+ "spec_selection": {
+  "choice": "phase-1 validation window only: lowest validation MAE among S0 (shift) and ridge-with-intercept specs over groups x alpha {1, 10, 100, 1000}; S0 unless the best spec's plain 95% LB of the MAE gain vs S0 is > 0",
+  "fit": "phase-1 train window (< 2023-12-18); served residual = actual - served v6 total (v7 margin)",
+  "selection_sha256": "3a255ebe4e43fb63c31d53c43413352a72d75821b23e50e61bc2c72c2473a812",
+  "spread_chosen": {
+   "alpha": 1.0,
+   "gain_ci95": [
+    0.01851110619831579,
+    0.05359907013414714
+   ],
+   "gain_vs_S0": 0.03614100852161171,
+   "groups": [
+    "V7",
+    "N1"
+   ],
+   "validation_mae": 9.014971989345518
+  },
+  "spread_exploratory_grid": [
+   [
+    "V7"
+   ],
+   [
+    "N1"
+   ],
+   [
+    "V7",
+    "N1"
+   ]
+  ],
+  "total_chosen": {
+   "alpha": 100.0,
+   "gain_ci95": [
+    0.017100774506660654,
+    0.09041407416713731
+   ],
+   "gain_vs_S0": 0.054171728968827645,
+   "groups": [
+    "N1",
+    "N3",
+    "N5"
+   ],
+   "validation_mae": 13.054565609614214
+  },
+  "total_grid": [
+   [
+    "N3"
+   ],
+   [
+    "N5"
+   ],
+   [
+    "N1"
+   ],
+   [
+    "V8"
+   ],
+   [
+    "N11"
+   ],
+   [
+    "N3",
+    "N5"
+   ],
+   [
+    "N1",
+    "N3",
+    "N5"
+   ],
+   [
+    "N1",
+    "N3",
+    "N5",
+    "V8",
+    "N11"
+   ]
+  ]
+ },
+ "windows": {
+  "W1": "phase-1 holdout (>= 2025-02-09, <= 2025-26): ALREADY READ in phase 1 -> PROVISIONAL; accuracy only (no historical Polymarket asks, so no PnL)",
+  "W2": "2026-27 game days <= 2026-11-26: read three times before (addenda 1-3) -> PROVISIONAL, head-to-head only; accuracy on the addendum-3 served cohort (one row per game), PnL on the addendum-1 first-sighting keys (one row per key, real two-sided ask)",
+  "W3": "FRESH: 2026-27 game days >= 2026-11-27, served total v6 events at the earliest pre-tip row, local finals only; CONFIRMATORY; read once, not before 2026-12-20 and only with >= 700 games settled locally; primary test = total MAE vs served v6, two-sided 5%, date-clustered bootstrap; secondary = over Brier; label IMPROVES-ACCURACY / NO-DIFFERENCE / WORSE",
+  "w3_coverage_sha256": "c461774af0d0f11d6fda971afa5ed4289a5e0007df0da78797eedb1e288bfa1b"
+ }
+}
