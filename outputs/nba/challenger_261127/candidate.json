@@ -1,0 +1,89 @@
+{
+ "generated_utc": "2026-11-27T22:11:42.268348+00:00",
+ "hash": "4d00aa3c8196e626b206de01f74ecd7b649dd47941bf6af4b23ed05b674745e8",
+ "margin": {
+  "alpha": 0.0,
+  "coef": [
+   -3.1369266505356217,
+   0.12460251447016397
+  ],
+  "features": [
+   "h_lost - a_lost",
+   "h_out - a_out"
+  ],
+  "intercept": -0.07109290797315126,
+  "sigma": 13.227809069178893,
+  "validation_mae_by_alpha": {
+   "0.0": 10.536417856959165,
+   "1.0": 10.536549813205552,
+   "10.0": 10.537651976768037,
+   "100.0": 10.542741035630428,
+   "1000.0": 10.544355396699933
+  },
+  "validation_mae_line_only": 10.541495480690221
+ },
+ "n11_parity_vs_phase1_library": {
+  "causes": {
+   "ok": 400
+  },
+  "exact_share": 1.0,
+  "games_compared": 400,
+  "max_abs_diff": 5.551115123125783e-17,
+  "season": 2026,
+  "within_0_02_share": 1.0
+ },
+ "prior_outcome_join_audit": {
+  "banned_season_year_min": 2027,
+  "guard": "lab_common.assert_prior_season + prior-season-only scoreboard lookup",
+  "max_et_date": "2026-04-12",
+  "min_et_date": "2021-10-22",
+  "n_input": 6072,
+  "n_joined": 6072,
+  "n_unjoinable": 0,
+  "outcome_date_cutoff_et": "2026-07-01",
+  "rule_source": "operator hard rule 2026-11-27",
+  "seasons": [
+   2022,
+   2023,
+   2024,
+   2025,
+   2026
+  ]
+ },
+ "runtime_pdf_parse": {
+  "distinct": 422,
+  "pdfs": 422,
+  "rows": 38384
+ },
+ "runtime_rows_sha256": "9414490ea6bde0e23ca5abd1e81b5403f0af0ed9754f4260b4f800c8e954397a",
+ "split": {
+  "first": "2021-10-22",
+  "last": "2026-04-12",
+  "n_holdout": 1203,
+  "n_train": 3652,
+  "n_validation": 1217,
+  "train_end": "2024-10-25",
+  "validation_end": "2025-10-24"
+ },
+ "total": {
+  "alpha": 100.0,
+  "coef": [
+   1.6732104077811245,
+   0.8100849454754012
+  ],
+  "features": [
+   "h_lost + a_lost",
+   "h_out + a_out"
+  ],
+  "intercept": -0.48465999129256,
+  "sigma": 17.90911671732313,
+  "validation_mae_by_alpha": {
+   "0.0": 14.139259225267072,
+   "1.0": 14.138541587325602,
+   "10.0": 14.133693872337584,
+   "100.0": 14.124980964469371,
+   "1000.0": 14.125296478432556
+  },
+  "validation_mae_line_only": 14.170090386195563
+ }
+}

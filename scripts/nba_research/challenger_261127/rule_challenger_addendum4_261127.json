@@ -1,0 +1,47 @@
+{
+  "id": "nba-challenger-addendum-4-v9-avail-candidate",
+  "task": "quick-261127-fwd NBA, operator 2026-11-27: 'build and test, and then compare with current model PnL and accuracy' (v9 successor with injury / availability information); reminder: 'remember test on 26 settled games'",
+  "status": "RESEARCH CHALLENGER. Not served, not promoted, not wired into any job. No src/, config, ledger or buyer-state writes",
+  "statement": "Pinned and committed before any new outcome read of this candidate. Addenda 1-3 are not edited.",
+  "candidate": {
+    "name": "v9-avail-candidate",
+    "file": "outputs/nba/challenger_261127/candidate.json",
+    "hash": "4d00aa3c8196e626b206de01f74ecd7b649dd47941bf6af4b23ed05b674745e8",
+    "form": "residual on the line. Phase 1 (and the addendum-3 read) found v9's margin is less accurate than the line itself, so the candidate is line + a ridge correction from player availability",
+    "margin": "home margin = line + c_m, where c_m = -0.0711 - 3.1369 x (h_min_share_lost - a_min_share_lost) + 0.1246 x (h_starters_out - a_starters_out); ridge alpha 0 chosen on validation; residual sd 13.228",
+    "total": "total = line + c_t, where c_t = -0.4847 + 1.6732 x (h_min_share_lost + a_min_share_lost) + 0.8101 x (h_starters_out + a_starters_out); alpha 100 chosen on validation; residual sd 17.909",
+    "probabilities": "P(home cover at line L) = Phi(c_m / 13.228). P(over at line L) = Phi(c_t / 17.909). P(home win) = Phi(Phi^-1(Polymarket ML mid at the decision snapshot) + c_m / 13.228): market plus correction, because no spread line exists at most moneyline decision times",
+    "features": "phase-1 N11 definition, rebuilt point-in-time: official NBA injury report rows observed at or before min(decision time, tip - 60 min), the latest per player; P(miss) Out 1, Doubtful 0.9, Questionable 0.5, Probable 0.05; minutes over the team's last 10 games of the season that settled (tip + 4 h) before the decision; starters = top 5 by those minutes; names matched within those games, a unique match is required. NO_CALL when either team has no minutes history, or no report row for the game is observed by the cutoff",
+    "parity": "the rebuilt features reproduce the phase-1 library N11 values exactly on 400 of 400 2025-26 games (max abs diff 5.6e-17)",
+    "fit": "trained on 2021-22 .. 2025-26 only (N11 coverage), chronological 60/20/20 on unique ET dates: train 2021-10-22 .. 2024-10-25 (n 3,652), validation .. 2025-10-24 (n 1,217; alpha chosen here only), holdout 2025-10-24 onward (n 1,203). Target = actual minus the CLOSE line (the only historical line). The forward line is the served decision-time Polymarket line",
+    "data": {
+      "injury_rows": "data/research/nba_v10/injury_reports/rows (official reports 2021-10 .. reports observed 2026-11-20T04:45Z) plus local runtime PDFs <runtime>/injury_reports/nba/2026-11-21..27, parsed read-only with model_prediction.data_sources.nba_injury_report.parse_report into outputs/nba/challenger_261127/injury_rows_runtime.jsonl.gz (sha256 in candidate.json). No new scraping",
+      "minutes": "prior: data/research/nba_lab_261127/base/player_games.parquet; 2026-27: data/availability/nba/espn_boxscores/<event>.json (270 of 270 completed games held)"
+    }
+  },
+  "windows": {
+    "W2_PRIMARY": "ALL settled 2026-27 games with a served v9 / total / lr-v5 prediction through 2026-11-25 (the latest settled date in the local scores file), buildable PIT. This is the PRIMARY test set (operator). It is out-of-sample for the frozen candidate. Label PROVISIONAL only because reads 1-3 looked at these games for the OLD models and rules, and the candidate's form was informed by phase-1 findings",
+    "W1": "prior-season holdout = 2025-26 games after 2025-10-24 with N11 and the phase-1 prod-root served replay. Partly spent: the phase-1 holdout (V10 read), the v9.2 shrink fit (2025-11-03 .. 2026-02-22), the x3p availability ablation (registry holdout from 2026-02-23) and anchor-v10 lambda work all touched 2025-26. Served = REPLAY (deep parity failed, no live availability term)",
+    "W3_FRESH": "games after 2026-11-25 once settled and buildable PIT. A confirmation, not a replacement. The read refuses below 200 settled buildable v9 games; the outcome-free count and projected date are in counts.json"
+  },
+  "family_per_window": {
+    "K": 3,
+    "members": {
+      "P1_margin_vs_line": "per game |actual - line| - |actual - candidate margin| (> 0: availability improves on the line)",
+      "P2_margin_vs_served": "per game |actual - served v9 margin| - |actual - candidate margin|",
+      "P3_total_vs_served": "per game |actual - served total| - |actual - candidate total| (served total = v9.2 where it has a row, else v9; W1: v9 total replay)"
+    },
+    "unit": "earliest pre-game row per (game, model, market); candidate features at that row's decision time",
+    "stats": "paired mean, bootstrap clustered by game ET date (4000 draws, seed 17); two-sided p = 2 x min one-sided, Holm within the window",
+    "labels": "INSUFFICIENT-N iff n_games < 200; else IMPROVES-ACCURACY iff Holm p < 0.05 and the two-sided K-adjusted (alpha 0.05/3) lower bound > 0; WORSE iff Holm p < 0.05 and upper bound < 0; else NO-DIFFERENCE",
+    "mde": "outcome-free in counts.json: median date-clustered SE over 30 fabricated null scoreboards (margin ~ N(line, 13), total ~ N(line, 18)) through the real code, x (z(1 - 0.05/6) + z(0.80)); W1 and W3 scaled by sqrt(n)"
+  },
+  "descriptive_only": {
+    "accuracy": "margin / total MAE, RMSE, bias; cover and over Brier / log loss / accuracy at the served line; moneyline accuracy / Brier / log loss; for candidate, served models, the line itself, line baseline A (frozen_fits margin_on_line_a), coin flip",
+    "pnl_W2": "1 U flat on first-sighting keys (earliest executable-quote row per event / market / selection), real ask of both sides from the archived snapshot, cost = ask + 0.07 x ask x (1 - ask); win +(1 - cost)/cost, loss -1, push 0. ONE bet rule for every model: bet the side whose probability - ask >= 0 (larger edge if both). Rows: served v9 spread, v9 total, v9.2 total and lr-v5 moneyline as served (all keys), the same with the rule on the served probability, the candidate with the rule, and the spread line baseline A with the rule. Date-clustered ROI CI, n_dates, ROI MDE",
+    "pnl_W1": "proxy only (no Polymarket asks in prior seasons): both sides priced at the phase-1 pinned 50.5 c plus fee"
+  },
+  "one_read_guards": "one read per window, each with its own log (outputs/nba/challenger_261127/read_log_w1.jsonl, read_log_w2.jsonl, read_log_w3.jsonl); counts.json must be committed first; W2 and W3 need --allow-2026-27-outcomes",
+  "recommendation_rule": "recommendation only, nothing wired: propose shadow wiring only if W2 P1 is positive with its plain 95% interval above 0 AND W1 P1 is not WORSE; promotion needs W3 IMPROVES-ACCURACY on P1 at >= 200 fresh games plus the governed model_promotion path. Otherwise: no shadow, report",
+  "disclosure": "Before this pin I saw outcome-free counts, validation MAE by alpha (prior seasons, used to pick alpha), and the earlier reads' outcome results for the served models on W2 games"
+}
