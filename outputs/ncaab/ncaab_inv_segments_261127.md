@@ -9,13 +9,18 @@ percent or cents.
 
 ## Bottom line
 
-- **The segment corrections do not carry into this season. On totals they make served v6 worse.**
+- **The segment corrections do not carry into this season.** On totals the candidate shows no detectable effect against served v6. It also gives up the mean fix that the shift-only arm makes.
   - Prior seasons show strong, season-stable residual biases by segment, but almost all of them say one thing: the
     served projection is too compressed relative to the line. Big favourites beat the served margin, and high-total
     games go over the served total.
   - A shrunken correction built on those segments improved prior-season walk-forward MAE.
-  - On the 2026-27 settled games, the total correction's segment part cost 0.18 points of MAE against shift-only
-    (Holm p 0.046, **WORSE**). Against served it is **NO-DIFFERENCE** (-0.06).
+  - On the 2026-27 settled games, the total candidate is **NO-DIFFERENCE** against served (MAE -0.06
+    [-0.20, +0.08]).
+  - Against shift-only it is **WORSE** (-0.18, Holm p 0.046, borderline).
+  - That pinned contrast does **not** isolate the segments on this cohort. The candidate's mean correction here is
+    +0.01 against -1.02 for shift-only, a gap fixed before any outcome was read. Arithmetically, -0.18 is the +0.125
+    shift gain the candidate forgoes plus its -0.06 against served. "WORSE" is mostly a mean-level effect, not
+    evidence that the line-bucket pattern itself hurts.
   - The spread correction moved MAE by +0.01, inside noise, on 6 dates (**INSUFFICIENT-N**).
 - **What helps totals is the plain shift, not segments.** The pinned shift-only arm (-1.02 points, the mean over all
   prior seasons) improved total MAE by 0.125 [0.039, 0.204] and over-Brier by 0.0021 vs served (descriptive, not a
@@ -66,13 +71,19 @@ In the change columns, > 0 means more accurate than served. CIs are date-cluster
 
 The spread candidate has no shift, so its counterpart is raw served and its two tests are identical by construction.
 
-**Why the total candidate fails.**
+**Why the total candidate fails** (outcome-free arithmetic on the pinned fit):
 
-- Its mean correction on these games is +0.01 points, with an SD of 1.5. The line-bucket terms lift the high-total
-  games (most 2026-27 lines are 150+), and that cancels the -0.65 intercept, so it leaves the -2.0 bias in place.
-- Its spread of per-game corrections then adds error rather than removing it.
-- A per-bucket breakdown of the 2026-27 residuals was **not** run after the read. It would be a second, unlogged
-  look at the same outcomes, so it is left to a future pinned read.
+- **Its mean correction on these games is +0.01 points (SD 1.5).** On prior seasons it averaged -1.02, and in prior
+  Novembers -0.62.
+- **The absolute line buckets act as a shift.** 49% of 2026-27 total lines are 150 or higher (245/497), against
+  30% in prior Novembers (1,463/4,811), so the buckets act as roughly a +0.66 shift here.
+- **The intercept is less negative.** The December and 8-15-game terms are absent in this window, which accounts for
+  most of the remaining ~+0.37.
+- **The net effect cancels the mean fix.** The -2.0 bias stays in place. Whether the per-game variation helps or
+  hurts cannot be separated from that on this cohort: against served, -0.06 is inside noise.
+- **No post-read look was taken.** After the read, a per-bucket breakdown of the 2026-27 residuals was attempted.
+  The permission system denied it before it ran, because it would have been a second, unlogged look at the same
+  outcomes. No second look happened, and it is left to a future pinned read.
 - Outcome-free evidence points the same way: live served v6 sits closer to the Polymarket line (mean |served - line|
   2.55 points) than the reconstructed prior-season early-season v6 did (4.74). The compression the segments correct
   is therefore smaller live.
@@ -90,7 +101,7 @@ The spread candidate has no shift, so its counterpart is raw served and its two 
 
 ### PnL (descriptive only)
 
-| Market | Rule | Bets | W-L | Units net / gross | ROI net [95% CI] | ROI MDE | Mean ask |
+| Market | Rule | Graded bets | W-L | Units net / gross | ROI net [95% CI] | ROI MDE | Mean ask |
 |---|---|---|---|---|---|---|---|
 | Spread (229 keys, 5 dates) | Served as served | 228 | 115-113 | -14.23 / -7.05 | -6.2% [-16.1, +3.1] | 17 | 52.2c |
 | | **CONTROL**: served probability - ask - fee >= 0 | 151 | 84-67 | +6.26 / +11.58 | +4.1% [-7.8, +22.2] | 21 | 51.6c |
@@ -98,7 +109,7 @@ The spread candidate has no shift, so its counterpart is raw served and its two 
 | | Shift-only rule | 152 | 83-69 | +3.40 / +8.66 | +2.2% [-13.1, +21.1] | 21 | 51.6c |
 | Total (205 keys, 12 dates) | Served as served | 203 | 104-99 | -6.87 / -0.18 | -3.4% [-17.3, +15.3] | 19 | 51.4c |
 | | **CONTROL** | 155 | 76-79 | -10.19 / -5.19 | -6.6% [-22.7, +16.5] | 21 | 50.8c |
-| | **CANDIDATE** | 127 | 61-66 | -10.93 / -6.93 | -8.6% [-24.7, +16.6] | 24 | 50.9c |
+| | **CANDIDATE** (128 bets, 11 dates) | 127 | 61-66 | -10.93 / -6.93 | -8.6% [-24.7, +16.6] | 24 | 50.9c |
 | | Shift-only rule | 160 | 83-77 | -2.22 / +3.21 | -1.4% [-18.2, +24.9] | 21 | 50.9c |
 
 Paired against the control, per key (no bet counts as 0):
@@ -247,7 +258,7 @@ The total gain shrinks fold by fold, to +0.034 on the 2025-26 fold, and the shif
 - The moneyline adjustment is therefore **not justified as a segment correction**, and no 2026-27 moneyline arm was
   pinned. 2026-27 moneyline rows carry no spread line and no PIT features, and have 6 dates.
 
-## Log of ideas tried (K = 245)
+## Log of ideas tried (K = 246)
 
 | # | Idea | Result |
 |---|---|---|
@@ -274,6 +285,8 @@ explicit per-conference model (2026-27 rows would need a conference map).
      adds nothing to wire beside it.
 3. **Spread and moneyline:** INSUFFICIENT-N. The spread segment part is +0.01 on 6 dates, so nothing is learned yet.
 4. **If this angle is revisited:**
+   - use season-relative line buckets (each line's position within its own season's line distribution) and a
+     mean-matched contrast, so segments are tested separately from the shift;
    - pin the early-season x line-bucket spec on prior seasons;
    - test it with the 2026-27 per-bucket residuals as its primary readout, in a fresh window from 2026-11-27 on, read
      once;
@@ -290,8 +303,11 @@ explicit per-conference model (2026-27 rows would need a conference map).
 | Prior cache | `data/research/ncaab_market/inv_segments_261127/prior_joined.parquet` (untracked, <= 2025-26 only) |
 
 - **Tests.** They cover frame parity, fail-closed inputs, ridge, the stability rule, the pin, the one-read guard and
-  the opt-in guard. The opt-in test was mutation-checked: removing `require_opt_in` from `cmd_read` makes it fail,
-  and restoring it passes.
+  the opt-in guard. Two mutation checks were run:
+  - removing `require_opt_in` from `cmd_read` makes the opt-in test fail;
+  - removing the refusal in `append_read_line` makes the one-read test fail.
+
+  Both pass after the restore, and `segments.py` matches HEAD (sha `852a5101...`, as recorded in the read log).
 - **Pin.** Addendum `addendum_inv_segments_261127.json`, sha `61cd7ad7...`. It pins the artifacts and the shas of
   `served_event_rows.jsonl`, `acc_features_served.parquet`, `forward_rows.jsonl` and `challenger_key_features.parquet`,
   plus the coverage report. Committed in df98ec80 before the read.
