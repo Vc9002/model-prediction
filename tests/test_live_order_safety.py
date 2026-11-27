@@ -1212,6 +1212,10 @@ def buyer_env(monkeypatch):
         ),
     )
     monkeypatch.setattr(auto_executor, "_load_pick_input_flags", lambda *_a, **_k: {})
+    # No tmp ledger carries the forecast's engine tag; these rows stand for v7-priced rows.
+    monkeypatch.setattr(
+        auto_executor, "_load_pick_margin_engines", lambda ids, *_a, **_k: {pid: ["v7"] for pid in ids}
+    )
     monkeypatch.setattr(auto_buyer_ledger, "log_auto_buyer_event", lambda *a, **k: None)
 
     class _NoExchange:

@@ -271,6 +271,10 @@ class NCAABSpreadModelV6:
         self.margin_engine = margin_engine
         self.model_artifact_hash = ""  # set by the production factories; stamped on ledger rows
         self.v7_serving: Any = None  # injectable for tests; None builds the process-wide default lazily
+        # Visibility only (quick-261126-uwm T3): the v7 -> v6 fallback was a WARNING nobody saw, so the
+        # forecast reads the last slate's per-engine counts from here.
+        self._last_v7_fallback: str | None = None
+        self.last_margin_engine_summary: dict[str, Any] | None = None
         # Runtime switches set only by ncaab_moneyline_v7m_model (like margin_engine, not artifact
         # parameters): serve the moneyline from P(margin >= 1) alone, under its own id and hash. The
         # spread outputs, version and model_artifact_hash are untouched by them.
@@ -427,13 +431,16 @@ class NCAABSpreadModelV6:
         """v7 overrides for D1-vs-D1 games, or {} (v6 serves everything) when off or v7 cannot run.
 
         Never raises and never guesses: a missing archive or any v7 failure logs a warning and the slate
-        is served by v6 exactly as if the switch were off.
+        is served by v6 exactly as if the switch were off. The reason and the per-game engine counts are
+        exposed as ``last_margin_engine_summary``.
         """
+        self._last_v7_fallback = None
         engine = str(self.margin_engine or "v6").lower()
         if engine == "v6":
             return {}
         if engine != "v7":
             _logger.warning("NCAAB margin_engine %r is not recognised; serving v6", self.margin_engine)
+            self._last_v7_fallback = f"unrecognised_engine:{self.margin_engine}"
             return {}
         try:
             serving = self.v7_serving
@@ -442,8 +449,9 @@ class NCAABSpreadModelV6:
 
                 serving = default_serving()
             return dict(serving.margins(history, upcoming))
-        except Exception:
+        except Exception as error:
             _logger.warning("NCAAB v7 margin engine failed; serving v6 for this slate", exc_info=True)
+            self._last_v7_fallback = f"v7_error:{type(error).__name__}: {error}"
             return {}
 
     def predict_spreads(
@@ -703,6 +711,23 @@ class NCAABSpreadModelV6:
                     )
                 )
 
+        # Same per-game test as the margin_engine tag above. D1 is the v6 map (team_priors), the one the
+        # forecast's non-D1 decline uses, so a D1-vs-D1 game v6 served is one v7 should have priced.
+        served_by_v7 = {g.event_id for g in upcoming if v7_margins.get(g.event_id) is not None}
+        self.last_margin_engine_summary = {
+            "configured_engine": str(self.margin_engine or "v6").lower(),
+            "games": len(upcoming),
+            "v7_served": len(served_by_v7),
+            "v6_served": sum(1 for g in upcoming if g.event_id not in served_by_v7),
+            "v6_served_d1_vs_d1": sum(
+                1
+                for g in upcoming
+                if g.event_id not in served_by_v7
+                and g.home_team in self.team_priors
+                and g.away_team in self.team_priors
+            ),
+            "slate_fallback": self._last_v7_fallback,
+        }
         return predictions
 
     # Alias predict_games to predict_spreads for polymarket slate runner

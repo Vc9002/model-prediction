@@ -12,6 +12,7 @@ and ``AUTO_BUYER_CYCLE_HISTORY_PATH`` point at tmp; ``load_auto_buyer_state`` re
 ``_read_cohort_candidate_picks`` and the dashboard pick readers return fixed rows;
 ``model_prediction.dashboard.orders._decorate_pick`` returns a fresh open quote keyed by the row;
 ``_capture_missing_active_snapshot_slates`` returns []; ``_load_pick_input_flags`` returns {};
+``_load_pick_margin_engines`` tags every requested pick v7;
 ``PolymarketExecutor`` is a fake that counts constructions and ``execute`` calls; the ledger's
 ``reconcile_pending_auto_buyer_fallbacks`` and ``settle_auto_buyer_ledger`` are recorders. No test
 here can reach the exchange: ``PolymarketUSClient`` raises.
@@ -35,6 +36,7 @@ from model_prediction.portfolio.auto_executor import (
     _parse_cohorts,
     _row_in_cohort,
 )
+from model_prediction.portfolio.cohort_engine_guard import load_pick_margin_engines, margin_engine_refusal
 
 ML_V7M = "ncaab-moneyline-v7m"
 SPREAD_V7 = "ncaab-spread-v7"
@@ -135,6 +137,11 @@ def _isolate(monkeypatch):
     )
     monkeypatch.setattr(auto_executor, "PolymarketExecutor", FakeExecutor)
     monkeypatch.setattr(auto_executor, "_load_pick_input_flags", lambda *_a, **_k: {})
+    # The tmp setup has no ledger to read engine tags from; every row here is a v7-priced row unless a
+    # test says otherwise (the engine-gate tests below override this).
+    monkeypatch.setattr(
+        auto_executor, "_load_pick_margin_engines", lambda ids, *_a, **_k: {pid: ["v7"] for pid in ids}
+    )
     monkeypatch.setattr("model_prediction.data_sources.polymarket_us.PolymarketUSClient", _NoExchange)
 
 
@@ -2182,3 +2189,143 @@ def test_one_plain_row_and_one_twin_row_are_each_bought_once_and_both_counted(mo
     assert summary["cohort_passes"]["paper"]["total_evaluated"] == len(rows)
     auto_executor.run_auto_buyer_cycle()
     assert len(_paper_ledger_rows(tmp_path)) == 2
+
+
+# ---------------------------------------------------------------- margin engine gate (quick-261126-uwm T3)
+
+
+@pytest.mark.parametrize(
+    ("engines", "reason"),
+    [
+        ({"p1": ["v7"]}, None),
+        ({"p1": ["v7", "v7"]}, None),
+        ({"p1": ["v6"]}, "margin_engine_v6"),
+        ({"p1": ["v7", "v6"]}, "margin_engine_v6"),  # any disagreeing copy refuses
+        ({"p1": ["v7", ""]}, "margin_engine_missing"),  # an untagged copy refuses too
+        ({}, "margin_engine_missing"),
+        (None, "margin_engine_unreadable"),
+    ],
+)
+def test_margin_engine_refusal_for_v7_ids(engines, reason):
+    assert margin_engine_refusal(SPREAD_V7, "p1", engines) == reason
+    assert margin_engine_refusal(ML_V7M, "p1", engines) == reason
+
+
+@pytest.mark.parametrize("engines", [{"p1": ["v6"]}, {"p1": [""]}, {}, None])
+def test_margin_engine_refusal_never_touches_other_models(engines):
+    for model_id in (TOTAL_V6, "nba-anchor-v10", NBA_SPREAD, "ncaab-spread-v6"):
+        assert margin_engine_refusal(model_id, "p1", engines) is None
+
+
+def test_load_pick_margin_engines_reads_every_copy_read_only(tmp_path):
+    import json
+    import sqlite3
+
+    db = tmp_path / "ledgers.db"
+    conn = sqlite3.connect(db)
+    conn.execute("CREATE TABLE ledger_records (pick_id TEXT, feature_payload_json TEXT)")
+    conn.executemany(
+        "INSERT INTO ledger_records VALUES (?, ?)",
+        [
+            ("tagged", json.dumps({"features": {"margin_engine": " V7 "}})),
+            ("dual", json.dumps({"features": {"margin_engine": "v7"}})),
+            ("dual", json.dumps({"features": {"margin_engine": "v6"}})),
+            ("untagged", json.dumps({"features": {"edge": 0.07}})),
+            ("bad-json", "{not json"),
+            ("no-features", json.dumps({"features": "x"})),
+        ],
+    )
+    conn.commit()
+    conn.close()
+    got = load_pick_margin_engines(["tagged", "dual", "untagged", "bad-json", "no-features", "absent"], db)
+    assert got == {
+        "tagged": ["v7"],
+        "dual": ["v7", "v6"],
+        "untagged": [""],
+        "bad-json": [""],
+        "no-features": [""],
+    }
+    assert margin_engine_refusal(SPREAD_V7, "absent", got) == "margin_engine_missing"
+    assert load_pick_margin_engines(["tagged"], tmp_path / "missing.db") is None
+
+
+def _engine_rows() -> list[dict[str, Any]]:
+    return [_row(SPREAD_V7, pick_id="p-v7", event="g1"), _row(SPREAD_V7, pick_id="p-v6", event="g2")]
+
+
+def _stub_engines(monkeypatch, engines: dict[str, list[str]] | None) -> list[list[str]]:
+    calls: list[list[str]] = []
+
+    def fake(ids, *_a, **_k):
+        calls.append(list(ids))
+        return engines
+
+    monkeypatch.setattr(auto_executor, "_load_pick_margin_engines", fake)
+    return calls
+
+
+def test_live_v7_cohort_refuses_a_v6_priced_or_untagged_row(tmp_path, decorate, monkeypatch):
+    _stub_engines(monkeypatch, {"p-v7": ["v7"], "p-v6": ["v6"]})
+    rows = [*_engine_rows(), _row(SPREAD_V7, pick_id="p-none", event="g3")]
+    result = _live_buyer(tmp_path).evaluate_and_execute(rows)
+    assert [ticket.pick_id for ticket, _ in FakeExecutor.executed] == ["p-v7"]
+    assert result.cohort_matched == 3
+    assert result.rejected_margin_engine == 2
+    skips = {r["pick_id"]: r for r in result.cohort_skips}
+    assert set(skips) == {"p-v6", "p-none"}
+    assert {r["reason"] for r in skips.values()} == {"rejected_margin_engine"}
+    assert (skips["p-v6"]["detail"], skips["p-none"]["detail"]) == (
+        "margin_engine_v6",
+        "margin_engine_missing",
+    )
+
+
+def test_paper_v7_cohort_refuses_a_v6_row_and_buys_the_v7_row(tmp_path, decorate, monkeypatch):
+    _stub_engines(monkeypatch, {"p-v7": ["v7"], "p-v6": ["v6"]})
+    buyer = AutoPolymarketBuyer(
+        config=AutoExecutionConfig(
+            mode="paper",
+            cohorts=(BuyCohort(SPREAD_V7, "ncaab", "spread", 0.05, 0.12, "paper"),),
+            whitelisted_models=(),
+            disabled_sport_markets=(("ncaab", "spread"),),
+            capture_missing_slates=False,
+            require_model_timestamp=True,
+        ),
+        audit=AuditLog(tmp_path / "audit.jsonl"),
+        data_root=tmp_path,
+    )
+    result = buyer.evaluate_and_execute(_engine_rows())
+    assert [o["pick_id"] for o in result.dry_run_orders] == ["p-v7"]
+    assert result.rejected_margin_engine == 1
+    assert [(r["pick_id"], r["reason"]) for r in result.cohort_skips] == [("p-v6", "rejected_margin_engine")]
+    assert FakeExecutor.executed == []
+
+
+def test_unreadable_engine_tags_refuse_every_v7_cohort_row(tmp_path, decorate, monkeypatch):
+    _stub_engines(monkeypatch, None)
+    result = _live_buyer(tmp_path).evaluate_and_execute(_engine_rows())
+    assert FakeExecutor.executed == []
+    assert result.rejected_margin_engine == 2
+
+
+def test_passes_without_an_engine_tagged_cohort_never_read_engine_tags(tmp_path, decorate, monkeypatch):
+    calls = _stub_engines(monkeypatch, None)
+    row = _row(
+        NBA_SPREAD, pick_id="nba13", event="n1", league="nba", edge="0.13", model_probability=0.64, ask=0.51
+    )
+    buyer = AutoPolymarketBuyer(
+        config=AutoExecutionConfig(
+            mode="paper",
+            cohorts=(NBA_V9_PAPER,),
+            whitelisted_models=(),
+            disabled_sport_markets=(("nba", "spread"),),
+            capture_missing_slates=False,
+            require_model_timestamp=True,
+        ),
+        audit=AuditLog(tmp_path / "audit.jsonl"),
+        data_root=tmp_path,
+    )
+    result = buyer.evaluate_and_execute([row])
+    assert calls == []
+    assert [o["pick_id"] for o in result.dry_run_orders] == ["nba13"]
+    assert result.rejected_margin_engine == 0

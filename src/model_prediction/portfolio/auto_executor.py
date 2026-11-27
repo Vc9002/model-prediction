@@ -59,6 +59,13 @@ from model_prediction.portfolio.auto_buyer_tracking import (
     execute_with_fill_log,
     tracking_log_path,
 )
+from model_prediction.portfolio.cohort_engine_guard import (
+    ENGINE_TAGGED_COHORT_MODELS,
+    margin_engine_refusal,
+)
+from model_prediction.portfolio.cohort_engine_guard import (
+    load_pick_margin_engines as _load_pick_margin_engines,
+)
 from model_prediction.runtime_paths import RuntimePaths, load_dotenv_into_environ
 
 _paths = RuntimePaths.resolve()
@@ -594,6 +601,8 @@ class AutoExecutionResult:
     rejected_daily_loss_breaker: int = 0
     rejected_quarantined_model: int = 0
     rejected_live_calibration: int = 0
+    # A v7-id cohort row whose ledger copies are not all tagged features.margin_engine == "v7".
+    rejected_margin_engine: int = 0
     # Live only: the row's tip time and the exchange snapshot's event start disagree by more than
     # TIP_TIME_TOLERANCE_SECONDS, the earlier of the two has passed, or the snapshot has no start.
     rejected_tip_time_mismatch: int = 0
@@ -3677,6 +3686,12 @@ class AutoPolymarketBuyer:
         overnight_age = _OvernightAgeExtension(picks)
         open_pick_ids = [str(row.get("pick_id") or "") for row in picks if row.get("status") == "open"]
         input_flags = _load_pick_input_flags(open_pick_ids)
+        # Only passes holding an engine-tagged cohort read the engine tags, so others stay off SQLite.
+        margin_engines = (
+            _load_pick_margin_engines(open_pick_ids, _paths.ledgers_db)
+            if any(c.model_id in ENGINE_TAGGED_COHORT_MODELS for c in self.config.cohorts)
+            else {}
+        )
         # Any live pass may hold a live cohort.
         live_calibration_fields = (
             _load_pick_calibration_fields(open_pick_ids) if self.config.mode == "live" else {}
@@ -3703,6 +3718,14 @@ class AutoPolymarketBuyer:
                 continue
             if cohort is not None:
                 result.cohort_matched += 1
+                # Here, not in _row_in_cohort: a row dropped from membership would reach the legacy
+                # gates unnamed, while a counted refusal names rejected_margin_engine in cohort_skips.
+                engine_refusal = margin_engine_refusal(cohort.model_id, pick_id, margin_engines)
+                if engine_refusal is not None:
+                    result.rejected_margin_engine += 1
+                    skip_log.note(detail=engine_refusal)
+                    logger.warning("auto-buyer cohort refused %s: %s", pick_id, engine_refusal)
+                    continue
 
             # Tags name destinations (operator directive 2026-11-11), so a row's legacy
             # record_type no longer blocks it; the whitelist/blacklist/quarantine/caps

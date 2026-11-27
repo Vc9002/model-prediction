@@ -266,3 +266,111 @@ def test_v7_config_hash_tracks_the_archive(tmp_path: Path) -> None:
     truncated = tmp_path / "truncated.gz"
     truncated.write_bytes(gzip.compress(b'{"meta": 1}\n')[:12])
     assert serving.v7_config_hash(truncated) == serving.v7_config_hash(tmp_path / "missing.gz")
+
+
+# ---------------------------------------------------------------- v7 -> v6 fallback visibility (quick-261126-uwm T3)
+
+
+class _RaisingServing:
+    def margins(self, history: Any, upcoming: Any) -> dict[str, V7Margin]:
+        raise RuntimeError("archive gone")
+
+
+class _FullServing:
+    def margins(self, history: Any, upcoming: Any) -> dict[str, V7Margin]:
+        return {
+            u.event_id: V7Margin(mean=1.0, scale=10.0, ridge=1.0, v6_asof_mean=1.0, sample=5)
+            for u in upcoming
+        }
+
+
+def _v7_model_with_d1(serving_fake: Any) -> NCAABSpreadModelV6:
+    m = ncaab_spread_v6_model()
+    m.margin_engine = "v7"
+    m.v7_serving = serving_fake
+    # u1 (Alpha at Beta) is D1-vs-D1 in the v6 map; u2 (Gamma at Delta) is not.
+    m.team_priors = {**m.team_priors, "Alpha": 1500.0, "Beta": 1500.0}
+    return m
+
+
+def test_v7_error_serves_v6_and_counts_the_fallback() -> None:
+    m = _v7_model_with_d1(_RaisingServing())
+    preds = m.predict_games(_history(), _upcoming())
+    assert {p.feature_basis["margin_engine"] for p in preds} == {"v6"}
+    summary = m.last_margin_engine_summary
+    assert summary is not None
+    expected_d1 = sum(1 for u in _upcoming() if u.home_team in m.team_priors and u.away_team in m.team_priors)
+    assert expected_d1 == 1
+    assert summary["configured_engine"] == "v7"
+    assert (summary["games"], summary["v7_served"], summary["v6_served"]) == (2, 0, 2)
+    assert summary["v6_served_d1_vs_d1"] == expected_d1
+    assert summary["slate_fallback"].startswith("v7_error:RuntimeError: archive gone")
+
+
+def test_v7_serving_every_game_reports_no_fallback() -> None:
+    m = _v7_model_with_d1(_FullServing())
+    preds = m.predict_games(_history(), _upcoming())
+    assert {p.feature_basis["margin_engine"] for p in preds} == {"v7"}
+    summary = m.last_margin_engine_summary
+    assert summary is not None
+    assert (summary["v7_served"], summary["v6_served"], summary["v6_served_d1_vs_d1"]) == (2, 0, 0)
+    assert summary["slate_fallback"] is None
+
+
+def test_partial_v7_counts_only_the_d1_game_v6_served() -> None:
+    m = _v7_model_with_d1(_FakeServing())  # v7 returns u1 only
+    m.team_priors = {**m.team_priors, "Gamma": 1500.0, "Delta": 1500.0}
+    m.predict_games(_history(), _upcoming())
+    summary = m.last_margin_engine_summary
+    assert summary is not None
+    assert (summary["v7_served"], summary["v6_served_d1_vs_d1"], summary["slate_fallback"]) == (1, 1, None)
+
+
+def test_unknown_engine_and_v6_engine_summaries() -> None:
+    m = ncaab_spread_v6_model()
+    m.margin_engine = "v8"
+    m.predict_games(_history(), _upcoming())
+    assert m.last_margin_engine_summary is not None
+    assert m.last_margin_engine_summary["slate_fallback"] == "unrecognised_engine:v8"
+    v6 = ncaab_spread_v6_model()
+    v6.predict_games(_history(), _upcoming())
+    assert v6.last_margin_engine_summary is not None
+    assert v6.last_margin_engine_summary["configured_engine"] == "v6"
+    assert v6.last_margin_engine_summary["slate_fallback"] is None
+
+
+def _rollover_serving(season_now: int) -> Any:
+    from types import SimpleNamespace
+
+    # Built without __init__ so no real archive is loaded; margins() only needs these attributes.
+    srv: Any = object.__new__(serving.NCAABV7Serving)
+    srv.archive = SimpleNamespace(games=[])
+    components_called: list[bool] = []
+    srv._model = SimpleNamespace(
+        asof_map=True,
+        tier_by_season={2026: {}, 2027: {}},
+        current_season=lambda history, start: season_now,
+        components=lambda history, upcoming: components_called.append(True) or [],
+    )
+    srv._components_called = components_called
+    return srv
+
+
+def test_season_past_the_conference_maps_raises_instead_of_serving_nothing() -> None:
+    srv = _rollover_serving(2028)
+    with pytest.raises(ValueError, match="season 2028.*2026-2027"):
+        srv.margins(_history(), _upcoming())
+    assert srv._components_called == []
+    ok = _rollover_serving(2027)
+    assert ok.margins(_history(), _upcoming()) == {}
+    assert ok._components_called == [True]
+
+
+def test_season_rollover_is_a_counted_slate_fallback() -> None:
+    m = _v7_model_with_d1(_rollover_serving(2028))
+    preds = m.predict_games(_history(), _upcoming())
+    assert {p.feature_basis["margin_engine"] for p in preds} == {"v6"}
+    summary = m.last_margin_engine_summary
+    assert summary is not None
+    assert summary["slate_fallback"].startswith("v7_error:ValueError: NCAAB v7 has no conference map")
+    assert summary["v6_served_d1_vs_d1"] == 1

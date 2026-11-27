@@ -605,6 +605,20 @@ def _reselect_total_main_lines(
     return out
 
 
+def _v7_configured(summary: Any) -> bool:
+    return isinstance(summary, dict) and summary.get("configured_engine") == "v7"
+
+
+def _v7_fallback_count(summary: Any) -> int:
+    """D1-vs-D1 games v6 served while the v7 engine was configured (``last_margin_engine_summary``)."""
+    if not _v7_configured(summary):
+        return 0
+    try:
+        return max(0, int(summary.get("v6_served_d1_vs_d1") or 0))
+    except (TypeError, ValueError):
+        return 0
+
+
 def forecast_ncaab_sport(
     *,
     data_root,
@@ -838,6 +852,20 @@ def forecast_ncaab_sport(
     predictions = spread_model.predict_games(history, upcoming_batch) + total_model.predict_games(
         history, upcoming_batch
     )
+    # Visibility, not a failure: a v7 -> v6 fallback keeps serving exactly as before, but it is counted
+    # on the result (printed into data/logs/daily_<date>.log) and logged at ERROR instead of a lone
+    # WARNING (audit 261126-uwm WP7 MED-1). It stays out of result["errors"], which flips the status.
+    engine_summary = getattr(spread_model, "last_margin_engine_summary", None)
+    result["margin_engine"] = engine_summary
+    fallback_count = _v7_fallback_count(engine_summary)
+    slate_fallback = (engine_summary or {}).get("slate_fallback") if _v7_configured(engine_summary) else None
+    if fallback_count or slate_fallback:
+        _logger.error(
+            "NCAAB %s: v6 served %d D1-vs-D1 game(s) under the v7 engine (slate fallback: %s)",
+            getattr(spread_model, "version", "?"),
+            fallback_count,
+            slate_fallback,
+        )
     if predictions and all(hasattr(p, "event_id") for p in predictions):
         pred_lookup = {(p.event_id, p.market_type): p for p in predictions}
     else:

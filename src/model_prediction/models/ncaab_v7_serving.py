@@ -228,6 +228,15 @@ class NCAABV7Serving:
         history = self.merged_history(live_history, et_midnight(earliest.event_start_utc))
         if not history:
             raise ValueError("no history before the target day")
+        # The archive's conference maps end at a fixed season. Past it, components() installs an empty
+        # map, no game is D1-vs-D1 and v6 silently serves the whole slate (audit 261126-uwm WP7 MED-2:
+        # a 2027-11-20 game rolls to season 2028). Raise so _v7_margins records a counted fallback.
+        # Same season input as components(): its first upcoming game.
+        season_now = self._model.current_season(history, parse_utc(upcoming[0].event_start_utc))
+        if self._model.asof_map and season_now not in self._model.tier_by_season:
+            seasons = sorted(self._model.tier_by_season)
+            span = f"{seasons[0]}-{seasons[-1]}" if seasons else "none"
+            raise ValueError(f"NCAAB v7 has no conference map for season {season_now} (map covers {span})")
         # fresh rows: the research fit saw no market line, availability gap or rest override
         clean = [
             UpcomingGame(

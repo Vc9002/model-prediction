@@ -4,6 +4,7 @@ from types import SimpleNamespace
 
 import pytest
 
+from model_prediction import college_basketball_forward as forward
 from model_prediction.college_basketball_forward import (
     _event_team_names,
     _main_sample_eligible,
@@ -802,6 +803,74 @@ def test_ncaab_v7_champion_serves_the_v7_factory(tmp_path, monkeypatch):
     assert [r["model_version"] for r in rows] == ["ncaab-spread-v7"]
     assert rows[0]["model_artifact_hash"] == "h7"
     assert json.loads(rows[0]["model_input_snapshot_json"])["artifact_hash"] == "h7"
+
+
+def _engine_summary(**overrides):
+    base = {
+        "configured_engine": "v7",
+        "games": 3,
+        "v7_served": 2,
+        "v6_served": 1,
+        "v6_served_d1_vs_d1": 0,
+        "slate_fallback": None,
+    }
+    return {**base, **overrides}
+
+
+@pytest.mark.parametrize(
+    ("summary", "count"),
+    [
+        (None, 0),
+        ("not a dict", 0),
+        (_engine_summary(), 0),
+        (_engine_summary(v6_served_d1_vs_d1=2), 2),
+        (_engine_summary(v6_served_d1_vs_d1="x"), 0),
+        # A v6-configured engine serving v6 is not a fallback.
+        (_engine_summary(configured_engine="v6", v6_served_d1_vs_d1=5), 0),
+    ],
+)
+def test_v7_fallback_count(summary, count):
+    assert forward._v7_fallback_count(summary) == count
+
+
+@pytest.mark.parametrize(
+    ("summary", "alarm"),
+    [
+        (_engine_summary(), False),
+        (_engine_summary(v6_served_d1_vs_d1=1), True),
+        (_engine_summary(v7_served=0, v6_served=3, slate_fallback="v7_error:RuntimeError: boom"), True),
+    ],
+)
+def test_v7_fallback_is_on_the_result_and_logged_at_error(tmp_path, monkeypatch, caplog, summary, alarm):
+    import logging
+
+    day = _routing_fixture(tmp_path, monkeypatch)
+    monkeypatch.setattr(
+        "model_prediction.college_basketball_forward.ProductionModelRegistry.load",
+        _registry("ncaab-spread-v7"),
+    )
+    factory, _built = _fake_spread_model("ncaab-spread-v7", "h7", "v7")
+
+    def with_summary():
+        model = factory()
+        model.last_margin_engine_summary = summary
+        return model
+
+    monkeypatch.setattr("model_prediction.college_basketball_forward.ncaab_spread_v7_model", with_summary)
+    flat = MultiSportPickLedger(tmp_path, flat=True)
+    config = {"models": {"NCAAB": {"decline_non_d1": False}}}
+    with caplog.at_level(logging.ERROR, logger="model_prediction.college_basketball_forward"):
+        report = forecast_ncaab_sport(data_root=tmp_path, args_date=day, config=config, flat_ledger=flat)
+    assert report["margin_engine"] == summary
+    # Visibility only: the fallback never becomes a forecast error, and serving is unchanged.
+    assert not report["errors"] and report["status"] == "ok"
+    assert report["flat_logged"] == 1
+    errors = [
+        r for r in caplog.records if r.levelno == logging.ERROR and "under the v7 engine" in r.getMessage()
+    ]
+    assert bool(errors) is alarm
+    if alarm:
+        assert "ncaab-spread-v7" in errors[0].getMessage()
 
 
 def test_ncaab_v6_rollback_serves_the_v6_engine(tmp_path, monkeypatch):

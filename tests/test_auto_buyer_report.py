@@ -126,7 +126,16 @@ def _ledgers_db(path: Path, picks: list[dict[str, Any]]) -> None:
                     {
                         "market_quote_observed_at_utc": pick["quote_at"],
                         "model_input_snapshot_json": json.dumps(
-                            {"features": {"research_quote_join.market_slug": pick["slug"]}}
+                            {
+                                "features": {
+                                    "research_quote_join.market_slug": pick["slug"],
+                                    **(
+                                        {"margin_engine": pick["margin_engine"]}
+                                        if "margin_engine" in pick
+                                        else {}
+                                    ),
+                                }
+                            }
                         ),
                     }
                 ),
@@ -245,6 +254,18 @@ def runtime(tmp_path: Path) -> Path:
                 "start": a_start,
                 "quote_at": "2026-11-25T20:20:00Z",
                 "slug": SLUG_A,
+                "margin_engine": "v7",  # the forecast's per-game tag; the report's cohort match needs it
+            },
+            {
+                "pick_id": "pc",
+                "line": -3.5,
+                "edge": 0.071,
+                "ask": 0.48,
+                "created": "2026-11-25T20:31:00Z",
+                "start": a_start,
+                "quote_at": "2026-11-25T20:20:00Z",
+                "slug": SLUG_A,
+                "margin_engine": "v7",
             },
             {
                 "pick_id": "pb",
@@ -754,8 +775,45 @@ def test_the_row_s_own_cohort_label_wins_over_the_current_state(tmp_path):
     buy = {"cohort": LIVE_SPREAD_LABEL, "executed_at_utc": "2026-11-25T20:30:00Z"}
     row = _pq(_mini(tmp_path / "a", buy, [], cohorts=moved))
     assert row["cohort"] == LIVE_SPREAD_LABEL
-    derived = _pq(_mini(tmp_path / "b", {**buy, "cohort": None}, [], cohorts=moved))
+    root_b = _mini(tmp_path / "b", {**buy, "cohort": None}, [], cohorts=moved)
+    # Re-deriving a v7-id cohort needs the pick's v7 engine tag (the buyer's engine gate, T3).
+    _ledgers_db(root_b / "ledgers" / "ledgers.db", [_pq_ledger_pick("v7")])
+    derived = _pq(root_b)
     assert derived["cohort"] == "ncaab-spread-v7:spread:[0.08,0.12):live"
+
+
+def _pq_ledger_pick(margin_engine: str | None) -> dict[str, Any]:
+    pick = {
+        "pick_id": "pq",
+        "line": -3.5,
+        "edge": 0.09,
+        "ask": 0.48,
+        "created": "2026-11-25T20:20:00Z",
+        "start": A_START,
+        "quote_at": "2026-11-25T20:20:00Z",
+        "slug": SLUG_A,
+    }
+    return pick if margin_engine is None else {**pick, "margin_engine": margin_engine}
+
+
+@pytest.mark.parametrize(("engine", "matched"), [("v7", True), (" V7 ", True), ("v6", False), (None, False)])
+def test_report_cohort_match_requires_the_v7_engine_for_v7_ids(engine, matched):
+    cohort = report_mod._match_cohort("live", SPREAD_V7, "spread", 0.07, COHORTS, margin_engine=engine)
+    assert (cohort is not None) is matched
+    # Models outside the engine map match on window alone, as before.
+    total = report_mod._match_cohort("live", TOTAL_V6, "total", 0.06, COHORTS, margin_engine=engine)
+    assert total is not None
+
+
+@pytest.mark.parametrize(("engine", "label"), [("v7", LIVE_SPREAD_LABEL), ("v6", None), (None, None)])
+def test_an_unlabelled_v7_row_is_credited_to_the_cohort_only_when_v7_priced_it(tmp_path, engine, label):
+    root = _mini(tmp_path, {"cohort": None, "executed_at_utc": "2026-11-25T20:30:00Z"}, [])
+    _ledgers_db(root / "ledgers" / "ledgers.db", [_pq_ledger_pick(engine)])
+    row = _pq(root)
+    if label is None:
+        assert row["cohort"] != LIVE_SPREAD_LABEL and "unlisted" in row["cohort"]
+    else:
+        assert row["cohort"] == label
 
 
 def test_cli_rejects_a_malformed_date(tmp_path):

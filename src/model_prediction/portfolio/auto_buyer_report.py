@@ -48,6 +48,7 @@ from .auto_buyer_tracking import (
     tip_fields,
     tracking_log_path,
 )
+from .cohort_engine_guard import required_margin_engine
 
 # A close taken by the buy's own cycle lands seconds after the buy and measures nothing.
 INDEPENDENT_CLOSE_SECONDS = 300.0
@@ -177,9 +178,20 @@ def _cohort_label(entry: dict[str, Any]) -> str:
 
 
 def _match_cohort(
-    book: str, model_id: str, market: str, saved_edge: float | None, cohorts: list[dict[str, Any]]
+    book: str,
+    model_id: str,
+    market: str,
+    saved_edge: float | None,
+    cohorts: list[dict[str, Any]],
+    *,
+    margin_engine: str | None = None,
 ) -> dict[str, Any] | None:
     """The state cohort of this book/model/market whose window holds the saved edge, else the only one."""
+    # Parity with the buyer's engine gate (cohort_engine_guard): a v7-id row priced by v6, or with no
+    # engine tag, is never a cohort row, so the report cannot credit it to the cohort.
+    required = required_margin_engine(model_id)
+    if required is not None and str(margin_engine or "").strip().lower() != required:
+        return None
     same = [
         c
         for c in cohorts
@@ -236,6 +248,7 @@ def _pick_context(ledgers_db: Path, pick_ids: Iterable[str]) -> dict[str, dict[s
                     "created_at_utc": created,
                     "quote_observed_at_utc": payload.get("market_quote_observed_at_utc"),
                     "slug": payload.get("market_slug") or features.get("research_quote_join.market_slug"),
+                    "margin_engine": features.get("margin_engine"),
                 }
     finally:
         conn.close()
@@ -340,7 +353,13 @@ def _base_rows(
             model_id = str(raw.get("model_id") or "")
             market = str(raw.get("market_type") or "").lower()
             saved_edge = pick.get("saved_edge")
-            entry = None if raw.get("manual") else _match_cohort(book, model_id, market, saved_edge, cohorts)
+            entry = (
+                None
+                if raw.get("manual")
+                else _match_cohort(
+                    book, model_id, market, saved_edge, cohorts, margin_engine=pick.get("margin_engine")
+                )
+            )
             # The cohort the order was placed under, written on the row, beats re-deriving it from
             # a state file the operator may have edited since.
             stored = raw.get("cohort")

@@ -87,6 +87,10 @@ def _isolate(monkeypatch):
     monkeypatch.setattr(auto_executor, "calibrate_for_serving", _identity)
     monkeypatch.setattr(auto_executor, "PolymarketExecutor", _BuyExecutor)
     monkeypatch.setattr(auto_executor, "_load_pick_input_flags", lambda *_a, **_k: {})
+    # No tmp ledger carries the forecast's engine tag; these rows stand for v7-priced rows.
+    monkeypatch.setattr(
+        auto_executor, "_load_pick_margin_engines", lambda ids, *_a, **_k: {pid: ["v7"] for pid in ids}
+    )
     # Never the real runs.db: an unreadable history keeps every live row at the 180-minute limit.
     monkeypatch.setattr(auto_executor, "_read_daily_run_history", lambda *_a, **_k: None, raising=False)
     monkeypatch.setattr(auto_executor.time, "sleep", lambda *_a: None)
