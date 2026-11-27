@@ -59,6 +59,7 @@ DISCOVERY_PATH = OUT / "discovery.json"
 FITS_PATH = OUT / "frozen_fits.json"
 COVERAGE_PATH = OUT / "coverage_mde.json"
 PLUMBING_PATH = OUT / "plumbing.json"
+NULL_PATH = OUT / "plumbing_null_dryrun.json"  # outcome-free: synthetic actuals
 RESULT_PATH = OUT / "read_result.json"
 READ_LOG = OUT / "read_log.jsonl"
 ADD_PATH = HERE / "addendum_inv_ensemble_261127.json"
@@ -99,6 +100,8 @@ TOTAL_BUCKETS = (135.0, 145.0, 155.0)  # close total edges
 Q_GRID = np.linspace(0.0, 1.0, 1001)
 BOOT = fw.BOOT
 N_MIN_DATES = 10
+PLUMB_SEEDS = 400
+STOP_MARGIN = 0.05  # stop line = max(10%, null baseline + 5 points); a real leak drives the share toward 100%
 LAST_GAME_DAY = fw.LAST_GAME_DAY  # 2026-11-26: game days from 11-27 are W3 of addendum-4, not read here
 FAMILY = (
     "F1_total_mae_candS_vs_served",
@@ -560,7 +563,12 @@ def predict_mu(objs: dict, fits: dict, market: str, which: str, d: pd.DataFrame,
     sid = fits["markets"][market][which]["spec_id"] if which in ("L", "S") else which
     mf = objs[market][sid]
     line = d[line_col(market)].to_numpy(float) if anchor is None else np.asarray(anchor, float)
-    return line + mf.predict_resid(design(d, mf.spec, tmpl, anchor))
+    mu = line + mf.predict_resid(design(d, mf.spec, tmpl, anchor))
+    if mf.spec.groups and "rated" in d:
+        # fail closed: a feature spec on a row with no PIT feature row is a NO_CALL, never a mean-imputed guess
+        rated = d["rated"].astype("boolean").fillna(False).astype(bool).to_numpy()
+        mu = np.where(rated, mu, np.nan)
+    return mu
 
 
 def dist_of(fits: dict, market: str, fam: str) -> Dist:
@@ -630,6 +638,10 @@ def espn_frame(closes: dict) -> pd.DataFrame:
     e = e[e["rated"]].reset_index(drop=True)
     e["espn_reversed"] = False
     e = orient_close(e, closes)
+    for a, b in (("close_margin", "line_spread_home"), ("close_total", "line_total")):
+        both = e[a].notna() & e[b].notna()
+        if not np.allclose(e.loc[both, a], e.loc[both, b]):
+            raise AssertionError(f"ESPN cohort {b} differs from the close read here")
     return e
 
 
@@ -744,6 +756,33 @@ def build_addendum() -> dict[str, Any]:
             "label": "descriptive only",
         },
         "price_format": "percent or cents only",
+        "plumbing_amended": plumbing_amendment(),
+    }
+
+
+def plumbing_amendment() -> dict[str, Any]:
+    null = json.loads(NULL_PATH.read_text(encoding="utf-8"))
+    base = float(null["pass_share_null_baseline"])
+    return {
+        "supersedes": "first pin sha 07f6b6d681290c9da6e05b190484162bc6427581b5dbc2b51938b80bcd8ca73f (commit "
+        "738d5deb); NO 2026-27 outcome was read under it (no read_log line); amended before the read",
+        "why": "the first pinned check (level-neutral plain shuffle, 5 seeds, 4 testable members = 20 tests) was "
+        "never run: 3 false passes in 20 trip 10%, and a plain shuffle favours the arm with less within-date spread "
+        "(served total v6 7.8 vs close 10.2 points). Outcome-free dry run on synthetic actuals: a midpoint null "
+        "without date-centring passed 17-22% per member (the residual keeps the arms' level gap); with centring "
+        "7.75-10%, the few-cluster (12-16 dates) bootstrap undercoverage",
+        "check": "symmetric null: actual* = midpoint of the two arms' means + (actual - midpoint) centred on its "
+        "game-date mean and permuted within game date; 400 seeds; pass = plain two-sided 95% date-clustered CI "
+        "excluding 0",
+        "stop_members": "F1 (stands for F1 and F2, same games) and F6; F5 (Brier, different pmf scales) reported only",
+        "null_baseline_share": base,
+        "stop_line": max(0.10, base + STOP_MARGIN),
+        "stop_line_rule": "max(10%, the dry-run null pass share + 5 points): the few-cluster bootstrap undercovers",
+        "null_dryrun_sha256": fw.sha_file(NULL_PATH),
+        "construction_check": "every family arm (means, probabilities) is fingerprinted before the outcome join and "
+        "must match after it; STOP otherwise",
+        "fail_closed": "a feature spec (RS_a1) on a row without a PIT feature row is NaN (NO_CALL), not imputed",
+        "seeds": PLUMB_SEEDS,
     }
 
 
@@ -785,8 +824,16 @@ def guard(git: Callable[[list[str]], bool] | None = _git) -> str:
                        ("decision_quotes", QUOTES_PATH), ("espn_lines_2027_ext", fw.EXT_LINES)):  # fmt: skip
         if fw.sha_file(path) != add["cohorts"]["inputs_sha256"][name]:
             fw.refuse(f"{name} differs from the addendum")
+    if fw.sha_file(NULL_PATH) != add["plumbing_amended"]["null_dryrun_sha256"]:
+        fw.refuse("plumbing_null_dryrun.json differs from the addendum")
     if git is not None:
-        rels = (ADD_REL, ADD_STAMP_REL, "outputs/ncaab/inv_ensemble_261127/coverage_mde.json")
+        rels = (
+            ADD_REL,
+            ADD_STAMP_REL,
+            "outputs/ncaab/inv_ensemble_261127/coverage_mde.json",
+            "outputs/ncaab/inv_ensemble_261127/plumbing_null_dryrun.json",
+            "scripts/ncaab_research/inv_ensemble_261127/ensemble.py",
+        )
         for rel in rels:
             if not git(["ls-files", "--error-unmatch", rel]) or not git(
                 ["diff", "--quiet", "HEAD", "--", rel]
@@ -1079,60 +1126,92 @@ def pnl_tables(c: Ctx, keys: pd.DataFrame) -> dict[str, Any]:
     return out
 
 
-def family_tests(c: Ctx, srv: pd.DataFrame, keys: pd.DataFrame, actual_override: dict | None = None,
-                 level_neutral: bool = False) -> dict[str, Any]:  # fmt: skip
-    """The pinned K members. ``actual_override``: member -> shuffled actuals (plumbing only)."""
+@dataclass
+class Arms:
+    """One family member's frozen arms (computed before any outcome is joined)."""
+
+    kind: str  # mae | brier
+    market: str
+    dates: np.ndarray
+    line: np.ndarray  # outcome line for Brier members (served line or 0)
+    base_mu: np.ndarray
+    cand_mu: np.ndarray
+    base_p: np.ndarray | None = None
+    cand_p: np.ndarray | None = None
+
+    def loss_diff(self, act: np.ndarray) -> np.ndarray:
+        """baseline loss - candidate loss (> 0 = candidate more accurate)."""
+        if self.kind == "mae":
+            return np.abs(act - self.base_mu) - np.abs(act - self.cand_mu)
+        o = outcome_at(act, self.line)
+        return (self.base_p - o) ** 2 - (self.cand_p - o) ** 2
+
+    def fingerprint(self) -> str:
+        parts = [self.base_mu, self.cand_mu] + [x for x in (self.base_p, self.cand_p) if x is not None]
+        return lc.canonical_sha256([np.round(np.nan_to_num(x, nan=-9999.0), 9).tolist() for x in parts])
+
+
+def member_arms(c: Ctx, srv: pd.DataFrame, keys: pd.DataFrame) -> dict[str, Arms]:
     rows = member_rows(srv, keys)
-    res: dict[str, Any] = {}
+    out: dict[str, Arms] = {}
     for mname in FAMILY:
         d = rows[mname].reset_index(drop=True)
         market = "spread" if mname.startswith(("F3", "F4")) else "total"
-        act = d[actual_col(market)].to_numpy(float)
-        if actual_override is not None:
-            act = actual_override[mname]
         f = c.fits["markets"][market]
-        if mname in ("F1_total_mae_candS_vs_served", "F2_total_mae_candS_vs_served_S0",
-                     "F3_margin_mae_candS_vs_served", "F6_total_mae_pit_centre_vs_served"):  # fmt: skip
-            base = d["mu"].to_numpy(float) + (f["served_S0_shift"] if mname.startswith("F2") else 0.0)
-            if mname.startswith("F6"):
-                L = d["line_home"].to_numpy(float)
-                centre = implied_centre(
-                    market_fair_home(d["ask_home_over"].to_numpy(float), d["ask_away_under"].to_numpy(float)),
-                    L, dist_of(c.fits, market, "L"), d["early28"].to_numpy(float))  # fmt: skip
-                cand = predict_mu(c.objs, c.fits, market, "L0", d, c.tmpl, anchor=centre)
-            else:
-                cand = predict_mu(c.objs, c.fits, market, "S", d, c.tmpl)
-            if level_neutral:
-                base = base + np.nanmean(act - base)
-                cand = cand + np.nanmean(act - cand)
-            diff = np.abs(act - base) - np.abs(act - cand)
+        dates = d["game_day"].to_numpy()
+        srv_mu = d["mu"].to_numpy(float)
+        if mname.startswith(("F1", "F2", "F3")):
+            base = srv_mu + (f["served_S0_shift"] if mname.startswith("F2") else 0.0)
+            cand = predict_mu(c.objs, c.fits, market, "S", d, c.tmpl)
+            out[mname] = Arms("mae", market, dates, np.zeros(len(d)), base, cand)
+        elif mname.startswith("F6"):
+            L = d["line_home"].to_numpy(float)
+            fair = market_fair_home(d["ask_home_over"].to_numpy(float), d["ask_away_under"].to_numpy(float))
+            centre = implied_centre(fair, L, dist_of(c.fits, market, "L"), d["early28"].to_numpy(float))
+            cand = predict_mu(c.objs, c.fits, market, "L0", d, c.tmpl, anchor=centre)
+            out[mname] = Arms("mae", market, dates, np.zeros(len(d)), srv_mu, cand)
         elif mname.startswith("F4"):
             zero = np.zeros(len(d))
             mu = predict_mu(c.objs, c.fits, "spread", "L", d, c.tmpl)
+            pc = dist_of(c.fits, "spread", "L").p_above(
+                mu, zero, d["close_margin"].to_numpy(float), d["early28"].to_numpy(float)
+            )
             ps = d["p_home_or_over_served"].to_numpy(float)
-            if level_neutral:
-                mu = mu + np.nanmean(act - mu)
-                ps = fa.prob_above(d["mu"].to_numpy(float) + np.nanmean(act - d["mu"].to_numpy(float)),
-                                   d["scale"], zero, np.full(len(d), "t8"))  # fmt: skip
-            pc = dist_of(c.fits, "spread", "L").p_above(mu, zero, d["close_margin"].to_numpy(float),
-                                                         d["early28"].to_numpy(float))  # fmt: skip
-            o = outcome_at(act, zero)
-            diff = (ps - o) ** 2 - (pc - o) ** 2
+            out[mname] = Arms("brier", market, dates, zero, srv_mu, mu, ps, pc)
         else:  # F5 over Brier at the served line
             L = d["line_home"].to_numpy(float)
             mu = predict_mu(c.objs, c.fits, "total", "S", d, c.tmpl)
+            pc = dist_of(c.fits, "total", "S").p_above(
+                mu, L, d["close_total"].to_numpy(float), d["early28"].to_numpy(float)
+            )
             ps = d["p_home_or_over_served"].to_numpy(float)
-            if level_neutral:
-                mu = mu + np.nanmean(act - mu)
-                ps = fa.prob_above(d["mu"].to_numpy(float) + np.nanmean(act - d["mu"].to_numpy(float)),
-                                   d["scale"], L, np.full(len(d), "normal"))  # fmt: skip
-            pc = dist_of(c.fits, "total", "S").p_above(mu, L, d["close_total"].to_numpy(float),
-                                                        d["early28"].to_numpy(float))  # fmt: skip
-            o = outcome_at(act, L)
-            diff = (ps - o) ** 2 - (pc - o) ** 2
-        s = fa.paired_stat(d["game_day"].to_numpy(), diff)
-        res[mname] = {"n": int((~np.isnan(diff)).sum()), "n_dates": s["n_dates"], "point": s["point"],
-                      "ci95": s["ci95"], "p_two_sided": s["p_two_sided"]}  # fmt: skip
+            out[mname] = Arms("brier", market, dates, L, srv_mu, mu, ps, pc)
+    return out
+
+
+def member_actuals(srv: pd.DataFrame, keys: pd.DataFrame) -> dict[str, np.ndarray]:
+    rows = member_rows(srv, keys)
+    out = {}
+    for m in FAMILY:
+        market = "spread" if m.startswith(("F3", "F4")) else "total"
+        out[m] = rows[m][actual_col(market)].to_numpy(float)
+    return out
+
+
+def family_tests(arms: dict[str, Arms], acts: dict[str, np.ndarray]) -> dict[str, Any]:
+    """The pinned K members: paired date-clustered test, Holm over K, verdict labels."""
+    res: dict[str, Any] = {}
+    for mname in FAMILY:
+        a = arms[mname]
+        diff = a.loss_diff(acts[mname])
+        s = fa.paired_stat(a.dates, diff)
+        res[mname] = {
+            "n": int((~np.isnan(diff)).sum()),
+            "n_dates": s["n_dates"],
+            "point": s["point"],
+            "ci95": s["ci95"],
+            "p_two_sided": s["p_two_sided"],
+        }
     testable = [m for m in FAMILY if res[m]["n"] > 0 and res[m]["n_dates"] >= N_MIN_DATES]
     holm = ev.holm([res[m]["p_two_sided"] for m in FAMILY], K)
     for m, hp in zip(FAMILY, holm, strict=True):
@@ -1157,59 +1236,162 @@ def shuffled(act: np.ndarray, dates: np.ndarray, seed: int) -> np.ndarray:
     return out
 
 
-def plumbing(c: Ctx, srv: pd.DataFrame, keys: pd.DataFrame) -> dict[str, Any]:
-    rows = member_rows(srv, keys)
-    seeds = fw.PLUMB_SEEDS
-    passes, tests, per = 0, 0, {}
-    for seed in seeds:
-        ov = {}
-        for m in FAMILY:
-            d = rows[m].reset_index(drop=True)
-            market = "spread" if m.startswith(("F3", "F4")) else "total"
-            ov[m] = shuffled(d[actual_col(market)].to_numpy(float), d["game_day"].to_numpy(), seed)
-        res = family_tests(c, srv, keys, ov, level_neutral=True)
-        for m, r in res.items():
-            if r["n_dates"] < N_MIN_DATES:
-                continue
-            tests += 1
-            hit = r["ci95"][0] is not None and (r["ci95"][0] > 0 or r["ci95"][1] < 0)
-            passes += int(hit)
-            per.setdefault(m, []).append({"seed": seed, "point": r["point"], "ci95": r["ci95"], "pass": hit})
-    share = passes / tests if tests else 0.0
-    return {"seeds": list(seeds), "tests": tests, "passes": passes, "share": share,
-            "verdict": "LEAK_SUSPECT" if share > fw.LEAK_SHARE else "NO_LEAK", "per_member": per}  # fmt: skip
+def plumbing(
+    arms: dict[str, Arms], acts: dict[str, np.ndarray], seeds: int = PLUMB_SEEDS, stop_line: float = 0.10
+) -> dict[str, Any]:
+    """Symmetric-null shuffled-outcome check. actual* = midpoint of the two arms' means + the real residual from
+    that midpoint, centred on its game-date mean and permuted within game date: the two arms are equidistant from
+    the null outcome level, so a correct pipeline passes ~5% per MAE member (a raw residual keeps the arms' level
+    gap, which a date-preserving shuffle cannot remove: measured 17-22% on synthetic actuals before the read).
+    Stop rule: mean pass share over the testable MAE members, F1 and F2 counted once (F1 stands for both)."""
+    per: dict[str, dict[str, Any]] = {}
+    for mname in FAMILY:
+        a = arms[mname]
+        mid = 0.5 * (a.base_mu + a.cand_mu)
+        resid = acts[mname] - mid
+        dm = pd.Series(resid).groupby(a.dates).transform("mean").to_numpy()
+        resid = resid - dm
+        ok = ~np.isnan(resid) & ~np.isnan(mid)
+        if len(set(a.dates[ok].tolist())) < N_MIN_DATES:
+            per[mname] = {"testable": False}
+            continue
+        hits = 0
+        for seed in range(1, seeds + 1):
+            act_s = mid + shuffled(resid, a.dates, seed)
+            s = fa.paired_stat(a.dates, a.loss_diff(act_s))
+            hits += int(s["ci95"][0] is not None and (s["ci95"][0] > 0 or s["ci95"][1] < 0))
+        per[mname] = {"testable": True, "seeds": seeds, "passes": hits, "share": hits / seeds}
+    stop_members = [
+        m
+        for m in ("F1_total_mae_candS_vs_served", "F6_total_mae_pit_centre_vs_served")
+        if per[m].get("testable")
+    ]
+    share = float(np.mean([per[m]["share"] for m in stop_members])) if stop_members else 0.0
+    return {
+        "per_member": per,
+        "stop_members": stop_members,
+        "stop_share": share,
+        "stop_line": stop_line,
+        "verdict": "LEAK_SUSPECT" if share > stop_line else "NO_LEAK",
+    }
+
+
+def dispersion(arms: dict[str, Arms]) -> dict[str, Any]:
+    """Outcome-free: within-date SD of each arm's mean (a less dispersed forecaster wins a plain shuffle)."""
+    out = {}
+    for m, a in arms.items():
+        df = pd.DataFrame({"d": a.dates, "b": a.base_mu, "c": a.cand_mu})
+        out[m] = {
+            "within_date_sd_base": float(df.groupby("d")["b"].std().mean()),
+            "within_date_sd_cand": float(df.groupby("d")["c"].std().mean()),
+            "cand_nan": int(np.isnan(a.cand_mu).sum()),
+            "n": len(df),
+        }
+    return out
+
+
+def synthetic_actuals(srv: pd.DataFrame, esp: pd.DataFrame, keys: pd.DataFrame, seed: int) -> tuple:
+    """DRY RUN only: close (else served mean) + pmf-scale noise. No outcome is read."""
+    rng = np.random.default_rng(seed)
+    out = []
+    for d in (srv, esp, keys):
+        d = d.copy()
+        cm = d["close_margin"].to_numpy(float)
+        ct = d["close_total"].to_numpy(float)
+        mu = d["mu"].to_numpy(float) if "mu" in d else np.full(len(d), np.nan)
+        is_tot = (d["market_type"] == "total").to_numpy() if "market_type" in d else np.zeros(len(d), bool)
+        cm = np.where(np.isnan(cm), np.where(is_tot, 0.0, mu), cm)
+        ct = np.where(np.isnan(ct), np.where(is_tot, mu, 140.0), ct)
+        d["actual_margin"] = np.round(cm + rng.normal(0, 11.1, len(d)))
+        d["actual_total"] = np.round(ct + rng.normal(0, 16.7, len(d)))
+        out.append(d)
+    return tuple(out)
+
+
+def run_all(
+    c: Ctx,
+    srv: pd.DataFrame,
+    esp: pd.DataFrame,
+    keys: pd.DataFrame,
+    arms0: dict[str, Arms],
+    seeds: int = PLUMB_SEEDS,
+    stop_line: float = 0.10,
+) -> dict[str, Any]:
+    arms = member_arms(c, srv, keys)
+    if any(arms[m].fingerprint() != arms0[m].fingerprint() for m in FAMILY):
+        fw.refuse("a family arm changed when outcomes were joined (construction check)")
+    acts = member_actuals(srv, keys)
+    pl = plumbing(arms, acts, seeds, stop_line)
+    res: dict[str, Any] = {
+        "plumbing": pl,
+        "dispersion": dispersion(arms),
+        "construction_check": "PASS: arms identical before and after the outcome join",
+    }
+    if pl["verdict"] != "NO_LEAK":
+        res["stopped"] = "plumbing LEAK_SUSPECT"
+        return res
+    res["family"] = family_tests(arms, acts)
+    res["served_cohorts"] = served_tables(c, srv)
+    res["espn_cohort"] = espn_tables(c, esp)
+    res["pnl"] = pnl_tables(c, keys)
+    return res
+
+
+def frames_and_ctx() -> tuple[Ctx, pd.DataFrame, pd.DataFrame, pd.DataFrame]:
+    fits, objs = load_frozen()
+    rule = json.loads((fw.LAB / "rule_feature_lab_261127.json").read_text(encoding="utf-8"))
+    c = Ctx(fits, objs, b_templates(rule))
+    closes = espn_close_by_event()
+    return c, served_frame(closes), espn_frame(closes), key_frame(closes)
+
+
+def cmd_dry_run(a: argparse.Namespace) -> int:
+    """Exercise every post-join code path on SYNTHETIC actuals; no read log, no outcome join."""
+    c, srv0, esp0, keys0 = frames_and_ctx()
+    arms0 = member_arms(c, srv0, keys0)
+    srv, esp, keys = synthetic_actuals(srv0, esp0, keys0, 7)
+    res = run_all(c, srv, esp, keys, arms0, a.seeds, stop_line=1.0)  # no stop: this measures the null
+    write_json(Path(a.out), {"DRY_RUN_SYNTHETIC_ACTUALS": True, **res})
+    write_json(
+        NULL_PATH,
+        {
+            "DRY_RUN_SYNTHETIC_ACTUALS": True,
+            "synthetic": "close (else served mean) + N(0, 11.1) margin / N(0, 16.7) total, rounded; seed 7",
+            "plumbing_null": res["plumbing"],
+            "dispersion_outcome_free": res["dispersion"],
+            "arm_fingerprints": {m: arms0[m].fingerprint() for m in FAMILY},
+            "pass_share_null_baseline": res["plumbing"]["stop_share"],
+        },
+    )
+    brief = {"plumbing": res["plumbing"], "dispersion": res["dispersion"], "family": res.get("family")}
+    print(json.dumps(jsonable(brief), indent=1, default=str))
+    return 0
 
 
 def cmd_read(a: argparse.Namespace) -> int:
     fw.require_opt_in(a.allow_2027_outcomes, "2026-27 target-game outcomes (line-ensemble read)")
     sha = guard()
-    fits, objs = load_frozen()
-    rule = json.loads((fw.LAB / "rule_feature_lab_261127.json").read_text(encoding="utf-8"))
-    c = Ctx(fits, objs, b_templates(rule))
-    closes = espn_close_by_event()
-    srv0, esp0, keys0 = served_frame(closes), espn_frame(closes), key_frame(closes)
+    c, srv0, esp0, keys0 = frames_and_ctx()
+    arms0 = member_arms(c, srv0, keys0)  # every family arm frozen before the join
     append_read_line(sha)  # the one read is logged BEFORE any outcome is joined
     finals = fw.index_final_scores()
-    srv, _ = fw.join_outcomes(srv0, finals, True)
-    esp, _ = fw.join_outcomes(esp0, finals, True)
-    keys, _ = fw.join_outcomes(keys0, finals, True)
-    pl = plumbing(c, srv, keys)
-    write_json(PLUMBING_PATH, {"addendum_sha256": sha, **pl})
-    if pl["verdict"] != "NO_LEAK":
-        write_json(RESULT_PATH, {"addendum_sha256": sha, "stopped": "plumbing LEAK_SUSPECT", "plumbing": pl})
-        print("STOP: plumbing LEAK_SUSPECT")
-        return 3
+    srv, st_s = fw.join_outcomes(srv0, finals, True)
+    esp, st_e = fw.join_outcomes(esp0, finals, True)
+    keys, st_k = fw.join_outcomes(keys0, finals, True)
+    add = json.loads(ADD_PATH.read_text(encoding="utf-8"))
+    res = run_all(c, srv, esp, keys, arms0, PLUMB_SEEDS, float(add["plumbing_amended"]["stop_line"]))
     res = {
         "addendum_sha256": sha,
         "window_last_game_day": LAST_GAME_DAY,
-        "family": family_tests(c, srv, keys),
-        "served_cohorts": served_tables(c, srv),
-        "espn_cohort": espn_tables(c, esp),
-        "pnl": pnl_tables(c, keys),
-        "plumbing": {k: pl[k] for k in ("tests", "passes", "share", "verdict")},
+        "join_stats": {"served": dict(st_s), "espn": dict(st_e), "keys": dict(st_k)},
+        **res,
     }
+    write_json(PLUMBING_PATH, {"addendum_sha256": sha, **res["plumbing"]})
     write_json(RESULT_PATH, res)
-    print(json.dumps(res["family"], indent=1))
+    if "stopped" in res:
+        print("STOP: plumbing LEAK_SUSPECT")
+        return 3
+    print(json.dumps(jsonable(res["family"]), indent=1))
     return 0
 
 
@@ -1219,6 +1401,7 @@ STAGES: dict[str, Callable[[argparse.Namespace], int]] = {
     "pin": cmd_pin,
     "verify-pin": cmd_verify_pin,
     "coverage": cmd_coverage,
+    "dry-run": cmd_dry_run,
     "read": cmd_read,
 }
 
@@ -1227,6 +1410,8 @@ def main(argv: list[str] | None = None) -> int:
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     p.add_argument("stage", choices=list(STAGES))
     p.add_argument("--allow-2027-outcomes", action="store_true")
+    p.add_argument("--seeds", type=int, default=PLUMB_SEEDS)
+    p.add_argument("--out", default="dry_run_result.json")
     a = p.parse_args(argv)
     return STAGES[a.stage](a)
 

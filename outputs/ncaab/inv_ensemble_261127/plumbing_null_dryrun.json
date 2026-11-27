@@ -1,0 +1,92 @@
+{
+ "DRY_RUN_SYNTHETIC_ACTUALS": true,
+ "arm_fingerprints": {
+  "F1_total_mae_candS_vs_served": "38ba3193a85bba7e5d17ab8554f3990ff6dfb56f17acf993695b52989c1453be",
+  "F2_total_mae_candS_vs_served_S0": "e095cbd6299419e4ee607030a4d4a55b279bd594b15c75f2d83a1d783d77b8f3",
+  "F3_margin_mae_candS_vs_served": "dec34ce2246fcaae71705dc44cf971ca80d872aa7571c719e796394572913beb",
+  "F4_win_brier_candL_vs_served": "88eaef2d551cf7fd9f090de054665c5dc1ce8684302800839ae90ba19c77ed4f",
+  "F5_over_brier_candS_vs_served": "7aad9483210f9e09ff1daad6e131d950aaacb5b832a3cee42b73d0ea7818b360",
+  "F6_total_mae_pit_centre_vs_served": "13f84d8d8d5eaaf4a4887202a9ea93872c741c28bbd7375e3baa75d1786c4ab1"
+ },
+ "dispersion_outcome_free": {
+  "F1_total_mae_candS_vs_served": {
+   "cand_nan": 0,
+   "n": 496,
+   "within_date_sd_base": 7.768085893610023,
+   "within_date_sd_cand": 10.185704181000524
+  },
+  "F2_total_mae_candS_vs_served_S0": {
+   "cand_nan": 0,
+   "n": 496,
+   "within_date_sd_base": 7.768085893610023,
+   "within_date_sd_cand": 10.185704181000524
+  },
+  "F3_margin_mae_candS_vs_served": {
+   "cand_nan": 0,
+   "n": 255,
+   "within_date_sd_base": 9.86023695800071,
+   "within_date_sd_cand": 10.285956709681754
+  },
+  "F4_win_brier_candL_vs_served": {
+   "cand_nan": 0,
+   "n": 120,
+   "within_date_sd_base": 7.461566798987007,
+   "within_date_sd_cand": 6.032923975120647
+  },
+  "F5_over_brier_candS_vs_served": {
+   "cand_nan": 0,
+   "n": 496,
+   "within_date_sd_base": 7.768085893610023,
+   "within_date_sd_cand": 10.185704181000524
+  },
+  "F6_total_mae_pit_centre_vs_served": {
+   "cand_nan": 0,
+   "n": 203,
+   "within_date_sd_base": 6.995347084489365,
+   "within_date_sd_cand": 9.017916544300217
+  }
+ },
+ "pass_share_null_baseline": 0.0925,
+ "plumbing_null": {
+  "per_member": {
+   "F1_total_mae_candS_vs_served": {
+    "passes": 34,
+    "seeds": 400,
+    "share": 0.085,
+    "testable": true
+   },
+   "F2_total_mae_candS_vs_served_S0": {
+    "passes": 31,
+    "seeds": 400,
+    "share": 0.0775,
+    "testable": true
+   },
+   "F3_margin_mae_candS_vs_served": {
+    "testable": false
+   },
+   "F4_win_brier_candL_vs_served": {
+    "testable": false
+   },
+   "F5_over_brier_candS_vs_served": {
+    "passes": 34,
+    "seeds": 400,
+    "share": 0.085,
+    "testable": true
+   },
+   "F6_total_mae_pit_centre_vs_served": {
+    "passes": 40,
+    "seeds": 400,
+    "share": 0.1,
+    "testable": true
+   }
+  },
+  "stop_line": 1.0,
+  "stop_members": [
+   "F1_total_mae_candS_vs_served",
+   "F6_total_mae_pit_centre_vs_served"
+  ],
+  "stop_share": 0.0925,
+  "verdict": "NO_LEAK"
+ },
+ "synthetic": "close (else served mean) + N(0, 11.1) margin / N(0, 16.7) total, rounded; seed 7"
+}

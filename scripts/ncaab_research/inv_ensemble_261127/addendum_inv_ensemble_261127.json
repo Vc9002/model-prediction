@@ -80,6 +80,19 @@
  "not_a_promotion": "research only: nothing served, promoted, wired, or written to src/config/ledger/state",
  "operator_instruction": "investigate NCAAB, and find ways and test accuracy and profitability",
  "plumbing": "5 seeds, actuals permuted within game date on each forward cohort; each arm's mean error on the shuffled data is removed (level-neutral: a level offset survives a date-preserving shuffle and is not a leak); share of testable family members with a plain two-sided 95% CI excluding 0; STOP if > 10%",
+ "plumbing_amended": {
+  "check": "symmetric null: actual* = midpoint of the two arms' means + (actual - midpoint) centred on its game-date mean and permuted within game date; 400 seeds; pass = plain two-sided 95% date-clustered CI excluding 0",
+  "construction_check": "every family arm (means, probabilities) is fingerprinted before the outcome join and must match after it; STOP otherwise",
+  "fail_closed": "a feature spec (RS_a1) on a row without a PIT feature row is NaN (NO_CALL), not imputed",
+  "null_baseline_share": 0.0925,
+  "null_dryrun_sha256": "d683c891337b967f2fcba44a46d560a02bd0eea6711c51d89c5449b49f847571",
+  "seeds": 400,
+  "stop_line": 0.14250000000000002,
+  "stop_line_rule": "max(10%, the dry-run null pass share + 5 points): the few-cluster bootstrap undercovers",
+  "stop_members": "F1 (stands for F1 and F2, same games) and F6; F5 (Brier, different pmf scales) reported only",
+  "supersedes": "first pin sha 07f6b6d681290c9da6e05b190484162bc6427581b5dbc2b51938b80bcd8ca73f (commit 738d5deb); NO 2026-27 outcome was read under it (no read_log line); amended before the read",
+  "why": "the first pinned check (level-neutral plain shuffle, 5 seeds, 4 testable members = 20 tests) was never run: 3 false passes in 20 trip 10%, and a plain shuffle favours the arm with less within-date spread (served total v6 7.8 vs close 10.2 points). Outcome-free dry run on synthetic actuals: a midpoint null without date-centring passed 17-22% per member (the residual keeps the arms' level gap); with centring 7.75-10%, the few-cluster (12-16 dates) bootstrap undercoverage"
+ },
  "pnl": {
   "label": "descriptive only",
   "paired": "CANDIDATE - CONTROL and ANCHOR - CONTROL per key (no bet = 0), date-clustered CI",
