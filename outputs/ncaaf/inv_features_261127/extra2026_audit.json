@@ -1,0 +1,13 @@
+{
+  "ep_model_sha256": "01fa582e59816ceb18dd87de9df8e51910954b60454796126f7ac87ff0611e78",
+  "extra_2026_sha256": "65a51536a0d8cfd868ef8df3026f0129755f6b385834d902faeac67537ee6832",
+  "games": 1543,
+  "parity_2025": {
+    "max_abs_diff": 3.552713678800501e-15,
+    "team_games_compared": 120
+  },
+  "parse_failed_or_no_teams": 0,
+  "qb_rows_2026": 3083,
+  "rows": 3086,
+  "seconds": 18.2
+}
