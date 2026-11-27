@@ -13,7 +13,7 @@ config, calibrator or src file is written. The runtime ledger and snapshot archi
 ``rule``        the pre-registered addendum (pins key_fills sha, pick sets, fee premises, statistics, K) + stamp.
 ``verify-pin``  recompute the addendum sha256 and the key_fills sha256.
 ``run``         --opt-in <token>: ONE logged read of settled 2026 outcomes (own read_log.jsonl); a second is
-                refused. Writes result.json and card.md.
+                refused. Writes result.json (the doc outputs/ncaaf/ncaaf_inv_maker_261127.md is written from it).
 
 Prices are probabilities or cents only.
 """
@@ -53,7 +53,6 @@ FILL_JSON = OUT / "fill_model.json"
 KEY_FILLS = OUT / "key_fills.jsonl"
 COVERAGE_JSON = OUT / "coverage.json"
 RESULT_JSON = OUT / "result.json"
-CARD_MD = OUT / "card.md"
 READ_LOG = OUT / "read_log.jsonl"
 RULE_PATH = HERE / "rule_maker_261127.json"
 RULE_SHA_PATH = HERE / "rule_maker_261127.sha256"
