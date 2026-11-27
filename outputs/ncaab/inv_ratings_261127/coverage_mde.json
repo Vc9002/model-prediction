@@ -1,0 +1,42 @@
+{
+ "as_of_utc": "2026-11-27T22:54:54+00:00",
+ "outcome_free": true,
+ "spread": {
+  "by_bucket": {
+   "16+": 0,
+   "8-15": 0,
+   "<8": 255
+  },
+  "date_range": [
+   "2026-11-21",
+   "2026-11-26"
+  ],
+  "dates": 6,
+  "games": 255,
+  "insufficient_n": true,
+  "mde_mae_points_iid": 0.0362,
+  "mde_note": "two-sided 5%, 80% power, iid per game; date clustering widens it",
+  "per_game_sd_of_gain_prior_holdout": 0.20659573019235633,
+  "prior_holdout_gain_PROVISIONAL": 0.0017259135816164231,
+  "unrated": 0
+ },
+ "total": {
+  "by_bucket": {
+   "16+": 0,
+   "8-15": 0,
+   "<8": 497
+  },
+  "date_range": [
+   "2026-11-11",
+   "2026-11-26"
+  ],
+  "dates": 16,
+  "games": 497,
+  "insufficient_n": false,
+  "mde_mae_points_iid": 0.3099,
+  "mde_note": "two-sided 5%, 80% power, iid per game; date clustering widens it",
+  "per_game_sd_of_gain_prior_holdout": 2.4661262075208508,
+  "prior_holdout_gain_PROVISIONAL": 0.10385026819189816,
+  "unrated": 0
+ }
+}
