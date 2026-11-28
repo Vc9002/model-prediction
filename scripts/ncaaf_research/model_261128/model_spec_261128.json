@@ -1,0 +1,1125 @@
+{
+ "ablation": {
+  "canonical_sha256": "1b0e7e69f6e67db8d8972ab2f28767e94288b5be177ab88ceb138ad84fabf5bf",
+  "file": "outputs/ncaaf/model_261128/ablations.json",
+  "keep_rule": {
+   "D": "keep only if it lowers log loss by >= 0.0005",
+   "M_T": "keep an arm, or the best value of its grid, only if it lowers the head metric by >= 0.02 points",
+   "comparison": "each arm against the running best as of the start of its step",
+   "otherwise": "the simpler setting (the running best) stays; ties go to the earlier grid value"
+  },
+  "label": "SELECTION-BIASED: every 2024 number of the selected model is optimistic (34 counted evaluations on the same 919 games); the 2025 holdout is the only unbiased read",
+  "multiplicity": {
+   "calibrator_kind_evaluations": 9,
+   "not_counted": [
+    "B0 (anchor)",
+    "V2 sensitivity",
+    "Q4 refits",
+    "Elo / v5.2 / close references",
+    "T2a smoke runs on 2024 (nf_run.py smoke, no keep rule applied): B0, garbage, cap_hard28, cap_soft35, excl_fcsfcs, hl45 (margin MAE 14.078), hl90_k06_l8 (14.704), fcs_k2, t_level2, normal_cond, t_nocond, turnover_only; the two half-life smoke runs motivated the declared prior-by-mean-weight rule",
+    "T2a smoke ALL_ON configuration on 2024 (margin MAE 12.769, total MAE 12.656): not an arm",
+    "T2a total-head alpha checks on 2024 (l2 / l1 at alpha 1e-3 and 1e-9, total MAE 12.676 / 12.676 / 12.656 / 12.658)"
+   ],
+   "seen_before_the_declared_rules": "Every item under not_counted that touched 2024 numbers was looked at before the arms ran; the 34 counted evaluations understate how many 2024 looks informed the design",
+   "steps": 17,
+   "structural_arm_evaluations": 25,
+   "total_arms_examined": 34
+  },
+  "outcome_summary": {
+   "arms": {
+    "B0": {
+     "fit_sha": "1631a66614c286d5044d94dbb629f503b5a28c8f6ba2ef77f4619b94e8e58ae2",
+     "log_loss": 0.5066663069885842,
+     "margin_mae": 12.910395389500136,
+     "total_mae": 12.732895067430222
+    },
+    "D1_student_t_cond_scale": {
+     "fit_sha": "6472c281f2bbad65cbab5a77d4a3276b27b21a6680f2f603eeb09af54948b50e",
+     "log_loss": 0.49622289199485603,
+     "margin_mae": 12.575835677088943,
+     "total_mae": 12.66599912003398
+    },
+    "D2_key_numbers": {
+     "fit_sha": "a92a5bbd920b07dcf535d2e443872dfb74c7feadbbf4037d13d47728cff2def8",
+     "log_loss": 0.4965145596906105,
+     "margin_mae": 12.575835677088943,
+     "total_mae": 12.66599912003398
+    },
+    "M10_home_adaptive": {
+     "fit_sha": "d9b7e2c36b3457c95898902e2a7f8b1d21f13e714a814f02b46e4499f036b4bb",
+     "log_loss": 0.49609767390312215,
+     "margin_mae": 12.590727244051626,
+     "total_mae": 12.733620791004176
+    },
+    "M11_exclude_fcs_fcs": {
+     "fit_sha": "f7bc0967a5f4d975d7efb61fc9ab29b3950050f83495c8774b6766d92ab02723",
+     "log_loss": 0.4949047097606323,
+     "margin_mae": 12.815098643021305,
+     "total_mae": 12.742085739238712
+    },
+    "M1_class_intercepts": {
+     "fit_sha": "fb703f9e6269c7a6d397fb30f4227568a8d0ed811c8ccfa5231ba2f437010abb",
+     "log_loss": 0.5035246083858121,
+     "margin_mae": 12.770068412884035,
+     "total_mae": 12.740606151447535
+    },
+    "M2_kappa0.6_lambda2": {
+     "fit_sha": "10e175416a1ff68564cad840c50572dbb446118e28f5889a5ba85003d068b06f",
+     "log_loss": 0.5005155039564624,
+     "margin_mae": 12.815424326642962,
+     "total_mae": 12.72277455081342
+    },
+    "M2_kappa0.6_lambda4": {
+     "fit_sha": "72a353b26b8e63d0a25dff91e265d666b51cf5936100f6c7ce0d1867cb00a4e6",
+     "log_loss": 0.5014021147108789,
+     "margin_mae": 12.91780026013172,
+     "total_mae": 12.696314873093655
+    },
+    "M2_kappa0.6_lambda8": {
+     "fit_sha": "c09c8b748eeb328e6bc22a41c58a026e28c7457ccaaf5b3ffe8eef65c611af04",
+     "log_loss": 0.5071112956102316,
+     "margin_mae": 13.17628579462483,
+     "total_mae": 12.68850208485893
+    },
+    "M2_kappa0.8_lambda2": {
+     "fit_sha": "5a2713d3973931ec5861599f4f8d996e1511a28ab66757a2611ee32175138167",
+     "log_loss": 0.49782012198519277,
+     "margin_mae": 12.662732076255804,
+     "total_mae": 12.733620791004176
+    },
+    "M2_kappa0.8_lambda4": {
+     "fit_sha": "443a8746b271f14a17508d47e0bbc16befc3bed8c92c51fff757a54691551631",
+     "log_loss": 0.5000114589682019,
+     "margin_mae": 12.786776320987618,
+     "total_mae": 12.714896540201442
+    },
+    "M2_kappa0.8_lambda8": {
+     "fit_sha": "9d543b9f053295aaf587f444c11a0af96d6814d21e24ea24749e8155ae14368c",
+     "log_loss": 0.5075276743022329,
+     "margin_mae": 13.0849358605262,
+     "total_mae": 12.715833857680952
+    },
+    "M3_halflife45": {
+     "fit_sha": "a8b32e30fd15966e36b8603ec5c56b2746759c1adb2be8a9dbe1e6026e27cfe0",
+     "log_loss": 0.4961852633166945,
+     "margin_mae": 12.662306529839489,
+     "total_mae": 12.77389333790779
+    },
+    "M3_halflife90": {
+     "fit_sha": "4348f36c30265646255c962997873ab6419efe4f9eec82c2840d22e2463420dc",
+     "log_loss": 0.4964203820555562,
+     "margin_mae": 12.645973453936785,
+     "total_mae": 12.750269820457978
+    },
+    "M4_cap_hard28": {
+     "fit_sha": "29405daef01f5f8ee34a97f36cd59cb2aec704143827f2f8bb132661eb6c4b62",
+     "log_loss": 0.5010967406319032,
+     "margin_mae": 12.875225267336381,
+     "total_mae": 12.733620791004176
+    },
+    "M4_cap_soft35": {
+     "fit_sha": "2956d66410e113c852f0899c5f3775baa66c5a5118a93acf083ad870469173f0",
+     "log_loss": 0.49896623018134345,
+     "margin_mae": 12.770382883274797,
+     "total_mae": 12.733620791004189
+    },
+    "M5_efficiency": {
+     "fit_sha": "d118016d7fe6226ca7a958b874d418da3768ccdd2246781ca3a92e96acd5bb1e",
+     "log_loss": 0.49616127306240126,
+     "margin_mae": 12.60359340878655,
+     "total_mae": 12.733620791004176
+    },
+    "M6_garbage_filtered": {
+     "fit_sha": "f9a9b08b92cd6dbf521e0943ba301a5b43dae72bb46feae6de73973a170644e1",
+     "log_loss": 0.49678526424279623,
+     "margin_mae": 12.725443088525568,
+     "total_mae": 12.745500008945598
+    },
+    "M7_turnover": {
+     "fit_sha": "f73fe3d6c99cbb7102ac7cea746f3e207ecab1a5abd4302d12e7c1592331c11c",
+     "log_loss": 0.495865060127463,
+     "margin_mae": 12.588179292386991,
+     "total_mae": 12.733620791004176
+    },
+    "M8_fcs_block_k1": {
+     "fit_sha": "8451afd4e7678e83a50667d318bfe2e2187ee33c92ce7f3445f702b960ba45c8",
+     "log_loss": 0.4966830759831213,
+     "margin_mae": 12.648052780871406,
+     "total_mae": 12.733620791004176
+    },
+    "M8_fcs_block_k2": {
+     "fit_sha": "e41ad9c18f04f0b6f48ea2ca3e986603098e2e3a653b1434fc82649624154bab",
+     "log_loss": 0.496759891216506,
+     "margin_mae": 12.627461352637683,
+     "total_mae": 12.733620791004176
+    },
+    "M9_thin_sample": {
+     "fit_sha": "b2b5d6dec7d4d9c03132955c25a18f6cfdbce0c754fcdd50cad4f9682ab0e1c1",
+     "log_loss": 0.4954494174387555,
+     "margin_mae": 12.575835677088943,
+     "total_mae": 12.733620791004176
+    },
+    "T1_pace_efficiency": {
+     "fit_sha": "b61717634dc27656169ab07d040ca48f7b646190b677ec37062429617d2724ec",
+     "log_loss": 0.4954494174387555,
+     "margin_mae": 12.575835677088943,
+     "total_mae": 12.69693634607405
+    },
+    "T2_level_1season": {
+     "fit_sha": "631a6c24a7020ddb59d57e0fc6e6278263c5f242ac3888de552b565f99864aed",
+     "log_loss": 0.4954494174387555,
+     "margin_mae": 12.575835677088943,
+     "total_mae": 12.687234638146244
+    },
+    "T2_level_2season": {
+     "fit_sha": "8255c922c092fa8c8c9f54d61b6fb9deec1e8fa85f8e213f99dc70cb0f94967d",
+     "log_loss": 0.4954494174387555,
+     "margin_mae": 12.575835677088943,
+     "total_mae": 12.684506211198125
+    },
+    "T3_median_l1": {
+     "fit_sha": "3084f717f8eaca4e4455905eb74a6f6d9fd57723aefd8a137dbba2f4205ba168",
+     "log_loss": 0.4954494174387555,
+     "margin_mae": 12.575835677088943,
+     "total_mae": 12.66599912003398
+    }
+   },
+   "d3": {
+    "cover": {
+     "chosen": "none",
+     "chosen_beats_constant": false,
+     "cross_fit_log_loss": {
+      "beta": 0.6940356203105315,
+      "isotonic": 0.6991033284816632,
+      "none": 0.7138449224149672,
+      "platt": 0.6945819506144334
+     },
+     "raw_beats_constant": false,
+     "strict_rejected": {
+      "beats_cross_fit_constant": true,
+      "beats_ln2": false,
+      "bound_hits": [
+       "b=0 at lower bound 0"
+      ],
+      "cross_fit_log_loss": 0.6940356203105315,
+      "fit_range": [
+       0.14389288170118533,
+       0.9295213630435857
+      ],
+      "kind": "beta"
+     }
+    },
+    "ml": {
+     "chosen": "none",
+     "chosen_beats_constant": true,
+     "cross_fit_log_loss": {
+      "beta": 0.4957431542324674,
+      "isotonic": 0.50563910975008,
+      "none": 0.4954494174387555,
+      "platt": 0.49762748572756865
+     },
+     "raw_beats_constant": true,
+     "strict_rejected": null
+    },
+    "over": {
+     "chosen": "beta",
+     "chosen_beats_constant": true,
+     "cross_fit_log_loss": {
+      "beta": 0.6905317094933535,
+      "isotonic": 0.6931645181246141,
+      "none": 0.6930388962324873,
+      "platt": 0.6907575888461538
+     },
+     "raw_beats_constant": true,
+     "strict_rejected": null
+    }
+   },
+   "dropped_steps": [
+    "M3",
+    "M4",
+    "M6",
+    "M7",
+    "M8",
+    "M10",
+    "M11",
+    "T2",
+    "D1",
+    "D2"
+   ],
+   "fit_sha_without_calibrators": "3084f717f8eaca4e4455905eb74a6f6d9fd57723aefd8a137dbba2f4205ba168",
+   "fit_with_calibrators_sha": "33636324a228a054283f455293e2a9f1ce612ba8330fd244a72ae48b21df1842",
+   "kept_steps": [
+    "M1",
+    "M2",
+    "M5",
+    "M9",
+    "T1",
+    "T3"
+   ],
+   "selected_arm": "T3_median_l1",
+   "steps": [
+    {
+     "best_candidate": "M1_class_intercepts",
+     "candidates": [
+      {
+       "arm": "M1_class_intercepts",
+       "improvement_vs_incumbent": 0.14032697661610172,
+       "value": 12.770068412884035
+      }
+     ],
+     "incumbent_value": 12.910395389500136,
+     "kept": true,
+     "step": "M1"
+    },
+    {
+     "best_candidate": "M2_kappa0.8_lambda2",
+     "candidates": [
+      {
+       "arm": "M2_kappa0.6_lambda2",
+       "improvement_vs_incumbent": -0.045355913758927,
+       "value": 12.815424326642962
+      },
+      {
+       "arm": "M2_kappa0.6_lambda4",
+       "improvement_vs_incumbent": -0.14773184724768562,
+       "value": 12.91780026013172
+      },
+      {
+       "arm": "M2_kappa0.6_lambda8",
+       "improvement_vs_incumbent": -0.40621738174079525,
+       "value": 13.17628579462483
+      },
+      {
+       "arm": "M2_kappa0.8_lambda2",
+       "improvement_vs_incumbent": 0.10733633662823117,
+       "value": 12.662732076255804
+      },
+      {
+       "arm": "M2_kappa0.8_lambda4",
+       "improvement_vs_incumbent": -0.01670790810358369,
+       "value": 12.786776320987618
+      },
+      {
+       "arm": "M2_kappa0.8_lambda8",
+       "improvement_vs_incumbent": -0.3148674476421647,
+       "value": 13.0849358605262
+      }
+     ],
+     "incumbent_value": 12.770068412884035,
+     "kept": true,
+     "step": "M2"
+    },
+    {
+     "best_candidate": "M3_halflife90",
+     "candidates": [
+      {
+       "arm": "M3_halflife45",
+       "improvement_vs_incumbent": 0.0004255464163147593,
+       "value": 12.662306529839489
+      },
+      {
+       "arm": "M3_halflife90",
+       "improvement_vs_incumbent": 0.016758622319018812,
+       "value": 12.645973453936785
+      }
+     ],
+     "incumbent_value": 12.662732076255804,
+     "kept": false,
+     "step": "M3"
+    },
+    {
+     "best_candidate": "M4_cap_soft35",
+     "candidates": [
+      {
+       "arm": "M4_cap_hard28",
+       "improvement_vs_incumbent": -0.2124931910805774,
+       "value": 12.875225267336381
+      },
+      {
+       "arm": "M4_cap_soft35",
+       "improvement_vs_incumbent": -0.10765080701899343,
+       "value": 12.770382883274797
+      }
+     ],
+     "incumbent_value": 12.662732076255804,
+     "kept": false,
+     "step": "M4"
+    },
+    {
+     "best_candidate": "M5_efficiency",
+     "candidates": [
+      {
+       "arm": "M5_efficiency",
+       "improvement_vs_incumbent": 0.059138667469254,
+       "value": 12.60359340878655
+      }
+     ],
+     "incumbent_value": 12.662732076255804,
+     "kept": true,
+     "step": "M5"
+    },
+    {
+     "best_candidate": "M6_garbage_filtered",
+     "candidates": [
+      {
+       "arm": "M6_garbage_filtered",
+       "improvement_vs_incumbent": -0.12184967973901806,
+       "value": 12.725443088525568
+      }
+     ],
+     "incumbent_value": 12.60359340878655,
+     "kept": false,
+     "step": "M6"
+    },
+    {
+     "best_candidate": "M7_turnover",
+     "candidates": [
+      {
+       "arm": "M7_turnover",
+       "improvement_vs_incumbent": 0.015414116399558253,
+       "value": 12.588179292386991
+      }
+     ],
+     "incumbent_value": 12.60359340878655,
+     "kept": false,
+     "step": "M7"
+    },
+    {
+     "best_candidate": "M8_fcs_block_k2",
+     "candidates": [
+      {
+       "arm": "M8_fcs_block_k1",
+       "improvement_vs_incumbent": -0.04445937208485695,
+       "value": 12.648052780871406
+      },
+      {
+       "arm": "M8_fcs_block_k2",
+       "improvement_vs_incumbent": -0.023867943851133333,
+       "value": 12.627461352637683
+      }
+     ],
+     "incumbent_value": 12.60359340878655,
+     "kept": false,
+     "step": "M8"
+    },
+    {
+     "best_candidate": "M9_thin_sample",
+     "candidates": [
+      {
+       "arm": "M9_thin_sample",
+       "improvement_vs_incumbent": 0.027757731697606758,
+       "value": 12.575835677088943
+      }
+     ],
+     "incumbent_value": 12.60359340878655,
+     "kept": true,
+     "step": "M9"
+    },
+    {
+     "best_candidate": "M10_home_adaptive",
+     "candidates": [
+      {
+       "arm": "M10_home_adaptive",
+       "improvement_vs_incumbent": -0.014891566962683456,
+       "value": 12.590727244051626
+      }
+     ],
+     "incumbent_value": 12.575835677088943,
+     "kept": false,
+     "step": "M10"
+    },
+    {
+     "best_candidate": "M11_exclude_fcs_fcs",
+     "candidates": [
+      {
+       "arm": "M11_exclude_fcs_fcs",
+       "improvement_vs_incumbent": -0.23926296593236174,
+       "value": 12.815098643021305
+      }
+     ],
+     "incumbent_value": 12.575835677088943,
+     "kept": false,
+     "step": "M11"
+    },
+    {
+     "best_candidate": "T1_pace_efficiency",
+     "candidates": [
+      {
+       "arm": "T1_pace_efficiency",
+       "improvement_vs_incumbent": 0.03668444493012579,
+       "value": 12.69693634607405
+      }
+     ],
+     "incumbent_value": 12.733620791004176,
+     "kept": true,
+     "step": "T1"
+    },
+    {
+     "best_candidate": "T2_level_2season",
+     "candidates": [
+      {
+       "arm": "T2_level_1season",
+       "improvement_vs_incumbent": 0.00970170792780678,
+       "value": 12.687234638146244
+      },
+      {
+       "arm": "T2_level_2season",
+       "improvement_vs_incumbent": 0.012430134875925702,
+       "value": 12.684506211198125
+      }
+     ],
+     "incumbent_value": 12.69693634607405,
+     "kept": false,
+     "step": "T2"
+    },
+    {
+     "best_candidate": "T3_median_l1",
+     "candidates": [
+      {
+       "arm": "T3_median_l1",
+       "improvement_vs_incumbent": 0.030937226040069987,
+       "value": 12.66599912003398
+      }
+     ],
+     "incumbent_value": 12.69693634607405,
+     "kept": true,
+     "step": "T3"
+    },
+    {
+     "best_candidate": "D1_student_t_cond_scale",
+     "candidates": [
+      {
+       "arm": "D1_student_t_cond_scale",
+       "improvement_vs_incumbent": -0.0007734745561005507,
+       "value": 0.49622289199485603
+      }
+     ],
+     "incumbent_value": 0.4954494174387555,
+     "kept": false,
+     "step": "D1"
+    },
+    {
+     "best_candidate": "D2_key_numbers",
+     "candidates": [
+      {
+       "arm": "D2_key_numbers",
+       "improvement_vs_incumbent": -0.0010651422518550002,
+       "value": 0.4965145596906105
+      }
+     ],
+     "incumbent_value": 0.4954494174387555,
+     "kept": false,
+     "step": "D2"
+    }
+   ]
+  },
+  "outcome_summary_sha256": "0fe9d36eb5bc4957929ea562003997fc6396289a321c535a947e197d86f3e3e9",
+  "selection_bias": {
+   "applies_to": [
+    "arms.T3_median_l1",
+    "references.identical_rows_*.selected",
+    "questions.*.selected",
+    "d3.*.before/after_in_sample_fit"
+   ],
+   "label": "SELECTION-BIASED",
+   "text": "Every 2024 number of the selected configuration (and of every arm) is optimistic: the configuration was chosen from 34 counted evaluations on these same 919 games, the kept steps M9, T1 and T3 cleared the 0.02 keep threshold narrowly, and the calibrators were fitted and chosen on the same rows. The 2025 holdout is the only unbiased read."
+  },
+  "steps_declared_order": [
+   "M1",
+   "M2",
+   "M3",
+   "M4",
+   "M5",
+   "M6",
+   "M7",
+   "M8",
+   "M9",
+   "M10",
+   "M11",
+   "T1",
+   "T2",
+   "T3",
+   "D1",
+   "D2",
+   "D3"
+  ]
+ },
+ "calibrators": {
+  "cover": {
+   "fit_range": [
+    0.14389288170118533,
+    0.9295213630435857
+   ],
+   "kind": "none",
+   "params": {}
+  },
+  "ml": {
+   "fit_range": [
+    0.032543604028975874,
+    0.999542407026338
+   ],
+   "kind": "none",
+   "params": {}
+  },
+  "over": {
+   "fit_range": [
+    0.13015135280201856,
+    0.8238852076055194
+   ],
+   "kind": "beta",
+   "params": {
+    "a": 0.0,
+    "b": 0.9309811633429163,
+    "c": -0.635197796632499
+   }
+  }
+ },
+ "changes_from_B0": {
+  "class_intercepts": true,
+  "kappa": 0.8,
+  "lambda_p": 2.0,
+  "m_eff": true,
+  "t_pace": true,
+  "thin": true,
+  "total_loss": "l1"
+ },
+ "code": {
+  "code_sha": "8b464e17329a65f808c6d780bc2159eadbc0e7012e5ce526c164fe9d48a20e7b",
+  "entry_modules": [
+   "nf_predict",
+   "nf_spec",
+   "nf_fit"
+  ],
+  "hash_rule": "sha256 of the module text with LF newlines (git autocrlf rewrites bytes); code_sha = canonical sha of {module: sha}; the module list is the import closure of the entry modules",
+  "modules": {
+   "nf_ablate_md": "ddbfa9611bc4de73cd9dd5cc2eb46d65948380a359602dacf5c6c4f01933ba9d",
+   "nf_calib": "b745de93443c724f932db9b4a2556d39b116c908c7889c800ae148d100717fb9",
+   "nf_common": "c9d256897d4faf0ab2ca32ec911772a80ac95306e329acdc203835fa968d12de",
+   "nf_elo": "db20932203986bf17ddd45df9c8c2cfd376d2ae8b6783e79c2bc2a16f50c65fe",
+   "nf_eval": "ba1105c11ffdf41ee6f31d41e6c0c7f9234315d8932e83dfa2bbe01c565446fd",
+   "nf_fit": "267f3f4b33a2de4bc0f1b55d4d6cd98850a85c05d3d38d7444e177e5eac7d5c0",
+   "nf_frame": "608b2f656d5e51f942cd67894465d4bce26cec9b1675be4ffb5165a162a7a158",
+   "nf_lines": "d6ee7395b3c6c24e0f61c26d280a634df302c6f53b9b6b31f1bfa361badc8e39",
+   "nf_model": "e4d043d9861104dc937c60a7a4bbf1098eb29ba38dcb828305bd2b49d2fd1b8f",
+   "nf_predict": "250c176067f7b2cc2a2102736598238d2d9e982c658896d07e31112bab76f130",
+   "nf_pregame": "84312df484b015b95e4108d0bcf814cedb37c905d0de9b718a588c712c92ce12",
+   "nf_ratings": "b52a77710276f1b82e68872e2b37043caa4e3fd8605209f795ccfe172ec88c5e",
+   "nf_spec": "5d9d05bd5631c0a6bbabfd119ac2a7f5504457e6660c47ccbf2889437a394e94"
+  },
+  "unpinned": {
+   "nf_run": "not in the import closure of the pinned entry modules (report-only, CLI or later-task code)",
+   "nf_sens": "not in the import closure of the pinned entry modules (report-only, CLI or later-task code)"
+  }
+ },
+ "d3_strict_rule": "STRICT (orchestrator decision 2026-11-28): a chosen non-none calibrator must beat BOTH the cross-fitted base rate and ln 2 in cross-fit log loss, else it is rejected and the head gets none (never the next-best kind); none is never rejected, the raw probability stays primary",
+ "definitions": {
+  "evaluation_universe": "games with at least one FBS team (FBS-FBS, FBS-FCS); FCS-FCS rating inputs only",
+  "pbp_fields_kept": [
+   "off_plays",
+   "off_plays_ng",
+   "off_drives",
+   "off_drives_ng",
+   "off_points",
+   "off_points_ng",
+   "off_points_per_drive",
+   "off_points_per_drive_ng",
+   "off_success_rate",
+   "off_success_rate_ng",
+   "off_yards_per_play",
+   "off_yards_per_play_ng",
+   "off_explosive_rate",
+   "off_explosive_rate_ng",
+   "off_turnovers",
+   "off_turnovers_ng",
+   "off_sec_per_play",
+   "off_sec_per_play_ng",
+   "def_plays",
+   "def_plays_ng",
+   "def_drives",
+   "def_drives_ng",
+   "def_points",
+   "def_points_ng",
+   "def_points_per_drive",
+   "def_points_per_drive_ng",
+   "def_success_rate",
+   "def_success_rate_ng",
+   "def_yards_per_play",
+   "def_yards_per_play_ng",
+   "def_explosive_rate",
+   "def_explosive_rate_ng",
+   "def_turnovers",
+   "def_turnovers_ng",
+   "def_sec_per_play",
+   "def_sec_per_play_ng"
+  ],
+  "pbp_note": "pbp fetched_at/observed_at are not used; admission is by kickoff + 5 h only",
+  "postseason": "season_type == post-season when present, else ET date in Jan or on/after Dec 15 (heuristic)",
+  "subsets": {
+   "FBS-FBS": "game_class FBS-FBS",
+   "FBS-FCS": "game_class FBS-FCS",
+   "all": "every evaluation-universe game (at least one FBS team)",
+   "early": "min games played by either team this season < 3",
+   "late_FBS-FBS": "FBS-FBS and both teams have played >= 6 games this season",
+   "lined": "event has an ESPN consensus close (benchmark only, never a feature)",
+   "postseason": "season_type post-season, else ET date in Jan or on/after Dec 15 (heuristic)",
+   "season_2020": "season 2020 (COVID) flag"
+  }
+ },
+ "disclosures": [
+  "T1: while exploring raw files whole first/last rows with scores of sealed-season games were printed (2026 events 401858544, 401856766, 401866532, 401864545; history row 401769076, a 2025-season bowl played 2026-01-20); no aggregate or metric was computed on any 2025/2026 outcome.",
+  "T2a: truncation, perturbation, shared-vs-direct and orientation tests call Model.predict on sampled 2025 and 2026 games (earlier admitted 2025/2026 scores as PIT history, +30/+60 perturbations on copies of records); no 2025/2026 metric, residual summary or accuracy number was computed or looked at.",
+  "T2b1: the v5 replay file is parsed line by line with 2025/2026 rows dropped by the season key before any field is kept; the Elo walk replays frame history and only 2024 rows are scored.",
+  "T2b2a 10(a): a key-listing script printed one 2026 pbp row's rate fields (no scores) and lag statistics from fetched_at/observed_at/kickoff_utc timestamps; observed_at == fetched_at on all 3,110 2026 pbp rows (job time, an upper bound on availability, not proof); the 5 h pbp rule is unconfirmed (see sensitivity_pbp_lag).",
+  "T2b2a 10(b): scripts loaded the frame (scores in memory) and compared class labels, neutral flags and capture fields only; game_class and neutral come from POST-game pbp rows for 15,607 games (schedule facts, not outcomes).",
+  "T2b2b: the predictions use the frame's own labels for game_class and neutral for the PIT-standard 2025/2026 set (post-game provenance, labelled) and nf_pregame.pregame_query for ledger-pick rows.",
+  "All parts: the planning-time peek of the T3 plan (14 random settled NCAAF rows with result and pnl, aggregate counts) and earlier phases' 2026 reads (wave-1 loss investigation, ncaaf_forward_*_261127) shaped the design; 2026 is design-informed.",
+  "T2b2b: nf_sens ran on 2024 validation only; the proof tests and the predictions load the frame (2025/2026 scores in memory) and use earlier admitted games as PIT history; no 2025/2026 outcome, close or metric was compared with a prediction, scored or printed. predict_read_log_261128.jsonl lists every sealed-season file touch of the prediction stages; the earlier T1-T2b2a sessions are disclosed above, not logged there.",
+  "The 34-evaluation multiplicity understates the 2024 looks: smoke runs, the all-switches-on run and total-head alpha checks on 2024 preceded the declared rules (multiplicity.seen_before_the_declared_rules)."
+ ],
+ "dropped_steps": [
+  "M3",
+  "M4",
+  "M6",
+  "M7",
+  "M8",
+  "M10",
+  "M11",
+  "T2",
+  "D1",
+  "D2"
+ ],
+ "elo": {
+  "baseline_total": "mean total of every admitted game in the trailing 365 days",
+  "note": "baseline for comparison only; its total is a floor, not a competitor",
+  "params": {
+   "home_elo_points": 40.0,
+   "k": 30.0,
+   "regress_toward_class_mean": 0.25,
+   "scale_points_per_elo": 0.06771556650273612
+  },
+  "tracer_file": "outputs/ncaaf/model_261128/tracer_elo_2024.json"
+ },
+ "evaluation_definitions": {
+  "bootstrap": {
+   "cluster": "ET date",
+   "interval": "90%",
+   "resamples": 2000,
+   "seed": 0
+  },
+  "metrics": [
+   "margin MAE and bias (actual minus projected, home perspective)",
+   "total MAE and bias",
+   "winner-correct %",
+   "Brier",
+   "log loss",
+   "calibration slope",
+   "ECE (10 equal-count bins)"
+  ],
+  "primary_probabilities": "RAW moneyline / cover / over probabilities; calibrated values are secondary and carry the suffix _cal_close_anchored",
+  "tripwires": [
+   "margin MAE below the ESPN close's on lined games = LEAK-SUSPECT",
+   "spread win rate above 55% on 200 or more picks = LEAK-SUSPECT",
+   "a hit means LEAK-SUSPECT until the truncation tests and the timestamp audit re-pass"
+  ]
+ },
+ "fit": {
+  "calibrators": {
+   "cover": {
+    "fit_range": [
+     0.14389288170118533,
+     0.9295213630435857
+    ],
+    "kind": "none",
+    "params": {}
+   },
+   "ml": {
+    "fit_range": [
+     0.032543604028975874,
+     0.999542407026338
+    ],
+    "kind": "none",
+    "params": {}
+   },
+   "over": {
+    "fit_range": [
+     0.13015135280201856,
+     0.8238852076055194
+    ],
+    "kind": "beta",
+    "params": {
+     "a": 0.0,
+     "b": 0.9309811633429163,
+     "c": -0.635197796632499
+    }
+   }
+  },
+  "dist": {
+   "cond_scale": false,
+   "family": "normal",
+   "gamma_margin": [
+    2.797329288399165
+   ],
+   "gamma_total": [
+    2.822303597112153
+   ],
+   "key_mult": null,
+   "nu_margin": 0.0,
+   "nu_total": 0.0
+  },
+  "heads": {
+   "beta_margin": [
+    0.5399374729263055,
+    35.86544956158101,
+    0.518116257854461,
+    39.85690252995405,
+    1.2532063182656277,
+    0.26560898795253296,
+    34.839510228501624,
+    -2.4404349748205476,
+    -18.331175858995454,
+    -1.6682444831436574,
+    2.7639694728500315
+   ],
+   "beta_total": [
+    22.486722311500724,
+    0.39040797862362947,
+    0.20863281507871764
+   ],
+   "margin_names": [
+    "d_pts",
+    "d_sr",
+    "d_ypp",
+    "d_expl",
+    "d_ppd",
+    "thin_d_pts",
+    "thin_d_sr",
+    "thin_d_ypp",
+    "thin_d_expl",
+    "thin_d_ppd",
+    "home"
+   ],
+   "n_margin": 5907,
+   "n_total": 5907,
+   "total_names": [
+    "const",
+    "tot_pts",
+    "pace_eff"
+   ]
+  },
+  "model_config": {
+   "cond_scale": false,
+   "dist_family": "normal",
+   "fcs_block": false,
+   "fcs_k": 1,
+   "fcs_tau": 20.0,
+   "home_adaptive": false,
+   "home_tau": 60.0,
+   "key_numbers": false,
+   "m_eff": true,
+   "m_to": false,
+   "ridge_alpha": 0.001,
+   "t_level": null,
+   "t_pace": true,
+   "thin": true,
+   "total_loss": "l1"
+  },
+  "rating_config": {
+   "cap": null,
+   "class_intercepts": true,
+   "exclude_fcs_fcs": false,
+   "garbage": false,
+   "half_life": null,
+   "kappa": 0.8,
+   "lambda_g": 2.0,
+   "lambda_p": 2.0,
+   "lambda_to": 16.0,
+   "prior_by_mean_weight": true
+  }
+ },
+ "fit_seasons": [
+  2017,
+  2018,
+  2019,
+  2020,
+  2021,
+  2022,
+  2023
+ ],
+ "fit_sha_without_calibrators": "3084f717f8eaca4e4455905eb74a6f6d9fd57723aefd8a137dbba2f4205ba168",
+ "fit_with_calibrators_sha": "33636324a228a054283f455293e2a9f1ce612ba8330fd244a72ae48b21df1842",
+ "id": "ncaaf-research-model-261128",
+ "inputs": {
+  "ablation_run_code_sha": "9f97b60b2625c5d819afd915d6053cc6117be38dd14032bb82bccaae3eb9a209",
+  "ablation_run_code_sha_modules": [
+   "nf_common",
+   "nf_frame",
+   "nf_elo",
+   "nf_eval",
+   "nf_ratings",
+   "nf_model",
+   "nf_calib",
+   "nf_lines",
+   "nf_fit"
+  ],
+  "data_files": {
+   "ablations": "1b0e7e69f6e67db8d8972ab2f28767e94288b5be177ab88ceb138ad84fabf5bf",
+   "frame_manifest": "7bdc5d2815f3db1bfc9f5446f9b89c2c7ee888bcf9f9158234722c0e72f174d7",
+   "sensitivity_pbp_lag": "fedd91f96f160820f0329ec2946387c961f9e574dd624a718f529e93368dac43",
+   "tracer_elo": "0a2f9a98ca885a6890920be5fee4b08e79301be68e0993106e6931fb58366283"
+  },
+  "espn_lines_sha256": "3ce51c61c272d2f392cdd4d96d11690924b512354e8b4003d650a0eab4a2e6f7",
+  "frame_manifest_canonical_sha256": "7bdc5d2815f3db1bfc9f5446f9b89c2c7ee888bcf9f9158234722c0e72f174d7",
+  "snapshot_sha256": "0f5070c7d1ad1d54b81f965dd66a436eca1729c3ea72bc818182d8026c36e279"
+ },
+ "kept_steps": [
+  "M1",
+  "M2",
+  "M5",
+  "M9",
+  "T1",
+  "T3"
+ ],
+ "model_config": {
+  "cond_scale": false,
+  "dist_family": "normal",
+  "fcs_block": false,
+  "fcs_k": 1,
+  "fcs_tau": 20.0,
+  "home_adaptive": false,
+  "home_tau": 60.0,
+  "key_numbers": false,
+  "m_eff": true,
+  "m_to": false,
+  "ridge_alpha": 0.001,
+  "t_level": null,
+  "t_pace": true,
+  "thin": true,
+  "total_loss": "l1"
+ },
+ "not_built": [
+  {
+   "item": "V1 CFBD priors in the prior mean",
+   "reason": "SKIPPED by orchestrator decision 2026-11-28: CFBD priors are revised (not as-published) data, a leak risk, and can never be primary; nf_ratings has no prior-mean hook"
+  },
+  {
+   "item": "decision-time line stage-2 variant",
+   "reason": "no timestamped line history before 2026; closes would leak"
+  },
+  {
+   "item": "weather",
+   "reason": "observed, not forecast; prior verdict DEAD"
+  },
+  {
+   "item": "QB / injuries",
+   "reason": "no history before 2026-11-15"
+  }
+ ],
+ "pit_rules": [
+  "T_G = 09:00Z on et_date(G); row form T = min(created_at_utc, T_G).",
+  "admitted(H; G, T): H is not G, et_date(H) < et_date(G), kickoff(H) + 5 h <= T, and H is final.",
+  "history_as_of(G, T) returns admitted games ordered (kickoff, event_id).",
+  "No frame-wide derived quantity (team index, team class, league mean, normaliser, initial rating) is computed from rows that are not admitted.",
+  "admission_day(H) is the first ET date D > et_date(H) with kickoff(H) + 5 h <= 09:00Z of D; the admitted set at T_G equals the games with admission_day <= et_date(G).",
+  "A team's class comes from admitted rows only (FBS-FBS and FCS-FCS rows are unambiguous; the FBS-FCS label is unordered, so a partner of known class decides, else home is FBS).",
+  "A game is final when both scores exist and its status, when present, is completed. A legacy 2026 row with no status field is final only when pbp rows exist for it (flagged legacy_final_by_pbp).",
+  "Pre-2026-10-16 2026 rows lack archived scoreboards (no team ids, no status, neutral flag unreliable): kept and flagged, ids resolved from the same game's own pbp rows."
+ ],
+ "prediction_interface": {
+  "T_row": "min(created_at_utc, T_G); T_G = 09:00Z of the ET date of the kickoff",
+  "game_form": "Predictor.game_row(query, t=None): outcome-free row at T_G from a Query",
+  "module": "scripts/ncaaf_research/model_261128/nf_predict.py",
+  "pick_form": "predict_pick(predictor, request): see nf_predict.PICK_FIELDS; game_class and neutral resolve through nf_pregame.pregame_query and fail closed with NO_CALL_* reason codes"
+ },
+ "probability_policy": {
+  "d3_strict": "calibrators come from select_calibrator_strict: a map that loses to either baseline is none",
+  "moneyline_calibrator": "none (unchanged)",
+  "primary": "RAW model probabilities (moneyline, cover, over): the unsuffixed p_* fields",
+  "secondary": "calibrated values carry the suffix '_cal_close_anchored': the cover and over maps were fitted at the ESPN consensus close only and extrapolate one-sided maps at any other line; only meaningful inside the raw-probability range recorded as each calibrator's fit_range (Calibrator.in_fitted_range)"
+ },
+ "purpose": "Research-only NCAAF model (moneyline, spread, total) selected on 2024 accuracy; not registered, never promoted, touches no config, registry, ledger, buyer or runtime state.",
+ "rating_config": {
+  "cap": null,
+  "class_intercepts": true,
+  "exclude_fcs_fcs": false,
+  "garbage": false,
+  "half_life": null,
+  "kappa": 0.8,
+  "lambda_g": 2.0,
+  "lambda_p": 2.0,
+  "lambda_to": 16.0,
+  "prior_by_mean_weight": true
+ },
+ "sealed_season_policy": {
+  "accepted_limitation": "frame.games / frame.by_id / Game.home_score stay unguarded; protection there is review plus the guards on score_rows, fit_pipeline, load_closes, load_v5_replay and universe_games",
+  "rules": [
+   "2025 and 2026 outcomes, closes and every metric computed on them are never read, scored or printed until the comparison addendum is pinned and committed; the metric layer refuses sealed rows without an UnlockToken.",
+   "An UnlockToken needs nf_common.issuer(), which needs a passing nf_spec.assert_gate(): stamp = canonical sha of the spec, every pinned module and input hashes to the spec, the model files are clean in git and the spec and stamp are committed (blob at HEAD parses to the stamped sha).",
+   "Predictions for 2025/2026 use earlier ADMITTED scores as point-in-time history only (kickoff + 5 h <= T, et_date(history) < et_date(game)); no target outcome is compared with a prediction in the prediction step.",
+   "Every sealed-season file touched by the prediction stages is logged in predict_read_log_261128.jsonl."
+  ],
+  "sealed_seasons": [
+   2025,
+   2026
+  ]
+ },
+ "selected_arm": "T3_median_l1",
+ "sensitivity_pbp_lag": {
+  "canonical_sha256": "fedd91f96f160820f0329ec2946387c961f9e574dd624a718f529e93368dac43",
+  "declaration": "LAG24: efficiency and turnover observations of a game H enter a decision at T = T_G only if kickoff(H) + 24 h <= T; points observations keep kickoff + 5 h; season-final solves unmasked; mask per decision day, never cached. HEADLINE = pinned coefficients on LAG24 features; SECONDARY = heads refit on 2017-2023 under LAG24. Controls: 5 h lag reproduces primary with ==; masked-game counts above zero. Nothing changes whatever the result.",
+  "file": "outputs/ncaaf/model_261128/sensitivity_pbp_lag.json",
+  "headline": {
+   "metrics": {
+    "brier": 0.16828118711996842,
+    "log_loss": 0.49546470791202085,
+    "margin_mae": 12.570920325515191,
+    "n": 919,
+    "total_mae": 12.666950243739828,
+    "winner_pct": 0.7301414581066377
+   },
+   "paired_vs_primary": {
+    "brier": {
+     "mean_diff": 1.4097012517821192e-05,
+     "se": 4.2560471751689774e-05,
+     "z": 0.33122312647442637
+    },
+    "margin_abs_err": {
+     "mean_diff": -0.004915351573752672,
+     "se": 0.003883186316663913,
+     "z": -1.2658036913293162
+    },
+    "mu_margin_change": {
+     "games_changed": 803,
+     "max_abs_change": 0.731782403210314,
+     "mean_abs_change": 0.05379776528532355,
+     "share_changed": 0.8737758433079434
+    },
+    "n": 919,
+    "total_abs_err": {
+     "mean_diff": 0.0009511237058472012,
+     "se": 0.0039009851077157487,
+     "z": 0.243816287318292
+    },
+    "winner_correct": {
+     "mean_diff": 0.001088139281828074,
+     "se": 0.0010881392818280742,
+     "z": 0.9999999999999998
+    }
+   }
+  },
+  "role": "reported only; the spec, the selected configuration and the primary admission rule are unchanged"
+ },
+ "spec_version": 1,
+ "splits": {
+  "burn_in": [
+   2016
+  ],
+  "fit": [
+   2017,
+   2023
+  ],
+  "note": "2025 is the holdout, 2026 the sealed set; fit and selection never see them",
+  "sealed": [
+   2025,
+   2026
+  ],
+  "selection": 2024
+ },
+ "variants": {
+  "V1_cfbd_priors": {
+   "built": false,
+   "label": "LEAK-RISK (current-revised priors, as_published_verified false); never primary",
+   "reason": "SKIPPED by orchestrator decision (2026-11-28): CFBD priors are revised, not as-published, data (leak risk) and can never be primary; nf_ratings also has no prior-mean hook"
+  },
+  "V2_fit_without_2020": {
+   "arm_fit_sha_in_ablations": "3a0d77ad87b56c1673ad53856265c2ab4365448f8d046592b469ce6fcf0e5904",
+   "calibrators": "none (raw probabilities only; labelled variant, never primary)",
+   "fit": {
+    "calibrators": {},
+    "dist": {
+     "cond_scale": false,
+     "family": "normal",
+     "gamma_margin": [
+      2.7958857831531803
+     ],
+     "gamma_total": [
+      2.8178277994497245
+     ],
+     "key_mult": null,
+     "nu_margin": 0.0,
+     "nu_total": 0.0
+    },
+    "heads": {
+     "beta_margin": [
+      0.5371736378657823,
+      36.028481877431254,
+      0.5018987007922829,
+      43.169595996131704,
+      1.1637361678563494,
+      0.31796019787086954,
+      33.48099018752696,
+      -2.4551936735423507,
+      -13.093361686571273,
+      -1.9242189269960537,
+      2.939100019778484
+     ],
+     "beta_total": [
+      22.144123816745065,
+      0.42351234750602523,
+      0.1784017504217505
+     ],
+     "margin_names": [
+      "d_pts",
+      "d_sr",
+      "d_ypp",
+      "d_expl",
+      "d_ppd",
+      "thin_d_pts",
+      "thin_d_sr",
+      "thin_d_ypp",
+      "thin_d_expl",
+      "thin_d_ppd",
+      "home"
+     ],
+     "n_margin": 5339,
+     "n_total": 5339,
+     "total_names": [
+      "const",
+      "tot_pts",
+      "pace_eff"
+     ]
+    },
+    "model_config": {
+     "cond_scale": false,
+     "dist_family": "normal",
+     "fcs_block": false,
+     "fcs_k": 1,
+     "fcs_tau": 20.0,
+     "home_adaptive": false,
+     "home_tau": 60.0,
+     "key_numbers": false,
+     "m_eff": true,
+     "m_to": false,
+     "ridge_alpha": 0.001,
+     "t_level": null,
+     "t_pace": true,
+     "thin": true,
+     "total_loss": "l1"
+    },
+    "rating_config": {
+     "cap": null,
+     "class_intercepts": true,
+     "exclude_fcs_fcs": false,
+     "garbage": false,
+     "half_life": null,
+     "kappa": 0.8,
+     "lambda_g": 2.0,
+     "lambda_p": 2.0,
+     "lambda_to": 16.0,
+     "prior_by_mean_weight": true
+    }
+   },
+   "fit_sha": "3a0d77ad87b56c1673ad53856265c2ab4365448f8d046592b469ce6fcf0e5904",
+   "label": "COVID sensitivity: 2020 excluded from stage-2 and distribution fits only (ratings still use 2020 games)"
+  }
+ }
+}
