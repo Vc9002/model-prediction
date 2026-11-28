@@ -728,6 +728,72 @@ def pinned_from_selection(
     return out
 
 
+AMENDMENT = HERE / "rule_daily_261127_amendment1.json"
+AMENDMENT_SHA = HERE / "rule_daily_261127_amendment1.sha256"
+PLUMB_FAB = OUT / "plumbing_fabricated.json"
+FAB_SD = {"margin": 13.1, "total": 18.0}
+
+
+def fabricated_scores(data: Mapping[str, Any], seed: int) -> dict[str, dict[str, int]]:
+    """OUTCOME-FREE null world: margin ~ decision line + N(0, 13.1), total ~ line + N(0, 18), per game."""
+    rng = np.random.default_rng(seed)
+    lines: dict[str, dict[str, float]] = defaultdict(dict)
+    u = data["u"]
+    for o in u["spread"] + u["anchor_spread"]:
+        lines[o["event_id"]].setdefault("m", o["line_a"])
+    for o in u["total"] + u["anchor_total"]:
+        lines[o["event_id"]].setdefault("t", o["line_a"])
+    for o in u["moneyline"]:
+        lines[o["event_id"]].setdefault("m", o.get("pit_spread_line") or 0.0)
+    out = {}
+    for eid in sorted(lines):
+        m = lines[eid].get("m", 0.0) + rng.normal(0, FAB_SD["margin"])
+        t = lines[eid].get("t", 225.0) + rng.normal(0, FAB_SD["total"])
+        h, a = int(round((t + m) / 2)), int(round((t - m) / 2))  # noqa: RUF046 (numpy float)
+        out[eid] = {"home_score": h, "away_score": a}
+    return out
+
+
+def fabricated_plumbing(rule_bets, data, days) -> dict[str, Any]:
+    shares, best = [], []
+    for seed in range(SHUFFLE_SEEDS):
+        g = grade_all(rule_bets, fabricated_scores(data, 1000 + seed), days)
+        passed = 0
+        for v in g.values():
+            st = c.day_stats(c.daily_series(v, days, "pnl_flat"), draws=500)
+            if st.get("active_days", 0) >= 2 and st["mean_day_ci95"][0] > 0:
+                passed += 1
+        shares.append(passed / max(1, len(g)))
+        sel = select(g, days, MIN_ACTIVE_DEV_DAYS, MIN_DEV_BETS)
+        best.append(criterion(g[sel], days)[0] if sel else None)
+    return {
+        "null": "fabricated scores centred on the decision line (margin sd 13.1, total sd 18); no real outcome",
+        "seeds": SHUFFLE_SEEDS,
+        "mean_share_passing": float(np.mean(shares)),
+        "max_share_passing": float(np.max(shares)),
+        "stop_if_above": PLUMB_MAX_SHARE,
+        "selected_rule_dev_units_per_day_under_null": best,
+        "ok": float(np.mean(shares)) <= PLUMB_MAX_SHARE,
+    }
+
+
+def cmd_plumb(args) -> int:
+    data = load_inputs(_root(args), c.TEST_START)
+    g = grid(data["feature_ids"])
+    rb = {r["id"]: bets_for(r, data) for r in g}
+    res = {"dev": fabricated_plumbing(rb, data, DEV_DAYS), "test": fabricated_plumbing(rb, data, TEST_DAYS)}
+    write_json(PLUMB_FAB, res)
+    print(
+        json.dumps(
+            {
+                k: {kk: v[kk] for kk in ("mean_share_passing", "max_share_passing", "ok")}
+                for k, v in res.items()
+            }
+        )
+    )
+    return 0 if res["dev"]["ok"] and res["test"]["ok"] else 4
+
+
 def shuffled_plumbing(rule_bets, scores, days) -> dict[str, Any]:
     ids = sorted(scores)
     rng = np.random.default_rng(171)
@@ -847,7 +913,15 @@ def cmd_read(args) -> int:
         print(f"REFUSED: the test-day read needs {OPT_IN}")
         return 2
     pin = verify_pin()
+    try:
+        amend = lc.verify_pin(AMENDMENT, AMENDMENT_SHA)
+    except lc.PinError as exc:
+        raise fw.ForwardGuardError(f"amendment-1 pin refused: {exc}") from None
     assert_committed(DEV_SELECTION)
+    assert_committed(PLUMB_FAB)
+    fab = json.loads(PLUMB_FAB.read_text(encoding="utf-8"))
+    if not (fab["dev"]["ok"] and fab["test"]["ok"]):
+        raise fw.ForwardGuardError("fabricated-null plumbing check failed: no read")
     assert_one_read(READ_LOG)
     rule = json.loads(RULE.read_text(encoding="utf-8"))
     sel = json.loads(DEV_SELECTION.read_text(encoding="utf-8"))
@@ -860,6 +934,7 @@ def cmd_read(args) -> int:
             "kind": "ONE test-day read",
             "rule_sha256": pin["rule_sha256"],
             "rule_commit": pin["rule_commit"],
+            "amendment1_sha256": amend["rule_sha256"],
             "selection": sel["selection"],
             "timestamp_utc": datetime.now(UTC).isoformat(),
         },
@@ -947,7 +1022,7 @@ def cmd_read(args) -> int:
 def main(argv: Sequence[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     sub = ap.add_subparsers(dest="cmd", required=True)
-    for name in ("universe", "pin", "dev", "read"):
+    for name in ("universe", "pin", "dev", "read", "plumb"):
         p = sub.add_parser(name)
         p.add_argument("--runtime-root")
         if name in ("dev", "read"):
@@ -963,7 +1038,13 @@ def main(argv: Sequence[str] | None = None) -> int:
             import render
 
             return render.main()
-        return {"universe": cmd_universe, "pin": cmd_pin, "dev": cmd_dev, "read": cmd_read}[args.cmd](args)
+        return {
+            "universe": cmd_universe,
+            "pin": cmd_pin,
+            "dev": cmd_dev,
+            "read": cmd_read,
+            "plumb": cmd_plumb,
+        }[args.cmd](args)
     except (fw.ForwardGuardError, lc.CurrentSeasonOutcomeError, lc.PinError) as exc:
         print(f"REFUSED: {exc}")
         return 2

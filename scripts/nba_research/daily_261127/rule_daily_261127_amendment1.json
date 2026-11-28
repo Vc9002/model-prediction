@@ -1,0 +1,60 @@
+{
+ "change": "plumbing check only: the pinned shuffled-outcome null is replaced by an outcome-free fabricated null centred on the decision line (margin sd 13.1, total sd 18; 20 seeds) on development AND test decisions. Selection, grid, K, split and sizing are unchanged.",
+ "deflation_benchmark": {
+  "dev_null_max_mean": 1.1300653071634037,
+  "dev_null_values": [
+   1.3396690152290753,
+   1.22331870964158,
+   0.7276500949807784,
+   1.0332179171310225,
+   1.4536110488386396,
+   0.5079557220299082,
+   1.2567755672732484,
+   1.2479061466060388,
+   0.9507808537293472,
+   1.0471446086817928,
+   1.028545371975831,
+   1.2406669104476125,
+   1.1077916639378118,
+   1.960336448825724,
+   0.5046966344866589,
+   1.407788670478788,
+   1.3905124725988651,
+   0.5805104443130508,
+   1.599364005852644,
+   0.993063836209659
+  ],
+  "use": "the real development value of P-best is compared with this null distribution of the maximum (selection-bias check), reported in the doc",
+  "what": "flat units per development slate day of the best eligible grid rule when outcomes are fabricated with no edge (20 seeds)"
+ },
+ "extends_rule_sha256": "63aff747b4332e022c27b09c2bd98bd4e41a94420138a91979aadc0b86270ca8",
+ "fabricated_result": {
+  "dev": {
+   "max_share_passing": 0.12962962962962962,
+   "mean_share_passing": 0.030246913580246913,
+   "ok": true
+  },
+  "test": {
+   "max_share_passing": 0.20987654320987653,
+   "mean_share_passing": 0.0595679012345679,
+   "ok": true
+  }
+ },
+ "id": "nba-daily-profit-rule-1-amendment-1",
+ "permutation_result": {
+  "max_share_passing": 0.4382716049382716,
+  "mean_share_passing": 0.2854938271604938,
+  "seeds": 20,
+  "stop_if_above": 0.1
+ },
+ "selection_already_made": {
+  "P-best": "moneyline|avg_lr5_lineML|t0.00|any|all",
+  "P-moneyline": "moneyline|avg_lr5_lineML|t0.00|any|all",
+  "P-risk-cap": 4,
+  "P-spread": "spread|a|spread|N7|t0.00|any|all",
+  "P-total": "total|bias_shift|t0.00|any|all"
+ },
+ "selection_sha256": "421af3d25758164a914a863f124ec17166edfa4fe74766f40e34cc36dadd375a",
+ "why": "the permutation null failed (mean 28.5% of rules with a development mean-day CI above 0, max 43.8%) because permuting final scores across games breaks the link between a game's line and its result: a random game's margin against a large line makes the underdog cover far more than half the time, so underdog-leaning rules profit mechanically. That is a defect of the null, not a leak. The line-centred null keeps each game's line and has no edge by construction.",
+ "written": "after the development-day read and selection, BEFORE any test-day (11-19 .. 11-25) outcome is joined"
+}

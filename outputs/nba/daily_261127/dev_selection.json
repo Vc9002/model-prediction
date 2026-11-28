@@ -1,0 +1,17 @@
+{
+ "dev_criterion": {
+  "P-best": 0.9764493798939743,
+  "P-moneyline": 0.9764493798939743,
+  "P-spread": 0.5879164235231357,
+  "P-total": 0.7904304845443506
+ },
+ "generated_utc": "2026-11-28T03:32:43.566503+00:00",
+ "rule_sha256": "63aff747b4332e022c27b09c2bd98bd4e41a94420138a91979aadc0b86270ca8",
+ "selection": {
+  "P-best": "moneyline|avg_lr5_lineML|t0.00|any|all",
+  "P-moneyline": "moneyline|avg_lr5_lineML|t0.00|any|all",
+  "P-risk-cap": 4,
+  "P-spread": "spread|a|spread|N7|t0.00|any|all",
+  "P-total": "total|bias_shift|t0.00|any|all"
+ }
+}
