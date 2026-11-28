@@ -117,6 +117,8 @@ def json_sha(path: Path) -> str:
 
 
 def append_jsonl(path: Path, rows: list[dict[str, Any]]) -> None:
+    if not rows:
+        return
     path.parent.mkdir(parents=True, exist_ok=True)
     with path.open("a", encoding="utf-8", newline="\n") as fh:
         for r in rows:

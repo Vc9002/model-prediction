@@ -704,28 +704,35 @@ def predict_frame(d: pd.DataFrame, spec: dict[str, Any] | None = None) -> pd.Dat
     return out
 
 
+def pit_check(game_row: dict[str, Any], decision_time: datetime) -> str | None:
+    """Fail-closed point-in-time checks for one decision point; None = every input predates ``decision_time``."""
+    t = decision_time
+    if fw.parse_utc(game_row["created_at_utc"]) > t:
+        return "NO_CALL_ROW_AFTER_DECISION"
+    if fw.parse_utc(game_row["event_start_utc"]) <= t:
+        return "NO_CALL_GAME_STARTED"
+    cut = game_row.get("history_cut_day")
+    if (
+        game_row["market_type"] != "moneyline"
+        and isinstance(cut, str)
+        and cut > t.astimezone(c.EASTERN).date().isoformat()
+    ):
+        return "NO_CALL_FEATURES_AFTER_DECISION"
+    q = game_row.get("quote_observed_utc")
+    if isinstance(q, str) and q and fw.parse_utc(q) > t:
+        return "NO_CALL_QUOTE_AFTER_DECISION"
+    return None
+
+
 def predict(
     game_row: dict[str, Any], decision_time: datetime, spec: dict[str, Any] | None = None
 ) -> dict[str, Any]:
     """predict(game_row, decision_time) -> {market: {mean, sd, prob, no_call}} for ONE decision point.
 
-    Point-in-time and fail-closed: refuses (NO_CALL) a row created after ``decision_time``, a game that has started
-    by ``decision_time``, features cut on or after the game day, or a quote observed after ``decision_time``."""
+    Point-in-time and fail-closed (``pit_check``): a row created after ``decision_time``, a game that has started,
+    features cut after the decision day or a quote observed after ``decision_time`` is a NO_CALL."""
     m = game_row["market_type"]
-    t = decision_time
-    nc = None
-    if fw.parse_utc(game_row["created_at_utc"]) > t:
-        nc = "NO_CALL_ROW_AFTER_DECISION"
-    elif fw.parse_utc(game_row["event_start_utc"]) <= t:
-        nc = "NO_CALL_GAME_STARTED"
-    elif (
-        m != "moneyline"
-        and game_row.get("history_cut_day")
-        and str(game_row["history_cut_day"]) > game_row["game_day"]
-    ):
-        nc = "NO_CALL_FEATURES_AFTER_GAME"
-    elif game_row.get("quote_observed_utc") and fw.parse_utc(game_row["quote_observed_utc"]) > t:
-        nc = "NO_CALL_QUOTE_AFTER_DECISION"
+    nc = pit_check(game_row, decision_time)
     if nc:
         return {m: {"mean": None, "sd": None, "prob": None, "no_call": nc}}
     r = predict_frame(pd.DataFrame([game_row]), spec).iloc[0]
