@@ -29,8 +29,8 @@ from datetime import datetime, timedelta
 from pathlib import Path
 from typing import Any
 
-import common as c
 import compare
+import focus_common as c
 import frame
 import model
 import numpy as np

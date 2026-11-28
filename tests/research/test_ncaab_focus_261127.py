@@ -23,9 +23,9 @@ if str(F) not in sys.path:
     sys.path.insert(0, str(F))
 
 import buyer_results as br
-import common as c
 import compare
 import daily_report as dr
+import focus_common as c
 import model
 import shadow_logger as sl
 
@@ -262,3 +262,37 @@ def test_daily_report_append_is_idempotent(tmp_path: Path, monkeypatch: pytest.M
     cum = dr.cumulative(dr.stored())
     assert cum["rules"][0]["units_net"] == pytest.approx(0.5)
     json.dumps(c.clean(cum))
+
+
+def test_cumulative_handles_a_full_scored_day(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    """score_day output carries _accuracy and _coverage records with no bets: cumulative must skip them."""
+    monkeypatch.setattr(dr, "REPORT", tmp_path / "r.jsonl")
+    day = [
+        {"date": "2026-11-27", "section": "research_vs_served", "rule": "total:research_fixed_rule", "sizing": "flat",
+         "bets": 2, "staked_u": 2.0, "pnl_u": -0.5, "wins": 1, "losses": 1},
+        {"section": "_accuracy", "rule": "total", "sizing": "-", "date": "2026-11-27", "market": "total",
+         "withheld": "addendum-4 W3", "n_games": 30},
+        {"section": "_accuracy", "rule": "spread", "sizing": "-", "date": "2026-11-27", "market": "spread", "n": 3,
+         "sum_abs_err_served": 30.0, "sum_abs_err_research": 27.0, "n_binary": 3, "sum_brier_served": 0.75,
+         "sum_brier_research": 0.72},
+        {"date": "2026-11-27", "section": "_coverage", "rule": "shadow_log", "sizing": "-", "logged_rows": 0},
+    ]  # fmt: skip
+    assert dr.append(day) == 4 and dr.append(day) == 0
+    cum = dr.cumulative(dr.stored())
+    assert [r["rule"] for r in cum["rules"]] == ["total:research_fixed_rule"]
+    assert "total" not in cum["accuracy"] and cum["accuracy"]["spread"]["mae_research"] == pytest.approx(9.0)
+    assert "research_fixed_rule" in dr.render(cum)
+
+
+def test_predict_called_path_equals_the_frame() -> None:
+    """predict() on one called decision point of the gate frame returns the frame's own research probability."""
+    import gate
+
+    df = pd.read_parquet(gate.FRAME_PATH)
+    for m in ("spread", "total", "moneyline"):
+        row = df[(df["role"] == "point") & (df["market_type"] == m) & df["p_r"].notna()].iloc[0].to_dict()
+        t = c.fw.parse_utc(row["event_start_utc"]) - timedelta(minutes=1)
+        out = model.predict(row, t)[m]
+        assert out["no_call"] is None
+        assert out["prob"] == pytest.approx(float(row["p_r"]), abs=1e-12)
+        assert out["mean"] == pytest.approx(float(row["mu_r"]), abs=1e-9)

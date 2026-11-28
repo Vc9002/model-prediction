@@ -110,8 +110,14 @@ Every point estimate is below its MDE (80% power, two-sided 5%). None is disting
 - **Spread:** the control, the served probability under the fee hurdle. One bet per game and market, rather than the
   served cohort logic, is what turns -11U into +10U. Paired against served, that is +4.21 U/day [+1.67, +8.52] on
   5 days, but it is PROVISIONAL: the same days were read when this rule was first found.
-- **Total:** the research model (+6.2U, 7 of 11 bet days positive). But its rule was chosen on the development days
-  inside this window. On test days alone it is +3.9U on 29 bets, CI crossing 0.
+- **Total:** the research model (+6.2U, 7 of 11 bet days positive), but read this with care:
+  - **All 52 bets are overs**, at an average over ask of 49.6c. They went 30-22 while overs as a whole hit 44.8%.
+  - **The bets come from price, not game-level signal.** The research P(over) sits between 50.3% and 53.8% on every
+    game (SD 0.008), so the rule is effectively "bet the over when its ask is about 50c or less".
+  - **The same `t0` rule lost on the prior-season holdout:** -99.4U on 2,452 bets at the 51c proxy, because the
+    line-anchored intercept drifts.
+  - **It was chosen on the development days inside this window.** On test days alone it is +3.9U on 29 bets, with a
+    CI crossing 0.
 - **Moneyline:** nothing makes money. The research M6 loses most.
 
 **Rebated-fee sensitivity** (API taker 0.0695 x 30%):
@@ -155,9 +161,12 @@ predictions, both asks, the outcome and both rules' flat PnL.
 ## 2. Honest verdict
 
 - **Profitable every day: no.** No served rule, cohort or research rule has a positive-day rate whose CI excludes 50%.
-- **Low volume means low variance, not edge.** The research model's best property is that it rarely bets: about 4-7
-  bets a day against served's 17-41. That cuts daily variance about fourfold: daily SD 1.7-2.5U against 4.3-8.1U, and
-  a worst day of -3.6U against -23.7U. That is what "smoother days" looks like here. It is not evidence of edge.
+- **Low volume means low variance, not edge.** The research model's best property is that it rarely bets: about 4-5
+  spread and total bets a day against served's 17-41.
+  - On spread and total that cuts daily variance about two- to fourfold: daily SD 1.7-2.0U against 4.3-8.1U.
+  - Not on moneyline: research 2.46U against served 1.99U.
+  - All markets together, the worst day is -3.6U against -23.7U.
+  - That is what "smoother days" looks like here. It is not evidence of edge.
 - **Days needed to detect +1U/day** (two-sided 5%, 80% power, at the observed daily SD):
 
   | Rule | Days for +1U/day | Days for +0.25U/day |
@@ -190,9 +199,12 @@ predictions, both asks, the outcome and both rules' flat PnL.
 
    - **Coin flip beats them.** The research mean's distance from the line carries almost no information about the
      cover or the over.
-   - **What won.** The only form at coin-flip level is the line-anchored heteroscedastic one:
+   - **What won.** Among the research-mean forms (K_sd = 4 per market), the line-anchored heteroscedastic one won:
      N(L + c + w(mu - L), s(covariates)), with validation log-loss 0.6934 (spread) and 0.6945 (total). It is what the
      model now uses.
+   - **V10 itself was marginally better** on the same validation (0.6933 and 0.6935). V10 was a reference, not a K
+     member, because it uses no research mean. So the V10 shrink is, if anything, the best-calibrated thing on the
+     shelf.
    - **Its probabilities are close to 50%,** with an SD of 0.014 and 0.009. That is why it bets 15 spread and 52 total
      games, not 115-125.
    - **The unshrunk version is kept as a labelled sensitivity** (`research_unshrunk`): spread +7.5U on 115 bets, total
@@ -272,8 +284,9 @@ All of it is standalone and read-only: not in `cli/daily.py`, not scheduled.
   - No row is written once its game has started.
   - Missing identity, features, quote or line becomes a NO_CALL, still logged.
 - **Replay.** `--replay-at <UTC>` is a dry-run PIT replay. At 11-26 22:00Z it logged 23 rows, all called.
-- **Coverage.** The logger keeps the first row it sees, so a run before the day's quotes settle locks in that early
-  quote. Run it once, 1-2 hours before the first tip.
+- **When to run it.** Run it after each daily forecast run on a game day, the last time 1-2 hours before the late
+  tips. First-row-wins makes re-runs safe: keys already logged are skipped, and keys served later get picked up. A
+  single early run would miss later-served keys, and it locks in early quotes for the keys it does log.
 
 **`daily_report.py`**
 
@@ -321,20 +334,32 @@ about 12-06 to 12-07 if games run daily.
   - `shadow_logger.py`;
   - `daily_report.py`;
   - `buyer_results.py`;
-  - `common.py`.
+  - `focus_common.py`.
   Earlier phase modules are imported unchanged.
 - **Pins:**
   - model spec `a6335dc1bc74`, in e5a48aa2;
   - rule pin `dddca08e403e`, in 49a9fc96;
   - plumbing, in 760b1d6f;
   - **one logged read** at 2026-11-28 (`outputs/ncaab/focus_261127/read_log.jsonl`), in d3db0142;
+    the commit message says 516 decision points, but the correct count is 522 (204 spread, 203 total,
+    115 moneyline);
   - logger, report and tests, in 1498794e.
 - **Rule K.** K_rule = 24 (spread 6, total 6, moneyline 12). Totals were chosen on the 7 development days and pinned
-  `t0|all|capnone`. Spread was pinned `t0|all|capnone` on the prior proxy: +0.11U/day on validation, -0.01 on holdout.
+  `t0|all|capnone`; the same rule at the prior proxy lost on holdout (-0.54U/day, -99.4U on 2,452 bets). Spread was
+  pinned `t0|all|capnone` on the prior proxy: +0.11U/day on validation, -0.01 on holdout.
   Moneyline was pinned `t0|all|cap10`: +1.01U/day on validation, -0.27 on holdout.
 - **Family.** K = 9 (3 markets x MAE, Brier, PnL vs control), Holm. No member is distinguishable from noise.
-- **Tests:** `tests/research/test_ncaab_focus_261127.py`, 20 passing (`pytest <file> -o addopts='' -q`). They include a
-  mutation proof for the one-read guard and a revert proof for the post-tip refusal; ruff is clean.
+- **Tests:** `tests/research/test_ncaab_focus_261127.py`, 22 passing (`pytest <file> -o addopts='' -q`).
+  - They include a mutation proof for the one-read guard and a revert proof for the post-tip refusal. Ruff is clean.
+  - Run research test files one at a time. The NBA, NCAAF and NCAAB daily test files already collide on the bare module
+    names `forward` and `daily` when collected together, and this file imports the NCAAB `daily`. It passes together
+    with the NCAAB daily file (91 passed).
+- **Rehearsal.** I rehearsed tomorrow's run end to end on 11-26, writing to the scratchpad only:
+  - The logger at 22:00Z logged 23 rows; a re-run added 0.
+  - `daily_report.score_day`, `append` (idempotent), `cumulative` and `render` all ran.
+  - The box-file identity path that clean days use reproduced the gate frame for all 52 points of 11-26
+    (`mu_r` / `p_r` max diff below 1e-13).
+  - 11-26 itself is refused without `--allow-partial`: 2 rows have no local final.
 - **Untouched:** `outputs/ncaab/research_261120/read_log.jsonl`, the phase-1 scripts and every earlier addendum.
 - **Commit trailer.** Commits carry the `Claude Sonnet 5.5` trailer, as the brief asked. The model that ran this was
   Claude Opus 5.5.

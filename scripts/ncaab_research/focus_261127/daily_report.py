@@ -34,8 +34,8 @@ from datetime import date
 from pathlib import Path
 from typing import Any
 
-import common as c
 import compare
+import focus_common as c
 import frame
 import model
 import numpy as np
@@ -99,11 +99,12 @@ def research_section(day: str, allow_partial: bool, w3_open: bool) -> tuple[list
         for name, (t, ucol) in tables.items():
             for sz in ("flat", "edge"):
                 recs.append(day_record(day, "research_vs_served", f"{m}:{name}", sz, t, ucol))
-        if m == "total" and not w3_open and day >= c.FIRST_CLEAN_DAY:
-            acc.append({"date": day, "market": m, "withheld": "addendum-4 W3"})
-            continue
         act, line = compare.outcome(pts, m)
         ok = ~np.isnan(act) & pts["p_r"].notna().to_numpy()
+        if m == "total" and not w3_open and day >= c.FIRST_CLEAN_DAY:
+            # the game count is kept (it decides when the W3 gate opens); the accuracy sums are not computed
+            acc.append({"date": day, "market": m, "withheld": "addendum-4 W3", "n_games": int(ok.sum())})
+            continue
         o = compare.binary(act[ok], line[ok])
         ob = ~np.isnan(o)
         mu_r = pts["mu_r"].to_numpy(float)[ok]
@@ -237,10 +238,10 @@ def append(recs: list[dict]) -> int:
 
 
 def cumulative(recs: list[dict]) -> dict[str, Any]:
-    days = sorted({r["date"] for r in recs})
+    days = sorted({r["date"] for r in recs})  # a scored day with no bets still counts (zero-PnL day)
     rows: dict[tuple[str, str, str], dict[str, dict]] = defaultdict(dict)
     for r in recs:
-        if r["section"] == "_accuracy":
+        if r["section"].startswith("_"):  # _accuracy / _coverage carry no bets
             continue
         rows[(r["section"], r["rule"], r["sizing"])][r["date"]] = r
     out = []
@@ -339,8 +340,12 @@ def score_day(day: str, allow_partial: bool = False, dry_run: bool = False) -> l
 
     check_day(day, dry_run)
     n_tot = sum(
-        r.get("n", 0) for r in stored() if r.get("section") == "_accuracy" and r.get("market") == "total"
-    )  # games scored so far (withheld rows store no n): conservative, the W3 read itself decides
+        r.get("n", r.get("n_games", 0))
+        for r in stored()
+        if r.get("section") == "_accuracy"
+        and r.get("market") == "total"
+        and r.get("date", "") >= c.FIRST_CLEAN_DAY
+    )  # clean total games scored so far; the W3 read itself re-checks the gate
     w3_open = ch.w3_allowed(date.fromisoformat(c.et_today()), n_tot)
     recs, acc = research_section(day, allow_partial, w3_open)
     srecs, cov = shadow_section(day)

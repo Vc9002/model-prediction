@@ -31,7 +31,7 @@ import sys
 from datetime import date, datetime
 from typing import Any
 
-import common as c
+import focus_common as c
 import numpy as np
 import pandas as pd
 
@@ -727,7 +727,10 @@ def pit_check(game_row: dict[str, Any], decision_time: datetime) -> str | None:
 def predict(
     game_row: dict[str, Any], decision_time: datetime, spec: dict[str, Any] | None = None
 ) -> dict[str, Any]:
-    """predict(game_row, decision_time) -> {market: {mean, sd, prob, no_call}} for ONE decision point.
+    """predict(game_row, decision_time) -> {market: {mean, line_anchored_point, sd, prob, no_call}} for ONE point.
+
+    ``mean`` is the structural research mean (served + bc ridge; M6 point for moneyline); ``prob`` comes from the chosen
+    SD form, which for spread / total is line-anchored: N(line_anchored_point, sd).
 
     Point-in-time and fail-closed (``pit_check``): a row created after ``decision_time``, a game that has started,
     features cut after the decision day or a quote observed after ``decision_time`` is a NO_CALL."""
@@ -737,6 +740,7 @@ def predict(
         return {m: {"mean": None, "sd": None, "prob": None, "no_call": nc}}
     r = predict_frame(pd.DataFrame([game_row]), spec).iloc[0]
     return {m: {"mean": None if pd.isna(r["mu_r"]) else float(r["mu_r"]),
+                "line_anchored_point": None if pd.isna(r["mu_r_point"]) else float(r["mu_r_point"]),
                 "sd": None if pd.isna(r["sd_r"]) else float(r["sd_r"]),
                 "prob": None if pd.isna(r["p_r"]) else float(r["p_r"]),
                 "prob_meaning": {"spread": "P(home covers line_home)", "total": "P(over line_home)",

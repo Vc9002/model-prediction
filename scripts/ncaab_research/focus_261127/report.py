@@ -7,8 +7,8 @@ from __future__ import annotations
 
 from typing import Any
 
-import common as c
 import compare
+import focus_common as c
 
 RULE_LABEL = {
     "served_as_served_legacy_every_key": "Served as served, every key (legacy, earlier docs)",

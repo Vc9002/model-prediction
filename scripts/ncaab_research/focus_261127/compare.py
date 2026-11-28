@@ -22,7 +22,7 @@ from datetime import date
 from pathlib import Path
 from typing import Any
 
-import common as c
+import focus_common as c
 import frame
 import gate
 import model

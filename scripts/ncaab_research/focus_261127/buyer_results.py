@@ -18,7 +18,7 @@ from collections import defaultdict
 from pathlib import Path
 from typing import Any
 
-import common as c
+import focus_common as c
 
 fw = c.fw
 RUNTIME = fw.DEFAULT_RUNTIME
