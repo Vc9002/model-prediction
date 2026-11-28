@@ -261,3 +261,28 @@ def test_guard_refuses_uncommitted_pin(monkeypatch):
         pytest.skip("pin not written yet")
     with pytest.raises(SystemExit):
         daily.guard(git=lambda args: False)
+
+
+# ============================================================================================ scoreboard
+sb = _load("ncaab_daily_scoreboard_261127", D / "scoreboard.py")
+
+
+def test_scoreboard_refuses_read_window_and_unfinished_days(monkeypatch):
+    with pytest.raises(SystemExit):
+        sb.score_day("2026-11-26", Path("x"), Path("y"))
+    monkeypatch.setattr(sb, "et_today", lambda: "2026-11-28")
+    with pytest.raises(SystemExit):
+        sb.score_day("2026-11-28", Path("x"), Path("y"))
+
+
+def test_scoreboard_dry_run_only_on_dev_days():
+    with pytest.raises(SystemExit):
+        sb.score_day("2026-11-22", Path("x"), Path("y"), dry_run=True)
+
+
+def test_scoreboard_append_is_idempotent(tmp_path):
+    p = tmp_path / "sb.jsonl"
+    recs = [{"date": "2026-11-27", "rule": "r", "sizing": "flat", "bets": 1}]
+    assert sb.append(recs, p) == 1
+    assert sb.append(recs, p) == 0
+    assert len(p.read_text(encoding="utf-8").splitlines()) == 1
