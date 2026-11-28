@@ -1,0 +1,370 @@
+{
+ "bet_rule": {
+  "K_rule": 24,
+  "fee": "0.07 x p x (1 - p) taker; rebated 0.0695 x 30% sensitivity",
+  "fixed_like_for_like": "t = 0, all prices, no cap: the primary side-by-side rule",
+  "form": "bet the side with the larger p_side - ask - fee when >= t; finite two-sided ask (moneyline: the served side's ask); one bet per game and market (earliest first-sighting decision point)",
+  "grid": {
+   "moneyline": [
+    "moneyline|t0|all|capnone",
+    "moneyline|t0|all|cap10",
+    "moneyline|t0|35_65|capnone",
+    "moneyline|t0|35_65|cap10",
+    "moneyline|t0.02|all|capnone",
+    "moneyline|t0.02|all|cap10",
+    "moneyline|t0.02|35_65|capnone",
+    "moneyline|t0.02|35_65|cap10",
+    "moneyline|t0.04|all|capnone",
+    "moneyline|t0.04|all|cap10",
+    "moneyline|t0.04|35_65|capnone",
+    "moneyline|t0.04|35_65|cap10"
+   ],
+   "spread": [
+    "spread|t0|all|capnone",
+    "spread|t0|all|cap10",
+    "spread|t0.02|all|capnone",
+    "spread|t0.02|all|cap10",
+    "spread|t0.04|all|capnone",
+    "spread|t0.04|all|cap10"
+   ],
+   "total": [
+    "total|t0|all|capnone",
+    "total|t0|all|cap10",
+    "total|t0.02|all|capnone",
+    "total|t0.02|all|cap10",
+    "total|t0.04|all|capnone",
+    "total|t0.04|all|cap10"
+   ]
+  },
+  "pinned_by_market": {
+   "moneyline": {
+    "abstain": false,
+    "best": "moneyline|t0|all|cap10",
+    "chosen_on": "prior-season proxy grid (no 2026-27 development day for this market)",
+    "pinned": "moneyline|t0|all|cap10"
+   },
+   "spread": {
+    "abstain": false,
+    "best": "spread|t0|all|capnone",
+    "chosen_on": "prior-season proxy grid (no 2026-27 development day for this market)",
+    "pinned": "spread|t0|all|capnone"
+   },
+   "total": {
+    "chosen_on": "2026-27 development days <= 2026-11-20 (real two-sided asks), pinned in rule_pin_261127.json",
+    "prior_proxy_best": "total|t0.02|all|capnone"
+   }
+  },
+  "quote_filters": {
+   "max_age_min": 30.0,
+   "max_overround": 0.06
+  },
+  "selection": "best mean daily flat PnL with min bets (prior 100, dev 15); abstain if <= 0",
+  "sizing": "1U flat and the edge-scaled ledger chain + buyer caps (daily_261127/core.py)"
+ },
+ "components": {
+  "moneyline": {
+   "calibrators_artifact_sha256": "e65fca901b454e1e47c395bf926d4511c7c54bc2a30ee5fe68ff7b1ed21c8636",
+   "fit": {
+    "converged": true,
+    "kx": 2,
+    "n_fit": 39341,
+    "n_trimmed": 0,
+    "theta": [
+     0.03202365069065436,
+     0.051036715590746136,
+     2.379161002839245,
+     0.026594698975451414,
+     0.025887445073572102,
+     0.02649847472352923,
+     -0.013979905709493059
+    ]
+   },
+   "line": "point-in-time ncaab-spread-v7 home line (latest pre-tip row created <= decision time)",
+   "member": "M6_line_hetero"
+  },
+  "spread": {
+   "bc_artifact": {
+    "artifact_sha256": "136cd3c4877ef535392d4ff8aeb62b2b4fb599727ac7bb320c8eb566c7b5d74a",
+    "content_sha256": "cc3d91dff504dfafd587795f44881764eaa54df5502057dbef869c51f26dd9be",
+    "path": "outputs/ncaab/challenger_261127/spread_v7_bc_exploratory.json"
+   },
+   "mean": "served ncaab-spread-v7 mean + bc ridge ['V7', 'N1'] (ridge intercept 0.0658)",
+   "sd": {
+    "fit": {
+     "converged": true,
+     "kx": 2,
+     "n_fit": 39341,
+     "n_trimmed": 0,
+     "theta": [
+      0.02383601849134093,
+      0.11617061974223276,
+      2.3793170570048727,
+      0.026398191191450874,
+      0.025499796063823885,
+      0.025215694960874054,
+      -0.01393658242188199
+     ]
+    },
+    "kind": "LA_line_hetero",
+    "window": "every <= 2025-26 row (train + validation + holdout)"
+   },
+   "sd_unshrunk": {
+    "fit": {
+     "converged": true,
+     "gamma": [
+      2.3949499894495356,
+      0.028103657641908995,
+      0.026581029332789805,
+      0.01585175688135599,
+      -0.024019061140354268
+     ],
+     "n_fit": 39341
+    },
+    "kind": "SD2_hetero",
+    "role": "SENSITIVITY only: the best SD centred on the research mean (no line anchoring); worse than a coin flip on validation log-loss"
+   },
+   "validation_evidence": {
+    "mean_mae": {
+     "holdout_PROVISIONAL": {
+      "research_mean": 8.990308585769888,
+      "served": 9.031197567089334
+     },
+     "validation": {
+      "research_mean": 9.014971989345518,
+      "served": 9.051055482455865
+     }
+    },
+    "reference": {
+     "served_p": {
+      "brier": 0.2579887051938388,
+      "calibration": {
+       "intercept": -0.022341876955118585,
+       "slope": -0.048131562089068394
+      },
+      "logloss": 0.7099819152972452,
+      "n": 8039,
+      "p_mean_abs_from_half": 0.06634135747749756,
+      "p_sd": 0.08506631155753086
+     },
+     "v10_beta_of_served_p": {
+      "brier": 0.2500930239415049,
+      "calibration": {
+       "intercept": -0.02164889558975539,
+       "slope": -0.0008633202826368929
+      },
+      "logloss": 0.6933332351114054,
+      "n": 8039,
+      "p_mean_abs_from_half": 0.004358947354015271,
+      "p_sd": 0.005438868698848563
+     }
+    },
+    "sd_specs": {
+     "LA_line_hetero": {
+      "brier": 0.2501440972616903,
+      "calibration": {
+       "intercept": -0.02498394867432995,
+       "slope": 0.2567526954672716
+      },
+      "logloss": 0.6934349344306001,
+      "mae_point": 8.860370933792431,
+      "n": 8039,
+      "p_mean_abs_from_half": 0.011237062194134595,
+      "p_sd": 0.01430036351399285
+     },
+     "SD0_served": {
+      "brier": 0.25648450903182707,
+      "calibration": {
+       "intercept": -0.02175365506673977,
+       "slope": 0.0424142416333777
+      },
+      "logloss": 0.7067773300438182,
+      "n": 8039,
+      "p_mean_abs_from_half": 0.06474508997806898,
+      "p_sd": 0.08378489745390313
+     },
+     "SD1_const": {
+      "brier": 0.25571101562009524,
+      "calibration": {
+       "intercept": -0.021733115016573653,
+       "slope": 0.04912933972600033
+      },
+      "logloss": 0.7051590717609263,
+      "n": 8039,
+      "p_mean_abs_from_half": 0.06035034729464144,
+      "p_sd": 0.07921000692740687
+     },
+     "SD2_hetero": {
+      "brier": 0.2556606053442939,
+      "calibration": {
+       "intercept": -0.021570556019134164,
+       "slope": 0.04502553341991894
+      },
+      "logloss": 0.7049636712360222,
+      "n": 8039,
+      "p_mean_abs_from_half": 0.060470972736057324,
+      "p_sd": 0.07846390409573875
+     }
+    }
+   }
+  },
+  "total": {
+   "bc_artifact": {
+    "artifact_sha256": "2f33a234919ed383b2c2b4b0b51ca69fc68dab97abc519a6f2a81eedf9b5982e",
+    "content_sha256": "79c203121983cc456b4552119dc185133c1eaddab5df19974d4df52d50a6651c",
+    "path": "outputs/ncaab/challenger_261127/total_v6_bc_candidate.json"
+   },
+   "mean": "served ncaab-total-v6 mean + bc ridge ['N1', 'N3', 'N5'] (ridge intercept -1.7865)",
+   "sd": {
+    "fit": {
+     "converged": true,
+     "kx": 2,
+     "n_fit": 22950,
+     "n_trimmed": 1,
+     "theta": [
+      0.8375585891682046,
+      0.09737110251575219,
+      2.790134356696763,
+      0.03743140581051795,
+      0.027909100668466504,
+      -0.016186345295013296,
+      0.003915946858290123
+     ]
+    },
+    "kind": "LA_line_hetero",
+    "window": "every <= 2025-26 row (train + validation + holdout)"
+   },
+   "sd_unshrunk": {
+    "fit": {},
+    "kind": "SD0_served",
+    "role": "SENSITIVITY only: the best SD centred on the research mean (no line anchoring); worse than a coin flip on validation log-loss"
+   },
+   "validation_evidence": {
+    "mean_mae": {
+     "holdout_PROVISIONAL": {
+      "research_mean": 13.554572707605598,
+      "served": 13.606140043173232
+     },
+     "validation": {
+      "research_mean": 13.054565609614214,
+      "served": 13.209923362175525
+     }
+    },
+    "reference": {
+     "served_p": {
+      "brier": 0.25867242153822195,
+      "calibration": {
+       "intercept": 0.012894417149888072,
+       "slope": 0.0025703191288573434
+      },
+      "logloss": 0.7114141899573485,
+      "n": 8066,
+      "p_mean_abs_from_half": 0.07732770852491541,
+      "p_sd": 0.0832069768386478
+     },
+     "v10_beta_of_served_p": {
+      "brier": 0.2501619596685903,
+      "calibration": {
+       "intercept": 0.013346288277423814,
+       "slope": 0.0007779984102307416
+      },
+      "logloss": 0.6934715266475081,
+      "n": 8066,
+      "p_mean_abs_from_half": 0.01435910572020729,
+      "p_sd": 0.007612136612544013
+     }
+    },
+    "sd_specs": {
+     "LA_line_hetero": {
+      "brier": 0.2506673578556719,
+      "calibration": {
+       "intercept": 0.013206485540207197,
+       "slope": 0.0017671570589123677
+      },
+      "logloss": 0.6944853574918952,
+      "mae_point": 12.779039090498944,
+      "n": 8066,
+      "p_mean_abs_from_half": 0.028256133197047836,
+      "p_sd": 0.008714834752554463
+     },
+     "SD0_served": {
+      "brier": 0.25590027627310696,
+      "calibration": {
+       "intercept": 0.013388897410989748,
+       "slope": 0.0012231750399784324
+      },
+      "logloss": 0.7054052471890118,
+      "n": 8066,
+      "p_mean_abs_from_half": 0.06168187884686615,
+      "p_sd": 0.07725978993396553
+     },
+     "SD1_const": {
+      "brier": 0.25699960416963397,
+      "calibration": {
+       "intercept": 0.013318632674542705,
+       "slope": 0.009156457305420446
+      },
+      "logloss": 0.7078517024600813,
+      "n": 8066,
+      "p_mean_abs_from_half": 0.06709821014778446,
+      "p_sd": 0.08446145509345222
+     },
+     "SD2_hetero": {
+      "brier": 0.2568513492516387,
+      "calibration": {
+       "intercept": 0.013347825321137078,
+       "slope": 0.008351452770045908
+      },
+      "logloss": 0.7075135710942339,
+      "n": 8066,
+      "p_mean_abs_from_half": 0.06661144245543399,
+      "p_sd": 0.08350269418526672
+     }
+    }
+   }
+  }
+ },
+ "date": "2026-11-28",
+ "early_season": "early = days since the season opener < 28 (2026-27 opener 2026-11-02); carried by the SD covariates and by M6",
+ "excluded": {
+  "carry_over_grid": "the bracketed extended grid (total lam0 8) validated only against served alone (outputs/ncaab/daily_261127/carryover_discovery.json), not against served + bc, and it is a ratings rebuild, not an adjustment; its predecessor read 0.21 MAE worse on 2026-27 (ncaab_inv_ratings_261127.md). Early season is handled instead by the early28 / log-days terms in the SD and in M6.",
+  "cbbd_referees_coaches_injuries": "data not held locally (no 2026-27 CBBD cache, no officials or dated injuries)",
+  "player_features": "no pinned prior-season validation gain with CI above 0 (outputs/ncaab/daily_261127/players_discovery.json: spread N8 +0.016, N7 +0.006, total V9 +0.041, SC +0.0005, none with a validation CI excluding 0; SC holdout significantly worse)",
+  "v10_beta_shrink": "replaced: compresses every 2026-27 cover/over probability to 49-53% (p sd 0.008 on 407 decision points), so no edge rule can fire"
+ },
+ "id": "ncaab-research-model-261127",
+ "not_served": "research only: not in production.yaml, nothing wired into src/, config, calibrators, ledger or buyer state",
+ "outcome_window_for_every_fit": "<= 2025-26",
+ "phase1_rule_sha256": "58833750c854d0de6f119c406e231c2bcf945ec1479431bfa9d1469cc4a3c615",
+ "quick_task": "261127-ncaab-focus",
+ "shadow_only_candidates": {
+  "a1_shift_total": "served v6 - 1.79 (ridge intercept only)",
+  "control": "served probability under the same bet rule",
+  "m6_moneyline": "= the research moneyline",
+  "pm_centre_k": {
+   "dist": {
+    "spread": {
+     "bucket_edges": null,
+     "bucket_sigma": null,
+     "kind": "normal",
+     "market": "spread",
+     "quantiles": null,
+     "sigma": 11.132965666934266
+    },
+    "total": {
+     "bucket_edges": null,
+     "bucket_sigma": null,
+     "kind": "normal",
+     "market": "total",
+     "quantiles": null,
+     "sigma": 16.72023526590158
+    }
+   },
+   "k": {
+    "spread": 0.11806400201316948,
+    "total": 0.7182401543429937
+   },
+   "market_fair": "midpoint of the home/over ask and 1 - away/under ask"
+  },
+  "v10_beta": "phase-1 V10 beta on served p (descriptive; the over-shrink defect)"
+ }
+}

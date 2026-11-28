@@ -1,0 +1,163 @@
+{
+ "fails": [],
+ "frame_parquet_content_sha256": "bf260bc7dbd023ee93f1eb69f8354b6470682a468a6c51a4c87567f28cd8ced1",
+ "frame_rows": 549,
+ "keys_by_market": {
+  "moneyline": 115,
+  "spread": 229,
+  "total": 205
+ },
+ "ledger_vs_espn_neutral": {
+  "agree": 534,
+  "rows": 534
+ },
+ "moneyline": {
+  "matched_rows": 115,
+  "p_m6": {
+   "both_finite": 112,
+   "max_abs_diff": 0.0,
+   "nan_mismatch": 0
+  },
+  "p_served": {
+   "both_finite": 115,
+   "max_abs_diff": 0.0,
+   "nan_mismatch": 0
+  },
+  "ref_rows": 115
+ },
+ "no_call_by_market": {
+  "moneyline:NO_CALL_NO_PIT_SPREAD_LINE": 3,
+  "moneyline:called": 112,
+  "spread:called": 204,
+  "total:called": 203
+ },
+ "outcome_free": true,
+ "pass": true,
+ "pit_history_probe": {
+  "2026-11-10": {
+   "cols": 150,
+   "model_columns_moved": [],
+   "moved_columns": {
+    "v4_k12_margin": 0.11658527185081802,
+    "v4_k12_total": 0.2150666522429674,
+    "v4_k3_margin": 0.09472553337879042,
+    "v4_k3_total": 0.174741654947411,
+    "v4_k6_margin": 0.10825775243290181,
+    "v4_k6_total": 0.19970474851129438
+   },
+   "points": 5
+  },
+  "2026-11-11": {
+   "cols": 150,
+   "model_columns_moved": [],
+   "moved_columns": {},
+   "points": 10
+  },
+  "2026-11-14": {
+   "cols": 150,
+   "model_columns_moved": [],
+   "moved_columns": {},
+   "points": 2
+  },
+  "2026-11-15": {
+   "cols": 150,
+   "model_columns_moved": [],
+   "moved_columns": {},
+   "points": 5
+  },
+  "2026-11-17": {
+   "cols": 150,
+   "model_columns_moved": [],
+   "moved_columns": {},
+   "points": 23
+  },
+  "2026-11-18": {
+   "cols": 150,
+   "model_columns_moved": [],
+   "moved_columns": {},
+   "points": 10
+  },
+  "2026-11-20": {
+   "cols": 150,
+   "model_columns_moved": [],
+   "moved_columns": {},
+   "points": 6
+  },
+  "2026-11-22": {
+   "cols": 150,
+   "model_columns_moved": [],
+   "moved_columns": {},
+   "points": 54
+  },
+  "2026-11-23": {
+   "cols": 150,
+   "model_columns_moved": [],
+   "moved_columns": {},
+   "points": 57
+  },
+  "2026-11-24": {
+   "cols": 150,
+   "model_columns_moved": [],
+   "moved_columns": {},
+   "points": 111
+  },
+  "2026-11-25": {
+   "cols": 150,
+   "model_columns_moved": [],
+   "moved_columns": {},
+   "points": 85
+  },
+  "2026-11-26": {
+   "cols": 150,
+   "model_columns_moved": [],
+   "moved_columns": {},
+   "points": 39
+  }
+ },
+ "points": 522,
+ "points_not_in_ref": [],
+ "ref_keys_by_market": {
+  "moneyline": 115,
+  "spread": 229,
+  "total": 205
+ },
+ "ref_not_in_points": [],
+ "spread_total": {
+  "ask_away_under": {
+   "both_finite": 402,
+   "max_abs_diff": 0.0,
+   "nan_mismatch": 0
+  },
+  "ask_home_over": {
+   "both_finite": 402,
+   "max_abs_diff": 0.0,
+   "nan_mismatch": 0
+  },
+  "matched_rows": 407,
+  "mu_r": {
+   "both_finite": 407,
+   "max_abs_diff": 2.842170943040401e-14,
+   "nan_mismatch": 0
+  },
+  "p_served": {
+   "both_finite": 407,
+   "max_abs_diff": 0.0,
+   "nan_mismatch": 0
+  },
+  "p_v10": {
+   "both_finite": 407,
+   "max_abs_diff": 0.0,
+   "nan_mismatch": 0
+  },
+  "ref_rows": 407
+ },
+ "total_a1": {
+  "matched_rows": 203,
+  "p_a1": {
+   "both_finite": 203,
+   "max_abs_diff": 0.0,
+   "nan_mismatch": 0
+  },
+  "ref_rows": 407
+ }
+}
