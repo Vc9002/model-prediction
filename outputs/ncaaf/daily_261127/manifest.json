@@ -1,0 +1,235 @@
+{
+  "as_of_utc": "2026-11-28T03:30:29Z",
+  "ask_recovery": {
+    "ask_recovered": 1089,
+    "match:agree": 1060,
+    "match:disagree": 4,
+    "mismatch:n/a": 25,
+    "no_record_id": 0,
+    "no_snapshot:n/a": 28,
+    "record_found": 1089,
+    "rows": 1117
+  },
+  "code_sha256": {
+    "daily.py": "336e7a26391a11e5ba7732be5d3ac6cc470a2f2a88dccdc787dde083bb0e2f7d",
+    "daily_core.py": "203126a940ae183ccfc027c6572e5bf137d07b7f8ad53379a57da0cdabb34cf0",
+    "features.py": "1cf336a160418f01d78a2131ae880312a9cfdd109364ec35f772556808cd42ed"
+  },
+  "days": [
+    "2026-10-20",
+    "2026-10-21",
+    "2026-10-22",
+    "2026-10-23",
+    "2026-10-24",
+    "2026-10-27",
+    "2026-11-05",
+    "2026-11-06",
+    "2026-11-10",
+    "2026-11-12",
+    "2026-11-13",
+    "2026-11-14",
+    "2026-11-15",
+    "2026-11-17",
+    "2026-11-18",
+    "2026-11-19",
+    "2026-11-20",
+    "2026-11-21",
+    "2026-11-24",
+    "2026-11-26"
+  ],
+  "family_sha256": "7fe6bc1f6b6aed7071be81b1afdc95ae2c164a651ad658d45cd9fbdf9754425d",
+  "funnel_by_day": {
+    "2026-10-20": {
+      "ask_recovered": 3,
+      "identity_match": 3,
+      "keys": 3,
+      "verified_first_sightings": 3
+    },
+    "2026-10-21": {
+      "ask_recovered": 3,
+      "identity_match": 3,
+      "keys": 2,
+      "verified_first_sightings": 3
+    },
+    "2026-10-22": {
+      "ask_recovered": 11,
+      "identity_match": 11,
+      "keys": 10,
+      "verified_first_sightings": 11
+    },
+    "2026-10-23": {
+      "ask_recovered": 18,
+      "identity_match": 18,
+      "keys": 13,
+      "verified_first_sightings": 18
+    },
+    "2026-10-24": {
+      "ask_recovered": 182,
+      "identity_match": 157,
+      "keys": 112,
+      "verified_first_sightings": 182
+    },
+    "2026-10-27": {
+      "ask_recovered": 4,
+      "identity_match": 4,
+      "keys": 3,
+      "verified_first_sightings": 4
+    },
+    "2026-10-31": {
+      "verified_first_sightings": 28
+    },
+    "2026-11-05": {
+      "ask_recovered": 6,
+      "identity_match": 6,
+      "keys": 6,
+      "verified_first_sightings": 6
+    },
+    "2026-11-06": {
+      "ask_recovered": 4,
+      "identity_match": 4,
+      "keys": 3,
+      "verified_first_sightings": 4
+    },
+    "2026-11-10": {
+      "ask_recovered": 12,
+      "identity_match": 12,
+      "keys": 9,
+      "verified_first_sightings": 12
+    },
+    "2026-11-12": {
+      "ask_recovered": 7,
+      "identity_match": 7,
+      "keys": 5,
+      "verified_first_sightings": 7
+    },
+    "2026-11-13": {
+      "ask_recovered": 10,
+      "identity_match": 10,
+      "keys": 9,
+      "verified_first_sightings": 10
+    },
+    "2026-11-14": {
+      "ask_recovered": 94,
+      "identity_match": 94,
+      "keys": 76,
+      "verified_first_sightings": 94
+    },
+    "2026-11-15": {
+      "ask_recovered": 7,
+      "identity_match": 7,
+      "keys": 4,
+      "verified_first_sightings": 7
+    },
+    "2026-11-17": {
+      "ask_recovered": 11,
+      "identity_match": 11,
+      "keys": 9,
+      "verified_first_sightings": 11
+    },
+    "2026-11-18": {
+      "ask_recovered": 9,
+      "identity_match": 9,
+      "keys": 6,
+      "verified_first_sightings": 9
+    },
+    "2026-11-19": {
+      "ask_recovered": 4,
+      "identity_match": 4,
+      "keys": 3,
+      "verified_first_sightings": 4
+    },
+    "2026-11-20": {
+      "ask_recovered": 26,
+      "identity_match": 26,
+      "keys": 17,
+      "verified_first_sightings": 26
+    },
+    "2026-11-21": {
+      "ask_recovered": 450,
+      "identity_match": 450,
+      "keys": 295,
+      "verified_first_sightings": 450
+    },
+    "2026-11-24": {
+      "ask_recovered": 30,
+      "identity_match": 30,
+      "keys": 11,
+      "verified_first_sightings": 30
+    },
+    "2026-11-26": {
+      "ask_recovered": 17,
+      "identity_match": 17,
+      "keys": 6,
+      "verified_first_sightings": 17
+    },
+    "2026-11-27": {
+      "ask_recovered": 181,
+      "identity_match": 181,
+      "keys": 75,
+      "keys_not_final_at_build": 75,
+      "verified_first_sightings": 181
+    }
+  },
+  "games_sha256": "38b7ea9d9b7099118fded532489a7a6c4268c57146aa7d5f5dad0543da81f3f9",
+  "id": "ncaaf-daily-build-261127",
+  "keys": 602,
+  "keys_by_market": {
+    "moneyline": 211,
+    "spread": 198,
+    "total": 193
+  },
+  "keys_sha256": "9c807c54f118f3d041a1bc135794c8b2b145b792ffccc030747342e1cfb66368",
+  "no_call": {
+    "R:NO_CALL_V71_TIMING": 115,
+    "S:NO_CALL_SERVED_LINE_NOT_PRICED": 1,
+    "S:NO_CALL_SERVED_NO_ROW": 166
+  },
+  "outcome_free": true,
+  "prob_available": {
+    "C": 487,
+    "FmL": 172,
+    "FmV": 319,
+    "FtL": 168,
+    "FtV": 168,
+    "R": 487,
+    "S": 435
+  },
+  "served_by_tier_model": {
+    "flat|cfb-structural-v5": 292,
+    "flat|cfb-structural-v5.2": 9,
+    "main|cfb-structural-v5": 78,
+    "main|cfb-structural-v5.2": 3
+  },
+  "served_rows": 382,
+  "served_sha256": "12009018b5607168365df2c50f50c9e207c8a2fe7732d9beae936615b80c821d",
+  "sizing_parity_since_2026-11-25": {
+    "match_0.01": 303,
+    "rows": 305
+  },
+  "split": {
+    "dev_days": [
+      "2026-10-20",
+      "2026-10-21",
+      "2026-10-22",
+      "2026-10-23",
+      "2026-10-24",
+      "2026-10-27",
+      "2026-11-05",
+      "2026-11-06",
+      "2026-11-10",
+      "2026-11-12",
+      "2026-11-13",
+      "2026-11-14"
+    ],
+    "test_days": [
+      "2026-11-15",
+      "2026-11-17",
+      "2026-11-18",
+      "2026-11-19",
+      "2026-11-20",
+      "2026-11-21",
+      "2026-11-24",
+      "2026-11-26"
+    ]
+  }
+}
