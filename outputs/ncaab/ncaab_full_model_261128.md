@@ -1,299 +1,269 @@
 # ncaab-atlas: a standalone NCAAB result-prediction model (build only), 2026-11-28
 
-Written for Vincent. This is research only. Nothing served, promoted, registered, configured, calibrated, ledgered
-or bought was changed, and no real-money action was taken.
+Written for Vincent. This is research only. Nothing served, promoted, registered, configured, calibrated, ledgered or
+bought was changed, and no real-money action was taken.
 
-**Objective** (CLAUDE.md "Research objective", 2026-11-28). The model is built to predict results accurately. It is
-judged on its own accuracy: margin and total error (MAE, bias), winner-correct, log-loss / Brier and calibration
-(probability and SD). It is not built, framed or judged as beating the market. The market line is one of its inputs;
-it is not a success criterion. There are no bet rules, thresholds, ask or fee logic in the model, its spec, or its
-logger.
+**Objective** (CLAUDE.md "Research objective", 2026-11-28). The model is built to predict results accurately, and it
+is judged on its own accuracy:
+
+- margin and total error (MAE, RMSE, bias);
+- winner-correct;
+- log-loss and Brier;
+- calibration of both the probabilities and the SDs.
+
+Every selection gate is a result-accuracy gate: VALIDATION MAE of the margin or total, and win log-loss for the
+moneyline. The market line is an input. It is never a success criterion. There are no bet rules, thresholds, or ask
+or fee logic in the model, its spec, its CLI, or its logger.
 
 **Build only.**
 
 - **No 2026-27 outcome was read, joined or scored.** Every accuracy number below is a prior-season (<= 2025-26)
   build diagnostic.
-- **No comparison.** There is none against served or against the earlier research model (`ncaab-research-model-261127`,
-  spec `a6335dc1bc74`, unchanged and not renamed).
-- **2026-27 box results are an input, not an outcome.** They enter only as the engine's history before each
-  decision's point-in-time cut, as they must for any in-season prediction. No target game's result is ever an input.
+- **No comparison.** There is none against served or against the earlier focus research model
+  (`ncaab-research-model-261127`, spec `a6335dc1bc74`, unchanged and not renamed).
+- **2026-27 box results enter only as engine history** before each decision's point-in-time cut, as any in-season
+  prediction needs. No target game's result is ever an input.
 - **One logged exception.** Before the build-only instruction, a scratch script re-tallied the already-published
   full-cohort total CSV (`side_by_side.csv`, read in c405208e) by side. Nothing from it entered any fit or choice.
 
 **Name.**
 
-- **The id is `ncaab-atlas`.** The working names `ncaab-full-research-model-261128` and `ncaab-research-v2` are
-  recorded in the spec.
+- **The id is `ncaab-atlas`** in the spec, code, CLI output and logger rows. The working names
+  `ncaab-full-research-model-261128` and `ncaab-research-v2` are recorded in the spec.
 - **File names were not renamed.** The directory `scripts/ncaab_research/total_261128/` and the file
   `spec_full_261128.json` keep their working names, because renaming them would have added risk for no gain.
 
 ## Bottom line
 
-| Market | What the frozen model is | Validation accuracy (prior seasons) | Probability range |
-|---|---|---|---|
-| **Total** | Line-anchored: location = L + 0.11 - 0.065 x (engine total - L); heteroscedastic SD ~16.8 | MAE 12.760, bias +0.62, log-loss 0.69298, SD z-sd 0.97 (71.5% within 1 SD, 95.7% within 2) | Validation 49.7-50.7%. On the 2026-27 inputs it is 48.0-52.5% (outcome-free profile below), 56% of games above 50% |
-| **Spread** (home margin) | Line-anchored: location = the line (no correction term passed); SD ~11.0 | MAE 8.858, bias -0.14, log-loss 0.69319, **winner-correct 73.0%**, SD z-sd 1.02 (68.5% / 94.6%) | 49.9% on every game: no term earned a correction |
-| **Moneyline** | P(home win) = Phi((0.058 + L) / (0.94 s)); engine-only fallback without a spread line | Log-loss 0.5245, Brier 0.1777, calibration slope 1.00, **winner-correct 73.0%** | 10-99%; on the 2026-27 inputs 18-100%, 67% above 50% |
+On 2017-18 .. 2025-26, the most accurate prediction this build could make is the line, with a calibrated SD around
+it. The team-strength engine is used only when a game has no line.
 
-What the build found, in accuracy terms:
+| Market | Frozen model | Validation (prior seasons) | Holdout (PROVISIONAL) | Engine-only (used without a line) |
+|---|---|---|---|---|
+| **Total** | point = location = total line; SD ~16.8 (heteroscedastic) | MAE 12.760, RMSE 16.331, bias +0.62; SD z-sd 0.97, 71.4% within 1 SD, 95.7% within 2 | MAE 13.198, bias +0.65; z-sd 0.99, 69.8% / 95.7% | MAE 13.070, bias +0.67; z-sd 0.98, 70.6% / 95.6% |
+| **Spread** (home margin) | point = location = spread line; SD ~11.0 | MAE 8.858, RMSE 11.222, bias -0.14, **winner-correct 73.0%**; z-sd 1.02, 68.6% / 94.6% | MAE 8.845, 72.6%; z-sd 1.01, 69.1% / 95.2% | MAE 9.073, winner-correct 71.8%; z-sd 1.03, 67.8% / 94.8% |
+| **Moneyline** | P(home win) = Phi(L / (0.936 s)) at the point-in-time spread line | log-loss 0.5244, Brier 0.1776, calibration slope 0.99, **winner-correct 73.0%** | log-loss 0.5190, slope 1.00, 72.6% | log-loss 0.5372, slope 1.09, 71.6% |
 
-1. **The line is the most accurate single input, so the model anchors on it.** The team-strength engine on its own
-   is less accurate on every prior window:
+What the gates decided:
 
-   | Measure (validation) | Engine alone | Line input |
-   |---|---|---|
-   | Margin MAE | 9.07 | 8.86 |
-   | Total MAE | 13.33 | 12.76 |
-   | Winner-correct | 71.5% | 73.0% |
+1. **No correction term passed for total or spread.**
+   - **Total.** 12 candidates, counting the intercept. The engine deviation lost MAE (-0.004 [-0.011, +0.003]), and
+     line 160+ was significantly worse (-0.013 [-0.025, -0.001]).
+   - **Spread.** 6 candidates, counting the intercept. Every MAE gain sits in [-0.007, +0.004].
+2. **The served mean added no accuracy** when tested as an optional input, walk-forward by season, in either market.
+   It is not used, so the model has no served-model input.
+3. **The moneyline offset was rejected** (win log-loss gain -0.00009 [-0.00027, +0.00010]). The probability is the
+   line-implied margin distribution with a fitted scale.
+4. **The SDs are calibrated.** z-sd is 0.97-1.02, with 68.6-71.4% of results within 1 SD and 94.6-95.7% within 2.
+5. **What this means for P(over) and P(home covers).** Both are exactly 50% at the line, on every game. That is not a
+   defect: research-v1 put P(over) at 50.3-53.8% on every game because a skewed residual shifted its mean.
+   - Atlas fits the probability location on the over/under or cover outcome itself, and nothing earned a shift.
+   - A capability test proves the machinery crosses 50% in both directions as soon as an accepted term supports it.
 
-2. **Corrections.** Of 16 pre-declared terms, one improved validation log-loss: the total engine's deviation from
-   the line. Its gain is small (+0.00014 [+0.00005, +0.00023]) and its sign is negative: when the engine runs above
-   the line, the game finishes slightly under it.
-3. **No spread term helped.** Engine, early-season engine, rest, line size and line x early were all tested.
-4. **The served mean added no accuracy** when tested as an optional input, walk-forward by season, in either market.
-   It is not used.
-5. **The probabilities are well calibrated, and the SDs are calibrated** (z-sd 0.97-1.02, 1-SD coverage 68.5-71.5%).
-6. **research-v1's always-over defect is gone.** P(over) is fitted on the outcome itself.
+**Change since the first pin (15b0985d14eb, d531cd46).** That pin gated terms on over/under log-loss, the outcome
+measured against the line, and left the intercept ungated.
 
-## The model (spec `15b0985d14eb`)
+- **Its effect.** It kept the total engine term: +0.00014 log-loss, but 0.000 MAE. Its ungated -0.03-point spread
+  intercept put every P(home covers) at 49.9%.
+- **The accuracy-only rule changed four things:**
+  - the gates went to result MAE;
+  - the intercept became a gated term;
+  - engines are chosen by engine-only MAE;
+  - total and spread got an engine-only mean + SD for rows without a line.
+- **The result** is pin `f8e672e28ce1`.
+
+## The model (spec `f8e672e28ce1`)
 
 - **Spec:** `scripts/ncaab_research/total_261128/spec_full_261128.json`.
-- **sha256** (canonical JSON content, LF-written, CRLF-proof): `15b0985d14ebf513576cf625acb760bdbdfbcf5c4fd4f92ebca2f1f81fb1e36d`.
-- **Build diagnostics:** `outputs/ncaab/total_261128/build_diagnostics.json`, sha `50b3e9ed12fa...`, recorded inside
-  the spec.
-- **Spec sections:** `engines`, `components.total`, `components.spread`, `components.moneyline` (with `location_fit`
-  and `engine_only`), `constants`, `K`, `served_model_input` (false / false) and `objective`.
+- **sha256** (canonical JSON content, LF-written, CRLF-proof): `f8e672e28ce18f513a2d92f860eb5c5f685f1bd1c827ae86d4287f4080a12bb4`.
+- **Spec sections:**
+  - `engines`;
+  - `components.total`, `components.spread` and `components.moneyline` (each with `terms`, `intercept`, point,
+    probability-location and SD coefficients, plus an `engine_only` fit);
+  - `served_model_input` (false / false), `constants`, `K` and `objective`.
+- **Build diagnostics:** `outputs/ncaab/total_261128/build_diagnostics.json`, its sha recorded in the spec.
 
-### 1. Team-strength engine (own ratings, no served-model input)
+### Team-strength engine (own ratings; no served-model input)
 
 The engine is `inv_ratings_261127/engine.py`, imported unchanged.
 
-- **Total:** `points_chain`, lam0 2, rho 0.8, no recency decay.
-  - Each game gives two side observations: points scored = league level + offense(team) - defense(opponent) +/- half
-    the home edge.
-  - Neutral floors carry no home edge.
-  - The home edge and the league level are shrunk toward last season's values.
-  - Predicted total = 2 x level + O_h - D_a + O_a - D_h.
-- **Margin** (spread, moneyline fallback): `points_chain`, lam0 5, rho 0.8, no decay; predicted home margin = home side
-  - away side.
-- **Opponent adjustment and schedule strength.** A ridge solve over every game so far, so each rating is net of the
-  opponents faced.
-- **Early-season priors.** Each season is seeded from last season's final ratings. A team's prior mean is 0.8 x its own
-  last rating + 0.2 x its conference mean, with prior strength lam0 games-equivalent, so this season's evidence weighs
-  n / (n + lam0).
-- **Returning production** is not in the engine (see "Not adopted").
-- **History.** D1-vs-D1 games on Eastern days strictly before the history cut.
-- **The cut** is `forward.pit_cut`: the decision's Eastern day, stepped back while any visible game had not ended (tip
-  + 3 h) by the decision time.
-- **Engine choice:** K = 3 per market, by the lowest validation log-loss of the `dev` component.
+- **Opponent adjustment.** A ridge solve over every D1-vs-D1 game played so far, so ratings are net of schedule
+  strength.
+- **Home court.** A shrunk home-edge term, zero on neutral floors.
+- **Carry-over priors.** Each season is seeded from last season's final ratings. A team's prior mean is rho x its own
+  last rating + (1 - rho) x its conference mean, with prior strength lam0 games-equivalent.
+- **History.** Games on Eastern days strictly before the history cut.
+- **The cut** is `forward.pit_cut`: the decision's Eastern day, stepped back while any visible game had not ended
+  (tip + 3 h).
+- **Team set.** Last season's D1 teams are in the 2026-27 team set before their first game, so a live run and a later
+  replay rate them identically from priors. Team membership only; no result enters.
+- **Parity gate.** Every feature build re-runs the pinned engines on 200 fixed 2025-26 games and refuses unless they
+  match the fit cache to 1e-6. The last run matched to 3.4e-13.
 
-  | Market | Candidates |
+### Total component
+
+- **Engine** (K = 3, chosen by validation engine-only MAE): `points_chain` total, lam0 5, rho 0.8, 30-day recency
+  half-life (`t_pt_l5_r0.8_h30`), MAE 13.070. The alternatives are lam0 5 with no decay (13.098) and lam0 2 with no
+  decay (13.154).
+- **Frozen.**
+  - **Point and location:** L, with no intercept and no terms.
+  - **SD:** exp(2.805 + 0.0315 x (L - 143)/10 + 0.0051 early - 0.0075 neutral - 0.0069 ldso).
+  - **Engine-only:** mean 5.37 + 0.956 x engine total; SD exp(2.823 + 0.0313 x size - 0.0030 early - 0.0035 neutral -
+    0.0208 ldso).
+- **Stepwise.** Each term was fitted on TRAIN; the gate is a validation MAE gain with a date-clustered 95% lower bound
+  above 0.
+
+  | Term | MAE gain [95% CI] | Log-loss (recorded) | Accepted |
+  |---|---|---|---|
+  | intercept | 0.000 [0.000, 0.000] | +0.00002 | no |
+  | engine total - line | -0.0042 [-0.0109, +0.0025] | -0.00029 | no |
+  | (engine - line) x early | +0.0001 [-0.0000, +0.0002] | +0.00007 | no |
+  | line < 130 | +0.0036 [-0.0006, +0.0076] | +0.00018 | no |
+  | line 130-140 | -0.0013 [-0.0064, +0.0042] | -0.00003 | no |
+  | line 150-160 | 0.000 [0.000, 0.000] | +0.00001 | no |
+  | line 160+ | **-0.0129 [-0.0245, -0.0012]** | -0.00039 | no |
+  | December | 0.000 [0.000, 0.000] | -0.00001 | no |
+  | February | -0.0003 [-0.0040, +0.0034] | -0.00006 | no |
+  | March-April | +0.0002 [-0.0032, +0.0041] | +0.00001 | no |
+  | neutral | +0.0025 [-0.0007, +0.0058] | +0.00010 | no |
+  | rest minimum | 0.000 [0.000, 0.000] | -0.00010 | no |
+
+- **Served total as an optional input** (walk-forward by season, fit on earlier seasons): MAE gains +0.0041, -0.0058,
+  -0.0003. Pooled -0.0007 [-0.0087, +0.0074]. **Not adopted.**
+- **Early season** (< 8 games played):
+
+  | Window | Early-season MAE (n) | Rest of season MAE |
+  |---|---|---|
+  | Validation | 12.675 (1,572) | 12.780 |
+  | Holdout | 13.549 (1,568) | 13.104 |
+
+- **Walk-forward by season** (2021-22 .. 2025-26): with no terms the model equals the line in every season (MAE gain
+  0.000).
+
+### Spread component (home margin)
+
+- **Same machinery, own fits.** Spread has its own margin engine and selection, its own candidate terms, its own SD
+  and its own served-input test.
+- **Candidate terms.** Spread tests rest difference, line size and line x early-season rather than line buckets,
+  months and rest minimum. These are margin effects; the total terms are scoring-level effects.
+- **Engine** (K = 3, validation engine-only MAE):
+
+  | Engine | MAE |
   |---|---|
-  | Total | `t_pt_l2_r0.8_h0` (chosen), `t_pt_l5_r0.8_h0`, `t_pt_l5_r0.8_h30` |
-  | Margin | `m_pt_l5_r0.8_h0` (chosen), `m_rg_l5_r0.8_h0_c0`, `m_kf_p16_q0.02` |
+  | `kalman_margin_chain`, p0 16, q 0.02 per day (`m_kf_p16_q0.02`, chosen) | 9.073 |
+  | points, lam0 5 | 9.074 |
+  | ridge, lam0 5 | 9.074 |
 
-  The three margin engines tie to 4 decimals.
+  The three are a tie.
+- **Frozen.**
+  - **Point and location:** L, the expected home margin.
+  - **SD:** exp(2.380 + 0.0266 x |L|/10 + 0.0151 early + 0.0302 neutral - 0.0177 ldso).
+  - **Engine-only:** mean 0.062 + 0.976 x engine margin, its own SD, and a win offset of 0.245.
+- **Stepwise:**
 
-### 2. Total and spread: the same machinery, separate fits
+  | Term | MAE gain [95% CI] | Log-loss (recorded) | Accepted |
+  |---|---|---|---|
+  | intercept | 0.000 [0.000, 0.000] | -0.00004 | no |
+  | engine margin - line | 0.000 [0.000, 0.000] | -0.00010 | no |
+  | (engine - line) x early | -0.0021 [-0.0072, +0.0029] | -0.00015 | no |
+  | rest difference | 0.000 [-0.0039, +0.0039] | -0.00006 | no |
+  | line size | 0.000 [-0.0001, +0.0000] | -0.00005 | no |
+  | line x early | +0.0001 [-0.0009, +0.0012] | -0.00000 | no |
 
-For a line L (the total line, or for spread the expected home margin):
+- **Served margin as an optional input** (walk-forward, 2019-20 .. 2025-26): -0.0063, -0.0034, -0.0064, -0.0002,
+  -0.0012, -0.0000. Pooled -0.0029 [-0.0060, +0.0006]. **Not adopted.**
 
-    P(above L) = Phi((a + X b) / s),      s = exp(Z g),      point = L + q0 + X beta
+  | Window | MAE / RMSE / bias | Winner-correct | SD calibration (z-sd, 1 / 2 SD) |
+  |---|---|---|---|
+  | Validation | 8.858 / 11.222 / -0.14 | 73.0% (8,069) | 1.02, 68.6% / 94.6% |
+  | Holdout (PROV.) | 8.845 / 11.161 / -0.00 | 72.6% (7,406) | 1.01, 69.1% / 95.2% |
+  | Engine-only, validation | 9.073 / 11.525 / +0.12 | 71.8% | 1.03, 67.8% / 94.8% |
+  | Engine-only, holdout | 9.052 / 11.487 / +0.12 | 71.9% | 1.02, 68.6% / 94.8% |
 
-- **X** holds the accepted correction terms.
-- **Why a and b are fitted on the binary outcome** (probit with a fixed heteroscedastic s):
-  - The total residual (actual - ESPN close) is right-skewed. Over the prior seasons its mean was +0.58 to +1.20
-    points, while the over rate was 49.2-51.7% and the median about 0.
-  - A Normal centred on the mean therefore leans over on every game: research-v1's defect.
-  - The binary fit puts the probability location where the outcome rate actually is.
-- **Point estimate** for MAE / bias: a median (LAD) regression on the same terms. It is reported apart from the
-  probability location.
-- **SD.** Z = [1, line size, early (< 8 games), neutral, log days since opener], fitted by Gaussian NLL on the
-  6-MAD-trimmed residual.
+### Moneyline component
 
-  | Component | Frozen g |
-  |---|---|
-  | Total | 2.805 + 0.032 x (L - 143)/10 + 0.006 early - 0.008 neutral - 0.007 ldso |
-  | Spread | 2.380 + 0.027 x \|L\|/10 + 0.015 early + 0.030 neutral - 0.018 ldso |
+    P(home wins) = Phi((a + m) / (kappa s))
 
-**Why spread has the same design, and where it differs.** Spread got the full process: its own margin engine and
-engine selection, five pre-declared terms, its own SD and calibration, the served-input test, the walk-forward and
-its own spec section.
+- **Inputs.** m is the spread location at the point-in-time spread line, and s is the spread SD.
+- **Frozen fit:** kappa = 0.936.
+- **Spread location vs the line:** identical, since no spread term passed.
+- **The offset a:** rejected by its win log-loss gate (-0.00009 [-0.00027, +0.00010]), so a = 0.
+- **No spread line:** the engine-only margin with its win offset, flagged `basis = engine_only`.
 
-- **Different terms.** Spread uses rest difference, line size and line x early, not line buckets, months and rest
-  minimum. Those are the plausible margin effects; the total ones are scoring-level effects.
-- **Home court** sits inside the engine, as a separate shrunk home-edge term that is zero on neutral floors.
-- **The line is the anchor** because the line-anchored location is more accurate than the engine-only margin on every
-  prior window. Engine-only is kept as the moneyline fallback for rows with no spread line.
+| Variant | Log-loss | Brier | Calibration slope / intercept | Winner-correct |
+|---|---|---|---|---|
+| Line-anchored, validation | 0.5244 | 0.1776 | 0.99 / -0.02 | 73.0% |
+| Line-anchored, holdout (PROV.) | 0.5190 | 0.1758 | 1.00 / 0.00 | 72.6% |
+| Engine-only, validation | 0.5372 | 0.1823 | 1.09 / -0.04 | 71.6% |
+| Engine-only, holdout (PROV.) | 0.5327 | 0.1809 | 1.09 / -0.06 | 71.9% |
 
-### 3. Moneyline
+Calibration bins (validation, predicted vs observed):
 
-    P(home wins) = Phi((a_ml + m) / (k_ml s))
+| Bin | Predicted | Observed |
+|---|---|---|
+| 0-10% | 6.8% | 4.7% |
+| 10-20% | 15.4% | 17.2% |
+| 20-30% | 25.5% | 25.0% |
+| 30-40% | 34.9% | 39.1% |
+| 40-50% | 42.7% | 41.9% |
+| 50-60% | 57.0% | 56.3% |
+| 60-70% | 65.4% | 62.1% |
+| 70-80% | 74.9% | 74.4% |
+| 80-90% | 84.9% | 85.2% |
+| 90-100% | 95.3% | 95.7% |
 
-- **m** is the spread location at the point-in-time spread line, which here is the line itself.
-- **Fit:** a_ml = 0.058, k_ml = 0.94, fitted on the binary win outcome.
-- **The tested alternative.** The spread-location variant was tested; it is identical, because no spread term passed.
-- **Fallback with no spread line:** engine-only. Mean = 0.163 + 0.929 x engine margin, its own SD, offset 0.226. It is
-  flagged `basis = engine_only`.
+### Fail closed and point-in-time (`fm_model.predict(game_row, decision_time)`)
 
-### 4. Fail closed and point-in-time (`fm_model.predict(game_row, decision_time)`)
+It returns, for all three markets, the mean, the point, the SD, the probability (P(over), P(home covers), P(home wins)),
+the `basis` and any NO_CALL.
 
-| NO_CALL | When |
-|---|---|
-| `NO_CALL_ROW_AFTER_DECISION` | the keyed row was created after the decision |
-| `NO_CALL_GAME_STARTED` | tip <= decision |
-| `NO_CALL_NO_START_TIME` / `NO_CALL_NO_HISTORY_CUT` | missing |
-| `NO_CALL_HISTORY_AFTER_DECISION` | history cut later than the decision's Eastern day |
-| `NO_CALL_QUOTE_AFTER_DECISION` | an input observed after the decision |
-| `NO_CALL_UNRATED_TEAM` | no engine rating for a team |
-| `NO_CALL_NO_LINE` | spread / total probability without that market's line |
-| `NO_CALL_IDENTITY`, `NO_CALL_NEUTRAL_UNKNOWN` | slate / logger: team id not unique, neutral flag unknown |
+| NO_CALL | When | Output |
+|---|---|---|
+| `NO_CALL_ROW_AFTER_DECISION`, `NO_CALL_GAME_STARTED`, `NO_CALL_NO_START_TIME`, `NO_CALL_NO_HISTORY_CUT`, `NO_CALL_HISTORY_AFTER_DECISION`, `NO_CALL_QUOTE_AFTER_DECISION` | PIT violation or missing time / cut | nothing, all markets |
+| `NO_CALL_UNRATED_TEAM` | a team with no engine rating | nothing |
+| `NO_CALL_NO_LINE` | total / spread without that market's line | engine-only mean + SD (`basis = engine_only`), no probability |
+| `NO_CALL_IDENTITY`, `NO_CALL_NEUTRAL_UNKNOWN` | slate / logger: ambiguous team id or neutral flag | nothing |
 
-- **Rest** counts only completed games before the cut.
-- **Parity gate.** `fm_features.build_points` re-runs the pinned engines on 200 fixed 2025-26 games and refuses unless
-  they match the cache the model was fitted on to 1e-6. The last run matched to 3.4e-13.
+Rest days count only completed games before the cut.
 
 ## Features
 
-| Feature | Definition | In the frozen model |
-|---|---|---|
-| L | total line / expected home margin (prior: ESPN close; 2026-27: the served row's line at decision) | anchor, all markets |
-| E_total | points-engine total (lam0 2, rho 0.8) | total: dev = (E_total - L)/10 |
-| E_margin | points-engine home margin (lam0 5, rho 0.8) | moneyline fallback |
-| n_min | fewer games played of the two teams, before the cut | SD (early = n_min < 8) |
-| neutral | neutral floor | SD; engine venue |
-| dso | days since season opener | SD (log) |
-| month, rest_h / rest_a | game month; days since last game (cap 7) | tested, not accepted |
-| served_mu | served mean (optional input) | tested walk-forward, not accepted |
-
-## Prior-season build diagnostics (accuracy only)
-
-- **Split:** the phase-1 chronological 60/20/20 (train < 2023-12-18, validation to 2025-02-08, holdout to
-  2026-04-06).
-- **Holdout is PROVISIONAL.** Phase 1 already read it.
-- **CIs** are date-clustered bootstraps.
-- **The selection gate** is a validation log-loss improvement whose 95% lower bound is above 0.
-
-### Total
-
-| Term (tested in this order) | Log-loss gain [95% CI] | MAE gain | Accepted |
+| Feature | Total | Spread | Moneyline |
 |---|---|---|---|
-| dev (engine total - line) | +0.00014 [+0.00005, +0.00023] | 0.000 | **yes** |
-| dev x early | +0.00002 [-0.00007, +0.00011] | +0.004 | no |
-| line < 130 | +0.00004 [-0.00020, +0.00030] | +0.004 | no |
-| line 130-140 | -0.00005 [-0.00012, +0.00003] | -0.001 | no |
-| line 150-160 | +0.00003 [-0.00005, +0.00012] | +0.000 | no |
-| line 160+ | -0.00043 [-0.00086, +0.00004] | -0.009 | no |
-| December / February / March-April | -0.00003 / -0.00011 / +0.00001 (all CIs span 0) | +0.003 / -0.000 / +0.006 | no |
-| neutral | +0.00011 [-0.00008, +0.00030] | +0.008 | no |
-| rest minimum | -0.00013 [-0.00033, +0.00004] | +0.002 | no |
+| Line (L) | total line: location and point anchor | expected home margin: location and point anchor | point-in-time spread line |
+| Engine value | points-engine total (h30): engine-only fallback; `dev` tested, rejected | Kalman margin: engine-only fallback; `dev` tested, rejected | engine margin: fallback when no spread line |
+| n_min (< 8 games = early) | SD; dev x early tested | SD; dev x early, line x early tested | via spread SD |
+| neutral | SD; neutral term tested | SD; engine venue | via spread SD |
+| days since opener (log) | SD | SD | via spread SD |
+| line size | SD; line buckets tested | SD; line-size term tested | via spread SD |
+| month | Dec / Feb / Mar-Apr tested | - | - |
+| rest | rest minimum tested | rest difference tested | - |
+| served mean (optional) | tested walk-forward, rejected | tested walk-forward, rejected | - |
 
-**Why the line buckets fail.** The earlier segment biases were the served projection's errors relative to the line.
-Once the model anchors on the line, those terms have nothing left to correct.
+## Outcome-free 2026-27 prediction profile (no result read; not a comparison)
 
-| Window | n | MAE / RMSE / bias | Log-loss | Brier | P(over) 1-99% | SD calibration: z-sd, within 1 / 2 SD |
-|---|---|---|---|---|---|---|
-| Validation | 8,090 | 12.760 / 16.331 / +0.62 | 0.69298 | 0.24992 | 49.7-50.7% | 0.97, 71.5% / 95.7% |
-| Holdout (PROV.) | 7,412 | 13.198 / 16.736 / +0.65 | 0.69314 | 0.25000 | 49.7-50.7% | 0.99, 69.8% / 95.7% |
+`fm_profile_2027.py` ran the pinned model on the 1,034 already-built 2026-27 served decision points. The input frame
+carries no outcome column, and the script refuses if one appears. All of the points are early season.
 
-- **Calibration bins** (validation): 40-50%, 901 games, 49.9% predicted vs 45.6% observed; 50-60%, 7,165 games, 50.3%
-  vs 50.9%.
-- **Early season** (< 8 games): MAE 12.68 on 1,572 games; 12.78 on the rest.
-- **Walk-forward by season** (fit on earlier seasons): log-loss gain from the dev term by season:
-
-  | Season | 2021-22 | 2022-23 | 2023-24 | 2024-25 | 2025-26 |
-  |---|---|---|---|---|---|
-  | Log-loss gain | -0.00009 | +0.00006 | +0.00009 | +0.00025 | +0.00013 |
-
-- **Served mean as an optional input** (walk-forward by season): +0.00017, -0.00004, +0.00025. Pooled +0.00013
-  [-0.00006, +0.00032]. **Not adopted** (rule: pooled lower bound > 0 and every season gains).
-- **The frozen fit** (every <= 2025-26 row) has a larger dev coefficient than the train fit:
-
-  | Fit | Probability location | Point (median) |
-  |---|---|---|
-  | Train | -0.021 per point | about 0 |
-  | Frozen | -0.065 per point | -0.070 per point |
-
-### Spread (home margin)
-
-| Term | Log-loss gain [95% CI] | Accepted |
-|---|---|---|
-| dev (engine margin - line) | -0.00005 [-0.00011, +0.00002] | no |
-| dev x early | -0.00015 [-0.00041, +0.00011] | no |
-| rest difference | -0.00007 [-0.00034, +0.00021] | no |
-| line size | -0.00019 [-0.00051, +0.00015] | no |
-| line x early | -0.00004 [-0.00018, +0.00011] | no |
-
-| Window | n | MAE / RMSE / bias | Winner-correct | Log-loss | SD calibration: z-sd, within 1 / 2 SD |
-|---|---|---|---|---|---|
-| Validation | 8,091 | 8.858 / 11.222 / -0.14 | 73.0% (engine alone 71.5%) | 0.69319 | 1.02, 68.5% / 94.6% |
-| Holdout (PROV.) | 7,407 | 8.845 / 11.161 / -0.00 | 72.6% (engine alone 71.8%) | 0.69318 | 1.01, 69.1% / 95.2% |
-
-- **Cover outcome rate** was 49.5% on both windows. The frozen location offset (-0.03 points) gives 49.9% on every
-  game.
-- **Served margin as an optional input** (walk-forward, 2019-20 .. 2025-26): -0.00036, -0.00010, -0.00032, +0.00002,
-  -0.00012, -0.00001. Pooled -0.00015 [-0.00035, +0.00008]. **Not adopted**.
-
-### Moneyline
-
-| Variant | Validation log-loss | Brier | Calibration slope / intercept | Winner-correct | Holdout log-loss (PROV.) |
-|---|---|---|---|---|---|
-| Line-anchored (chosen) | 0.5245 | 0.1777 | 1.00 / -0.04 | 73.0% | 0.5190 (72.6%) |
-| Engine-only fallback | 0.5368 | 0.1823 | 1.09 / -0.08 | 71.4% | 0.5322 (72.1%) |
-
-Calibration bins (validation):
-
-| Predicted bin | Predicted | Observed |
-|---|---|---|
-| 0-10% | 6.5% | 4.7% |
-| 20-30% | 24.9% | 24.5% |
-| 40-50% | 43.3% | 41.9% |
-| 60-70% | 64.4% | 61.8% |
-| 90-100% | 95.3% | 95.7% |
-
-### K (everything tried)
-
-| Item | K |
-|---|---|
-| Engines | 3 per market |
-| Terms | 11 total + 5 spread |
-| Served-input tests | 2 |
-| Moneyline location | 1 |
-
-The walk-forward is a diagnostic only.
-
-### Outcome-free 2026-27 prediction profile (no result read; not a comparison)
-
-`fm_profile_2027.py` ran the pinned model on the 1,034 already-built 2026-27 served decision points
-(`focus_261127/full/full_frame.parquet`, which carries no outcome column, and the script refuses if one appears). It
-checks that the probabilities behave on live inputs. All points are early season (< 8 games).
-
-| Market | Points called | Engine - line, mean (sd) | Probability 1 / 5 / 50 / 95 / 99% | Share above 50% |
+| Market | Called | Engine - line, mean (sd) | Probability 1 / 50 / 99% | Share above 50% |
 |---|---|---|---|---|
-| Total | 610 / 610 | +1.08 (5.79) | 48.0 / 48.6 / 50.1 / 51.4 / 52.5% | 56% |
-| Spread | 301 / 301 | -0.18 (2.75) | 49.9% on every game | 0% |
-| Moneyline | 123 / 123 | +0.22 (3.26) | 17.9 / 27.8 / 59.3 / 87.5 / 99.6% | 67% |
+| Total | 610 / 610 | +0.70 (4.62) | 50.0 / 50.0 / 50.0% | 0% (exactly 50%) |
+| Spread | 301 / 301 | -0.30 (2.81) | 50.0 / 50.0 / 50.0% | 0% (exactly 50%) |
+| Moneyline | 123 / 123 | +0.24 (3.03) | 17.7 / 59.1 / 99.6% | 67% |
 
-## Defects fixed
+**Shadow-logger replay** (dry run at 2026-11-28 15:00Z, to a scratch log):
 
-1. **Always-over (research-v1)**, where P(over) was 50.3-53.8% on every game. Atlas's probability location is fitted
-   on the over/under outcome. A test proves the machinery crosses 50% both ways when a term supports it.
-2. **Served dependence.** No served-model output is an input. The served mean was tested and not adopted.
-3. **Point-in-time.**
-   - The history cut is the decision-time `pit_cut`.
-   - Rest is counted only before the cut.
-   - The engine parity gate is enforced at feature build.
-   - Mutation proof: disabling the history-after-decision check, or counting rest past the cut, fails 2 tests (run
-     2026-11-28 and restored).
-4. **Not adopted.**
-   - **Returning production:** no validated term existed for it in this engine.
-   - **A separate tempo rating:** the points engine already prices scoring level through O/D points.
-   - **Recency half-life:** lost the engine selection (log-loss 0.6934 vs 0.6930).
-   - **Line buckets:** failed.
+- **Rows logged:** 174.
+  - spread: 58, line-anchored;
+  - moneyline: 58, line-anchored;
+  - total: 16 line-anchored, plus 42 with no line yet, which logged the engine-only mean and SD with
+    `NO_CALL_NO_LINE`.
+- **A second run added 0 rows** (first row wins).
+- **Row content** is predictions only: no ask, bet, edge or PnL field.
 
 ## Commands
 
-- **Rebuild** (prior seasons only, a few minutes) and verify:
+- **Rebuild** (prior seasons only; a few minutes) and verify:
 
   ```
   .venv\Scripts\python scripts\ncaab_research\total_261128\fm_fit.py discover
@@ -301,16 +271,16 @@ checks that the probabilities behave on live inputs. All points are early season
   .venv\Scripts\python scripts\ncaab_research\total_261128\fm_fit.py verify-pin
   ```
 
-- **Read-only slate.** It prints and writes nothing, and the ledger is opened read-only. `--parity` re-checks the engine;
-  `--game` needs no ledger at all.
+- **Read-only slate.** It prints and writes nothing, and the ledger is opened read-only. `--game` needs no ledger;
+  `--parity` re-checks the engine.
 
   ```
   .venv\Scripts\python scripts\ncaab_research\total_261128\predict_slate.py --allow-2027-history [--date YYYY-MM-DD] [--parity] [--json]
   .venv\Scripts\python scripts\ncaab_research\total_261128\predict_slate.py --allow-2027-history --game "150,2,0,2026-11-30T00:00:00Z,145.5,3.5"
   ```
 
-- **Shadow logger.** It records predictions only, with no scoring and no ask / bet / edge columns. Run it after each
-  daily forecast run on a game day.
+- **Shadow logger** (predictions only; no scoring; first row per game and market wins; never after tip). Run it
+  after each daily forecast run on a game day:
 
   ```
   .venv\Scripts\python scripts\ncaab_research\total_261128\fm_shadow_logger.py --allow-2027-history
@@ -323,11 +293,33 @@ checks that the probabilities behave on live inputs. All points are early season
   .venv\Scripts\python scripts\ncaab_research\total_261128\fm_profile_2027.py --allow-2027-history
   ```
 
-- **Tests** (27):
+- **Tests** (26):
 
   ```
   .venv\Scripts\python -m pytest tests\research\test_ncaab_atlas_261128.py -o addopts='' -q
   ```
+
+  They cover:
+
+  - the pin and the LF/CRLF proof;
+  - tamper refusal;
+  - the no-served-input flag;
+  - every PIT NO_CALL;
+  - the unrated team;
+  - no line, which keeps the engine-only mean and SD;
+  - the box-history cut (a game on the cut day is invisible);
+  - the `pit_cut` step-back;
+  - rest before the cut;
+  - determinism;
+  - the probability range;
+  - the moneyline on both sides of 50% and monotone in the line;
+  - the pinned line probabilities following the accepted terms;
+  - the location machinery crossing 50% both ways;
+  - the manual slate never opening the ledger;
+  - the logger's first-row-wins, no-post-tip rule and predictions-only rows.
+
+  Mutation proof: disabling the history-after-decision check, or counting rest past the cut, fails 2 tests. Both were
+  restored.
 
 ## Files
 
@@ -335,7 +327,7 @@ checks that the probabilities behave on live inputs. All points are early season
 |---|---|
 | `scripts/ncaab_research/total_261128/fm_common.py` | paths, id, numerics (earlier modules imported unchanged) |
 | `scripts/ncaab_research/total_261128/fm_prior.py` | prior-season frames (guarded phase-1 join, engine cache, rest) |
-| `scripts/ncaab_research/total_261128/fm_fit.py` | selection, diagnostics, freeze, pin |
+| `scripts/ncaab_research/total_261128/fm_fit.py` | selection (accuracy gates), diagnostics, freeze, pin |
 | `scripts/ncaab_research/total_261128/fm_model.py` | the model: `predict_frame`, `predict`, `pit_check`, `load_spec` |
 | `scripts/ncaab_research/total_261128/fm_features.py` | 2026-27 PIT engine inputs and parity gate |
 | `scripts/ncaab_research/total_261128/predict_slate.py` | read-only slate CLI |
