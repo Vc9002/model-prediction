@@ -174,11 +174,12 @@
   }
  },
  "files": {
+  "coach_check.jsonl": 40,
   "game_facts.jsonl": 2683,
   "injuries.jsonl": 253,
   "polls.jsonl": 360,
   "rosters.jsonl": 3552,
-  "run_log.jsonl": 8,
+  "run_log.jsonl": 12,
   "skips.jsonl": 119,
   "slate.jsonl": 141,
   "teams.jsonl": 365
@@ -198,7 +199,7 @@
   },
   "summary_rows_fetched": 1183
  },
- "generated_at_utc": "2026-11-28T10:43:09Z",
+ "generated_at_utc": "2026-11-28T10:49:26Z",
  "injury_snapshot_slate": {
   "2026-11-28": {
    "league_feed_entries": 0,
@@ -276,6 +277,32 @@
    "status_counts": {
     "404": 6
    }
+  },
+  {
+   "command": "repair-polls",
+   "requests": 0,
+   "saw_429": false,
+   "status_counts": {}
+  },
+  {
+   "command": "coach-check",
+   "requests": 40,
+   "saw_429": false,
+   "status_counts": {
+    "200": 40
+   }
+  },
+  {
+   "command": "starters-local",
+   "requests": 0,
+   "saw_429": false,
+   "status_counts": {}
+  },
+  {
+   "command": "coach-check",
+   "requests": 0,
+   "saw_429": false,
+   "status_counts": {}
   }
  ]
 }

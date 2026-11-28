@@ -36,11 +36,21 @@ def utc(s: str) -> datetime:
 def test_poll_same_day_is_not_known_before_release():
     # ESPN stamps the week at 08:00Z; the real release (lastUpdated) was 20:13Z the same day.
     knowable, basis = pit.poll_knowable_at("2019-01-07T08:00Z", "2019-01-07T20:13Z")
-    assert basis == "max(date,lastUpdated)"
+    assert basis == "lastUpdated"
     assert knowable == utc("2019-01-07T20:13Z")
     # a Monday-noon game (17:00Z) is BEFORE the release: the poll must not be usable, even though date < decision
     assert knowable > utc("2019-01-07T17:00Z")
     assert knowable <= utc("2019-01-07T21:00Z")
+
+
+def test_poll_last_updated_not_after_week_stamp_waits_for_next_eastern_day():
+    # lastUpdated 02:36Z on the same day as the 07:00Z stamp: max() would hand back the stamp (hours before release)
+    knowable, basis = pit.poll_knowable_at("2026-03-16T07:00Z", "2026-03-16T02:36Z")
+    assert basis == "date_next_et_day_lastUpdated_not_after_date"
+    assert knowable == utc("2026-03-17T04:00Z")  # 00:00 EDT on Mar 17
+    knowable_eq, _ = pit.poll_knowable_at("2026-03-16T07:00Z", "2026-03-16T07:00Z")
+    assert knowable_eq == knowable
+    assert not pit.is_known_at({"knowable_at_utc": pit.fmt_utc(knowable)}, utc("2026-03-16T12:00Z"))
 
 
 def test_poll_without_last_updated_waits_for_next_eastern_day():
@@ -354,6 +364,91 @@ def test_polls_rerun_adds_no_rows(tmp_path):
     assert second["new_rows"] == 0 and second["already_done"] == 1 and _lines(tmp_path / "polls.jsonl") == n
 
 
+class _RoutingFetcher(FakeFetcher):
+    """FakeFetcher that serves the scoreboard / roster / summary routes by prefix."""
+
+    def get_json(self, url, params=None):
+        self.requests += 1
+        if url.endswith("/scoreboard"):
+            return self.payloads["scoreboard"], b"{}"
+        if "/roster" in url:
+            tid = url.split("/teams/")[1].split("/")[0]
+            return self.payloads["roster"][tid], b"{}"
+        if url.endswith("/injuries"):
+            return self.payloads.get("league", {"injuries": []}), b"{}"
+        if url.endswith("/summary"):
+            return self.payloads["summary"], b"summary-bytes"
+        return None
+
+
+def _sb(status: str, start: datetime) -> dict:
+    def comp(side: str, tid: str) -> dict:
+        return {"homeAway": side, "team": {"id": tid}, "score": "1"}
+
+    return {
+        "events": [
+            {
+                "id": "900",
+                "date": start.strftime("%Y-%m-%dT%H:%MZ"),
+                "status": {"type": {"name": status}},
+                "competitions": [{"competitors": [comp("home", "1"), comp("away", "2")]}],
+            }
+        ]
+    }
+
+
+def _roster_payload(tid: str) -> dict:
+    return {
+        "season": {"year": cap.CURRENT_SEASON},
+        "team": {"id": tid},
+        "coach": [{"id": "5", "firstName": "A", "lastName": "B"}],
+        "athletes": [{"id": f"{tid}1", "displayName": "P", "status": {"name": "Active"}, "injuries": []}],
+    }
+
+
+def test_injury_snapshot_rerun_adds_no_rows(tmp_path, monkeypatch):
+    f = _RoutingFetcher(
+        {
+            "scoreboard": _sb("STATUS_SCHEDULED", datetime.now(UTC) + timedelta(hours=5)),
+            "roster": {"1": _roster_payload("1"), "2": _roster_payload("2")},
+        }
+    )
+    monkeypatch.setattr(cap, "_d1_ids", lambda fetcher, out_dir: {"1", "2"})
+    first = cap.cmd_injuries(f, days=1, out_dir=tmp_path)
+    counts = {n: _lines(tmp_path / n) for n in ("injuries.jsonl", "rosters.jsonl", "slate.jsonl")}
+    second = cap.cmd_injuries(f, days=1, out_dir=tmp_path)
+    assert first["teams_fetched"] == 2 and first["players"] == 2 and first["players_with_injury_entry"] == 0
+    assert second["teams_fetched"] == 2
+    assert counts == {n: _lines(tmp_path / n) for n in counts}
+    assert (
+        counts["injuries.jsonl"] == 3 and counts["rosters.jsonl"] == 2
+    )  # league feed + two teams, two rosters
+    rec = json.loads((tmp_path / "injuries.jsonl").read_text(encoding="utf-8").splitlines()[1])
+    assert rec["knowable_at_utc"] == rec["observed_at_utc"]
+
+
+def test_officials_rerun_adds_no_rows_and_no_requests(tmp_path, monkeypatch):
+    f = _RoutingFetcher(
+        {
+            "scoreboard": _sb("STATUS_FINAL", datetime(2026, 11, 20, 23, 0, tzinfo=UTC)),
+            "summary": _summary_fixture(),
+        }
+    )
+    monkeypatch.setattr(cap, "_d1_ids", lambda fetcher, out_dir: {"1", "2", "10", "20"})
+    # the fixture summary names teams 10 and 20; the scoreboard names 1 and 2: only the scoreboard decides D1
+    first = cap.cmd_officials(f, "2026-11-20", "2026-11-20", tmp_path)
+    n, reqs = _lines(tmp_path / "game_facts.jsonl"), f.requests
+    second = cap.cmd_officials(f, "2026-11-20", "2026-11-20", tmp_path)
+    assert first["new_rows"] == 1 and n == 1
+    assert second["new_rows"] == 0 and second["already_done"] == 1
+    assert (
+        _lines(tmp_path / "game_facts.jsonl") == n and f.requests == reqs + 1
+    )  # only the scoreboard is re-read
+    row = json.loads((tmp_path / "game_facts.jsonl").read_text(encoding="utf-8").splitlines()[0])
+    assert row["knowable_at_utc"] == pit.fmt_utc(utc(row["event_start_utc"]) + pit.EVENT_FACT_BUFFER)
+    assert "score" not in json.dumps(row).lower()
+
+
 def test_starters_local_rerun_adds_no_rows(tmp_path):
     root = tmp_path / "boxes" / "2026-11-02"
     root.mkdir(parents=True)
@@ -441,8 +536,11 @@ def test_stored_polls_never_knowable_before_their_release():
         if r["knowable_at_utc"] is None:
             assert r["knowable_basis"] in {"lastUpdated_far_from_date", "no_date"}
             continue
-        assert utc(r["knowable_at_utc"]) >= utc(r["date_utc"])
+        assert utc(r["knowable_at_utc"]) > utc(r["date_utc"])  # never the week-start stamp itself
         assert utc(r["knowable_at_utc"]) <= utc(r["observed_at_utc"])
+        assert utc(r["knowable_at_utc"]) == utc(r["last_updated_utc"]) or r["knowable_basis"].startswith(
+            "date_next_et_day"
+        )
 
 
 def test_stored_game_facts_knowable_after_tip_and_hold_no_scores():

@@ -56,7 +56,7 @@ def date_only_knowable_at(date_str: str) -> datetime:
 
 def poll_knowable_at(date_iso: str | None, last_updated_iso: str | None) -> tuple[datetime | None, str]:
     """When a poll can be used. ESPN's `date` is a week-start stamp (08:00Z), hours BEFORE the real release, so using
-    it alone leaks same-day games. Use max(date, lastUpdated); if lastUpdated is missing fall back to the next
+    it alone leaks same-day games. Use lastUpdated when it is later than `date`; if lastUpdated is missing or not later, fall back to the next
     Eastern day after `date`; if lastUpdated is far from `date` fail closed (None) rather than guess."""
     if not date_iso:
         return None, "no_date"
@@ -66,7 +66,11 @@ def poll_knowable_at(date_iso: str | None, last_updated_iso: str | None) -> tupl
     last = parse_utc(last_updated_iso)
     if last < date_dt - timedelta(days=1) or last > date_dt + POLL_MAX_LAG:
         return None, "lastUpdated_far_from_date"
-    return max(date_dt, last), "max(date,lastUpdated)"
+    if last <= date_dt:
+        # lastUpdated at or before the week-start stamp carries no release evidence; max() would return the stamp
+        # itself, which is hours before the real release, so wait for the next Eastern day instead
+        return next_et_day_start(et_date(date_dt)), "date_next_et_day_lastUpdated_not_after_date"
+    return last, "lastUpdated"
 
 
 def season_rollover_knowable_at(season_year: int) -> datetime:

@@ -7,6 +7,7 @@ Commands (run from the repo root with .venv/Scripts/python; every command is res
     capture.py rosters --seasons 2018-2027    per team-season roster (height/weight/class/position) + head coach
     capture.py polls --seasons 2018-2027      AP and Coaches poll history by week, with release timestamps
     capture.py starters-local                 previous-game starters from player box files already on disk (0 requests)
+    capture.py repair-polls | coach-check     recompute poll times (0 requests) / cross-check coaches (~40 requests)
     capture.py officials --start D --end D    officials + starters from game summaries (D1 vs D1 finals)
 
 Records are written under data/research/ncaab_market/new_261128/ as append-only JSONL keyed by `_key`. Each carries
@@ -20,6 +21,7 @@ import argparse
 import hashlib
 import json
 import logging
+import random
 import sys
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
@@ -595,13 +597,98 @@ def cmd_officials(fetcher: nc.Fetcher, start: str, end: str, out_dir: Path | Non
     return stats
 
 
+def cmd_repair_polls(out_dir: Path | None = None) -> dict[str, int]:
+    """Recompute knowable_at_utc/basis of stored poll rows from their raw date/lastUpdated fields (0 requests).
+    Used after the poll rule was tightened; rewrites polls.jsonl atomically, keeping every other field."""
+    store = nc.JsonlStore("polls.jsonl", out_dir)
+    rows = list(store.iter_records())
+    changed = 0
+    for r in rows:
+        knowable, basis = pit.poll_knowable_at(r.get("date_utc"), r.get("last_updated_utc"))
+        new = pit.fmt_utc(knowable) if knowable else None
+        if new != r.get("knowable_at_utc") or basis != r.get("knowable_basis"):
+            r["knowable_at_utc"], r["knowable_basis"] = new, basis
+            changed += 1
+    if changed:
+        tmp = store.path.with_suffix(".jsonl.tmp")
+        with tmp.open("w", encoding="utf-8", newline="\n") as fh:
+            for r in rows:
+                fh.write(json.dumps(r, sort_keys=True, ensure_ascii=False) + "\n")
+        tmp.replace(store.path)
+    return {"rows": len(rows), "changed": changed}
+
+
+def cmd_coach_check(fetcher: nc.Fetcher, per_group: int = 20, out_dir: Path | None = None) -> dict[str, Any]:
+    """Cross-check stored head coaches against the core API's per-season coaches list. Samples `per_group`
+    2023-24 'changed' team-seasons (the season with an unusual excess of changes) and `per_group` other seasons."""
+    rosters = [r for r in nc.JsonlStore("rosters.jsonl", out_dir).iter_records() if r["coaches"]]
+    by_team: dict[str, dict[int, str]] = {}
+    for r in rosters:
+        by_team.setdefault(r["team_id"], {})[r["season_year"]] = r["coaches"][0]["coach_id"]
+    flags = {(t, s): f for t, m in by_team.items() for s, f in pit.coach_change_flags(m).items()}
+    rng = random.Random(261128)
+    focus = sorted(k for k, f in flags.items() if k[1] == 2024 and f == "changed")
+    other = sorted(k for k, f in flags.items() if k[1] != 2024 and f in ("changed", "same"))
+    sample = rng.sample(focus, min(per_group, len(focus))) + rng.sample(other, min(per_group, len(other)))
+    store = nc.JsonlStore("coach_check.jsonl", out_dir)
+    stats: dict[str, Any] = {
+        "checked": 0,
+        "agree": 0,
+        "disagree": 0,
+        "unavailable": 0,
+        "focus_2024_agree": 0,
+        "focus_2024_n": 0,
+    }
+    for tid, season in sample:
+        key = f"{season}|{tid}"
+        url = f"{nc.CORE}/seasons/{season}/teams/{tid}/coaches"
+        res = fetcher.get_json(url) if key not in store.key_set() else None
+        if key in store.key_set():
+            continue
+        if res is None:
+            stats["unavailable"] += 1
+            continue
+        ids = sorted(filter(None, (nc.ref_id(i.get("$ref"), "coaches") for i in (res[0].get("items") or []))))
+        stored = by_team[tid][season]
+        ok = stored in ids
+        stats["checked"] += 1
+        stats["agree" if ok else "disagree"] += 1
+        if season == 2024:
+            stats["focus_2024_n"] += 1
+            stats["focus_2024_agree"] += ok
+        store.append(
+            key,
+            {
+                "season_year": season,
+                "team_id": tid,
+                "stored_coach_id": stored,
+                "core_coach_ids": ids,
+                "agrees": ok,
+                "flag": flags[(tid, season)],
+                "observed_at_utc": nc.utc_now_iso(),
+                "source_url": url,
+            },
+        )
+    return stats
+
+
 # ----------------------------------------------------------------------------- CLI
 
 
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument(
-        "command", choices=["teams", "injuries", "rosters", "polls", "starters-local", "officials"]
+        "command",
+        choices=[
+            "teams",
+            "injuries",
+            "rosters",
+            "polls",
+            "starters-local",
+            "officials",
+            "repair-polls",
+            "coach-check",
+        ],
     )
     ap.add_argument("--seasons", default="2018-2027", help="season years, e.g. 2018-2027 (2027 = 2026-27)")
     ap.add_argument("--days", type=int, default=3, help="injuries: look-ahead window in days")
@@ -630,6 +717,10 @@ def main(argv: list[str] | None = None) -> int:
             stats = cmd_rosters(fetcher, _season_range(args.seasons))
         elif args.command == "polls":
             stats = cmd_polls(fetcher, _season_range(args.seasons))
+        elif args.command == "repair-polls":
+            stats = cmd_repair_polls()
+        elif args.command == "coach-check":
+            stats = cmd_coach_check(fetcher)
         elif args.command == "starters-local":
             stats = cmd_starters_local()
         elif args.command == "officials":
