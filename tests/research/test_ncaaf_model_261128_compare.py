@@ -661,8 +661,11 @@ def test_pin_failures_detect_changes(tmp_path: Path, monkeypatch: pytest.MonkeyP
             [json.loads(x) for x in Path(p).read_text(encoding="utf-8").splitlines() if x.strip()]
         ),
     )
+    inputs = {"v5_replay_rows": "r" * 64, "espn_lines_a": "e" * 64}
+    monkeypatch.setattr(cmp, "input_file_shas", lambda: dict(inputs))
     doc = {
         "pins": {
+            "input_file_shas": dict(inputs),
             "spec_sha256": nf_common.canonical_sha256({"a": 1}), "coverage_sha256": nf_common.canonical_sha256({"pick_keys_sha256": "k"}), "pick_keys_sha256": "k",
             "pick_predictions_content_sha256": cmp._pred_sha(preds), "predictions_2025_2026_content_sha256": cmp._pred_sha(preds), "harness_shas": cmp.harness_shas(),
         }
@@ -670,6 +673,9 @@ def test_pin_failures_detect_changes(tmp_path: Path, monkeypatch: pytest.MonkeyP
     nf_common.write_json(add, doc)
     stamp.write_text(cmp.addendum_sha(add) + "  x\n", encoding="utf-8")
     assert cmp.pin_failures(committed_check=False) == []
+    inputs["v5_replay_rows"] = "x" * 64  # an untracked data file changed after the pin
+    assert any("input file v5_replay_rows" in f for f in cmp.pin_failures(committed_check=False))
+    inputs["v5_replay_rows"] = "r" * 64
     stamp.write_text("0" * 64 + "  x\n", encoding="utf-8")  # stamp no longer equals the addendum
     assert any("stamp" in f for f in cmp.pin_failures(committed_check=False))
     stamp.write_text(cmp.addendum_sha(add) + "  x\n", encoding="utf-8")
@@ -825,11 +831,16 @@ def test_cmd_read_order_pin_then_preflight_then_claim_then_read_and_failure_is_r
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch, token: Any
 ) -> None:
     calls: list[str] = []
-    monkeypatch.setattr(cmp, "pin_failures", lambda **kw: calls.append("pin") or [])
-    monkeypatch.setattr(rd, "preflight", lambda: calls.append("preflight") or {"ok": True, "failures": []})
-    monkeypatch.setattr(cmp, "issue_token", lambda: calls.append("token") or token)
+
+    def rec(name: str, value: Any) -> Any:
+        calls.append(name)
+        return value
+
+    monkeypatch.setattr(cmp, "pin_failures", lambda **kw: rec("pin", []))
+    monkeypatch.setattr(rd, "preflight", lambda: rec("preflight", {"ok": True, "failures": []}))
+    monkeypatch.setattr(cmp, "issue_token", lambda: rec("token", token))
     monkeypatch.setattr(cmp, "read_stamp", lambda p: "s" * 64)
-    monkeypatch.setattr(cmp, "claim_read", lambda *a, **k: calls.append("claim"))
+    monkeypatch.setattr(cmp, "claim_read", lambda *a, **k: rec("claim", None))
     monkeypatch.setattr(cmp, "RESULT", tmp_path / "result.json")
 
     def boom(**kw: Any) -> Any:

@@ -707,6 +707,15 @@ def addendum_sha(path: Path | None = None) -> str:
     return canonical_sha256(read_json(path or ADDENDUM))
 
 
+def input_file_shas() -> dict[str, str]:
+    """Byte shas of the untracked (git-ignored) data files the read loads: the v5 replay rows and both ESPN lines files. The
+    spec pins the lab copy of the lines, not these, so they are pinned here."""
+    import nf_cmpread as rd
+
+    paths = {"v5_replay_rows": rd.REPLAY, **{f"espn_lines_{p.stem}": p for p in fc.ESPN_LINES}}
+    return {name: file_sha256(Path(p)) for name, p in sorted(paths.items())}
+
+
 def build_addendum() -> dict[str, Any]:
     import nf_cmpread as rd
 
@@ -722,6 +731,7 @@ def build_addendum() -> dict[str, Any]:
         pick_keys_sha=cov["pick_keys_sha256"],
         cutoff=cov["cutoff_final_2026_kickoff"],
         harness=harness_shas(),
+        input_files=input_file_shas(),
         head=git("rev-parse", "HEAD").stdout.decode().strip(),
     )
 
@@ -776,6 +786,14 @@ def pin_failures(*, committed_check: bool = True) -> list[str]:
                 out.append(f"{k} differs from the addendum pin")
         except FileNotFoundError:
             out.append(f"{k}: file missing")
+    try:
+        files_now = input_file_shas()
+    except FileNotFoundError as exc:
+        files_now = {}
+        out.append(f"pinned input file missing: {exc}")
+    for k, v in pins.get("input_file_shas", {}).items():
+        if files_now and files_now.get(k) != v:
+            out.append(f"input file {k} differs from the addendum pin")
     now = harness_shas()
     for k, v in pins.get("harness_shas", {}).items():
         if k in INFORMATIONAL_MODULES:

@@ -1120,6 +1120,7 @@ def addendum_document(
     pick_keys_sha: str,
     cutoff: str,
     harness: Mapping[str, str],
+    input_files: Mapping[str, str],
     head: str,
 ) -> dict[str, Any]:
     from nf_addendum_text import DISCLOSURES, INTERPRETATIONS, ORCHESTRATOR_RULES
@@ -1130,6 +1131,7 @@ def addendum_document(
         "rules_text_sha256": canonical_sha256(ORCHESTRATOR_RULES),
         "interpretations": INTERPRETATIONS,
         "disclosures": DISCLOSURES,
+        "spec_disclosures_verbatim": list(spec.get("disclosures", [])),
         "constants": {
             "thresholds": list(THRESHOLDS),
             "n_boot": N_BOOT,
@@ -1158,6 +1160,7 @@ def addendum_document(
             "coverage_sha256": coverage_sha,
             "cutoff_final_2026_kickoff": cutoff,
             "harness_shas": dict(harness),
+            "input_file_shas": dict(input_files),
             "head_at_pin": head,
         },
         "reads": {
