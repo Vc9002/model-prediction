@@ -500,3 +500,77 @@ def test_notify_operator_suppressed_by_env_toggle(monkeypatch) -> None:
 
     monkeypatch.setenv("MODEL_PREDICTION_OPERATOR_NOTIFICATIONS", "0")
     assert notify_operator("System Health: DEGRADED", "reason", "warning") is False
+
+
+_DECOUPLED_ENV = "MODEL_PREDICTION_AUTO_BUYER_DECOUPLED"
+
+
+def test_worker_env_decouples_only_the_daily_worker(tmp_path, monkeypatch) -> None:
+    """The 15-minute buyer worker owns purchase evaluation, so the daily job must not run its own
+    step-12 cycle (OD-4). Every other worker keeps the unflagged environment; in particular the
+    auto-buyer worker itself must never be marked decoupled."""
+    monkeypatch.delenv(_DECOUPLED_ENV, raising=False)
+    sup = _supervisor(tmp_path)
+    assert sup._worker_env("run-1", tmp_path / "w.log", worker="daily")[_DECOUPLED_ENV] == "1"
+    for name in WORKERS:
+        if name == "daily":
+            continue
+        assert _DECOUPLED_ENV not in sup._worker_env("run-1", tmp_path / "w.log", worker=name), name
+    sup.close()
+
+
+def test_worker_env_keeps_operator_decoupled_value_for_daily(tmp_path, monkeypatch) -> None:
+    """setdefault semantics: an explicit operator value, including "0", still wins."""
+    sup = _supervisor(tmp_path)
+    monkeypatch.setenv(_DECOUPLED_ENV, "0")
+    assert sup._worker_env("run-1", tmp_path / "w.log", worker="daily")[_DECOUPLED_ENV] == "0"
+    monkeypatch.setenv(_DECOUPLED_ENV, "1")
+    assert sup._worker_env("run-1", tmp_path / "w.log", worker="daily")[_DECOUPLED_ENV] == "1"
+    sup.close()
+
+
+def test_worker_env_without_a_worker_name_is_not_decoupled(tmp_path, monkeypatch) -> None:
+    """The two-argument call (no worker name) keeps its old environment byte for byte."""
+    monkeypatch.delenv(_DECOUPLED_ENV, raising=False)
+    sup = _supervisor(tmp_path)
+    assert _DECOUPLED_ENV not in sup._worker_env("run-1", tmp_path / "w.log")
+    sup.close()
+
+
+def test_worker_env_decoupling_does_not_change_the_process_environment(tmp_path, monkeypatch) -> None:
+    monkeypatch.delenv(_DECOUPLED_ENV, raising=False)
+    sup = _supervisor(tmp_path)
+    sup._worker_env("run-1", tmp_path / "w.log", worker="daily")
+    assert _DECOUPLED_ENV not in os.environ
+    sup.close()
+
+
+def test_daily_job_reads_as_decoupled_under_the_env_the_supervisor_builds(tmp_path, monkeypatch) -> None:
+    """End to end on the real reader: the env built for `daily` makes daily's own gate true, and the
+    one built for `auto-buyer` leaves it false."""
+    from model_prediction.cli import daily
+
+    monkeypatch.delenv(_DECOUPLED_ENV, raising=False)
+    sup = _supervisor(tmp_path)
+    daily_env = sup._worker_env("run-1", tmp_path / "w.log", worker="daily")
+    buyer_env = sup._worker_env("run-2", tmp_path / "w2.log", worker="auto-buyer")
+    sup.close()
+
+    monkeypatch.setenv(_DECOUPLED_ENV, daily_env[_DECOUPLED_ENV])
+    assert daily._auto_buyer_is_decoupled() is True
+    monkeypatch.delenv(_DECOUPLED_ENV)
+    assert _DECOUPLED_ENV not in buyer_env
+    assert daily._auto_buyer_is_decoupled() is False
+
+
+def test_run_worker_daily_child_process_sees_the_decoupled_flag(tmp_path, monkeypatch) -> None:
+    """run_worker passes the worker name through to the child's environment."""
+    monkeypatch.delenv(_DECOUPLED_ENV, raising=False)
+    probe = f"import os; print('DECOUPLED=' + os.environ.get({_DECOUPLED_ENV!r}, '<unset>'))"
+    sup = _supervisor(tmp_path)
+    for worker, expected in (("daily", "1"), ("production", "<unset>")):
+        assert sup.run_worker(worker, command=[sys.executable, "-c", probe]) == 0
+        row = sup.latest_runs()[0]
+        log_text = (tmp_path / "runtime" / "logs" / "supervisor" / f"{row['run_id']}.log").read_text()
+        assert f"DECOUPLED={expected}" in log_text, worker
+    sup.close()

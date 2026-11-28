@@ -325,7 +325,7 @@ class RunSupervisor:
                     cwd=self.repo_root,
                     stdout=log_handle,
                     stderr=subprocess.STDOUT,
-                    env=self._worker_env(run_id, log_path),
+                    env=self._worker_env(run_id, log_path, worker=worker),
                     creationflags=creationflags,
                 )
                 self._insert_run(
@@ -407,7 +407,7 @@ class RunSupervisor:
 
     # -------------------------------------------------------------- helpers
 
-    def _worker_env(self, run_id: str, log_path: Path) -> dict[str, str]:
+    def _worker_env(self, run_id: str, log_path: Path, worker: str | None = None) -> dict[str, str]:
         env = os.environ.copy()
         env["PYTHONPATH"] = "src" + (f"{os.pathsep}{env['PYTHONPATH']}" if env.get("PYTHONPATH") else "")
         # Workers publish structured counters to a sidecar; the supervisor
@@ -424,6 +424,12 @@ class RunSupervisor:
         # OMP threads are deliberately NOT capped: xgboost/sklearn use OpenMP for
         # training and the daily worker has a 60-minute timeout.
         env.setdefault("OPENBLAS_NUM_THREADS", "1")
+        # The 15-minute auto-buyer worker owns purchase evaluation. The macOS plist set this flag for the
+        # daily job; the Windows scheduled task never did, so every daily run (11 a day) ran a second
+        # step-12 buy cycle that can place live orders (OD-4). Daily only: the auto-buyer worker must
+        # never be flagged, and setdefault keeps an explicit operator value (including "0") in force.
+        if worker == "daily":
+            env.setdefault("MODEL_PREDICTION_AUTO_BUYER_DECOUPLED", "1")
         return env
 
     @staticmethod
