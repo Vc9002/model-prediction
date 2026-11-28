@@ -20,6 +20,7 @@ from __future__ import annotations
 
 import bisect
 import gzip
+import itertools
 import json
 import math
 from collections.abc import Iterable, Sequence
@@ -38,6 +39,7 @@ from nf_ratings import (
     ClassTrack,
     ClassView,
     FinalSet,
+    PITError,
     RatingConfig,
     RatingEngine,
     RatingSet,
@@ -52,6 +54,10 @@ T_MAX = 160  # total pmf support [0, 160]
 EARLY_GP = 3  # early: min games played by either team this season < 3
 KEY_OFFSET = K_MAX  # index of margin 0 in the pmf arrays
 FEATURE_VERSION = "1"
+CAL_SUFFIX = (
+    "_cal_close_anchored"  # calibrated probability fields carry this suffix; unsuffixed p_* fields are RAW
+)
+_MODEL_UIDS = itertools.count()  # one token per Model instance (adaptive-term cache identity)
 
 # Every ablation switch with its B0 (pinned base) default; T2b arms flip these one at a time.
 ARM_SWITCHES: dict[str, dict[str, Any]] = {
@@ -243,7 +249,15 @@ class FeatureEngine:
         return st
 
     def context(self, q: Query, t: Any = None, admit: Admit = admitted) -> DayState:
-        """Shared (cached per day) when the admitted set is the standard one at T_G, else rebuilt from history."""
+        """Shared (cached per day) when the admitted set is the standard one at T_G, else rebuilt from history.
+
+        ``t`` is a timezone-aware datetime no later than T_G (09:00Z of the game's ET date): a row's T is
+        min(created_at, T_G), so a later ``t`` would admit games finished after the game's decision day.
+        """
+        if t is not None and t > decision_time(q.et):
+            raise PITError(
+                f"decision time {t.isoformat()} is after T_G {decision_time(q.et).isoformat()} ({q.event_id})"
+            )
         if admit is admitted and (t is None or t == decision_time(q.et)):
             return self._shared_state(q.season, q.et)
         when = decision_time(q.et) if t is None else t
@@ -596,34 +610,48 @@ class Prediction:
             return float(self.calib["ml"].apply(np.array([p]))[0])
         return p
 
-    def p_spread(self, selection: str, line: float, calibrated: bool = False) -> dict[str, float]:
+    def p_spread(self, selection: str, line: float, calibrated: bool = False) -> dict[str, float | bool]:
         """Ledger convention: the selected side wins when its margin + line > 0, pushes when it equals 0."""
+        if selection not in ("home", "away"):
+            raise ValueError(f"spread selection must be 'home' or 'away', got {selection!r}")
         k = np.arange(-K_MAX, K_MAX + 1, dtype=float)
         sel = k if selection == "home" else -k
         win = float(self.margin_pmf[sel + line > 1e-9].sum())
         push = float(self.margin_pmf[np.abs(sel + line) <= 1e-9].sum())
         return self._split(win, push, calibrated, "cover", selection == "home")
 
-    def p_total(self, side: str, line: float, calibrated: bool = False) -> dict[str, float]:
+    def p_total(self, side: str, line: float, calibrated: bool = False) -> dict[str, float | bool]:
         """Over wins when total > line, under when total < line, push at equality."""
+        if side not in ("over", "under"):
+            raise ValueError(f"total side must be 'over' or 'under', got {side!r}")
         k = np.arange(0, T_MAX + 1, dtype=float)
         over = float(self.total_pmf[k > line + 1e-9].sum())
         push = float(self.total_pmf[np.abs(k - line) <= 1e-9].sum())
         win = over if side == "over" else float(self.total_pmf[k < line - 1e-9].sum())
         return self._split(win, push, calibrated, "over", side == "over")
 
-    def _split(self, win: float, push: float, calibrated: bool, head: str, primary: bool) -> dict[str, float]:
+    def _split(
+        self, win: float, push: float, calibrated: bool, head: str, primary: bool
+    ) -> dict[str, float | bool]:
+        """Raw probabilities are the primary output. The calibrated value is secondary: its calibrator was fitted at
+        the ESPN consensus close only, so it is labelled ``_cal_close_anchored`` and flagged when the raw probability
+        lies outside the range it was fitted on."""
         nopush = win / (1.0 - push) if push < 1.0 else 0.5
-        out = {"p_win": win, "p_push": push, "p_nopush": nopush}
+        out: dict[str, float | bool] = {"p_win": win, "p_push": push, "p_nopush": nopush}
         if calibrated and head in self.calib:
             # The calibrator is fitted on the home / over no-push value; the other side is its complement.
             raw_primary = nopush if primary else 1.0 - nopush
             cal = float(self.calib[head].apply(np.array([raw_primary]))[0])
-            out["p_nopush_cal"] = cal if primary else 1.0 - cal
+            out[f"p_nopush{CAL_SUFFIX}"] = cal if primary else 1.0 - cal
+            out[f"cal_in_fitted_range{CAL_SUFFIX}"] = bool(self.calib[head].in_fitted_range(raw_primary))
         return out
 
     def row(self) -> dict[str, Any]:
-        """Outcome-free serialisable row (no outcome key, enough parameters to recompute any line)."""
+        """Outcome-free serialisable row (no outcome key, enough parameters to recompute any line).
+
+        ``p_home_win`` is the RAW probability (the primary output). The calibrated value, when a moneyline calibrator
+        exists, is ``p_home_win_cal_close_anchored`` and is secondary.
+        """
         pt = self.point
         return {
             "event_id": pt.event_id,
@@ -635,8 +663,8 @@ class Prediction:
             "min_gp": pt.min_gp,
             "n_admitted": pt.n_admitted,
             "max_admitted_kickoff": pt.max_admitted_kickoff,
-            "p_home_win_raw": self.p_home_win(False),
-            "p_home_win": self.p_home_win(True),
+            "p_home_win": self.p_home_win(False),
+            f"p_home_win{CAL_SUFFIX}": self.p_home_win(True),
             **self.params,
         }
 
@@ -692,6 +720,9 @@ class Model:
         self._bm = np.array(fit.heads.beta_margin)
         self._bt = np.array(fit.heads.beta_total)
         self._base: dict[str, float | None] = {}
+        self._uid = next(
+            _MODEL_UIDS
+        )  # DayStates are shared by every Model on one engine; this keys our cache entries
 
     # ------------------------------------------------------------------------------------ base heads
     def _base_margin(self, f: GameFeat) -> float:
@@ -712,7 +743,10 @@ class Model:
     def adaptive(self, ds: DayState) -> tuple[float, float]:
         """(FBS-FCS residual term from the FBS side's view, season home-edge residual term) from admitted games."""
         c = self.fit.mcfg
-        key = (c.fcs_block, c.fcs_k, c.fcs_tau, c.home_adaptive, c.home_tau)
+        # The value depends on this Model's head coefficients (base projections) as well as on the config switches,
+        # and a DayState is shared by every Model built on one FeatureEngine: key by Model instance, never by the
+        # config alone (two arms with the same switches but different heads would read each other's terms).
+        key = (self._uid, c.fcs_block, c.fcs_k, c.fcs_tau, c.home_adaptive, c.home_tau)
         if key in ds._adapt:
             return ds._adapt[key]
         fcs_sum = home_sum = 0.0
@@ -809,9 +843,22 @@ class PipelineResult:
     model: Model
 
 
-def universe_games(frame: Frame, seasons: Iterable[int]) -> list[Game]:
+def universe_games(frame: Frame, seasons: Iterable[int], token: object | None = None) -> list[Game]:
+    """Final evaluation-universe games WITH their scores: sealed seasons need the pin token (``guard_seasons``).
+
+    This is the outcome-carrying accessor. Frame-level access (``frame.games``, ``frame.by_id``) is not guarded; a
+    sealed-season outcome read through those is only caught by review (accepted tripwire-only limitation, see
+    ``nf_common.guard_seasons``). A caller that needs sealed-season games to PREDICT uses ``universe_queries``.
+    """
     keep = set(seasons)
+    guard_seasons(keep, token)
     return [g for g in frame.games if g.final and g.in_universe and g.season in keep]
+
+
+def universe_queries(frame: Frame, seasons: Iterable[int]) -> list[Query]:
+    """Outcome-free queries of every evaluation-universe game of ``seasons`` (final or not), any season."""
+    keep = set(seasons)
+    return [g.query() for g in frame.games if g.in_universe and g.season in keep]
 
 
 def chronological(games: Iterable[Game]) -> list[Game]:

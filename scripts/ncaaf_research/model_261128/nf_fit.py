@@ -50,6 +50,7 @@ from nf_eval import SUBSET_DEFINITIONS, _expected_calibration_error, score_rows
 from nf_frame import MANIFEST, Game, load_frame
 from nf_lines import Close, load_closes
 from nf_model import (
+    CAL_SUFFIX,
     K_MAX,
     KEY_OFFSET,
     T_MAX,
@@ -498,6 +499,13 @@ def arm_metrics(b: Bundle, closes: dict[str, Close]) -> dict[str, Any]:
     return {
         "n_rows": len(rows),
         "event_id_sha": canonical_sha256(sorted(r["event_id"] for r in rows)),
+        # per-game absolute errors in row order (paired standard errors of step gains); kept in the checkpoint, moved
+        # out of the arm record by Runner.arm so ablations.json carries only the summaries
+        "per_game": {
+            "event_ids": [r["event_id"] for r in rows],
+            "margin_abs_err": [abs(float(r["margin"]) - float(r["proj_margin"])) for r in rows],
+            "total_abs_err": [abs(float(r["total"]) - float(r["proj_total"])) for r in rows],
+        },
         "metrics": metrics,
         "vs_close": vs_close_block(rows, closes),
         "total_tiers": tier_block(rows),
@@ -526,6 +534,9 @@ class Runner:
         self.frame, self.closes, self.lines_sha, self.snap_sha = frame, closes, lines_sha, snap_sha
         self.engines = Engines(frame)
         self.code = code_sha()
+        self.pergame: dict[
+            str, dict[str, Any]
+        ] = {}  # arm id -> per-game absolute errors (not written to the JSON)
         ARMS_DIR.mkdir(parents=True, exist_ok=True)
 
     def key(self, rc: RatingConfig, mc: ModelConfig, fit: tuple[int, ...]) -> str:
@@ -556,8 +567,9 @@ class Runner:
         path = ARMS_DIR / f"{arm_id}.json"
         if use_checkpoint and path.exists():
             saved = read_json(path)
-            if saved.get("checkpoint_key") == key:
+            if saved.get("checkpoint_key") == key and "per_game" in saved:
                 log(f"[{arm_id}] checkpoint reused")
+                self.pergame[arm_id] = saved.pop("per_game")
                 return saved
         b = self.bundle(rc, mc, fit)
         res = {
@@ -571,6 +583,7 @@ class Runner:
         }
         if use_checkpoint:
             write_json(path, res)
+        self.pergame[arm_id] = res.pop("per_game")
         m = res["metrics"]["all"]
         log(
             f"[{arm_id}] margin MAE {m['margin_mae']:.3f} total MAE {m['total_mae']:.3f} "
@@ -582,6 +595,36 @@ class Runner:
 def metric_of(res: dict[str, Any], kind: str) -> float:
     m = res["metrics"]["all"]
     return float({"margin": m["margin_mae"], "total": m["total_mae"], "ml_ll": m["log_loss"]}[kind])
+
+
+PAIRED_SEED = 261128
+PAIRED_BOOT = 4000
+
+
+def paired_gain(before: dict[str, Any], after: dict[str, Any], key: str) -> dict[str, Any]:
+    """Paired game-level gain in mean absolute error (before minus after; positive = ``after`` is better).
+
+    Both arms score the identical 2024 rows (event ids asserted equal). The standard error is that of the mean of the
+    per-game paired differences and a seeded game-level bootstrap interval is given beside it. Neither accounts for
+    the correlation of games within a week, so both are a little optimistic, and neither corrects for the 34 arms
+    that were examined: the interval says how noisy the gain is on these rows, not that the choice generalises.
+    """
+    if before["event_ids"] != after["event_ids"]:
+        raise RuntimeError("paired arms cover different games")
+    d = np.array(before[key]) - np.array(after[key])
+    n = len(d)
+    rng = np.random.default_rng(PAIRED_SEED)
+    boots = d[rng.integers(0, n, size=(PAIRED_BOOT, n))].mean(axis=1)
+    se = float(d.std(ddof=1) / math.sqrt(n))
+    return {
+        "n": n,
+        "gain": float(d.mean()),
+        "se": se,
+        "z": float(d.mean() / se) if se > 0 else None,
+        "bootstrap_ci95": [float(np.quantile(boots, 0.025)), float(np.quantile(boots, 0.975))],
+        "share_games_improved": float((d > 0).mean()),
+        "share_games_worse": float((d < 0).mean()),
+    }
 
 
 def config_diff(rc: RatingConfig, mc: ModelConfig) -> dict[str, Any]:
@@ -638,6 +681,11 @@ def d3_stage(b: Bundle, closes: dict[str, Close]) -> tuple[dict[str, Calibrator]
             "selection": sel_report,
             "chosen": cal.kind,
             "calibrator": cal.to_dict(),
+            "calibrator_bound_hits": cal.bound_hits(),
+            "raw_beats_constant": bool(
+                sel_report["cross_fit_log_loss"]["none"] < sel_report["constant_cross_fit_log_loss"]
+            ),
+            "chosen_beats_constant": sel_report["beats_constant"],
             "before": prob_block(p, y),
             "after_out_of_fold": kind_blocks[cal.kind],
             "after_in_sample_fit": prob_block(cal.apply(p), y),
@@ -646,6 +694,9 @@ def d3_stage(b: Bundle, closes: dict[str, Close]) -> tuple[dict[str, Calibrator]
         log(
             f"[D3 {name}] chosen {cal.kind}; cross-fit LL "
             + ", ".join(f"{k} {v:.4f}" for k, v in sel_report["cross_fit_log_loss"].items())
+            + f"; constant {sel_report['constant_cross_fit_log_loss']:.4f} (ln2 {sel_report['ln2']:.4f}); "
+            f"beats constant: {sel_report['beats_constant']}; bound hits: {cal.bound_hits() or 'none'}; "
+            f"fit range {cal.fit_range}"
         )
     return cals, report
 
@@ -683,7 +734,7 @@ def load_v5_replay() -> dict[str, dict[str, float]]:
         for line in fh:
             r = json.loads(line)
             s = r.get("season")
-            if not isinstance(s, int) or s >= min(SEALED_SEASONS):
+            if isinstance(s, bool) or not isinstance(s, int) or s >= min(SEALED_SEASONS):
                 continue
             out[str(r["event_id"])] = {
                 "season": s,
@@ -993,7 +1044,8 @@ def run_ablation() -> int:
         "V1_cfbd_priors": {
             "built": False,
             "label": "LEAK-RISK (current-revised priors, as_published_verified false); never primary",
-            "reason": "no prior-mean hook exists in nf_ratings; see the T2b1 notes for the decision",
+            "reason": "SKIPPED by orchestrator decision (2026-11-28): CFBD priors are revised, not as-published, "
+            "data (leak risk) and can never be primary; nf_ratings also has no prior-mean hook",
         },
     }
 
@@ -1018,7 +1070,70 @@ def run_ablation() -> int:
         "calibrator_kind_evaluations": 3 * n_kind_arms,
         "total_arms_examined": n_arm_runs + 3 * n_kind_arms,
         "steps": len(STEPS) + 1,
-        "not_counted": ["B0 (anchor)", "V2 sensitivity", "Q4 refits", "Elo / v5.2 / close references"],
+        "not_counted": [
+            "B0 (anchor)",
+            "V2 sensitivity",
+            "Q4 refits",
+            "Elo / v5.2 / close references",
+            (
+                "T2a smoke runs on 2024 (nf_run.py smoke, no keep rule applied): B0, garbage, cap_hard28, "
+                "cap_soft35, excl_fcsfcs, hl45 (margin MAE 14.078), hl90_k06_l8 (14.704), fcs_k2, t_level2, "
+                "normal_cond, t_nocond, turnover_only; the two half-life smoke runs motivated the declared "
+                "prior-by-mean-weight rule"
+            ),
+            "T2a smoke ALL_ON configuration on 2024 (margin MAE 12.769, total MAE 12.656): not an arm",
+            (
+                "T2a total-head alpha checks on 2024 (l2 / l1 at alpha 1e-3 and 1e-9, total MAE 12.676 / 12.676 / "
+                "12.656 / 12.658)"
+            ),
+        ],
+        "seen_before_the_declared_rules": (
+            "Every item under not_counted that touched 2024 numbers was looked at before the arms ran; the 34 counted "
+            "evaluations understate how many 2024 looks informed the design"
+        ),
+    }
+    paired: dict[str, Any] = {}
+    for s in steps_out:
+        if s["metric"] == "moneyline_log_loss":
+            continue
+        pkey = "margin_abs_err" if s["metric"] == "margin_mae" else "total_abs_err"
+        paired[s["step"]] = {
+            "metric": s["metric"],
+            "incumbent": s["incumbent_before"],
+            "best_candidate": s["best_candidate"],
+            "kept": s["kept"],
+            **paired_gain(runner.pergame[s["incumbent_before"]], runner.pergame[s["best_candidate"]], pkey),
+        }
+    cumulative = {
+        "margin_mae_B0_to_selected": paired_gain(
+            runner.pergame["B0"], runner.pergame[selected_id], "margin_abs_err"
+        ),
+        "total_mae_B0_to_selected": paired_gain(
+            runner.pergame["B0"], runner.pergame[selected_id], "total_abs_err"
+        ),
+    }
+    paired_gains = {
+        "method": paired_gain.__doc__,
+        "seed": PAIRED_SEED,
+        "bootstrap_resamples": PAIRED_BOOT,
+        "steps": paired,
+        "cumulative": cumulative,
+        "decisions_unchanged": "the keep rule was pinned before the arms ran; these intervals do not change any decision",
+    }
+    selection_bias = {
+        "label": "SELECTION-BIASED",
+        "text": (
+            "Every 2024 number of the selected configuration (and of every arm) is optimistic: the configuration was "
+            f"chosen from {multiplicity['total_arms_examined']} counted evaluations on these same 919 games, the kept "
+            "steps M9, T1 and T3 cleared the 0.02 keep threshold narrowly, and the calibrators were fitted and chosen "
+            "on the same rows. The 2025 holdout is the only unbiased read."
+        ),
+        "applies_to": [
+            f"arms.{selected_id}",
+            "references.identical_rows_*.selected",
+            "questions.*.selected",
+            "d3.*.before/after_in_sample_fit",
+        ],
     }
     selected = {
         "arm_id": selected_id,
@@ -1028,6 +1143,14 @@ def run_ablation() -> int:
         "kept_steps": [s["step"] for s in steps_out if s["kept"]],
         "dropped_steps": [s["step"] for s in steps_out if not s["kept"]],
         "calibrators": {k: v.to_dict() for k, v in cals.items()},
+        "probability_policy": {
+            "primary": "RAW model probabilities (moneyline, cover, over): the unsuffixed p_* fields",
+            "secondary": f"calibrated values carry the suffix {CAL_SUFFIX!r}: the cover and over maps were fitted at "
+            "the ESPN consensus close only and extrapolate one-sided maps at any other line; only meaningful inside "
+            "the raw-probability range recorded as each calibrator's fit_range (Calibrator.in_fitted_range)",
+            "moneyline_calibrator": "none (unchanged)",
+        },
+        "fit_sha_without_calibrators": sel.res.fit.sha(),
         "fit_with_calibrators": final_fit.to_dict(),
         "fit_with_calibrators_sha": final_fit.sha(),
         "fit_seasons": list(FIT_SEASONS),
@@ -1104,6 +1227,8 @@ def run_ablation() -> int:
             "leak_suspect": bool(leak),
         },
         "multiplicity": multiplicity,
+        "paired_gains": paired_gains,
+        "selection_bias": selection_bias,
         "references": refs,
         "variants": variants,
         "prior_verdicts": PRIOR_VERDICTS,

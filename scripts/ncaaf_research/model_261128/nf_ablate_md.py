@@ -15,6 +15,39 @@ def _pct(v: Any, d: int = 1) -> str:
     return "n/a" if v is None else f"{100 * v:.{d}f}%"
 
 
+def _sd(d: dict[str, Any]) -> str:
+    """A dict as text with sorted keys (JSON key order must not change the rendering)."""
+    return str(dict(sorted(d.items())))
+
+
+def _ordered(d: dict[str, Any], first: list[str]) -> list[tuple[str, Any]]:
+    """Items with the listed keys first, in that order, then the rest sorted: the text must not depend on JSON key order."""
+    head = [(k, d[k]) for k in first if k in d]
+    return head + sorted(((k, v) for k, v in d.items() if k not in first), key=lambda kv: kv[0])
+
+
+def _step_order(r: dict[str, Any]) -> list[str]:
+    return list(r["declared"]["order"])
+
+
+_Q3_ORDER = ["B0", "L2_total_head_running_best_before_T3", "L1_median_total_head_T3"]
+
+
+def _prior_key(name: str, order: list[str]) -> tuple[int, str]:
+    step = name.split("_")[0]
+    return (order.index(step) if step in order else len(order), name)
+
+
+def _tier_key(name: str) -> int:
+    """Projected-total tiers in ascending order ("<45", "45-52", ..., "66+") whatever the JSON key order is."""
+    return -1 if name.startswith("<") else int(name.split("-")[0].rstrip("+"))
+
+
+def _lab(name: str) -> str:
+    """Rows of the selected configuration carry the selection-bias label."""
+    return f"{name} (SELECTION-BIASED)" if name.startswith("selected") else name
+
+
 def _arm_row(a: dict[str, Any], decision: str) -> str:
     m = a["metrics"]
     al, fc, ea, la = m["all"], m["FBS-FCS"], m["early"], m["late_FBS-FBS"]
@@ -50,11 +83,45 @@ def render(r: dict[str, Any]) -> str:
         f"Tripwire: selected lined margin MAE {_f(t['lined_margin_mae_model'])} vs close {_f(t['lined_margin_mae_close'])} "
         f"(leak suspect: {t['leak_suspect']}).\n"
     )
+    sb = r["selection_bias"]
+    w(f"**{sb['label']}.** {sb['text']}\n")
+    pol = r["selected"]["probability_policy"]
+    w(
+        f"**Probability policy.** Primary: {pol['primary']}. Secondary: {pol['secondary']}. Moneyline calibrator: {pol['moneyline_calibrator']}.\n"
+    )
+    bad = [
+        (n, d)
+        for n, d in _ordered(r["d3"], ["ml", "cover", "over"])
+        if (d["chosen"] != "none" and not d["chosen_beats_constant"]) or not d["raw_beats_constant"]
+    ]
+    if bad:
+        w(
+            "**D3 sanity check (orchestrator decision needed).** Cross-fitted log loss against the cross-fitted constant base rate:\n"
+        )
+        for n, d in bad:
+            cf = d["selection"]["cross_fit_log_loss"]
+            const = d["selection"]["constant_cross_fit_log_loss"]
+            w(
+                f"- {n}: raw {_f(cf['none'], 4)} vs constant {_f(const, 4)} (ln 2 = {_f(d['selection']['ln2'], 4)}): "
+                f"raw {'beats' if d['raw_beats_constant'] else 'does NOT beat'} the constant; chosen map `{d['chosen']}` "
+                f"({_f(cf[d['chosen']], 4)}) {'beats' if d['chosen_beats_constant'] else 'does NOT beat'} it"
+                + (
+                    f"; bound hits: {'; '.join(d['calibrator_bound_hits'])}"
+                    if d["calibrator_bound_hits"]
+                    else ""
+                )
+                + ". Enforcing the baseline in strict mode would reject a chosen map that does not beat it (`none` remains)."
+            )
+        w("")
     mu = r["multiplicity"]
     w(
         f"Multiplicity: {mu['total_arms_examined']} arms examined ({mu['structural_arm_evaluations']} structural, "
-        f"{mu['calibrator_kind_evaluations']} calibrator-kind candidates); not counted: {', '.join(mu['not_counted'])}.\n"
+        f"{mu['calibrator_kind_evaluations']} calibrator-kind candidates). Not counted (the 2024 items below were looked at "
+        "before the arms ran):\n"
     )
+    for item in mu["not_counted"]:
+        w(f"- {item}")
+    w("")
     w("## Arm table (2024, n = 919 evaluation-universe games)\n")
     w(HEADER)
     arms = r["arms"]
@@ -63,8 +130,33 @@ def render(r: dict[str, Any]) -> str:
         for c in s["candidates"]:
             tag = "kept" if (s["kept"] and c["arm"] == s["best_candidate"]) else "dropped"
             decisions[c["arm"]] = f"{s['step']} {tag} ({_f(c['improvement_vs_incumbent'], 4, True)})"
-    for aid, a in arms.items():
+    decisions[r["selected"]["arm_id"]] += " [SELECTION-BIASED: the selected model]"
+    for aid, a in _ordered(arms, ["B0", *[c["arm"] for s in r["steps"] for c in s["candidates"]]]):
         w(_arm_row(a, decisions.get(aid, "")))
+    w("")
+    w("## Paired standard errors of the step gains (2024, same 919 rows)\n")
+    pg = r["paired_gains"]
+    w(
+        f"Gain = mean over games of (|error| before - |error| after); SE of the paired differences; seeded game-level bootstrap "
+        f"95% interval ({pg['bootstrap_resamples']} resamples, seed {pg['seed']}). Games within a week are correlated and 34 arms were "
+        "examined, so these are optimistic about precision. They do not change any keep decision (the rule was pinned).\n"
+    )
+    w("| step | metric | before | after | kept | gain | SE | z | bootstrap 95% | games better / worse |")
+    w("|---|---|---|---|---|---|---|---|---|---|")
+    for sid, v in _ordered(pg["steps"], _step_order(r)):
+        lo, hi = v["bootstrap_ci95"]
+        w(
+            f"| {sid} | {v['metric']} | {v['incumbent']} | {v['best_candidate']} | {'KEEP' if v['kept'] else 'drop'} | "
+            f"{_f(v['gain'], 4, True)} | {_f(v['se'], 4)} | {_f(v['z'], 2, True)} | [{_f(lo, 3, True)}, {_f(hi, 3, True)}] | "
+            f"{_pct(v['share_games_improved'], 0)} / {_pct(v['share_games_worse'], 0)} |"
+        )
+    for name, v in _ordered(pg["cumulative"], ["margin_mae_B0_to_selected", "total_mae_B0_to_selected"]):
+        lo, hi = v["bootstrap_ci95"]
+        w(
+            f"| cumulative | {name} | B0 | selected (SELECTION-BIASED) | | {_f(v['gain'], 4, True)} | {_f(v['se'], 4)} | "
+            f"{_f(v['z'], 2, True)} | [{_f(lo, 3, True)}, {_f(hi, 3, True)}] | "
+            f"{_pct(v['share_games_improved'], 0)} / {_pct(v['share_games_worse'], 0)} |"
+        )
     w("")
     w("## Steps (fixed order, each against the running best)\n")
     w("| step | metric | threshold | incumbent | incumbent value | best candidate | improvement | decision |")
@@ -82,22 +174,32 @@ def render(r: dict[str, Any]) -> str:
         f"Running best after all steps: `{sel['arm_id']}`. Kept steps: {', '.join(sel['kept_steps']) or 'none'}; "
         f"dropped: {', '.join(sel['dropped_steps'])}.\n"
     )
-    w(f"Changes from B0: `{sel['changes_from_B0']}`\n")
-    w("Rating config: `" + str(sel["rating_config"]) + "`\n")
-    w("Model config: `" + str(sel["model_config"]) + "`\n")
-    w("Calibrators: " + ", ".join(f"{k}: {v['kind']}" for k, v in sel["calibrators"].items()) + "\n")
-    w("## D3 calibration (2024, week-fold cross-fitted)\n")
+    w(f"Changes from B0: `{_sd(sel['changes_from_B0'])}`\n")
+    w("Rating config: `" + _sd(sel["rating_config"]) + "`\n")
+    w("Model config: `" + _sd(sel["model_config"]) + "`\n")
     w(
-        "| head | n | chosen | cross-fit LL none / platt / beta / isotonic | before slope (se) / ECE | after (out-of-fold) slope (se) / ECE |"
+        "Calibrators (secondary, labelled `calibrated_close_anchored`): "
+        + ", ".join(f"{k}: {v['kind']}" for k, v in _ordered(sel["calibrators"], ["ml", "cover", "over"]))
+        + "\n"
     )
-    w("|---|---|---|---|---|---|")
-    for name, d in r["d3"].items():
+    w(
+        "## D3 calibration (2024, week-fold cross-fitted; SELECTION-BIASED: chosen and fitted on the same rows)\n"
+    )
+    w(
+        "| head | n | chosen | cross-fit LL none / platt / beta / isotonic | constant LL | chosen beats constant | fit range of raw p | bound hits | before slope (se) / ECE | after (out-of-fold) slope (se) / ECE |"
+    )
+    w("|---|---|---|---|---|---|---|---|---|---|")
+    for name, d in _ordered(r["d3"], ["ml", "cover", "over"]):
         cf = d["selection"]["cross_fit_log_loss"]
         b, a = d["before"], d["after_out_of_fold"]
+        fr = d["calibrator"].get("fit_range")
         w(
             f"| {name} | {d['n']} | {d['chosen']} | "
             + " / ".join(_f(cf[k], 4) for k in ("none", "platt", "beta", "isotonic"))
-            + f" | {_f(b['slope'], 2)} ({_f(b['slope_se'], 2)}) / {_f(b['ece'], 3)} | "
+            + f" | {_f(d['selection']['constant_cross_fit_log_loss'], 4)} | {d['chosen_beats_constant']} | "
+            + ("n/a" if fr is None else f"[{_f(fr[0], 3)}, {_f(fr[1], 3)}]")
+            + f" | {'; '.join(d['calibrator_bound_hits']) or 'none'} | "
+            f"{_f(b['slope'], 2)} ({_f(b['slope_se'], 2)}) / {_f(b['ece'], 3)} | "
             f"{_f(a['slope'], 2)} ({_f(a['slope_se'], 2)}) / {_f(a['ece'], 3)} |"
         )
     w("")
@@ -108,18 +210,22 @@ def render(r: dict[str, Any]) -> str:
         w(f"{kind} MAE, n = {blk['n']} (games with a v5 replay row and an ESPN {kind} line):\n")
         w("| source | MAE | bias |")
         w("|---|---|---|")
-        for k, v in blk.items():
+        for k, v in _ordered(blk, ["selected", "B0", "elo", "v5.2_walk_forward", "espn_close"]):
             if k != "n":
-                w(f"| {k} | {_f(v['mae'])} | {_f(v['bias'], 2, True)} |")
+                label = "selected (SELECTION-BIASED)" if k == "selected" else k
+                w(f"| {label} | {_f(v['mae'])} | {_f(v['bias'], 2, True)} |")
         w("")
     w("## Questions answerable on 2024\n")
     q = r["questions"]
     w("### Q1 FBS-vs-FCS and early-game bias with and without the FCS block\n")
     w("| config | FBS-FCS n | bias | MAE | early bias | early MAE | late FBS-FBS MAE |")
     w("|---|---|---|---|---|---|---|")
-    for name, v in q["Q1_fcs_and_early_bias_with_and_without_fcs_block"].items():
+    for name, v in _ordered(
+        q["Q1_fcs_and_early_bias_with_and_without_fcs_block"],
+        ["B0", "incumbent_before_M8", "M8_fcs_block_k1", "M8_fcs_block_k2", "selected"],
+    ):
         w(
-            f"| {name} | {v['FBS-FCS']['n']} | {_f(v['FBS-FCS']['margin_bias'], 2, True)} | {_f(v['FBS-FCS']['margin_mae'], 2)} | "
+            f"| {_lab(name)} | {v['FBS-FCS']['n']} | {_f(v['FBS-FCS']['margin_bias'], 2, True)} | {_f(v['FBS-FCS']['margin_mae'], 2)} | "
             f"{_f(v['early']['margin_bias'], 2, True)} | {_f(v['early']['margin_mae'], 2)} | {_f(v['late_FBS-FBS']['margin_mae'], 2)} |"
         )
     w("\n### Q3 total lean (model over-lean vs the close total, 2024)\n")
@@ -127,7 +233,7 @@ def render(r: dict[str, Any]) -> str:
         "| config | n | model over-lean share | realised over share (non-push) | model total MAE | close total MAE | model minus close mean |"
     )
     w("|---|---|---|---|---|---|---|")
-    for name, v in q["Q3_total_lean"].items():
+    for name, v in _ordered(q["Q3_total_lean"], _Q3_ORDER):
         lt = v["vs_close_total"]
         w(
             f"| {name} | {lt['n']} | {_pct(lt['model_over_lean_share'])} | {_pct(lt['realised_over_share_nonpush'])} | "
@@ -136,25 +242,28 @@ def render(r: dict[str, Any]) -> str:
     w("\nTotal bias (actual minus projected) by projected-total tier:\n")
     w("| config | tier | n | bias | MAE |")
     w("|---|---|---|---|---|")
-    for name, blk in q["Q3_total_lean"].items():
-        for tier, v in blk["tiers"].items():
+    for name, blk in _ordered(q["Q3_total_lean"], _Q3_ORDER):
+        for tier, v in sorted(blk["tiers"].items(), key=lambda kv: _tier_key(kv[0])):
             w(f"| {name} | {tier} | {v['n']} | {_f(v.get('bias'), 2, True)} | {_f(v.get('mae'), 2)} |")
     w("\n### Q4 one-season-ahead FBS-FCS gap (fit <= s-1, score s): FBS-FCS bias / MAE (n)\n")
     w("| config | 2021 | 2022 | 2023 | 2024 |")
     w("|---|---|---|---|---|")
-    for name, per in q["Q4_one_season_ahead_fbs_fcs"].items():
+    for name, per in _ordered(
+        q["Q4_one_season_ahead_fbs_fcs"],
+        ["B0", "selected", "selected_fcs_block_off", "selected_fcs_block_k1", "selected_fcs_block_k2"],
+    ):
         cells = []
         for s in ("2021", "2022", "2023", "2024"):
             c = per[s]["FBS-FCS"]
             cells.append(f"{_f(c['bias'], 2, True)} / {_f(c['mae'], 2)} ({c['n']})")
-        w(f"| {name} | " + " | ".join(cells) + " |")
+        w(f"| {_lab(name)} | " + " | ".join(cells) + " |")
     w("\n### Q5 home edge by season (non-neutral FBS-FBS)\n")
     w(
         "| season | n | empirical home margin | selected: mean residual | selected: adaptive home term | M10 variant: mean residual | M10 mean adaptive term |"
     )
     w("|---|---|---|---|---|---|---|")
     m10 = q["Q5_home_edge_by_season_M10"]
-    for s, v in q["Q5_home_edge_by_season_selected"].items():
+    for s, v in sorted(q["Q5_home_edge_by_season_selected"].items()):
         v2 = m10.get(s, {})
         flag = "" if not v["in_fit"] else " (in fit)"
         w(
@@ -173,7 +282,7 @@ def render(r: dict[str, Any]) -> str:
     w("## Prior verdicts (wave-1 inventory) next to the arms that re-test them\n")
     w("| arm / step | inventory item | prior verdict |")
     w("|---|---|---|")
-    for k, v in r["prior_verdicts"].items():
+    for k, v in sorted(r["prior_verdicts"].items(), key=lambda kv: _prior_key(kv[0], _step_order(r))):
         w(f"| {k} | {v['inventory_item']} | {v['verdict']} |")
     w("")
     w("## Variants (labelled, never primary)\n")
@@ -181,5 +290,5 @@ def render(r: dict[str, Any]) -> str:
     w(
         f"V2 (fit without 2020): margin MAE {_f(v2['margin_mae'])}, total MAE {_f(v2['total_mae'])}, log loss {_f(v2['log_loss'], 4)}."
     )
-    w("V1 (CFBD priors): " + str(r["variants"]["V1_cfbd_priors"]) + "\n")
+    w("V1 (CFBD priors): " + _sd(r["variants"]["V1_cfbd_priors"]) + "\n")
     return "\n".join(out) + "\n"

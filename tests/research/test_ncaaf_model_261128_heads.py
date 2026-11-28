@@ -305,8 +305,9 @@ def test_prediction_applies_calibrators_and_complements_the_other_side() -> None
     pred = _prediction(3.0, calib=cal)
     home = pred.p_spread("home", -3.5, calibrated=True)
     away = pred.p_spread("away", 3.5, calibrated=True)
-    assert home["p_nopush_cal"] + away["p_nopush_cal"] == pytest.approx(1.0, abs=1e-12)
-    assert abs(home["p_nopush_cal"] - 0.5) < abs(home["p_nopush"] - 0.5)  # slope 0.5 flattens toward 50%
+    key = f"p_nopush{nf_model.CAL_SUFFIX}"
+    assert home[key] + away[key] == pytest.approx(1.0, abs=1e-12)
+    assert abs(home[key] - 0.5) < abs(home["p_nopush"] - 0.5)  # slope 0.5 flattens toward 50%
 
 
 def test_sealed_seasons_are_refused_by_the_fit_pipeline() -> None:

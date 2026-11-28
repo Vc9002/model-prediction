@@ -5,7 +5,23 @@ errors are actual minus projected. The ESPN close is a reference row only.
 
 Tripwire: selected lined margin MAE 12.504 vs close 11.912 (leak suspect: False).
 
-Multiplicity: 34 arms examined (25 structural, 9 calibrator-kind candidates); not counted: B0 (anchor), V2 sensitivity, Q4 refits, Elo / v5.2 / close references.
+**SELECTION-BIASED.** Every 2024 number of the selected configuration (and of every arm) is optimistic: the configuration was chosen from 34 counted evaluations on these same 919 games, the kept steps M9, T1 and T3 cleared the 0.02 keep threshold narrowly, and the calibrators were fitted and chosen on the same rows. The 2025 holdout is the only unbiased read.
+
+**Probability policy.** Primary: RAW model probabilities (moneyline, cover, over): the unsuffixed p_* fields. Secondary: calibrated values carry the suffix '_cal_close_anchored': the cover and over maps were fitted at the ESPN consensus close only and extrapolate one-sided maps at any other line; only meaningful inside the raw-probability range recorded as each calibrator's fit_range (Calibrator.in_fitted_range). Moneyline calibrator: none (unchanged).
+
+**D3 sanity check (orchestrator decision needed).** Cross-fitted log loss against the cross-fitted constant base rate:
+
+- cover: raw 0.7138 vs constant 0.6946 (ln 2 = 0.6931): raw does NOT beat the constant; chosen map `beta` (0.6940) beats it; bound hits: b=0 at lower bound 0. Enforcing the baseline in strict mode would reject a chosen map that does not beat it (`none` remains).
+
+Multiplicity: 34 arms examined (25 structural, 9 calibrator-kind candidates). Not counted (the 2024 items below were looked at before the arms ran):
+
+- B0 (anchor)
+- V2 sensitivity
+- Q4 refits
+- Elo / v5.2 / close references
+- T2a smoke runs on 2024 (nf_run.py smoke, no keep rule applied): B0, garbage, cap_hard28, cap_soft35, excl_fcsfcs, hl45 (margin MAE 14.078), hl90_k06_l8 (14.704), fcs_k2, t_level2, normal_cond, t_nocond, turnover_only; the two half-life smoke runs motivated the declared prior-by-mean-weight rule
+- T2a smoke ALL_ON configuration on 2024 (margin MAE 12.769, total MAE 12.656): not an arm
+- T2a total-head alpha checks on 2024 (l2 / l1 at alpha 1e-3 and 1e-9, total MAE 12.676 / 12.676 / 12.656 / 12.658)
 
 ## Arm table (2024, n = 919 evaluation-universe games)
 
@@ -34,9 +50,32 @@ Multiplicity: 34 arms examined (25 structural, 9 calibrator-kind candidates); no
 | T1_pace_efficiency | 12.576 | +0.29 | 12.697 | -0.25 | 72.9% | 0.1683 | 0.4954 | 1.02 | 0.034 | +0.86 | 13.30 | 12.10 | T1 kept (+0.0367) |
 | T2_level_1season | 12.576 | +0.29 | 12.687 | -0.02 | 72.9% | 0.1683 | 0.4954 | 1.02 | 0.034 | +0.86 | 13.30 | 12.10 | T2 dropped (+0.0097) |
 | T2_level_2season | 12.576 | +0.29 | 12.685 | +0.06 | 72.9% | 0.1683 | 0.4954 | 1.02 | 0.034 | +0.86 | 13.30 | 12.10 | T2 dropped (+0.0124) |
-| T3_median_l1 | 12.576 | +0.29 | 12.666 | +0.42 | 72.9% | 0.1683 | 0.4954 | 1.02 | 0.034 | +0.86 | 13.30 | 12.10 | T3 kept (+0.0309) |
+| T3_median_l1 | 12.576 | +0.29 | 12.666 | +0.42 | 72.9% | 0.1683 | 0.4954 | 1.02 | 0.034 | +0.86 | 13.30 | 12.10 | T3 kept (+0.0309) [SELECTION-BIASED: the selected model] |
 | D1_student_t_cond_scale | 12.576 | +0.29 | 12.666 | +0.42 | 72.9% | 0.1684 | 0.4962 | 1.01 | 0.037 | +0.86 | 13.30 | 12.10 | D1 dropped (-0.0008) |
 | D2_key_numbers | 12.576 | +0.29 | 12.666 | +0.42 | 72.9% | 0.1682 | 0.4965 | 1.13 | 0.034 | +0.86 | 13.30 | 12.10 | D2 dropped (-0.0011) |
+
+## Paired standard errors of the step gains (2024, same 919 rows)
+
+Gain = mean over games of (|error| before - |error| after); SE of the paired differences; seeded game-level bootstrap 95% interval (4000 resamples, seed 261128). Games within a week are correlated and 34 arms were examined, so these are optimistic about precision. They do not change any keep decision (the rule was pinned).
+
+| step | metric | before | after | kept | gain | SE | z | bootstrap 95% | games better / worse |
+|---|---|---|---|---|---|---|---|---|---|
+| M1 | margin_mae | B0 | M1_class_intercepts | KEEP | +0.1403 | 0.1038 | +1.35 | [-0.063, +0.350] | 54% / 46% |
+| M2 | margin_mae | M1_class_intercepts | M2_kappa0.8_lambda2 | KEEP | +0.1073 | 0.0879 | +1.22 | [-0.065, +0.282] | 51% / 49% |
+| M3 | margin_mae | M2_kappa0.8_lambda2 | M3_halflife90 | drop | +0.0168 | 0.0261 | +0.64 | [-0.033, +0.066] | 50% / 50% |
+| M4 | margin_mae | M2_kappa0.8_lambda2 | M4_cap_soft35 | drop | -0.1077 | 0.0692 | -1.56 | [-0.248, +0.031] | 48% / 52% |
+| M5 | margin_mae | M2_kappa0.8_lambda2 | M5_efficiency | KEEP | +0.0591 | 0.0636 | +0.93 | [-0.064, +0.184] | 50% / 50% |
+| M6 | margin_mae | M5_efficiency | M6_garbage_filtered | drop | -0.1218 | 0.0787 | -1.55 | [-0.281, +0.033] | 48% / 52% |
+| M7 | margin_mae | M5_efficiency | M7_turnover | drop | +0.0154 | 0.0157 | +0.98 | [-0.015, +0.047] | 51% / 49% |
+| M8 | margin_mae | M5_efficiency | M8_fcs_block_k2 | drop | -0.0239 | 0.0372 | -0.64 | [-0.098, +0.048] | 52% / 48% |
+| M9 | margin_mae | M5_efficiency | M9_thin_sample | KEEP | +0.0278 | 0.0222 | +1.25 | [-0.017, +0.073] | 53% / 47% |
+| M10 | margin_mae | M9_thin_sample | M10_home_adaptive | drop | -0.0149 | 0.0067 | -2.23 | [-0.028, -0.002] | 37% / 43% |
+| M11 | margin_mae | M9_thin_sample | M11_exclude_fcs_fcs | drop | -0.2393 | 0.0842 | -2.84 | [-0.407, -0.083] | 50% / 50% |
+| T1 | total_mae | M9_thin_sample | T1_pace_efficiency | KEEP | +0.0367 | 0.0249 | +1.47 | [-0.012, +0.086] | 52% / 48% |
+| T2 | total_mae | T1_pace_efficiency | T2_level_2season | drop | +0.0124 | 0.0103 | +1.21 | [-0.008, +0.033] | 52% / 48% |
+| T3 | total_mae | T1_pace_efficiency | T3_median_l1 | KEEP | +0.0309 | 0.0232 | +1.33 | [-0.015, +0.077] | 51% / 49% |
+| cumulative | margin_mae_B0_to_selected | B0 | selected (SELECTION-BIASED) | | +0.3346 | 0.1362 | +2.46 | [+0.066, +0.610] | 52% / 48% |
+| cumulative | total_mae_B0_to_selected | B0 | selected (SELECTION-BIASED) | | +0.0669 | 0.0489 | +1.37 | [-0.027, +0.162] | 51% / 49% |
 
 ## Steps (fixed order, each against the running best)
 
@@ -63,21 +102,21 @@ Multiplicity: 34 arms examined (25 structural, 9 calibrator-kind candidates); no
 
 Running best after all steps: `T3_median_l1`. Kept steps: M1, M2, M5, M9, T1, T3; dropped: M3, M4, M6, M7, M8, M10, M11, T2, D1, D2.
 
-Changes from B0: `{'kappa': 0.8, 'lambda_p': 2.0, 'class_intercepts': True, 'm_eff': True, 'thin': True, 't_pace': True, 'total_loss': 'l1'}`
+Changes from B0: `{'class_intercepts': True, 'kappa': 0.8, 'lambda_p': 2.0, 'm_eff': True, 't_pace': True, 'thin': True, 'total_loss': 'l1'}`
 
-Rating config: `{'kappa': 0.8, 'lambda_p': 2.0, 'lambda_to': 16.0, 'lambda_g': 2.0, 'half_life': None, 'cap': None, 'garbage': False, 'class_intercepts': True, 'exclude_fcs_fcs': False, 'prior_by_mean_weight': True}`
+Rating config: `{'cap': None, 'class_intercepts': True, 'exclude_fcs_fcs': False, 'garbage': False, 'half_life': None, 'kappa': 0.8, 'lambda_g': 2.0, 'lambda_p': 2.0, 'lambda_to': 16.0, 'prior_by_mean_weight': True}`
 
-Model config: `{'m_eff': True, 'm_to': False, 'fcs_block': False, 'fcs_k': 1, 'fcs_tau': 20.0, 'thin': True, 'home_adaptive': False, 'home_tau': 60.0, 'ridge_alpha': 0.001, 't_pace': True, 't_level': None, 'total_loss': 'l1', 'dist_family': 'normal', 'cond_scale': False, 'key_numbers': False}`
+Model config: `{'cond_scale': False, 'dist_family': 'normal', 'fcs_block': False, 'fcs_k': 1, 'fcs_tau': 20.0, 'home_adaptive': False, 'home_tau': 60.0, 'key_numbers': False, 'm_eff': True, 'm_to': False, 'ridge_alpha': 0.001, 't_level': None, 't_pace': True, 'thin': True, 'total_loss': 'l1'}`
 
-Calibrators: ml: none, cover: beta, over: beta
+Calibrators (secondary, labelled `calibrated_close_anchored`): ml: none, cover: beta, over: beta
 
-## D3 calibration (2024, week-fold cross-fitted)
+## D3 calibration (2024, week-fold cross-fitted; SELECTION-BIASED: chosen and fitted on the same rows)
 
-| head | n | chosen | cross-fit LL none / platt / beta / isotonic | before slope (se) / ECE | after (out-of-fold) slope (se) / ECE |
-|---|---|---|---|---|---|
-| ml | 919 | none | 0.4954 / 0.4976 / 0.4957 / 0.5056 | 1.02 (0.08) / 0.034 | 1.02 (0.08) / 0.034 |
-| cover | 875 | beta | 0.7138 / 0.6946 / 0.6940 / 0.6991 | 0.12 (0.14) / 0.079 | 0.03 (0.73) / 0.051 |
-| over | 877 | beta | 0.6930 / 0.6908 / 0.6905 / 0.6932 | 0.48 (0.18) / 0.055 | 0.71 (0.37) / 0.041 |
+| head | n | chosen | cross-fit LL none / platt / beta / isotonic | constant LL | chosen beats constant | fit range of raw p | bound hits | before slope (se) / ECE | after (out-of-fold) slope (se) / ECE |
+|---|---|---|---|---|---|---|---|---|---|
+| ml | 919 | none | 0.4954 / 0.4976 / 0.4957 / 0.5056 | 0.6627 | True | [0.033, 1.000] | none | 1.02 (0.08) / 0.034 | 1.02 (0.08) / 0.034 |
+| cover | 875 | beta | 0.7138 / 0.6946 / 0.6940 / 0.6991 | 0.6946 | True | [0.144, 0.930] | b=0 at lower bound 0 | 0.12 (0.14) / 0.079 | 0.03 (0.73) / 0.051 |
+| over | 877 | beta | 0.6930 / 0.6908 / 0.6905 / 0.6932 | 0.6933 | True | [0.130, 0.824] | a=0 at lower bound 0 | 0.48 (0.18) / 0.055 | 0.71 (0.37) / 0.041 |
 
 ## References on identical rows (2024)
 
@@ -85,7 +124,7 @@ margin MAE, n = 875 (games with a v5 replay row and an ESPN margin line):
 
 | source | MAE | bias |
 |---|---|---|
-| selected | 12.504 | +0.44 |
+| selected (SELECTION-BIASED) | 12.504 | +0.44 |
 | B0 | 12.857 | +0.15 |
 | elo | 13.636 | +1.44 |
 | v5.2_walk_forward | 13.019 | +0.52 |
@@ -95,7 +134,7 @@ total MAE, n = 877 (games with a v5 replay row and an ESPN total line):
 
 | source | MAE | bias |
 |---|---|---|
-| selected | 12.725 | +0.39 |
+| selected (SELECTION-BIASED) | 12.725 | +0.39 |
 | B0 | 12.780 | -0.04 |
 | elo | 13.120 | +1.06 |
 | v5.2_walk_forward | 12.985 | -0.13 |
@@ -111,7 +150,7 @@ total MAE, n = 877 (games with a v5 replay row and an ESPN total line):
 | incumbent_before_M8 | 121 | +1.51 | 12.24 | +0.56 | 13.34 | 12.10 |
 | M8_fcs_block_k1 | 121 | -0.90 | 12.65 | -0.10 | 13.61 | 12.08 |
 | M8_fcs_block_k2 | 121 | -0.06 | 12.50 | +0.26 | 13.53 | 12.08 |
-| selected | 121 | +0.86 | 12.11 | +0.26 | 13.30 | 12.10 |
+| selected (SELECTION-BIASED) | 121 | +0.86 | 12.11 | +0.26 | 13.30 | 12.10 |
 
 ### Q3 total lean (model over-lean vs the close total, 2024)
 
@@ -146,9 +185,9 @@ Total bias (actual minus projected) by projected-total tier:
 | config | 2021 | 2022 | 2023 | 2024 |
 |---|---|---|---|---|
 | B0 | +8.18 / 16.91 (117) | +10.10 / 16.00 (120) | +7.22 / 13.66 (118) | +8.91 / 13.63 (121) |
-| selected | -0.71 / 15.63 (117) | +5.73 / 14.81 (120) | +0.43 / 12.58 (118) | +0.86 / 12.11 (121) |
-| selected_fcs_block_k1 | +2.02 / 15.76 (117) | +2.13 / 14.37 (120) | -0.18 / 12.50 (118) | -0.87 / 12.60 (121) |
-| selected_fcs_block_k2 | +2.66 / 15.66 (117) | +4.50 / 14.60 (120) | -2.84 / 12.92 (118) | -0.03 / 12.39 (121) |
+| selected (SELECTION-BIASED) | -0.71 / 15.63 (117) | +5.73 / 14.81 (120) | +0.43 / 12.58 (118) | +0.86 / 12.11 (121) |
+| selected_fcs_block_k1 (SELECTION-BIASED) | +1.04 / 15.56 (117) | +1.50 / 14.33 (120) | +0.68 / 12.50 (118) | -0.73 / 12.58 (121) |
+| selected_fcs_block_k2 (SELECTION-BIASED) | +2.07 / 15.52 (117) | +2.76 / 14.27 (120) | -2.41 / 12.85 (118) | +0.22 / 12.37 (121) |
 
 ### Q5 home edge by season (non-neutral FBS-FBS)
 
@@ -192,5 +231,5 @@ M11 FBS-FCS bias -1.37 MAE 14.24; early MAE 14.05 vs incumbent (M9_thin_sample) 
 ## Variants (labelled, never primary)
 
 V2 (fit without 2020): margin MAE 12.577, total MAE 12.672, log loss 0.4953.
-V1 (CFBD priors): {'built': False, 'label': 'LEAK-RISK (current-revised priors, as_published_verified false); never primary', 'reason': 'no prior-mean hook exists in nf_ratings; see the T2b1 notes for the decision'}
+V1 (CFBD priors): {'built': False, 'label': 'LEAK-RISK (current-revised priors, as_published_verified false); never primary', 'reason': 'SKIPPED by orchestrator decision (2026-11-28): CFBD priors are revised, not as-published, data (leak risk) and can never be primary; nf_ratings also has no prior-mean hook'}
 
