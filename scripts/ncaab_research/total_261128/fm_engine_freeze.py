@@ -131,6 +131,9 @@ def build_spec2() -> dict[str, Any]:
     fz = c.read_json(FREEZE)
     srv = c.read_json(c.OUT / "engine2_servable.json")
     new = dict(old)
+    new["withdrawn_before_read"] = {"spec_sha256": "10c1cfd8fb70317c10807aa024076ce69e13d0911232f6877aae2d3a1f638eec",
+                                    "why": "4 inputs are placeholder-valued on every 2026-27 row (n13_matched_share_h/a = 0, "
+                                           "pf_row_home/away = 0); found by an outcome-free check; never read"}  # fmt: skip
     new["supersedes"] = {"spec_sha256": c.json_sha(fmm.SPEC_PATH), "path": "scripts/ncaab_research/total_261128/spec_full_261128.json",
                          "what_changed": "engine-only components (used when a game has no line, and for the engine-only "
                                          "arm) replaced by the servable ridge engine; every line-anchored component unchanged"}  # fmt: skip

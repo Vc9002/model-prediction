@@ -334,13 +334,17 @@ def cmd_blend(_a: argparse.Namespace) -> int:
 COHORT_LIB = (
     c.DATA / "cohort_library_features.parquet"
 )  # outcome-free phase-1 library build for the 1,033 rows
+# Present but placeholder-valued on every 2026-27 row (constant, outside 99% of the prior range): the 2026-27 build
+# fills them without the source data (CBBD roster match share; prior-season player-box presence). Found by an
+# outcome-free distribution check after spec 10c1cfd8fb70 was pinned and before any read; that spec is withdrawn.
+PLACEHOLDER_2027 = {"n13_matched_share_h", "n13_matched_share_a", "pf_row_home", "pf_row_away"}
 ATLAS_BUILT = {"n_h", "n_a", "n_min_e", "neutral", "rest_h", "rest_a", "dso", "month"}  # built by fm_features
 
 
 def servable_inputs(lib: list[str]) -> tuple[list[str], dict[str, float]]:
     f = pd.read_parquet(COHORT_LIB)
     cov = {k: float(f[k].notna().mean()) for k in lib if k in f}
-    keep = [k for k in lib if k in ATLAS_BUILT or cov.get(k, 0.0) >= 0.9]
+    keep = [k for k in lib if (k in ATLAS_BUILT or cov.get(k, 0.0) >= 0.9) and k not in PLACEHOLDER_2027]
     return keep, cov
 
 
@@ -353,6 +357,7 @@ def cmd_servable(_a: argparse.Namespace) -> int:
     engines = [spec["engines"]["cache_names"]["total"], spec["engines"]["cache_names"]["margin"]]
     feats = engines + keep
     out: dict[str, Any] = {"inputs": feats, "dropped_for_2027_coverage": sorted(set(lib) - set(keep)),
+                           "dropped_placeholder_2027": sorted(PLACEHOLDER_2027),
                            "coverage_2027": cov}  # fmt: skip
     for m, y, L, ecol in (
         ("spread", "actual_margin", "line_spread_home", "margin"),

@@ -1,0 +1,90 @@
+{
+ "accuracy_metrics": [
+  "MAE / RMSE / bias of the margin or total point",
+  "winner-correct",
+  "Brier / log-loss",
+  "SD calibration (inside own 68% / 95%)"
+ ],
+ "arms": {
+  "A": "served selection",
+  "B": "served side every game",
+  "C": "atlas as pinned (moneyline only)",
+  "D": "atlas engine-only, spec f8e672e28ce1",
+  "D2": "atlas engine-only, spec 10c1cfd8fb70 (improved engine)"
+ },
+ "cohort": "the same game keys as addenda e29e6632c705 (accuracy) and d1c62d41f4c1 (PnL)",
+ "coverage": {
+  "moneyline": {
+   "bets_D2": 123,
+   "d2_called": 123,
+   "d2_p_quantiles_1_50_99": [
+    0.17398822826290633,
+    0.5683623010848888,
+    0.9950009846236728
+   ],
+   "games": 123,
+   "opposite_D2_vs_B": 0.18699186991869918,
+   "opposite_D2_vs_D": 0.17886178861788618
+  },
+  "spread": {
+   "bets_D2": 301,
+   "d2_called": 301,
+   "d2_p_quantiles_1_50_99": [
+    0.28666206769040187,
+    0.4962037614995291,
+    0.6910593332392297
+   ],
+   "games": 301,
+   "opposite_D2_vs_B": 0.33222591362126247,
+   "opposite_D2_vs_D": 0.2956810631229236
+  },
+  "total": {
+   "bets_D2": 609,
+   "d2_called": 609,
+   "d2_p_quantiles_1_50_99": [
+    0.23252056685570774,
+    0.4855533959337018,
+    0.6893271154548074
+   ],
+   "games": 609,
+   "opposite_D2_vs_B": 0.2512315270935961,
+   "opposite_D2_vs_D": 0.21839080459770116
+  }
+ },
+ "coverage_sha256": "6443b95d470517f51eacdcf8b6743c916407f939744815b90cb26d45cf9b8f20",
+ "days": "all PROVISIONAL (read before by earlier phases); the holdout has been used as a gate several times this session and is a selection set, not a clean test",
+ "family": {
+  "K": 6,
+  "correction": "Holm, two-sided; date-clustered bootstrap",
+  "labels": {
+   "INSUFFICIENT-N": "fewer than 10 dates",
+   "accuracy": "IMPROVES-ACCURACY / WORSE (Holm p < 0.05) / NO-DIFFERENCE",
+   "pnl": "BETTER / WORSE (Holm p < 0.05) / NO-DIFFERENCE"
+  },
+  "members": [
+   "total MAE: D2 vs served",
+   "margin MAE: D2 vs served",
+   "win log-loss: D2 vs served",
+   "total PnL per game: D2 - B",
+   "spread PnL per game: D2 - B",
+   "moneyline PnL per game: D2 - B"
+  ]
+ },
+ "finals": "ledger settled score and / or ESPN box final, each valid only if both teams scored > 0; disagreeing valid sources or no valid source -> excluded and reported (the 0-0 player-box defect)",
+ "frame_content_sha": "ced6a703fe1101206d6c10cf4f978975f89100400d47cddd899ec552a8720f4e",
+ "id": "ncaab-atlas-fixed-read-261128",
+ "null_check": {
+  "false_positive": "per game swap of D2 and the served prediction / PnL (seeds 1-20); stop if > 10% of seed x member Holm p < 0.05",
+  "orientation": "corr(actual, priced line) > 0.3 for total and spread",
+  "plumbing": "A-D graded results equal the logged per-game export on every game whose final is unchanged; grade_pick agrees with sign((actual - line) x side)"
+ },
+ "pnl_metrics": [
+  "bets, W-L-P, win rate with date-clustered CI",
+  "break-even",
+  "net U, ROI with date-clustered CI"
+ ],
+ "pricing_grading": "as fm_pnl.py (real two-sided ask else ESPN close fair + 1c; fee 0.07 p (1 - p); grade_pick)",
+ "read_log": "outputs/ncaab/total_261128/read3_log.jsonl",
+ "spec1_sha256": "f8e672e28ce18f513a2d92f860eb5c5f685f1bd1c827ae86d4287f4080a12bb4",
+ "spec2_sha256": "dc287c08befd39093eeef408ee8ef402411c088692aafbb3b9ba0971f7ca35cc"
+}
