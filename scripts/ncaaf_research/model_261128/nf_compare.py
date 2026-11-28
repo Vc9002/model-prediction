@@ -120,6 +120,10 @@ PAYLOAD_PATHS: tuple[str, ...] = (
     "canonical_away_team_name",
     "sportsbook",
 )
+# Paths read from the ledger's FEATURE payload (a different column): the decision-time neutral-site flag the production
+# system logged at created_at_utc (a feature, not an outcome). Operator decision 2026-11-28 (third pre-game neutral source).
+FEATURE_PATHS: tuple[str, ...] = ("features.is_neutral_site",)
+JSON_COLUMN_PATHS = {"decision_payload_json": PAYLOAD_PATHS, "feature_payload_json": FEATURE_PATHS}
 BANNED_COLUMNS = frozenset({"result", "pnl_units", "settled_at_utc"})
 # any of these words anywhere in a coverage SQL text is refused (the payload paths cannot be seen by the authorizer)
 BANNED_SQL_WORDS = (
@@ -135,7 +139,6 @@ BANNED_SQL_WORDS = (
     "loss_classification",
     "corrective_action",
     "void_reason",
-    "feature_payload_json",
     "ledger_events",
     "american_odds",
 )
@@ -146,23 +149,39 @@ class OutcomeSelectError(PermissionError):
     """The coverage stage tried to read an outcome column or payload key."""
 
 
-def coverage_sql(columns: Sequence[str] = COVERAGE_COLUMNS, paths: Sequence[str] = PAYLOAD_PATHS) -> str:
+def coverage_sql(
+    columns: Sequence[str] = COVERAGE_COLUMNS,
+    paths: Sequence[str] = PAYLOAD_PATHS,
+    feature_paths: Sequence[str] = FEATURE_PATHS,
+) -> str:
     cols = ", ".join(columns)
     pay = ", ".join(f"json_extract(decision_payload_json, '$.{p}') AS p_{p}" for p in paths)
+    feat = ", ".join(
+        f"json_extract(feature_payload_json, '$.{p}') AS f_{p.replace('.', '_')}" for p in feature_paths
+    )
     return (
-        f"SELECT {cols}, {pay} FROM ledger_records "
+        f"SELECT {cols}, {pay}, {feat} FROM ledger_records "
         "WHERE sport = 'ncaaf' AND status = 'settled' ORDER BY ledger_tier, pick_id"
     )
 
 
+_JSON_EXTRACT = re.compile(r"json_extract\(\s*([a-z_]+)\s*,\s*'\$\.([a-z0-9_.]+)'\s*\)")
+
+
 def assert_outcome_free_sql(sql: str) -> None:
+    """Refuse a banned outcome name anywhere, any JSON path outside the per-column whitelist, and any mention of a payload
+    column outside a whitelisted json_extract (a bare ``feature_payload_json`` would hand over the whole payload)."""
     low = sql.lower()
     for word in BANNED_SQL_WORDS:
         if word in low:
             raise OutcomeSelectError(f"coverage SQL mentions banned outcome name {word!r}")
-    for path in re.findall(r"\$\.([a-z0-9_]+)", low):
-        if path not in PAYLOAD_PATHS:
-            raise OutcomeSelectError(f"coverage SQL reads payload path {path!r} outside the whitelist")
+    for col, path in _JSON_EXTRACT.findall(low):
+        if path not in JSON_COLUMN_PATHS.get(col, ()):
+            raise OutcomeSelectError(f"coverage SQL reads payload path {col}.{path!r} outside the whitelist")
+    if "payload_json" in _JSON_EXTRACT.sub("", low):
+        raise OutcomeSelectError("coverage SQL mentions a payload column outside a whitelisted json_extract")
+    if low.count("$.") != len(_JSON_EXTRACT.findall(low)):
+        raise OutcomeSelectError("coverage SQL has a JSON path outside json_extract(column, '$.path')")
 
 
 def _authorizer(action: int, arg1: str | None, arg2: str | None, _db: str | None, _src: str | None) -> int:
@@ -181,9 +200,13 @@ def connect_ledger_outcome_free(db: Path) -> sqlite3.Connection:
 
 
 def read_coverage_rows(
-    db: Path, *, columns: Sequence[str] = COVERAGE_COLUMNS, paths: Sequence[str] = PAYLOAD_PATHS
+    db: Path,
+    *,
+    columns: Sequence[str] = COVERAGE_COLUMNS,
+    paths: Sequence[str] = PAYLOAD_PATHS,
+    feature_paths: Sequence[str] = FEATURE_PATHS,
 ) -> list[dict[str, Any]]:
-    sql = coverage_sql(columns, paths)
+    sql = coverage_sql(columns, paths, feature_paths)
     assert_outcome_free_sql(sql)
     con = connect_ledger_outcome_free(db)
     try:
@@ -226,6 +249,34 @@ def nf_frame_load_records() -> tuple[list[dict[str, Any]], str]:
 
 
 NEUTRAL_SOURCE = "games_jsonl_is_neutral_site"
+LEDGER_NEUTRAL_SOURCE = "ledger_payload_features_is_neutral_site"
+LEDGER_NEUTRAL_KEY = "f_features_is_neutral_site"
+
+
+def parse_flag(value: Any) -> bool | None:
+    """A neutral flag as a real bool: a bool, or the text 'True' / 'False' the ledger payload stores; anything else is unknown."""
+    if isinstance(value, bool):
+        return value
+    text = str(value).strip().lower() if value is not None else ""
+    return {"true": True, "false": False}.get(text)
+
+
+def resolve_neutral(games_flag: Any, ledger_value: Any) -> dict[str, Any]:
+    """Neutral flag of a pick: the games-table flag when present (source games_jsonl_is_neutral_site), else the ledger row's own
+    decision-time payload flag (ledger_payload_features_is_neutral_site, logged by the production system at created_at_utc),
+    else unknown (NO_CALL_NEUTRAL_UNKNOWN downstream). When both exist and disagree the games table wins and the
+    disagreement is flagged for the counts."""
+    g = parse_flag(games_flag)
+    f = parse_flag(ledger_value)
+    if g is not None:
+        return {
+            "neutral_site": g,
+            "neutral_source": NEUTRAL_SOURCE,
+            "neutral_disagreement": f is not None and f != g,
+        }
+    if f is not None:
+        return {"neutral_site": f, "neutral_source": LEDGER_NEUTRAL_SOURCE, "neutral_disagreement": False}
+    return {"neutral_site": None, "neutral_source": NEUTRAL_SOURCE, "neutral_disagreement": False}
 
 
 # ================================================================================================ mapping and orientation
@@ -483,8 +534,11 @@ def build_requests(
             c["mapped"] = False
             cov.append(c)
             continue
-        neutral = (facts.get(eid) or {}).get("neutral")
+        nres = resolve_neutral((facts.get(eid) or {}).get("neutral"), r.get(LEDGER_NEUTRAL_KEY))
+        neutral = nres["neutral_site"]
         c["neutral_site"] = neutral
+        c["neutral_source_used"] = nres["neutral_source"] if neutral is not None else "none"
+        c["neutral_disagreement"] = nres["neutral_disagreement"]
         reqs.append(
             {
                 "pick_id": c["key"],
@@ -495,7 +549,7 @@ def build_requests(
                 "home_name": fe.get("home_name"),
                 "away_name": fe.get("away_name"),
                 "neutral_site": neutral,
-                "neutral_source": NEUTRAL_SOURCE,
+                "neutral_source": nres["neutral_source"],
                 "created_at_utc": r["created_at_utc"],
                 "market": market,
                 "selection": c["frame_selection"],
@@ -582,6 +636,7 @@ def summarize(rows: Sequence[Mapping[str, Any]]) -> dict[str, Any]:
     no_call: Counter = Counter()
     opp: Counter = Counter()
     reversed_rows = 0
+    neutral_src: Counter = Counter()
     for r in rows:
         key = "|".join((r["ledger_tier"], str(r["model_id"]), r["market"], r["provenance_rule_label"]))
         cells[key] += 1
@@ -589,6 +644,10 @@ def summarize(rows: Sequence[Mapping[str, Any]]) -> dict[str, Any]:
         if r["map_status"] == "mapped_reversed":
             reversed_rows += 1
         if r.get("mapped"):
+            neutral_src[f"{r['ledger_tier']}|{r.get('neutral_source_used')}"] += 1
+            neutral_src[f"{r['ledger_tier']}|disagreement_games_table_vs_ledger_flag"] += int(
+                bool(r.get("neutral_disagreement"))
+            )
             reason = r.get("new_no_call") or "predicted"
             no_call[f"{r['ledger_tier']}|{r['market']}|{reason}"] += 1
             snap = r.get("snapshot") or {}
@@ -600,6 +659,7 @@ def summarize(rows: Sequence[Mapping[str, Any]]) -> dict[str, Any]:
         "counts_tier_model_market_provenance": dict(sorted(cells.items())),
         "mapping_status_by_tier": dict(sorted(mapping.items())),
         "reversed_rows": reversed_rows,
+        "neutral_source_by_tier": dict(sorted(neutral_src.items())),
         "new_model_status_by_tier_market": dict(sorted(no_call.items())),
         "opposite_side_availability": dict(sorted(opp.items())),
     }
@@ -643,6 +703,7 @@ def cmd_coverage(_args: argparse.Namespace) -> int:
         "id": "ncaaf-compare-coverage-261128",
         "ledger_columns_selected": list(COVERAGE_COLUMNS),
         "payload_paths_selected": list(PAYLOAD_PATHS),
+        "feature_payload_paths_selected": list(FEATURE_PATHS),
         "sql": coverage_sql(),
         "sqlite_authorizer_denies": sorted(BANNED_COLUMNS) + ["ledger_events (table)"],
         "pick_keys_sha256": canonical_sha256(keys),
@@ -652,7 +713,7 @@ def cmd_coverage(_args: argparse.Namespace) -> int:
         "spec_sha256": pr.spec_sha256,
         "predictions_content_sha256": nf_predict.jsonl_content_sha(PICK_PRED),
         "timestamp_audit": audit,
-        "neutral_source": NEUTRAL_SOURCE,
+        "neutral_source": f"{NEUTRAL_SOURCE} first, else {LEDGER_NEUTRAL_SOURCE}",
         "snapshot_records_found": len(snaps),
         **summarize(out_rows),
         "sealed_games_2026": sorted(
@@ -732,6 +793,7 @@ def build_addendum() -> dict[str, Any]:
         cutoff=cov["cutoff_final_2026_kickoff"],
         harness=harness_shas(),
         input_files=input_file_shas(),
+        coverage=cov,
         head=git("rev-parse", "HEAD").stdout.decode().strip(),
     )
 

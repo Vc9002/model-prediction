@@ -463,7 +463,7 @@ def render(res: Mapping[str, Any]) -> str:
         f"## {SECTIONS[6]}",
         "",
         "- The champion v5.2 has few settled flat rows per market; most rows are priced by the ESPN consensus slate (indicative), not an executable quote.",
-        "- About half of the flat-tier picks have no pre-game neutral flag and the new model declines them (NO_CALL_NEUTRAL_UNKNOWN); counts are in the coverage block.",
+        "- A pick with no neutral flag in the games table nor in the ledger's own decision-time payload is declined (NO_CALL_NEUTRAL_UNKNOWN); counts per tier and market are in the coverage block.",
         "- 2026 is design-informed (earlier phases read 2026 outcomes); the 2024 numbers are selection-biased.",
         "- Paired differences compare the new model's per-pick PnL with production's at the same price; passes score zero.",
         "- Distinguishable means only that the 90% interval excludes zero; outside the pinned family it is exploratory.",

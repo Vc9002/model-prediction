@@ -1122,8 +1122,20 @@ def addendum_document(
     harness: Mapping[str, str],
     input_files: Mapping[str, str],
     head: str,
+    coverage: Mapping[str, Any] | None = None,
 ) -> dict[str, Any]:
-    from nf_addendum_text import DISCLOSURES, INTERPRETATIONS, ORCHESTRATOR_RULES
+    from nf_addendum_text import DISCLOSURES, INTERPRETATIONS, OLD_COVERAGE_NEUTRAL, ORCHESTRATOR_RULES
+
+    new_counts: dict[str, Any] = {}
+    if coverage is not None:
+        status = coverage.get("new_model_status_by_tier_market", {})
+        for tier in TIERS:
+            new_counts[tier] = {
+                "predicted": sum(v for k, v in status.items() if k.startswith(f"{tier}|") and k.endswith("|predicted")),
+                "no_call_neutral_unknown": sum(v for k, v in status.items() if k.startswith(f"{tier}|") and k.endswith("NO_CALL_NEUTRAL_UNKNOWN")),
+            }  # fmt: skip
+        new_counts["by_tier_market"] = dict(sorted(status.items()))
+        new_counts["neutral_source_by_tier"] = coverage.get("neutral_source_by_tier")
 
     return {
         "id": "ncaaf-compare-addendum-261128",
@@ -1131,6 +1143,12 @@ def addendum_document(
         "rules_text_sha256": canonical_sha256(ORCHESTRATOR_RULES),
         "interpretations": INTERPRETATIONS,
         "disclosures": DISCLOSURES,
+        "supersedes": {
+            "what": "neutral-flag source switch (operator decision 2026-11-28): games table first, else the ledger row's own decision-time features.is_neutral_site",
+            "reason": "the first coverage declared 900 of 2,360 mapped picks NO_CALL_NEUTRAL_UNKNOWN (flat 665 of 1,217) although the production system logged a pre-game flag on every one of them, agreeing with the games table on 1,201 of 1,201 rows that have both",
+            "old": OLD_COVERAGE_NEUTRAL,
+            "new_counts": new_counts,
+        },
         "spec_disclosures_verbatim": list(spec.get("disclosures", [])),
         "constants": {
             "thresholds": list(THRESHOLDS),

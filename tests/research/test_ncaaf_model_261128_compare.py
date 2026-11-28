@@ -987,3 +987,119 @@ def test_committed_pick_predictions_prices_and_kickoffs_are_sane() -> None:
         assert r["ledger_tier"] in ("flat", "main") and r["market"] in rd.MARKETS
         if r["market"] != "moneyline":
             assert r["line"] is not None
+
+
+# ================================================================================================ neutral-flag source (switch 2026-11-28)
+def test_resolve_neutral_priority_disagreement_and_missing() -> None:
+    both_agree = cmp.resolve_neutral(True, "True")
+    assert both_agree == {
+        "neutral_site": True,
+        "neutral_source": cmp.NEUTRAL_SOURCE,
+        "neutral_disagreement": False,
+    }
+    # both present and different: the games table wins, the disagreement is flagged
+    clash = cmp.resolve_neutral(False, "True")
+    assert (
+        clash["neutral_site"] is False
+        and clash["neutral_source"] == cmp.NEUTRAL_SOURCE
+        and clash["neutral_disagreement"] is True
+    )
+    # games table missing: the ledger's own decision-time flag, text or bool
+    for raw, want in (("True", True), ("False", False), (True, True), (" false ", False)):
+        got = cmp.resolve_neutral(None, raw)
+        assert (
+            got["neutral_site"] is want
+            and got["neutral_source"] == cmp.LEDGER_NEUTRAL_SOURCE
+            and got["neutral_disagreement"] is False
+        )
+    # missing in both (or unparseable): unknown, never defaulted to False
+    for raw in (None, "", "maybe", 1, "None"):
+        got = cmp.resolve_neutral(None, raw)
+        assert got["neutral_site"] is None and got["neutral_disagreement"] is False
+    assert cmp.parse_flag("TRUE") is True and cmp.parse_flag(0) is None
+
+
+def test_ledger_neutral_flag_selected_through_the_whitelisted_feature_path(tmp_path: Path) -> None:
+    db = tmp_path / "l.db"
+    make_ledger(db)
+    con = sqlite3.connect(db)
+    con.execute(
+        "UPDATE ledger_records SET feature_payload_json = ? WHERE pick_id = 'p1'",
+        (json.dumps({"features": {"is_neutral_site": "True", "home_score": 99}, "result": "win"}),),
+    )
+    con.commit()
+    con.close()
+    rows = cmp.read_coverage_rows(db)
+    assert rows[0][cmp.LEDGER_NEUTRAL_KEY] == "True"
+    assert not any(
+        "score" in k or k.endswith("result") for k in rows[0]
+    )  # nothing else of the feature payload came along
+    assert "features.is_neutral_site" in cmp.FEATURE_PATHS
+
+
+def test_mutations_on_the_feature_payload_are_refused(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    db = tmp_path / "l.db"
+    make_ledger(db)
+    for bad in ("features.home_score", "features.model_input_snapshot", "result", "features"):
+        with pytest.raises(cmp.OutcomeSelectError):
+            cmp.read_coverage_rows(db, feature_paths=(*cmp.FEATURE_PATHS, bad))
+    with pytest.raises(cmp.OutcomeSelectError):  # the whole payload column, not a whitelisted path
+        cmp.read_coverage_rows(db, columns=(*cmp.COVERAGE_COLUMNS, "feature_payload_json"))
+    with pytest.raises(cmp.OutcomeSelectError):  # a decision-payload path borrowed for the feature column
+        cmp.assert_outcome_free_sql(
+            "SELECT json_extract(feature_payload_json, '$.sportsbook') FROM ledger_records"
+        )
+    with pytest.raises(cmp.OutcomeSelectError):  # a feature path borrowed for the decision column
+        cmp.assert_outcome_free_sql(
+            "SELECT json_extract(decision_payload_json, '$.features.is_neutral_site') FROM ledger_records"
+        )
+    with pytest.raises(cmp.OutcomeSelectError):  # a JSON path outside json_extract
+        cmp.assert_outcome_free_sql(
+            "SELECT ledger_tier FROM ledger_records WHERE x = '$.features.is_neutral_site'"
+        )
+    # the authorizer still refuses the outcome columns with the text guard bypassed
+    monkeypatch.setattr(cmp, "assert_outcome_free_sql", lambda sql: None)
+    for col in ("result", "pnl_units", "settled_at_utc"):
+        with pytest.raises(sqlite3.DatabaseError):
+            cmp.read_coverage_rows(db, columns=(*cmp.COVERAGE_COLUMNS, col))
+
+
+def test_build_requests_uses_games_table_first_then_the_ledger_flag() -> None:
+    game = SimpleNamespace(
+        et="2026-10-03",
+        kickoff=nf_common.parse_kickoff("2026-10-03T19:00Z"),
+        home_id="1",
+        away_id="2",
+        season=2026,
+        week=5,
+        postseason=False,
+    )
+    frame = SimpleNamespace(by_id={f"e{i}": game for i in range(4)}, games=[])
+    facts = {
+        f"e{i}": {"home_name": "Kansas Jayhawks", "away_name": "Utah Utes", "neutral": n}
+        for i, n in enumerate([True, None, None, False])
+    }
+
+    def ledger(i: int, flag: Any) -> dict[str, Any]:
+        return {
+            "pick_id": f"p{i}", "ledger_tier": "flat", "model_id": "m", "event_id": f"e{i}", "event_start_utc": "2026-10-03T19:00Z", "market_type": "total",
+            "selection": "over", "line": 48.5, "units": 1.0, "market_probability": 0.5, "model_probability": 0.5, "edge": 0.0, "created_at_utc": "2026-10-03T10:00:00Z",
+            "status": "settled", "p_canonical_home_team_name": "Kansas Jayhawks", "p_canonical_away_team_name": "Utah Utes", cmp.LEDGER_NEUTRAL_KEY: flag,
+        }  # fmt: skip
+
+    rows = [ledger(0, "False"), ledger(1, "True"), ledger(2, None), ledger(3, "False")]
+    cov, reqs = cmp.build_requests(rows, frame, facts, {}, "2026-11-28T00:30:00Z")
+    got = {
+        c["event_id"]: (c["neutral_site"], c["neutral_source_used"], c["neutral_disagreement"]) for c in cov
+    }
+    assert got["e0"] == (True, cmp.NEUTRAL_SOURCE, True)  # games table wins, the clash is counted
+    assert got["e1"] == (True, cmp.LEDGER_NEUTRAL_SOURCE, False)
+    assert got["e2"] == (None, "none", False)  # missing in both: stays unknown
+    assert got["e3"] == (False, cmp.NEUTRAL_SOURCE, False)
+    by_id = {r["event_id"]: r for r in reqs}
+    assert by_id["e1"]["neutral_site"] is True and by_id["e1"]["neutral_source"] == cmp.LEDGER_NEUTRAL_SOURCE
+    assert by_id["e2"]["neutral_site"] is None
+    s = cmp.summarize([{**c, "market": "total", "provenance_rule_label": "x"} for c in cov])
+    assert s["neutral_source_by_tier"]["flat|disagreement_games_table_vs_ledger_flag"] == 1
