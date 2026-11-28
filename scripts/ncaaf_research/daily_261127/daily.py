@@ -754,6 +754,55 @@ def pinned_sha_ok() -> bool:
 
 
 # ================================================================================================ test read
+def served_history_rows(final: set[str]) -> list[dict[str, Any]]:
+    """OUTCOME-FREE. Served as served with the true champion history: per event, the model of its earliest
+    Main-tier ledger row (v2 / v3 / v4 / v5 / v5.2 over 2026-10-20..11-26), and that model's own first-sighting
+    verified-quote rows on the Main and Flat tiers, earliest per (tier, model, event, market), stored units."""
+    rp = fc.runtime_paths()
+    db = rp.ledgers_db
+    conn = sqlite3.connect(f"{Path(db).resolve().as_uri()}?mode=ro", uri=True, timeout=10.0)
+    try:
+        main = conn.execute(
+            "SELECT event_id, model_id, created_at_utc FROM ledger_records WHERE sport = 'ncaaf' "
+            "AND ledger_tier = 'main' ORDER BY created_at_utc"
+        ).fetchall()
+        units = dict(
+            conn.execute("SELECT pick_id, units FROM ledger_records WHERE sport = 'ncaaf'").fetchall()
+        )
+    finally:
+        conn.close()
+    champ: dict[str, str] = {}
+    for e, m, _ in main:
+        champ.setdefault(str(e), m)
+    led = fc.first_sightings(db)
+    fc.recover_asks(led, Path(rp.runtime_root))
+    best: dict[tuple, dict[str, Any]] = {}
+    for k in pnl.key_rows(cmp._Shim(led), per_model=True):
+        e = str(k["event_id"])
+        if e not in final or champ.get(e) != k["model_id"] or k["date"] < "2026-10-20":
+            continue
+        g = (k["ledger_tier"], k["model_id"], e, k["market"])
+        if g in best and str(best[g]["quote_utc"]) <= str(k["created_at_utc"]):
+            continue
+        ask = float(k["ask"])
+        best[g] = {
+            "key": k["key"],
+            "contract_key": f"{e}|{k['market']}|{k['sel']}",
+            "tier": k["ledger_tier"],
+            "model": k["model_id"],
+            "event_id": e,
+            "market": k["market"],
+            "sel": k["sel"],
+            "cline": k["cline"],
+            "ask": ask,
+            "quote_utc": k["created_at_utc"],
+            "date": k["date"],
+            "week": k["week"],
+            "ledger_units": units.get(k["pick_id"]),
+        }
+    return sorted(best.values(), key=lambda x: (x["quote_utc"], x["key"]))
+
+
 def walk_forward(keys, sizing, won, days, start_index=4) -> dict[str, Any]:
     rules = dc.grid()
     per_rule_bets = {}
@@ -900,7 +949,14 @@ def cmd_test_read(args: argparse.Namespace) -> int:
     served = list(fc._jsonl(SERVED))
     rows_b = cmp.v71_rows_B()
     feat_events = [str(r["event_id"]) for r in rows_b]
-    events = sorted({k["event_id"] for k in keys} | {r["event_id"] for r in served} | set(feat_events))
+    final = {g["event_id"] for g in fc._jsonl(GAMES) if g["final_at_build"]}
+    hist = served_history_rows(final | {k["event_id"] for k in keys})
+    events = sorted(
+        {k["event_id"] for k in keys}
+        | {r["event_id"] for r in served}
+        | {r["event_id"] for r in hist}
+        | set(feat_events)
+    )
     if dry:
         entry = {"phase": "dry-run"}
         outcomes, audit = synthetic_outcomes(events)
@@ -909,6 +965,7 @@ def cmd_test_read(args: argparse.Namespace) -> int:
         outcomes, audit = outcomes_2026(events, opt_in=args.opt_in)
     won = won_map(keys, outcomes)
     won_c = served_won(served, outcomes)
+    won_h = served_won(hist, outcomes)
     res: dict[str, Any] = {
         "id": "ncaaf-daily-test-result-261127",
         "rule_sha256": sha,
@@ -940,6 +997,14 @@ def cmd_test_read(args: argparse.Namespace) -> int:
             for part, dd in (("dev", dev_days), ("test", test_days), ("all", days)):
                 b = served_bets([x for x in served if x["date"] in set(dd)], tier, sizing, won_c)
                 res[f"served_as_served_{tier}_{sizing}_{part}"] = dc.day_stats(dc.daily_series(b, dd), b)
+                bh = served_bets([x for x in hist if x["date"] in set(dd)], tier, sizing, won_h)
+                res[f"served_hist_{tier}_{sizing}_{part}"] = dc.day_stats(dc.daily_series(bh, dd), bh)
+                if part == "all":
+                    res[f"served_hist_{tier}_{sizing}_series"] = dc.daily_series(bh, dd)
+                    res[f"served_hist_{tier}_{sizing}_by_model"] = {
+                        m: round(sum(x["pnl"] for x in bh if x["model"] == m), 4)
+                        for m in sorted({x["model"] for x in bh})
+                    }
         for part, dd in (("dev", dev_days), ("test", test_days), ("all", days)):
             kk = [k for k in keys if k["date"] in set(dd)]
             bb = dc.settle(dc.size_buyer(dc.buyer_bets(kk), sizing), won)
