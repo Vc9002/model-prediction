@@ -1,0 +1,61 @@
+{
+ "abstain": false,
+ "best": "total|t0|all|capnone",
+ "days": [
+  "2026-11-10",
+  "2026-11-11",
+  "2026-11-14",
+  "2026-11-15",
+  "2026-11-17",
+  "2026-11-18",
+  "2026-11-20"
+ ],
+ "grid": {
+  "total|t0.02|all|cap10": {
+   "bet_days": 2,
+   "bets": 4,
+   "mean_daily": -1.014764735671231,
+   "pct_positive_bet_days": 0.0,
+   "units_net": -2.029529471342462
+  },
+  "total|t0.02|all|capnone": {
+   "bet_days": 2,
+   "bets": 4,
+   "mean_daily": -1.014764735671231,
+   "pct_positive_bet_days": 0.0,
+   "units_net": -2.029529471342462
+  },
+  "total|t0.04|all|cap10": {
+   "bet_days": 0,
+   "bets": 0,
+   "mean_daily": null,
+   "pct_positive_bet_days": null,
+   "units_net": 0.0
+  },
+  "total|t0.04|all|capnone": {
+   "bet_days": 0,
+   "bets": 0,
+   "mean_daily": null,
+   "pct_positive_bet_days": null,
+   "units_net": 0.0
+  },
+  "total|t0|all|cap10": {
+   "bet_days": 6,
+   "bets": 23,
+   "mean_daily": 0.37936307150887494,
+   "pct_positive_bet_days": 66.66666666666666,
+   "units_net": 2.2761784290532496
+  },
+  "total|t0|all|capnone": {
+   "bet_days": 6,
+   "bets": 23,
+   "mean_daily": 0.37936307150887494,
+   "pct_positive_bet_days": 66.66666666666666,
+   "units_net": 2.2761784290532496
+  }
+ },
+ "outcome_window": "total development days <= 2026-11-20 (PROVISIONAL: read by earlier phases)",
+ "pinned": "total|t0|all|capnone",
+ "points": 61,
+ "selection": "best mean daily flat PnL, >= 15 bets, abstain if <= 0"
+}
