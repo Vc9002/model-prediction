@@ -1,0 +1,66 @@
+{
+ "moneyline": {
+  "both_asks": null,
+  "dev_days": 0,
+  "dev_points": 0,
+  "keys_served_as_served": 115,
+  "mde_mean_daily_units_at_test_days": 6.005330965067619,
+  "points_by_day": {
+   "2026-11-22": 23,
+   "2026-11-23": 14,
+   "2026-11-24": 39,
+   "2026-11-25": 26,
+   "2026-11-26": 13
+  },
+  "test_bets_per_day_max": 23.0,
+  "test_days": 5,
+  "test_points": 115
+ },
+ "outcome_free": true,
+ "split": {
+  "dev_last": "2026-11-20",
+  "last_day": "2026-11-26",
+  "test_first": "2026-11-22"
+ },
+ "spread": {
+  "both_asks": 199,
+  "dev_days": 0,
+  "dev_points": 0,
+  "keys_served_as_served": 229,
+  "mde_mean_daily_units_at_test_days": 7.99839983996799,
+  "points_by_day": {
+   "2026-11-22": 32,
+   "2026-11-23": 30,
+   "2026-11-24": 70,
+   "2026-11-25": 51,
+   "2026-11-26": 21
+  },
+  "test_bets_per_day_max": 40.8,
+  "test_days": 5,
+  "test_points": 204
+ },
+ "total": {
+  "both_asks": 203,
+  "dev_days": 7,
+  "dev_points": 61,
+  "keys_served_as_served": 205,
+  "mde_mean_daily_units_at_test_days": 6.67317016117527,
+  "points_by_day": {
+   "2026-11-10": 5,
+   "2026-11-11": 10,
+   "2026-11-14": 2,
+   "2026-11-15": 5,
+   "2026-11-17": 23,
+   "2026-11-18": 10,
+   "2026-11-20": 6,
+   "2026-11-22": 22,
+   "2026-11-23": 27,
+   "2026-11-24": 41,
+   "2026-11-25": 34,
+   "2026-11-26": 18
+  },
+  "test_bets_per_day_max": 28.4,
+  "test_days": 5,
+  "test_points": 142
+ }
+}
