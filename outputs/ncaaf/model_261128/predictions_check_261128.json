@@ -1,5 +1,5 @@
 {
- "head_commit": "8d3cc21dd6b07b246fb6027bc5514e265f267adb",
+ "head_commit": "403a5c81eb67402fa3ffc23c803d71249c6849b6",
  "mismatched_first": [],
  "n_rows": 1771,
  "no_outcome_keys": true,
@@ -30,13 +30,13 @@
   "pytest_tail": [
    "    warnings.warn(",
    "-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html",
-   "27 passed, 1 warning in 40.13s"
+   "30 passed, 1 warning in 53.47s"
   ]
  },
  "sample_bit_identical": 200,
  "sample_seed": 261128,
  "sample_size": 200,
- "spec_sha256": "eb7b2423de3cae63add597fa5257f818ab81fc0cdd894da8c1d90cb699819827",
+ "spec_sha256": "7c8904f5962203279da3a906aa7320e0db33aaea4b68acaa8dabb83ad5050e8b",
  "timestamp_audit": {
   "checked": 1771,
   "first_violations": [],
