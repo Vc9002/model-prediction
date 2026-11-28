@@ -1,0 +1,4879 @@
+{
+  "audit": {
+    "finals": {
+      "final": 1213,
+      "rows_2026": 1478,
+      "source": "E:\\MP\\data\\processed\\ncaaf\\games.jsonl",
+      "source_sha256": "21f4928f1888a379588459356e48872074667a74efc8d1c76859c1736fc9e3cc"
+    },
+    "joined": 826,
+    "missing_n": 59,
+    "requested": 885,
+    "walk": {
+      "n_joined": 765,
+      "season": 2026,
+      "source": "E:\\MP\\data\\research\\ncaaf_v7_work\\v5_replay_rows.jsonl",
+      "source_sha256": "68caa21f0fc0f4e39ac2fa9139f3adbc8d332a3836d11e9cb9f910a3313ce74f"
+    }
+  },
+  "buyer_gate_edge_all": {
+    "active_days": 10,
+    "best_day": 15.2059,
+    "bets": 125,
+    "bets_per_active_day": 12.5,
+    "ci95_mean_active_daily_pnl_by_day": [
+      -2.18316425,
+      3.78319075
+    ],
+    "ci95_pct_positive_days_by_day": [
+      0.0,
+      50.0
+    ],
+    "ci95_roi_pct_by_game": [
+      -18.533032379864103,
+      18.828580425477373
+    ],
+    "daily_sharpe_active": 0.019093811848971957,
+    "days": 20,
+    "days_needed_1u_per_day": 185.54370130735396,
+    "days_needed_observed_edge": 16958.320809434623,
+    "hit_rate_pct": 52.800000000000004,
+    "implied_p_positive_day_at_breakeven_hit": 0.4493176432334044,
+    "implied_p_positive_day_flat": 0.46471497174218124,
+    "longest_losing_streak_active_days": 4,
+    "max_drawdown": 11.4799,
+    "mean_active_daily_pnl": 0.10460000000000007,
+    "mean_cost_cents": 52.2515698,
+    "mean_daily_pnl": 0.052299999999999944,
+    "median_active_daily_pnl": -1.385,
+    "p_one_sided_mean_daily_le_0": 0.5176205948512872,
+    "pct_positive_active_days": 20.0,
+    "pnl": 1.046,
+    "positive_days": 2,
+    "roi_pct": 0.7984123349362635,
+    "sd_active_daily_pnl": 5.478214660716472,
+    "staked": 131.01,
+    "weekly_pnl": {
+      "2026-W46": -5.5957,
+      "2026-W47": 9.3215,
+      "2026-W48": -2.68
+    },
+    "worst_day": -3.3327
+  },
+  "buyer_gate_edge_dev": {
+    "active_days": 2,
+    "best_day": -0.293,
+    "bets": 38,
+    "bets_per_active_day": 19.0,
+    "ci95_mean_active_daily_pnl_by_day": [
+      -2.0126,
+      -0.293
+    ],
+    "ci95_pct_positive_days_by_day": [
+      0.0,
+      0.0
+    ],
+    "ci95_roi_pct_by_game": [
+      -35.88845729592545,
+      24.11940669969824
+    ],
+    "daily_sharpe_active": -0.9480724556313701,
+    "days": 12,
+    "days_needed_1u_per_day": 9.140985107823031,
+    "days_needed_observed_edge": Infinity,
+    "hit_rate_pct": 50.0,
+    "implied_p_positive_day_at_breakeven_hit": 0.584501558549094,
+    "implied_p_positive_day_flat": 0.5,
+    "longest_losing_streak_active_days": 2,
+    "max_drawdown": 2.3056,
+    "mean_active_daily_pnl": -1.1528,
+    "mean_cost_cents": 52.41472960526315,
+    "mean_daily_pnl": -0.19213333333333335,
+    "median_active_daily_pnl": -1.1528,
+    "p_one_sided_mean_daily_le_0": 1.0,
+    "pct_positive_active_days": 0.0,
+    "pnl": -2.3056,
+    "positive_days": 0,
+    "roi_pct": -5.652365775925471,
+    "sd_active_daily_pnl": 1.215940820928387,
+    "staked": 40.79,
+    "weekly_pnl": {
+      "2026-W46": -2.3057
+    },
+    "worst_day": -2.0126
+  },
+  "buyer_gate_edge_test": {
+    "active_days": 8,
+    "best_day": 15.2059,
+    "bets": 87,
+    "bets_per_active_day": 10.875,
+    "ci95_mean_active_daily_pnl_by_day": [
+      -2.385309375,
+      4.9480584375
+    ],
+    "ci95_pct_positive_days_by_day": [
+      0.0,
+      62.5
+    ],
+    "ci95_roi_pct_by_game": [
+      -20.099093906698972,
+      27.206213155942216
+    ],
+    "daily_sharpe_active": 0.06813367760071475,
+    "days": 8,
+    "days_needed_1u_per_day": 233.75927485662896,
+    "days_needed_observed_edge": 1331.8167169674812,
+    "hit_rate_pct": 54.02298850574713,
+    "implied_p_positive_day_at_breakeven_hit": 0.5588349048351279,
+    "implied_p_positive_day_flat": 0.6077376137143484,
+    "longest_losing_streak_active_days": 2,
+    "max_drawdown": 9.174299999999999,
+    "mean_active_daily_pnl": 0.41895000000000016,
+    "mean_cost_cents": 52.180304597701145,
+    "mean_daily_pnl": 0.41895000000000016,
+    "median_active_daily_pnl": -1.385,
+    "p_one_sided_mean_daily_le_0": 0.41464633841539617,
+    "pct_positive_active_days": 25.0,
+    "pnl": 3.3516,
+    "positive_days": 2,
+    "roi_pct": 3.714919086677013,
+    "sd_active_daily_pnl": 6.148941533072408,
+    "staked": 90.22,
+    "weekly_pnl": {
+      "2026-W46": -3.29,
+      "2026-W47": 9.3215,
+      "2026-W48": -2.68
+    },
+    "worst_day": -3.3327
+  },
+  "buyer_gate_flat_all": {
+    "active_days": 10,
+    "best_day": 14.9448,
+    "bets": 125,
+    "bets_per_active_day": 12.5,
+    "ci95_mean_active_daily_pnl_by_day": [
+      -1.9658120000000001,
+      3.725662
+    ],
+    "ci95_pct_positive_days_by_day": [
+      0.0,
+      50.0
+    ],
+    "ci95_roi_pct_by_game": [
+      -17.045955199494692,
+      19.28687334230025
+    ],
+    "daily_sharpe_active": 0.03404222818298412,
+    "days": 20,
+    "days_needed_1u_per_day": 174.75971483578968,
+    "days_needed_observed_edge": 5334.972281125422,
+    "hit_rate_pct": 52.800000000000004,
+    "implied_p_positive_day_at_breakeven_hit": 0.4493176432334044,
+    "implied_p_positive_day_flat": 0.46471497174218124,
+    "longest_losing_streak_active_days": 4,
+    "max_drawdown": 10.1349,
+    "mean_active_daily_pnl": 0.18099000000000007,
+    "mean_cost_cents": 52.2515698,
+    "mean_daily_pnl": 0.09049500000000003,
+    "median_active_daily_pnl": -1.0866500000000001,
+    "p_one_sided_mean_daily_le_0": 0.47663084228942765,
+    "pct_positive_active_days": 20.0,
+    "pnl": 1.8099,
+    "positive_days": 2,
+    "roi_pct": 1.4479200000000005,
+    "sd_active_daily_pnl": 5.316632008549523,
+    "staked": 125.0,
+    "weekly_pnl": {
+      "2026-W46": -4.7902,
+      "2026-W47": 9.6001,
+      "2026-W48": -3.0
+    },
+    "worst_day": -3.1565
+  },
+  "buyer_gate_flat_dev": {
+    "active_days": 2,
+    "best_day": -0.6169,
+    "bets": 38,
+    "bets_per_active_day": 19.0,
+    "ci95_mean_active_daily_pnl_by_day": [
+      -1.1733,
+      -0.6169
+    ],
+    "ci95_pct_positive_days_by_day": [
+      0.0,
+      0.0
+    ],
+    "ci95_roi_pct_by_game": [
+      -35.33067426777823,
+      24.709007781142578
+    ],
+    "daily_sharpe_active": -2.2750944638392476,
+    "days": 12,
+    "days_needed_1u_per_day": 0.9570009549822408,
+    "days_needed_observed_edge": Infinity,
+    "hit_rate_pct": 50.0,
+    "implied_p_positive_day_at_breakeven_hit": 0.584501558549094,
+    "implied_p_positive_day_flat": 0.5,
+    "longest_losing_streak_active_days": 2,
+    "max_drawdown": 1.7902,
+    "mean_active_daily_pnl": -0.8951,
+    "mean_cost_cents": 52.41472960526315,
+    "mean_daily_pnl": -0.14918333333333333,
+    "median_active_daily_pnl": -0.8951,
+    "p_one_sided_mean_daily_le_0": 1.0,
+    "pct_positive_active_days": 0.0,
+    "pnl": -1.7902,
+    "positive_days": 0,
+    "roi_pct": -4.711052631578948,
+    "sd_active_daily_pnl": 0.39343421305219506,
+    "staked": 38.0,
+    "weekly_pnl": {
+      "2026-W46": -1.7902
+    },
+    "worst_day": -1.1733
+  },
+  "buyer_gate_flat_test": {
+    "active_days": 8,
+    "best_day": 14.9448,
+    "bets": 87,
+    "bets_per_active_day": 10.875,
+    "ci95_mean_active_daily_pnl_by_day": [
+      -2.2072125,
+      4.830775
+    ],
+    "ci95_pct_positive_days_by_day": [
+      0.0,
+      62.5
+    ],
+    "ci95_roi_pct_by_game": [
+      -18.619526957172553,
+      26.21091007748352
+    ],
+    "daily_sharpe_active": 0.07509907913539228,
+    "days": 8,
+    "days_needed_1u_per_day": 221.997485537771,
+    "days_needed_observed_edge": 1096.222977076513,
+    "hit_rate_pct": 54.02298850574713,
+    "implied_p_positive_day_at_breakeven_hit": 0.5588349048351279,
+    "implied_p_positive_day_flat": 0.6077376137143484,
+    "longest_losing_streak_active_days": 2,
+    "max_drawdown": 8.3447,
+    "mean_active_daily_pnl": 0.45001250000000015,
+    "mean_cost_cents": 52.180304597701145,
+    "mean_daily_pnl": 0.45001250000000015,
+    "median_active_daily_pnl": -1.5,
+    "p_one_sided_mean_daily_le_0": 0.3976505873531617,
+    "pct_positive_active_days": 25.0,
+    "pnl": 3.6001,
+    "positive_days": 2,
+    "roi_pct": 4.138045977011496,
+    "sd_active_daily_pnl": 5.992250573255308,
+    "staked": 87.0,
+    "weekly_pnl": {
+      "2026-W46": -3.0,
+      "2026-W47": 9.6001,
+      "2026-W48": -3.0
+    },
+    "worst_day": -3.1565
+  },
+  "feature_FmL_edge": {
+    "active_days": 3,
+    "best_day": 2.7823,
+    "bets": 27,
+    "bets_per_active_day": 9.0,
+    "by_market_spread": {
+      "bets": 27,
+      "pnl": 2.2374,
+      "staked": 37.71
+    },
+    "ci95_mean_active_daily_pnl_by_day": [
+      -1.0763,
+      2.7823000000000007
+    ],
+    "ci95_pct_positive_days_by_day": [
+      0.0,
+      100.0
+    ],
+    "ci95_roi_pct_by_game": [
+      -32.10450237647874,
+      44.19583932790142
+    ],
+    "daily_sharpe_active": 0.38478720633948565,
+    "days": 20,
+    "days_needed_1u_per_day": 23.225850938164697,
+    "days_needed_observed_edge": 41.75676797694639,
+    "hit_rate_pct": 51.85185185185185,
+    "implied_p_positive_day_at_breakeven_hit": 0.48689997200008506,
+    "implied_p_positive_day_flat": 0.5454896671183388,
+    "longest_losing_streak_active_days": 1,
+    "max_drawdown": 1.0763,
+    "mean_active_daily_pnl": 0.7458,
+    "mean_cost_cents": 49.46760092592592,
+    "mean_daily_pnl": 0.11187,
+    "median_active_daily_pnl": 0.5314,
+    "p_one_sided_mean_daily_le_0": 0.2601849537615596,
+    "pct_positive_active_days": 66.66666666666666,
+    "pnl": 2.2374,
+    "positive_days": 2,
+    "roi_pct": 5.933174224343675,
+    "sd_active_daily_pnl": 1.9382141290373467,
+    "staked": 37.71,
+    "weekly_pnl": {
+      "2026-W43": -1.0763,
+      "2026-W46": 0.5314,
+      "2026-W47": 2.7823
+    },
+    "worst_day": -1.0763
+  },
+  "feature_FmL_flat": {
+    "active_days": 3,
+    "best_day": 1.973,
+    "bets": 27,
+    "bets_per_active_day": 9.0,
+    "by_market_spread": {
+      "bets": 27,
+      "pnl": 1.3269,
+      "staked": 27.0
+    },
+    "ci95_mean_active_daily_pnl_by_day": [
+      -0.8663,
+      1.973
+    ],
+    "ci95_pct_positive_days_by_day": [
+      0.0,
+      100.0
+    ],
+    "ci95_roi_pct_by_game": [
+      -32.79439707601234,
+      42.71543077341092
+    ],
+    "daily_sharpe_active": 0.3087099289856057,
+    "days": 20,
+    "days_needed_1u_per_day": 12.689232204067618,
+    "days_needed_observed_edge": 64.87344013511886,
+    "hit_rate_pct": 51.85185185185185,
+    "implied_p_positive_day_at_breakeven_hit": 0.48689997200008506,
+    "implied_p_positive_day_flat": 0.5454896671183388,
+    "longest_losing_streak_active_days": 1,
+    "max_drawdown": 0.8663,
+    "mean_active_daily_pnl": 0.44226666666666664,
+    "mean_cost_cents": 49.46760092592592,
+    "mean_daily_pnl": 0.06634,
+    "median_active_daily_pnl": 0.2201,
+    "p_one_sided_mean_daily_le_0": 0.2601849537615596,
+    "pct_positive_active_days": 66.66666666666666,
+    "pnl": 1.3268,
+    "positive_days": 2,
+    "roi_pct": 4.914074074074074,
+    "sd_active_daily_pnl": 1.4326285782900372,
+    "staked": 27.0,
+    "weekly_pnl": {
+      "2026-W43": -0.8663,
+      "2026-W46": 0.2201,
+      "2026-W47": 1.973
+    },
+    "worst_day": -0.8663
+  },
+  "feature_FmV_edge": {
+    "active_days": 13,
+    "best_day": 26.7776,
+    "bets": 144,
+    "bets_per_active_day": 11.076923076923077,
+    "by_market_moneyline": {
+      "bets": 66,
+      "pnl": 16.0763,
+      "staked": 95.96
+    },
+    "by_market_spread": {
+      "bets": 78,
+      "pnl": -14.6959,
+      "staked": 116.02
+    },
+    "ci95_mean_active_daily_pnl_by_day": [
+      -3.7935634615384615,
+      5.34617826923077
+    ],
+    "ci95_pct_positive_days_by_day": [
+      0.0,
+      46.15384615384615
+    ],
+    "ci95_roi_pct_by_game": [
+      -33.7323715794712,
+      47.260802306865386
+    ],
+    "daily_sharpe_active": 0.01183996288232326,
+    "days": 20,
+    "days_needed_1u_per_day": 497.1961004075319,
+    "days_needed_observed_edge": 44102.929937839144,
+    "hit_rate_pct": 40.27777777777778,
+    "implied_p_positive_day_at_breakeven_hit": 0.43921281107650856,
+    "implied_p_positive_day_flat": 0.25266834849299835,
+    "longest_losing_streak_active_days": 7,
+    "max_drawdown": 25.7587,
+    "mean_active_daily_pnl": 0.10617692307692295,
+    "mean_cost_cents": 47.74686336805555,
+    "mean_daily_pnl": 0.06901500000000009,
+    "median_active_daily_pnl": -1.25,
+    "p_one_sided_mean_daily_le_0": 0.5263684078980255,
+    "pct_positive_active_days": 23.076923076923077,
+    "pnl": 1.3803,
+    "positive_days": 3,
+    "roi_pct": 0.6511463345598651,
+    "sd_active_daily_pnl": 8.96767364325459,
+    "staked": 211.98,
+    "weekly_pnl": {
+      "2026-W43": -16.7097,
+      "2026-W45": -0.3726,
+      "2026-W46": -3.195,
+      "2026-W47": 21.2963,
+      "2026-W48": 0.3614
+    },
+    "worst_day": -12.4397
+  },
+  "feature_FmV_flat": {
+    "active_days": 13,
+    "best_day": 13.5354,
+    "bets": 144,
+    "bets_per_active_day": 11.076923076923077,
+    "by_market_moneyline": {
+      "bets": 66,
+      "pnl": 6.3217,
+      "staked": 66.0
+    },
+    "by_market_spread": {
+      "bets": 78,
+      "pnl": -10.3815,
+      "staked": 78.0
+    },
+    "ci95_mean_active_daily_pnl_by_day": [
+      -2.6970782692307695,
+      2.5923138461538455
+    ],
+    "ci95_pct_positive_days_by_day": [
+      0.0,
+      46.15384615384615
+    ],
+    "ci95_roi_pct_by_game": [
+      -33.99455636002159,
+      37.33881013222118
+    ],
+    "daily_sharpe_active": -0.06121253673918618,
+    "days": 20,
+    "days_needed_1u_per_day": 160.92789747887392,
+    "days_needed_observed_edge": Infinity,
+    "hit_rate_pct": 40.27777777777778,
+    "implied_p_positive_day_at_breakeven_hit": 0.43921281107650856,
+    "implied_p_positive_day_flat": 0.25266834849299835,
+    "longest_losing_streak_active_days": 7,
+    "max_drawdown": 17.859299999999998,
+    "mean_active_daily_pnl": -0.31230000000000013,
+    "mean_cost_cents": 47.74686336805555,
+    "mean_daily_pnl": -0.2029950000000001,
+    "median_active_daily_pnl": -1.0,
+    "p_one_sided_mean_daily_le_0": 0.6133466633341664,
+    "pct_positive_active_days": 23.076923076923077,
+    "pnl": -4.0599,
+    "positive_days": 3,
+    "roi_pct": -2.8193750000000013,
+    "sd_active_daily_pnl": 5.101896059799729,
+    "staked": 144.0,
+    "weekly_pnl": {
+      "2026-W43": -11.8757,
+      "2026-W45": -0.1898,
+      "2026-W46": -1.7648,
+      "2026-W47": 9.7609,
+      "2026-W48": 0.0095
+    },
+    "worst_day": -8.8757
+  },
+  "feature_FtL_edge": {
+    "active_days": 4,
+    "best_day": 1.2616,
+    "bets": 10,
+    "bets_per_active_day": 2.5,
+    "by_market_total": {
+      "bets": 10,
+      "pnl": -3.6593,
+      "staked": 13.62
+    },
+    "ci95_mean_active_daily_pnl_by_day": [
+      -3.0927249999999997,
+      1.01535
+    ],
+    "ci95_pct_positive_days_by_day": [
+      0.0,
+      100.0
+    ],
+    "ci95_roi_pct_by_game": [
+      -82.38443393117156,
+      34.27459640518235
+    ],
+    "daily_sharpe_active": -0.35667178122614646,
+    "days": 20,
+    "days_needed_1u_per_day": 40.673043532599436,
+    "days_needed_observed_edge": Infinity,
+    "hit_rate_pct": 40.0,
+    "implied_p_positive_day_at_breakeven_hit": 0.25047572610024993,
+    "implied_p_positive_day_flat": 0.16000000000000003,
+    "longest_losing_streak_active_days": 2,
+    "max_drawdown": 5.6899999999999995,
+    "mean_active_daily_pnl": -0.9148249999999999,
+    "mean_cost_cents": 50.047549999999994,
+    "mean_daily_pnl": -0.182965,
+    "median_active_daily_pnl": -0.27045,
+    "p_one_sided_mean_daily_le_0": 0.8112971757060735,
+    "pct_positive_active_days": 50.0,
+    "pnl": -3.6593,
+    "positive_days": 2,
+    "roi_pct": -26.867107195301024,
+    "sd_active_daily_pnl": 2.5648931262660177,
+    "staked": 13.62,
+    "weekly_pnl": {
+      "2026-W43": -4.38,
+      "2026-W46": -1.31,
+      "2026-W47": 0.7691,
+      "2026-W48": 1.2616
+    },
+    "worst_day": -4.38
+  },
+  "feature_FtL_flat": {
+    "active_days": 4,
+    "best_day": 0.9705,
+    "bets": 10,
+    "bets_per_active_day": 2.5,
+    "by_market_total": {
+      "bets": 10,
+      "pnl": -2.0784,
+      "staked": 10.0
+    },
+    "ci95_mean_active_daily_pnl_by_day": [
+      -2.012225,
+      0.9608
+    ],
+    "ci95_pct_positive_days_by_day": [
+      0.0,
+      100.0
+    ],
+    "ci95_roi_pct_by_game": [
+      -80.29529471342462,
+      38.72679415447732
+    ],
+    "daily_sharpe_active": -0.2742786459608722,
+    "days": 20,
+    "days_needed_1u_per_day": 22.188217549683923,
+    "days_needed_observed_edge": Infinity,
+    "hit_rate_pct": 40.0,
+    "implied_p_positive_day_at_breakeven_hit": 0.25047572610024993,
+    "implied_p_positive_day_flat": 0.16000000000000003,
+    "longest_losing_streak_active_days": 2,
+    "max_drawdown": 4.0,
+    "mean_active_daily_pnl": -0.5196000000000001,
+    "mean_cost_cents": 50.047549999999994,
+    "mean_daily_pnl": -0.10392000000000001,
+    "median_active_daily_pnl": -0.024450000000000027,
+    "p_one_sided_mean_daily_le_0": 0.8112971757060735,
+    "pct_positive_active_days": 50.0,
+    "pnl": -2.0784,
+    "positive_days": 2,
+    "roi_pct": -20.784000000000002,
+    "sd_active_daily_pnl": 1.8944238191773948,
+    "staked": 10.0,
+    "weekly_pnl": {
+      "2026-W43": -3.0,
+      "2026-W46": -1.0,
+      "2026-W47": 0.9511,
+      "2026-W48": 0.9705
+    },
+    "worst_day": -3.0
+  },
+  "feature_FtV_edge": {
+    "active_days": 11,
+    "best_day": 2.6882,
+    "bets": 74,
+    "bets_per_active_day": 6.7272727272727275,
+    "by_market_total": {
+      "bets": 74,
+      "pnl": -23.2799,
+      "staked": 110.35
+    },
+    "ci95_mean_active_daily_pnl_by_day": [
+      -4.3160847727272715,
+      -0.20120909090909075
+    ],
+    "ci95_pct_positive_days_by_day": [
+      0.0,
+      54.54545454545454
+    ],
+    "ci95_roi_pct_by_game": [
+      -42.34581782647443,
+      0.3443345548971024
+    ],
+    "daily_sharpe_active": -0.5856708299836734,
+    "days": 20,
+    "days_needed_1u_per_day": 80.7298332864652,
+    "days_needed_observed_edge": Infinity,
+    "hit_rate_pct": 40.54054054054054,
+    "implied_p_positive_day_at_breakeven_hit": 0.5491029550160614,
+    "implied_p_positive_day_flat": 0.3003230209496124,
+    "longest_losing_streak_active_days": 3,
+    "max_drawdown": 23.279800000000005,
+    "mean_active_daily_pnl": -2.1163454545454545,
+    "mean_cost_cents": 52.2492527027027,
+    "mean_daily_pnl": -1.16399,
+    "median_active_daily_pnl": -1.37,
+    "p_one_sided_mean_daily_le_0": 0.9865033741564608,
+    "pct_positive_active_days": 27.27272727272727,
+    "pnl": -23.2798,
+    "positive_days": 3,
+    "roi_pct": -21.096329859537835,
+    "sd_active_daily_pnl": 3.613540825662175,
+    "staked": 110.35,
+    "weekly_pnl": {
+      "2026-W43": -4.8395,
+      "2026-W45": -1.38,
+      "2026-W46": -8.1036,
+      "2026-W47": -7.0523,
+      "2026-W48": -1.9045
+    },
+    "worst_day": -8.7026
+  },
+  "feature_FtV_flat": {
+    "active_days": 11,
+    "best_day": 1.9409,
+    "bets": 74,
+    "bets_per_active_day": 6.7272727272727275,
+    "by_market_total": {
+      "bets": 74,
+      "pnl": -16.3481,
+      "staked": 74.0
+    },
+    "ci95_mean_active_daily_pnl_by_day": [
+      -2.996889772727273,
+      -0.13267727272727242
+    ],
+    "ci95_pct_positive_days_by_day": [
+      0.0,
+      45.45454545454545
+    ],
+    "ci95_roi_pct_by_game": [
+      -42.938916130979216,
+      -1.1993402178315298
+    ],
+    "daily_sharpe_active": -0.5912214119291622,
+    "days": 20,
+    "days_needed_1u_per_day": 39.06762555096566,
+    "days_needed_observed_edge": Infinity,
+    "hit_rate_pct": 40.54054054054054,
+    "implied_p_positive_day_at_breakeven_hit": 0.5491029550160614,
+    "implied_p_positive_day_flat": 0.3003230209496124,
+    "longest_losing_streak_active_days": 4,
+    "max_drawdown": 16.348100000000002,
+    "mean_active_daily_pnl": -1.4861909090909093,
+    "mean_cost_cents": 52.2492527027027,
+    "mean_daily_pnl": -0.8174050000000002,
+    "median_active_daily_pnl": -1.0,
+    "p_one_sided_mean_daily_le_0": 0.9870032491877031,
+    "pct_positive_active_days": 18.181818181818183,
+    "pnl": -16.3481,
+    "positive_days": 2,
+    "roi_pct": -22.09202702702703,
+    "sd_active_daily_pnl": 2.513763674832837,
+    "staked": 74.0,
+    "weekly_pnl": {
+      "2026-W43": -3.6917,
+      "2026-W45": -1.0,
+      "2026-W46": -5.4028,
+      "2026-W47": -5.186,
+      "2026-W48": -1.0676
+    },
+    "worst_day": -6.0593
+  },
+  "feature_accuracy": {
+    "FmL": {
+      "W2": {
+        "ci95": [
+          -0.054223795331273465,
+          0.04867492307703004
+        ],
+        "estimate": -0.0014957641740359344,
+        "n": 747,
+        "n_dates": 48,
+        "p_one_sided": 0.5446138465383654
+      },
+      "W2_brier_at_line": {
+        "ci95": [
+          -0.0015550071057917403,
+          0.0012698506835322756
+        ],
+        "estimate": -9.691936942633006e-05,
+        "n": 737,
+        "n_dates": 47,
+        "p_one_sided": 0.5801049737565609
+      },
+      "W3": {
+        "ci95": [
+          -0.012014920781577842,
+          0.052028326673063
+        ],
+        "estimate": 0.049015978970793656,
+        "n": 62,
+        "n_dates": 4,
+        "p_one_sided": 0.19245188702824295
+      },
+      "W3_brier_at_line": {
+        "ci95": [
+          -0.0003068413054730379,
+          0.0016473626966877568
+        ],
+        "estimate": 0.0015482082756809337,
+        "n": 60,
+        "n_dates": 4,
+        "p_one_sided": 0.19245188702824295
+      },
+      "all": {
+        "ci95": [
+          -0.04768402870935945,
+          0.04954965152560174
+        ],
+        "estimate": 0.002375345931006629,
+        "n": 809,
+        "n_dates": 52,
+        "p_one_sided": 0.48062984253936514
+      },
+      "all_brier_at_line": {
+        "ci95": [
+          -0.001320890476785646,
+          0.0012573772005143545
+        ],
+        "estimate": 2.6929637733564287e-05,
+        "n": 797,
+        "n_dates": 51,
+        "p_one_sided": 0.506623344163959
+      },
+      "holm_p": 1.0,
+      "label": "margin L:E (line + early-season prior carry-over)",
+      "n": 809,
+      "verdict": "NO-DIFFERENCE / NOT-CONFIRMED"
+    },
+    "FmV": {
+      "W2": {
+        "ci95": [
+          -0.0931061259288962,
+          0.13126972776484236
+        ],
+        "estimate": 0.023425919105250586,
+        "n": 747,
+        "n_dates": 48,
+        "p_one_sided": 0.3419145213696576
+      },
+      "W2_brier_at_line": {
+        "ci95": [
+          -0.0033728700467718204,
+          0.0030403688777236606
+        ],
+        "estimate": -8.567260761113642e-05,
+        "n": 737,
+        "n_dates": 47,
+        "p_one_sided": 0.5291177205698575
+      },
+      "W3": {
+        "ci95": [
+          -0.01607326634801622,
+          0.022502572887223238
+        ],
+        "estimate": 0.013814768791386232,
+        "n": 62,
+        "n_dates": 4,
+        "p_one_sided": 0.12596850787303174
+      },
+      "W3_brier_at_line": {
+        "ci95": [
+          -0.00039850135937324893,
+          0.0005879678251542175
+        ],
+        "estimate": 0.00045976003378735695,
+        "n": 60,
+        "n_dates": 4,
+        "p_one_sided": 0.12596850787303174
+      },
+      "all": {
+        "ci95": [
+          -0.08398712188689048,
+          0.12419568245288083
+        ],
+        "estimate": 0.02268934145449708,
+        "n": 809,
+        "n_dates": 52,
+        "p_one_sided": 0.33366658335416144
+      },
+      "all_brier_at_line": {
+        "ci95": [
+          -0.003035362961652464,
+          0.002756322268319073
+        ],
+        "estimate": -4.4611179149518296e-05,
+        "n": 797,
+        "n_dates": 51,
+        "p_one_sided": 0.5341164708822794
+      },
+      "holm_p": 1.0,
+      "label": "margin V:E (v7.1 + early-season prior carry-over)",
+      "n": 809,
+      "verdict": "NO-DIFFERENCE / NOT-CONFIRMED"
+    },
+    "FtL": {
+      "W2": {
+        "ci95": [
+          -0.06057368387347626,
+          -0.013223379874816345
+        ],
+        "estimate": -0.03489080624852506,
+        "n": 747,
+        "n_dates": 48,
+        "p_one_sided": 1.0
+      },
+      "W2_brier_at_line": {
+        "ci95": [
+          -0.0014241098392957087,
+          -0.0003282020892276503
+        ],
+        "estimate": -0.0008232514211175587,
+        "n": 747,
+        "n_dates": 48,
+        "p_one_sided": 1.0
+      },
+      "W3": {
+        "ci95": [
+          -0.019563465908993886,
+          0.38292016951666596
+        ],
+        "estimate": -0.006580122830746794,
+        "n": 62,
+        "n_dates": 4,
+        "p_one_sided": 0.6693326668332916
+      },
+      "W3_brier_at_line": {
+        "ci95": [
+          -0.0004990735639032703,
+          0.009012544077400514
+        ],
+        "estimate": -0.00019224718837734174,
+        "n": 62,
+        "n_dates": 4,
+        "p_one_sided": 0.6693326668332916
+      },
+      "all": {
+        "ci95": [
+          -0.05687709558041646,
+          -0.012741317016498768
+        ],
+        "estimate": -0.0327211370619957,
+        "n": 809,
+        "n_dates": 52,
+        "p_one_sided": 0.9995001249687578
+      },
+      "all_brier_at_line": {
+        "ci95": [
+          -0.0013375086578937597,
+          -0.00029986037619912436
+        ],
+        "estimate": -0.0007748926294860463,
+        "n": 809,
+        "n_dates": 52,
+        "p_one_sided": 0.9997500624843789
+      },
+      "holm_p": 1.0,
+      "label": "total L:N6 (line total + EPA)",
+      "n": 809,
+      "verdict": "NO-DIFFERENCE / NOT-CONFIRMED"
+    },
+    "FtV": {
+      "W2": {
+        "ci95": [
+          0.04917803080991169,
+          0.199435772581626
+        ],
+        "estimate": 0.12053739475736311,
+        "n": 747,
+        "n_dates": 48,
+        "p_one_sided": 0.000999750062484379
+      },
+      "W2_brier_at_line": {
+        "ci95": [
+          0.0015443884501680483,
+          0.003954945238851966
+        ],
+        "estimate": 0.002775029755597487,
+        "n": 747,
+        "n_dates": 48,
+        "p_one_sided": 0.00024993751562109475
+      },
+      "W3": {
+        "ci95": [
+          -0.5315306489941953,
+          0.12362751155317711
+        ],
+        "estimate": 0.09619183932213311,
+        "n": 62,
+        "n_dates": 4,
+        "p_one_sided": 0.2986753311672082
+      },
+      "W3_brier_at_line": {
+        "ci95": [
+          -0.014418527666080377,
+          0.0018313076263167312
+        ],
+        "estimate": 0.001218764655253335,
+        "n": 62,
+        "n_dates": 4,
+        "p_one_sided": 0.3181704573856536
+      },
+      "all": {
+        "ci95": [
+          0.0490874901135064,
+          0.18938514590676514
+        ],
+        "estimate": 0.11867160435317985,
+        "n": 809,
+        "n_dates": 52,
+        "p_one_sided": 0.0007498125468632841
+      },
+      "all_brier_at_line": {
+        "ci95": [
+          0.0015474295570295908,
+          0.003782955132826514
+        ],
+        "estimate": 0.002655760984001272,
+        "n": 809,
+        "n_dates": 52,
+        "p_one_sided": 0.00024993751562109475
+      },
+      "holm_p": 0.0029992501874531365,
+      "label": "total V:N9 (v7.1 total + SP+/poll priors)",
+      "n": 809,
+      "verdict": "IMPROVES-ACCURACY (PROVISIONAL)"
+    }
+  },
+  "id": "ncaaf-daily-test-result-261127",
+  "model_C_any_edge_edge_all": {
+    "active_days": 13,
+    "best_day": 11.4647,
+    "bets": 167,
+    "bets_per_active_day": 12.846153846153847,
+    "ci95_mean_active_daily_pnl_by_day": [
+      -3.1589617307692306,
+      1.9482071153846159
+    ],
+    "ci95_pct_positive_days_by_day": [
+      15.384615384615385,
+      69.23076923076923
+    ],
+    "ci95_roi_pct_by_game": [
+      -33.36228537288128,
+      35.99838196055493
+    ],
+    "daily_sharpe_active": -0.15201954057040648,
+    "days": 20,
+    "days_needed_1u_per_day": 148.79460133145187,
+    "days_needed_observed_edge": Infinity,
+    "hit_rate_pct": 38.92215568862276,
+    "implied_p_positive_day_at_breakeven_hit": 0.4443777108783664,
+    "implied_p_positive_day_flat": 0.20478168098712346,
+    "longest_losing_streak_active_days": 4,
+    "max_drawdown": 23.201199999999996,
+    "mean_active_daily_pnl": -0.7457769230769231,
+    "mean_cost_cents": 48.09782844311377,
+    "mean_daily_pnl": -0.484755,
+    "median_active_daily_pnl": -1.25,
+    "p_one_sided_mean_daily_le_0": 0.7238190452386903,
+    "pct_positive_active_days": 38.46153846153847,
+    "pnl": -9.6951,
+    "positive_days": 5,
+    "roi_pct": -4.032400282826602,
+    "sd_active_daily_pnl": 4.905796454052058,
+    "staked": 240.43,
+    "weekly_pnl": {
+      "2026-W43": -13.751,
+      "2026-W45": -1.51,
+      "2026-W46": -7.9402,
+      "2026-W47": 12.0734,
+      "2026-W48": 1.4328
+    },
+    "worst_day": -10.731
+  },
+  "model_C_any_edge_edge_dev": {
+    "active_days": 7,
+    "best_day": 1.1956,
+    "bets": 86,
+    "bets_per_active_day": 12.285714285714286,
+    "ci95_mean_active_daily_pnl_by_day": [
+      -5.874114285714286,
+      -0.7966285714285715
+    ],
+    "ci95_pct_positive_days_by_day": [
+      0.0,
+      42.857142857142854
+    ],
+    "ci95_roi_pct_by_game": [
+      -36.97836663403237,
+      2.771607431953283
+    ],
+    "daily_sharpe_active": -0.8078148686177111,
+    "days": 12,
+    "days_needed_1u_per_day": 89.22066098025604,
+    "days_needed_observed_edge": Infinity,
+    "hit_rate_pct": 44.18604651162791,
+    "implied_p_positive_day_at_breakeven_hit": 0.5050132378297386,
+    "implied_p_positive_day_flat": 0.24215768060104093,
+    "longest_losing_streak_active_days": 3,
+    "max_drawdown": 21.481199999999998,
+    "mean_active_daily_pnl": -3.068742857142857,
+    "mean_cost_cents": 54.22630029069767,
+    "mean_daily_pnl": -1.7900999999999998,
+    "median_active_daily_pnl": -1.9618,
+    "p_one_sided_mean_daily_le_0": 0.9987503124218945,
+    "pct_positive_active_days": 14.285714285714285,
+    "pnl": -21.4812,
+    "positive_days": 1,
+    "roi_pct": -17.424724205061647,
+    "sd_active_daily_pnl": 3.798819477529453,
+    "staked": 123.28,
+    "weekly_pnl": {
+      "2026-W43": -13.751,
+      "2026-W45": -1.51,
+      "2026-W46": -6.2202
+    },
+    "worst_day": -10.731
+  },
+  "model_C_any_edge_edge_test": {
+    "active_days": 6,
+    "best_day": 11.4647,
+    "bets": 81,
+    "bets_per_active_day": 13.5,
+    "ci95_mean_active_daily_pnl_by_day": [
+      -0.8102333333333332,
+      5.993966666666666
+    ],
+    "ci95_pct_positive_days_by_day": [
+      33.33333333333333,
+      100.0
+    ],
+    "ci95_roi_pct_by_game": [
+      -45.16498558923591,
+      82.7859056573507
+    ],
+    "daily_sharpe_active": 0.40034792964676036,
+    "days": 8,
+    "days_needed_1u_per_day": 148.84378066857292,
+    "days_needed_observed_edge": 38.57384670992837,
+    "hit_rate_pct": 33.33333333333333,
+    "implied_p_positive_day_at_breakeven_hit": 0.5630169428342215,
+    "implied_p_positive_day_flat": 0.310192476681325,
+    "longest_losing_streak_active_days": 1,
+    "max_drawdown": 1.72,
+    "mean_active_daily_pnl": 1.9643500000000003,
+    "mean_cost_cents": 41.59105586419754,
+    "mean_daily_pnl": 1.4732625000000001,
+    "median_active_daily_pnl": 0.3043,
+    "p_one_sided_mean_daily_le_0": 0.14821294676330918,
+    "pct_positive_active_days": 66.66666666666666,
+    "pnl": 11.7861,
+    "positive_days": 4,
+    "roi_pct": 10.060691421254802,
+    "sd_active_daily_pnl": 4.906607114799391,
+    "staked": 117.15,
+    "weekly_pnl": {
+      "2026-W46": -1.72,
+      "2026-W47": 12.0734,
+      "2026-W48": 1.4328
+    },
+    "worst_day": -1.72
+  },
+  "model_C_any_edge_flat_all": {
+    "active_days": 13,
+    "best_day": 2.0095,
+    "bets": 174,
+    "bets_per_active_day": 13.384615384615385,
+    "ci95_mean_active_daily_pnl_by_day": [
+      -2.490530192307692,
+      0.07147173076923176
+    ],
+    "ci95_pct_positive_days_by_day": [
+      7.6923076923076925,
+      53.84615384615385
+    ],
+    "ci95_roi_pct_by_game": [
+      -32.94045927343246,
+      23.672988725567816
+    ],
+    "daily_sharpe_active": -0.42469630080251475,
+    "days": 20,
+    "days_needed_1u_per_day": 38.424434130117,
+    "days_needed_observed_edge": Infinity,
+    "hit_rate_pct": 39.08045977011494,
+    "implied_p_positive_day_at_breakeven_hit": 0.44747843152655664,
+    "implied_p_positive_day_flat": 0.20822918256867373,
+    "longest_losing_streak_active_days": 4,
+    "max_drawdown": 15.7259,
+    "mean_active_daily_pnl": -1.0587615384615388,
+    "mean_cost_cents": 48.20443247126437,
+    "mean_daily_pnl": -0.6881950000000001,
+    "median_active_daily_pnl": -0.78,
+    "p_one_sided_mean_daily_le_0": 0.9607598100474881,
+    "pct_positive_active_days": 30.76923076923077,
+    "pnl": -13.7639,
+    "positive_days": 4,
+    "roi_pct": -7.910287356321841,
+    "sd_active_daily_pnl": 2.492985073006008,
+    "staked": 174.0,
+    "weekly_pnl": {
+      "2026-W43": -10.1418,
+      "2026-W45": -1.0,
+      "2026-W46": -4.5841,
+      "2026-W47": 0.9525,
+      "2026-W48": 1.0095
+    },
+    "worst_day": -8.1418
+  },
+  "model_C_any_edge_flat_dev": {
+    "active_days": 7,
+    "best_day": 0.9409,
+    "bets": 86,
+    "bets_per_active_day": 12.285714285714286,
+    "ci95_mean_active_daily_pnl_by_day": [
+      -4.2786285714285714,
+      -0.4173853571428568
+    ],
+    "ci95_pct_positive_days_by_day": [
+      0.0,
+      42.857142857142854
+    ],
+    "ci95_roi_pct_by_game": [
+      -36.98086479658664,
+      2.7825373395021744
+    ],
+    "daily_sharpe_active": -0.7190386128373075,
+    "days": 12,
+    "days_needed_1u_per_day": 52.92139849323357,
+    "days_needed_observed_edge": Infinity,
+    "hit_rate_pct": 44.18604651162791,
+    "implied_p_positive_day_at_breakeven_hit": 0.5050132378297386,
+    "implied_p_positive_day_flat": 0.24215768060104093,
+    "longest_losing_streak_active_days": 3,
+    "max_drawdown": 14.7259,
+    "mean_active_daily_pnl": -2.1037,
+    "mean_cost_cents": 54.22630029069767,
+    "mean_daily_pnl": -1.2271583333333334,
+    "median_active_daily_pnl": -1.0,
+    "p_one_sided_mean_daily_le_0": 0.9972506873281679,
+    "pct_positive_active_days": 14.285714285714285,
+    "pnl": -14.7259,
+    "positive_days": 1,
+    "roi_pct": -17.12313953488372,
+    "sd_active_daily_pnl": 2.9257121417984147,
+    "staked": 86.0,
+    "weekly_pnl": {
+      "2026-W43": -10.1418,
+      "2026-W45": -1.0,
+      "2026-W46": -3.5841
+    },
+    "worst_day": -8.1418
+  },
+  "model_C_any_edge_flat_test": {
+    "active_days": 6,
+    "best_day": 2.0095,
+    "bets": 88,
+    "bets_per_active_day": 14.666666666666666,
+    "ci95_mean_active_daily_pnl_by_day": [
+      -0.6502,
+      1.0197333333333332
+    ],
+    "ci95_pct_positive_days_by_day": [
+      16.666666666666664,
+      83.33333333333334
+    ],
+    "ci95_roi_pct_by_game": [
+      -42.71466011886241,
+      58.976065541540436
+    ],
+    "daily_sharpe_active": 0.1389168252540977,
+    "days": 8,
+    "days_needed_1u_per_day": 8.235805248663297,
+    "days_needed_observed_edge": 320.3748567734824,
+    "hit_rate_pct": 34.090909090909086,
+    "implied_p_positive_day_at_breakeven_hit": 0.46308207555505865,
+    "implied_p_positive_day_flat": 0.22171230913736828,
+    "longest_losing_streak_active_days": 1,
+    "max_drawdown": 1.0,
+    "mean_active_daily_pnl": 0.16033333333333336,
+    "mean_cost_cents": 42.31942528409091,
+    "mean_daily_pnl": 0.12025,
+    "median_active_daily_pnl": 0.049400000000000006,
+    "p_one_sided_mean_daily_le_0": 0.34941264683829043,
+    "pct_positive_active_days": 50.0,
+    "pnl": 0.962,
+    "positive_days": 3,
+    "roi_pct": 1.0931818181818183,
+    "sd_active_daily_pnl": 1.1541678485673852,
+    "staked": 88.0,
+    "weekly_pnl": {
+      "2026-W46": -1.0,
+      "2026-W47": 0.9525,
+      "2026-W48": 1.0095
+    },
+    "worst_day": -1.0
+  },
+  "model_R_any_edge_edge_all": {
+    "active_days": 14,
+    "best_day": 2.6669,
+    "bets": 191,
+    "bets_per_active_day": 13.642857142857142,
+    "ci95_mean_active_daily_pnl_by_day": [
+      -7.2869003571428586,
+      -1.4416253571428577
+    ],
+    "ci95_pct_positive_days_by_day": [
+      0.0,
+      35.714285714285715
+    ],
+    "ci95_roi_pct_by_game": [
+      -37.36596012460053,
+      -1.904454309863267
+    ],
+    "daily_sharpe_active": -0.6938348572525794,
+    "days": 20,
+    "days_needed_1u_per_day": 205.78765871919444,
+    "days_needed_observed_edge": Infinity,
+    "hit_rate_pct": 38.7434554973822,
+    "implied_p_positive_day_at_breakeven_hit": 0.5798563415666169,
+    "implied_p_positive_day_flat": 0.2737000079269517,
+    "longest_losing_streak_active_days": 10,
+    "max_drawdown": 56.0415,
+    "mean_active_daily_pnl": -4.0029642857142855,
+    "mean_cost_cents": 49.15821452879581,
+    "mean_daily_pnl": -2.802075,
+    "median_active_daily_pnl": -2.6971499999999997,
+    "p_one_sided_mean_daily_le_0": 0.9997500624843789,
+    "pct_positive_active_days": 14.285714285714285,
+    "pnl": -56.0415,
+    "positive_days": 2,
+    "roi_pct": -19.735007219072433,
+    "sd_active_daily_pnl": 5.769332923925254,
+    "staked": 283.97,
+    "weekly_pnl": {
+      "2026-W43": -22.6245,
+      "2026-W45": -1.7726,
+      "2026-W46": -13.3607,
+      "2026-W47": -18.2005,
+      "2026-W48": -0.0831
+    },
+    "worst_day": -18.3545
+  },
+  "model_R_any_edge_edge_dev": {
+    "active_days": 8,
+    "best_day": -0.7706,
+    "bets": 106,
+    "bets_per_active_day": 13.25,
+    "ci95_mean_active_daily_pnl_by_day": [
+      -8.6856665625,
+      -1.903
+    ],
+    "ci95_pct_positive_days_by_day": [
+      0.0,
+      0.0
+    ],
+    "ci95_roi_pct_by_game": [
+      -43.91387811621188,
+      -2.659722743876568
+    ],
+    "daily_sharpe_active": -0.7826814909283376,
+    "days": 12,
+    "days_needed_1u_per_day": 203.21516294161785,
+    "days_needed_observed_edge": Infinity,
+    "hit_rate_pct": 41.509433962264154,
+    "implied_p_positive_day_at_breakeven_hit": 0.4044192013761755,
+    "implied_p_positive_day_flat": 0.11885832616256309,
+    "longest_losing_streak_active_days": 8,
+    "max_drawdown": 35.8979,
+    "mean_active_daily_pnl": -4.4872375,
+    "mean_cost_cents": 54.22077334905661,
+    "mean_daily_pnl": -2.9914916666666667,
+    "median_active_daily_pnl": -2.83215,
+    "p_one_sided_mean_daily_le_0": 1.0,
+    "pct_positive_active_days": 0.0,
+    "pnl": -35.8979,
+    "positive_days": 0,
+    "roi_pct": -22.82274779070507,
+    "sd_active_daily_pnl": 5.733159084518139,
+    "staked": 157.29,
+    "weekly_pnl": {
+      "2026-W43": -22.6245,
+      "2026-W45": -1.7726,
+      "2026-W46": -11.5007
+    },
+    "worst_day": -18.3545
+  },
+  "model_R_any_edge_edge_test": {
+    "active_days": 6,
+    "best_day": 2.6669,
+    "bets": 85,
+    "bets_per_active_day": 14.166666666666666,
+    "ci95_mean_active_daily_pnl_by_day": [
+      -8.316400416666667,
+      0.5155333333333333
+    ],
+    "ci95_pct_positive_days_by_day": [
+      0.0,
+      66.66666666666666
+    ],
+    "ci95_roi_pct_by_game": [
+      -45.948293166481506,
+      15.986544324808618
+    ],
+    "daily_sharpe_active": -0.5331734189175277,
+    "days": 8,
+    "days_needed_1u_per_day": 245.13358780858653,
+    "days_needed_observed_edge": Infinity,
+    "hit_rate_pct": 35.294117647058826,
+    "implied_p_positive_day_at_breakeven_hit": 0.6006565092066746,
+    "implied_p_positive_day_flat": 0.36838783076634085,
+    "longest_losing_streak_active_days": 2,
+    "max_drawdown": 20.1436,
+    "mean_active_daily_pnl": -3.3572666666666664,
+    "mean_cost_cents": 42.84490588235293,
+    "mean_daily_pnl": -2.51795,
+    "median_active_daily_pnl": -2.305,
+    "p_one_sided_mean_daily_le_0": 0.9472631842039491,
+    "pct_positive_active_days": 33.33333333333333,
+    "pnl": -20.1436,
+    "positive_days": 2,
+    "roi_pct": -15.901168298073888,
+    "sd_active_daily_pnl": 6.296763018461681,
+    "staked": 126.68,
+    "weekly_pnl": {
+      "2026-W46": -1.86,
+      "2026-W47": -18.2005,
+      "2026-W48": -0.0831
+    },
+    "worst_day": -15.153
+  },
+  "model_R_any_edge_flat_all": {
+    "active_days": 14,
+    "best_day": 7.4761,
+    "bets": 218,
+    "bets_per_active_day": 15.571428571428571,
+    "ci95_mean_active_daily_pnl_by_day": [
+      -3.6317792857142854,
+      0.6026805357142859
+    ],
+    "ci95_pct_positive_days_by_day": [
+      0.0,
+      35.714285714285715
+    ],
+    "ci95_roi_pct_by_game": [
+      -32.45209142571144,
+      19.339711759713005
+    ],
+    "daily_sharpe_active": -0.35163536047273447,
+    "days": 20,
+    "days_needed_1u_per_day": 107.3961108748996,
+    "days_needed_observed_edge": Infinity,
+    "hit_rate_pct": 40.36697247706422,
+    "implied_p_positive_day_at_breakeven_hit": 0.5751164605123305,
+    "implied_p_positive_day_flat": 0.29441256488061884,
+    "longest_losing_streak_active_days": 11,
+    "max_drawdown": 27.935799999999997,
+    "mean_active_daily_pnl": -1.4655571428571428,
+    "mean_cost_cents": 49.270606995412855,
+    "mean_daily_pnl": -1.0258900000000002,
+    "median_active_daily_pnl": -1.25225,
+    "p_one_sided_mean_daily_le_0": 0.9187703074231443,
+    "pct_positive_active_days": 14.285714285714285,
+    "pnl": -20.5178,
+    "positive_days": 2,
+    "roi_pct": -9.411834862385325,
+    "sd_active_daily_pnl": 4.167832099953955,
+    "staked": 218.0,
+    "weekly_pnl": {
+      "2026-W43": -15.7068,
+      "2026-W45": -1.1898,
+      "2026-W46": -8.1381,
+      "2026-W47": 4.5749,
+      "2026-W48": -0.0581
+    },
+    "worst_day": -12.7068
+  },
+  "model_R_any_edge_flat_dev": {
+    "active_days": 8,
+    "best_day": -0.7938,
+    "bets": 106,
+    "bets_per_active_day": 13.25,
+    "ci95_mean_active_daily_pnl_by_day": [
+      -5.924900000000001,
+      -1.2594625000000002
+    ],
+    "ci95_pct_positive_days_by_day": [
+      0.0,
+      0.0
+    ],
+    "ci95_roi_pct_by_game": [
+      -43.278377961314774,
+      -2.720456726000937
+    ],
+    "daily_sharpe_active": -0.7539542223476893,
+    "days": 12,
+    "days_needed_1u_per_day": 98.16846317180634,
+    "days_needed_observed_edge": Infinity,
+    "hit_rate_pct": 41.509433962264154,
+    "implied_p_positive_day_at_breakeven_hit": 0.4044192013761755,
+    "implied_p_positive_day_flat": 0.11885832616256309,
+    "longest_losing_streak_active_days": 8,
+    "max_drawdown": 24.034599999999998,
+    "mean_active_daily_pnl": -3.0043249999999997,
+    "mean_cost_cents": 54.22077334905661,
+    "mean_daily_pnl": -2.002883333333333,
+    "median_active_daily_pnl": -1.65735,
+    "p_one_sided_mean_daily_le_0": 1.0,
+    "pct_positive_active_days": 0.0,
+    "pnl": -24.0346,
+    "positive_days": 0,
+    "roi_pct": -22.67415094339622,
+    "sd_active_daily_pnl": 3.984757841988107,
+    "staked": 106.0,
+    "weekly_pnl": {
+      "2026-W43": -15.7068,
+      "2026-W45": -1.1898,
+      "2026-W46": -7.1381
+    },
+    "worst_day": -12.7068
+  },
+  "model_R_any_edge_flat_test": {
+    "active_days": 6,
+    "best_day": 7.4761,
+    "bets": 112,
+    "bets_per_active_day": 18.666666666666668,
+    "ci95_mean_active_daily_pnl_by_day": [
+      -1.768,
+      3.5781666666666663
+    ],
+    "ci95_pct_positive_days_by_day": [
+      0.0,
+      66.66666666666666
+    ],
+    "ci95_roi_pct_by_game": [
+      -35.436427241996434,
+      52.70203102316463
+    ],
+    "daily_sharpe_active": 0.1561234728812413,
+    "days": 8,
+    "days_needed_1u_per_day": 87.14140505976016,
+    "days_needed_observed_edge": 253.64816071788263,
+    "hit_rate_pct": 39.285714285714285,
+    "implied_p_positive_day_at_breakeven_hit": 0.49133648243596695,
+    "implied_p_positive_day_flat": 0.3092793381209784,
+    "longest_losing_streak_active_days": 3,
+    "max_drawdown": 3.9012,
+    "mean_active_daily_pnl": 0.5861333333333333,
+    "mean_cost_cents": 44.58562812499999,
+    "mean_daily_pnl": 0.43960000000000005,
+    "median_active_daily_pnl": -0.5486,
+    "p_one_sided_mean_daily_le_0": 0.36815796050987254,
+    "pct_positive_active_days": 33.33333333333333,
+    "pnl": 3.5168,
+    "positive_days": 2,
+    "roi_pct": 3.1400000000000006,
+    "sd_active_daily_pnl": 3.754293460914672,
+    "staked": 112.0,
+    "weekly_pnl": {
+      "2026-W46": -1.0,
+      "2026-W47": 4.5749,
+      "2026-W48": -0.0581
+    },
+    "worst_day": -2.804
+  },
+  "model_S_any_edge_edge_all": {
+    "active_days": 10,
+    "best_day": 9.6943,
+    "bets": 165,
+    "bets_per_active_day": 16.5,
+    "ci95_mean_active_daily_pnl_by_day": [
+      -4.72481875,
+      1.85397475
+    ],
+    "ci95_pct_positive_days_by_day": [
+      0.0,
+      60.0
+    ],
+    "ci95_roi_pct_by_game": [
+      -25.817597524623253,
+      12.214527168684818
+    ],
+    "daily_sharpe_active": -0.30731136519194757,
+    "days": 20,
+    "days_needed_1u_per_day": 186.8757624931611,
+    "days_needed_observed_edge": Infinity,
+    "hit_rate_pct": 47.27272727272727,
+    "implied_p_positive_day_at_breakeven_hit": 0.40600235633935844,
+    "implied_p_positive_day_flat": 0.31902095366352046,
+    "longest_losing_streak_active_days": 4,
+    "max_drawdown": 21.667099999999998,
+    "mean_active_daily_pnl": -1.6895499999999999,
+    "mean_cost_cents": 50.133260151515145,
+    "mean_daily_pnl": -0.844775,
+    "median_active_daily_pnl": -2.88265,
+    "p_one_sided_mean_daily_le_0": 0.846788302924269,
+    "pct_positive_active_days": 30.0,
+    "pnl": -16.8955,
+    "positive_days": 3,
+    "roi_pct": -6.739867560236158,
+    "sd_active_daily_pnl": 5.497844178150398,
+    "staked": 250.68,
+    "weekly_pnl": {
+      "2026-W46": -8.8437,
+      "2026-W47": -3.0013,
+      "2026-W48": -5.0504
+    },
+    "worst_day": -9.3544
+  },
+  "model_S_any_edge_edge_dev": {
+    "active_days": 2,
+    "best_day": 5.1107,
+    "bets": 68,
+    "bets_per_active_day": 34.0,
+    "ci95_mean_active_daily_pnl_by_day": [
+      -9.3544,
+      5.1107
+    ],
+    "ci95_pct_positive_days_by_day": [
+      0.0,
+      100.0
+    ],
+    "ci95_roi_pct_by_game": [
+      -30.91227464875565,
+      22.708904857965177
+    ],
+    "daily_sharpe_active": -0.20744751486829346,
+    "days": 12,
+    "days_needed_1u_per_day": 646.8163796481921,
+    "days_needed_observed_edge": Infinity,
+    "hit_rate_pct": 50.0,
+    "implied_p_positive_day_at_breakeven_hit": 0.4594816997675475,
+    "implied_p_positive_day_flat": 0.30379568063654006,
+    "longest_losing_streak_active_days": 1,
+    "max_drawdown": 9.3544,
+    "mean_active_daily_pnl": -2.1218500000000002,
+    "mean_cost_cents": 53.50476911764706,
+    "mean_daily_pnl": -0.3536416666666667,
+    "median_active_daily_pnl": -2.1218500000000002,
+    "p_one_sided_mean_daily_le_0": 0.7503124218945264,
+    "pct_positive_active_days": 50.0,
+    "pnl": -4.2437,
+    "positive_days": 1,
+    "roi_pct": -4.031252968557044,
+    "sd_active_daily_pnl": 10.22837030054153,
+    "staked": 105.27,
+    "weekly_pnl": {
+      "2026-W46": -4.2437
+    },
+    "worst_day": -9.3544
+  },
+  "model_S_any_edge_edge_test": {
+    "active_days": 8,
+    "best_day": 9.6943,
+    "bets": 97,
+    "bets_per_active_day": 12.125,
+    "ci95_mean_active_daily_pnl_by_day": [
+      -4.0861434375,
+      2.0318193750000018
+    ],
+    "ci95_pct_positive_days_by_day": [
+      0.0,
+      62.5
+    ],
+    "ci95_roi_pct_by_game": [
+      -34.837168091359636,
+      18.730423495584677
+    ],
+    "daily_sharpe_active": -0.3238309371534107,
+    "days": 8,
+    "days_needed_1u_per_day": 147.4538487629353,
+    "days_needed_observed_edge": Infinity,
+    "hit_rate_pct": 45.36082474226804,
+    "implied_p_positive_day_at_breakeven_hit": 0.5512787112480051,
+    "implied_p_positive_day_flat": 0.48329031805099876,
+    "longest_losing_streak_active_days": 4,
+    "max_drawdown": 17.4234,
+    "mean_active_daily_pnl": -1.581475,
+    "mean_cost_cents": 47.7697280927835,
+    "mean_daily_pnl": -1.581475,
+    "median_active_daily_pnl": -2.88265,
+    "p_one_sided_mean_daily_le_0": 0.825793551612097,
+    "pct_positive_active_days": 25.0,
+    "pnl": -12.6518,
+    "positive_days": 2,
+    "roi_pct": -8.700777112990854,
+    "sd_active_daily_pnl": 4.883643959103255,
+    "staked": 145.41,
+    "weekly_pnl": {
+      "2026-W46": -4.6,
+      "2026-W47": -3.0013,
+      "2026-W48": -5.0504
+    },
+    "worst_day": -5.3381
+  },
+  "model_S_any_edge_flat_all": {
+    "active_days": 10,
+    "best_day": 28.6153,
+    "bets": 234,
+    "bets_per_active_day": 23.4,
+    "ci95_mean_active_daily_pnl_by_day": [
+      -2.9141424999999996,
+      7.76377025
+    ],
+    "ci95_pct_positive_days_by_day": [
+      0.0,
+      50.0
+    ],
+    "ci95_roi_pct_by_game": [
+      -16.67690956203262,
+      31.223124019609944
+    ],
+    "daily_sharpe_active": 0.11054259200993934,
+    "days": 20,
+    "days_needed_1u_per_day": 604.0694542715704,
+    "days_needed_observed_edge": 505.95144048469035,
+    "hit_rate_pct": 49.14529914529914,
+    "implied_p_positive_day_at_breakeven_hit": 0.5011527183742336,
+    "implied_p_positive_day_flat": 0.46697277592713005,
+    "longest_losing_streak_active_days": 5,
+    "max_drawdown": 14.1474,
+    "mean_active_daily_pnl": 1.0926700000000005,
+    "mean_cost_cents": 50.02979893162392,
+    "mean_daily_pnl": 0.5463350000000001,
+    "median_active_daily_pnl": -1.7706,
+    "p_one_sided_mean_daily_le_0": 0.369407648087978,
+    "pct_positive_active_days": 20.0,
+    "pnl": 10.9267,
+    "positive_days": 2,
+    "roi_pct": 4.669529914529916,
+    "sd_active_daily_pnl": 9.88460628733723,
+    "staked": 234.0,
+    "weekly_pnl": {
+      "2026-W46": -7.0015,
+      "2026-W47": 21.4693,
+      "2026-W48": -3.5412
+    },
+    "worst_day": -5.9332
+  },
+  "model_S_any_edge_flat_dev": {
+    "active_days": 2,
+    "best_day": 1.9317,
+    "bets": 68,
+    "bets_per_active_day": 34.0,
+    "ci95_mean_active_daily_pnl_by_day": [
+      -5.9332,
+      1.9317
+    ],
+    "ci95_pct_positive_days_by_day": [
+      0.0,
+      100.0
+    ],
+    "ci95_roi_pct_by_game": [
+      -31.67726087866259,
+      19.336897771422215
+    ],
+    "daily_sharpe_active": -0.3597614445088901,
+    "days": 12,
+    "days_needed_1u_per_day": 191.216136307524,
+    "days_needed_observed_edge": Infinity,
+    "hit_rate_pct": 50.0,
+    "implied_p_positive_day_at_breakeven_hit": 0.4594816997675475,
+    "implied_p_positive_day_flat": 0.30379568063654006,
+    "longest_losing_streak_active_days": 1,
+    "max_drawdown": 5.9332,
+    "mean_active_daily_pnl": -2.00075,
+    "mean_cost_cents": 53.50476911764706,
+    "mean_daily_pnl": -0.33345833333333336,
+    "median_active_daily_pnl": -2.00075,
+    "p_one_sided_mean_daily_le_0": 0.7503124218945264,
+    "pct_positive_active_days": 50.0,
+    "pnl": -4.0015,
+    "positive_days": 1,
+    "roi_pct": -5.884558823529411,
+    "sd_active_daily_pnl": 5.561324123354078,
+    "staked": 68.0,
+    "weekly_pnl": {
+      "2026-W46": -4.0015
+    },
+    "worst_day": -5.9332
+  },
+  "model_S_any_edge_flat_test": {
+    "active_days": 8,
+    "best_day": 28.6153,
+    "bets": 166,
+    "bets_per_active_day": 20.75,
+    "ci95_mean_active_daily_pnl_by_day": [
+      -2.4550896874999997,
+      9.742372812500001
+    ],
+    "ci95_pct_positive_days_by_day": [
+      0.0,
+      37.5
+    ],
+    "ci95_roi_pct_by_game": [
+      -18.327271137468863,
+      44.12543730444998
+    ],
+    "daily_sharpe_active": 0.17193797151804052,
+    "days": 8,
+    "days_needed_1u_per_day": 728.2147016633918,
+    "days_needed_observed_edge": 209.13394348916398,
+    "hit_rate_pct": 48.795180722891565,
+    "implied_p_positive_day_at_breakeven_hit": 0.4485650823567351,
+    "implied_p_positive_day_flat": 0.4555061703053541,
+    "longest_losing_streak_active_days": 5,
+    "max_drawdown": 10.1459,
+    "mean_active_daily_pnl": 1.8660250000000003,
+    "mean_cost_cents": 48.6063171686747,
+    "mean_daily_pnl": 1.8660250000000003,
+    "median_active_daily_pnl": -1.7706,
+    "p_one_sided_mean_daily_le_0": 0.3414146463384154,
+    "pct_positive_active_days": 12.5,
+    "pnl": 14.9282,
+    "positive_days": 1,
+    "roi_pct": 8.992891566265062,
+    "sd_active_daily_pnl": 10.852896445880242,
+    "staked": 166.0,
+    "weekly_pnl": {
+      "2026-W46": -3.0,
+      "2026-W47": 21.4693,
+      "2026-W48": -3.5412
+    },
+    "worst_day": -3.0
+  },
+  "pinned_edge": {
+    "all": {
+      "active_days": 6,
+      "best_day": 6.4324,
+      "bets": 26,
+      "bets_per_active_day": 4.333333333333333,
+      "ci95_mean_active_daily_pnl_by_day": [
+        -3.4259833333333334,
+        2.629008333333335
+      ],
+      "ci95_pct_positive_days_by_day": [
+        0.0,
+        50.0
+      ],
+      "ci95_roi_pct_by_game": [
+        -47.57564360996533,
+        26.578866498227388
+      ],
+      "daily_sharpe_active": -0.16850921652961443,
+      "days": 20,
+      "days_needed_1u_per_day": 95.9727518582184,
+      "days_needed_observed_edge": Infinity,
+      "hit_rate_pct": 46.15384615384615,
+      "implied_p_positive_day_at_breakeven_hit": 0.31853728948941806,
+      "implied_p_positive_day_flat": 0.25713385385665766,
+      "longest_losing_streak_active_days": 4,
+      "max_drawdown": 5.75,
+      "mean_active_daily_pnl": -0.6639166666666667,
+      "mean_cost_cents": 50.4008875,
+      "mean_daily_pnl": -0.19917499999999996,
+      "median_active_daily_pnl": -1.29,
+      "p_one_sided_mean_daily_le_0": 0.6508372906773306,
+      "pct_positive_active_days": 16.666666666666664,
+      "pnl": -3.9835,
+      "positive_days": 1,
+      "roi_pct": -10.883879781420761,
+      "sd_active_daily_pnl": 3.9399427541103518,
+      "staked": 36.6,
+      "weekly_pnl": {
+        "2026-W43": -2.0859,
+        "2026-W46": 3.8524,
+        "2026-W47": -5.75
+      },
+      "worst_day": -5.75
+    },
+    "all_series": [
+      {
+        "bets": 1,
+        "date": "2026-10-20",
+        "losses": 1,
+        "pnl": -1.44,
+        "staked": 1.44,
+        "wins": 0
+      },
+      {
+        "bets": 0,
+        "date": "2026-10-21",
+        "losses": 0,
+        "pnl": 0,
+        "staked": 0,
+        "wins": 0
+      },
+      {
+        "bets": 0,
+        "date": "2026-10-22",
+        "losses": 0,
+        "pnl": 0,
+        "staked": 0,
+        "wins": 0
+      },
+      {
+        "bets": 0,
+        "date": "2026-10-23",
+        "losses": 0,
+        "pnl": 0,
+        "staked": 0,
+        "wins": 0
+      },
+      {
+        "bets": 11,
+        "date": "2026-10-24",
+        "losses": 5,
+        "pnl": -0.6459,
+        "staked": 15.44,
+        "wins": 6
+      },
+      {
+        "bets": 0,
+        "date": "2026-10-27",
+        "losses": 0,
+        "pnl": 0,
+        "staked": 0,
+        "wins": 0
+      },
+      {
+        "bets": 0,
+        "date": "2026-11-05",
+        "losses": 0,
+        "pnl": 0,
+        "staked": 0,
+        "wins": 0
+      },
+      {
+        "bets": 0,
+        "date": "2026-11-06",
+        "losses": 0,
+        "pnl": 0,
+        "staked": 0,
+        "wins": 0
+      },
+      {
+        "bets": 1,
+        "date": "2026-11-10",
+        "losses": 1,
+        "pnl": -1.25,
+        "staked": 1.25,
+        "wins": 0
+      },
+      {
+        "bets": 1,
+        "date": "2026-11-12",
+        "losses": 1,
+        "pnl": -1.33,
+        "staked": 1.33,
+        "wins": 0
+      },
+      {
+        "bets": 0,
+        "date": "2026-11-13",
+        "losses": 0,
+        "pnl": 0,
+        "staked": 0,
+        "wins": 0
+      },
+      {
+        "bets": 8,
+        "date": "2026-11-14",
+        "losses": 2,
+        "pnl": 6.4324,
+        "staked": 11.39,
+        "wins": 6
+      },
+      {
+        "bets": 0,
+        "date": "2026-11-15",
+        "losses": 0,
+        "pnl": 0,
+        "staked": 0,
+        "wins": 0
+      },
+      {
+        "bets": 0,
+        "date": "2026-11-17",
+        "losses": 0,
+        "pnl": 0,
+        "staked": 0,
+        "wins": 0
+      },
+      {
+        "bets": 0,
+        "date": "2026-11-18",
+        "losses": 0,
+        "pnl": 0,
+        "staked": 0,
+        "wins": 0
+      },
+      {
+        "bets": 0,
+        "date": "2026-11-19",
+        "losses": 0,
+        "pnl": 0,
+        "staked": 0,
+        "wins": 0
+      },
+      {
+        "bets": 0,
+        "date": "2026-11-20",
+        "losses": 0,
+        "pnl": 0,
+        "staked": 0,
+        "wins": 0
+      },
+      {
+        "bets": 4,
+        "date": "2026-11-21",
+        "losses": 4,
+        "pnl": -5.75,
+        "staked": 5.75,
+        "wins": 0
+      },
+      {
+        "bets": 0,
+        "date": "2026-11-24",
+        "losses": 0,
+        "pnl": 0,
+        "staked": 0,
+        "wins": 0
+      },
+      {
+        "bets": 0,
+        "date": "2026-11-26",
+        "losses": 0,
+        "pnl": 0,
+        "staked": 0,
+        "wins": 0
+      }
+    ],
+    "dev": {
+      "active_days": 5,
+      "best_day": 6.4324,
+      "bets": 22,
+      "bets_per_active_day": 4.4,
+      "ci95_mean_active_daily_pnl_by_day": [
+        -1.3579999999999999,
+        3.44226
+      ],
+      "ci95_pct_positive_days_by_day": [
+        0.0,
+        60.0
+      ],
+      "ci95_roi_pct_by_game": [
+        -36.23468251575945,
+        45.15092815665913
+      ],
+      "daily_sharpe_active": 0.1035386631290737,
+      "days": 12,
+      "days_needed_1u_per_day": 71.98637305737674,
+      "days_needed_observed_edge": 576.7173512172263,
+      "hit_rate_pct": 54.54545454545454,
+      "implied_p_positive_day_at_breakeven_hit": 0.3508302593101593,
+      "implied_p_positive_day_flat": 0.3835803565330237,
+      "longest_losing_streak_active_days": 4,
+      "max_drawdown": 4.665900000000001,
+      "mean_active_daily_pnl": 0.35329999999999995,
+      "mean_cost_cents": 52.4952375,
+      "mean_daily_pnl": 0.1472083333333333,
+      "median_active_daily_pnl": -1.25,
+      "p_one_sided_mean_daily_le_0": 0.33441639590102473,
+      "pct_positive_active_days": 20.0,
+      "pnl": 1.7665,
+      "positive_days": 1,
+      "roi_pct": 5.72609400324149,
+      "sd_active_daily_pnl": 3.4122519001386755,
+      "staked": 30.85,
+      "weekly_pnl": {
+        "2026-W43": -2.0859,
+        "2026-W46": 3.8524
+      },
+      "worst_day": -1.44
+    },
+    "dev_series": [
+      {
+        "bets": 1,
+        "date": "2026-10-20",
+        "losses": 1,
+        "pnl": -1.44,
+        "staked": 1.44,
+        "wins": 0
+      },
+      {
+        "bets": 0,
+        "date": "2026-10-21",
+        "losses": 0,
+        "pnl": 0,
+        "staked": 0,
+        "wins": 0
+      },
+      {
+        "bets": 0,
+        "date": "2026-10-22",
+        "losses": 0,
+        "pnl": 0,
+        "staked": 0,
+        "wins": 0
+      },
+      {
+        "bets": 0,
+        "date": "2026-10-23",
+        "losses": 0,
+        "pnl": 0,
+        "staked": 0,
+        "wins": 0
+      },
+      {
+        "bets": 11,
+        "date": "2026-10-24",
+        "losses": 5,
+        "pnl": -0.6459,
+        "staked": 15.44,
+        "wins": 6
+      },
+      {
+        "bets": 0,
+        "date": "2026-10-27",
+        "losses": 0,
+        "pnl": 0,
+        "staked": 0,
+        "wins": 0
+      },
+      {
+        "bets": 0,
+        "date": "2026-11-05",
+        "losses": 0,
+        "pnl": 0,
+        "staked": 0,
+        "wins": 0
+      },
+      {
+        "bets": 0,
+        "date": "2026-11-06",
+        "losses": 0,
+        "pnl": 0,
+        "staked": 0,
+        "wins": 0
+      },
+      {
+        "bets": 1,
+        "date": "2026-11-10",
+        "losses": 1,
+        "pnl": -1.25,
+        "staked": 1.25,
+        "wins": 0
+      },
+      {
+        "bets": 1,
+        "date": "2026-11-12",
+        "losses": 1,
+        "pnl": -1.33,
+        "staked": 1.33,
+        "wins": 0
+      },
+      {
+        "bets": 0,
+        "date": "2026-11-13",
+        "losses": 0,
+        "pnl": 0,
+        "staked": 0,
+        "wins": 0
+      },
+      {
+        "bets": 8,
+        "date": "2026-11-14",
+        "losses": 2,
+        "pnl": 6.4324,
+        "staked": 11.39,
+        "wins": 6
+      }
+    ],
+    "label": "DEV-BEST",
+    "rule_id": "C|moneyline|e0.00|35-65|game",
+    "test": {
+      "active_days": 1,
+      "best_day": -5.75,
+      "bets": 4,
+      "bets_per_active_day": 4.0,
+      "ci95_roi_pct_by_game": [
+        -100.00000000000001,
+        -99.99999999999999
+      ],
+      "daily_sharpe_active": null,
+      "days": 8,
+      "hit_rate_pct": 0.0,
+      "implied_p_positive_day_at_breakeven_hit": 0.5053948304883777,
+      "implied_p_positive_day_flat": 0.0,
+      "longest_losing_streak_active_days": 1,
+      "max_drawdown": 5.75,
+      "mean_active_daily_pnl": -5.75,
+      "mean_cost_cents": 38.8819625,
+      "mean_daily_pnl": -0.71875,
+      "median_active_daily_pnl": -5.75,
+      "pct_positive_active_days": 0.0,
+      "pnl": -5.75,
+      "positive_days": 0,
+      "roi_pct": -100.0,
+      "sd_active_daily_pnl": null,
+      "staked": 5.75,
+      "weekly_pnl": {
+        "2026-W47": -5.75
+      },
+      "worst_day": -5.75
+    },
+    "test_rebated_fee": {
+      "mean_daily_pnl": -0.71875,
+      "pnl": -5.75,
+      "roi_pct": -100.0
+    },
+    "test_series": [
+      {
+        "bets": 0,
+        "date": "2026-11-15",
+        "losses": 0,
+        "pnl": 0,
+        "staked": 0,
+        "wins": 0
+      },
+      {
+        "bets": 0,
+        "date": "2026-11-17",
+        "losses": 0,
+        "pnl": 0,
+        "staked": 0,
+        "wins": 0
+      },
+      {
+        "bets": 0,
+        "date": "2026-11-18",
+        "losses": 0,
+        "pnl": 0,
+        "staked": 0,
+        "wins": 0
+      },
+      {
+        "bets": 0,
+        "date": "2026-11-19",
+        "losses": 0,
+        "pnl": 0,
+        "staked": 0,
+        "wins": 0
+      },
+      {
+        "bets": 0,
+        "date": "2026-11-20",
+        "losses": 0,
+        "pnl": 0,
+        "staked": 0,
+        "wins": 0
+      },
+      {
+        "bets": 4,
+        "date": "2026-11-21",
+        "losses": 4,
+        "pnl": -5.75,
+        "staked": 5.75,
+        "wins": 0
+      },
+      {
+        "bets": 0,
+        "date": "2026-11-24",
+        "losses": 0,
+        "pnl": 0,
+        "staked": 0,
+        "wins": 0
+      },
+      {
+        "bets": 0,
+        "date": "2026-11-26",
+        "losses": 0,
+        "pnl": 0,
+        "staked": 0,
+        "wins": 0
+      }
+    ]
+  },
+  "pinned_flat": {
+    "all": {
+      "active_days": 6,
+      "best_day": 4.6837,
+      "bets": 26,
+      "bets_per_active_day": 4.333333333333333,
+      "ci95_mean_active_daily_pnl_by_day": [
+        -2.4475333333333333,
+        1.8943166666666666
+      ],
+      "ci95_pct_positive_days_by_day": [
+        0.0,
+        50.0
+      ],
+      "ci95_roi_pct_by_game": [
+        -48.24124040366643,
+        26.181730003372703
+      ],
+      "daily_sharpe_active": -0.1770753873732539,
+      "days": 20,
+      "days_needed_1u_per_day": 49.34304171205318,
+      "days_needed_observed_edge": Infinity,
+      "hit_rate_pct": 46.15384615384615,
+      "implied_p_positive_day_at_breakeven_hit": 0.31853728948941806,
+      "implied_p_positive_day_flat": 0.25713385385665766,
+      "longest_losing_streak_active_days": 4,
+      "max_drawdown": 4.0,
+      "mean_active_daily_pnl": -0.50025,
+      "mean_cost_cents": 50.4008875,
+      "mean_daily_pnl": -0.15007500000000001,
+      "median_active_daily_pnl": -1.0,
+      "p_one_sided_mean_daily_le_0": 0.7115721069732567,
+      "pct_positive_active_days": 16.666666666666664,
+      "pnl": -3.0015,
+      "positive_days": 1,
+      "roi_pct": -11.544230769230769,
+      "sd_active_daily_pnl": 2.825067940952925,
+      "staked": 26.0,
+      "weekly_pnl": {
+        "2026-W43": -1.6852,
+        "2026-W46": 2.6837,
+        "2026-W47": -4.0
+      },
+      "worst_day": -4.0
+    },
+    "all_series": [
+      {
+        "bets": 1,
+        "date": "2026-10-20",
+        "losses": 1,
+        "pnl": -1.0,
+        "staked": 1.0,
+        "wins": 0
+      },
+      {
+        "bets": 0,
+        "date": "2026-10-21",
+        "losses": 0,
+        "pnl": 0,
+        "staked": 0,
+        "wins": 0
+      },
+      {
+        "bets": 0,
+        "date": "2026-10-22",
+        "losses": 0,
+        "pnl": 0,
+        "staked": 0,
+        "wins": 0
+      },
+      {
+        "bets": 0,
+        "date": "2026-10-23",
+        "losses": 0,
+        "pnl": 0,
+        "staked": 0,
+        "wins": 0
+      },
+      {
+        "bets": 11,
+        "date": "2026-10-24",
+        "losses": 5,
+        "pnl": -0.6852,
+        "staked": 11.0,
+        "wins": 6
+      },
+      {
+        "bets": 0,
+        "date": "2026-10-27",
+        "losses": 0,
+        "pnl": 0,
+        "staked": 0,
+        "wins": 0
+      },
+      {
+        "bets": 0,
+        "date": "2026-11-05",
+        "losses": 0,
+        "pnl": 0,
+        "staked": 0,
+        "wins": 0
+      },
+      {
+        "bets": 0,
+        "date": "2026-11-06",
+        "losses": 0,
+        "pnl": 0,
+        "staked": 0,
+        "wins": 0
+      },
+      {
+        "bets": 1,
+        "date": "2026-11-10",
+        "losses": 1,
+        "pnl": -1.0,
+        "staked": 1.0,
+        "wins": 0
+      },
+      {
+        "bets": 1,
+        "date": "2026-11-12",
+        "losses": 1,
+        "pnl": -1.0,
+        "staked": 1.0,
+        "wins": 0
+      },
+      {
+        "bets": 0,
+        "date": "2026-11-13",
+        "losses": 0,
+        "pnl": 0,
+        "staked": 0,
+        "wins": 0
+      },
+      {
+        "bets": 8,
+        "date": "2026-11-14",
+        "losses": 2,
+        "pnl": 4.6837,
+        "staked": 8.0,
+        "wins": 6
+      },
+      {
+        "bets": 0,
+        "date": "2026-11-15",
+        "losses": 0,
+        "pnl": 0,
+        "staked": 0,
+        "wins": 0
+      },
+      {
+        "bets": 0,
+        "date": "2026-11-17",
+        "losses": 0,
+        "pnl": 0,
+        "staked": 0,
+        "wins": 0
+      },
+      {
+        "bets": 0,
+        "date": "2026-11-18",
+        "losses": 0,
+        "pnl": 0,
+        "staked": 0,
+        "wins": 0
+      },
+      {
+        "bets": 0,
+        "date": "2026-11-19",
+        "losses": 0,
+        "pnl": 0,
+        "staked": 0,
+        "wins": 0
+      },
+      {
+        "bets": 0,
+        "date": "2026-11-20",
+        "losses": 0,
+        "pnl": 0,
+        "staked": 0,
+        "wins": 0
+      },
+      {
+        "bets": 4,
+        "date": "2026-11-21",
+        "losses": 4,
+        "pnl": -4.0,
+        "staked": 4.0,
+        "wins": 0
+      },
+      {
+        "bets": 0,
+        "date": "2026-11-24",
+        "losses": 0,
+        "pnl": 0,
+        "staked": 0,
+        "wins": 0
+      },
+      {
+        "bets": 0,
+        "date": "2026-11-26",
+        "losses": 0,
+        "pnl": 0,
+        "staked": 0,
+        "wins": 0
+      }
+    ],
+    "dev": {
+      "active_days": 5,
+      "best_day": 4.6837,
+      "bets": 22,
+      "bets_per_active_day": 4.4,
+      "ci95_mean_active_daily_pnl_by_day": [
+        -1.0,
+        2.47318
+      ],
+      "ci95_pct_positive_days_by_day": [
+        0.0,
+        60.0
+      ],
+      "ci95_roi_pct_by_game": [
+        -37.479139597759335,
+        44.822157048146
+      ],
+      "daily_sharpe_active": 0.07955110873120921,
+      "days": 12,
+      "days_needed_1u_per_day": 38.96115114497856,
+      "days_needed_observed_edge": 976.9574528286812,
+      "hit_rate_pct": 54.54545454545454,
+      "implied_p_positive_day_at_breakeven_hit": 0.3508302593101593,
+      "implied_p_positive_day_flat": 0.3835803565330237,
+      "longest_losing_streak_active_days": 4,
+      "max_drawdown": 3.6852,
+      "mean_active_daily_pnl": 0.1997,
+      "mean_cost_cents": 52.4952375,
+      "mean_daily_pnl": 0.08320833333333333,
+      "median_active_daily_pnl": -1.0,
+      "p_one_sided_mean_daily_le_0": 0.33441639590102473,
+      "pct_positive_active_days": 20.0,
+      "pnl": 0.9985,
+      "positive_days": 1,
+      "roi_pct": 4.538636363636363,
+      "sd_active_daily_pnl": 2.510335848049021,
+      "staked": 22.0,
+      "weekly_pnl": {
+        "2026-W43": -1.6852,
+        "2026-W46": 2.6837
+      },
+      "worst_day": -1.0
+    },
+    "dev_series": [
+      {
+        "bets": 1,
+        "date": "2026-10-20",
+        "losses": 1,
+        "pnl": -1.0,
+        "staked": 1.0,
+        "wins": 0
+      },
+      {
+        "bets": 0,
+        "date": "2026-10-21",
+        "losses": 0,
+        "pnl": 0,
+        "staked": 0,
+        "wins": 0
+      },
+      {
+        "bets": 0,
+        "date": "2026-10-22",
+        "losses": 0,
+        "pnl": 0,
+        "staked": 0,
+        "wins": 0
+      },
+      {
+        "bets": 0,
+        "date": "2026-10-23",
+        "losses": 0,
+        "pnl": 0,
+        "staked": 0,
+        "wins": 0
+      },
+      {
+        "bets": 11,
+        "date": "2026-10-24",
+        "losses": 5,
+        "pnl": -0.6852,
+        "staked": 11.0,
+        "wins": 6
+      },
+      {
+        "bets": 0,
+        "date": "2026-10-27",
+        "losses": 0,
+        "pnl": 0,
+        "staked": 0,
+        "wins": 0
+      },
+      {
+        "bets": 0,
+        "date": "2026-11-05",
+        "losses": 0,
+        "pnl": 0,
+        "staked": 0,
+        "wins": 0
+      },
+      {
+        "bets": 0,
+        "date": "2026-11-06",
+        "losses": 0,
+        "pnl": 0,
+        "staked": 0,
+        "wins": 0
+      },
+      {
+        "bets": 1,
+        "date": "2026-11-10",
+        "losses": 1,
+        "pnl": -1.0,
+        "staked": 1.0,
+        "wins": 0
+      },
+      {
+        "bets": 1,
+        "date": "2026-11-12",
+        "losses": 1,
+        "pnl": -1.0,
+        "staked": 1.0,
+        "wins": 0
+      },
+      {
+        "bets": 0,
+        "date": "2026-11-13",
+        "losses": 0,
+        "pnl": 0,
+        "staked": 0,
+        "wins": 0
+      },
+      {
+        "bets": 8,
+        "date": "2026-11-14",
+        "losses": 2,
+        "pnl": 4.6837,
+        "staked": 8.0,
+        "wins": 6
+      }
+    ],
+    "label": "DEV-BEST",
+    "rule_id": "C|moneyline|e0.00|35-65|game",
+    "test": {
+      "active_days": 1,
+      "best_day": -4.0,
+      "bets": 4,
+      "bets_per_active_day": 4.0,
+      "ci95_roi_pct_by_game": [
+        -100.0,
+        -100.0
+      ],
+      "daily_sharpe_active": null,
+      "days": 8,
+      "hit_rate_pct": 0.0,
+      "implied_p_positive_day_at_breakeven_hit": 0.5053948304883777,
+      "implied_p_positive_day_flat": 0.0,
+      "longest_losing_streak_active_days": 1,
+      "max_drawdown": 4.0,
+      "mean_active_daily_pnl": -4.0,
+      "mean_cost_cents": 38.8819625,
+      "mean_daily_pnl": -0.5,
+      "median_active_daily_pnl": -4.0,
+      "pct_positive_active_days": 0.0,
+      "pnl": -4.0,
+      "positive_days": 0,
+      "roi_pct": -100.0,
+      "sd_active_daily_pnl": null,
+      "staked": 4.0,
+      "weekly_pnl": {
+        "2026-W47": -4.0
+      },
+      "worst_day": -4.0
+    },
+    "test_rebated_fee": {
+      "mean_daily_pnl": -0.5,
+      "pnl": -4.0,
+      "roi_pct": -100.0
+    },
+    "test_series": [
+      {
+        "bets": 0,
+        "date": "2026-11-15",
+        "losses": 0,
+        "pnl": 0,
+        "staked": 0,
+        "wins": 0
+      },
+      {
+        "bets": 0,
+        "date": "2026-11-17",
+        "losses": 0,
+        "pnl": 0,
+        "staked": 0,
+        "wins": 0
+      },
+      {
+        "bets": 0,
+        "date": "2026-11-18",
+        "losses": 0,
+        "pnl": 0,
+        "staked": 0,
+        "wins": 0
+      },
+      {
+        "bets": 0,
+        "date": "2026-11-19",
+        "losses": 0,
+        "pnl": 0,
+        "staked": 0,
+        "wins": 0
+      },
+      {
+        "bets": 0,
+        "date": "2026-11-20",
+        "losses": 0,
+        "pnl": 0,
+        "staked": 0,
+        "wins": 0
+      },
+      {
+        "bets": 4,
+        "date": "2026-11-21",
+        "losses": 4,
+        "pnl": -4.0,
+        "staked": 4.0,
+        "wins": 0
+      },
+      {
+        "bets": 0,
+        "date": "2026-11-24",
+        "losses": 0,
+        "pnl": 0,
+        "staked": 0,
+        "wins": 0
+      },
+      {
+        "bets": 0,
+        "date": "2026-11-26",
+        "losses": 0,
+        "pnl": 0,
+        "staked": 0,
+        "wins": 0
+      }
+    ]
+  },
+  "pinned_sha256": "1b8c066ce0c079b352c1b760434f08c2c85b71ab0bdb616adf23943f4e40317e",
+  "read": {
+    "claimed_utc": "2026-11-28T03:35:50Z",
+    "phase": "test",
+    "rule_sha256": "49d360a81fe56bcb1a4ff6c0f8c295e35ee496649f2108e8294f9353722de620"
+  },
+  "rule_sha256": "49d360a81fe56bcb1a4ff6c0f8c295e35ee496649f2108e8294f9353722de620",
+  "served_as_served_flat_edge_all": {
+    "active_days": 10,
+    "best_day": 26.5805,
+    "bets": 301,
+    "bets_per_active_day": 30.1,
+    "ci95_mean_active_daily_pnl_by_day": [
+      -3.8702132500000004,
+      7.140200250000003
+    ],
+    "ci95_pct_positive_days_by_day": [
+      10.0,
+      60.0
+    ],
+    "ci95_roi_pct_by_game": [
+      -10.249484962625667,
+      13.413664552781862
+    ],
+    "daily_sharpe_active": 0.05998081700516521,
+    "days": 20,
+    "days_needed_1u_per_day": 583.0294523471923,
+    "days_needed_observed_edge": 1718.4755999124109,
+    "hit_rate_pct": 58.139534883720934,
+    "implied_p_positive_day_at_breakeven_hit": 0.5077750697321544,
+    "implied_p_positive_day_flat": 0.4955065291594035,
+    "longest_losing_streak_active_days": 5,
+    "max_drawdown": 23.667499999999997,
+    "mean_active_daily_pnl": 0.5824700000000004,
+    "mean_cost_cents": 58.41406901993356,
+    "mean_daily_pnl": 0.291235,
+    "median_active_daily_pnl": -0.8531500000000001,
+    "p_one_sided_mean_daily_le_0": 0.45763559110222446,
+    "pct_positive_active_days": 30.0,
+    "pnl": 5.8247,
+    "positive_days": 3,
+    "roi_pct": 1.5609122092400043,
+    "sd_active_daily_pnl": 9.7109380812509,
+    "staked": 373.16,
+    "weekly_pnl": {
+      "2026-W46": -9.335,
+      "2026-W47": 12.2478,
+      "2026-W48": 2.9117
+    },
+    "worst_day": -8.2183
+  },
+  "served_as_served_flat_edge_dev": {
+    "active_days": 2,
+    "best_day": 0.2376,
+    "bets": 84,
+    "bets_per_active_day": 42.0,
+    "ci95_mean_active_daily_pnl_by_day": [
+      -8.2183,
+      0.2376
+    ],
+    "ci95_pct_positive_days_by_day": [
+      0.0,
+      100.0
+    ],
+    "ci95_roi_pct_by_game": [
+      -30.16651040087636,
+      16.272753015452604
+    ],
+    "daily_sharpe_active": -0.6673691846657931,
+    "days": 12,
+    "days_needed_1u_per_day": 221.03334961731485,
+    "days_needed_observed_edge": Infinity,
+    "hit_rate_pct": 50.0,
+    "implied_p_positive_day_at_breakeven_hit": 0.5439698158491011,
+    "implied_p_positive_day_flat": 0.22039953367129783,
+    "longest_losing_streak_active_days": 1,
+    "max_drawdown": 8.2183,
+    "mean_active_daily_pnl": -3.99035,
+    "mean_cost_cents": 56.74477261904761,
+    "mean_daily_pnl": -0.6650583333333333,
+    "median_active_daily_pnl": -3.99035,
+    "p_one_sided_mean_daily_le_0": 0.7503124218945264,
+    "pct_positive_active_days": 50.0,
+    "pnl": -7.9807,
+    "positive_days": 1,
+    "roi_pct": -7.352095808383232,
+    "sd_active_daily_pnl": 5.979224231035327,
+    "staked": 108.55,
+    "weekly_pnl": {
+      "2026-W46": -7.9807
+    },
+    "worst_day": -8.2183
+  },
+  "served_as_served_flat_edge_test": {
+    "active_days": 8,
+    "best_day": 26.5805,
+    "bets": 217,
+    "bets_per_active_day": 27.125,
+    "ci95_mean_active_daily_pnl_by_day": [
+      -3.1992628125,
+      9.394081250000001
+    ],
+    "ci95_pct_positive_days_by_day": [
+      0.0,
+      62.5
+    ],
+    "ci95_roi_pct_by_game": [
+      -8.521743043740138,
+      18.841022756076683
+    ],
+    "daily_sharpe_active": 0.16554013581141866,
+    "days": 8,
+    "days_needed_1u_per_day": 671.8611435783715,
+    "days_needed_observed_edge": 225.61164382894341,
+    "hit_rate_pct": 61.29032258064516,
+    "implied_p_positive_day_at_breakeven_hit": 0.5736774905924422,
+    "implied_p_positive_day_flat": 0.6648088096964934,
+    "longest_losing_streak_active_days": 5,
+    "max_drawdown": 15.686799999999998,
+    "mean_active_daily_pnl": 1.725675,
+    "mean_cost_cents": 59.06024827188941,
+    "mean_daily_pnl": 1.725675,
+    "median_active_daily_pnl": -0.8531500000000001,
+    "p_one_sided_mean_daily_le_0": 0.3369157710572357,
+    "pct_positive_active_days": 25.0,
+    "pnl": 13.8054,
+    "positive_days": 2,
+    "roi_pct": 5.21726314198254,
+    "sd_active_daily_pnl": 10.424511201113598,
+    "staked": 264.61,
+    "weekly_pnl": {
+      "2026-W46": -1.3542,
+      "2026-W47": 12.2478,
+      "2026-W48": 2.9117
+    },
+    "worst_day": -5.1901
+  },
+  "served_as_served_flat_flat_all": {
+    "active_days": 10,
+    "best_day": 15.6209,
+    "bets": 301,
+    "bets_per_active_day": 30.1,
+    "ci95_mean_active_daily_pnl_by_day": [
+      -2.81677975,
+      3.994569750000001
+    ],
+    "ci95_pct_positive_days_by_day": [
+      0.0,
+      60.0
+    ],
+    "ci95_roi_pct_by_game": [
+      -10.963536025919328,
+      11.379317286347545
+    ],
+    "daily_sharpe_active": 0.009283830665291,
+    "days": 20,
+    "days_needed_1u_per_day": 221.9093863010465,
+    "days_needed_observed_edge": 71732.1261062237,
+    "hit_rate_pct": 58.139534883720934,
+    "implied_p_positive_day_at_breakeven_hit": 0.5077750697321544,
+    "implied_p_positive_day_flat": 0.4955065291594035,
+    "longest_losing_streak_active_days": 7,
+    "max_drawdown": 18.3702,
+    "mean_active_daily_pnl": 0.05562000000000002,
+    "mean_cost_cents": 58.41406901993356,
+    "mean_daily_pnl": 0.02781000000000001,
+    "median_active_daily_pnl": -1.6462,
+    "p_one_sided_mean_daily_le_0": 0.5316170957260685,
+    "pct_positive_active_days": 30.0,
+    "pnl": 0.5562,
+    "positive_days": 3,
+    "roi_pct": 0.1847840531561462,
+    "sd_active_daily_pnl": 5.991061449229548,
+    "staked": 301.0,
+    "weekly_pnl": {
+      "2026-W46": -9.7504,
+      "2026-W47": 7.001,
+      "2026-W48": 3.3055
+    },
+    "worst_day": -5.9332
+  },
+  "served_as_served_flat_flat_dev": {
+    "active_days": 2,
+    "best_day": -2.7129,
+    "bets": 84,
+    "bets_per_active_day": 42.0,
+    "ci95_mean_active_daily_pnl_by_day": [
+      -5.9332,
+      -2.7129
+    ],
+    "ci95_pct_positive_days_by_day": [
+      0.0,
+      0.0
+    ],
+    "ci95_roi_pct_by_game": [
+      -31.469309829023484,
+      12.343102794341927
+    ],
+    "daily_sharpe_active": -1.8984926686386387,
+    "days": 12,
+    "days_needed_1u_per_day": 32.0575842700823,
+    "days_needed_observed_edge": Infinity,
+    "hit_rate_pct": 50.0,
+    "implied_p_positive_day_at_breakeven_hit": 0.5439698158491011,
+    "implied_p_positive_day_flat": 0.22039953367129783,
+    "longest_losing_streak_active_days": 2,
+    "max_drawdown": 8.6461,
+    "mean_active_daily_pnl": -4.32305,
+    "mean_cost_cents": 56.74477261904761,
+    "mean_daily_pnl": -0.7205083333333334,
+    "median_active_daily_pnl": -4.32305,
+    "p_one_sided_mean_daily_le_0": 1.0,
+    "pct_positive_active_days": 0.0,
+    "pnl": -8.6461,
+    "positive_days": 0,
+    "roi_pct": -10.29297619047619,
+    "sd_active_daily_pnl": 2.2770959674550393,
+    "staked": 84.0,
+    "weekly_pnl": {
+      "2026-W46": -8.6461
+    },
+    "worst_day": -5.9332
+  },
+  "served_as_served_flat_flat_test": {
+    "active_days": 8,
+    "best_day": 15.6209,
+    "bets": 217,
+    "bets_per_active_day": 27.125,
+    "ci95_mean_active_daily_pnl_by_day": [
+      -1.9215321875000002,
+      5.613710625
+    ],
+    "ci95_pct_positive_days_by_day": [
+      12.5,
+      75.0
+    ],
+    "ci95_roi_pct_by_game": [
+      -9.035399855501597,
+      17.125746753162378
+    ],
+    "daily_sharpe_active": 0.18524190802859217,
+    "days": 8,
+    "days_needed_1u_per_day": 238.39790449498324,
+    "days_needed_observed_edge": 180.1729680358772,
+    "hit_rate_pct": 61.29032258064516,
+    "implied_p_positive_day_at_breakeven_hit": 0.5736774905924422,
+    "implied_p_positive_day_flat": 0.6648088096964934,
+    "longest_losing_streak_active_days": 5,
+    "max_drawdown": 9.7241,
+    "mean_active_daily_pnl": 1.1502875000000001,
+    "mean_cost_cents": 59.06024827188941,
+    "mean_daily_pnl": 1.1502875000000001,
+    "median_active_daily_pnl": -0.5879000000000001,
+    "p_one_sided_mean_daily_le_0": 0.31542114471382154,
+    "pct_positive_active_days": 37.5,
+    "pnl": 9.2023,
+    "positive_days": 3,
+    "roi_pct": 4.240691244239632,
+    "sd_active_daily_pnl": 6.2096504632334755,
+    "staked": 217.0,
+    "weekly_pnl": {
+      "2026-W46": -1.1042,
+      "2026-W47": 7.001,
+      "2026-W48": 3.3055
+    },
+    "worst_day": -3.3601
+  },
+  "served_as_served_main_edge_all": {
+    "active_days": 10,
+    "best_day": 1.9063,
+    "bets": 81,
+    "bets_per_active_day": 8.1,
+    "ci95_mean_active_daily_pnl_by_day": [
+      -2.671914,
+      -0.28438149999999973
+    ],
+    "ci95_pct_positive_days_by_day": [
+      0.0,
+      60.0
+    ],
+    "ci95_roi_pct_by_game": [
+      -35.55688303483596,
+      8.630922014581836
+    ],
+    "daily_sharpe_active": -0.7554236979340738,
+    "days": 20,
+    "days_needed_1u_per_day": 24.086045563728256,
+    "days_needed_observed_edge": Infinity,
+    "hit_rate_pct": 48.148148148148145,
+    "implied_p_positive_day_at_breakeven_hit": 0.48872071406642204,
+    "implied_p_positive_day_flat": 0.32357614259352774,
+    "longest_losing_streak_active_days": 3,
+    "max_drawdown": 15.1505,
+    "mean_active_daily_pnl": -1.49104,
+    "mean_cost_cents": 55.5031675925926,
+    "mean_daily_pnl": -0.7455199999999998,
+    "median_active_daily_pnl": -1.745,
+    "p_one_sided_mean_daily_le_0": 0.9927518120469883,
+    "pct_positive_active_days": 30.0,
+    "pnl": -14.9104,
+    "positive_days": 3,
+    "roi_pct": -13.72965009208103,
+    "sd_active_daily_pnl": 1.9737797531076708,
+    "staked": 108.6,
+    "weekly_pnl": {
+      "2026-W46": -7.7324,
+      "2026-W47": -5.1168,
+      "2026-W48": -2.0612
+    },
+    "worst_day": -4.0325
+  },
+  "served_as_served_main_edge_dev": {
+    "active_days": 2,
+    "best_day": 0.2401,
+    "bets": 19,
+    "bets_per_active_day": 9.5,
+    "ci95_mean_active_daily_pnl_by_day": [
+      -4.0325,
+      0.2401
+    ],
+    "ci95_pct_positive_days_by_day": [
+      0.0,
+      100.0
+    ],
+    "ci95_roi_pct_by_game": [
+      -49.93956346567956,
+      17.850109860566523
+    ],
+    "daily_sharpe_active": -0.6276346386209481,
+    "days": 12,
+    "days_needed_1u_per_day": 56.431630778025145,
+    "days_needed_observed_edge": Infinity,
+    "hit_rate_pct": 47.368421052631575,
+    "implied_p_positive_day_at_breakeven_hit": 0.5472545860918104,
+    "implied_p_positive_day_flat": 0.31412504396776186,
+    "longest_losing_streak_active_days": 1,
+    "max_drawdown": 4.0325,
+    "mean_active_daily_pnl": -1.8961999999999999,
+    "mean_cost_cents": 56.647818421052634,
+    "mean_daily_pnl": -0.31603333333333333,
+    "median_active_daily_pnl": -1.8961999999999999,
+    "p_one_sided_mean_daily_le_0": 0.7495626093476631,
+    "pct_positive_active_days": 50.0,
+    "pnl": -3.7924,
+    "positive_days": 1,
+    "roi_pct": -15.947855340622368,
+    "sd_active_daily_pnl": 3.0211844332976425,
+    "staked": 23.78,
+    "weekly_pnl": {
+      "2026-W46": -3.7924
+    },
+    "worst_day": -4.0325
+  },
+  "served_as_served_main_edge_test": {
+    "active_days": 8,
+    "best_day": 1.9063,
+    "bets": 62,
+    "bets_per_active_day": 7.75,
+    "ci95_mean_active_daily_pnl_by_day": [
+      -2.546475,
+      -0.06692500000000001
+    ],
+    "ci95_pct_positive_days_by_day": [
+      0.0,
+      62.5
+    ],
+    "ci95_roi_pct_by_game": [
+      -38.18498912779189,
+      14.31379311567679
+    ],
+    "daily_sharpe_active": -0.7277942843510399,
+    "days": 8,
+    "days_needed_1u_per_day": 22.543648714266755,
+    "days_needed_observed_edge": Infinity,
+    "hit_rate_pct": 48.38709677419355,
+    "implied_p_positive_day_at_breakeven_hit": 0.48051583184193214,
+    "implied_p_positive_day_flat": 0.32860386417694964,
+    "longest_losing_streak_active_days": 2,
+    "max_drawdown": 11.117999999999999,
+    "mean_active_daily_pnl": -1.3897499999999998,
+    "mean_cost_cents": 55.15238749999999,
+    "mean_daily_pnl": -1.3897499999999998,
+    "median_active_daily_pnl": -1.745,
+    "p_one_sided_mean_daily_le_0": 0.9807548112971757,
+    "pct_positive_active_days": 25.0,
+    "pnl": -11.118,
+    "positive_days": 2,
+    "roi_pct": -13.1077576043386,
+    "sd_active_daily_pnl": 1.9095368428720392,
+    "staked": 84.82,
+    "weekly_pnl": {
+      "2026-W46": -3.94,
+      "2026-W47": -5.1168,
+      "2026-W48": -2.0612
+    },
+    "worst_day": -3.94
+  },
+  "served_as_served_main_flat_all": {
+    "active_days": 10,
+    "best_day": 1.7476,
+    "bets": 81,
+    "bets_per_active_day": 8.1,
+    "ci95_mean_active_daily_pnl_by_day": [
+      -2.132084,
+      -0.05995975
+    ],
+    "ci95_pct_positive_days_by_day": [
+      0.0,
+      60.0
+    ],
+    "ci95_roi_pct_by_game": [
+      -34.75785075297584,
+      9.307607074853523
+    ],
+    "daily_sharpe_active": -0.6292793895068819,
+    "days": 20,
+    "days_needed_1u_per_day": 18.270522827482772,
+    "days_needed_observed_edge": Infinity,
+    "hit_rate_pct": 48.148148148148145,
+    "implied_p_positive_day_at_breakeven_hit": 0.48872071406642204,
+    "implied_p_positive_day_flat": 0.32357614259352774,
+    "longest_losing_streak_active_days": 3,
+    "max_drawdown": 11.2642,
+    "mean_active_daily_pnl": -1.0817700000000001,
+    "mean_cost_cents": 55.5031675925926,
+    "mean_daily_pnl": -0.5408850000000001,
+    "median_active_daily_pnl": -1.0,
+    "p_one_sided_mean_daily_le_0": 0.9820044988752812,
+    "pct_positive_active_days": 30.0,
+    "pnl": -10.8177,
+    "positive_days": 3,
+    "roi_pct": -13.355185185185185,
+    "sd_active_daily_pnl": 1.719061545695467,
+    "staked": 81.0,
+    "weekly_pnl": {
+      "2026-W46": -6.6492,
+      "2026-W47": -2.6274,
+      "2026-W48": -1.5412
+    },
+    "worst_day": -3.8893
+  },
+  "served_as_served_main_flat_dev": {
+    "active_days": 2,
+    "best_day": 0.2401,
+    "bets": 19,
+    "bets_per_active_day": 9.5,
+    "ci95_mean_active_daily_pnl_by_day": [
+      -3.8893,
+      0.2401
+    ],
+    "ci95_pct_positive_days_by_day": [
+      0.0,
+      100.0
+    ],
+    "ci95_roi_pct_by_game": [
+      -53.81045173364177,
+      15.781219686737671
+    ],
+    "daily_sharpe_active": -0.6248786908281951,
+    "days": 12,
+    "days_needed_1u_per_day": 52.71230839527093,
+    "days_needed_observed_edge": Infinity,
+    "hit_rate_pct": 47.368421052631575,
+    "implied_p_positive_day_at_breakeven_hit": 0.5472545860918104,
+    "implied_p_positive_day_flat": 0.31412504396776186,
+    "longest_losing_streak_active_days": 1,
+    "max_drawdown": 3.8893,
+    "mean_active_daily_pnl": -1.8246,
+    "mean_cost_cents": 56.647818421052634,
+    "mean_daily_pnl": -0.3041,
+    "median_active_daily_pnl": -1.8246,
+    "p_one_sided_mean_daily_le_0": 0.7495626093476631,
+    "pct_positive_active_days": 50.0,
+    "pnl": -3.6492,
+    "positive_days": 1,
+    "roi_pct": -19.206315789473685,
+    "sd_active_daily_pnl": 2.9199267422317297,
+    "staked": 19.0,
+    "weekly_pnl": {
+      "2026-W46": -3.6492
+    },
+    "worst_day": -3.8893
+  },
+  "served_as_served_main_flat_test": {
+    "active_days": 8,
+    "best_day": 1.7476,
+    "bets": 62,
+    "bets_per_active_day": 7.75,
+    "ci95_mean_active_daily_pnl_by_day": [
+      -1.8351250000000001,
+      0.174575
+    ],
+    "ci95_pct_positive_days_by_day": [
+      0.0,
+      62.5
+    ],
+    "ci95_roi_pct_by_game": [
+      -36.82840226116176,
+      16.143412062926476
+    ],
+    "daily_sharpe_active": -0.5802898453775462,
+    "days": 8,
+    "days_needed_1u_per_day": 14.741945038737386,
+    "days_needed_observed_edge": Infinity,
+    "hit_rate_pct": 48.38709677419355,
+    "implied_p_positive_day_at_breakeven_hit": 0.48051583184193214,
+    "implied_p_positive_day_flat": 0.32860386417694964,
+    "longest_losing_streak_active_days": 2,
+    "max_drawdown": 7.3749,
+    "mean_active_daily_pnl": -0.8960625,
+    "mean_cost_cents": 55.15238749999999,
+    "mean_daily_pnl": -0.8960625,
+    "median_active_daily_pnl": -1.0,
+    "p_one_sided_mean_daily_le_0": 0.9522619345163709,
+    "pct_positive_active_days": 25.0,
+    "pnl": -7.1685,
+    "positive_days": 2,
+    "roi_pct": -11.562096774193549,
+    "sd_active_daily_pnl": 1.544163674649531,
+    "staked": 62.0,
+    "weekly_pnl": {
+      "2026-W46": -3.0,
+      "2026-W47": -2.6274,
+      "2026-W48": -1.5412
+    },
+    "worst_day": -3.0
+  },
+  "served_hist_flat_edge_all": {
+    "active_days": 18,
+    "best_day": 5.4726,
+    "bets": 315,
+    "bets_per_active_day": 17.5,
+    "ci95_mean_active_daily_pnl_by_day": [
+      -4.314268888888888,
+      0.6576176388888895
+    ],
+    "ci95_pct_positive_days_by_day": [
+      11.11111111111111,
+      50.0
+    ],
+    "ci95_roi_pct_by_game": [
+      -19.64961571369757,
+      5.614712693894729
+    ],
+    "daily_sharpe_active": -0.2706207001163076,
+    "days": 20,
+    "days_needed_1u_per_day": 201.917531533068,
+    "days_needed_observed_edge": Infinity,
+    "hit_rate_pct": 53.96825396825397,
+    "implied_p_positive_day_at_breakeven_hit": 0.5179509938940483,
+    "implied_p_positive_day_flat": 0.3577896198149796,
+    "longest_losing_streak_active_days": 5,
+    "max_drawdown": 36.222199999999994,
+    "mean_active_daily_pnl": -1.54655,
+    "mean_cost_cents": 58.692780476190464,
+    "mean_daily_pnl": -1.391895,
+    "median_active_daily_pnl": -0.6306,
+    "p_one_sided_mean_daily_le_0": 0.8912771807048238,
+    "pct_positive_active_days": 27.77777777777778,
+    "pnl": -27.8379,
+    "positive_days": 5,
+    "roi_pct": -6.945930435650481,
+    "sd_active_daily_pnl": 5.714825212318653,
+    "staked": 400.78,
+    "weekly_pnl": {
+      "2026-W43": -25.2075,
+      "2026-W44": 4.4717,
+      "2026-W45": -2.1901,
+      "2026-W46": -3.9677,
+      "2026-W47": -3.856,
+      "2026-W48": 2.9117
+    },
+    "worst_day": -20.8553
+  },
+  "served_hist_flat_edge_by_model": {
+    "cfb-structural-v2": -4.3522,
+    "cfb-structural-v3": -16.3837,
+    "cfb-structural-v4": -9.0443,
+    "cfb-structural-v5": -0.9694,
+    "cfb-structural-v5.2": 2.9117
+  },
+  "served_hist_flat_edge_dev": {
+    "active_days": 10,
+    "best_day": 4.4717,
+    "bets": 171,
+    "bets_per_active_day": 17.1,
+    "ci95_mean_active_daily_pnl_by_day": [
+      -7.195967249999999,
+      0.7134565000000006
+    ],
+    "ci95_pct_positive_days_by_day": [
+      0.0,
+      50.0
+    ],
+    "ci95_roi_pct_by_game": [
+      -29.675629478982415,
+      6.732158310994169
+    ],
+    "daily_sharpe_active": -0.3614463922073539,
+    "days": 12,
+    "days_needed_1u_per_day": 308.6751842601518,
+    "days_needed_observed_edge": Infinity,
+    "hit_rate_pct": 49.707602339181285,
+    "implied_p_positive_day_at_breakeven_hit": 0.5714062799979154,
+    "implied_p_positive_day_flat": 0.3059037626859603,
+    "longest_losing_streak_active_days": 5,
+    "max_drawdown": 29.780199999999997,
+    "mean_active_daily_pnl": -2.55394,
+    "mean_cost_cents": 57.8935264619883,
+    "mean_daily_pnl": -2.1282833333333335,
+    "median_active_daily_pnl": -1.51585,
+    "p_one_sided_mean_daily_le_0": 0.9132716820794802,
+    "pct_positive_active_days": 20.0,
+    "pnl": -25.5394,
+    "positive_days": 2,
+    "roi_pct": -11.158911172281208,
+    "sd_active_daily_pnl": 7.065888759887967,
+    "staked": 228.87,
+    "weekly_pnl": {
+      "2026-W43": -25.2075,
+      "2026-W44": 4.4717,
+      "2026-W45": -2.1901,
+      "2026-W46": -2.6134
+    },
+    "worst_day": -20.8553
+  },
+  "served_hist_flat_edge_series": [
+    {
+      "bets": 2,
+      "date": "2026-10-20",
+      "losses": 1,
+      "pnl": -0.3389,
+      "staked": 2.0,
+      "wins": 1
+    },
+    {
+      "bets": 2,
+      "date": "2026-10-21",
+      "losses": 1,
+      "pnl": -0.1042,
+      "staked": 2.0,
+      "wins": 1
+    },
+    {
+      "bets": 3,
+      "date": "2026-10-22",
+      "losses": 3,
+      "pnl": -3.0,
+      "staked": 3.0,
+      "wins": 0
+    },
+    {
+      "bets": 10,
+      "date": "2026-10-23",
+      "losses": 5,
+      "pnl": -0.9091,
+      "staked": 10.25,
+      "wins": 5
+    },
+    {
+      "bets": 89,
+      "date": "2026-10-24",
+      "losses": 45,
+      "pnl": -20.8553,
+      "staked": 128.86,
+      "wins": 44
+    },
+    {
+      "bets": 3,
+      "date": "2026-10-27",
+      "losses": 0,
+      "pnl": 4.4717,
+      "staked": 4.82,
+      "wins": 3
+    },
+    {
+      "bets": 0,
+      "date": "2026-11-05",
+      "losses": 0,
+      "pnl": 0,
+      "staked": 0,
+      "wins": 0
+    },
+    {
+      "bets": 3,
+      "date": "2026-11-06",
+      "losses": 2,
+      "pnl": -2.1901,
+      "staked": 3.67,
+      "wins": 1
+    },
+    {
+      "bets": 6,
+      "date": "2026-11-10",
+      "losses": 4,
+      "pnl": -4.7317,
+      "staked": 7.86,
+      "wins": 2
+    },
+    {
+      "bets": 5,
+      "date": "2026-11-12",
+      "losses": 3,
+      "pnl": -2.1226,
+      "staked": 6.48,
+      "wins": 2
+    },
+    {
+      "bets": 0,
+      "date": "2026-11-13",
+      "losses": 0,
+      "pnl": 0,
+      "staked": 0,
+      "wins": 0
+    },
+    {
+      "bets": 48,
+      "date": "2026-11-14",
+      "losses": 22,
+      "pnl": 4.2408,
+      "staked": 59.93,
+      "wins": 26
+    },
+    {
+      "bets": 3,
+      "date": "2026-11-15",
+      "losses": 2,
+      "pnl": -1.3542,
+      "staked": 3.25,
+      "wins": 1
+    },
+    {
+      "bets": 6,
+      "date": "2026-11-17",
+      "losses": 4,
+      "pnl": -4.3861,
+      "staked": 6.83,
+      "wins": 2
+    },
+    {
+      "bets": 3,
+      "date": "2026-11-18",
+      "losses": 1,
+      "pnl": 0.1296,
+      "staked": 4.17,
+      "wins": 2
+    },
+    {
+      "bets": 3,
+      "date": "2026-11-19",
+      "losses": 3,
+      "pnl": -4.72,
+      "staked": 4.72,
+      "wins": 0
+    },
+    {
+      "bets": 15,
+      "date": "2026-11-20",
+      "losses": 6,
+      "pnl": -0.3521,
+      "staked": 17.66,
+      "wins": 9
+    },
+    {
+      "bets": 105,
+      "date": "2026-11-21",
+      "losses": 41,
+      "pnl": 5.4726,
+      "staked": 125.63,
+      "wins": 64
+    },
+    {
+      "bets": 6,
+      "date": "2026-11-24",
+      "losses": 1,
+      "pnl": 3.1898,
+      "staked": 6.0,
+      "wins": 5
+    },
+    {
+      "bets": 3,
+      "date": "2026-11-26",
+      "losses": 1,
+      "pnl": -0.2781,
+      "staked": 3.65,
+      "wins": 2
+    }
+  ],
+  "served_hist_flat_edge_test": {
+    "active_days": 8,
+    "best_day": 5.4726,
+    "bets": 144,
+    "bets_per_active_day": 18.0,
+    "ci95_mean_active_daily_pnl_by_day": [
+      -2.4666375,
+      1.9945628125000003
+    ],
+    "ci95_pct_positive_days_by_day": [
+      12.5,
+      75.0
+    ],
+    "ci95_roi_pct_by_game": [
+      -17.184088642991867,
+      14.498699400392079
+    ],
+    "daily_sharpe_active": -0.08342202317564011,
+    "days": 8,
+    "days_needed_1u_per_day": 73.33574864438505,
+    "days_needed_observed_edge": Infinity,
+    "hit_rate_pct": 59.02777777777778,
+    "implied_p_positive_day_at_breakeven_hit": 0.5510050803811957,
+    "implied_p_positive_day_flat": 0.5296251919616501,
+    "longest_losing_streak_active_days": 2,
+    "max_drawdown": 10.6828,
+    "mean_active_daily_pnl": -0.2873125000000001,
+    "mean_cost_cents": 59.64189461805556,
+    "mean_daily_pnl": -0.2873125000000001,
+    "median_active_daily_pnl": -0.31510000000000005,
+    "p_one_sided_mean_daily_le_0": 0.6003499125218695,
+    "pct_positive_active_days": 37.5,
+    "pnl": -2.2985,
+    "positive_days": 3,
+    "roi_pct": -1.3370368215926944,
+    "sd_active_daily_pnl": 3.444084536227091,
+    "staked": 171.91,
+    "weekly_pnl": {
+      "2026-W46": -1.3542,
+      "2026-W47": -3.856,
+      "2026-W48": 2.9117
+    },
+    "worst_day": -4.72
+  },
+  "served_hist_flat_flat_all": {
+    "active_days": 18,
+    "best_day": 3.1898,
+    "bets": 315,
+    "bets_per_active_day": 17.5,
+    "ci95_mean_active_daily_pnl_by_day": [
+      -3.184065972222223,
+      0.12945888888888904
+    ],
+    "ci95_pct_positive_days_by_day": [
+      11.11111111111111,
+      50.0
+    ],
+    "ci95_roi_pct_by_game": [
+      -19.08876445137753,
+      3.4821627375506017
+    ],
+    "daily_sharpe_active": -0.35109436788342857,
+    "days": 20,
+    "days_needed_1u_per_day": 90.00061160660783,
+    "days_needed_observed_edge": Infinity,
+    "hit_rate_pct": 53.96825396825397,
+    "implied_p_positive_day_at_breakeven_hit": 0.5179509938940483,
+    "implied_p_positive_day_flat": 0.3577896198149796,
+    "longest_losing_streak_active_days": 6,
+    "max_drawdown": 29.8369,
+    "mean_active_daily_pnl": -1.3395611111111112,
+    "mean_cost_cents": 58.692780476190464,
+    "mean_daily_pnl": -1.205605,
+    "median_active_daily_pnl": -0.7969,
+    "p_one_sided_mean_daily_le_0": 0.9595101224693826,
+    "pct_positive_active_days": 27.77777777777778,
+    "pnl": -24.1121,
+    "positive_days": 5,
+    "roi_pct": -7.654634920634921,
+    "sd_active_daily_pnl": 3.815387638333966,
+    "staked": 315.0,
+    "weekly_pnl": {
+      "2026-W43": -19.0216,
+      "2026-W44": 2.7801,
+      "2026-W45": -1.5201,
+      "2026-W46": -6.2593,
+      "2026-W47": -3.3966,
+      "2026-W48": 3.3055
+    },
+    "worst_day": -14.422
+  },
+  "served_hist_flat_flat_by_model": {
+    "cfb-structural-v2": -4.5997,
+    "cfb-structural-v3": -11.6419,
+    "cfb-structural-v4": -6.1855,
+    "cfb-structural-v5": -4.9905,
+    "cfb-structural-v5.2": 3.3055
+  },
+  "served_hist_flat_flat_dev": {
+    "active_days": 10,
+    "best_day": 2.7801,
+    "bets": 171,
+    "bets_per_active_day": 17.1,
+    "ci95_mean_active_daily_pnl_by_day": [
+      -5.30512675,
+      -0.22320149999999947
+    ],
+    "ci95_pct_positive_days_by_day": [
+      0.0,
+      30.0
+    ],
+    "ci95_roi_pct_by_game": [
+      -30.124698990941955,
+      2.710593006068513
+    ],
+    "daily_sharpe_active": -0.5018367028066243,
+    "days": 12,
+    "days_needed_1u_per_day": 128.92918314218778,
+    "days_needed_observed_edge": Infinity,
+    "hit_rate_pct": 49.707602339181285,
+    "implied_p_positive_day_at_breakeven_hit": 0.5714062799979154,
+    "implied_p_positive_day_flat": 0.3059037626859603,
+    "longest_losing_streak_active_days": 5,
+    "max_drawdown": 22.916800000000002,
+    "mean_active_daily_pnl": -2.2916800000000004,
+    "mean_cost_cents": 57.8935264619883,
+    "mean_daily_pnl": -1.9097333333333333,
+    "median_active_daily_pnl": -1.3383500000000002,
+    "p_one_sided_mean_daily_le_0": 0.9890027493126718,
+    "pct_positive_active_days": 10.0,
+    "pnl": -22.9168,
+    "positive_days": 1,
+    "roi_pct": -13.401637426900583,
+    "sd_active_daily_pnl": 4.566585080731066,
+    "staked": 171.0,
+    "weekly_pnl": {
+      "2026-W43": -19.0216,
+      "2026-W44": 2.7801,
+      "2026-W45": -1.5201,
+      "2026-W46": -5.1551
+    },
+    "worst_day": -14.422
+  },
+  "served_hist_flat_flat_series": [
+    {
+      "bets": 2,
+      "date": "2026-10-20",
+      "losses": 1,
+      "pnl": -0.3389,
+      "staked": 2.0,
+      "wins": 1
+    },
+    {
+      "bets": 2,
+      "date": "2026-10-21",
+      "losses": 1,
+      "pnl": -0.1042,
+      "staked": 2.0,
+      "wins": 1
+    },
+    {
+      "bets": 3,
+      "date": "2026-10-22",
+      "losses": 3,
+      "pnl": -3.0,
+      "staked": 3.0,
+      "wins": 0
+    },
+    {
+      "bets": 10,
+      "date": "2026-10-23",
+      "losses": 5,
+      "pnl": -1.1566,
+      "staked": 10.0,
+      "wins": 5
+    },
+    {
+      "bets": 89,
+      "date": "2026-10-24",
+      "losses": 45,
+      "pnl": -14.422,
+      "staked": 89.0,
+      "wins": 44
+    },
+    {
+      "bets": 3,
+      "date": "2026-10-27",
+      "losses": 0,
+      "pnl": 2.7801,
+      "staked": 3.0,
+      "wins": 3
+    },
+    {
+      "bets": 0,
+      "date": "2026-11-05",
+      "losses": 0,
+      "pnl": 0,
+      "staked": 0,
+      "wins": 0
+    },
+    {
+      "bets": 3,
+      "date": "2026-11-06",
+      "losses": 2,
+      "pnl": -1.5201,
+      "staked": 3.0,
+      "wins": 1
+    },
+    {
+      "bets": 6,
+      "date": "2026-11-10",
+      "losses": 4,
+      "pnl": -2.8717,
+      "staked": 6.0,
+      "wins": 2
+    },
+    {
+      "bets": 5,
+      "date": "2026-11-12",
+      "losses": 3,
+      "pnl": -1.7938,
+      "staked": 5.0,
+      "wins": 2
+    },
+    {
+      "bets": 0,
+      "date": "2026-11-13",
+      "losses": 0,
+      "pnl": 0,
+      "staked": 0,
+      "wins": 0
+    },
+    {
+      "bets": 48,
+      "date": "2026-11-14",
+      "losses": 22,
+      "pnl": -0.4896,
+      "staked": 48.0,
+      "wins": 26
+    },
+    {
+      "bets": 3,
+      "date": "2026-11-15",
+      "losses": 2,
+      "pnl": -1.1042,
+      "staked": 3.0,
+      "wins": 1
+    },
+    {
+      "bets": 6,
+      "date": "2026-11-17",
+      "losses": 4,
+      "pnl": -3.5561,
+      "staked": 6.0,
+      "wins": 2
+    },
+    {
+      "bets": 3,
+      "date": "2026-11-18",
+      "losses": 1,
+      "pnl": 0.8118,
+      "staked": 3.0,
+      "wins": 2
+    },
+    {
+      "bets": 3,
+      "date": "2026-11-19",
+      "losses": 3,
+      "pnl": -3.0,
+      "staked": 3.0,
+      "wins": 0
+    },
+    {
+      "bets": 15,
+      "date": "2026-11-20",
+      "losses": 6,
+      "pnl": -0.0716,
+      "staked": 15.0,
+      "wins": 9
+    },
+    {
+      "bets": 105,
+      "date": "2026-11-21",
+      "losses": 41,
+      "pnl": 2.4193,
+      "staked": 105.0,
+      "wins": 64
+    },
+    {
+      "bets": 6,
+      "date": "2026-11-24",
+      "losses": 1,
+      "pnl": 3.1898,
+      "staked": 6.0,
+      "wins": 5
+    },
+    {
+      "bets": 3,
+      "date": "2026-11-26",
+      "losses": 1,
+      "pnl": 0.1157,
+      "staked": 3.0,
+      "wins": 2
+    }
+  ],
+  "served_hist_flat_flat_test": {
+    "active_days": 8,
+    "best_day": 3.1898,
+    "bets": 144,
+    "bets_per_active_day": 18.0,
+    "ci95_mean_active_daily_pnl_by_day": [
+      -1.6813346875,
+      1.41632125
+    ],
+    "ci95_pct_positive_days_by_day": [
+      12.5,
+      87.5
+    ],
+    "ci95_roi_pct_by_game": [
+      -15.898178173409333,
+      13.995487289938039
+    ],
+    "daily_sharpe_active": -0.06298434152965424,
+    "days": 8,
+    "days_needed_1u_per_day": 34.79179233412845,
+    "days_needed_observed_edge": Infinity,
+    "hit_rate_pct": 59.02777777777778,
+    "implied_p_positive_day_at_breakeven_hit": 0.5510050803811957,
+    "implied_p_positive_day_flat": 0.5296251919616501,
+    "longest_losing_streak_active_days": 2,
+    "max_drawdown": 6.9201,
+    "mean_active_daily_pnl": -0.14941249999999995,
+    "mean_cost_cents": 59.64189461805556,
+    "mean_daily_pnl": -0.14941249999999995,
+    "median_active_daily_pnl": 0.02205,
+    "p_one_sided_mean_daily_le_0": 0.5653586603349162,
+    "pct_positive_active_days": 50.0,
+    "pnl": -1.1953,
+    "positive_days": 4,
+    "roi_pct": -0.8300694444444442,
+    "sd_active_daily_pnl": 2.372216591796132,
+    "staked": 144.0,
+    "weekly_pnl": {
+      "2026-W46": -1.1042,
+      "2026-W47": -3.3966,
+      "2026-W48": 3.3055
+    },
+    "worst_day": -3.5561
+  },
+  "served_hist_main_edge_all": {
+    "active_days": 17,
+    "best_day": 1.9063,
+    "bets": 139,
+    "bets_per_active_day": 8.176470588235293,
+    "ci95_mean_active_daily_pnl_by_day": [
+      -3.2256722058823533,
+      -0.5928101470588234
+    ],
+    "ci95_pct_positive_days_by_day": [
+      11.76470588235294,
+      52.94117647058824
+    ],
+    "ci95_roi_pct_by_game": [
+      -33.28658422044559,
+      2.5805371910173593
+    ],
+    "daily_sharpe_active": -0.6317685805355572,
+    "days": 20,
+    "days_needed_1u_per_day": 50.652903361193246,
+    "days_needed_observed_edge": Infinity,
+    "hit_rate_pct": 46.043165467625904,
+    "implied_p_positive_day_at_breakeven_hit": 0.4662557567136205,
+    "implied_p_positive_day_flat": 0.28065835541939677,
+    "longest_losing_streak_active_days": 3,
+    "max_drawdown": 31.6373,
+    "mean_active_daily_pnl": -1.8083235294117646,
+    "mean_cost_cents": 54.54100647482014,
+    "mean_daily_pnl": -1.537075,
+    "median_active_daily_pnl": -1.42,
+    "p_one_sided_mean_daily_le_0": 0.9990002499375156,
+    "pct_positive_active_days": 29.411764705882355,
+    "pnl": -30.7415,
+    "positive_days": 5,
+    "roi_pct": -15.253299593132876,
+    "sd_active_daily_pnl": 2.8623195029401884,
+    "staked": 201.54,
+    "weekly_pnl": {
+      "2026-W43": -11.3597,
+      "2026-W44": 1.7663,
+      "2026-W45": -1.42,
+      "2026-W46": -12.55,
+      "2026-W47": -5.1168,
+      "2026-W48": -2.0612
+    },
+    "worst_day": -9.932
+  },
+  "served_hist_main_edge_by_model": {
+    "cfb-structural-v2": -1.4277,
+    "cfb-structural-v3": -8.1657,
+    "cfb-structural-v4": -5.9976,
+    "cfb-structural-v5": -13.0892,
+    "cfb-structural-v5.2": -2.0612
+  },
+  "served_hist_main_edge_dev": {
+    "active_days": 9,
+    "best_day": 1.7663,
+    "bets": 77,
+    "bets_per_active_day": 8.555555555555555,
+    "ci95_mean_active_daily_pnl_by_day": [
+      -4.559133333333333,
+      -0.2480288888888888
+    ],
+    "ci95_pct_positive_days_by_day": [
+      11.11111111111111,
+      66.66666666666666
+    ],
+    "ci95_roi_pct_by_game": [
+      -41.21960779715011,
+      6.995947588474
+    ],
+    "daily_sharpe_active": -0.6079130384280046,
+    "days": 12,
+    "days_needed_1u_per_day": 79.53405555222898,
+    "days_needed_observed_edge": Infinity,
+    "hit_rate_pct": 44.15584415584416,
+    "implied_p_positive_day_at_breakeven_hit": 0.598770659495673,
+    "implied_p_positive_day_flat": 0.35876675391273527,
+    "longest_losing_streak_active_days": 3,
+    "max_drawdown": 20.5193,
+    "mean_active_daily_pnl": -2.180388888888889,
+    "mean_cost_cents": 54.04872564935064,
+    "mean_daily_pnl": -1.6352916666666666,
+    "median_active_daily_pnl": -1.3235,
+    "p_one_sided_mean_daily_le_0": 0.9890027493126718,
+    "pct_positive_active_days": 33.33333333333333,
+    "pnl": -19.6235,
+    "positive_days": 3,
+    "roi_pct": -16.812457162440026,
+    "sd_active_daily_pnl": 3.58667893441985,
+    "staked": 116.72,
+    "weekly_pnl": {
+      "2026-W43": -11.3597,
+      "2026-W44": 1.7663,
+      "2026-W45": -1.42,
+      "2026-W46": -8.61
+    },
+    "worst_day": -9.932
+  },
+  "served_hist_main_edge_series": [
+    {
+      "bets": 0,
+      "date": "2026-10-20",
+      "losses": 0,
+      "pnl": 0,
+      "staked": 0,
+      "wins": 0
+    },
+    {
+      "bets": 1,
+      "date": "2026-10-21",
+      "losses": 0,
+      "pnl": 0.8958,
+      "staked": 1.0,
+      "wins": 1
+    },
+    {
+      "bets": 1,
+      "date": "2026-10-22",
+      "losses": 1,
+      "pnl": -1.0,
+      "staked": 1.0,
+      "wins": 0
+    },
+    {
+      "bets": 5,
+      "date": "2026-10-23",
+      "losses": 3,
+      "pnl": -1.3235,
+      "staked": 5.0,
+      "wins": 2
+    },
+    {
+      "bets": 45,
+      "date": "2026-10-24",
+      "losses": 24,
+      "pnl": -9.932,
+      "staked": 76.02,
+      "wins": 21
+    },
+    {
+      "bets": 1,
+      "date": "2026-10-27",
+      "losses": 0,
+      "pnl": 1.7663,
+      "staked": 1.82,
+      "wins": 1
+    },
+    {
+      "bets": 0,
+      "date": "2026-11-05",
+      "losses": 0,
+      "pnl": 0,
+      "staked": 0,
+      "wins": 0
+    },
+    {
+      "bets": 1,
+      "date": "2026-11-06",
+      "losses": 1,
+      "pnl": -1.42,
+      "staked": 1.42,
+      "wins": 0
+    },
+    {
+      "bets": 3,
+      "date": "2026-11-10",
+      "losses": 3,
+      "pnl": -4.7,
+      "staked": 4.7,
+      "wins": 0
+    },
+    {
+      "bets": 2,
+      "date": "2026-11-12",
+      "losses": 1,
+      "pnl": 0.1224,
+      "staked": 2.98,
+      "wins": 1
+    },
+    {
+      "bets": 0,
+      "date": "2026-11-13",
+      "losses": 0,
+      "pnl": 0,
+      "staked": 0,
+      "wins": 0
+    },
+    {
+      "bets": 18,
+      "date": "2026-11-14",
+      "losses": 10,
+      "pnl": -4.0325,
+      "staked": 22.78,
+      "wins": 8
+    },
+    {
+      "bets": 3,
+      "date": "2026-11-15",
+      "losses": 3,
+      "pnl": -3.94,
+      "staked": 3.94,
+      "wins": 0
+    },
+    {
+      "bets": 2,
+      "date": "2026-11-17",
+      "losses": 2,
+      "pnl": -2.83,
+      "staked": 2.83,
+      "wins": 0
+    },
+    {
+      "bets": 3,
+      "date": "2026-11-18",
+      "losses": 1,
+      "pnl": 0.4463,
+      "staked": 4.64,
+      "wins": 2
+    },
+    {
+      "bets": 1,
+      "date": "2026-11-19",
+      "losses": 1,
+      "pnl": -1.97,
+      "staked": 1.97,
+      "wins": 0
+    },
+    {
+      "bets": 9,
+      "date": "2026-11-20",
+      "losses": 5,
+      "pnl": -2.6694,
+      "staked": 10.88,
+      "wins": 4
+    },
+    {
+      "bets": 41,
+      "date": "2026-11-21",
+      "losses": 18,
+      "pnl": 1.9063,
+      "staked": 57.04,
+      "wins": 23
+    },
+    {
+      "bets": 2,
+      "date": "2026-11-24",
+      "losses": 1,
+      "pnl": -0.5412,
+      "staked": 2.0,
+      "wins": 1
+    },
+    {
+      "bets": 1,
+      "date": "2026-11-26",
+      "losses": 1,
+      "pnl": -1.52,
+      "staked": 1.52,
+      "wins": 0
+    }
+  ],
+  "served_hist_main_edge_test": {
+    "active_days": 8,
+    "best_day": 1.9063,
+    "bets": 62,
+    "bets_per_active_day": 7.75,
+    "ci95_mean_active_daily_pnl_by_day": [
+      -2.546475,
+      -0.06692500000000001
+    ],
+    "ci95_pct_positive_days_by_day": [
+      0.0,
+      62.5
+    ],
+    "ci95_roi_pct_by_game": [
+      -38.18498912779189,
+      14.31379311567679
+    ],
+    "daily_sharpe_active": -0.7277942843510399,
+    "days": 8,
+    "days_needed_1u_per_day": 22.543648714266755,
+    "days_needed_observed_edge": Infinity,
+    "hit_rate_pct": 48.38709677419355,
+    "implied_p_positive_day_at_breakeven_hit": 0.48051583184193214,
+    "implied_p_positive_day_flat": 0.32860386417694964,
+    "longest_losing_streak_active_days": 2,
+    "max_drawdown": 11.117999999999999,
+    "mean_active_daily_pnl": -1.3897499999999998,
+    "mean_cost_cents": 55.15238749999999,
+    "mean_daily_pnl": -1.3897499999999998,
+    "median_active_daily_pnl": -1.745,
+    "p_one_sided_mean_daily_le_0": 0.9807548112971757,
+    "pct_positive_active_days": 25.0,
+    "pnl": -11.118,
+    "positive_days": 2,
+    "roi_pct": -13.1077576043386,
+    "sd_active_daily_pnl": 1.9095368428720392,
+    "staked": 84.82,
+    "weekly_pnl": {
+      "2026-W46": -3.94,
+      "2026-W47": -5.1168,
+      "2026-W48": -2.0612
+    },
+    "worst_day": -3.94
+  },
+  "served_hist_main_flat_all": {
+    "active_days": 17,
+    "best_day": 1.7476,
+    "bets": 139,
+    "bets_per_active_day": 8.176470588235293,
+    "ci95_mean_active_daily_pnl_by_day": [
+      -2.2975529411764706,
+      -0.4239882352941173
+    ],
+    "ci95_pct_positive_days_by_day": [
+      5.88235294117647,
+      47.05882352941176
+    ],
+    "ci95_roi_pct_by_game": [
+      -32.925964114735095,
+      1.3462528446876616
+    ],
+    "daily_sharpe_active": -0.6366533001987537,
+    "days": 20,
+    "days_needed_1u_per_day": 25.767480702014424,
+    "days_needed_observed_edge": Infinity,
+    "hit_rate_pct": 46.043165467625904,
+    "implied_p_positive_day_at_breakeven_hit": 0.4662557567136205,
+    "implied_p_positive_day_flat": 0.28065835541939677,
+    "longest_losing_streak_active_days": 6,
+    "max_drawdown": 23.1977,
+    "mean_active_daily_pnl": -1.2997352941176472,
+    "mean_cost_cents": 54.54100647482014,
+    "mean_daily_pnl": -1.104775,
+    "median_active_daily_pnl": -1.0,
+    "p_one_sided_mean_daily_le_0": 0.9985003749062734,
+    "pct_positive_active_days": 23.52941176470588,
+    "pnl": -22.0955,
+    "positive_days": 4,
+    "roi_pct": -15.896043165467628,
+    "sd_active_daily_pnl": 2.0415119087765494,
+    "staked": 139.0,
+    "weekly_pnl": {
+      "2026-W43": -7.9594,
+      "2026-W44": 0.9705,
+      "2026-W45": -1.0,
+      "2026-W46": -9.938,
+      "2026-W47": -2.6274,
+      "2026-W48": -1.5412
+    },
+    "worst_day": -6.5317
+  },
+  "served_hist_main_flat_by_model": {
+    "cfb-structural-v2": -1.4277,
+    "cfb-structural-v3": -5.5613,
+    "cfb-structural-v4": -4.0488,
+    "cfb-structural-v5": -9.5166,
+    "cfb-structural-v5.2": -1.5412
+  },
+  "served_hist_main_flat_dev": {
+    "active_days": 9,
+    "best_day": 0.9705,
+    "bets": 77,
+    "bets_per_active_day": 8.555555555555555,
+    "ci95_mean_active_daily_pnl_by_day": [
+      -3.217143333333333,
+      -0.30080305555555525
+    ],
+    "ci95_pct_positive_days_by_day": [
+      0.0,
+      55.55555555555556
+    ],
+    "ci95_roi_pct_by_game": [
+      -42.40088062950249,
+      2.682467990853667
+    ],
+    "daily_sharpe_active": -0.680435824350446,
+    "days": 12,
+    "days_needed_1u_per_day": 36.73278267784614,
+    "days_needed_observed_edge": Infinity,
+    "hit_rate_pct": 44.15584415584416,
+    "implied_p_positive_day_at_breakeven_hit": 0.598770659495673,
+    "implied_p_positive_day_flat": 0.35876675391273527,
+    "longest_losing_streak_active_days": 4,
+    "max_drawdown": 15.822799999999999,
+    "mean_active_daily_pnl": -1.6585555555555556,
+    "mean_cost_cents": 54.04872564935064,
+    "mean_daily_pnl": -1.2439166666666666,
+    "median_active_daily_pnl": -1.0,
+    "p_one_sided_mean_daily_le_0": 0.9940014996250938,
+    "pct_positive_active_days": 22.22222222222222,
+    "pnl": -14.927,
+    "positive_days": 2,
+    "roi_pct": -19.385714285714286,
+    "sd_active_daily_pnl": 2.4374900559341315,
+    "staked": 77.0,
+    "weekly_pnl": {
+      "2026-W43": -7.9594,
+      "2026-W44": 0.9705,
+      "2026-W45": -1.0,
+      "2026-W46": -6.938
+    },
+    "worst_day": -6.5317
+  },
+  "served_hist_main_flat_series": [
+    {
+      "bets": 0,
+      "date": "2026-10-20",
+      "losses": 0,
+      "pnl": 0,
+      "staked": 0,
+      "wins": 0
+    },
+    {
+      "bets": 1,
+      "date": "2026-10-21",
+      "losses": 0,
+      "pnl": 0.8958,
+      "staked": 1.0,
+      "wins": 1
+    },
+    {
+      "bets": 1,
+      "date": "2026-10-22",
+      "losses": 1,
+      "pnl": -1.0,
+      "staked": 1.0,
+      "wins": 0
+    },
+    {
+      "bets": 5,
+      "date": "2026-10-23",
+      "losses": 3,
+      "pnl": -1.3235,
+      "staked": 5.0,
+      "wins": 2
+    },
+    {
+      "bets": 45,
+      "date": "2026-10-24",
+      "losses": 24,
+      "pnl": -6.5317,
+      "staked": 45.0,
+      "wins": 21
+    },
+    {
+      "bets": 1,
+      "date": "2026-10-27",
+      "losses": 0,
+      "pnl": 0.9705,
+      "staked": 1.0,
+      "wins": 1
+    },
+    {
+      "bets": 0,
+      "date": "2026-11-05",
+      "losses": 0,
+      "pnl": 0,
+      "staked": 0,
+      "wins": 0
+    },
+    {
+      "bets": 1,
+      "date": "2026-11-06",
+      "losses": 1,
+      "pnl": -1.0,
+      "staked": 1.0,
+      "wins": 0
+    },
+    {
+      "bets": 3,
+      "date": "2026-11-10",
+      "losses": 3,
+      "pnl": -3.0,
+      "staked": 3.0,
+      "wins": 0
+    },
+    {
+      "bets": 2,
+      "date": "2026-11-12",
+      "losses": 1,
+      "pnl": -0.0488,
+      "staked": 2.0,
+      "wins": 1
+    },
+    {
+      "bets": 0,
+      "date": "2026-11-13",
+      "losses": 0,
+      "pnl": 0,
+      "staked": 0,
+      "wins": 0
+    },
+    {
+      "bets": 18,
+      "date": "2026-11-14",
+      "losses": 10,
+      "pnl": -3.8893,
+      "staked": 18.0,
+      "wins": 8
+    },
+    {
+      "bets": 3,
+      "date": "2026-11-15",
+      "losses": 3,
+      "pnl": -3.0,
+      "staked": 3.0,
+      "wins": 0
+    },
+    {
+      "bets": 2,
+      "date": "2026-11-17",
+      "losses": 2,
+      "pnl": -2.0,
+      "staked": 2.0,
+      "wins": 0
+    },
+    {
+      "bets": 3,
+      "date": "2026-11-18",
+      "losses": 1,
+      "pnl": 0.695,
+      "staked": 3.0,
+      "wins": 2
+    },
+    {
+      "bets": 1,
+      "date": "2026-11-19",
+      "losses": 1,
+      "pnl": -1.0,
+      "staked": 1.0,
+      "wins": 0
+    },
+    {
+      "bets": 9,
+      "date": "2026-11-20",
+      "losses": 5,
+      "pnl": -2.0699,
+      "staked": 9.0,
+      "wins": 4
+    },
+    {
+      "bets": 41,
+      "date": "2026-11-21",
+      "losses": 18,
+      "pnl": 1.7476,
+      "staked": 41.0,
+      "wins": 23
+    },
+    {
+      "bets": 2,
+      "date": "2026-11-24",
+      "losses": 1,
+      "pnl": -0.5412,
+      "staked": 2.0,
+      "wins": 1
+    },
+    {
+      "bets": 1,
+      "date": "2026-11-26",
+      "losses": 1,
+      "pnl": -1.0,
+      "staked": 1.0,
+      "wins": 0
+    }
+  ],
+  "served_hist_main_flat_test": {
+    "active_days": 8,
+    "best_day": 1.7476,
+    "bets": 62,
+    "bets_per_active_day": 7.75,
+    "ci95_mean_active_daily_pnl_by_day": [
+      -1.8351250000000001,
+      0.174575
+    ],
+    "ci95_pct_positive_days_by_day": [
+      0.0,
+      62.5
+    ],
+    "ci95_roi_pct_by_game": [
+      -36.82840226116176,
+      16.143412062926476
+    ],
+    "daily_sharpe_active": -0.5802898453775462,
+    "days": 8,
+    "days_needed_1u_per_day": 14.741945038737386,
+    "days_needed_observed_edge": Infinity,
+    "hit_rate_pct": 48.38709677419355,
+    "implied_p_positive_day_at_breakeven_hit": 0.48051583184193214,
+    "implied_p_positive_day_flat": 0.32860386417694964,
+    "longest_losing_streak_active_days": 2,
+    "max_drawdown": 7.3749,
+    "mean_active_daily_pnl": -0.8960625,
+    "mean_cost_cents": 55.15238749999999,
+    "mean_daily_pnl": -0.8960625,
+    "median_active_daily_pnl": -1.0,
+    "p_one_sided_mean_daily_le_0": 0.9522619345163709,
+    "pct_positive_active_days": 25.0,
+    "pnl": -7.1685,
+    "positive_days": 2,
+    "roi_pct": -11.562096774193549,
+    "sd_active_daily_pnl": 1.544163674649531,
+    "staked": 62.0,
+    "weekly_pnl": {
+      "2026-W46": -3.0,
+      "2026-W47": -2.6274,
+      "2026-W48": -1.5412
+    },
+    "worst_day": -3.0
+  },
+  "test_family_holm": {
+    "edge": 1.0,
+    "flat": 1.0
+  },
+  "walk_forward_edge": {
+    "distinct_rules": 8,
+    "series": [
+      {
+        "bets": 0,
+        "date": "2026-10-24",
+        "losses": 0,
+        "pnl": 0,
+        "rule": null,
+        "staked": 0,
+        "wins": 0
+      },
+      {
+        "bets": 0,
+        "date": "2026-10-27",
+        "losses": 0,
+        "pnl": 0,
+        "rule": null,
+        "staked": 0,
+        "wins": 0
+      },
+      {
+        "bets": 0,
+        "date": "2026-11-05",
+        "losses": 0,
+        "pnl": 0,
+        "rule": null,
+        "staked": 0,
+        "wins": 0
+      },
+      {
+        "bets": 0,
+        "date": "2026-11-06",
+        "losses": 0,
+        "pnl": 0,
+        "rule": "R|ml+spread|e0.02|20-80|game",
+        "staked": 0,
+        "wins": 0
+      },
+      {
+        "bets": 2,
+        "date": "2026-11-10",
+        "losses": 2,
+        "pnl": -2.85,
+        "rule": "R|ml+spread|e0.02|20-80|game",
+        "staked": 2.85,
+        "wins": 0
+      },
+      {
+        "bets": 1,
+        "date": "2026-11-12",
+        "losses": 1,
+        "pnl": -1.33,
+        "rule": "C|all|e0.00|35-65|game",
+        "staked": 1.33,
+        "wins": 0
+      },
+      {
+        "bets": 2,
+        "date": "2026-11-13",
+        "losses": 2,
+        "pnl": -2.84,
+        "rule": "C|all|e0.00|35-65|game",
+        "staked": 2.84,
+        "wins": 0
+      },
+      {
+        "bets": 13,
+        "date": "2026-11-14",
+        "losses": 9,
+        "pnl": -8.0427,
+        "rule": "C|total|e0.00|20-80|game",
+        "staked": 18.57,
+        "wins": 4
+      },
+      {
+        "bets": 0,
+        "date": "2026-11-15",
+        "losses": 0,
+        "pnl": 0,
+        "rule": "C|moneyline|e0.00|35-65|game",
+        "staked": 0,
+        "wins": 0
+      },
+      {
+        "bets": 0,
+        "date": "2026-11-17",
+        "losses": 0,
+        "pnl": 0,
+        "rule": "C|moneyline|e0.00|35-65|game",
+        "staked": 0,
+        "wins": 0
+      },
+      {
+        "bets": 4,
+        "date": "2026-11-18",
+        "losses": 2,
+        "pnl": -1.4853,
+        "rule": "S|ml+spread|e0.06|35-65|game-market",
+        "staked": 6.25,
+        "wins": 2
+      },
+      {
+        "bets": 1,
+        "date": "2026-11-19",
+        "losses": 1,
+        "pnl": -1.75,
+        "rule": "S|moneyline|e0.00|any|game",
+        "staked": 1.75,
+        "wins": 0
+      },
+      {
+        "bets": 2,
+        "date": "2026-11-20",
+        "losses": 0,
+        "pnl": 0.284,
+        "rule": "S|moneyline|e0.00|any|game",
+        "staked": 2.51,
+        "wins": 2
+      },
+      {
+        "bets": 27,
+        "date": "2026-11-21",
+        "losses": 11,
+        "pnl": 6.196,
+        "rule": "AGREE|all|e0.04|35-65|game-market",
+        "staked": 42.98,
+        "wins": 16
+      },
+      {
+        "bets": 0,
+        "date": "2026-11-24",
+        "losses": 0,
+        "pnl": 0,
+        "rule": "S|ml+spread|e0.06|any|game-market",
+        "staked": 0,
+        "wins": 0
+      },
+      {
+        "bets": 0,
+        "date": "2026-11-26",
+        "losses": 0,
+        "pnl": 0,
+        "rule": "S|ml+spread|e0.06|any|game-market",
+        "staked": 0,
+        "wins": 0
+      }
+    ],
+    "stats_all": {
+      "active_days": 8,
+      "best_day": 6.196,
+      "bets": 52,
+      "bets_per_active_day": 6.5,
+      "ci95_mean_active_daily_pnl_by_day": [
+        -3.9590375,
+        1.1794293750000011
+      ],
+      "ci95_pct_positive_days_by_day": [
+        0.0,
+        62.5
+      ],
+      "ci95_roi_pct_by_game": [
+        -42.33774076132021,
+        11.284284748332384
+      ],
+      "daily_sharpe_active": -0.3744916022865381,
+      "days": 16,
+      "days_needed_1u_per_day": 96.20373972817576,
+      "days_needed_observed_edge": Infinity,
+      "hit_rate_pct": 46.15384615384615,
+      "implied_p_positive_day_at_breakeven_hit": 0.4110054089342817,
+      "implied_p_positive_day_flat": 0.27467587799724424,
+      "longest_losing_streak_active_days": 6,
+      "max_drawdown": 18.298,
+      "mean_active_daily_pnl": -1.47725,
+      "mean_cost_cents": 53.47778990384615,
+      "mean_daily_pnl": -0.7386250000000001,
+      "median_active_daily_pnl": -1.61765,
+      "p_one_sided_mean_daily_le_0": 0.8722819295176206,
+      "pct_positive_active_days": 25.0,
+      "pnl": -11.818,
+      "positive_days": 2,
+      "roi_pct": -14.944360141628733,
+      "sd_active_daily_pnl": 3.944681245134299,
+      "staked": 79.08,
+      "weekly_pnl": {
+        "2026-W46": -15.0627,
+        "2026-W47": 3.2447
+      },
+      "worst_day": -8.0427
+    },
+    "stats_test_days": {
+      "active_days": 4,
+      "best_day": 6.196,
+      "bets": 34,
+      "bets_per_active_day": 8.5,
+      "ci95_mean_active_daily_pnl_by_day": [
+        -1.6176500000000003,
+        4.275675
+      ],
+      "ci95_pct_positive_days_by_day": [
+        0.0,
+        100.0
+      ],
+      "ci95_roi_pct_by_game": [
+        -27.118475184415573,
+        39.62550923311578
+      ],
+      "daily_sharpe_active": 0.21913601597330273,
+      "days": 8,
+      "days_needed_1u_per_day": 84.71683374022943,
+      "days_needed_observed_edge": 128.7480324762363,
+      "hit_rate_pct": 58.82352941176471,
+      "implied_p_positive_day_at_breakeven_hit": 0.4638941456256097,
+      "implied_p_positive_day_flat": 0.5666481430055792,
+      "longest_losing_streak_active_days": 2,
+      "max_drawdown": 3.2353,
+      "mean_active_daily_pnl": 0.8111749999999999,
+      "mean_cost_cents": 54.43950735294118,
+      "mean_daily_pnl": 0.40558749999999993,
+      "median_active_daily_pnl": -0.60065,
+      "p_one_sided_mean_daily_le_0": 0.3171707073231692,
+      "pct_positive_active_days": 50.0,
+      "pnl": 3.2447,
+      "positive_days": 2,
+      "roi_pct": 6.065993643671715,
+      "sd_active_daily_pnl": 3.701696393434592,
+      "staked": 53.49,
+      "weekly_pnl": {
+        "2026-W47": 3.2447
+      },
+      "worst_day": -1.75
+    }
+  },
+  "walk_forward_flat": {
+    "distinct_rules": 8,
+    "series": [
+      {
+        "bets": 0,
+        "date": "2026-10-24",
+        "losses": 0,
+        "pnl": 0,
+        "rule": null,
+        "staked": 0,
+        "wins": 0
+      },
+      {
+        "bets": 0,
+        "date": "2026-10-27",
+        "losses": 0,
+        "pnl": 0,
+        "rule": null,
+        "staked": 0,
+        "wins": 0
+      },
+      {
+        "bets": 0,
+        "date": "2026-11-05",
+        "losses": 0,
+        "pnl": 0,
+        "rule": null,
+        "staked": 0,
+        "wins": 0
+      },
+      {
+        "bets": 0,
+        "date": "2026-11-06",
+        "losses": 0,
+        "pnl": 0,
+        "rule": "R|ml+spread|e0.02|20-80|game",
+        "staked": 0,
+        "wins": 0
+      },
+      {
+        "bets": 2,
+        "date": "2026-11-10",
+        "losses": 2,
+        "pnl": -2.0,
+        "rule": "R|ml+spread|e0.02|20-80|game",
+        "staked": 2.0,
+        "wins": 0
+      },
+      {
+        "bets": 1,
+        "date": "2026-11-12",
+        "losses": 1,
+        "pnl": -1.0,
+        "rule": "C|all|e0.00|35-65|game",
+        "staked": 1.0,
+        "wins": 0
+      },
+      {
+        "bets": 2,
+        "date": "2026-11-13",
+        "losses": 2,
+        "pnl": -2.0,
+        "rule": "C|all|e0.00|35-65|game",
+        "staked": 2.0,
+        "wins": 0
+      },
+      {
+        "bets": 13,
+        "date": "2026-11-14",
+        "losses": 9,
+        "pnl": -5.3437,
+        "rule": "C|total|e0.00|20-80|game",
+        "staked": 13.0,
+        "wins": 4
+      },
+      {
+        "bets": 0,
+        "date": "2026-11-15",
+        "losses": 0,
+        "pnl": 0,
+        "rule": "C|moneyline|e0.00|35-65|game",
+        "staked": 0,
+        "wins": 0
+      },
+      {
+        "bets": 0,
+        "date": "2026-11-17",
+        "losses": 0,
+        "pnl": 0,
+        "rule": "C|moneyline|e0.00|35-65|game",
+        "staked": 0,
+        "wins": 0
+      },
+      {
+        "bets": 4,
+        "date": "2026-11-18",
+        "losses": 2,
+        "pnl": -0.1882,
+        "rule": "S|ml+spread|e0.06|35-65|game-market",
+        "staked": 4.0,
+        "wins": 2
+      },
+      {
+        "bets": 1,
+        "date": "2026-11-19",
+        "losses": 1,
+        "pnl": -1.0,
+        "rule": "S|moneyline|e0.00|any|game",
+        "staked": 1.0,
+        "wins": 0
+      },
+      {
+        "bets": 2,
+        "date": "2026-11-20",
+        "losses": 0,
+        "pnl": 0.2099,
+        "rule": "S|moneyline|e0.00|any|game",
+        "staked": 2.0,
+        "wins": 2
+      },
+      {
+        "bets": 30,
+        "date": "2026-11-21",
+        "losses": 25,
+        "pnl": 9.8058,
+        "rule": "ENS|moneyline|e0.00|any|game",
+        "staked": 30.0,
+        "wins": 5
+      },
+      {
+        "bets": 0,
+        "date": "2026-11-24",
+        "losses": 0,
+        "pnl": 0,
+        "rule": "S|ml+spread|e0.06|any|game-market",
+        "staked": 0,
+        "wins": 0
+      },
+      {
+        "bets": 0,
+        "date": "2026-11-26",
+        "losses": 0,
+        "pnl": 0,
+        "rule": "S|ml+spread|e0.06|any|game-market",
+        "staked": 0,
+        "wins": 0
+      }
+    ],
+    "stats_all": {
+      "active_days": 8,
+      "best_day": 9.8058,
+      "bets": 55,
+      "bets_per_active_day": 6.875,
+      "ci95_mean_active_daily_pnl_by_day": [
+        -2.585925,
+        3.005125
+      ],
+      "ci95_pct_positive_days_by_day": [
+        0.0,
+        62.5
+      ],
+      "ci95_roi_pct_by_game": [
+        -65.4973791229481,
+        90.88683341133147
+      ],
+      "daily_sharpe_active": -0.04323672880593832,
+      "days": 16,
+      "days_needed_1u_per_day": 118.79426566220886,
+      "days_needed_observed_edge": Infinity,
+      "hit_rate_pct": 23.636363636363637,
+      "implied_p_positive_day_at_breakeven_hit": 0.5191674289194985,
+      "implied_p_positive_day_flat": 0.21581924973635225,
+      "longest_losing_streak_active_days": 6,
+      "max_drawdown": 11.5319,
+      "mean_active_daily_pnl": -0.18952500000000017,
+      "mean_cost_cents": 37.2568390909091,
+      "mean_daily_pnl": -0.09476250000000001,
+      "median_active_daily_pnl": -1.0,
+      "p_one_sided_mean_daily_le_0": 0.5926018495376156,
+      "pct_positive_active_days": 25.0,
+      "pnl": -1.5162,
+      "positive_days": 2,
+      "roi_pct": -2.7567272727272734,
+      "sd_active_daily_pnl": 4.383425972178774,
+      "staked": 55.0,
+      "weekly_pnl": {
+        "2026-W46": -10.3437,
+        "2026-W47": 8.8275
+      },
+      "worst_day": -5.3437
+    },
+    "stats_test_days": {
+      "active_days": 4,
+      "best_day": 9.8058,
+      "bets": 37,
+      "bets_per_active_day": 9.25,
+      "ci95_mean_active_daily_pnl_by_day": [
+        -0.697525,
+        7.3073
+      ],
+      "ci95_pct_positive_days_by_day": [
+        0.0,
+        100.0
+      ],
+      "ci95_roi_pct_by_game": [
+        -68.52070673713816,
+        165.51072994419482
+      ],
+      "daily_sharpe_active": 0.43349348278546074,
+      "days": 8,
+      "days_needed_1u_per_day": 160.23539260015306,
+      "days_needed_observed_edge": 32.90053642743925,
+      "hit_rate_pct": 24.324324324324326,
+      "implied_p_positive_day_at_breakeven_hit": 0.543805010830718,
+      "implied_p_positive_day_flat": 0.38038843211403117,
+      "longest_losing_streak_active_days": 2,
+      "max_drawdown": 1.1882,
+      "mean_active_daily_pnl": 2.206875,
+      "mean_cost_cents": 30.249306081081084,
+      "mean_daily_pnl": 1.1034374999999998,
+      "median_active_daily_pnl": 0.010849999999999999,
+      "p_one_sided_mean_daily_le_0": 0.28142964258935266,
+      "pct_positive_active_days": 50.0,
+      "pnl": 8.8275,
+      "positive_days": 2,
+      "roi_pct": 23.858108108108105,
+      "sd_active_daily_pnl": 5.09090698623536,
+      "staked": 37.0,
+      "weekly_pnl": {
+        "2026-W47": 8.8275
+      },
+      "worst_day": -1.0
+    }
+  }
+}
