@@ -1,0 +1,191 @@
+{
+ "big_miss": {
+  "direction": "higher_than_predicted (err > 0) / lower_than_predicted (err < 0), reported per factor",
+  "rule": "|err| at or above the 85th percentile (numpy linear quantile) of |err| over the market's own cohort with an outcome, computed separately for total and spread"
+ },
+ "case_notes": "up to 3 named example games per factor: the largest |err| big misses carrying the flag (ties: pick_id order); the 10 largest misses of each market with all fired flags and a plain reason; up to 6 big misses with no flag per market, largest first, labelled UNKNOWABLE with the data gaps that could not be checked",
+ "cohort": {
+  "coverage": {
+   "spread|ncaab-spread-v7": {
+    "calibration_method": {
+     "identity": 303
+    },
+    "engine": {
+     "v7": 303
+    },
+    "game_days": 7,
+    "games_first_row_differs": 303,
+    "games_last_row": 303,
+    "last_row_is_settled_status": 301,
+    "library_rated": 301,
+    "multi_sighting_games": 303,
+    "served_mean_available": 303,
+    "unmapped_espn": 2
+   },
+   "total|ncaab-total-v6": {
+    "calibration_method": {
+     "identity": 613
+    },
+    "engine": {
+     "total_v6": 613
+    },
+    "game_days": 20,
+    "games_first_row_differs": 503,
+    "games_last_row": 613,
+    "last_row_is_settled_status": 524,
+    "library_rated": 611,
+    "multi_sighting_games": 503,
+    "served_mean_available": 613,
+    "unmapped_espn": 2
+   }
+  },
+  "frame_sha256_lf": "f85567d672a848297b25a6b1d7c9f274e307fac240ca105d89b3336467e08177",
+  "rule": "per (served model, ledger game): the LAST pre-tip flat-tier row (the prediction as served at the latest decision before the tip). Games 2026-11-02..2026-11-27 with a local ESPN final. Archived collision games dropped; no D1 filter; no quote or edge filter; games with no final or conflicting finals stay in the frame and are excluded from the read (their count is reported).",
+  "spread": "ncaab-spread-v7 (rows from 2026-11-21)",
+  "total": "ncaab-total-v6"
+ },
+ "data_gaps_not_tested": [
+  {
+   "id": "injury_report",
+   "name": "Real injury report / confirmed starting lineup / late scratch",
+   "why": "no timestamped pre-tip availability source is stored; 'player_out' is only last-game absence"
+  },
+  {
+   "id": "referee",
+   "name": "Referee crew",
+   "why": "no assignment source with a verifiable timestamp"
+  },
+  {
+   "id": "coach_change",
+   "name": "Coaching change or lineup/style change announced pre-game",
+   "why": "no source"
+  },
+  {
+   "id": "recent_shooting",
+   "name": "Shooting luck regression (3P%/FT% far from norm)",
+   "why": "the phase-1 library has a version (v7r_3p/ft) but it is a model-input regression, not a stored flag; not tested here"
+  },
+  {
+   "id": "external_ratings",
+   "name": "Outside power ratings (Torvik, KenPom) and AP poll for 2026-27",
+   "why": "not cached for 2026-27; fetching is new scraping"
+  },
+  {
+   "id": "roster_height_experience",
+   "name": "Roster height / class experience",
+   "why": "needs the 2027 CBBD roster, not cached"
+  }
+ ],
+ "disclosures": [
+  "Outcomes seen before this pin: the orientation of this task printed ledger sum(pnl_units) by model and tier and one settled total-v6 row (result, scores); earlier phase documents report the served total v6 bias (-2.01 pts), accuracy gaps and ledger results. No outcome was joined to this study's frame, and no slice, threshold or factor was chosen from any of that. Two earlier scope versions (loss accounting; box-score post-mortem) were withdrawn by the operator before any read; their code was deleted.",
+  "Outcome-free prevalence of each flag in the frame was looked at (share of games flagged) while fixing thresholds. That uses no outcome. Thresholds are round numbers fixed from the library's own distributions, not tuned.",
+  "The 'big miss' cut is a quantile of the market's own cohort, so its point value is only known after the read; the RULE is pinned here.",
+  "2026-27 player-availability proxies (player_out) are missing for games before about 11-12 (no earlier games to compare) and for some 11-27 games; those games are not flagged and not counted as available."
+ ],
+ "error": "err = actual - served mean; total: actual total points minus served expected_total; spread: actual home margin minus served expected_margin",
+ "factor_flag_rule": "each factor is a deterministic yes/no flag from the frame columns named in pit_source; a game whose inputs are missing is not available for that factor (excluded from that factor's test, counted)",
+ "factors": [
+  {
+   "data_status": "EXISTS",
+   "definition": "the less-experienced team has played 2 or fewer games this season",
+   "id": "early_rating",
+   "name": "Early-season rating not yet settled",
+   "pit_source": "phase-1 library n_min (box scores of earlier games, cut at the decision day)"
+  },
+  {
+   "data_status": "EXISTS",
+   "definition": "a team on 0-1 days of rest, or the two teams' rest differs by 4 or more days",
+   "id": "rest",
+   "name": "Short rest or a big rest gap",
+   "pit_source": "schedule days since each team's previous game (rest_days_h / rest_days_a)"
+  },
+  {
+   "data_status": "EXISTS",
+   "definition": "away team travelled 1500 km or more, or crossed 2 or more time zones",
+   "id": "travel",
+   "name": "Long trip or time-zone change for the visitor",
+   "pit_source": "n11_travel_km_a / n11_tz_change_a from today's arena coordinates applied to past venues"
+  },
+  {
+   "data_status": "EXISTS",
+   "definition": "arena elevations differ by 3000 ft or more",
+   "id": "altitude",
+   "name": "Altitude swing",
+   "pit_source": "n11_elev_diff_a"
+  },
+  {
+   "data_status": "PROXY ONLY",
+   "definition": "a top-7 player (by minutes) of either team did not play the team's previous game",
+   "id": "player_out",
+   "name": "A rotation player was missing (proxy for injury or suspension)",
+   "pit_source": "n7_top7_n_out_prev1_h/_a from the earlier games' player boxes; a real injury report or late scratch list is NOT stored (DATA GAP)"
+  },
+  {
+   "data_status": "EXISTS",
+   "definition": "a team's recent-game margin (EWMA) differs from its season average by 3 or more points",
+   "id": "form",
+   "name": "Team playing above or below its rating (hot or cold)",
+   "pit_source": "n9_ewma_minus_mean_h/_a from earlier games"
+  },
+  {
+   "data_status": "EXISTS",
+   "definition": "10% or less of a team's minutes so far come from players who played for it last season",
+   "id": "turnover",
+   "name": "Roster turnover: mostly new faces",
+   "pit_source": "n8_continuity_same_team_h/_a from earlier games plus last season's player boxes"
+  },
+  {
+   "data_status": "EXISTS",
+   "definition": "the two teams' possessions per game differ by 4 or more",
+   "id": "tempo",
+   "name": "Pace clash",
+   "pit_source": "n5_tempo_absdiff from earlier games' box scores"
+  },
+  {
+   "data_status": "EXISTS",
+   "definition": "game played at a neutral venue (tournament or showcase)",
+   "id": "neutral",
+   "name": "Neutral-site game",
+   "pit_source": "ESPN schedule neutral flag (known before tip)"
+  },
+  {
+   "data_status": "EXISTS",
+   "definition": "either team has played 3 or more games in the last 7 days",
+   "id": "density",
+   "name": "Congested schedule",
+   "pit_source": "n11_games_last7_h/_a"
+  },
+  {
+   "data_status": "EXISTS",
+   "definition": "spread: predicted margin of 15 or more; total: predicted total below 130 or above 160",
+   "id": "extreme",
+   "name": "Extreme prediction (model in its tails)",
+   "pit_source": "the served mean itself (a model-range property, not outside information)"
+  },
+  {
+   "data_status": "EXISTS",
+   "definition": "a high-tier conference team against a low-tier one",
+   "id": "tier",
+   "name": "Conference-tier mismatch",
+   "pit_source": "conference tier map (tier_pair = HL)"
+  }
+ ],
+ "id": "ncaab-missing-factors-261128",
+ "plumbing": "20 seeded null worlds (actual = served mean + stated-SD noise, t8 for spread and normal for total, centred on the model so no factor can matter): at most 3 seeds may show any EXPLAINS verdict (raw criteria, ignoring the INSUFFICIENT-N date minimum for spread); positive control: the noise of flagged games is multiplied by 2.5 for one factor per market and that factor must reach Holm p < 0.05 with CI above 0",
+ "primary_reason": "for case notes, each big miss is assigned the flagged factor with the largest enrichment point estimate in its market; all fired flags are listed",
+ "ranking": "by flagged big misses (count), then fixability: DATA EXISTS NOW > PROXY ONLY (needs a better source) > NEEDS NEW DATA > UNKNOWABLE. A factor is labelled a confirmed missing factor only if its verdict is EXPLAINS MORE THAN CHANCE; otherwise it is listed as CANDIDATE with its counts, and so labelled.",
+ "scope": "Reasons, not numbers: which pre-game facts did the served NCAAB total v6 and spread v7 not know on their big misses. No PnL, win rate, ROI, price, line or market comparison; no in-game box-score statistic.",
+ "test": {
+  "K": 24,
+  "K_definition": "12 factors x 2 markets; every one is tested and reported",
+  "counts_reported": "for every factor: flagged big misses, big misses total, how many of the other games carry the flag, the direction split of the flagged big misses; plus, per market, the number of big misses with NO flag ('no knowable reason' = none of the 12 pinned flags fired and the data gaps cannot be checked)",
+  "inference": "game-date cluster bootstrap, 4000 resamples, seed 17, two-sided; Holm over K",
+  "statistic": "enrichment = share of big misses carrying the flag minus share of the other games carrying it, among games where the factor is available",
+  "verdicts": {
+   "EXPLAINS MORE THAN CHANCE": "Holm p < 0.05 and the 95% CI above 0, at least 10 flagged big misses and at least 10 game dates",
+   "INSUFFICIENT-N": "fewer than 10 flagged big misses or fewer than 10 game dates (spread v7 has 7 dates, so every spread verdict is INSUFFICIENT-N by this rule; its counts are still reported)",
+   "NOT DISTINGUISHABLE": "otherwise",
+   "PROTECTIVE (fewer big misses)": "Holm p < 0.05 and the CI below 0, same minimums"
+  }
+ }
+}

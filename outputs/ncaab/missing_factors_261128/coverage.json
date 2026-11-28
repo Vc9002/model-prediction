@@ -1,0 +1,335 @@
+{
+ "candidates": {
+  "a:spread:N1": {
+   "alpha": 1.0,
+   "grid": "single",
+   "market": "spread",
+   "unit": "N1"
+  },
+  "a:spread:N10": {
+   "alpha": 1.0,
+   "grid": "single",
+   "market": "spread",
+   "unit": "N10"
+  },
+  "a:spread:N11": {
+   "alpha": 1.0,
+   "grid": "single",
+   "market": "spread",
+   "unit": "N11"
+  },
+  "a:spread:N12": {
+   "alpha": 1000.0,
+   "grid": "single",
+   "market": "spread",
+   "unit": "N12"
+  },
+  "a:spread:N2": {
+   "alpha": 100.0,
+   "grid": "single",
+   "market": "spread",
+   "unit": "N2"
+  },
+  "a:spread:N3": {
+   "alpha": 1000.0,
+   "grid": "single",
+   "market": "spread",
+   "unit": "N3"
+  },
+  "a:spread:N4": {
+   "alpha": 1.0,
+   "grid": "single",
+   "market": "spread",
+   "unit": "N4"
+  },
+  "a:spread:N5": {
+   "alpha": 10.0,
+   "grid": "single",
+   "market": "spread",
+   "unit": "N5"
+  },
+  "a:spread:N6": {
+   "alpha": 10.0,
+   "grid": "single",
+   "market": "spread",
+   "unit": "N6"
+  },
+  "a:spread:N7": {
+   "alpha": 1000.0,
+   "grid": "single",
+   "market": "spread",
+   "unit": "N7"
+  },
+  "a:spread:N8": {
+   "alpha": 1.0,
+   "grid": "single",
+   "market": "spread",
+   "unit": "N8"
+  },
+  "a:spread:N9": {
+   "alpha": 1000.0,
+   "grid": "single",
+   "market": "spread",
+   "unit": "N9"
+  },
+  "a:spread:V1": {
+   "alpha": 1.0,
+   "grid": "lam1",
+   "market": "spread",
+   "unit": "V1"
+  },
+  "a:spread:V2": {
+   "alpha": 1.0,
+   "grid": "flat",
+   "market": "spread",
+   "unit": "V2"
+  },
+  "a:spread:V3": {
+   "alpha": 1.0,
+   "grid": "raw",
+   "market": "spread",
+   "unit": "V3"
+  },
+  "a:spread:V4": {
+   "alpha": 1000.0,
+   "grid": "k3",
+   "market": "spread",
+   "unit": "V4"
+  },
+  "a:spread:V5": {
+   "alpha": 1.0,
+   "grid": "k50",
+   "market": "spread",
+   "unit": "V5"
+  },
+  "a:spread:V7": {
+   "alpha": 1.0,
+   "grid": "m3_500_mft_300",
+   "market": "spread",
+   "unit": "V7"
+  },
+  "a:spread:V8": {
+   "alpha": 1.0,
+   "grid": "single",
+   "market": "spread",
+   "unit": "V8"
+  },
+  "a:spread:V9": {
+   "alpha": 1000.0,
+   "grid": "single",
+   "market": "spread",
+   "unit": "V9"
+  },
+  "a:total:N1": {
+   "alpha": 1000.0,
+   "grid": "single",
+   "market": "total",
+   "unit": "N1"
+  },
+  "a:total:N10": {
+   "alpha": 1000.0,
+   "grid": "single",
+   "market": "total",
+   "unit": "N10"
+  },
+  "a:total:N11": {
+   "alpha": 1000.0,
+   "grid": "single",
+   "market": "total",
+   "unit": "N11"
+  },
+  "a:total:N12": {
+   "alpha": 1000.0,
+   "grid": "single",
+   "market": "total",
+   "unit": "N12"
+  },
+  "a:total:N2": {
+   "alpha": 1.0,
+   "grid": "single",
+   "market": "total",
+   "unit": "N2"
+  },
+  "a:total:N3": {
+   "alpha": 1.0,
+   "grid": "single",
+   "market": "total",
+   "unit": "N3"
+  },
+  "a:total:N4": {
+   "alpha": 1000.0,
+   "grid": "single",
+   "market": "total",
+   "unit": "N4"
+  },
+  "a:total:N5": {
+   "alpha": 100.0,
+   "grid": "single",
+   "market": "total",
+   "unit": "N5"
+  },
+  "a:total:N6": {
+   "alpha": 1000.0,
+   "grid": "single",
+   "market": "total",
+   "unit": "N6"
+  },
+  "a:total:N7": {
+   "alpha": 1000.0,
+   "grid": "single",
+   "market": "total",
+   "unit": "N7"
+  },
+  "a:total:N8": {
+   "alpha": 1000.0,
+   "grid": "single",
+   "market": "total",
+   "unit": "N8"
+  },
+  "a:total:N9": {
+   "alpha": 1000.0,
+   "grid": "single",
+   "market": "total",
+   "unit": "N9"
+  },
+  "a:total:V1": {
+   "alpha": 1000.0,
+   "grid": "lam3",
+   "market": "total",
+   "unit": "V1"
+  },
+  "a:total:V2": {
+   "alpha": 1000.0,
+   "grid": "hl4",
+   "market": "total",
+   "unit": "V2"
+  },
+  "a:total:V4": {
+   "alpha": 1000.0,
+   "grid": "k6",
+   "market": "total",
+   "unit": "V4"
+  },
+  "a:total:V6": {
+   "alpha": 1000.0,
+   "grid": "mean",
+   "market": "total",
+   "unit": "V6"
+  },
+  "a:total:V7": {
+   "alpha": 1.0,
+   "grid": "m3_100_mft_300",
+   "market": "total",
+   "unit": "V7"
+  },
+  "a:total:V8": {
+   "alpha": 1000.0,
+   "grid": "single",
+   "market": "total",
+   "unit": "V8"
+  },
+  "a:total:V9": {
+   "alpha": 1000.0,
+   "grid": "single",
+   "market": "total",
+   "unit": "V9"
+  }
+ },
+ "cohorts": {
+  "moneyline|ncaab-moneyline-v7m": {
+   "calibration_method": {
+    "beta": 4,
+    "identity": 119
+   },
+   "engine": {
+    "v7": 123
+   },
+   "game_days": 7,
+   "games_first_row_differs": 110,
+   "games_last_row": 123,
+   "last_row_is_settled_status": 106,
+   "library_rated": 123,
+   "multi_sighting_games": 110,
+   "served_mean_available": 123,
+   "unmapped_espn": 0
+  },
+  "spread|ncaab-spread-v5": {
+   "calibration_method": {
+    "identity": 18
+   },
+   "engine": {
+    "NA": 18
+   },
+   "game_days": 2,
+   "games_first_row_differs": 3,
+   "games_last_row": 18,
+   "last_row_is_settled_status": 9,
+   "library_rated": 18,
+   "multi_sighting_games": 3,
+   "served_mean_available": 18,
+   "unmapped_espn": 0
+  },
+  "spread|ncaab-spread-v6": {
+   "calibration_method": {
+    "beta": 95,
+    "identity": 301,
+    "temperature": 79
+   },
+   "engine": {
+    "NA": 246,
+    "v7": 229
+   },
+   "game_days": 14,
+   "games_first_row_differs": 416,
+   "games_last_row": 475,
+   "last_row_is_settled_status": 427,
+   "library_rated": 475,
+   "multi_sighting_games": 416,
+   "served_mean_available": 475,
+   "unmapped_espn": 0
+  },
+  "spread|ncaab-spread-v7": {
+   "calibration_method": {
+    "identity": 303
+   },
+   "engine": {
+    "v7": 303
+   },
+   "game_days": 7,
+   "games_first_row_differs": 303,
+   "games_last_row": 303,
+   "last_row_is_settled_status": 301,
+   "library_rated": 301,
+   "multi_sighting_games": 303,
+   "served_mean_available": 303,
+   "unmapped_espn": 2
+  },
+  "total|ncaab-total-v6": {
+   "calibration_method": {
+    "identity": 613
+   },
+   "engine": {
+    "total_v6": 613
+   },
+   "game_days": 20,
+   "games_first_row_differs": 503,
+   "games_last_row": 613,
+   "last_row_is_settled_status": 524,
+   "library_rated": 611,
+   "multi_sighting_games": 503,
+   "served_mean_available": 613,
+   "unmapped_espn": 2
+  }
+ },
+ "frame_sha256": "f85567d672a848297b25a6b1d7c9f274e307fac240ca105d89b3336467e08177",
+ "identity": {},
+ "last_day": "2026-11-27",
+ "outcome_free": true,
+ "row_stats": {
+  "archived_identity_collision": 17,
+  "kept": 8356,
+  "model_market_not_scoped": 1493,
+  "no_served_mean": 0,
+  "unmapped_espn": 9
+ }
+}
