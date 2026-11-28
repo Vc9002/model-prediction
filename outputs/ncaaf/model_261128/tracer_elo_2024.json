@@ -1,0 +1,268 @@
+{
+ "baseline_total": "mean total of every admitted game in the trailing 365 days",
+ "chosen": {
+  "home_elo_points": 40.0,
+  "k": 30.0,
+  "regress_toward_class_mean": 0.25,
+  "scale_points_per_elo": 0.06771556650273612
+ },
+ "convention": "margin and bias are actual minus projected, home perspective",
+ "espn_lines_sha256": "3ce51c61c272d2f392cdd4d96d11690924b512354e8b4003d650a0eab4a2e6f7",
+ "grid": [
+  {
+   "home": 40.0,
+   "k": 20.0,
+   "mae_2017_2023": 13.612910209116166,
+   "regress": 0.25,
+   "scale_points_per_elo": 0.0780487389837959
+  },
+  {
+   "home": 40.0,
+   "k": 20.0,
+   "mae_2017_2023": 13.643981321550502,
+   "regress": 0.4,
+   "scale_points_per_elo": 0.0848571334699568
+  },
+  {
+   "home": 55.0,
+   "k": 20.0,
+   "mae_2017_2023": 13.645847962200836,
+   "regress": 0.25,
+   "scale_points_per_elo": 0.07533277955293151
+  },
+  {
+   "home": 55.0,
+   "k": 20.0,
+   "mae_2017_2023": 13.690630791139723,
+   "regress": 0.4,
+   "scale_points_per_elo": 0.08142567922462428
+  },
+  {
+   "home": 70.0,
+   "k": 20.0,
+   "mae_2017_2023": 13.716356467403264,
+   "regress": 0.25,
+   "scale_points_per_elo": 0.07216136250557673
+  },
+  {
+   "home": 70.0,
+   "k": 20.0,
+   "mae_2017_2023": 13.78454836208909,
+   "regress": 0.4,
+   "scale_points_per_elo": 0.07750157553640123
+  },
+  {
+   "home": 40.0,
+   "k": 30.0,
+   "mae_2017_2023": 13.601264775463791,
+   "regress": 0.25,
+   "scale_points_per_elo": 0.06771556650273612
+  },
+  {
+   "home": 40.0,
+   "k": 30.0,
+   "mae_2017_2023": 13.611831179357786,
+   "regress": 0.4,
+   "scale_points_per_elo": 0.07383166085310976
+  },
+  {
+   "home": 55.0,
+   "k": 30.0,
+   "mae_2017_2023": 13.609116850610086,
+   "regress": 0.25,
+   "scale_points_per_elo": 0.06592483001907727
+  },
+  {
+   "home": 55.0,
+   "k": 30.0,
+   "mae_2017_2023": 13.629936547047572,
+   "regress": 0.4,
+   "scale_points_per_elo": 0.07158348423614869
+  },
+  {
+   "home": 70.0,
+   "k": 30.0,
+   "mae_2017_2023": 13.65626355025821,
+   "regress": 0.25,
+   "scale_points_per_elo": 0.06372572586113287
+  },
+  {
+   "home": 70.0,
+   "k": 30.0,
+   "mae_2017_2023": 13.691436546135735,
+   "regress": 0.4,
+   "scale_points_per_elo": 0.06886510197522402
+  },
+  {
+   "home": 40.0,
+   "k": 40.0,
+   "mae_2017_2023": 13.67044603347261,
+   "regress": 0.25,
+   "scale_points_per_elo": 0.060258758507606425
+  },
+  {
+   "home": 40.0,
+   "k": 40.0,
+   "mae_2017_2023": 13.68296638224718,
+   "regress": 0.4,
+   "scale_points_per_elo": 0.0655566447793276
+  },
+  {
+   "home": 55.0,
+   "k": 40.0,
+   "mae_2017_2023": 13.662211811116283,
+   "regress": 0.25,
+   "scale_points_per_elo": 0.05897486764566301
+  },
+  {
+   "home": 55.0,
+   "k": 40.0,
+   "mae_2017_2023": 13.683121523520668,
+   "regress": 0.4,
+   "scale_points_per_elo": 0.06397045242252565
+  },
+  {
+   "home": 70.0,
+   "k": 40.0,
+   "mae_2017_2023": 13.688984005423693,
+   "regress": 0.25,
+   "scale_points_per_elo": 0.05733216286651811
+  },
+  {
+   "home": 70.0,
+   "k": 40.0,
+   "mae_2017_2023": 13.719689544000273,
+   "regress": 0.4,
+   "scale_points_per_elo": 0.061962365422928586
+  }
+ ],
+ "metrics_2024": {
+  "FBS-FBS": {
+   "brier": 0.19804288887125515,
+   "calibration_slope": 0.9752584314050592,
+   "ece": 0.04253237289020111,
+   "log_loss": 0.577886063832275,
+   "margin_bias": 0.6557745615972538,
+   "margin_mae": 13.617427351194927,
+   "n": 798,
+   "n_total": 798,
+   "total_bias": 0.795357461805058,
+   "total_mae": 13.207999900417898,
+   "winner_pct": 0.6892230576441103
+  },
+  "FBS-FCS": {
+   "brier": 0.04265498867694891,
+   "calibration_slope": 2.7005534748254765,
+   "ece": 0.08796367254598547,
+   "log_loss": 0.1818203282868938,
+   "margin_bias": 5.839509648259592,
+   "margin_mae": 14.0771164958561,
+   "n": 121,
+   "n_total": 121,
+   "total_bias": 2.986631864983468,
+   "total_mae": 12.31593774737083,
+   "winner_pct": 0.9586776859504132
+  },
+  "all": {
+   "brier": 0.17758376381846838,
+   "calibration_slope": 1.091210011154592,
+   "ece": 0.04203095427402838,
+   "log_loss": 0.5257381269432748,
+   "margin_bias": 1.3382902802981709,
+   "margin_mae": 13.677952254898955,
+   "n": 919,
+   "n_total": 919,
+   "total_bias": 1.0838712842039562,
+   "total_mae": 13.090546668079819,
+   "winner_pct": 0.7247007616974973
+  },
+  "early": {
+   "brier": 0.12691424827296122,
+   "calibration_slope": 1.4695389262266711,
+   "ece": 0.05735419201270033,
+   "log_loss": 0.39724530352978865,
+   "margin_bias": 2.824066422419922,
+   "margin_mae": 15.046791930913075,
+   "n": 262,
+   "n_total": 262,
+   "total_bias": 0.6561320483027789,
+   "total_mae": 12.402601068270119,
+   "winner_pct": 0.8091603053435115
+  },
+  "late_FBS-FBS": {
+   "brier": 0.19744425168548793,
+   "calibration_slope": 1.0539367559113497,
+   "ece": 0.05394381889005622,
+   "log_loss": 0.5748736937219451,
+   "margin_bias": 0.6391158949328972,
+   "margin_mae": 12.801349630641075,
+   "n": 447,
+   "n_total": 447,
+   "total_bias": 0.8892287755197811,
+   "total_mae": 13.424264125143862,
+   "winner_pct": 0.697986577181208
+  },
+  "lined": {
+   "brier": 0.18078655845977323,
+   "calibration_slope": 1.0645829443993446,
+   "ece": 0.047557396085655984,
+   "log_loss": 0.5335197619707039,
+   "margin_bias": 1.4382907655879036,
+   "margin_mae": 13.635908007665517,
+   "n": 875,
+   "n_total": 875,
+   "total_bias": 1.0736357258457674,
+   "total_mae": 13.132509119458662,
+   "winner_pct": 0.7165714285714285
+  },
+  "postseason": {
+   "brier": 0.23096541580027755,
+   "calibration_slope": 1.15412517521086,
+   "ece": 0.16500145131523292,
+   "log_loss": 0.6521643459626046,
+   "margin_bias": -0.6509436360056982,
+   "margin_mae": 11.067935076120396,
+   "n": 45,
+   "n_total": 45,
+   "total_bias": 2.157375565813591,
+   "total_mae": 13.982853125984171,
+   "winner_pct": 0.6222222222222222
+  },
+  "season_2020": {
+   "n": 0
+  }
+ },
+ "model": "plain margin Elo baseline (tracer)",
+ "n_scored_2024": 919,
+ "sealed_guard_refusals": {
+  "2025": true,
+  "2026": true,
+  "missing_season": true
+ },
+ "snapshot_sha256": "0f5070c7d1ad1d54b81f965dd66a436eca1729c3ea72bc818182d8026c36e279",
+ "splits": {
+  "burn_in": [
+   2016
+  ],
+  "fit_and_grid_selection": [
+   2017,
+   2023
+  ],
+  "sealed_not_scored": [
+   2025,
+   2026
+  ],
+  "validation": 2024
+ },
+ "subset_definitions": {
+  "FBS-FBS": "game_class FBS-FBS",
+  "FBS-FCS": "game_class FBS-FCS",
+  "all": "every evaluation-universe game (at least one FBS team)",
+  "early": "min games played by either team this season < 3",
+  "late_FBS-FBS": "FBS-FBS and both teams have played >= 6 games this season",
+  "lined": "event has an ESPN consensus close (benchmark only, never a feature)",
+  "postseason": "season_type post-season, else ET date in Jan or on/after Dec 15 (heuristic)",
+  "season_2020": "season 2020 (COVID) flag"
+ },
+ "win_probability": "logistic Elo curve, 400-point scale, home edge zeroed on neutral sites"
+}
