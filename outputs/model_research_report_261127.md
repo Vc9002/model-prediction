@@ -57,6 +57,23 @@ The shift hurt on prior seasons, so it may be specific to this season.
 
 **Profit:** spread v7 -6.2%, total v6 -3.4%, moneyline v7m -12.5%. The bias-corrected total was -5.7%, which cannot be told apart from the served model. Intervals all include zero.
 
+## Daily-profit rerun (added later 11-27): can we be profitable every day?
+Short answer: not with anything we have found. No rule's daily profit can be told apart from zero, and the served models lose on most days.
+
+| Sport | Days (dev / test) | Served models, flat 1U | Best pinned rule on the test days | Positive days |
+|---|---|---|---|---|
+| NCAAB | 7 / 5 | spread -14.2U, total -5.7U, moneyline -14.4U | none profitable; the live spread 5-12% cohort +6.0U was set in view of these days | 1 to 2 of 5 |
+| NCAAF | 12 / 8 game days | Main tier -22.1U over 20 days (-15.9%) | pinned moneyline rule 0-4 on one day (-4.0U) | about 1 in 4 |
+| NBA | 11 / 7 | -32.1U over 18 days (-1.78U per day) | moneyline blend +8.2U on 28 bets, mostly longshot underdogs | 5 of 7 |
+
+- **Accuracy vs profit:** features that improve accuracy (bias fixes, V10/V6 calibration, the line-based fits, NCAAF N9) did not make bets profitable.
+- **Player-level features (NCAAB, built this time):** none helped accuracy or profit. Spread profit came from the betting rule, which the served-probability control already earns.
+- **Chance of a green day:** with no edge, a day is positive about 50% of the time at 5 bets, 41% at 20 and 32% at 40. NCAAF's served Main tier was positive on about 1 in 4 days.
+- **Days needed to prove an edge:** about 26 to 270 days for +1U per day, and several hundred for +0.25U per day.
+- **Smoothing helps losses, not sign:** capping bets per day, one bet per game, and exposure caps cut the worst day to about -2.4U but didn't make any rule positive.
+- **Forward scoreboards:** each sport has a read-only script that scores the pinned rules on fresh settled days, so you can track new days without further tuning (not scheduled). Run after each slate settles: `scripts/{ncaab,ncaaf,nba}_research/daily_261127/scoreboard.py`.
+
+
 ## What to do next
 1. **NCAAF:** a governed promotion review of v7.1 with V6 calibration and V7 totals. It is the one clear accuracy gain, but its bets lose.
 2. **NCAAB:** shadow-log the bias-corrected total. It is a small fix and needs fresh games to confirm.
