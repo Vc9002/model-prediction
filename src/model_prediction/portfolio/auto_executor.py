@@ -789,7 +789,7 @@ def _load_pick_calibration_fields(
 # sportsbook anchor with model weight 0 and tags it "anchor_normal"; nothing is fitted after the fact, so
 # the live B7 gate reads that method as identity for this id only (any other method is still refused).
 # Its payload ``model_probability_raw`` is also written empty, so for these ids the ledger column copy
-# is accepted as the raw evidence when it equals the served value.
+# is accepted as the raw evidence when it equals the served value and a copy carries that method.
 LIVE_SERVED_IS_RAW_METHODS: dict[str, str] = {"nba-anchor-v10": "anchor_normal"}
 
 
@@ -816,6 +816,11 @@ def _live_calibration_refusal(row: dict[str, Any], stored: list[dict[str, Any]] 
         return "model_probability unreadable"
     if not math.isfinite(served):
         return "model_probability unreadable"
+    # The column copy is only raw evidence once some copy actually carries the exempt method; a copy with
+    # no method at all is an unlabelled row, not a v10 forecast, and needs a real raw like any model.
+    exempt_method_seen = served_is_raw_method is not None and any(
+        str(copy.get("calibration_method") or "").strip().lower() == served_is_raw_method for copy in copies
+    )
     found_raw = False
     for copy in copies:
         for key in ("model_probability_raw", "column_model_probability"):
@@ -832,7 +837,7 @@ def _live_calibration_refusal(row: dict[str, Any], stored: list[dict[str, Any]] 
             found_raw = (
                 found_raw
                 or key == "model_probability_raw"
-                or (key == "column_model_probability" and served_is_raw_method is not None)
+                or (key == "column_model_probability" and exempt_method_seen)
             )
     if not found_raw:
         return "model_probability_raw missing"

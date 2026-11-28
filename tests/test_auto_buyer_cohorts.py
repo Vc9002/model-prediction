@@ -32,6 +32,7 @@ from model_prediction.calibration_pipeline import ServingCalibration
 from model_prediction.domain import iso_utc, utc_now
 from model_prediction.portfolio import auto_buyer_ledger, auto_executor
 from model_prediction.portfolio.auto_executor import (
+    LIVE_SERVED_IS_RAW_METHODS,
     AutoExecutionConfig,
     AutoPolymarketBuyer,
     BuyCohort,
@@ -2827,6 +2828,104 @@ def test_the_empty_raw_exemption_does_not_leak_to_other_models(method):
     row = {"model_version": SPREAD_V7, "model_probability": _V10_SERVED}
     stored = [_stored_copy(method=method)]
     assert _live_calibration_refusal(row, stored) == "model_probability_raw missing"
+
+
+def test_the_served_is_raw_exemption_list_is_pinned():
+    # Adding an id here lets its column copy stand in for a raw probability on the live gate.
+    assert LIVE_SERVED_IS_RAW_METHODS == {"nba-anchor-v10": "anchor_normal"}
+
+
+# ---- hardening (2026-11-28): the ledger column copy never stands alone as raw evidence. The exempt method
+# must be present in at least one copy (the row or a stored copy) before the column counts.
+
+
+def _method_key_missing() -> dict[str, Any]:
+    copy = _stored_copy()
+    del copy["calibration_method"]
+    return copy
+
+
+@pytest.mark.parametrize("method", ["", None, "   ", "\t"])
+def test_v10_column_copy_alone_is_refused_when_no_copy_carries_the_method(method):
+    row = _v10_gate_row()
+    for stored in (
+        [_stored_copy(method=method)],
+        [_stored_copy(method=method), _stored_copy(method=method)],
+    ):
+        assert _live_calibration_refusal(row, stored) == "model_probability_raw missing"
+    assert _live_calibration_refusal(
+        _v10_gate_row(calibration_method=method), [_stored_copy(method=method)]
+    ) == ("model_probability_raw missing")
+
+
+def test_v10_column_copy_alone_is_refused_when_the_method_key_is_missing_everywhere():
+    row = _v10_gate_row()
+    assert _live_calibration_refusal(row, [_method_key_missing()]) == "model_probability_raw missing"
+    assert _live_calibration_refusal(row, [_method_key_missing(), _method_key_missing()]) == (
+        "model_probability_raw missing"
+    )
+
+
+def test_v10_row_with_the_method_in_any_one_copy_and_a_matching_column_is_accepted():
+    # Stored copy only, either position, mixed with a method-less sibling.
+    assert _live_calibration_refusal(_v10_gate_row(), [_stored_copy()]) is None
+    assert _live_calibration_refusal(_v10_gate_row(), [_stored_copy(method=""), _stored_copy()]) is None
+    assert _live_calibration_refusal(_v10_gate_row(), [_stored_copy(), _method_key_missing()]) is None
+    # Method on the row itself only, with a method-less stored copy carrying the column.
+    row = _v10_gate_row(calibration_method="anchor_normal")
+    assert _live_calibration_refusal(row, [_stored_copy(method="")]) is None
+    # Case and surrounding whitespace do not matter.
+    assert _live_calibration_refusal(_v10_gate_row(), [_stored_copy(method=" ANCHOR_Normal ")]) is None
+
+
+def test_the_method_requirement_does_not_apply_to_a_present_raw_equal_to_served():
+    # A real raw probability is evidence on its own, with or without the method, for every model.
+    assert _live_calibration_refusal(_v10_gate_row(), [_stored_copy(method="", raw=_V10_SERVED)]) is None
+    row = {"model_version": SPREAD_V7, "model_probability": 0.58, "model_probability_raw": 0.58}
+    assert _live_calibration_refusal(row, None) is None
+
+
+@pytest.mark.parametrize("column", [float("nan"), float("inf"), float("-inf")])
+def test_v10_non_finite_column_is_refused(column):
+    reason = _live_calibration_refusal(_v10_gate_row(), [_stored_copy(column=column)])
+    assert reason == f"column_model_probability {column} differs from served {_V10_SERVED}"
+
+
+@pytest.mark.parametrize("raw", [float("nan"), float("inf"), float("-inf")])
+def test_v10_non_finite_raw_is_refused_even_beside_a_matching_column(raw):
+    reason = _live_calibration_refusal(_v10_gate_row(), [_stored_copy(raw=raw)])
+    assert reason == f"model_probability_raw {raw} differs from served {_V10_SERVED}"
+
+
+@pytest.mark.parametrize("served", [float("nan"), float("inf")])
+def test_v10_non_finite_served_probability_is_unreadable(served):
+    row = {"model_version": V10, "model_probability": served}
+    assert _live_calibration_refusal(row, [_stored_copy(column=served)]) == "model_probability unreadable"
+
+
+def test_v10_column_tolerance_boundary():
+    inside = _V10_SERVED + 0.9e-6
+    outside = _V10_SERVED + 2e-6
+    assert abs(inside - _V10_SERVED) < 1e-6 < abs(outside - _V10_SERVED)
+    assert _live_calibration_refusal(_v10_gate_row(), [_stored_copy(column=inside)]) is None
+    assert _live_calibration_refusal(_v10_gate_row(), [_stored_copy(column=_V10_SERVED - 0.9e-6)]) is None
+    assert _live_calibration_refusal(_v10_gate_row(), [_stored_copy(column=outside)]) == (
+        f"column_model_probability {outside} differs from served {_V10_SERVED}"
+    )
+    below = _V10_SERVED - 2e-6
+    assert _live_calibration_refusal(_v10_gate_row(), [_stored_copy(column=below)]) == (
+        f"column_model_probability {below} differs from served {_V10_SERVED}"
+    )
+
+
+def test_exempt_id_comes_from_model_id_first_then_model_version():
+    # model_id names another model: the exemption is not earned even though model_version says v10.
+    row = {"model_id": SPREAD_V7, "model_version": V10, "model_probability": _V10_SERVED}
+    assert _live_calibration_refusal(row, [_stored_copy()]) == "calibration_method anchor_normal"
+    # A falsy model_id falls through to model_version.
+    for falsy in (None, ""):
+        row = {"model_id": falsy, "model_version": V10, "model_probability": _V10_SERVED}
+        assert _live_calibration_refusal(row, [_stored_copy()]) is None
 
 
 def _write_v10_ledger(paths: RuntimePaths, records: list[tuple[str, str, float, dict[str, Any]]]) -> None:
