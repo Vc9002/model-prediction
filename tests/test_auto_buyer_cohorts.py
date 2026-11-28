@@ -1266,7 +1266,7 @@ def test_daily_defers_live_reconcile_only_to_a_cycle_that_does_it(
         _entry(sport="ncaaf"),
         _entry(sport="nhl"),
         _entry(model_id="mlb-moneyline-v9-residual", sport="mlb", market="moneyline"),
-        _entry(model_id="nba-anchor-v10", sport="nba", market="total", mode="live"),
+        _entry(model_id="mlb-moneyline-v9-residual", sport="mlb", market="moneyline", mode="paper"),
         _entry(max_saved_edge_exclusive=0.30),
         _entry(min_saved_edge=0.25, max_saved_edge_exclusive=None, mode="paper"),
     ],
@@ -1277,23 +1277,55 @@ def test_parse_rejects_blocked_sports_markets_and_wide_windows(bad):
     assert len(parsed.errors) == 1
 
 
-def test_nba_total_cohort_is_paper_only():
-    # Operator 2026-11-25: NBA totals re-opened for paper cohorts (nba-anchor-v10); live stays blocked.
-    paper = _entry(
+def test_nba_total_cohort_parses_for_both_books():
+    # Operator 2026-11-25 re-opened NBA totals for paper cohorts and 2026-11-28 for live ones
+    # (nba-anchor-v10). MLB moneylines stay refused for every book (test above).
+    entries = {
+        mode: _entry(
+            model_id="nba-anchor-v10",
+            sport="nba",
+            market="total",
+            min_saved_edge=0.0,
+            max_saved_edge_exclusive=0.25,
+            mode=mode,
+        )
+        for mode in ("paper", "live")
+    }
+    row = _row("nba-anchor-v10", pick_id="t1", event="n1", market="total", league="nba")
+    for mode, entry in entries.items():
+        parsed = _parse_cohorts({"cohorts": [entry]})
+        assert parsed.errors == ()
+        assert [c.label for c in parsed.active] == [f"nba-anchor-v10:total:[0,0.25):{mode}"]
+        assert _row_in_cohort(row, parsed.active[0])
+
+
+def test_live_nba_total_cohort_with_its_paper_twin_parses_and_keeps_both():
+    live = _entry(
         model_id="nba-anchor-v10",
         sport="nba",
         market="total",
         min_saved_edge=0.0,
         max_saved_edge_exclusive=0.25,
-        mode="paper",
     )
-    parsed = _parse_cohorts({"cohorts": [paper]})
+    twin = {**live, "mode": "paper", "paper_twin": True}
+    parsed = _parse_cohorts({"cohorts": [live, twin]})
     assert parsed.errors == ()
-    assert [c.label for c in parsed.active] == ["nba-anchor-v10:total:[0,0.25):paper"]
-    row = _row("nba-anchor-v10", pick_id="t1", event="n1", market="total", league="nba")
-    assert _row_in_cohort(row, parsed.active[0])
-    live = BuyCohort("nba-anchor-v10", "nba", "total", 0.0, 0.25, "live")
-    assert not _row_in_cohort(row, live)
+    assert [c.label for c in parsed.active] == [
+        "nba-anchor-v10:total:[0,0.25):live",
+        "nba-anchor-v10:total:[0,0.25):paper",
+    ]
+
+
+@pytest.mark.parametrize("mode", ["paper", "live"])
+def test_mlb_moneyline_is_refused_for_every_book_even_hand_built(mode):
+    parsed = _parse_cohorts(
+        {"cohorts": [_entry(model_id="mlb-moneyline-v9", sport="mlb", market="moneyline", mode=mode)]}
+    )
+    assert parsed.active == ()
+    assert "blocked in code" in parsed.errors[0]
+    cohort = BuyCohort("mlb-moneyline-v9", "mlb", "moneyline", 0.05, 0.12, mode)
+    row = _row("mlb-moneyline-v9", pick_id="m1", event="m1", market="moneyline", league="mlb")
+    assert not _row_in_cohort(row, cohort)
 
 
 def test_nba_v10_and_ml_paper_cohorts_buy_near_zero_edge_rows(tmp_path, decorate):
@@ -2640,3 +2672,50 @@ def test_two_v10_spread_picks_on_one_game_in_one_run_buy_only_the_first(tmp_path
     result = _v10_buyer(tmp_path, [V10_FLAT_SPREAD]).evaluate_and_execute(rows)
     assert [o["pick_id"] for o in result.dry_run_orders] == ["sp-first"]
     assert result.rejected_dedup == 1
+
+
+# ---------------------------------------------------------------- live nba-anchor-v10 total (2026-11-28)
+
+V10_LIVE_SPREAD = BuyCohort(V10, "nba", "spread", 0.0, 0.25, "live")
+V10_LIVE_TOTAL = BuyCohort(V10, "nba", "total", 0.0, 0.25, "live")
+
+
+def test_live_nba_v10_total_cohort_buys_through_the_live_pass(tmp_path, decorate):
+    # The state file keeps ("nba", "total") in disabled_sport_markets for the legacy path; a cohort row
+    # bypasses that list, as the NCAAB live cohorts did while ncaab spread/total sat in it.
+    row = _v10_row("nt", market="total", edge="0.09", model_probability=0.60, units=2.0)
+    buyer = _live_buyer(
+        tmp_path, cohorts=(V10_LIVE_TOTAL,), disabled_sport_markets=(("nba", "total"), ("ncaab", "spread"))
+    )
+    result = buyer.evaluate_and_execute([row])
+    assert [ticket.pick_id for ticket, _ in FakeExecutor.executed] == ["nt"]
+    ticket = FakeExecutor.executed[0][0]
+    assert ticket.market_slug == "tsc-nba-n1-2026-11-25-140pt5"
+    assert ticket.estimated_cost_usd == pytest.approx(10.0, abs=0.06)
+    order = result.submitted_orders[0]
+    assert order["cohort"] == V10_LIVE_TOTAL.label
+    assert order["market_type"] == "total"
+    assert result.rejected_disabled_sport_market == 0
+
+
+def test_live_nba_v10_total_shares_the_game_cap_with_the_v10_spread(tmp_path, decorate):
+    rows = [
+        _v10_row("s", edge="0.09", model_probability=0.60, units=3.0),
+        _v10_row("t", market="total", edge="0.09", model_probability=0.60, units=3.0),
+    ]
+    buyer = _live_buyer(tmp_path, cohorts=(V10_LIVE_SPREAD, V10_LIVE_TOTAL), disabled_sport_markets=())
+    result = buyer.evaluate_and_execute(rows)
+    costs = {ticket.pick_id: ticket.estimated_cost_usd for ticket, _ in FakeExecutor.executed}
+    assert costs["s"] == pytest.approx(15.0, abs=0.06)
+    assert 0 < costs["t"] <= 10.0 + 0.10
+    assert sum(costs.values()) <= 25.0 + 0.10
+    assert result.total_spend_usd <= 25.10
+
+
+def test_live_nba_v10_total_row_outside_its_window_is_not_bought(tmp_path, decorate):
+    below = _v10_row("neg", market="total", edge="-0.01", model_probability=0.50)
+    result = _live_buyer(tmp_path, cohorts=(V10_LIVE_TOTAL,), disabled_sport_markets=()).evaluate_and_execute(
+        [below]
+    )
+    assert FakeExecutor.executed == []
+    assert result.cohort_matched == 0

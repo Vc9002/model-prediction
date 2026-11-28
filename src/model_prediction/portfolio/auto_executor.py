@@ -85,7 +85,7 @@ DEFAULT_WHITELIST_MODELS: tuple[str, ...] = (
     # below rejects -- so this entry buys nothing until that flag changes.
     # nba-total-margin-v9 was removed 2026-11-13 (NBA totals pulled from this whitelist
     # path; ("nba", "total") is also blocked in DISABLED_AUTO_BUYER_SPORT_MARKETS). Since
-    # 2026-11-25 paper cohorts may buy NBA totals; live cohorts may not (COHORT_LIVE_BLOCKED_*).
+    # 2026-11-25 paper cohorts may buy NBA totals, and since 2026-11-28 live cohorts too.
     # nba-spread-margin-v9 stays by operator directive 2026-11-13 ("keep nba
     # spread"), overriding the same-day loss-review pull (2W-7L in its 8-12% edge
     # bucket, calibration slope 0.19, under-dispersed vs the market line). That
@@ -305,9 +305,11 @@ COHORT_SPORTS = frozenset({"nba", "ncaab", "nfl", "mlb", "wnba"})
 # Code-level categorical blocks a cohort can never lift (state-file blocks it can): MLB moneylines
 # (pulled 2026-09-02).
 COHORT_BLOCKED_SPORT_MARKETS = frozenset({("mlb", "moneyline")})
-# Blocked for live cohorts only. NBA totals were pulled from every path 2026-11-13; the operator
-# re-opened them for paper cohorts on 2026-11-25 (nba-anchor-v10 totals), real money stays blocked.
-COHORT_LIVE_BLOCKED_SPORT_MARKETS = frozenset({("nba", "total")})
+# Blocked for live cohorts only (a paper cohort may still buy them). Empty since 2026-11-28: NBA totals
+# were pulled from every path 2026-11-13, re-opened for paper cohorts 2026-11-25 (nba-anchor-v10
+# totals) and for live cohorts 2026-11-28 by explicit operator decision. Kept so the next live-only
+# block is one entry here.
+COHORT_LIVE_BLOCKED_SPORT_MARKETS: frozenset[tuple[str, str]] = frozenset()
 
 
 def _cohort_market_blocked(sport: str, market: str, mode: str) -> bool:
