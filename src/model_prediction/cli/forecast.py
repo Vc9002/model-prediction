@@ -73,6 +73,7 @@ from ..lifecycle import model_enabled
 from ..main_ledgers import MAIN_LEDGER_SPORTS, MultiSportPickLedger
 from ..market_blend import MarketBlendBlockedError, MarketBlendPolicy, canonical_config_logical_hash
 from ..models.mlb import canonical_mlb_artifact_hash, load_formula_spec
+from ..models.nba_anchor_v10 import NBA_ANCHOR_V10_VERSION
 from ..models.nba_v91 import NBA_TOTAL_V92_VERSION, NBATotalModelV92
 from ..pricing import implied_probability
 from ..production_registry import ProductionModelRegistry, compute_artifact_hash
@@ -99,7 +100,10 @@ from .forecast_market_select import (
     _select_wnba_total_market,
 )
 from .forecast_nba_anchor_v10 import _season_types as _nba_season_types
-from .forecast_nba_anchor_v10 import log_nba_anchor_v10
+from .forecast_nba_anchor_v10 import engine_for as nba_anchor_v10_engine
+from .forecast_nba_anchor_v10 import load_serving_artifacts as nba_anchor_v10_serving_artifacts
+from .forecast_nba_anchor_v10 import log_nba_anchor_v10, log_nba_anchor_v10_serving
+from .forecast_nba_anchor_v10 import serving_slate as nba_anchor_v10_serving_slate
 from .forecast_nba_anchor_v10 import spread_inputs as nba_anchor_v10_spread_inputs
 from .forecast_nba_anchor_v10 import total_inputs as nba_anchor_v10_total_inputs
 from .forecast_nfl_moneyline_shadow import (
@@ -179,6 +183,21 @@ def _is_registered_serving_model(model_version: str, sport: str, market: str) ->
     except (FileNotFoundError, OSError, TypeError, ValueError):
         return False
     return champion is not None and champion.available and champion.model_id == model_version
+
+
+def _nba_anchor_v10_is_routed(market: str) -> bool:
+    """True when the champion map routes the NBA ``market`` to nba-anchor-v10, available or not.
+
+    ``champion()`` returns None for an unavailable champion and the slates then fall back to an older
+    engine; for v10 that would price the games with the wrong model under the wrong label, so the
+    route itself decides here. An unreadable registry is not a v10 route (the old fallback applies).
+    """
+    try:
+        registry = ProductionModelRegistry.load(PROJECT_ROOT)
+        routed = ((getattr(registry, "champions", None) or {}).get("NBA") or {}).get(market)
+    except (FileNotFoundError, OSError, KeyError, TypeError, ValueError):
+        return False
+    return routed == NBA_ANCHOR_V10_VERSION
 
 
 def _nfl_serving_model_version(market: str) -> str:
@@ -1889,10 +1908,25 @@ def _forecast_nba_spread_slate(data_root, args_date: str, client) -> dict:
     except (FileNotFoundError, OSError, KeyError, TypeError, ValueError):
         champion = None
     model_version = champion.model_id if champion and champion.available else "nba-spread-margin-v3"
-    artifact, artifact_error = _load_exact_artifact_contract(model_version)
-    if artifact is None and model_version != "nba-spread-margin-v2":
-        model_version = "nba-spread-margin-v2"
+    anchor_v10 = _nba_anchor_v10_is_routed("spread")
+    underlying: dict[str, Any] | None = None
+    if anchor_v10:
+        # Operator override 2026-11-28: the anchor serves. It never falls back to an older engine.
+        model_version = NBA_ANCHOR_V10_VERSION
+        if champion is None or not champion.available or champion.model_id != model_version:
+            artifact, artifact_error = (
+                None,
+                f"{model_version} is the routed NBA spread champion but unavailable",
+            )
+        else:
+            artifact, underlying, artifact_error = nba_anchor_v10_serving_artifacts(
+                "spread", _load_exact_artifact_contract
+            )
+    else:
         artifact, artifact_error = _load_exact_artifact_contract(model_version)
+        if artifact is None and model_version != "nba-spread-margin-v2":
+            model_version = "nba-spread-margin-v2"
+            artifact, artifact_error = _load_exact_artifact_contract(model_version)
     if artifact is None:
         return {
             "status": "blocked",
@@ -2040,6 +2074,26 @@ def _forecast_nba_spread_slate(data_root, args_date: str, client) -> dict:
         )
         market_by_event_id[event_id] = market
 
+    if anchor_v10 and underlying is not None:
+        # The anchor's own pricing happens in the logger; here only the underlying engine's mean per game.
+        predictions = [
+            p
+            for p in nba_anchor_v10_engine(underlying).predict_games(
+                history, upcoming, season_types=_nba_season_types(events)
+            )
+            if p.market_type == "spread"
+        ]
+        return nba_anchor_v10_serving_slate(
+            "spread",
+            predictions=predictions,
+            market_by_event_id=market_by_event_id,
+            events=events,
+            args_date=args_date,
+            observed_at=observed_at,
+            unmatched=unmatched,
+            underlying=underlying,
+        )
+
     if model_version == "nba-spread-margin-v9":
         from ..models.nba_v9 import NBASpreadModelV9
 
@@ -2176,6 +2230,18 @@ def _forecast_nba_spread_sport(
 ) -> dict:
     """Log NBA spread picks to Main (CALL only) + Flat (every candidate)."""
     forecast = _forecast_nba_spread_slate(data_root, args_date, ESPNClient())
+    if forecast.get("anchor_v10_serving"):
+        return log_nba_anchor_v10_serving(
+            forecast=forecast,
+            market="spread",
+            data_root=data_root,
+            args_date=args_date,
+            config=config,
+            registry=registry,
+            bans=bans,
+            main_ledger=main_ledger,
+            flat_ledger=flat_ledger,
+        )
     model_config = config.get("models", {}).get("NBA", {})
     result = _log_basketball_spread_picks(
         league=League.NBA,
@@ -2208,7 +2274,13 @@ def _with_nba_anchor_v10(
     """Log the nba-anchor-v10 Flat challenger AFTER v9 has been logged (Flat only, never Main).
 
     Contained: a v10 failure is logged and reported here and never reaches the v9 rows.
+
+    When v10 IS the champion for this market its rows are written by the serving path, so this logger
+    must not write a second copy of them (the champion's own twin would sit in the same slot).
     """
+    if result.get("model_version") == NBA_ANCHOR_V10_VERSION or _nba_anchor_v10_is_routed(market):
+        result.pop("anchor_v10_inputs", None)
+        return result
     try:
         if flat_ledger is not None:
             result["anchor_v10"] = log_nba_anchor_v10(
@@ -2395,10 +2467,25 @@ def _forecast_nba_total_slate(data_root, args_date: str, client) -> dict:
     except (FileNotFoundError, OSError, KeyError, TypeError, ValueError):
         champion = None
     model_version = champion.model_id if champion and champion.available else "nba-total-margin-v3"
-    artifact, artifact_error = _load_exact_artifact_contract(model_version)
-    if artifact is None and model_version != "nba-total-margin-v2":
-        model_version = "nba-total-margin-v2"
+    anchor_v10 = _nba_anchor_v10_is_routed("total")
+    underlying: dict[str, Any] | None = None
+    if anchor_v10:
+        # Operator override 2026-11-28: the anchor serves. It never falls back to an older engine.
+        model_version = NBA_ANCHOR_V10_VERSION
+        if champion is None or not champion.available or champion.model_id != model_version:
+            artifact, artifact_error = (
+                None,
+                f"{model_version} is the routed NBA total champion but unavailable",
+            )
+        else:
+            artifact, underlying, artifact_error = nba_anchor_v10_serving_artifacts(
+                "total", _load_exact_artifact_contract
+            )
+    else:
         artifact, artifact_error = _load_exact_artifact_contract(model_version)
+        if artifact is None and model_version != "nba-total-margin-v2":
+            model_version = "nba-total-margin-v2"
+            artifact, artifact_error = _load_exact_artifact_contract(model_version)
     if artifact is None:
         return {
             "status": "blocked",
@@ -2541,6 +2628,26 @@ def _forecast_nba_total_slate(data_root, args_date: str, client) -> dict:
             )
         )
         market_by_event_id[event_id] = market
+
+    if anchor_v10 and underlying is not None:
+        # The anchor's own pricing happens in the logger; here only the underlying engine's mean per game.
+        predictions = [
+            p
+            for p in nba_anchor_v10_engine(underlying).predict_games(
+                history, upcoming, season_types=_nba_season_types(events)
+            )
+            if p.market_type == "total"
+        ]
+        return nba_anchor_v10_serving_slate(
+            "total",
+            predictions=predictions,
+            market_by_event_id=market_by_event_id,
+            events=events,
+            args_date=args_date,
+            observed_at=observed_at,
+            unmatched=unmatched,
+            underlying=underlying,
+        )
 
     if model_version == NBA_TOTAL_V92_VERSION:
         # Season types come from the scoreboard (schedule information known before tip); without
@@ -2720,6 +2827,18 @@ def _forecast_nba_total_sport(
 ) -> dict:
     """Log NBA total picks to Main (CALL only) + Flat (every candidate)."""
     forecast = _forecast_nba_total_slate(data_root, args_date, ESPNClient())
+    if forecast.get("anchor_v10_serving"):
+        return log_nba_anchor_v10_serving(
+            forecast=forecast,
+            market="total",
+            data_root=data_root,
+            args_date=args_date,
+            config=config,
+            registry=registry,
+            bans=bans,
+            main_ledger=main_ledger,
+            flat_ledger=flat_ledger,
+        )
     model_config = config.get("models", {}).get("NBA", {})
     result = _log_basketball_total_picks(
         league=League.NBA,

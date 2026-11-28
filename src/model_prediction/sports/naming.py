@@ -159,6 +159,14 @@ MODEL_CATALOG: dict[str, ModelDescriptor] = {
         display_name="NBA Total (Total Margin v9.2)",
         description="NBA total v9.1 engine (rolling baseline, fitted fatigue, playoff offset) with its over probability shrunk toward 50% (probability_logit_slope fitted on the replay harness train window).",
     ),
+    "nba-anchor-v10": ModelDescriptor(
+        model_id="nba-anchor-v10",
+        sport="NBA",
+        market="multi",
+        standard_name="nba-multi-anchor-v10",
+        display_name="NBA Spread/Total (Market-Anchored v10)",
+        description="NBA spread and total champion by operator override 2026-11-28: Normal(anchor, sigma) at the contract line with model weight 0, the anchor being the devigged sportsbook consensus, else the Polymarket mid.",
+    ),
     "ncaab-tempo-v3": ModelDescriptor(
         model_id="ncaab-tempo-v3",
         sport="NCAAB",

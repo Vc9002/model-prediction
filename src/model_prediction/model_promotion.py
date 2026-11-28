@@ -33,7 +33,7 @@ from typing import Any
 import yaml
 
 from .config import PROJECT_ROOT
-from .production_registry import ProductionModelRegistry, remove_challenger_route
+from .production_registry import ProductionModelRegistry, _entry_serves, remove_challenger_route
 from .runtime_paths import RuntimePaths, migrate_legacy_state
 
 _PROMOTIONS_SCHEMA = """
@@ -353,6 +353,14 @@ def rollback(*, sport: str, market: str, repo_root: Path | str | None = None) ->
     target = registry.entries.get(target_id)
     if target is None or not target.available:
         raise ValueError(f"rollback target '{target_id}' is not a valid production model")
+    # One id can serve several markets (nba-anchor-v10: spread and total) while rollback_model is a single
+    # pointer. A target that does not serve this market would be written into champions, and the re-validation
+    # below would then fail AFTER the yaml was replaced, leaving every registry load broken.
+    if not _entry_serves(target, sport, market):
+        raise ValueError(
+            f"rollback target '{target_id}' is registered for {target.sport} {target.market}, not "
+            f"{sport} {market}; promote the old {market} champion explicitly instead"
+        )
 
     config = _load_yaml_dict(root)
     svc = config["prediction_service"]

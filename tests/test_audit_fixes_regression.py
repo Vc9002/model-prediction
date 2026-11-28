@@ -1389,6 +1389,7 @@ def test_nba_spread_margin_v2_model_and_forecast():
         "nba-spread-margin-v7",
         "nba-spread-margin-v8",
         "nba-spread-margin-v9",
+        "nba-anchor-v10",  # operator-override promotion 2026-11-28
     }
     assert champ.available is True
     assert "nba-spread-margin-v2" not in registry.blocked_workflows
@@ -1403,6 +1404,10 @@ def test_nba_spread_margin_v2_model_and_forecast():
         "nba-spread-margin-v6",
         "nba-spread-margin-v7",
         "nba-spread-margin-v8",
+        # nba-anchor-v10 serves two markets under one id, so its single rollback pointer is whichever old
+        # champion the last promote replaced.
+        "nba-spread-margin-v9",
+        "nba-total-margin-v9.2",
     }
 
     # 3. Model Execution
@@ -1436,7 +1441,8 @@ def test_nba_spread_margin_v2_model_and_forecast():
     # 4. Auto-buyer Whitelist/Blacklist
     # 2026-11-13 operator directive ("keep nba spread"): the spread champion
     # stays buyable; the loss-review pull of the same day was overridden.
-    assert champ.model_id in DEFAULT_WHITELIST_MODELS
+    # nba-anchor-v10 (operator override 2026-11-28) is bought through its own cohorts, never the whitelist.
+    assert champ.model_id in DEFAULT_WHITELIST_MODELS or champ.model_id == "nba-anchor-v10"
     assert "nba-spread-margin-v1" in EXPLICIT_BLACKLIST_MODELS
 
 
