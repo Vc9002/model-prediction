@@ -16,6 +16,7 @@ from model_prediction.models.mlb_first_inning import (
     build_first_inning_ledger,
 )
 from model_prediction.models.mlb_first_inning_live import live_first_inning_features
+from model_prediction.portfolio import auto_buyer_ledger
 from model_prediction.portfolio.auto_buyer_ledger import (
     _exchange_sell_trades,
     manually_settle_auto_buyer_order,
@@ -1650,9 +1651,15 @@ def _trade(slug, side, intent, qty, price, when, realized=None):
     }
 
 
-def test_netting_fill_closes_a_row_and_manual_position_is_imported(tmp_path: Path):
+def test_netting_fill_closes_a_row_and_manual_position_is_imported(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+):
     """Real 2026-11-11 Charleston-Temple shapes: short 25.02 at 51c, 7.88 sold, then
-    17.14 closed by BUYING the long token; then a hand-placed 19.1 on the other line."""
+    17.14 closed by BUYING the long token; then a hand-placed 19.1 on the other line.
+
+    The import is off by default (operator directive 2026-11-28); this pins the behaviour
+    behind the switch, so it is turned on explicitly."""
+    monkeypatch.setattr(auto_buyer_ledger, "IMPORT_MANUAL_POSITIONS", True)
     j_path = tmp_path / "auto_buyer_ledger.jsonl"
     slug = "asc-cbb-char-templ-2026-11-11-pos-1pt5"
     other = "asc-cbb-char-templ-2026-11-11-neg-1pt5"
@@ -1709,3 +1716,95 @@ def test_netting_fill_closes_a_row_and_manual_position_is_imported(tmp_path: Pat
     # A second pass must not duplicate the imported row.
     settle_auto_buyer_ledger(data_root=tmp_path, espn=MagicMock(), polymarket_executor=executor)
     assert len(read_auto_buyer_ledger(j_path)) == 2
+
+
+_HAND_SLUG = "asc-cbb-char-templ-2026-11-11-neg-1pt5"
+
+
+def _one_buyer_row_and_a_hand_placed_position(tmp_path: Path) -> tuple[Path, MagicMock]:
+    """A ledger holding one buyer row, and an exchange that also holds a position the buyer never opened."""
+    j_path = tmp_path / "auto_buyer_ledger.jsonl"
+    record_auto_buy_execution(
+        order_payload={
+            "order_id": "BUYER-1",
+            "pick_id": "P1",
+            "market_slug": "asc-cbb-char-templ-2026-11-11-pos-1pt5",
+            "selection": "away",
+            "token_side": "short",
+            "limit_price": 0.51,
+            "cost_usd": 12.76,
+            "shares": 25.02,
+            "sport": "NCAAB",
+            "event_start_utc": (datetime.now(UTC) + timedelta(days=1)).strftime("%Y-%m-%dT%H:%M:00Z"),
+        },
+        pick_row={"away_team": "Charleston", "home_team": "Temple", "market_type": "spread"},
+        jsonl_path=j_path,
+        xlsx_path=tmp_path / "auto_buyer_picks.xlsx",
+    )
+    executor = MagicMock()
+    executor.portfolio_snapshot.return_value = {
+        "activities": [],
+        "positions": {
+            _HAND_SLUG: {
+                "netPosition": "19.1",
+                "cost": {"value": "9.55"},
+                "updateTime": "2026-11-11T20:00:00Z",
+                "marketMetadata": {
+                    "title": "CHAR Cougars vs. TEM Owls",
+                    "eventSlug": "cbb-char-templ-2026-11-11",
+                },
+            }
+        },
+    }
+    return j_path, executor
+
+
+def test_hand_placed_position_is_not_imported_by_default(tmp_path: Path):
+    assert auto_buyer_ledger.IMPORT_MANUAL_POSITIONS is False
+    j_path, executor = _one_buyer_row_and_a_hand_placed_position(tmp_path)
+
+    settle_auto_buyer_ledger(data_root=tmp_path, espn=MagicMock(), polymarket_executor=executor)
+    settle_auto_buyer_ledger(data_root=tmp_path, espn=MagicMock(), polymarket_executor=executor)
+
+    rows = read_auto_buyer_ledger(j_path)
+    assert [r["order_id"] for r in rows] == ["BUYER-1"]
+    assert not any(auto_buyer_ledger.is_manual_auto_buyer_record(r) for r in rows)
+
+
+@pytest.mark.parametrize("switch, imported", [(False, 0), (True, 1)])
+def test_manual_import_follows_the_switch(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, switch: bool, imported: int
+):
+    monkeypatch.setattr(auto_buyer_ledger, "IMPORT_MANUAL_POSITIONS", switch)
+    j_path, executor = _one_buyer_row_and_a_hand_placed_position(tmp_path)
+
+    settle_auto_buyer_ledger(data_root=tmp_path, espn=MagicMock(), polymarket_executor=executor)
+
+    rows = read_auto_buyer_ledger(j_path)
+    manual = [r for r in rows if auto_buyer_ledger.is_manual_auto_buyer_record(r)]
+    assert len(manual) == imported
+    assert len(rows) == 1 + imported
+    if imported:
+        assert manual[0]["market_slug"] == _HAND_SLUG
+
+
+def test_existing_manual_rows_survive_the_pass_and_stay_out_of_buyer_stats(tmp_path: Path):
+    """Switching the import off must not archive or touch MANUAL rows already in the ledger."""
+    assert auto_buyer_ledger.IMPORT_MANUAL_POSITIONS is False
+    j_path, executor = _one_buyer_row_and_a_hand_placed_position(tmp_path)
+    existing = auto_buyer_ledger._manual_position_rows(
+        executor.portfolio_snapshot.return_value, [], tmp_path, "2026-11-11T20:00:00Z"
+    )
+    assert len(existing) == 1
+    with j_path.open("a", encoding="utf-8") as handle:
+        handle.write(json.dumps(existing[0], sort_keys=True) + "\n")
+
+    settle_auto_buyer_ledger(data_root=tmp_path, espn=MagicMock(), polymarket_executor=executor)
+
+    rows = {r["order_id"]: r for r in read_auto_buyer_ledger(j_path)}
+    assert set(rows) == {"BUYER-1", f"MANUAL-{_HAND_SLUG}"}
+    kept = rows[f"MANUAL-{_HAND_SLUG}"]
+    assert kept["manual"] is True and kept["status"] == "open" and kept["shares"] == 19.1
+    summary = auto_buyer_ledger.summarize_auto_buyer_performance(list(rows.values()))
+    assert summary["total_orders"] == 1
+    assert summary["manual_orders"] == 1

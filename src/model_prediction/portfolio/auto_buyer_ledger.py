@@ -88,6 +88,12 @@ logger = logging.getLogger("model_prediction.auto_buyer")
 AUTO_BUYER_UNIT_VALUE_USD = 0.50  # 1U = 50 cents
 # The real-money switch, independent of the master ``enabled`` (which stops live AND paper).
 LIVE_ENABLED_STATE_KEY = "live_enabled"
+# Whether settlement imports exchange positions the buyer never opened as MANUAL-<slug> rows.
+# Off since 2026-11-28 (operator: hand-placed positions do not belong in the auto buyer's ledger
+# or dashboard). They were already outside buyer spend and P&L; the live-position check in
+# auto_executor's bought-index (section 4) still stops the buyer re-entering a held game. Rows
+# already in a ledger stay recognised by is_manual_auto_buyer_record and stay excluded.
+IMPORT_MANUAL_POSITIONS: bool = False
 
 
 def live_switch_on(state: dict[str, Any]) -> bool:
@@ -1844,9 +1850,10 @@ def _manual_position_rows(
 ) -> list[dict[str, Any]]:
     """Ledger rows for exchange positions the buyer never opened.
 
-    Without them a hand-placed position is invisible to settlement, to the dashboard,
-    and to the buyer's own dedup, which is how it re-entered a game the operator
-    had already traded by hand. Tagged ``manual`` so model audits can exclude them.
+    Only called while ``IMPORT_MANUAL_POSITIONS`` is on (off by default). Without them a
+    hand-placed position is invisible to settlement, to the dashboard, and to the buyer's own
+    dedup, which is how it re-entered a game the operator had already traded by hand. Tagged
+    ``manual`` so model audits can exclude them.
     """
     known = {(str(r.get("market_slug")), str(r.get("token_side")).lower()) for r in records}
     new_rows: list[dict[str, Any]] = []
@@ -3084,7 +3091,7 @@ def settle_auto_buyer_ledger(
 
         updated_records.append(r)
 
-    if exchange_snapshot is not None and root.name != "paper_auto_buyer":
+    if IMPORT_MANUAL_POSITIONS and exchange_snapshot is not None and root.name != "paper_auto_buyer":
         updated_records.extend(
             _manual_position_rows(exchange_snapshot, updated_records, odds_root, iso_utc(now))
         )
