@@ -33,7 +33,7 @@ if str(HERE) not in sys.path:
 
 import nf_common  # noqa: F401  (sets OPENBLAS_NUM_THREADS before numpy loads)
 import numpy as np
-from nf_calib import KINDS, Calibrator, baseline_check, fit_calibrator, select_calibrator
+from nf_calib import KINDS, Calibrator, baseline_check, fit_calibrator, select_calibrator_strict
 from nf_common import (
     CACHE,
     OUT,
@@ -167,6 +167,11 @@ DECLARED: dict[str, Any] = {
     "d3_folds": "ISO (year, week) of the ET date (296 frame games have no week field)",
     "d3_heads": "moneyline P(home win); cover = home cover no-push at the close spread; over = over no-push at the close total",
     "d3_after": "out-of-fold (cross-fitted) numbers; in-sample fit labelled separately",
+    "d3_strict_rule": (
+        "STRICT (orchestrator decision 2026-11-28): a chosen non-none calibrator must beat BOTH the cross-fitted "
+        "base rate and ln 2 in cross-fit log loss, else it is rejected and the head gets none (never the next-best "
+        "kind); none is never rejected, the raw probability stays primary"
+    ),
     "anchor": "B0 must reproduce T2a smoke: margin MAE 12.910, total MAE 12.733, lined margin 12.857 vs close 11.912",
     "tripwire": "selected model lined margin MAE below the close's margin MAE = LEAK-SUSPECT, hard stop",
     "q4_seasons": [2021, 2022, 2023, 2024],
@@ -670,7 +675,7 @@ def d3_stage(b: Bundle, closes: dict[str, Close]) -> tuple[dict[str, Calibrator]
     cals: dict[str, Calibrator] = {}
     report: dict[str, Any] = {}
     for name, (p, y, folds) in heads.items():
-        cal, sel_report = select_calibrator(p, y, folds, KINDS, THRESHOLDS["d3"])
+        cal, sel_report = select_calibrator_strict(p, y, folds, KINDS, THRESHOLDS["d3"])
         cals[name] = cal
         raw_check = baseline_check(
             sel_report["cross_fit_log_loss"]["none"], sel_report["constant_cross_fit_log_loss"]
@@ -685,6 +690,7 @@ def d3_stage(b: Bundle, closes: dict[str, Close]) -> tuple[dict[str, Calibrator]
             "chosen": cal.kind,
             "calibrator": cal.to_dict(),
             "calibrator_bound_hits": cal.bound_hits(),
+            "strict_rejected": sel_report["strict_rejected"],
             "raw_baseline_check": raw_check,
             "raw_beats_constant": raw_check["beats_constant"],
             "chosen_beats_constant": sel_report["beats_constant"],
@@ -1154,6 +1160,7 @@ def run_ablation() -> int:
             "the ESPN consensus close only and extrapolate one-sided maps at any other line; only meaningful inside "
             "the raw-probability range recorded as each calibrator's fit_range (Calibrator.in_fitted_range)",
             "moneyline_calibrator": "none (unchanged)",
+            "d3_strict": "calibrators come from select_calibrator_strict: a map that loses to either baseline is none",
         },
         "fit_sha_without_calibrators": sel.res.fit.sha(),
         "fit_with_calibrators": final_fit.to_dict(),

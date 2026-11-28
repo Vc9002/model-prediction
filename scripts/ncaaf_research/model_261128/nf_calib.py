@@ -23,7 +23,15 @@ BOUND_TOL = 1e-6
 
 
 class CalibrationRejected(ValueError):
-    """A non-``none`` calibrator failed the constant-probability sanity check in strict mode."""
+    """A non-``none`` calibrator failed the constant-probability sanity check in strict mode.
+
+    ``report`` is the full selection report of the rejected choice (scores, constants, bound hits), so the caller can
+    record why a map was refused instead of losing the numbers with the exception.
+    """
+
+    def __init__(self, message: str, report: dict[str, Any] | None = None) -> None:
+        super().__init__(message)
+        self.report: dict[str, Any] = report or {}
 
 
 def _clip(p: np.ndarray) -> np.ndarray:
@@ -232,12 +240,7 @@ def select_calibrator(
     cal = fit_calibrator(best, pa, ya)
     const = constant_cross_fit_log_loss(ya, fa)
     check = baseline_check(scores[best], const)
-    if strict and best != "none" and not check["beats_constant"]:
-        raise CalibrationRejected(
-            f"{best} calibrator cross-fit log loss {scores[best]:.5f} does not beat the constants "
-            f"(cross-fit base rate {const:.5f}, ln 2 {math.log(2.0):.5f})"
-        )
-    return cal, {
+    report = {
         "cross_fit_log_loss": scores,
         "chosen": best,
         "min_gain": min_gain,
@@ -247,3 +250,50 @@ def select_calibrator(
         "bound_hits": cal.bound_hits(),
         "fit_range": cal.fit_range,
     }
+    if strict and best != "none" and not check["beats_constant"]:
+        raise CalibrationRejected(
+            f"{best} calibrator cross-fit log loss {scores[best]:.5f} does not beat the constants "
+            f"(cross-fit base rate {const:.5f}, ln 2 {math.log(2.0):.5f})",
+            report,
+        )
+    return cal, report
+
+
+def select_calibrator_strict(
+    p: Sequence[float],
+    y: Sequence[float],
+    folds: Sequence[int],
+    kinds: Sequence[str] = KINDS,
+    min_gain: float = 0.0005,
+) -> tuple[Calibrator, dict[str, Any]]:
+    """``select_calibrator`` with the strict baseline check enforced (pinned D3 rule, 2026-11-28).
+
+    A chosen non-"none" map that does not beat BOTH the cross-fitted base rate and ln 2 is rejected and the head gets
+    "none": never the next-best kind (that would be a second selection rule invented after the result). "none" is
+    never rejected, the raw probability stays the primary output; the report says whether it beats the constants.
+    The report always carries ``strict_rejected`` (None when nothing was rejected) with the rejected kind's numbers.
+    """
+    try:
+        cal, report = select_calibrator(p, y, folds, kinds, min_gain, strict=True)
+    except CalibrationRejected as exc:
+        rejected = dict(exc.report)
+        none_cal = fit_calibrator("none", p, y)
+        none_score = rejected["cross_fit_log_loss"]["none"]
+        report = {
+            **rejected,
+            "chosen": "none",
+            **baseline_check(none_score, rejected["constant_cross_fit_log_loss"]),
+            "bound_hits": none_cal.bound_hits(),
+            "fit_range": none_cal.fit_range,
+            "strict_rejected": {
+                "kind": rejected["chosen"],
+                "cross_fit_log_loss": rejected["cross_fit_log_loss"][rejected["chosen"]],
+                "beats_cross_fit_constant": rejected["beats_cross_fit_constant"],
+                "beats_ln2": rejected["beats_ln2"],
+                "bound_hits": rejected["bound_hits"],
+                "fit_range": rejected["fit_range"],
+            },
+        }
+        return none_cal, report
+    report["strict_rejected"] = None
+    return cal, report

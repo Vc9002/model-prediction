@@ -84,8 +84,23 @@ class UnlockToken:
         self.addendum_sha = addendum_sha
 
 
+def _spec_gate() -> None:
+    """Refuse unless the pinned model spec verifies: stamp equals the canonical sha of the spec, every pinned module
+    hashes to the spec, the model files are clean and the spec is committed (``nf_spec.assert_gate``). Fails closed:
+    a missing gate module is a refusal, not a pass."""
+    try:
+        import nf_spec
+    except ImportError as exc:  # pragma: no cover - exercised through a monkeypatched module in tests
+        raise SealedError(f"spec gate unavailable ({exc}); the sealed seasons stay sealed") from None
+    nf_spec.assert_gate()
+
+
 def issuer() -> object:
-    """The issuer handle. Imported by nf_compare.pin_guard only (and by tests that exercise a valid token)."""
+    """The issuer handle. Imported by nf_compare.pin_guard only (and by tests that exercise a valid token).
+
+    Handing it out requires a passing spec gate (``_spec_gate``): no token can be built while the model spec is
+    unpinned, uncommitted, stale or the model files are dirty."""
+    _spec_gate()
     return _ISSUER
 
 

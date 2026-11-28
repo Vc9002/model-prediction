@@ -146,7 +146,10 @@ def test_walk_equals_direct_on_synthetic_late_kickoff() -> None:
     assert late.event_id not in hist0
 
 
-def test_sealed_guard_and_token() -> None:
+def test_sealed_guard_and_token(monkeypatch: pytest.MonkeyPatch) -> None:
+    # A valid token needs the issuer handle, which needs a passing spec gate; the gate itself is tested in
+    # test_ncaaf_model_261128_predict.py against temp git repos. Here it is stubbed to isolate the guard logic.
+    monkeypatch.setattr(nf_common, "_spec_gate", lambda: None)
     row = {"season": 2025, "event_id": "x"}
     with pytest.raises(SealedError):
         nf_eval.score_rows([row])
@@ -428,3 +431,27 @@ def test_frame_invariants(snap: tuple[list[dict], Frame]) -> None:
     assert all(g.game_class in nf_frame.CLASSES for g in frame.games)
     assert all((g.home_score is not None) == (g.away_score is not None) for g in frame.games)
     assert frame.report.get("NO_CALL_NO_CLASS", 0) <= 5  # counted, never silently dropped
+
+
+def test_issuer_fails_closed_without_a_passing_spec_gate(monkeypatch: pytest.MonkeyPatch) -> None:
+    class _Failing:
+        @staticmethod
+        def assert_gate() -> None:
+            raise SealedError("spec does not verify")
+
+    class _Passing:
+        calls = 0
+
+        @classmethod
+        def assert_gate(cls) -> None:
+            cls.calls += 1
+
+    monkeypatch.setitem(sys.modules, "nf_spec", None)  # import raises ImportError: gate unavailable
+    with pytest.raises(SealedError, match="spec gate unavailable"):
+        nf_common.issuer()
+    monkeypatch.setitem(sys.modules, "nf_spec", _Failing)
+    with pytest.raises(SealedError, match="does not verify"):
+        nf_common.issuer()
+    monkeypatch.setitem(sys.modules, "nf_spec", _Passing)
+    assert nf_common.issuer() is nf_common._ISSUER
+    assert _Passing.calls == 1

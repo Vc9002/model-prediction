@@ -281,6 +281,50 @@ def test_strict_mode_also_rejects_a_map_that_only_beats_the_cross_fit_base_rate(
         nf_calib.select_calibrator(p, y, folds, strict=True)
 
 
+def test_strict_selection_turns_a_rejected_map_into_none_not_the_next_best_kind() -> None:
+    rng = np.random.default_rng(13)  # the same noise data as the rejection test above
+    n = 2400
+    p = rng.uniform(0.02, 0.98, n)
+    folds = rng.integers(0, 12, n)
+    y_noise = (rng.uniform(size=n) < 0.5).astype(float)
+    free, free_rep = nf_calib.select_calibrator(p, y_noise, folds)
+    assert free.kind != "none" and free_rep["beats_constant"] is False
+    cal, rep = nf_calib.select_calibrator_strict(p, y_noise, folds)
+    assert (
+        cal.kind == "none" and rep["chosen"] == "none"
+    )  # none, whatever the second-best kind would have been
+    assert rep["strict_rejected"]["kind"] == free.kind
+    sr = rep["strict_rejected"]
+    assert not (sr["beats_cross_fit_constant"] and sr["beats_ln2"])  # it lost to at least one baseline
+    assert rep["strict_rejected"]["cross_fit_log_loss"] == pytest.approx(
+        free_rep["cross_fit_log_loss"][free.kind]
+    )
+    assert cal.fit_range == [float(p.min()), float(p.max())]
+    # the report describes the map that is actually used (none): its own baseline verdict, not the rejected map's
+    assert (
+        rep["beats_constant"] is False
+    )  # the raw p is overconfident on noise: it loses to the constants too
+    np.testing.assert_array_equal(cal.apply(p), p)
+    # an informative map passes unchanged and reports no rejection
+    sharp = 1.0 / (1.0 + np.exp(-2.5 * np.log(p / (1 - p))))
+    y_good = (rng.uniform(size=n) < sharp).astype(float)
+    cal2, rep2 = nf_calib.select_calibrator_strict(p, y_good, folds)
+    ref, _ = nf_calib.select_calibrator(p, y_good, folds)
+    assert cal2.kind == ref.kind != "none" and rep2["strict_rejected"] is None
+    assert cal2.to_dict() == ref.to_dict()
+
+
+def test_calibration_rejected_carries_the_selection_report() -> None:
+    rng = np.random.default_rng(13)
+    n = 2400
+    p = rng.uniform(0.02, 0.98, n)
+    folds = rng.integers(0, 12, n)
+    y = (rng.uniform(size=n) < 0.5).astype(float)
+    with pytest.raises(nf_calib.CalibrationRejected) as info:
+        nf_calib.select_calibrator(p, y, folds, strict=True)
+    assert info.value.report["chosen"] != "none" and "cross_fit_log_loss" in info.value.report
+
+
 def test_platt_with_a_clamped_slope_refits_the_intercept_to_the_base_rate() -> None:
     rng = np.random.default_rng(8)
     n = 3000

@@ -93,18 +93,21 @@ def render(r: dict[str, Any]) -> str:
     bad = [
         (n, d)
         for n, d in _ordered(r["d3"], ["ml", "cover", "over"])
-        if (d["chosen"] != "none" and not d["chosen_beats_constant"]) or not d["raw_beats_constant"]
+        if d.get("strict_rejected")
+        or (d["chosen"] != "none" and not d["chosen_beats_constant"])
+        or not d["raw_beats_constant"]
     ]
     if bad:
         w(
-            "**D3 sanity check (orchestrator decision needed).** Cross-fitted log loss against two no-model baselines: "
-            "the cross-fitted base rate and a flat 0.5 (ln 2). A map must beat both. The calibrators were NOT changed "
-            "(D3 ran non-strict); `strict=True` would reject a chosen non-`none` map that fails either baseline:\n"
+            "**D3 strict sanity check.** Cross-fitted log loss against two no-model baselines: the cross-fitted base "
+            "rate and a flat 0.5 (ln 2). A calibration map must beat both; one that does not is REJECTED and the head "
+            "keeps the raw probability (`none`), never the next-best kind. Raw probabilities that lose to a baseline "
+            "are flagged too:\n"
         )
         for n, d in bad:
             cf = d["selection"]["cross_fit_log_loss"]
             const = d["selection"]["constant_cross_fit_log_loss"]
-            rc, cc = d["raw_baseline_check"], d["chosen_baseline_check"]
+            rc = d["raw_baseline_check"]
 
             def verdict(c: dict[str, bool]) -> str:
                 return (
@@ -112,16 +115,23 @@ def render(r: dict[str, Any]) -> str:
                     f"vs ln 2 {'beats' if c['beats_ln2'] else 'LOSES'}"
                 )
 
-            w(
-                f"- {n}: base rate (cross-fit) {_f(const, 4)}, ln 2 {_f(d['selection']['ln2'], 4)}; raw {_f(cf['none'], 4)} ({verdict(rc)}); "
-                f"chosen `{d['chosen']}` {_f(cf[d['chosen']], 4)} ({verdict(cc)})"
-                + (
-                    f"; bound hits: {'; '.join(d['calibrator_bound_hits'])}"
-                    if d["calibrator_bound_hits"]
-                    else ""
-                )
-                + "."
+            rej = d.get("strict_rejected")
+            line = (
+                f"- {n}: base rate (cross-fit) {_f(const, 4)}, ln 2 {_f(d['selection']['ln2'], 4)}; "
+                f"raw {_f(cf['none'], 4)} ({verdict(rc)})"
             )
+            if rej:
+                line += (
+                    f"; REJECTED `{rej['kind']}` {_f(rej['cross_fit_log_loss'], 4)} "
+                    f"({verdict(rej)}"
+                    + (f"; bound hits: {'; '.join(rej['bound_hits'])}" if rej["bound_hits"] else "")
+                    + f") -> chosen `{d['chosen']}`"
+                )
+            else:
+                line += f"; chosen `{d['chosen']}` {_f(cf[d['chosen']], 4)} ({verdict(d['chosen_baseline_check'])})"
+                if d["calibrator_bound_hits"]:
+                    line += f"; bound hits: {'; '.join(d['calibrator_bound_hits'])}"
+            w(line + ".")
         w("")
     mu = r["multiplicity"]
     w(

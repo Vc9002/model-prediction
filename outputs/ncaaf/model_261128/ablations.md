@@ -9,9 +9,9 @@ Tripwire (selected model, SELECTION-BIASED): lined margin MAE 12.504 vs close 11
 
 **Probability policy.** Primary: RAW model probabilities (moneyline, cover, over): the unsuffixed p_* fields. Secondary: calibrated values carry the suffix '_cal_close_anchored': the cover and over maps were fitted at the ESPN consensus close only and extrapolate one-sided maps at any other line; only meaningful inside the raw-probability range recorded as each calibrator's fit_range (Calibrator.in_fitted_range). Moneyline calibrator: none (unchanged).
 
-**D3 sanity check (orchestrator decision needed).** Cross-fitted log loss against two no-model baselines: the cross-fitted base rate and a flat 0.5 (ln 2). A map must beat both. The calibrators were NOT changed (D3 ran non-strict); `strict=True` would reject a chosen non-`none` map that fails either baseline:
+**D3 strict sanity check.** Cross-fitted log loss against two no-model baselines: the cross-fitted base rate and a flat 0.5 (ln 2). A calibration map must beat both; one that does not is REJECTED and the head keeps the raw probability (`none`), never the next-best kind. Raw probabilities that lose to a baseline are flagged too:
 
-- cover: base rate (cross-fit) 0.6946, ln 2 0.6931; raw 0.7138 (vs cross-fit base rate LOSES, vs ln 2 LOSES); chosen `beta` 0.6940 (vs cross-fit base rate beats, vs ln 2 LOSES); bound hits: b=0 at lower bound 0.
+- cover: base rate (cross-fit) 0.6946, ln 2 0.6931; raw 0.7138 (vs cross-fit base rate LOSES, vs ln 2 LOSES); REJECTED `beta` 0.6940 (vs cross-fit base rate beats, vs ln 2 LOSES; bound hits: b=0 at lower bound 0) -> chosen `none`.
 
 Multiplicity: 34 arms examined (25 structural, 9 calibrator-kind candidates). Not counted (the 2024 items below were looked at before the arms ran):
 
@@ -108,14 +108,14 @@ Rating config: `{'cap': None, 'class_intercepts': True, 'exclude_fcs_fcs': False
 
 Model config: `{'cond_scale': False, 'dist_family': 'normal', 'fcs_block': False, 'fcs_k': 1, 'fcs_tau': 20.0, 'home_adaptive': False, 'home_tau': 60.0, 'key_numbers': False, 'm_eff': True, 'm_to': False, 'ridge_alpha': 0.001, 't_level': None, 't_pace': True, 'thin': True, 'total_loss': 'l1'}`
 
-Calibrators (secondary, labelled `calibrated_close_anchored`): ml: none, cover: beta, over: beta
+Calibrators (secondary, labelled `calibrated_close_anchored`): ml: none, cover: none, over: beta
 
 ## D3 calibration (2024, week-fold cross-fitted; SELECTION-BIASED: chosen and fitted on the same rows)
 
 | head | n | chosen | cross-fit LL none / platt / beta / isotonic | cross-fit constant LL | chosen beats both baselines | fit range of raw p | bound hits | before slope (se) / ECE | after (out-of-fold) slope (se) / ECE |
 |---|---|---|---|---|---|---|---|---|---|
 | ml | 919 | none | 0.4954 / 0.4976 / 0.4957 / 0.5056 | 0.6627 | True | [0.033, 1.000] | none | 1.02 (0.08) / 0.034 | 1.02 (0.08) / 0.034 |
-| cover | 875 | beta | 0.7138 / 0.6946 / 0.6940 / 0.6991 | 0.6946 | False | [0.144, 0.930] | b=0 at lower bound 0 | 0.12 (0.14) / 0.079 | 0.03 (0.73) / 0.051 |
+| cover | 875 | none | 0.7138 / 0.6946 / 0.6940 / 0.6991 | 0.6946 | False | [0.144, 0.930] | none | 0.12 (0.14) / 0.079 | 0.12 (0.14) / 0.079 |
 | over | 877 | beta | 0.6930 / 0.6908 / 0.6905 / 0.6932 | 0.6933 | True | [0.130, 0.824] | a=0 at lower bound 0 | 0.48 (0.18) / 0.055 | 0.71 (0.37) / 0.041 |
 
 ## References on identical rows (2024)
