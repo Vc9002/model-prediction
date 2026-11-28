@@ -293,3 +293,71 @@ def test_scoreboard_refuses_unmatched_keys(monkeypatch):
     monkeypatch.setattr(sb, "build_day", lambda day, db, rt: (pd.DataFrame({"x": [1]}), {"unmatched": 2}))
     with pytest.raises(SystemExit):
         sb.score_day(daily.DEV_LAST, Path("x"), Path("y"), dry_run=True)
+
+
+# ============================================================================================ players (addendum-2)
+pl = _load("ncaab_daily_players_261127", D / "players.py")
+
+
+def _rec(season, day, eid, team, opp, starters, mins_extra=()):
+    players = [{"athlete_id": a, "minutes": 30, "starter": True} for a in starters]
+    players += [{"athlete_id": a, "minutes": 10, "starter": False} for a in mins_extra]
+    side = {"team_id": team, "player_box_available": True, "players": players}
+    other = {
+        "team_id": opp,
+        "player_box_available": True,
+        "players": [{"athlete_id": f"o{eid}{i}", "minutes": 40, "starter": True} for i in range(5)],
+    }
+    return {
+        "season_year": season,
+        "game_date": day,
+        "event_start_utc": day + "T20:00Z",
+        "event_id": eid,
+        "home": side,
+        "away": other,
+    }
+
+
+def test_sc_features_point_in_time(monkeypatch):
+    recs = [
+        _rec(2026, f"2026-01-{i + 10:02d}", f"p{i}", "T", "X", ["A", "B", "C", "D", "E"]) for i in range(10)
+    ]
+    cur = [["A", "B", "C", "F", "G"]] * 3 + [["Z1", "Z2", "Z3", "Z4", "Z5"]]
+    recs += [_rec(2027, f"2026-11-{i + 10:02d}", f"c{i}", "T", "Y", s) for i, s in enumerate(cur)]
+    monkeypatch.setattr(pl, "iter_all_boxes", lambda last_day: iter(recs))
+    sc = pl.sc_features("2026-11-30")
+    row = sc[(sc["event_id"] == "c3") & (sc["team_id"] == "T")].iloc[0]
+    # history = c0..c2 only: 9 of 15 starts by returning starters; the game's own (all-new) starters are unseen
+    assert row["sc_cont"] == pytest.approx(9 / 15)
+    assert row["sc_exp"] == pytest.approx((3 * 0.3 + 2 * 0.0) / 5)
+    early = sc[(sc["event_id"] == "c2") & (sc["team_id"] == "T")].iloc[0]
+    assert np.isnan(early["sc_cont"]) or early["sc_cont"] is None  # only 2 prior games
+
+
+def test_sc_design_spread_and_total():
+    d = pd.DataFrame(
+        {f"{c}_{s}": [0.5, np.nan] if s == "h" else [0.2, 0.1] for c in pl.SC_COLS for s in "ha"}
+    )
+    x = pl.sc_design(d, "spread")
+    assert x[0, 0] == pytest.approx(0.3) and x[0, -1] == 0 and x[1, -1] == 1
+    assert pl.sc_design(d, "total")[0, 0] == pytest.approx(0.7)
+
+
+def test_pick_source_names():
+    assert pl.pick_source("a:spread:N8") == "f_a_spread_N8"
+    assert pl.pick_source("a:total:SC") == "f_a_total_SC"
+    assert pl.pick_source("a:moneyline:N7@spread-fit") == "f_a_moneyline_N7_sf"
+
+
+def test_players_read_refuses_without_opt_in():
+    import argparse
+
+    with pytest.raises(SystemExit):
+        pl.cmd_read(argparse.Namespace(allow_second_look=False))
+
+
+def test_players_guard_refuses_uncommitted():
+    if not pl.ADD2_PATH.exists():
+        pytest.skip("addendum-2 not written yet")
+    with pytest.raises(SystemExit):
+        pl.guard2(git=lambda args: False)

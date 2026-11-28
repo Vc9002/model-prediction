@@ -1,0 +1,160 @@
+{
+ "by_market": {
+  "moneyline": {
+   "a_moneyline_N12_sf": {
+    "market": "moneyline",
+    "rated": 115,
+    "rows": 115,
+    "spec": "a:spread:N12"
+   },
+   "a_moneyline_N6_sf": {
+    "market": "moneyline",
+    "rated": 115,
+    "rows": 115,
+    "spec": "a:spread:N6"
+   },
+   "a_moneyline_N7_sf": {
+    "market": "moneyline",
+    "rated": 115,
+    "rows": 115,
+    "spec": "a:spread:N7"
+   },
+   "a_moneyline_N8_sf": {
+    "market": "moneyline",
+    "rated": 115,
+    "rows": 115,
+    "spec": "a:spread:N8"
+   },
+   "a_moneyline_V9_sf": {
+    "market": "moneyline",
+    "rated": 115,
+    "rows": 115,
+    "spec": "a:spread:V9"
+   }
+  },
+  "spread": {
+   "a_spread_N12": {
+    "market": "spread",
+    "rated": 204,
+    "rows": 204,
+    "spec": "a:spread:N12"
+   },
+   "a_spread_N6": {
+    "market": "spread",
+    "rated": 204,
+    "rows": 204,
+    "spec": "a:spread:N6"
+   },
+   "a_spread_N7": {
+    "market": "spread",
+    "rated": 204,
+    "rows": 204,
+    "spec": "a:spread:N7"
+   },
+   "a_spread_N8": {
+    "market": "spread",
+    "rated": 204,
+    "rows": 204,
+    "spec": "a:spread:N8"
+   },
+   "a_spread_SC": {
+    "alpha": 1000.0,
+    "rows": 204,
+    "sc_complete_share": 0.9950980392156863
+   },
+   "a_spread_V9": {
+    "market": "spread",
+    "rated": 204,
+    "rows": 204,
+    "spec": "a:spread:V9"
+   }
+  },
+  "total": {
+   "a_total_N12": {
+    "market": "total",
+    "rated": 203,
+    "rows": 203,
+    "spec": "a:total:N12"
+   },
+   "a_total_N6": {
+    "market": "total",
+    "rated": 203,
+    "rows": 203,
+    "spec": "a:total:N6"
+   },
+   "a_total_N7": {
+    "market": "total",
+    "rated": 203,
+    "rows": 203,
+    "spec": "a:total:N7"
+   },
+   "a_total_N8": {
+    "market": "total",
+    "rated": 203,
+    "rows": 203,
+    "spec": "a:total:N8"
+   },
+   "a_total_SC": {
+    "alpha": 1000.0,
+    "rows": 203,
+    "sc_complete_share": 0.9211822660098522
+   },
+   "a_total_V9": {
+    "market": "total",
+    "rated": 203,
+    "rows": 203,
+    "spec": "a:total:V9"
+   }
+  }
+ },
+ "miss_share_by_group_and_market": {
+  "N12": {
+   "moneyline": 0.0,
+   "spread": 0.0,
+   "total": 0.0049261083743842365
+  },
+  "N13": {
+   "moneyline": 1.0,
+   "spread": 1.0,
+   "total": 1.0
+  },
+  "N15": {
+   "moneyline": 1.0,
+   "spread": 1.0,
+   "total": 1.0
+  },
+  "N6": {
+   "moneyline": 0.0,
+   "spread": 0.0,
+   "total": 0.07881773399014778
+  },
+  "N7": {
+   "moneyline": 0.0,
+   "spread": 0.0,
+   "total": 0.07881773399014778
+  },
+  "N8": {
+   "moneyline": 0.0,
+   "spread": 0.0,
+   "total": 0.0049261083743842365
+  },
+  "V9": {
+   "moneyline": 0.0,
+   "spread": 0.0,
+   "total": 0.0049261083743842365
+  }
+ },
+ "outcome_free": true,
+ "pit_2027_availability_null_reason": {
+  "None": 1490,
+  "insufficient_box_history": 5,
+  "insufficient_history": 1390,
+  "prev_game_box_missing": 9
+ },
+ "pit_2027_prior_null_reason": {
+  "None": 2215,
+  "no_current_season_history": 366,
+  "team_absent_prior_season": 313
+ },
+ "pit_2027_rows": 2894
+}
