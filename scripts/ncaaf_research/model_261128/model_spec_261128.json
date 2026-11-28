@@ -584,7 +584,7 @@
   "total_loss": "l1"
  },
  "code": {
-  "code_sha": "8b464e17329a65f808c6d780bc2159eadbc0e7012e5ce526c164fe9d48a20e7b",
+  "code_sha": "2310bc617357e48b2243f9089464474da79e944678a53f8272d32caecd8c3676",
   "entry_modules": [
    "nf_predict",
    "nf_spec",
@@ -601,10 +601,10 @@
    "nf_frame": "608b2f656d5e51f942cd67894465d4bce26cec9b1675be4ffb5165a162a7a158",
    "nf_lines": "d6ee7395b3c6c24e0f61c26d280a634df302c6f53b9b6b31f1bfa361badc8e39",
    "nf_model": "e4d043d9861104dc937c60a7a4bbf1098eb29ba38dcb828305bd2b49d2fd1b8f",
-   "nf_predict": "250c176067f7b2cc2a2102736598238d2d9e982c658896d07e31112bab76f130",
+   "nf_predict": "a1d7e6c2b53ab7e81ee375ffa035b9fc31e84d32f9e835ff1697295bc3021fba",
    "nf_pregame": "84312df484b015b95e4108d0bcf814cedb37c905d0de9b718a588c712c92ce12",
    "nf_ratings": "b52a77710276f1b82e68872e2b37043caa4e3fd8605209f795ccfe172ec88c5e",
-   "nf_spec": "5d9d05bd5631c0a6bbabfd119ac2a7f5504457e6660c47ccbf2889437a394e94"
+   "nf_spec": "efb5206ab36f54b68ff71cb03ebaca149c5ed4b02206393ebef008959f4a98ec"
   },
   "unpinned": {
    "nf_run": "not in the import closure of the pinned entry modules (report-only, CLI or later-task code)",
@@ -861,6 +861,7 @@
    "nf_lines",
    "nf_fit"
   ],
+  "ablation_run_commit": "36005bc77e14d682c7d1f1b83168caf2892de15e",
   "data_files": {
    "ablations": "1b0e7e69f6e67db8d8972ab2f28767e94288b5be177ab88ceb138ad84fabf5bf",
    "frame_manifest": "7bdc5d2815f3db1bfc9f5446f9b89c2c7ee888bcf9f9158234722c0e72f174d7",
