@@ -1,0 +1,139 @@
+{
+ "accuracy_frame_content_sha": "0d166248b0464496cc0774227f01438a1ed04020df94ca0c2ea03fc14fcc354d",
+ "arms": {
+  "A": "served row's own selection",
+  "B": "served model's own side on every game (mean vs line; P > 50%)",
+  "C": "atlas as pinned: moneyline P > 50%; total / spread NO BET by construction",
+  "D": "atlas engine-only (pinned spec): Phi((mean - line) / SD), moneyline Phi((a + mean) / SD); side P > 50%; no new fitting"
+ },
+ "atlas_spec_sha256": "f8e672e28ce18f513a2d92f860eb5c5f685f1bd1c827ae86d4287f4080a12bb4",
+ "cohort": "the accuracy comparison's game keys (addendum e29e6632c705): earliest pre-tip flat served row per game, total v6 / spread v7 (from 11-21) / moneyline v7m, completed D1-vs-D1 2026-27 games; every game, no quote filter, no dev/test split; every drop reported",
+ "coverage": {
+  "moneyline": {
+   "A_differs_from_B_share": 0.016260162601626018,
+   "bets_A": 123,
+   "bets_B": 123,
+   "bets_C": 123,
+   "bets_D": 123,
+   "d_p_quantiles_1_50_99": [
+    0.1958751509074203,
+    0.5736196610273651,
+    0.9906730292496927
+   ],
+   "games": 123,
+   "no_bet_A": 0,
+   "no_bet_B": 0,
+   "no_bet_C": 0,
+   "no_bet_D": 0,
+   "opposite_D_vs_A": {
+    "games_both_sided": 123,
+    "opposite_share": 0.12195121951219512
+   },
+   "opposite_D_vs_B": {
+    "games_both_sided": 123,
+    "opposite_share": 0.12195121951219512
+   },
+   "price_basis": {
+    "proxy": 2,
+    "real_ask": 121
+   },
+   "real_ask_older_than_30min": 0
+  },
+  "spread": {
+   "A_differs_from_B_share": 0.006644518272425249,
+   "bets_A": 301,
+   "bets_B": 301,
+   "bets_C": 0,
+   "bets_D": 301,
+   "d_p_quantiles_1_50_99": [
+    0.30452684690656373,
+    0.48569206860525926,
+    0.6637763878374577
+   ],
+   "games": 301,
+   "no_bet_A": 0,
+   "no_bet_B": 0,
+   "no_bet_C": 301,
+   "no_bet_D": 0,
+   "opposite_D_vs_A": {
+    "games_both_sided": 301,
+    "opposite_share": 0.18272425249169436
+   },
+   "opposite_D_vs_B": {
+    "games_both_sided": 301,
+    "opposite_share": 0.1760797342192691
+   },
+   "price_basis": {
+    "proxy": 15,
+    "real_ask": 286
+   },
+   "real_ask_older_than_30min": 0
+  },
+  "total": {
+   "A_differs_from_B_share": 0.07060755336617405,
+   "bets_A": 609,
+   "bets_B": 609,
+   "bets_C": 0,
+   "bets_D": 609,
+   "d_p_quantiles_1_50_99": [
+    0.21364983526764303,
+    0.49515963908415056,
+    0.7258143772640959
+   ],
+   "games": 609,
+   "no_bet_A": 0,
+   "no_bet_B": 0,
+   "no_bet_C": 609,
+   "no_bet_D": 0,
+   "opposite_D_vs_A": {
+    "games_both_sided": 609,
+    "opposite_share": 0.24794745484400657
+   },
+   "opposite_D_vs_B": {
+    "games_both_sided": 609,
+    "opposite_share": 0.24630541871921183
+   },
+   "price_basis": {
+    "proxy": 242,
+    "real_ask": 367
+   },
+   "real_ask_older_than_30min": 3
+  }
+ },
+ "coverage_sha256": "3848d2d360b8a94c50edfef0ad6c070b012dce1a18b662ab9d1a4986fcbf99a1",
+ "days": "every game day in the frame; all PROVISIONAL (read by earlier phases)",
+ "family": {
+  "K": 4,
+  "correction": "Holm, two-sided; date-clustered bootstrap 2000, seed 17",
+  "labels": {
+   "BETTER / WORSE": "Holm p < 0.05 by sign",
+   "INSUFFICIENT-N": "fewer than 10 game dates",
+   "NO-DIFFERENCE": "otherwise"
+  },
+  "members": [
+   "total: D - B per-game PnL (no bet = 0)",
+   "spread: D - B per-game PnL (no bet = 0)",
+   "moneyline: D - B per-game PnL (no bet = 0)",
+   "moneyline: C - B per-game PnL (no bet = 0)"
+  ]
+ },
+ "frame_content_sha": "b1cadba5c3c2aa9433c24afcad22e029b2f1212d5b28c9f4b7c962c06388dd24",
+ "grading": "model_prediction.pricing.grade_pick on local ESPN final scores (ledger orientation)",
+ "id": "ncaab-atlas-vs-production-pnl-261128",
+ "metrics": [
+  "bets, W, L, P",
+  "win rate W / (W + L) with date-clustered 95% CI",
+  "flat 1U net units and ROI with date-clustered 95% CI",
+  "break-even hit rate = mean(ask + fee)",
+  "opposite-side shares",
+  "intersection of games where every betting arm has a bet"
+ ],
+ "null_check": {
+  "alignment": "join orientation: corr(actual, priced line) > 0.3 for total and for spread margin on the real join, and lower under a within-date shuffle of the score pair (seeds 1-5). (A shuffle is not a 50% win-rate null for line-relative bets: a dry run on synthetic scores showed a compressed model wins 56-64% under it.)",
+  "false_positive": "per game, the two arms' PnL swapped with probability 1/2 (seeds 1-20); stop if > 10% of seed x member Holm p < 0.05",
+  "plumbing": "every graded bet's grade_pick result equals the sign of (actual - line) x side"
+ },
+ "operator_request": "PnL and win rate on the same games (explicit override of the accuracy-only default for this study)",
+ "price": "real two-sided Polymarket ask when both sides exist, else ESPN close consensus fair + 1c (row line 51c fallback); taker fee 0.07 p (1 - p); flat 1U of cost; real / proxy / combined reported",
+ "read_log": "outputs/ncaab/total_261128/pnl_read_log.jsonl"
+}

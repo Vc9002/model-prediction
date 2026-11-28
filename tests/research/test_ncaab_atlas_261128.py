@@ -301,3 +301,33 @@ def test_score_market_arithmetic() -> None:
     assert abs(r["served"]["bias"] - (2 - 8 + 12) / 3) < 1e-12
     assert r["primary"]["point"] < 0  # served closer on average -> negative = atlas worse
     assert abs(r["atlas"]["line_event_brier"] - 0.25) < 1e-12
+
+
+# ============================================================================================ PnL study (fm_pnl)
+import fm_pnl as fpn
+
+
+def test_pnl_read_refuses_without_outcome_opt_in() -> None:
+    with pytest.raises(SystemExit):
+        fpn.main(["read"])
+
+
+def test_pnl_one_read_guard(tmp_path: Path) -> None:
+    log = tmp_path / "log.jsonl"
+    fpn.append_read_line("abc", log)
+    with pytest.raises(SystemExit):
+        fpn.append_read_line("abc", log)
+
+
+def test_pnl_grading_orientation_and_price() -> None:
+    """grade_pick on the priced line: home covers +3.5 (expected home margin) iff it wins by 4+; push pays 0."""
+    x = pd.DataFrame({"pick_id": ["a", "b", "c", "d"], "market_type": ["spread", "spread", "total", "total"],
+                      "game_day": ["d1"] * 4, "price_line": [3.5, 3.5, 140.0, 140.5], "pts_home": [80, 80, 70, 70],
+                      "pts_away": [76, 77, 70, 71], "side_X": [1.0, -1.0, 1.0, -1.0], "ask_X": [0.5, 0.5, 0.5, 0.5],
+                      "price_basis": ["real_ask"] * 4})  # fmt: skip
+    g = fpn.grade(x, "X")
+    assert g["won"].tolist()[:2] == [1.0, 1.0]  # home by 4 covers 3.5; home by 3 -> away covers
+    assert np.isnan(g["won"].iloc[2]) and g["pnl"].iloc[2] == 0.0  # 140 on 140 is a push
+    assert g["won"].iloc[3] == 0.0  # under 140.5 loses on 141
+    assert abs(g["pnl"].iloc[0] - (1 / (0.5 + 0.07 * 0.25) - 1)) < 1e-12
+    assert abs(g["cost"].iloc[0] - 0.5175) < 1e-12
