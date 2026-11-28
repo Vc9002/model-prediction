@@ -657,21 +657,47 @@ def dev_scope(
     return k_dev, s_dev, sorted(events)
 
 
+def synthetic_outcomes(events: Sequence[str], seed: int = 5) -> tuple[dict[str, dict[str, float]], dict]:
+    """DRY RUN only: fake finals (no real outcome is read) to exercise the read plumbing end to end."""
+    rng = np.random.default_rng(seed)
+    out = {str(e): {"margin": float(rng.normal(3, 17)), "total": float(rng.normal(52, 15))} for e in events}
+    return out, {"synthetic": True, "joined": len(out), "missing": []}
+
+
+def _dry_paths(dry: Path) -> None:
+    global DEV_RESULT, PINNED, PINNED_SHA, RESULT
+    dry.mkdir(parents=True, exist_ok=True)
+    DEV_RESULT, PINNED, PINNED_SHA, RESULT = (
+        dry / "dev_result.json",
+        dry / "pinned_rules.json",
+        dry / "pinned_rules.sha256",
+        dry / "result.json",
+    )
+
+
 def cmd_dev_read(args: argparse.Namespace) -> int:
-    require_opt_in(args.opt_in)
+    dry = getattr(args, "dry_run", None)
+    if dry:
+        _dry_paths(Path(dry))
+    else:
+        require_opt_in(args.opt_in)
     ok, sha = rule_sha()
     if not ok:
         print("MISMATCH: the rule pin does not verify", file=sys.stderr)
         return 2
     inputs = [RULE_PATH, RULE_SHA_PATH, MANIFEST, KEYS, SERVED, GAMES, FAMILY, COVERAGE, Path(__file__)]
-    if not committed([*inputs, HERE / "daily_core.py"]):
+    if not dry and not committed([*inputs, HERE / "daily_core.py"]):
         print("rule inputs not committed (or dirty)", file=sys.stderr)
         return 2
     rule = json.loads(RULE_PATH.read_text(encoding="utf-8"))
     dev_days = list(rule["split"]["dev_days"])
     keys, served, events = dev_scope(load_keys(), list(fc._jsonl(SERVED)), dev_days)
-    entry = claim("dev", sha)
-    outcomes, audit = outcomes_2026(events, opt_in=args.opt_in)
+    if dry:
+        entry = {"phase": "dry-run"}
+        outcomes, audit = synthetic_outcomes(events)
+    else:
+        entry = claim("dev", sha)
+        outcomes, audit = outcomes_2026(events, opt_in=args.opt_in)
     won = won_map(keys, outcomes)
     won_c = served_won(served, outcomes)
     res: dict[str, Any] = {
@@ -852,12 +878,16 @@ def _date_boot(v: np.ndarray, dates: np.ndarray, n_boot: int = 4000, seed: int =
 
 
 def cmd_test_read(args: argparse.Namespace) -> int:
-    require_opt_in(args.opt_in)
+    dry = getattr(args, "dry_run", None)
+    if dry:
+        _dry_paths(Path(dry))
+    else:
+        require_opt_in(args.opt_in)
     ok, sha = rule_sha()
     if not ok or not pinned_sha_ok():
         print("MISMATCH: rule or pinned-rule pin does not verify", file=sys.stderr)
         return 2
-    if not committed(
+    if not dry and not committed(
         [RULE_PATH, RULE_SHA_PATH, KEYS, SERVED, PINNED, PINNED_SHA, DEV_RESULT, Path(__file__)]
     ):
         print("pinned rules / inputs not committed (or dirty)", file=sys.stderr)
@@ -870,9 +900,13 @@ def cmd_test_read(args: argparse.Namespace) -> int:
     served = list(fc._jsonl(SERVED))
     rows_b = cmp.v71_rows_B()
     feat_events = [str(r["event_id"]) for r in rows_b]
-    entry = claim("test", sha)
     events = sorted({k["event_id"] for k in keys} | {r["event_id"] for r in served} | set(feat_events))
-    outcomes, audit = outcomes_2026(events, opt_in=args.opt_in)
+    if dry:
+        entry = {"phase": "dry-run"}
+        outcomes, audit = synthetic_outcomes(events)
+    else:
+        entry = claim("test", sha)
+        outcomes, audit = outcomes_2026(events, opt_in=args.opt_in)
     won = won_map(keys, outcomes)
     won_c = served_won(served, outcomes)
     res: dict[str, Any] = {
@@ -948,20 +982,101 @@ def cmd_test_read(args: argparse.Namespace) -> int:
     return 0
 
 
+# ================================================================================================ null simulation
+NULL_SIM = OUT / "null_selection_sim.json"
+NULL_SEEDS = tuple(range(1001, 1021))
+
+
+def fair_outcomes(keys: Sequence[Mapping[str, Any]], seed: int) -> dict[str, dict[str, float]]:
+    """OUTCOME-FREE: simulated finals centred on the market (spread contract line, total contract line, else the
+    moneyline ask), so every contract is roughly a fair coin at its price before the fee: a no-edge world."""
+    from scipy.stats import norm
+
+    rng = np.random.default_rng(seed)
+    hm: dict[str, float] = {}
+    tl: dict[str, float] = {}
+    ml: dict[str, float] = {}
+    for k in sorted(keys, key=lambda x: x["quote_utc"]):
+        e = k["event_id"]
+        if k["market"] == "spread" and k["cline"] is not None and e not in hm:
+            hm[e] = -float(k["cline"]) if k["sel"] == "home" else float(k["cline"])
+        elif k["market"] == "total" and k["cline"] is not None and e not in tl:
+            tl[e] = float(k["cline"])
+        elif k["market"] == "moneyline" and e not in ml:
+            ml[e] = k["ask"] if k["sel"] == "home" else 1 - k["ask"]
+    out = {}
+    for e in sorted({k["event_id"] for k in keys}):
+        mu = hm.get(e, 16.0 * float(norm.ppf(min(0.99, max(0.01, ml.get(e, 0.5))))))
+        out[e] = {"margin": float(rng.normal(mu, 16.0)), "total": float(rng.normal(tl.get(e, 52.0), 15.0))}
+    return out
+
+
+def cmd_null_sim(_: argparse.Namespace) -> int:
+    rule = json.loads(RULE_PATH.read_text(encoding="utf-8"))
+    dev_days, test_days = rule["split"]["dev_days"], rule["split"]["test_days"]
+    keys = load_keys()
+    runs = []
+    for seed in NULL_SEEDS:
+        won = won_map(keys, fair_outcomes(keys, seed))
+        rec: dict[str, Any] = {"seed": seed}
+        for sizing in dc.SIZINGS:
+            per = {}
+            for r in dc.grid():
+                kk = [k for k in keys if k["date"] in set(dev_days)]
+                _, series = eval_rule(kk, r, sizing, won, dev_days)
+                per[dc.rule_id(r)] = series
+            best, _ = dc.choose(per)
+            r = next(x for x in dc.grid() if dc.rule_id(x) == best)
+            kt = [k for k in keys if k["date"] in set(test_days)]
+            _, ts = eval_rule(kt, r, sizing, won, test_days)
+            rec[sizing] = {
+                "dev_best": best,
+                "dev_mean_daily": sum(s["pnl"] for s in per[best]) / len(dev_days),
+                "test_mean_daily": sum(s["pnl"] for s in ts) / len(test_days),
+            }
+        runs.append(rec)
+    summ = {}
+    for sizing in dc.SIZINGS:
+        dv = np.array([r[sizing]["dev_mean_daily"] for r in runs])
+        tv = np.array([r[sizing]["test_mean_daily"] for r in runs])
+        summ[sizing] = {
+            "dev_best_mean_daily_median": float(np.median(dv)),
+            "dev_best_mean_daily_q90": float(np.quantile(dv, 0.9)),
+            "dev_best_mean_daily_max": float(dv.max()),
+            "test_mean_daily_median": float(np.median(tv)),
+            "test_mean_daily_q10_q90": [float(np.quantile(tv, 0.1)), float(np.quantile(tv, 0.9))],
+        }
+    res = {
+        "id": "ncaaf-daily-null-selection-sim-261127",
+        "outcome_free": True,
+        "what": "dev-best selection on simulated no-edge finals (market-centred), same grid, split and criterion",
+        "seeds": list(NULL_SEEDS),
+        "summary": summ,
+        "runs": runs,
+    }
+    nc.write_json(NULL_SIM, res)
+    print(json.dumps(summ, indent=1))
+    return 0
+
+
 def main(argv: Sequence[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__)
     sub = ap.add_subparsers(dest="cmd", required=True)
-    for c in ("build", "coverage", "rule", "verify-pin"):
+    for c in ("build", "coverage", "rule", "verify-pin", "null-sim"):
         sub.add_parser(c)
     for c in ("dev-read", "test-read"):
         s = sub.add_parser(c)
         s.add_argument("--opt-in", default=None)
+        s.add_argument(
+            "--dry-run", default=None, help="scratch dir: synthetic outcomes, no claim, no real read"
+        )
     args = ap.parse_args(argv)
     return {
         "build": cmd_build,
         "coverage": cmd_coverage,
         "rule": cmd_rule,
         "verify-pin": cmd_verify_pin,
+        "null-sim": cmd_null_sim,
         "dev-read": cmd_dev_read,
         "test-read": cmd_test_read,
     }[args.cmd](args)
