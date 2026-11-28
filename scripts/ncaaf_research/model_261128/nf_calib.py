@@ -12,6 +12,7 @@ from collections.abc import Sequence
 from dataclasses import dataclass, field
 from typing import Any
 
+import nf_common  # noqa: F401  (sets OPENBLAS_NUM_THREADS before numpy loads)
 import numpy as np
 from scipy.optimize import minimize
 

@@ -31,6 +31,7 @@ from dataclasses import dataclass
 from datetime import date
 from typing import Any
 
+import nf_common  # noqa: F401  (sets OPENBLAS_NUM_THREADS before numpy loads)
 import numpy as np
 from nf_elo import team_classes
 from nf_frame import Frame, Game

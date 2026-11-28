@@ -27,6 +27,7 @@ from dataclasses import asdict, dataclass, field
 from datetime import date
 from typing import Any
 
+import nf_common  # noqa: F401  (sets OPENBLAS_NUM_THREADS before numpy loads)
 import numpy as np
 from nf_calib import Calibrator, calibrator_from_dict
 from nf_common import canonical_sha256, clean, guard_seasons
@@ -106,6 +107,16 @@ class ModelConfig:
     dist_family: str = "normal"  # D1 "normal" | "t"
     cond_scale: bool = False  # D1 conditional (log-linear) scale
     key_numbers: bool = False  # D2 key-number multipliers at |3|, |7|, |10|, |14|
+
+    def __post_init__(self) -> None:
+        if self.t_level not in (None, 1.0, 2.0):
+            raise ValueError(f"t_level must be None, 1 or 2 seasons, got {self.t_level!r}")
+        if self.total_loss not in ("l1", "l2"):
+            raise ValueError(f"total_loss must be l1 or l2, got {self.total_loss!r}")
+        if self.dist_family not in ("normal", "t"):
+            raise ValueError(f"dist_family must be normal or t, got {self.dist_family!r}")
+        if self.fcs_k < 1:
+            raise ValueError("fcs_k must be at least 1 season")
 
     def key(self) -> dict[str, Any]:
         return asdict(self)
@@ -340,26 +351,40 @@ def total_row(f: GameFeat, c: ModelConfig) -> list[float] | None:
     return vals
 
 
-def ridge(x: np.ndarray, y: np.ndarray, alpha: float, free: Sequence[int] = ()) -> np.ndarray:
-    """Ridge through a design with no implicit intercept; penalty n * alpha * mean(x_k^2) (``free`` columns unpenalised)."""
-    n = len(y)
-    pen = alpha * n * (x * x).mean(axis=0)
+def _penalty(x: np.ndarray, alpha: float, free: Sequence[int], centered: bool) -> np.ndarray:
+    """n * alpha * (second moment, or centred variance when a free intercept exists) per column; ``free`` unpenalised.
+
+    Features of the total head sit near 50 next to a free intercept, so an uncentred second moment would turn a
+    tiny alpha into a strong pull on collinear near-constant columns; the centred variance does not.
+    """
+    scale = x.var(axis=0) if centered else (x * x).mean(axis=0)
+    pen = alpha * len(x) * scale
     for k in free:
         pen[k] = 0.0
+    return pen
+
+
+def ridge(
+    x: np.ndarray, y: np.ndarray, alpha: float, free: Sequence[int] = (), centered: bool = False
+) -> np.ndarray:
+    """Ridge through a design with no implicit intercept (a free column plays the intercept when one is wanted)."""
+    pen = _penalty(x, alpha, free, centered)
     return np.linalg.solve(x.T @ x + np.diag(pen), x.T @ y)
 
 
-def l1_fit(x: np.ndarray, y: np.ndarray, alpha: float, free: Sequence[int] = ()) -> np.ndarray:
-    """Median regression by iteratively reweighted ridge (fixed iteration count: deterministic)."""
-    beta = ridge(x, y, alpha, free)
-    n = len(y)
-    pen = alpha * n * (x * x).mean(axis=0)
-    for k in free:
-        pen[k] = 0.0
+def l1_fit(
+    x: np.ndarray, y: np.ndarray, alpha: float, free: Sequence[int] = (), centered: bool = False
+) -> np.ndarray:
+    """Median regression by iteratively reweighted ridge (fixed iteration count: deterministic).
+
+    The penalty is scaled by the mean IRLS weight so alpha means the same relative strength as in ``ridge``.
+    """
+    beta = ridge(x, y, alpha, free, centered)
+    pen = _penalty(x, alpha, free, centered)
     for _ in range(60):
         w = 1.0 / np.maximum(np.abs(y - x @ beta), 1e-3)
         xw = x * w[:, None]
-        beta = np.linalg.solve(x.T @ xw + np.diag(pen), xw.T @ y)
+        beta = np.linalg.solve(x.T @ xw + np.diag(pen * float(w.mean())), xw.T @ y)
     return beta
 
 
@@ -384,7 +409,7 @@ def fit_heads(rows: Sequence[tuple[GameFeat, int, int]], c: ModelConfig) -> Head
     xt = np.array([r for r, _ in trows])
     yt = np.array([float(t) for _, t in trows])
     fit_t = l1_fit if c.total_loss == "l1" else ridge
-    bt = fit_t(xt, yt, c.ridge_alpha, free=[0])
+    bt = fit_t(xt, yt, c.ridge_alpha, free=[0], centered=True)
     return HeadFit(names, [float(v) for v in bm], total_names(c), [float(v) for v in bt], len(ym), len(yt))
 
 

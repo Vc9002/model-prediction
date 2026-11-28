@@ -17,7 +17,6 @@ from datetime import UTC, date, datetime, timedelta
 from itertools import pairwise
 from pathlib import Path
 
-import numpy as np
 import pytest
 
 SCRIPTS = Path(__file__).resolve().parents[2] / "scripts" / "ncaaf_research" / "model_261128"
@@ -29,6 +28,7 @@ import nf_common
 import nf_frame
 import nf_model
 import nf_ratings
+import numpy as np
 from nf_common import EASTERN, SealedError
 from nf_frame import Frame, Game, admitted, decision_time, truncate_records
 from nf_model import FeatureEngine, Fit, Model, ModelConfig
@@ -124,6 +124,28 @@ def test_a_team_with_no_rows_changes_no_other_rating() -> None:
     assert big.o[:n] == pytest.approx(small.o, abs=1e-9)
     assert big.d[:n] == pytest.approx(small.d, abs=1e-9)
     assert big.o[n] == pytest.approx(0.0, abs=1e-12)  # prior mean
+
+
+def test_total_head_fits_recover_known_coefficients_and_do_not_depend_on_a_tiny_alpha() -> None:
+    """Features sit near 50 next to a free intercept (as in the total head): the penalty must not decide the split."""
+    rng = np.random.default_rng(2)
+    n = 5000
+    base = rng.normal(52.0, 6.0, n)
+    pace = 0.8 * base + rng.normal(0.0, 2.0, n)  # collinear, like tot_pts and pace x efficiency
+    lvl = 51.0 + rng.normal(0.0, 1.0, n)
+    x = np.column_stack([np.ones(n), base, pace, lvl])
+    y = 4.0 + 0.5 * base + 0.3 * pace + 0.2 * lvl + rng.standard_t(4.0, n) * 8.0
+    for fit in (nf_model.ridge, nf_model.l1_fit):
+        loose = fit(x, y, 1e-9, free=[0], centered=True)
+        default = fit(x, y, 0.001, free=[0], centered=True)
+        assert default[1:] == pytest.approx(loose[1:], abs=0.04)  # alpha 1e-3 vs 1e-9: same split
+        assert default[1] == pytest.approx(0.5, abs=0.1) and default[2] == pytest.approx(0.3, abs=0.12)
+
+
+def test_model_config_rejects_unsupported_values() -> None:
+    for bad in ({"t_level": 3.0}, {"total_loss": "huber"}, {"dist_family": "cauchy"}, {"fcs_k": 0}):
+        with pytest.raises(ValueError):
+            ModelConfig(**bad)
 
 
 def test_margin_cap_preserves_the_total_and_shrinks_the_margin() -> None:
