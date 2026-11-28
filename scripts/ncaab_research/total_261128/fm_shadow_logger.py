@@ -20,15 +20,38 @@ from datetime import datetime
 from pathlib import Path
 
 import fm_common as c
+import fm_engine_freeze as fez
 import fm_model as fmm
 import predict_slate as ps
+
+
+def engine(df, games, t):
+    import fm_engine_live as fel
+
+    return fel.engine_rows(df, games, t)
+
 
 fw = c.fw
 LOG = c.OUT / "shadow_log.jsonl"
 
 
 def logged_keys(path: Path) -> set[tuple[str, str]]:
-    return {(str(r["event_id"]), str(r["market"])) for r in c.read_jsonl(path)}
+    """Keys already logged WITH a probability. A key logged only as NO_CALL_NO_LINE (no line yet) stays open, so the
+    first later run that sees a line logs the line-anchored probability (otherwise 42 of 58 replayed totals would have
+    been locked without a probability forever)."""
+    return {
+        (str(r["event_id"]), str(r["market"]))
+        for r in c.read_jsonl(path)
+        if r.get("no_call") != "NO_CALL_NO_LINE"
+    }
+
+
+def nolines_logged(path: Path) -> set[tuple[str, str]]:
+    return {
+        (str(r["event_id"]), str(r["market"]))
+        for r in c.read_jsonl(path)
+        if r.get("no_call") == "NO_CALL_NO_LINE"
+    }
 
 
 def run(t: datetime, log: Path, ledger: Path, opt_in: bool) -> int:
@@ -37,19 +60,26 @@ def run(t: datetime, log: Path, ledger: Path, opt_in: bool) -> int:
         print("no upcoming games at", t.isoformat())
         return 0
     df = ps.predict_games(games, t, opt_in)
-    done = logged_keys(log)
+    df = engine(df, games, t)
+    done, nol = logged_keys(log), nolines_logged(log)
     spec_sha = c.json_sha(fmm.SPEC_PATH)
+    spec2_sha = c.json_sha(fez.SPEC2) if fez.SPEC2.exists() else None
     logged_at = c.utc_now().isoformat(timespec="seconds")
     out = []
     for r in df.to_dict("records"):
-        if (str(r["event_id"]), r["market"]) in done or fw.parse_utc(r["start_utc"]) <= t:
+        key = (str(r["event_id"]), r["market"])
+        if key in done or fw.parse_utc(r["start_utc"]) <= t:
             continue
+        if key in nol and r.get("no_call") == "NO_CALL_NO_LINE":
+            continue  # still no line: one NO_LINE row per key is enough
         row = r.get("rows") or {}
         out.append({"model_id": c.MODEL_ID, "spec_sha256": spec_sha, "decision_utc": t.isoformat(),
                     "logged_at_utc": logged_at, **{k: r[k] for k in ("event_id", "home_team", "away_team", "start_utc",
                                                                        "market", "line", "mean", "point", "sd", "prob",
                                                                        "basis", "no_call", "history_cut_day", "n_min")},
-                    "served_row": {k: row.get(k) for k in ("pick_id", "model_id", "created_at_utc")}})  # fmt: skip
+                    "served_row": {k: row.get(k) for k in ("pick_id", "model_id", "created_at_utc")},
+                    "engine_spec_sha256": spec2_sha,
+                    **{k: r.get(k) for k in ("engine_mean", "engine_sd", "engine_prob")}})  # fmt: skip
     c.append_jsonl(log, out)
     print(f"logged {len(out)} rows at {t.isoformat(timespec='seconds')} -> {log}")
     return 0

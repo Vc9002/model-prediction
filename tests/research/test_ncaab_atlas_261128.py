@@ -244,6 +244,9 @@ def test_shadow_logger_first_row_wins_and_skips_started_games(
 
     monkeypatch.setattr(fsl.ps, "slate_games", lambda *_a: games)
     monkeypatch.setattr(fsl.ps, "predict_games", fake_predict)
+    monkeypatch.setattr(
+        fsl, "engine", lambda df, _g, _t: df.assign(engine_mean=1.0, engine_sd=1.0, engine_prob=0.5)
+    )
     log = tmp_path / "log.jsonl"
     fsl.run(T, log, tmp_path, True)
     rows = c.read_jsonl(log)
@@ -362,3 +365,32 @@ def test_engine_ridge_predict_is_finite_and_monotone_in_engine() -> None:
         mean, sd = fez.engine_ridge_predict(s2, m, d)
         assert np.isfinite(mean).all() and (sd > 0).all()
         assert mean[2] > mean[0]
+
+
+def test_shadow_logger_no_line_key_is_relogged_once_a_line_exists(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    state = {"line": None}
+
+    def fake_predict(gs: list, t: datetime, opt_in: bool, parity: bool = False) -> pd.DataFrame:
+        has = state["line"] is not None
+        return pd.DataFrame([{"event_id": "e1", "home_team": "H", "away_team": "A", "start_utc": (T + timedelta(hours=3)).isoformat(),
+                              "market": "total", "line": state["line"], "mean": 140.0, "point": 140.0, "sd": 17.0,
+                              "prob": 0.5 if has else None, "basis": "line_anchored" if has else "engine_only",
+                              "no_call": None if has else "NO_CALL_NO_LINE", "history_cut_day": "2026-11-29",
+                              "n_min": 5.0, "rows": {}}])  # fmt: skip
+
+    monkeypatch.setattr(fsl.ps, "slate_games", lambda *_a: [{"event_id": "e1"}])
+    monkeypatch.setattr(fsl.ps, "predict_games", fake_predict)
+    monkeypatch.setattr(
+        fsl, "engine", lambda df, _g, _t: df.assign(engine_mean=141.0, engine_sd=17.0, engine_prob=0.47)
+    )
+    log = tmp_path / "log.jsonl"
+    fsl.run(T, log, tmp_path, True)
+    fsl.run(T, log, tmp_path, True)  # still no line: not logged twice
+    assert len(c.read_jsonl(log)) == 1
+    state["line"] = 145.5
+    fsl.run(T, log, tmp_path, True)  # line now known: the probability row is logged
+    fsl.run(T, log, tmp_path, True)  # and then the key is closed
+    rows = c.read_jsonl(log)
+    assert len(rows) == 2 and rows[1]["prob"] == 0.5 and rows[1]["engine_prob"] == 0.47

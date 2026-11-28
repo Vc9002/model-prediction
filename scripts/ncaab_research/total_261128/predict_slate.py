@@ -137,7 +137,11 @@ def predict_games(
                          **{k: x.get(k) for k in ("mean", "point", "sd", "prob", "basis", "no_call")},
                          "history_cut_day": f.get("history_cut_day"), "n_min": f.get("n_min"),
                          "rows": g.get("rows", {}).get(m)})  # fmt: skip
-    return pd.DataFrame(recs)
+    out = pd.DataFrame(recs)
+    out.attrs["features"] = (
+        feats  # the PIT engine inputs per game (fm_engine_live reuses them; no second engine run)
+    )
+    return out
 
 
 def manual_game(s: str) -> dict[str, Any]:
