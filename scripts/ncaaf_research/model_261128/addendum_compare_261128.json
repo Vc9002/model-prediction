@@ -69,26 +69,30 @@
   "pick_set_status": "status 'settled' as of the pin (2026-11-28). The pinned list is the sorted (ledger_tier|pick_id) keys; the table's primary key is (pick_id, ledger_tier), so every join uses the pair. Rows that settle later are out of scope.",
   "pinned_family_for_multiplicity": "The pinned family is the paired comparison of the new model against the champion and against the v4/v5 family, per market and pooled over markets, per tier, pooled over price provenance, at the three thresholds (at most 2 x 2 x 4 x 3 = 48 tests; fewer where a cell has no pairs). Every other cell (a single model id, a provenance split, the one-per-game pooled view) is exploratory. The count of cells and of paired tests is printed; at a 90% interval about one test in ten is expected to exclude zero by chance.",
   "pooled_views": "'ALL' pools every row as logged (a game-market priced by several models counts once per model); 'ALL_dedup' keeps one decision per (tier, event, market): the earliest created_at_utc, ties by key.",
+  "preflight_status_facts": "preflight also selects only the status column: it counts pinned keys no longer 'settled' and rows settled after the pin (out of scope), and the read prints both.",
   "price_cells_and_headline": "model_opinion would never support a headline claim; indicative_slate prices are not executable prices and are reported in their own cells, never pooled into a claim about executable prices (the pooled 'ALL' provenance cell mixes them and is labelled so).",
   "production_edge_threshold": "Production at logged-edge thresholds uses edge = logged model_probability - logged ask, rows with edge >= 0, 3.5% and 5%.",
   "provenance_labels": "Cells carry the logged provenance triple verbatim (market_quote_provenance | market_quote_source | sportsbook) and a rule label: 'archived_two_sided_bbo' = decision_time_executable_quote from polymarket_us whose snapshot record and ask were recovered; 'executable_quote_snapshot_unrecovered' = the same logged provenance without a recoverable snapshot; 'indicative_slate' = empty provenance with sportsbook espn_consensus (the ESPN consensus slate price); 'espn_consensus' = logged provenance espn_consensus_indicative. 'model_opinion' appears in the rule but no settled NCAAF row carries that label; none is derived from price == model probability, so there is no such cell.",
+  "read_order_and_crash_safety": "The read runs the LEDGER comparison first (pinned keys joined to their outcomes, every cell, labels, verdicts, spread tripwire); the result file is written atomically (temp file and os.replace) after that block and again after the accuracy block. The heavy accuracy inputs (frame, 2025/2026 stored predictions, close sigma) are built lazily INSIDE the accuracy block, so a crash there (e.g. MemoryError) is recorded in result.errors and costs the accuracy block only. Every sub-step has its own try and is never retried; a cell that fails is kept as an error cell. A tripwire that could not be evaluated is reported as NOT EVALUATED, never as no hit.",
+  "renderer": "The renderer prints every cell and threshold: decision counts (same, opp, pass, opp_no_price, no_prediction), production at logged-edge thresholds, the labelled secondary calibrated block (with out-of-range counts), the taker-fee ROI sensitivity, the number of games behind every interval, a conditioning caveat (new model scored only on picks production chose; indicative-priced rows keep only agreeing/passed picks) and a no-minimum-games-floor caveat. Nothing is chosen after the read.",
+  "season_filter": "The coverage SQL carries event_start_utc >= '2026-08-29' (the rule's season start); the pinned list is unchanged by it (earliest pick 2026-09-07; same 2,372 keys, same key-list sha).",
   "tie": "A pick with p exactly 0.5 goes to the logged side (p >= 0.5).",
   "tripwires": "LEAK-SUSPECT if the new model's margin MAE is below the ESPN close's on lined games, or if its spread win rate is above 55% on 200 or more decided bets (pooled over tiers, thr 0, both the as-logged and the one-per-game view). A hit goes to the top of the report and means 'suspect until the truncation tests and the timestamp audit re-pass'.",
   "v4_v5_family": "The 'v4/v5 family' is the production ids cfb-structural-v4, cfb-structural-v5 and cfb-structural-v5.1. The champion cfb-structural-v5.2 is compared separately. Other ids (v2, v3, v6.2, v7, v7.1, cfb-spread-v1, cfb-total-v1, college-football-v1) get paired cells too and are exploratory."
  },
  "pins": {
-  "coverage_sha256": "f416ed741331a01979329e84dab003f2e93ea8662ba73adcc2b739c518ec939f",
+  "coverage_sha256": "7009c5254a3b4ea6955384174225ab271ffb396486f68a6bd28de7953b06a51d",
   "cutoff_final_2026_kickoff": "2026-11-28T00:30:00Z",
   "harness_shas": {
    "forward_core": "66f7f1f5c10f4ce54cb4931a8e0ff371f9bf8e7763a61d8d7a4c867a6051e02e",
    "ncaaf_common_261127": "3e314c67de96979bf8186a11222b6daa22b310c9be58f577495c3af3dc64de1b",
-   "nf_addendum_text": "86c0b1ac2ec2ed8f771c3acb0854755e0c7c5511bd9f4ddce7ab00358c75eba2",
-   "nf_cmpread": "fcab73e17d06a2e998deff23436cf43a61b64a13a639cbbf0d00c2bb5363c59e",
-   "nf_compare": "74b9eee90df1ca964abbeac769fa53dc2348bc160d308d023c800bdfec345d2e",
-   "nf_report": "82e0bff1ee1a813f4cda69e44c66bfdb9e7d3ddd5de76ef58c60119d12054f0e",
+   "nf_addendum_text": "e93aa0fdfcffbb9efa7302962937765335b08090ea09864122b2663800c64f50",
+   "nf_cmpread": "8eb8618284e0b2f25adc2d2e52764b32d46eef3297f9562bc6efab7a44649929",
+   "nf_compare": "25ef2de3ea8254ab55cd0ee1a88b1abc2dcdba21a9c30918b08b9aa8d8d23e61",
+   "nf_report": "640bf8e33bc66d8f92a4f6b71485d015b154d62da4379bcfa6adfd11bd3109c7",
    "structural": "d0e72caadcb72ea377b1a1a9f502baad33a88bf808e32a5a58f43cdd486b433f"
   },
-  "head_at_pin": "d31e9796469ec80b810638d0bbb6ba4a9c7058b5",
+  "head_at_pin": "9bf262fd8aa3a18e950d1f926b9710831c7cc463",
   "input_file_shas": {
    "espn_lines_espn_lines": "2b19a2545fb2e5f9df4c55a1b57ee9f88b11eab371828a4a7ed88e8bdfb7fa54",
    "espn_lines_espn_lines_20261114": "5447ef0ecf8348bac3e1fc685998085dde9928e0a8492f819269b0db20c9b31a",
@@ -177,5 +181,17 @@
   },
   "reason": "the first coverage declared 900 of 2,360 mapped picks NO_CALL_NEUTRAL_UNKNOWN (flat 665 of 1,217) although the production system logged a pre-game flag on every one of them, agreeing with the games table on 1,201 of 1,201 rows that have both",
   "what": "neutral-flag source switch (operator decision 2026-11-28): games table first, else the ledger row's own decision-time features.is_neutral_site"
+ },
+ "supersedes_pre_read_review": {
+  "old_coverage_sha256": "f416ed741331a01979329e84dab003f2e93ea8662ba73adcc2b739c518ec939f",
+  "old_pick_predictions_content_sha256": "6bbcc051d05fdfb8c95ff3e74a906b6defd9f92901a3b53029e8fcc51d2397f6",
+  "reasons": [
+   "one MemoryError after the read claim while loading the frame would have wasted the single read before the ledger comparison (the operator's primary question) ran",
+   "spread_win_rate_tripwire raised on an error cell (new_model == {})",
+   "the rule's season start was not in the coverage SQL (pinned set unaffected)",
+   "the renderer did not print what the pinned rules require (decision counts, logged-edge cuts, secondary block, fee sensitivity, games per interval) and printed 'No tripwire hit' when a tripwire could not be evaluated"
+  ],
+  "superseded_addendum_sha": "5a30a89f8a7b4e0a6f18b31b5f66426c09e2dee9b80e0453cedd676b576afcef",
+  "what": "pre-read review fixes: ledger comparison first with lazy accuracy inputs and atomic result writes, error-cell robustness, season-start SQL filter, preflight status facts, renderer completeness and caveats"
  }
 }
