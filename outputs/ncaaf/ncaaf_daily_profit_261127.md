@@ -31,7 +31,7 @@ These are the committed reads. They were not re-read here, except the feature ro
 
 | Candidate | Total MAE improvement | Over Brier improvement | Verdict |
 |---|---|---|---|
-| **v7.1 total + N9** (SP+ offense / defense priors, FCS-game flag) | **+0.119** [+0.049, +0.189] (809 games; Holm p 0.003, K_c 4) | +0.0027 [+0.0015, +0.0038] | **IMPROVES-ACCURACY (PROVISIONAL)** |
+| **v7.1 total + N9** (SP+ offense / defense priors, FCS-game flag) | **+0.119** [+0.049, +0.189] (809 games; Holm p 0.003, K_c 4) | +0.0027 [+0.0015, +0.0038] | **IMPROVES-ACCURACY (PROVISIONAL; see below)** |
 
 - **On W2, the candidate beats the served model by 0.8 margin points** and by 0.011 of ML Brier. These are
   confirmed intervals in the earlier reads.
@@ -134,17 +134,23 @@ Main by champion (flat): v2 -1.43U, v3 -5.56U, v4 -4.05U, v5 -9.52U, v5.2 -1.54U
 
 ## 4. Verdict
 
-**Served as served: LOSING.**
-- The Main tier lost on both sizings. Its 95% day-bootstrap interval for mean PnL per active day is
-  [-2.30, -0.42]U flat, which excludes zero.
-- Only about 1 day in 4 was positive (24% of 17 active days, CI 6-47%).
+**Served as served: losing on the point estimate, on every tier and sizing (descriptive).**
+- **How firm the loss is:** the game-clustered ROI CI includes zero, marginally (Main flat [-32.9%, +1.3%]). The
+  day-bootstrap interval ([-2.30, -0.42]U per active day) excludes zero, but section 2 calls day CIs unusable at
+  this n, so it is not evidence.
+- **Why descriptive:** the champion-history comparator was defined after the dev read.
+- **Positive days:** about 1 day in 4 (24% of 17 active days).
 - At its 8 bets per active day, 54.5c mean cost and 46.0% hit rate, the implied chance of a positive day is 28%.
   Even at break-even hit rate it would be only 47%: a day of 8 coin-flip bets is positive less than half the
   time.
 
 **The pinned rule: NOT DISTINGUISHABLE FROM ZERO, and negative on test.**
-- On dev it was the best of 600 rules, at +0.08U/day flat. That is far below what the same selection produces on
-  simulated no-edge seasons (median +0.68U/day, q90 +1.25).
+- **What it was chosen from:** the grid has 600 rules per sizing, but only 156 met the dev bar (20 bets on 4
+  active days), all v7.1-based (R 94, C 62).
+  - S, ENS and AGREE could not qualify, because S had no rows before 11-13 (disclosure 1).
+  - So the ensemble and agreement levers the brief asks for were never tested on dev.
+- **Its dev result:** +0.08U/day flat. That is far below what the same selection produces on simulated no-edge
+  seasons (median +0.68U/day, q90 +1.25).
 - On test it bet one day and lost 4 of 4. Test-family Holm p is 1.0 for both sizings.
 
 **No rule is profitable every day, and none is profitable on average with any confidence.**
@@ -161,7 +167,7 @@ Main by champion (flat): v2 -1.43U, v3 -5.56U, v4 -4.05U, v5 -9.52U, v5.2 -1.54U
   several seasons of NCAAF game days, against about 20 here.
 
 **Multiplicity.**
-- The grid has K = 600 rules per sizing (1,200 in all).
+- The grid has K = 600 rules per sizing (1,200 in all), counted in full although only 156 were eligible.
 - The expected maximum null daily Sharpe over 12 dev days is about 1.0. The dev-best's Sharpe was 0.08.
 - The test family is K_test = 2, Holm 1.0 / 1.0.
 
@@ -193,8 +199,15 @@ Main by champion (flat): v2 -1.43U, v3 -5.56U, v4 -4.05U, v5 -9.52U, v5.2 -1.54U
 - **V7 totals.**
 - **V6 calibration.**
 
-Much of N9's gain is a correction for FCS-involved games, which mostly have no Polymarket quote. The totals it
-does bet lose, as every v7.1 total rule has.
+**Why N9 is only PROVISIONAL:**
+- **No shuffled-outcome check was run on this feature read**, although BRIEF.md step 4 requires one. The read is
+  spent, so it is disclosed, not redone.
+- **N9 failed the prior-season screen** (Holm 0.85 over K_total 74).
+- **Its largest coefficient is a subset flag.** That is the level-shift pattern that let V2 pass shuffles earlier.
+
+**Likely reading** (inferred from coefficients and an outcome-free count): much of N9's gain corrects totals in
+FCS-involved games. Those games carry few quotes: 130 of the 885 2026 library games are FCS-flagged, but only 6 of
+the 168 total keys N9 priced fall in them. The totals it does bet lose, as every v7.1 total rule has.
 
 **Helps profit, not accuracy:** nothing that survives noise.
 
@@ -258,25 +271,37 @@ As of this run there is no complete fresh day yet, because 11-27 is not final lo
 | 2b02f439 | The one logged DEV read and the pinned rules, sha `1b8c066ce0c0` |
 | 38d61615 | Champion-history comparator, before the test read |
 | 51679318 | The one logged TEST read and the scoreboard |
+| 338f6535 + next | This doc, the generated card, the scoreboard test and the post-read wording fixes (no re-read) |
 
 Reads: `outputs/ncaaf/daily_261127/read_log.jsonl`, dev at 2026-11-28T03:33:18Z and test at 03:35:50Z.
 
 **Disclosures.**
 1. **The grid's model S used v5 / v5.2 rows only.** The Main-tier champion was v2 (to 10-24), v3 (to 10-31) and v4
-   (to 11-14), so S had no dev bets before 11-13. Found after the dev read. The served-as-served comparator was
-   rebuilt from the true Main-tier history before the test read (38d61615). The pinned rule does not use S.
+   (to 11-14), so S had no dev bets before 11-13. Found after the dev read.
+   - **Effect on selection:** every S, ENS and AGREE rule (360 of 600) failed the dev bar, so selection was among
+     156 v7.1-based rules, and the ensemble and agreement levers went untested.
+   - **Fix:** the served-as-served comparator was rebuilt from the true Main-tier history before the test read
+     (38d61615). It is descriptive.
+   - The pinned rule does not use S.
 2. **The feature screen was run twice on prior-season data.** A column-selection bug dropped the three team-level
    groups. The pinned family did not change.
-3. **The opt-in guard test loads one outcome.** Proving that test fails with the guard removed loaded one 2026
-   outcome inside pytest. It was not printed or used.
+3. **The guard mutation test read outcomes before the dev read.** Proving the opt-in test fails with the guard
+   removed loaded the pinned v5 replay row for one 2026 game (a test-day game, 11-21) and the local finals file
+   in memory, inside pytest. Nothing was printed or used.
 4. **The buyer's own timing is not reproduced.** It buys only within 35 minutes of kickoff, but every price here is
    the first-sighting ask.
 5. **The pinned rule tie was broken by sort order.** C's and R's moneyline probabilities are identical (C's ML is
    raw v7.1), so their rules tied, and the pre-declared ordering picked C.
-6. **The commit trailer** is the brief's (Sonnet 5.5). The executing model was Claude Opus 5.5.
+6. **Buyer limits and levers not modelled.**
+   - The buyer's 10U ($50) daily-loss stop is not applied.
+   - Max bets per day and a wide-quote filter, both levers the brief names, were not in the grid.
+7. **Served-as-served edge-scaled stakes are the stored ledger units.** Before 2026-11-25 those followed older
+   sizing rules (the 1.0U moneyline cap and others), not today's rule.
+8. **The commit trailer** is the brief's (Sonnet 5.5). The executing model was Claude Opus 5.5.
 
-**Tests.** `tests/research/test_ncaaf_daily_261127.py` has 16 tests: sizing parity cases, dedupe, caps, day stats,
-selection, the opt-in, one-read and dev-scope guards, and the pin. Each guard test was shown to fail with its guard
+**Tests.** `tests/research/test_ncaaf_daily_261127.py` has 17 tests: sizing parity cases, dedupe, caps, day stats,
+selection, the opt-in, one-read and dev-scope guards, the pin, and the scoreboard's scoring and append path on
+synthetic finals (idempotent on rerun). Each guard test was shown to fail with its guard
 removed, then restored. `ruff check` is clean.
 
 **Reproduce.**

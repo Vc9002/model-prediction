@@ -155,3 +155,62 @@ def test_dev_scope_never_joins_test_days(daily):
 def test_rule_pin_verifies(daily):
     ok, sha = daily.rule_sha()
     assert ok, sha
+
+
+def test_scoreboard_scores_and_appends_once(daily, tmp_path, monkeypatch):
+    sb = pytest.importorskip("scoreboard")
+
+    def k(key, ev, market, sel, cline, ask, p):
+        return {
+            "key": key,
+            "event_id": ev,
+            "market": market,
+            "sel": sel,
+            "cline": cline,
+            "ask": ask,
+            "hurdle": ask + dc.fee(ask),
+            "quote_utc": "2026-11-25T14:00:00Z",
+            "date": "2026-11-25",
+            "week": "2026-W48",
+            "p": p,
+        }
+
+    keys = [
+        k("g1|moneyline|home", "g1", "moneyline", "home", None, 0.50, {"R": 0.60, "C": 0.60, "S": 0.60}),
+        k("g2|moneyline|away", "g2", "moneyline", "away", None, 0.45, {"R": 0.55, "C": 0.55, "S": 0.40}),
+        k("g2|spread|home", "g2", "spread", "home", -3.5, 0.50, {"R": 0.55, "C": None, "S": 0.56}),
+    ]
+    served = [
+        {
+            "key": "main|m|g1|moneyline|home",
+            "contract_key": "g1|moneyline|home",
+            "tier": "main",
+            "model": "m",
+            "event_id": "g1",
+            "market": "moneyline",
+            "sel": "home",
+            "cline": None,
+            "ask": 0.50,
+            "quote_utc": "2026-11-25T14:00:00Z",
+            "date": "2026-11-25",
+            "week": "2026-W48",
+            "ledger_units": 1.5,
+        }
+    ]
+    out = tmp_path / "scoreboard.jsonl"
+    monkeypatch.setattr(sb, "build_keys", lambda: (keys, served))
+    monkeypatch.setattr(
+        sb, "finals", lambda: {"g1": {"margin": 7.0, "total": 50.0}, "g2": {"margin": 3.0, "total": 41.0}}
+    )
+    monkeypatch.setattr(sb, "SCOREBOARD", out)
+    assert sb.main([]) == 0
+    rows = [json.loads(x) for x in out.read_text().splitlines()]
+    pinned = {r["sizing"]: r for r in rows if r["rule"].startswith("pinned:")}
+    # pinned rule = v7.1 moneyline, ask 35-65c, one bet per game: g1 home wins, g2 away loses (home won by 3)
+    assert pinned["flat"]["bets"] == 2 and pinned["flat"]["wins"] == 1 and pinned["flat"]["losses"] == 1
+    assert pinned["flat"]["pnl"] == pytest.approx(dc.bet_return(True, 0.50) - 1.0, abs=1e-3)
+    main = next(r for r in rows if r["rule"] == "served_as_served_main" and r["sizing"] == "edge")
+    assert main["staked"] == 1.5
+    n = len(rows)
+    assert sb.main([]) == 0  # idempotent: the day is already on the board
+    assert len(out.read_text().splitlines()) == n
