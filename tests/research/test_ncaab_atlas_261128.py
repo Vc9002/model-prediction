@@ -254,3 +254,50 @@ def test_shadow_logger_first_row_wins_and_skips_started_games(
     assert len(rows2) == 3 and all(r["prob"] == 0.55 for r in rows2)  # first row wins, nothing overwritten
     text = json.dumps(rows2)
     assert not any(k in text for k in ("actual", "won", "pnl", "ask", "edge", "bet"))  # predictions only
+
+
+# ============================================================================================ comparison (fm_compare)
+import fm_compare as fc
+
+
+def test_compare_read_refuses_without_outcome_opt_in() -> None:
+    with pytest.raises(SystemExit):
+        fc.main(["read"])
+
+
+def test_compare_one_read_guard(tmp_path: Path) -> None:
+    log = tmp_path / "log.jsonl"
+    fc.append_read_line("abc", log)
+    assert fc.read_logged("abc", log)
+    with pytest.raises(SystemExit):
+        fc.append_read_line("abc", log)  # the second read for the same addendum is refused
+    fc.append_read_line("def", log)  # a different addendum is a different read
+
+
+def test_compare_guard_refuses_an_uncommitted_or_changed_pin(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    if not fc.ADD.exists():
+        pytest.skip("addendum not pinned yet")
+    assert fc.guard(git=None) == c.json_sha(fc.ADD)
+    with pytest.raises(SystemExit):
+        fc.guard(git=lambda _a: False)  # not committed clean -> refused
+    bad = tmp_path / "add.json"
+    d = json.loads(fc.ADD.read_text(encoding="utf-8"))
+    d["primary_family"]["K"] = 99
+    bad.write_text(json.dumps(d), encoding="utf-8")
+    monkeypatch.setattr(fc, "ADD", bad)
+    with pytest.raises(SystemExit):
+        fc.guard(git=None)  # differs from its stamp
+
+
+def test_score_market_arithmetic() -> None:
+    y = pd.DataFrame({"game_day": ["d1", "d1", "d2"], "actual_total": [150.0, 140.0, 160.0], "line_home": [145.5] * 3,
+                      "mu": [148.0, 148.0, 148.0], "scale": [17.0] * 3, "dist": ["normal"] * 3, "p_served": [0.6] * 3,
+                      "atlas_point": [145.5] * 3, "atlas_sd": [17.0] * 3, "atlas_prob": [0.5] * 3})  # fmt: skip
+    r = fc.score_market(y, "total")
+    assert abs(r["served"]["mae"] - (2 + 8 + 12) / 3) < 1e-12
+    assert abs(r["atlas"]["mae"] - (4.5 + 5.5 + 14.5) / 3) < 1e-12
+    assert abs(r["served"]["bias"] - (2 - 8 + 12) / 3) < 1e-12
+    assert r["primary"]["point"] < 0  # served closer on average -> negative = atlas worse
+    assert abs(r["atlas"]["line_event_brier"] - 0.25) < 1e-12

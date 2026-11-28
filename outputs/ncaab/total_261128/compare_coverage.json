@@ -1,0 +1,68 @@
+{
+ "atlas_frame_content_sha": "0d166248b0464496cc0774227f01438a1ed04020df94ca0c2ea03fc14fcc354d",
+ "engine_parity_max_abs_diff": 1.7053025658242404e-13,
+ "last_game_day": "2026-11-27",
+ "markets": {
+  "moneyline": {
+   "atlas_no_call": {},
+   "atlas_predicted": 123,
+   "both": 123,
+   "dates": 7,
+   "day_range": [
+    "2026-11-21",
+    "2026-11-27"
+   ],
+   "in_cohort_games": 123,
+   "served_predicted": 123,
+   "served_rows": 123,
+   "served_skipped": 0,
+   "unmatched_or_not_settled_d1": 0
+  },
+  "spread": {
+   "atlas_no_call": {},
+   "atlas_predicted": 301,
+   "both": 301,
+   "dates": 7,
+   "day_range": [
+    "2026-11-21",
+    "2026-11-27"
+   ],
+   "in_cohort_games": 301,
+   "mde_80pct_mae_points": 0.64795962101228,
+   "served_predicted": 301,
+   "served_rows": 303,
+   "served_skipped": 0,
+   "unmatched_or_not_settled_d1": 2
+  },
+  "total": {
+   "atlas_no_call": {},
+   "atlas_predicted": 609,
+   "both": 609,
+   "dates": 20,
+   "day_range": [
+    "2026-11-08",
+    "2026-11-27"
+   ],
+   "in_cohort_games": 609,
+   "mde_80pct_mae_points": 0.5914395585023596,
+   "served_predicted": 609,
+   "served_rows": 613,
+   "served_skipped": 0,
+   "unmatched_or_not_settled_d1": 4
+  }
+ },
+ "moneyline_line_orientation_corr_L_vs_served_margin": 0.9350434129845397,
+ "outcome_free": true,
+ "prior_mde_inputs_2025_26": {
+  "spread": {
+   "daily_sd": 0.6122642917179125,
+   "games_per_day": 39.074829931972786
+  },
+  "total": {
+   "daily_sd": 0.9446421838526714,
+   "games_per_day": 39.10884353741496
+  }
+ },
+ "settled_d1_games_in_window": 1188,
+ "source_frame_content_sha": "ac3e47ecf8798853ce37a75d900d71bbd87567f990872bf5824cc21847c835f2"
+}
