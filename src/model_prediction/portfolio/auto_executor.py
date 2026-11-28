@@ -290,10 +290,11 @@ COHORT_REQUIRED_KEYS = frozenset(
 # `paper_twin: true` marks a paper cohort that copies a live cohort's window so the two books can be
 # compared pick for pick. Only a twin may overlap a cohort of the other book; it is an explicit key so
 # that code without twin support rejects the entry and keeps the live cohort it overlaps.
-# `flat_units` (a finite number > 0) sizes every buy of a plain paper cohort at that many units, ignoring
-# the row's own units and the edge scaling. A paper cohort that is not a twin may also set a negative
-# `min_saved_edge` (down to -COHORT_EXECUTION_EDGE_CEILING) to take picks with no edge floor; live
-# cohorts and twins keep the [0, ceiling) window and refuse both keys.
+# `flat_units` (a finite number > 0) sizes every buy of the cohort at that many units, ignoring the
+# row's own units and the edge scaling; any book may set it (live and twins from 2026-11-28), and every
+# cap (game, daily, fee-inclusive live caps, loss stop) still applies to the flat stake. A paper cohort
+# that is not a twin may also set a negative `min_saved_edge` (down to -COHORT_EXECUTION_EDGE_CEILING)
+# to take picks with no edge floor; live cohorts and twins keep the [0, ceiling) window.
 COHORT_OPTIONAL_KEYS = frozenset({"note", "approved_by", "approved_at_utc", "paper_twin", "flat_units"})
 # Phantom-edge guard for every cohort: a live-ask edge above 25% is far more often a bad quote than
 # a mispriced market, and no window may reach above it. Same value as the NCAAB paper trial's sanity
@@ -323,7 +324,7 @@ def _cohort_market_blocked(sport: str, market: str, mode: str) -> bool:
 class BuyCohort:
     """One operator-approved cohort: model, sport/market, half-open saved-edge window, book.
 
-    ``flat_units`` is set on plain paper cohorts only (see COHORT_OPTIONAL_KEYS); None sizes by row.
+    ``flat_units`` (any book, see COHORT_OPTIONAL_KEYS) sets a fixed stake; None sizes by row.
     """
 
     model_id: str
@@ -451,12 +452,11 @@ def _parse_one_cohort(entry: Any) -> tuple[BuyCohort | None, str | None]:
             None,
             f"paper_twin must be true or false on a paper cohort, got {entry['paper_twin']!r} ({mode})",
         )
-    # A twin mirrors a live cohort's window and sizing, so only a plain paper cohort may leave them.
+    # A twin mirrors a live cohort's window, so only a plain paper cohort may leave it. The flat stake
+    # is not part of the window: a live cohort and its twin carry the same one to buy alike.
     plain_paper = mode == "paper" and entry.get("paper_twin") is not True
     flat_units: float | None = None
     if "flat_units" in entry:
-        if not plain_paper:
-            return None, f"flat_units is only allowed on a paper cohort that is not a paper_twin ({mode})"
         flat_units = _cohort_edge(entry["flat_units"])
         if flat_units is None or flat_units <= 0:
             return None, f"flat_units must be a finite number above 0, got {entry['flat_units']!r}"

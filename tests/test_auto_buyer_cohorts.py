@@ -2370,7 +2370,8 @@ def test_passes_without_an_engine_tagged_cohort_never_read_engine_tags(tmp_path,
 
 # ---------------------------------------------------------------- flat paper cohorts (nba-anchor-v10)
 # Operator 2026-11-28: the two nba-anchor-v10 paper cohorts take every pick, no edge floor, at a flat
-# stake. A negative minimum and `flat_units` exist for non-twin paper cohorts only.
+# stake. `flat_units` is allowed on every book (live and twins included, operator 2026-11-28); a
+# negative minimum exists for non-twin paper cohorts only.
 
 V10 = "nba-anchor-v10"
 V10_FLAT_SPREAD = BuyCohort(V10, "nba", "spread", -0.25, 0.25, "paper", flat_units=2.0)
@@ -2420,6 +2421,8 @@ def test_flat_units_accepts_any_finite_positive_number_on_a_paper_cohort(flat):
     [
         _entry(min_saved_edge=-0.05),  # live: still [0, ceiling)
         _entry(min_saved_edge=-0.05, mode="paper", paper_twin=True),  # a twin mirrors a live window
+        _entry(min_saved_edge=-0.25, flat_units=2),  # live with a flat stake: still no negative floor
+        _entry(min_saved_edge=-0.25, mode="paper", paper_twin=True, flat_units=2),  # same for a twin
         _v10_entry(min_saved_edge=-0.26),  # below -ceiling
         _v10_entry(min_saved_edge=-1.0),
         _v10_entry(min_saved_edge=float("-inf")),
@@ -2444,8 +2447,6 @@ def test_a_refused_negative_live_minimum_names_the_window_it_needs():
 @pytest.mark.parametrize(
     "bad",
     [
-        _entry(flat_units=2),  # live
-        _entry(mode="paper", paper_twin=True, flat_units=2),  # twin
         _v10_entry(flat_units=0),
         _v10_entry(flat_units=-1),
         _v10_entry(flat_units=-0.5),
@@ -2457,11 +2458,52 @@ def test_a_refused_negative_live_minimum_names_the_window_it_needs():
         _v10_entry(flat_units=None),
     ],
 )
-def test_flat_units_is_refused_on_live_and_twin_cohorts_and_for_bad_numbers(bad):
+def test_flat_units_is_refused_for_bad_numbers_on_a_paper_cohort(bad):
     parsed = _parse_cohorts({"cohorts": [bad]})
     assert parsed.active == ()
     assert len(parsed.errors) == 1
     assert "flat_units" in parsed.errors[0]
+
+
+def _book_entry(book: str, **overrides: Any) -> dict[str, Any]:
+    # The same [0, 25%) v10 spread window in each book; only a plain paper cohort may go negative.
+    base: dict[str, Any] = {
+        "model_id": V10,
+        "sport": "nba",
+        "min_saved_edge": 0.0,
+        "max_saved_edge_exclusive": 0.25,
+        "mode": "live" if book == "live" else "paper",
+    }
+    if book == "twin":
+        base["paper_twin"] = True
+    return _entry(**{**base, **overrides})
+
+
+@pytest.mark.parametrize("book", ["live", "twin"])
+@pytest.mark.parametrize("flat", [2, 2.0, 0.5, 1e-6])
+def test_flat_units_accepts_any_finite_positive_number_on_a_live_cohort_and_a_twin(book, flat):
+    parsed = _parse_cohorts({"cohorts": [_book_entry(book, flat_units=flat)]})
+    assert parsed.errors == ()
+    assert parsed.active[0].flat_units == float(flat)
+    assert parsed.active[0].mode == ("live" if book == "live" else "paper")
+    assert bool(parsed.twin_labels) == (book == "twin")
+
+
+@pytest.mark.parametrize("book", ["live", "twin"])
+@pytest.mark.parametrize("bad", [0, -1, -0.5, True, False, float("nan"), float("inf"), "2", None])
+def test_flat_units_bad_values_are_refused_on_a_live_cohort_and_a_twin(book, bad):
+    parsed = _parse_cohorts({"cohorts": [_book_entry(book, flat_units=bad)]})
+    assert parsed.active == ()
+    assert len(parsed.errors) == 1
+    assert "flat_units" in parsed.errors[0]
+
+
+def test_a_live_flat_cohort_and_its_flat_twin_parse_together():
+    entries = [_book_entry("live", flat_units=2), _book_entry("twin", flat_units=2)]
+    parsed = _parse_cohorts({"cohorts": entries})
+    assert parsed.errors == ()
+    assert [(c.mode, c.flat_units) for c in parsed.active] == [("live", 2.0), ("paper", 2.0)]
+    assert parsed.twin_labels == {"nba-anchor-v10:spread:[0,0.25):paper"}
 
 
 def test_one_bad_flat_entry_drops_only_itself():
@@ -2724,6 +2766,107 @@ def test_live_nba_v10_total_row_outside_its_window_is_not_bought(tmp_path, decor
     )
     assert FakeExecutor.executed == []
     assert result.cohort_matched == 0
+
+
+# ---------------------------------------------------------------- flat live and twin books (2026-11-28)
+# Operator 2026-11-28: every NBA cohort buys a flat 2 units a pick, the live v10 cohorts and their
+# paper twins included. The flat stake only replaces the sizing; every cap still applies.
+
+V10_LIVE_FLAT_SPREAD = BuyCohort(V10, "nba", "spread", 0.0, 0.25, "live", flat_units=2.0)
+V10_LIVE_FLAT_TOTAL = BuyCohort(V10, "nba", "total", 0.0, 0.25, "live", flat_units=2.0)
+
+
+def _flat_live_buyer(tmp_path, cohorts=(V10_LIVE_FLAT_SPREAD,), **overrides: Any) -> AutoPolymarketBuyer:
+    # The live book at a $2.50 unit: 2 flat units is $5.00 an order.
+    kwargs: dict[str, Any] = {"cohorts": tuple(cohorts), "disabled_sport_markets": (), "unit_value_usd": 2.5}
+    kwargs.update(overrides)
+    return _live_buyer(tmp_path, **kwargs)
+
+
+@pytest.mark.parametrize("units", [1.0, 3.0])
+@pytest.mark.parametrize(
+    ("saved_edge", "model_probability"), [("0.0", 0.51), ("0.01", 0.52), ("0.10", 0.61), ("0.24", 0.75)]
+)
+def test_live_flat_cohort_buys_exactly_flat_units_whatever_the_row_units_and_edge(
+    tmp_path, decorate, units, saved_edge, model_probability
+):
+    row = _v10_row("p1", units=units, edge=saved_edge, model_probability=model_probability)
+    result = _flat_live_buyer(tmp_path).evaluate_and_execute([row])
+    assert [ticket.pick_id for ticket, _ in FakeExecutor.executed] == ["p1"]
+    ticket = FakeExecutor.executed[0][0]
+    assert ticket.estimated_cost_usd == pytest.approx(5.0, abs=0.02)
+    order = result.submitted_orders[0]
+    assert order["cohort"] == V10_LIVE_FLAT_SPREAD.label
+    assert order["target_spend"] == 5.0
+    assert order["cost_usd"] == pytest.approx(5.0, abs=0.02)
+
+
+def test_a_live_cohort_without_flat_units_still_sizes_by_the_row_units(tmp_path, decorate):
+    plain = BuyCohort(V10, "nba", "spread", 0.0, 0.25, "live")
+    row = _v10_row("p1", units=3.0, edge="0.10", model_probability=0.61)
+    _flat_live_buyer(tmp_path, cohorts=(plain,)).evaluate_and_execute([row])
+    assert FakeExecutor.executed[0][0].estimated_cost_usd == pytest.approx(7.5, abs=0.02)
+
+
+def test_live_flat_cohort_still_needs_a_positive_row_units(tmp_path, decorate):
+    # A zero-unit row is an unquoted shadow row; a flat stake must not lift it into a real order.
+    row = _v10_row("p1", units=0, edge="0.10", model_probability=0.61)
+    result = _flat_live_buyer(tmp_path).evaluate_and_execute([row])
+    assert FakeExecutor.executed == []
+    assert result.cohort_matched == 0
+
+
+def test_live_flat_cohort_is_clamped_by_the_per_game_cap(tmp_path, decorate):
+    # 4 flat units is $10; the game allows $6, fee included.
+    big = BuyCohort(V10, "nba", "spread", 0.0, 0.25, "live", flat_units=4.0)
+    row = _v10_row("p1", edge="0.10", model_probability=0.61)
+    _flat_live_buyer(tmp_path, cohorts=(big,), max_game_stake_usd=6.0).evaluate_and_execute([row])
+    cost = FakeExecutor.executed[0][0].estimated_cost_usd
+    assert 4.0 < cost <= 6.0 + 0.10
+
+
+def test_live_flat_cohort_trims_to_the_room_another_live_pick_left_on_the_game(tmp_path, decorate):
+    rows = [
+        _v10_row("sp", start_minutes=20, edge="0.10", model_probability=0.61),
+        _v10_row("to", market="total", start_minutes=21, edge="0.10", model_probability=0.61),
+    ]
+    buyer = _flat_live_buyer(
+        tmp_path, cohorts=(V10_LIVE_FLAT_SPREAD, V10_LIVE_FLAT_TOTAL), max_game_stake_usd=7.5
+    )
+    result = buyer.evaluate_and_execute(rows)
+    costs = {ticket.pick_id: ticket.estimated_cost_usd for ticket, _ in FakeExecutor.executed}
+    assert costs["sp"] == pytest.approx(5.0, abs=0.02)
+    assert 0 < costs["to"] <= 2.5 + 0.10
+    assert sum(costs.values()) <= 7.5 + 0.10
+    assert result.total_spend_usd <= 7.5 + 0.10
+
+
+def test_live_flat_cohort_is_clamped_by_the_daily_spend_cap(tmp_path, decorate):
+    rows = [
+        _v10_row("a", event="n1", start_minutes=20, edge="0.10", model_probability=0.61),
+        _v10_row("b", event="n2", start_minutes=21, edge="0.10", model_probability=0.61),
+        _v10_row("c", event="n3", start_minutes=22, edge="0.10", model_probability=0.61),
+    ]
+    result = _flat_live_buyer(tmp_path, max_daily_spend_usd=7.5).evaluate_and_execute(rows)
+    costs = [ticket.estimated_cost_usd for ticket, _ in FakeExecutor.executed]
+    assert costs[0] == pytest.approx(5.0, abs=0.02)
+    assert sum(costs) <= 7.5
+    assert len(costs) <= 2
+    assert result.rejected_budget >= 1
+
+
+def test_a_paper_twin_with_the_live_flat_stake_buys_the_same_five_dollars(tmp_path, decorate):
+    twin_entry = {**_book_entry("twin", flat_units=2), "market": "spread"}
+    parsed = _parse_cohorts({"cohorts": [_book_entry("live", flat_units=2), twin_entry]})
+    assert parsed.errors == ()
+    twin = next(c for c in parsed.active if c.mode == "paper")
+    assert twin.label in parsed.twin_labels
+    row = _v10_row("p1", units=1.0, edge="0.10", model_probability=0.61)
+    result = _v10_buyer(tmp_path, [twin], unit_value_usd=2.5).evaluate_and_execute([row])
+    assert [o["pick_id"] for o in result.dry_run_orders] == ["p1"]
+    assert result.dry_run_orders[0]["status"] == "paper_filled"
+    assert float(result.dry_run_orders[0]["cost_usd"]) == pytest.approx(5.0, abs=0.02)
+    assert FakeExecutor.executed == []
 
 
 # ---------------------------------------------------------------- live nba-anchor-v10 calibration gate (2026-11-28)

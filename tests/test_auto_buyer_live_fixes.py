@@ -647,6 +647,22 @@ def test_buyer_topup_names_the_partial_row_it_sized_against(tmp_path, buyer_env)
     assert rows[1]["shares"] > 4.0
 
 
+def test_a_live_flat_topup_sizes_the_remainder_from_the_flat_stake_not_the_row_units(tmp_path, buyer_env):
+    # Flat 2 units at a $2.50 unit is a $5.00 target; $2.00 is already filled, so the top-up buys $3.00
+    # and the merged row lands on the flat stake, whatever units the pick row carries.
+    j_path = tmp_path / "auto_buyer_ledger.jsonl"
+    _write_ledger(j_path, [_partial_row("oid-partial", shares=4.0, cost_usd=2.0, unit_value_usd=2.5)])
+    flat = BuyCohort(SPREAD_V7, "ncaab", "spread", 0.05, 0.12, "live", flat_units=2.0)
+    pick = _pick(SPREAD_V7, pick_id="p1", event="g1", model_probability=0.58, ask=0.50, units=5.0)
+    result = _live_buyer(tmp_path, cohorts=(flat,), unit_value_usd=2.5).evaluate_and_execute([pick])
+    assert len(_BuyExecutor.executed) == 1
+    assert _BuyExecutor.executed[0][0].estimated_cost_usd == pytest.approx(3.0, abs=0.02)
+    assert result.submitted_orders[0]["target_spend"] == 5.0
+    merged = _ledger(j_path)[0]
+    assert merged["cost_usd"] == pytest.approx(5.0, abs=0.02)
+    assert merged["units"] == pytest.approx(2.0, abs=0.01)
+
+
 # ---------------------------------------------------------------- 9. permanently missing fallback
 
 
