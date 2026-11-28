@@ -1,0 +1,119 @@
+{
+ "controls": {
+  "lag_5h_all_points_identical": true,
+  "lag_5h_fit_sha_identical": true,
+  "masked_counts": {
+   "control_5h_val_2024": {
+    "games": 919,
+    "games_with_a_masked_input": 0,
+    "masked_game_inputs": 0
+   },
+   "fit_2017_2023": {
+    "games": 5907,
+    "games_with_a_masked_input": 5525,
+    "masked_game_inputs": 24307
+   },
+   "val_2024": {
+    "games": 919,
+    "games_with_a_masked_input": 853,
+    "masked_game_inputs": 3987
+   }
+  }
+ },
+ "declaration": "LAG24: efficiency and turnover observations of a game H enter a decision at T = T_G only if kickoff(H) + 24 h <= T; points observations keep kickoff + 5 h; season-final solves unmasked; mask per decision day, never cached. HEADLINE = pinned coefficients on LAG24 features; SECONDARY = heads refit on 2017-2023 under LAG24. Controls: 5 h lag reproduces primary with ==; masked-game counts above zero. Nothing changes whatever the result.",
+ "declaration_sha256": "b72ca5872c87eb1097d86e097fdedb74643bccfbb2fab4a49464da37ac183252",
+ "fit_sha_without_calibrators": "3084f717f8eaca4e4455905eb74a6f6d9fd57723aefd8a137dbba2f4205ba168",
+ "headline_pinned_coefficients_on_lag24_features": {
+  "metrics": {
+   "brier": 0.16828118711996842,
+   "log_loss": 0.49546470791202085,
+   "margin_mae": 12.570920325515191,
+   "n": 919,
+   "total_mae": 12.666950243739828,
+   "winner_pct": 0.7301414581066377
+  },
+  "paired_vs_primary": {
+   "brier": {
+    "mean_diff": 1.4097012517821192e-05,
+    "se": 4.2560471751689774e-05,
+    "z": 0.33122312647442637
+   },
+   "margin_abs_err": {
+    "mean_diff": -0.004915351573752672,
+    "se": 0.003883186316663913,
+    "z": -1.2658036913293162
+   },
+   "mu_margin_change": {
+    "games_changed": 803,
+    "max_abs_change": 0.731782403210314,
+    "mean_abs_change": 0.05379776528532355,
+    "share_changed": 0.8737758433079434
+   },
+   "n": 919,
+   "total_abs_err": {
+    "mean_diff": 0.0009511237058472012,
+    "se": 0.0039009851077157487,
+    "z": 0.243816287318292
+   },
+   "winner_correct": {
+    "mean_diff": 0.001088139281828074,
+    "se": 0.0010881392818280742,
+    "z": 0.9999999999999998
+   }
+  }
+ },
+ "n_games_2024": 919,
+ "primary": {
+  "brier": 0.16826709010745058,
+  "log_loss": 0.4954494174387555,
+  "margin_mae": 12.575835677088943,
+  "n": 919,
+  "total_mae": 12.66599912003398,
+  "winner_pct": 0.7290533188248096
+ },
+ "reading": {
+  "decision": "reported only: the selected configuration, the pinned arms and the primary admission rule are unchanged",
+  "se_note": "standard error of the per-game paired differences (LAG24 minus primary); games within a week are correlated, so it is a little optimistic"
+ },
+ "secondary_heads_refit_under_lag24": {
+  "fit_sha_without_calibrators": "a4791dc26cfb4e946a9348c7198f93b6da63a463952cccdf0646483ea291af07",
+  "metrics": {
+   "brier": 0.16825239511037599,
+   "log_loss": 0.4953473040555899,
+   "margin_mae": 12.566105523358125,
+   "n": 919,
+   "total_mae": 12.668699168770138,
+   "winner_pct": 0.7312295973884657
+  },
+  "paired_vs_primary": {
+   "brier": {
+    "mean_diff": -1.4694997074625284e-05,
+    "se": 5.697766773523599e-05,
+    "z": -0.2579080130641718
+   },
+   "margin_abs_err": {
+    "mean_diff": -0.009730153730816479,
+    "se": 0.005539389555300437,
+    "z": -1.7565389893018184
+   },
+   "mu_margin_change": {
+    "games_changed": 919,
+    "max_abs_change": 1.4666805200056103,
+    "mean_abs_change": 0.08668758918304235,
+    "share_changed": 1.0
+   },
+   "n": 919,
+   "total_abs_err": {
+    "mean_diff": 0.0027000487361544946,
+    "se": 0.003993459745870904,
+    "z": 0.676117679399736
+   },
+   "winner_correct": {
+    "mean_diff": 0.002176278563656148,
+    "se": 0.002176278563656148,
+    "z": 1.0
+   }
+  }
+ },
+ "selected_arm": "T3_median_l1"
+}
