@@ -364,6 +364,42 @@ def test_prior_season_must_be_fully_admitted_at_the_query_day() -> None:
     assert engine.prior_for(2023, "2023-12-31") is None  # no 2022 games: no prior, never a guess
 
 
+def test_half_life_scales_the_team_prior_by_the_mean_recency_weight(monkeypatch: pytest.MonkeyPatch) -> None:
+    """T2b declared rule: lambda_p is multiplied by the mean recency weight of the solve's rows, only with a half-life."""
+    recs = []
+    for eid, kick, h, a, hs, aws in (
+        ("a", "2023-09-02T17:00Z", "1", "2", 30, 20),
+        ("b", "2023-09-16T17:00Z", "3", "4", 17, 24),
+        ("c", "2023-10-14T17:00Z", "1", "3", 31, 10),
+        ("d", "2023-11-04T17:00Z", "2", "4", 21, 28),
+    ):
+        recs += [_g(eid, kick, h, a, hs, aws), _h(eid, kick, h, a)]
+    frame = Frame.from_records(recs)
+    seen: dict[tuple[str, ...], tuple[float, np.ndarray]] = {}
+    real = nf_ratings._solve_group
+
+    def spy(metrics, rows, y, ids, lam, lam_g, prev, kappa):
+        seen[tuple(metrics)] = (lam, rows["w"])
+        return real(metrics, rows, y, ids, lam, lam_g, prev, kappa)
+
+    monkeypatch.setattr(nf_ratings, "_solve_group", spy)
+    day = "2023-11-10"
+    games = [g for g in frame.games if g.final]
+
+    def lam_for(cfg: RatingConfig) -> tuple[float, np.ndarray]:
+        engine = nf_ratings.RatingEngine(frame, cfg)
+        engine.solve_set(2023, day, games, engine.track.view(day), None)
+        return seen[("pts",)]
+
+    lam, w = lam_for(RatingConfig(half_life=30.0, lambda_p=4.0))
+    assert w.min() < 1.0 < 8 * w.max() and w.max() <= 1.0
+    assert lam == pytest.approx(4.0 * float(np.mean(w)))
+    assert lam < 4.0
+    assert lam_for(RatingConfig(half_life=30.0, lambda_p=4.0, prior_by_mean_weight=False))[0] == 4.0
+    flat_lam, flat_w = lam_for(RatingConfig(lambda_p=4.0))
+    assert flat_lam == 4.0 and set(flat_w.tolist()) == {1.0}
+
+
 # ================================================================================================ data tests
 FULL = ModelConfig(
     m_eff=True,

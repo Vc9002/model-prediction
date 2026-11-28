@@ -79,6 +79,11 @@ class RatingConfig:
     garbage: bool = False  # use the _ng (garbage-time filtered) inputs
     class_intercepts: bool = False  # separate FBS/FCS offense and defense levels
     exclude_fcs_fcs: bool = False  # FCS-FCS games are not rating inputs
+    # T2b declared fairness rule for half-life arms: recency weights below 1 weaken the data against a constant
+    # prior, so the team-level prior strengths (lambda_p, lambda_to; not lambda_g) are multiplied by the mean recency
+    # weight of the rows in that group's solve (season-final solves included). Prior-to-data precision then keeps its
+    # flat-weight value. Only acts when half_life is set.
+    prior_by_mean_weight: bool = True
 
     def key(self) -> dict[str, Any]:
         return {
@@ -91,6 +96,7 @@ class RatingConfig:
             "garbage": self.garbage,
             "class_intercepts": self.class_intercepts,
             "exclude_fcs_fcs": self.exclude_fcs_fcs,
+            "prior_by_mean_weight": self.prior_by_mean_weight,
         }
 
 
@@ -446,6 +452,8 @@ class RatingEngine:
             }
             y = np.array(ys).reshape(len(ws), len(metrics))
             lam = cfg.lambda_to if gname == "to" else cfg.lambda_p
+            if cfg.half_life is not None and cfg.prior_by_mean_weight and ws:
+                lam *= float(np.mean(ws))
             sol.update(_solve_group(metrics, rows, y, ids, lam, cfg.lambda_g, prev_rs, cfg.kappa))
             for m in metrics:
                 n_rows[m] = len(ws)
