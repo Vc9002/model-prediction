@@ -133,11 +133,12 @@ def render(r: dict[str, Any]) -> str:
             f"| {name} | {lt['n']} | {_pct(lt['model_over_lean_share'])} | {_pct(lt['realised_over_share_nonpush'])} | "
             f"{_f(lt['model_mae'])} | {_f(lt['close_mae'])} | {_f(lt['model_minus_close_mean'], 2, True)} |"
         )
-    w("\nTotal bias (actual minus projected) by projected-total tier, selected:\n")
-    w("| tier | n | bias | MAE |")
-    w("|---|---|---|---|")
-    for tier, v in q["Q3_total_lean"]["selected"]["tiers"].items():
-        w(f"| {tier} | {v['n']} | {_f(v.get('bias'), 2, True)} | {_f(v.get('mae'), 2)} |")
+    w("\nTotal bias (actual minus projected) by projected-total tier:\n")
+    w("| config | tier | n | bias | MAE |")
+    w("|---|---|---|---|---|")
+    for name, blk in q["Q3_total_lean"].items():
+        for tier, v in blk["tiers"].items():
+            w(f"| {name} | {tier} | {v['n']} | {_f(v.get('bias'), 2, True)} | {_f(v.get('mae'), 2)} |")
     w("\n### Q4 one-season-ahead FBS-FCS gap (fit <= s-1, score s): FBS-FCS bias / MAE (n)\n")
     w("| config | 2021 | 2022 | 2023 | 2024 |")
     w("|---|---|---|---|---|")
@@ -169,6 +170,12 @@ def render(r: dict[str, Any]) -> str:
         f"{_f(q7['incumbent_before_M11']['FBS-FCS']['margin_bias'], 2, True)} MAE {_f(q7['incumbent_before_M11']['FBS-FCS']['margin_mae'], 2)}; "
         f"early MAE {_f(q7['incumbent_before_M11']['early']['margin_mae'], 2)}.\n"
     )
+    w("## Prior verdicts (wave-1 inventory) next to the arms that re-test them\n")
+    w("| arm / step | inventory item | prior verdict |")
+    w("|---|---|---|")
+    for k, v in r["prior_verdicts"].items():
+        w(f"| {k} | {v['inventory_item']} | {v['verdict']} |")
+    w("")
     w("## Variants (labelled, never primary)\n")
     v2 = r["variants"]["V2_fit_without_2020"]["arm"]["metrics"]["all"]
     w(

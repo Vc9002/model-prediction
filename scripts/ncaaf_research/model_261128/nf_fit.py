@@ -175,6 +175,78 @@ DECLARED: dict[str, Any] = {
 }
 
 
+# Prior verdicts from the wave-1 inventory (scratchpad ncaaf_wave1/inventory.md section 1; sources
+# FEATURE_INVENTORY_261127.md, ncaaf_improvement_phase1_261127.md, ncaaf_forward_accuracy_261127.md), copied verbatim
+# in substance next to the arms that re-test them in the new architecture. They are context, never a selection input.
+PRIOR_VERDICTS: dict[str, dict[str, str]] = {
+    "M1_class_intercepts": {
+        "inventory_item": "class offsets and home term (opponent-adjusted ridge)",
+        "verdict": "ALREADY BUILT in v7/v7.1",
+    },
+    "M2": {
+        "inventory_item": "EB prior shrink / season-to-season prior",
+        "verdict": "ALREADY BUILT in v7/v7.1",
+    },
+    "M3": {
+        "inventory_item": "V1 recency {15,30,90} and recency half-life {none,45d}",
+        "verdict": "{none,45d} already in v7/v7.1; V1 {15,30,90} did not pass the validation screen (NO-IMPROVEMENT); "
+        "v6.1 days-90 level tracker DEAD (cuts over lean, no error gain)",
+    },
+    "M4": {
+        "inventory_item": "V2 margin cap {21,28,35}",
+        "verdict": "DEAD on the locked holdout (margin MAE 12.2947 vs 12.2919); forward +0.037 MAE PROVISIONAL, half a mean shift",
+    },
+    "M5": {
+        "inventory_item": "efficiency metrics (success rate, YPP, explosive rate, pts/drive, plays)",
+        "verdict": "ALREADY BUILT in v7/v7.1",
+    },
+    "M6": {
+        "inventory_item": "garbage-time filter / V2 garbage-filtered points",
+        "verdict": "ALREADY BUILT in v7/v7.1; V2 variant DEAD on the locked holdout",
+    },
+    "M7": {
+        "inventory_item": "N4 luck (fumble recovery, turnover margin, one-score vs Pythagorean)",
+        "verdict": "DEAD: holdout 12.2906 vs 12.2919, +0.0013 [-0.017, 0.020]",
+    },
+    "M8": {
+        "inventory_item": "V4 FCS tier; structural rules FBS-vs-FCS",
+        "verdict": "V4 did not pass the validation screen (NO-IMPROVEMENT); structural FBS-vs-FCS rule NO-GO (0 of 16 GO)",
+    },
+    "M9": {"inventory_item": "thin-sample interactions", "verdict": "no prior verdict in the inventory"},
+    "M10": {
+        "inventory_item": "V3 per-team home edge",
+        "verdict": "did not pass the validation screen (NO-IMPROVEMENT); a season-varying league home edge was not listed",
+    },
+    "M11": {
+        "inventory_item": "backfill of FCS-vs-FCS history (groups 80/81)",
+        "verdict": "accepted by waiver (fcs-append rule ACCEPT, Brier delta -0.00062 n.s.); the earlier v5 test "
+        "(cfb_v5_history_impact) REJECTED it on Brier +0.0011",
+    },
+    "T1": {
+        "inventory_item": "V7 multiplicative total (plays x pts/drive)",
+        "verdict": "failed the validation screen; forward total MAE +0.115 vs v7.1 (first read), WEAK POSITIVE (about 1% of MAE)",
+    },
+    "T2": {
+        "inventory_item": "recent scoring level tracker (cfb_total_level_tracker; v6.1 days-90)",
+        "verdict": "v6.1 DEAD: cuts over lean, no error gain",
+    },
+    "T3": {
+        "inventory_item": "median target for a skewed total (loss-report question Q3)",
+        "verdict": "no prior verdict in the inventory",
+    },
+    "D1": {
+        "inventory_item": "SD model on |mu|, total, early, FCS",
+        "verdict": "listed as buildable, untested",
+    },
+    "D2": {"inventory_item": "keyed margin pmf (3, 7)", "verdict": "listed as buildable, untested"},
+    "D3": {
+        "inventory_item": "V6 beta calibration of cover/over probabilities",
+        "verdict": "IMPROVES-MODEL-PROVISIONAL (cover Brier +0.0086 holdout, +0.0161 forward; Holm 0.031 over 31): "
+        "calibration only, v7.1 probabilities carry no information beyond the close",
+    },
+}
+
+
 # ================================================================================================ plumbing
 def code_sha() -> str:
     """Newline-normalised sha of the modules that decide an arm's numbers (checkpoint identity)."""
@@ -980,7 +1052,13 @@ def run_ablation() -> int:
         },
         "Q3_total_lean": {
             name: {"vs_close_total": arms[a]["vs_close"]["lined_total"], "tiers": arms[a]["total_tiers"]}
-            for name, a in {"B0": "B0", "selected": selected_id, "T3_median_l1": "T3_median_l1"}.items()
+            for name, a in {
+                "B0": "B0",
+                "L2_total_head_running_best_before_T3": steps_out[[s["step"] for s in steps_out].index("T3")][
+                    "incumbent_before"
+                ],
+                "L1_median_total_head_T3": "T3_median_l1",
+            }.items()
         },
         "Q2_calibration_before_after": d3,
         "Q4_one_season_ahead_fbs_fcs": q4,
@@ -1028,6 +1106,7 @@ def run_ablation() -> int:
         "multiplicity": multiplicity,
         "references": refs,
         "variants": variants,
+        "prior_verdicts": PRIOR_VERDICTS,
         "questions": questions,
         "d3": d3,
     }

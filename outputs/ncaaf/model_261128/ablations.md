@@ -118,18 +118,28 @@ total MAE, n = 877 (games with a v5 replay row and an ESPN total line):
 | config | n | model over-lean share | realised over share (non-push) | model total MAE | close total MAE | model minus close mean |
 |---|---|---|---|---|---|---|
 | B0 | 877 | 68.1% | 52.1% | 12.780 | 12.694 | +1.70 |
-| selected | 877 | 62.9% | 52.1% | 12.725 | 12.694 | +1.27 |
-| T3_median_l1 | 877 | 62.9% | 52.1% | 12.725 | 12.694 | +1.27 |
+| L2_total_head_running_best_before_T3 | 877 | 71.0% | 52.1% | 12.751 | 12.694 | +1.95 |
+| L1_median_total_head_T3 | 877 | 62.9% | 52.1% | 12.725 | 12.694 | +1.27 |
 
-Total bias (actual minus projected) by projected-total tier, selected:
+Total bias (actual minus projected) by projected-total tier:
 
-| tier | n | bias | MAE |
-|---|---|---|---|
-| <45 | 43 | +0.75 | 8.38 |
-| 45-52 | 313 | +1.92 | 11.54 |
-| 52-59 | 429 | -0.47 | 13.38 |
-| 59-66 | 119 | +0.29 | 14.56 |
-| 66+ | 15 | -5.37 | 12.99 |
+| config | tier | n | bias | MAE |
+|---|---|---|---|---|
+| B0 | <45 | 49 | +0.90 | 10.14 |
+| B0 | 45-52 | 273 | +2.00 | 11.94 |
+| B0 | 52-59 | 438 | -0.60 | 12.95 |
+| B0 | 59-66 | 143 | -2.50 | 14.28 |
+| B0 | 66+ | 16 | +1.21 | 14.29 |
+| L2_total_head_running_best_before_T3 | <45 | 41 | +0.72 | 8.56 |
+| L2_total_head_running_best_before_T3 | 45-52 | 274 | +1.18 | 11.52 |
+| L2_total_head_running_best_before_T3 | 52-59 | 430 | -0.59 | 13.19 |
+| L2_total_head_running_best_before_T3 | 59-66 | 153 | -2.00 | 14.52 |
+| L2_total_head_running_best_before_T3 | 66+ | 21 | -1.35 | 12.80 |
+| L1_median_total_head_T3 | <45 | 43 | +0.75 | 8.38 |
+| L1_median_total_head_T3 | 45-52 | 313 | +1.92 | 11.54 |
+| L1_median_total_head_T3 | 52-59 | 429 | -0.47 | 13.38 |
+| L1_median_total_head_T3 | 59-66 | 119 | +0.29 | 14.56 |
+| L1_median_total_head_T3 | 66+ | 15 | -5.37 | 12.99 |
 
 ### Q4 one-season-ahead FBS-FCS gap (fit <= s-1, score s): FBS-FCS bias / MAE (n)
 
@@ -156,6 +166,28 @@ Total bias (actual minus projected) by projected-total tier, selected:
 ### Q7 FCS-FCS games as rating inputs (M11 excludes them)
 
 M11 FBS-FCS bias -1.37 MAE 14.24; early MAE 14.05 vs incumbent (M9_thin_sample) FBS-FCS bias +0.86 MAE 12.11; early MAE 13.30.
+
+## Prior verdicts (wave-1 inventory) next to the arms that re-test them
+
+| arm / step | inventory item | prior verdict |
+|---|---|---|
+| M1_class_intercepts | class offsets and home term (opponent-adjusted ridge) | ALREADY BUILT in v7/v7.1 |
+| M2 | EB prior shrink / season-to-season prior | ALREADY BUILT in v7/v7.1 |
+| M3 | V1 recency {15,30,90} and recency half-life {none,45d} | {none,45d} already in v7/v7.1; V1 {15,30,90} did not pass the validation screen (NO-IMPROVEMENT); v6.1 days-90 level tracker DEAD (cuts over lean, no error gain) |
+| M4 | V2 margin cap {21,28,35} | DEAD on the locked holdout (margin MAE 12.2947 vs 12.2919); forward +0.037 MAE PROVISIONAL, half a mean shift |
+| M5 | efficiency metrics (success rate, YPP, explosive rate, pts/drive, plays) | ALREADY BUILT in v7/v7.1 |
+| M6 | garbage-time filter / V2 garbage-filtered points | ALREADY BUILT in v7/v7.1; V2 variant DEAD on the locked holdout |
+| M7 | N4 luck (fumble recovery, turnover margin, one-score vs Pythagorean) | DEAD: holdout 12.2906 vs 12.2919, +0.0013 [-0.017, 0.020] |
+| M8 | V4 FCS tier; structural rules FBS-vs-FCS | V4 did not pass the validation screen (NO-IMPROVEMENT); structural FBS-vs-FCS rule NO-GO (0 of 16 GO) |
+| M9 | thin-sample interactions | no prior verdict in the inventory |
+| M10 | V3 per-team home edge | did not pass the validation screen (NO-IMPROVEMENT); a season-varying league home edge was not listed |
+| M11 | backfill of FCS-vs-FCS history (groups 80/81) | accepted by waiver (fcs-append rule ACCEPT, Brier delta -0.00062 n.s.); the earlier v5 test (cfb_v5_history_impact) REJECTED it on Brier +0.0011 |
+| T1 | V7 multiplicative total (plays x pts/drive) | failed the validation screen; forward total MAE +0.115 vs v7.1 (first read), WEAK POSITIVE (about 1% of MAE) |
+| T2 | recent scoring level tracker (cfb_total_level_tracker; v6.1 days-90) | v6.1 DEAD: cuts over lean, no error gain |
+| T3 | median target for a skewed total (loss-report question Q3) | no prior verdict in the inventory |
+| D1 | SD model on |mu|, total, early, FCS | listed as buildable, untested |
+| D2 | keyed margin pmf (3, 7) | listed as buildable, untested |
+| D3 | V6 beta calibration of cover/over probabilities | IMPROVES-MODEL-PROVISIONAL (cover Brier +0.0086 holdout, +0.0161 forward; Holm 0.031 over 31): calibration only, v7.1 probabilities carry no information beyond the close |
 
 ## Variants (labelled, never primary)
 

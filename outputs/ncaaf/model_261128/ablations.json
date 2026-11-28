@@ -2,7 +2,7 @@
  "arms": {
   "B0": {
    "arm": "B0",
-   "checkpoint_key": "500266a0d7403bb58e48980b8f312512ce50ff871b12823218c8da0bbc241c6b",
+   "checkpoint_key": "cc9fbcc8148f73e265208491837b7da54d1d6cf2e15fad54be2a64b04c2c4f79",
    "contract_calibration_2024": {
     "cover": {
      "brier": 0.2688424073182549,
@@ -409,7 +409,7 @@
   },
   "D1_student_t_cond_scale": {
    "arm": "D1_student_t_cond_scale",
-   "checkpoint_key": "777d317167ef745a2339daca9134f55eb97b05fa0d84a30344ec1710a370005f",
+   "checkpoint_key": "73e0d5ad4eefcd556672a446aef36fc3b1769319e54e5c4523491448909cbc9c",
    "contract_calibration_2024": {
     "cover": {
      "brier": 0.2592340745779942,
@@ -834,7 +834,7 @@
   },
   "D2_key_numbers": {
    "arm": "D2_key_numbers",
-   "checkpoint_key": "16a0708a7a36c4d5ca6e7e93daab70171d00b80d5644ac610e205a7a5e664420",
+   "checkpoint_key": "ecbb56461040c1bbe368ffe258e08f9d939afb4d3a072ddaf0afe1f30d45c1d2",
    "contract_calibration_2024": {
     "cover": {
      "brier": 0.2594417427824946,
@@ -1256,7 +1256,7 @@
   },
   "M10_home_adaptive": {
    "arm": "M10_home_adaptive",
-   "checkpoint_key": "7264d7726155e4146db48f44ee70f58b4d8b387f3c2bc6fe1ed05fad471ff733",
+   "checkpoint_key": "daffe02d43359b68de020738fb057bffcc097b511b5f04da27641dc980338c04",
    "contract_calibration_2024": {
     "cover": {
      "brier": 0.25921450844402244,
@@ -1672,7 +1672,7 @@
   },
   "M11_exclude_fcs_fcs": {
    "arm": "M11_exclude_fcs_fcs",
-   "checkpoint_key": "2d75e9d2908a3a9a6e9a3739bcb9e58324a1629a1d009cd860031a2f5622fdf9",
+   "checkpoint_key": "1f93fc590dc3a93da9b3bd06375e728b1894203e8a5e513231fa67f2fd5b4efa",
    "contract_calibration_2024": {
     "cover": {
      "brier": 0.26326911611400405,
@@ -2088,7 +2088,7 @@
   },
   "M1_class_intercepts": {
    "arm": "M1_class_intercepts",
-   "checkpoint_key": "1a4d3851f3b4a746d6ab49706577c86ff689d3434749be71ea1c3339e58f5fe8",
+   "checkpoint_key": "a29d8696116a7c63ca218da09de3ac030239632b667381be1f4b98c52ed28144",
    "contract_calibration_2024": {
     "cover": {
      "brier": 0.26676715837554016,
@@ -2495,7 +2495,7 @@
   },
   "M2_kappa0.6_lambda2": {
    "arm": "M2_kappa0.6_lambda2",
-   "checkpoint_key": "a28e51f3c78af2ee273958aac18b0a0cd6f0d2950db865a78c7896c004cd09d4",
+   "checkpoint_key": "39bb98055cb68c794af3e353f0a85c6674188a79c8bf8fe406ae53b5cc4a9016",
    "contract_calibration_2024": {
     "cover": {
      "brier": 0.2621143381046944,
@@ -2902,7 +2902,7 @@
   },
   "M2_kappa0.6_lambda4": {
    "arm": "M2_kappa0.6_lambda4",
-   "checkpoint_key": "3915702b68f5c85bbd97e8207a5d79405ef71cb8326f204db02f5c2f98264ba1",
+   "checkpoint_key": "c54212120adfdc9ce9892a56755c9934e222b4b04bb15316e76fc1c8ba55571a",
    "contract_calibration_2024": {
     "cover": {
      "brier": 0.2640072419078365,
@@ -3309,7 +3309,7 @@
   },
   "M2_kappa0.6_lambda8": {
    "arm": "M2_kappa0.6_lambda8",
-   "checkpoint_key": "45056aae8a392524bb00b2083448aa893d0fd9eeb422efdd7eafbafec773f2a2",
+   "checkpoint_key": "953ab4485387d126d8dc01c520985d60b742732ebbbbfd41a8bd14eed02c3710",
    "contract_calibration_2024": {
     "cover": {
      "brier": 0.26782861024265886,
@@ -3716,7 +3716,7 @@
   },
   "M2_kappa0.8_lambda2": {
    "arm": "M2_kappa0.8_lambda2",
-   "checkpoint_key": "44a601317444b5100b69c5b562ec0b48872e1d57569efba075c3923036998cd6",
+   "checkpoint_key": "6834e4f2ddcd2b4a06575b74edb75a6d7df25f2a0a665dcfc8487948acce47a1",
    "contract_calibration_2024": {
     "cover": {
      "brier": 0.2618594144886118,
@@ -4123,7 +4123,7 @@
   },
   "M2_kappa0.8_lambda4": {
    "arm": "M2_kappa0.8_lambda4",
-   "checkpoint_key": "d0ffd1431b3b23a18476e5637ea101e59cf067c876883a41e7dd453a7fb6a045",
+   "checkpoint_key": "e70d83d4ee002927635357002d53fd5cde68b8ce85bf6d0a35b6043cb7a2b232",
    "contract_calibration_2024": {
     "cover": {
      "brier": 0.2644468512022136,
@@ -4530,7 +4530,7 @@
   },
   "M2_kappa0.8_lambda8": {
    "arm": "M2_kappa0.8_lambda8",
-   "checkpoint_key": "0721e05bcbc6998e90689edde97bd59e0acf2b9447ae76615954d13128c898f4",
+   "checkpoint_key": "c8c8b7b7c37dfff5be959bc8c3d71ae56c76986ce6c8b276c55900462ae0bd2f",
    "contract_calibration_2024": {
     "cover": {
      "brier": 0.26928447923791277,
@@ -4937,7 +4937,7 @@
   },
   "M3_halflife45": {
    "arm": "M3_halflife45",
-   "checkpoint_key": "572cec08427019279a9831a92b5ee0799f17c3ab806ee52d91da120c8b779e61",
+   "checkpoint_key": "0fb47ef52b2f1cebc70a5673ef64a4ce1e536894c322f2ad5a341e2d3e7c3895",
    "contract_calibration_2024": {
     "cover": {
      "brier": 0.2623089372094629,
@@ -5344,7 +5344,7 @@
   },
   "M3_halflife90": {
    "arm": "M3_halflife90",
-   "checkpoint_key": "5a8eb1f60884d886f54b4eb782a88d9ee762e9204de1c32708dbf4e6b15de036",
+   "checkpoint_key": "3f9533c76723be66fb7c40aa0fe7cf783d5145a2628c071e10f074c2cf804d0a",
    "contract_calibration_2024": {
     "cover": {
      "brier": 0.2618686266728874,
@@ -5751,7 +5751,7 @@
   },
   "M4_cap_hard28": {
    "arm": "M4_cap_hard28",
-   "checkpoint_key": "5a4abdec0a7cead2b6e99c08412095ed48af9893465d84daaf3506debfed99fc",
+   "checkpoint_key": "b010a4cb033d277bf202d214dbb40e2b06690d91e1febbc924a05218ccfae793",
    "contract_calibration_2024": {
     "cover": {
      "brier": 0.2674154166983057,
@@ -6161,7 +6161,7 @@
   },
   "M4_cap_soft35": {
    "arm": "M4_cap_soft35",
-   "checkpoint_key": "af90ecd3bc51ec1e7206ba7bbc3d809f6a933064adc8443eed9252a98edcf226",
+   "checkpoint_key": "057477e775b4ee7727dc185338529ca0f0d81248a984dcf7ca2cefff9c4366ad",
    "contract_calibration_2024": {
     "cover": {
      "brier": 0.2653777541843413,
@@ -6571,7 +6571,7 @@
   },
   "M5_efficiency": {
    "arm": "M5_efficiency",
-   "checkpoint_key": "86a25627c968cdddcd108a4f567f32b57d95e094cadf896945cd3342da865aa7",
+   "checkpoint_key": "0386c7d9e4ffacc3edc2300edc52db21c07d71f2996ed099292cd8d25b5fe3b5",
    "contract_calibration_2024": {
     "cover": {
      "brier": 0.2597056708980842,
@@ -6982,7 +6982,7 @@
   },
   "M6_garbage_filtered": {
    "arm": "M6_garbage_filtered",
-   "checkpoint_key": "ae97d7b7cf597c90ad350f1a56cda94c2aeb6938d5ef36e552ee2c10aec63a31",
+   "checkpoint_key": "1a02b179505519946a1c49811f8b4f089f0633eeaad63719347e0880d9936494",
    "contract_calibration_2024": {
     "cover": {
      "brier": 0.26360253829171604,
@@ -7393,7 +7393,7 @@
   },
   "M7_turnover": {
    "arm": "M7_turnover",
-   "checkpoint_key": "3eba4cb27aa3e5589cea3e9c38e38d7995e9924327fd539337deae7ca0dc1eb9",
+   "checkpoint_key": "ea5d65aa11ff9d182f889bb1a9e42e5f3c314333ea7d5d4f576fcfabab23a88e",
    "contract_calibration_2024": {
     "cover": {
      "brier": 0.2592141542547615,
@@ -7805,7 +7805,7 @@
   },
   "M8_fcs_block_k1": {
    "arm": "M8_fcs_block_k1",
-   "checkpoint_key": "872be4f8d065f3265cd728e831a75f3495c8dc2ea4bdc0e309d62ba69b8236aa",
+   "checkpoint_key": "63ea3d035d2e4f1f7583c98ad9895f7a1398fc7922bb475c10ae4a43b57ded21",
    "contract_calibration_2024": {
     "cover": {
      "brier": 0.2601522798468167,
@@ -8218,7 +8218,7 @@
   },
   "M8_fcs_block_k2": {
    "arm": "M8_fcs_block_k2",
-   "checkpoint_key": "9606828c342f97b51e5a9575e30af35c3f60c991fbacdb3a54aa8eeba0115c4a",
+   "checkpoint_key": "e036e90bc52c5a4f3139562656f4717aad790a364425e16915376713cfa79ed1",
    "contract_calibration_2024": {
     "cover": {
      "brier": 0.25996161839335236,
@@ -8631,7 +8631,7 @@
   },
   "M9_thin_sample": {
    "arm": "M9_thin_sample",
-   "checkpoint_key": "262e6845f8b9c44c25ef23e6462d94972dc7f7b89e9a4277f0417ff1dccb0236",
+   "checkpoint_key": "adfbdc56b3d255b7ef5e72199d397c8b0dacf486908e3f8ffbabc4501383cc7d",
    "contract_calibration_2024": {
     "cover": {
      "brier": 0.25891991778956214,
@@ -9047,7 +9047,7 @@
   },
   "T1_pace_efficiency": {
    "arm": "T1_pace_efficiency",
-   "checkpoint_key": "ce466e490b20dd145a771ac3a84213479cdf8913fe59432fc34b241deef58478",
+   "checkpoint_key": "770082461061a2680d5ac7c952052b76457524b0840cea6b403397809effe513",
    "contract_calibration_2024": {
     "cover": {
      "brier": 0.25891991778956214,
@@ -9464,7 +9464,7 @@
   },
   "T2_level_1season": {
    "arm": "T2_level_1season",
-   "checkpoint_key": "48c3562e3d6e458017b0c98191fd8260d2b59b385c97599a4bc2920f0e22d846",
+   "checkpoint_key": "723f280028341ddf859e2c6e4ac8f5d433973e56f7eeb644d5883ddfaa6d4fb4",
    "contract_calibration_2024": {
     "cover": {
      "brier": 0.25891991778956214,
@@ -9882,7 +9882,7 @@
   },
   "T2_level_2season": {
    "arm": "T2_level_2season",
-   "checkpoint_key": "84c53bacb7122422cb820225d3bd8fa8d48ddabf34c23d82d80db03e6bbf2b45",
+   "checkpoint_key": "7edf78f99c5515db2b362fc9fe2e675483fdd010b88176d9e2264f4e4e1cf81f",
    "contract_calibration_2024": {
     "cover": {
      "brier": 0.25891991778956214,
@@ -10300,7 +10300,7 @@
   },
   "T3_median_l1": {
    "arm": "T3_median_l1",
-   "checkpoint_key": "7221d410f17c0f890f26d2ef94b5628354556047a95a9bd9b4948facea6902f3",
+   "checkpoint_key": "bbcbe4ca411df232d51d345dc09a175feb2a755dd645d87d2cb7c624a77db365",
    "contract_calibration_2024": {
     "cover": {
      "brier": 0.25891991778956214,
@@ -11082,7 +11082,7 @@
   "written_before_any_arm_ran": true
  },
  "inputs": {
-  "code_sha": "9919ccd8adaa7972b6c152adaecb88c951dfcfef05997df396fd1a0a8a228554",
+  "code_sha": "b66577447853347bfebf1ac1eb2046808e3846d99bb8bec4931da2c2a341db58",
   "code_sha_modules": [
    "nf_common",
    "nf_frame",
@@ -11118,6 +11118,76 @@
   "steps": 17,
   "structural_arm_evaluations": 25,
   "total_arms_examined": 34
+ },
+ "prior_verdicts": {
+  "D1": {
+   "inventory_item": "SD model on |mu|, total, early, FCS",
+   "verdict": "listed as buildable, untested"
+  },
+  "D2": {
+   "inventory_item": "keyed margin pmf (3, 7)",
+   "verdict": "listed as buildable, untested"
+  },
+  "D3": {
+   "inventory_item": "V6 beta calibration of cover/over probabilities",
+   "verdict": "IMPROVES-MODEL-PROVISIONAL (cover Brier +0.0086 holdout, +0.0161 forward; Holm 0.031 over 31): calibration only, v7.1 probabilities carry no information beyond the close"
+  },
+  "M10": {
+   "inventory_item": "V3 per-team home edge",
+   "verdict": "did not pass the validation screen (NO-IMPROVEMENT); a season-varying league home edge was not listed"
+  },
+  "M11": {
+   "inventory_item": "backfill of FCS-vs-FCS history (groups 80/81)",
+   "verdict": "accepted by waiver (fcs-append rule ACCEPT, Brier delta -0.00062 n.s.); the earlier v5 test (cfb_v5_history_impact) REJECTED it on Brier +0.0011"
+  },
+  "M1_class_intercepts": {
+   "inventory_item": "class offsets and home term (opponent-adjusted ridge)",
+   "verdict": "ALREADY BUILT in v7/v7.1"
+  },
+  "M2": {
+   "inventory_item": "EB prior shrink / season-to-season prior",
+   "verdict": "ALREADY BUILT in v7/v7.1"
+  },
+  "M3": {
+   "inventory_item": "V1 recency {15,30,90} and recency half-life {none,45d}",
+   "verdict": "{none,45d} already in v7/v7.1; V1 {15,30,90} did not pass the validation screen (NO-IMPROVEMENT); v6.1 days-90 level tracker DEAD (cuts over lean, no error gain)"
+  },
+  "M4": {
+   "inventory_item": "V2 margin cap {21,28,35}",
+   "verdict": "DEAD on the locked holdout (margin MAE 12.2947 vs 12.2919); forward +0.037 MAE PROVISIONAL, half a mean shift"
+  },
+  "M5": {
+   "inventory_item": "efficiency metrics (success rate, YPP, explosive rate, pts/drive, plays)",
+   "verdict": "ALREADY BUILT in v7/v7.1"
+  },
+  "M6": {
+   "inventory_item": "garbage-time filter / V2 garbage-filtered points",
+   "verdict": "ALREADY BUILT in v7/v7.1; V2 variant DEAD on the locked holdout"
+  },
+  "M7": {
+   "inventory_item": "N4 luck (fumble recovery, turnover margin, one-score vs Pythagorean)",
+   "verdict": "DEAD: holdout 12.2906 vs 12.2919, +0.0013 [-0.017, 0.020]"
+  },
+  "M8": {
+   "inventory_item": "V4 FCS tier; structural rules FBS-vs-FCS",
+   "verdict": "V4 did not pass the validation screen (NO-IMPROVEMENT); structural FBS-vs-FCS rule NO-GO (0 of 16 GO)"
+  },
+  "M9": {
+   "inventory_item": "thin-sample interactions",
+   "verdict": "no prior verdict in the inventory"
+  },
+  "T1": {
+   "inventory_item": "V7 multiplicative total (plays x pts/drive)",
+   "verdict": "failed the validation screen; forward total MAE +0.115 vs v7.1 (first read), WEAK POSITIVE (about 1% of MAE)"
+  },
+  "T2": {
+   "inventory_item": "recent scoring level tracker (cfb_total_level_tracker; v6.1 days-90)",
+   "verdict": "v6.1 DEAD: cuts over lean, no error gain"
+  },
+  "T3": {
+   "inventory_item": "median target for a skewed total (loss-report question Q3)",
+   "verdict": "no prior verdict in the inventory"
+  }
  },
  "questions": {
   "Q1_fcs_and_early_bias_with_and_without_fcs_block": {
@@ -11649,7 +11719,7 @@
      "realised_over_share_nonpush": 0.5210946408209807
     }
    },
-   "T3_median_l1": {
+   "L1_median_total_head_T3": {
     "tiers": {
      "45-52": {
       "bias": 1.9239967774671678,
@@ -11687,40 +11757,40 @@
      "realised_over_share_nonpush": 0.5210946408209807
     }
    },
-   "selected": {
+   "L2_total_head_running_best_before_T3": {
     "tiers": {
      "45-52": {
-      "bias": 1.9239967774671678,
-      "mae": 11.544769888253226,
-      "n": 313
+      "bias": 1.1821018882573113,
+      "mae": 11.516185800351863,
+      "n": 274
      },
      "52-59": {
-      "bias": -0.4711324240170556,
-      "mae": 13.376468923994874,
-      "n": 429
+      "bias": -0.5901905694602433,
+      "mae": 13.190521536195254,
+      "n": 430
      },
      "59-66": {
-      "bias": 0.28957747977634507,
-      "mae": 14.560527107773053,
-      "n": 119
+      "bias": -1.9982516374017365,
+      "mae": 14.517864099371504,
+      "n": 153
      },
      "66+": {
-      "bias": -5.371472388335907,
-      "mae": 12.990053837393182,
-      "n": 15
+      "bias": -1.351488179509651,
+      "mae": 12.797599638161334,
+      "n": 21
      },
      "<45": {
-      "bias": 0.7450208944179953,
-      "mae": 8.383291035076232,
-      "n": 43
+      "bias": 0.7239184068495129,
+      "mae": 8.564452014059873,
+      "n": 41
      }
     },
     "vs_close_total": {
      "close_bias_actual_minus_close": 1.6644811858608894,
      "close_mae": 12.693557582668188,
-     "model_mae": 12.724516256630116,
-     "model_minus_close_mean": 1.2739513561473204,
-     "model_over_lean_share": 0.629418472063854,
+     "model_mae": 12.751255757313853,
+     "model_minus_close_mean": 1.949481286699655,
+     "model_over_lean_share": 0.7103762827822121,
      "n": 877,
      "realised_over_share_nonpush": 0.5210946408209807
     }
@@ -12918,7 +12988,7 @@
   "V2_fit_without_2020": {
    "arm": {
     "arm": "V2_fit_without_2020",
-    "checkpoint_key": "a07c3a707de0f666dbcf81abdae40737730591afa8a52f0752fda2118dd121d6",
+    "checkpoint_key": "ee0f3dafa3d0ba7bef091f56b0145bf0f93d090526a216fcb285f09834b6b6b2",
     "contract_calibration_2024": {
      "cover": {
       "brier": 0.25888646657332887,
