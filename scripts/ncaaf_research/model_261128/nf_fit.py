@@ -33,7 +33,7 @@ if str(HERE) not in sys.path:
 
 import nf_common  # noqa: F401  (sets OPENBLAS_NUM_THREADS before numpy loads)
 import numpy as np
-from nf_calib import KINDS, Calibrator, fit_calibrator, select_calibrator
+from nf_calib import KINDS, Calibrator, baseline_check, fit_calibrator, select_calibrator
 from nf_common import (
     CACHE,
     OUT,
@@ -672,6 +672,9 @@ def d3_stage(b: Bundle, closes: dict[str, Close]) -> tuple[dict[str, Calibrator]
     for name, (p, y, folds) in heads.items():
         cal, sel_report = select_calibrator(p, y, folds, KINDS, THRESHOLDS["d3"])
         cals[name] = cal
+        raw_check = baseline_check(
+            sel_report["cross_fit_log_loss"]["none"], sel_report["constant_cross_fit_log_loss"]
+        )
         kind_blocks = {}
         for kind in KINDS:
             kind_blocks[kind] = prob_block(crossfit(kind, p, y, folds), y)
@@ -682,10 +685,12 @@ def d3_stage(b: Bundle, closes: dict[str, Close]) -> tuple[dict[str, Calibrator]
             "chosen": cal.kind,
             "calibrator": cal.to_dict(),
             "calibrator_bound_hits": cal.bound_hits(),
-            "raw_beats_constant": bool(
-                sel_report["cross_fit_log_loss"]["none"] < sel_report["constant_cross_fit_log_loss"]
-            ),
+            "raw_baseline_check": raw_check,
+            "raw_beats_constant": raw_check["beats_constant"],
             "chosen_beats_constant": sel_report["beats_constant"],
+            "chosen_baseline_check": {
+                k: sel_report[k] for k in ("beats_cross_fit_constant", "beats_ln2", "beats_constant")
+            },
             "before": prob_block(p, y),
             "after_out_of_fold": kind_blocks[cal.kind],
             "after_in_sample_fit": prob_block(cal.apply(p), y),
@@ -695,7 +700,7 @@ def d3_stage(b: Bundle, closes: dict[str, Close]) -> tuple[dict[str, Calibrator]
             f"[D3 {name}] chosen {cal.kind}; cross-fit LL "
             + ", ".join(f"{k} {v:.4f}" for k, v in sel_report["cross_fit_log_loss"].items())
             + f"; constant {sel_report['constant_cross_fit_log_loss']:.4f} (ln2 {sel_report['ln2']:.4f}); "
-            f"beats constant: {sel_report['beats_constant']}; bound hits: {cal.bound_hits() or 'none'}; "
+            f"beats cross-fit constant: {sel_report['beats_cross_fit_constant']}, beats ln2: {sel_report['beats_ln2']}; bound hits: {cal.bound_hits() or 'none'}; "
             f"fit range {cal.fit_range}"
         )
     return cals, report

@@ -241,6 +241,46 @@ def test_selection_reports_the_constant_baseline_and_strict_mode_rejects_a_map_t
     assert cal2.kind != "none" and rep2["beats_constant"] is True
 
 
+def test_baseline_check_requires_beating_both_the_cross_fit_base_rate_and_a_flat_half() -> None:
+    ln2 = float(np.log(2.0))
+    cover_map = nf_calib.baseline_check(
+        0.6940, 0.6946
+    )  # the D3 cover beta: beats the cross-fit base rate, loses to ln 2
+    assert cover_map == {"beats_cross_fit_constant": True, "beats_ln2": False, "beats_constant": False}
+    assert nf_calib.baseline_check(0.6905, 0.6933)["beats_constant"] is True  # the D3 over beta
+    assert nf_calib.baseline_check(0.7138, 0.6946)["beats_constant"] is False  # the raw cover probability
+    between = nf_calib.baseline_check(
+        ln2 + 0.001, ln2 + 0.003
+    )  # a score between ln 2 and the cross-fit base rate
+    assert (between["beats_cross_fit_constant"], between["beats_ln2"], between["beats_constant"]) == (
+        True,
+        False,
+        False,
+    )
+
+
+def test_strict_mode_also_rejects_a_map_that_only_beats_the_cross_fit_base_rate(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    rng = np.random.default_rng(13)
+    n = 2400
+    p = rng.uniform(0.02, 0.98, n)
+    folds = rng.integers(0, 12, n)
+    y = (rng.uniform(size=n) < 0.5).astype(
+        float
+    )  # same data as the noise test: the chosen map scores about ln 2
+    monkeypatch.setattr(nf_calib, "constant_cross_fit_log_loss", lambda y_, f_: 0.90)  # base rate above ln 2
+    cal, rep = nf_calib.select_calibrator(p, y, folds)
+    assert cal.kind != "none"
+    assert (
+        rep["beats_cross_fit_constant"] is True
+        and rep["beats_ln2"] is False
+        and rep["beats_constant"] is False
+    )
+    with pytest.raises(nf_calib.CalibrationRejected):
+        nf_calib.select_calibrator(p, y, folds, strict=True)
+
+
 def test_platt_with_a_clamped_slope_refits_the_intercept_to_the_base_rate() -> None:
     rng = np.random.default_rng(8)
     n = 3000

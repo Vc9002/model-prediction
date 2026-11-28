@@ -184,6 +184,21 @@ def constant_cross_fit_log_loss(y: np.ndarray, folds: np.ndarray) -> float:
     return log_loss(pred, y)
 
 
+def baseline_check(score: float, const_cross_fit: float) -> dict[str, bool]:
+    """A cross-fitted log loss against the two no-model baselines: the cross-fitted base rate and a flat 0.5 (ln 2).
+
+    A flat 0.5 needs no fitting at all, so a map that loses to either one has no claim to carry information:
+    ``beats_constant`` requires beating both (the cross-fitted base rate can sit above ln 2 on a near-even target).
+    """
+    beats_cf = bool(score < const_cross_fit)
+    beats_ln2 = bool(score < math.log(2.0))
+    return {
+        "beats_cross_fit_constant": beats_cf,
+        "beats_ln2": beats_ln2,
+        "beats_constant": beats_cf and beats_ln2,
+    }
+
+
 def select_calibrator(
     p: Sequence[float],
     y: Sequence[float],
@@ -197,9 +212,9 @@ def select_calibrator(
     A kind other than "none" is kept only when it beats "none" by at least ``min_gain`` log loss per row.
 
     Sanity checks reported for the chosen map (they never silently change the choice): its cross-fitted log loss
-    against the cross-fitted constant base rate (``beats_constant``; ln 2 is reported next to it), the parameters
-    sitting on a fit bound, and the raw-probability range of the fit rows. With ``strict`` a chosen non-"none" map
-    that does not beat the constant raises ``CalibrationRejected``.
+    against the cross-fitted constant base rate AND ln 2 (``baseline_check``; ``beats_constant`` needs both), the
+    parameters sitting on a fit bound, and the raw-probability range of the fit rows. With ``strict`` a chosen
+    non-"none" map that does not beat both raises ``CalibrationRejected``.
     """
     pa, ya, fa = np.asarray(p, dtype=float), np.asarray(y, dtype=float), np.asarray(folds)
     scores: dict[str, float] = {}
@@ -216,10 +231,11 @@ def select_calibrator(
         best = "none"
     cal = fit_calibrator(best, pa, ya)
     const = constant_cross_fit_log_loss(ya, fa)
-    beats = bool(scores[best] < const)
-    if strict and best != "none" and not beats:
+    check = baseline_check(scores[best], const)
+    if strict and best != "none" and not check["beats_constant"]:
         raise CalibrationRejected(
-            f"{best} calibrator cross-fit log loss {scores[best]:.5f} does not beat the constant {const:.5f}"
+            f"{best} calibrator cross-fit log loss {scores[best]:.5f} does not beat the constants "
+            f"(cross-fit base rate {const:.5f}, ln 2 {math.log(2.0):.5f})"
         )
     return cal, {
         "cross_fit_log_loss": scores,
@@ -227,7 +243,7 @@ def select_calibrator(
         "min_gain": min_gain,
         "constant_cross_fit_log_loss": const,
         "ln2": math.log(2.0),
-        "beats_constant": beats,
+        **check,
         "bound_hits": cal.bound_hits(),
         "fit_range": cal.fit_range,
     }

@@ -30,6 +30,7 @@ def _step_order(r: dict[str, Any]) -> list[str]:
     return list(r["declared"]["order"])
 
 
+_SELECTED_Q3 = "L1_median_total_head_T3"  # the Q3 row of the selected total head
 _Q3_ORDER = ["B0", "L2_total_head_running_best_before_T3", "L1_median_total_head_T3"]
 
 
@@ -45,7 +46,7 @@ def _tier_key(name: str) -> int:
 
 def _lab(name: str) -> str:
     """Rows of the selected configuration carry the selection-bias label."""
-    return f"{name} (SELECTION-BIASED)" if name.startswith("selected") else name
+    return f"{name} (SELECTION-BIASED)" if name.startswith("selected") or name == _SELECTED_Q3 else name
 
 
 def _arm_row(a: dict[str, Any], decision: str) -> str:
@@ -80,7 +81,7 @@ def render(r: dict[str, Any]) -> str:
             "**LEAK-SUSPECT: the selected model's lined margin MAE is below the close's. No selection is final.**\n"
         )
     w(
-        f"Tripwire: selected lined margin MAE {_f(t['lined_margin_mae_model'])} vs close {_f(t['lined_margin_mae_close'])} "
+        f"Tripwire (selected model, SELECTION-BIASED): lined margin MAE {_f(t['lined_margin_mae_model'])} vs close {_f(t['lined_margin_mae_close'])} "
         f"(leak suspect: {t['leak_suspect']}).\n"
     )
     sb = r["selection_bias"]
@@ -96,21 +97,30 @@ def render(r: dict[str, Any]) -> str:
     ]
     if bad:
         w(
-            "**D3 sanity check (orchestrator decision needed).** Cross-fitted log loss against the cross-fitted constant base rate:\n"
+            "**D3 sanity check (orchestrator decision needed).** Cross-fitted log loss against two no-model baselines: "
+            "the cross-fitted base rate and a flat 0.5 (ln 2). A map must beat both. The calibrators were NOT changed "
+            "(D3 ran non-strict); `strict=True` would reject a chosen non-`none` map that fails either baseline:\n"
         )
         for n, d in bad:
             cf = d["selection"]["cross_fit_log_loss"]
             const = d["selection"]["constant_cross_fit_log_loss"]
+            rc, cc = d["raw_baseline_check"], d["chosen_baseline_check"]
+
+            def verdict(c: dict[str, bool]) -> str:
+                return (
+                    f"vs cross-fit base rate {'beats' if c['beats_cross_fit_constant'] else 'LOSES'}, "
+                    f"vs ln 2 {'beats' if c['beats_ln2'] else 'LOSES'}"
+                )
+
             w(
-                f"- {n}: raw {_f(cf['none'], 4)} vs constant {_f(const, 4)} (ln 2 = {_f(d['selection']['ln2'], 4)}): "
-                f"raw {'beats' if d['raw_beats_constant'] else 'does NOT beat'} the constant; chosen map `{d['chosen']}` "
-                f"({_f(cf[d['chosen']], 4)}) {'beats' if d['chosen_beats_constant'] else 'does NOT beat'} it"
+                f"- {n}: base rate (cross-fit) {_f(const, 4)}, ln 2 {_f(d['selection']['ln2'], 4)}; raw {_f(cf['none'], 4)} ({verdict(rc)}); "
+                f"chosen `{d['chosen']}` {_f(cf[d['chosen']], 4)} ({verdict(cc)})"
                 + (
                     f"; bound hits: {'; '.join(d['calibrator_bound_hits'])}"
                     if d["calibrator_bound_hits"]
                     else ""
                 )
-                + ". Enforcing the baseline in strict mode would reject a chosen map that does not beat it (`none` remains)."
+                + "."
             )
         w("")
     mu = r["multiplicity"]
@@ -186,7 +196,7 @@ def render(r: dict[str, Any]) -> str:
         "## D3 calibration (2024, week-fold cross-fitted; SELECTION-BIASED: chosen and fitted on the same rows)\n"
     )
     w(
-        "| head | n | chosen | cross-fit LL none / platt / beta / isotonic | constant LL | chosen beats constant | fit range of raw p | bound hits | before slope (se) / ECE | after (out-of-fold) slope (se) / ECE |"
+        "| head | n | chosen | cross-fit LL none / platt / beta / isotonic | cross-fit constant LL | chosen beats both baselines | fit range of raw p | bound hits | before slope (se) / ECE | after (out-of-fold) slope (se) / ECE |"
     )
     w("|---|---|---|---|---|---|---|---|---|---|")
     for name, d in _ordered(r["d3"], ["ml", "cover", "over"]):
@@ -236,7 +246,7 @@ def render(r: dict[str, Any]) -> str:
     for name, v in _ordered(q["Q3_total_lean"], _Q3_ORDER):
         lt = v["vs_close_total"]
         w(
-            f"| {name} | {lt['n']} | {_pct(lt['model_over_lean_share'])} | {_pct(lt['realised_over_share_nonpush'])} | "
+            f"| {_lab(name)} | {lt['n']} | {_pct(lt['model_over_lean_share'])} | {_pct(lt['realised_over_share_nonpush'])} | "
             f"{_f(lt['model_mae'])} | {_f(lt['close_mae'])} | {_f(lt['model_minus_close_mean'], 2, True)} |"
         )
     w("\nTotal bias (actual minus projected) by projected-total tier:\n")
@@ -244,7 +254,7 @@ def render(r: dict[str, Any]) -> str:
     w("|---|---|---|---|---|")
     for name, blk in _ordered(q["Q3_total_lean"], _Q3_ORDER):
         for tier, v in sorted(blk["tiers"].items(), key=lambda kv: _tier_key(kv[0])):
-            w(f"| {name} | {tier} | {v['n']} | {_f(v.get('bias'), 2, True)} | {_f(v.get('mae'), 2)} |")
+            w(f"| {_lab(name)} | {tier} | {v['n']} | {_f(v.get('bias'), 2, True)} | {_f(v.get('mae'), 2)} |")
     w("\n### Q4 one-season-ahead FBS-FCS gap (fit <= s-1, score s): FBS-FCS bias / MAE (n)\n")
     w("| config | 2021 | 2022 | 2023 | 2024 |")
     w("|---|---|---|---|---|")
@@ -259,7 +269,7 @@ def render(r: dict[str, Any]) -> str:
         w(f"| {_lab(name)} | " + " | ".join(cells) + " |")
     w("\n### Q5 home edge by season (non-neutral FBS-FBS)\n")
     w(
-        "| season | n | empirical home margin | selected: mean residual | selected: adaptive home term | M10 variant: mean residual | M10 mean adaptive term |"
+        "| season | n | empirical home margin | selected (SELECTION-BIASED): mean residual | selected: adaptive home term | M10 variant: mean residual | M10 mean adaptive term |"
     )
     w("|---|---|---|---|---|---|---|")
     m10 = q["Q5_home_edge_by_season_M10"]

@@ -3,15 +3,15 @@
 Fit 2017-2023 (2016 burn-in), selection on 2024 only; 2025 and 2026 were never read. Margins are home minus away,
 errors are actual minus projected. The ESPN close is a reference row only.
 
-Tripwire: selected lined margin MAE 12.504 vs close 11.912 (leak suspect: False).
+Tripwire (selected model, SELECTION-BIASED): lined margin MAE 12.504 vs close 11.912 (leak suspect: False).
 
 **SELECTION-BIASED.** Every 2024 number of the selected configuration (and of every arm) is optimistic: the configuration was chosen from 34 counted evaluations on these same 919 games, the kept steps M9, T1 and T3 cleared the 0.02 keep threshold narrowly, and the calibrators were fitted and chosen on the same rows. The 2025 holdout is the only unbiased read.
 
 **Probability policy.** Primary: RAW model probabilities (moneyline, cover, over): the unsuffixed p_* fields. Secondary: calibrated values carry the suffix '_cal_close_anchored': the cover and over maps were fitted at the ESPN consensus close only and extrapolate one-sided maps at any other line; only meaningful inside the raw-probability range recorded as each calibrator's fit_range (Calibrator.in_fitted_range). Moneyline calibrator: none (unchanged).
 
-**D3 sanity check (orchestrator decision needed).** Cross-fitted log loss against the cross-fitted constant base rate:
+**D3 sanity check (orchestrator decision needed).** Cross-fitted log loss against two no-model baselines: the cross-fitted base rate and a flat 0.5 (ln 2). A map must beat both. The calibrators were NOT changed (D3 ran non-strict); `strict=True` would reject a chosen non-`none` map that fails either baseline:
 
-- cover: raw 0.7138 vs constant 0.6946 (ln 2 = 0.6931): raw does NOT beat the constant; chosen map `beta` (0.6940) beats it; bound hits: b=0 at lower bound 0. Enforcing the baseline in strict mode would reject a chosen map that does not beat it (`none` remains).
+- cover: base rate (cross-fit) 0.6946, ln 2 0.6931; raw 0.7138 (vs cross-fit base rate LOSES, vs ln 2 LOSES); chosen `beta` 0.6940 (vs cross-fit base rate beats, vs ln 2 LOSES); bound hits: b=0 at lower bound 0.
 
 Multiplicity: 34 arms examined (25 structural, 9 calibrator-kind candidates). Not counted (the 2024 items below were looked at before the arms ran):
 
@@ -112,10 +112,10 @@ Calibrators (secondary, labelled `calibrated_close_anchored`): ml: none, cover: 
 
 ## D3 calibration (2024, week-fold cross-fitted; SELECTION-BIASED: chosen and fitted on the same rows)
 
-| head | n | chosen | cross-fit LL none / platt / beta / isotonic | constant LL | chosen beats constant | fit range of raw p | bound hits | before slope (se) / ECE | after (out-of-fold) slope (se) / ECE |
+| head | n | chosen | cross-fit LL none / platt / beta / isotonic | cross-fit constant LL | chosen beats both baselines | fit range of raw p | bound hits | before slope (se) / ECE | after (out-of-fold) slope (se) / ECE |
 |---|---|---|---|---|---|---|---|---|---|
 | ml | 919 | none | 0.4954 / 0.4976 / 0.4957 / 0.5056 | 0.6627 | True | [0.033, 1.000] | none | 1.02 (0.08) / 0.034 | 1.02 (0.08) / 0.034 |
-| cover | 875 | beta | 0.7138 / 0.6946 / 0.6940 / 0.6991 | 0.6946 | True | [0.144, 0.930] | b=0 at lower bound 0 | 0.12 (0.14) / 0.079 | 0.03 (0.73) / 0.051 |
+| cover | 875 | beta | 0.7138 / 0.6946 / 0.6940 / 0.6991 | 0.6946 | False | [0.144, 0.930] | b=0 at lower bound 0 | 0.12 (0.14) / 0.079 | 0.03 (0.73) / 0.051 |
 | over | 877 | beta | 0.6930 / 0.6908 / 0.6905 / 0.6932 | 0.6933 | True | [0.130, 0.824] | a=0 at lower bound 0 | 0.48 (0.18) / 0.055 | 0.71 (0.37) / 0.041 |
 
 ## References on identical rows (2024)
@@ -158,7 +158,7 @@ total MAE, n = 877 (games with a v5 replay row and an ESPN total line):
 |---|---|---|---|---|---|---|
 | B0 | 877 | 68.1% | 52.1% | 12.780 | 12.694 | +1.70 |
 | L2_total_head_running_best_before_T3 | 877 | 71.0% | 52.1% | 12.751 | 12.694 | +1.95 |
-| L1_median_total_head_T3 | 877 | 62.9% | 52.1% | 12.725 | 12.694 | +1.27 |
+| L1_median_total_head_T3 (SELECTION-BIASED) | 877 | 62.9% | 52.1% | 12.725 | 12.694 | +1.27 |
 
 Total bias (actual minus projected) by projected-total tier:
 
@@ -174,11 +174,11 @@ Total bias (actual minus projected) by projected-total tier:
 | L2_total_head_running_best_before_T3 | 52-59 | 430 | -0.59 | 13.19 |
 | L2_total_head_running_best_before_T3 | 59-66 | 153 | -2.00 | 14.52 |
 | L2_total_head_running_best_before_T3 | 66+ | 21 | -1.35 | 12.80 |
-| L1_median_total_head_T3 | <45 | 43 | +0.75 | 8.38 |
-| L1_median_total_head_T3 | 45-52 | 313 | +1.92 | 11.54 |
-| L1_median_total_head_T3 | 52-59 | 429 | -0.47 | 13.38 |
-| L1_median_total_head_T3 | 59-66 | 119 | +0.29 | 14.56 |
-| L1_median_total_head_T3 | 66+ | 15 | -5.37 | 12.99 |
+| L1_median_total_head_T3 (SELECTION-BIASED) | <45 | 43 | +0.75 | 8.38 |
+| L1_median_total_head_T3 (SELECTION-BIASED) | 45-52 | 313 | +1.92 | 11.54 |
+| L1_median_total_head_T3 (SELECTION-BIASED) | 52-59 | 429 | -0.47 | 13.38 |
+| L1_median_total_head_T3 (SELECTION-BIASED) | 59-66 | 119 | +0.29 | 14.56 |
+| L1_median_total_head_T3 (SELECTION-BIASED) | 66+ | 15 | -5.37 | 12.99 |
 
 ### Q4 one-season-ahead FBS-FCS gap (fit <= s-1, score s): FBS-FCS bias / MAE (n)
 
@@ -191,7 +191,7 @@ Total bias (actual minus projected) by projected-total tier:
 
 ### Q5 home edge by season (non-neutral FBS-FBS)
 
-| season | n | empirical home margin | selected: mean residual | selected: adaptive home term | M10 variant: mean residual | M10 mean adaptive term |
+| season | n | empirical home margin | selected (SELECTION-BIASED): mean residual | selected: adaptive home term | M10 variant: mean residual | M10 mean adaptive term |
 |---|---|---|---|---|---|---|
 | 2017 (in fit) | 719 | 4.51 | +0.42 | +0.00 | +0.54 | -0.12 |
 | 2018 (in fit) | 711 | 4.34 | -0.44 | +0.00 | -0.63 | +0.19 |
