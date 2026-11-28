@@ -2,6 +2,7 @@
 
     python nf_run.py snapshot   write-once inputs snapshot + frame_manifest.json (or re-verify an existing one)
     python nf_run.py tracer     Elo baseline end to end on 2016-2024 (fit 2017-2023, score 2024), sealed-guard check
+    python nf_run.py smoke      the T2a model (B0 and all-switches-on) fitted 2017-2023, scored on 2024; prints only
 
 Research only: nothing here touches config, registry, ledgers or runtime state.
 """
@@ -142,12 +143,85 @@ def tracer() -> int:
     return 0
 
 
+def smoke() -> int:
+    """Fit and score the T2a model on 2024 for a base config and an everything-on config. Writes nothing."""
+    import numpy as np
+    from nf_lines import load_closes
+    from nf_model import FeatureEngine, ModelConfig, batch_probabilities, fit_pipeline, universe_games
+    from nf_ratings import RatingConfig
+
+    frame = load_frame()
+    closes, _ = load_closes(VALIDATION_SEASON)
+    val = {g.event_id: g for g in universe_games(frame, [VALIDATION_SEASON])}
+    configs = {
+        "B0": (RatingConfig(), ModelConfig()),
+        "ALL_ON": (
+            RatingConfig(class_intercepts=True, kappa=0.8),
+            ModelConfig(
+                m_eff=True,
+                m_to=True,
+                fcs_block=True,
+                thin=True,
+                home_adaptive=True,
+                t_pace=True,
+                t_level=1.0,
+                total_loss="l1",
+                dist_family="t",
+                cond_scale=True,
+                key_numbers=True,
+            ),
+        ),
+    }
+    for name, (rc, mc) in configs.items():
+        res = fit_pipeline(FeatureEngine(frame, rc), mc)
+        pts = [res.points[e] for e in val if e in res.points]
+        ph = batch_probabilities(res.model, pts)["p_home"]
+        rows = []
+        for p, pr in zip(pts, ph, strict=True):
+            g = val[p.event_id]
+            assert g.home_score is not None and g.away_score is not None
+            rows.append(
+                {
+                    "event_id": g.event_id,
+                    "season": g.season,
+                    "game_class": g.game_class,
+                    "min_gp": p.min_gp,
+                    "week": g.week,
+                    "postseason": g.postseason,
+                    "lined": g.event_id in closes,
+                    "margin": g.home_score - g.away_score,
+                    "total": g.total,
+                    "proj_margin": p.mu_margin,
+                    "proj_total": p.mu_total,
+                    "p_home": float(pr),
+                }
+            )
+        m = score_rows(rows, subsets=["all", "FBS-FCS", "early", "late_FBS-FBS", "lined"])
+        lined = [
+            r
+            for r in rows
+            if closes.get(r["event_id"]) and closes[r["event_id"]].home_spread_line is not None
+        ]
+        close_mae = float(np.mean([abs(r["margin"] + closes[r["event_id"]].home_spread_line) for r in lined]))
+        model_mae = float(np.mean([abs(r["margin"] - r["proj_margin"]) for r in lined]))
+        print(f"[{name}] 2024 n={len(rows)} model {m['all']}")
+        print(
+            f"[{name}] lined: model margin MAE {model_mae:.3f} vs ESPN close {close_mae:.3f} (n={len(lined)})"
+        )
+        print(
+            f"[{name}] heads {res.fit.heads.margin_names} {[round(b, 3) for b in res.fit.heads.beta_margin]}"
+        )
+    return 0
+
+
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("command", choices=["snapshot", "tracer"])
+    ap.add_argument("command", choices=["snapshot", "tracer", "smoke"])
     args = ap.parse_args(argv)
     if args.command == "snapshot":
         return snapshot_command()
+    if args.command == "smoke":
+        return smoke()
     return tracer()
 
 
