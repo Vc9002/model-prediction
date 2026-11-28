@@ -29,6 +29,8 @@ import nf_compare as cmp
 import nf_report
 from nf_common import SealedError
 
+NL = chr(10)  # a newline without a backslash escape (the file is assembled through tools that mangle them)
+
 
 # ================================================================================================ helpers
 def row(**kw: Any) -> dict[str, Any]:
@@ -848,3 +850,129 @@ def test_cmd_read_order_pin_then_preflight_then_claim_then_read_and_failure_is_r
     monkeypatch.setattr(cmp, "pin_failures", lambda **kw: [])
     monkeypatch.setattr(rd, "preflight", lambda: {"ok": False, "failures": ["x"]})
     assert cmp.cmd_read(SimpleNamespace()) == 1 and "claim" not in calls
+
+
+def test_secondary_calibrated_probability_only_in_range_and_labelled() -> None:
+    in_range = row(
+        p_nopush=0.4, p_nopush_cal_close_anchored=0.6, cal_in_fitted_range_cal_close_anchored=True, ask=0.5
+    )
+    assert (
+        rd.decide(in_range, 0.0)["side"] == "opp"
+    )  # raw 0.4 prefers the other side (eligible at 0.5: edge 0.1)
+    assert (
+        rd.decide(in_range, 0.0, secondary=True)["side"] == "same"
+    )  # calibrated 0.6 takes the logged side (edge 0.1)
+    out_of_range = {**in_range, "cal_in_fitted_range_cal_close_anchored": False}
+    assert rd.decide(out_of_range, 0.0, secondary=True)["side"] == "cal_out_of_range"
+    s = rd.new_model_stats([in_range, out_of_range], 0.0, secondary=True)
+    assert s["bets"] == 1 and s["decisions"] == {"cal_out_of_range": 1, "same": 1}
+    cell, _ = rd.one_cell([in_range], "flat", "m1", "total", "ALL", False)
+    sec = cell["new_model_secondary_cal_close_anchored"]
+    assert sec["label"].startswith("SECONDARY") and set(sec["by_threshold"]) == {"0.000", "0.035", "0.050"}
+    # a spread / moneyline calibrator is none: calibrated == raw, so both views agree
+    same = row(p_nopush=0.6, p_nopush_cal_close_anchored=0.6, cal_in_fitted_range_cal_close_anchored=True)
+    assert rd.decide(same, 0.0)["side"] == rd.decide(same, 0.0, secondary=True)["side"]
+    assert (
+        rd.decide(row(new_no_call="NO_CALL_NEUTRAL_UNKNOWN"), 0.0, secondary=True)["side"] == "no_prediction"
+    )
+
+
+def test_one_bad_cell_is_recorded_not_fatal(monkeypatch: pytest.MonkeyPatch) -> None:
+    rows = [
+        row(
+            key=f"flat|{i}",
+            event_id=f"g{i}",
+            market="spread" if i % 2 else "total",
+            frame_selection="home" if i % 2 else "over",
+        )
+        for i in range(6)
+    ]
+    real = rd.one_cell
+
+    def flaky(crows: Any, tier: str, model: str, market: str, prov: str, head: bool) -> Any:
+        if market == "total" and model == "m1" and prov == "ALL":
+            raise ZeroDivisionError("boom")
+        return real(crows, tier, model, market, prov, head)
+
+    monkeypatch.setattr(rd, "one_cell", flaky)
+    built = rd.build_cells(rows)
+    bad = built["cells"]["flat|m1|total|ALL"]
+    assert bad["error"].startswith("ZeroDivisionError") and bad["paired_new_minus_production"] == {}
+    assert "error" not in built["cells"]["flat|m1|spread|ALL"]
+    assert built["multiplicity"]["cells_with_error"] == 1
+    assert (
+        rd.label_cells(built["cells"]) is not None and rd.verdicts(built["cells"]) is not None
+    )  # downstream tolerates it
+    assert "flat" in nf_report.render(
+        {
+            "label": "x",
+            "cells": built["cells"],
+            "verdicts": {},
+            "multiplicity": built["multiplicity"],
+            "errors": {},
+        }
+    )
+
+
+def test_load_replay_skips_unparseable_rows_and_counts_them(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    f = tmp_path / "replay.jsonl"
+    f.write_text(
+        NL.join(
+            [
+                json.dumps({"event_id": "1", "season": 2023, "raw_margin": 3.0, "raw_total": 50.0}),
+                json.dumps({"event_id": "2", "season": 2024, "raw_margin": None, "raw_total": 50.0}),
+                json.dumps({"event_id": "3", "season": 2024, "raw_margin": "x", "raw_total": 50.0}),
+                json.dumps({"event_id": "4", "season": 2024, "raw_total": 50.0}),
+                json.dumps({"event_id": "5", "season": 2024, "raw_margin": 1.5, "raw_total": 41.0}),
+                json.dumps(
+                    {"event_id": "6", "season": 2026, "raw_margin": None, "raw_total": 41.0}
+                ),  # later season: never parsed
+            ]
+        )
+        + NL,
+        encoding="utf-8",
+    )
+    monkeypatch.setattr(rd, "REPLAY", f)
+    out, audit = rd.load_replay([2024], token=None)
+    assert sorted(out) == ["1", "5"] and audit == {"rows_kept": 2, "rows_unparseable_skipped": 3}
+
+
+def test_accuracy_block_isolates_a_failed_reference(monkeypatch: pytest.MonkeyPatch) -> None:
+    games = {
+        f"g{i}": SimpleNamespace(season=2024, final=True, home_score=30 + i, away_score=20) for i in range(12)
+    }
+    frame = SimpleNamespace(by_id=games)
+    preds = [
+        {"event_id": f"g{i}", "season": 2024, "no_call": None, "game_class": "FBS-FBS", "min_gp": 8, "week": 9, "postseason": False,
+         "mu_margin": 9.0, "mu_total": 50.0, "p_home_win": 0.7, "v2_mu_margin": 9.5, "v2_mu_total": 49.0, "v2_p_home_win": 0.71,
+         "elo_mu_margin": 8.0, "elo_mu_total": 51.0, "elo_p_home_win": 0.68, "et_date": f"2024-10-{i + 1:02d}", "kickoff_utc": "2024-10-05T16:00:00Z"}
+        for i in range(12)
+    ]  # fmt: skip
+    monkeypatch.setattr(rd, "load_closes", lambda *a, **k: (_ for _ in ()).throw(RuntimeError("closes down")))
+    monkeypatch.setattr(
+        rd, "load_replay", lambda *a, **k: ({}, {"rows_kept": 0, "rows_unparseable_skipped": 0})
+    )
+    acc = rd.accuracy_block(preds, frame, [2024], token=None, sigma_close=13.0, label="t")
+    block = acc["2024"]
+    assert "RuntimeError: closes down" in block["errors"]["closes"]
+    assert "v52_reconstruction" in block["errors"]  # empty fit: recorded, not fatal
+    assert block["metrics"]["new"]["all"]["n"] == 12 and block["metrics"]["elo"]["all"]["n"] == 12
+    assert block["metrics"]["new"]["all"]["margin_mae"] == pytest.approx(
+        np.mean([abs((10 + i) - 9.0) for i in range(12)])
+    )
+
+
+def test_committed_pick_predictions_prices_and_kickoffs_are_sane() -> None:
+    if not cmp.PICK_PRED.exists():
+        pytest.skip("coverage not generated")
+    rows = [json.loads(x) for x in cmp.PICK_PRED.read_text(encoding="utf-8").splitlines() if x.strip()]
+    for r in rows:
+        assert 0.0 < float(r["ask"]) < 1.0, r["key"]  # flat_return divides by the ask
+        assert r["event_start_utc"] >= "2026-08-29", r[
+            "key"
+        ]  # the pick set is the 2026 season (the SQL has no date filter)
+        assert r["ledger_tier"] in ("flat", "main") and r["market"] in rd.MARKETS
+        if r["market"] != "moneyline":
+            assert r["line"] is not None

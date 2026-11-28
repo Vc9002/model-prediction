@@ -92,13 +92,22 @@ def complement(result: str) -> str:
     return {"win": "loss", "loss": "win", "push": "push"}[result]
 
 
-def decide(row: Mapping[str, Any], thr: float) -> dict[str, Any]:
+def decide(row: Mapping[str, Any], thr: float, *, secondary: bool = False) -> dict[str, Any]:
     """The new model's decision on one logged pick. ``side``: same / opp / pass / opp_no_price / no_prediction.
 
     p = raw no-push probability of the logged selection. p >= 0.5: take the logged side iff p - ask >= thr (a tie at 0.5
     goes to the logged side). p < 0.5: the model prefers the other side; it is scored only if the other side's executable
     ask exists in the same snapshot (take iff 1 - p - ask_opp >= thr), else it is ``opp_no_price`` (counted, excluded)."""
     p = row.get("p_nopush")
+    if secondary:
+        # secondary, labelled: the close-anchored calibrated value, only where the raw probability is inside the calibrator's fit range
+        p = row.get("p_nopush_cal_close_anchored")
+        if (
+            row.get("mapped")
+            and row.get("new_no_call") is None
+            and (p is None or row.get("cal_in_fitted_range_cal_close_anchored") is not True)
+        ):
+            return {"side": "cal_out_of_range"}
     if not row.get("mapped") or row.get("new_no_call") is not None or p is None:
         return {"side": "no_prediction"}
     ask = float(row["ask"])
@@ -226,15 +235,18 @@ def production_by_logged_edge(rows: Sequence[Mapping[str, Any]]) -> dict[str, An
     return out
 
 
-def new_model_stats(rows: Sequence[Mapping[str, Any]], thr: float) -> dict[str, Any]:
-    """Stats of the new model's bets over ``rows`` at threshold ``thr`` (decision counts included)."""
+def new_model_stats(
+    rows: Sequence[Mapping[str, Any]], thr: float, *, secondary: bool = False
+) -> dict[str, Any]:
+    """Stats of the new model's bets over ``rows`` at threshold ``thr`` (decision counts included). ``secondary`` uses the
+    close-anchored calibrated probability where in range (labelled, outside the pinned family)."""
     cl: list[str] = []
     rets: list[float] = []
     fees: list[float] = []
     res: list[str] = []
     counts: Counter = Counter()
     for r in rows:
-        d = decide(r, thr)
+        d = decide(r, thr, secondary=secondary)
         counts[d["side"]] += 1
         if d["side"] in ("same", "opp"):
             br = bet_result(r, d)
@@ -409,6 +421,48 @@ def headline_family(tier: str, model: str, market: str, prov: str) -> bool:
     return model in (CHAMPION, FAMILY_LABEL) and prov == "ALL" and market in (*MARKETS, "ALL")
 
 
+def one_cell(
+    crows: Sequence[Mapping[str, Any]], tier: str, model: str, market: str, prov: str, head: bool
+) -> tuple[dict[str, Any], int]:
+    """All blocks of one cell and the number of paired tests it holds."""
+    cell: dict[str, Any] = {
+        "tier": tier, "model": model, "market": market, "provenance": prov, "headline_family": head,
+        "production": production_stats(crows),
+        "production_by_logged_edge": production_by_logged_edge(crows),
+        "row_accuracy": row_accuracy(crows),
+        "new_model": {},
+        "new_model_secondary_cal_close_anchored": {
+            "label": "SECONDARY, labelled: close-anchored calibrated probability, only where in range; identical to the raw value on spread and moneyline (calibrators none); never in the pinned family",
+            "by_threshold": {},
+        },
+        "paired_new_minus_production": {},
+        "baselines": {n: baseline_stats(crows, n) for n in BASELINES},
+    }  # fmt: skip
+    cell["new_model_coverage_at_thr0"] = dict(sorted(Counter(decide(r, 0.0)["side"] for r in crows).items()))
+    tests = 0
+    for thr in THRESHOLDS:
+        cell["new_model"][f"{thr:.3f}"] = new_model_stats(crows, thr)
+        cell["new_model_secondary_cal_close_anchored"]["by_threshold"][f"{thr:.3f}"] = new_model_stats(
+            crows, thr, secondary=True
+        )
+        pr = paired_vs_production(crows, thr)
+        cell["paired_new_minus_production"][f"{thr:.3f}"] = pr
+        tests += int(bool(pr.get("pairs")))
+    return cell, tests
+
+
+def error_cell(
+    crows: Sequence[Mapping[str, Any]], tier: str, model: str, market: str, prov: str, head: bool, error: str
+) -> dict[str, Any]:
+    """A cell that failed: kept in the result with its error so no downstream block misses a key."""
+    return {
+        "tier": tier, "model": model, "market": market, "provenance": prov, "headline_family": head, "error": error,
+        "production": {"rows": len(crows)}, "production_by_logged_edge": {}, "row_accuracy": {"n": 0}, "new_model": {},
+        "new_model_secondary_cal_close_anchored": {"by_threshold": {}}, "paired_new_minus_production": {}, "baselines": {},
+        "new_model_coverage_at_thr0": {},
+    }  # fmt: skip
+
+
 def build_cells(rows: list[dict[str, Any]]) -> dict[str, Any]:
     """Every cell: tier x model view x market x price provenance (rule label), each with production, new-model, paired,
     baseline and row-accuracy blocks. Cells with no rows are not emitted."""
@@ -430,27 +484,16 @@ def build_cells(rows: list[dict[str, Any]]) -> dict[str, Any]:
                         continue
                     key = f"{tier}|{model}|{market}|{prov}"
                     head = headline_family(tier, model, market, prov)
-                    cell: dict[str, Any] = {
-                        "tier": tier, "model": model, "market": market, "provenance": prov, "headline_family": head,
-                        "production": production_stats(crows),
-                        "production_by_logged_edge": production_by_logged_edge(crows),
-                        "row_accuracy": row_accuracy(crows),
-                        "new_model": {},
-                        "paired_new_minus_production": {},
-                        "baselines": {n: baseline_stats(crows, n) for n in BASELINES},
-                    }  # fmt: skip
-                    dec_counts = Counter(decide(r, 0.0)["side"] for r in crows)
-                    cell["new_model_coverage_at_thr0"] = dict(sorted(dec_counts.items()))
-                    for thr in THRESHOLDS:
-                        ns = new_model_stats(crows, thr)
-                        cell["new_model"][f"{thr:.3f}"] = ns
-                        pr = paired_vs_production(crows, thr)
-                        cell["paired_new_minus_production"][f"{thr:.3f}"] = pr
-                        if pr.get("pairs"):
-                            n_tests += 1
-                            n_headline += int(head)
+                    try:
+                        cell, tests = one_cell(crows, tier, model, market, prov, head)
+                        n_tests += tests
+                        n_headline += tests * int(head)
+                    except Exception as exc:  # noqa: BLE001 - one bad cell must not cost the whole read
+                        cell = error_cell(
+                            crows, tier, model, market, prov, head, f"{type(exc).__name__}: {exc}"
+                        )
                     cells[key] = cell
-    return {"cells": cells, "multiplicity": {"cells": len(cells), "paired_tests": n_tests, "paired_tests_in_headline_family": n_headline,
+    return {"cells": cells, "multiplicity": {"cells": len(cells), "cells_with_error": sum(1 for c in cells.values() if "error" in c), "paired_tests": n_tests, "paired_tests_in_headline_family": n_headline,
                                              "expected_false_positives_at_10pct": round(0.10 * n_tests, 1)}}  # fmt: skip
 
 
@@ -685,22 +728,29 @@ def v52_reference_rows(
     return out
 
 
-def load_replay(seasons: Sequence[int], *, token: object | None) -> dict[str, dict[str, Any]]:
-    """v5 replay rows of the requested seasons (and every earlier season, for the walk-forward fit). Sealed seasons need the token."""
+def load_replay(
+    seasons: Sequence[int], *, token: object | None
+) -> tuple[dict[str, dict[str, Any]], dict[str, int]]:
+    """v5 replay rows of the requested seasons (and every earlier season, for the walk-forward fit), and the audit of rows
+    skipped because a field did not parse. Sealed seasons need the token."""
     guard_seasons(list(seasons), token)
     out: dict[str, dict[str, Any]] = {}
+    audit = {"rows_kept": 0, "rows_unparseable_skipped": 0}
     with REPLAY.open(encoding="utf-8") as fh:
         for line in fh:
-            r = json.loads(line)
-            s = r.get("season")
-            if isinstance(s, bool) or not isinstance(s, int) or s > max(seasons):
-                continue
-            out[str(r["event_id"])] = {
-                "season": s,
-                "raw_margin": float(r["raw_margin"]),
-                "raw_total": float(r["raw_total"]),
-            }
-    return out
+            try:
+                r = json.loads(line)
+                s = r.get("season")
+                if isinstance(s, bool) or not isinstance(s, int) or s > max(seasons):
+                    continue
+                row = {"season": s, "raw_margin": float(r["raw_margin"]), "raw_total": float(r["raw_total"])}
+                if not (math.isfinite(row["raw_margin"]) and math.isfinite(row["raw_total"])):
+                    raise ValueError("non-finite raw value")
+                out[str(r["event_id"])] = row
+                audit["rows_kept"] += 1
+            except (ValueError, TypeError, KeyError):
+                audit["rows_unparseable_skipped"] += 1
+    return out, audit
 
 
 def load_closes(
@@ -777,6 +827,109 @@ def paired_abs_error(
     }
 
 
+def _safe(block: dict[str, Any], name: str, fn: Any, default: Any = None) -> Any:
+    """Run one piece of the accuracy read; a failure is recorded in ``block['errors']`` and the rest still runs."""
+    try:
+        return fn()
+    except Exception as exc:  # noqa: BLE001 - recorded, never swallowed silently
+        block.setdefault("errors", {})[name] = f"{type(exc).__name__}: {exc}"
+        return default
+
+
+def _season_block(
+    sp: Sequence[Mapping[str, Any]],
+    frame: Any,
+    season: int,
+    *,
+    token: object | None,
+    sigma_close: float,
+    replay: Mapping[str, Mapping[str, Any]],
+) -> dict[str, Any]:
+    from nf_eval import score_rows
+
+    block: dict[str, Any] = {"n_predicted_rows": len(sp)}
+    kick = {str(p["event_id"]): p["kickoff_utc"] for p in sp}
+    closes = _safe(block, "closes", lambda: load_closes(kick, [season], token=token), {})
+    lined = {e for e, c in closes.items() if c.get("hsl") is not None}
+    block["closes_with_spread"] = len(lined)
+    sets: dict[str, list[dict[str, Any]]] = {}
+    for name in ("new", "v2", "elo"):
+        sets[name] = _safe(
+            block,
+            name,
+            lambda name=name: eval_rows(sp, frame, [season], token=token, source=name, lined=lined),
+            [],
+        )
+    sets["v52_reconstruction"] = _safe(
+        block,
+        "v52_reconstruction",
+        lambda: [
+            {**r, "lined": r["event_id"] in lined}
+            for r in v52_reference_rows(sp, frame, season, token=token, replay=replay)
+        ],
+        [],
+    )
+    sets["espn_close"] = _safe(block, "espn_close", lambda: close_rows(sets["new"], closes, sigma_close), [])
+    block["metrics"] = {
+        k: _safe(block, f"metrics_{k}", lambda v=v: score_rows(v, token=token)) for k, v in sets.items() if v
+    }
+    nonempty = [v for v in sets.values() if v]
+    common = (
+        set.intersection(*({r["event_id"] for r in v} for v in nonempty))
+        if nonempty and all(sets.values())
+        else set()
+    )
+    block["common_game_set_size"] = len(common)
+    if common:
+        block["metrics_common"] = {
+            k: _safe(
+                block,
+                f"metrics_common_{k}",
+                lambda v=v: score_rows([r for r in v if r["event_id"] in common], token=token),
+            )
+            for k, v in sets.items()
+        }
+    new = sets["new"]
+    block["paired_new_minus"] = {
+        name: _safe(
+            block,
+            f"paired_{name}",
+            lambda rows=rows: {
+                "margin": paired_abs_error(new, rows, "margin"),
+                "total": paired_abs_error(new, rows, "total"),
+            },
+            {},
+        )
+        for name, rows in (
+            ("elo", sets["elo"]),
+            ("v52_reconstruction", sets["v52_reconstruction"]),
+            ("espn_close", sets["espn_close"]),
+        )
+    }
+    block["over_lean"] = {
+        "new_primary": _safe(
+            block, "over_lean_new", lambda: over_lean_share([r for r in new if r["lined"]], closes), {}
+        ),
+        "v52_reconstruction": _safe(
+            block, "over_lean_v52", lambda: over_lean_share(sets["v52_reconstruction"], closes), {}
+        ),
+    }
+    lined_close = {r["event_id"]: r for r in sets["espn_close"]}
+    new_lined = [r for r in new if r["event_id"] in lined_close]
+    if new_lined:
+        mae_new = float(np.mean([abs(r["margin"] - r["proj_margin"]) for r in new_lined]))
+        mae_close = float(
+            np.mean([abs(r["margin"] - lined_close[r["event_id"]]["proj_margin"]) for r in new_lined])
+        )
+        block["tripwire_margin_mae_vs_close"] = {
+            "n_lined": len(new_lined),
+            "new": mae_new,
+            "close": mae_close,
+            "hit": mae_new < mae_close,
+        }
+    return block
+
+
 def accuracy_block(
     preds: Sequence[Mapping[str, Any]],
     frame: Any,
@@ -786,65 +939,24 @@ def accuracy_block(
     sigma_close: float,
     label: str,
 ) -> dict[str, Any]:
-    """New (primary, V2) vs Elo, the v5.2 reconstruction and the ESPN close, per season and on the common game set."""
-    from nf_eval import score_rows
-
+    """New (primary, V2) vs Elo, the v5.2 reconstruction and the ESPN close, per season and on the common game set.
+    Each season and each reference runs on its own: one unparseable row or a failed loader costs that piece only."""
     out: dict[str, Any] = {"label": label, "seasons": list(seasons)}
-    replay = load_replay(list(seasons), token=token)
+    replay, replay_audit = _safe(
+        out, "load_replay", lambda: load_replay(list(seasons), token=token), ({}, {})
+    )
+    out["replay_audit"] = replay_audit
     for season in seasons:
         sp = [p for p in preds if p["season"] == season]
-        kick = {str(p["event_id"]): p["kickoff_utc"] for p in sp}
-        closes = load_closes(kick, [season], token=token)
-        lined = {e for e, c in closes.items() if c.get("hsl") is not None}
-        new = eval_rows(sp, frame, [season], token=token, source="new", lined=lined)
-        v2 = eval_rows(sp, frame, [season], token=token, source="v2", lined=lined)
-        elo = eval_rows(sp, frame, [season], token=token, source="elo", lined=lined)
-        v52 = [
-            {**r, "lined": r["event_id"] in lined}
-            for r in v52_reference_rows(sp, frame, season, token=token, replay=replay)
-        ]
-        close = close_rows(new, closes, sigma_close)
-        sets = {"new": new, "v2": v2, "elo": elo, "v52_reconstruction": v52, "espn_close": close}
-        block: dict[str, Any] = {
-            "n_predicted_rows": len(sp),
-            "metrics": {k: score_rows(v, token=token) for k, v in sets.items() if v},
-        }
-        common = (
-            set.intersection(*(({r["event_id"] for r in v}) for v in sets.values() if v))
-            if all(sets.values())
-            else set()
-        )
-        block["common_game_set_size"] = len(common)
-        if common:
-            block["metrics_common"] = {
-                k: score_rows([r for r in v if r["event_id"] in common], token=token) for k, v in sets.items()
-            }
-        lined_new = [r for r in new if r["lined"]]
-        block["paired_new_minus"] = {
-            name: {
-                "margin": paired_abs_error(new, rows, "margin"),
-                "total": paired_abs_error(new, rows, "total"),
-            }
-            for name, rows in (("elo", elo), ("v52_reconstruction", v52), ("espn_close", close))
-        }
-        block["over_lean"] = {
-            "new_primary": over_lean_share(lined_new, closes),
-            "v52_reconstruction": over_lean_share(v52, closes),
-        }
-        lined_close = {r["event_id"]: r for r in close}
-        new_lined = [r for r in new if r["event_id"] in lined_close]
-        if new_lined:
-            mae_new = float(np.mean([abs(r["margin"] - r["proj_margin"]) for r in new_lined]))
-            mae_close = float(
-                np.mean([abs(r["margin"] - lined_close[r["event_id"]]["proj_margin"]) for r in new_lined])
+        try:
+            out[str(season)] = _season_block(
+                sp, frame, season, token=token, sigma_close=sigma_close, replay=replay
             )
-            block["tripwire_margin_mae_vs_close"] = {
-                "n_lined": len(new_lined),
-                "new": mae_new,
-                "close": mae_close,
-                "hit": mae_new < mae_close,
+        except Exception as exc:  # noqa: BLE001 - one season must not cost the other
+            out[str(season)] = {
+                "n_predicted_rows": len(sp),
+                "errors": {"season": f"{type(exc).__name__}: {exc}"},
             }
-        out[str(season)] = block
     return out
 
 
@@ -1160,6 +1272,40 @@ def synthetic_ledger(path: Path, rows: Sequence[Mapping[str, Any]], *, seed: int
     con.close()
 
 
+def ablation_agreement(acc: Mapping[str, Any]) -> dict[str, Any]:
+    """Full-2024 rehearsal against the numbers T2 recorded in ablations.json (selected arm, plain Elo, v5.2 walk-forward, close).
+    A difference is a sign, join or loader bug in the accuracy path."""
+    a = read_json(ABLATIONS)
+    arm = a["arms"][a["selected"]["arm_id"]]
+    block = acc["2024"]
+    out: dict[str, Any] = {}
+    for mine, theirs in (
+        ("new", arm["metrics"]),
+        ("elo", a["references"]["elo"]["metrics_2024"]),
+        ("v52_reconstruction", a["references"]["v5.2_walk_forward"]["metrics_2024"]),
+    ):
+        got = (block["metrics"].get(mine) or {}).get("all") or {}
+        want = theirs["all"]
+        diffs = {
+            k: abs(got[k] - want[k])
+            for k in want
+            if isinstance(want[k], int | float) and k in got and got[k] is not None
+        }
+        out[mine] = {
+            "n": [got.get("n"), want["n"]],
+            "max_abs_diff": max(diffs.values()) if diffs else None,
+            "worst_key": max(diffs, key=diffs.get) if diffs else None,
+        }
+    tw = block.get("tripwire_margin_mae_vs_close") or {}
+    vs = arm["vs_close"]["lined_margin"]
+    out["close_margin"] = {"mine": tw, "ablations": vs}
+    out["over_lean"] = {
+        "mine": block["over_lean"]["new_primary"],
+        "ablations": arm["vs_close"]["lined_total"]["model_over_lean_share"],
+    }
+    return out
+
+
 def rehearse(*, out_dir: Path | None = None, n_games: int = 150) -> dict[str, Any]:
     """Run the READ path with no token on a synthetic ledger and 2024 data. Proves the code runs end to end and that the sealed
     seasons stay sealed (each sealed entry point is called without a token and must refuse)."""
@@ -1190,27 +1336,37 @@ def rehearse(*, out_dir: Path | None = None, n_games: int = 150) -> dict[str, An
     rep["sealed_refusals_without_token"] = refusals
     frame = load_frame()
     pr = nf_predict.load_predictor()
-    qs = [q for q in universe_queries(frame, [2024])]
+    qs = list(universe_queries(frame, [2024]))
     rnd = random.Random(261128)
     rnd.shuffle(qs)
     preds = [pr.game_row(q) for q in sorted(qs[:n_games], key=lambda q: q.event_id)]
+    rep["n_games_rehearsed"] = len(preds)
     sigma = sigma_from_2024(frame)
     res = run_read(
         token=None, rows=rows, db=synth, synthetic=True, frame=None, label="REHEARSAL",
         accuracy_args={"preds": preds, "frame": frame, "seasons": [2024], "sigma": sigma, "label": "REHEARSAL on 2024"},
     )  # fmt: skip
     acc = res.get("accuracy") or {"2024": {"metrics": {"new": {"all": None}}}}
+    acc_errors = {k: v["errors"] for k, v in acc.items() if isinstance(v, dict) and v.get("errors")}
+    acc_errors.update({"top": acc["errors"]} if acc.get("errors") else {})
     res["errors"] = dict(res["errors"])
     nf_common.write_json(out_dir / "rehearsal_result.json", res)
     assert_no_american_odds(json.dumps(res))
     rep.update(
         {
-            "ok": not res["errors"] and all(v == "refused" for v in refusals.values()) and res.get("joined_rows", 0) > 0,
+            "ok": not res["errors"]
+            and not acc_errors
+            and all(v == "refused" for v in refusals.values())
+            and res.get("joined_rows", 0) > 0
+            and res["multiplicity"]["cells_with_error"] == 0,
+            "accuracy_block_errors": acc_errors,
             "errors": res["errors"], "join_audit": res.get("join_audit"), "cells": res.get("multiplicity"),
             "accuracy_2024_new_all": acc["2024"]["metrics"]["new"]["all"], "out_dir": str(out_dir),
             "result_sha256": canonical_sha256(res),
         }
     )  # fmt: skip
+    if len(preds) == len(qs) and res.get("accuracy"):
+        rep["agreement_with_ablations_json"] = ablation_agreement(res["accuracy"])
     return rep
 
 

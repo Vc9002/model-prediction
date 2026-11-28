@@ -866,7 +866,7 @@ def cmd_preflight(_args: argparse.Namespace) -> int:
 def cmd_rehearse(args: argparse.Namespace) -> int:
     import nf_cmpread as rd
 
-    rep = rd.rehearse(out_dir=Path(args.out) if args.out else None)
+    rep = rd.rehearse(out_dir=Path(args.out) if args.out else None, n_games=args.n_games)
     print(json.dumps(rep, indent=1, sort_keys=True)[:4000])
     return 0 if rep["ok"] else 1
 
@@ -910,6 +910,7 @@ def main(argv: Sequence[str] | None = None) -> int:
     sub.add_parser("preflight")
     rp = sub.add_parser("rehearse")
     rp.add_argument("--out", default=None)
+    rp.add_argument("--n-games", type=int, default=150)
     sub.add_parser("read")
     args = ap.parse_args(argv)
     return {
