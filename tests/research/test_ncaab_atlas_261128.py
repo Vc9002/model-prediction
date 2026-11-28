@@ -331,3 +331,34 @@ def test_pnl_grading_orientation_and_price() -> None:
     assert g["won"].iloc[3] == 0.0  # under 140.5 loses on 141
     assert abs(g["pnl"].iloc[0] - (1 / (0.5 + 0.07 * 0.25) - 1)) < 1e-12
     assert abs(g["cost"].iloc[0] - 0.5175) < 1e-12
+
+
+# ============================================================================================ improved engine (spec 2)
+import fm_engine_freeze as fez
+
+
+def test_engine_spec_pin_and_supersedes() -> None:
+    s2 = fez.load_spec2(check=True)
+    assert s2["id"] == "ncaab-atlas"
+    assert s2["supersedes"]["spec_sha256"] == c.json_sha(
+        fmm.SPEC_PATH
+    )  # the old pin stays on disk, unchanged
+    for k in ("total", "spread"):
+        assert s2["components"][k] == SPEC["components"][k]  # line-anchored components unchanged
+
+
+def test_engine_ridge_predict_is_finite_and_monotone_in_engine() -> None:
+    s2 = fez.load_spec2()
+    cols = s2["engine_only_ridge"]["inputs"]
+    base = {k: np.nan for k in cols}
+    rows = []
+    for e in (-10.0, 0.0, 10.0):
+        r = dict(base)
+        r.update(E_total=145.0 + e, E_margin=e, n_min=10.0, n_h=10.0, n_a=10.0, neutral=0.0, dso=40.0, month=12,
+                 rest_h=3.0, rest_a=3.0)  # fmt: skip
+        rows.append(r)
+    d = pd.DataFrame(rows)
+    for m in ("spread", "total"):
+        mean, sd = fez.engine_ridge_predict(s2, m, d)
+        assert np.isfinite(mean).all() and (sd > 0).all()
+        assert mean[2] > mean[0]

@@ -124,7 +124,8 @@ def build_points(
         rec = {"key": p["key"], "history_cut_day": q.day, "E_total": e.get("E_total", np.nan),
                "E_margin": e.get("E_margin", np.nan), "n_min": float(min(nh, na)), "rest_h": rh, "rest_a": ra,
                "dso": float(c.days_between(c.OPENER_2027, p["game_day"])),
-               "month": int(p["game_day"][5:7]), "neutral": float(bool(p["neutral"]))}  # fmt: skip
+               "month": int(p["game_day"][5:7]), "neutral": float(bool(p["neutral"])),
+               "n_h": float(nh), "n_a": float(na)}  # fmt: skip
         rec["no_call"] = (
             None if np.isfinite(rec["E_total"]) and np.isfinite(rec["E_margin"]) else "NO_CALL_UNRATED_TEAM"
         )
