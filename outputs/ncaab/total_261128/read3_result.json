@@ -1,0 +1,1120 @@
+{
+ "accuracy": {
+  "moneyline": {
+   "D": {
+    "brier": 0.2491232855254647,
+    "log_loss": 0.6898911874112882,
+    "winner_correct_pct": 52.03252032520326
+   },
+   "D2": {
+    "brier": 0.24432950555741123,
+    "log_loss": 0.6782936016631871,
+    "winner_correct_pct": 60.16260162601627
+   },
+   "atlas_line": {
+    "brier": 0.23466628692754776,
+    "log_loss": 0.6537108113580842,
+    "winner_correct_pct": 57.72357723577236
+   },
+   "dates": 7,
+   "games": 123,
+   "served": {
+    "brier": 0.23847279936019247,
+    "log_loss": 0.6671418362827963,
+    "winner_correct_pct": 56.09756097560976
+   }
+  },
+  "spread": {
+   "D": {
+    "bias": -0.6826293286805235,
+    "inside_68": 0.627906976744186,
+    "inside_95": 0.9335548172757475,
+    "mae": 10.12060575800567,
+    "rmse": 12.612721265975178,
+    "winner_correct_pct": 69.10299003322258
+   },
+   "D2": {
+    "bias": -1.0118418994608374,
+    "inside_68": 0.6312292358803987,
+    "inside_95": 0.9335548172757475,
+    "mae": 10.147323073094753,
+    "rmse": 12.561399137542223,
+    "winner_correct_pct": 68.77076411960132
+   },
+   "atlas_line": {
+    "bias": -1.0681063122923589,
+    "inside_68": 0.6478405315614618,
+    "inside_95": 0.9269102990033222,
+    "mae": 10.084717607973422,
+    "rmse": 12.475790509511183,
+    "winner_correct_pct": 68.10631229235881
+   },
+   "dates": 7,
+   "games": 301,
+   "served": {
+    "bias": -0.8330564784053157,
+    "inside_68": 0.6245847176079734,
+    "inside_95": 0.9501661129568106,
+    "mae": 10.111594684385382,
+    "rmse": 12.630443433581565,
+    "winner_correct_pct": 69.43521594684385
+   }
+  },
+  "total": {
+   "D": {
+    "bias": -0.01856013873035646,
+    "inside_68": 0.7060755336617406,
+    "inside_95": 0.9556650246305419,
+    "mae": 13.184742138233846,
+    "rmse": 16.804110987744345
+   },
+   "D2": {
+    "bias": 0.6841442204398747,
+    "inside_68": 0.7027914614121511,
+    "inside_95": 0.9556650246305419,
+    "mae": 12.962563868122217,
+    "rmse": 16.518012243096546
+   },
+   "atlas_line": {
+    "bias": -0.5311986863711001,
+    "inside_68": 0.7060755336617406,
+    "inside_95": 0.9573070607553367,
+    "mae": 12.811986863711002,
+    "rmse": 16.194236137349904
+   },
+   "dates": 20,
+   "games": 609,
+   "served": {
+    "bias": -1.6497372742200334,
+    "inside_68": 0.7586206896551724,
+    "inside_95": 0.9704433497536946,
+    "mae": 12.96297208538588,
+    "rmse": 16.444429979172323
+   }
+  }
+ },
+ "addendum_sha256": "54da960d140e6e536175cf8dd13e8530657b2b36562f125686c9550da14b63a4",
+ "family": [
+  {
+   "ci95": [
+    -0.31372187629286663,
+    0.3217259573262384
+   ],
+   "holm_p": 1.0,
+   "kind": "acc",
+   "label": "NO-DIFFERENCE",
+   "market": "total",
+   "n": 609,
+   "n_days": 20,
+   "p_two_sided": 0.963,
+   "point": 0.0004082172636613417
+  },
+  {
+   "ci95": [
+    -0.38124086866901746,
+    0.15652535173868184
+   ],
+   "holm_p": 1.0,
+   "kind": "acc",
+   "label": "INSUFFICIENT-N",
+   "market": "spread",
+   "n": 301,
+   "n_days": 7,
+   "p_two_sided": 0.776,
+   "point": -0.035728388709372234
+  },
+  {
+   "ci95": [
+    -0.04933681411130329,
+    0.022166128510809045
+   ],
+   "holm_p": 1.0,
+   "kind": "acc",
+   "label": "INSUFFICIENT-N",
+   "market": "moneyline",
+   "n": 123,
+   "n_days": 7,
+   "p_two_sided": 0.52,
+   "point": -0.01115176538039071
+  },
+  {
+   "ci95": [
+    -0.08654487131359333,
+    0.07760543025465391
+   ],
+   "holm_p": 1.0,
+   "kind": "pnl",
+   "label": "NO-DIFFERENCE",
+   "market": "total",
+   "n": 609,
+   "n_days": 20,
+   "p_two_sided": 0.977,
+   "point": -0.0019609246042799865
+  },
+  {
+   "ci95": [
+    -0.0964353635844636,
+    0.15762472755417634
+   ],
+   "holm_p": 1.0,
+   "kind": "pnl",
+   "label": "INSUFFICIENT-N",
+   "market": "spread",
+   "n": 301,
+   "n_days": 7,
+   "p_two_sided": 0.9,
+   "point": 0.01156463520459569
+  },
+  {
+   "ci95": [
+    -0.18670321930508305,
+    0.26364485567840856
+   ],
+   "holm_p": 1.0,
+   "kind": "pnl",
+   "label": "INSUFFICIENT-N",
+   "market": "moneyline",
+   "n": 123,
+   "n_days": 7,
+   "p_two_sided": 0.785,
+   "point": 0.05461146993413609
+  }
+ ],
+ "finals": {
+  "both_agree": 1019,
+  "conflict": [],
+  "espn_only": 9,
+  "espn_zero_or_empty": [
+   "2026-11-27 Penn State Nittany Lions @ Mississippi State Bulldogs (spread)",
+   "2026-11-27 Northeastern Huskies @ Northwestern Wildcats (spread)",
+   "2026-11-27 Northeastern Huskies @ Northwestern Wildcats (total)"
+  ],
+  "from_ledger_only": 5,
+  "no_valid_final": []
+ },
+ "null_check": {
+  "orientation_corr": {
+   "spread": 0.6499611100973455,
+   "total": 0.5036948054335602
+  },
+  "plumbing": {
+   "changed": [
+    {
+     "date": "2026-11-26",
+     "final": "85-70",
+     "final_old": null,
+     "game": "Saint Mary's @ UCLA",
+     "market": "spread"
+    },
+    {
+     "date": "2026-11-27",
+     "final": "61-65",
+     "final_old": "0-0",
+     "game": "Northeastern @ Northwestern",
+     "market": "spread"
+    },
+    {
+     "date": "2026-11-27",
+     "final": "68-63",
+     "final_old": "0-0",
+     "game": "Penn State @ Mississippi St",
+     "market": "spread"
+    },
+    {
+     "date": "2026-11-26",
+     "final": "85-70",
+     "final_old": null,
+     "game": "Saint Mary's @ UCLA",
+     "market": "total"
+    },
+    {
+     "date": "2026-11-27",
+     "final": "61-65",
+     "final_old": "0-0",
+     "game": "Northeastern @ Northwestern",
+     "market": "total"
+    }
+   ],
+   "mismatches": 1608,
+   "rows_compared": 1028,
+   "rows_final_changed": 5
+  },
+  "stop": true,
+  "swap_share_holm_sig": 0.05
+ },
+ "pnl": {
+  "moneyline": {
+   "A": {
+    "combined": {
+     "bets": 123,
+     "break_even_pct": 63.680131901098505,
+     "dates": 7,
+     "losses": 56,
+     "positive_days": 0,
+     "pushes": 0,
+     "roi_ci95_pct": [
+      -24.06880241853536,
+      -10.26749382621521
+     ],
+     "roi_pct": -14.941054025409507,
+     "units_net": -18.37749645125369,
+     "win_rate_ci95_pct": [
+      47.61669024045261,
+      58.38970719249272
+     ],
+     "win_rate_pct": 54.47154471544715,
+     "wins": 67,
+     "worst_day_u": -6.119656939365298
+    },
+    "proxy": {
+     "bets": 2,
+     "break_even_pct": 72.04726191755792,
+     "dates": 2,
+     "losses": 1,
+     "positive_days": 1,
+     "pushes": 0,
+     "roi_ci95_pct": [
+      -100.0,
+      58.3345109462585
+     ],
+     "roi_pct": -20.83274452687075,
+     "units_net": -0.416654890537415,
+     "win_rate_ci95_pct": [
+      0.0,
+      100.0
+     ],
+     "win_rate_pct": 50.0,
+     "wins": 1,
+     "worst_day_u": -1.0
+    },
+    "real_ask": {
+     "bets": 121,
+     "break_even_pct": 63.54183223140497,
+     "dates": 7,
+     "losses": 55,
+     "positive_days": 1,
+     "pushes": 0,
+     "roi_ci95_pct": [
+      -24.288064087421393,
+      -9.20893255997776
+     ],
+     "roi_pct": -14.843670711335763,
+     "units_net": -17.960841560716272,
+     "win_rate_ci95_pct": [
+      47.88732394366197,
+      58.42696629213483
+     ],
+     "win_rate_pct": 54.54545454545454,
+     "wins": 66,
+     "worst_day_u": -6.119656939365298
+    }
+   },
+   "B": {
+    "combined": {
+     "bets": 123,
+     "break_even_pct": 63.972609949879,
+     "dates": 7,
+     "losses": 54,
+     "positive_days": 1,
+     "pushes": 0,
+     "roi_ci95_pct": [
+      -15.768060961808578,
+      -8.116529995016373
+     ],
+     "roi_pct": -12.281968276316846,
+     "units_net": -15.10682097986972,
+     "win_rate_ci95_pct": [
+      52.12698909350975,
+      59.756097560975604
+     ],
+     "win_rate_pct": 56.09756097560976,
+     "wins": 69,
+     "worst_day_u": -6.119656939365298
+    },
+    "proxy": {
+     "bets": 2,
+     "break_even_pct": 72.04726191755792,
+     "dates": 2,
+     "losses": 1,
+     "positive_days": 1,
+     "pushes": 0,
+     "roi_ci95_pct": [
+      -100.0,
+      58.3345109462585
+     ],
+     "roi_pct": -20.83274452687075,
+     "units_net": -0.416654890537415,
+     "win_rate_ci95_pct": [
+      0.0,
+      100.0
+     ],
+     "win_rate_pct": 50.0,
+     "wins": 1,
+     "worst_day_u": -1.0
+    },
+    "real_ask": {
+     "bets": 121,
+     "break_even_pct": 63.83914462809918,
+     "dates": 7,
+     "losses": 53,
+     "positive_days": 2,
+     "pushes": 0,
+     "roi_ci95_pct": [
+      -15.914120480839571,
+      -6.383231310024367
+     ],
+     "roi_pct": -12.14063313167959,
+     "units_net": -14.690166089332303,
+     "win_rate_ci95_pct": [
+      52.379839786381844,
+      59.50413223140496
+     ],
+     "win_rate_pct": 56.19834710743802,
+     "wins": 68,
+     "worst_day_u": -6.119656939365298
+    }
+   },
+   "C": {
+    "combined": {
+     "bets": 123,
+     "break_even_pct": 65.87840425882209,
+     "dates": 7,
+     "losses": 52,
+     "positive_days": 2,
+     "pushes": 0,
+     "roi_ci95_pct": [
+      -27.145158401920146,
+      -2.7324183979486305
+     ],
+     "roi_pct": -12.95717287545311,
+     "units_net": -15.937322636807325,
+     "win_rate_ci95_pct": [
+      47.41379310344828,
+      63.63636363636363
+     ],
+     "win_rate_pct": 57.72357723577236,
+     "wins": 71,
+     "worst_day_u": -8.989509815066597
+    },
+    "proxy": {
+     "bets": 2,
+     "break_even_pct": 72.04726191755792,
+     "dates": 2,
+     "losses": 1,
+     "positive_days": 1,
+     "pushes": 0,
+     "roi_ci95_pct": [
+      -100.0,
+      58.3345109462585
+     ],
+     "roi_pct": -20.83274452687075,
+     "units_net": -0.416654890537415,
+     "win_rate_ci95_pct": [
+      0.0,
+      100.0
+     ],
+     "win_rate_pct": 50.0,
+     "wins": 1,
+     "worst_day_u": -1.0
+    },
+    "real_ask": {
+     "bets": 121,
+     "break_even_pct": 65.77643966942148,
+     "dates": 7,
+     "losses": 51,
+     "positive_days": 2,
+     "pushes": 0,
+     "roi_ci95_pct": [
+      -27.6266957122195,
+      -1.0171299065957313
+     ],
+     "roi_pct": -12.82699813741315,
+     "units_net": -15.520667746269913,
+     "win_rate_ci95_pct": [
+      47.25274725274725,
+      64.23357664233576
+     ],
+     "win_rate_pct": 57.85123966942148,
+     "wins": 70,
+     "worst_day_u": -8.989509815066597
+    }
+   },
+   "D": {
+    "combined": {
+     "bets": 123,
+     "break_even_pct": 63.9615831206107,
+     "dates": 7,
+     "losses": 59,
+     "positive_days": 0,
+     "pushes": 0,
+     "roi_ci95_pct": [
+      -29.633527334328747,
+      -13.33736193003728
+     ],
+     "roi_pct": -20.46735575819813,
+     "units_net": -25.174847582583702,
+     "win_rate_ci95_pct": [
+      44.230769230769226,
+      57.252234618646824
+     ],
+     "win_rate_pct": 52.03252032520326,
+     "wins": 64,
+     "worst_day_u": -6.6026952436441615
+    },
+    "proxy": {
+     "bets": 2,
+     "break_even_pct": 72.04726191755792,
+     "dates": 2,
+     "losses": 1,
+     "positive_days": 1,
+     "pushes": 0,
+     "roi_ci95_pct": [
+      -100.0,
+      58.3345109462585
+     ],
+     "roi_pct": -20.83274452687075,
+     "units_net": -0.416654890537415,
+     "win_rate_ci95_pct": [
+      0.0,
+      100.0
+     ],
+     "win_rate_pct": 50.0,
+     "wins": 1,
+     "worst_day_u": -1.0
+    },
+    "real_ask": {
+     "bets": 121,
+     "break_even_pct": 63.827935537190086,
+     "dates": 7,
+     "losses": 58,
+     "positive_days": 0,
+     "pushes": 0,
+     "roi_ci95_pct": [
+      -30.417870443863777,
+      -12.26472515502085
+     ],
+     "roi_pct": -20.46131627441842,
+     "units_net": -24.758192692046286,
+     "win_rate_ci95_pct": [
+      44.20886676149834,
+      57.668711656441715
+     ],
+     "win_rate_pct": 52.066115702479344,
+     "wins": 63,
+     "worst_day_u": -6.859189297428837
+    }
+   },
+   "D2": {
+    "combined": {
+     "bets": 123,
+     "break_even_pct": 65.0340481612611,
+     "dates": 7,
+     "losses": 49,
+     "positive_days": 2,
+     "pushes": 0,
+     "roi_ci95_pct": [
+      -29.386494235045724,
+      11.94799422893029
+     ],
+     "roi_pct": -6.820821282903237,
+     "units_net": -8.389610177970981,
+     "win_rate_ci95_pct": [
+      45.16073028673835,
+      71.33333333333334
+     ],
+     "win_rate_pct": 60.16260162601627,
+     "wins": 74,
+     "worst_day_u": -8.693935275368144
+    },
+    "proxy": {
+     "bets": 2,
+     "break_even_pct": 72.04726191755792,
+     "dates": 2,
+     "losses": 1,
+     "positive_days": 1,
+     "pushes": 0,
+     "roi_ci95_pct": [
+      -100.0,
+      58.3345109462585
+     ],
+     "roi_pct": -20.83274452687075,
+     "units_net": -0.416654890537415,
+     "win_rate_ci95_pct": [
+      0.0,
+      100.0
+     ],
+     "win_rate_pct": 50.0,
+     "wins": 1,
+     "worst_day_u": -1.0
+    },
+    "real_ask": {
+     "bets": 121,
+     "break_even_pct": 64.91812727272726,
+     "dates": 7,
+     "losses": 48,
+     "positive_days": 2,
+     "pushes": 0,
+     "roi_ci95_pct": [
+      -28.867603562938154,
+      12.41357073518854
+     ],
+     "roi_pct": -6.589219245812865,
+     "units_net": -7.972955287433566,
+     "win_rate_ci95_pct": [
+      45.451515151515146,
+      71.58469945355192
+     ],
+     "win_rate_pct": 60.33057851239669,
+     "wins": 73,
+     "worst_day_u": -8.693935275368144
+    }
+   }
+  },
+  "spread": {
+   "A": {
+    "combined": {
+     "bets": 301,
+     "break_even_pct": 53.787829104539384,
+     "dates": 7,
+     "losses": 151,
+     "positive_days": 2,
+     "pushes": 0,
+     "roi_ci95_pct": [
+      -18.154435485708326,
+      3.260222863705673
+     ],
+     "roi_pct": -7.164273253620842,
+     "units_net": -21.564462493398736,
+     "win_rate_ci95_pct": [
+      43.84858044164038,
+      55.33072655291623
+     ],
+     "win_rate_pct": 49.83388704318937,
+     "wins": 150,
+     "worst_day_u": -15.277533406028287
+    },
+    "proxy": {
+     "bets": 15,
+     "break_even_pct": 52.55637069775686,
+     "dates": 4,
+     "losses": 7,
+     "positive_days": 2,
+     "pushes": 0,
+     "roi_ci95_pct": [
+      -36.318451600468045,
+      17.449520782751943
+     ],
+     "roi_pct": 1.5877991566527663,
+     "units_net": 0.23816987349791496,
+     "win_rate_ci95_pct": [
+      33.33333333333333,
+      61.53846153846154
+     ],
+     "win_rate_pct": 53.333333333333336,
+     "wins": 8,
+     "worst_day_u": -1.0
+    },
+    "real_ask": {
+     "bets": 286,
+     "break_even_pct": 53.8524160839161,
+     "dates": 7,
+     "losses": 144,
+     "positive_days": 2,
+     "pushes": 0,
+     "roi_ci95_pct": [
+      -20.606743797044356,
+      3.713380373277232
+     ],
+     "roi_pct": -7.623298030383445,
+     "units_net": -21.802632366896653,
+     "win_rate_ci95_pct": [
+      42.7149385618932,
+      55.556351480420254
+     ],
+     "win_rate_pct": 49.65034965034965,
+     "wins": 142,
+     "worst_day_u": -16.098426310000203
+    }
+   },
+   "B": {
+    "combined": {
+     "bets": 301,
+     "break_even_pct": 53.79044139428224,
+     "dates": 7,
+     "losses": 151,
+     "positive_days": 2,
+     "pushes": 0,
+     "roi_ci95_pct": [
+      -17.804085222611103,
+      3.297729168873119
+     ],
+     "roi_pct": -7.169003978380392,
+     "units_net": -21.578701974924982,
+     "win_rate_ci95_pct": [
+      44.09221902017291,
+      55.385869565217384
+     ],
+     "win_rate_pct": 49.83388704318937,
+     "wins": 150,
+     "worst_day_u": -15.277533406028287
+    },
+    "proxy": {
+     "bets": 15,
+     "break_even_pct": 52.608790645263426,
+     "dates": 4,
+     "losses": 7,
+     "positive_days": 2,
+     "pushes": 0,
+     "roi_ci95_pct": [
+      -62.08480491684251,
+      33.28170637813791
+     ],
+     "roi_pct": 1.4928692798111078,
+     "units_net": 0.2239303919716662,
+     "win_rate_ci95_pct": [
+      20.0,
+      70.0
+     ],
+     "win_rate_pct": 53.333333333333336,
+     "wins": 8,
+     "worst_day_u": -2.104240245842125
+    },
+    "real_ask": {
+     "bets": 286,
+     "break_even_pct": 53.8524160839161,
+     "dates": 7,
+     "losses": 144,
+     "positive_days": 2,
+     "pushes": 0,
+     "roi_ci95_pct": [
+      -20.606743797044356,
+      3.713380373277232
+     ],
+     "roi_pct": -7.623298030383445,
+     "units_net": -21.802632366896653,
+     "win_rate_ci95_pct": [
+      42.7149385618932,
+      55.556351480420254
+     ],
+     "win_rate_pct": 49.65034965034965,
+     "wins": 142,
+     "worst_day_u": -16.098426310000203
+    }
+   },
+   "C": {
+    "combined": {
+     "bets": 0
+    },
+    "proxy": {
+     "bets": 0
+    },
+    "real_ask": {
+     "bets": 0
+    }
+   },
+   "D": {
+    "combined": {
+     "bets": 301,
+     "break_even_pct": 53.92610384229018,
+     "dates": 7,
+     "losses": 138,
+     "positive_days": 2,
+     "pushes": 0,
+     "roi_ci95_pct": [
+      -7.489335759794375,
+      9.16450281530621
+     ],
+     "roi_pct": 0.3645300890353658,
+     "units_net": 1.0972355679964512,
+     "win_rate_ci95_pct": [
+      49.816487859966124,
+      58.867924528301884
+     ],
+     "win_rate_pct": 54.15282392026578,
+     "wins": 163,
+     "worst_day_u": -5.826429146453737
+    },
+    "proxy": {
+     "bets": 15,
+     "break_even_pct": 52.81847043528967,
+     "dates": 4,
+     "losses": 7,
+     "positive_days": 2,
+     "pushes": 0,
+     "roi_ci95_pct": [
+      -62.08480491684251,
+      32.72503515317643
+     ],
+     "roi_pct": 1.1217551298367894,
+     "units_net": 0.1682632694755184,
+     "win_rate_ci95_pct": [
+      20.0,
+      70.0
+     ],
+     "win_rate_pct": 53.333333333333336,
+     "wins": 8,
+     "worst_day_u": -2.104240245842125
+    },
+    "real_ask": {
+     "bets": 286,
+     "break_even_pct": 53.98419650349652,
+     "dates": 7,
+     "losses": 131,
+     "positive_days": 3,
+     "pushes": 0,
+     "roi_ci95_pct": [
+      -6.404243050160524,
+      7.7465151475546055
+     ],
+     "roi_pct": 0.3248154889933333,
+     "units_net": 0.9289722985209332,
+     "win_rate_ci95_pct": [
+      50.48535884868729,
+      58.333333333333336
+     ],
+     "win_rate_pct": 54.1958041958042,
+     "wins": 155,
+     "worst_day_u": -3.722188900611613
+    }
+   },
+   "D2": {
+    "combined": {
+     "bets": 301,
+     "break_even_pct": 53.75761912206627,
+     "dates": 7,
+     "losses": 149,
+     "positive_days": 1,
+     "pushes": 0,
+     "roi_ci95_pct": [
+      -10.096483700986406,
+      -0.8369217994264593
+     ],
+     "roi_pct": -6.012540457920826,
+     "units_net": -18.097746778341687,
+     "win_rate_ci95_pct": [
+      48.267140084078015,
+      53.2319391634981
+     ],
+     "win_rate_pct": 50.498338870431894,
+     "wins": 152,
+     "worst_day_u": -8.317379738533875
+    },
+    "proxy": {
+     "bets": 15,
+     "break_even_pct": 52.87089038279623,
+     "dates": 4,
+     "losses": 9,
+     "positive_days": 1,
+     "pushes": 0,
+     "roi_ci95_pct": [
+      -67.68076330855939,
+      2.34995136863017
+     ],
+     "roi_pct": -24.24997146910987,
+     "units_net": -3.6374957203664806,
+     "win_rate_ci95_pct": [
+      16.666666666666664,
+      54.166666666666664
+     ],
+     "win_rate_pct": 40.0,
+     "wins": 6,
+     "worst_day_u": -2.1182612975145187
+    },
+    "real_ask": {
+     "bets": 286,
+     "break_even_pct": 53.80412587412589,
+     "dates": 7,
+     "losses": 140,
+     "positive_days": 2,
+     "pushes": 0,
+     "roi_ci95_pct": [
+      -10.087974909219035,
+      1.2552973424272629
+     ],
+     "roi_pct": -5.056031838452866,
+     "units_net": -14.4602510579752,
+     "win_rate_ci95_pct": [
+      48.405785562632694,
+      54.356846473029044
+     ],
+     "win_rate_pct": 51.048951048951054,
+     "wins": 146,
+     "worst_day_u": -7.317379738533875
+    }
+   }
+  },
+  "total": {
+   "A": {
+    "combined": {
+     "bets": 609,
+     "break_even_pct": 53.19072389562526,
+     "dates": 20,
+     "losses": 288,
+     "positive_days": 10,
+     "pushes": 0,
+     "roi_ci95_pct": [
+      -8.878064394931446,
+      8.582468446606404
+     ],
+     "roi_pct": -0.9172919012170723,
+     "units_net": -5.58630767841197,
+     "win_rate_ci95_pct": [
+      48.43400212806743,
+      57.88607700145605
+     ],
+     "win_rate_pct": 52.70935960591133,
+     "wins": 321,
+     "worst_day_u": -9.859560404015413
+    },
+    "proxy": {
+     "bets": 242,
+     "break_even_pct": 52.73099897700734,
+     "dates": 9,
+     "losses": 118,
+     "positive_days": 4,
+     "pushes": 0,
+     "roi_ci95_pct": [
+      -16.51308609768937,
+      11.470157119214242
+     ],
+     "roi_pct": -2.8103585409732497,
+     "units_net": -6.801067669155264,
+     "win_rate_ci95_pct": [
+      44.03632329477463,
+      58.85190176246139
+     ],
+     "win_rate_pct": 51.2396694214876,
+     "wins": 124,
+     "worst_day_u": -9.859560404015413
+    },
+    "real_ask": {
+     "bets": 367,
+     "break_even_pct": 53.493866757493194,
+     "dates": 14,
+     "losses": 170,
+     "positive_days": 7,
+     "pushes": 0,
+     "roi_ci95_pct": [
+      -11.174002082619115,
+      13.0855165929704
+     ],
+     "roi_pct": 0.33099727268209367,
+     "units_net": 1.2147599907432838,
+     "win_rate_ci95_pct": [
+      47.398083358685724,
+      60.70699186991868
+     ],
+     "win_rate_pct": 53.67847411444142,
+     "wins": 197,
+     "worst_day_u": -9.174808516937736
+    }
+   },
+   "B": {
+    "combined": {
+     "bets": 609,
+     "break_even_pct": 53.198470685897156,
+     "dates": 20,
+     "losses": 287,
+     "positive_days": 10,
+     "pushes": 0,
+     "roi_ci95_pct": [
+      -8.765845508321963,
+      8.092125859624904
+     ],
+     "roi_pct": -0.6197825254431659,
+     "units_net": -3.7744755799488807,
+     "win_rate_ci95_pct": [
+      48.450117876986084,
+      57.64185940369163
+     ],
+     "win_rate_pct": 52.87356321839081,
+     "wins": 322,
+     "worst_day_u": -9.859560404015413
+    },
+    "proxy": {
+     "bets": 242,
+     "break_even_pct": 52.7504939988073,
+     "dates": 9,
+     "losses": 117,
+     "positive_days": 3,
+     "pushes": 0,
+     "roi_ci95_pct": [
+      -16.905302564286895,
+      9.223951468454365
+     ],
+     "roi_pct": -2.0616675911951163,
+     "units_net": -4.989235570692182,
+     "win_rate_ci95_pct": [
+      43.84860528978176,
+      57.557580735355785
+     ],
+     "win_rate_pct": 51.652892561983464,
+     "wins": 125,
+     "worst_day_u": -9.859560404015413
+    },
+    "real_ask": {
+     "bets": 367,
+     "break_even_pct": 53.493866757493194,
+     "dates": 14,
+     "losses": 170,
+     "positive_days": 7,
+     "pushes": 0,
+     "roi_ci95_pct": [
+      -11.174002082619115,
+      13.0855165929704
+     ],
+     "roi_pct": 0.33099727268209367,
+     "units_net": 1.2147599907432838,
+     "win_rate_ci95_pct": [
+      47.398083358685724,
+      60.70699186991868
+     ],
+     "win_rate_pct": 53.67847411444142,
+     "wins": 197,
+     "worst_day_u": -9.174808516937736
+    }
+   },
+   "C": {
+    "combined": {
+     "bets": 0
+    },
+    "proxy": {
+     "bets": 0
+    },
+    "real_ask": {
+     "bets": 0
+    }
+   },
+   "D": {
+    "combined": {
+     "bets": 609,
+     "break_even_pct": 53.21855283731174,
+     "dates": 20,
+     "losses": 295,
+     "positive_days": 11,
+     "pushes": 0,
+     "roi_ci95_pct": [
+      -9.624954523654539,
+      3.0057118745838456
+     ],
+     "roi_pct": -3.239399027881942,
+     "units_net": -19.727940079801026,
+     "win_rate_ci95_pct": [
+      48.10996245673274,
+      55.01696572348745
+     ],
+     "win_rate_pct": 51.55993431855501,
+     "wins": 314,
+     "worst_day_u": -12.79079828119578
+    },
+    "proxy": {
+     "bets": 242,
+     "break_even_pct": 52.728820569929134,
+     "dates": 9,
+     "losses": 116,
+     "positive_days": 5,
+     "pushes": 0,
+     "roi_ci95_pct": [
+      -6.415467236025374,
+      4.254329476958349
+     ],
+     "roi_pct": -1.2395884020909165,
+     "units_net": -2.9998039330600177,
+     "win_rate_ci95_pct": [
+      49.35459219608395,
+      55.000598086124405
+     ],
+     "win_rate_pct": 52.066115702479344,
+     "wins": 126,
+     "worst_day_u": -3.959551050982715
+    },
+    "real_ask": {
+     "bets": 367,
+     "break_even_pct": 53.54148256130791,
+     "dates": 14,
+     "losses": 179,
+     "positive_days": 8,
+     "pushes": 0,
+     "roi_ci95_pct": [
+      -14.659713183885811,
+      5.300106451593525
+     ],
+     "roi_pct": -4.558075244343599,
+     "units_net": -16.728136146741008,
+     "win_rate_ci95_pct": [
+      45.71163127413127,
+      56.68627426621613
+     ],
+     "win_rate_pct": 51.22615803814714,
+     "wins": 188,
+     "worst_day_u": -12.79079828119578
+    }
+   },
+   "D2": {
+    "combined": {
+     "bets": 609,
+     "break_even_pct": 53.403742798951995,
+     "dates": 20,
+     "losses": 286,
+     "positive_days": 10,
+     "pushes": 0,
+     "roi_ci95_pct": [
+      -6.583825778647253,
+      5.655016914224058
+     ],
+     "roi_pct": -0.8158749858711666,
+     "units_net": -4.968678663955405,
+     "win_rate_ci95_pct": [
+      49.84019075971951,
+      56.729215283873515
+     ],
+     "win_rate_pct": 53.03776683087028,
+     "wins": 323,
+     "worst_day_u": -8.060895413323586
+    },
+    "proxy": {
+     "bets": 242,
+     "break_even_pct": 52.76018952298248,
+     "dates": 9,
+     "losses": 123,
+     "positive_days": 3,
+     "pushes": 0,
+     "roi_ci95_pct": [
+      -15.012957113220459,
+      2.5056398989037354
+     ],
+     "roi_pct": -6.780657718611667,
+     "units_net": -16.409191679040234,
+     "win_rate_ci95_pct": [
+      44.927102317104925,
+      53.96825396825397
+     ],
+     "win_rate_pct": 49.17355371900827,
+     "wins": 119,
+     "worst_day_u": -8.060895413323586
+    },
+    "real_ask": {
+     "bets": 367,
+     "break_even_pct": 53.82810217983651,
+     "dates": 14,
+     "losses": 163,
+     "positive_days": 8,
+     "pushes": 0,
+     "roi_ci95_pct": [
+      -5.410852746306991,
+      11.364181304389403
+     ],
+     "roi_pct": 3.117305998660715,
+     "units_net": 11.440513015084823,
+     "win_rate_ci95_pct": [
+      50.76429501926329,
+      60.21512701063549
+     ],
+     "win_rate_pct": 55.5858310626703,
+     "wins": 204,
+     "worst_day_u": -7.412150428540433
+    }
+   }
+  }
+ }
+}

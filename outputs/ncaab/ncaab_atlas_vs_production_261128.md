@@ -1,5 +1,7 @@
 # ncaab-atlas vs the production NCAAB models: accuracy on the same games, 2026-11-28
 
+> **Correction (2026-11-28, later):** three 11-27 rows (Northeastern @ Northwestern spread and total, Penn State @ Mississippi State spread) were scored here against 0-0 player-box "finals" with empty points. Win/loss and PnL are unaffected (0-0 gives the same result as the real 65-61 / 63-68 scores on those bets), but the Northwestern total inflated every model's total MAE by about 0.2. The corrected numbers are in `ncaab_atlas_fixed_261128.md`.
+
 Written for Vincent. This compares accuracy only: how close each model's prediction came to the actual result. There
 is no profit, no bet record and no market framing in it. Nothing served was changed.
 

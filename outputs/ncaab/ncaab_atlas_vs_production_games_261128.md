@@ -1,5 +1,7 @@
 # ncaab-atlas vs production: every game, side by side, 2026-11-28
 
+> **Correction (2026-11-28, later):** three 11-27 rows (Northeastern @ Northwestern spread and total, Penn State @ Mississippi State spread) were scored here against 0-0 player-box "finals" with empty points. Win/loss and PnL are unaffected (0-0 gives the same result as the real 65-61 / 63-68 scores on those bets), but the Northwestern total inflated every model's total MAE by about 0.2. The corrected numbers are in `ncaab_atlas_fixed_261128.md`.
+
 Written for Vincent. DESCRIPTIVE: these are the games behind the PnL read already logged under addendum `d1c62d41f4c1` (`ncaab_atlas_vs_production_pnl_261128.md`). Nothing new was inferred.
 
 - **How the rows were rebuilt.** The read kept only totals, so `fm_pnl_export.py` re-ran the identical pinned join and grading on the same local finals. It checked that every arm's bets, W-L-P and net units equal the logged read exactly (they do), and it refuses otherwise. The one-read guard was not touched.

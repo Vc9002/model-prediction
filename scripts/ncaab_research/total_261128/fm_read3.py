@@ -5,6 +5,8 @@ D (as before) plus D2 = the improved atlas engine-only. Research only: no ledger
     python fm_read3.py build --allow-2027-history   # outcome-free: D2 predictions, sides, prices, coverage
     python fm_read3.py pin                          # addendum + LF content sha (commit before the read)
     python fm_read3.py read --allow-2027-outcomes   # the ONE logged read (own log); writes the per-game export
+    python fm_read3.py recheck                      # DESCRIPTIVE: plumbing comparison at the CSVs' 4-dp precision
+    python fm_read3.py render                       # DESCRIPTIVE: per-game doc from read3_per_game.csv (no re-join)
 
 Final scores (fix for the 0-0 player-box "finals" the missing-factors study found): a game's result is the ledger's
 own settled score (read-only) and / or the ESPN box final; a source counts only if BOTH teams' points are > 0; two
@@ -449,14 +451,124 @@ def cmd_read(a: argparse.Namespace) -> int:
     return 0
 
 
+RECHECK = c.OUT / "read3_plumbing_recheck.json"
+GAMES_DOC = c.REPO / "outputs" / "ncaab" / "ncaab_atlas_fixed_games_261128.md"
+ARM_NAME = {
+    "A": "A served",
+    "B": "B prod every game",
+    "C": "C atlas pinned",
+    "D": "D old engine",
+    "D2": "D2 fixed engine",
+}
+
+
+def cmd_recheck(_a: argparse.Namespace) -> int:
+    """The in-read plumbing check compared full-precision net U with the logged CSV's 4-decimal values, so every
+    non-round PnL counted as a mismatch and the null check flagged STOP. Recompute it from the two saved per-game CSVs
+    at their common precision (no outcome is re-joined)."""
+    new, old = pd.read_csv(PER_GAME), pd.read_csv(LOGGED_PER_GAME)
+    m = new.merge(old, on=["market", "date", "game"], suffixes=("", "_old"))
+    same = m["final"].astype(str) == m["final_old"].astype(str)
+    out: dict[str, Any] = {
+        "rows_compared": int(same.sum()),
+        "rows_final_changed": int((~same).sum()),
+        "arms": {},
+    }
+    for arm in ("A", "B", "C", "D"):
+        r1 = m.loc[same, f"{arm}_result"].astype(str).replace({"ungraded": "excluded"})
+        r2 = m.loc[same, f"{arm}_result_old"].astype(str).replace({"ungraded": "excluded"})
+        du = (m.loc[same, f"{arm}_net_u"].fillna(0) - m.loc[same, f"{arm}_net_u_old"].fillna(0)).abs()
+        out["arms"][arm] = {
+            "result_mismatches": int((r1 != r2).sum()),
+            "net_u_mismatches_gt_1e-4": int((du > 1e-4).sum()),
+        }
+    out["clean"] = all(
+        v["result_mismatches"] == 0 and v["net_u_mismatches_gt_1e-4"] == 0 for v in out["arms"].values()
+    )
+    c.write_json(RECHECK, out)
+    print(out)
+    return 0
+
+
+def _u(x: Any) -> str:
+    return "" if x is None or (isinstance(x, float) and not np.isfinite(x)) else f"{x:+.2f}"
+
+
+def _f(x: Any, nd: int = 1) -> str:
+    return "" if x is None or (isinstance(x, float) and not np.isfinite(x)) else f"{x:.{nd}f}"
+
+
+def _cell(r: pd.Series, arm: str) -> str:
+    if r[f"{arm}_side"] == "-":
+        return "no bet"
+    return (f"{r[f'{arm}_side']} {_f(r[f'{arm}_p_side_pct'], 0)}% @{_f(r[f'{arm}_price_pct'], 0)}c "
+            f"{r[f'{arm}_result']} {_u(r[f'{arm}_net_u'])}")  # fmt: skip
+
+
+def cmd_render(_a: argparse.Namespace) -> int:
+    pg = pd.read_csv(PER_GAME)
+    arms = ARMS
+    L = ["# ncaab-atlas (fixed engine) vs production: every game, side by side, 2026-11-28", "",
+         ("Written for Vincent. DESCRIPTIVE: the games behind the one logged read under addendum `54da960d140e` "
+         "(`ncaab_atlas_fixed_261128.md`), from `outputs/ncaab/total_261128/read3_per_game.csv`. Arm cells: side, the "
+         "model's probability for that side, price paid in cents, W/L/P, net U (flat 1U of cost at ask + fee). "
+         "Spread line = home margin to beat; final = away-home. Finals: ledger settled score and / or ESPN box, both "
+         "teams > 0 (three 0-0 player-box 'finals' replaced by the ledger score). Every day PROVISIONAL."), ""]  # fmt: skip
+    for m in MARKETS:
+        x = pg[pg["market"] == m]
+        L += [f"## {m.capitalize()}", ""]
+        opp = x[(x["B_side"] != "-") & (x["D2_side"] != "-") & (x["B_side"] != x["D2_side"])]
+        g = opp[opp["B_result"].isin(["W", "L", "P"])]
+        L += [f"### Fixed atlas engine (D2) and production (B) on opposite sides: {len(opp)} games", "",
+              (f"Production right on **{int((g['B_result'] == 'W').sum())}**, fixed atlas on "
+              f"**{int((g['D2_result'] == 'W').sum())}**, pushes {int((g['B_result'] == 'P').sum())}. Net U here: production "
+              f"{_u(g['B_net_u'].sum())}, fixed atlas {_u(g['D2_net_u'].sum())}."), "",
+              "| Date | Game | Line | Price | Final | Actual | Production mean | Atlas D2 mean | Production (B) | Atlas D2 | Right |",
+              "|---|---|---|---|---|---|---|---|---|---|---|"]  # fmt: skip
+        for _i, r in opp.iterrows():
+            right = {"W": "production", "L": "atlas", "P": "push"}.get(r["B_result"], "excluded")
+            L.append(f"| {r['date'][5:]} | {r['game']} | {_f(r['line'])} | {r['price_basis']} | {r['final'] if isinstance(r['final'], str) else ''} | "
+                     f"{_f(r['actual'], 0)} | {_f(r['served_mean'])} | {_f(r['D2_mean'])} | {_cell(r, 'B')} | {_cell(r, 'D2')} | {right} |")  # fmt: skip
+        L += ["", "### Cumulative net U by date (flat 1U)", "", "| Date | Games | " + " | ".join(ARM_NAME[a] for a in arms) + " |",
+              "|---|---|" + "---|" * len(arms)]  # fmt: skip
+        cum = dict.fromkeys(arms, 0.0)
+        for d, gg in x.groupby("date"):
+            for a in arms:
+                cum[a] += float(gg[f"{a}_net_u"].fillna(0).sum())
+            L.append(
+                f"| {d[5:]} | {len(gg)} | "
+                + " | ".join("no bets" if (x[f"{a}_side"] == "-").all() else _u(cum[a]) for a in arms)
+                + " |"
+            )
+        L += ["", f"### Every game ({len(x)})", "",
+              "| Date | Game | Line | Price | Final | Actual | " + " | ".join(ARM_NAME[a] for a in arms) + " |",
+              "|---|---|---|---|---|---|" + "---|" * len(arms)]  # fmt: skip
+        for _i, r in x.iterrows():
+            L.append(f"| {r['date'][5:]} | {r['game']} | {_f(r['line'])} | {r['price_basis']} | "
+                     f"{r['final'] if isinstance(r['final'], str) else 'no final'} | {_f(r['actual'], 0)} | "
+                     + " | ".join(_cell(r, a) for a in arms) + " |")  # fmt: skip
+        L.append("")
+    GAMES_DOC.write_text("\n".join(L), encoding="utf-8", newline="\n")
+    print(GAMES_DOC, len(pg))
+    return 0
+
+
 def main(argv: list[str] | None = None) -> int:
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     sub = p.add_subparsers(dest="cmd", required=True)
     sub.add_parser("build").add_argument("--allow-2027-history", action="store_true")
     sub.add_parser("pin")
     sub.add_parser("read").add_argument("--allow-2027-outcomes", action="store_true")
+    sub.add_parser("recheck")
+    sub.add_parser("render")
     a = p.parse_args(argv)
-    return {"build": cmd_build, "pin": cmd_pin, "read": cmd_read}[a.cmd](a)
+    return {
+        "build": cmd_build,
+        "pin": cmd_pin,
+        "read": cmd_read,
+        "recheck": cmd_recheck,
+        "render": cmd_render,
+    }[a.cmd](a)
 
 
 if __name__ == "__main__":

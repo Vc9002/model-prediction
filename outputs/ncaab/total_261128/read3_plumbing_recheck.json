@@ -1,0 +1,23 @@
+{
+ "arms": {
+  "A": {
+   "net_u_mismatches_gt_1e-4": 0,
+   "result_mismatches": 0
+  },
+  "B": {
+   "net_u_mismatches_gt_1e-4": 0,
+   "result_mismatches": 0
+  },
+  "C": {
+   "net_u_mismatches_gt_1e-4": 0,
+   "result_mismatches": 0
+  },
+  "D": {
+   "net_u_mismatches_gt_1e-4": 0,
+   "result_mismatches": 0
+  }
+ },
+ "clean": true,
+ "rows_compared": 1028,
+ "rows_final_changed": 5
+}
