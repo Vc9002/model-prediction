@@ -45,6 +45,7 @@ from nf_common import (
     read_json,
     write_json,
 )
+from nf_lines import ESPN_LINES
 
 SPEC_ID = "ncaaf-research-model-261128"
 ENTRY_MODULES = ("nf_predict", "nf_spec", "nf_fit")  # the pinned code is the import closure of these
@@ -64,6 +65,7 @@ class Layout:
     entries: tuple[str, ...] = ENTRY_MODULES
     snapshot: Path | None = None  # on-disk write-once snapshot (checked against the spec, never committed)
     check_fit: bool = True  # tests over toy specs switch the fit-block check off
+    espn_lines: Path | None = None  # the (untracked) ESPN lines file whose sha the spec records
 
 
 DEFAULT_LAYOUT = Layout(
@@ -78,6 +80,7 @@ DEFAULT_LAYOUT = Layout(
         "sensitivity_pbp_lag": OUT / "sensitivity_pbp_lag.json",
     },
     snapshot=SNAPSHOT,
+    espn_lines=ESPN_LINES,
 )
 
 
@@ -159,6 +162,18 @@ def git_state(layout: Layout, files: list[Path]) -> dict[str, Any]:
     return out
 
 
+def historical_code_sha(layout: Layout, commit: str, modules: list[str]) -> str:
+    """``nf_fit.code_sha`` of the given modules as committed at ``commit`` (the sha recorded in ablations.json)."""
+    h = hashlib.sha256()
+    for name in modules:
+        got = _git(layout, "show", f"{commit}:{_rel(layout, layout.code_dir / f'{name}.py')}")
+        if got.returncode != 0:
+            raise FileNotFoundError(f"{name} is not at {commit[:10]}")
+        h.update(name.encode())
+        h.update(got.stdout.decode("utf-8").replace("\r\n", "\n").encode())
+    return h.hexdigest()
+
+
 def head_json(layout: Layout, path: Path) -> Any:
     got = _git(layout, "show", f"HEAD:{_rel(layout, path)}")
     if got.returncode != 0:
@@ -225,6 +240,26 @@ def verify_spec(layout: Layout = DEFAULT_LAYOUT, *, deep: bool = False) -> dict[
         want_snap = spec.get("inputs", {}).get("snapshot_sha256")
         if not layout.snapshot.exists() or file_sha256(layout.snapshot) != want_snap:
             fail("inputs snapshot differs from the spec or is missing")
+
+    if layout.espn_lines is not None:
+        want_lines = spec.get("inputs", {}).get("espn_lines_sha256")
+        if not layout.espn_lines.exists() or file_sha256(layout.espn_lines) != want_lines:
+            fail("ESPN lines file differs from the spec or is missing")
+
+    run_commit = spec.get("inputs", {}).get("ablation_run_commit")
+    if run_commit is not None:
+        mods_run = spec["inputs"].get("ablation_run_code_sha_modules", [])
+        try:
+            if historical_code_sha(layout, run_commit, mods_run) != spec["inputs"].get(
+                "ablation_run_code_sha"
+            ):
+                fail(
+                    "the modules at the ablation-run commit do not hash to the recorded ablation-run code sha"
+                )
+            if _git(layout, "merge-base", "--is-ancestor", run_commit, "HEAD").returncode != 0:
+                fail("the ablation-run commit is not an ancestor of HEAD")
+        except FileNotFoundError as exc:
+            fail(f"ablation-run commit check failed: {exc}")
 
     try:
         if not layout.check_fit:
@@ -563,6 +598,11 @@ def build_spec(layout: Layout = DEFAULT_LAYOUT, *, refit: dict[str, Any] | None 
             "frame_manifest_canonical_sha256": canonical_sha256(manifest),
             "espn_lines_sha256": abl["inputs"]["espn_lines_sha256"],
             "data_files": {n: canonical_sha256(read_json(p)) for n, p in sorted(layout.data_files.items())},
+            "ablation_run_commit": _git(
+                layout, "log", "-1", "--format=%H", "--", _rel(layout, layout.data_files["ablations"])
+            )
+            .stdout.decode()
+            .strip(),
             "ablation_run_code_sha": abl["inputs"]["code_sha"],
             "ablation_run_code_sha_modules": abl["inputs"]["code_sha_modules"],
         },

@@ -712,3 +712,111 @@ def test_games_table_neutral_flags_agree_with_the_frame_where_present(full: Pred
     req = _req(unknown, "moneyline", decision_time(unknown.et))
     req["neutral_site"] = flags.get(unknown.event_id)
     assert predict_pick(full, req)["no_call"] == "NO_CALL_NEUTRAL_UNKNOWN"
+
+
+# ================================================================================================ ledger-shaped input
+def test_pick_form_takes_the_ledgers_timestamp_shapes_and_never_raises_on_garbage(
+    full: Predictor, samples: list[tuple[str, Game]]
+) -> None:
+    """The ledger stores created_at_utc as ...T15:00:00.123456Z and event_start_utc as ...T15:00Z (checked read-only on
+    the real ledger's timestamp columns only)."""
+    _, g = next(s for s in samples if s[0] == "2026:late:fbs_fbs")
+    t = decision_time(g.et) - timedelta(days=1)
+    ref = predict_pick(full, _req(g, "spread", t))
+    assert ref["no_call"] is None
+    ledger_like = {
+        **_req(g, "spread", t),
+        "created_at_utc": iso_utc(t)[:-1] + ".123456Z",
+        "event_start_utc": iso_utc(g.kickoff)[:16] + "Z",
+    }
+    got = predict_pick(full, ledger_like)
+    assert (
+        got["no_call"] is None
+        and got["p_nopush"] == ref["p_nopush"]
+        and got["kickoff_utc"] == ref["kickoff_utc"]
+    )
+    base = _req(g, "spread", t)
+    for key, bad, reason in (
+        ("created_at_utc", "2026-11-20T15:00:00", "NO_CALL_NO_CREATED_AT"),  # naive: refused, not assumed UTC
+        ("created_at_utc", "2026-11-20 15:00:00", "NO_CALL_NO_CREATED_AT"),
+        ("event_start_utc", "2026-11-28T00:30", "NO_CALL_NO_KICKOFF"),
+        ("event_id", None, "NO_CALL_NO_EVENT_ID"),
+        ("event_id", "  ", "NO_CALL_NO_EVENT_ID"),
+        ("line", "-3.5", "NO_CALL_BAD_LINE"),
+        ("neutral_site", 0, "NO_CALL_NEUTRAL_UNKNOWN"),
+    ):
+        assert predict_pick(full, {**base, key: bad})["no_call"] == reason, (key, bad)
+    missing = dict(base)
+    del missing["event_id"]
+    assert predict_pick(full, missing)["no_call"] == "NO_CALL_NO_EVENT_ID"
+    as_ints = {**base, "event_id": int(g.event_id), "home_id": int(g.home_id), "away_id": int(g.away_id)}
+    assert predict_pick(full, as_ints)["p_nopush"] == ref["p_nopush"]
+    garbage = (None, "", " ", 0, -1, 1.5, float("nan"), True, [], {}, "x", "2026")
+    for key in (
+        "event_id",
+        "event_start_utc",
+        "home_id",
+        "away_id",
+        "neutral_site",
+        "created_at_utc",
+        "market",
+        "selection",
+        "line",
+        "season",
+        "week",
+        "postseason",
+    ):
+        for bad in garbage:
+            out = predict_pick(full, {**base, key: bad})  # never an exception, always a dict
+            assert isinstance(out, dict) and ("no_call" in out)
+
+
+# ================================================================================================ gate: recorded-only inputs
+def _repin(layout: Layout, **inputs: Any) -> None:
+    spec = read_json(layout.spec)
+    spec["inputs"].update(inputs)
+    layout.spec.write_text(json.dumps(spec, sort_keys=True, indent=1) + "\n", encoding="utf-8", newline="\n")
+    layout.stamp.write_text(f"{canonical_sha256(spec)}  spec.json\n", encoding="utf-8", newline="\n")
+    _commit_all(layout.repo, "repin")
+
+
+def test_gate_rechecks_the_espn_lines_file(tmp_path: Path) -> None:
+    import dataclasses
+
+    layout = make_repo(tmp_path)
+    lines = tmp_path / "repo" / "espn_lines.jsonl"
+    lines.write_text('{"a": 1}\n', encoding="utf-8", newline="\n")
+    layout = dataclasses.replace(layout, espn_lines=lines)
+    _repin(layout, espn_lines_sha256=nf_common.file_sha256(lines))
+    assert nf_spec.verify_spec(layout)["ok"] is True
+    lines.write_text('{"a": 2}\n', encoding="utf-8", newline="\n")
+    assert "ESPN lines file differs" in _failures(layout)
+
+
+def test_gate_rechecks_the_modules_at_the_ablation_run_commit(tmp_path: Path) -> None:
+    layout = make_repo(tmp_path)
+    head = subprocess.run(
+        ["git", "rev-parse", "HEAD"], cwd=layout.repo, capture_output=True, text=True, check=True
+    ).stdout.strip()
+    run_sha = nf_spec.historical_code_sha(layout, head, ["nf_a", "nf_b"])
+    _repin(
+        layout,
+        ablation_run_commit=head,
+        ablation_run_code_sha_modules=["nf_a", "nf_b"],
+        ablation_run_code_sha=run_sha,
+    )
+    assert nf_spec.verify_spec(layout)["ok"] is True
+    # the model code moves on after the ablation run: the historical check still passes, the module check needs a re-pin
+    (layout.code_dir / "nf_b.py").write_text("B = 9\n", encoding="utf-8", newline="\n")
+    _commit_all(layout.repo, "later change")
+    assert "nf_b differs" in _failures(layout) and "ablation-run" not in _failures(layout)
+    _write_spec(layout, ["nf_a", "nf_b"], layout.data_files)
+    _repin(
+        layout,
+        ablation_run_commit=head,
+        ablation_run_code_sha_modules=["nf_a", "nf_b"],
+        ablation_run_code_sha=run_sha,
+    )
+    assert nf_spec.verify_spec(layout)["ok"] is True
+    _repin(layout, ablation_run_code_sha="0" * 64)  # a recorded sha that the commit's modules do not produce
+    assert "ablation-run code sha" in _failures(layout)

@@ -238,6 +238,8 @@ def predict_pick(pr: Predictor, req: Mapping[str, Any]) -> dict[str, Any]:
         "model_id": nf_spec.SPEC_ID,
         "form": "pick",
     }
+    if req.get("event_id") is None or not str(req["event_id"]).strip():
+        return _pick_no_call(base, "NO_CALL_NO_EVENT_ID")
     market, selection = req.get("market"), req.get("selection")
     if market not in MARKETS:
         return _pick_no_call(base, "NO_CALL_BAD_MARKET")
@@ -257,9 +259,11 @@ def predict_pick(pr: Predictor, req: Mapping[str, Any]) -> dict[str, Any]:
     et = et_date(kickoff)
     t_g = decision_time(et)
     t_row = min(created, t_g)  # the row's decision time can never be later than the game's own
-    season = req.get("season") if isinstance(req.get("season"), int) else season_of(kickoff)
+    given = req.get("season")
+    season = given if isinstance(given, int) and not isinstance(given, bool) else season_of(kickoff)
     postseason = req["postseason"] if isinstance(req.get("postseason"), bool) else _is_postseason(None, et)
-    week = req["week"] if isinstance(req.get("week"), int) else None
+    wk = req.get("week")
+    week = wk if isinstance(wk, int) and not isinstance(wk, bool) else None
     base.update(
         {
             "season": season,
