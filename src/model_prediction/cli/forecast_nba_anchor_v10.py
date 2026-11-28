@@ -12,7 +12,12 @@ Isolation from the v9 champion is the point of this module:
   (not ``_append_secondary_ledger``, whose callers count v9's Flat writes), never to Main, and never
   through the spread logger's moneyline-coherence supersede;
 - every failure is contained by the caller and reported in the slate result.
-Not registered, not whitelisted for the auto-buyer, never Main-eligible until gate G2.
+That is the challenger path, used while another model is the NBA champion for the market. Since the
+operator override of 2026-11-28 the champion map can name ``nba-anchor-v10`` itself: the slate then
+prices the pinned v9.1 engine (``load_serving_artifacts`` / ``serving_slate``) and
+``log_nba_anchor_v10_serving`` writes its Main and Flat rows from the production artifact
+(``config/models/nba-anchor-v10.json``, ``main_min_edge`` -1.0 = no edge floor), and the challenger
+path above does not run, so no market ever holds two copies of the same call.
 """
 
 from __future__ import annotations
