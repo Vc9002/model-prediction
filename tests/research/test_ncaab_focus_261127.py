@@ -296,3 +296,59 @@ def test_predict_called_path_equals_the_frame() -> None:
         assert out["no_call"] is None
         assert out["prob"] == pytest.approx(float(row["p_r"]), abs=1e-12)
         assert out["mean"] == pytest.approx(float(row["mu_r"]), abs=1e-9)
+
+
+# ============================================================================================ full cohort
+def test_full_cohort_csv_drops_nothing() -> None:
+    import fullcohort as fc
+
+    s = pd.read_csv(fc.CSV)
+    cov = c.read_json(fc.COVERAGE)
+    for co, v in cov["cohorts"].items():
+        x = s[s["cohort"] == co]
+        settled = x[x["row_status"] == "settled_d1_game"]
+        assert len(settled) == cov["settled_games_d1_vs_d1"]  # every settled D1 game, served row or not
+        assert settled["espn_event_id"].astype(str).is_unique
+        assert int(x["has_served_row"].sum()) == v["served_earliest_rows"]  # every served row, matched or not
+        assert int(settled["has_served_row"].sum()) == v["settled_d1_games_with_served_row"]
+
+
+def test_full_cohort_one_read_guard(tmp_path: Path) -> None:
+    import fullcohort as fc
+
+    assert fc.guard(git=None) == fc.add_sha()
+    log = tmp_path / "log.jsonl"
+    fc.append_read_line("x", log)
+    with pytest.raises(SystemExit):
+        fc.append_read_line("x", log)
+
+
+def test_every_game_rule_bets_every_priced_game_and_grades_correctly() -> None:
+    import fullcohort as fc
+
+    d = pd.DataFrame({
+        "pick_id": ["a", "b", "c"], "market_type": ["total"] * 3, "game_day": ["d"] * 3, "espn_event_id": ["1", "2", "3"],
+        "decision_ts": [0.0, 1.0, 2.0], "tip_ts": [9.0] * 3, "model_uncertainty": [np.nan] * 3,
+        "p": [0.40, 0.55, 0.50], "ah": [0.50, 0.50, np.nan], "aa": [0.50, 0.50, np.nan],
+        "line_home": [140.5, 140.5, 140.5], "actual_total": [130.0, 150.0, 150.0], "actual_margin": [0.0] * 3,
+    })  # fmt: skip
+    t = fc.bets(d, fc.EVERY, "p", "ah", "aa", "line_home")
+    assert t["pick_id"].tolist() == ["a", "b"]  # no ask, no bet; otherwise always a bet
+    assert t["side"].tolist() == [-1.0, 1.0] and t["won"].tolist() == [1.0, 1.0]
+    assert fc.binary(np.array([150.0, 130.0, 140.0]), np.array([140.5, 140.5, 140.0])).tolist()[:2] == [
+        1.0,
+        0.0,
+    ]
+
+
+def test_acc_block_arithmetic() -> None:
+    import fullcohort as fc
+
+    d = pd.DataFrame({"market_type": ["spread"] * 2, "game_day": ["d1", "d2"], "actual_margin": [10.0, -4.0],
+                      "line_home": [3.0, 3.0], "mu": [6.0, 0.0], "p_served": [0.6, 0.45], "mu_r": [8.0, -2.0],
+                      "p_r": [0.55, 0.48]})  # fmt: skip
+    a = fc.acc_block(d)
+    assert a["served_all"]["mae"] == pytest.approx(4.0) and a["same_games"]["research_mae"] == pytest.approx(
+        2.0
+    )
+    assert a["same_games"]["served_brier"] == pytest.approx(((0.6 - 1) ** 2 + 0.45**2) / 2)

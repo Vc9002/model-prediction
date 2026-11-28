@@ -153,7 +153,7 @@
    "wins": 0
   }
  ],
- "read_at_utc": "2026-11-28T05:35:29+00:00",
+ "read_at_utc": "2026-11-28T05:48:26+00:00",
  "real_money_fills": 24,
  "reconcile": {
   "buyer_rows": 60,
@@ -167,15 +167,14 @@
     "pick_id": "630c191a58c44f61"
    }
   ],
-  "ledger_row_unsettled": 11,
+  "ledger_row_unsettled": 10,
   "local_finals": {
-   "agrees": 38,
-   "differences": [],
-   "no_local_box_day": 20
+   "agrees": 58,
+   "differences": []
   },
   "manual_exit_result_agrees": 1,
   "manual_exit_result_differs": 1,
-  "result_agrees": 47
+  "result_agrees": 48
  },
  "rows": [
   {
