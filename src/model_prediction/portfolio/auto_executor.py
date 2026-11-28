@@ -784,6 +784,15 @@ def _load_pick_calibration_fields(
     return fields
 
 
+# Models whose served probability is their own un-calibrated price, mapped to the one
+# ``calibration_method`` their forecast writes for it. nba-anchor-v10 prices a Normal CDF around the
+# sportsbook anchor with model weight 0 and tags it "anchor_normal"; nothing is fitted after the fact, so
+# the live B7 gate reads that method as identity for this id only (any other method is still refused).
+# Its payload ``model_probability_raw`` is also written empty, so for these ids the ledger column copy
+# is accepted as the raw evidence when it equals the served value.
+LIVE_SERVED_IS_RAW_METHODS: dict[str, str] = {"nba-anchor-v10": "anchor_normal"}
+
+
 def _live_calibration_refusal(row: dict[str, Any], stored: list[dict[str, Any]] | None) -> str | None:
     """Why a live row's ``model_probability`` may not be the raw model output (B7), or None.
 
@@ -791,12 +800,15 @@ def _live_calibration_refusal(row: dict[str, Any], stored: list[dict[str, Any]] 
     ``model_probability``, so ``calibrate_for_serving`` in the buyer only ever sees that already
     served number. A live cohort's edge window was approved on raw probabilities: refuse a
     non-identity method in any copy, any raw value that differs from the served one, and a row
-    whose raw value cannot be found at all.
+    whose raw value cannot be found at all. ``LIVE_SERVED_IS_RAW_METHODS`` is the one exemption,
+    keyed on the row's own model id (never one found only in a stored copy).
     """
+    model_id = str(row.get("model_id") or row.get("model_version") or "").strip().lower()
+    served_is_raw_method = LIVE_SERVED_IS_RAW_METHODS.get(model_id)
     copies = [row, *(stored or [])]
     for copy in copies:
         method = str(copy.get("calibration_method") or "").strip()
-        if method and method.lower() != "identity":
+        if method and method.lower() not in ("identity", served_is_raw_method):
             return f"calibration_method {method}"
     try:
         served = float(row.get("model_probability"))  # type: ignore[arg-type]
@@ -816,7 +828,12 @@ def _live_calibration_refusal(row: dict[str, Any], stored: list[dict[str, Any]] 
                 return f"{key} unreadable"
             if not math.isfinite(raw) or abs(raw - served) > 1e-6:
                 return f"{key} {raw} differs from served {served}"
-            found_raw = found_raw or key == "model_probability_raw"
+            # A column that reached here is finite and equals the served value.
+            found_raw = (
+                found_raw
+                or key == "model_probability_raw"
+                or (key == "column_model_probability" and served_is_raw_method is not None)
+            )
     if not found_raw:
         return "model_probability_raw missing"
     return None

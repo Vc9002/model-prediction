@@ -20,6 +20,8 @@ here can reach the exchange: ``PolymarketUSClient`` raises.
 
 from __future__ import annotations
 
+import json
+import sqlite3
 from datetime import timedelta
 from typing import Any, ClassVar
 
@@ -33,10 +35,12 @@ from model_prediction.portfolio.auto_executor import (
     AutoExecutionConfig,
     AutoPolymarketBuyer,
     BuyCohort,
+    _live_calibration_refusal,
     _parse_cohorts,
     _row_in_cohort,
 )
 from model_prediction.portfolio.cohort_engine_guard import load_pick_margin_engines, margin_engine_refusal
+from model_prediction.runtime_paths import RuntimePaths
 
 ML_V7M = "ncaab-moneyline-v7m"
 SPREAD_V7 = "ncaab-spread-v7"
@@ -2719,3 +2723,178 @@ def test_live_nba_v10_total_row_outside_its_window_is_not_bought(tmp_path, decor
     )
     assert FakeExecutor.executed == []
     assert result.cohort_matched == 0
+
+
+# ---------------------------------------------------------------- live nba-anchor-v10 calibration gate (2026-11-28)
+#
+# B7 refuses a live row unless its served probability provably is the raw model output. nba-anchor-v10
+# serves its own un-calibrated price (a Normal CDF around the sportsbook anchor, model weight 0), so
+# its forecast writes calibration_method="anchor_normal" and leaves the payload's model_probability_raw
+# EMPTY; the ledger column copy equals the served value. Shape below is a real flat row's
+# _load_pick_calibration_fields output. The exemption is that one model id and nothing else.
+
+_V10_SERVED = 0.505
+
+
+def _v10_gate_row(model_key: str = "model_version", model_id: str = V10, **extra: Any) -> dict[str, Any]:
+    return {model_key: model_id, "model_probability": _V10_SERVED, **extra}
+
+
+def _stored_copy(method: Any = "anchor_normal", raw: Any = "", column: Any = _V10_SERVED) -> dict[str, Any]:
+    return {
+        "model_probability_raw": raw,
+        "calibration_method": method,
+        "column_model_probability": column,
+    }
+
+
+@pytest.mark.parametrize("model_key", ["model_version", "model_id"])
+@pytest.mark.parametrize("model_id", [V10, " NBA-Anchor-V10 "])
+def test_v10_real_shaped_row_passes_the_live_calibration_gate(model_key, model_id):
+    row = _v10_gate_row(model_key, model_id)
+    assert _live_calibration_refusal(row, [_stored_copy()]) is None
+    # Flat and Main copies of one pick, both as the real ledger writes them.
+    assert _live_calibration_refusal(row, [_stored_copy(), _stored_copy()]) is None
+
+
+def test_v10_row_with_no_column_and_an_empty_raw_is_refused():
+    row = _v10_gate_row()
+    for stored in (None, [], [_stored_copy(column=None)], [_stored_copy(column="")]):
+        assert _live_calibration_refusal(row, stored) == "model_probability_raw missing"
+
+
+def test_v10_row_whose_ledger_column_differs_from_served_is_refused():
+    reason = _live_calibration_refusal(_v10_gate_row(), [_stored_copy(column=0.52)])
+    assert reason == "column_model_probability 0.52 differs from served 0.505"
+    # One agreeing copy never rescues a disagreeing one.
+    assert _live_calibration_refusal(_v10_gate_row(), [_stored_copy(), _stored_copy(column=0.52)])
+
+
+def test_v10_row_with_an_unreadable_column_is_refused():
+    reason = _live_calibration_refusal(_v10_gate_row(), [_stored_copy(column="garbage")])
+    assert reason == "column_model_probability unreadable"
+
+
+def test_v10_row_with_a_present_raw_that_differs_is_refused():
+    reason = _live_calibration_refusal(_v10_gate_row(), [_stored_copy(raw=0.52)])
+    assert reason == "model_probability_raw 0.52 differs from served 0.505"
+    row = _v10_gate_row(model_probability_raw=0.52)
+    assert _live_calibration_refusal(row, [_stored_copy()]) is not None
+
+
+@pytest.mark.parametrize("method", ["platt", "isotonic", "platt-recalibrated-v1", "anchor_normal2"])
+def test_v10_row_with_any_other_non_identity_method_is_still_refused(method):
+    assert _live_calibration_refusal(_v10_gate_row(), [_stored_copy(method=method)]) == (
+        f"calibration_method {method}"
+    )
+    # A single bad copy among good ones refuses, whichever copy it is.
+    assert _live_calibration_refusal(_v10_gate_row(), [_stored_copy(), _stored_copy(method=method)])
+    assert _live_calibration_refusal(_v10_gate_row(calibration_method=method), [_stored_copy()])
+
+
+@pytest.mark.parametrize(
+    "model_id", ["ncaab-spread-v7", "ncaab-total-v6", "nba-anchor-v9", "nba-anchor-v100"]
+)
+def test_anchor_normal_is_refused_on_every_other_model(model_id):
+    row = _v10_gate_row(model_id=model_id)
+    assert _live_calibration_refusal(row, [_stored_copy()]) == "calibration_method anchor_normal"
+    assert _live_calibration_refusal({**row, "calibration_method": "anchor_normal"}, None) == (
+        "calibration_method anchor_normal"
+    )
+
+
+def test_a_model_id_found_only_in_the_stored_copies_does_not_earn_the_exemption():
+    row = {"model_version": SPREAD_V7, "model_probability": _V10_SERVED}
+    stored = [{**_stored_copy(), "model_id": V10, "model_version": V10}]
+    assert _live_calibration_refusal(row, stored) == "calibration_method anchor_normal"
+    # Same for the empty-raw leg: an identity row of another model with a matching column needs a raw.
+    stored = [{**_stored_copy(method="identity"), "model_id": V10}]
+    assert _live_calibration_refusal(row, stored) == "model_probability_raw missing"
+
+
+def test_other_models_identity_rows_are_unchanged():
+    row = {"model_version": SPREAD_V7, "model_probability": 0.58, "model_probability_raw": 0.58}
+    row["calibration_method"] = "identity"
+    assert _live_calibration_refusal(row, None) is None
+    stored = [
+        {"model_probability_raw": 0.58, "calibration_method": "identity", "column_model_probability": 0.58}
+    ]
+    assert _live_calibration_refusal({"model_version": SPREAD_V7, "model_probability": 0.58}, stored) is None
+
+
+@pytest.mark.parametrize("method", ["identity", "", None])
+def test_the_empty_raw_exemption_does_not_leak_to_other_models(method):
+    row = {"model_version": SPREAD_V7, "model_probability": _V10_SERVED}
+    stored = [_stored_copy(method=method)]
+    assert _live_calibration_refusal(row, stored) == "model_probability_raw missing"
+
+
+def _write_v10_ledger(paths: RuntimePaths, records: list[tuple[str, str, float, dict[str, Any]]]) -> None:
+    paths.ledgers_db.parent.mkdir(parents=True, exist_ok=True)
+    conn = sqlite3.connect(paths.ledgers_db)
+    with conn:
+        conn.execute(
+            "CREATE TABLE ledger_records (pick_id TEXT, ledger_tier TEXT, model_probability REAL,"
+            " decision_payload_json TEXT, feature_payload_json TEXT)"
+        )
+        conn.executemany(
+            "INSERT INTO ledger_records VALUES (?, ?, ?, ?, '{}')",
+            [(pid, tier, column, json.dumps(payload)) for pid, tier, column, payload in records],
+        )
+    conn.close()
+
+
+def _v10_real_payload() -> dict[str, Any]:
+    # What forecast_nba_anchor_v10 writes: the method set, the raw empty.
+    return {"model_probability_raw": "", "calibration_method": "anchor_normal"}
+
+
+def _v10_dashboard_row(pick_id: str, market: str, probability: float = 0.60) -> dict[str, Any]:
+    """A row as read_flat_picks projects it: no model_probability_raw or calibration_method."""
+    row = _v10_row(pick_id, market=market, edge="0.09", model_probability=probability, units=2.0)
+    row.pop("model_probability_raw")
+    row.pop("calibration_method")
+    return row
+
+
+@pytest.mark.parametrize("market", ["spread", "total"])
+def test_live_nba_v10_row_shaped_like_the_real_ledger_is_bought(tmp_path, decorate, monkeypatch, market):
+    paths = RuntimePaths.for_test(tmp_path)
+    _write_v10_ledger(
+        paths,
+        [("v1", "flat", 0.60, _v10_real_payload()), ("v1", "main", 0.60, _v10_real_payload())],
+    )
+    monkeypatch.setattr(auto_executor, "_paths", paths)
+    cohort = V10_LIVE_SPREAD if market == "spread" else V10_LIVE_TOTAL
+    result = _live_buyer(tmp_path, cohorts=(cohort,), disabled_sport_markets=()).evaluate_and_execute(
+        [_v10_dashboard_row("v1", market)]
+    )
+    assert [ticket.pick_id for ticket, _ in FakeExecutor.executed] == ["v1"]
+    assert result.rejected_live_calibration == 0
+    assert result.alarms == []
+    assert result.submitted_orders[0]["cohort"] == cohort.label
+
+
+@pytest.mark.parametrize(
+    "records",
+    [
+        [("v1", "flat", 0.55, _v10_real_payload())],  # the column disagrees with the served value
+        [("v1", "flat", None, _v10_real_payload())],  # no column evidence at all
+        [("v1", "flat", 0.60, {"model_probability_raw": "", "calibration_method": "platt"})],
+        [("v1", "flat", 0.60, _v10_real_payload()), ("v1", "main", 0.60, {"calibration_method": "isotonic"})],
+        [],  # the pick is not in the canonical ledger
+    ],
+)
+def test_live_nba_v10_row_without_provable_raw_is_refused_with_the_alarm(
+    tmp_path, decorate, monkeypatch, records
+):
+    paths = RuntimePaths.for_test(tmp_path)
+    if records:
+        _write_v10_ledger(paths, records)
+    monkeypatch.setattr(auto_executor, "_paths", paths)
+    result = _live_buyer(
+        tmp_path, cohorts=(V10_LIVE_SPREAD,), disabled_sport_markets=()
+    ).evaluate_and_execute([_v10_dashboard_row("v1", "spread")])
+    assert FakeExecutor.executed == []
+    assert result.rejected_live_calibration == 1
+    assert [a["alarm"] for a in result.alarms] == ["live_calibration_not_identity"]
