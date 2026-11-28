@@ -1,0 +1,908 @@
+{
+ "addendum_sha256": "e29e6632c7056d4d5d8d5939457bca11888acaf7bce35fad722fd5d273c7e396",
+ "by_day": {
+  "spread": [
+   {
+    "atlas_mae": 10.872549019607844,
+    "game_day": "2026-11-21",
+    "n": 51,
+    "served_mae": 10.864705882352942
+   },
+   {
+    "atlas_mae": 11.65625,
+    "game_day": "2026-11-22",
+    "n": 32,
+    "served_mae": 11.034375
+   },
+   {
+    "atlas_mae": 8.966666666666667,
+    "game_day": "2026-11-23",
+    "n": 30,
+    "served_mae": 9.055666666666667
+   },
+   {
+    "atlas_mae": 10.014285714285714,
+    "game_day": "2026-11-24",
+    "n": 70,
+    "served_mae": 10.242714285714285
+   },
+   {
+    "atlas_mae": 8.77450980392157,
+    "game_day": "2026-11-25",
+    "n": 51,
+    "served_mae": 8.97372549019608
+   },
+   {
+    "atlas_mae": 7.95,
+    "game_day": "2026-11-26",
+    "n": 20,
+    "served_mae": 7.9235
+   },
+   {
+    "atlas_mae": 11.043478260869565,
+    "game_day": "2026-11-27",
+    "n": 46,
+    "served_mae": 11.057173913043478
+   }
+  ],
+  "total": [
+   {
+    "atlas_mae": 13.86,
+    "game_day": "2026-11-08",
+    "n": 25,
+    "served_mae": 17.119600000000002
+   },
+   {
+    "atlas_mae": 13.045454545454545,
+    "game_day": "2026-11-09",
+    "n": 22,
+    "served_mae": 14.017272727272728
+   },
+   {
+    "atlas_mae": 12.970588235294118,
+    "game_day": "2026-11-10",
+    "n": 34,
+    "served_mae": 13.454999999999998
+   },
+   {
+    "atlas_mae": 11.425,
+    "game_day": "2026-11-11",
+    "n": 40,
+    "served_mae": 11.5945
+   },
+   {
+    "atlas_mae": 13.090909090909092,
+    "game_day": "2026-11-12",
+    "n": 22,
+    "served_mae": 11.735909090909088
+   },
+   {
+    "atlas_mae": 12.7,
+    "game_day": "2026-11-13",
+    "n": 45,
+    "served_mae": 12.597999999999999
+   },
+   {
+    "atlas_mae": 15.222222222222221,
+    "game_day": "2026-11-14",
+    "n": 54,
+    "served_mae": 15.189814814814815
+   },
+   {
+    "atlas_mae": 14.016129032258064,
+    "game_day": "2026-11-15",
+    "n": 31,
+    "served_mae": 13.654838709677419
+   },
+   {
+    "atlas_mae": 17.323529411764707,
+    "game_day": "2026-11-16",
+    "n": 17,
+    "served_mae": 17.08411764705882
+   },
+   {
+    "atlas_mae": 10.596774193548388,
+    "game_day": "2026-11-17",
+    "n": 31,
+    "served_mae": 10.32258064516129
+   },
+   {
+    "atlas_mae": 12.052631578947368,
+    "game_day": "2026-11-18",
+    "n": 38,
+    "served_mae": 11.344473684210525
+   },
+   {
+    "atlas_mae": 9.214285714285714,
+    "game_day": "2026-11-19",
+    "n": 21,
+    "served_mae": 8.249523809523808
+   },
+   {
+    "atlas_mae": 12.98,
+    "game_day": "2026-11-20",
+    "n": 25,
+    "served_mae": 11.819199999999997
+   },
+   {
+    "atlas_mae": 12.333333333333334,
+    "game_day": "2026-11-21",
+    "n": 30,
+    "served_mae": 13.230666666666668
+   },
+   {
+    "atlas_mae": 11.0,
+    "game_day": "2026-11-22",
+    "n": 22,
+    "served_mae": 9.526818181818184
+   },
+   {
+    "atlas_mae": 13.981481481481481,
+    "game_day": "2026-11-23",
+    "n": 27,
+    "served_mae": 14.750370370370373
+   },
+   {
+    "atlas_mae": 13.914634146341463,
+    "game_day": "2026-11-24",
+    "n": 41,
+    "served_mae": 14.846829268292684
+   },
+   {
+    "atlas_mae": 12.441176470588236,
+    "game_day": "2026-11-25",
+    "n": 34,
+    "served_mae": 13.141176470588237
+   },
+   {
+    "atlas_mae": 13.911764705882353,
+    "game_day": "2026-11-26",
+    "n": 17,
+    "served_mae": 14.544117647058826
+   },
+   {
+    "atlas_mae": 14.34375,
+    "game_day": "2026-11-27",
+    "n": 32,
+    "served_mae": 14.884062499999999
+   }
+  ]
+ },
+ "examples": {
+  "moneyline": {
+   "atlas_better": [
+    {
+     "L": 10.5,
+     "actual": 10.0,
+     "atlas_point": 10.5,
+     "atlas_prob": 0.8288619786763188,
+     "away_team": "BYU Cougars",
+     "diff": 0.6584312435309585,
+     "game_day": "2026-11-24",
+     "home_team": "Ole Miss Rebels",
+     "line_home": null,
+     "mu": -1.48,
+     "p_served": 0.429071
+    },
+    {
+     "L": -6.5,
+     "actual": 26.0,
+     "atlas_point": -6.5,
+     "atlas_prob": 0.27619698840924356,
+     "away_team": "Michigan Wolverines",
+     "diff": 0.6172888439774622,
+     "game_day": "2026-11-24",
+     "home_team": "Creighton Bluejays",
+     "line_home": null,
+     "mu": -11.42,
+     "p_served": 0.14898199999999995
+    },
+    {
+     "L": 8.5,
+     "actual": -3.0,
+     "atlas_point": 8.5,
+     "atlas_prob": 0.7802040548981514,
+     "away_team": "Kent State Golden Flashes",
+     "diff": 0.5657547929370397,
+     "game_day": "2026-11-24",
+     "home_team": "Wyoming Cowboys",
+     "line_home": null,
+     "mu": 13.8,
+     "p_served": 0.875171
+    },
+    {
+     "L": 7.5,
+     "actual": -6.0,
+     "atlas_point": 7.5,
+     "atlas_prob": 0.7596778259285044,
+     "away_team": "Abilene Christian Wildcats",
+     "diff": 0.5049915328205652,
+     "game_day": "2026-11-25",
+     "home_team": "South Dakota State Jackrabbits",
+     "line_home": null,
+     "mu": 12.63,
+     "p_served": 0.854963
+    }
+   ],
+   "atlas_worse": [
+    {
+     "L": 4.5,
+     "actual": -4.0,
+     "atlas_point": 4.5,
+     "atlas_prob": 0.6606192771485558,
+     "away_team": "San Diego State Aztecs",
+     "diff": -0.5240894625438384,
+     "game_day": "2026-11-26",
+     "home_team": "Maryland Terrapins",
+     "line_home": null,
+     "mu": -1.54,
+     "p_served": 0.426813
+    },
+    {
+     "L": 3.5,
+     "actual": -5.0,
+     "atlas_point": 3.5,
+     "atlas_prob": 0.630104480348381,
+     "away_team": "Georgia Southern Eagles",
+     "diff": -0.38741657332263946,
+     "game_day": "2026-11-23",
+     "home_team": "Northern Kentucky Norse",
+     "line_home": null,
+     "mu": -0.75,
+     "p_served": 0.45508099999999996
+    },
+    {
+     "L": 3.5,
+     "actual": -4.0,
+     "atlas_point": 3.5,
+     "atlas_prob": 0.6266435129939472,
+     "away_team": "Utah State Aggies",
+     "diff": -0.3840736561336048,
+     "game_day": "2026-11-26",
+     "home_team": "USC Trojans",
+     "line_home": null,
+     "mu": -0.84,
+     "p_served": 0.45181800000000005
+    },
+    {
+     "L": 1.5,
+     "actual": -26.0,
+     "atlas_point": 1.5,
+     "atlas_prob": 0.5551675700226429,
+     "away_team": "Seattle U Redhawks",
+     "diff": -0.3531613228408389,
+     "game_day": "2026-11-22",
+     "home_team": "UC San Diego Tritons",
+     "line_home": null,
+     "mu": -3.28,
+     "p_served": 0.366754
+    }
+   ]
+  },
+  "spread": {
+   "atlas_better": [
+    {
+     "L": 10.5,
+     "actual": 10.0,
+     "atlas_point": 10.5,
+     "atlas_prob": 0.5,
+     "away_team": "BYU Cougars",
+     "diff": 10.98,
+     "game_day": "2026-11-24",
+     "home_team": "Ole Miss Rebels",
+     "line_home": 10.5,
+     "mu": -1.48,
+     "p_served": 0.14791697180729146
+    },
+    {
+     "L": 10.5,
+     "actual": 27.0,
+     "atlas_point": 10.5,
+     "atlas_prob": 0.5,
+     "away_team": "UNC Greensboro Spartans",
+     "diff": 5.469999999999999,
+     "game_day": "2026-11-23",
+     "home_team": "Pepperdine Waves",
+     "line_home": 10.5,
+     "mu": 5.03,
+     "p_served": 0.31168412900293974
+    },
+    {
+     "L": 8.5,
+     "actual": -3.0,
+     "atlas_point": 8.5,
+     "atlas_prob": 0.5,
+     "away_team": "Kent State Golden Flashes",
+     "diff": 5.300000000000001,
+     "game_day": "2026-11-24",
+     "home_team": "Wyoming Cowboys",
+     "line_home": 8.5,
+     "mu": 13.8,
+     "p_served": 0.6829802137745231
+    },
+    {
+     "L": 24.5,
+     "actual": 35.0,
+     "atlas_point": 24.5,
+     "atlas_prob": 0.5,
+     "away_team": "Lipscomb Bisons",
+     "diff": 5.170000000000002,
+     "game_day": "2026-11-24",
+     "home_team": "Auburn Tigers",
+     "line_home": 24.5,
+     "mu": 19.33,
+     "p_served": 0.32113104126037806
+    }
+   ],
+   "atlas_worse": [
+    {
+     "L": 36.5,
+     "actual": 17.0,
+     "atlas_point": 36.5,
+     "atlas_prob": 0.5,
+     "away_team": "Denver Pioneers",
+     "diff": -8.46,
+     "game_day": "2026-11-23",
+     "home_team": "Kansas Jayhawks",
+     "line_home": 36.5,
+     "mu": 28.04,
+     "p_served": 0.22620272759264803
+    },
+    {
+     "L": 4.5,
+     "actual": -4.0,
+     "atlas_point": 4.5,
+     "atlas_prob": 0.5,
+     "away_team": "San Diego State Aztecs",
+     "diff": -6.04,
+     "game_day": "2026-11-26",
+     "home_team": "Maryland Terrapins",
+     "line_home": 4.5,
+     "mu": -1.54,
+     "p_served": 0.294141534966628
+    },
+    {
+     "L": 6.5,
+     "actual": -14.0,
+     "atlas_point": 6.5,
+     "atlas_prob": 0.5,
+     "away_team": "Bellarmine Knights",
+     "diff": -5.050000000000001,
+     "game_day": "2026-11-25",
+     "home_team": "Northern Kentucky Norse",
+     "line_home": 6.5,
+     "mu": 1.45,
+     "p_served": 0.32494949849473076
+    },
+    {
+     "L": -3.5,
+     "actual": 2.0,
+     "atlas_point": -3.5,
+     "atlas_prob": 0.5,
+     "away_team": "Drake Bulldogs",
+     "diff": -4.99,
+     "game_day": "2026-11-21",
+     "home_team": "Missouri State Bears",
+     "line_home": -3.5,
+     "mu": 2.51,
+     "p_served": 0.7049488681029423
+    }
+   ]
+  },
+  "total": {
+   "atlas_better": [
+    {
+     "L": 131.5,
+     "actual": 106.0,
+     "atlas_point": 131.5,
+     "atlas_prob": 0.5,
+     "away_team": "Saint Peter's Peacocks",
+     "diff": 11.0,
+     "game_day": "2026-11-08",
+     "home_team": "NJIT Highlanders",
+     "line_home": 131.5,
+     "mu": 142.5,
+     "p_served": 0.7426893363789546
+    },
+    {
+     "L": 160.5,
+     "actual": 171.0,
+     "atlas_point": 160.5,
+     "atlas_prob": 0.5,
+     "away_team": "Idaho State Bengals",
+     "diff": 9.400000000000006,
+     "game_day": "2026-11-08",
+     "home_team": "Air Force Falcons",
+     "line_home": 160.5,
+     "mu": 151.1,
+     "p_served": 0.2904854413902205
+    },
+    {
+     "L": 135.5,
+     "actual": 133.0,
+     "atlas_point": 135.5,
+     "atlas_prob": 0.5,
+     "away_team": "Merrimack Warriors",
+     "diff": 8.509999999999991,
+     "game_day": "2026-11-08",
+     "home_team": "UAlbany Great Danes",
+     "line_home": 135.5,
+     "mu": 144.01,
+     "p_served": 0.6925020737073474
+    },
+    {
+     "L": 138.5,
+     "actual": 138.0,
+     "atlas_point": 138.5,
+     "atlas_prob": 0.5,
+     "away_team": "Rider Broncs",
+     "diff": 8.349999999999994,
+     "game_day": "2026-11-08",
+     "home_team": "Binghamton Bearcats",
+     "line_home": 138.5,
+     "mu": 146.85,
+     "p_served": 0.6887586959367298
+    }
+   ],
+   "atlas_worse": [
+    {
+     "L": 136.5,
+     "actual": 159.0,
+     "atlas_point": 136.5,
+     "atlas_prob": 0.5,
+     "away_team": "Georgia State Panthers",
+     "diff": -8.909999999999997,
+     "game_day": "2026-11-20",
+     "home_team": "Jacksonville State Gamecocks",
+     "line_home": 136.5,
+     "mu": 145.41,
+     "p_served": 0.6758845383197815
+    },
+    {
+     "L": 178.5,
+     "actual": 157.0,
+     "atlas_point": 178.5,
+     "atlas_prob": 0.5,
+     "away_team": "Oklahoma State Cowboys",
+     "diff": -8.150000000000006,
+     "game_day": "2026-11-12",
+     "home_team": "Texas A&M Aggies",
+     "line_home": 178.5,
+     "mu": 170.35,
+     "p_served": 0.3147133101754216
+    },
+    {
+     "L": 140.5,
+     "actual": 149.0,
+     "atlas_point": 140.5,
+     "atlas_prob": 0.5,
+     "away_team": "Central Connecticut Blue Devils",
+     "diff": -7.939999999999998,
+     "game_day": "2026-11-08",
+     "home_team": "Dartmouth Big Green",
+     "line_home": 140.5,
+     "mu": 149.56,
+     "p_served": 0.7027460510833137
+    },
+    {
+     "L": 133.5,
+     "actual": 159.0,
+     "atlas_point": 133.5,
+     "atlas_prob": 0.5,
+     "away_team": "Pacific Tigers",
+     "diff": -7.860000000000014,
+     "game_day": "2026-11-25",
+     "home_team": "Jacksonville State Gamecocks",
+     "line_home": 133.5,
+     "mu": 141.36,
+     "p_served": 0.6609271158808521
+    }
+   ]
+  }
+ },
+ "family": [
+  {
+   "ci95": [
+    -0.22744455733373717,
+    0.5549607865511521
+   ],
+   "holm_p": 1.0,
+   "label": "NO-DIFFERENCE",
+   "market": "total",
+   "member": "total MAE (served - atlas)",
+   "n_days": 20,
+   "p_two_sided": 0.44,
+   "point": 0.15680921052631566
+  },
+  {
+   "ci95": [
+    -0.19247595579450422,
+    0.16428956712677653
+   ],
+   "holm_p": 1.0,
+   "label": "INSUFFICIENT-N",
+   "market": "spread",
+   "member": "margin MAE (served - atlas)",
+   "n_days": 7,
+   "p_two_sided": 0.743,
+   "point": 0.02873333333333336
+  },
+  {
+   "ci95": [
+    -0.022926261323798318,
+    0.045943261831722135
+   ],
+   "holm_p": 1.0,
+   "label": "INSUFFICIENT-N",
+   "market": "moneyline",
+   "member": "win log-loss (served - atlas)",
+   "n_days": 7,
+   "p_two_sided": 0.539,
+   "point": 0.013431024924712272
+  }
+ ],
+ "markets": {
+  "moneyline": {
+   "atlas": {
+    "brier": 0.23466628692754776,
+    "calibration_bins": [
+     {
+      "bin": "20-30%",
+      "mean_p": 0.25323178427308857,
+      "n": 5,
+      "observed": 0.2
+     },
+     {
+      "bin": "30-40%",
+      "mean_p": 0.34912558446371417,
+      "n": 7,
+      "observed": 0.42857142857142855
+     },
+     {
+      "bin": "40-50%",
+      "mean_p": 0.43066278284397264,
+      "n": 26,
+      "observed": 0.46153846153846156
+     },
+     {
+      "bin": "50-60%",
+      "mean_p": 0.572724601234499,
+      "n": 29,
+      "observed": 0.4482758620689655
+     },
+     {
+      "bin": "60-70%",
+      "mean_p": 0.6534733120676178,
+      "n": 29,
+      "observed": 0.5517241379310345
+     },
+     {
+      "bin": "70-80%",
+      "mean_p": 0.7668990871109754,
+      "n": 13,
+      "observed": 0.5384615384615384
+     },
+     {
+      "bin": "80-90%",
+      "mean_p": 0.842248365280317,
+      "n": 5,
+      "observed": 0.8
+     },
+     {
+      "bin": "90-100%",
+      "mean_p": 0.965543274437792,
+      "n": 6,
+      "observed": 1.0
+     }
+    ],
+    "log_loss": 0.6537108113580842,
+    "winner_correct_pct": 57.72357723577236
+   },
+   "brier_diff": {
+    "ci95": [
+     -0.012277849261090289,
+     0.01845706354553925
+    ],
+    "n": 123,
+    "n_days": 7,
+    "p_two_sided": 0.703,
+    "point": 0.0038065124326446854
+   },
+   "dates": 7,
+   "games": 123,
+   "primary": {
+    "ci95": [
+     -0.022926261323798318,
+     0.045943261831722135
+    ],
+    "n": 123,
+    "n_days": 7,
+    "p_two_sided": 0.539,
+    "point": 0.013431024924712272
+   },
+   "served": {
+    "brier": 0.23847279936019247,
+    "calibration_bins": [
+     {
+      "bin": "10-20%",
+      "mean_p": 0.15111880000000003,
+      "n": 5,
+      "observed": 0.2
+     },
+     {
+      "bin": "20-30%",
+      "mean_p": 0.24856799999999998,
+      "n": 7,
+      "observed": 0.42857142857142855
+     },
+     {
+      "bin": "30-40%",
+      "mean_p": 0.35427678571428567,
+      "n": 14,
+      "observed": 0.2857142857142857
+     },
+     {
+      "bin": "40-50%",
+      "mean_p": 0.44722035135158766,
+      "n": 27,
+      "observed": 0.5555555555555556
+     },
+     {
+      "bin": "50-60%",
+      "mean_p": 0.556106532112066,
+      "n": 17,
+      "observed": 0.29411764705882354
+     },
+     {
+      "bin": "60-70%",
+      "mean_p": 0.6580261428571428,
+      "n": 21,
+      "observed": 0.6666666666666666
+     },
+     {
+      "bin": "70-80%",
+      "mean_p": 0.7461538125,
+      "n": 16,
+      "observed": 0.4375
+     },
+     {
+      "bin": "80-90%",
+      "mean_p": 0.846612,
+      "n": 9,
+      "observed": 0.6666666666666666
+     },
+     {
+      "bin": "90-100%",
+      "mean_p": 0.9579944285714285,
+      "n": 7,
+      "observed": 1.0
+     }
+    ],
+    "log_loss": 0.6671418362827963,
+    "winner_correct_pct": 56.09756097560976
+   }
+  },
+  "spread": {
+   "atlas": {
+    "bias": -0.9933333333333333,
+    "line_event_brier": 0.25,
+    "line_event_log_loss": 0.6931471805599453,
+    "mae": 10.04,
+    "rmse": 12.428059650108969,
+    "sd_calibration": {
+     "inside_68": 0.6466666666666666,
+     "inside_95": 0.9266666666666666,
+     "mean_neg_log_density": 3.944568662146794,
+     "mean_sd": 11.578203617051813
+    },
+    "winner_correct_n": 298,
+    "winner_correct_pct": 68.45637583892618
+   },
+   "dates": 7,
+   "games": 300,
+   "primary": {
+    "ci95": [
+     -0.19247595579450422,
+     0.16428956712677653
+    ],
+    "n": 300,
+    "n_days": 7,
+    "p_two_sided": 0.743,
+    "point": 0.02873333333333336
+   },
+   "served": {
+    "bias": -0.7592666666666668,
+    "line_event_brier": 0.2513203975697037,
+    "line_event_log_loss": 0.6955727864756792,
+    "mae": 10.068733333333334,
+    "rmse": 12.592478919312645,
+    "sd_calibration": {
+     "inside_68": 0.6233333333333333,
+     "inside_95": 0.95,
+     "mean_neg_log_density": 3.967380196982236,
+     "mean_sd": 10.708819999999998
+    },
+    "winner_correct_n": 298,
+    "winner_correct_pct": 69.79865771812081
+   }
+  },
+  "total": {
+   "atlas": {
+    "bias": -0.7450657894736842,
+    "line_event_brier": 0.25,
+    "line_event_log_loss": 0.6931471805599453,
+    "mae": 13.03453947368421,
+    "rmse": 17.25362280797862,
+    "sd_calibration": {
+     "inside_68": 0.7055921052631579,
+     "inside_95": 0.9555921052631579,
+     "mean_neg_log_density": 4.264846420295726,
+     "mean_sd": 17.11192454713411
+    }
+   },
+   "dates": 20,
+   "games": 608,
+   "primary": {
+    "ci95": [
+     -0.22744455733373717,
+     0.5549607865511521
+    ],
+    "n": 608,
+    "n_days": 20,
+    "p_two_sided": 0.44,
+    "point": 0.15680921052631566
+   },
+   "served": {
+    "bias": -1.859868421052632,
+    "line_event_brier": 0.2538442825585728,
+    "line_event_log_loss": 0.7013229587424533,
+    "mae": 13.191348684210526,
+    "rmse": 17.485242264248836,
+    "sd_calibration": {
+     "inside_68": 0.7582236842105263,
+     "inside_95": 0.96875,
+     "mean_neg_log_density": 4.294893410083119,
+     "mean_sd": 19.149736842105266
+    }
+   }
+  }
+ },
+ "null_check": {
+  "alignment": [
+   {
+    "both_mae_rose": true,
+    "seed": 1
+   },
+   {
+    "both_mae_rose": true,
+    "seed": 2
+   },
+   {
+    "both_mae_rose": true,
+    "seed": 3
+   },
+   {
+    "both_mae_rose": true,
+    "seed": 4
+   },
+   {
+    "both_mae_rose": true,
+    "seed": 5
+   }
+  ],
+  "alignment_ok": true,
+  "stop": false,
+  "swap": [
+   {
+    "holm_sig": [
+     "moneyline"
+    ],
+    "seed": 1
+   },
+   {
+    "holm_sig": [],
+    "seed": 2
+   },
+   {
+    "holm_sig": [],
+    "seed": 3
+   },
+   {
+    "holm_sig": [],
+    "seed": 4
+   },
+   {
+    "holm_sig": [],
+    "seed": 5
+   },
+   {
+    "holm_sig": [],
+    "seed": 6
+   },
+   {
+    "holm_sig": [],
+    "seed": 7
+   },
+   {
+    "holm_sig": [],
+    "seed": 8
+   },
+   {
+    "holm_sig": [],
+    "seed": 9
+   },
+   {
+    "holm_sig": [],
+    "seed": 10
+   },
+   {
+    "holm_sig": [
+     "moneyline"
+    ],
+    "seed": 11
+   },
+   {
+    "holm_sig": [],
+    "seed": 12
+   },
+   {
+    "holm_sig": [],
+    "seed": 13
+   },
+   {
+    "holm_sig": [
+     "moneyline"
+    ],
+    "seed": 14
+   },
+   {
+    "holm_sig": [],
+    "seed": 15
+   },
+   {
+    "holm_sig": [],
+    "seed": 16
+   },
+   {
+    "holm_sig": [],
+    "seed": 17
+   },
+   {
+    "holm_sig": [],
+    "seed": 18
+   },
+   {
+    "holm_sig": [],
+    "seed": 19
+   },
+   {
+    "holm_sig": [],
+    "seed": 20
+   }
+  ],
+  "swap_share_holm_sig": 0.05
+ },
+ "skips": {
+  "moneyline": {
+   "atlas_skipped": 0,
+   "in_cohort": 123,
+   "no_local_final": 0,
+   "scored_both": 123,
+   "served_skipped": 0
+  },
+  "spread": {
+   "atlas_skipped": 0,
+   "in_cohort": 301,
+   "no_local_final": 1,
+   "scored_both": 300,
+   "served_skipped": 0
+  },
+  "total": {
+   "atlas_skipped": 0,
+   "in_cohort": 609,
+   "no_local_final": 1,
+   "scored_both": 608,
+   "served_skipped": 0
+  }
+ }
+}
