@@ -23,8 +23,8 @@ Read "> 0" as "the candidate is more accurate". CIs are 95%, bootstrapped by gam
 
 - **What's real.** The total shift is real this season: served v6 runs about 2 points high. The rest is noise at
   5 spread/moneyline days.
-- **Same as before.** The challenger and inv reads found the same numbers on the game-level cohort (A1 +0.185 MAE on 495
-  games).
+- **Same direction as before.** On the game-level cohort, the challenger and inv reads found A1 +0.185 MAE on 495
+  games, against +0.298 here on the 201 decision points.
 
 ## 2. Daily PnL: served as served vs the pinned rules
 
@@ -35,7 +35,16 @@ Read "> 0" as "the candidate is more accurate". CIs are 95%, bootstrapped by gam
   - **Ledger units:** 1 + (edge - 3.5%)/4.5%, kept in [1, 2]U, with 1.0U when p >= 80%.
   - **Buyer:** stake x (0.5 + 0.5 x clip((edge - 3.5%)/8.5%)), within a $25 (5U) per-game cap shared across
     markets, a 100U daily spend cap and a 10U daily loss stop.
-  - **Check:** the chain reproduces the stored ledger units on 2,933 of 2,938 BBO rows.
+  - **Check against the ledger:**
+    - With the ledger's rounded American odds, the chain reproduces stored units on 2,928 of 2,933
+      archived-BBO spread/total rows.
+    - `core.py`, used for rule bets, prices at the exact ask. It matches 2,886 of 3,152 rows to 0.005U (spread,
+      total, and moneyline from 11-25 12Z), with a maximum difference of 0.13U and a mean of 0.001U.
+    - Moneyline rows before 11-25 match only 150 of 558. Their stored units reflect the 1.0U moneyline cap that
+      was removed on 11-25 (13 of 219 rows after it differ by <= 0.02U), so served rows use their stored units.
+  - **Cohort passes:** they build their config from the same state (min_edge 3.5%, max_edge 12%), so the 0.5-1.0
+    scaling bounds are the same. The buyer scales on the refreshed live-ask edge; here it is the decision-time
+    edge.
 
 **TEST days (11-22..11-26), 1U flat**
 
@@ -120,7 +129,10 @@ The series for the A1 dev pick and the walk-forward portfolio are in `doc_tables
 ## 4. Honest verdict
 
 - **Profitable?** No.
-  - **Pinned rules.** No pinned rule is profitable, and none is distinguishable from zero.
+  - **Pinned rules.** No pinned rule is profitable.
+    - Two lose at face value: the moneyline M6 pick (-2.07 U/day [-3.89, -0.17]) and the prior-pick portfolio
+      (-2.16 [-3.16, -0.93]). Their CIs lie wholly below zero, but they rest on 5 day clusters.
+    - The rest are not distinguishable from zero.
     - The confirm family has K = 5: prior pick total, prior pick moneyline, dev pick total, prior-pick portfolio
       and walk-forward portfolio.
     - Every member has 5 test days, under the pinned 10-day minimum, so each is **INSUFFICIENT-N**. Holm p = 1.0
@@ -147,7 +159,8 @@ The series for the A1 dev pick and the walk-forward portfolio are in `doc_tables
   | Live total cohort 5-8% (4 bets/day) | 3.03 | 72 | 1,150 |
   | Pinned prior pick total (3 bets/day) | 1.34 | 14 | 226 |
 
-  An NCAAB season has roughly 120 game days. Even +1U/day on the served spread is out of reach this season.
+  That is far beyond a single season for the served models. Only a low-volume rule like the prior pick total
+  could resolve +1U/day within weeks, and it averages +0.03U/day.
 - **The two positive served cohorts are not evidence.**
   - Spread 5-12%: +6.0U flat, +8.2%, 4/5 days.
   - Moneyline >= 12% paper: 10 bets, +2.8U.
@@ -179,6 +192,9 @@ The series for the A1 dev pick and the walk-forward portfolio are in `doc_tables
 
 **K_feat = 29**: every buildable phase-1 (a)-cell ridge, 15 spread and 14 total. Each was frozen on the phase-1
 train window.
+
+**Scope.** No new feature was built and nothing was fetched in this run. The workstream is covered by these 29
+frozen phase-1 ridges plus the carry-over grid extension.
 
 - **Evaluation.** Each feature is scored on accuracy and on PnL under one fixed rule: p - ask - fee >= 0, one bet
   per game-market, flat. PnL is paired against the same rule with adjustment 0.
@@ -236,11 +252,17 @@ Per-feature numbers are in `doc_tables.md` (section Features).
   - turnover/rebound rates: N1, N2;
   - close-game luck: N9;
   - day-of-week and conference effects: the inv-segments read, no stable bias.
-- **Not buildable for 2026-27 from local data:**
-  - player availability (N7) and roster structure (N6 star dependence): no 2027 `pit_player_features`;
-  - returning production and transfer continuity (V9, N8, N12): same reason;
-  - CBBD roster/experience and the AP poll (N13, N15): 2027 not cached. A CBBD key was not checked, because the
-    secret-file guard blocks reading `.env`.
+- **Not attempted in this run** (not proven unbuildable):
+  - player availability (N7), roster structure (N6 star dependence), returning production and transfer
+    continuity (V9, N8, N12):
+    - No 2027 `pit_player_features` rows exist.
+    - Local raw material does exist: 2026-27 ESPN player boxes for 25 days (`data/features/ncaab/player_boxes`),
+      and prior-season player events under `data/research/ncaab_external/{espn_player_boxes,player_events_v5}`.
+    - So a PIT rebuild for 2027 looks possible.
+    - `data/research/ncaab_market/raw_stats` is team-level only.
+  - CBBD roster/experience and the AP poll (N13, N15):
+    - There is a `data/research/ncaab_external/cbbd` cache, but its 2027 coverage was not checked.
+    - The `.env` key was not checked, because the secret-file guard blocks reading it.
 - **NOT RUN, with no local source:**
   - coach effects;
   - referee/crew tendencies;
@@ -284,7 +306,8 @@ It refuses:
 - days <= 11-26;
 - days not yet over;
 - days with no local box directory;
-- days with a missing final (`--allow-partial` overrides this).
+- days with a missing final, or with a first-sighting key that has no local ESPN box yet (`--allow-partial`
+  overrides both; the count is recorded).
 
 It is not scheduled. Run it after the daily ingest:
 
@@ -293,9 +316,15 @@ It is not scheduled. Run it after the daily ingest:
 .venv\Scripts\python scripts\ncaab_research\daily_261127\scoreboard.py --through 2026-12-20
 ```
 
-- **Plumbing check.** A dev-day dry run on 11-20 reproduced the read exactly:
-  - dev pick -2.10U flat / -1.57U edge on 6 bets;
-  - prior pick -1.03U / -0.51U on 3 bets.
+- **Plumbing checks.**
+  - A dev-day dry run on 11-20 reproduced the read exactly:
+    - dev pick -2.10U flat / -1.57U edge on 6 bets;
+    - prior pick -1.03U / -0.51U on 3 bets.
+  - The outcome-free frame builder, run on 11-22..11-26, matches the pinned inputs exactly for every decision
+    point in every market:
+    - row counts;
+    - asks;
+    - `p_served`, `p_v10`, `p_a1` and moneyline `p_m6`, which also confirms the box-file neutral flag.
 - **Not scored here.** The walk-forward rule needs the feature-library rebuild (its bc / feature sources), so the
   scoreboard does not score it.
 
@@ -341,7 +370,7 @@ It is not scheduled. Run it after the daily ingest:
   - `carryover.py`;
   - `report.py`;
   - `scoreboard.py`.
-- **Tests:** `tests/research/test_ncaab_daily_261127.py` (63). They cover:
+- **Tests:** `tests/research/test_ncaab_daily_261127.py` (64). They cover:
   - sizing parity with `src` `units.edge_scaled_units`;
   - buyer caps;
   - day stats;

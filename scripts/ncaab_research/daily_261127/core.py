@@ -14,9 +14,11 @@ Sizing reproduces the served chain read-only from the code (2026-11-27):
    per-game room of $25 (5U) shared across markets, then x (0.5 + 0.5 x clip((edge - 0.035) / 0.085, 0, 1)); a
    game room under $0.50 (0.1U) buys nothing. Daily spend cap $500 (100U); daily loss stop $50 (10U).
 
-Verified on 2,933 of 2,938 archived-BBO spread/total ledger rows from 2026-11-10 (stored ``units`` reproduced
-to 0.01). Moneyline rows before 2026-11-25 carry the then-current 1.0U moneyline cap, so served moneyline rows
-use their STORED units and candidate rules use the current (post-cap-removal) chain.
+Ledger check (2026-11-27): with the ledger's rounded American odds the chain reproduces stored ``units`` on
+2,928 of 2,933 archived-BBO spread/total rows from 2026-11-10. This module prices the fallback at the exact ask,
+which matches 2,886 of 3,152 rows (spread, total, moneyline from 2026-11-25 12Z) to 0.005U, max 0.13U, mean
+0.001U. Moneyline rows before 2026-11-25 carry the then-current 1.0U moneyline cap (150 of 558 match), so served
+rows use their STORED units and candidate rules use the current (post-cap-removal) chain.
 """
 
 from __future__ import annotations

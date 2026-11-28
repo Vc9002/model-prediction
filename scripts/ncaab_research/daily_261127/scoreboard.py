@@ -127,7 +127,10 @@ def build_day(day: str, ledger_db: Path, runtime: Path) -> tuple[pd.DataFrame, d
             fw.served_reproduction(k)
     df = pd.DataFrame(keys)
     if not len(df):
-        return df, {"keys": 0}
+        return df, {"keys": 0, "unmatched": 0}
+    # identity comes from the same local box files as the outcome: a key whose game has no box yet is unmatched,
+    # so it is counted here (and refused by score_day) instead of silently dropping out of the day
+    unmatched = int(df["no_call"].isin(["NO_CALL_ESPN_UNMATCHED", "NO_CALL_ESPN_AMBIGUOUS"]).sum())
     df = df[df["no_call"].isna()].reset_index(drop=True)
     add = json.loads(daily.ADD_PATH.read_text(encoding="utf-8"))
     fits = json.loads(fw.FITS_PATH.read_text(encoding="utf-8"))
@@ -197,6 +200,7 @@ def build_day(day: str, ledger_db: Path, runtime: Path) -> tuple[pd.DataFrame, d
     frame["tip_ts"] = frame["event_start_utc"].map(lambda s: fw.parse_utc(s).timestamp())
     return frame, {
         "keys": len(df),
+        "unmatched": unmatched,
         "first_sighting_stats": stats,
         "addendum_sha256": daily.add_sha(),
         "pinned_picks": add["pinned_picks"],
@@ -219,6 +223,10 @@ def score_day(
     if not (fw.SERVING_BOXES / day).is_dir():
         fw.refuse(f"no local box directory for {day}: run the daily ingest first")
     frame, meta = build_day(day, ledger_db, runtime)
+    if meta.get("unmatched") and not allow_partial:
+        fw.refuse(
+            f"{day}: {meta['unmatched']} first-sighting keys have no local ESPN box yet (incomplete day)"
+        )
     if not len(frame):
         return [{"date": day, "rule": "_none", "sizing": "-", "bets": 0, "note": "no first-sighting keys"}]
     finals = fw.index_final_scores(day)
@@ -247,6 +255,7 @@ def score_day(
             "losses": int((w == 0).sum()),
             "addendum_sha256": meta["addendum_sha256"],
             "scored_at_utc": now,
+            "unmatched_keys": meta.get("unmatched", 0),
             "missing_finals": missing,
             "dry_run": dry_run,
         }

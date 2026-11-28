@@ -71,8 +71,9 @@ def test_ledger_units_match_src_chain(ask, edge):
     p = min(0.99, ask + edge)
     got = core.ledger_units(p, edge, ask, 0.04)
     want = _src_chain(p, edge, ask, 0.04)
-    # American-odds rounding moves the implied probability by < 0.005: allow one 0.25 step / 0.01 rounding
-    assert abs(got - want) <= 0.26
+    # core prices the fallback at the exact ask; the ledger at its rounded American odds. On 3,152 real ledger
+    # rows the difference was <= 0.13U (mean 0.001U), so allow 0.15U here
+    assert abs(got - want) <= 0.15
 
 
 def test_ledger_units_high_probability_cap():
@@ -286,3 +287,9 @@ def test_scoreboard_append_is_idempotent(tmp_path):
     assert sb.append(recs, p) == 1
     assert sb.append(recs, p) == 0
     assert len(p.read_text(encoding="utf-8").splitlines()) == 1
+
+
+def test_scoreboard_refuses_unmatched_keys(monkeypatch):
+    monkeypatch.setattr(sb, "build_day", lambda day, db, rt: (pd.DataFrame({"x": [1]}), {"unmatched": 2}))
+    with pytest.raises(SystemExit):
+        sb.score_day(daily.DEV_LAST, Path("x"), Path("y"), dry_run=True)
