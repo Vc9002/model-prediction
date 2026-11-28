@@ -18,7 +18,7 @@ import random
 import sqlite3
 import sys
 from collections import Counter, defaultdict
-from collections.abc import Mapping, Sequence
+from collections.abc import Callable, Mapping, Sequence
 from datetime import date
 from pathlib import Path
 from typing import Any
@@ -502,11 +502,11 @@ def label_cells(cells: dict[str, Any]) -> dict[str, Any]:
     pinned family AND the family size is respected (the headline family is small by construction)."""
     out = {"distinguishable_cells": [], "headline_family_cells": []}
     for key, c in cells.items():
-        for thr, p in c["paired_new_minus_production"].items():
+        for thr, p in (c.get("paired_new_minus_production") or {}).items():
             if p.get("distinguishable"):
-                out["distinguishable_cells"].append({"cell": key, "thr": thr, "exploratory": not c["headline_family"],
-                                                     "mean_diff": p["mean_diff_pnl_per_pick"], "ci90": [p["ci90_by_game"]["lo"], p["ci90_by_game"]["hi"]]})  # fmt: skip
-            if c["headline_family"] and p.get("pairs"):
+                out["distinguishable_cells"].append({"cell": key, "thr": thr, "exploratory": not c.get("headline_family"),
+                                                     "mean_diff": p.get("mean_diff_pnl_per_pick"), "ci90": [p["ci90_by_game"]["lo"], p["ci90_by_game"]["hi"]]})  # fmt: skip
+            if c.get("headline_family") and p.get("pairs"):
                 out["headline_family_cells"].append(key + f"|thr{thr}")
     return out
 
@@ -522,10 +522,11 @@ def verdicts(cells: Mapping[str, Any]) -> dict[str, Any]:
                 if c is None:
                     continue
                 per: dict[str, Any] = {}
-                for thr, p in c["paired_new_minus_production"].items():
+                for thr, p in (c.get("paired_new_minus_production") or {}).items():
                     per[thr] = {
                         "pairs": p.get("pairs", 0),
                         "mean_diff": p.get("mean_diff_pnl_per_pick"),
+                        "n_clusters": (p.get("ci90_by_game") or {}).get("n_clusters"),
                         "ci90_by_game": None
                         if "ci90_by_game" not in p
                         else [p["ci90_by_game"]["lo"], p["ci90_by_game"]["hi"]],
@@ -979,9 +980,11 @@ def spread_win_rate_tripwire(cells: Mapping[str, Any]) -> dict[str, Any]:
         w = l_ = 0
         for tier in TIERS:
             c = cells.get(f"{tier}|{model}|spread|ALL")
-            if c:
-                s = c["new_model"]["0.000"]
-                w, l_ = w + s["W"], l_ + s["L"]
+            s = ((c or {}).get("new_model") or {}).get("0.000")
+            if (
+                s
+            ):  # an error cell has no new_model block: it contributes nothing and is visible as an error cell
+                w, l_ = w + s.get("W", 0), l_ + s.get("L", 0)
         n = w + l_
         out[model] = {
             "decided_bets": n,
@@ -1023,90 +1026,161 @@ def run_read(
     db: Path | None = None,
     synthetic: bool = False,
     frame: Any = None,
-    accuracy_args: Mapping[str, Any] | None = None,
+    accuracy_args: Mapping[str, Any] | Callable[[], Mapping[str, Any]] | None = None,
     label: str = "READ",
+    checkpoint: Callable[[dict[str, Any]], None] | None = None,
+    preflight_facts: Mapping[str, Any] | None = None,
 ) -> dict[str, Any]:
-    """The comparison and accuracy read. Every block runs in its own try/except and records its error: a crash after the claim
-    leaves a result with the error recorded, never a second read."""
+    """The comparison and accuracy read. The LEDGER comparison (win rate, ROI, PnL: the primary question) runs first; the heavy
+    accuracy inputs (frame, 2025/2026 predictions, close sigma) are built lazily inside the accuracy block, so a crash there
+    (a MemoryError while loading the frame) is recorded in ``errors`` and costs the accuracy block only. ``checkpoint`` receives
+    the result after each block (the caller writes it atomically), so a crash keeps what completed. Every sub-step has its own
+    try: a failure is recorded and never retried (the claim is already logged)."""
     from model_prediction.runtime_paths import RuntimePaths
 
     res: dict[str, Any] = {"label": label, "errors": {}}
-    prows = rows if rows is not None else load_pick_rows()
-    try:
+    if preflight_facts is not None:
+        res["preflight"] = dict(preflight_facts)
+
+    def done() -> None:
+        res["leak_suspect"] = leak_suspect(res)
+        if checkpoint is not None:
+            checkpoint(res)
+
+    def step(name: str, fn: Callable[[], Any]) -> Any:
+        try:
+            return fn()
+        except (KeyboardInterrupt, SystemExit):
+            raise
+        except BaseException as exc:  # noqa: BLE001 - MemoryError included; recorded, never swallowed silently
+            res["errors"][name] = f"{type(exc).__name__}: {exc}"
+            return None
+
+    prows = step("pick_rows", lambda: rows if rows is not None else load_pick_rows()) or []
+    joined: list[dict[str, Any]] = []
+
+    def load_join() -> None:
+        nonlocal joined
         ledger = db or RuntimePaths.resolve(require_external_runtime=True).ledgers_db
         outcomes = load_ledger_outcomes(ledger, [r["key"] for r in prows], token=token, synthetic=synthetic)
         joined, audit = join_outcomes(prows, outcomes)
         res["join_audit"] = audit
         res["pinned_pick_rows"] = len(prows)
         res["joined_rows"] = len(joined)
-        built = build_cells(joined)
-        res["cells"] = built["cells"]
-        res["multiplicity"] = built["multiplicity"]
-        res["labels"] = label_cells(built["cells"])
-        res["verdicts"] = verdicts(built["cells"])
-        res["tripwire_spread_win_rate"] = spread_win_rate_tripwire(built["cells"])
         unmapped = Counter(r["map_status"] for r in prows if not r.get("mapped"))
         res["coverage_counts"] = {
             "mapped": sum(1 for r in prows if r.get("mapped")),
             "unmapped_or_excluded": dict(sorted(unmapped.items())),
         }
-        if frame is not None:
-            res["grade_consistency_with_frame_scores"] = grade_consistency(
-                [r for r in joined if r.get("mapped")], frame, token=token
-            )
-    except Exception as exc:  # noqa: BLE001 - recorded, never swallowed silently
-        res["errors"]["comparison"] = f"{type(exc).__name__}: {exc}"
+
+    step("ledger_join", load_join)
+    built: dict[str, Any] = {}
+
+    def cells_block() -> None:
+        built.update(build_cells(joined))
+        res["cells"] = built["cells"]
+        res["multiplicity"] = built["multiplicity"]
+
+    step("comparison", cells_block)
+    if built:
+        res["labels"] = step("labels", lambda: label_cells(built["cells"]))
+        res["verdicts"] = step("verdicts", lambda: verdicts(built["cells"]))
+        res["tripwire_spread_win_rate"] = step(
+            "tripwire_spread", lambda: spread_win_rate_tripwire(built["cells"])
+        )
+    done()  # the ledger comparison is on disk before any heavy accuracy input is built
+
     if accuracy_args is not None:
-        try:
+
+        def accuracy() -> None:
+            args = accuracy_args() if callable(accuracy_args) else dict(accuracy_args)
+            acc_frame = args.get("frame", frame)
+            if (
+                acc_frame is not None and joined and token is not None
+            ):  # rehearsal has no token and no sealed rows
+                res["grade_consistency_with_frame_scores"] = step(
+                    "grade_consistency",
+                    lambda: grade_consistency([r for r in joined if r.get("mapped")], acc_frame, token=token),
+                )
             res["accuracy"] = accuracy_block(
-                accuracy_args["preds"],
-                accuracy_args["frame"],
-                accuracy_args["seasons"],
+                args["preds"],
+                acc_frame,
+                args["seasons"],
                 token=token,
-                sigma_close=accuracy_args["sigma"],
-                label=accuracy_args["label"],
+                sigma_close=args["sigma"],
+                label=args["label"],
             )
             res["accuracy_2024_selection_set"] = selection_2024_from_ablations()
-            lean = {
+            res["tripwire_margin_mae_vs_close"] = {
                 s: res["accuracy"][str(s)]["tripwire_margin_mae_vs_close"]
-                for s in accuracy_args["seasons"]
-                if "tripwire_margin_mae_vs_close" in res["accuracy"][str(s)]
+                for s in args["seasons"]
+                if "tripwire_margin_mae_vs_close" in res["accuracy"].get(str(s), {})
             }
-            res["tripwire_margin_mae_vs_close"] = lean
-        except Exception as exc:  # noqa: BLE001
-            res["errors"]["accuracy"] = f"{type(exc).__name__}: {exc}"
-    res["leak_suspect"] = leak_suspect(res)
+
+        step("accuracy", accuracy)
+    done()
     return res
 
 
 def leak_suspect(res: Mapping[str, Any]) -> dict[str, Any]:
+    """Tripwire hits, and whether each tripwire could be evaluated at all (a failed block is NOT 'no hit')."""
     hits = []
-    for season, t in (res.get("tripwire_margin_mae_vs_close") or {}).items():
+    close_t = res.get("tripwire_margin_mae_vs_close")
+    for season, t in (close_t or {}).items():
         if t.get("hit"):
             hits.append(
                 f"margin MAE below the ESPN close on lined games, season {season}: {t['new']:.4f} < {t['close']:.4f}"
             )
-    for view, t in (res.get("tripwire_spread_win_rate") or {}).items():
+    spread_t = res.get("tripwire_spread_win_rate")
+    for view, t in (spread_t or {}).items():
         if t.get("hit"):
             hits.append(
                 f"spread win rate {t['win_rate']:.4f} above {LEAK_SPREAD_WIN_RATE} on {t['decided_bets']} decided bets ({view})"
             )
-    return {"leak_suspect": bool(hits), "hits": hits}
+    return {
+        "leak_suspect": bool(hits),
+        "hits": hits,
+        "close_tripwire_evaluated": bool(close_t),
+        "spread_tripwire_evaluated": spread_t is not None,
+    }
 
 
-def full_read(*, token: object) -> dict[str, Any]:
-    """The real read: pinned picks and sealed accuracy rows, 2025 and 2026 together."""
+def full_read(
+    *,
+    token: object,
+    checkpoint: Callable[[dict[str, Any]], None] | None = None,
+    preflight_facts: Mapping[str, Any] | None = None,
+    rows: list[dict[str, Any]] | None = None,
+    db: Path | None = None,
+    synthetic: bool = False,
+) -> dict[str, Any]:
+    """The real read: the pinned-picks comparison first, then the sealed accuracy rows (2025 and 2026 together). The frame, the
+    stored predictions and the close sigma are built only inside the accuracy block."""
     import nf_compare as cmp
     import nf_predict
     from nf_frame import load_frame
 
-    frame = load_frame()
-    preds = nf_predict.read_rows(cmp.PRED_2025_26)
-    sigma = sigma_from_2024(frame)
+    def build() -> dict[str, Any]:
+        frame = load_frame()
+        preds = nf_predict.read_rows(cmp.PRED_2025_26)
+        return {
+            "preds": preds,
+            "frame": frame,
+            "seasons": list(SEALED_SEASONS),
+            "sigma": sigma_from_2024(frame),
+            "label": "2025 locked holdout and 2026 sealed set",
+        }
+
     return run_read(
-        token=token, frame=frame, label="READ",
-        accuracy_args={"preds": preds, "frame": frame, "seasons": list(SEALED_SEASONS), "sigma": sigma, "label": "2025 locked holdout and 2026 sealed set"},
-    )  # fmt: skip
+        token=token,
+        rows=rows,
+        db=db,
+        synthetic=synthetic,
+        label="READ",
+        accuracy_args=build,
+        checkpoint=checkpoint,
+        preflight_facts=preflight_facts,
+    )
 
 
 def addendum_document(
@@ -1124,7 +1198,13 @@ def addendum_document(
     head: str,
     coverage: Mapping[str, Any] | None = None,
 ) -> dict[str, Any]:
-    from nf_addendum_text import DISCLOSURES, INTERPRETATIONS, OLD_COVERAGE_NEUTRAL, ORCHESTRATOR_RULES
+    from nf_addendum_text import (
+        DISCLOSURES,
+        INTERPRETATIONS,
+        OLD_COVERAGE_NEUTRAL,
+        ORCHESTRATOR_RULES,
+        PRE_READ_REVIEW_SUPERSESSION,
+    )
 
     new_counts: dict[str, Any] = {}
     if coverage is not None:
@@ -1149,6 +1229,7 @@ def addendum_document(
             "old": OLD_COVERAGE_NEUTRAL,
             "new_counts": new_counts,
         },
+        "supersedes_pre_read_review": PRE_READ_REVIEW_SUPERSESSION,
         "spec_disclosures_verbatim": list(spec.get("disclosures", [])),
         "constants": {
             "thresholds": list(THRESHOLDS),
@@ -1194,6 +1275,22 @@ def addendum_document(
 
 
 # ================================================================================================ preflight (outcome-free)
+def ledger_status_facts(keys: set[str], status: Mapping[str, str]) -> dict[str, Any]:
+    """Outcome-free facts from the ledger's status column only: pinned keys present / no longer settled, and the number of rows
+    settled AFTER the pin (not in the pinned key list: out of scope, reported)."""
+    have = set(status)
+    gone = sorted(k for k in keys & have if status[k] != "settled")
+    return {
+        "pinned_keys": len(keys),
+        "pinned_keys_present_in_ledger": len(keys & have),
+        "pinned_keys_no_longer_settled_count": len(gone),
+        "pinned_keys_no_longer_settled": gone[:20],
+        "settled_after_pin_out_of_scope": sum(
+            1 for k, st in status.items() if k not in keys and st == "settled"
+        ),
+    }
+
+
 def preflight() -> dict[str, Any]:
     """Outcome-free checks before the claim: files, config keys, season-key counts of the sealed loaders (counts only)."""
     import nf_compare as cmp
@@ -1217,13 +1314,15 @@ def preflight() -> dict[str, Any]:
         ledger = RuntimePaths.resolve(require_external_runtime=True).ledgers_db
         keys = {r["key"] for r in load_pick_rows()}
         con = cmp.connect_ledger_outcome_free(ledger)
-        have = {
-            f"{t}|{p}"
-            for t, p in con.execute("SELECT ledger_tier, pick_id FROM ledger_records WHERE sport = 'ncaaf'")
+        status = {
+            f"{t}|{p}": st
+            for t, p, st in con.execute(
+                "SELECT ledger_tier, pick_id, status FROM ledger_records WHERE sport = 'ncaaf'"
+            )
         }
         con.close()
-        facts["pinned_keys_present_in_ledger"] = len(keys & have)
-        facts["pinned_keys"] = len(keys)
+        have = set(status)
+        facts.update(ledger_status_facts(keys, status))
         if len(keys & have) != len(keys):
             fails.append(f"{len(keys - have)} pinned keys are gone from the ledger")
     except Exception as exc:  # noqa: BLE001

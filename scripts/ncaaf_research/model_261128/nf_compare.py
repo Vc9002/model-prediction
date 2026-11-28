@@ -161,7 +161,7 @@ def coverage_sql(
     )
     return (
         f"SELECT {cols}, {pay}, {feat} FROM ledger_records "
-        "WHERE sport = 'ncaaf' AND status = 'settled' ORDER BY ledger_tier, pick_id"
+        "WHERE sport = 'ncaaf' AND status = 'settled' AND event_start_utc >= '2026-08-29' ORDER BY ledger_tier, pick_id"
     )
 
 
@@ -951,6 +951,22 @@ def cmd_rehearse(args: argparse.Namespace) -> int:
     return 0 if rep["ok"] else 1
 
 
+def write_result_atomic(res: Mapping[str, Any]) -> None:
+    """Write result_261128.json through a temp file and ``os.replace`` (a crash mid-write keeps the previous complete file)."""
+    import os
+
+    tmp = RESULT.with_name(RESULT.name + ".tmp")
+    write_json(tmp, res)
+    os.replace(tmp, RESULT)
+
+
+def _last_checkpoint() -> dict[str, Any]:
+    try:
+        return read_json(RESULT)
+    except (OSError, ValueError):
+        return {}
+
+
 def cmd_read(_args: argparse.Namespace) -> int:
     import nf_cmpread as rd
 
@@ -971,12 +987,18 @@ def cmd_read(_args: argparse.Namespace) -> int:
         what="ledger outcomes 2026, 2025 holdout and 2026 sealed accuracy, closes, v5 replay",
     )
     try:
-        res = rd.full_read(
-            token=token
-        )  # per-block exceptions are recorded in the result; a crash cannot buy a second read
-    except Exception as exc:  # noqa: BLE001 - the claim is logged: record the failure, never lose it
-        res = {"label": "READ", "errors": {"full_read": f"{type(exc).__name__}: {exc}"}}
-    write_json(RESULT, res)
+        # blocks run in order (ledger comparison first); the result is written atomically after each, so a crash keeps what completed
+        res = rd.full_read(token=token, checkpoint=write_result_atomic, preflight_facts=pre.get("facts"))
+    except (KeyboardInterrupt, SystemExit):
+        raise
+    except BaseException as exc:  # noqa: BLE001 - the claim is logged: record the failure, never lose it
+        last = _last_checkpoint()
+        res = {
+            **last,
+            "label": "READ",
+            "errors": {**last.get("errors", {}), "full_read": f"{type(exc).__name__}: {exc}"},
+        }
+    write_result_atomic(res)
     print("result written", RESULT)
     return 0
 

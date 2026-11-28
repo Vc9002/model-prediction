@@ -1103,3 +1103,162 @@ def test_build_requests_uses_games_table_first_then_the_ledger_flag() -> None:
     assert by_id["e2"]["neutral_site"] is None
     s = cmp.summarize([{**c, "market": "total", "provenance_rule_label": "x"} for c in cov])
     assert s["neutral_source_by_tier"]["flat|disagreement_games_table_vs_ledger_flag"] == 1
+
+
+# ================================================================================================ pre-read review fixes
+def synthetic_rows(n: int = 24) -> list[dict[str, Any]]:
+    out = []
+    for i in range(n):
+        out.append(
+            row(
+                key=f"flat|{i}",
+                pick_id=str(i),
+                ledger_tier="flat",
+                event_id=f"g{i}",
+                market="spread" if i % 2 else "total",
+                frame_selection="home" if i % 2 else "over",
+                selection="home" if i % 2 else "over",
+                units=1.0,
+                ask=0.5,
+                created_at_utc=f"2026-10-03T10:{i:02d}:00Z",
+            )
+        )
+    return out
+
+
+def test_memory_error_loading_the_frame_keeps_the_ledger_comparison(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, token: Any
+) -> None:
+    import nf_frame
+
+    rows = synthetic_rows()
+    db = tmp_path / "s.db"
+    rd.synthetic_ledger(db, rows)
+
+    def boom() -> Any:
+        raise MemoryError("frame does not fit")
+
+    monkeypatch.setattr(nf_frame, "load_frame", boom)
+    monkeypatch.setattr(cmp, "RESULT", tmp_path / "result.json")
+    seen: list[set[str]] = []
+
+    def checkpoint(res: Any) -> None:
+        seen.append(set(res))
+        cmp.write_result_atomic(res)
+
+    res = rd.full_read(token=token, checkpoint=checkpoint, rows=rows, db=db, synthetic=True)
+    assert "MemoryError: frame does not fit" in res["errors"]["accuracy"]
+    assert res["joined_rows"] == len(rows) and res["cells"] and res["verdicts"] is not None
+    on_disk = json.loads((tmp_path / "result.json").read_text(encoding="utf-8"))
+    assert on_disk["cells"] and "accuracy" not in on_disk and "MemoryError" in on_disk["errors"]["accuracy"]
+    assert (
+        "cells" in seen[0]
+    )  # the first checkpoint already holds the ledger comparison, before any accuracy input
+    assert not (tmp_path / "result.json.tmp").exists()
+
+
+def test_a_crash_inside_a_checkpoint_keeps_the_previous_complete_file(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    target = tmp_path / "result.json"
+    monkeypatch.setattr(cmp, "RESULT", target)
+    cmp.write_result_atomic({"label": "first", "errors": {}})
+    real_write = cmp.write_json
+
+    def half(path: Path, obj: Any) -> None:
+        real_write(path, obj)
+        raise OSError("disk full after the temp write")
+
+    monkeypatch.setattr(cmp, "write_json", half)
+    with pytest.raises(OSError):
+        cmp.write_result_atomic({"label": "second", "errors": {}})
+    assert json.loads(target.read_text(encoding="utf-8"))["label"] == "first"
+
+
+def test_error_cells_do_not_break_the_tripwire_labels_verdicts_or_renderer() -> None:
+    err = rd.error_cell([], "flat", "ALL", "spread", "ALL", False, "ZeroDivisionError: x")
+    assert err["new_model"] == {}
+    cells = {"flat|ALL|spread|ALL": err, "flat|ALL|ALL|ALL": err}
+    tw = rd.spread_win_rate_tripwire(cells)
+    assert tw["ALL"]["decided_bets"] == 0 and tw["ALL"]["hit"] is False
+    assert rd.label_cells(cells) == {"distinguishable_cells": [], "headline_family_cells": []}
+    assert rd.verdicts({"flat|cfb-structural-v5.2|spread|ALL": err}) == {
+        "flat|spread|new_minus_cfb-structural-v5.2": {}
+    }
+    res = {
+        "label": "x",
+        "cells": cells,
+        "errors": {"accuracy": "MemoryError: x"},
+        "leak_suspect": rd.leak_suspect({"tripwire_spread_win_rate": tw}),
+    }
+    text = nf_report.render(res)
+    assert "No tripwire hit: the new model's margin MAE" not in text
+    assert "NOT EVALUATED: margin MAE vs the ESPN close" in text and "block failed: accuracy" in text
+    assert "block failed: the 2025 / 2026 accuracy block did not complete" in text
+    assert "Cells that failed (block failed)" in text
+
+
+def test_run_read_blocks_fail_independently(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, token: Any
+) -> None:
+    rows = synthetic_rows()
+    db = tmp_path / "s.db"
+    rd.synthetic_ledger(db, rows)
+    monkeypatch.setattr(rd, "label_cells", lambda cells: (_ for _ in ()).throw(KeyError("labels")))
+    res = rd.run_read(token=token, rows=rows, db=db, synthetic=True)
+    assert (
+        "KeyError" in res["errors"]["labels"]
+        and res["verdicts"] is not None
+        and res["tripwire_spread_win_rate"] is not None
+    )
+    assert (
+        res["leak_suspect"]["spread_tripwire_evaluated"] is True
+        and res["leak_suspect"]["close_tripwire_evaluated"] is False
+    )
+
+
+def test_ledger_status_facts_counts_changed_and_later_settled_rows() -> None:
+    keys = {"flat|1", "flat|2", "main|3"}
+    status = {
+        "flat|1": "settled",
+        "flat|2": "archived",
+        "main|3": "settled",
+        "flat|9": "settled",
+        "flat|10": "open",
+        "main|11": "settled",
+    }
+    got = rd.ledger_status_facts(keys, status)
+    assert got["pinned_keys_present_in_ledger"] == 3 and got["pinned_keys_no_longer_settled_count"] == 1
+    assert got["pinned_keys_no_longer_settled"] == ["flat|2"] and got["settled_after_pin_out_of_scope"] == 2
+
+
+def test_coverage_sql_filters_the_season_start() -> None:
+    assert "event_start_utc >= '2026-08-29'" in cmp.coverage_sql()
+    cmp.assert_outcome_free_sql(cmp.coverage_sql())
+
+
+def test_renderer_prints_every_required_block_and_the_caveats() -> None:
+    rows = synthetic_rows(30)
+    for i, r in enumerate(rows):
+        r["result"], r["pnl_units"] = ("win" if i % 3 else "loss"), (0.9 if i % 3 else -1.0)
+        r["model_id"] = "cfb-structural-v5.2" if i % 2 else "cfb-structural-v5"
+        r["p_nopush_cal_close_anchored"], r["cal_in_fitted_range_cal_close_anchored"] = 0.55, True
+    built = rd.build_cells(rows)
+    res = {"label": "T", "errors": {}, "cells": built["cells"], "multiplicity": built["multiplicity"], "verdicts": rd.verdicts(built["cells"]),
+           "leak_suspect": {"leak_suspect": False, "hits": [], "close_tripwire_evaluated": True, "spread_tripwire_evaluated": True}}  # fmt: skip
+    text = nf_report.render(res)
+    for needle in (
+        "new-model decision counts per cell and threshold",
+        "production restricted to logged edge >= threshold",
+        "SECONDARY new model on the close-anchored calibrated probability (`_cal_close_anchored`",
+        "ROI with taker fee (sensitivity)",
+        "Conditioning caveat",
+        "No minimum-games floor",
+        "(n=",
+        "post-game `game_class` and `neutral` labels",
+        "12 predicted flat rows per market",
+        "pin-time set",
+        "selection-biased",
+    ):
+        assert needle in text, needle
+    assert "opp_no_price" in text and "| games |" in text

@@ -35,6 +35,10 @@ INTERPRETATIONS = {
     "production_edge_threshold": "Production at logged-edge thresholds uses edge = logged model_probability - logged ask, rows with edge >= 0, 3.5% and 5%.",
     "accuracy_sets": "Accuracy is on every evaluation-universe game (at least one FBS team) with a stored prediction, from predictions_2025_2026.jsonl: 2025 (locked holdout) and 2026 games final in the frame at the cutoff. The 2024 rows are the selection set (selection-biased) and are cited from ablations.json, not recomputed. References: plain Elo and the V2 variant (same prediction rows), the v5.2 walk-forward replay reconstruction (linear maps raw -> margin/total fitted on replay seasons before the target season with frame outcomes; the served artifact itself saw later seasons), and the ESPN close (closes fetched at or after kickoff + 5 h; Normal link with the close-margin error spread of 2024). Metrics are also given on the common game set of all sources. Over-lean share = share of lined games where the projected total exceeds the close total.",
     "tripwires": "LEAK-SUSPECT if the new model's margin MAE is below the ESPN close's on lined games, or if its spread win rate is above 55% on 200 or more decided bets (pooled over tiers, thr 0, both the as-logged and the one-per-game view). A hit goes to the top of the report and means 'suspect until the truncation tests and the timestamp audit re-pass'.",
+    "read_order_and_crash_safety": "The read runs the LEDGER comparison first (pinned keys joined to their outcomes, every cell, labels, verdicts, spread tripwire); the result file is written atomically (temp file and os.replace) after that block and again after the accuracy block. The heavy accuracy inputs (frame, 2025/2026 stored predictions, close sigma) are built lazily INSIDE the accuracy block, so a crash there (e.g. MemoryError) is recorded in result.errors and costs the accuracy block only. Every sub-step has its own try and is never retried; a cell that fails is kept as an error cell. A tripwire that could not be evaluated is reported as NOT EVALUATED, never as no hit.",
+    "season_filter": "The coverage SQL carries event_start_utc >= '2026-08-29' (the rule's season start); the pinned list is unchanged by it (earliest pick 2026-09-07; same 2,372 keys, same key-list sha).",
+    "preflight_status_facts": "preflight also selects only the status column: it counts pinned keys no longer 'settled' and rows settled after the pin (out of scope), and the read prints both.",
+    "renderer": "The renderer prints every cell and threshold: decision counts (same, opp, pass, opp_no_price, no_prediction), production at logged-edge thresholds, the labelled secondary calibrated block (with out-of-range counts), the taker-fee ROI sensitivity, the number of games behind every interval, a conditioning caveat (new model scored only on picks production chose; indicative-priced rows keep only agreeing/passed picks) and a no-minimum-games-floor caveat. Nothing is chosen after the read.",
     "one_read": "The read log is keyed on the season-set (2025 and 2026 together), not on the addendum sha, so a re-pinned addendum cannot buy a second read; the claim happens after the pin guard and the outcome-free preflight, before any outcome is loaded; a crash after the claim is recorded per block in the result and leaves no way to read again.",
 }
 
@@ -69,3 +73,18 @@ OLD_COVERAGE_NEUTRAL = {
         "d359e93de38aab56a4be15bc88030b73ae6782cccaa1d9c8ea2898f106e29a26",
     ],
 }  # fmt: skip
+
+
+# Second supersession: the independent pre-read review (verdict PASS WITH NITS) required harness and renderer edits.
+PRE_READ_REVIEW_SUPERSESSION = {
+    "what": "pre-read review fixes: ledger comparison first with lazy accuracy inputs and atomic result writes, error-cell robustness, season-start SQL filter, preflight status facts, renderer completeness and caveats",
+    "superseded_addendum_sha": "5a30a89f8a7b4e0a6f18b31b5f66426c09e2dee9b80e0453cedd676b576afcef",
+    "old_coverage_sha256": "f416ed741331a01979329e84dab003f2e93ea8662ba73adcc2b739c518ec939f",
+    "old_pick_predictions_content_sha256": "6bbcc051d05fdfb8c95ff3e74a906b6defd9f92901a3b53029e8fcc51d2397f6",
+    "reasons": [
+        "one MemoryError after the read claim while loading the frame would have wasted the single read before the ledger comparison (the operator's primary question) ran",
+        "spread_win_rate_tripwire raised on an error cell (new_model == {})",
+        "the rule's season start was not in the coverage SQL (pinned set unaffected)",
+        "the renderer did not print what the pinned rules require (decision counts, logged-edge cuts, secondary block, fee sensitivity, games per interval) and printed 'No tripwire hit' when a tripwire could not be evaluated",
+    ],
+}
