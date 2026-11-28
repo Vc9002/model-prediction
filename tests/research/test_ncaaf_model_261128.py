@@ -321,6 +321,41 @@ def test_mutation_proof_leaky_admission_is_caught(snap: tuple[list[dict], Frame]
     assert differs["lookahead_ratings"] >= 1  # and a leak that moves ratings
 
 
+def test_mutation_proof_same_day_score_moves_a_value(snap: tuple[list[dict], Frame]) -> None:
+    """Plan test 3 at value level. Teams never play twice in a day, so a same-day leak cannot move a rated team; it
+    moves a quantity derived from the whole admitted set. A query for unrated teams starts at the class mean, and a
+    same-day FBS-FCS score moves that mean. Perturb that one score: the leaky admission moves the rating, the real
+    admission does not."""
+    records, frame = snap
+    tested = leaky_moved = real_moved = 0
+    for _, g in _sample(frame):
+        same_day = [
+            h
+            for h in frame.games
+            if h.et == g.et and h.kickoff < g.kickoff and h.final and h.game_class == "FBS-FCS"
+        ]
+        if not same_day or tested >= 4:
+            continue
+        h = same_day[0]
+        q = dataclasses.replace(g.query(), event_id="PROBE", home_id="UNRATED_A", away_id="UNRATED_B")
+        t = decision_time(g.et)
+        bumped = [
+            {**r, "home_score": r["home_score"] + 60} if r["k"] == "g" and r["event_id"] == h.event_id else r
+            for r in records
+        ]
+        other = Frame.from_records(bumped)
+        leak_a = nf_elo.predict_direct(frame, q, t, PARAMS, _leaky_same_day)
+        leak_b = nf_elo.predict_direct(other, q, t, PARAMS, _leaky_same_day)
+        leaky_moved += int(any(leak_a[k] != leak_b[k] for k in ("r_home", "r_away", "diff")))
+        real_moved += int(
+            nf_elo.predict_direct(frame, q, t, PARAMS) != nf_elo.predict_direct(other, q, t, PARAMS)
+        )
+        tested += 1
+    assert tested == 4
+    assert leaky_moved >= 1
+    assert real_moved == 0
+
+
 def test_perturbing_own_and_future_scores_changes_nothing(snap: tuple[list[dict], Frame]) -> None:
     records, frame = snap
     for _, g in _sample(frame)[:: max(1, len(_sample(frame)) // 6)]:

@@ -10,7 +10,6 @@ proj_margin, proj_total (None allowed), p_home.
 
 from __future__ import annotations
 
-import math
 from collections.abc import Callable, Mapping, Sequence
 from typing import Any
 
@@ -47,7 +46,7 @@ def _logit(p: np.ndarray) -> np.ndarray:
     return np.log(p / (1.0 - p))
 
 
-def calibration_slope(p: np.ndarray, y: np.ndarray) -> float | None:
+def _calibration_slope(p: np.ndarray, y: np.ndarray) -> float | None:
     """Slope of a logistic regression of the outcome on logit(p) (Newton, intercept + slope)."""
     if len(p) < 10 or y.min() == y.max():
         return None
@@ -69,7 +68,7 @@ def calibration_slope(p: np.ndarray, y: np.ndarray) -> float | None:
     return float(beta[1]) if np.isfinite(beta[1]) else None
 
 
-def expected_calibration_error(p: np.ndarray, y: np.ndarray, bins: int = 10) -> float | None:
+def _expected_calibration_error(p: np.ndarray, y: np.ndarray, bins: int = 10) -> float | None:
     """ECE over equal-count bins of the sorted probabilities."""
     n = len(p)
     if n < bins:
@@ -105,8 +104,8 @@ def _metrics(rows: Sequence[Mapping[str, Any]]) -> dict[str, Any]:
         out["winner_pct"] = float(((p > 0.5) == (y == 1.0)).mean())
         out["brier"] = float(((p - y) ** 2).mean())
         out["log_loss"] = float(-(y * np.log(p) + (1 - y) * np.log(1 - p)).mean())
-        out["calibration_slope"] = calibration_slope(p, y)
-        out["ece"] = expected_calibration_error(p, y)
+        out["calibration_slope"] = _calibration_slope(p, y)
+        out["ece"] = _expected_calibration_error(p, y)
     return out
 
 
@@ -117,7 +116,3 @@ def score_rows(
     guard_seasons([r.get("season") for r in rows], token)
     names = list(SUBSETS) if subsets is None else list(subsets)
     return {name: _metrics([r for r in rows if SUBSETS[name](r)]) for name in names}
-
-
-def finite_or_none(v: float | None) -> float | None:
-    return None if v is None or not math.isfinite(v) else v
