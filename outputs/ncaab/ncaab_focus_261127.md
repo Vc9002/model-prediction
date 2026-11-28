@@ -1,13 +1,318 @@
 # NCAAB focus, 2026-11-28 (quick 261127-ncaab-focus)
 
-Written for Vincent. You asked for two things: focus on NCAAB, aiming to be profitable every day on edge-scaled or
-1U flat sizing; and fix and complete the research model, then compare it with served on the same settled games.
+Written for Vincent. Research only: nothing served, promoted, configured, calibrated, ledgered or bought was changed,
+and no real-money action was taken. Prices are percentages or cents; every PnL is net of the taker fee 0.07 x p x (1 - p).
 
-- **Research only.** Nothing served, promoted, configured, calibrated, ledgered or bought was changed, and no real-money
-  action was taken.
-- **Prices.** Every price is the real two-sided Polymarket ask plus the taker fee 0.07 x p x (1 - p).
+## FULL COHORT: every settled game (operator 2026-11-28: "you're cherry picking, run on all settled games")
 
-## 0. Is NCAAB profitable day by day so far?
+This section **supersedes** the selective comparison further down (the part below the line). That comparison used only
+first-sighting rows with an archived two-sided quote, a 30 min / 6c quote filter, and days <= 11-26.
+
+- **Model.** The research model spec is frozen at `a6335dc1bc74`; nothing was refit, retuned, added or dropped.
+- **Pin.** The cohort and every rule were pinned in `addendum_fullcohort_261128.json` (sha `61511b0caacb`, commit
+  a35acfeb) before the one logged read (c405208e).
+- **Days.** 11-27 is now complete locally, so it is the first CLEAN day. It is one day only; every day <= 11-26 is
+  PROVISIONAL.
+- **Full tables:** `outputs/ncaab/focus_261127/full/full_tables.md`.
+- **Per-game CSV:** `side_by_side.csv`, 4,762 rows. That is one row per settled D1 game for each market cohort, plus
+  every served row that matched no settled D1 game.
+
+### Cohort: what was scored
+
+- **Settled games.** 1,500 completed 2026-27 games are in the local boxes through 11-27; **1,188 of them are D1 vs D1**
+  (by the 2025-26 D1 set).
+- **The served row.** The earliest pre-tip flat-tier served row per game and market, from any provenance (archived
+  quote, indicative slate, or model opinion), with no quote filter.
+
+| Market cohort | Served rows | On a settled D1 game | Unmatched / not D1 | Research scored (NO_CALL) | Real two-sided ask | Proxy priced |
+|---|---|---|---|---|---|---|
+| Spread v7 (from 11-21) | 303 | 301 | 2 / 0 | 301 (0) | 286 | 15 ESPN close |
+| Spread v5/v6/v7, all rows (SENSITIVITY) | 744 | 740 | 3 / 1 | 740 (0) | 499 | 241 ESPN close |
+| Total v6 | 613 | 609 | 3 / 1 | 609 (0) | 367 | 242 ESPN close |
+| Moneyline v7m | 123 | 123 | 0 / 0 | 120 (3 NO_CALL_NO_PIT_SPREAD_LINE) | 121 | 2 ESPN close |
+
+- **Coverage.** The served models had a row on only 609 of the 1,188 settled D1 games for totals, 301 for spread v7
+  (from 11-21) and 123 for moneyline. Games with no served row cannot be compared.
+- **Outcomes.** 10 served rows had no local final and 3 had conflicting box sources. They stay in the CSV, ungraded.
+- **Sensitivity.** The spread sensitivity applies the v7 bc ridge to v5/v6 means. That is not the frozen spec; it is
+  labelled as such.
+
+### Accuracy, all days first
+
+Served is scored on all its games. "Same games" means served and research on the games research scored. "> 0" means
+the research model is better; CIs are by game day; MDE is at 80% power.
+
+| Cohort | Window (games / days) | Served MAE, bias (all games) | Served vs research MAE (same games) | dMAE [95% CI] (MDE) | Served vs research Brier | dBrier [95% CI] | Verdict (Holm, K = 12) |
+|---|---|---|---|---|---|---|---|
+| Spread v7 | all (300 / 7) | 10.069, -0.76 | 10.069 vs 9.984 | +0.085 [+0.021, +0.129] (0.090) | 0.2513 vs 0.2492 | +0.0022 [-0.0061, +0.0067] | INSUFFICIENT-N (7 days; Holm p 0.09) |
+| | provisional (254 / 6) | 9.890 | 9.890 vs 9.799 | +0.090 [+0.015, +0.138] | 0.2508 vs 0.2490 | +0.0018 | |
+| | clean 11-27 (46 / 1) | 11.057 | 11.057 vs 11.004 | +0.053 (1 day, no CI) | 0.2542 vs 0.2501 | +0.0042 | |
+| Spread all models (SENS.) | all (739 / 21) | 10.385, +0.46 | 10.385 vs 10.397 | -0.012 [-0.139, +0.079] (0.181) | 0.2588 vs 0.2494 | **+0.0094 [+0.0020, +0.0168]** | NOT-DISTINGUISHABLE (Holm p 0.09) |
+| Total v6 | all (608 / 20) | 13.191, **-1.86** | 13.191 vs 13.041 | +0.150 [-0.024, +0.303] (0.269) | 0.2538 vs 0.2512 | +0.0027 [-0.0051, +0.0112] | NOT-DISTINGUISHABLE (Holm p 0.68) |
+| | provisional (576 / 19) | 13.097, -1.56 | 13.097 vs 12.947 | +0.151 [-0.026, +0.318] | 0.2537 vs 0.2512 | +0.0026 | |
+| | clean 11-27 (32 / 1) | 14.884, **-7.27** | 14.884 vs 14.738 | +0.146 (1 day) | 0.2561 vs 0.2517 | +0.0044 | |
+| Moneyline v7m | all (123 served / 120 same / 7) | 9.734, -2.03 | 9.605 vs 9.185 (M6 point) | +0.419 [+0.044, +1.030] (1.756) | 0.2379 vs 0.2343 | +0.0036 [-0.0114, +0.0176] | INSUFFICIENT-N |
+| | clean 11-27 (3 / 1) | 20.760 | 20.760 vs 16.095 | (3 games) | 0.2250 vs 0.2145 | | |
+
+Hit rates at the line, served vs research:
+
+| Market | Served | Research |
+|---|---|---|
+| Spread v7 | 50.0% | 50.7% |
+| Total | 52.0% | 47.4% |
+| Moneyline (winners) | 56.7% | 57.5% |
+
+**More accurate:** the research model, by point estimate, on spread v7, total and moneyline (MAE and Brier). **None of
+it is distinguishable from noise after Holm.**
+
+- **Spread v7** is the closest call. Its MAE gain has a raw CI above 0, but it rests on 7 days, and the Holm p is 0.09.
+- **Total.** The gain is about half the selective subset's: +0.15 MAE against +0.34. It is still mostly the -1.9 point
+  served bias.
+- **The all-models spread sensitivity** shows no MAE gain at all (-0.012).
+
+**W3 note.** You asked for clean days in every market, so the 11-27 total accuracy is shown here. That spends 11-27 of
+the addendum-4 W3 window (its research-total vs served MAE test). W3 itself was not read, and its gate (>= 700 games,
+>= 12-20) is unchanged. I suggest W3 count from 11-28.
+
+### Profitability, view B: every game-market with a real two-sided ask, all days
+
+There is no quote filter. Asks are the latest snapshot at or before the served row's decision time; only 5 cohort rows
+with a real ask had one older than 30 minutes. Flat bets are 1U.
+
+| Market | Rule | Bets (per day) | W-L | Net U | ROI | PnL/bet | Mean/day [95% CI] | Positive days | Worst day | Max DD | Edge-scaled net |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| Spread v7 | **Served, bet every game** | 285 (13.6) | 138-147 | -26.85 | -9.4% | -0.094 | -3.84 [-7.60, -0.02] | 2/7 | -12.16 | 26.85 | -10.82 |
+| Spread v7 | **Research, bet every game** | 285 (13.6) | 137-148 | -23.53 | -8.3% | -0.083 | -3.36 [-5.23, -1.35] | 2/7 | -6.07 | 23.53 | -11.40 |
+| Spread v7 | Control: served p - ask - fee >= 0 | 200 (9.5) | 108-92 | +1.89 | +0.9% | +0.009 | +0.27 [-2.59, +3.52] | 3/7 | -4.11 | 5.42 | +3.99 |
+| Spread v7 | Research, pinned t0 | 18 (0.9) | 10-8 | +1.91 | +10.6% | +0.106 | +0.32 [-0.65, +1.58] | 3/6 | -1.00 | 1.91 | +1.22 |
+| Total v6 | **Served, bet every game** | 366 (17.4) | 200-166 | **+8.78** | +2.4% | +0.024 | +0.63 [-2.18, +3.72] | 6/14 | -7.28 | 17.23 | -7.62 |
+| Total v6 | **Research, bet every game** | 366 (17.4) | 178-188 | **-31.26** | -8.5% | -0.085 | -2.23 [-4.41, +0.09] | 4/14 | -7.94 | 33.26 | -17.01 |
+| Total v6 | Control: served p - ask - fee >= 0 | 254 (12.1) | 137-117 | +4.62 | +1.8% | +0.018 | +0.33 [-2.11, +2.87] | 7/14 | -6.65 | 20.08 | -9.82 |
+| Total v6 | Research, pinned t0 | 81 (3.9) | 44-37 | +4.57 | +5.6% | +0.056 | +0.35 [-0.47, +1.11] | 8/13 | -3.07 | 4.20 | +2.04 |
+| Moneyline | **Served, bet every game** | 121 (5.8) | 66-55 | -17.96 | -14.8% | -0.148 | -2.57 [-4.00, -1.28] | 1/7 | -6.12 | 17.96 | -8.25 |
+| Moneyline | **Research, bet every game** | 118 (5.6) | 59-59 | -20.90 | -17.7% | -0.177 | -2.99 [-6.21, -0.04] | 2/7 | -10.15 | 23.08 | -10.99 |
+| Moneyline | Control | 86 (4.1) | 51-35 | -4.50 | -5.2% | -0.052 | -0.75 [-2.38, +0.73] | 3/6 | -3.71 | 6.91 | -1.16 |
+| Moneyline | Research, pinned t0 cap 10 | 46 (2.2) | 23-23 | -5.93 | -12.9% | -0.129 | -0.99 [-2.49, +0.42] | 3/6 | -3.84 | 7.11 | -2.59 |
+
+**Paired every-game daily PnL, research minus served** (Holm, K = 12):
+
+| Market | Difference | Holm p | Verdict |
+|---|---|---|---|
+| Spread v7 | +0.48 U/day [-1.93, +3.37] | 1.0 | INSUFFICIENT-N |
+| All spread (sensitivity) | +0.67 [-1.17, +2.67] | 1.0 | not distinguishable |
+| **Total** | **-2.00 [-3.36, -0.68]** | **0.03** | **DISTINGUISHABLE: research worse** |
+| Moneyline | -0.61 [-3.47, +1.90] | 1.0 | INSUFFICIENT-N |
+
+**Why research loses on totals.** Asked to take a side on every total, the research model's probability is 50.3-53.8%
+on every game, so it picks the over nearly every time. Those every-game total bets went 178-188 (48.6%).
+
+**Clean day 11-27 alone** (real ask):
+
+| Market | Served every game | Research every game | Control t0 | Research t0 |
+|---|---|---|---|---|
+| Spread v7 | -6.53U / 46 | -5.79U / 46 | -2.88U / 33 | -0.91U / 3 |
+| Total | -4.25U / 32 | -7.94U / 32 | -2.21U / 19 | -3.07U / 5 |
+| Moneyline | -3.00U / 3 | +0.27U / 3 | - | - |
+
+Every rule lost on the first clean day except research moneyline on 3 games.
+
+**All markets together, bet every game:**
+
+| | Net | Positive days | Worst day |
+|---|---|---|---|
+| Served | -36.0U | 6 of 20 | -19.1U |
+| Research | -75.7U | 3 of 20 | -15.5U |
+
+**Rebated fee** (0.0695 x 30%), bet every game:
+
+| Market | Served | Research |
+|---|---|---|
+| Spread | -20.8U | -17.2U |
+| Total | +16.1U | -23.4U |
+| Moneyline | -16.1U | -19.0U |
+
+### Profitability, view C: every settled game priced (real ask, else the pinned proxy)
+
+The proxy is the ESPN close fair + 1c at the ESPN close line. It is tip-time, so it is a hard benchmark.
+
+| Market | Rule | Games priced (real / proxy) | Bets | Net U | ROI | Mean/day [95% CI] | Positive days | Real-ask subset |
+|---|---|---|---|---|---|---|---|---|
+| Spread v7 | Served, every game | 301 (286 / 15) | 300 | -26.63 | -8.9% | -3.80 [-7.23, -0.02] | 2/7 | -26.85 |
+| Spread v7 | Research, every game | 301 | 300 | -21.31 | -7.1% | -3.04 [-4.78, -1.14] | 2/7 | -23.53 |
+| All spread (SENS.) | Served, every game | 740 (499 / 241) | 615 | -43.45 | -7.1% | -2.90 [-5.35, -0.24] | 4/15 | -41.14 |
+| All spread (SENS.) | Research, every game | 740 | 739 | -29.87 | -4.0% | -1.42 [-3.18, +0.59] | 8/21 | -27.16 |
+| Total v6 | Served, every game | 609 (367 / 242) | 608 | **+5.82** | +1.0% | +0.29 [-2.11, +2.74] | 9/20 | +8.78 |
+| Total v6 | Research, every game | 609 | 608 | **-62.22** | -10.2% | -3.11 [-5.55, -0.80] | 6/20 | -31.26 |
+| Total v6 | Control t0 / research t0 | 609 | 431 / 134 | -1.43 / -4.14 | -0.3% / -3.1% | -0.07 / -0.21 | 10/20 / 10/20 | +4.62 / +4.57 |
+| Moneyline | Served / research, every game | 123 (121 / 2) | 123 / 120 | -18.38 / -21.32 | -14.9% / -17.8% | -2.63 / -3.05 | 0/7 / 2/7 | -17.96 / -20.90 |
+
+The research t0 rule's total edge disappears once proxy-priced games are included: +4.57U on the real-ask subset,
+-4.14U on all games.
+
+### Profitability, view A: every settled NCAAB SQLite ledger row as stored
+
+| Tier | Price basis | Rows | W-L-P | Flat 1U net (ROI) | Ledger units staked / net | Positive days |
+|---|---|---|---|---|---|---|
+| Flat | **REAL executable ask** | 540 | 274-266-0 | -16.35 (-3.0%) | 807.8 / -17.96 | 40% of 10 |
+| Flat | Indicative Polymarket price (not executable) | 938 | 508-428-2 | -1.16 (-0.1%) | 1,073.8 / +25.80 | 67% of 12 |
+| Flat | **MODEL OPINION, no market price (not a real price)** | 1,030 | 444-586-0 | -88.35 (-8.6%) | 1,628.5 / -91.16 | 33% of 9 |
+| Main | REAL executable ask | 7 | 5-2-0 | +2.79 | 12.7 / +4.58 | 1 of 2 |
+| Main | **MODEL OPINION, no market price (not a real price)** | 916 | 372-544-0 | -100.74 (-11.0%) | 1,519.3 / -125.63 | 22% of 9 |
+
+- **What the price basis means.** Model-opinion rows are "priced" at the model's own number: the price is not a market
+  price, and their PnL is not real. Indicative rows use a non-executable Polymarket price. Only the 547 real-ask rows
+  are executable.
+- **All settled rows** (flat + main, 3,431 rows): -203.8U at the stored decimal prices; -204.4 ledger units. 30
+  archived collision rows are not counted.
+- **By model.** The losses concentrate in the tempo-v2/v3 moneyline rows: -61.7 flat and -66.9 main. The full
+  by-model table is in `full_tables.md`.
+
+### Every pinned rule from every stage on the full cohort
+
+All 66 rules are listed, winners and losers alike. Scope: view B, real ask, all days, primary cohorts. K_rules = 66.
+
+- **Sign.** 25 rules are positive, 39 negative and 2 zero. That is close to a coin flip.
+- **Day-clustered 95% CI.** No rule's CI is above 0. Seven are below 0: every-game served and research on spread and
+  moneyline, C4 total, M6 with the 75c cap, and price-only total.
+- **Multiple comparisons.** At K = 66, Bonferroni would need p < 0.0008.
+- **Not recomputed** (reasons in the addendum): the players addendum (N7/N8/V9/SC), J1 (a phase-1 data gap) and the
+  ensemble RS_a1.
+- **Fees.** These rows apply the 0.07 taker fee and no quote filter.
+
+| Market | Stage | Rule | Bets | Net U flat | ROI | Mean/day [95% CI] | Edge-scaled net U |
+|---|---|---|---|---|---|---|---|
+| moneyline | all_stages | CONTROL_served_p_t0 | 86 | -4.50 | -5.2% | -0.75 [-2.38, +0.73] | -1.16 |
+| moneyline | all_stages | served_band_ge_12 | 11 | +1.81 | +16.4% | +0.30 [-0.38, +0.98] | +4.61 |
+| moneyline | daily_261127 | prior_pick_moneyline_M6_t0 | 60 | -13.39 | -22.3% | -2.23 [-5.04, +0.01] | -7.18 |
+| moneyline | focus_261127 | research_every_game | 118 | -20.90 | -17.7% | -2.99 [-6.21, -0.04] | -10.99 |
+| moneyline | focus_261127 | research_fixed_t0 | 60 | -13.39 | -22.3% | -2.23 [-5.04, +0.01] | -7.18 |
+| moneyline | focus_261127 | research_pinned_moneyline_t0_cap10 | 46 | -5.93 | -12.9% | -0.99 [-2.49, +0.42] | -2.59 |
+| moneyline | focus_261127 | served_every_game | 121 | -17.96 | -14.8% | -2.57 [-4.00, -1.28] | -8.25 |
+| moneyline | inv_calibration | M6_t0_favourite_cap_75c | 56 | -13.51 | -24.1% | -2.25 [-5.07, -0.00] | -7.24 |
+| spread | all_stages | CONTROL_served_p_t0 | 200 | +1.89 | +0.9% | +0.27 [-2.59, +3.52] | +3.99 |
+| spread | all_stages | served_band_5_12 | 102 | +8.95 | +8.8% | +1.28 [-0.17, +2.65] | +8.66 |
+| spread | challenger_261127 | S0_shift_only_t0 | 201 | -0.90 | -0.4% | -0.13 [-3.11, +3.28] | +1.70 |
+| spread | challenger_261127 | bc_candidate_band_5_12 | 87 | +6.11 | +7.0% | +0.87 [-0.80, +2.90] | +7.48 |
+| spread | challenger_261127 | bc_candidate_t0 | 187 | +6.29 | +3.4% | +0.90 [-1.06, +3.08] | +13.09 |
+| spread | daily_261127_features | a:spread:N1 | 197 | +5.14 | +2.6% | +0.73 [-1.96, +3.94] | +8.54 |
+| spread | daily_261127_features | a:spread:N10 | 210 | -9.44 | -4.5% | -1.35 [-4.34, +2.27] | -7.22 |
+| spread | daily_261127_features | a:spread:N11 | 203 | -2.68 | -1.3% | -0.38 [-3.02, +2.85] | -1.19 |
+| spread | daily_261127_features | a:spread:N2 | 196 | +4.57 | +2.3% | +0.65 [-2.41, +4.77] | +6.47 |
+| spread | daily_261127_features | a:spread:N3 | 205 | -1.03 | -0.5% | -0.15 [-3.31, +3.82] | -1.87 |
+| spread | daily_261127_features | a:spread:N4 | 207 | -1.06 | -0.5% | -0.15 [-3.29, +3.49] | -0.16 |
+| spread | daily_261127_features | a:spread:N5 | 203 | -1.00 | -0.5% | -0.14 [-3.18, +3.28] | +1.02 |
+| spread | daily_261127_features | a:spread:N9 | 200 | -3.59 | -1.8% | -0.51 [-3.00, +2.23] | -0.64 |
+| spread | daily_261127_features | a:spread:V1 | 202 | -1.86 | -0.9% | -0.27 [-3.33, +3.27] | +0.48 |
+| spread | daily_261127_features | a:spread:V2 | 201 | -1.00 | -0.5% | -0.14 [-3.20, +3.31] | +1.47 |
+| spread | daily_261127_features | a:spread:V3 | 201 | -1.00 | -0.5% | -0.14 [-2.95, +3.10] | +0.95 |
+| spread | daily_261127_features | a:spread:V4 | 201 | -0.90 | -0.4% | -0.13 [-3.11, +3.28] | +1.70 |
+| spread | daily_261127_features | a:spread:V5 | 201 | -4.44 | -2.2% | -0.63 [-3.81, +3.02] | +0.14 |
+| spread | daily_261127_features | a:spread:V7 | 188 | +5.49 | +2.9% | +0.78 [-1.62, +3.23] | +11.58 |
+| spread | daily_261127_features | a:spread:V8 | 207 | -8.54 | -4.1% | -1.22 [-4.00, +2.02] | -1.55 |
+| spread | focus_261127 | research_every_game | 285 | -23.53 | -8.3% | -3.36 [-5.23, -1.35] | -11.40 |
+| spread | focus_261127 | research_fixed_t0 | 18 | +1.91 | +10.6% | +0.32 [-0.65, +1.58] | +1.22 |
+| spread | focus_261127 | research_pinned_spread_t0 | 18 | +1.91 | +10.6% | +0.32 [-0.65, +1.58] | +1.22 |
+| spread | focus_261127 | research_unshrunk_t0_SENSITIVITY | 178 | +6.13 | +3.4% | +0.88 [-1.17, +3.07] | +11.20 |
+| spread | focus_261127 | served_every_game | 285 | -26.85 | -9.4% | -3.84 [-7.60, -0.02] | -10.82 |
+| spread | forward_261127 | V10_t0 | 15 | -2.85 | -19.0% | -0.41 [-1.25, +0.60] | -1.80 |
+| spread | inv_calibration | C4_shrink_t0 | 18 | +0.22 | +1.2% | +0.03 [-1.11, +1.34] | +0.05 |
+| spread | inv_calibration | PRICE_ONLY_50pct_t0 | 22 | +0.24 | +1.1% | +0.03 [-1.28, +1.61] | +0.05 |
+| spread | inv_ensemble_261127 | ANCHOR_pm_centre_k_t0 | 0 | +0.00 | -% | - | +0.00 |
+| total | all_stages | CONTROL_served_p_t0 | 254 | +4.62 | +1.8% | +0.33 [-2.11, +2.87] | -9.82 |
+| total | all_stages | served_band_5_12 | 154 | -16.00 | -10.4% | -1.14 [-3.59, +1.42] | -27.70 |
+| total | all_stages | served_band_5_8 | 84 | +0.41 | +0.5% | +0.03 [-1.40, +1.58] | +0.53 |
+| total | challenger_261127 | bc_candidate_band_5_12 | 120 | -0.43 | -0.4% | -0.03 [-1.23, +1.13] | +3.94 |
+| total | challenger_261127 | bc_candidate_t0 | 241 | -4.90 | -2.0% | -0.35 [-2.19, +1.58] | -2.92 |
+| total | daily_261127 | dev_pick_total_A1_t0 | 278 | +1.38 | +0.5% | +0.10 [-2.73, +3.20] | -1.30 |
+| total | daily_261127 | prior_pick_total_V10_t0 | 47 | -3.80 | -8.1% | -0.35 [-1.33, +0.55] | -3.72 |
+| total | daily_261127_features | a:total:N1 | 253 | +1.69 | +0.7% | +0.12 [-2.07, +2.44] | +4.08 |
+| total | daily_261127_features | a:total:N10 | 256 | -3.01 | -1.2% | -0.21 [-2.42, +1.84] | -0.92 |
+| total | daily_261127_features | a:total:N11 | 257 | +7.49 | +2.9% | +0.53 [-1.96, +3.06] | +1.24 |
+| total | daily_261127_features | a:total:N2 | 250 | -2.45 | -1.0% | -0.17 [-2.31, +2.18] | -5.59 |
+| total | daily_261127_features | a:total:N3 | 253 | -3.72 | -1.5% | -0.27 [-2.21, +1.79] | -0.60 |
+| total | daily_261127_features | a:total:N4 | 253 | -1.97 | -0.8% | -0.14 [-2.20, +1.98] | -4.52 |
+| total | daily_261127_features | a:total:N5 | 276 | -0.31 | -0.1% | -0.02 [-2.68, +2.82] | -1.80 |
+| total | daily_261127_features | a:total:N9 | 278 | +3.07 | +1.1% | +0.22 [-2.41, +3.05] | -7.54 |
+| total | daily_261127_features | a:total:V1 | 271 | -1.31 | -0.5% | -0.09 [-2.10, +2.02] | -4.09 |
+| total | daily_261127_features | a:total:V2 | 277 | +0.28 | +0.1% | +0.02 [-1.83, +2.01] | +1.92 |
+| total | daily_261127_features | a:total:V4 | 294 | -3.49 | -1.2% | -0.25 [-2.72, +2.36] | -1.77 |
+| total | daily_261127_features | a:total:V6 | 271 | +2.45 | +0.9% | +0.18 [-1.92, +2.39] | -1.56 |
+| total | daily_261127_features | a:total:V7 | 258 | -6.51 | -2.5% | -0.47 [-2.63, +1.99] | -4.81 |
+| total | daily_261127_features | a:total:V8 | 269 | +6.59 | +2.4% | +0.47 [-2.11, +3.39] | +3.65 |
+| total | focus_261127 | research_every_game | 366 | -31.26 | -8.5% | -2.23 [-4.41, +0.09] | -17.01 |
+| total | focus_261127 | research_fixed_t0 | 81 | +4.57 | +5.6% | +0.35 [-0.47, +1.11] | +2.04 |
+| total | focus_261127 | research_pinned_total_t0 | 81 | +4.57 | +5.6% | +0.35 [-0.47, +1.11] | +2.04 |
+| total | focus_261127 | research_unshrunk_t0_SENSITIVITY | 241 | -4.90 | -2.0% | -0.35 [-2.19, +1.58] | -2.92 |
+| total | focus_261127 | served_every_game | 366 | +8.78 | +2.4% | +0.63 [-2.18, +3.72] | -7.62 |
+| total | inv_calibration | C4_shrink_t0 | 11 | -4.97 | -45.2% | -0.71 [-1.01, -0.12] | -4.18 |
+| total | inv_calibration | PRICE_ONLY_50pct_t0 | 13 | -8.94 | -68.8% | -1.49 [-2.33, -0.65] | -6.41 |
+| total | inv_ensemble_261127 | ANCHOR_pm_centre_k_t0 | 0 | +0.00 | -% | - | +0.00 |
+
+### Actual buyer results, all settled fills (live and paper), by game day
+
+**11-27 has now settled locally.** 58 of 58 non-manual settled fills grade the same against the local ESPN finals. 48
+match their SQLite ledger result. 10 have ledger rows still unsettled. The one manual exit, a sold winner, is listed
+apart.
+
+| Day | Book | Cohort | Fills | Cost | W-L | Fee | PnL |
+|---|---|---|---|---|---|---|---|
+| 11-25 | **LIVE (real money)** | spread v7 | 16 | $111.01 | 5-10 (+1 manual exit, -$0.70) | $3.63 | **-$44.53** |
+| 11-25 | **LIVE (real money)** | total v6 | 8 | $66.00 | 2-5 (+1 manual exit, -$1.10) | $1.97 | **-$28.57** |
+| 11-25 | paper | moneyline v7m (legacy) | 3 | $30.00 | 2-1 | - | +$5.10 |
+| 11-26 | paper | moneyline >= 12% | 2 | $20.00 | 1-1 | $0.69 | +$7.09 |
+| 11-26 | paper | spread 5-12% | 6 | $44.25 | 3-3 | $1.52 | -$0.92 |
+| 11-26 | paper | total 5-12% | 5 | $39.45 | 3-2 | $1.38 | -$0.84 |
+| 11-27 | paper | spread 5-12% | 17 | $125.10 | **10-7** | $4.30 | **+$12.27** |
+| 11-27 | paper | total 5-8% | 3 | $16.55 | 0-3 | $0.57 | -$17.12 |
+
+- **Real money:** -$74.90 across 24 fills, all on 11-25.
+- **Paper by day:**
+
+  | Day | Paper PnL |
+  |---|---|
+  | 11-25 | +$5.10 |
+  | 11-26 | +$5.33 |
+  | 11-27 | -$4.85 |
+  | **Total** | **+$5.58** |
+
+### What changed vs the earlier selective comparison
+
+| Metric | Selective subset (superseded) | Full cohort |
+|---|---|---|
+| Games scored: spread / total / moneyline | 203 / 201 / 112 | 300 / 608 / 120 (+46 / 32 / 3 clean 11-27 games) |
+| Spread dMAE (research better) | +0.079 [-0.022, +0.138] | +0.085 [+0.021, +0.129] |
+| Total dMAE | +0.335 [-0.040, +0.664] | +0.150 [-0.024, +0.303] |
+| Moneyline dMAE (M6 point) | +0.292 | +0.419 [+0.044, +1.030] |
+| dBrier: spread / total / moneyline | +0.0021 / +0.0049 / +0.0018 | +0.0022 / +0.0027 / +0.0036 |
+| Research rule t0: spread | 15 bets, +2.74U | 18 bets, +1.91U |
+| Research rule t0: total | 52 bets, +6.21U | 81 bets, +4.57U (real ask); -4.14U on 134 bets with the proxy-priced games |
+| Research rule t0: moneyline | 36 bets, -10.35U | 60 bets, -13.39U |
+| Control: spread / total / moneyline | +9.87 / -10.40 / -4.76U | +1.89 / +4.62 / -4.50U |
+| Served as served, one per game: spread / total / moneyline | -11.17 / -4.87 / -14.36U | every game at the real ask: -26.85 / **+8.78** / -17.96U |
+| Research, every game: spread / total / moneyline | not run | -23.53 / **-31.26** / -20.90U |
+| Total: research minus served, every game | not run | **-2.00 U/day [-3.36, -0.68], Holm p 0.03** |
+| Clean days | none | 11-27 (1 day) |
+
+### Plain verdict, full cohort
+
+| Market | More accurate (n, CI, verdict) | More profitable (n, CI, verdict) |
+|---|---|---|
+| Spread v7 | Research: +0.085 MAE [+0.021, +0.129] on 300 games; INSUFFICIENT-N (7 days), Holm p 0.09 | Neither. Every-game: research -23.5U vs served -26.9U, paired +0.48 U/day [-1.93, +3.37], MDE 4.2; INSUFFICIENT-N. The threshold rules (control +1.9U, research +1.9U on 18 bets) are flat |
+| Total v6 | Research: +0.150 MAE [-0.024, +0.303] on 608 games; NOT-DISTINGUISHABLE | **Served.** Every-game served +8.8U vs research -31.3U, paired -2.00 U/day [-3.36, -0.68], Holm p 0.03: distinguishable, research worse. The research t0 rule (+4.6U, 81 bets) does not survive the proxy view (-4.1U) |
+| Moneyline v7m | Research (M6): +0.42 MAE, +0.0036 Brier on 120 games; INSUFFICIENT-N | **Neither.** Everything loses; served every-game -18.0U, research -20.9U; control is the least bad (-4.5U) |
+
+**Is NCAAB profitable day by day? No, on any cohort.**
+- The served models lose on spread and moneyline. Totals are near zero: +8.8U on 366 real-ask bets, with 6 of 14
+  days positive.
+- Real money lost $74.90.
+- The research model is a little more accurate on the mean, mostly by removing the totals bias. It does not turn
+  that into profit; on totals it is distinguishably worse when forced to bet every game.
+
+---
+
+## SUPERSEDED: the earlier selective comparison (first-sighting archived-quote rows, quote filters, days <= 11-26)
+
+## 0. (SUPERSEDED) Is NCAAB profitable day by day so far?
 
 **No.** None of the three views below is profitable day by day.
 
@@ -53,7 +358,7 @@ directory. So `daily_report.py` correctly refuses 11-27, and **everything below 
 - **The 11-27 paper results are the buyer's own settlement**, not yet verifiable locally.
 - **The "flat v7/v6 tier"** is the served-as-served row in every table below.
 
-## 1. Side by side: served vs ncaab-research-model-261127 (same games, every day PROVISIONAL)
+## 1. (SUPERSEDED by the full cohort above) Side by side on the selective subset
 
 **What the research model is.** One `predict(game_row, decision_time)` (`scripts/ncaab_research/focus_261127/model.py`),
 with spec sha `a6335dc1bc74`, committed in e5a48aa2 before any 2026-27 outcome was read:
@@ -155,7 +460,7 @@ The edge-scaled versions are -22.0U, -0.8U and -0.7U. Their buyer caps are appli
 markets.
 
 Per-market series, the per-window tables, every probability source and the calibration bins are in
-`outputs/ncaab/focus_261127/doc_tables.md`. `side_by_side.csv` has one row per game and market (522 rows), with both
+`outputs/ncaab/focus_261127/doc_tables.md`. (The selective-subset per-game CSV has been replaced by the full-cohort `side_by_side.csv`.) It had one row per game and market (522 rows), with both
 predictions, both asks, the outcome and both rules' flat PnL.
 
 ## 2. Honest verdict
@@ -349,7 +654,9 @@ about 12-06 to 12-07 if games run daily.
   pinned `t0|all|capnone` on the prior proxy: +0.11U/day on validation, -0.01 on holdout.
   Moneyline was pinned `t0|all|cap10`: +1.01U/day on validation, -0.27 on holdout.
 - **Family.** K = 9 (3 markets x MAE, Brier, PnL vs control), Holm. No member is distinguishable from noise.
-- **Tests:** `tests/research/test_ncaab_focus_261127.py`, 22 passing (`pytest <file> -o addopts='' -q`).
+- **Full-cohort pin and read:** `fullcohort.py` + `fullreport.py`, addendum `61511b0caacb` (a35acfeb), one logged read in
+  c405208e (`outputs/ncaab/focus_261127/full/read_log.jsonl`).
+- **Tests:** `tests/research/test_ncaab_focus_261127.py`, 26 passing (including cohort completeness) (`pytest <file> -o addopts='' -q`).
   - They include a mutation proof for the one-read guard and a revert proof for the post-tip refusal. Ruff is clean.
   - Run research test files one at a time. The NBA, NCAAF and NCAAB daily test files already collide on the bare module
     names `forward` and `daily` when collected together, and this file imports the NCAAB `daily`. It passes together
