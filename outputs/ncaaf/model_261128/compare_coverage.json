@@ -90,6 +90,9 @@
   "main|college-football-v1|moneyline|indicative_slate": 245
  },
  "cutoff_final_2026_kickoff": "2026-11-28T00:30:00Z",
+ "feature_payload_paths_selected": [
+  "features.is_neutral_site"
+ ],
  "holdout_games_2025": [
   "401752665",
   "401752666",
@@ -1048,20 +1051,22 @@
   "flat|mapped": 1217,
   "main|mapped": 1143
  },
- "neutral_source": "games_jsonl_is_neutral_site",
+ "neutral_source": "games_jsonl_is_neutral_site first, else ledger_payload_features_is_neutral_site",
+ "neutral_source_by_tier": {
+  "flat|disagreement_games_table_vs_ledger_flag": 0,
+  "flat|games_jsonl_is_neutral_site": 552,
+  "flat|ledger_payload_features_is_neutral_site": 665,
+  "main|disagreement_games_table_vs_ledger_flag": 0,
+  "main|games_jsonl_is_neutral_site": 908,
+  "main|ledger_payload_features_is_neutral_site": 235
+ },
  "new_model_status_by_tier_market": {
-  "flat|moneyline|NO_CALL_NEUTRAL_UNKNOWN": 256,
-  "flat|moneyline|predicted": 187,
-  "flat|spread|NO_CALL_NEUTRAL_UNKNOWN": 204,
-  "flat|spread|predicted": 183,
-  "flat|total|NO_CALL_NEUTRAL_UNKNOWN": 205,
-  "flat|total|predicted": 182,
-  "main|moneyline|NO_CALL_NEUTRAL_UNKNOWN": 42,
-  "main|moneyline|predicted": 268,
-  "main|spread|NO_CALL_NEUTRAL_UNKNOWN": 93,
-  "main|spread|predicted": 323,
-  "main|total|NO_CALL_NEUTRAL_UNKNOWN": 100,
-  "main|total|predicted": 317
+  "flat|moneyline|predicted": 443,
+  "flat|spread|predicted": 387,
+  "flat|total|predicted": 387,
+  "main|moneyline|predicted": 310,
+  "main|spread|predicted": 416,
+  "main|total|predicted": 417
  },
  "opposite_side_availability": {
   "flat|moneyline|archived_two_sided_bbo|eligible": 259,
@@ -3472,7 +3477,7 @@
   "main|ffd48b5308e843ee"
  ],
  "pick_keys_sha256": "09ef0ceebcc6cd63eeea3206287f60c3f45e4ec6076ea0e59e83f37e29388741",
- "predictions_content_sha256": "3515bbf4dd7d138d97829b4e5c944c2098ea36117be87f7b701c741821804767",
+ "predictions_content_sha256": "6bbcc051d05fdfb8c95ff3e74a906b6defd9f92901a3b53029e8fcc51d2397f6",
  "reversed_rows": 0,
  "sealed_games_2026": [
   "401856634",
@@ -4315,7 +4320,7 @@
  ],
  "snapshot_records_found": 492,
  "spec_sha256": "7c8904f5962203279da3a906aa7320e0db33aaea4b68acaa8dabb83ad5050e8b",
- "sql": "SELECT pick_id, ledger_tier, model_id, event_id, event_start_utc, market_type, selection, line, units, market_probability, model_probability, edge, created_at_utc, status, json_extract(decision_payload_json, '$.market_quote_provenance') AS p_market_quote_provenance, json_extract(decision_payload_json, '$.market_quote_source') AS p_market_quote_source, json_extract(decision_payload_json, '$.market_quote_timestamp_valid') AS p_market_quote_timestamp_valid, json_extract(decision_payload_json, '$.market_quote_reconstructed') AS p_market_quote_reconstructed, json_extract(decision_payload_json, '$.market_snapshot_record_id') AS p_market_snapshot_record_id, json_extract(decision_payload_json, '$.market_snapshot_archive_path') AS p_market_snapshot_archive_path, json_extract(decision_payload_json, '$.canonical_home_team_name') AS p_canonical_home_team_name, json_extract(decision_payload_json, '$.canonical_away_team_name') AS p_canonical_away_team_name, json_extract(decision_payload_json, '$.sportsbook') AS p_sportsbook FROM ledger_records WHERE sport = 'ncaaf' AND status = 'settled' ORDER BY ledger_tier, pick_id",
+ "sql": "SELECT pick_id, ledger_tier, model_id, event_id, event_start_utc, market_type, selection, line, units, market_probability, model_probability, edge, created_at_utc, status, json_extract(decision_payload_json, '$.market_quote_provenance') AS p_market_quote_provenance, json_extract(decision_payload_json, '$.market_quote_source') AS p_market_quote_source, json_extract(decision_payload_json, '$.market_quote_timestamp_valid') AS p_market_quote_timestamp_valid, json_extract(decision_payload_json, '$.market_quote_reconstructed') AS p_market_quote_reconstructed, json_extract(decision_payload_json, '$.market_snapshot_record_id') AS p_market_snapshot_record_id, json_extract(decision_payload_json, '$.market_snapshot_archive_path') AS p_market_snapshot_archive_path, json_extract(decision_payload_json, '$.canonical_home_team_name') AS p_canonical_home_team_name, json_extract(decision_payload_json, '$.canonical_away_team_name') AS p_canonical_away_team_name, json_extract(decision_payload_json, '$.sportsbook') AS p_sportsbook, json_extract(feature_payload_json, '$.features.is_neutral_site') AS f_features_is_neutral_site FROM ledger_records WHERE sport = 'ncaaf' AND status = 'settled' ORDER BY ledger_tier, pick_id",
  "sqlite_authorizer_denies": [
   "pnl_units",
   "result",
@@ -4323,7 +4328,7 @@
   "ledger_events (table)"
  ],
  "timestamp_audit": {
-  "checked": 1460,
+  "checked": 2360,
   "violating": [],
   "violations": 0
  }
