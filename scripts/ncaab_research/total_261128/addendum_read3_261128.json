@@ -5,6 +5,10 @@
   "Brier / log-loss",
   "SD calibration (inside own 68% / 95%)"
  ],
+ "amendment": {
+  "previous_addendum": "7c5c2ea4fa490738a6a752b480d8b3f18d3c97b849bf38e73e96492edb1a9ee7",
+  "what_happened": "its logged read crashed (KeyError: the frame has no ledger event_id column) after the read line was appended and before any score was printed, scored or written; nothing was seen. Fix: the ledger event id is taken from the pinned full-cohort frame by pick_id. No other change."
+ },
  "arms": {
   "A": "served selection",
   "B": "served side every game",

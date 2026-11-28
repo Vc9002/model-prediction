@@ -166,6 +166,11 @@ def build_addendum() -> dict[str, Any]:
         "days": "all PROVISIONAL (read before by earlier phases); the holdout has been used as a gate several times "
                 "this session and is a selection set, not a clean test",
         "read_log": "outputs/ncaab/total_261128/read3_log.jsonl",
+        "amendment": {"previous_addendum": "7c5c2ea4fa490738a6a752b480d8b3f18d3c97b849bf38e73e96492edb1a9ee7",
+                      "what_happened": "its logged read crashed (KeyError: the frame has no ledger event_id column) "
+                                       "after the read line was appended and before any score was printed, scored "
+                                       "or written; nothing was seen. Fix: the ledger event id is taken from the "
+                                       "pinned full-cohort frame by pick_id. No other change."},
         "coverage": cov["markets"],
     }  # fmt: skip
 
@@ -233,14 +238,16 @@ def ledger_scores(event_ids: list[str]) -> dict[str, tuple[float, float]]:
 
 
 def validated_join(x: pd.DataFrame, opt_in: bool) -> tuple[pd.DataFrame, dict[str, Any]]:
+    full = pd.read_parquet(fcmp.FRAME)[["pick_id", "event_id"]].drop_duplicates("pick_id")
+    x = x.merge(full.rename(columns={"event_id": "ledger_event_id"}), on="pick_id", how="left")
     j, _st = fw.join_outcomes(x, fw.index_final_scores(x["game_day"].max()), opt_in)
-    led = ledger_scores(sorted({str(e) for e in x["event_id"]}))
+    led = ledger_scores(sorted({str(e) for e in x["ledger_event_id"].dropna()}))
     src, rep = [], {"espn_zero_or_empty": [], "conflict": [], "no_valid_final": [], "from_ledger_only": 0, "both_agree": 0,
                     "espn_only": 0}  # fmt: skip
     hp, ap = [], []
     for r in j.itertuples():
         e_ok = np.isfinite(r.pts_home) and np.isfinite(r.pts_away) and r.pts_home > 0 and r.pts_away > 0
-        lv = led.get(str(r.event_id))
+        lv = led.get(str(r.ledger_event_id))
         l_ok = lv is not None and lv[0] > 0 and lv[1] > 0
         tag = f"{r.game_day} {r.away_team} @ {r.home_team} ({r.market_type})"
         if np.isfinite(r.pts_home) and not e_ok:
