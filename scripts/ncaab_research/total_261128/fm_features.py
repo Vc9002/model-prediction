@@ -71,7 +71,12 @@ def load_history(last_day: str, opt_in: bool) -> tuple[dict, list[dict]]:
     events = fpr.load_events()
     seasons = {s: en.season_games(list(events.values()), s) for s in SEASONS_PRIOR}
     evs, _b, _p, _dig = fw.load_2027_history(opt_in, last_day)
-    seasons[2027] = en.season_games(evs, 2027)
+    games, conf = en.season_games(evs, 2027)
+    # Last season's D1 teams join the 2026-27 team set even before their first D1 game, so a live run rates them
+    # from their carried-over priors exactly as a later replay does (team membership only; no result enters).
+    for team, cf in seasons[2026][1].items():
+        conf.setdefault(team, cf)
+    seasons[2027] = (games, conf)
     return seasons, evs
 
 

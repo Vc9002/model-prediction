@@ -9,8 +9,9 @@ the spec says so; see the spec's ``served_gap_test``):
   total; a margin engine for spread and moneyline. Only games on Eastern days strictly before the history cut are
   visible (the cut is ``forward.pit_cut``: every history game had ended by the decision time).
 * **Line-anchored location.** For a line L, P(above L) = Phi((a + X b) / s), s = exp(Z g). X holds the accepted
-  correction terms (engine minus line, early-season interaction, rest, line size, month, neutral ...); every term
-  was accepted only if it improved prior-season VALIDATION log-loss with a date-clustered 95% lower bound above 0.
+  correction terms (engine minus line, early-season interaction, rest, line size, month, neutral ...) and the
+  intercept is itself a gated pseudo-term; each was accepted only if it improved prior-season VALIDATION MAE of the
+  result (margin / total) with a date-clustered 95% lower bound above 0 (result accuracy, never market skill).
   a and b are fitted on the binary outcome, not on the mean, because the total residual is right-skewed (prior
   over rate 49-52% with a +0.6..+1.2 mean residual): a Normal centred on the mean is what made research-model-v1
   take the over on every game.
@@ -20,8 +21,10 @@ the spec says so; see the spec's ``served_gap_test``):
   trimmed residual about the point estimate (Gaussian NLL).
 * **Moneyline**: P(home win) = Phi((a_ml + m) / (k_ml s)), m = the spread location at the PIT spread line. Without a
   spread line the engine-only fallback is used (own fit, flagged ``basis = engine_only``).
-* **Fail closed**: an unrated team, a missing line (spread / total probability), a game that has started, a row,
-  quote or history cut after the decision time is a ``NO_CALL_*``.
+* **No line**: total / spread fall back to an engine-only mean + SD (``basis = engine_only``); their probability at
+  a line is ``NO_CALL_NO_LINE``. The moneyline uses the engine-only win probability.
+* **Fail closed**: an unrated team, a game that has started, a row, quote or history cut after the decision time is a
+  ``NO_CALL_*`` with no output at all.
 """
 
 from __future__ import annotations
@@ -128,11 +131,13 @@ def p_above(mu_p: np.ndarray, s: np.ndarray, L: np.ndarray) -> np.ndarray:
     return c.ncdf((np.asarray(mu_p, float) - np.asarray(L, float)) / np.asarray(s, float))
 
 
-def engine_only(fit: dict[str, Any], d: pd.DataFrame) -> tuple[np.ndarray, np.ndarray]:
-    """Engine-only margin (or total) mean and sd: no line needed (fallback / diagnostic)."""
+def engine_only(
+    fit: dict[str, Any], d: pd.DataFrame, market: str = "spread"
+) -> tuple[np.ndarray, np.ndarray]:
+    """Engine-only margin (or total) mean and sd: no line needed (used when a row has no line)."""
     E = d["E"].to_numpy(float)
     mean = fit["q0"] + fit["q1"] * E
-    s = np.exp(np.clip(sd_matrix("spread", d.assign(L=E)) @ np.asarray(fit["sd_gamma"], float), -5, 5))
+    s = np.exp(np.clip(sd_matrix(market, d.assign(L=E)) @ np.asarray(fit["sd_gamma"], float), -5, 5))
     return mean, s
 
 
@@ -165,6 +170,13 @@ def predict_frame(d: pd.DataFrame, spec: dict[str, Any]) -> pd.DataFrame:
                 res["mean"][ok], res["point"][ok], res["sd"][ok] = mu_p, point, s
                 res["prob"][ok] = p_above(mu_p, s, sub.loc[ok, "L"].to_numpy(float))
                 basis[ok] = "line_anchored"
+            fb = (
+                E_ok & ~L_ok
+            )  # no line: engine-only mean + SD; the probability at a line stays NO_CALL_NO_LINE
+            if fb.any():
+                mean, s = engine_only(comp[m]["engine_only"], sub[fb], m)
+                res["mean"][fb], res["point"][fb], res["sd"][fb] = mean, mean, s
+                basis[fb] = "engine_only"
         else:
             ml = comp["moneyline"]
             ok = E_ok & L_ok
@@ -175,13 +187,14 @@ def predict_frame(d: pd.DataFrame, spec: dict[str, Any]) -> pd.DataFrame:
                 basis[ok] = "line_anchored"
             fb = E_ok & ~L_ok
             if fb.any():
-                mean, s = engine_only(ml["engine_only"], sub[fb])
+                mean, s = engine_only(ml["engine_only"], sub[fb], "spread")
                 res["prob"][fb] = c.ncdf((ml["engine_only"]["a"] + mean) / s)
                 res["mean"][fb], res["point"][fb], res["sd"][fb] = mean, mean, s
                 basis[fb] = "engine_only"
+        keep = pd.isna(nc) | (nc == "NO_CALL_NO_LINE")  # NO_LINE withholds only the probability
         for k, v in res.items():
-            out.loc[mm, k] = np.where(pd.isna(nc), v, np.nan)
-        out.loc[mm, "basis"] = np.where(pd.isna(nc), basis, None)
+            out.loc[mm, k] = np.where(keep, v, np.nan)
+        out.loc[mm, "basis"] = np.where(keep, basis, None)
         out.loc[mm, "no_call"] = nc
     for k in ("mean", "point", "sd", "prob"):
         out[k] = pd.to_numeric(out[k], errors="coerce")

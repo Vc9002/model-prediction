@@ -8,24 +8,25 @@
    "total": 11
   }
  },
- "build_diagnostics_sha256": "50b3e9ed12faccc6e633c8143ac99c531c066fb84d0e885f3975f52c39a35aff",
+ "build_diagnostics_sha256": "3e998d78225882f9c05ed5f43c438ede6d44716e387a1fed0c4fcc54244fd8a8",
  "components": {
   "moneyline": {
-   "a": 0.0583870257542795,
+   "a": 0.0,
    "engine_only": {
-    "a": 0.2261912834796597,
-    "q0": 0.163007618147958,
-    "q1": 0.9292749017784759,
+    "a": 0.24487141858957032,
+    "q0": 0.06209987629396907,
+    "q1": 0.9759606290299686,
     "sd_gamma": [
-     2.4066746021576217,
-     0.021561550411104913,
-     0.010993307849733137,
-     0.01685811461906183,
-     -0.033420463270145986
+     2.407927865373713,
+     0.02135918788882814,
+     0.012170245441699238,
+     0.015726111715555994,
+     -0.03381530280546133
     ]
    },
-   "kappa": 0.9395341716305837,
+   "kappa": 0.9364502713709797,
    "location_fit": {
+    "intercept": false,
     "point_beta": [],
     "point_q0": 0.0,
     "prob_a": 0.0,
@@ -39,12 +40,26 @@
     ],
     "terms": []
    },
+   "use_offset": false,
    "use_spread_location": false
   },
   "spread": {
+   "engine_only": {
+    "a": 0.24487141858957032,
+    "q0": 0.06209987629396907,
+    "q1": 0.9759606290299686,
+    "sd_gamma": [
+     2.407927865373713,
+     0.02135918788882814,
+     0.012170245441699238,
+     0.015726111715555994,
+     -0.03381530280546133
+    ]
+   },
+   "intercept": false,
    "point_beta": [],
    "point_q0": 0.0,
-   "prob_a": -0.0285301504908881,
+   "prob_a": 0.0,
    "prob_b": [],
    "sd_gamma": [
     2.3801996639504224,
@@ -56,24 +71,30 @@
    "terms": []
   },
   "total": {
-   "point_beta": [
-    -0.6992584128793486
-   ],
-   "point_q0": 0.09937365386704973,
-   "prob_a": 0.11141716986952344,
-   "prob_b": [
-    -0.651395616006007
-   ],
+   "engine_only": {
+    "q0": 5.371809532882331,
+    "q1": 0.9563779255517536,
+    "sd_gamma": [
+     2.82335012512886,
+     0.03132294661313737,
+     -0.0030033856781118504,
+     -0.003455429281954467,
+     -0.02082788101215403
+    ]
+   },
+   "intercept": false,
+   "point_beta": [],
+   "point_q0": 0.0,
+   "prob_a": 0.0,
+   "prob_b": [],
    "sd_gamma": [
-    2.8045955862650063,
-    0.031661485150411346,
-    0.005693160385915715,
-    -0.007887748771072099,
-    -0.006518742993175474
+    2.8047744855349754,
+    0.031517377236310734,
+    0.005055360388844442,
+    -0.00753365853652324,
+    -0.006917676168869971
    ],
-   "terms": [
-    "dev"
-   ]
+   "terms": []
   }
  },
  "constants": {
@@ -84,22 +105,19 @@
  },
  "engines": {
   "cache_names": {
-   "margin": "m_pt_l5_r0.8_h0",
-   "total": "t_pt_l2_r0.8_h0"
+   "margin": "m_kf_p16_q0.02",
+   "total": "t_pt_l5_r0.8_h30"
   },
   "history": "D1-vs-D1 games on Eastern days strictly before the history cut (forward.pit_cut); seasons chained 2017-18 ..; each season seeded from last season's final ratings",
   "margin": {
-   "engine": "points_chain",
-   "half_life": null,
-   "lam0": 5.0,
-   "lam_mu_frozen": false,
-   "output": "margin",
-   "rho": 0.8
+   "engine": "kalman_margin_chain",
+   "p0": 16.0,
+   "q": 0.02
   },
   "total": {
    "engine": "points_chain",
-   "half_life": null,
-   "lam0": 2.0,
+   "half_life": 30.0,
+   "lam0": 5.0,
    "lam_mu_frozen": false,
    "output": "total",
    "rho": 0.8

@@ -92,6 +92,11 @@ def test_unrated_team_and_missing_lines_fail_closed() -> None:
     out = fmm.predict(game(line_total=None, line_spread_home=None), T, SPEC)
     assert out["total"]["no_call"] == out["spread"]["no_call"] == "NO_CALL_NO_LINE"
     assert out["total"]["prob"] is None and out["spread"]["prob"] is None
+    # without a line the mean and SD still come from the engine-only component, flagged
+    for m in ("total", "spread"):
+        assert out[m]["basis"] == "engine_only" and np.isfinite(out[m]["mean"]) and out[m]["sd"] > 0
+    eo = SPEC["components"]["total"]["engine_only"]
+    assert abs(out["total"]["mean"] - (eo["q0"] + eo["q1"] * 146.0)) < 1e-9
     # moneyline without a spread line falls back to the engine-only fit, flagged
     assert out["moneyline"]["no_call"] is None and out["moneyline"]["basis"] == "engine_only"
     assert 0 < out["moneyline"]["prob"] < 1
@@ -160,10 +165,6 @@ def grid(market: str) -> pd.DataFrame:
     return pd.DataFrame(rows)
 
 
-WITH_TERMS = [m for m in ("total", "spread") if SPEC["components"][m]["terms"]]
-LINE_ONLY = [m for m in ("total", "spread") if not SPEC["components"][m]["terms"]]
-
-
 @pytest.mark.parametrize("market", ["total", "spread", "moneyline"])
 def test_probabilities_are_finite_and_realistic(market: str) -> None:
     p = fmm.predict_frame(grid(market), SPEC)["prob"].to_numpy(float)
@@ -172,18 +173,20 @@ def test_probabilities_are_finite_and_realistic(market: str) -> None:
     assert p.min() > lo and p.max() < hi
 
 
-@pytest.mark.parametrize("market", [*WITH_TERMS, "moneyline"])
-def test_pinned_probabilities_fall_on_both_sides_of_half(market: str) -> None:
-    p = fmm.predict_frame(grid(market), SPEC)["prob"].to_numpy(float)
+def test_pinned_moneyline_falls_on_both_sides_of_half() -> None:
+    p = fmm.predict_frame(grid("moneyline"), SPEC)["prob"].to_numpy(float)
     assert (p > 0.5).any() and (p < 0.5).any()
 
 
-@pytest.mark.parametrize("market", LINE_ONLY)
-def test_line_only_component_is_flat_by_design(market: str) -> None:
-    """No term passed its prior-validation gate: the location is the line + a constant, so P moves only through the
-    heteroscedastic SD (a few hundredths of a point) and stays within 1 point of 50%."""
+@pytest.mark.parametrize("market", ["total", "spread"])
+def test_pinned_line_probability_follows_the_accepted_terms(market: str) -> None:
+    """With an accepted term the probability crosses 50% both ways; with none (the prior-season accuracy gate passed
+    nothing) the location IS the line, so P is exactly 50% on every game and the engine has no say at the line."""
     p = fmm.predict_frame(grid(market), SPEC)["prob"].to_numpy(float)
-    assert np.ptp(p) < 0.001 and np.all(np.abs(p - 0.5) < 0.01)
+    if SPEC["components"][market]["terms"] or SPEC["components"][market]["intercept"]:
+        assert (p > 0.5).any() and (p < 0.5).any()
+    else:
+        assert np.all(np.abs(p - 0.5) < 1e-12)
 
 
 @pytest.mark.parametrize("market", ["total", "spread"])
@@ -194,15 +197,6 @@ def test_the_location_machinery_can_disagree_with_the_line_both_ways(market: str
     comp.update(terms=["dev"], prob_a=0.0, prob_b=[2.0], point_q0=0.0, point_beta=[0.5])
     p = fmm.predict_frame(grid(market), spec)["prob"].to_numpy(float)
     assert (p > 0.52).any() and (p < 0.48).any()
-
-
-@pytest.mark.parametrize("market", WITH_TERMS)
-def test_probability_moves_with_the_engine(market: str) -> None:
-    g = grid(market)
-    g = g[(g["n_min"] == 12.0) & (g["L"] == g["L"].iloc[len(g) // 2])]
-    p = fmm.predict_frame(g.reset_index(drop=True), SPEC)["prob"].to_numpy(float)
-    assert np.all(np.diff(p) >= 0) or np.all(np.diff(p) <= 0)
-    assert p.max() - p.min() > 0.01
 
 
 def test_moneyline_is_monotone_in_the_spread_line() -> None:
