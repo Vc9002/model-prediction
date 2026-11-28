@@ -99,6 +99,8 @@ def term_matrix(market: str, d: pd.DataFrame, terms: list[str] | tuple[str, ...]
             x = L / 10.0 * early
         elif t == OPTIONAL_SERVED:
             x = (d["served_mu"].to_numpy(float) - L) / 10.0
+        elif t.startswith("f:"):  # pre-game factor column prepared outcome-free by fm_factors.factor_columns
+            x = d[t].to_numpy(float)
         else:
             raise ValueError(f"unknown term {t}")
         cols.append(x)

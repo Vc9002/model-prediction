@@ -1,0 +1,58 @@
+{
+ "any_adopted": false,
+ "places": [
+  {
+   "adopted": false,
+   "factors": [
+    "f:travel_a",
+    "f:neutral"
+   ],
+   "holdout_gain": {
+    "ci95": [
+     -0.012821321377724843,
+     0.015475726907166273
+    ],
+    "n": 6254,
+    "n_days": 172,
+    "point": 0.0018295009180792857
+   },
+   "market": "spread",
+   "place": "engine",
+   "walk_forward_gain": {
+    "2022": -0.001439492310602291,
+    "2023": 0.0020981468356995885,
+    "2024": 0.013951516799735003,
+    "2025": 0.01288353543143411,
+    "2026": 0.0014529925034737897
+   }
+  },
+  {
+   "adopted": false,
+   "factors": [
+    "f:rest_diff",
+    "f:form_diff",
+    "f:tempo"
+   ],
+   "holdout_gain": {
+    "ci95": [
+     -0.0005641210278994538,
+     0.00025338952579585236
+    ],
+    "n": 7191,
+    "n_days": 201,
+    "point": -0.00014873364496992343
+   },
+   "market": "moneyline",
+   "place": "moneyline",
+   "walk_forward_gain": {
+    "2022": 3.8303605615435516e-05,
+    "2023": -0.00019877466732402246,
+    "2024": 0.00014921553354956503,
+    "2025": 0.00015671743838519648,
+    "2026": 9.022313289473004e-05
+   }
+  }
+ ],
+ "rule": "adopt only if holdout gain 95% LB > 0 AND mean walk-forward gain > 0",
+ "spec_unchanged": true
+}
