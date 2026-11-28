@@ -1,0 +1,18 @@
+{
+ "max_share_one_seed": 0.2222222222222222,
+ "mean_daily_u_under_null": {
+  "moneyline:control": -0.7297494063115195,
+  "moneyline:research_fixed": 0.078119916407923,
+  "moneyline:research_pinned": 0.08317479504204733,
+  "spread:control": -1.5873751209818976,
+  "spread:research_fixed": -0.2440491141219359,
+  "spread:research_pinned": -0.2440491141219359,
+  "total:control": -0.8433295696518743,
+  "total:research_fixed": -0.2679475606485283,
+  "total:research_pinned": -0.2679475606485283
+ },
+ "null": "line-centred null: margin ~ line + N(0, 11.13), total ~ line + N(0, 16.72), 50 seeds, stop if > 10% of rule-seeds have a day-CI > 0",
+ "outcome_free": true,
+ "share_rule_seeds_with_day_ci_above_0": 0.03777777777777778,
+ "stop": false
+}
