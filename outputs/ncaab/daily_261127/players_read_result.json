@@ -1,0 +1,4143 @@
+{
+ "addendum2_sha256": "17aef631e9e284814c7f38321df8b146d486e5736c355f80e22f0c3b520e8cb3",
+ "by_market": {
+  "moneyline": {
+   "all": {
+    "accuracy": {
+     "f_a_moneyline_N7_sf": {
+      "brier": 0.2371029559311732,
+      "brier_served": 0.23744555454108698,
+      "d_brier": {
+       "ci95": [
+        -0.0015507230961221998,
+        0.001941259962930226
+       ],
+       "n": 115,
+       "n_days": 5,
+       "p_two_sided": 0.724,
+       "point": 0.00034259860991377444
+      },
+      "hit_pct": 56.52173913043478,
+      "hit_pct_served": 55.65217391304348,
+      "n": 115
+     },
+     "m6": {
+      "brier": 0.2350092598272335,
+      "brier_served": 0.23682217101539285,
+      "d_brier": {
+       "ci95": [
+        -0.014067485962730211,
+        0.015950062241097504
+       ],
+       "n": 112,
+       "n_days": 5,
+       "p_two_sided": 0.9205,
+       "point": 0.001812911188159359
+      },
+      "hit_pct": 57.14285714285714,
+      "hit_pct_served": 56.25,
+      "n": 112
+     },
+     "n": 115,
+     "n_days": 5,
+     "served": {
+      "brier": 0.23744555454108698,
+      "brier_served": 0.23744555454108698,
+      "d_brier": {
+       "ci95": [
+        0.0,
+        0.0
+       ],
+       "n": 115,
+       "n_days": 5,
+       "p_two_sided": 1.0,
+       "point": 0.0
+      },
+      "hit_pct": 55.65217391304348,
+      "hit_pct_served": 55.65217391304348,
+      "n": 115
+     }
+    },
+    "pnl": {
+     "f_a_moneyline_N7_sf": {
+      "edge": {
+       "best_day": 6.932902800733354,
+       "bet_days": 5,
+       "bets": 83,
+       "days": 5,
+       "hit_pct": 59.036144578313255,
+       "longest_losing_streak_days": 3,
+       "losses": 34,
+       "max_drawdown": 7.74182476230189,
+       "mean_daily": 0.2774792367580211,
+       "mean_daily_ci95": [
+        -3.5179293301840078,
+        4.090952007508528
+       ],
+       "median_daily": -0.42397439136673043,
+       "pct_positive_all_days": 40.0,
+       "pct_positive_bet_days": 40.0,
+       "pct_positive_bet_days_ci95": [
+        0.0,
+        80.0
+       ],
+       "roi_pct": 1.4656935322847573,
+       "sd_daily": 4.81460829744194,
+       "sharpe_daily": 0.05763277500797919,
+       "staked": 94.658,
+       "units_net": 1.3873961837901054,
+       "wins": 49,
+       "worst_day": -6.234057212671761
+      },
+      "flat": {
+       "best_day": 2.7040121033494087,
+       "bet_days": 5,
+       "bets": 83,
+       "days": 5,
+       "hit_pct": 59.036144578313255,
+       "longest_losing_streak_days": 4,
+       "losses": 34,
+       "max_drawdown": 5.861135152593835,
+       "mean_daily": -0.6314246098488854,
+       "mean_daily_ci95": [
+        -2.256808695935071,
+        1.2586079626575954
+       ],
+       "median_daily": -0.8423724878254035,
+       "pct_positive_all_days": 20.0,
+       "pct_positive_bet_days": 20.0,
+       "pct_positive_bet_days_ci95": [
+        0.0,
+        60.0
+       ],
+       "roi_pct": -3.803762709933044,
+       "sd_daily": 2.126608765999725,
+       "sharpe_daily": -0.2969162075996855,
+       "staked": 83.0,
+       "units_net": -3.1571230492444267,
+       "wins": 49,
+       "worst_day": -3.199766168008183
+      }
+     },
+     "first:prior_pick:moneyline": {
+      "edge": {
+       "best_day": 0.6707014979780714,
+       "bet_days": 5,
+       "bets": 36,
+       "days": 5,
+       "hit_pct": 47.22222222222222,
+       "longest_losing_streak_days": 3,
+       "losses": 19,
+       "max_drawdown": 6.3856070855557565,
+       "mean_daily": -1.2771214171111513,
+       "mean_daily_ci95": [
+        -2.561188153595682,
+        -0.09154668217036765
+       ],
+       "median_daily": -1.3690788588622793,
+       "pct_positive_all_days": 20.0,
+       "pct_positive_bet_days": 20.0,
+       "pct_positive_bet_days_ci95": [
+        0.0,
+        60.0
+       ],
+       "roi_pct": -28.94654163896535,
+       "sd_daily": 1.6065855957697648,
+       "sharpe_daily": -0.7949289601960131,
+       "staked": 22.06,
+       "units_net": -6.3856070855557565,
+       "wins": 17,
+       "worst_day": -3.55935552165343
+      },
+      "flat": {
+       "best_day": 1.11847546806563,
+       "bet_days": 5,
+       "bets": 36,
+       "days": 5,
+       "hit_pct": 47.22222222222222,
+       "longest_losing_streak_days": 3,
+       "losses": 19,
+       "max_drawdown": 10.350429474954005,
+       "mean_daily": -2.070085894990801,
+       "mean_daily_ci95": [
+        -3.885575015041147,
+        -0.17482211545945764
+       ],
+       "median_daily": -2.737054766933515,
+       "pct_positive_all_days": 20.0,
+       "pct_positive_bet_days": 20.0,
+       "pct_positive_bet_days_ci95": [
+        0.0,
+        60.0
+       ],
+       "roi_pct": -28.751192985983348,
+       "sd_daily": 2.4642989654229686,
+       "sharpe_daily": -0.8400303388657613,
+       "staked": 36.0,
+       "units_net": -10.350429474954005,
+       "wins": 17,
+       "worst_day": -5.348012449559808
+      }
+     },
+     "m6": {
+      "edge": {
+       "best_day": 0.6707014979780714,
+       "bet_days": 5,
+       "bets": 36,
+       "days": 5,
+       "hit_pct": 47.22222222222222,
+       "longest_losing_streak_days": 3,
+       "losses": 19,
+       "max_drawdown": 6.3856070855557565,
+       "mean_daily": -1.2771214171111513,
+       "mean_daily_ci95": [
+        -2.561188153595682,
+        -0.09154668217036765
+       ],
+       "median_daily": -1.3690788588622793,
+       "pct_positive_all_days": 20.0,
+       "pct_positive_bet_days": 20.0,
+       "pct_positive_bet_days_ci95": [
+        0.0,
+        60.0
+       ],
+       "roi_pct": -28.94654163896535,
+       "sd_daily": 1.6065855957697648,
+       "sharpe_daily": -0.7949289601960131,
+       "staked": 22.06,
+       "units_net": -6.3856070855557565,
+       "wins": 17,
+       "worst_day": -3.55935552165343
+      },
+      "flat": {
+       "best_day": 1.11847546806563,
+       "bet_days": 5,
+       "bets": 36,
+       "days": 5,
+       "hit_pct": 47.22222222222222,
+       "longest_losing_streak_days": 3,
+       "losses": 19,
+       "max_drawdown": 10.350429474954005,
+       "mean_daily": -2.070085894990801,
+       "mean_daily_ci95": [
+        -3.885575015041147,
+        -0.17482211545945764
+       ],
+       "median_daily": -2.737054766933515,
+       "pct_positive_all_days": 20.0,
+       "pct_positive_bet_days": 20.0,
+       "pct_positive_bet_days_ci95": [
+        0.0,
+        60.0
+       ],
+       "roi_pct": -28.751192985983348,
+       "sd_daily": 2.4642989654229686,
+       "sharpe_daily": -0.8400303388657613,
+       "staked": 36.0,
+       "units_net": -10.350429474954005,
+       "wins": 17,
+       "worst_day": -5.348012449559808
+      }
+     },
+     "served": {
+      "edge": {
+       "best_day": 5.625880753071622,
+       "bet_days": 5,
+       "bets": 85,
+       "days": 5,
+       "hit_pct": 58.82352941176471,
+       "longest_losing_streak_days": 2,
+       "losses": 35,
+       "max_drawdown": 8.172024801235764,
+       "mean_daily": 0.04705537580137618,
+       "mean_daily_ci95": [
+        -3.842113713203092,
+        3.624113944453826
+       ],
+       "median_daily": 0.18430067257090244,
+       "pct_positive_all_days": 60.0,
+       "pct_positive_bet_days": 60.0,
+       "pct_positive_bet_days_ci95": [
+        20.0,
+        100.0
+       ],
+       "roi_pct": 0.24355784576281664,
+       "sd_daily": 4.656584987671064,
+       "sharpe_daily": 0.010105125521377066,
+       "staked": 96.6,
+       "units_net": 0.23527687900688088,
+       "wins": 50,
+       "worst_day": -6.817832009689909
+      },
+      "flat": {
+       "best_day": 1.7040121033494087,
+       "bet_days": 5,
+       "bets": 85,
+       "days": 5,
+       "hit_pct": 58.82352941176471,
+       "longest_losing_streak_days": 3,
+       "losses": 35,
+       "max_drawdown": 6.621244873298003,
+       "mean_daily": -0.9519210515547994,
+       "mean_daily_ci95": [
+        -2.6005152186359872,
+        0.6973376988651778
+       ],
+       "median_daily": -0.23991365341607085,
+       "pct_positive_all_days": 40.0,
+       "pct_positive_bet_days": 40.0,
+       "pct_positive_bet_days_ci95": [
+        0.0,
+        80.0
+       ],
+       "roi_pct": -5.599535597381173,
+       "sd_daily": 2.1688795211652074,
+       "sharpe_daily": -0.43889992148728946,
+       "staked": 85.0,
+       "units_net": -4.759605257773997,
+       "wins": 50,
+       "worst_day": -3.199766168008183
+      }
+     },
+     "served_as_served": {
+      "edge": {
+       "best_day": 0.6906937313210751,
+       "bet_days": 5,
+       "bets": 115,
+       "days": 5,
+       "hit_pct": 55.65217391304348,
+       "longest_losing_streak_days": 3,
+       "losses": 51,
+       "max_drawdown": 7.849093268585658,
+       "mean_daily": -1.3400107431198784,
+       "mean_daily_ci95": [
+        -3.275582711691528,
+        0.22728328751561927
+       ],
+       "median_daily": -1.1616626683944349,
+       "pct_positive_all_days": 40.0,
+       "pct_positive_bet_days": 40.0,
+       "pct_positive_bet_days_ci95": [
+        0.0,
+        80.0
+       ],
+       "roi_pct": -8.403639518863374,
+       "sd_daily": 2.3580287859849207,
+       "sharpe_daily": -0.5682758205007119,
+       "staked": 79.72800000000001,
+       "units_net": -6.700053715599392,
+       "wins": 64,
+       "worst_day": -5.1905883447937455
+      },
+      "flat": {
+       "best_day": -0.7269613496931042,
+       "bet_days": 5,
+       "bets": 115,
+       "days": 5,
+       "hit_pct": 55.65217391304348,
+       "longest_losing_streak_days": 5,
+       "losses": 51,
+       "max_drawdown": 14.355602662312759,
+       "mean_daily": -2.8711205324625517,
+       "mean_daily_ci95": [
+        -4.605002375864335,
+        -1.4498964777182937
+       ],
+       "median_daily": -2.5342991697560784,
+       "pct_positive_all_days": 0.0,
+       "pct_positive_bet_days": 0.0,
+       "pct_positive_bet_days_ci95": [
+        0.0,
+        0.0
+       ],
+       "roi_pct": -12.48313274983718,
+       "sd_daily": 1.9881732035282058,
+       "sharpe_daily": -1.4440998034615247,
+       "staked": 115.0,
+       "units_net": -14.355602662312759,
+       "wins": 64,
+       "worst_day": -6.119656939365299
+      }
+     }
+    }
+   },
+   "paired_vs_control_test": {
+    "f_a_moneyline_N7_sf": {
+     "mean": 0.3204964417059141,
+     "p_two_sided": 0.5545,
+     "units": 1.6024822085295707
+    }
+   },
+   "test": {
+    "accuracy": {
+     "f_a_moneyline_N7_sf": {
+      "brier": 0.2371029559311732,
+      "brier_served": 0.23744555454108698,
+      "d_brier": {
+       "ci95": [
+        -0.0015507230961221998,
+        0.001941259962930226
+       ],
+       "n": 115,
+       "n_days": 5,
+       "p_two_sided": 0.724,
+       "point": 0.00034259860991377444
+      },
+      "hit_pct": 56.52173913043478,
+      "hit_pct_served": 55.65217391304348,
+      "n": 115
+     },
+     "m6": {
+      "brier": 0.2350092598272335,
+      "brier_served": 0.23682217101539285,
+      "d_brier": {
+       "ci95": [
+        -0.014067485962730211,
+        0.015950062241097504
+       ],
+       "n": 112,
+       "n_days": 5,
+       "p_two_sided": 0.9205,
+       "point": 0.001812911188159359
+      },
+      "hit_pct": 57.14285714285714,
+      "hit_pct_served": 56.25,
+      "n": 112
+     },
+     "n": 115,
+     "n_days": 5,
+     "served": {
+      "brier": 0.23744555454108698,
+      "brier_served": 0.23744555454108698,
+      "d_brier": {
+       "ci95": [
+        0.0,
+        0.0
+       ],
+       "n": 115,
+       "n_days": 5,
+       "p_two_sided": 1.0,
+       "point": 0.0
+      },
+      "hit_pct": 55.65217391304348,
+      "hit_pct_served": 55.65217391304348,
+      "n": 115
+     }
+    },
+    "pnl": {
+     "f_a_moneyline_N7_sf": {
+      "edge": {
+       "best_day": 6.932902800733354,
+       "bet_days": 5,
+       "bets": 83,
+       "days": 5,
+       "hit_pct": 59.036144578313255,
+       "longest_losing_streak_days": 3,
+       "losses": 34,
+       "max_drawdown": 7.74182476230189,
+       "mean_daily": 0.2774792367580211,
+       "mean_daily_ci95": [
+        -3.5179293301840078,
+        4.090952007508528
+       ],
+       "median_daily": -0.42397439136673043,
+       "pct_positive_all_days": 40.0,
+       "pct_positive_bet_days": 40.0,
+       "pct_positive_bet_days_ci95": [
+        0.0,
+        80.0
+       ],
+       "roi_pct": 1.4656935322847573,
+       "sd_daily": 4.81460829744194,
+       "sharpe_daily": 0.05763277500797919,
+       "staked": 94.658,
+       "units_net": 1.3873961837901054,
+       "wins": 49,
+       "worst_day": -6.234057212671761
+      },
+      "flat": {
+       "best_day": 2.7040121033494087,
+       "bet_days": 5,
+       "bets": 83,
+       "days": 5,
+       "hit_pct": 59.036144578313255,
+       "longest_losing_streak_days": 4,
+       "losses": 34,
+       "max_drawdown": 5.861135152593835,
+       "mean_daily": -0.6314246098488854,
+       "mean_daily_ci95": [
+        -2.256808695935071,
+        1.2586079626575954
+       ],
+       "median_daily": -0.8423724878254035,
+       "pct_positive_all_days": 20.0,
+       "pct_positive_bet_days": 20.0,
+       "pct_positive_bet_days_ci95": [
+        0.0,
+        60.0
+       ],
+       "roi_pct": -3.803762709933044,
+       "sd_daily": 2.126608765999725,
+       "sharpe_daily": -0.2969162075996855,
+       "staked": 83.0,
+       "units_net": -3.1571230492444267,
+       "wins": 49,
+       "worst_day": -3.199766168008183
+      }
+     },
+     "first:prior_pick:moneyline": {
+      "edge": {
+       "best_day": 0.6707014979780714,
+       "bet_days": 5,
+       "bets": 36,
+       "days": 5,
+       "hit_pct": 47.22222222222222,
+       "longest_losing_streak_days": 3,
+       "losses": 19,
+       "max_drawdown": 6.3856070855557565,
+       "mean_daily": -1.2771214171111513,
+       "mean_daily_ci95": [
+        -2.561188153595682,
+        -0.09154668217036765
+       ],
+       "median_daily": -1.3690788588622793,
+       "pct_positive_all_days": 20.0,
+       "pct_positive_bet_days": 20.0,
+       "pct_positive_bet_days_ci95": [
+        0.0,
+        60.0
+       ],
+       "roi_pct": -28.94654163896535,
+       "sd_daily": 1.6065855957697648,
+       "sharpe_daily": -0.7949289601960131,
+       "staked": 22.06,
+       "units_net": -6.3856070855557565,
+       "wins": 17,
+       "worst_day": -3.55935552165343
+      },
+      "flat": {
+       "best_day": 1.11847546806563,
+       "bet_days": 5,
+       "bets": 36,
+       "days": 5,
+       "hit_pct": 47.22222222222222,
+       "longest_losing_streak_days": 3,
+       "losses": 19,
+       "max_drawdown": 10.350429474954005,
+       "mean_daily": -2.070085894990801,
+       "mean_daily_ci95": [
+        -3.885575015041147,
+        -0.17482211545945764
+       ],
+       "median_daily": -2.737054766933515,
+       "pct_positive_all_days": 20.0,
+       "pct_positive_bet_days": 20.0,
+       "pct_positive_bet_days_ci95": [
+        0.0,
+        60.0
+       ],
+       "roi_pct": -28.751192985983348,
+       "sd_daily": 2.4642989654229686,
+       "sharpe_daily": -0.8400303388657613,
+       "staked": 36.0,
+       "units_net": -10.350429474954005,
+       "wins": 17,
+       "worst_day": -5.348012449559808
+      }
+     },
+     "m6": {
+      "edge": {
+       "best_day": 0.6707014979780714,
+       "bet_days": 5,
+       "bets": 36,
+       "days": 5,
+       "hit_pct": 47.22222222222222,
+       "longest_losing_streak_days": 3,
+       "losses": 19,
+       "max_drawdown": 6.3856070855557565,
+       "mean_daily": -1.2771214171111513,
+       "mean_daily_ci95": [
+        -2.561188153595682,
+        -0.09154668217036765
+       ],
+       "median_daily": -1.3690788588622793,
+       "pct_positive_all_days": 20.0,
+       "pct_positive_bet_days": 20.0,
+       "pct_positive_bet_days_ci95": [
+        0.0,
+        60.0
+       ],
+       "roi_pct": -28.94654163896535,
+       "sd_daily": 1.6065855957697648,
+       "sharpe_daily": -0.7949289601960131,
+       "staked": 22.06,
+       "units_net": -6.3856070855557565,
+       "wins": 17,
+       "worst_day": -3.55935552165343
+      },
+      "flat": {
+       "best_day": 1.11847546806563,
+       "bet_days": 5,
+       "bets": 36,
+       "days": 5,
+       "hit_pct": 47.22222222222222,
+       "longest_losing_streak_days": 3,
+       "losses": 19,
+       "max_drawdown": 10.350429474954005,
+       "mean_daily": -2.070085894990801,
+       "mean_daily_ci95": [
+        -3.885575015041147,
+        -0.17482211545945764
+       ],
+       "median_daily": -2.737054766933515,
+       "pct_positive_all_days": 20.0,
+       "pct_positive_bet_days": 20.0,
+       "pct_positive_bet_days_ci95": [
+        0.0,
+        60.0
+       ],
+       "roi_pct": -28.751192985983348,
+       "sd_daily": 2.4642989654229686,
+       "sharpe_daily": -0.8400303388657613,
+       "staked": 36.0,
+       "units_net": -10.350429474954005,
+       "wins": 17,
+       "worst_day": -5.348012449559808
+      }
+     },
+     "served": {
+      "edge": {
+       "best_day": 5.625880753071622,
+       "bet_days": 5,
+       "bets": 85,
+       "days": 5,
+       "hit_pct": 58.82352941176471,
+       "longest_losing_streak_days": 2,
+       "losses": 35,
+       "max_drawdown": 8.172024801235764,
+       "mean_daily": 0.04705537580137618,
+       "mean_daily_ci95": [
+        -3.842113713203092,
+        3.624113944453826
+       ],
+       "median_daily": 0.18430067257090244,
+       "pct_positive_all_days": 60.0,
+       "pct_positive_bet_days": 60.0,
+       "pct_positive_bet_days_ci95": [
+        20.0,
+        100.0
+       ],
+       "roi_pct": 0.24355784576281664,
+       "sd_daily": 4.656584987671064,
+       "sharpe_daily": 0.010105125521377066,
+       "staked": 96.6,
+       "units_net": 0.23527687900688088,
+       "wins": 50,
+       "worst_day": -6.817832009689909
+      },
+      "flat": {
+       "best_day": 1.7040121033494087,
+       "bet_days": 5,
+       "bets": 85,
+       "days": 5,
+       "hit_pct": 58.82352941176471,
+       "longest_losing_streak_days": 3,
+       "losses": 35,
+       "max_drawdown": 6.621244873298003,
+       "mean_daily": -0.9519210515547994,
+       "mean_daily_ci95": [
+        -2.6005152186359872,
+        0.6973376988651778
+       ],
+       "median_daily": -0.23991365341607085,
+       "pct_positive_all_days": 40.0,
+       "pct_positive_bet_days": 40.0,
+       "pct_positive_bet_days_ci95": [
+        0.0,
+        80.0
+       ],
+       "roi_pct": -5.599535597381173,
+       "sd_daily": 2.1688795211652074,
+       "sharpe_daily": -0.43889992148728946,
+       "staked": 85.0,
+       "units_net": -4.759605257773997,
+       "wins": 50,
+       "worst_day": -3.199766168008183
+      }
+     },
+     "served_as_served": {
+      "edge": {
+       "best_day": 0.6906937313210751,
+       "bet_days": 5,
+       "bets": 115,
+       "days": 5,
+       "hit_pct": 55.65217391304348,
+       "longest_losing_streak_days": 3,
+       "losses": 51,
+       "max_drawdown": 7.849093268585658,
+       "mean_daily": -1.3400107431198784,
+       "mean_daily_ci95": [
+        -3.275582711691528,
+        0.22728328751561927
+       ],
+       "median_daily": -1.1616626683944349,
+       "pct_positive_all_days": 40.0,
+       "pct_positive_bet_days": 40.0,
+       "pct_positive_bet_days_ci95": [
+        0.0,
+        80.0
+       ],
+       "roi_pct": -8.403639518863374,
+       "sd_daily": 2.3580287859849207,
+       "sharpe_daily": -0.5682758205007119,
+       "staked": 79.72800000000001,
+       "units_net": -6.700053715599392,
+       "wins": 64,
+       "worst_day": -5.1905883447937455
+      },
+      "flat": {
+       "best_day": -0.7269613496931042,
+       "bet_days": 5,
+       "bets": 115,
+       "days": 5,
+       "hit_pct": 55.65217391304348,
+       "longest_losing_streak_days": 5,
+       "losses": 51,
+       "max_drawdown": 14.355602662312759,
+       "mean_daily": -2.8711205324625517,
+       "mean_daily_ci95": [
+        -4.605002375864335,
+        -1.4498964777182937
+       ],
+       "median_daily": -2.5342991697560784,
+       "pct_positive_all_days": 0.0,
+       "pct_positive_bet_days": 0.0,
+       "pct_positive_bet_days_ci95": [
+        0.0,
+        0.0
+       ],
+       "roi_pct": -12.48313274983718,
+       "sd_daily": 1.9881732035282058,
+       "sharpe_daily": -1.4440998034615247,
+       "staked": 115.0,
+       "units_net": -14.355602662312759,
+       "wins": 64,
+       "worst_day": -6.119656939365299
+      }
+     }
+    }
+   }
+  },
+  "spread": {
+   "all": {
+    "accuracy": {
+     "a1": {
+      "bias_actual_minus_pred": -0.9307221770307057,
+      "brier": 0.25141885226012484,
+      "brier_served": 0.2511372299079458,
+      "d_brier": {
+       "ci95": [
+        -0.0005337270504592176,
+        -0.00014504641732949035
+       ],
+       "n": 203,
+       "n_days": 5,
+       "p_two_sided": 0.00025,
+       "point": -0.0002816223521790019
+      },
+      "d_mae": {
+       "ci95": [
+        -0.016461332435016646,
+        -0.004523724943974012
+       ],
+       "n": 203,
+       "n_days": 5,
+       "p_two_sided": 0.00025,
+       "point": -0.010055198137645533
+      },
+      "hit_pct": 50.73891625615764,
+      "hit_pct_served": 50.73891625615764,
+      "mae": 9.654833523260798,
+      "mae_served": 9.644778325123152,
+      "n": 203
+     },
+     "bc": {
+      "bias_actual_minus_pred": -0.7419347952210492,
+      "brier": 0.24764118492244896,
+      "brier_served": 0.2511372299079458,
+      "d_brier": {
+       "ci95": [
+        -0.0007811389661488242,
+        0.006161823197929429
+       ],
+       "n": 203,
+       "n_days": 5,
+       "p_two_sided": 0.1555,
+       "point": 0.0034960449854968627
+      },
+      "d_mae": {
+       "ci95": [
+        -0.02154003685318128,
+        0.13783893110977283
+       ],
+       "n": 203,
+       "n_days": 5,
+       "p_two_sided": 0.0945,
+       "point": 0.0788223472569745
+      },
+      "hit_pct": 52.70935960591133,
+      "hit_pct_served": 50.73891625615764,
+      "mae": 9.565955977866178,
+      "mae_served": 9.644778325123152,
+      "n": 203
+     },
+     "f_a_spread_N7": {
+      "bias_actual_minus_pred": -0.8693728135619615,
+      "brier": 0.2511408702977515,
+      "brier_served": 0.2511372299079458,
+      "d_brier": {
+       "ci95": [
+        -0.0013068786544365913,
+        0.0012371488970853027
+       ],
+       "n": 203,
+       "n_days": 5,
+       "p_two_sided": 0.9455,
+       "point": -3.6403898056664185e-06
+      },
+      "d_mae": {
+       "ci95": [
+        -0.022622904606192765,
+        0.04007008780373219
+       ],
+       "n": 203,
+       "n_days": 5,
+       "p_two_sided": 0.884,
+       "point": -0.00010088213467432506
+      },
+      "hit_pct": 51.724137931034484,
+      "hit_pct_served": 50.73891625615764,
+      "mae": 9.644879207257828,
+      "mae_served": 9.644778325123152,
+      "n": 203
+     },
+     "f_a_spread_N8": {
+      "bias_actual_minus_pred": -1.1862525419228358,
+      "brier": 0.25170784837944393,
+      "brier_served": 0.2511372299079458,
+      "d_brier": {
+       "ci95": [
+        -0.003911144709360054,
+        0.0017791651194353608
+       ],
+       "n": 203,
+       "n_days": 5,
+       "p_two_sided": 0.744,
+       "point": -0.0005706184714981222
+      },
+      "d_mae": {
+       "ci95": [
+        -0.16491303163879945,
+        0.028822643123937654
+       ],
+       "n": 203,
+       "n_days": 5,
+       "p_two_sided": 0.4945,
+       "point": -0.05027181965800044
+      },
+      "hit_pct": 51.231527093596064,
+      "hit_pct_served": 50.73891625615764,
+      "mae": 9.695050144781154,
+      "mae_served": 9.644778325123152,
+      "n": 203
+     },
+     "n": 203,
+     "n_days": 5,
+     "served": {
+      "bias_actual_minus_pred": -0.8648768472906402,
+      "brier": 0.2511372299079458,
+      "brier_served": 0.2511372299079458,
+      "d_brier": {
+       "ci95": [
+        0.0,
+        0.0
+       ],
+       "n": 203,
+       "n_days": 5,
+       "p_two_sided": 1.0,
+       "point": 0.0
+      },
+      "d_mae": {
+       "ci95": [
+        0.0,
+        0.0
+       ],
+       "n": 203,
+       "n_days": 5,
+       "p_two_sided": 1.0,
+       "point": 0.0
+      },
+      "hit_pct": 50.73891625615764,
+      "hit_pct_served": 50.73891625615764,
+      "mae": 9.644778325123152,
+      "mae_served": 9.644778325123152,
+      "n": 203
+     },
+     "v10": {
+      "brier": 0.2497566309657352,
+      "brier_served": 0.2511372299079458,
+      "d_brier": {
+       "ci95": [
+        -0.013239480858347811,
+        0.008737146661833237
+       ],
+       "n": 203,
+       "n_days": 5,
+       "p_two_sided": 0.802,
+       "point": 0.001380598942210623
+      },
+      "hit_pct": 50.24630541871922,
+      "hit_pct_served": 50.73891625615764,
+      "n": 203
+     }
+    },
+    "pnl": {
+     "a1": {
+      "edge": {
+       "best_day": 10.976073881594392,
+       "bet_days": 5,
+       "bets": 140,
+       "days": 5,
+       "hit_pct": 55.714285714285715,
+       "longest_losing_streak_days": 2,
+       "losses": 62,
+       "max_drawdown": 6.724594176000009,
+       "mean_daily": 2.490623402821668,
+       "mean_daily_ci95": [
+        -2.149538333579476,
+        7.515487222283686
+       ],
+       "median_daily": 2.993207859104073,
+       "pct_positive_all_days": 60.0,
+       "pct_positive_bet_days": 60.0,
+       "pct_positive_bet_days_ci95": [
+        20.0,
+        100.0
+       ],
+       "roi_pct": 6.679208464707389,
+       "sd_daily": 6.1501553467965,
+       "sharpe_daily": 0.40496918571642043,
+       "staked": 186.446,
+       "units_net": 12.453117014108338,
+       "wins": 78,
+       "worst_day": -4.6157634706536275
+      },
+      "flat": {
+       "best_day": 7.611336204353966,
+       "bet_days": 5,
+       "bets": 140,
+       "days": 5,
+       "hit_pct": 55.714285714285715,
+       "longest_losing_streak_days": 1,
+       "losses": 62,
+       "max_drawdown": 6.286245236895889,
+       "mean_daily": 1.2318922233806802,
+       "mean_daily_ci95": [
+        -2.6491897778102578,
+        5.163008067958369
+       ],
+       "median_daily": 0.6734584152595131,
+       "pct_positive_all_days": 60.0,
+       "pct_positive_bet_days": 60.0,
+       "pct_positive_bet_days_ci95": [
+        20.0,
+        100.0
+       ],
+       "roi_pct": 4.39961508350243,
+       "sd_daily": 5.091148119777589,
+       "sharpe_daily": 0.24196746871204688,
+       "staked": 140.0,
+       "units_net": 6.159461116903401,
+       "wins": 78,
+       "worst_day": -5.1063652294400255
+      }
+     },
+     "bc": {
+      "edge": {
+       "best_day": 11.48877059833788,
+       "bet_days": 5,
+       "bets": 127,
+       "days": 5,
+       "hit_pct": 56.69291338582677,
+       "longest_losing_streak_days": 1,
+       "losses": 55,
+       "max_drawdown": 1.92673065933322,
+       "mean_daily": 3.595260135509149,
+       "mean_daily_ci95": [
+        0.21299304526595914,
+        7.891598786277998
+       ],
+       "median_daily": 3.4225786021647284,
+       "pct_positive_all_days": 80.0,
+       "pct_positive_bet_days": 80.0,
+       "pct_positive_bet_days_ci95": [
+        40.0,
+        100.0
+       ],
+       "roi_pct": 10.570066489607536,
+       "sd_daily": 5.022337245497199,
+       "sharpe_daily": 0.7158539858573808,
+       "staked": 170.068,
+       "units_net": 17.976300677545744,
+       "wins": 72,
+       "worst_day": -1.9267306593332205
+      },
+      "flat": {
+       "best_day": 5.9240799525579515,
+       "bet_days": 5,
+       "bets": 127,
+       "days": 5,
+       "hit_pct": 56.69291338582677,
+       "longest_losing_streak_days": 1,
+       "losses": 55,
+       "max_drawdown": 3.240477719645782,
+       "mean_daily": 1.612520112998468,
+       "mean_daily_ci95": [
+        -1.1111152088212017,
+        4.387619394501038
+       ],
+       "median_daily": 1.2131412172488352,
+       "pct_positive_all_days": 80.0,
+       "pct_positive_bet_days": 80.0,
+       "pct_positive_bet_days_ci95": [
+        40.0,
+        100.0
+       ],
+       "roi_pct": 6.348504381883733,
+       "sd_daily": 3.512878861358898,
+       "sharpe_daily": 0.45903094773233705,
+       "staked": 127.0,
+       "units_net": 8.06260056499234,
+       "wins": 72,
+       "worst_day": -3.240477719645782
+      }
+     },
+     "f_a_spread_N7": {
+      "edge": {
+       "best_day": 14.091472082293013,
+       "bet_days": 5,
+       "bets": 141,
+       "days": 5,
+       "hit_pct": 56.02836879432624,
+       "longest_losing_streak_days": 2,
+       "losses": 62,
+       "max_drawdown": 7.480883633190011,
+       "mean_daily": 2.8646385200175315,
+       "mean_daily_ci95": [
+        -2.671032670079303,
+        8.961703539246553
+       ],
+       "median_daily": 3.220409462562092,
+       "pct_positive_all_days": 60.0,
+       "pct_positive_bet_days": 60.0,
+       "pct_positive_bet_days_ci95": [
+        20.0,
+        100.0
+       ],
+       "roi_pct": 7.5794514589772435,
+       "sd_daily": 7.456959992009777,
+       "sharpe_daily": 0.3841563483091,
+       "staked": 188.97400000000002,
+       "units_net": 14.323192600087657,
+       "wins": 79,
+       "worst_day": -5.522790394121177
+      },
+      "flat": {
+       "best_day": 9.755112519796102,
+       "bet_days": 5,
+       "bets": 141,
+       "days": 5,
+       "hit_pct": 56.02836879432624,
+       "longest_losing_streak_days": 3,
+       "losses": 62,
+       "max_drawdown": 6.343891380992125,
+       "mean_daily": 1.44911825764986,
+       "mean_daily_ci95": [
+        -2.2924798159658706,
+        6.251306534439655
+       ],
+       "median_daily": -1.225383682154898,
+       "pct_positive_all_days": 40.0,
+       "pct_positive_bet_days": 40.0,
+       "pct_positive_bet_days_ci95": [
+        0.0,
+        80.0
+       ],
+       "roi_pct": 5.1387172257087235,
+       "sd_daily": 5.361705874202324,
+       "sharpe_daily": 0.2702718671350934,
+       "staked": 141.0,
+       "units_net": 7.2455912882493,
+       "wins": 79,
+       "worst_day": -3.2753326622018726
+      }
+     },
+     "f_a_spread_N8": {
+      "edge": {
+       "best_day": 11.188890608141579,
+       "bet_days": 5,
+       "bets": 144,
+       "days": 5,
+       "hit_pct": 52.083333333333336,
+       "longest_losing_streak_days": 2,
+       "losses": 69,
+       "max_drawdown": 7.944920010835925,
+       "mean_daily": 1.6840208598210804,
+       "mean_daily_ci95": [
+        -3.0048345888779577,
+        6.839151957974586
+       ],
+       "median_daily": 0.8656670772820605,
+       "pct_positive_all_days": 60.0,
+       "pct_positive_bet_days": 60.0,
+       "pct_positive_bet_days_ci95": [
+        20.0,
+        100.0
+       ],
+       "roi_pct": 4.756744833236582,
+       "sd_daily": 6.364749956130007,
+       "sharpe_daily": 0.2645855487534383,
+       "staked": 177.01399999999998,
+       "units_net": 8.420104299105402,
+       "wins": 75,
+       "worst_day": -4.235278628968483
+      },
+      "flat": {
+       "best_day": 3.9240799525579515,
+       "bet_days": 5,
+       "bets": 144,
+       "days": 5,
+       "hit_pct": 52.083333333333336,
+       "longest_losing_streak_days": 2,
+       "losses": 69,
+       "max_drawdown": 9.547054998478425,
+       "mean_daily": -0.5994915837425623,
+       "mean_daily_ci95": [
+        -5.356976782873088,
+        2.670906762639706
+       ],
+       "median_daily": 0.7911469777623383,
+       "pct_positive_all_days": 60.0,
+       "pct_positive_bet_days": 60.0,
+       "pct_positive_bet_days_ci95": [
+        20.0,
+        100.0
+       ],
+       "roi_pct": -2.081567999106119,
+       "sd_daily": 5.208876903515815,
+       "sharpe_daily": -0.11509037261716164,
+       "staked": 144.0,
+       "units_net": -2.9974579187128114,
+       "wins": 75,
+       "worst_day": -9.536099532666169
+      }
+     },
+     "served": {
+      "edge": {
+       "best_day": 11.427846642680716,
+       "bet_days": 5,
+       "bets": 141,
+       "days": 5,
+       "hit_pct": 56.73758865248227,
+       "longest_losing_streak_days": 2,
+       "losses": 61,
+       "max_drawdown": 5.10127142449109,
+       "mean_daily": 2.9027280857806277,
+       "mean_daily_ci95": [
+        -1.597289951906769,
+        7.753085687697757
+       ],
+       "median_daily": 2.8838201596710613,
+       "pct_positive_all_days": 60.0,
+       "pct_positive_bet_days": 60.0,
+       "pct_positive_bet_days_ci95": [
+        20.0,
+        100.0
+       ],
+       "roi_pct": 7.7300541281786685,
+       "sd_daily": 5.972522345366611,
+       "sharpe_daily": 0.4860137673712545,
+       "staked": 187.75599999999997,
+       "units_net": 14.51364042890314,
+       "wins": 80,
+       "worst_day": -4.0942116930426025
+      },
+      "flat": {
+       "best_day": 7.611336204353966,
+       "bet_days": 5,
+       "bets": 141,
+       "days": 5,
+       "hit_pct": 56.73758865248227,
+       "longest_losing_streak_days": 1,
+       "losses": 61,
+       "max_drawdown": 3.631600799698871,
+       "mean_daily": 1.7628211108200837,
+       "mean_daily_ci95": [
+        -1.7461484826547315,
+        5.271790704294899
+       ],
+       "median_daily": 1.4675408138759165,
+       "pct_positive_all_days": 60.0,
+       "pct_positive_bet_days": 60.0,
+       "pct_positive_bet_days_ci95": [
+        20.0,
+        100.0
+       ],
+       "roi_pct": 6.251138690851361,
+       "sd_daily": 4.524645287674232,
+       "sharpe_daily": 0.38960426701784906,
+       "staked": 141.0,
+       "units_net": 8.814105554100419,
+       "wins": 80,
+       "worst_day": -3.2458031908594114
+      }
+     },
+     "served_as_served": {
+      "edge": {
+       "best_day": 8.751869592795835,
+       "bet_days": 5,
+       "bets": 228,
+       "days": 5,
+       "hit_pct": 50.43859649122807,
+       "longest_losing_streak_days": 3,
+       "losses": 113,
+       "max_drawdown": 13.943496373527537,
+       "mean_daily": -0.31789430278971287,
+       "mean_daily_ci95": [
+        -4.9034993496881425,
+        5.226070925274169
+       ],
+       "median_daily": -3.3694959986143616,
+       "pct_positive_all_days": 40.0,
+       "pct_positive_bet_days": 40.0,
+       "pct_positive_bet_days_ci95": [
+        0.0,
+        80.0
+       ],
+       "roi_pct": -0.6686317995745265,
+       "sd_daily": 6.347998739306668,
+       "sharpe_daily": -0.05007787742951465,
+       "staked": 237.72,
+       "units_net": -1.5894715139485642,
+       "wins": 115,
+       "worst_day": -6.846590956113377
+      },
+      "flat": {
+       "best_day": 2.2690629848075217,
+       "bet_days": 5,
+       "bets": 228,
+       "days": 5,
+       "hit_pct": 50.43859649122807,
+       "longest_losing_streak_days": 3,
+       "losses": 113,
+       "max_drawdown": 17.848370600577763,
+       "mean_daily": -2.845946198109457,
+       "mean_daily_ci95": [
+        -7.811908394179815,
+        1.2176900861670847
+       ],
+       "median_daily": -1.1488287892255307,
+       "pct_positive_all_days": 40.0,
+       "pct_positive_bet_days": 40.0,
+       "pct_positive_bet_days_ci95": [
+        0.0,
+        80.0
+       ],
+       "roi_pct": -6.24111008357337,
+       "sd_daily": 5.86761277818651,
+       "sharpe_daily": -0.48502624588479526,
+       "staked": 228.0,
+       "units_net": -14.229730990547285,
+       "wins": 115,
+       "worst_day": -12.25396146414934
+      }
+     },
+     "v10": {
+      "edge": {
+       "best_day": 1.309393124783373,
+       "bet_days": 5,
+       "bets": 10,
+       "days": 5,
+       "hit_pct": 40.0,
+       "longest_losing_streak_days": 3,
+       "losses": 6,
+       "max_drawdown": 2.5040129775189017,
+       "mean_daily": -0.2524718413820472,
+       "mean_daily_ci95": [
+        -0.8959556573462825,
+        0.5376358748700237
+       ],
+       "median_daily": -0.62,
+       "pct_positive_all_days": 20.0,
+       "pct_positive_bet_days": 20.0,
+       "pct_positive_bet_days_ci95": [
+        0.0,
+        60.0
+       ],
+       "roi_pct": -20.094861619074116,
+       "sd_daily": 0.9704274353623722,
+       "sharpe_daily": -0.26016560556923085,
+       "staked": 6.282,
+       "units_net": -1.262359206910236,
+       "wins": 4,
+       "worst_day": -1.2640129775189017
+      },
+      "flat": {
+       "best_day": 2.0617105603815205,
+       "bet_days": 5,
+       "bets": 10,
+       "days": 5,
+       "hit_pct": 40.0,
+       "longest_losing_streak_days": 3,
+       "losses": 6,
+       "max_drawdown": 4.029529471342462,
+       "mean_daily": -0.39153110497618415,
+       "mean_daily_ci95": [
+        -1.4156850055894732,
+        0.8370263362289123
+       ],
+       "median_daily": -1.0,
+       "pct_positive_all_days": 40.0,
+       "pct_positive_bet_days": 40.0,
+       "pct_positive_bet_days_ci95": [
+        0.0,
+        80.0
+       ],
+       "roi_pct": -19.576555248809207,
+       "sd_daily": 1.5494564025355433,
+       "sharpe_daily": -0.2526893330689908,
+       "staked": 10.0,
+       "units_net": -1.9576555248809209,
+       "wins": 4,
+       "worst_day": -2.029529471342462
+      }
+     }
+    }
+   },
+   "paired_vs_control_test": {
+    "f_a_spread_N7": {
+     "mean": -0.3137028531702238,
+     "p_two_sided": 0.6795,
+     "units": -1.5685142658511189
+    },
+    "f_a_spread_N8": {
+     "mean": -2.362312694562646,
+     "p_two_sided": 0.181,
+     "units": -11.81156347281323
+    }
+   },
+   "test": {
+    "accuracy": {
+     "a1": {
+      "bias_actual_minus_pred": -0.9307221770307057,
+      "brier": 0.25141885226012484,
+      "brier_served": 0.2511372299079458,
+      "d_brier": {
+       "ci95": [
+        -0.0005337270504592176,
+        -0.00014504641732949035
+       ],
+       "n": 203,
+       "n_days": 5,
+       "p_two_sided": 0.00025,
+       "point": -0.0002816223521790019
+      },
+      "d_mae": {
+       "ci95": [
+        -0.016461332435016646,
+        -0.004523724943974012
+       ],
+       "n": 203,
+       "n_days": 5,
+       "p_two_sided": 0.00025,
+       "point": -0.010055198137645533
+      },
+      "hit_pct": 50.73891625615764,
+      "hit_pct_served": 50.73891625615764,
+      "mae": 9.654833523260798,
+      "mae_served": 9.644778325123152,
+      "n": 203
+     },
+     "bc": {
+      "bias_actual_minus_pred": -0.7419347952210492,
+      "brier": 0.24764118492244896,
+      "brier_served": 0.2511372299079458,
+      "d_brier": {
+       "ci95": [
+        -0.0007811389661488242,
+        0.006161823197929429
+       ],
+       "n": 203,
+       "n_days": 5,
+       "p_two_sided": 0.1555,
+       "point": 0.0034960449854968627
+      },
+      "d_mae": {
+       "ci95": [
+        -0.02154003685318128,
+        0.13783893110977283
+       ],
+       "n": 203,
+       "n_days": 5,
+       "p_two_sided": 0.0945,
+       "point": 0.0788223472569745
+      },
+      "hit_pct": 52.70935960591133,
+      "hit_pct_served": 50.73891625615764,
+      "mae": 9.565955977866178,
+      "mae_served": 9.644778325123152,
+      "n": 203
+     },
+     "f_a_spread_N7": {
+      "bias_actual_minus_pred": -0.8693728135619615,
+      "brier": 0.2511408702977515,
+      "brier_served": 0.2511372299079458,
+      "d_brier": {
+       "ci95": [
+        -0.0013068786544365913,
+        0.0012371488970853027
+       ],
+       "n": 203,
+       "n_days": 5,
+       "p_two_sided": 0.9455,
+       "point": -3.6403898056664185e-06
+      },
+      "d_mae": {
+       "ci95": [
+        -0.022622904606192765,
+        0.04007008780373219
+       ],
+       "n": 203,
+       "n_days": 5,
+       "p_two_sided": 0.884,
+       "point": -0.00010088213467432506
+      },
+      "hit_pct": 51.724137931034484,
+      "hit_pct_served": 50.73891625615764,
+      "mae": 9.644879207257828,
+      "mae_served": 9.644778325123152,
+      "n": 203
+     },
+     "f_a_spread_N8": {
+      "bias_actual_minus_pred": -1.1862525419228358,
+      "brier": 0.25170784837944393,
+      "brier_served": 0.2511372299079458,
+      "d_brier": {
+       "ci95": [
+        -0.003911144709360054,
+        0.0017791651194353608
+       ],
+       "n": 203,
+       "n_days": 5,
+       "p_two_sided": 0.744,
+       "point": -0.0005706184714981222
+      },
+      "d_mae": {
+       "ci95": [
+        -0.16491303163879945,
+        0.028822643123937654
+       ],
+       "n": 203,
+       "n_days": 5,
+       "p_two_sided": 0.4945,
+       "point": -0.05027181965800044
+      },
+      "hit_pct": 51.231527093596064,
+      "hit_pct_served": 50.73891625615764,
+      "mae": 9.695050144781154,
+      "mae_served": 9.644778325123152,
+      "n": 203
+     },
+     "n": 203,
+     "n_days": 5,
+     "served": {
+      "bias_actual_minus_pred": -0.8648768472906402,
+      "brier": 0.2511372299079458,
+      "brier_served": 0.2511372299079458,
+      "d_brier": {
+       "ci95": [
+        0.0,
+        0.0
+       ],
+       "n": 203,
+       "n_days": 5,
+       "p_two_sided": 1.0,
+       "point": 0.0
+      },
+      "d_mae": {
+       "ci95": [
+        0.0,
+        0.0
+       ],
+       "n": 203,
+       "n_days": 5,
+       "p_two_sided": 1.0,
+       "point": 0.0
+      },
+      "hit_pct": 50.73891625615764,
+      "hit_pct_served": 50.73891625615764,
+      "mae": 9.644778325123152,
+      "mae_served": 9.644778325123152,
+      "n": 203
+     },
+     "v10": {
+      "brier": 0.2497566309657352,
+      "brier_served": 0.2511372299079458,
+      "d_brier": {
+       "ci95": [
+        -0.013239480858347811,
+        0.008737146661833237
+       ],
+       "n": 203,
+       "n_days": 5,
+       "p_two_sided": 0.802,
+       "point": 0.001380598942210623
+      },
+      "hit_pct": 50.24630541871922,
+      "hit_pct_served": 50.73891625615764,
+      "n": 203
+     }
+    },
+    "pnl": {
+     "a1": {
+      "edge": {
+       "best_day": 10.976073881594392,
+       "bet_days": 5,
+       "bets": 140,
+       "days": 5,
+       "hit_pct": 55.714285714285715,
+       "longest_losing_streak_days": 2,
+       "losses": 62,
+       "max_drawdown": 6.724594176000009,
+       "mean_daily": 2.490623402821668,
+       "mean_daily_ci95": [
+        -2.149538333579476,
+        7.515487222283686
+       ],
+       "median_daily": 2.993207859104073,
+       "pct_positive_all_days": 60.0,
+       "pct_positive_bet_days": 60.0,
+       "pct_positive_bet_days_ci95": [
+        20.0,
+        100.0
+       ],
+       "roi_pct": 6.679208464707389,
+       "sd_daily": 6.1501553467965,
+       "sharpe_daily": 0.40496918571642043,
+       "staked": 186.446,
+       "units_net": 12.453117014108338,
+       "wins": 78,
+       "worst_day": -4.6157634706536275
+      },
+      "flat": {
+       "best_day": 7.611336204353966,
+       "bet_days": 5,
+       "bets": 140,
+       "days": 5,
+       "hit_pct": 55.714285714285715,
+       "longest_losing_streak_days": 1,
+       "losses": 62,
+       "max_drawdown": 6.286245236895889,
+       "mean_daily": 1.2318922233806802,
+       "mean_daily_ci95": [
+        -2.6491897778102578,
+        5.163008067958369
+       ],
+       "median_daily": 0.6734584152595131,
+       "pct_positive_all_days": 60.0,
+       "pct_positive_bet_days": 60.0,
+       "pct_positive_bet_days_ci95": [
+        20.0,
+        100.0
+       ],
+       "roi_pct": 4.39961508350243,
+       "sd_daily": 5.091148119777589,
+       "sharpe_daily": 0.24196746871204688,
+       "staked": 140.0,
+       "units_net": 6.159461116903401,
+       "wins": 78,
+       "worst_day": -5.1063652294400255
+      }
+     },
+     "bc": {
+      "edge": {
+       "best_day": 11.48877059833788,
+       "bet_days": 5,
+       "bets": 127,
+       "days": 5,
+       "hit_pct": 56.69291338582677,
+       "longest_losing_streak_days": 1,
+       "losses": 55,
+       "max_drawdown": 1.92673065933322,
+       "mean_daily": 3.595260135509149,
+       "mean_daily_ci95": [
+        0.21299304526595914,
+        7.891598786277998
+       ],
+       "median_daily": 3.4225786021647284,
+       "pct_positive_all_days": 80.0,
+       "pct_positive_bet_days": 80.0,
+       "pct_positive_bet_days_ci95": [
+        40.0,
+        100.0
+       ],
+       "roi_pct": 10.570066489607536,
+       "sd_daily": 5.022337245497199,
+       "sharpe_daily": 0.7158539858573808,
+       "staked": 170.068,
+       "units_net": 17.976300677545744,
+       "wins": 72,
+       "worst_day": -1.9267306593332205
+      },
+      "flat": {
+       "best_day": 5.9240799525579515,
+       "bet_days": 5,
+       "bets": 127,
+       "days": 5,
+       "hit_pct": 56.69291338582677,
+       "longest_losing_streak_days": 1,
+       "losses": 55,
+       "max_drawdown": 3.240477719645782,
+       "mean_daily": 1.612520112998468,
+       "mean_daily_ci95": [
+        -1.1111152088212017,
+        4.387619394501038
+       ],
+       "median_daily": 1.2131412172488352,
+       "pct_positive_all_days": 80.0,
+       "pct_positive_bet_days": 80.0,
+       "pct_positive_bet_days_ci95": [
+        40.0,
+        100.0
+       ],
+       "roi_pct": 6.348504381883733,
+       "sd_daily": 3.512878861358898,
+       "sharpe_daily": 0.45903094773233705,
+       "staked": 127.0,
+       "units_net": 8.06260056499234,
+       "wins": 72,
+       "worst_day": -3.240477719645782
+      }
+     },
+     "f_a_spread_N7": {
+      "edge": {
+       "best_day": 14.091472082293013,
+       "bet_days": 5,
+       "bets": 141,
+       "days": 5,
+       "hit_pct": 56.02836879432624,
+       "longest_losing_streak_days": 2,
+       "losses": 62,
+       "max_drawdown": 7.480883633190011,
+       "mean_daily": 2.8646385200175315,
+       "mean_daily_ci95": [
+        -2.671032670079303,
+        8.961703539246553
+       ],
+       "median_daily": 3.220409462562092,
+       "pct_positive_all_days": 60.0,
+       "pct_positive_bet_days": 60.0,
+       "pct_positive_bet_days_ci95": [
+        20.0,
+        100.0
+       ],
+       "roi_pct": 7.5794514589772435,
+       "sd_daily": 7.456959992009777,
+       "sharpe_daily": 0.3841563483091,
+       "staked": 188.97400000000002,
+       "units_net": 14.323192600087657,
+       "wins": 79,
+       "worst_day": -5.522790394121177
+      },
+      "flat": {
+       "best_day": 9.755112519796102,
+       "bet_days": 5,
+       "bets": 141,
+       "days": 5,
+       "hit_pct": 56.02836879432624,
+       "longest_losing_streak_days": 3,
+       "losses": 62,
+       "max_drawdown": 6.343891380992125,
+       "mean_daily": 1.44911825764986,
+       "mean_daily_ci95": [
+        -2.2924798159658706,
+        6.251306534439655
+       ],
+       "median_daily": -1.225383682154898,
+       "pct_positive_all_days": 40.0,
+       "pct_positive_bet_days": 40.0,
+       "pct_positive_bet_days_ci95": [
+        0.0,
+        80.0
+       ],
+       "roi_pct": 5.1387172257087235,
+       "sd_daily": 5.361705874202324,
+       "sharpe_daily": 0.2702718671350934,
+       "staked": 141.0,
+       "units_net": 7.2455912882493,
+       "wins": 79,
+       "worst_day": -3.2753326622018726
+      }
+     },
+     "f_a_spread_N8": {
+      "edge": {
+       "best_day": 11.188890608141579,
+       "bet_days": 5,
+       "bets": 144,
+       "days": 5,
+       "hit_pct": 52.083333333333336,
+       "longest_losing_streak_days": 2,
+       "losses": 69,
+       "max_drawdown": 7.944920010835925,
+       "mean_daily": 1.6840208598210804,
+       "mean_daily_ci95": [
+        -3.0048345888779577,
+        6.839151957974586
+       ],
+       "median_daily": 0.8656670772820605,
+       "pct_positive_all_days": 60.0,
+       "pct_positive_bet_days": 60.0,
+       "pct_positive_bet_days_ci95": [
+        20.0,
+        100.0
+       ],
+       "roi_pct": 4.756744833236582,
+       "sd_daily": 6.364749956130007,
+       "sharpe_daily": 0.2645855487534383,
+       "staked": 177.01399999999998,
+       "units_net": 8.420104299105402,
+       "wins": 75,
+       "worst_day": -4.235278628968483
+      },
+      "flat": {
+       "best_day": 3.9240799525579515,
+       "bet_days": 5,
+       "bets": 144,
+       "days": 5,
+       "hit_pct": 52.083333333333336,
+       "longest_losing_streak_days": 2,
+       "losses": 69,
+       "max_drawdown": 9.547054998478425,
+       "mean_daily": -0.5994915837425623,
+       "mean_daily_ci95": [
+        -5.356976782873088,
+        2.670906762639706
+       ],
+       "median_daily": 0.7911469777623383,
+       "pct_positive_all_days": 60.0,
+       "pct_positive_bet_days": 60.0,
+       "pct_positive_bet_days_ci95": [
+        20.0,
+        100.0
+       ],
+       "roi_pct": -2.081567999106119,
+       "sd_daily": 5.208876903515815,
+       "sharpe_daily": -0.11509037261716164,
+       "staked": 144.0,
+       "units_net": -2.9974579187128114,
+       "wins": 75,
+       "worst_day": -9.536099532666169
+      }
+     },
+     "served": {
+      "edge": {
+       "best_day": 11.427846642680716,
+       "bet_days": 5,
+       "bets": 141,
+       "days": 5,
+       "hit_pct": 56.73758865248227,
+       "longest_losing_streak_days": 2,
+       "losses": 61,
+       "max_drawdown": 5.10127142449109,
+       "mean_daily": 2.9027280857806277,
+       "mean_daily_ci95": [
+        -1.597289951906769,
+        7.753085687697757
+       ],
+       "median_daily": 2.8838201596710613,
+       "pct_positive_all_days": 60.0,
+       "pct_positive_bet_days": 60.0,
+       "pct_positive_bet_days_ci95": [
+        20.0,
+        100.0
+       ],
+       "roi_pct": 7.7300541281786685,
+       "sd_daily": 5.972522345366611,
+       "sharpe_daily": 0.4860137673712545,
+       "staked": 187.75599999999997,
+       "units_net": 14.51364042890314,
+       "wins": 80,
+       "worst_day": -4.0942116930426025
+      },
+      "flat": {
+       "best_day": 7.611336204353966,
+       "bet_days": 5,
+       "bets": 141,
+       "days": 5,
+       "hit_pct": 56.73758865248227,
+       "longest_losing_streak_days": 1,
+       "losses": 61,
+       "max_drawdown": 3.631600799698871,
+       "mean_daily": 1.7628211108200837,
+       "mean_daily_ci95": [
+        -1.7461484826547315,
+        5.271790704294899
+       ],
+       "median_daily": 1.4675408138759165,
+       "pct_positive_all_days": 60.0,
+       "pct_positive_bet_days": 60.0,
+       "pct_positive_bet_days_ci95": [
+        20.0,
+        100.0
+       ],
+       "roi_pct": 6.251138690851361,
+       "sd_daily": 4.524645287674232,
+       "sharpe_daily": 0.38960426701784906,
+       "staked": 141.0,
+       "units_net": 8.814105554100419,
+       "wins": 80,
+       "worst_day": -3.2458031908594114
+      }
+     },
+     "served_as_served": {
+      "edge": {
+       "best_day": 8.751869592795835,
+       "bet_days": 5,
+       "bets": 228,
+       "days": 5,
+       "hit_pct": 50.43859649122807,
+       "longest_losing_streak_days": 3,
+       "losses": 113,
+       "max_drawdown": 13.943496373527537,
+       "mean_daily": -0.31789430278971287,
+       "mean_daily_ci95": [
+        -4.9034993496881425,
+        5.226070925274169
+       ],
+       "median_daily": -3.3694959986143616,
+       "pct_positive_all_days": 40.0,
+       "pct_positive_bet_days": 40.0,
+       "pct_positive_bet_days_ci95": [
+        0.0,
+        80.0
+       ],
+       "roi_pct": -0.6686317995745265,
+       "sd_daily": 6.347998739306668,
+       "sharpe_daily": -0.05007787742951465,
+       "staked": 237.72,
+       "units_net": -1.5894715139485642,
+       "wins": 115,
+       "worst_day": -6.846590956113377
+      },
+      "flat": {
+       "best_day": 2.2690629848075217,
+       "bet_days": 5,
+       "bets": 228,
+       "days": 5,
+       "hit_pct": 50.43859649122807,
+       "longest_losing_streak_days": 3,
+       "losses": 113,
+       "max_drawdown": 17.848370600577763,
+       "mean_daily": -2.845946198109457,
+       "mean_daily_ci95": [
+        -7.811908394179815,
+        1.2176900861670847
+       ],
+       "median_daily": -1.1488287892255307,
+       "pct_positive_all_days": 40.0,
+       "pct_positive_bet_days": 40.0,
+       "pct_positive_bet_days_ci95": [
+        0.0,
+        80.0
+       ],
+       "roi_pct": -6.24111008357337,
+       "sd_daily": 5.86761277818651,
+       "sharpe_daily": -0.48502624588479526,
+       "staked": 228.0,
+       "units_net": -14.229730990547285,
+       "wins": 115,
+       "worst_day": -12.25396146414934
+      }
+     },
+     "v10": {
+      "edge": {
+       "best_day": 1.309393124783373,
+       "bet_days": 5,
+       "bets": 10,
+       "days": 5,
+       "hit_pct": 40.0,
+       "longest_losing_streak_days": 3,
+       "losses": 6,
+       "max_drawdown": 2.5040129775189017,
+       "mean_daily": -0.2524718413820472,
+       "mean_daily_ci95": [
+        -0.8959556573462825,
+        0.5376358748700237
+       ],
+       "median_daily": -0.62,
+       "pct_positive_all_days": 20.0,
+       "pct_positive_bet_days": 20.0,
+       "pct_positive_bet_days_ci95": [
+        0.0,
+        60.0
+       ],
+       "roi_pct": -20.094861619074116,
+       "sd_daily": 0.9704274353623722,
+       "sharpe_daily": -0.26016560556923085,
+       "staked": 6.282,
+       "units_net": -1.262359206910236,
+       "wins": 4,
+       "worst_day": -1.2640129775189017
+      },
+      "flat": {
+       "best_day": 2.0617105603815205,
+       "bet_days": 5,
+       "bets": 10,
+       "days": 5,
+       "hit_pct": 40.0,
+       "longest_losing_streak_days": 3,
+       "losses": 6,
+       "max_drawdown": 4.029529471342462,
+       "mean_daily": -0.39153110497618415,
+       "mean_daily_ci95": [
+        -1.4156850055894732,
+        0.8370263362289123
+       ],
+       "median_daily": -1.0,
+       "pct_positive_all_days": 40.0,
+       "pct_positive_bet_days": 40.0,
+       "pct_positive_bet_days_ci95": [
+        0.0,
+        80.0
+       ],
+       "roi_pct": -19.576555248809207,
+       "sd_daily": 1.5494564025355433,
+       "sharpe_daily": -0.2526893330689908,
+       "staked": 10.0,
+       "units_net": -1.9576555248809209,
+       "wins": 4,
+       "worst_day": -2.029529471342462
+      }
+     }
+    }
+   }
+  },
+  "total": {
+   "all": {
+    "accuracy": {
+     "a1": {
+      "bias_actual_minus_pred": -0.18728902807748485,
+      "brier": 0.25178256211164757,
+      "brier_served": 0.25704318296248757,
+      "d_brier": {
+       "ci95": [
+        -0.00025414785414122246,
+        0.011017843143494854
+       ],
+       "n": 201,
+       "n_days": 12,
+       "p_two_sided": 0.064,
+       "point": 0.005260620850840025
+      },
+      "d_mae": {
+       "ci95": [
+        0.03789978073801172,
+        0.5675667730870905
+       ],
+       "n": 201,
+       "n_days": 12,
+       "p_two_sided": 0.026,
+       "point": 0.29802758926538064
+      },
+      "hit_pct": 53.73134328358209,
+      "hit_pct_served": 51.741293532338304,
+      "mae": 12.375803256505764,
+      "mae_served": 12.673830845771146,
+      "n": 201
+     },
+     "bc": {
+      "bias_actual_minus_pred": -0.05661875099809169,
+      "brier": 0.25063897571739097,
+      "brier_served": 0.25704318296248757,
+      "d_brier": {
+       "ci95": [
+        -0.0013967682643173508,
+        0.013489041449392787
+       ],
+       "n": 201,
+       "n_days": 12,
+       "p_two_sided": 0.091,
+       "point": 0.006404207245096612
+      },
+      "d_mae": {
+       "ci95": [
+        -0.040470466036848854,
+        0.6636416820067704
+       ],
+       "n": 201,
+       "n_days": 12,
+       "p_two_sided": 0.078,
+       "point": 0.33482858360977813
+      },
+      "hit_pct": 51.243781094527364,
+      "hit_pct_served": 51.741293532338304,
+      "mae": 12.339002262161367,
+      "mae_served": 12.673830845771146,
+      "n": 201
+     },
+     "f_a_total_SC": {
+      "bias_actual_minus_pred": -0.12985699632457653,
+      "brier": 0.251674659396672,
+      "brier_served": 0.25704318296248757,
+      "d_brier": {
+       "ci95": [
+        -0.0004934730498158668,
+        0.011168068268229596
+       ],
+       "n": 201,
+       "n_days": 12,
+       "p_two_sided": 0.0715,
+       "point": 0.005368523565815537
+      },
+      "d_mae": {
+       "ci95": [
+        0.025006178218017257,
+        0.5773735120306035
+       ],
+       "n": 201,
+       "n_days": 12,
+       "p_two_sided": 0.0355,
+       "point": 0.300936941283112
+      },
+      "hit_pct": 51.243781094527364,
+      "hit_pct_served": 51.741293532338304,
+      "mae": 12.372893904488036,
+      "mae_served": 12.673830845771146,
+      "n": 201
+     },
+     "f_a_total_V9": {
+      "bias_actual_minus_pred": -0.8651659578317491,
+      "brier": 0.25792847430995836,
+      "brier_served": 0.25704318296248757,
+      "d_brier": {
+       "ci95": [
+        -0.0058837868367529085,
+        0.003374259302864278
+       ],
+       "n": 201,
+       "n_days": 12,
+       "p_two_sided": 0.706,
+       "point": -0.0008852913474707921
+      },
+      "d_mae": {
+       "ci95": [
+        -0.35004560232122384,
+        0.15102255555643146
+       ],
+       "n": 201,
+       "n_days": 12,
+       "p_two_sided": 0.4475,
+       "point": -0.08681923132018655
+      },
+      "hit_pct": 51.741293532338304,
+      "hit_pct_served": 51.741293532338304,
+      "mae": 12.760650077091334,
+      "mae_served": 12.673830845771146,
+      "n": 201
+     },
+     "n": 201,
+     "n_days": 12,
+     "served": {
+      "bias_actual_minus_pred": -1.9738308457711449,
+      "brier": 0.25704318296248757,
+      "brier_served": 0.25704318296248757,
+      "d_brier": {
+       "ci95": [
+        0.0,
+        0.0
+       ],
+       "n": 201,
+       "n_days": 12,
+       "p_two_sided": 1.0,
+       "point": 0.0
+      },
+      "d_mae": {
+       "ci95": [
+        0.0,
+        0.0
+       ],
+       "n": 201,
+       "n_days": 12,
+       "p_two_sided": 1.0,
+       "point": 0.0
+      },
+      "hit_pct": 51.741293532338304,
+      "hit_pct_served": 51.741293532338304,
+      "mae": 12.673830845771146,
+      "mae_served": 12.673830845771146,
+      "n": 201
+     },
+     "v10": {
+      "brier": 0.25142255766452015,
+      "brier_served": 0.25704318296248757,
+      "d_brier": {
+       "ci95": [
+        -0.008223692478921213,
+        0.015077582488666863
+       ],
+       "n": 201,
+       "n_days": 12,
+       "p_two_sided": 0.3515,
+       "point": 0.005620625297967437
+      },
+      "hit_pct": 44.776119402985074,
+      "hit_pct_served": 51.741293532338304,
+      "n": 201
+     }
+    },
+    "pnl": {
+     "a1": {
+      "edge": {
+       "best_day": 9.290535094870828,
+       "bet_days": 12,
+       "bets": 152,
+       "days": 12,
+       "hit_pct": 51.31578947368421,
+       "longest_losing_streak_days": 3,
+       "losses": 74,
+       "max_drawdown": 13.53405881335366,
+       "mean_daily": -0.40866497848341526,
+       "mean_daily_ci95": [
+        -2.7137656531278176,
+        1.9219851827473267
+       ],
+       "median_daily": -0.056776652050547494,
+       "pct_positive_all_days": 41.66666666666667,
+       "pct_positive_bet_days": 41.66666666666667,
+       "pct_positive_bet_days_ci95": [
+        16.666666666666664,
+        66.66666666666666
+       ],
+       "roi_pct": -3.312649280455682,
+       "sd_daily": 4.230131438676033,
+       "sharpe_daily": -0.09660810412343149,
+       "staked": 148.038,
+       "units_net": -4.903979741800983,
+       "wins": 78,
+       "worst_day": -8.710039681381229
+      },
+      "flat": {
+       "best_day": 12.092637867301617,
+       "bet_days": 12,
+       "bets": 152,
+       "days": 12,
+       "hit_pct": 51.31578947368421,
+       "longest_losing_streak_days": 3,
+       "losses": 74,
+       "max_drawdown": 18.07093900711915,
+       "mean_daily": -0.30230343382436403,
+       "mean_daily_ci95": [
+        -3.2635128986450854,
+        2.727831041251742
+       ],
+       "median_daily": 0.10858207914437068,
+       "pct_positive_all_days": 58.333333333333336,
+       "pct_positive_bet_days": 58.333333333333336,
+       "pct_positive_bet_days_ci95": [
+        33.33333333333333,
+        83.33333333333334
+       ],
+       "roi_pct": -2.3866060565081373,
+       "sd_daily": 5.41083328955329,
+       "sharpe_daily": -0.05587003288532694,
+       "staked": 152.0,
+       "units_net": -3.6276412058923686,
+       "wins": 78,
+       "worst_day": -11.048158277366317
+      }
+     },
+     "bc": {
+      "edge": {
+       "best_day": 7.425894619559109,
+       "bet_days": 11,
+       "bets": 132,
+       "days": 12,
+       "hit_pct": 50.0,
+       "longest_losing_streak_days": 3,
+       "losses": 66,
+       "max_drawdown": 7.129546585003976,
+       "mean_daily": -0.0745135281522023,
+       "mean_daily_ci95": [
+        -2.008322836133862,
+        1.9567110588473378
+       ],
+       "median_daily": -0.10506457986397444,
+       "pct_positive_all_days": 41.66666666666667,
+       "pct_positive_bet_days": 45.45454545454545,
+       "pct_positive_bet_days_ci95": [
+        18.181818181818183,
+        72.72727272727273
+       ],
+       "roi_pct": -0.5680486857720638,
+       "sd_daily": 3.5133251669828662,
+       "sharpe_daily": -0.021208833401604038,
+       "staked": 144.292,
+       "units_net": -0.8196488096742263,
+       "wins": 66,
+       "worst_day": -6.076645364694047
+      },
+      "flat": {
+       "best_day": 7.649059822767111,
+       "bet_days": 11,
+       "bets": 132,
+       "days": 12,
+       "hit_pct": 50.0,
+       "longest_losing_streak_days": 3,
+       "losses": 66,
+       "max_drawdown": 12.039823175818654,
+       "mean_daily": -0.5730556892772584,
+       "mean_daily_ci95": [
+        -2.6184221619456993,
+        1.5398707459285357
+       ],
+       "median_daily": -0.6887589819491544,
+       "pct_positive_all_days": 33.33333333333333,
+       "pct_positive_bet_days": 36.36363636363637,
+       "pct_positive_bet_days_ci95": [
+        9.090909090909092,
+        63.63636363636363
+       ],
+       "roi_pct": -4.775464077310486,
+       "sd_daily": 3.7163724226506383,
+       "sharpe_daily": -0.1541975948870421,
+       "staked": 132.0,
+       "units_net": -6.303612582049842,
+       "wins": 66,
+       "worst_day": -7.125454952844242
+      }
+     },
+     "f_a_total_SC": {
+      "edge": {
+       "best_day": 9.343851608397337,
+       "bet_days": 11,
+       "bets": 151,
+       "days": 12,
+       "hit_pct": 50.993377483443716,
+       "longest_losing_streak_days": 3,
+       "losses": 74,
+       "max_drawdown": 12.642456465943734,
+       "mean_daily": -0.39794295735257973,
+       "mean_daily_ci95": [
+        -2.7504532095856247,
+        2.0943745634047106
+       ],
+       "median_daily": -0.06622032083787632,
+       "pct_positive_all_days": 33.33333333333333,
+       "pct_positive_bet_days": 36.36363636363637,
+       "pct_positive_bet_days_ci95": [
+        9.090909090909092,
+        63.63636363636363
+       ],
+       "roi_pct": -2.98352794536347,
+       "sd_daily": 4.277716293260786,
+       "sharpe_daily": -0.09302696347102503,
+       "staked": 146.71800000000002,
+       "units_net": -4.377372530878377,
+       "wins": 77,
+       "worst_day": -7.844450319697983
+      },
+      "flat": {
+       "best_day": 12.092637867301617,
+       "bet_days": 11,
+       "bets": 151,
+       "days": 12,
+       "hit_pct": 50.993377483443716,
+       "longest_losing_streak_days": 3,
+       "losses": 74,
+       "max_drawdown": 18.07093900711915,
+       "mean_daily": -0.4112182690954766,
+       "mean_daily_ci95": [
+        -3.5651934848559925,
+        2.823253369137703
+       ],
+       "median_daily": 0.010163386080020764,
+       "pct_positive_all_days": 50.0,
+       "pct_positive_bet_days": 54.54545454545454,
+       "pct_positive_bet_days_ci95": [
+        27.27272727272727,
+        81.81818181818183
+       ],
+       "roi_pct": -2.99562977486771,
+       "sd_daily": 5.661116881884326,
+       "sharpe_daily": -0.07263907064194033,
+       "staked": 151.0,
+       "units_net": -4.5234009600502425,
+       "wins": 77,
+       "worst_day": -11.048158277366317
+      }
+     },
+     "f_a_total_V9": {
+      "edge": {
+       "best_day": 12.785615216428914,
+       "bet_days": 12,
+       "bets": 168,
+       "days": 12,
+       "hit_pct": 52.976190476190474,
+       "longest_losing_streak_days": 3,
+       "losses": 79,
+       "max_drawdown": 14.486444558235723,
+       "mean_daily": -0.5404764200643827,
+       "mean_daily_ci95": [
+        -3.3554458109999503,
+        2.573786721175379
+       ],
+       "median_daily": -2.1772193276664087,
+       "pct_positive_all_days": 41.66666666666667,
+       "pct_positive_bet_days": 41.66666666666667,
+       "pct_positive_bet_days_ci95": [
+        16.666666666666664,
+        66.66666666666666
+       ],
+       "roi_pct": -3.0094458966426885,
+       "sd_daily": 5.5062512538856305,
+       "sharpe_daily": -0.09815687572974105,
+       "staked": 215.51200000000003,
+       "units_net": -6.485717040772592,
+       "wins": 89,
+       "worst_day": -8.19487763423696
+      },
+      "flat": {
+       "best_day": 8.823875657121379,
+       "bet_days": 12,
+       "bets": 168,
+       "days": 12,
+       "hit_pct": 52.976190476190474,
+       "longest_losing_streak_days": 2,
+       "losses": 79,
+       "max_drawdown": 9.18230319857461,
+       "mean_daily": 0.0664864758209756,
+       "mean_daily_ci95": [
+        -2.022126117525227,
+        2.250732918107617
+       ],
+       "median_daily": 0.42313766546253107,
+       "pct_positive_all_days": 58.333333333333336,
+       "pct_positive_bet_days": 58.333333333333336,
+       "pct_positive_bet_days_ci95": [
+        25.0,
+        83.33333333333334
+       ],
+       "roi_pct": 0.4749033987212542,
+       "sd_daily": 3.863019608750535,
+       "sharpe_daily": 0.017211011735578572,
+       "staked": 168.0,
+       "units_net": 0.7978377098517071,
+       "wins": 89,
+       "worst_day": -6.601840662596446
+      }
+     },
+     "first:dev_pick:total": {
+      "edge": {
+       "best_day": 9.290535094870828,
+       "bet_days": 12,
+       "bets": 152,
+       "days": 12,
+       "hit_pct": 51.31578947368421,
+       "longest_losing_streak_days": 3,
+       "losses": 74,
+       "max_drawdown": 13.53405881335366,
+       "mean_daily": -0.40866497848341526,
+       "mean_daily_ci95": [
+        -2.7137656531278176,
+        1.9219851827473267
+       ],
+       "median_daily": -0.056776652050547494,
+       "pct_positive_all_days": 41.66666666666667,
+       "pct_positive_bet_days": 41.66666666666667,
+       "pct_positive_bet_days_ci95": [
+        16.666666666666664,
+        66.66666666666666
+       ],
+       "roi_pct": -3.312649280455682,
+       "sd_daily": 4.230131438676033,
+       "sharpe_daily": -0.09660810412343149,
+       "staked": 148.038,
+       "units_net": -4.903979741800983,
+       "wins": 78,
+       "worst_day": -8.710039681381229
+      },
+      "flat": {
+       "best_day": 12.092637867301617,
+       "bet_days": 12,
+       "bets": 152,
+       "days": 12,
+       "hit_pct": 51.31578947368421,
+       "longest_losing_streak_days": 3,
+       "losses": 74,
+       "max_drawdown": 18.07093900711915,
+       "mean_daily": -0.30230343382436403,
+       "mean_daily_ci95": [
+        -3.2635128986450854,
+        2.727831041251742
+       ],
+       "median_daily": 0.10858207914437068,
+       "pct_positive_all_days": 58.333333333333336,
+       "pct_positive_bet_days": 58.333333333333336,
+       "pct_positive_bet_days_ci95": [
+        33.33333333333333,
+        83.33333333333334
+       ],
+       "roi_pct": -2.3866060565081373,
+       "sd_daily": 5.41083328955329,
+       "sharpe_daily": -0.05587003288532694,
+       "staked": 152.0,
+       "units_net": -3.6276412058923686,
+       "wins": 78,
+       "worst_day": -11.048158277366317
+      }
+     },
+     "first:prior_pick:total": {
+      "edge": {
+       "best_day": 1.1855021432769866,
+       "bet_days": 10,
+       "bets": 31,
+       "days": 12,
+       "hit_pct": 51.61290322580645,
+       "longest_losing_streak_days": 2,
+       "losses": 15,
+       "max_drawdown": 1.5327288343835794,
+       "mean_daily": 0.023601288448310533,
+       "mean_daily_ci95": [
+        -0.48036257779448566,
+        0.5258413615153998
+       ],
+       "median_daily": -0.08503623851416758,
+       "pct_positive_all_days": 41.66666666666667,
+       "pct_positive_bet_days": 50.0,
+       "pct_positive_bet_days_ci95": [
+        20.0,
+        80.0
+       ],
+       "roi_pct": 1.175831429270154,
+       "sd_daily": 0.8475836937218634,
+       "sharpe_daily": 0.02784537812976774,
+       "staked": 20.072,
+       "units_net": 0.2360128844831053,
+       "wins": 16,
+       "worst_day": -1.3119999999999998
+      },
+      "flat": {
+       "best_day": 1.8733082070735305,
+       "bet_days": 10,
+       "bets": 31,
+       "days": 12,
+       "hit_pct": 51.61290322580645,
+       "longest_losing_streak_days": 4,
+       "losses": 15,
+       "max_drawdown": 2.3210164360944847,
+       "mean_daily": 0.03386010425485895,
+       "mean_daily_ci95": [
+        -0.7498407611838172,
+        0.8260485556006957
+       ],
+       "median_daily": -0.11192705725523855,
+       "pct_positive_all_days": 33.33333333333333,
+       "pct_positive_bet_days": 40.0,
+       "pct_positive_bet_days_ci95": [
+        10.0,
+        70.0
+       ],
+       "roi_pct": 1.0922614275760958,
+       "sd_daily": 1.3404476820495692,
+       "sharpe_daily": 0.025260295279175855,
+       "staked": 31.0,
+       "units_net": 0.3386010425485897,
+       "wins": 16,
+       "worst_day": -2.0
+      }
+     },
+     "served": {
+      "edge": {
+       "best_day": 10.905328928081758,
+       "bet_days": 12,
+       "bets": 155,
+       "days": 12,
+       "hit_pct": 49.03225806451613,
+       "longest_losing_streak_days": 4,
+       "losses": 79,
+       "max_drawdown": 27.14691986827013,
+       "mean_daily": -1.6299740010571637,
+       "mean_daily_ci95": [
+        -4.7430993273890225,
+        1.603118147962213
+       ],
+       "median_daily": -1.676779441461468,
+       "pct_positive_all_days": 33.33333333333333,
+       "pct_positive_bet_days": 33.33333333333333,
+       "pct_positive_bet_days_ci95": [
+        8.333333333333332,
+        58.333333333333336
+       ],
+       "roi_pct": -10.841437573544454,
+       "sd_daily": 5.815915599697266,
+       "sharpe_daily": -0.2802609448359272,
+       "staked": 180.416,
+       "units_net": -19.559688012685964,
+       "wins": 76,
+       "worst_day": -9.78781373691113
+      },
+      "flat": {
+       "best_day": 8.440556320405252,
+       "bet_days": 12,
+       "bets": 155,
+       "days": 12,
+       "hit_pct": 49.03225806451613,
+       "longest_losing_streak_days": 4,
+       "losses": 79,
+       "max_drawdown": 17.866776532250334,
+       "mean_daily": -0.849002950220254,
+       "mean_daily_ci95": [
+        -3.251171567736259,
+        1.715314125532963
+       ],
+       "median_daily": -1.2365103837533535,
+       "pct_positive_all_days": 41.66666666666667,
+       "pct_positive_bet_days": 41.66666666666667,
+       "pct_positive_bet_days_ci95": [
+        16.666666666666664,
+        66.66666666666666
+       ],
+       "roi_pct": -6.572926066221321,
+       "sd_daily": 4.533486958820247,
+       "sharpe_daily": -0.18727371622156175,
+       "staked": 155.0,
+       "units_net": -10.188035402643047,
+       "wins": 76,
+       "worst_day": -6.645239755176914
+      }
+     },
+     "served_as_served": {
+      "edge": {
+       "best_day": 11.890677212930827,
+       "bet_days": 12,
+       "bets": 203,
+       "days": 12,
+       "hit_pct": 51.231527093596064,
+       "longest_losing_streak_days": 4,
+       "losses": 99,
+       "max_drawdown": 25.900184455356698,
+       "mean_daily": -1.4663560434645022,
+       "mean_daily_ci95": [
+        -4.795390710034014,
+        1.9575730870807568
+       ],
+       "median_daily": -1.9587794414614679,
+       "pct_positive_all_days": 33.33333333333333,
+       "pct_positive_bet_days": 33.33333333333333,
+       "pct_positive_bet_days_ci95": [
+        8.333333333333332,
+        58.333333333333336
+       ],
+       "roi_pct": -8.566748386857979,
+       "sd_daily": 6.135322383025291,
+       "sharpe_daily": -0.23900228087793665,
+       "staked": 205.40200000000002,
+       "units_net": -17.596272521574026,
+       "wins": 104,
+       "worst_day": -11.460054267738748
+      },
+      "flat": {
+       "best_day": 10.232255986078625,
+       "bet_days": 12,
+       "bets": 203,
+       "days": 12,
+       "hit_pct": 51.231527093596064,
+       "longest_losing_streak_days": 4,
+       "losses": 99,
+       "max_drawdown": 15.909767932603792,
+       "mean_daily": -0.5722523942058527,
+       "mean_daily_ci95": [
+        -3.1582016948785725,
+        2.2276072560196285
+       ],
+       "median_daily": -1.6451479786568064,
+       "pct_positive_all_days": 33.33333333333333,
+       "pct_positive_bet_days": 33.33333333333333,
+       "pct_positive_bet_days_ci95": [
+        8.333333333333332,
+        58.333333333333336
+       ],
+       "roi_pct": -3.382772773630656,
+       "sd_daily": 4.941573004786785,
+       "sharpe_daily": -0.11580369118325791,
+       "staked": 203.0,
+       "units_net": -6.867028730470232,
+       "wins": 104,
+       "worst_day": -6.773713758680119
+      }
+     },
+     "v10": {
+      "edge": {
+       "best_day": 1.1855021432769866,
+       "bet_days": 10,
+       "bets": 31,
+       "days": 12,
+       "hit_pct": 51.61290322580645,
+       "longest_losing_streak_days": 2,
+       "losses": 15,
+       "max_drawdown": 1.5327288343835794,
+       "mean_daily": 0.023601288448310533,
+       "mean_daily_ci95": [
+        -0.48036257779448566,
+        0.5258413615153998
+       ],
+       "median_daily": -0.08503623851416758,
+       "pct_positive_all_days": 41.66666666666667,
+       "pct_positive_bet_days": 50.0,
+       "pct_positive_bet_days_ci95": [
+        20.0,
+        80.0
+       ],
+       "roi_pct": 1.175831429270154,
+       "sd_daily": 0.8475836937218634,
+       "sharpe_daily": 0.02784537812976774,
+       "staked": 20.072,
+       "units_net": 0.2360128844831053,
+       "wins": 16,
+       "worst_day": -1.3119999999999998
+      },
+      "flat": {
+       "best_day": 1.8733082070735305,
+       "bet_days": 10,
+       "bets": 31,
+       "days": 12,
+       "hit_pct": 51.61290322580645,
+       "longest_losing_streak_days": 4,
+       "losses": 15,
+       "max_drawdown": 2.3210164360944847,
+       "mean_daily": 0.03386010425485895,
+       "mean_daily_ci95": [
+        -0.7498407611838172,
+        0.8260485556006957
+       ],
+       "median_daily": -0.11192705725523855,
+       "pct_positive_all_days": 33.33333333333333,
+       "pct_positive_bet_days": 40.0,
+       "pct_positive_bet_days_ci95": [
+        10.0,
+        70.0
+       ],
+       "roi_pct": 1.0922614275760958,
+       "sd_daily": 1.3404476820495692,
+       "sharpe_daily": 0.025260295279175855,
+       "staked": 31.0,
+       "units_net": 0.3386010425485897,
+       "wins": 16,
+       "worst_day": -2.0
+      }
+     }
+    }
+   },
+   "dev": {
+    "accuracy": {
+     "a1": {
+      "bias_actual_minus_pred": -0.7644581823063409,
+      "brier": 0.2492183840882055,
+      "brier_served": 0.25457878318955,
+      "d_brier": {
+       "ci95": [
+        -0.009091005600530519,
+        0.01832761950527632
+       ],
+       "n": 60,
+       "n_days": 7,
+       "p_two_sided": 0.447,
+       "point": 0.005360399101344477
+      },
+      "d_mae": {
+       "ci95": [
+        -0.3824879998806712,
+        0.849374418829728
+       ],
+       "n": 60,
+       "n_days": 7,
+       "p_two_sided": 0.3985,
+       "point": 0.2513208484360329
+      },
+      "hit_pct": 56.666666666666664,
+      "hit_pct_served": 51.66666666666667,
+      "mae": 10.362345818230635,
+      "mae_served": 10.613666666666667,
+      "n": 60
+     },
+     "bc": {
+      "bias_actual_minus_pred": -0.47840633417783496,
+      "brier": 0.25045906525251943,
+      "brier_served": 0.25457878318955,
+      "d_brier": {
+       "ci95": [
+        -0.011577692523246199,
+        0.02083898305575749
+       ],
+       "n": 60,
+       "n_days": 7,
+       "p_two_sided": 0.6745,
+       "point": 0.004119717937030533
+      },
+      "d_mae": {
+       "ci95": [
+        -0.7536233082399675,
+        0.8174669168408879
+       ],
+       "n": 60,
+       "n_days": 7,
+       "p_two_sided": 0.9985,
+       "point": 0.03574225907504598
+      },
+      "hit_pct": 55.00000000000001,
+      "hit_pct_served": 51.66666666666667,
+      "mae": 10.57792440759162,
+      "mae_served": 10.613666666666667,
+      "n": 60
+     },
+     "f_a_total_SC": {
+      "bias_actual_minus_pred": -0.6717135036485956,
+      "brier": 0.24943737172983418,
+      "brier_served": 0.25457878318955,
+      "d_brier": {
+       "ci95": [
+        -0.010345936097909928,
+        0.018903499417200313
+       ],
+       "n": 60,
+       "n_days": 7,
+       "p_two_sided": 0.4895,
+       "point": 0.005141411459715875
+      },
+      "d_mae": {
+       "ci95": [
+        -0.4347290461468905,
+        0.8749223045944647
+       ],
+       "n": 60,
+       "n_days": 7,
+       "p_two_sided": 0.4435,
+       "point": 0.2432123576390334
+      },
+      "hit_pct": 53.333333333333336,
+      "hit_pct_served": 51.66666666666667,
+      "mae": 10.37045430902763,
+      "mae_served": 10.613666666666667,
+      "n": 60
+     },
+     "f_a_total_V9": {
+      "bias_actual_minus_pred": -1.729578708522935,
+      "brier": 0.26443426013294685,
+      "brier_served": 0.25457878318955,
+      "d_brier": {
+       "ci95": [
+        -0.014307970230794297,
+        -0.0032837882475707
+       ],
+       "n": 60,
+       "n_days": 7,
+       "p_two_sided": 0.004,
+       "point": -0.009855476943396875
+      },
+      "d_mae": {
+       "ci95": [
+        -0.6706791011279235,
+        -0.24339450820793598
+       ],
+       "n": 60,
+       "n_days": 7,
+       "p_two_sided": 0.00025,
+       "point": -0.4168152795824042
+      },
+      "hit_pct": 53.333333333333336,
+      "hit_pct_served": 51.66666666666667,
+      "mae": 11.030481946249072,
+      "mae_served": 10.613666666666667,
+      "n": 60
+     },
+     "n": 60,
+     "n_days": 7,
+     "served": {
+      "bias_actual_minus_pred": -2.551000000000001,
+      "brier": 0.25457878318955,
+      "brier_served": 0.25457878318955,
+      "d_brier": {
+       "ci95": [
+        0.0,
+        0.0
+       ],
+       "n": 60,
+       "n_days": 7,
+       "p_two_sided": 1.0,
+       "point": 0.0
+      },
+      "d_mae": {
+       "ci95": [
+        0.0,
+        0.0
+       ],
+       "n": 60,
+       "n_days": 7,
+       "p_two_sided": 1.0,
+       "point": 0.0
+      },
+      "hit_pct": 51.66666666666667,
+      "hit_pct_served": 51.66666666666667,
+      "mae": 10.613666666666667,
+      "mae_served": 10.613666666666667,
+      "n": 60
+     },
+     "v10": {
+      "brier": 0.25126387943452577,
+      "brier_served": 0.25457878318955,
+      "d_brier": {
+       "ci95": [
+        -0.011952974256553138,
+        0.020003274687600128
+       ],
+       "n": 60,
+       "n_days": 7,
+       "p_two_sided": 0.725,
+       "point": 0.0033149037550242438
+      },
+      "hit_pct": 45.0,
+      "hit_pct_served": 51.66666666666667,
+      "n": 60
+     }
+    },
+    "pnl": {
+     "a1": {
+      "edge": {
+       "best_day": 1.6402222222222227,
+       "bet_days": 7,
+       "bets": 36,
+       "days": 7,
+       "hit_pct": 52.77777777777778,
+       "longest_losing_streak_days": 2,
+       "losses": 17,
+       "max_drawdown": 2.8383503848163754,
+       "mean_daily": -0.171161166084879,
+       "mean_daily_ci95": [
+        -1.2575418256312758,
+        0.8075005744146819
+       ],
+       "median_daily": -0.043231184870706096,
+       "pct_positive_all_days": 42.857142857142854,
+       "pct_positive_bet_days": 42.857142857142854,
+       "pct_positive_bet_days_ci95": [
+        14.285714285714285,
+        85.71428571428571
+       ],
+       "roi_pct": -3.4053210623981154,
+       "sd_daily": 1.5034758736810037,
+       "sharpe_daily": -0.11384363998194406,
+       "staked": 35.184,
+       "units_net": -1.198128162594153,
+       "wins": 19,
+       "worst_day": -2.6336425120772935
+      },
+      "flat": {
+       "best_day": 1.7224539673732768,
+       "bet_days": 7,
+       "bets": 36,
+       "days": 7,
+       "hit_pct": 52.77777777777778,
+       "longest_losing_streak_days": 1,
+       "losses": 17,
+       "max_drawdown": 2.0971623215840074,
+       "mean_daily": 0.05715018671830815,
+       "mean_daily_ci95": [
+        -0.8684386206671635,
+        0.922422578519963
+       ],
+       "median_daily": 0.2070007722087206,
+       "pct_positive_all_days": 71.42857142857143,
+       "pct_positive_bet_days": 71.42857142857143,
+       "pct_positive_bet_days_ci95": [
+        42.857142857142854,
+        100.0
+       ],
+       "roi_pct": 1.1112536306337697,
+       "sd_daily": 1.315430407970146,
+       "sharpe_daily": 0.04344599788178622,
+       "staked": 36.0,
+       "units_net": 0.40005130702815705,
+       "wins": 19,
+       "worst_day": -2.0971623215840074
+      }
+     },
+     "bc": {
+      "edge": {
+       "best_day": 2.968668677435847,
+       "bet_days": 6,
+       "bets": 33,
+       "days": 7,
+       "hit_pct": 48.484848484848484,
+       "longest_losing_streak_days": 3,
+       "losses": 17,
+       "max_drawdown": 7.129546585003976,
+       "mean_daily": -0.6934796512613549,
+       "mean_daily_ci95": [
+        -2.246526824064406,
+        1.0112398360732362
+       ],
+       "median_daily": -1.0157120087212348,
+       "pct_positive_all_days": 28.57142857142857,
+       "pct_positive_bet_days": 33.33333333333333,
+       "pct_positive_bet_days_ci95": [
+        0.0,
+        66.66666666666666
+       ],
+       "roi_pct": -10.695244467325027,
+       "sd_daily": 2.2396650896161785,
+       "sharpe_daily": -0.30963542472334543,
+       "staked": 38.904,
+       "units_net": -4.160877907568129,
+       "wins": 16,
+       "worst_day": -3.774436337052925
+      },
+      "flat": {
+       "best_day": 1.7604940536747835,
+       "bet_days": 6,
+       "bets": 33,
+       "days": 7,
+       "hit_pct": 48.484848484848484,
+       "longest_losing_streak_days": 3,
+       "losses": 17,
+       "max_drawdown": 4.160629657743893,
+       "mean_daily": -0.4000226006781849,
+       "mean_daily_ci95": [
+        -1.6246363207723464,
+        0.7727176164075021
+       ],
+       "median_daily": -0.4267770768873539,
+       "pct_positive_all_days": 28.57142857142857,
+       "pct_positive_bet_days": 33.33333333333333,
+       "pct_positive_bet_days_ci95": [
+        0.0,
+        66.66666666666666
+       ],
+       "roi_pct": -7.2731381941488165,
+       "sd_daily": 1.633448239968614,
+       "sharpe_daily": -0.24489456775555443,
+       "staked": 33.0,
+       "units_net": -2.4001356040691095,
+       "wins": 16,
+       "worst_day": -3.029529471342462
+      }
+     },
+     "f_a_total_SC": {
+      "edge": {
+       "best_day": 1.6407342995169087,
+       "bet_days": 6,
+       "bets": 35,
+       "days": 7,
+       "hit_pct": 51.42857142857142,
+       "longest_losing_streak_days": 3,
+       "losses": 17,
+       "max_drawdown": 3.3904385651957347,
+       "mean_daily": -0.29161737761313766,
+       "mean_daily_ci95": [
+        -1.4794246122283792,
+        0.8939482276924074
+       ],
+       "median_daily": -0.0628578768733315,
+       "pct_positive_all_days": 28.57142857142857,
+       "pct_positive_bet_days": 33.33333333333333,
+       "pct_positive_bet_days_ci95": [
+        0.0,
+        66.66666666666666
+       ],
+       "roi_pct": -5.09998911530496,
+       "sd_daily": 1.6193109994413544,
+       "sharpe_daily": -0.18008731967716063,
+       "staked": 34.30800000000001,
+       "units_net": -1.749704265678826,
+       "wins": 18,
+       "worst_day": -2.448270531400966
+      },
+      "flat": {
+       "best_day": 1.7224539673732768,
+       "bet_days": 6,
+       "bets": 35,
+       "days": 7,
+       "hit_pct": 51.42857142857142,
+       "longest_losing_streak_days": 1,
+       "losses": 17,
+       "max_drawdown": 2.0971623215840074,
+       "mean_daily": -0.08261807452161966,
+       "mean_daily_ci95": [
+        -1.1032479716466217,
+        0.8986032351549332
+       ],
+       "median_daily": 0.10858207914437068,
+       "pct_positive_all_days": 57.14285714285714,
+       "pct_positive_bet_days": 66.66666666666666,
+       "pct_positive_bet_days_ci95": [
+        33.33333333333333,
+        100.0
+       ],
+       "roi_pct": -1.4163098489420514,
+       "sd_daily": 1.3828713563866781,
+       "sharpe_daily": -0.059743861307167044,
+       "staked": 35.0,
+       "units_net": -0.49570844712971796,
+       "wins": 18,
+       "worst_day": -2.0971623215840074
+      }
+     },
+     "f_a_total_V9": {
+      "edge": {
+       "best_day": 3.99135990408225,
+       "bet_days": 7,
+       "bets": 49,
+       "days": 7,
+       "hit_pct": 51.02040816326531,
+       "longest_losing_streak_days": 2,
+       "losses": 24,
+       "max_drawdown": 9.749260519899718,
+       "mean_daily": -0.8225572308310669,
+       "mean_daily_ci95": [
+        -3.2561202448908717,
+        1.7389607081882745
+       ],
+       "median_daily": -2.2634344525923065,
+       "pct_positive_all_days": 42.857142857142854,
+       "pct_positive_bet_days": 42.857142857142854,
+       "pct_positive_bet_days_ci95": [
+        14.285714285714285,
+        85.71428571428571
+       ],
+       "roi_pct": -8.798478982637247,
+       "sd_daily": 3.621331480080425,
+       "sharpe_daily": -0.22714220870297105,
+       "staked": 65.44200000000001,
+       "units_net": -5.757900615817468,
+       "wins": 25,
+       "worst_day": -4.871623188405797
+      },
+      "flat": {
+       "best_day": 2.692861203433238,
+       "bet_days": 7,
+       "bets": 49,
+       "days": 7,
+       "hit_pct": 51.02040816326531,
+       "longest_losing_streak_days": 1,
+       "losses": 24,
+       "max_drawdown": 4.296975410486742,
+       "mean_daily": -0.14364191400849644,
+       "mean_daily_ci95": [
+        -1.779261819565514,
+        1.4858801595457367
+       ],
+       "median_daily": 0.06756281078933513,
+       "pct_positive_all_days": 57.14285714285714,
+       "pct_positive_bet_days": 57.14285714285714,
+       "pct_positive_bet_days_ci95": [
+        14.285714285714285,
+        85.71428571428571
+       ],
+       "roi_pct": -2.0520273429785205,
+       "sd_daily": 2.3607082787466855,
+       "sharpe_daily": -0.0608469565264357,
+       "staked": 49.0,
+       "units_net": -1.0054933980594751,
+       "wins": 25,
+       "worst_day": -3.2028985507246377
+      }
+     },
+     "first:dev_pick:total": {
+      "edge": {
+       "best_day": 1.6402222222222227,
+       "bet_days": 7,
+       "bets": 36,
+       "days": 7,
+       "hit_pct": 52.77777777777778,
+       "longest_losing_streak_days": 2,
+       "losses": 17,
+       "max_drawdown": 2.8383503848163754,
+       "mean_daily": -0.171161166084879,
+       "mean_daily_ci95": [
+        -1.2575418256312758,
+        0.8075005744146819
+       ],
+       "median_daily": -0.043231184870706096,
+       "pct_positive_all_days": 42.857142857142854,
+       "pct_positive_bet_days": 42.857142857142854,
+       "pct_positive_bet_days_ci95": [
+        14.285714285714285,
+        85.71428571428571
+       ],
+       "roi_pct": -3.4053210623981154,
+       "sd_daily": 1.5034758736810037,
+       "sharpe_daily": -0.11384363998194406,
+       "staked": 35.184,
+       "units_net": -1.198128162594153,
+       "wins": 19,
+       "worst_day": -2.6336425120772935
+      },
+      "flat": {
+       "best_day": 1.7224539673732768,
+       "bet_days": 7,
+       "bets": 36,
+       "days": 7,
+       "hit_pct": 52.77777777777778,
+       "longest_losing_streak_days": 1,
+       "losses": 17,
+       "max_drawdown": 2.0971623215840074,
+       "mean_daily": 0.05715018671830815,
+       "mean_daily_ci95": [
+        -0.8684386206671635,
+        0.922422578519963
+       ],
+       "median_daily": 0.2070007722087206,
+       "pct_positive_all_days": 71.42857142857143,
+       "pct_positive_bet_days": 71.42857142857143,
+       "pct_positive_bet_days_ci95": [
+        42.857142857142854,
+        100.0
+       ],
+       "roi_pct": 1.1112536306337697,
+       "sd_daily": 1.315430407970146,
+       "sharpe_daily": 0.04344599788178622,
+       "staked": 36.0,
+       "units_net": 0.40005130702815705,
+       "wins": 19,
+       "worst_day": -2.0971623215840074
+      }
+     },
+     "first:prior_pick:total": {
+      "edge": {
+       "best_day": 1.1855021432769866,
+       "bet_days": 5,
+       "bets": 13,
+       "days": 7,
+       "hit_pct": 53.84615384615385,
+       "longest_losing_streak_days": 1,
+       "losses": 6,
+       "max_drawdown": 1.3119999999999998,
+       "mean_daily": 0.12625075923227416,
+       "mean_daily_ci95": [
+        -0.7461491837021378,
+        0.8715867732365352
+       ],
+       "median_daily": 0.5524975713950735,
+       "pct_positive_all_days": 42.857142857142854,
+       "pct_positive_bet_days": 60.0,
+       "pct_positive_bet_days_ci95": [
+        20.0,
+        100.0
+       ],
+       "roi_pct": 7.513137302563329,
+       "sd_daily": 1.0159749546445394,
+       "sharpe_daily": 0.12426562156391513,
+       "staked": 8.402,
+       "units_net": 0.6312537961613708,
+       "wins": 7,
+       "worst_day": -1.3119999999999998
+      },
+      "flat": {
+       "best_day": 1.8733082070735305,
+       "bet_days": 5,
+       "bets": 13,
+       "days": 7,
+       "hit_pct": 53.84615384615385,
+       "longest_losing_streak_days": 1,
+       "losses": 6,
+       "max_drawdown": 2.0,
+       "mean_daily": 0.15897663582523314,
+       "mean_daily_ci95": [
+        -1.2038732170524882,
+        1.341576848724436
+       ],
+       "median_daily": 0.9409410573150763,
+       "pct_positive_all_days": 42.857142857142854,
+       "pct_positive_bet_days": 60.0,
+       "pct_positive_bet_days_ci95": [
+        20.0,
+        100.0
+       ],
+       "roi_pct": 6.114485993278198,
+       "sd_daily": 1.6084656397696266,
+       "sharpe_daily": 0.09883744600724119,
+       "staked": 13.0,
+       "units_net": 0.7948831791261657,
+       "wins": 7,
+       "worst_day": -2.0
+      }
+     },
+     "served": {
+      "edge": {
+       "best_day": 2.959400317558992,
+       "bet_days": 7,
+       "bets": 45,
+       "days": 7,
+       "hit_pct": 51.11111111111111,
+       "longest_losing_streak_days": 2,
+       "losses": 22,
+       "max_drawdown": 6.860289855072464,
+       "mean_daily": -0.47401386749965607,
+       "mean_daily_ci95": [
+        -3.0648088669203113,
+        1.6463237478484019
+       ],
+       "median_daily": -0.11977939360035306,
+       "pct_positive_all_days": 42.857142857142854,
+       "pct_positive_bet_days": 42.857142857142854,
+       "pct_positive_bet_days_ci95": [
+        14.285714285714285,
+        85.71428571428571
+       ],
+       "roi_pct": -6.824832515729962,
+       "sd_daily": 3.3964709856246147,
+       "sharpe_daily": -0.13956069976922955,
+       "staked": 48.617999999999995,
+       "units_net": -3.3180970724975927,
+       "wins": 23,
+       "worst_day": -6.860289855072464
+      },
+      "flat": {
+       "best_day": 3.590116940889617,
+       "bet_days": 7,
+       "bets": 45,
+       "days": 7,
+       "hit_pct": 51.11111111111111,
+       "longest_losing_streak_days": 1,
+       "losses": 22,
+       "max_drawdown": 6.067632850241546,
+       "mean_daily": -0.10883074154256635,
+       "mean_daily_ci95": [
+        -2.5538631401791276,
+        2.0132531409231285
+       ],
+       "median_daily": 0.28171154670838394,
+       "pct_positive_all_days": 57.14285714285714,
+       "pct_positive_bet_days": 57.14285714285714,
+       "pct_positive_bet_days_ci95": [
+        14.285714285714285,
+        85.71428571428571
+       ],
+       "roi_pct": -1.6929226462176987,
+       "sd_daily": 3.3083978071244613,
+       "sharpe_daily": -0.0328953009544998,
+       "staked": 45.0,
+       "units_net": -0.7618151907979644,
+       "wins": 23,
+       "worst_day": -6.067632850241546
+      }
+     },
+     "served_as_served": {
+      "edge": {
+       "best_day": 3.5756578407656594,
+       "bet_days": 7,
+       "bets": 60,
+       "days": 7,
+       "hit_pct": 51.66666666666667,
+       "longest_losing_streak_days": 2,
+       "losses": 29,
+       "max_drawdown": 7.971653979482329,
+       "mean_daily": -0.512395039878308,
+       "mean_daily_ci95": [
+        -3.154067458966344,
+        1.818316467784575
+       ],
+       "median_daily": -0.6957432425973019,
+       "pct_positive_all_days": 42.857142857142854,
+       "pct_positive_bet_days": 42.857142857142854,
+       "pct_positive_bet_days_ci95": [
+        14.285714285714285,
+        85.71428571428571
+       ],
+       "roi_pct": -6.346459903652339,
+       "sd_daily": 3.6183328369615877,
+       "sharpe_daily": -0.14161080889080951,
+       "staked": 56.516000000000005,
+       "units_net": -3.586765279148156,
+       "wins": 31,
+       "worst_day": -6.964106280193236
+      },
+      "flat": {
+       "best_day": 5.213975895977958,
+       "bet_days": 7,
+       "bets": 60,
+       "days": 7,
+       "hit_pct": 51.66666666666667,
+       "longest_losing_streak_days": 2,
+       "losses": 29,
+       "max_drawdown": 6.999191561772255,
+       "mean_daily": -0.1699309691350095,
+       "mean_daily_ci95": [
+        -2.753048556798127,
+        2.3739979926205086
+       ],
+       "median_daily": -0.7022161512855121,
+       "pct_positive_all_days": 42.857142857142854,
+       "pct_positive_bet_days": 42.857142857142854,
+       "pct_positive_bet_days_ci95": [
+        14.285714285714285,
+        85.71428571428571
+       ],
+       "roi_pct": -1.9825279732417773,
+       "sd_daily": 3.7431958412017017,
+       "sharpe_daily": -0.04539729587871509,
+       "staked": 60.0,
+       "units_net": -1.1895167839450664,
+       "wins": 31,
+       "worst_day": -6.135265700483092
+      }
+     },
+     "v10": {
+      "edge": {
+       "best_day": 1.1855021432769866,
+       "bet_days": 5,
+       "bets": 13,
+       "days": 7,
+       "hit_pct": 53.84615384615385,
+       "longest_losing_streak_days": 1,
+       "losses": 6,
+       "max_drawdown": 1.3119999999999998,
+       "mean_daily": 0.12625075923227416,
+       "mean_daily_ci95": [
+        -0.7461491837021378,
+        0.8715867732365352
+       ],
+       "median_daily": 0.5524975713950735,
+       "pct_positive_all_days": 42.857142857142854,
+       "pct_positive_bet_days": 60.0,
+       "pct_positive_bet_days_ci95": [
+        20.0,
+        100.0
+       ],
+       "roi_pct": 7.513137302563329,
+       "sd_daily": 1.0159749546445394,
+       "sharpe_daily": 0.12426562156391513,
+       "staked": 8.402,
+       "units_net": 0.6312537961613708,
+       "wins": 7,
+       "worst_day": -1.3119999999999998
+      },
+      "flat": {
+       "best_day": 1.8733082070735305,
+       "bet_days": 5,
+       "bets": 13,
+       "days": 7,
+       "hit_pct": 53.84615384615385,
+       "longest_losing_streak_days": 1,
+       "losses": 6,
+       "max_drawdown": 2.0,
+       "mean_daily": 0.15897663582523314,
+       "mean_daily_ci95": [
+        -1.2038732170524882,
+        1.341576848724436
+       ],
+       "median_daily": 0.9409410573150763,
+       "pct_positive_all_days": 42.857142857142854,
+       "pct_positive_bet_days": 60.0,
+       "pct_positive_bet_days_ci95": [
+        20.0,
+        100.0
+       ],
+       "roi_pct": 6.114485993278198,
+       "sd_daily": 1.6084656397696266,
+       "sharpe_daily": 0.09883744600724119,
+       "staked": 13.0,
+       "units_net": 0.7948831791261657,
+       "wins": 7,
+       "worst_day": -2.0
+      }
+     }
+    }
+   },
+   "paired_vs_control_test": {
+    "f_a_total_SC": {
+     "mean": 1.079705539784912,
+     "p_two_sided": 0.6275,
+     "units": 5.39852769892456
+    },
+    "f_a_total_V9": {
+     "mean": 2.245910263951253,
+     "p_two_sided": 0.141,
+     "units": 11.229551319756265
+    }
+   },
+   "test": {
+    "accuracy": {
+     "a1": {
+      "bias_actual_minus_pred": 0.05831486733904967,
+      "brier": 0.25287370169609097,
+      "brier_served": 0.2580918637169291,
+      "d_brier": {
+       "ci95": [
+        -0.0008906218743392492,
+        0.010917172695639679
+       ],
+       "n": 141,
+       "n_days": 5,
+       "p_two_sided": 0.093,
+       "point": 0.005218162020838131
+      },
+      "d_mae": {
+       "ci95": [
+        0.041780234627726405,
+        0.5965205363686208
+       ],
+       "n": 141,
+       "n_days": 5,
+       "p_two_sided": 0.0135,
+       "point": 0.3179027981289329
+      },
+      "hit_pct": 52.4822695035461,
+      "hit_pct_served": 51.77304964539007,
+      "mae": 13.232593655771778,
+      "mae_served": 13.550496453900712,
+      "n": 141
+     },
+     "bc": {
+      "bias_actual_minus_pred": 0.12286532695073522,
+      "brier": 0.25071553336201713,
+      "brier_served": 0.2580918637169291,
+      "d_brier": {
+       "ci95": [
+        -0.0018704845571302523,
+        0.014208252972096146
+       ],
+       "n": 141,
+       "n_days": 5,
+       "p_two_sided": 0.1165,
+       "point": 0.007376330354911966
+      },
+      "d_mae": {
+       "ci95": [
+        0.09186045930125533,
+        0.7814156824267278
+       ],
+       "n": 141,
+       "n_days": 5,
+       "p_two_sided": 0.0135,
+       "point": 0.46209936000753654
+      },
+      "hit_pct": 49.645390070921984,
+      "hit_pct_served": 51.77304964539007,
+      "mae": 13.088397093893173,
+      "mae_served": 13.550496453900712,
+      "n": 141
+     },
+     "f_a_total_SC": {
+      "bias_actual_minus_pred": 0.10072024083458053,
+      "brier": 0.2526266967017094,
+      "brier_served": 0.2580918637169291,
+      "d_brier": {
+       "ci95": [
+        -0.0011892712669293916,
+        0.010913865852496525
+       ],
+       "n": 141,
+       "n_days": 5,
+       "p_two_sided": 0.1125,
+       "point": 0.0054651670152196475
+      },
+      "d_mae": {
+       "ci95": [
+        0.03656111467290511,
+        0.5970039329466257
+       ],
+       "n": 141,
+       "n_days": 5,
+       "p_two_sided": 0.0135,
+       "point": 0.32550059389761354
+      },
+      "hit_pct": 50.35460992907801,
+      "hit_pct_served": 51.77304964539007,
+      "mae": 13.224995860003096,
+      "mae_served": 13.550496453900712,
+      "n": 141
+     },
+     "f_a_total_V9": {
+      "bias_actual_minus_pred": -0.49733074477166994,
+      "brier": 0.25516005481081433,
+      "brier_served": 0.2580918637169291,
+      "d_brier": {
+       "ci95": [
+        0.0004421029783160732,
+        0.007569701005036594
+       ],
+       "n": 141,
+       "n_days": 5,
+       "p_two_sided": 0.0175,
+       "point": 0.0029318089061147745
+      },
+      "d_mae": {
+       "ci95": [
+        -0.23019792933393915,
+        0.4002843387622773
+       ],
+       "n": 141,
+       "n_days": 5,
+       "p_two_sided": 0.703,
+       "point": 0.053604619004161386
+      },
+      "hit_pct": 51.06382978723404,
+      "hit_pct_served": 51.77304964539007,
+      "mae": 13.49689183489655,
+      "mae_served": 13.550496453900712,
+      "n": 141
+     },
+     "n": 141,
+     "n_days": 5,
+     "served": {
+      "bias_actual_minus_pred": -1.7282269503546104,
+      "brier": 0.2580918637169291,
+      "brier_served": 0.2580918637169291,
+      "d_brier": {
+       "ci95": [
+        0.0,
+        0.0
+       ],
+       "n": 141,
+       "n_days": 5,
+       "p_two_sided": 1.0,
+       "point": 0.0
+      },
+      "d_mae": {
+       "ci95": [
+        0.0,
+        0.0
+       ],
+       "n": 141,
+       "n_days": 5,
+       "p_two_sided": 1.0,
+       "point": 0.0
+      },
+      "hit_pct": 51.77304964539007,
+      "hit_pct_served": 51.77304964539007,
+      "mae": 13.550496453900712,
+      "mae_served": 13.550496453900712,
+      "n": 141
+     },
+     "v10": {
+      "brier": 0.25149008031558157,
+      "brier_served": 0.2580918637169291,
+      "d_brier": {
+       "ci95": [
+        -0.01409263804651045,
+        0.01646566053892001
+       ],
+       "n": 141,
+       "n_days": 5,
+       "p_two_sided": 0.467,
+       "point": 0.00660178340134752
+      },
+      "hit_pct": 44.680851063829785,
+      "hit_pct_served": 51.77304964539007,
+      "n": 141
+     }
+    },
+    "pnl": {
+     "a1": {
+      "edge": {
+       "best_day": 9.290535094870828,
+       "bet_days": 5,
+       "bets": 116,
+       "days": 5,
+       "hit_pct": 50.86206896551724,
+       "longest_losing_streak_days": 3,
+       "losses": 57,
+       "max_drawdown": 13.53405881335366,
+       "mean_daily": -0.7411703158413662,
+       "mean_daily_ci95": [
+        -6.069228783521945,
+        4.731116082229289
+       ],
+       "median_daily": -0.07032211923038889,
+       "pct_positive_all_days": 40.0,
+       "pct_positive_bet_days": 40.0,
+       "pct_positive_bet_days_ci95": [
+        0.0,
+        80.0
+       ],
+       "roi_pct": -3.283757402667899,
+       "sd_daily": 6.7513672362270345,
+       "sharpe_daily": -0.1097807732727579,
+       "staked": 112.85400000000001,
+       "units_net": -3.705851579206831,
+       "wins": 59,
+       "worst_day": -8.710039681381229
+      },
+      "flat": {
+       "best_day": 12.092637867301617,
+       "bet_days": 5,
+       "bets": 116,
+       "days": 5,
+       "hit_pct": 50.86206896551724,
+       "longest_losing_streak_days": 3,
+       "losses": 57,
+       "max_drawdown": 18.07093900711915,
+       "mean_daily": -0.8055385025841051,
+       "mean_daily_ci95": [
+        -7.506412042788384,
+        6.378065644012378
+       ],
+       "median_daily": -0.6845867210128604,
+       "pct_positive_all_days": 40.0,
+       "pct_positive_bet_days": 40.0,
+       "pct_positive_bet_days_ci95": [
+        0.0,
+        80.0
+       ],
+       "roi_pct": -3.4721487180349357,
+       "sd_daily": 8.796241623586278,
+       "sharpe_daily": -0.0915775779082888,
+       "staked": 116.0,
+       "units_net": -4.027692512920526,
+       "wins": 59,
+       "worst_day": -11.048158277366317
+      }
+     },
+     "bc": {
+      "edge": {
+       "best_day": 7.425894619559109,
+       "bet_days": 5,
+       "bets": 99,
+       "days": 5,
+       "hit_pct": 50.505050505050505,
+       "longest_losing_streak_days": 2,
+       "losses": 49,
+       "max_drawdown": 6.181709944558021,
+       "mean_daily": 0.6682458195787806,
+       "mean_daily_ci95": [
+        -3.2991651467531895,
+        4.562852116267738
+       ],
+       "median_daily": 0.2578694827126464,
+       "pct_positive_all_days": 60.0,
+       "pct_positive_bet_days": 60.0,
+       "pct_positive_bet_days_ci95": [
+        20.0,
+        100.0
+       ],
+       "roi_pct": 3.170407539657174,
+       "sd_daily": 4.829515169993132,
+       "sharpe_daily": 0.13836706088651354,
+       "staked": 105.388,
+       "units_net": 3.341229097893903,
+       "wins": 50,
+       "worst_day": -6.076645364694047
+      },
+      "flat": {
+       "best_day": 7.649059822767111,
+       "bet_days": 5,
+       "bets": 99,
+       "days": 5,
+       "hit_pct": 50.505050505050505,
+       "longest_losing_streak_days": 3,
+       "losses": 49,
+       "max_drawdown": 12.039823175818654,
+       "mean_daily": -0.7806953955961464,
+       "mean_daily_ci95": [
+        -5.010793341083458,
+        3.8539155242833543
+       ],
+       "median_daily": -0.749480001019039,
+       "pct_positive_all_days": 40.0,
+       "pct_positive_bet_days": 40.0,
+       "pct_positive_bet_days_ci95": [
+        0.0,
+        80.0
+       ],
+       "roi_pct": -3.942906038364376,
+       "sd_daily": 5.576250087164249,
+       "sharpe_daily": -0.1400036553943659,
+       "staked": 99.0,
+       "units_net": -3.9034769779807323,
+       "wins": 50,
+       "worst_day": -7.125454952844242
+      }
+     },
+     "f_a_total_SC": {
+      "edge": {
+       "best_day": 9.343851608397337,
+       "bet_days": 5,
+       "bets": 116,
+       "days": 5,
+       "hit_pct": 50.86206896551724,
+       "longest_losing_streak_days": 3,
+       "losses": 57,
+       "max_drawdown": 12.642456465943734,
+       "mean_daily": -0.5255336530399102,
+       "mean_daily_ci95": [
+        -5.506285153035476,
+        4.806696003821716
+       ],
+       "median_daily": -0.12899474781547215,
+       "pct_positive_all_days": 40.0,
+       "pct_positive_bet_days": 40.0,
+       "pct_positive_bet_days_ci95": [
+        0.0,
+        80.0
+       ],
+       "roi_pct": -2.337575184769639,
+       "sd_daily": 6.513994523143187,
+       "sharpe_daily": -0.08067763200794423,
+       "staked": 112.41,
+       "units_net": -2.627668265199551,
+       "wins": 59,
+       "worst_day": -7.844450319697983
+      },
+      "flat": {
+       "best_day": 12.092637867301617,
+       "bet_days": 5,
+       "bets": 116,
+       "days": 5,
+       "hit_pct": 50.86206896551724,
+       "longest_losing_streak_days": 3,
+       "losses": 57,
+       "max_drawdown": 18.07093900711915,
+       "mean_daily": -0.8055385025841051,
+       "mean_daily_ci95": [
+        -7.506412042788384,
+        6.378065644012378
+       ],
+       "median_daily": -0.6845867210128604,
+       "pct_positive_all_days": 40.0,
+       "pct_positive_bet_days": 40.0,
+       "pct_positive_bet_days_ci95": [
+        0.0,
+        80.0
+       ],
+       "roi_pct": -3.4721487180349357,
+       "sd_daily": 8.796241623586278,
+       "sharpe_daily": -0.0915775779082888,
+       "staked": 116.0,
+       "units_net": -4.027692512920526,
+       "wins": 59,
+       "worst_day": -11.048158277366317
+      }
+     },
+     "f_a_total_V9": {
+      "edge": {
+       "best_day": 12.785615216428914,
+       "bet_days": 5,
+       "bets": 119,
+       "days": 5,
+       "hit_pct": 53.78151260504202,
+       "longest_losing_streak_days": 3,
+       "losses": 55,
+       "max_drawdown": 14.486444558235721,
+       "mean_daily": -0.14556328499102442,
+       "mean_daily_ci95": [
+        -5.562436541423489,
+        6.839739741766533
+       ],
+       "median_daily": -2.091004202740511,
+       "pct_positive_all_days": 40.0,
+       "pct_positive_bet_days": 40.0,
+       "pct_positive_bet_days_ci95": [
+        0.0,
+        80.0
+       ],
+       "roi_pct": -0.4849846238123023,
+       "sd_daily": 7.960618889892796,
+       "sharpe_daily": -0.018285423156714477,
+       "staked": 150.07000000000002,
+       "units_net": -0.7278164249551221,
+       "wins": 64,
+       "worst_day": -8.19487763423696
+      },
+      "flat": {
+       "best_day": 8.823875657121379,
+       "bet_days": 5,
+       "bets": 119,
+       "days": 5,
+       "hit_pct": 53.78151260504202,
+       "longest_losing_streak_days": 2,
+       "losses": 55,
+       "max_drawdown": 9.18230319857461,
+       "mean_daily": 0.3606662215822364,
+       "mean_daily_ci95": [
+        -4.189013786625477,
+        5.054842112922931
+       ],
+       "median_daily": 0.778712520135727,
+       "pct_positive_all_days": 60.0,
+       "pct_positive_bet_days": 60.0,
+       "pct_positive_bet_days_ci95": [
+        20.0,
+        100.0
+       ],
+       "roi_pct": 1.5154042923623376,
+       "sd_daily": 5.7002780154540815,
+       "sharpe_daily": 0.06327168966222885,
+       "staked": 119.0,
+       "units_net": 1.8033311079111818,
+       "wins": 64,
+       "worst_day": -6.601840662596446
+      }
+     },
+     "first:dev_pick:total": {
+      "edge": {
+       "best_day": 9.290535094870828,
+       "bet_days": 5,
+       "bets": 116,
+       "days": 5,
+       "hit_pct": 50.86206896551724,
+       "longest_losing_streak_days": 3,
+       "losses": 57,
+       "max_drawdown": 13.53405881335366,
+       "mean_daily": -0.7411703158413662,
+       "mean_daily_ci95": [
+        -6.069228783521945,
+        4.731116082229289
+       ],
+       "median_daily": -0.07032211923038889,
+       "pct_positive_all_days": 40.0,
+       "pct_positive_bet_days": 40.0,
+       "pct_positive_bet_days_ci95": [
+        0.0,
+        80.0
+       ],
+       "roi_pct": -3.283757402667899,
+       "sd_daily": 6.7513672362270345,
+       "sharpe_daily": -0.1097807732727579,
+       "staked": 112.85400000000001,
+       "units_net": -3.705851579206831,
+       "wins": 59,
+       "worst_day": -8.710039681381229
+      },
+      "flat": {
+       "best_day": 12.092637867301617,
+       "bet_days": 5,
+       "bets": 116,
+       "days": 5,
+       "hit_pct": 50.86206896551724,
+       "longest_losing_streak_days": 3,
+       "losses": 57,
+       "max_drawdown": 18.07093900711915,
+       "mean_daily": -0.8055385025841051,
+       "mean_daily_ci95": [
+        -7.506412042788384,
+        6.378065644012378
+       ],
+       "median_daily": -0.6845867210128604,
+       "pct_positive_all_days": 40.0,
+       "pct_positive_bet_days": 40.0,
+       "pct_positive_bet_days_ci95": [
+        0.0,
+        80.0
+       ],
+       "roi_pct": -3.4721487180349357,
+       "sd_daily": 8.796241623586278,
+       "sharpe_daily": -0.0915775779082888,
+       "staked": 116.0,
+       "units_net": -4.027692512920526,
+       "wins": 59,
+       "worst_day": -11.048158277366317
+      }
+     },
+     "first:prior_pick:total": {
+      "edge": {
+       "best_day": 1.137487922705314,
+       "bet_days": 5,
+       "bets": 18,
+       "days": 5,
+       "hit_pct": 50.0,
+       "longest_losing_streak_days": 2,
+       "losses": 9,
+       "max_drawdown": 1.5327288343835797,
+       "mean_daily": -0.0790481823356531,
+       "mean_daily_ci95": [
+        -0.5839040810853,
+        0.5574455297205928
+       ],
+       "median_daily": -0.19420769071601163,
+       "pct_positive_all_days": 40.0,
+       "pct_positive_bet_days": 40.0,
+       "pct_positive_bet_days_ci95": [
+        0.0,
+        80.0
+       ],
+       "roi_pct": -3.386811582504417,
+       "sd_daily": 0.7468924769313523,
+       "sharpe_daily": -0.1058360939186679,
+       "staked": 11.67,
+       "units_net": -0.39524091167826547,
+       "wins": 9,
+       "worst_day": -0.7132850241545893
+      },
+      "flat": {
+       "best_day": 1.8647342995169085,
+       "bet_days": 5,
+       "bets": 18,
+       "days": 5,
+       "hit_pct": 50.0,
+       "longest_losing_streak_days": 4,
+       "losses": 9,
+       "max_drawdown": 2.3210164360944847,
+       "mean_daily": -0.09125642731551524,
+       "mean_daily_ci95": [
+        -0.8718239629987137,
+        0.9011228969046681
+       ],
+       "median_daily": -0.16479517182555337,
+       "pct_positive_all_days": 20.0,
+       "pct_positive_bet_days": 20.0,
+       "pct_positive_bet_days_ci95": [
+        0.0,
+        60.0
+       ],
+       "roi_pct": -2.534900758764312,
+       "sd_daily": 1.1901692708191245,
+       "sharpe_daily": -0.07667516676237889,
+       "staked": 18.0,
+       "units_net": -0.4562821365775762,
+       "wins": 9,
+       "worst_day": -1.0676328502415457
+      }
+     },
+     "served": {
+      "edge": {
+       "best_day": 10.905328928081758,
+       "bet_days": 5,
+       "bets": 110,
+       "days": 5,
+       "hit_pct": 48.18181818181818,
+       "longest_losing_streak_days": 4,
+       "losses": 57,
+       "max_drawdown": 27.14691986827013,
+       "mean_daily": -3.248318188037674,
+       "mean_daily_ci95": [
+        -8.583609647031034,
+        4.132902951033662
+       ],
+       "median_daily": -6.03506201339899,
+       "pct_positive_all_days": 20.0,
+       "pct_positive_bet_days": 20.0,
+       "pct_positive_bet_days_ci95": [
+        0.0,
+        60.0
+       ],
+       "roi_pct": -12.323093628270817,
+       "sd_daily": 8.372703111949495,
+       "sharpe_daily": -0.38796528965677585,
+       "staked": 131.798,
+       "units_net": -16.24159094018837,
+       "wins": 53,
+       "worst_day": -9.78781373691113
+      },
+      "flat": {
+       "best_day": 8.440556320405252,
+       "bet_days": 5,
+       "bets": 110,
+       "days": 5,
+       "hit_pct": 48.18181818181818,
+       "longest_losing_streak_days": 4,
+       "losses": 57,
+       "max_drawdown": 17.866776532250334,
+       "mean_daily": -1.8852440423690164,
+       "mean_daily_ci95": [
+        -5.860725769174564,
+        3.5127376191193465
+       ],
+       "median_daily": -3.4635559114543955,
+       "pct_positive_all_days": 20.0,
+       "pct_positive_bet_days": 20.0,
+       "pct_positive_bet_days_ci95": [
+        0.0,
+        60.0
+       ],
+       "roi_pct": -8.569291101677349,
+       "sd_daily": 6.148182769482179,
+       "sharpe_daily": -0.3066343524670133,
+       "staked": 110.0,
+       "units_net": -9.426220211845083,
+       "wins": 53,
+       "worst_day": -6.645239755176914
+      }
+     },
+     "served_as_served": {
+      "edge": {
+       "best_day": 11.890677212930827,
+       "bet_days": 5,
+       "bets": 143,
+       "days": 5,
+       "hit_pct": 51.048951048951054,
+       "longest_losing_streak_days": 4,
+       "losses": 70,
+       "max_drawdown": 25.900184455356698,
+       "mean_daily": -2.8019014484851743,
+       "mean_daily_ci95": [
+        -9.019739305656223,
+        4.990699582745521
+       ],
+       "median_daily": -3.7215964625530744,
+       "pct_positive_all_days": 20.0,
+       "pct_positive_bet_days": 20.0,
+       "pct_positive_bet_days_ci95": [
+        0.0,
+        60.0
+       ],
+       "roi_pct": -9.409553109376215,
+       "sd_daily": 8.947364056623801,
+       "sharpe_daily": -0.3131538440543174,
+       "staked": 148.886,
+       "units_net": -14.00950724242587,
+       "wins": 73,
+       "worst_day": -11.460054267738748
+      },
+      "flat": {
+       "best_day": 10.232255986078625,
+       "bet_days": 5,
+       "bets": 143,
+       "days": 5,
+       "hit_pct": 51.048951048951054,
+       "longest_losing_streak_days": 4,
+       "losses": 70,
+       "max_drawdown": 15.909767932603792,
+       "mean_daily": -1.1355023893050336,
+       "mean_daily_ci95": [
+        -5.433373087966979,
+        4.770208758888268
+       ],
+       "median_daily": -2.290330010129138,
+       "pct_positive_all_days": 20.0,
+       "pct_positive_bet_days": 20.0,
+       "pct_positive_bet_days_ci95": [
+        0.0,
+        60.0
+       ],
+       "roi_pct": -3.9702880744931246,
+       "sd_daily": 6.742073128053432,
+       "sharpe_daily": -0.16842036087984041,
+       "staked": 143.0,
+       "units_net": -5.6775119465251676,
+       "wins": 73,
+       "worst_day": -6.773713758680119
+      }
+     },
+     "v10": {
+      "edge": {
+       "best_day": 1.137487922705314,
+       "bet_days": 5,
+       "bets": 18,
+       "days": 5,
+       "hit_pct": 50.0,
+       "longest_losing_streak_days": 2,
+       "losses": 9,
+       "max_drawdown": 1.5327288343835797,
+       "mean_daily": -0.0790481823356531,
+       "mean_daily_ci95": [
+        -0.5839040810853,
+        0.5574455297205928
+       ],
+       "median_daily": -0.19420769071601163,
+       "pct_positive_all_days": 40.0,
+       "pct_positive_bet_days": 40.0,
+       "pct_positive_bet_days_ci95": [
+        0.0,
+        80.0
+       ],
+       "roi_pct": -3.386811582504417,
+       "sd_daily": 0.7468924769313523,
+       "sharpe_daily": -0.1058360939186679,
+       "staked": 11.67,
+       "units_net": -0.39524091167826547,
+       "wins": 9,
+       "worst_day": -0.7132850241545893
+      },
+      "flat": {
+       "best_day": 1.8647342995169085,
+       "bet_days": 5,
+       "bets": 18,
+       "days": 5,
+       "hit_pct": 50.0,
+       "longest_losing_streak_days": 4,
+       "losses": 9,
+       "max_drawdown": 2.3210164360944847,
+       "mean_daily": -0.09125642731551524,
+       "mean_daily_ci95": [
+        -0.8718239629987137,
+        0.9011228969046681
+       ],
+       "median_daily": -0.16479517182555337,
+       "pct_positive_all_days": 20.0,
+       "pct_positive_bet_days": 20.0,
+       "pct_positive_bet_days_ci95": [
+        0.0,
+        60.0
+       ],
+       "roi_pct": -2.534900758764312,
+       "sd_daily": 1.1901692708191245,
+       "sharpe_daily": -0.07667516676237889,
+       "staked": 18.0,
+       "units_net": -0.4562821365775762,
+       "wins": 9,
+       "worst_day": -1.0676328502415457
+      }
+     }
+    }
+   }
+  }
+ },
+ "family": [
+  {
+   "holm_p": 1.0,
+   "market": "spread",
+   "n_days": 5,
+   "p_two_sided": 0.4945,
+   "pick": "a:spread:N8",
+   "source": "f_a_spread_N8",
+   "verdict": "INSUFFICIENT-N"
+  },
+  {
+   "holm_p": 1.0,
+   "market": "spread",
+   "n_days": 5,
+   "p_two_sided": 0.884,
+   "pick": "a:spread:N7",
+   "source": "f_a_spread_N7",
+   "verdict": "INSUFFICIENT-N"
+  },
+  {
+   "holm_p": 1.0,
+   "market": "total",
+   "n_days": 5,
+   "p_two_sided": 0.703,
+   "pick": "a:total:V9",
+   "source": "f_a_total_V9",
+   "verdict": "INSUFFICIENT-N"
+  },
+  {
+   "holm_p": 0.0675,
+   "market": "total",
+   "n_days": 5,
+   "p_two_sided": 0.0135,
+   "pick": "a:total:SC",
+   "source": "f_a_total_SC",
+   "verdict": "INSUFFICIENT-N"
+  },
+  {
+   "holm_p": 1.0,
+   "market": "moneyline",
+   "n_days": 5,
+   "p_two_sided": 0.724,
+   "pick": "a:moneyline:N7@spread-fit",
+   "source": "f_a_moneyline_N7_sf",
+   "verdict": "INSUFFICIENT-N"
+  }
+ ],
+ "label": "SECOND-LOOK, PROVISIONAL: the same 2026-27 days (dev <= 2026-11-20, test 2026-11-22..26) already read once under the first addendum"
+}

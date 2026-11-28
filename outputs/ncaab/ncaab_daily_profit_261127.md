@@ -188,13 +188,143 @@ The series for the A1 dev pick and the walk-forward portfolio are in `doc_tables
 - **Bottom line.** Accuracy gains here are mostly the totals mean-bias fix. They make the model closer to the line,
   not better than the market, so they don't turn into profit.
 
+## 5A. Player-level feature additions (addendum-2, SECOND-LOOK, PROVISIONAL)
+
+These features were built after the first handback. They sit under their own addendum,
+`addendum_players_261127.json` (sha `17aef631e9e2`), which was committed in 800a2d84 before any outcome was
+joined. The first addendum is not edited.
+
+- **One logged read** (second line of `read_log.jsonl`). It is a **second look at the same days**: dev <= 11-20,
+  test 11-22..11-26.
+- **Results:** `outputs/ncaab/daily_261127/players_read_result.json`.
+- **Code:** `scripts/ncaab_research/daily_261127/players.py`.
+
+**What was built** (local boxes only, PIT: earlier Eastern days plus the complete previous season):
+
+1. **2026-27 PIT player rows.** The phase-1 pipeline (`player_features_261121`) was run over the 2025-26 research
+   player boxes and the 2026-27 serving boxes, giving 2,894 team-game rows:
+   - availability: top-7 availability, minutes share out, star (top-1) out last game;
+   - returning production / continuity / transfers-in minutes and game-score shares.
+   - With those rows, the phase-1 player groups are now built for every 2026-27 decision point:
+     - N6 roster structure / star dependence;
+     - N7 availability;
+     - N8 continuity;
+     - N12 returning prior;
+     - V9 cross-season carry.
+   - Missing shares: 0% on spread and moneyline; 0.5-7.9% on totals.
+2. **NEW group SC** (all seasons):
+   - starter continuity: the share of this season's starts made by players who started at least 5 games for the
+     team last season;
+   - lineup experience: the top-5 starters' minutes last season;
+   - transfer-in minutes share.
+
+**Discovery** (prior seasons only):
+
+- **Windows:** phase-1 train (< 2023-12-18), validation (to 2025-02-09), holdout (PROVISIONAL).
+- **Player groups:** phase-1 already screened them (36 of its 97 screen tests are player or joint groups).
+- **SC:** screened here, K 8 (2 markets x 4 alphas), with the alpha chosen on validation.
+- **Selection:** per market, the best one or two player-only candidates by validation MAE gain over the A1
+  intercept, keeping only positive gains.
+- **Picks:** spread N8 (+0.016) and N7 (+0.006); total V9 (+0.041) and SC (+0.0005, holdout -0.004);
+  moneyline N7@spread-fit (phase-1's own validation shortlist).
+- **Prior evidence is weak.** None of these validation CIs excludes 0.
+
+**Accuracy on the same 2026-27 days** (served - candidate, > 0 = better; day-bootstrap CI)
+
+| Market | Window (games / days) | Candidate | MAE | dMAE [95% CI] | Brier | dBrier [95% CI] |
+|---|---|---|---|---|---|---|
+| Spread | test (203 / 5) | served | 9.64 | - | 0.2511 | - |
+| Spread | test | **N8 continuity** | 9.70 | -0.050 [-0.165, +0.029] | 0.2517 | -0.0006 |
+| Spread | test | **N7 availability** | 9.64 | -0.000 [-0.023, +0.040] | 0.2511 | -0.0000 |
+| Spread | test | (first addendum) bc ridge | 9.57 | +0.079 [-0.022, +0.138] | 0.2476 | +0.0035 |
+| Total | dev (60 / 7) | served | 10.61 | - | 0.2546 | - |
+| Total | dev | **V9 carry** | 11.03 | **-0.417 [-0.671, -0.243]** | 0.2644 | -0.0099 |
+| Total | dev | **SC** | 10.37 | +0.243 [-0.435, +0.875] | 0.2494 | +0.0051 |
+| Total | test (141 / 5) | served | 13.55 | - | 0.2581 | - |
+| Total | test | **V9 carry** | 13.50 | +0.054 [-0.230, +0.400] | 0.2552 | +0.0029 |
+| Total | test | **SC** | 13.22 | +0.326 [+0.037, +0.597] | 0.2526 | +0.0055 |
+| Total | test | (first addendum) A1 shift | 13.23 | +0.318 [+0.042, +0.597] | 0.2529 | +0.0052 |
+| Moneyline | test (115 / 5) | served | - | - | 0.2374 | - |
+| Moneyline | test | **N7@spread-fit** | - | - | 0.2371 | +0.0003 [-0.0016, +0.0019] |
+| Moneyline | test | (first addendum) M6 | - | - | 0.2350 | +0.0018 [-0.0141, +0.0160] |
+
+**Family verdict** (K = 5, Holm): every member is **INSUFFICIENT-N** (5 test days < 10).
+
+- Test-day accuracy p values:
+  - N8: 0.49;
+  - N7: 0.88;
+  - V9: 0.70;
+  - SC: 0.014, which becomes 0.068 after Holm;
+  - moneyline N7: 0.72.
+- **SC's gain is the A1 shift, not the new features.** The ridge intercept carries the season mean shift, and SC
+  bets the same 116 totals as the A1 rule.
+
+**Daily PnL on TEST days** (fixed rule p - ask - fee >= 0, one bet per game-market; moneyline served side)
+
+| Market | Rule | Flat bets | Flat net U | Flat mean/day | Positive days | Edge-scaled staked / net U |
+|---|---|---|---|---|---|---|
+| Spread | served as served (every key) | 228 | -14.23 | -2.85 | 2/5 | 237.7 / -1.59 |
+| Spread | control: same rule on served p | 141 | +8.81 | +1.76 | 3/5 | 187.8 / +14.51 |
+| Spread | **N8** | 144 | -3.00 | -0.60 | 3/5 | 177.0 / +8.42 |
+| Spread | **N7** | 141 | +7.25 | +1.45 | 2/5 | 189.0 / +14.32 |
+| Spread | A1 / bc (first addendum sources) | 140 / 127 | +6.16 / +8.06 | +1.23 / +1.61 | 3/5 / 4/5 | +12.45 / +17.98 |
+| Total | served as served | 143 | -5.68 | -1.14 | 1/5 | 148.9 / -14.01 |
+| Total | control | 110 | -9.43 | -1.89 | 1/5 | 131.8 / -16.24 |
+| Total | **V9** | 119 | **+1.80** | +0.36 | 3/5 | 150.1 / -0.73 |
+| Total | **SC** | 116 | -4.03 | -0.81 | 2/5 | 112.4 / -2.63 |
+| Total | first-addendum dev pick (A1) / prior pick (V10) | 116 / 18 | -4.03 / -0.46 | -0.81 / -0.09 | 2/5 / 1/5 | -3.71 / -0.40 |
+| Moneyline | served as served | 115 | -14.36 | -2.87 | 0/5 | 79.7 / -6.70 |
+| Moneyline | control | 85 | -4.76 | -0.95 | 2/5 | 96.6 / +0.24 |
+| Moneyline | **N7@spread-fit** | 83 | -3.16 | -0.63 | 1/5 | 94.7 / +1.39 |
+| Moneyline | first-addendum prior pick (M6) | 36 | -10.35 | -2.07 | 1/5 | 22.1 / -6.39 |
+
+**Paired against the control** (test days, flat):
+
+| Candidate | Rule - control | p |
+|---|---|---|
+| spread N8 | -11.8U | 0.18 |
+| spread N7 | -1.6U | 0.68 |
+| total V9 | +11.2U | 0.14 |
+| total SC | +5.4U | 0.63 |
+| moneyline N7 | +1.6U | 0.55 |
+
+**Dev days (totals only):**
+
+| Candidate | Flat net U | Edge-scaled net U |
+|---|---|---|
+| V9 | -1.01 | -5.76 |
+| SC | -0.50 | -1.75 |
+| served control | -0.76 | -3.32 |
+
+**Reading it.**
+
+- **No player feature improves accuracy.** On spread, N8 and N7 are flat or slightly worse.
+- **V9 carry is unstable.** It was clearly *worse* on the dev days (-0.42 MAE, CI below 0) and about even on test.
+  Its +1.8U test PnL against -9.4U for the control is not supported by its own accuracy or by the dev days.
+- **No player feature is profitable or distinguishable from zero.** Profit here is the betting rule's, not the
+  features'. The control already makes the spread money, and the player features do not add to it.
+- **Flags.**
+  - The SC prior-season holdout was significantly *worse* (-0.004 MAE, p 0.009). It was pinned anyway because
+    the pinned selection rule used validation only.
+  - Moneyline `N7@spread-fit` shifts the served probability by the change in P(margin > 0) implied by the
+    spread-fit adjustment at the served margin scale.
+- **Not built (or not available):**
+  - **CBBD groups** (N13 roster/experience, N15 AP poll, and J1/J2 which contain them): there is no 2026-27 CBBD
+    cache, and the CBBD-key presence check was refused by the session's permission guard, so it was skipped as
+    instructed.
+  - **Coach:** phase-1 DATA-GAP.
+  - **Referee crews:** no local officials data.
+  - **Conference tier:** not attempted beyond N10's conference-game term.
+  - **Dated injury reports:** no local source. Availability is inferred from boxes (N7).
+
 ## 5. Features workstream (operator addition)
 
 **K_feat = 29**: every buildable phase-1 (a)-cell ridge, 15 spread and 14 total. Each was frozen on the phase-1
 train window.
 
-**Scope.** No new feature was built and nothing was fetched in this run. The workstream is covered by these 29
-frozen phase-1 ridges plus the carry-over grid extension.
+**Scope of this first stage.** No new feature was built here and nothing was fetched. This stage is covered by
+the 29 frozen phase-1 ridges plus the carry-over grid extension. The player-level additions came later, in
+section 5A.
 
 - **Evaluation.** Each feature is scored on accuracy and on PnL under one fixed rule: p - ask - fee >= 0, one bet
   per game-market, flat. PnL is paired against the same rule with adjustment 0.
@@ -252,7 +382,7 @@ Per-feature numbers are in `doc_tables.md` (section Features).
   - turnover/rebound rates: N1, N2;
   - close-game luck: N9;
   - day-of-week and conference effects: the inv-segments read, no stable bias.
-- **Not attempted in this run** (not proven unbuildable):
+- **Not attempted in the first stage** (built in section 5A, except CBBD):
   - player availability (N7), roster structure (N6 star dependence), returning production and transfer
     continuity (V9, N8, N12):
     - No 2027 `pit_player_features` rows exist.
