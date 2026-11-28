@@ -182,4 +182,4 @@ All of these games, the date-by-date cumulative net units and every game are in
   | 50f90744 | engine work |
   | 78e61f2d | re-pin and pre-registration |
   | 48d7afe9 | amendment after the crash |
-  | latest | the read, the docs and the per-game export |
+  | edfdadd6 | the read, the docs and the per-game export |
