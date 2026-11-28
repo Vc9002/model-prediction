@@ -1,0 +1,33 @@
+{
+  "K_selected_from": 600,
+  "dev_result_sha256": "bb3d784223b8ef269e5560aef60a10a09011d657a9b50d0c59888226b0aa0e85",
+  "expected_max_null_daily_sharpe_dev": 1.032547791889569,
+  "id": "ncaaf-daily-pinned-rules-261127",
+  "pinned": {
+    "edge": {
+      "dev_mean_daily_pnl": 0.1472083333333333,
+      "label": "DEV-BEST",
+      "rule": {
+        "band": "35-65",
+        "dedupe": "game",
+        "market": "moneyline",
+        "min_edge": 0.0,
+        "model": "C"
+      },
+      "rule_id": "C|moneyline|e0.00|35-65|game"
+    },
+    "flat": {
+      "dev_mean_daily_pnl": 0.08320833333333333,
+      "label": "DEV-BEST",
+      "rule": {
+        "band": "35-65",
+        "dedupe": "game",
+        "market": "moneyline",
+        "min_edge": 0.0,
+        "model": "C"
+      },
+      "rule_id": "C|moneyline|e0.00|35-65|game"
+    }
+  },
+  "rule_sha256": "49d360a81fe56bcb1a4ff6c0f8c295e35ee496649f2108e8294f9353722de620"
+}
