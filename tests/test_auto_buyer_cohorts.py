@@ -2329,3 +2329,314 @@ def test_passes_without_an_engine_tagged_cohort_never_read_engine_tags(tmp_path,
     assert calls == []
     assert [o["pick_id"] for o in result.dry_run_orders] == ["nba13"]
     assert result.rejected_margin_engine == 0
+
+
+# ---------------------------------------------------------------- flat paper cohorts (nba-anchor-v10)
+# Operator 2026-11-28: the two nba-anchor-v10 paper cohorts take every pick, no edge floor, at a flat
+# stake. A negative minimum and `flat_units` exist for non-twin paper cohorts only.
+
+V10 = "nba-anchor-v10"
+V10_FLAT_SPREAD = BuyCohort(V10, "nba", "spread", -0.25, 0.25, "paper", flat_units=2.0)
+V10_FLAT_TOTAL = BuyCohort(V10, "nba", "total", -0.25, 0.25, "paper", flat_units=2.0)
+
+
+def _v10_entry(**overrides: Any) -> dict[str, Any]:
+    base: dict[str, Any] = {
+        "model_id": V10,
+        "sport": "nba",
+        "min_saved_edge": -0.25,
+        "max_saved_edge_exclusive": 0.25,
+        "mode": "paper",
+        "flat_units": 2,
+    }
+    return _entry(**{**base, **overrides})
+
+
+def test_flat_v10_paper_entries_parse_with_a_negative_minimum_and_a_flat_stake():
+    parsed = _parse_cohorts({"cohorts": [_v10_entry(), _v10_entry(market="total")]})
+    assert parsed.errors == ()
+    assert parsed.active == (V10_FLAT_SPREAD, V10_FLAT_TOTAL)
+    assert V10_FLAT_SPREAD.label == "nba-anchor-v10:spread:[-0.25,0.25):paper"
+    # An entry with no flat_units keeps the old sizing: the field defaults off.
+    plain_entry = {k: v for k, v in _v10_entry(min_saved_edge=0.0).items() if k != "flat_units"}
+    unflat = _parse_cohorts({"cohorts": [plain_entry]})
+    assert unflat.errors == ()
+    assert unflat.active[0].flat_units is None
+
+
+def test_a_negative_minimum_alone_parses_on_a_non_twin_paper_cohort():
+    entry = {k: v for k, v in _v10_entry().items() if k != "flat_units"}
+    parsed = _parse_cohorts({"cohorts": [entry]})
+    assert parsed.errors == ()
+    assert parsed.active == (BuyCohort(V10, "nba", "spread", -0.25, 0.25, "paper"),)
+
+
+@pytest.mark.parametrize("flat", [2, 2.0, 0.5, 1e-6])
+def test_flat_units_accepts_any_finite_positive_number_on_a_paper_cohort(flat):
+    parsed = _parse_cohorts({"cohorts": [_v10_entry(flat_units=flat)]})
+    assert parsed.errors == ()
+    assert parsed.active[0].flat_units == float(flat)
+
+
+@pytest.mark.parametrize(
+    "bad",
+    [
+        _entry(min_saved_edge=-0.05),  # live: still [0, ceiling)
+        _entry(min_saved_edge=-0.05, mode="paper", paper_twin=True),  # a twin mirrors a live window
+        _v10_entry(min_saved_edge=-0.26),  # below -ceiling
+        _v10_entry(min_saved_edge=-1.0),
+        _v10_entry(min_saved_edge=float("-inf")),
+        _v10_entry(min_saved_edge=0.25, max_saved_edge_exclusive=None),  # the ceiling itself is out
+        _v10_entry(min_saved_edge=-0.1, max_saved_edge_exclusive=-0.1),  # max must exceed a negative min
+        _v10_entry(min_saved_edge=-0.1, max_saved_edge_exclusive=-0.2),
+    ],
+)
+def test_negative_minimum_is_for_non_twin_paper_cohorts_inside_the_ceiling(bad):
+    parsed = _parse_cohorts({"cohorts": [bad]})
+    assert parsed.active == ()
+    assert len(parsed.errors) == 1
+
+
+def test_a_refused_negative_live_minimum_names_the_window_it_needs():
+    parsed = _parse_cohorts({"cohorts": [_entry(min_saved_edge=-0.05)]})
+    assert "[0, 0.25)" in parsed.errors[0]
+    twin = _parse_cohorts({"cohorts": [_entry(min_saved_edge=-0.05, mode="paper", paper_twin=True)]})
+    assert "[0, 0.25)" in twin.errors[0]
+
+
+@pytest.mark.parametrize(
+    "bad",
+    [
+        _entry(flat_units=2),  # live
+        _entry(mode="paper", paper_twin=True, flat_units=2),  # twin
+        _v10_entry(flat_units=0),
+        _v10_entry(flat_units=-1),
+        _v10_entry(flat_units=-0.5),
+        _v10_entry(flat_units=True),
+        _v10_entry(flat_units=False),
+        _v10_entry(flat_units=float("nan")),
+        _v10_entry(flat_units=float("inf")),
+        _v10_entry(flat_units="2"),
+        _v10_entry(flat_units=None),
+    ],
+)
+def test_flat_units_is_refused_on_live_and_twin_cohorts_and_for_bad_numbers(bad):
+    parsed = _parse_cohorts({"cohorts": [bad]})
+    assert parsed.active == ()
+    assert len(parsed.errors) == 1
+    assert "flat_units" in parsed.errors[0]
+
+
+def test_one_bad_flat_entry_drops_only_itself():
+    good = _entry()
+    parsed = _parse_cohorts({"cohorts": [_v10_entry(flat_units=0), good, _v10_entry(market="total")]})
+    assert parsed.active == (SPREAD_V7_LIVE, V10_FLAT_TOTAL)
+    assert len(parsed.errors) == 1
+
+
+def test_windows_with_a_negative_minimum_overlap_and_abut_like_any_other():
+    abut = _parse_cohorts(
+        {"cohorts": [_v10_entry(max_saved_edge_exclusive=0.0), _v10_entry(min_saved_edge=0.0)]}
+    )
+    assert abut.errors == ()
+    assert len(abut.active) == 2
+    overlap = _parse_cohorts(
+        {"cohorts": [_v10_entry(max_saved_edge_exclusive=0.05), _v10_entry(min_saved_edge=0.0)]}
+    )
+    assert overlap.active == ()
+    assert len(overlap.errors) == 1
+
+
+def test_a_negative_minimum_window_holds_zero_and_negative_saved_edges():
+    assert V10_FLAT_SPREAD.contains(-0.25)
+    assert V10_FLAT_SPREAD.contains(-0.03)
+    assert V10_FLAT_SPREAD.contains(0.0)
+    assert not V10_FLAT_SPREAD.contains(-0.2501)
+    assert not V10_FLAT_SPREAD.contains(0.25)
+    assert not V10_FLAT_SPREAD.contains(float("-inf"))
+    for edge in ("-0.03", "0", "0.07"):
+        assert _row_in_cohort(_row(V10, pick_id="p", event="n1", league="nba", edge=edge), V10_FLAT_SPREAD)
+    assert not _row_in_cohort(_row(V10, pick_id="p", event="n1", league="nba", edge="-0.26"), V10_FLAT_SPREAD)
+
+
+def _v10_buyer(tmp_path, cohorts, **overrides: Any) -> AutoPolymarketBuyer:
+    # The state file's paper sizing: edge-scaled between 3.5% and 12% with a 0.5 floor, $5 a unit.
+    kwargs: dict[str, Any] = {
+        "mode": "paper",
+        "cohorts": tuple(cohorts),
+        "whitelisted_models": (),
+        "disabled_sport_markets": (("nba", "total"),),
+        "capture_missing_slates": False,
+        "require_model_timestamp": True,
+        "edge_scaled_sizing_enabled": True,
+        "edge_scaling_min_fraction": 0.5,
+        "min_edge": 0.035,
+        "max_edge": 0.12,
+        "unit_value_usd": 5.0,
+        "max_game_stake_usd": 25.0,
+        "max_daily_spend_usd": 500.0,
+    }
+    kwargs.update(overrides)
+    return AutoPolymarketBuyer(
+        config=AutoExecutionConfig(**kwargs), audit=AuditLog(tmp_path / "audit.jsonl"), data_root=tmp_path
+    )
+
+
+def _v10_row(pick_id: str, event: str = "n1", market: str = "spread", **extra: Any) -> dict[str, Any]:
+    fields: dict[str, Any] = {"league": "nba", "ask": 0.51, "units": 1.0}
+    fields.update(extra)
+    return _row(V10, pick_id=pick_id, event=event, market=market, **fields)
+
+
+@pytest.mark.parametrize("units", [1.0, 2.0])
+@pytest.mark.parametrize(
+    ("saved_edge", "model_probability"),
+    [("-0.03", 0.48), ("0.0", 0.51), ("0.01", 0.52), ("0.10", 0.61)],
+)
+def test_flat_cohort_buys_exactly_flat_units_whatever_the_row_units_and_edge(
+    tmp_path, decorate, units, saved_edge, model_probability
+):
+    row = _v10_row("p1", units=units, edge=saved_edge, model_probability=model_probability)
+    result = _v10_buyer(tmp_path, [V10_FLAT_SPREAD]).evaluate_and_execute([row])
+    assert [o["pick_id"] for o in result.dry_run_orders] == ["p1"]
+    order = result.dry_run_orders[0]
+    assert order["status"] == "paper_filled"
+    assert order["cohort"] == V10_FLAT_SPREAD.label
+    assert float(order["cost_usd"]) == pytest.approx(10.0, abs=0.01)
+
+
+def test_flat_cohort_stake_follows_flat_units_times_the_unit_value(tmp_path, decorate):
+    flat_half = BuyCohort(V10, "nba", "spread", -0.25, 0.25, "paper", flat_units=0.5)
+    row = _v10_row("p1", units=2.0, edge="0.10", model_probability=0.61)
+    result = _v10_buyer(tmp_path, [flat_half]).evaluate_and_execute([row])
+    assert float(result.dry_run_orders[0]["cost_usd"]) == pytest.approx(2.5, abs=0.01)
+
+
+def test_a_cohort_without_flat_units_keeps_its_row_units_and_edge_scaling(tmp_path, decorate):
+    # 2U x $5 = $10, scaled to 0.5 + 0.5 x (0.07 - 0.035) / (0.12 - 0.035) of that.
+    scaled = BuyCohort(V10, "nba", "spread", 0.0, 0.25, "paper")
+    row = _v10_row("p1", units=2.0, edge="0.07", model_probability=0.58)
+    result = _v10_buyer(tmp_path, [scaled]).evaluate_and_execute([row])
+    assert float(result.dry_run_orders[0]["cost_usd"]) == pytest.approx(7.06, abs=0.02)
+
+
+def test_flat_cohort_keeps_the_per_game_cap(tmp_path, decorate):
+    row = _v10_row("p1", units=1.0, edge="0.02", model_probability=0.53)
+    result = _v10_buyer(tmp_path, [V10_FLAT_SPREAD], max_game_stake_usd=6.0).evaluate_and_execute([row])
+    assert float(result.dry_run_orders[0]["cost_usd"]) == pytest.approx(6.0, abs=0.01)
+
+
+def test_flat_cohort_trims_to_the_room_left_on_the_game(tmp_path, decorate):
+    rows = [
+        _v10_row("sp", start_minutes=20, edge="0.02", model_probability=0.53),
+        _v10_row("to", market="total", start_minutes=21, edge="0.02", model_probability=0.53),
+    ]
+    roomy = _v10_buyer(tmp_path, [V10_FLAT_SPREAD, V10_FLAT_TOTAL]).evaluate_and_execute(
+        [dict(r) for r in rows]
+    )
+    assert [float(o["cost_usd"]) for o in roomy.dry_run_orders] == [pytest.approx(10.0, abs=0.01)] * 2
+    tight_root = tmp_path / "tight"
+    tight_root.mkdir()
+    tight = _v10_buyer(tight_root, [V10_FLAT_SPREAD, V10_FLAT_TOTAL], max_game_stake_usd=15.0)
+    result = tight.evaluate_and_execute([dict(r) for r in rows])
+    costs = {o["pick_id"]: float(o["cost_usd"]) for o in result.dry_run_orders}
+    assert costs["sp"] == pytest.approx(10.0, abs=0.01)
+    assert costs["to"] == pytest.approx(5.0, abs=0.01)
+
+
+def test_negative_floor_buys_a_negative_edge_pick_that_a_zero_floor_refuses(tmp_path, decorate):
+    # Saved edge 2% puts the row in both windows; the live ask (51%) is above the 50% model, so the
+    # live-ask edge is -1%: the zero floor refuses it as low edge, the -25% floor buys it.
+    row = _v10_row("p1", edge="0.02", model_probability=0.50)
+    zero = BuyCohort(V10, "nba", "spread", 0.0, 0.25, "paper", flat_units=2.0)
+    refused = _v10_buyer(tmp_path, [zero]).evaluate_and_execute([dict(row)])
+    assert refused.dry_run_orders == []
+    assert refused.rejected_low_edge == 1
+    open_root = tmp_path / "open"
+    open_root.mkdir()
+    bought = _v10_buyer(open_root, [V10_FLAT_SPREAD]).evaluate_and_execute([dict(row)])
+    assert [o["pick_id"] for o in bought.dry_run_orders] == ["p1"]
+    assert bought.rejected_low_edge == 0
+    assert float(bought.dry_run_orders[0]["edge"]) == pytest.approx(-0.01, abs=1e-4)
+
+
+def test_negative_saved_edge_row_only_belongs_to_a_cohort_with_a_negative_floor(tmp_path, decorate):
+    row = _v10_row("p1", edge="-0.03", model_probability=0.48)
+    zero = BuyCohort(V10, "nba", "spread", 0.0, 0.25, "paper", flat_units=2.0)
+    assert not _row_in_cohort(row, zero)
+    assert _row_in_cohort(row, V10_FLAT_SPREAD)
+
+
+def test_live_ask_edge_below_a_negative_floor_is_low_edge(tmp_path, decorate):
+    row = _v10_row("p1", edge="0.02", model_probability=0.20)
+    result = _v10_buyer(tmp_path, [V10_FLAT_SPREAD]).evaluate_and_execute([row])
+    assert result.dry_run_orders == []
+    assert result.rejected_low_edge == 1
+
+
+def _quote_with_side(row: dict[str, Any]) -> dict[str, Any]:
+    quoted = _quote_from_row(row)
+    quoted["quote"]["side"] = row.get("token_side", "long")
+    return quoted
+
+
+def test_a_held_v10_spread_blocks_the_other_side_and_every_other_line_but_not_the_total(
+    monkeypatch, tmp_path
+):
+    # With no edge floor, v10 flips side and line between runs; the flat book must hold one position
+    # per game market, whichever run the second pick arrives in.
+    state = {
+        **_state([_v10_entry(), _v10_entry(market="total")], enabled=True),
+        "whitelist_models": [],
+    }
+    first = _v10_row("sp-home", edge="0.02", model_probability=0.53)
+    rows = [first]
+    _cycle_harness(monkeypatch, tmp_path, state, rows)
+    monkeypatch.setattr("model_prediction.dashboard.orders._decorate_pick", _quote_with_side)
+    auto_executor.run_auto_buyer_cycle()
+    ledger = tmp_path / "paper_auto_buyer" / "auto_buyer_ledger.jsonl"
+    assert [r["pick_id"] for r in _ledger_rows(ledger)] == ["sp-home"]
+
+    later = [
+        # The other side of the same contract.
+        _v10_row("sp-away", selection="away", token_side="short", edge="0.03", model_probability=0.54),
+        # Another line of the same game's spread, either side.
+        _v10_row(
+            "sp-line",
+            line=-4.5,
+            market_slug="asc-nba-n1-2026-11-25-neg-4pt5",
+            edge="0.03",
+            model_probability=0.54,
+        ),
+        _v10_row(
+            "sp-other-team",
+            selection="away",
+            line=3.5,
+            market_slug="asc-nba-n1-2026-11-25-pos-3pt5",
+            edge="0.03",
+            model_probability=0.54,
+        ),
+        # The game's total is its own market.
+        _v10_row("to-over", market="total", edge="0.03", model_probability=0.54),
+    ]
+    rows[:] = later
+    auto_executor.run_auto_buyer_cycle()
+    assert sorted(r["pick_id"] for r in _ledger_rows(ledger)) == ["sp-home", "to-over"]
+
+
+def test_two_v10_spread_picks_on_one_game_in_one_run_buy_only_the_first(tmp_path, decorate):
+    rows = [
+        _v10_row("sp-first", start_minutes=20, edge="0.02", model_probability=0.53),
+        _v10_row(
+            "sp-flip",
+            start_minutes=21,
+            selection="away",
+            line=3.5,
+            market_slug="asc-nba-n1-2026-11-25-pos-3pt5",
+            edge="0.03",
+            model_probability=0.54,
+        ),
+    ]
+    result = _v10_buyer(tmp_path, [V10_FLAT_SPREAD]).evaluate_and_execute(rows)
+    assert [o["pick_id"] for o in result.dry_run_orders] == ["sp-first"]
+    assert result.rejected_dedup == 1

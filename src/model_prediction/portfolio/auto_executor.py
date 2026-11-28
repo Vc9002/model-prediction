@@ -290,7 +290,11 @@ COHORT_REQUIRED_KEYS = frozenset(
 # `paper_twin: true` marks a paper cohort that copies a live cohort's window so the two books can be
 # compared pick for pick. Only a twin may overlap a cohort of the other book; it is an explicit key so
 # that code without twin support rejects the entry and keeps the live cohort it overlaps.
-COHORT_OPTIONAL_KEYS = frozenset({"note", "approved_by", "approved_at_utc", "paper_twin"})
+# `flat_units` (a finite number > 0) sizes every buy of a plain paper cohort at that many units, ignoring
+# the row's own units and the edge scaling. A paper cohort that is not a twin may also set a negative
+# `min_saved_edge` (down to -COHORT_EXECUTION_EDGE_CEILING) to take picks with no edge floor; live
+# cohorts and twins keep the [0, ceiling) window and refuse both keys.
+COHORT_OPTIONAL_KEYS = frozenset({"note", "approved_by", "approved_at_utc", "paper_twin", "flat_units"})
 # Phantom-edge guard for every cohort: a live-ask edge above 25% is far more often a bad quote than
 # a mispriced market, and no window may reach above it. Same value as the NCAAB paper trial's sanity
 # ceiling; the measured ML v7m cohort's largest saved edge is 19.6%, so it drops none of those rows.
@@ -315,7 +319,10 @@ def _cohort_market_blocked(sport: str, market: str, mode: str) -> bool:
 
 @dataclass(frozen=True)
 class BuyCohort:
-    """One operator-approved cohort: model, sport/market, half-open saved-edge window, book."""
+    """One operator-approved cohort: model, sport/market, half-open saved-edge window, book.
+
+    ``flat_units`` is set on plain paper cohorts only (see COHORT_OPTIONAL_KEYS); None sizes by row.
+    """
 
     model_id: str
     sport: str
@@ -323,6 +330,7 @@ class BuyCohort:
     min_saved_edge: float
     max_saved_edge_exclusive: float | None
     mode: str
+    flat_units: float | None = None
 
     @property
     def label(self) -> str:
@@ -441,12 +449,25 @@ def _parse_one_cohort(entry: Any) -> tuple[BuyCohort | None, str | None]:
             None,
             f"paper_twin must be true or false on a paper cohort, got {entry['paper_twin']!r} ({mode})",
         )
+    # A twin mirrors a live cohort's window and sizing, so only a plain paper cohort may leave them.
+    plain_paper = mode == "paper" and entry.get("paper_twin") is not True
+    flat_units: float | None = None
+    if "flat_units" in entry:
+        if not plain_paper:
+            return None, f"flat_units is only allowed on a paper cohort that is not a paper_twin ({mode})"
+        flat_units = _cohort_edge(entry["flat_units"])
+        if flat_units is None or flat_units <= 0:
+            return None, f"flat_units must be a finite number above 0, got {entry['flat_units']!r}"
     minimum = _cohort_edge(entry["min_saved_edge"])
     ceiling = COHORT_EXECUTION_EDGE_CEILING
-    if minimum is None or not 0 <= minimum < ceiling:
+    floor = -ceiling if plain_paper else 0.0
+    if minimum is None or not floor <= minimum < ceiling:
         return (
             None,
-            f"min_saved_edge must be a finite number in [0, {ceiling:g}), got {entry['min_saved_edge']!r}",
+            (
+                f"min_saved_edge must be a finite number in [{floor:g}, {ceiling:g}), "
+                f"got {entry['min_saved_edge']!r}"
+            ),
         )
     raw_max = entry["max_saved_edge_exclusive"]
     maximum: float | None = None
@@ -458,7 +479,9 @@ def _parse_one_cohort(entry: Any) -> tuple[BuyCohort | None, str | None]:
         return None, "a live cohort needs a finite max_saved_edge_exclusive (no open-ended real money)"
     if not enabled:
         return None, None
-    return BuyCohort(model_id.strip(), sport.strip().lower(), market, minimum, maximum, mode), None
+    return BuyCohort(
+        model_id.strip(), sport.strip().lower(), market, minimum, maximum, mode, flat_units
+    ), None
 
 
 def _parse_cohorts(state: dict[str, Any]) -> CohortParse:
@@ -4158,8 +4181,13 @@ class AutoPolymarketBuyer:
                 except (ValueError, TypeError):
                     pass
 
-            # Sizing: units * unit_value_usd
-            raw_units = float(row.get("units") or row.get("display_units") or 1.0)
+            # Sizing: units * unit_value_usd. A flat cohort ignores the row's units and the edge scaling.
+            flat_units = cohort.flat_units if cohort is not None else None
+            raw_units = (
+                flat_units
+                if flat_units is not None
+                else float(row.get("units") or row.get("display_units") or 1.0)
+            )
             target_spend = raw_units * self.config.unit_value_usd
             target_spend = min(target_spend, self.config.max_game_stake_usd)
             # Cohort books cap a game, not an order (operator directive 2026-11-25): the live spread
@@ -4188,7 +4216,7 @@ class AutoPolymarketBuyer:
             # Scales the already-capped stake linearly between edge_scaling_min_fraction
             # (at min_edge) and 1.0 (at max_edge), so a bare-minimum-edge pick risks less
             # than a near-max-edge one. Never increases stake above the per-game cap above.
-            if self.config.edge_scaled_sizing_enabled:
+            if self.config.edge_scaled_sizing_enabled and flat_units is None:
                 edge_ceiling = (
                     self.config.max_edge if self.config.max_edge is not None else self.config.min_edge + 0.20
                 )
