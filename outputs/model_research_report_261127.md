@@ -1,70 +1,70 @@
-# Model research report, 2026-11-27
+# Model research report, 2026-11-27 (accuracy and profit only)
 
-Written for: Vincent, to decide what to do next with NCAAB, NCAAF and NBA.
+Written for: Vincent, to decide which models to improve or promote.
+
+Two questions only: (1) how close are the predictions to what actually happened, and (2) how much did the bets make or lose. Everything is on settled 2026-27 games, with candidates trained on seasons through 2025-26. Nothing served was changed.
 
 ## Bottom line
-1. **Beating the market:** no model, feature or betting rule beat the market after fees in any of the three sports. On the settled 2026-27 games the served models lose money after fees, though every result is inside noise (a few weeks of games).
-2. **Accuracy:** a few real gains exist, mostly from fixing bias and overconfidence, and from NCAAF v7.1 replacing v5.2.
-3. **Training on this season's games:** no difference so far, because there are too few of them.
-4. **Nothing was changed.** Serving, config, calibrators, ledger and buyer state are untouched. Everything is research.
+- **Accuracy:** NCAAF v7.1 is clearly more accurate than the served v5.2. The other gains are small fixes: removing bias and overconfidence.
+- **Profit:** no model or rule made a profit that can be told apart from luck. After fees the served models lose or are about break-even.
+- **Training on this season's games:** no difference so far, because there are too few of them.
 
-## How it was tested
-- **Test set:** the settled 2026-27 games.
-- **Training:** every candidate was trained on seasons through 2025-26 only.
-- **Pre-registration:** each plan was committed before any result was read, with the smallest effect the sample could detect. Each test was read once.
-- **Provisional labels:** a few games were read more than once, so those results are labelled provisional.
-- **PnL:** 1U flat at the real Polymarket ask, net of the taker fee 0.07 x p x (1 - p), first sighting only.
+## NCAAF (764 settled games)
+**Accuracy** (lower error is better):
+| | Margin error (points) | Winner correct | Moneyline Brier | Cover Brier | Total error |
+|---|---|---|---|---|---|
+| Served v5.2 | 13.74 | 73.7% | 0.173 | 0.283 | 12.91 |
+| v7.1 | 12.93 | 74.5% | 0.162 | 0.266 | 12.90 |
+| v7.1 + V6 calibration | same | same | same | 0.250 | same |
+| v7.1 + V7 total feature | same | same | same | same | 12.78 |
 
-## Results by sport
+v7.1 cuts margin error by 0.8 points [0.24, 1.46]. V6 and V7 are smaller gains.
 
-### NCAAF
-| Question | Answer |
-|---|---|
-| Is v7.1 more accurate than the served v5.2? | Yes. Margin error 12.93 vs 13.74 points (+0.8 [0.24, 1.46]). Provisional. |
-| Is it as accurate as the ESPN close? | No. The close is 11.87. |
-| Do V6 (cover calibration) and V7 (total feature) help? | V6 fixes calibration (+0.0161 cover Brier). V7 cuts total error by 0.115 points (first read). Neither creates bets that win. |
-| Does it make money? | No. v7.1-based rules lose 8% to 27% at the real ask. |
-| Is the 2026 gap to the close an early-season problem? | Mostly. Weeks 1-4 carry 79% of the excess. From week 5 it is indistinguishable from prior seasons. |
-| Do new features help (play-by-play, QB, returning production, portal)? | No. One margin-cap tweak gained 0.037 points, and half of that is a mean shift. |
-| Does a line-plus-correction model help? | No. Nothing beats the line. |
-| Does trading as a maker help? | About zero under the rebated fee (0.0695 with 70% rebated, unverified for this account). |
+**Profit** (1U per bet at the real ask, net of fees):
+| Rule | Bets | Result |
+|---|---|---|
+| Served as served (flat v5): spread / total / moneyline | 102 / 104 / 96 | +7.5% / -11.4% / +3.0% |
+| Served v6.2 as served | 193 | +7.8U, +4.0% |
+| v7.1-based candidate, same bet rule | 208 | -16.8U, -8.1% |
+| Served model, same bet rule | 235 | -0.9U, -0.4% |
 
-### NBA
-| Question | Answer |
-|---|---|
-| Is v9 accurate? | No. Its margin is 0.68 points worse than a plain fit to the line. Its cover probability carries no information. |
-| Does injury and availability information help? | No. It adds nothing beyond the line. |
-| Do the served models make money? | No. v9 spread -6.2%, v9 total -12.1%, lr-v5 moneyline -12.0% net of fees. |
-| Is the stale-total idea real? | No. Polymarket doesn't keep the old price after a line move. |
+v7.1 is more accurate but its bets lose, mostly on totals. No NCAAF profit figure here is reliable, because the intervals are wide.
 
-All NBA tests came back INSUFFICIENT-N (129 games against the 200 needed).
+**Where the errors are:** weeks 1-4 carry most of the 2026 shortfall. New features, a line-plus-correction model and maker execution did not help.
 
-### NCAAB
-| Question | Answer |
-|---|---|
-| What is wrong with the served models? | Total v6 runs about 2 points high this season, and its probabilities are overconfident. |
-| What fixes it? | A 1.79-point shift improves total error by +0.185 [0.031, 0.328]. It hurt on prior seasons, so it may be specific to this season. |
-| Do other fixes help? | No. Segment corrections, rating and recency changes, calibration and a line blend all failed to beat the served model or the close. |
-| Does it make money? | No. Spread v7 -6.2%, total v6 -3.4%, v7m moneyline -12.5% net of fees. |
+## NBA (129 settled games)
+**Accuracy:**
+| | Margin error | Cover Brier | Winners correct |
+|---|---|---|---|
+| Served v9 | 11.25 | 0.261 (worse than a coin flip, 0.250) | - |
+| Simple line-based fit | 10.57 | 0.249 | - |
+| Injury / availability candidate | 10.82 | 0.252 | 64.4% (lr-v5: 61.1%) |
 
-All the confirmatory NCAAB tests came back INSUFFICIENT-N or NO-DIFFERENCE.
+The served v9 margin is about 0.7 points less accurate than the simple fits, and its cover probability carries no information. Injury information did not add anything.
 
-## What this means
-- **The market is hard to beat.** The served models add little beyond the line. The ESPN close beats every model on accuracy.
-- **The fixes that work are small:** removing the total bias in NCAAB, shrinking overconfident probabilities, and moving NCAAF from v5.2 to v7.1.
-- **Samples are small.** A few weeks of games can only detect effects of 17 to 100 ROI points, so several results are INSUFFICIENT-N, not disproven.
+**Profit:** v9 spread -6.2%, v9 total -12.1%, lr-v5 moneyline -12.0%. The availability candidate was -13.6% on spread and -20.1% on moneyline. Every interval includes zero.
 
-## Decisions for you
-1. **NCAAF:** do you want a governed promotion review of v7.1 (with V6 calibration and V7 totals)?
-2. **Shadow logs (read-only, outside the daily run):** the bias-corrected NCAAB total, the decision-time Polymarket-implied centre, and a line-implied moneyline probability.
-3. **Maker execution:** do you want the free paper poller (step 0)? The real-money maker cohort should wait for step 0.
-4. **Data:** fetch the missing 2026-27 NCAAB player and CBBD data, and NBA box scores (ESPN's terms flag automated extraction)?
+## NCAAB (495 total games, 254 spread games)
+**Accuracy:**
+| | Served | Best fix |
+|---|---|---|
+| Total error | 12.83 | 12.64 with a 1.79-point shift (+0.185 [0.031, 0.328]) |
+| Total bias | -2.01 (predicts too many points) | -0.2 |
+| Spread margin error | 9.89 | no fix helped |
+| Moneyline winners correct | 55.8% | no fix helped |
+
+The shift hurt on prior seasons, so it may be specific to this season.
+
+**Profit:** spread v7 -6.2%, total v6 -3.4%, moneyline v7m -12.5%. The bias-corrected total was -5.7%, which cannot be told apart from the served model. Intervals all include zero.
+
+## What to do next
+1. **NCAAF:** a governed promotion review of v7.1 with V6 calibration and V7 totals. It is the one clear accuracy gain, but its bets lose.
+2. **NCAAB:** shadow-log the bias-corrected total. It is a small fix and needs fresh games to confirm.
+3. **NBA:** rebuild v9's margin so it is at least as accurate as the simple line-based fit.
+4. **Profit:** none of these results is a profitable rule yet. Use more settled games before judging it, and keep betting small.
 
 ## Caveats
-- **Terms:** ESPN and Polymarket site terms forbid automated extraction.
-- **Fees:** the maker fee and the 70% rebate are unverified for this account.
-- **Commit signatures:** several research commits are signed Opus 5.5, not Sonnet 5.5. They are not amended.
-- **Summaries:** subagents couldn't write SUMMARY.md, so some quick-task summaries exist only in the hand-backs.
-
-## Where the details are
-`outputs/{ncaab,ncaaf,nba}/*_261127.md` (one verdict doc per test) and `docs/handoffs/HANDOFF.md`.
+- A few weeks of games can only detect profit differences of 17-100 points, so most profit results are "not enough data".
+- A few games were read more than once, so those results are provisional.
+- Several research commits are signed Opus 5.5 instead of Sonnet 5.5.
+- Details are in `outputs/{ncaab,ncaaf,nba}/*_261127.md` and `docs/handoffs/HANDOFF.md`.
