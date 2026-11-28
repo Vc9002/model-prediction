@@ -1,0 +1,95 @@
+{
+ "captures_are_finals": {
+  "checked": 270,
+  "examples": [],
+  "mismatched": 0
+ },
+ "coherent_null_dev": {
+  "best_of_grid_mean": 1.1846214488207303,
+  "best_of_grid_p90": 1.7451328364984942,
+  "best_of_grid_per_seed": [
+   1.3396690152290753,
+   1.22331870964158,
+   0.7276500949807784,
+   0.3819316168943543,
+   1.4536110488386396,
+   0.5079557220299082,
+   1.073611507917721,
+   1.2479061466060388,
+   1.7299503147970896,
+   1.0471446086817928,
+   1.8817755318111324,
+   1.2406669104476125,
+   1.2987857309322208,
+   1.960336448825724,
+   1.1479126091592382,
+   1.222014855653312,
+   0.8480348160454187,
+   0.7677254458606712,
+   1.599364005852644,
+   0.993063836209659
+  ],
+  "lineML_rule_null_mean": -0.08471275760821786,
+  "max_rule_mean_by_market": {
+   "moneyline": 0.014122404665160978,
+   "spread": 0.04544190937969657,
+   "total": 0.14435508356998125
+  },
+  "mean_rule_units_per_day_by_market": {
+   "moneyline": -0.019007316728809877,
+   "spread": -0.16136665450378931,
+   "total": -0.22647772477816702
+  },
+  "p_best_rule_null_mean": -0.10245284263994092
+ },
+ "label": "POST-READ reporting checks (no selection, no re-tuning)",
+ "loss_stop_blocks": {
+  "A1": {
+   "sized": 68
+  },
+  "P-best": {
+   "sized": 61
+  },
+  "P-moneyline": {
+   "sized": 61
+  },
+  "P-portfolio": {
+   "sized": 243
+  },
+  "P-risk": {
+   "sized": 46
+  },
+  "P-spread": {
+   "sized": 110
+  },
+  "P-total": {
+   "sized": 72
+  },
+  "S-all-one-per-game": {
+   "sized": 354
+  },
+  "S-moneyline-all-keys": {
+   "sized": 96
+  },
+  "S-moneyline-one-per-game": {
+   "sized": 96
+  },
+  "S-spread-all-keys": {
+   "sized": 156
+  },
+  "S-spread-one-per-game": {
+   "sized": 129
+  },
+  "S-total-all-keys": {
+   "sized": 157
+  },
+  "S-total-one-per-game": {
+   "sized": 129
+  },
+  "walk-forward": {
+   "sized": 62
+  }
+ },
+ "p_best_dev_units_per_slate_day": 0.9764493798939743,
+ "share_of_coherent_null_maxima_at_or_above_p_best": 0.75
+}

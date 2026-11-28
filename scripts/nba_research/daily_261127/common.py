@@ -392,7 +392,7 @@ def apply_rule(
 
 def served_key_bets(keys: Sequence[Mapping[str, Any]], dedupe: bool, label: str) -> list[dict[str, Any]]:
     """Served as served: every first-sighting key (both sides can appear), or one per game and market
-    (earliest key; the side-A key on a tie)."""
+    (earliest key; on a same-instant tie the lexically first selection; no tie occurred in 2026-11-08 .. 11-25)."""
     rows = sorted(keys, key=lambda r: (r["event_id"], r["market_type"], r.get("created", ""), r["selection"]))
     out, seen = [], set()
     for r in rows:

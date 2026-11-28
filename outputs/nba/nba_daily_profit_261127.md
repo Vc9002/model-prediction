@@ -127,12 +127,14 @@ What P-best actually bets:
 
 ## 4. Honest verdict
 
-**Served models as served: LOSING.**
-- All markets, one bet per game and market: −32.1 U flat over 18 days (−9.1%), mean day −1.78 U, 95% interval
-  [−3.13, −0.46].
-- Edge-scaled: −18.4 U, mean day [−1.91, −0.19].
-- Positive days: 28% [11, 50].
-- These rules were not selected, so the full window is a fair (PROVISIONAL) read of them.
+**Served models as served: LOSING over all 18 days; not distinguishable from zero on the pinned test-day bar.**
+- **All 18 days** (not the pinned bar): all markets, one bet per game and market, −32.1 U flat (−9.1%), mean day
+  −1.78 U, 95% interval [−3.13, −0.46]. Edge-scaled −18.4 U, mean day [−1.91, −0.19]. Positive days 28% [11, 50].
+  These rules were not selected, so the full window is a fair (PROVISIONAL) read of them.
+- **Pinned test-day bar** (7 days, UNRELIABLE): flat mean day −1.77 [−3.80, +0.04]; edge-scaled −0.99 [−2.41, +0.24].
+  Both include 0, so by the pinned rule the served portfolio is "not distinguishable from zero" on test days alone.
+- The one-per-game served unit takes each game's earliest key; no game had two keys at the same instant, so the
+  tie-break never applied.
 - anchor-v10 (A1) lost on all 5 of its days (−9.7 U flat). At first sighting its probability never clears the ask
   plus fee, so A2 placed no bet.
 
@@ -144,8 +146,14 @@ What P-best actually bets:
 
 **Three findings say the selection carries no demonstrated skill:**
 - **Selection bias.** In fabricated no-edge worlds (20 seeds), the best grid rule on the 11 development days earns
-  +1.13 U a slate day on average. P-best's real development value was +0.98, below the null maximum's mean, and 75%
+  +1.18 U a slate day on average. P-best's real development value was +0.98, below the null maximum's mean, and 75%
   of the null maxima were at or above it.
+  - Post-read correction: the amendment-1 null drew moneyline winners from the line-centred margin, which gave the
+    line-implied moneyline rules a small built-in edge (about +0.17 U a day).
+  - `postread.py` redraws moneyline winners from the de-vigged moneyline asks. With that, the P-best rule's null mean
+    is −0.10 U a day, the best-of-grid null mean is +1.18 (the 90th percentile +1.75), and 75% of null maxima still
+    reach P-best's development value.
+  - The pinned amendment-1 figures (+1.13 mean, 3.0% / 6.0% pass rates) are kept as pinned.
 - **No persistence.** Across the 162 grid rules, development-day units and test-day units correlate at 0.03.
 - **Pass rate is chance-level.** 6 of 162 rules (3.7%) have a test mean-day interval above 0. On fabricated test
   days with no edge, the same check passes 6.0% of rules.
@@ -180,6 +188,8 @@ The scoreboard below exists for this reason.
 - The games were parsed with the phase-1 `build_base.parse_game` (allowlist: boxscore / plays / header / gameInfo).
 - The phase-1 library builder was run unchanged over 2017-18 to 2026-27:
   - **parity is exact** (10,749 prior-season rows × 162 columns, maximum deviation 0.0);
+  - all 270 captures are **finals**: header score and box points equal the history score for 270 of 270, and every
+    one is marked completed (`postread_checks.json`);
   - the phase-1 validation points of all 82 kept candidates were **reproduced exactly**;
   - **point-in-time check passed:** development-day feature values did not move when test-day scores entered the
     state (maximum change 0.0).
@@ -199,6 +209,15 @@ The scoreboard below exists for this reason.
 - The 2026-27 line is the decision-time Polymarket line.
 - Each candidate counts once in the accuracy K (173 tests) and once in the PnL K (one net-edge ≥ 0 rule each, 82 of
   the 165).
+- Accounting for all 91 phase-1 candidates:
+  - 82 built and scored here;
+  - 4 N11 not rebuilt (below);
+  - `a|cover|V10` is the core V10 model in the grid;
+  - `a|over|V10` (the v9.2 shrink family) and `a|moneyline|V10` / `a|moneyline|J1` / `a|moneyline|J2` were not
+    built here. The moneyline is covered by the core lr-v5 / line-implied / average models instead.
+- `a|total|V6` was scored but is effectively NOT-BUILT for 2026-27. Its phase-1 option is `served` possessions,
+  which exist only for prior seasons, so every 2026-27 row is the train-mean fill. Its row in the ablation is
+  uninformative.
 
 **Ablation, all 18 days; full table in `outputs/nba/daily_261127/summary.json`, `feature_table`:**
 
@@ -258,7 +277,11 @@ The scoreboard below exists for this reason.
   mismatches are mostly lr-v5 rows stored at 1.0 U before the 2026-11-25 moneyline cap removal. So served rows use
   stored units, and candidates use the rule on the real ask.
 - **Approximations.**
-  - The 10 U daily-loss stop counts a game as settled 3 hours after tip.
+  - The 10 U daily-loss stop is implemented (a game counts as settled 3 hours after tip) but **never bound**: 0 blocks
+    in every named rule. First sightings sit about 19 hours before tip, so no same-day game has settled at decision
+    time.
+  - The served total switches from v9 to v9.2 on the 11-24 ET game date. The forward accuracy addendum-3 used v9.2
+    for all 22 v9.2 games, which is why its served-total MAE is 15.24 and this one is 15.32.
   - The buyer's own gates are NOT applied as filters; this is sizing only. Those gates are the 3.5-12% edge window,
     the 65 c moneyline ceiling, cohort windows and the 35-minute lookahead.
 - **Prior exposure.** Before pinning I read docs with full-window results for v9 / v9.2 / lr-v5, V10, line baseline
@@ -275,7 +298,9 @@ fits and features:
 - rules: P-best, P-spread, P-total, P-moneyline, P-portfolio, P-risk, served-all and anchor A1;
 - it appends one line per date and rule to `outputs/nba/daily_scoreboard_261127.jsonl`;
 - it never rewrites a date and opens the ledger read-only;
-- it scores only complete dates before today's ET date.
+- it scores only complete dates before today's ET date;
+- it refuses any date on which a tracked-model ledger event is not yet a completed game in the score history,
+  because a partial day would otherwise be locked in.
 
 No game after 11-25 is settled yet: the history ends 11-25 and there were no NBA games on 11-26.
 
@@ -288,5 +313,5 @@ Run it after each slate's scores are ingested. Judge P-best only on scoreboard d
 Files:
 - code: `scripts/nba_research/daily_261127/`;
 - outputs: `outputs/nba/daily_261127/`;
-- tests: `tests/research/test_nba_daily_261127.py` (11 pass; the one-read guard test fails when the guard is
+- tests: `tests/research/test_nba_daily_261127.py` (12 pass; the one-read guard test fails when the guard is
   removed).

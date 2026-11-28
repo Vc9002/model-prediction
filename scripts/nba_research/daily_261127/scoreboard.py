@@ -80,6 +80,22 @@ def append_days(path: Path, rows: Sequence[Mapping[str, Any]], meta: Mapping[str
     return len(new)
 
 
+TRACKED_MODELS = (c.V9_SPREAD, c.V9_TOTAL, c.V92_TOTAL, c.LR5, c.ANCHOR)
+
+
+def incomplete_dates(ledger: Sequence[Mapping[str, Any]], completed: set[str]) -> dict[str, list[str]]:
+    """ET dates holding a tracked-model ledger event that is not yet a completed game in the score history.
+    Such a date is never scored: the scoreboard does not rewrite a date, so a partial day would stay partial."""
+    out: dict[str, set[str]] = {}
+    for r in ledger:
+        if r.get("model_id") not in TRACKED_MODELS or not r.get("event_start_utc"):
+            continue
+        eid = str(r["event_id"])
+        if eid not in completed:
+            out.setdefault(lc.et_date_of(r["event_start_utc"]), set()).add(eid)
+    return {k: sorted(v) for k, v in sorted(out.items())}
+
+
 def named_rules(
     data: Mapping[str, Any], sel: Mapping[str, Any], scores, days
 ) -> dict[str, list[dict[str, Any]]]:
@@ -127,6 +143,12 @@ def main(argv: Sequence[str] | None = None) -> int:
     )
     days = [x for x in dates if args.after < x < today_et]
     days = [x for x in days if x not in existing_dates(out)]
+    ledger = fw.load_forward_ledger(lc.runtime_root(args.runtime_root) / "ledgers" / "ledgers.db")
+    pending = incomplete_dates(ledger, set(fw.load_history_outcome_free()))
+    skipped = [x for x in days if x in pending]
+    if skipped:
+        print(f"not scored (games not yet completed in the score history): {skipped}")
+    days = [x for x in days if x not in pending]
     if not days:
         print("nothing new to score")
         return 0

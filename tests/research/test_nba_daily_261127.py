@@ -9,11 +9,38 @@ from pathlib import Path
 import pytest
 
 REPO = Path(__file__).resolve().parents[2]
+_BEFORE_MODULES, _BEFORE_PATH = set(sys.modules), list(sys.path)
 sys.path.insert(0, str(REPO / "scripts" / "nba_research" / "daily_261127"))
 
 import common as c
 import daily as d
 import scoreboard as sb
+
+# The research scripts import each other by bare names (common, forward, daily, ...) that other sports' research
+# tests reuse; drop them from the import cache and the path so a combined pytest run does not cross-wire them.
+_SCRIPT_MODULES = (
+    "common",
+    "daily",
+    "scoreboard",
+    "features_fwd",
+    "render",
+    "summarize",
+    "postread",
+    "forward",
+    "pnl",
+    "accuracy",
+    "inventory",
+    "lab_common",
+    "evaluate",
+    "features",
+    "structure",
+    "build_base",
+    "baseline",
+)
+for _name in _SCRIPT_MODULES:
+    if _name not in _BEFORE_MODULES:
+        sys.modules.pop(_name, None)
+sys.path[:] = _BEFORE_PATH
 
 
 def test_rule_and_amendment_pins_verify() -> None:
@@ -154,3 +181,14 @@ def test_scoreboard_refuses_without_opt_in_and_fabricated_real_path(capsys) -> N
     assert sb.main([]) == 2
     assert sb.main(["--fabricate", "1", "--out", str(sb.SCOREBOARD)]) == 2
     assert "REFUSED" in capsys.readouterr().out
+
+
+def test_scoreboard_skips_dates_with_unsettled_games() -> None:
+    ledger = [
+        {"model_id": c.V9_SPREAD, "event_id": "1", "event_start_utc": "2026-11-28T00:30Z"},
+        {"model_id": c.LR5, "event_id": "2", "event_start_utc": "2026-11-28T03:00Z"},
+        {"model_id": c.V9_SPREAD, "event_id": "3", "event_start_utc": "2026-11-29T00:30Z"},
+        {"model_id": "nba-spread-margin-v2", "event_id": "4", "event_start_utc": "2026-11-29T00:30Z"},
+    ]
+    assert sb.incomplete_dates(ledger, {"1", "3"}) == {"2026-11-27": ["2"]}
+    assert sb.incomplete_dates(ledger, {"1", "2", "3"}) == {}
