@@ -47,7 +47,8 @@ COHORTS = {"total": "ncaab-total-v6", "spread": "ncaab-spread-v7", "moneyline": 
 PRIMARY = {"total": "total MAE (served - atlas)", "spread": "margin MAE (served - atlas)",
            "moneyline": "win log-loss (served - atlas)"}  # fmt: skip
 N_MIN_DATES = 10
-SHUFFLE_SEEDS = (1, 2, 3, 4, 5)
+SHUFFLE_SEEDS = (1, 2, 3, 4, 5)  # join-alignment check (outcomes shuffled within date)
+SWAP_SEEDS = tuple(range(1, 21))  # false-positive check (models' predictions swapped at random per game)
 
 
 def frame_sha(df: pd.DataFrame) -> str:
@@ -179,8 +180,13 @@ def build_addendum() -> dict[str, Any]:
                         ("SD calibration: share inside the model's own central 68% / 95% interval and mean predictive "
                          "negative log density"), "by day",
                         "3-5 example games per market (largest absolute-error differences either way)"],
-        "null_check": {"what": "outcomes shuffled within game date, seeds 1-5, same code path",
-                       "stop_if": "served MAE does not rise under shuffle, or > 10% of seed x member Holm p < 0.05"},
+        "null_check": {"alignment": "outcomes shuffled within game date (seeds 1-5): served and atlas MAE must both rise",
+                       "false_positive": "per game, the two models' predictions swapped with probability 1/2 (seeds "
+                       "1-20), same scoring and Holm; under this null the models are equally accurate",
+                       "stop_if": "MAE does not rise under shuffle, or > 10% of swap seed x member Holm p < 0.05",
+                       "amended_before_read": "the first pin (5d9783b82210) used the within-date shuffle as the "
+                       "false-positive check; a synthetic-outcome dry run showed it flags 53% because the two "
+                       "models' predictions differ in spread; replaced before any 2026-27 outcome was read"},
         "days": "all game days through the frame's last day; every one was read by an earlier phase for the served "
                 "models (PROVISIONAL); atlas itself has never been scored",
         "read_log": "outputs/ncaab/total_261128/compare_read_log.jsonl (one line per addendum sha)",
@@ -336,6 +342,58 @@ def joined(opt_in: bool) -> pd.DataFrame:
     return j
 
 
+def _scored(j: pd.DataFrame, m: str) -> pd.DataFrame:
+    act_col = "actual_total" if m == "total" else "actual_margin"
+    return j[(j["market_type"] == m) & j["served_ok"] & j["atlas_ok"] & j[act_col].notna()].reset_index(
+        drop=True
+    )
+
+
+def swap_models(y: pd.DataFrame, rng: np.random.Generator) -> pd.DataFrame:
+    """Swap served and atlas predictions on a random half of the games (the paired null)."""
+    y = y.copy()
+    k = rng.random(len(y)) < 0.5
+    pairs = (("mu", "atlas_point"), ("scale", "atlas_sd"), ("p_served", "atlas_prob"))
+    for a, b in pairs:
+        va, vb = y[a].to_numpy(float).copy(), y[b].to_numpy(float).copy()
+        y[a], y[b] = np.where(k, vb, va), np.where(k, va, vb)
+    y["dist"] = np.where(
+        k, "normal", y["dist"].fillna("normal")
+    )  # atlas is normal; a swapped-in served t8 is
+    return y  # scored as normal on the atlas side (the SD metrics are descriptive, not in the family)
+
+
+def null_checks(j: pd.DataFrame, res: dict[str, Any]) -> dict[str, Any]:
+    align = []
+    for seed in SHUFFLE_SEEDS:
+        rng = np.random.default_rng(seed)
+        s = j.copy()
+        for col in ("actual_total", "actual_margin"):
+            s[col] = s.groupby(["market_type", "game_day"])[col].transform(
+                lambda v, r=rng: v.sample(frac=1, random_state=int(r.integers(1 << 31))).to_numpy())  # fmt: skip
+        rose = True
+        for m in ("total", "spread"):
+            sm = score_market(_scored(s, m), m)
+            rose &= sm["served"]["mae"] > res["markets"][m]["served"]["mae"]
+            rose &= sm["atlas"]["mae"] > res["markets"][m]["atlas"]["mae"]
+        align.append({"seed": seed, "both_mae_rose": bool(rose)})
+    swaps = []
+    for seed in SWAP_SEEDS:
+        rng = np.random.default_rng(1000 + seed)
+        sm = {m: score_market(swap_models(_scored(j, m), rng), m) for m in COHORTS}
+        fam = family(sm)
+        swaps.append(
+            {
+                "seed": seed,
+                "holm_sig": [r["market"] for r in fam if r["holm_p"] is not None and r["holm_p"] < 0.05],
+            }
+        )
+    share = sum(len(x["holm_sig"]) for x in swaps) / (len(swaps) * len(COHORTS))
+    rose_all = all(a["both_mae_rose"] for a in align)
+    return {"alignment": align, "swap": swaps, "alignment_ok": rose_all, "swap_share_holm_sig": share,
+            "stop": (not rose_all) or share > 0.10}  # fmt: skip
+
+
 def cmd_read(a: argparse.Namespace) -> int:
     fw.require_opt_in(a.allow_2027_outcomes, "2026-27 target-game outcomes (atlas vs production comparison)")
     sha = guard()
@@ -358,31 +416,9 @@ def cmd_read(a: argparse.Namespace) -> int:
             res["by_day"][m] = e.groupby("game_day").agg(n=("se", "size"), served_mae=("se", "mean"),
                                                          atlas_mae=("ae", "mean")).reset_index().to_dict("records")  # fmt: skip
     res["family"] = family(res["markets"])
-    null = []
-    for seed in SHUFFLE_SEEDS:
-        rng = np.random.default_rng(seed)
-        s = j.copy()
-        for col in ("actual_total", "actual_margin"):
-            s[col] = s.groupby(["market_type", "game_day"])[col].transform(
-                lambda v, r=rng: v.sample(frac=1, random_state=r.integers(1 << 31)).to_numpy()
-            )
-        sm = {}
-        for m in COHORTS:
-            act_col = "actual_total" if m == "total" else "actual_margin"
-            y = s[(s["market_type"] == m) & s["served_ok"] & s["atlas_ok"] & s[act_col].notna()].reset_index(
-                drop=True
-            )
-            sm[m] = score_market(y, m)
-        fam = family(sm)
-        null.append({"seed": seed, "served_mae_total": sm["total"]["served"]["mae"], "served_mae_spread": sm["spread"]["served"]["mae"],
-                     "holm_sig": [r["market"] for r in fam if r["holm_p"] is not None and r["holm_p"] < 0.05]})  # fmt: skip
-    rose = all(n["served_mae_total"] > res["markets"]["total"]["served"]["mae"] and
-               n["served_mae_spread"] > res["markets"]["spread"]["served"]["mae"] for n in null)  # fmt: skip
-    share = sum(len(n["holm_sig"]) for n in null) / (len(null) * len(COHORTS))
-    res["null_check"] = {"seeds": null, "served_mae_rose_every_seed": rose, "share_seed_member_holm_sig": share,
-                         "stop": (not rose) or share > 0.10}  # fmt: skip
+    res["null_check"] = null_checks(j, res)
     c.write_json(RESULT, res)
-    print("read logged", sha[:12], "stop" if res["null_check"]["stop"] else "null ok")
+    print("read logged", sha[:12], "null STOP" if res["null_check"]["stop"] else "null ok")
     for r in res["family"]:
         print(r)
     return 0

@@ -74,8 +74,10 @@
   }
  },
  "null_check": {
-  "stop_if": "served MAE does not rise under shuffle, or > 10% of seed x member Holm p < 0.05",
-  "what": "outcomes shuffled within game date, seeds 1-5, same code path"
+  "alignment": "outcomes shuffled within game date (seeds 1-5): served and atlas MAE must both rise",
+  "amended_before_read": "the first pin (5d9783b82210) used the within-date shuffle as the false-positive check; a synthetic-outcome dry run showed it flags 53% because the two models' predictions differ in spread; replaced before any 2026-27 outcome was read",
+  "false_positive": "per game, the two models' predictions swapped with probability 1/2 (seeds 1-20), same scoring and Holm; under this null the models are equally accurate",
+  "stop_if": "MAE does not rise under shuffle, or > 10% of swap seed x member Holm p < 0.05"
  },
  "objective": "accuracy of result prediction only: no PnL, no bet results, no market-relative framing",
  "primary_family": {
