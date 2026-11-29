@@ -1,0 +1,64 @@
+{
+ "bootstrap": {
+  "level": 0.9,
+  "resamples": 2000,
+  "seed": 0,
+  "shrink_k": 2.0
+ },
+ "candidate_counts_outcome_free": {
+  "FBS gp0": 47,
+  "FBS gp1-2": 114,
+  "FBS gp3-5": 196,
+  "FBS gp6+": 451,
+  "FBS-FBS": 808,
+  "FBS-FCS": 252,
+  "H1": 471,
+  "H2": 463,
+  "early (min_gp 0-2)": 264,
+  "late (min_gp >= 3)": 670,
+  "n_prediction_rows": 934
+ },
+ "disclosures": [
+  "2025 outcomes of the base model were already read once (read_log sealed_2025_2026, 2026-11-28T15:17:15Z, report_261128.md), Fable cites 2025 holdout aggregates, and every lined window 2016-2025 was read by earlier studies. This read is pre-registered for ideas 1 and 2 only. It is not a fresh holdout.",
+  "The v5 engine's hand-set constants were chosen with sight of 2016-2025, so I2M and I12M are optimistic on 2025.",
+  "The base heads are fit on 2017-2023, so 2025 base predictions are two seasons ahead of their head fit, while the training rows are one season ahead.",
+  "The design is exploratory: Fable ran 14 walk-forward tests and 3 slope tables, and chose k = 2 among 1, 2 and 4 with sight of 2021-2024.",
+  "The serving line-source parity risk: the coefficients are fitted on ESPN consensus closes; a served version would use another line source (pre-kickoff capture from 2026-11-15, ledger decision-time lines, or CFBD /lines); no overlap window outside the sealed 2026 season exists to test it here; it must be tested on overlap weeks before any serving decision.",
+  "Planning-time outcome-free facts: the lab lines hold 934 rows for 2025 and none for 2026; the lab v5 replay holds 941 rows for 2025 and none for 2026; the predictions file holds 934 rows for 2025 and 837 for 2026; the ledger holds no NCAAF row before 2026-08-29 (checked with count only)."
+ ],
+ "id": "ncaaf-fable-ideas-261129-addendum",
+ "line_source_serving_parity": {
+  "status": "RISK_OPEN_UNTESTED",
+  "text": "the coefficients are fitted on ESPN consensus closes; a served version would use another line source (pre-kickoff capture from 2026-11-15, ledger decision-time lines, or CFBD /lines); no overlap window outside the sealed 2026 season exists to test it here; it must be tested on overlap weeks before any serving decision"
+ },
+ "nf_report_decision": {
+  "buggy_cell": "| M2 | margin_mae | M2_kappa0.8_lambda2 | 12.7701 | 12.8154 | 0.020 | kept |",
+  "committed_report_261128_prints_buggy_cell": true,
+  "decision": "nf_report.py left untouched; the new report carries an errata table",
+  "nf_report_lf_sha256": "640bf8e33bc66d8f92a4f6b71485d015b154d62da4379bcfa6adfd11bd3109c7",
+  "recorded_in_addendum_compare_261128": "640bf8e33bc66d8f92a4f6b71485d015b154d62da4379bcfa6adfd11bd3109c7"
+ },
+ "pins": {
+  "base_model_spec_sha256": "7c8904f5962203279da3a906aa7320e0db33aaea4b68acaa8dabb83ad5050e8b",
+  "harness_shas": {
+   "nf_fable": "0f50632268153e59286a6b132c024053f5b29df832c2f0b0e9f4c4984638c0b1",
+   "nf_fable_pin": "56e8333f40d170baeeeab2167393495c417f008623884c43ee1ed0b025219670"
+  },
+  "head": "216375d261b764cfe4b03d7be67a8fbc5c09cbfd",
+  "informational_shas": {
+   "nf_fable_report": "1a65fdd479ab19a4e2a947ddf3d0f980f259b12d15315e24cf7fe67249a7fb46"
+  },
+  "input_file_shas": {
+   "espn_lines": "3ce51c61c272d2f392cdd4d96d11690924b512354e8b4003d650a0eab4a2e6f7",
+   "v5_replay_rows": "5cab58027f83e1a61c101c01aadf48bc4a4a28ef3173c66cef225f7db596c05e"
+  },
+  "predictions_2025_2026_content_sha256": "14a038fa87c5b6c60e0ebf0289e9829493702d9305e2257ab17502320e552860",
+  "spec_sha256": "3bf8dad8d3e88c4fa33175df1e3d64da59685b2983906f5e820de6295221d70e",
+  "table_content_sha256": "b5f0ad1e54a74cc2f18bf327b745f38c7a9bfe91f91a123c98c3ca41174155d5"
+ },
+ "quick": "261129-l0u",
+ "rules_verbatim": "READ SET: season 2025 only. Base = predictions_2025_2026.jsonl rows with season 2025 and no_call None whose game is final with both scores, through universe_games. Closes: the lab espn_lines 2025 rows. v5: the lab replay 2025 raw values. 2026 is never read, whatever the token.\nARMS AND TESTS:\n I1M: margin, mu + b_m x_m, all base games.\n I1T: total, mu_t + b_t x_t, all base games.\n I2M: margin, mu + a + w_mu mu + w_v5 v5raw, base games with a v5 raw value.\n I12M: the same plus b x_m.\n x = 0 when no admitted earlier lined game exists. Excluded games are counted.\nPAIRED GAIN per game: |actual - base| - |actual - idea|. Positive means the idea is more accurate.\nINTERVAL: 90% percentile interval of 2000 bootstrap means resampling games with replacement, a fresh numpy default_rng(0) per interval, idx = rng.integers(0, 2000 by n). Games are ordered by (et_date, kickoff_utc, event_id) before resampling.\nVERDICT per test: SURVIVES only if the lower bound > 0. An interval that includes 0, or lies wholly below 0, means KILLED.\nIDEA LEVEL: Idea 1 SURVIVES only if both I1M and I1T survive; otherwise it is KILLED, naming the failing component. Idea 2 alone is decided by I2M. Idea 1+2 combined is decided by I12M. Four intervals are examined, with no multiplicity correction.\nDESCRIPTIVE ONLY, never a verdict: the by-ET-date cluster interval; season halves H1 (et_date <= the pinned split date) and H2 (later); early (min_gp 0-2) and late (min_gp >= 3); FBS-FCS and FBS-FBS; Fable's five buckets: FBS-FCS, FBS gp0, gp1-2, gp3-5, gp6+.\nACCURACY per arm (base, I1, I2, I12) via nf_eval.score_rows: margin and total MAE and bias, winner %, Brier, log loss, calibration slope and ECE, with p_home = Phi(projected margin / scale_margin). Arm definitions (clarification pinned before the read): base = (mu_margin, mu_total) on every base game; I1 = (I1M margin, I1T total) on every base game; I2 = (I2M margin, base total) and I12 = (I12M margin, I1T total), both scored on the games with a v5 raw value, with the base shown on that same subset (base_v5). The consistency check uses the base arm on all games. A game counts as lined when it has a spread close.\nCLOSE REFERENCE: printed as a reference only.\nTRIPWIRE: an arm whose margin MAE falls below the close's on 2025 lined games is LEAK-SUSPECT, and the label goes to the top of the report.\nCONSISTENCY: the base arm equals result_261128 2025 new/all (n, margin_mae, total_mae, within 1e-9).\nSECONDARY PLAIN RECORD on 2025 games with a close, never a criterion: Spread: take home when the projected margin > cm (cm = minus the home spread line), away when it is < cm, and pass when equal. Totals: over when projected total > close_total, under when lower, pass when equal. Push when actual equals the line. Flat 1 unit at an assumed 50 cent price: win +1.00 U, loss -1.00 U, push 0. ROI = PnL / bets (pushes count as bets); win rate = W / (W + L). Reported for base and each arm (arms as defined under ACCURACY). Labelled: no executable 2025 prices exist, and the ledger has no NCAAF row before 2026-08-29.\nONE READ: logged under season_set fable_ideas_2025_261129 before any gated (sealed) load. The outcome-free predictions and the frame object are loaded before the claim. A second read is refused. A failure after the claim is final and never retried.\n",
+ "season_half_split_date": "2025-10-11",
+ "season_half_split_rule": "lower median (sorted, index (n-1)//2) of the et_date values of 2025 prediction rows with no_call None; computed outcome-free and written as a literal",
+ "season_set": "fable_ideas_2025_261129"
+}

@@ -1,0 +1,196 @@
+{
+ "base_model": {
+  "heads_fit_seasons": "2017-2023 (2024 is the selection season)",
+  "predictions_content_sha256": "14a038fa87c5b6c60e0ebf0289e9829493702d9305e2257ab17502320e552860",
+  "predictions_file": "outputs/ncaaf/model_261128/predictions_2025_2026.jsonl",
+  "spec_id": "ncaaf-research-model-261128",
+  "spec_sha256": "7c8904f5962203279da3a906aa7320e0db33aaea4b68acaa8dabb83ad5050e8b"
+ },
+ "features": {
+  "admission_rule_verbatim": "admitted_earlier(h, g) is True only when ALL hold: h.event_id != g.event_id; h.season == g.season; h.et_date < g.et_date (strictly earlier ET date); parse(h.kickoff_utc) + 5 h <= 09:00Z of g.et_date (nf_frame.ADMIT_LAG and nf_frame.decision_time). A game's own close can therefore never enter its own term.",
+  "definitions": {
+   "I12M": "margin projection mu_margin + a + w_mu * mu_margin + w_v5 * v5_raw_margin + b * x_m",
+   "I1M": "margin projection mu_margin + b_m * x_m",
+   "I1T": "total projection mu_total + b_t * x_t",
+   "I2M": "margin projection mu_margin + a + w_mu * mu_margin + w_v5 * v5_raw_margin (residual regressed on [1, mu_margin, v5_raw_margin])",
+   "margin_gap": "for an admitted earlier lined game H: (-home_spread_line(H) - mu_margin(H)) for H's home team, its negative for H's away team; only when H has a spread close",
+   "shrunk_team_mean": "mean(gaps) * n / (n + k) with k = 2, 0.0 when n = 0; teams keyed by (season, team_id)",
+   "total_gap": "for an admitted earlier game H with a total close: total_line(H) - mu_total(H) for both teams",
+   "x_m": "shrunk_margin_mean(home) - shrunk_margin_mean(away)  (home minus away)",
+   "x_t": "shrunk_total_mean(home) + shrunk_total_mean(away)  (home plus away)"
+  },
+  "shrink_k": 2.0
+ },
+ "frozen_coefficients": {
+  "I12M": {
+   "coef": [
+    -0.4478120082851014,
+    -0.30632825271123404,
+    0.44193131172135325,
+    0.5234866202636387
+   ],
+   "excluded_no_v5": 0,
+   "fit_seasons": [
+    2018,
+    2019,
+    2020,
+    2021,
+    2022,
+    2023,
+    2024
+   ],
+   "n": 5952
+  },
+  "I1M": {
+   "coef": [
+    0.6053936790077876
+   ],
+   "excluded_no_v5": 0,
+   "fit_seasons": [
+    2018,
+    2019,
+    2020,
+    2021,
+    2022,
+    2023,
+    2024
+   ],
+   "n": 5952
+  },
+  "I1T": {
+   "coef": [
+    0.7493600993394275
+   ],
+   "excluded_no_v5": 0,
+   "fit_seasons": [
+    2018,
+    2019,
+    2020,
+    2021,
+    2022,
+    2023,
+    2024
+   ],
+   "n": 5952
+  },
+  "I2M": {
+   "coef": [
+    -0.4362236912653114,
+    -0.3423127418231148,
+    0.4956427310940604
+   ],
+   "excluded_no_v5": 0,
+   "fit_seasons": [
+    2018,
+    2019,
+    2020,
+    2021,
+    2022,
+    2023,
+    2024
+   ],
+   "n": 5952
+  }
+ },
+ "id": "ncaaf-fable-ideas-261129",
+ "inputs": {
+  "espn_lines_equals_model_spec": true,
+  "espn_lines_file_sha256": "3ce51c61c272d2f392cdd4d96d11690924b512354e8b4003d650a0eab4a2e6f7",
+  "expected_espn_lines_sha256_from_model_spec": "3ce51c61c272d2f392cdd4d96d11690924b512354e8b4003d650a0eab4a2e6f7",
+  "v5_replay_rows_file_sha256": "5cab58027f83e1a61c101c01aadf48bc4a4a28ef3173c66cef225f7db596c05e"
+ },
+ "line_source": {
+  "fields": "selected.home_spread_line, selected.total_line",
+  "file": "data/research/ncaaf_lab_261127/inputs/espn_lines.jsonl",
+  "margin_close_sign": "margin close = minus selected.home_spread_line",
+  "note": "untimestamped consensus values fetched after the fact (fetched_at_utc is the fetch time, not the line time)",
+  "serving_parity": {
+   "status": "RISK_OPEN_UNTESTED",
+   "text": "the coefficients are fitted on ESPN consensus closes; a served version would use another line source (pre-kickoff capture from 2026-11-15, ledger decision-time lines, or CFBD /lines); no overlap window outside the sealed 2026 season exists to test it here; it must be tested on overlap weeks before any serving decision"
+  },
+  "sha256": "3ce51c61c272d2f392cdd4d96d11690924b512354e8b4003d650a0eab4a2e6f7",
+  "timestamped": false,
+  "train_read_parity": {
+   "status": "HOLDS",
+   "text": "Training and this read use the same file, field and parser (nf_fable._parse_closes), proven by test_close_parse_parity_with_nf_lines and test_training_path_equals_read_path_2024."
+  }
+ },
+ "purpose": "research only, not registered, never promoted: a pre-registered single 2025 read of Fable's ideas 1 and 2",
+ "quick": "261129-l0u",
+ "rehearsal": {
+  "matches_fable_2024_row": true,
+  "sealed_refusals_without_token": {
+   "evaluate|2025": true,
+   "evaluate|2026": true,
+   "fit_frozen|2025": true,
+   "fit_frozen|2026": true,
+   "load_closes_for|2025": true,
+   "load_closes_for|2026": true,
+   "load_outcomes_2025|2025": true,
+   "load_outcomes_2025|2026": true,
+   "load_v5_raw|2025": true,
+   "load_v5_raw|2026": true
+  },
+  "tests_2024": {
+   "I12M": {
+    "ci90_by_game": [
+     0.03242582708709526,
+     0.3122108695730935
+    ],
+    "n": 919,
+    "point": 0.1686922109677873,
+    "verdict": "SURVIVES"
+   },
+   "I1M": {
+    "ci90_by_game": [
+     -0.005870288246940234,
+     0.2029072342618632
+    ],
+    "n": 919,
+    "point": 0.09920454002684954,
+    "verdict": "KILLED"
+   },
+   "I1T": {
+    "ci90_by_game": [
+     -0.08489819978029058,
+     0.15125882649579434
+    ],
+    "n": 919,
+    "point": 0.033299303175816024,
+    "verdict": "KILLED"
+   },
+   "I2M": {
+    "ci90_by_game": [
+     -0.04756987800844088,
+     0.18176697170047065
+    ],
+    "n": 919,
+    "point": 0.06146188788869776,
+    "verdict": "KILLED"
+   }
+  }
+ },
+ "reproduction": {
+  "all_points_match": true,
+  "explained_by_admission_rule": null,
+  "mismatches": []
+ },
+ "training_table": {
+  "content_sha256": "b5f0ad1e54a74cc2f18bf327b745f38c7a9bfe91f91a123c98c3ca41174155d5",
+  "counts_by_season": {
+   "2018": 884,
+   "2019": 888,
+   "2020": 568,
+   "2021": 887,
+   "2022": 896,
+   "2023": 910,
+   "2024": 919
+  },
+  "generator": "nf_fable.build_table",
+  "id_disagreements": 0,
+  "path": "outputs/ncaaf/model_261128/fable_261129/oos_2018_2024.jsonl",
+  "rc_mc_equal_to_archived_oos_table": true,
+  "scratchpad_equal": true,
+  "scratchpad_mismatches": 0
+ }
+}
