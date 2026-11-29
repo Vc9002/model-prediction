@@ -8,7 +8,7 @@ Research only. Nothing here changes serving, the registry, `config/`, any auto-b
 
 - **Single-game shooting swings are not predictable, and the data say so tightly.** Observed SD of single-game team 3P% is 8.5 pp against a pure-binomial floor of 8.4 pp (excess 1.3 pp in the train+validation window, 0.25 pp in the later window). Prior shrunk shooting skill (team-level or player-roster based) explains **1.1% to 1.35%** of next-game 3P% variance. Shooting-skill and shot-profile features add nothing to margin or total accuracy in either tier, on validation or on the locked holdout.
 - **Pace and the pace matchup add nothing** to margin or total over the champion v9 / v9.2 means (ridge shrinks them to zero; the paired delta CI is [-0.005, +0.005]).
-- **The one replicated gain is lineup availability (injury report at tip minus 60 minutes), and only on margin.** Adding the availability group to the recalibrated v9 margin lowers MAE by 0.21 on validation and 0.15 on the locked holdout (both 95% CIs exclude zero, n = 609 and 584 games). The same group lowers the self-built baseline's margin MAE by 0.20 and 0.17 on two larger windows (n = 1,879 and 2,112). That is about 1.5% of margin MAE. It does not help the total.
+- **The one repeatable gain is lineup availability (injury report at tip minus 60 minutes), and only on margin; its size against what actually serves (raw v9) is small and, on the locked holdout, not distinguishable from zero.** Measured against the train-recalibrated v9 (so recalibration is not credited), adding the availability group lowers margin MAE by 0.21 on validation and 0.15 on the holdout (95% CIs exclude zero, n = 609 and 584). Measured against raw v9, the serving baseline, the same group is -0.36 [-0.58, -0.16] on validation but only **-0.09 [-0.24, +0.07] on the holdout**, because the train-fitted recalibration of v9 is itself 0.06 worse than raw v9 on the holdout. On the larger self-built baseline (Tier A, not v9) the group lowers margin MAE by 0.20 and 0.17 (n = 1,879 and 2,112, CIs exclude zero). That is roughly 1.5% of margin MAE at best, and it does not help the total. The Tier A holdout window contains both Tier B windows, so these are not four independent confirmations.
 - **Rest and travel:** nominal margin help on validation in Tier A (-0.08) that does not hold on the holdout in either tier. Not supported.
 - **Late status flips** (Questionable resolving to Out or Available in the last hour) are a small hindsight-only residual signal: R2 0.1% to 0.5% of the margin residual in Tier A, and a single window (Tier B holdout) at 2.2%. Not a usable pre-game feature as built, and not consistent across windows.
 - **The remainder is luck by construction:** realised shooting surprise versus prior skill explains 59% to 64% of margin variance and 47% to 49% of total variance. The part of margin variance that the spread of prior shooting skill can carry is **8.2% to 8.6%** (4.3 to 4.5 points SD) and of total **2.2% to 2.3%**, and that figure includes the share of general team quality that shows up as shooting efficiency.
@@ -23,7 +23,7 @@ Overall: the hypothesis as stated about **shooting** is not supported. The small
 | ESPN live captures `data/availability/nba/espn_boxscores` | 3,506 games 2024-01 to 2026-11 (750 overlap with the above) | yes, dates before 2026-02-23 only |
 | Derived tables (this study) | 12,622 completed games with a box (11,961 before 2026-02-23; 661 on or after), 25,244 team rows, 326,683 player rows, all under `E:\model-prediction-runtime\research\nba_shooting_swings\` | yes |
 | Official injury index `data/research/nba_v10/player/injury_index.jsonl` | 2021-10 to 2026-02 (parsed PDFs with `observed_at_utc`) | availability features (97.6% of games from 2021-10-19 have a decision-time report; 61% of all Tier A games) |
-| Runtime injury rows `E:\model-prediction-runtime\injury_reports\nba\<date>\rows.jsonl` | 2026-11-21 to 11-29: 50,166 rows, 68 games, 60 usable | outcome-free status-transition table only (section 6) |
+| Runtime injury rows `E:\model-prediction-runtime\injury_reports\nba\<date>\rows.jsonl` | 2026-11-21 to 11-29: 50,166 rows, 68 games, 50 with a complete capture | outcome-free status-transition table only (section 5) |
 | v9 research replay `data/research/nba_v10/harness/v9.jsonl`, `v91_total_final.jsonl` | 2,811 games 2024-01-29 to 2026-02-22 with `model_margin`, `model_total`, archived closing lines | Tier B baselines |
 | Closing lines (same harness rows) | the 2,811 games | accuracy reference only |
 
@@ -109,6 +109,17 @@ Boosted holdout winner-correct is 0.640 (delta +0.027, +0.008 to +0.048) on hold
 
 Total bias (actual minus model): recal v9.2 -0.87 on validation and -2.70 on the holdout; raw v9.2 mean +1.16 and -0.59; raw v9 +5.27 and +2.52. The recalibration slope fitted on train (1.32) does not carry to the later window, which is a baseline-stability finding in its own right: the train-fitted linear correction is worse than the raw v9.2 mean on the holdout (MAE 15.604 against 15.495). Total RMSE, calibration slope: recal v9.2 18.38 / 0.78 on validation, 19.46 / 0.92 on the holdout. The all-group total ridge chose its largest alpha (features shrunk to zero), so ridge_all equals the baseline.
 
+**Against the raw serving baselines (what actually serves; `vs_raw.py`, same frozen fits, paired date-block bootstrap, no refit).** Delta MAE, candidate minus raw; winner-correct and Brier deltas for margin:
+
+| Window | recal v9 | ridge all | boosted all | add avail | add shoot |
+|---|---|---|---|---|---|
+| margin validation (raw MAE 11.035) | -0.151 [-0.275, -0.029] | -0.428 [-0.681, -0.189] | -0.287 [-0.545, -0.055] | -0.359 [-0.584, -0.158] | -0.161 [-0.328, +0.002] |
+| margin holdout (raw MAE 11.769) | +0.064 [-0.032, +0.171] | -0.019 [-0.237, +0.207] | -0.097 [-0.289, +0.105] | -0.087 [-0.240, +0.071] | +0.073 [-0.064, +0.222] |
+| total validation (raw v9.2 mean MAE 14.405) | +0.199 [+0.003, +0.411] | +0.202 [+0.005, +0.417] | +0.226 [-0.025, +0.489] | +0.200 [+0.004, +0.412] | +0.197 [-0.002, +0.408] |
+| total holdout (raw v9.2 mean MAE 15.495) | +0.109 [-0.112, +0.327] | +0.107 [-0.116, +0.328] | +0.100 [-0.161, +0.353] | +0.109 [-0.111, +0.326] | +0.105 [-0.125, +0.335] |
+
+Winner-correct versus raw v9 (holdout): ridge all +0.010 [-0.010, +0.033], boosted all +0.029 [+0.009, +0.050], add avail +0.014 [-0.005, +0.034]; Brier deltas all within +/-0.0006 with intervals spanning zero (raw winner-correct 0.611). On validation ridge all is +0.038 [+0.016, +0.059]. So the margin story against the serving baseline is: clearly better on validation, small and not statistically separable from zero on the holdout. For totals, the train-fitted linear recalibration of v9.2 is itself worse than the raw v9.2 mean on both windows, and no feature model recovers that (the +/-0.005 intervals against the recalibrated reference in the tables above come from the all-groups ridge choosing its largest alpha and zeroing the features, not from precision; the fixed-alpha twin with a real fit is +0.39 [+0.21, +0.57] on validation and +0.35 [+0.12, +0.59] on the holdout against the recalibrated reference, i.e. worse). `vs_raw.py` first checks that its re-derived ridge predictions equal the stored ones.
+
 The closing-line reference is the archived line's own error on the same games, reported as the proxy for the v10 anchor (no anchor replay exists). It is an accuracy reference, not a target.
 
 ### Tier A (secondary, self-built baseline, NOT v9)
@@ -174,9 +185,9 @@ Hindsight diagnostic, not a feature. For each rotation player: status at tip min
 
 Sign is as expected (more home minutes missing than reported lowers home margin), but the late-flip effect is inconsistent across windows (large in one, near zero in the others) and tiny in R2. Roughly 58% to 60% of games have at least one change in a rotation player's status between decision time and tip.
 
-Status transitions among rotation players with at least 10 minutes per game (Tier A validation window; probability of playing from the box): Questionable at decision then Available 906 (96.4% played), Questionable then Out 597 (0%), Questionable unchanged 41 (59% played), Probable then Available 520 (98.3%), Doubtful then Out 161 (0%), Out unchanged 5,104 (0.06%), unlisted throughout 34,927 (87.5% played, so about one rotation player in eight who is not on the report still sits). A Questionable player at tip minus 60 resolves to Available 60% of the time and to Out 40% of the time by tip, almost never staying Questionable, so the nominal 0.5 play probability discards information that arrives inside the last hour.
+Status transitions among rotation players with at least 10 minutes per game (Tier A validation window; probability of playing from the box): Questionable at decision then Available 906 (96.4% played), Questionable then Out 597 (0%), Questionable unchanged 41 (59% played), Probable then Available 520 (98.3%), Doubtful then Out 161 (0%), Out unchanged 5,104 (0.06%), unlisted throughout 34,927 (87.5% played, so about one rotation player in eight who is not on the report still sits). In the historical index a Questionable player at tip minus 60 ends Available 906 times, Out 597 times and still Questionable 41 times (2.7%) at the last pre-tip report, so most of that status resolves inside the last hour and the nominal 0.5 play probability discards it. The index records the latest report at or before tip; I did not check how many minutes before tip that final report is, so 'resolved by tip' means resolved by the last report available, which can be earlier than tip.
 
-Outcome-free transitions from the runtime injury rows (60 games, 618 player rows, 2026-11-21 to 11-29; tip parsed from the 12-hour report clock as PM ET): 28 rows changed between decision time and tip: Questionable to Available 12, Probable to Available 11, Questionable to Out 4, Probable to Out 1. These games are after the registry holdout cut, no outcomes were used.
+Outcome-free transitions from the runtime injury rows (2026-11-21 to 11-29; tip parsed from the 12-hour report clock as PM ET, an unverified assumption): 50 games whose last report is within 75 minutes of tip, 522 player rows; 28 changed between decision time and the last pre-tip report: Questionable to Available 12, Probable to Available 11, Questionable to Out 4, Probable to Out 1, and no Questionable or Probable row stayed unchanged. 11 games on 2026-11-29 are excluded because the capture had not reached tip yet (19 Questionable rows there would otherwise look unresolved: their last report is 14 to 19 hours before tip). These games are after the registry holdout cut and no outcomes were used.
 
 ## 6. Do the data support the hypothesis?
 
@@ -186,10 +197,10 @@ Outcome-free transitions from the runtime injury rows (60 games, 618 player rows
 | (b) shot profile | Not supported | delta within noise everywhere; the largest is Tier B margin -0.020 (-0.089, +0.051) |
 | (c) pace and matchup | Not supported | ridge zeroes it for margin; total delta CI inside [-0.01, +0.03] |
 | (d) rest and travel | Not supported | helps Tier A validation margin (-0.081), reverses sign on Tier B holdout (+0.048) |
-| (e) availability | Supported for margin, about 0.15 to 0.21 MAE, replicated in 4 of 4 windows; no total effect | CIs exclude zero on both Tier B windows and both Tier A windows |
+| (e) availability | Small margin effect, no total effect: -0.15 to -0.21 MAE against recalibrated v9 (CIs exclude zero in both Tier B windows) but -0.09 [-0.24, +0.07] against raw v9 on the holdout; Tier A -0.17 to -0.20 on a weak self-built baseline | the four windows are not independent (the Tier A holdout contains both Tier B windows) |
 | single-game shooting luck | Unpredictable, quantified | observed SD equals the binomial floor to within 0.3 to 1.3 pp |
 
-Sample sizes are small for the headline Tier B claims (validation 609, holdout 584 games, 2024-01-29 to 2026-02-22); the gains are within the minimum detectable size for the whole five-group model on the holdout (-0.083 CI includes zero), and only the availability group clears zero in both windows. Eight headline tests were run (two tiers x two targets x two windows) and no multiplicity correction is applied.
+Order of inspection: Tier B validation was read before the Tier A holdout was run, and all four holdouts were run before this write-up. Sample sizes are small for the headline Tier B claims (validation 609, holdout 584 games, 2024-01-29 to 2026-02-22); the gains are within the minimum detectable size for the whole five-group model on the holdout (-0.083 CI includes zero), and only the availability group clears zero in both windows against the recalibrated reference (not against raw v9 on the holdout). Eight headline tests were run (two tiers x two targets x two windows) and no multiplicity correction is applied.
 
 ## 7. Caveats
 
@@ -197,7 +208,7 @@ Sample sizes are small for the headline Tier B claims (validation 609, holdout 5
 - Tier A uses a self-built baseline, not v9; it is a robustness check, not a v9 result. The Tier A margin baseline is crude, so part of its availability gain could be absorbing information v9 already carries.
 - The v9 harness replay is trusted from its source; I did not rerun it. The recalibration slope for totals (1.32 with intercept -72.6) fitted on train is unstable across windows (total bias -0.87 on validation, -2.70 on holdout).
 - The availability group uses nominal play probabilities and a minutes-based rotation; it is cruder than the v10 player layer. A different features module (fitted per-player ratings) was deliberately not used to avoid leakage from its fits.
-- Playoff and play-in games are included (about 6% of games in both tiers); 90 harness games lack a stored box and are dropped.
+- Playoff and play-in games are included (522 of 9,650 Tier A games, 5.4%; 88 of 2,721 Tier B games, 3.2%); 90 harness games lack a stored box and are dropped.
 - Shot zones come from play text, not coordinates, and are approximate.
 - All numbers use rows with at least 10 prior team games each; the first two seasons only warm up the state. Missing 2016 to 2018 boxes make rest flags in those seasons imprecise, but they are not model rows.
 
@@ -208,7 +219,7 @@ Tier A ridge on totals shows -0.104 (-0.179, -0.027) on the holdout and +0.004 o
 ## 9. Next governed step (nothing promoted here)
 
 1. Do not pursue shooting-skill or shot-profile features: the persistent component is about 1% of single-game 3P% variance and the data show no accuracy gain.
-2. Availability is the only component with a replicated, small margin effect. It is already covered by the v10 player layer (`features/nba_player_ratings.py`, `docs/NBA_REVIEW_AND_V10_PLAN_2026-11-20.md`). A governed next step would be a forward shadow comparison of availability at tip minus 60 against a later decision time (for example tip minus 15), since Questionable resolves within that hour, and a longer walk-forward on seasons before 2024-01 where v9 has a replay. This needs a pre-registered cell and the shadow-feature pattern (fail-closed reason codes), not a threshold chosen from the numbers above.
+2. Availability is the only component with a repeatable but small margin effect (not distinguishable from zero against raw v9 on the holdout). It is already covered by the v10 player layer (`features/nba_player_ratings.py`, `docs/NBA_REVIEW_AND_V10_PLAN_2026-11-20.md`). A governed next step would be a forward shadow comparison of availability at tip minus 60 against a later decision time, if report cadence and the order-submission path allow one (report cadence was hourly until 2025-12 and quarter-hourly after; feasibility of a later cut is not established here), since much of the Questionable status resolves inside the last hour, and a longer walk-forward on seasons before 2024-01 where v9 has a replay. This needs a pre-registered cell and the shadow-feature pattern (fail-closed reason codes), not a threshold chosen from the numbers above.
 3. Totals: none of the five groups improves the v9.2 total mean; the observed total error (MAE about 14.6 to 15.6) is near what shooting variance alone implies.
 
 ## 10. Reproduction
@@ -223,6 +234,7 @@ python scripts/research/nba_shooting_swings/decomp.py --through trainval
 python scripts/research/nba_shooting_swings/study.py validate   # writes frozen.json (about 5 min)
 python scripts/research/nba_shooting_swings/study.py holdout    # once; refuses a second run
 python scripts/research/nba_shooting_swings/decomp.py --through hold
+python scripts/research/nba_shooting_swings/vs_raw.py            # Tier B deltas against raw v9 / v9.2 means
 python scripts/research/nba_shooting_swings/flips.py val ; flips.py hold ; flips.py runtime
 python scripts/research/nba_shooting_swings/make_report.py > report_tables.md
 ```

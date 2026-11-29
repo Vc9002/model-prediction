@@ -150,10 +150,20 @@ def runtime_transitions() -> dict:
                 seq[(r["game_date"], r["matchup"], r["player_name"] + "|" + r["team_tricode"])].append(
                     (datetime.fromisoformat(r["published_at_utc"]), r["status"])
                 )
+    # capture is right-censored for games not yet played: keep only games whose last report is
+    # within 75 minutes of tip (otherwise "final" is just the latest report so far)
+    last_report: dict[tuple[str, str], datetime] = {}
+    for (gd, mu, _player), obs in seq.items():
+        ts = [x for x, _s in obs if x <= tip[(gd, mu)]]
+        if ts:
+            last_report[(gd, mu)] = max(last_report.get((gd, mu), max(ts)), max(ts))
+    complete = {g for g, ts in last_report.items() if tip[g] - ts <= timedelta(minutes=75)}
     pairs = Counter()
     games = set()
     for (gd, mu, player), obs in seq.items():
         t = tip[(gd, mu)]
+        if (gd, mu) not in complete:
+            continue
         dec_t = t - timedelta(minutes=60)
         d = [s for ts, s in sorted(obs) if ts <= dec_t]
         fin = [s for ts, s in sorted(obs) if ts <= t]
@@ -169,6 +179,7 @@ def runtime_transitions() -> dict:
         "changed_between_decision_and_tip": changed,
         "transitions": {f"{a}->{b}": n for (a, b), n in pairs.most_common() if a != b},
         "unchanged_by_status": {a: n for (a, b), n in pairs.items() if a == b},
+        "games_excluded_incomplete_capture": len({g for g in tip if g not in complete}),
         "assumption": "tip time parsed from the 12h report clock as PM ET; no outcomes used",
     }
 
