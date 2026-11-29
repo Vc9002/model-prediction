@@ -157,6 +157,7 @@ None yet.
 | 261127-fwd-nba | NBA forward read (research only): all three tests INSUFFICIENT-N (129 games, 31 stale-total bets); V10 = coin flip, ARM B NO-DIFFERENCE, stale-total premise not supported | 2026-11-27 | e5e8c0bb | [261127-fwd-nba-forward-read](./quick/261127-fwd-nba-forward-read/) |
 | 261128-64i | NCAAF research model 261128: pinned comparison read on 2026 ledger picks; better margin MAE than v5.2, worse win rate/ROI/PnL; not registered | 2026-11-28 | 95b3b3b7 | [261128-64i-ncaaf-research-model-build-261128](./quick/261128-64i-ncaaf-research-model-build-261128/) |
 | 261128-r5g | CFBD as-published preseason-prior snapshot job (opt-in task, not registered; no live call made) | 2026-11-28 | 955c14c4 | [261128-r5g-cfbd-snapshot-job-for-as-published-prese](./quick/261128-r5g-cfbd-snapshot-job-for-as-published-prese/) |
+| 261129-l0u | NCAAF research model: pinned 2025 read of Fable ideas 1 and 2 (lagged close-gap correction, v5 stack); idea 1 and idea 2 alone killed, combined survives (lower bound +0.014 margin MAE) | 2026-11-29 | 9015a7b7 | [261129-l0u-pre-registered-single-read-of-fable-idea](./quick/261129-l0u-pre-registered-single-read-of-fable-idea/) |
 
 ## Milestone History
 
