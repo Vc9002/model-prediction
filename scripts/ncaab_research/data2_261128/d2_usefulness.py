@@ -38,8 +38,8 @@ EVAL_SEASONS = (
 )  # season_year = ending year; 2027 (2026-27) is never read for outcomes
 BOX_ROOT = c.REPO / "data" / "research" / "ncaab_external" / "espn_player_boxes"
 FEATURES = c.OUT_DIR / "features.jsonl"
-ADDENDUM = Path(__file__).resolve().parent / "addendum_data2_261128.json"
-ADDENDUM_SHA = Path(__file__).resolve().parent / "addendum_data2_261128.sha256"
+ADDENDUM = Path(__file__).resolve().parent / "addendum_data2_261128_v2.json"
+ADDENDUM_SHA = Path(__file__).resolve().parent / "addendum_data2_261128_v2.sha256"
 SEED = 261128
 N_BOOT = 2000
 MIN_PRIOR_GAMES = 5  # a team needs this many gate-ok prior boxes this season before "regular starters" exist
@@ -90,7 +90,7 @@ def load_bpi(event_ids: set[str]) -> dict[str, list[dict[str, Any]]]:
     return out
 
 
-def team_box_summary(side: dict[str, Any]) -> dict[str, Any] | None:
+def team_box_summary(side: dict[str, Any]) -> dict[str, Any]:
     """Compact per-team box: athlete -> (minutes, started), None when the box fails the quality gate.
 
     Gate (same spirit as the player-features audit): exactly five flagged starters with ids, and team minutes within
@@ -128,6 +128,31 @@ def missing_regular_minutes(state: dict[str, Any], starters: list[str]) -> tuple
     return sum(v["minutes"] / max(1, v["played"]) for _, v in absent), len(absent)
 
 
+RECENT_GAMES = (
+    4  # variant B: "recent regular" = started at least RECENT_MIN_STARTS of the last RECENT_GAMES boxes
+)
+RECENT_MIN_STARTS = 3
+
+
+def missing_recent_regulars(recent: list[dict[str, Any]], starters: list[str]) -> tuple[float, int] | None:
+    """Variant B (added after the first read, labelled exploratory): who started 3 of the last 4 boxes but not tonight.
+
+    Season-to-date regulars (variant A) include players who have since been injured or demoted, which the market has
+    long known; this variant asks about SURPRISE absences. Minutes are the player's mean over those last boxes."""
+    if len(recent) < RECENT_GAMES:
+        return None
+    started: dict[str, int] = defaultdict(int)
+    minutes: dict[str, list[float]] = defaultdict(list)
+    for g in recent:
+        for a in g["starters"]:
+            started[a] += 1
+        for a, m in g["minutes"].items():
+            minutes[a].append(m)
+    regulars = [a for a, n in started.items() if n >= RECENT_MIN_STARTS]
+    absent = [a for a in regulars if a not in starters]
+    return sum(sum(minutes[a]) / len(minutes[a]) for a in absent), len(absent)
+
+
 def build_starter_features(
     targets: dict[str, dict[str, Any]], seasons: tuple[int, ...]
 ) -> dict[str, dict[str, Any]]:
@@ -157,10 +182,12 @@ def build_starter_features(
                 continue
             row: dict[str, Any] = {}
             for s in ("home", "away"):
-                st = state.get((season, ids[s]), {"games": 0, "players": {}})
+                st = state.get((season, ids[s]), {"games": 0, "players": {}, "recent": []})
                 gate_starters = len(sides[s]["starters"]) == 5
                 res = missing_regular_minutes(st, sides[s]["starters"]) if gate_starters else None
                 row[f"miss_{s}"], row[f"nmiss_{s}"] = res if res else (None, None)
+                rres = missing_recent_regulars(st["recent"], sides[s]["starters"]) if gate_starters else None
+                row[f"rmiss_{s}"], row[f"nrmiss_{s}"] = rres if rres else (None, None)
                 row[f"prior_games_{s}"] = st["games"]
             feats[eid] = row
         for _eid, season, sides, ids, overlap in loaded:
@@ -170,8 +197,10 @@ def build_starter_features(
                 box = sides[s]
                 if not box["ok_history"]:
                     continue
-                st = state.setdefault((season, ids[s]), {"games": 0, "players": {}})
+                st = state.setdefault((season, ids[s]), {"games": 0, "players": {}, "recent": []})
                 st["games"] += 1
+                st["recent"].append({"starters": list(box["starters"]), "minutes": dict(box["minutes"])})
+                del st["recent"][:-RECENT_GAMES]
                 for a, m in box["minutes"].items():
                     pl = st["players"].setdefault(a, {"starts": 0, "minutes": 0.0, "played": 0})
                     pl["played"] += 1
@@ -300,12 +329,21 @@ TESTS = (
     ("T4", "total", "miss_home + miss_away", "MAE", EVAL_SEASONS),
     ("T5", "margin", "open_home_spread - close_home_spread (movement toward home)", "MAE", EVAL_SEASONS),
     ("T6", "total", "close_total - open_total", "MAE", EVAL_SEASONS),
+    # Added after the first read (addendum 2, EXPLORATORY, K counted): surprise absences, see missing_recent_regulars.
+    ("T3b", "margin", "rmiss_away - rmiss_home (recent regulars missing from the five)", "MAE", EVAL_SEASONS),
+    ("T3bw", "winner", "rmiss_away - rmiss_home (logit, with m_line)", "Brier", EVAL_SEASONS),
+    ("T4b", "total", "rmiss_home + rmiss_away", "MAE", EVAL_SEASONS),
 )
 
 
 def addendum_payload() -> dict[str, Any]:
     return {
-        "id": "ncaab-data2-261128-addendum-1",
+        "id": "ncaab-data2-261128-addendum-2",
+        "supersedes": "addendum 1 (sha256 2f63750d1de62508d116540b5c2022088e08428ff7c2d254f69f9ab1d5b91600, commit "
+        "270b2a03) was read once with K=7; every result in it is unchanged. T3b, T3bw and T4b were added AFTER that "
+        "read as EXPLORATORY: variant A regulars (season-to-date) flagged 58% of team-games, which makes it a poor "
+        "stand-in for a surprise absence (found from the feature distribution alone, no outcome was used). K=10; "
+        "Holm is over all 10.",
         "goal": "does new pre-game / tip-time information improve prediction of margin, total, winner beyond the "
         "line-anchored baseline (accuracy only, no betting)",
         "seasons_for_outcomes": list(EVAL_SEASONS),
@@ -464,6 +502,14 @@ def feature_x(r: dict[str, Any], test_id: str) -> float | None:
         if r.get("miss_home") is None or r.get("miss_away") is None:
             return None
         return r["miss_home"] + r["miss_away"]
+    if test_id in ("T3b", "T3bw"):
+        if r.get("rmiss_home") is None or r.get("rmiss_away") is None:
+            return None
+        return r["rmiss_away"] - r["rmiss_home"]
+    if test_id == "T4b":
+        if r.get("rmiss_home") is None or r.get("rmiss_away") is None:
+            return None
+        return r["rmiss_home"] + r["rmiss_away"]
     if test_id == "T5":
         if r.get("open_home_spread") is None or r.get("close_home_spread") is None:
             return None

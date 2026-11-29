@@ -177,3 +177,25 @@ def test_rows_without_the_feature_are_dropped_not_imputed():
 
 def test_features_file_loader_is_not_used_by_tests():
     assert c.OUT_DIR.name == "new2_261128"
+
+
+def test_recent_regulars_flag_a_surprise_absence_and_ignore_long_gone_players():
+    five = ["a", "b", "c", "d", "e"]
+    old = {"starters": ["x", "b", "c", "d", "e"], "minutes": {"x": 25.0, "b": 30.0}}  # x started long ago
+    recent = [old] + [{"starters": five, "minutes": {"a": 30.0, "b": 30.0}} for _ in range(3)]
+    # tonight 'a' (started the last 3 boxes) is missing; 'x' left the lineup 3 games ago and is not a recent regular
+    res = u.missing_recent_regulars(recent, ["z", "b", "c", "d", "e"])
+    assert res == (30.0, 1)
+    assert u.missing_recent_regulars(recent[:3], five) is None  # fewer than 4 prior boxes: fail closed
+
+
+def test_recent_features_use_only_earlier_dates(tmp_path, monkeypatch):
+    root = tmp_path / "boxes"
+    for i in range(5):
+        write_game(root, f"2025-01-{10 + i:02d}", f"G{i}", H5, A5)
+    write_game(root, "2025-01-20", "SAME", H5, A5)  # same ET date as the target: never history
+    write_game(root, "2025-01-20", "T1", ["hx", *H5[1:]], A5)
+    monkeypatch.setattr(u, "BOX_ROOT", root)
+    feats = u.build_starter_features({"T1": {"game_date_et": "2025-01-20"}}, (2025,))
+    assert feats["T1"]["rmiss_home"] == pytest.approx(30.0) and feats["T1"]["nrmiss_home"] == 1
+    assert feats["T1"]["rmiss_away"] == 0.0
