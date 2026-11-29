@@ -45,10 +45,16 @@ meanwhile, so live buys waited behind paper work (2026-11-28 PHI@HOU).
   worker's rows; the `global` row stays with the full worker); live fills log (written inside the live pass,
   under the live lock); live ledger (whole-file replace, now behind the live lock everywhere);
   rate-limit breaker (per process, not shared: worst case both processes hit a throttled gateway once each).
-- Supervisor: worker `auto-buyer-live` (timeout 600 s: lock wait 75 s + capture cap 40 s + several orders at
-  ~47 s each; a kill mid-submit leaves a `submit_unknown`). Health: a never-run live worker is NOT a finding
-  while the split is off and is DOWN while the split is on; skip escalation (15 rows / 1 h).
-- Surfaces: `auto_buyer_status()` (dashboard JSON), Telegram `/status` line, run summary fields
+- Supervisor: worker `auto-buyer-live` (timeout 1200 s: lock wait 75 s + capture cap 40 s + up to ten orders at
+  ~47 s each; the pass has no order-count cap, only dollar caps; a kill mid-submit leaves a `submit_unknown`). Health: a never-run live worker is NOT a finding
+  while the split is off and is DOWN while the split is on; skip escalation (15 rows / 1 h); with the split on, a live worker whose latest run trails the 5-minute
+  worker's by more than 15 minutes is DOWN (stopped or unregistered task).
+- Surfaces: `auto_buyer_status()` (`/api/auto-buyer/status` JSON: `live_pass_split`, `live_pass_split_active`,
+  `live_pass_split_problem`), Telegram `/status` line (and `live_pass_split_active` in its payload). NOT shown:
+  `dashboard.html` has no split indicator (it reads `live_trading_active`, which stays correct), and nothing
+  in the repo reads `last_run`/`last_live_run` besides the cycle itself. `preview=True` with no role in split
+  mode previews the paper role; use `python -m model_prediction.auto_buyer_live_worker --preview` for the live pass.
+   run summary fields
   `cycle_role` and `live_pass_split_active`. The daily report reads cycle-history files that keep their
   paths (live rows still go to the live history).
 

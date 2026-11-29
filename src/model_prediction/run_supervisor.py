@@ -137,10 +137,10 @@ DEFAULT_WORKER_TIMEOUTS: dict[str, float] = {
     # Under the 2-minute cadence. The worker stops starting cancels at 90 s
     # (auto_buyer_cancel_worker.RUN_DEADLINE_SECONDS); one exchange call can take ~46 s.
     "auto-buyer-cancel": 115.0,
-    # 75 s lock wait + reconcile + a 40 s capture cap + a pass of several orders (each up to ~47 s).
-    # Must stay above that: a kill mid-submit leaves a submit_unknown order. IgnoreNew drops triggers
-    # while a longer run is alive.
-    "auto-buyer-live": 600.0,
+    # 75 s lock wait + reconcile + a 40 s capture cap + a pass of up to ten orders (each up to ~47 s; the
+    # pass has no order-count cap, only the dollar caps). A kill mid-submit leaves a submit_unknown order,
+    # and IgnoreNew makes a long timeout free (it only drops triggers while a run is alive).
+    "auto-buyer-live": 1200.0,
     "daily": 3600.0,  # 60 minutes max
     "rebuild-shadow": 3600.0,  # 60 minutes max
 }

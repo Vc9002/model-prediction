@@ -50,8 +50,8 @@ from .stealth_runtime import enable_background_priority
 LOCK_WAIT_SECONDS = AUTO_BUYER_LIVE_LOCK_WORKER_WAIT_SECONDS
 # Supervisor kill (run_supervisor.DEFAULT_WORKER_TIMEOUTS["auto-buyer-live"]) must exceed the lock wait
 # plus the worst pass, or a kill lands mid-submit and leaves a submit_unknown order. Ordering: this wait
-# (75 s) + reconcile + capture (40 s cap) + a pass of several orders (each up to ~47 s) fits in 600 s.
-WORKER_TIMEOUT_SECONDS = 600.0
+# (75 s) + reconcile + capture (40 s cap) + a pass of up to ten orders (each up to ~47 s) fits in 1200 s.
+WORKER_TIMEOUT_SECONDS = 1200.0
 
 
 def _emit(payload: dict[str, Any]) -> None:

@@ -541,9 +541,11 @@ def test_supervisor_knows_the_live_worker_and_gives_it_room_for_its_lock_wait_an
     from model_prediction.run_supervisor import DEFAULT_WORKER_TIMEOUTS, WORKERS
 
     assert WORKERS["auto-buyer-live"][-1] == "model_prediction.auto_buyer_live_worker"
-    # Lock wait + a capped capture + several orders at ~47 s each must fit before the supervisor kills it
+    # Lock wait + a capped capture + up to ten orders at ~47 s each must fit before the supervisor kills it
     # (a kill mid-submit leaves a submit_unknown order).
-    budget = auto_buyer_live_worker.LOCK_WAIT_SECONDS + auto_executor.LIVE_ROLE_CAPTURE_MAX_SECONDS + 3 * 47.0
+    budget = (
+        auto_buyer_live_worker.LOCK_WAIT_SECONDS + auto_executor.LIVE_ROLE_CAPTURE_MAX_SECONDS + 10 * 47.0
+    )
     assert DEFAULT_WORKER_TIMEOUTS["auto-buyer-live"] > budget
     assert auto_buyer_live_worker.WORKER_TIMEOUT_SECONDS == DEFAULT_WORKER_TIMEOUTS["auto-buyer-live"]
     # The worker waits longer than the longest holder it meets (the full worker's ~32 s live settle).
@@ -620,3 +622,33 @@ def test_standalone_registration_script_registers_only_the_live_worker():
 def test_module_runs_as_a_script_entry_point():
     assert hasattr(auto_buyer_live_worker, "main")
     assert sys.modules["model_prediction.auto_buyer_live_worker"] is auto_buyer_live_worker
+
+
+def test_health_flags_a_live_worker_that_stopped_after_running_while_the_split_is_on(tmp_path):
+    import sqlite3
+    from datetime import UTC, datetime, timedelta
+
+    from test_system_health import _make_repo, _seed_prediction_state, _seed_successful_run
+
+    from model_prediction.run_supervisor import WORKERS
+    from model_prediction.system_health import system_health
+
+    repo = _make_repo(tmp_path)
+    for worker in WORKERS:
+        _seed_successful_run(repo, worker)
+    _seed_prediction_state(repo, minutes_ago=5)
+    (repo / "data" / "auto_buyer_state.json").write_text(json.dumps(_split_state(True)), encoding="utf-8")
+    report = system_health(repo_root=repo, runtime_root=repo / "data")
+    assert not [r for r in report["reasons"] if "auto-buyer-live" in r], report["reasons"]
+
+    stale = (datetime.now(UTC) - timedelta(minutes=45)).strftime("%Y-%m-%dT%H:%M:%SZ")
+    with sqlite3.connect(repo / "data" / "runs.db") as db:
+        db.execute("UPDATE runs SET started_at_utc = ? WHERE worker = 'auto-buyer-live'", (stale,))
+    report = system_health(repo_root=repo, runtime_root=repo / "data")
+    assert report["status"] == "DOWN"
+    assert any("auto-buyer-live" in r and "stopped or unregistered" in r for r in report["reasons"])
+
+    # With the split off the same gap is not a finding: the full worker owns the live pass.
+    (repo / "data" / "auto_buyer_state.json").write_text(json.dumps(_split_state(False)), encoding="utf-8")
+    report = system_health(repo_root=repo, runtime_root=repo / "data")
+    assert not [r for r in report["reasons"] if "auto-buyer-live" in r], report["reasons"]

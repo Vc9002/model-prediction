@@ -74,6 +74,8 @@ _SERVED_VALUE_MIN_ROWS = 10
 # triggers in scripts/register_windows_tasks.ps1. Workers absent from this
 # table use _SKIP_ESCALATION_DEFAULT.
 LIVE_WORKER_NAME = "auto-buyer-live"
+# The 2-minute live task and the 5-minute full task trigger in the same window; trailing this far is a stop.
+_LIVE_WORKER_TRAIL_DOWN_MINUTES = 15.0
 _SKIP_ESCALATION_DEFAULT = (3, 6.0)  # slowest cadences (calibrate 6 h)
 _SKIP_ESCALATION: dict[str, tuple[int, float]] = {
     "daily": (3, 3.0),  # every 90 min 09:00-21:00 (each skip waits up to 45 min); 60 min timeout
@@ -627,6 +629,26 @@ def system_health(
                     )
                 else:
                     degrade(f"worker '{worker}' last run was skipped ({row['note'] or 'no reason recorded'})")
+        # With the split in force the live worker is the only live buyer, and nothing else notices when its
+        # task stops after it has run once (health reads only the latest row). Both tasks share one trigger
+        # window, so a live worker whose latest run trails the full worker's by more than the margin is
+        # stopped or unregistered, with no live buys and otherwise green health.
+        live_row, full_row = runs_check.get(LIVE_WORKER_NAME), runs_check.get("auto-buyer")
+        if (
+            split_in_force
+            and live_row
+            and full_row
+            and live_row.get("started_at_utc")
+            and full_row.get("started_at_utc")
+        ):
+            trail_minutes = (
+                parse_utc(full_row["started_at_utc"]) - parse_utc(live_row["started_at_utc"])
+            ).total_seconds() / 60.0
+            if trail_minutes > _LIVE_WORKER_TRAIL_DOWN_MINUTES:
+                down(
+                    f"worker '{LIVE_WORKER_NAME}' last ran {trail_minutes:.0f} min before the auto-buyer worker "
+                    "while live_pass_split is on: its task is stopped or unregistered and no live order is placed"
+                )
         report["checks"]["runs"] = runs_check
     finally:
         supervisor.close()
