@@ -155,6 +155,8 @@ None yet.
 | 261127-fwd-ncaab | NCAAB forward read of pinned phase-1 rules on settled 2026-27 games (research only): all four passers INSUFFICIENT-N (202-228 rows), ARM B refit NO-DIFFERENCE, J1 data gap | 2026-11-27 | b951553d | [261127-fwd-ncaab-forward-read](./quick/261127-fwd-ncaab-forward-read/) |
 | 261127-fwd-ncaaf | NCAAF forward read (research only): V6 calibration CONFIRMED-FORWARD (provisional, 737 games, calibration not edge); ARM B NO-DIFFERENCE | 2026-11-27 | d4e3b492 | [261127-fwd-ncaaf-forward-read](./quick/261127-fwd-ncaaf-forward-read/) |
 | 261127-fwd-nba | NBA forward read (research only): all three tests INSUFFICIENT-N (129 games, 31 stale-total bets); V10 = coin flip, ARM B NO-DIFFERENCE, stale-total premise not supported | 2026-11-27 | e5e8c0bb | [261127-fwd-nba-forward-read](./quick/261127-fwd-nba-forward-read/) |
+| 261128-64i | NCAAF research model 261128: pinned comparison read on 2026 ledger picks; better margin MAE than v5.2, worse win rate/ROI/PnL; not registered | 2026-11-28 | 95b3b3b7 | [261128-64i-ncaaf-research-model-build-261128](./quick/261128-64i-ncaaf-research-model-build-261128/) |
+| 261128-r5g | CFBD as-published preseason-prior snapshot job (opt-in task, not registered; no live call made) | 2026-11-28 | 955c14c4 | [261128-r5g-cfbd-snapshot-job-for-as-published-prese](./quick/261128-r5g-cfbd-snapshot-job-for-as-published-prese/) |
 
 ## Milestone History
 
