@@ -2,14 +2,16 @@
 
 Written for Vincent. Research only: nothing served, configured, scheduled, scored or bought was changed. The goal is
 more accurate predictions of margin, total and winner, not betting. No account was created, nothing behind a login was
-touched, and every site below was checked for robots.txt and a terms page before any data was pulled.
+touched. For every site I read robots.txt first; for the few where I had to load a page to find the terms link
+(TeamRankings, ScoresAndOdds) I loaded a handful of probe pages before I could read the terms, and kept none of them.
 
 ## The answer in plain words
 
 **Almost every independent ratings and injury site is closed to us, and the open ones add little. I built and captured the
 two best open candidates, plus tested line movement, on four prior seasons. None of the three improves margin, total or
-winner prediction beyond the closing line: all 10 pre-registered tests came back NO-GAIN, and the tests are sharp enough
-to rule out anything bigger than about 0.01 points of average error.** The line already holds what these sources know.
+winner prediction beyond the closing line: all 10 pre-registered tests came back NO-GAIN (the fitted weights on the new
+features are close to zero, and no improvement interval reaches above +0.02 points of average error).** The line already
+holds what these sources know.
 The one thing that could still help, a real timestamped injury and lineup feed, does not exist publicly for men's
 college basketball.
 
@@ -21,7 +23,7 @@ college basketball.
 2. **ESPN's own pre-game forecast (BPI win probability and predicted margin).** Available for every past game with a
    stamp for when it was computed. **Result: no gain**: ESPN's forecast correlates 0.96 with the line and the line
    fully absorbs it (weight on the difference: -0.004). History is "PIT-probable" (stamped before tip for 94% of
-   2024-25 and 99% of 2025-26 games; 160 of 160 unchanged on re-fetch), not proven frozen.
+   2024-25 and 99% of 2025-26 games; 160 of 160 same-evening re-fetches unchanged), not proven frozen.
 3. **Open-to-close line movement** needs no new data (the ESPN lines we hold have the opening number). **Result: no
    gain**, as expected.
 
@@ -81,7 +83,7 @@ History: PIT = timestamped pre-game values usable for backtests; SNAPSHOT = only
 | Polymarket NCAAB prices | our own `market_quotes.db` | 288,587 quotes, 629 events, 2026-11-10 to 2026-11-28 | already held | ours | forward only (no prior-season prices) | a second market's belief | LOW to MEDIUM | n/a | already archived |
 | ESPN play-by-play | `.../summary?event={id}` `plays` | plays, scoring, clock | free | UNCLEAR | no shot coordinates in the sampled game, so shot quality is not buildable | pace and style | LOW (box scores already hold it) | n/a | not built |
 | Referees | ESPN `gameInfo.officials` | crew | free | UNCLEAR | post-game only | totals | none before tip | n/a | previous-crew capture exists (other session) |
-| Wikipedia page views | `wikimedia.org/api/rest_v1/metrics/pageviews` | daily views per article | free, open API | ALLOWED (public API) | daily history PIT | spike as a star-injury detector | LOW (stars only; needs player-to-page mapping) | not probed | not built |
+| Wikipedia page views | `wikimedia.org/api/rest_v1/metrics/pageviews` | daily views per article | free, open API | UNVERIFIED (public API, not probed) | daily history PIT | spike as a star-injury detector | LOW (stars only; needs player-to-page mapping) | not probed | not built |
 
 **Paid, for the operator to decide (nothing bought):** The Odds API (`the-odds-api.com`): free plan 500 credits a month with
 no history; USD 30 a month for 20,000 credits with historical odds, USD 59 for 100,000, USD 119 for 5 million. A key
@@ -132,8 +134,8 @@ helps.** CONFIRMED needs a positive holdout delta, a Holm-adjusted p below 0.05 
 | T4b | total MAE | same, both teams summed | 4,125 | 13.3843 | 13.3779 | +0.0064 [-0.0026, +0.0150] | +0.0020 | 0.82 | NO-GAIN |
 
 K = 10. Units: margin and total in points of average absolute error, winner in Brier score. Bias and RMSE barely move
-(for example T3 margin RMSE 11.045 to 11.040; holdout bias about +0.54 for both: the line is about half a point too low
-for home teams on this holdout, and no feature fixes it). Full numbers, coefficients and log loss:
+(for example T3 margin RMSE 11.045 to 11.040; holdout bias, prediction minus actual, is +0.54 for both: the line plus its
+fitted shift ran about half a point too favourable to home teams on this holdout, and no feature fixes it). Full numbers, coefficients and log loss:
 `outputs/ncaab/data2_261128/usefulness_result.json`.
 
 What this means in plain words:
@@ -146,13 +148,17 @@ What this means in plain words:
   and 33% flag a recent regular, because coaches rotate starters a lot), and it cannot see a long-term injury that began
   before the window. It says "who starts" adds nothing; it does not say real injury knowledge would add nothing.
 - **Movement from open to close adds nothing**, as an efficient close predicts.
-- The tests are sharp: no upper bound exceeds +0.02 points of average error for any of the ten, so a gain large enough to
-  matter is excluded for these definitions.
+- What the tests can and cannot say: the fitted weights are near zero (BPI difference -0.004; starters 0.007 points per
+  minute missing) and no interval's upper end exceeds +0.02 points of average error, so a gain of any practical size is
+  not there for these definitions. That is a statement about these features, not a bound on every possible use of BPI or
+  of lineup information.
 
 ## Coverage (share of games with the feature known at its decision time)
 
-Population: completed D1-vs-D1 games with a resolved closing line (2022-23 to 2025-26); for 2026-27 the 603 D1 finals in
-the archived scoreboard (through mid-November). "Known before tip" holds for BPI and movement; starters are known only
+Population: completed D1-vs-D1 games with a resolved closing line (2022-23 to 2025-26). For 2026-27 the table row covers
+the 603 D1 finals in the archived scoreboard (it stops mid-November); a later fetch of the remaining finals gives the
+BPI share for all 1,185 completed 2026-27 D1 games: 1,174 have a forecast and **1,170 (98.7%) were stamped at or before
+tip** (11 had no forecast, 4 stamped after tip). "Known before tip" holds for BPI and movement; starters are known only
 AT tip, so the share shown is what a tip-time read could use. Counts only, no outcomes.
 
 | Season | Games | BPI forecast stamped before tip | Both teams' starter features (tip-time) | Open and close line | Notes |
@@ -179,7 +185,8 @@ Capture code: 12,347 requests (predictor sample 120, backfill 11,930 in four run
 forward 124, starters live poll 13; starters history 0). Status mix: all 200 except one 400. No 429, no 5xx, no retry,
 so `Retry-After` was never exercised live (tested with simulated 429 and 503). Speed about 4 requests a second with one
 request in flight and a 0.25 to 0.3 s gap. Hand probes (robots.txt files, terms pages, one or two pages per site, a
-few ESPN probes): about 110 requests. Memory stayed low (streaming).
+few ESPN probes): about 60 requests. The 2026-27 completion fetch added 582 requests (capture total above is 12,347
+before it; with it and the 59-request pre-game drift check, 12,988). Memory stayed low (streaming).
 
 Tests (`tests/research/`, one file per module, run one at a time, ruff clean): `test_ncaab_d2_common_261128.py` (9),
 `..._predictor_261128.py` (8), `..._starters_261128.py` (7), `..._usefulness_261128.py` (13). They cover: PIT (a forecast
@@ -199,7 +206,7 @@ pattern used elsewhere.
 
 | Source | One-line daily command | Time before a first read |
 |---|---|---|
-| BPI forecast (history exists; this keeps it current and re-checks that old values do not change) | `E:\MP\.venv\Scripts\python.exe E:\MP\scripts\ncaab_research\data2_261128\d2_predictor.py forward --days 3` (about 62 requests, once in the morning) | no wait: 2 prior seasons already tested |
+| BPI forecast (history exists; this keeps it current and writes the dated pre-game record that `d2_predictor.py drift --pregame-only` can re-fetch after the games to detect a rewrite) | `E:\MP\.venv\Scripts\python.exe E:\MP\scripts\ncaab_research\data2_261128\d2_predictor.py forward --days 3` (about 62 requests, once in the morning) | no wait: 2 prior seasons already tested |
 | Starters at tip (live poll; run every 10 minutes from 11:00 to 23:30 ET to land close to tip) | `E:\MP\.venv\Scripts\python.exe E:\MP\scripts\ncaab_research\data2_261128\d2_starters.py forward` (1 to 2 scoreboard calls plus 1 per newly live game) | no wait for the history test; a week of polling is enough to check live flags equal the box flags |
 | Haslametrics snapshot (not built; terms not found) | would be one page a day | about 5 to 6 weeks of daily snapshots (about 3,000 games, a 600-game holdout) before a first read |
 | Polymarket NCAAB price series (already archived) | already running | 629 events since 11-10; about 6 more weeks for a 600-game holdout |
@@ -222,11 +229,23 @@ pattern used elsewhere.
   used. The usefulness code reads scores only in `read_outcomes`, after the pin check.
 - The `rawgamescore` field is outcome-derived and was never stored. The 2026-27 forward rows hold forecasts and starter flags
   only.
-- BPI history is PIT-probable, not proven frozen: the stamp is a pre-game time for 94% to 99% of games and 160 of 160
-  re-fetches matched, but ESPN could silently re-run a past forecast. The forward capture keeps dated revisions so this can
-  be checked.
-- The 2022-23 and 2023-24 BPI seasons were not captured (optional, about 5,700 requests each). They are not needed for the
-  verdict: the 2-season holdout already rules out a gain above 0.0001 points (margin MAE).
+- BPI history is PIT-probable, not proven frozen: the stamp is a pre-game time for 94% to 99% of games, and 160 of 160
+  re-fetches matched, but those compared two reads of long-finished games on the same evening, so they cannot detect a
+  rewrite made at game time. A first real check is waiting: 59 forecasts captured before tip (games of 11-29) were
+  re-fetched before their games and matched; run `d2_predictor.py drift --pregame-only` after those games finish.
+  A leak would show as a false gain, and T1 and T2 show none.
+- The 2022-23 and 2023-24 BPI seasons were not captured (optional, about 5,700 requests each): two seasons already show a
+  weight near zero, and more seasons are unlikely to change the picture.
+- **Pins and line endings.** The addendum hashes reproduce from the committed blobs (`git show 270b2a03:<addendum> |
+  sha256sum` gives `2f63750d...`; `git show f49ef18e:<addendum_v2> | sha256sum` gives `47f9cec2...`). The code hash inside
+  addendum 2 is of the Windows working copy of `d2_usefulness.py` (CRLF, `a31fa286...`); the committed LF blob hashes to
+  `8e56ab12...`, and adding a carriage return to each line reproduces `a31fa286...`. A fresh checkout with a different
+  line-ending setting would make `run` refuse until re-pinned, which is the intended fail-closed behaviour.
+- The capture was three 4,000-request runs chained back to back for the 2024-25 and 2025-26 backfill (the cap is per run,
+  and the chain stays inside the instruction's per-run limit but not a per-day one).
+- The standing task-observer instruction (load the skill at session start) was not followed in this sub-agent run.
+- Not done: counting how often a flagged missing regular logged zero minutes in that game (it would turn the crude
+  stand-in caveat into a number).
 - `data/research/` is git-ignored; the tracked evidence is `outputs/ncaab/data2_261128/` (manifest, sample, result).
   Nothing under `src/`, config, ledgers, calibrators, buyer state or served state was touched. No other agent's files were
   edited.

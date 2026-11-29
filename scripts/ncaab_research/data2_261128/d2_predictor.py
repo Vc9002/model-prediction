@@ -19,6 +19,7 @@ Usage (from the repo root):
 from __future__ import annotations
 
 import argparse
+import json
 import sys
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
@@ -227,6 +228,10 @@ def cmd_drift(args: argparse.Namespace) -> dict[str, Any]:
     fetcher = c.Fetcher(max_requests=args.max_requests, delay_s=args.delay)
     first: dict[str, dict[str, Any]] = {}
     for r in store.iter_records():
+        if args.pregame_only and not (
+            r.get("event_start_utc") and r["observed_at_utc"][:16] < r["event_start_utc"][:16]
+        ):
+            continue
         first.setdefault(str(r["event_id"]), r)
     ids = sorted(first)
     step = max(1, len(ids) // max(1, args.n))
@@ -264,10 +269,62 @@ def cmd_drift(args: argparse.Namespace) -> dict[str, Any]:
     return {"requests": fetcher.requests, "changed": changed, "unchanged": same}
 
 
+FACTS_FILE = (
+    c.MARKET_DIR / "new_261128" / "game_facts.jsonl"
+)  # earlier capture: ids and tip times of 2026-27 finals
+
+
+def cmd_backfill_facts(args: argparse.Namespace) -> dict[str, Any]:
+    """2026-27 completed games the archived scoreboard misses (it stops mid-November): ids and tip times from the
+    earlier capture's game_facts (only id, tip time, team ids and status are read; no score or box field)."""
+    store = c.JsonlStore(STORE)
+    fetcher = c.Fetcher(max_requests=args.max_requests, delay_s=args.delay)
+    done = _stored_event_ids(store)
+    d1 = c.d1_team_ids()
+    todo: list[dict[str, Any]] = []
+    with FACTS_FILE.open(encoding="utf-8") as fh:
+        for line in fh:
+            if not line.strip():
+                continue
+            r = json.loads(line)
+            if (
+                r.get("source") == "summary"
+                and r.get("status") == "STATUS_FINAL"
+                and str(r["event_id"]) not in done
+                and str(r["home_team_id"]) in d1
+                and str(r["away_team_id"]) in d1
+            ):
+                todo.append(
+                    {
+                        "event_id": str(r["event_id"]),
+                        "start_utc": r["event_start_utc"],
+                        "season_year": 2027,
+                        "home_team_id": r["home_team_id"],
+                        "away_team_id": r["away_team_id"],
+                    }
+                )
+    counts = {"stored": 0, "dup": 0, "skip": 0}
+    exhausted = False
+    try:
+        for ev in todo:
+            counts[fetch_and_store(fetcher, store, ev["event_id"], ev)] += 1
+    except c.BudgetExhausted:
+        exhausted = True
+    finally:
+        c.log_run(
+            "d2_predictor backfill-facts",
+            fetcher,
+            {"counts": counts, "todo": len(todo), "budget_exhausted": exhausted},
+            store.path.parent,
+        )
+        fetcher.close()
+    return {"requests": fetcher.requests, "todo_at_start": len(todo), "budget_exhausted": exhausted, **counts}
+
+
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     sub = ap.add_subparsers(dest="cmd", required=True)
-    for name in ("sample", "backfill", "forward", "drift"):
+    for name in ("sample", "backfill", "backfill-facts", "forward", "drift"):
         p = sub.add_parser(name)
         p.add_argument("--max-requests", type=int, default=c.HARD_CAP_REQUESTS)
         p.add_argument("--delay", type=float, default=c.DEFAULT_DELAY_S)
@@ -281,10 +338,20 @@ def main(argv: list[str] | None = None) -> int:
             p.add_argument("--days", type=int, default=3)
         if name == "drift":
             p.add_argument("--n", type=int, default=60)
+            p.add_argument(
+                "--pregame-only",
+                action="store_true",
+                help="only rows first observed before tip (re-fetched after the game: detects a post-game rewrite)",
+            )
     args = ap.parse_args(argv)
-    out = {"sample": cmd_sample, "backfill": cmd_backfill, "forward": cmd_forward, "drift": cmd_drift}[
-        args.cmd
-    ](args)
+    handlers = {
+        "sample": cmd_sample,
+        "backfill": cmd_backfill,
+        "backfill-facts": cmd_backfill_facts,
+        "forward": cmd_forward,
+        "drift": cmd_drift,
+    }
+    out = handlers[args.cmd](args)
     print(out)
     return 0
 

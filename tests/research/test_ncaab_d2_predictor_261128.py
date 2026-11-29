@@ -158,3 +158,38 @@ def test_select_backfill_is_lined_final_d1_newest_first_and_resumable(tmp_path, 
     todo = p.select_backfill([2026], set())
     assert [e["event_id"] for e in todo] == ["2", "1"]
     assert [e["event_id"] for e in p.select_backfill([2026], {"2"})] == ["1"]  # resume skips stored events
+
+
+class StubFetcher(FakeFetcher):
+    max_requests = 10
+    status_counts: dict = {}  # noqa: RUF012
+    retries = 0
+    saw_429 = False
+    max_retry_after_s = None
+    delay_s = 0.0
+
+    def close(self):
+        pass
+
+
+def test_backfill_facts_takes_only_final_d1_games_without_a_row(tmp_path, monkeypatch):
+    facts = tmp_path / "game_facts.jsonl"
+    base = {"source": "summary", "status": "STATUS_FINAL", "event_start_utc": "2026-11-20T23:00Z"}
+    rows = [
+        {**base, "event_id": "1", "home_team_id": "10", "away_team_id": "20", "starters": {"10": ["a"]}},
+        {**base, "event_id": "2", "home_team_id": "10", "away_team_id": "999"},  # non-D1 opponent
+        {**base, "event_id": "3", "home_team_id": "10", "away_team_id": "20", "status": "STATUS_SCHEDULED"},
+        {**base, "event_id": "4", "home_team_id": "10", "away_team_id": "20"},  # already stored
+    ]
+    facts.write_text("".join(json.dumps(r) + "\n" for r in rows), encoding="utf-8")
+    monkeypatch.setattr(p, "FACTS_FILE", facts)
+    monkeypatch.setattr(c, "OUT_DIR", tmp_path / "out")
+    monkeypatch.setattr(c, "d1_team_ids", lambda path=None: {"10", "20"})
+    store = c.JsonlStore(p.STORE)
+    store.append("old", {"event_id": "4"})
+    stub = StubFetcher({p.predictor_url("1"): payload(home_id="10", away_id="20")})
+    monkeypatch.setattr(c, "Fetcher", lambda **kw: stub)
+    out = p.cmd_backfill_facts(type("A", (), {"max_requests": 10, "delay": 0.0})())
+    assert out["todo_at_start"] == 1 and out["stored"] == 1 and stub.requests == 1
+    stored = {r["event_id"]: r for r in c.JsonlStore(p.STORE).iter_records()}
+    assert stored["1"]["season_year"] == 2027 and "starters" not in json.dumps(stored["1"])
