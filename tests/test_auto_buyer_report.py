@@ -805,6 +805,22 @@ def test_report_cohort_match_requires_the_v7_engine_for_v7_ids(engine, matched):
     assert total is not None
 
 
+def test_report_labels_and_matches_a_negative_minimum_window_like_the_buyer():
+    entry = {
+        "model_id": "nba-anchor-v10",
+        "sport": "nba",
+        "market": "spread",
+        "min_saved_edge": -0.25,
+        "max_saved_edge_exclusive": 0.25,
+        "mode": "live",
+        "enabled": True,
+    }
+    assert report_mod._cohort_label(entry) == "nba-anchor-v10:spread:[-0.25,0.25):live"
+    both = [entry, {**entry, "min_saved_edge": 0.25, "max_saved_edge_exclusive": 0.3}]
+    for saved_edge in (-0.25, -0.03, 0.0, 0.1):
+        assert report_mod._match_cohort("live", "nba-anchor-v10", "spread", saved_edge, both) is entry
+
+
 @pytest.mark.parametrize(("engine", "label"), [("v7", LIVE_SPREAD_LABEL), ("v6", None), (None, None)])
 def test_an_unlabelled_v7_row_is_credited_to_the_cohort_only_when_v7_priced_it(tmp_path, engine, label):
     root = _mini(tmp_path, {"cohort": None, "executed_at_utc": "2026-11-25T20:30:00Z"}, [])

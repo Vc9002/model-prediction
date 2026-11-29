@@ -257,7 +257,7 @@ def test_absent_cohorts_key_is_silent_and_empty():
         _entry(min_saved_edge="0.05"),
         _entry(min_saved_edge=0.12, max_saved_edge_exclusive=0.12),
         _entry(min_saved_edge=0.13, max_saved_edge_exclusive=0.12),
-        _entry(min_saved_edge=-0.01),
+        _entry(min_saved_edge=-0.26),  # live: below -ceiling
         _entry(max_saved_edge_exclusive=1.5),
         _entry(mode="Live"),
         _entry(mode="both"),
@@ -2370,8 +2370,8 @@ def test_passes_without_an_engine_tagged_cohort_never_read_engine_tags(tmp_path,
 
 # ---------------------------------------------------------------- flat paper cohorts (nba-anchor-v10)
 # Operator 2026-11-28: the two nba-anchor-v10 paper cohorts take every pick, no edge floor, at a flat
-# stake. `flat_units` is allowed on every book (live and twins included, operator 2026-11-28); a
-# negative minimum exists for non-twin paper cohorts only.
+# stake. `flat_units` and a negative minimum are allowed on every book (live and twins included,
+# operator 2026-11-28).
 
 V10 = "nba-anchor-v10"
 V10_FLAT_SPREAD = BuyCohort(V10, "nba", "spread", -0.25, 0.25, "paper", flat_units=2.0)
@@ -2419,10 +2419,13 @@ def test_flat_units_accepts_any_finite_positive_number_on_a_paper_cohort(flat):
 @pytest.mark.parametrize(
     "bad",
     [
-        _entry(min_saved_edge=-0.05),  # live: still [0, ceiling)
-        _entry(min_saved_edge=-0.05, mode="paper", paper_twin=True),  # a twin mirrors a live window
-        _entry(min_saved_edge=-0.25, flat_units=2),  # live with a flat stake: still no negative floor
-        _entry(min_saved_edge=-0.25, mode="paper", paper_twin=True, flat_units=2),  # same for a twin
+        _entry(min_saved_edge=-0.26),  # live: below -ceiling
+        _entry(min_saved_edge=-0.26, mode="paper", paper_twin=True),  # a twin: same bound
+        _entry(min_saved_edge=-0.26, flat_units=2),
+        _entry(min_saved_edge=-0.26, mode="paper", paper_twin=True, flat_units=2),
+        _entry(min_saved_edge=float("-inf")),
+        _entry(min_saved_edge=-1.0, mode="paper", paper_twin=True),
+        _entry(min_saved_edge=-0.25, max_saved_edge_exclusive=None),  # live: still needs a finite max
         _v10_entry(min_saved_edge=-0.26),  # below -ceiling
         _v10_entry(min_saved_edge=-1.0),
         _v10_entry(min_saved_edge=float("-inf")),
@@ -2431,17 +2434,17 @@ def test_flat_units_accepts_any_finite_positive_number_on_a_paper_cohort(flat):
         _v10_entry(min_saved_edge=-0.1, max_saved_edge_exclusive=-0.2),
     ],
 )
-def test_negative_minimum_is_for_non_twin_paper_cohorts_inside_the_ceiling(bad):
+def test_negative_minimum_is_bounded_by_the_ceiling_on_every_book(bad):
     parsed = _parse_cohorts({"cohorts": [bad]})
     assert parsed.active == ()
     assert len(parsed.errors) == 1
 
 
-def test_a_refused_negative_live_minimum_names_the_window_it_needs():
-    parsed = _parse_cohorts({"cohorts": [_entry(min_saved_edge=-0.05)]})
-    assert "[0, 0.25)" in parsed.errors[0]
-    twin = _parse_cohorts({"cohorts": [_entry(min_saved_edge=-0.05, mode="paper", paper_twin=True)]})
-    assert "[0, 0.25)" in twin.errors[0]
+def test_a_refused_minimum_below_the_floor_names_the_window_it_needs():
+    parsed = _parse_cohorts({"cohorts": [_entry(min_saved_edge=-0.26)]})
+    assert "[-0.25, 0.25)" in parsed.errors[0]
+    twin = _parse_cohorts({"cohorts": [_entry(min_saved_edge=-0.26, mode="paper", paper_twin=True)]})
+    assert "[-0.25, 0.25)" in twin.errors[0]
 
 
 @pytest.mark.parametrize(
@@ -2466,7 +2469,7 @@ def test_flat_units_is_refused_for_bad_numbers_on_a_paper_cohort(bad):
 
 
 def _book_entry(book: str, **overrides: Any) -> dict[str, Any]:
-    # The same [0, 25%) v10 spread window in each book; only a plain paper cohort may go negative.
+    # The same [0, 25%) v10 spread window in each book unless a test overrides the minimum.
     base: dict[str, Any] = {
         "model_id": V10,
         "sport": "nba",
@@ -2865,6 +2868,183 @@ def test_a_paper_twin_with_the_live_flat_stake_buys_the_same_five_dollars(tmp_pa
     result = _v10_buyer(tmp_path, [twin], unit_value_usd=2.5).evaluate_and_execute([row])
     assert [o["pick_id"] for o in result.dry_run_orders] == ["p1"]
     assert result.dry_run_orders[0]["status"] == "paper_filled"
+    assert float(result.dry_run_orders[0]["cost_usd"]) == pytest.approx(5.0, abs=0.02)
+    assert FakeExecutor.executed == []
+
+
+# ---------------------------------------------------------------- live no-floor windows (2026-11-28)
+# Operator 2026-11-28 ("buy every v10 pick, at a flat 2 units, no floor"): the live v10 spread and
+# total cohorts, and their paper twins, take [-25%, 25%) at a flat 2 units. Everything but the
+# minimum is unchanged: the finite live maximum, the ceiling, the overlap rules, every cap.
+
+V10_LIVE_NOFLOOR_SPREAD = BuyCohort(V10, "nba", "spread", -0.25, 0.25, "live", flat_units=2.0)
+V10_LIVE_NOFLOOR_TOTAL = BuyCohort(V10, "nba", "total", -0.25, 0.25, "live", flat_units=2.0)
+# Live-ask edges at the default 51% ask: model probability = ask + edge.
+_NOFLOOR_EDGES = [("-0.03", 0.48), ("-0.01", 0.50), ("0", 0.51), ("0.01", 0.52), ("0.10", 0.61)]
+
+
+def test_a_live_cohort_and_its_twin_accept_the_negative_floor_and_pair_up():
+    live = _book_entry("live", min_saved_edge=-0.25, flat_units=2)
+    twin = _book_entry("twin", min_saved_edge=-0.25, flat_units=2)
+    parsed = _parse_cohorts({"cohorts": [live, twin]})
+    assert parsed.errors == ()
+    assert [(c.mode, c.min_saved_edge, c.max_saved_edge_exclusive) for c in parsed.active] == [
+        ("live", -0.25, 0.25),
+        ("paper", -0.25, 0.25),
+    ]
+    assert parsed.active[0].label == "nba-anchor-v10:spread:[-0.25,0.25):live"
+    assert parsed.twin_labels == {"nba-anchor-v10:spread:[-0.25,0.25):paper"}
+
+
+@pytest.mark.parametrize("book", ["live", "twin"])
+@pytest.mark.parametrize("minimum", [-0.25, -0.1, -1e-9])
+def test_a_live_cohort_and_a_twin_accept_a_negative_minimum_down_to_the_ceiling(book, minimum):
+    parsed = _parse_cohorts({"cohorts": [_book_entry(book, min_saved_edge=minimum)]})
+    assert parsed.errors == ()
+    assert parsed.active[0].min_saved_edge == minimum
+
+
+def test_a_live_cohort_still_needs_a_finite_maximum_with_a_negative_minimum():
+    entry = _book_entry("live", min_saved_edge=-0.25, max_saved_edge_exclusive=None)
+    parsed = _parse_cohorts({"cohorts": [entry]})
+    assert parsed.active == ()
+    assert "finite max_saved_edge_exclusive" in parsed.errors[0]
+
+
+def test_a_plain_paper_cohort_inside_a_live_no_floor_window_overlaps_it_and_both_drop():
+    # The two plain paper [-25%, 0) cohorts the operator added earlier must be removed from the state
+    # file when the live no-floor cohort is added: only a paper_twin may overlap a live cohort.
+    live = _book_entry("live", min_saved_edge=-0.25, flat_units=2)
+    plain = _book_entry("paper", min_saved_edge=-0.25, max_saved_edge_exclusive=0.0, flat_units=2)
+    parsed = _parse_cohorts({"cohorts": [live, plain]})
+    assert parsed.active == ()
+    assert "overlapping windows" in parsed.errors[0]
+
+
+def test_a_zero_based_live_cohort_and_its_zero_based_twin_pair_as_before():
+    entries = [_book_entry("live", flat_units=2), _book_entry("twin", flat_units=2)]
+    parsed = _parse_cohorts({"cohorts": entries})
+    assert parsed.errors == ()
+    assert [c.min_saved_edge for c in parsed.active] == [0.0, 0.0]
+
+
+@pytest.mark.parametrize(("saved_edge", "model_probability"), _NOFLOOR_EDGES)
+def test_a_live_no_floor_flat_cohort_buys_five_dollars_at_any_live_ask_edge(
+    tmp_path, decorate, saved_edge, model_probability
+):
+    row = _v10_row("p1", units=1.0, edge=saved_edge, model_probability=model_probability)
+    result = _flat_live_buyer(tmp_path, cohorts=(V10_LIVE_NOFLOOR_SPREAD,)).evaluate_and_execute([row])
+    assert [ticket.pick_id for ticket, _ in FakeExecutor.executed] == ["p1"]
+    ticket = FakeExecutor.executed[0][0]
+    assert ticket.price == pytest.approx(0.51)
+    assert ticket.estimated_cost_usd == pytest.approx(5.0, abs=0.02)
+    order = result.submitted_orders[0]
+    assert order["cohort"] == V10_LIVE_NOFLOOR_SPREAD.label
+    assert order["cohort_min_edge"] == -0.25
+    assert order["target_spend"] == 5.0
+    assert result.rejected_low_edge == 0
+    assert result.rejected_unrealistic_edge == 0
+
+
+def test_a_live_no_floor_cohort_refuses_a_row_below_the_window(tmp_path, decorate):
+    below = _v10_row("p1", edge="-0.26", model_probability=0.25)
+    result = _flat_live_buyer(tmp_path, cohorts=(V10_LIVE_NOFLOOR_SPREAD,)).evaluate_and_execute([below])
+    assert FakeExecutor.executed == []
+    assert result.cohort_matched == 0
+
+
+def test_a_live_no_floor_cohort_refuses_a_live_ask_edge_below_the_window_as_low_edge(tmp_path, decorate):
+    # Saved edge inside the window, the live ask moved the edge to -31%.
+    row = _v10_row("p1", edge="0.02", model_probability=0.20)
+    result = _flat_live_buyer(tmp_path, cohorts=(V10_LIVE_NOFLOOR_SPREAD,)).evaluate_and_execute([row])
+    assert FakeExecutor.executed == []
+    assert result.rejected_low_edge == 1
+    assert result.rejected_unrealistic_edge == 0
+
+
+def test_a_live_no_floor_cohort_still_refuses_a_live_ask_edge_above_the_ceiling(tmp_path, decorate):
+    row = _v10_row("p1", edge="0.20", model_probability=0.80)
+    result = _flat_live_buyer(tmp_path, cohorts=(V10_LIVE_NOFLOOR_SPREAD,)).evaluate_and_execute([row])
+    assert FakeExecutor.executed == []
+    assert result.rejected_unrealistic_edge == 1
+
+
+def test_a_live_no_floor_total_shares_the_game_cap_with_the_spread_at_negative_edges(tmp_path, decorate):
+    rows = [
+        _v10_row("sp", start_minutes=20, edge="-0.03", model_probability=0.48),
+        _v10_row("to", market="total", start_minutes=21, edge="-0.01", model_probability=0.50),
+    ]
+    buyer = _flat_live_buyer(
+        tmp_path, cohorts=(V10_LIVE_NOFLOOR_SPREAD, V10_LIVE_NOFLOOR_TOTAL), max_game_stake_usd=7.5
+    )
+    result = buyer.evaluate_and_execute(rows)
+    costs = {ticket.pick_id: ticket.estimated_cost_usd for ticket, _ in FakeExecutor.executed}
+    assert costs["sp"] == pytest.approx(5.0, abs=0.02)
+    assert 0 < costs["to"] <= 2.5 + 0.10
+    assert result.total_spend_usd <= 7.5 + 0.10
+
+
+@pytest.mark.parametrize(("saved_edge", "model_probability"), _NOFLOOR_EDGES)
+@pytest.mark.parametrize("market", ["spread", "total"])
+def test_live_no_floor_v10_row_shaped_like_the_real_ledger_is_bought(
+    tmp_path, decorate, monkeypatch, market, saved_edge, model_probability
+):
+    paths = RuntimePaths.for_test(tmp_path)
+    _write_v10_ledger(
+        paths,
+        [
+            ("v1", "flat", model_probability, _v10_real_payload()),
+            ("v1", "main", model_probability, _v10_real_payload()),
+        ],
+    )
+    monkeypatch.setattr(auto_executor, "_paths", paths)
+    row = _v10_row("v1", market=market, edge=saved_edge, model_probability=model_probability, units=1.0)
+    row.pop("model_probability_raw")
+    row.pop("calibration_method")
+    cohort = V10_LIVE_NOFLOOR_SPREAD if market == "spread" else V10_LIVE_NOFLOOR_TOTAL
+    result = _flat_live_buyer(tmp_path, cohorts=(cohort,)).evaluate_and_execute([row])
+    assert [ticket.pick_id for ticket, _ in FakeExecutor.executed] == ["v1"]
+    assert FakeExecutor.executed[0][0].estimated_cost_usd == pytest.approx(5.0, abs=0.02)
+    assert result.rejected_live_calibration == 0
+    assert result.alarms == []
+
+
+def test_twin_ledger_scope_reads_a_negative_minimum_window_by_overlap():
+    # A row whose label is no current cohort's is owned by its recorded window: a negative minimum
+    # must overlap the twin's [-25%, 25%) window (no falsy-zero shortcut), and a disjoint one must not.
+    scope = auto_executor.LedgerScope(
+        labels=frozenset(),
+        model_markets=frozenset({(V10, "spread")}),
+        twin_windows=((V10, "spread", -0.25, 0.25),),
+    )
+
+    def row(low: float, high: float | None) -> dict[str, Any]:
+        return {
+            "cohort": "stale-label",
+            "model_id": V10,
+            "market_type": "spread",
+            "cohort_min_edge": low,
+            "cohort_max_edge": high,
+        }
+
+    assert scope.owns(row(-0.25, 0.25))
+    assert scope.owns(row(-0.25, 0.0))
+    assert scope.owns(row(0.0, 0.25))
+    assert not scope.owns(row(0.25, 0.3))
+    assert scope.others().owns(row(0.25, 0.3))
+
+
+def test_a_no_floor_paper_twin_buys_the_same_five_dollars_at_a_negative_edge(tmp_path, decorate):
+    entries = [
+        _book_entry("live", min_saved_edge=-0.25, flat_units=2),
+        _book_entry("twin", min_saved_edge=-0.25, flat_units=2),
+    ]
+    parsed = _parse_cohorts({"cohorts": entries})
+    assert parsed.errors == ()
+    twin = next(c for c in parsed.active if c.mode == "paper")
+    row = _v10_row("p1", units=1.0, edge="-0.03", model_probability=0.48)
+    result = _v10_buyer(tmp_path, [twin], unit_value_usd=2.5).evaluate_and_execute([row])
+    assert [o["pick_id"] for o in result.dry_run_orders] == ["p1"]
     assert float(result.dry_run_orders[0]["cost_usd"]) == pytest.approx(5.0, abs=0.02)
     assert FakeExecutor.executed == []
 

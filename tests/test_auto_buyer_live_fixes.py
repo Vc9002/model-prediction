@@ -465,6 +465,45 @@ def test_resting_cohort_fallback_is_cancelled_above_the_cohort_ceiling(tmp_path)
     assert _ledger(j_path)[0]["cancellation_reason"].startswith("edge_anomalous")
 
 
+def test_resting_no_floor_cohort_fallback_stays_at_a_negative_live_edge(tmp_path):
+    # Live ask 0.60 against a 58% model: -2% edge, inside the live no-floor window [-25%, 25%).
+    j_path = tmp_path / "auto_buyer_ledger.jsonl"
+    _write_ledger(j_path, [_fallback_row(start_minutes=60.0, cohort_min_edge=-0.25, cohort_max_edge=0.25)])
+    exchange = _Exchange({"gtd-1": ("ORDER_STATE_NEW", 0.0)})
+    reconcile_pending_auto_buyer_fallbacks(data_root=tmp_path, executor=exchange, quote_fn=_quote(0.60))
+    assert exchange.cancel_calls == []
+
+
+def test_resting_no_floor_cohort_fallback_stays_at_exactly_zero_edge(tmp_path):
+    j_path = tmp_path / "auto_buyer_ledger.jsonl"
+    _write_ledger(j_path, [_fallback_row(start_minutes=60.0, cohort_min_edge=-0.25, cohort_max_edge=0.25)])
+    exchange = _Exchange({"gtd-1": ("ORDER_STATE_NEW", 0.0)})
+    reconcile_pending_auto_buyer_fallbacks(data_root=tmp_path, executor=exchange, quote_fn=_quote(0.58))
+    assert exchange.cancel_calls == []
+
+
+def test_resting_no_floor_cohort_fallback_is_cancelled_below_the_negative_floor(tmp_path):
+    # Live ask 0.84 against a 58% model: -26%, below the window's -25% floor.
+    j_path = tmp_path / "auto_buyer_ledger.jsonl"
+    _write_ledger(j_path, [_fallback_row(start_minutes=60.0, cohort_min_edge=-0.25, cohort_max_edge=0.25)])
+    exchange = _Exchange(
+        {"gtd-1": ("ORDER_STATE_NEW", 0.0)}, after_cancel={"gtd-1": ("ORDER_STATE_CANCELED", 0.0)}
+    )
+    reconcile_pending_auto_buyer_fallbacks(data_root=tmp_path, executor=exchange, quote_fn=_quote(0.84))
+    assert exchange.cancel_calls == ["gtd-1"]
+    assert _ledger(j_path)[0]["cancellation_reason"].startswith("edge_degraded")
+
+
+def test_resting_cohort_with_an_exact_zero_floor_keeps_its_own_window_not_the_global_one(tmp_path):
+    # A 0.0 floor is a real cohort window (falsy, but recorded): a 2% edge is inside it and is below
+    # the global 3.5% floor a falsy check would fall back to.
+    j_path = tmp_path / "auto_buyer_ledger.jsonl"
+    _write_ledger(j_path, [_fallback_row(start_minutes=60.0, cohort_min_edge=0.0, cohort_max_edge=0.25)])
+    exchange = _Exchange({"gtd-1": ("ORDER_STATE_NEW", 0.0)})
+    reconcile_pending_auto_buyer_fallbacks(data_root=tmp_path, executor=exchange, quote_fn=_quote(0.56))
+    assert exchange.cancel_calls == []
+
+
 def test_row_without_a_cohort_window_keeps_the_global_window(tmp_path):
     j_path = tmp_path / "auto_buyer_ledger.jsonl"
     _write_ledger(j_path, [_fallback_row(start_minutes=60.0)])

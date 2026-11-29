@@ -292,9 +292,9 @@ COHORT_REQUIRED_KEYS = frozenset(
 # that code without twin support rejects the entry and keeps the live cohort it overlaps.
 # `flat_units` (a finite number > 0) sizes every buy of the cohort at that many units, ignoring the
 # row's own units and the edge scaling; any book may set it (live and twins from 2026-11-28), and every
-# cap (game, daily, fee-inclusive live caps, loss stop) still applies to the flat stake. A paper cohort
-# that is not a twin may also set a negative `min_saved_edge` (down to -COHORT_EXECUTION_EDGE_CEILING)
-# to take picks with no edge floor; live cohorts and twins keep the [0, ceiling) window.
+# cap (game, daily, fee-inclusive live caps, loss stop) still applies to the flat stake. Any book may
+# also set a negative `min_saved_edge` (down to -COHORT_EXECUTION_EDGE_CEILING) to take picks with no
+# edge floor (live and twins from 2026-11-28, operator decision); a live cohort still needs a finite max.
 COHORT_OPTIONAL_KEYS = frozenset({"note", "approved_by", "approved_at_utc", "paper_twin", "flat_units"})
 # Phantom-edge guard for every cohort: a live-ask edge above 25% is far more often a bad quote than
 # a mispriced market, and no window may reach above it. Same value as the NCAAB paper trial's sanity
@@ -452,9 +452,6 @@ def _parse_one_cohort(entry: Any) -> tuple[BuyCohort | None, str | None]:
             None,
             f"paper_twin must be true or false on a paper cohort, got {entry['paper_twin']!r} ({mode})",
         )
-    # A twin mirrors a live cohort's window, so only a plain paper cohort may leave it. The flat stake
-    # is not part of the window: a live cohort and its twin carry the same one to buy alike.
-    plain_paper = mode == "paper" and entry.get("paper_twin") is not True
     flat_units: float | None = None
     if "flat_units" in entry:
         flat_units = _cohort_edge(entry["flat_units"])
@@ -462,7 +459,7 @@ def _parse_one_cohort(entry: Any) -> tuple[BuyCohort | None, str | None]:
             return None, f"flat_units must be a finite number above 0, got {entry['flat_units']!r}"
     minimum = _cohort_edge(entry["min_saved_edge"])
     ceiling = COHORT_EXECUTION_EDGE_CEILING
-    floor = -ceiling if plain_paper else 0.0
+    floor = -ceiling
     if minimum is None or not floor <= minimum < ceiling:
         return (
             None,
