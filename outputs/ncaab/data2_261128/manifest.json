@@ -1,0 +1,132 @@
+{
+  "coverage": {
+    "2023": {
+      "all_three": 0,
+      "bpi_any": 0,
+      "bpi_valid": 0,
+      "events": 5639,
+      "move_margin": 0,
+      "move_total": 0,
+      "starters_both": 4117
+    },
+    "2024": {
+      "all_three": 0,
+      "bpi_any": 0,
+      "bpi_valid": 0,
+      "events": 5698,
+      "move_margin": 5696,
+      "move_total": 5696,
+      "starters_both": 4557
+    },
+    "2025": {
+      "all_three": 4698,
+      "bpi_any": 5731,
+      "bpi_valid": 5382,
+      "events": 5733,
+      "move_margin": 5732,
+      "move_total": 5731,
+      "starters_both": 4876
+    },
+    "2026": {
+      "all_three": 4845,
+      "bpi_any": 5715,
+      "bpi_valid": 5681,
+      "events": 5723,
+      "move_margin": 5715,
+      "move_total": 5720,
+      "starters_both": 4880
+    },
+    "2027": {
+      "all_three": 0,
+      "bpi_any": 603,
+      "bpi_valid": 599,
+      "events": 603,
+      "move_margin": 603,
+      "move_total": 603,
+      "starters_both": 0
+    }
+  },
+  "generated_at_utc": "2026-11-29T01:08:33Z",
+  "mapping": {
+    "match_rate": 1.0,
+    "rows": 12108,
+    "swapped_home_away": 0,
+    "unmatched_events": []
+  },
+  "runs": {
+    "d2_predictor backfill": {
+      "requests": 11930,
+      "runs": 4,
+      "saw_429": false,
+      "status_counts": {
+        "200": 11929,
+        "400": 1
+      }
+    },
+    "d2_predictor drift": {
+      "requests": 160,
+      "runs": 2,
+      "saw_429": false,
+      "status_counts": {
+        "200": 160
+      }
+    },
+    "d2_predictor forward": {
+      "requests": 124,
+      "runs": 2,
+      "saw_429": false,
+      "status_counts": {
+        "200": 124
+      }
+    },
+    "d2_predictor sample": {
+      "requests": 120,
+      "runs": 1,
+      "saw_429": false,
+      "status_counts": {
+        "200": 120
+      }
+    },
+    "d2_starters build-local": {
+      "requests": 0,
+      "runs": 2,
+      "saw_429": false,
+      "status_counts": {}
+    },
+    "d2_starters forward": {
+      "requests": 13,
+      "runs": 1,
+      "saw_429": false,
+      "status_counts": {
+        "200": 13
+      }
+    }
+  },
+  "stores": {
+    "features.jsonl": {
+      "bytes": 13703351,
+      "rows": 23396,
+      "sha256": "eb9d7a8673d593eedd79c16f414b17711ce436b0702dd58d0ea53d52de5f986b"
+    },
+    "predictor.jsonl": {
+      "bytes": 11486724,
+      "rows": 12108,
+      "sha256": "f7254fee93135ee3db5fa248f42664222c22eca8a2fb4595f81254d430052cb7"
+    },
+    "predictor_drift.jsonl": {
+      "bytes": 50314,
+      "rows": 160,
+      "sha256": "044c64c0663c45d5efac90cbab309f666c35b7564227d2d1c7f1205cefa93840"
+    },
+    "skips.jsonl": {
+      "bytes": 872,
+      "rows": 3,
+      "sha256": "b4d7e108a71f0699d735331a8825a1fde76e3aeff4586e83b2e56c239c6d5725"
+    },
+    "starters_tip.jsonl": {
+      "bytes": 22797059,
+      "rows": 50146,
+      "sha256": "62b8c7328919f9430000538c1626f768b1f52f7cecb08ed0d81320ccdceb7500"
+    }
+  }
+}
