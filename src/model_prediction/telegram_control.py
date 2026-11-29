@@ -311,6 +311,7 @@ def _cmd_status(ctx: _Context, _args: list[str]) -> dict[str, Any]:
         ),
         f"Paper today: {_usd(round(paper_spend, 2))} spent (same {_usd(caps['daily_spend_usd'])} cap)",
         f"Resting live orders (ledger-known): {len(resting)}. /orders reads the exchange.",
+        _split_status_line(status),
     ]
     return _ok(
         "\n".join(lines),
@@ -323,7 +324,18 @@ def _cmd_status(ctx: _Context, _args: list[str]) -> dict[str, Any]:
         live_loss_today_usd=round(live_loss, 2),
         paper_spend_today_usd=round(paper_spend, 2),
         resting_live_orders_ledger=len(resting),
+        live_pass_split_active=bool(status.get("live_pass_split_active")),
     )
+
+
+def _split_status_line(status: dict[str, Any]) -> str:
+    """Which worker places live orders: the separate live worker (live_pass_split) or the full worker."""
+    if status.get("live_pass_split_active"):
+        line = "Live pass: own worker (auto-buyer-live, every 2 min); the 5-minute worker runs paper only"
+    else:
+        line = "Live pass: in the full auto-buyer worker (live_pass_split off)"
+    problem = status.get("live_pass_split_problem")
+    return f"{line}. NOTE: {problem}" if problem else line
 
 
 # ------------------------------------------------------------------ switches

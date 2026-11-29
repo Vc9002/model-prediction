@@ -86,6 +86,16 @@ $autoBuyerCancelTrigger = New-ScheduledTaskTrigger -Daily -At '08:00'
 $autoBuyerCancelTrigger.Repetition = (New-ScheduledTaskTrigger -Once -At '08:00' -RepetitionInterval (New-TimeSpan -Minutes 2) -RepetitionDuration (New-TimeSpan -Hours 18)).Repetition
 Register-WorkerTask 'ModelPrediction-AutoBuyerCancel' 'auto-buyer-cancel' $autoBuyerCancelTrigger 'model-prediction auto-buyer cancel backstop (cancel-only by order id, own lock, never places orders)'
 
+# Auto-buyer LIVE worker: every 2 minutes over the same 08:00-02:00 window (2026-11-28). It runs ONLY the live cohort
+# pass, in its own supervisor lease and auto_buyer_live.lock, so live buys never wait behind the 5-minute worker's paper
+# passes, trials and captures (400-973 s on a busy night, with IgnoreNew dropping every trigger meanwhile). It exits 0
+# at once unless the state key live_pass_split is true, so registering it changes nothing until the operator flips
+# the key; while the key is true the 5-minute worker skips the live pass. To add only this task, use
+# scripts/register_auto_buyer_live_task.ps1 (this script re-registers every task).
+$autoBuyerLiveTrigger = New-ScheduledTaskTrigger -Daily -At '08:00'
+$autoBuyerLiveTrigger.Repetition = (New-ScheduledTaskTrigger -Once -At '08:00' -RepetitionInterval (New-TimeSpan -Minutes 2) -RepetitionDuration (New-TimeSpan -Hours 18)).Repetition
+Register-WorkerTask 'ModelPrediction-AutoBuyerLive' 'auto-buyer-live' $autoBuyerLiveTrigger 'model-prediction auto-buyer live cohort pass (own lock; inert until live_pass_split is true)'
+
 # NBA pre-tip capture: every 10 minutes from 11:00 to 02:00 local (this host runs on Eastern time),
 # so each game gets ESPN odds and Polymarket quotes about 20 and 10 minutes before tip (NBA v10
 # plan Phase 0.1). A daily trigger cannot take a repetition directly, so borrow one from a -Once trigger.

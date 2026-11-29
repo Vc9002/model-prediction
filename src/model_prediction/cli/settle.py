@@ -2103,7 +2103,12 @@ def _settle_auto_buyer_books(data_directory: Path) -> dict[str, Any]:
     cycle reconciles and settles the live book on its own, so the wait is short: the daily job also
     waits for this lock at its buyer steps, and both waits must fit its supervisor timeout.
     """
-    from ..auto_buyer_lock import AUTO_BUYER_LOCK_SETTLE_WAIT_SECONDS, hold_auto_buyer_lock
+    from ..auto_buyer_lock import (
+        AUTO_BUYER_LIVE_LOCK_SETTLE_WAIT_SECONDS,
+        AUTO_BUYER_LOCK_SETTLE_WAIT_SECONDS,
+        hold_auto_buyer_lock,
+        hold_live_book_lock,
+    )
 
     output: dict[str, Any] = {}
     with hold_auto_buyer_lock(AUTO_BUYER_LOCK_SETTLE_WAIT_SECONDS) as auto_buyer_lock:
@@ -2116,10 +2121,15 @@ def _settle_auto_buyer_books(data_directory: Path) -> dict[str, Any]:
                 settle_auto_buyer_ledger,
             )
 
-            output["auto_buyer_fallback_reconciliation"] = reconcile_pending_auto_buyer_fallbacks(
-                data_directory
-            )
-            output["auto_buyer_settlement"] = settle_auto_buyer_ledger(data_directory)
+            # Also the live worker's ledger (live_pass_split): take the live lock after auto_buyer.lock.
+            with hold_live_book_lock(AUTO_BUYER_LIVE_LOCK_SETTLE_WAIT_SECONDS) as live_lock:
+                if live_lock is None:
+                    logger.warning("Auto-buyer settlement skipped: auto_buyer_live.lock still held")
+                    return {"auto_buyer_settlement": {"status": "skipped", "reason": "live_book_lock_busy"}}
+                output["auto_buyer_fallback_reconciliation"] = reconcile_pending_auto_buyer_fallbacks(
+                    data_directory
+                )
+                output["auto_buyer_settlement"] = settle_auto_buyer_ledger(data_directory)
         except (OSError, ValueError, KeyError, TypeError, RuntimeError, OverflowError) as err:
             logger.warning("Auto-buyer settlement failed: %s", err)
     return output

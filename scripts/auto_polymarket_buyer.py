@@ -15,7 +15,7 @@ import argparse
 import json
 import sys
 
-from model_prediction.auto_buyer_lock import auto_buyer_lock_path
+from model_prediction.auto_buyer_lock import auto_buyer_live_lock_path, auto_buyer_lock_path
 from model_prediction.daily_lock import acquire_lock, release_lock
 from model_prediction.portfolio.auto_buyer_ledger import live_switch_on
 from model_prediction.portfolio.auto_executor import (
@@ -96,9 +96,19 @@ def main(argv: list[str] | None = None) -> int:
             file=sys.stderr,
         )
         return 3
+    # The live ledger also belongs to the live worker (live_pass_split): take its lock too, in order.
+    live_lock = acquire_lock(auto_buyer_live_lock_path(RuntimePaths.resolve(require_external_runtime=True)))
+    if live_lock is None:
+        release_lock(lock)
+        print(
+            "REFUSED --execute: the live auto-buyer worker holds auto_buyer_live.lock; retry later.",
+            file=sys.stderr,
+        )
+        return 3
     try:
         return _run(args)
     finally:
+        release_lock(live_lock)
         release_lock(lock)
 
 

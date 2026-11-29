@@ -22,7 +22,12 @@ from functools import wraps
 from pathlib import Path
 from typing import Any
 
-from ..auto_buyer_lock import AUTO_BUYER_LOCK_DAILY_STEPS_WAIT_SECONDS, hold_auto_buyer_lock
+from ..auto_buyer_lock import (
+    AUTO_BUYER_LIVE_LOCK_SETTLE_WAIT_SECONDS,
+    AUTO_BUYER_LOCK_DAILY_STEPS_WAIT_SECONDS,
+    hold_auto_buyer_lock,
+    hold_live_book_lock,
+)
 from ..college_basketball_forward import forecast_ncaab_sport
 from ..config import PROJECT_ROOT, is_sport_daily_enabled, ledger_path, polymarket_edge_enabled
 from ..daily_lock import acquire_lock, release_lock
@@ -399,10 +404,16 @@ def _run_auto_buyer_steps(
                     settle_auto_buyer_ledger,
                 )
 
-                reconcile_pending_auto_buyer_fallbacks(
-                    data_directory, cancel_all_resting=_daily_cancels_all_resting()
-                )
-                auto_buyer_settle_result = settle_auto_buyer_ledger(data_directory)
+                # The live ledger has no file lock: the live worker (live_pass_split) writes it too, so
+                # every live-ledger writer takes auto_buyer_live.lock (auto_buyer_lock.py).
+                with hold_live_book_lock(AUTO_BUYER_LIVE_LOCK_SETTLE_WAIT_SECONDS) as live_lock:
+                    if live_lock is None:
+                        auto_buyer_settle_result = {"status": "skipped", "reason": "live_book_lock_busy"}
+                    else:
+                        reconcile_pending_auto_buyer_fallbacks(
+                            data_directory, cancel_all_resting=_daily_cancels_all_resting()
+                        )
+                        auto_buyer_settle_result = settle_auto_buyer_ledger(data_directory)
             except Exception:
                 logger.warning("Automated Auto-Buyer settlement failed", exc_info=True)
                 auto_buyer_settle_result = {"status": "error"}
@@ -437,12 +448,16 @@ def _run_auto_buyer_steps(
             try:
                 from ..portfolio.auto_buyer_ledger import reconcile_pending_auto_buyer_fallbacks
 
-                fallback_reconcile_result = {
-                    "status": "ok",
-                    **reconcile_pending_auto_buyer_fallbacks(
-                        data_directory, cancel_all_resting=_daily_cancels_all_resting()
-                    ),
-                }
+                with hold_live_book_lock(AUTO_BUYER_LIVE_LOCK_SETTLE_WAIT_SECONDS) as live_lock:
+                    if live_lock is None:
+                        fallback_reconcile_result = {"status": "skipped", "reason": "live_book_lock_busy"}
+                    else:
+                        fallback_reconcile_result = {
+                            "status": "ok",
+                            **reconcile_pending_auto_buyer_fallbacks(
+                                data_directory, cancel_all_resting=_daily_cancels_all_resting()
+                            ),
+                        }
             except Exception:
                 logger.warning("Auto-Buyer fallback reconciliation failed", exc_info=True)
                 fallback_reconcile_result = {"status": "error"}

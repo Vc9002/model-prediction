@@ -111,6 +111,14 @@ WORKERS: dict[str, list[str]] = {
         "-m",
         "model_prediction.auto_buyer_cancel_worker",
     ],
+    # Every 2 minutes 08:00-02:00 ET: the live cohort pass alone, in its own lease and
+    # auto_buyer_live.lock, so live buys never wait behind paper work. Exits 0 at once unless the state
+    # key live_pass_split is true (auto_buyer_split.py); then the auto-buyer worker skips the live pass.
+    "auto-buyer-live": [
+        _VENV_PYTHON,
+        "-m",
+        "model_prediction.auto_buyer_live_worker",
+    ],
 }
 
 _RUN_STATUSES = ("started", "completed", "failed", "skipped")
@@ -129,6 +137,10 @@ DEFAULT_WORKER_TIMEOUTS: dict[str, float] = {
     # Under the 2-minute cadence. The worker stops starting cancels at 90 s
     # (auto_buyer_cancel_worker.RUN_DEADLINE_SECONDS); one exchange call can take ~46 s.
     "auto-buyer-cancel": 115.0,
+    # 75 s lock wait + reconcile + a 40 s capture cap + a pass of several orders (each up to ~47 s).
+    # Must stay above that: a kill mid-submit leaves a submit_unknown order. IgnoreNew drops triggers
+    # while a longer run is alive.
+    "auto-buyer-live": 600.0,
     "daily": 3600.0,  # 60 minutes max
     "rebuild-shadow": 3600.0,  # 60 minutes max
 }

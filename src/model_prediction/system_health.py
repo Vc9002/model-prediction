@@ -41,6 +41,7 @@ from typing import Any
 
 import yaml
 
+from .auto_buyer_split import read_live_pass_split_file
 from .config import PROJECT_ROOT, is_sport_daily_enabled
 from .domain import parse_utc
 from .production_registry import ProductionModelRegistry
@@ -72,6 +73,7 @@ _SERVED_VALUE_MIN_ROWS = 10
 # produces within T, so T is the binding limit. Cadences are the Task Scheduler
 # triggers in scripts/register_windows_tasks.ps1. Workers absent from this
 # table use _SKIP_ESCALATION_DEFAULT.
+LIVE_WORKER_NAME = "auto-buyer-live"
 _SKIP_ESCALATION_DEFAULT = (3, 6.0)  # slowest cadences (calibrate 6 h)
 _SKIP_ESCALATION: dict[str, tuple[int, float]] = {
     "daily": (3, 3.0),  # every 90 min 09:00-21:00 (each skip waits up to 45 min); 60 min timeout
@@ -80,6 +82,9 @@ _SKIP_ESCALATION: dict[str, tuple[int, float]] = {
     "nba-pretip-capture": (6, 1.0),  # every 10 min, takes no lock; 5 min timeout
     "ncaaf-prekickoff-capture": (6, 1.0),  # every 10 min, takes no lock; 6 min timeout
     "auto-buyer-cancel": (15, 0.5),  # every 2 min, own lock; 2 min timeout; ~15 skips in 30 min
+    # every 2 min, own lock; 10 min timeout (a run that long drops ~4 triggers, which write no row);
+    # a skip is a lock wait of 75 s lost to the full worker's live settle, never a streak in practice
+    "auto-buyer-live": (15, 1.0),
 }
 
 
@@ -580,10 +585,21 @@ def system_health(
     supervisor = RunSupervisor(db_path=paths.runs_db, paths=paths)
     try:
         runs_check: dict[str, Any] = {}
+        # The live worker is registered ahead of the operator's flip (live_pass_split), and exits 0 at once
+        # until then, so a missing row only matters while the split is in force: then nothing else places
+        # a live order and a task that is not running means no live buys with green health.
+        split_in_force = read_live_pass_split_file(paths.runtime_root / "auto_buyer_state.json")
         for worker in WORKERS:
             rows = supervisor.latest_runs(worker=worker, limit=1)
             if not rows:
                 runs_check[worker] = {"latest": None}
+                if worker == LIVE_WORKER_NAME:
+                    if split_in_force:
+                        down(
+                            f"worker '{worker}' has never run under the supervisor but live_pass_split is "
+                            "on: no live cohort order can be placed"
+                        )
+                    continue
                 degrade(f"worker '{worker}' has never run under the supervisor")
                 continue
             row = rows[0]

@@ -26,7 +26,11 @@ except ImportError:  # pragma: no cover
 
 from http.server import BaseHTTPRequestHandler
 
-from model_prediction.auto_buyer_lock import auto_buyer_lock_path
+from model_prediction.auto_buyer_lock import (
+    AUTO_BUYER_LIVE_LOCK_SETTLE_WAIT_SECONDS,
+    auto_buyer_lock_path,
+    hold_live_book_lock,
+)
 from model_prediction.config import load_config, polymarket_edge_enabled
 from model_prediction.daily_lock import acquire_lock
 from model_prediction.dashboard.backtests import (
@@ -154,6 +158,20 @@ def _read_paper_auto_buyer_ledger() -> list[dict]:
 def _auto_buyer_run_lock_path() -> Path:
     """auto_buyer.lock: held by the buyer worker's cycle and the daily job's buyer steps."""
     return auto_buyer_lock_path(RuntimePaths.resolve(require_external_runtime=False))
+
+
+def _settle_under_live_lock(root: Path | None) -> Any:
+    """Settle a book from the dashboard. The live book (``root`` None) is also written by the live
+    worker (live_pass_split), so it takes auto_buyer_live.lock after auto_buyer.lock; paper never does."""
+    if root is not None:
+        return settle_auto_buyer_ledger(data_root=root)
+    with hold_live_book_lock(AUTO_BUYER_LIVE_LOCK_SETTLE_WAIT_SECONDS) as held:
+        if held is None:
+            return {
+                "status": "refused",
+                "error": "the live auto-buyer worker holds the live ledger; retry shortly",
+            }
+        return settle_auto_buyer_ledger(data_root=None)
 
 
 def _run_under_auto_buyer_lock(action: Callable[[], Any]) -> tuple[int, Any]:
@@ -822,7 +840,7 @@ class Handler(BaseHTTPRequestHandler):
                 req_mode = str(state.get("mode", "paper"))
             req_mode = str(req_mode).lower()
             root = PAPER_AUTO_BUYER_DATA_ROOT if req_mode == "paper" else None
-            code, body = _run_under_auto_buyer_lock(lambda: settle_auto_buyer_ledger(data_root=root))
+            code, body = _run_under_auto_buyer_lock(lambda: _settle_under_live_lock(root))
             self._send(body, code=code)
         else:
             self._send({"error": "unknown route"}, code=404)

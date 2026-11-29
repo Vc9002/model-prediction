@@ -32,6 +32,17 @@ import httpx
 logger = logging.getLogger("model_prediction.auto_executor")
 
 from model_prediction.audit import AuditLog
+from model_prediction.auto_buyer_lock import (
+    AUTO_BUYER_LIVE_LOCK_NAME,
+    AUTO_BUYER_LIVE_LOCK_SETTLE_WAIT_SECONDS,
+    hold_live_book_lock,
+)
+from model_prediction.auto_buyer_split import (
+    LIVE_PASS_SPLIT_STATE_KEY,
+    live_pass_split_active,
+    live_pass_split_problem,
+    live_pass_split_requested,
+)
 from model_prediction.calibration_pipeline import calibrate_for_serving
 from model_prediction.daily_lock import acquire_lock, release_lock
 from model_prediction.data_sources.polymarket_execute import (
@@ -564,6 +575,9 @@ class AutoExecutionConfig:
     max_quote_age_seconds: float = MAX_AUTO_BUYER_QUOTE_AGE_SECONDS
     refresh_stale_quotes: bool = True
     capture_missing_slates: bool = True
+    # Wall-clock bound handed to capture_slate_snapshots (its own ``max_capture_seconds``). None: the
+    # capture runs to completion, as every pass did before the live worker existed.
+    capture_max_seconds: float | None = None
     paper_ncaab_spread_v6_trial: bool = False
     # Inert: nba_ml_v6_paper_trial passes this key in its config dict. The 2026-11-10 legacy NCAAB
     # v6 live bucket is gone (operator 2026-11-26); live cohorts come only from ``cohorts``.
@@ -1077,6 +1091,8 @@ def _capture_missing_active_snapshot_slates(
                 "ladder_leagues": frozenset({"NBA", "NCAAF", "NCAAB", "NFL", "NHL", "AHL"}),
                 "ladder_keep_slugs": frozenset(open_slugs),
             }
+            if config.capture_max_seconds is not None:
+                capture_kwargs["max_capture_seconds"] = float(config.capture_max_seconds)
             try:
                 capture_result = capture(market_client, slate.events, root, game_date, **capture_kwargs)
             except TypeError:
@@ -2068,6 +2084,11 @@ def auto_buyer_status() -> dict[str, Any]:
         "live_cohorts": live_cohorts,
         "live_trading_active": live_switch_on(state) and (bool(live_cohorts) or legacy_live),
         "live_drawdown": _live_drawdown(state),
+        # Whether the live cohort pass runs in its own worker (auto_buyer_split.py). The saved key is
+        # normalised here (only the boolean true reads as on); `_active` also needs cohorts.
+        LIVE_PASS_SPLIT_STATE_KEY: live_pass_split_requested(state),
+        "live_pass_split_active": live_pass_split_active(state),
+        "live_pass_split_problem": live_pass_split_problem(state),
     }
 
 
@@ -2397,6 +2418,10 @@ def _cycle_manages_live_book(*, governed: bool, buying_live: bool, preview: bool
 def auto_buyer_cycle_manages_live_book(state: dict[str, Any]) -> bool:
     """Whether ``run_auto_buyer_cycle()`` (no override, no preview) on ``state`` reconciles the live
     book itself. The daily job defers its own reconcile only when this is true."""
+    if live_pass_split_active(state):
+        # The live worker reconciles and the full worker only settles (under the live lock), so a
+        # daily job must run its own 11b reconcile + settle instead of deferring to a cycle.
+        return False
     mode = str(state.get("mode") or DEFAULT_AUTO_BUYER_MODE).lower()
     live_on = live_switch_on(state)
     governed = COHORTS_STATE_KEY in state
@@ -2484,12 +2509,104 @@ def _preview_pass_overrides(preview: bool, preview_lookahead_hours: float | None
     return {"max_event_lookahead_hours": hours, "capture_missing_slates": False}
 
 
+# Who runs the live cohort pass (``live_pass_split``, auto_buyer_split.py):
+#   full   one process does everything, as before the split. Takes auto_buyer_live.lock for the whole
+#          cycle, because it writes the live ledger throughout.
+#   paper  the split is in force and this caller is the full worker, the daily job or the dashboard:
+#          no live pass, no live reconcile, no ledger-flag claim; only the live book's SETTLE, under the
+#          live lock, because the live worker does not settle (about 30 s of exchange and ESPN calls).
+#   live   the split is in force and this is the live worker, which already holds auto_buyer_live.lock:
+#          reconcile, an open-picks-only read, the cash check, the live pass, the history rows and the
+#          flag claim. No settle, no paper pass, no twins, no global pass.
+CYCLE_ROLE_FULL = "full"
+CYCLE_ROLE_PAPER = "paper"
+CYCLE_ROLE_LIVE = "live"
+# Wall clock handed to the live pass's slate capture in the live role: a 2-minute worker must not sit in
+# a multi-minute market-data burst. A capture cut short keeps what it wrote (the files are append-only).
+LIVE_ROLE_CAPTURE_MAX_SECONDS = 40.0
+
+
+def _settle_live_book_under_lock() -> dict[str, Any]:
+    """The paper role's live-book settle: take the live lock (bounded), settle, release.
+
+    A busy lock skips the settle: the live worker is mid-pass, and the next full run repeats it. The
+    daily loss stop reads settled P&L, so a skipped or slow settle only delays it by one full-worker
+    run; the live worker never settles itself (see CYCLE_ROLE_*)."""
+    from .auto_buyer_ledger import settle_auto_buyer_ledger
+
+    with hold_live_book_lock(AUTO_BUYER_LIVE_LOCK_SETTLE_WAIT_SECONDS, path=_live_book_lock_path()) as held:
+        if held is None:
+            return {"status": "skipped", "reason": "live_book_lock_busy"}
+        try:
+            settle_auto_buyer_ledger()
+        except (
+            OSError,
+            ValueError,
+            KeyError,
+            TypeError,
+            RuntimeError,
+            OverflowError,
+            ExecutionGateError,
+        ) as exc:
+            logger.warning("Live-book settlement failed (paper role): %s", exc)
+            return {"status": "error", "error": str(exc)[:200]}
+    return {"status": "settled_live_book_only"}
+
+
+def _live_book_lock_path() -> Path:
+    """``<runtime root>/locks/auto_buyer_live.lock``, from this module's DATA like every state path
+    here (tests and the dashboard process point DATA elsewhere)."""
+    return Path(DATA) / "locks" / AUTO_BUYER_LIVE_LOCK_NAME
+
+
 def run_auto_buyer_cycle(
     execute_override: bool | None = None,
     forecast_date: str | None = None,
     *,
     preview: bool = False,
     preview_lookahead_hours: float | None = None,
+    role: str | None = None,
+) -> dict[str, Any]:
+    """Run one cycle of the Auto-Buyer, in the role the saved state assigns (see CYCLE_ROLE_*).
+
+    ``role=None`` (every caller but the live worker) is decided HERE, once, from one state read: the
+    split in force gives ``paper``, otherwise ``full``. The live worker passes ``role="live"`` and holds
+    auto_buyer_live.lock itself, so this function never takes the lock for it (it is not re-entrant).
+    """
+    if role is None:
+        role = CYCLE_ROLE_PAPER if live_pass_split_active(load_auto_buyer_state()) else CYCLE_ROLE_FULL
+    if role not in (CYCLE_ROLE_FULL, CYCLE_ROLE_PAPER, CYCLE_ROLE_LIVE):
+        raise ValueError(f"unknown auto-buyer cycle role {role!r}")
+    kwargs: dict[str, Any] = {
+        "execute_override": execute_override,
+        "forecast_date": forecast_date,
+        "preview": preview,
+        "preview_lookahead_hours": preview_lookahead_hours,
+        "role": role,
+    }
+    if role != CYCLE_ROLE_FULL or preview:
+        return _run_auto_buyer_cycle(**kwargs)
+    # Held in every mode, flag on or off: a cycle that began before the flag was flipped must still
+    # exclude the first live worker run, or both could buy the same pick.
+    with hold_live_book_lock(AUTO_BUYER_LIVE_LOCK_SETTLE_WAIT_SECONDS, path=_live_book_lock_path()) as held:
+        if held is None:
+            logger.warning("Auto-buyer cycle skipped: auto_buyer_live.lock is held by the live worker")
+            return {
+                "status": "skipped",
+                "reason": "live_book_lock_busy",
+                "mode": "SKIPPED_LIVE_BOOK_LOCK_BUSY",
+                "cycle_role": role,
+            }
+        return _run_auto_buyer_cycle(**kwargs)
+
+
+def _run_auto_buyer_cycle(
+    execute_override: bool | None = None,
+    forecast_date: str | None = None,
+    *,
+    preview: bool = False,
+    preview_lookahead_hours: float | None = None,
+    role: str = CYCLE_ROLE_FULL,
 ) -> dict[str, Any]:
     """Run one cycle of the Auto-Buyer based on saved configuration.
 
@@ -2529,6 +2646,24 @@ def run_auto_buyer_cycle(
     parsed_cohorts = _parse_cohorts(state)
     live_cohorts = tuple(c for c in parsed_cohorts.active if c.mode == "live")
     paper_cohorts = tuple(c for c in parsed_cohorts.active if c.mode == "paper")
+    live_role = role == CYCLE_ROLE_LIVE
+    paper_role = role == CYCLE_ROLE_PAPER
+    if live_role and not preview and not live_pass_split_active(state):
+        # The worker checked before taking the lock; the flag may have been switched off since. The full
+        # worker owns the live pass again, so this run must not touch it.
+        return {
+            "status": "skipped",
+            "reason": "live_pass_split_off",
+            "mode": "SKIPPED_SPLIT_OFF",
+            "cycle_role": role,
+        }
+    # Whether the live book has cohorts, from the saved state; the live pass itself belongs to the other
+    # worker in the paper role, and the paper cohorts to the paper worker in the live role.
+    live_book_has_cohorts = bool(live_cohorts)
+    if paper_role:
+        live_cohorts = ()
+    if live_role:
+        paper_cohorts = ()
     global_mode = "paper" if governed else mode
     # The override can only withhold execution (False). ``True`` used to make this true with the
     # master or live switch off, a real-money path past both switches.
@@ -2544,6 +2679,8 @@ def run_auto_buyer_cycle(
     # capture); the live book below is still managed.
     run_cohort_passes = cycle_enabled or preview
     pass_overrides = _preview_pass_overrides(preview, preview_lookahead_hours)
+    if live_role:
+        pass_overrides = {**pass_overrides, "capture_max_seconds": LIVE_ROLE_CAPTURE_MAX_SECONDS}
     # Live caps are hard dollars (fix 2026-11-25): a live pass with a missing or unit-derived cap
     # does not run at all, and the cycle alarms.
     live_pass_runs = run_cohort_passes and (live_on or preview)
@@ -2559,7 +2696,7 @@ def run_auto_buyer_cycle(
     # Under cohorts this also runs while nothing buys live (kill switch on, no live cohort parsed):
     # cancelling a resting fallback at game start or on an adverse move only ever reduces risk.
     reconciliation_summary: dict[str, Any] = {}
-    if manage_live_book:
+    if manage_live_book and not paper_role:
         from .auto_buyer_ledger import (
             reconcile_pending_auto_buyer_fallbacks,
             settle_auto_buyer_ledger,
@@ -2586,7 +2723,10 @@ def run_auto_buyer_cycle(
             # A separate try, so a settlement failure keeps what reconcile just reported (the unreadable-fill
             # and abandoned-cancel lists stay in the summary; their alarms read the ledger regardless).
             try:
-                settle_auto_buyer_ledger()
+                # The live role never settles: about 30 s of exchange and ESPN calls that the full
+                # worker (every 5 minutes or so) does under the live lock.
+                if not live_role:
+                    settle_auto_buyer_ledger()
             except _precycle_errors as exc:
                 logger.warning("Pre-cycle resting order reconciliation or settlement failed: %s", exc)
                 if buying_live:
@@ -2598,8 +2738,19 @@ def run_auto_buyer_cycle(
                     "status": "error",
                     "error": str(exc)[:200],
                 }
+    # The paper worker's share of the live book: settle it, but only while holding the live lock, and
+    # skip (the next run repeats it) rather than queue behind a live pass.
+    if (
+        paper_role
+        and not preview
+        and (
+            (live_book_has_cohorts and live_on)
+            or _live_book_has_pending_orders(DATA / "auto_buyer_ledger.jsonl")
+        )
+    ):
+        reconciliation_summary = _settle_live_book_under_lock()
     # Not an elif of the live branch: a live cohort and paper books can run in one cycle.
-    if record_paper and (global_mode == "paper" or paper_cohorts):
+    if record_paper and not live_role and (global_mode == "paper" or paper_cohorts):
         try:
             from .auto_buyer_ledger import settle_auto_buyer_ledger
 
@@ -2625,7 +2776,9 @@ def run_auto_buyer_cycle(
     phase_seconds: dict[str, float] = {"pre_picks": round(phase_started - cycle_started, 1)}
     if run_cohort_passes and (live_cohorts or paper_cohorts):
         try:
-            cohort_picks = _read_cohort_candidate_picks()
+            # The live role reads only the open rows (the refresh below): the full read is 16k rows and
+            # 10-60 s, and the live pass never looks at a row that is not open.
+            cohort_picks = [] if live_role else _read_cohort_candidate_picks()
             snapshot_from_ledger = True
         except Exception as exc:  # noqa: BLE001 -- any read failure fails the live pass closed
             detail = f"{type(exc).__name__}: {exc}"[:300]
@@ -2751,12 +2904,13 @@ def run_auto_buyer_cycle(
     )
 
     buyer = AutoPolymarketBuyer(config=config)
-    res = buyer.evaluate_and_execute()
+    # The live role runs no global pass (a governed one is paper-only, and it reads every pick source).
+    res = AutoExecutionResult() if live_role else buyer.evaluate_and_execute()
     global_refusal_alarm = _auth_or_balance_refusal_alarm(res.submitted_orders) if should_execute else None
     if global_refusal_alarm is not None:
         res.alarms.append(global_refusal_alarm)
 
-    if not should_execute and record_paper and global_mode == "paper":
+    if not should_execute and record_paper and global_mode == "paper" and not live_role:
         _record_paper_fills(res.dry_run_orders)
 
     phase_seconds["global_pass"] = round(time.monotonic() - global_started, 1)
@@ -2825,6 +2979,8 @@ def run_auto_buyer_cycle(
         "snapshot_captures": res.snapshot_captures,
         "reconciliation": reconciliation_summary,
         "global_pass_mode": global_mode,
+        "cycle_role": role,
+        "live_pass_split_active": live_pass_split_active(state),
         "preview": preview,
         "cohorts_governed": governed,
         "cohort_config_errors": list(parsed_cohorts.errors),
@@ -2851,10 +3007,11 @@ def run_auto_buyer_cycle(
             cohort_passes["live"]["drawdown_warnings"] = list(live_drawdown.get("warnings") or [])
 
     paper_history_path = PAPER_AUTO_BUYER_DATA_ROOT / "logs" / "auto_buyer_cycle_history.jsonl"
-    _append_auto_buyer_cycle_history(
-        {**{k: v for k, v in run_summary.items() if k != "cohort_passes"}, "pass": "global"},
-        history_path=paper_history_path if global_mode == "paper" else AUTO_BUYER_CYCLE_HISTORY_PATH,
-    )
+    if not live_role:
+        _append_auto_buyer_cycle_history(
+            {**{k: v for k, v in run_summary.items() if k != "cohort_passes"}, "pass": "global"},
+            history_path=paper_history_path if global_mode == "paper" else AUTO_BUYER_CYCLE_HISTORY_PATH,
+        )
     for book, pass_summary in cohort_passes.items():
         append_skip_records(DATA, pass_summary.pop("skip_records", None) or [])
         _append_auto_buyer_cycle_history(
@@ -2874,8 +3031,10 @@ def run_auto_buyer_cycle(
     ]
     # The cycle held its state snapshot for minutes; only the keys it owns are written, onto a
     # fresh read, so an operator's change in that window (a hand-set `enabled: false`) wins.
-    owned: dict[str, Any] = {"last_run": run_summary}
-    if forecast_date:
+    # The live worker owns its own key: both workers write onto a fresh read, and the later writer would
+    # replace the other's `last_run` (and `last_daily_date` is the full worker's alone).
+    owned: dict[str, Any] = {"last_live_run" if live_role else "last_run": run_summary}
+    if forecast_date and not live_role:
         owned["last_daily_date"] = forecast_date
     try:
         _update_auto_buyer_state(owned)
@@ -2891,7 +3050,8 @@ def run_auto_buyer_cycle(
     from .auto_buyer_ledger import claim_unalarmed_ledger_flags
 
     try:
-        ledger_alarms = claim_unalarmed_ledger_flags(DATA)
+        # Writes the live ledger, so only a role holding the live lock may claim: never the paper role.
+        ledger_alarms = {} if paper_role else claim_unalarmed_ledger_flags(DATA)
     except (OSError, ValueError, OverflowError) as exc:  # ValueError covers UnicodeDecodeError
         # A sharing violation during another process's replace, say. No marker was written, so nothing is
         # lost and the next run retries; this run says so loudly instead of dying before its other alarms.
