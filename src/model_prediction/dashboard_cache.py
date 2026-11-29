@@ -388,13 +388,18 @@ class DashboardCache:
             wb.close()
 
 
-def read_sqlite_authority_picks(tier: str, *, paths: RuntimePaths | None = None) -> list[dict[str, Any]]:
+def read_sqlite_authority_picks(
+    tier: str, *, paths: RuntimePaths | None = None, status: str | None = None
+) -> list[dict[str, Any]]:
     """One tier's rows straight from the canonical SQLite ledger, in the cache's row shape.
 
     For the live buyer, which must never act on an xlsx projection: unlike ``DashboardCache`` this
     ignores MODEL_PREDICTION_LEDGER_AUTHORITY, shares no table another process can rewrite between a
     refresh and a read, and raises on any failure instead of returning [] or falling back. The JSON
     round trip gives exactly the values a cache read returns.
+
+    ``status`` reads one lifecycle state only (the buyer's fresh look at open rows: tens of rows in
+    well under a second, against the full read's 15-60 s). Retired rows are filtered in SQL.
     """
     resolved = paths if paths is not None else RuntimePaths.resolve()
     if not resolved.ledgers_db.is_file():
@@ -403,7 +408,7 @@ def read_sqlite_authority_picks(tier: str, *, paths: RuntimePaths | None = None)
     try:
         return [
             json.loads(json.dumps(DashboardCache._dashboard_row(row)))
-            for row in store.pick_rows(tier=tier)
+            for row in store.pick_rows(tier=tier, status=status, exclude_statuses=RETIRED_STATUSES)
             if row.get("status") not in RETIRED_STATUSES
         ]
     finally:

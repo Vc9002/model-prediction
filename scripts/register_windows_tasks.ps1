@@ -1,7 +1,7 @@
 # register_windows_tasks.ps1 -- schedule the model-prediction workers (Windows).
 # Windows counterpart of the launchd plists in ops/launchd/. Every scheduled
 # run goes through run_supervisor, which owns the leases and records each run.
-# The auto-buyer runs every 15 minutes. It places real orders only for operator-set live cohorts
+# The auto-buyer runs every 5 minutes. It places real orders only for operator-set live cohorts
 # (or the legacy mode=live without cohorts) while enabled; see CLAUDE.md "What this project is".
 # Existing tasks with these names are replaced. Every live ModelPrediction-* worker task runs S4U
 # (checked 2026-11-25), so S4U is the default: the old Interactive default silently switched them
@@ -68,11 +68,15 @@ Register-ScheduledTask -TaskName 'ModelPrediction-BackupOffsite' -Action $backup
     -Principal $backupPrincipal -Description 'model-prediction runtime DB backup + offsite copy' | Out-Null
 Write-Output "registered: ModelPrediction-BackupOffsite ($LogonType)"
 
-# Auto-buyer: every 15 minutes from 08:00 to 02:00 local (the buyer only buys games within 1h of start, so it needs
+# Auto-buyer: every 5 minutes from 08:00 to 02:00 local (the live window is 35 minutes before the start, so it needs
 # several looks per game; nothing starts between 02:00 and 09:00 ET, and 08:00 still covers NFL London 09:30 kickoffs).
+# Was 15 minutes until 2026-11-28, when a pick appended 14 minutes before a tip had no look before the tip.
+# The settings above say -MultipleInstances IgnoreNew: Task Scheduler never starts a trigger while the previous run
+# is alive (no exit-75 row; the supervisor lease and auto_buyer.lock are the second and third guards), so a run
+# longer than 5 minutes skips triggers and the real cadence is the run time rounded up to the next 5-minute mark.
 # A daily trigger cannot take a repetition directly, so borrow one from a -Once trigger.
 $autoBuyerTriggers = New-ScheduledTaskTrigger -Daily -At '08:00'
-$autoBuyerTriggers.Repetition = (New-ScheduledTaskTrigger -Once -At '08:00' -RepetitionInterval (New-TimeSpan -Minutes 15) -RepetitionDuration (New-TimeSpan -Hours 18)).Repetition
+$autoBuyerTriggers.Repetition = (New-ScheduledTaskTrigger -Once -At '08:00' -RepetitionInterval (New-TimeSpan -Minutes 5) -RepetitionDuration (New-TimeSpan -Hours 18)).Repetition
 Register-WorkerTask 'ModelPrediction-AutoBuyer' 'auto-buyer' $autoBuyerTriggers 'model-prediction auto-buyer (paper cohorts, plus operator-set live cohorts)'
 
 # Auto-buyer cancel backstop: every 2 minutes over the auto-buyer's own 08:00-02:00 window (quick-261125-hih

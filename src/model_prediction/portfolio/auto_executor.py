@@ -2229,6 +2229,32 @@ def _read_cohort_candidate_picks() -> list[dict[str, Any]]:
     return _merge_auto_buyer_pick_sources(read_sqlite_authority_picks("flat"))
 
 
+def _refresh_open_cohort_picks(snapshot: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    """The snapshot with its open rows replaced by a current read of the open rows.
+
+    The full read is one SELECT over every non-retired flat row: 15-60 s, longer while the daily job
+    writes, and its snapshot is taken when the statement starts. A pick the daily forecast appends
+    during that read is invisible to the cycle, and the next scheduled look can be 15 minutes later
+    (2026-11-28: PHI@HOU v10 appended 01:15:53Z, tip 01:30Z, the cycle's live pass began 01:15:55Z on
+    a snapshot that did not hold it). The open rows are a few hundred, so this read takes well under
+    a second, right before the live pass evaluates.
+
+    A snapshot row still marked open that is no longer open now (superseded or settled mid-read) is
+    dropped, never bought from stale state. Non-open snapshot rows stay as they were, so the cycle's
+    counters keep their meaning. Raises on any read failure, like the full read.
+    """
+    from model_prediction.dashboard_cache import read_sqlite_authority_picks
+
+    fresh = read_sqlite_authority_picks("flat", status="open")
+    fresh_ids = {str(row.get("pick_id") or "") for row in fresh}
+    kept = [
+        row
+        for row in snapshot
+        if row.get("status") != "open" and str(row.get("pick_id") or "") not in fresh_ids
+    ]
+    return _merge_auto_buyer_pick_sources(kept, fresh)
+
+
 def _read_paper_cohort_fallback_picks() -> list[dict[str, Any]]:
     """The paper book's fallback when the SQLite read fails: the dashboard reader, xlsx included."""
     from model_prediction.dashboard.picks import read_flat_picks
@@ -2476,6 +2502,7 @@ def run_auto_buyer_cycle(
     exists), and the paper cohort pass. ``preview=True`` places no order, records no paper fill,
     runs no reconcile or settle, saves no state and appends no history.
     """
+    cycle_started = time.monotonic()
     state = load_auto_buyer_state()
     # A state file that exists but does not parse loads as defaults (buyer off, no cohorts). Treat it
     # as the kill switch for the live book too, and refuse to save over it at the end of the cycle.
@@ -2593,9 +2620,13 @@ def run_auto_buyer_cycle(
     cycle_alarms: list[dict[str, Any]] = []
     cohort_picks: list[dict[str, Any]] = []
     live_blocked: str | None = None
+    snapshot_from_ledger = False
+    phase_started = time.monotonic()
+    phase_seconds: dict[str, float] = {"pre_picks": round(phase_started - cycle_started, 1)}
     if run_cohort_passes and (live_cohorts or paper_cohorts):
         try:
             cohort_picks = _read_cohort_candidate_picks()
+            snapshot_from_ledger = True
         except Exception as exc:  # noqa: BLE001 -- any read failure fails the live pass closed
             detail = f"{type(exc).__name__}: {exc}"[:300]
             logger.error("Cohort picks unreadable from the SQLite ledger authority: %s", detail)
@@ -2605,6 +2636,7 @@ def run_auto_buyer_cycle(
                     _alarm("live_picks_unreadable", pick_id="", market_slug="", detail=detail)
                 )
             cohort_picks = _read_paper_cohort_fallback_picks() if paper_cohorts else []
+    phase_seconds["picks_read"] = round(time.monotonic() - phase_started, 1)
     cash_check: dict[str, Any] | None = None
     if should_execute or (cohort_live_execute and live_blocked is None):
         cash_check = _live_cash_check()
@@ -2621,6 +2653,23 @@ def run_auto_buyer_cycle(
             live_blocked = live_blocked or f"account balance {cash_check['status']}"
             should_execute = False
     available_cash = cash_check.get("available_cash_usd") if cash_check else None
+    if snapshot_from_ledger:
+        # Last step before any pass reads `cohort_picks`: live evaluates first, paper twins after, on the
+        # same fresh rows. A failure blocks the live pass the way an unreadable full read does (never a
+        # buy on a stale snapshot); the paper book keeps the snapshot it has.
+        refresh_started = time.monotonic()
+        try:
+            cohort_picks = _refresh_open_cohort_picks(cohort_picks)
+        except Exception as exc:  # noqa: BLE001 -- any read failure fails the live pass closed
+            detail = f"{type(exc).__name__}: {exc}"[:300]
+            logger.error("Open cohort picks could not be refreshed before the live pass: %s", detail)
+            if cohort_live_execute and live_blocked is None:
+                live_blocked = f"open cohort picks unreadable before the live pass ({detail})"
+                cycle_alarms.append(
+                    _alarm("live_picks_unreadable", pick_id="", market_slug="", detail=detail)
+                )
+        phase_seconds["open_refresh"] = round(time.monotonic() - refresh_started, 1)
+    pass_started = time.monotonic()
     if live_cohorts and not live_pass_runs:
         live_skip_detail = (
             "enabled is not true" if not run_cohort_passes else f"{LIVE_ENABLED_STATE_KEY} is not true"
@@ -2678,6 +2727,8 @@ def run_auto_buyer_cycle(
             live_label, live_cohorts, live_res, executing=cohort_live_execute
         )
 
+    phase_seconds["live_pass"] = round(time.monotonic() - pass_started, 1)
+    global_started = time.monotonic()
     config = AutoExecutionConfig(
         **{**_base_auto_execution_kwargs_from_state(state), **pass_overrides},
         **_cycle_gate_kwargs(state),
@@ -2708,6 +2759,8 @@ def run_auto_buyer_cycle(
     if not should_execute and record_paper and global_mode == "paper":
         _record_paper_fills(res.dry_run_orders)
 
+    phase_seconds["global_pass"] = round(time.monotonic() - global_started, 1)
+    paper_started = time.monotonic()
     if paper_cohorts and not run_cohort_passes:
         cohort_passes["paper"] = _skipped_cohort_pass("PAPER_DISABLED", paper_cohorts)
     elif paper_cohorts:
@@ -2725,6 +2778,7 @@ def run_auto_buyer_cycle(
             paper_label = "PAPER_TRADING" if record_paper else "PAPER_DRY_RUN"
         cohort_passes["paper"] = _cohort_pass_summary(paper_label, paper_cohorts, paper_res, executing=False)
 
+    phase_seconds["paper_pass"] = round(time.monotonic() - paper_started, 1)
     if preview:
         run_mode_label = "PREVIEW"
     elif should_execute:
@@ -2780,6 +2834,9 @@ def run_auto_buyer_cycle(
         "live_halt_reason": res.live_halt_reason,
         "live_cash_check": cash_check,
         "cycle_alarms": cycle_alarms,
+        # Where the cycle's seconds went (the worker's own tail work is not in here), so a slow run
+        # can be attributed from its supervisor log instead of guessed at.
+        "phase_seconds": phase_seconds,
     }
 
     if preview:

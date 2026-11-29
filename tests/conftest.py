@@ -47,6 +47,16 @@ def _live_cash_check_stubbed(monkeypatch: pytest.MonkeyPatch) -> None:
     )
 
 
+@pytest.fixture(autouse=True)
+def _open_picks_refresh_follows_the_stubbed_read(monkeypatch: pytest.MonkeyPatch) -> None:
+    """The cycle re-reads the open rows from the canonical ledger right before its live pass
+    (``_refresh_open_cohort_picks``). Tests that stub ``_read_cohort_candidate_picks`` hand the cycle
+    their own rows, so the refresh keeps them; tests/test_auto_buyer_fresh_picks.py restores the real one."""
+    from model_prediction.portfolio import auto_executor
+
+    monkeypatch.setattr(auto_executor, "_refresh_open_cohort_picks", lambda snapshot: snapshot)
+
+
 @pytest.fixture(scope="session", autouse=True)
 def _dashboard_live_files_redirected(tmp_path_factory: pytest.TempPathFactory) -> None:
     """Keep the whole test session off the live dashboard/server.log and cache_snapshot.pkl.

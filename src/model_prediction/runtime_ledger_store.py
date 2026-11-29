@@ -30,6 +30,7 @@ import sqlite3
 import threading
 import time
 import uuid
+from collections.abc import Collection
 from dataclasses import dataclass, field
 from typing import Any, Self
 
@@ -448,8 +449,17 @@ class RuntimeLedgerStore:
     # ------------------------------------------------------------- reading
 
     def records(
-        self, *, tier: str | None = None, sport: str | None = None, event_id: str | None = None
+        self,
+        *,
+        tier: str | None = None,
+        sport: str | None = None,
+        event_id: str | None = None,
+        status: str | None = None,
+        exclude_statuses: Collection[str] | None = None,
     ) -> list[dict[str, Any]]:
+        """Canonical rows, oldest first. ``status`` keeps one lifecycle state (the live buyer's
+        fresh read of open rows); ``exclude_statuses`` drops states in SQL instead of in Python,
+        so retired rows are never decoded. ``status`` is NOT NULL, so NOT IN loses no row."""
         query = "SELECT * FROM ledger_records"
         clauses: list[str] = []
         params: list[Any] = []
@@ -463,6 +473,13 @@ class RuntimeLedgerStore:
             # Served by idx_ledger_records_event (event_id, ledger_tier).
             clauses.append("event_id = ?")
             params.append(event_id)
+        if status is not None:
+            clauses.append("status = ?")
+            params.append(status)
+        if exclude_statuses:
+            excluded = sorted(exclude_statuses)
+            clauses.append(f"status NOT IN ({','.join('?' * len(excluded))})")
+            params.extend(excluded)
         if clauses:
             query += " WHERE " + " AND ".join(clauses)
         query += " ORDER BY created_at_utc"
@@ -484,7 +501,13 @@ class RuntimeLedgerStore:
                 attempt += 1
 
     def pick_rows(
-        self, *, tier: str | None = None, sport: str | None = None, event_id: str | None = None
+        self,
+        *,
+        tier: str | None = None,
+        sport: str | None = None,
+        event_id: str | None = None,
+        status: str | None = None,
+        exclude_statuses: Collection[str] | None = None,
     ) -> list[dict[str, Any]]:
         """Project canonical records back into the rich PickLedger row shape.
 
@@ -495,7 +518,9 @@ class RuntimeLedgerStore:
         dashboard consumers after the SQLite authority cutover.
         """
         projected: list[dict[str, Any]] = []
-        for record in self.records(tier=tier, sport=sport, event_id=event_id):
+        for record in self.records(
+            tier=tier, sport=sport, event_id=event_id, status=status, exclude_statuses=exclude_statuses
+        ):
             payload: dict[str, Any] = {}
             raw_payload = record.get("decision_payload_json")
             if isinstance(raw_payload, str) and raw_payload:

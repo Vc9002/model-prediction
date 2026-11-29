@@ -76,7 +76,7 @@ _SKIP_ESCALATION_DEFAULT = (3, 6.0)  # slowest cadences (calibrate 6 h)
 _SKIP_ESCALATION: dict[str, tuple[int, float]] = {
     "daily": (3, 3.0),  # every 90 min 09:00-21:00 (each skip waits up to 45 min); 60 min timeout
     "production": (3, 6.0),  # every 3 h; 15 min timeout, no skip ever recorded
-    "auto-buyer": (12, 3.0),  # every 15 min; 25 min timeout; 2026-10-31 hung lease ran >3 h
+    "auto-buyer": (12, 3.0),  # every 5 min (was 15); 25 min timeout; 2026-10-31 hung lease ran >3 h
     "nba-pretip-capture": (6, 1.0),  # every 10 min, takes no lock; 5 min timeout
     "ncaaf-prekickoff-capture": (6, 1.0),  # every 10 min, takes no lock; 6 min timeout
     "auto-buyer-cancel": (15, 0.5),  # every 2 min, own lock; 2 min timeout; ~15 skips in 30 min
