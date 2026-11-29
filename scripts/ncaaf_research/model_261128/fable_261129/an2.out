@@ -1,0 +1,16 @@
+A5 cross-season carry: slope of margin residual on (home - away) prior-SEASON mean market gap, by min_gp of the game, 2019-2024
+  gp0: n=554 slope +0.370 (se 0.413) sd(x)=1.84
+  gp1-2: n=955 slope +0.515 (se 0.279) sd(x)=1.97
+  gp3+: n=3559 slope +0.232 (se 0.122) sd(x)=2.17
+A6 joint walk-forward (fit seasons < s, score 2021-2024), margin MAE gain over the research model
+  lagged market gap only: n=3612 pooled gain +0.0893 [+0.0323,+0.1451] per season ['+0.066', '+0.146', '+0.046', '+0.099'] 4/4
+  v5 stack only: n=3612 pooled gain +0.1146 [+0.0547,+0.1717] per season ['+0.154', '+0.146', '+0.098', '+0.061'] 4/4
+  v5 stack + lagged market gap: n=3612 pooled gain +0.1946 [+0.1171,+0.2689] per season ['+0.210', '+0.267', '+0.135', '+0.169'] 4/4
+  v5 stack + lagged gap, min_gp>=3 games: n=2585 pooled gain +0.1427 [+0.0543,+0.2300] per season ['+0.172', '+0.197', '-0.017', '+0.220'] 3/4
+  v5 stack + lagged gap, min_gp<3 or FBS-FCS: n=1100 pooled gain +0.3403 [+0.1920,+0.4955] per season ['+0.334', '+0.434', '+0.557', '+0.043'] 4/4
+  lagged gap, shrink k=1: n=3612 pooled gain +0.0920 [+0.0348,+0.1475] per season ['+0.055', '+0.152', '+0.052', '+0.109'] 4/4
+  lagged gap, shrink k=4: n=3612 pooled gain +0.0832 [+0.0286,+0.1398] per season ['+0.076', '+0.135', '+0.038', '+0.084'] 4/4
+  total: lagged gap k=1: n=3612 pooled gain +0.1412 [+0.0734,+0.2107] per season ['+0.090', '+0.316', '+0.138', '+0.022'] 4/4
+  total: lagged gap k=4: n=3612 pooled gain +0.1484 [+0.0803,+0.2154] per season ['+0.081', '+0.319', '+0.154', '+0.042'] 4/4
+lined games 2021-2024 margin MAE: model / +stack+lag / close
+  n=3561 12.918 / 12.735 / 12.184

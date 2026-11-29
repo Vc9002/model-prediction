@@ -1,0 +1,115 @@
+"""Stage A: out-of-sample walk-forward predictions of the v1 selected configuration, seasons 2018..2024.
+
+Season t is predicted by heads/distribution fitted on 2017..t-1 only. Writes one checkpoint per season to ./oos/<t>.json.
+Read-only on the repo; touches no sealed season (guard_seasons stays in force).
+"""
+
+from __future__ import annotations
+
+import json
+import sys
+import time
+from pathlib import Path
+
+REPO_MODEL = Path("E:/MP/scripts/ncaaf_research/model_261128")
+sys.path.insert(0, str(REPO_MODEL))
+HERE = Path(__file__).resolve().parent
+(HERE / "oos").mkdir(exist_ok=True)
+
+import nf_common  # noqa: E402,F401
+import numpy as np  # noqa: E402
+from nf_fit import Engines  # noqa: E402
+from nf_frame import load_frame  # noqa: E402
+from nf_lines import load_closes  # noqa: E402
+from nf_model import (  # noqa: E402
+    ModelConfig,
+    chronological,
+    fit_pipeline,
+    margin_pmf_matrix,
+    point_covariates,
+    universe_games,
+)
+from nf_ratings import RatingConfig  # noqa: E402
+
+RC = RatingConfig(
+    kappa=0.8,
+    lambda_p=2.0,
+    lambda_to=16.0,
+    lambda_g=2.0,
+    half_life=None,
+    cap=None,
+    garbage=False,
+    class_intercepts=True,
+    exclude_fcs_fcs=False,
+    prior_by_mean_weight=True,
+)
+MC = ModelConfig(
+    m_eff=True,
+    m_to=False,
+    fcs_block=False,
+    fcs_k=1,
+    fcs_tau=20.0,
+    thin=True,
+    home_adaptive=False,
+    home_tau=60.0,
+    ridge_alpha=0.001,
+    t_pace=True,
+    t_level=None,
+    total_loss="l1",
+    dist_family="normal",
+    cond_scale=False,
+    key_numbers=False,
+)
+
+
+def main() -> None:
+    frame = load_frame()
+    closes, lines_sha = load_closes(2024)
+    eng = Engines(frame).get(RC)
+    for t in range(2018, 2025):
+        out = HERE / "oos" / f"{t}.json"
+        if out.exists():
+            print("skip", t, flush=True)
+            continue
+        t0 = time.time()
+        fit = tuple(range(2017, t))
+        pred = (2016, *range(2017, t + 1))
+        res = fit_pipeline(eng, MC, fit_seasons=fit, predict_seasons=pred)
+        games = [g for g in chronological(universe_games(frame, [t])) if g.event_id in res.points]
+        pts = [res.points[g.event_id] for g in games]
+        d = res.fit.dist
+        cov = [point_covariates(p, d.cond_scale) for p in pts]
+        mu_m = np.array([p.mu_margin for p in pts])
+        s_m = np.exp(np.array([c[0] for c in cov]) @ np.array(d.gamma_margin))
+        mpmf = margin_pmf_matrix(mu_m, s_m, d.family, d.nu_margin, d.key_mult)
+        p_home = mpmf[:, 101:].sum(axis=1)  # KEY_OFFSET + 1 for the [-100, 100] grid
+        rows = []
+        for i, g in enumerate(games):
+            c = closes.get(g.event_id)
+            rows.append(
+                {
+                    "event_id": g.event_id,
+                    "season": g.season,
+                    "et": g.et,
+                    "week": g.week,
+                    "game_class": g.game_class,
+                    "neutral": g.neutral,
+                    "postseason": g.postseason,
+                    "min_gp": pts[i].min_gp,
+                    "sgn": pts[i].sgn,
+                    "mu_m": pts[i].mu_margin,
+                    "mu_t": pts[i].mu_total,
+                    "margin": g.home_score - g.away_score,
+                    "total": g.home_score + g.away_score,
+                    "p_home": float(p_home[i]),
+                    "sd_m": float(s_m[i]),
+                    "close_spread": None if c is None else c.home_spread_line,
+                    "close_total": None if c is None else c.total_line,
+                }
+            )
+        out.write_text(json.dumps({"season": t, "fit": list(fit), "lines_sha": lines_sha, "rows": rows}))
+        print(f"season {t}: {len(rows)} games, fit {fit[0]}-{fit[-1]}, {time.time() - t0:.0f}s", flush=True)
+
+
+if __name__ == "__main__":
+    main()
