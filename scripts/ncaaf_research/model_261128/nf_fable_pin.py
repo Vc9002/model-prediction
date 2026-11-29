@@ -88,7 +88,7 @@ ARMS AND TESTS:
  I12M: the same plus b x_m.
  x = 0 when no admitted earlier lined game exists. Excluded games are counted.
 PAIRED GAIN per game: |actual - base| - |actual - idea|. Positive means the idea is more accurate.
-INTERVAL: 90% percentile interval of 2000 bootstrap means resampling games with replacement, a fresh numpy default_rng(0) per interval, idx = rng.integers(0, 2000 by n). Games are ordered by (et_date, kickoff_utc, event_id) before resampling.
+INTERVAL: 90% percentile interval of 2000 bootstrap means resampling games with replacement, a fresh numpy default_rng(0) per interval, idx = rng.integers(0, n, (2000, n)). Games are ordered by (et_date, kickoff_utc, event_id) before resampling.
 VERDICT per test: SURVIVES only if the lower bound > 0. An interval that includes 0, or lies wholly below 0, means KILLED.
 IDEA LEVEL: Idea 1 SURVIVES only if both I1M and I1T survive; otherwise it is KILLED, naming the failing component. Idea 2 alone is decided by I2M. Idea 1+2 combined is decided by I12M. Four intervals are examined, with no multiplicity correction.
 DESCRIPTIVE ONLY, never a verdict: the by-ET-date cluster interval; season halves H1 (et_date <= the pinned split date) and H2 (later); early (min_gp 0-2) and late (min_gp >= 3); FBS-FCS and FBS-FBS; Fable's five buckets: FBS-FCS, FBS gp0, gp1-2, gp3-5, gp6+.
@@ -343,11 +343,20 @@ def candidate_counts(pred_rows: Sequence[Mapping[str, Any]], split_date: str) ->
     """Outcome-free counts of the 2025 prediction rows per descriptive bucket."""
     c: Counter[str] = Counter()
     for r in pred_rows:
-        c[fable.fable_bucket(r)] += 1
-        c["H1" if r["et_date"] <= split_date else "H2"] += 1
-        c["early (min_gp 0-2)" if r["min_gp"] <= 2 else "late (min_gp >= 3)"] += 1
-        c[r["game_class"]] += 1
-    return {"n_prediction_rows": len(pred_rows), **dict(sorted(c.items()))}
+        c[f"fable_bucket: {fable.fable_bucket(r)}"] += 1
+        c[f"half: {'H1' if r['et_date'] <= split_date else 'H2'}"] += 1
+        c[f"early_late: {'early (min_gp 0-2)' if r['min_gp'] <= 2 else 'late (min_gp >= 3)'}"] += 1
+        c[f"game_class: {r['game_class']}"] += 1
+    out = {"n_prediction_rows": len(pred_rows), **dict(sorted(c.items()))}
+    for family in (
+        "fable_bucket",
+        "half",
+        "early_late",
+        "game_class",
+    ):  # every key family partitions the rows
+        if sum(v for k, v in c.items() if k.startswith(family + ":")) != len(pred_rows):
+            raise RuntimeError(f"candidate count family {family} does not sum to {len(pred_rows)}")
+    return out
 
 
 def cmd_addendum(_args: argparse.Namespace) -> int:

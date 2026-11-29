@@ -66,6 +66,7 @@ READ_SEASON = 2025
 SHRINK_K = 2.0  # shrink count of the lagged gap mean: mean * n / (n + k)
 N_BOOT = 2000
 SEED = 0
+NOT_EVALUATED = "NOT EVALUATED"
 LEVEL = 0.90
 PCT_LO, PCT_HI = 5.0, 95.0  # the 90% percentile interval
 
@@ -766,17 +767,31 @@ def evaluate(
         "n_lined_margin": sum(1 for g in games if g.close_m is not None),
         "n_lined_total": sum(1 for g in games if g.close_t is not None),
         "split_date": split,
-        "tests": {a: _test_block(a, pairs[a], len(games)) for a in ARMS},
+        "tests": {},
         "errors": {},
     }
     t = res["tests"]
+    for (
+        a
+    ) in ARMS:  # each pinned test is built on its own: one empty or failing arm never takes the others down
+        try:
+            t[a] = _test_block(a, pairs[a], len(games))
+        except Exception as exc:  # noqa: BLE001
+            res["errors"][f"test_{a}"] = f"{type(exc).__name__}: {exc}"
+
+    def arm_verdict(a: str) -> str:
+        return t[a]["verdict"] if a in t else NOT_EVALUATED
+
+    v1 = [arm_verdict("I1M"), arm_verdict("I1T")]
     res["idea_verdicts"] = {
         "idea1": {
-            "verdict": "SURVIVES" if t["I1M"]["verdict"] == t["I1T"]["verdict"] == "SURVIVES" else "KILLED",
-            "failing": [a for a in ("I1M", "I1T") if t[a]["verdict"] != "SURVIVES"],
+            "verdict": "KILLED"
+            if "KILLED" in v1
+            else ("SURVIVES" if v1 == ["SURVIVES", "SURVIVES"] else NOT_EVALUATED),
+            "failing": [a for a, v in zip(("I1M", "I1T"), v1, strict=True) if v != "SURVIVES"],
         },
-        "idea2": {"verdict": t["I2M"]["verdict"], "decided_by": "I2M"},
-        "idea12": {"verdict": t["I12M"]["verdict"], "decided_by": "I12M"},
+        "idea2": {"verdict": arm_verdict("I2M"), "decided_by": "I2M"},
+        "idea12": {"verdict": arm_verdict("I12M"), "decided_by": "I12M"},
     }
 
     def block(name: str, fn: Callable[[], Any]) -> None:
@@ -785,7 +800,7 @@ def evaluate(
         except Exception as exc:  # noqa: BLE001 - a descriptive block must never lose the pinned verdicts
             res["errors"][name] = f"{type(exc).__name__}: {exc}"
 
-    block("buckets", lambda: {a: _bucket_blocks(pairs[a], split) for a in ARMS})
+    block("buckets", lambda: {a: _bucket_blocks(pairs[a], split) for a in ARMS if pairs[a]})
     block(
         "cluster_by_et_date",
         lambda: {
@@ -797,6 +812,7 @@ def evaluate(
                 )
             )
             for a in ARMS
+            if pairs[a]
         },
     )
     arms = _arm_rows(games)

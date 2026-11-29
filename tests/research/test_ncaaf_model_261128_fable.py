@@ -848,3 +848,42 @@ def test_consistency_check_compares_the_base_arm_with_the_committed_2025_block(
     ours["accuracy"]["base"]["all"]["margin_mae"] = 12.5000001
     got = pin.consistency_check(ours)
     assert got["equal"] is False and got["committed"]["margin_mae"] == 12.5
+
+
+def test_an_empty_stack_arm_does_not_take_idea_one_down() -> None:
+    rows, outcomes, closes, _ = _synthetic_season()
+    coefs = {
+        "I1M": {"coef": [0.5]},
+        "I1T": {"coef": [0.4]},
+        "I2M": {"coef": [0.1, 0.1, 0.2]},
+        "I12M": {"coef": [0.1, 0.1, 0.2, 0.5]},
+    }
+    res = fable.evaluate(rows, outcomes, closes, {}, coefs, season=2024, token=None)  # no v5 value at all
+    assert set(res["tests"]) == {"I1M", "I1T"} and {"test_I2M", "test_I12M"} <= set(res["errors"])
+    assert (
+        res["idea_verdicts"]["idea2"]["verdict"] == "NOT EVALUATED"
+        and res["idea_verdicts"]["idea12"]["verdict"] == "NOT EVALUATED"
+    )
+    assert res["idea_verdicts"]["idea1"]["verdict"] in ("SURVIVES", "KILLED")
+    text = report.render(
+        {**res, "season_set": "SYNTH"}, label="SYNTHETIC"
+    )  # the renderer prints the missing arms as NOT EVALUATED
+    assert "NOT EVALUATED" in text
+
+
+def test_candidate_counts_partition_the_rows_and_the_rule_text_is_the_plans() -> None:
+    rows = [
+        {"et_date": "2025-09-06", "min_gp": 0, "game_class": "FBS-FBS"},
+        {"et_date": "2025-10-04", "min_gp": 2, "game_class": "FBS-FCS"},
+        {"et_date": "2025-11-01", "min_gp": 7, "game_class": "FBS-FBS"},
+    ]
+    c = pin.candidate_counts(rows, "2025-10-04")
+    assert (
+        c["fable_bucket: FBS-FCS"] == 1
+        and c["game_class: FBS-FCS"] == 1
+        and c["half: H1"] == 2
+        and c["half: H2"] == 1
+    )
+    for family in ("fable_bucket", "half", "early_late", "game_class"):
+        assert sum(v for k, v in c.items() if k.startswith(family + ":")) == 3
+    assert "idx = rng.integers(0, n, (2000, n))" in pin.RULES_VERBATIM
