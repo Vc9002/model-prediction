@@ -248,11 +248,19 @@ def cmd_drift(args: argparse.Namespace) -> dict[str, Any]:
                 for k in ("last_modified", "home", "away", "home_ref_team_id", "away_ref_team_id")
                 if new[k] != old.get(k)
             ]
+            now_iso = c.utc_now_iso()
+            # The key carries the full timestamp: a date-only key silently dropped every later run of the same day
+            # (2026-11-29: 55 changed forecasts counted but never stored). tip time and played flag let the
+            # post-tip (frozen?) and pre-tip (daily refresh) groups be split without a join.
             drift.append(
-                f"{eid}|{c.utc_now_iso()[:10]}",
+                f"{eid}|{now_iso}",
                 {
                     "event_id": eid,
-                    "observed_at_utc": c.utc_now_iso(),
+                    "observed_at_utc": now_iso,
+                    "event_start_utc": old.get("event_start_utc"),
+                    "played_before_refetch": bool(
+                        old.get("event_start_utc") and old["event_start_utc"][:16] < now_iso[:16]
+                    ),
                     "stored_observed_at_utc": old.get("observed_at_utc"),
                     "changed_fields": diff,
                     "stored_last_modified": old.get("last_modified"),

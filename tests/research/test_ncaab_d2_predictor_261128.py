@@ -193,3 +193,47 @@ def test_backfill_facts_takes_only_final_d1_games_without_a_row(tmp_path, monkey
     assert out["todo_at_start"] == 1 and out["stored"] == 1 and stub.requests == 1
     stored = {r["event_id"]: r for r in c.JsonlStore(p.STORE).iter_records()}
     assert stored["1"]["season_year"] == 2027 and "starters" not in json.dumps(stored["1"])
+
+
+def test_drift_rows_are_never_dropped_and_carry_tip_time(tmp_path, monkeypatch):
+    """A date-only key dropped every later same-day drift run (2026-11-29: 55 changes counted, none stored)."""
+    monkeypatch.setattr(c, "OUT_DIR", tmp_path)
+    store = c.JsonlStore("predictor.jsonl", tmp_path)
+    for eid, start in (("PLAYED", "2020-01-01T00:00Z"), ("UPCOMING", "2099-01-01T00:00Z")):
+        meta = {"start_utc": start, "season_year": 2026, "home_team_id": "85", "away_team_id": "2589"}
+        stored = p.fetch_and_store(
+            FakeFetcher({p.predictor_url(eid): payload(modified="2019-12-31T00:00Z")}), store, eid, meta
+        )
+        assert stored == "stored"
+    after = {
+        p.predictor_url(e): payload(modified="2019-12-31T01:00Z", home_win=60.0)
+        for e in ("PLAYED", "UPCOMING")
+    }
+
+    class LoggedFetcher(FakeFetcher):  # log_run reads the real Fetcher's counters
+        max_requests, status_counts, retries, saw_429, max_retry_after_s, delay_s = (
+            10,
+            {},
+            0,
+            False,
+            None,
+            0.0,
+        )
+
+        def close(self):
+            pass
+
+    monkeypatch.setattr(c, "Fetcher", lambda **kw: LoggedFetcher(after))
+    ticks = iter(range(10_000))  # a clock that advances: drift keys carry the capture second
+    monkeypatch.setattr(
+        c, "utc_now_iso", lambda: f"2026-11-29T09:{next(ticks) // 60:02d}:{next(ticks) % 60:02d}Z"
+    )
+    ns = type("NS", (), {"max_requests": 10, "delay": 0.0, "n": 10, "pregame_only": False})()
+    p.cmd_drift(ns)
+    p.cmd_drift(ns)  # a second run on the same day must still store its rows
+    rows = [json.loads(x) for x in (tmp_path / "predictor_drift.jsonl").read_text().splitlines()]
+    assert len(rows) == 4
+    by_event = {r["event_id"]: r for r in rows}
+    assert by_event["PLAYED"]["played_before_refetch"] is True
+    assert by_event["UPCOMING"]["played_before_refetch"] is False
+    assert by_event["PLAYED"]["event_start_utc"] == "2020-01-01T00:00Z"
