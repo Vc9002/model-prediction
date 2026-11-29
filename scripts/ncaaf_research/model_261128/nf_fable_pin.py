@@ -15,6 +15,7 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
+import os
 import subprocess
 import sys
 from collections import Counter
@@ -501,9 +502,120 @@ def cmd_rehearse(args: argparse.Namespace) -> int:
     return fable.cmd_rehearse(args)
 
 
+def write_result_atomic(res: Mapping[str, Any], path: Path | None = None) -> None:
+    """Write the result through a temp file and ``os.replace`` (a crash mid-write keeps the previous complete file)."""
+    path = path or RESULT
+    tmp = path.with_name(path.name + ".tmp")
+    write_json(tmp, fable.result_json(res))
+    os.replace(tmp, path)
+
+
+def render_report(result: Mapping[str, Any]) -> str:
+    import nf_fable_report
+
+    return nf_fable_report.render(result, label="READ")
+
+
+def consistency_check(result: Mapping[str, Any]) -> dict[str, Any]:
+    """The base arm (all games) against the committed 2025 base accuracy. Only the ["2025"] key of result_261128 is accessed."""
+    committed_all = read_json(RESULT_261128)["accuracy"]["2025"]["metrics"]["new"]["all"]
+    keys = ("n", "margin_mae", "total_mae")
+    ours = {k: result["accuracy"]["base"]["all"][k] for k in keys}
+    committed = {k: committed_all[k] for k in keys}
+    equal = all(abs(float(ours[k]) - float(committed[k])) <= 1e-9 for k in keys)
+    return {"equal": bool(equal), "ours": ours, "committed": committed}
+
+
 def cmd_read(_args: argparse.Namespace) -> int:
-    print("REFUSED: the read command is implemented in task 2")
-    return 1
+    """The one 2025 read, in this order: pin check; rehearsal; token; every UNGATED load (outcome-free predictions and the frame
+    object, so a MemoryError cannot spend the only read); the one-read claim; then every GATED load and the evaluation inside one
+    try. A failure after the claim is recorded in the result and never retried."""
+    fails = pin_failures()
+    if fails:
+        print("REFUSED:", "; ".join(fails))
+        return 1
+    try:
+        reh = fable.rehearse_result()
+        if not reh.get("matches_fable_2024_row") or not all(
+            (reh.get("sealed_refusals_without_token") or {}).values()
+        ):
+            print(
+                "REFUSED: the 2024 rehearsal does not reproduce Fable's row, or a gated loader did not refuse"
+            )
+            return 1
+        token = issue_token()
+        spec_stamp = read_stamp(SPEC_STAMP)
+        head_commit = head()
+        coefs = read_json(SPEC)["frozen_coefficients"]
+        split_date = read_json(ADDENDUM)["season_half_split_date"]
+        base = fable.load_base_predictions_2025()
+        bad = fable.validate_base_rows(base)
+        if bad or not base:
+            print("REFUSED: base rows failed validation:", "; ".join(bad[:5]) or "no rows")
+            return 1
+        import nf_frame
+
+        frame = nf_frame.load_frame()
+    except Exception as exc:  # noqa: BLE001 - nothing is claimed yet: a clean refusal with the read log unchanged
+        print(f"REFUSED before the claim: {type(exc).__name__}: {exc}")
+        return 1
+    try:
+        claim_read(
+            token.addendum_sha,
+            spec_sha=spec_stamp,
+            head=head_commit,
+            what="fable ideas 1 and 2: 2025 outcomes, 2025 closes, 2025 v5 raw; 2026 not read",
+        )
+    except SealedError as exc:  # the one read is already logged: nothing sealed was loaded
+        print("REFUSED:", exc)
+        return 1
+    result: dict[str, Any] = {
+        "season_set": fable.SEASON_SET,
+        "label": "READ",
+        "season": fable.READ_SEASON,
+        "seasons_read": [],
+        "coefs": coefs,
+        "split_date": split_date,
+        "pins": {"addendum_sha256": token.addendum_sha, "spec_sha256": spec_stamp, "head": head_commit},
+        "errors": {},
+    }
+    try:
+        ids = [r["event_id"] for r in base]
+        outcomes = fable.load_outcomes_2025(frame, ids, token)
+        closes = fable.load_closes_for([fable.READ_SEASON], token)
+        v5, v5_skipped = fable.load_v5_raw([fable.READ_SEASON], token)
+        res = fable.evaluate(
+            base, outcomes, closes, v5, coefs, season=fable.READ_SEASON, token=token, split_date=split_date
+        )
+        errors = {**result["errors"], **res.pop("errors", {})}
+        result.update(res)
+        result["errors"] = errors
+        result["load_counts"] = {
+            "base_rows": len(base),
+            "final_games_with_outcomes": len(outcomes),
+            "closes_2025": len(closes),
+            "v5_rows_2025": len(v5),
+            "v5_skipped_non_finite": v5_skipped,
+        }
+    except Exception as exc:  # noqa: BLE001 - the claim is logged: record the failure, never retry
+        result["errors"]["read"] = f"{type(exc).__name__}: {exc}"
+    write_result_atomic(result)
+    if "accuracy" in result:
+        try:
+            result["consistency_with_result_261128"] = consistency_check(result)
+        except Exception as exc:  # noqa: BLE001
+            result["errors"]["consistency"] = f"{type(exc).__name__}: {exc}"
+        write_result_atomic(result)
+    try:
+        text = render_report(fable.result_json(result))
+    except Exception as exc:  # noqa: BLE001
+        result["errors"]["render"] = f"{type(exc).__name__}: {exc}"
+        write_result_atomic(result)
+        text = "\n".join(["# Fable ideas 1 and 2: READ", "", f"The report could not be rendered: {exc}", ""])
+    REPORT.parent.mkdir(parents=True, exist_ok=True)
+    REPORT.write_text(text, encoding="utf-8", newline="\n")
+    print("result written", RESULT, "; errors:", result["errors"] or "none")
+    return 0
 
 
 def main(argv: Sequence[str] | None = None) -> int:
