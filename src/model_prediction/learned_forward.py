@@ -19,7 +19,7 @@ from .domain import EASTERN, parse_utc
 from .features.base import FeatureStore
 from .features.batter_offense import matchup_offense_pit_gap
 from .features.bullpen import FATIGUE_WINDOW_DAYS, bullpen_profile, team_recent_relief_lines
-from .features.elo_ratings import build_elo
+from .features.elo_ratings import ELO_LOGIT_PROBABILITY_FEATURE, build_elo, elo_logit
 from .features.mlb_player_availability import FEATURE_NAMES as MLB_AVAILABILITY_FEATURE_NAMES
 from .features.mlb_player_availability import (
     PITCHING_STAFF_FEATURE_NAMES as MLB_PITCHING_STAFF_FEATURE_NAMES,
@@ -102,6 +102,10 @@ def _compute_features(
         "trend_gap": home_trend.offensive_momentum - away_trend.offensive_momentum,
         "defensive_trend_gap": home_trend.defensive_momentum - away_trend.defensive_momentum,
     }
+    # Shadow feature: the log-odds of the Elo probability (nba-elo-logit-v11). It stays inert until an
+    # artifact's feature_names lists it, and uses the same helper as validation.build_walk_forward_rows.
+    if ELO_LOGIT_PROBABILITY_FEATURE in wanted:
+        features[ELO_LOGIT_PROBABILITY_FEATURE] = elo_logit(elo_prob)
     if "consistency_gap" in wanted:
         features["consistency_gap"] = home_trend.consistency - away_trend.consistency
     if "hot_cold_gap" in wanted:
@@ -715,12 +719,16 @@ def build_learned_moneyline_slate(
     # from 59.9% to 55.5% against a 3.56 coefficient, so the artifact's Brier no
     # longer described the served model (MODEL_REVIEW_2026-11-11 #6).
     elo_offseason_gap = artifact.raw.get("offseason_gap_days")
+    # Per-artifact Elo K (nba-elo-logit-v11). Passed only when the artifact carries ``elo_k``, so
+    # every existing artifact calls build_elo with exactly the arguments it always did.
+    elo_k_kwargs = {"k": float(artifact.raw["elo_k"])} if artifact.raw.get("elo_k") is not None else {}
     elo = build_elo(
         history,
         key,
         offseason_regression=artifact.raw.get("offseason_regression"),
         offseason_gap_days=int(elo_offseason_gap) if elo_offseason_gap is not None else 90,
         home_advantage=artifact.raw.get("home_advantage"),
+        **elo_k_kwargs,
     )
     trends = TrendEngine(
         history,

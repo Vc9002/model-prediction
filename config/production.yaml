@@ -205,6 +205,43 @@ prediction_service:
       rows v4-as-fit scores Brier 0.1892 vs v5 0.1889 -- not a measurable improvement;
       evidence window is simply current. Challenger only; promotion is an explicit
       operator command.'
+  - model_id: nba-elo-logit-v11
+    sport: NBA
+    market: moneyline
+    implementation: json_artifact
+    artifact: config/models/nba-elo-logit-v11.json
+    enabled: true
+    serving_status: shadow
+    evidence_status: unverified
+    replacement_priority: low
+    rollback_model: null
+    note: 'quick-261129-mfu shadow challenger. Logistic regression on the log-odds of Elo with
+      settings re-chosen on validation (K 10, home advantage 90, offseason regression 0.65; the
+      validation surface is flat there). Locked holdout 2026-02-23..2026-11-28 (752 games; a second,
+      non-blind read for the Elo family): Brier 0.1915 vs v5 0.1939 (-0.0024, 95% interval -0.0049
+      to +0.0002), log loss 0.5650 vs 0.5729 (-0.0079, -0.0144 to -0.0012), winner-correct 70.6% vs
+      70.5%. Verdict inconclusive. Flat-only shadow challenger, never champion, never Main, never
+      the auto-buyer; promotion is a separate governed model_promotion decision. Research:
+      docs/research/nba-moneyline-accuracy-2026-11-29.md section 8.'
+  - model_id: nba-elo-topband-v5.1
+    sport: NBA
+    market: moneyline
+    implementation: json_artifact
+    artifact: config/models/nba-elo-topband-v5.1.json
+    enabled: true
+    serving_status: shadow
+    evidence_status: unverified
+    replacement_priority: low
+    rollback_model: null
+    note: 'quick-261129-mfu shadow challenger. The v5 moneyline model plus a top-band log-odds
+      stretch (threshold 78%, stretch 4.0 at its pinned upper bound; validation gain only 0.0002
+      Brier). Artifact is bound to nba-elo-trend-lr-v5 by parent_artifact_hash and logs nothing if
+      the v5 artifact hash changes. Locked holdout 2026-02-23..2026-11-28 (752 games, first read for
+      B, non-blind): Brier 0.1929 vs v5 0.1939 (-0.0010, 95% interval -0.0018 to -0.00003), log loss
+      0.5691 vs 0.5729 (-0.0038, -0.0072 to +0.0002), winner-correct unchanged at 70.5%. Verdict
+      inconclusive. Flat-only shadow challenger, never champion, never Main, never the auto-buyer;
+      promotion is a separate governed model_promotion decision. Research:
+      docs/research/nba-moneyline-accuracy-2026-11-29.md section 8.'
   - model_id: nba-anchor-v10
     sport: NBA
     market: spread,total
@@ -1128,7 +1165,10 @@ prediction_service:
       - cfb-structural-v6.2
       - cfb-structural-v7.1
       - cfb-structural-v5.1
-    NBA: {}
+    NBA:
+      moneyline:
+      - nba-elo-logit-v11
+      - nba-elo-topband-v5.1
     NFL:
       moneyline: null
       spread: null
@@ -1264,6 +1304,8 @@ prediction_service:
   - nba-moneyline-v7
   - nba-elo-trend-lr-v4
   - nba-elo-trend-lr-v5
+  - nba-elo-logit-v11
+  - nba-elo-topband-v5.1
   - nba-anchor-v10
   - nba-spread-margin-v9
   - nba-spread-margin-v7
@@ -1363,6 +1405,8 @@ prediction_service:
     nba-moneyline-v7: config/models/nba-moneyline-v7.json
     nba-elo-trend-lr-v4: config/models/nba-elo-trend-lr-v4.json
     nba-elo-trend-lr-v5: config/models/nba-elo-trend-lr-v5.json
+    nba-elo-logit-v11: config/models/nba-elo-logit-v11.json
+    nba-elo-topband-v5.1: config/models/nba-elo-topband-v5.1.json
     nba-anchor-v10: config/models/nba-anchor-v10.json
     nba-spread-margin-v9: config/models/nba-spread-margin-v9.json
     nba-spread-margin-v7: config/models/nba-spread-margin-v7.json

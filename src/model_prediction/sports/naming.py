@@ -135,6 +135,22 @@ MODEL_CATALOG: dict[str, ModelDescriptor] = {
         display_name="NBA Moneyline (Elo Trend LR v5)",
         description="NBA moneyline champion: Elo + rolling-trend logistic regression.",
     ),
+    "nba-elo-logit-v11": ModelDescriptor(
+        model_id="nba-elo-logit-v11",
+        sport="NBA",
+        market="moneyline",
+        standard_name="nba-moneyline-elo-logit-v11",
+        display_name="NBA Moneyline (Elo Log-Odds v11)",
+        description="NBA moneyline shadow challenger: logistic regression on the log-odds of a re-tuned Elo; Flat-only, never champion.",
+    ),
+    "nba-elo-topband-v5.1": ModelDescriptor(
+        model_id="nba-elo-topband-v5.1",
+        sport="NBA",
+        market="moneyline",
+        standard_name="nba-moneyline-elo-topband-v5.1",
+        display_name="NBA Moneyline (Elo Trend LR v5.1, Top-Band)",
+        description="NBA moneyline shadow challenger: the v5 model with a top-band log-odds stretch; Flat-only, never champion.",
+    ),
     "nba-spread-margin-v9": ModelDescriptor(
         model_id="nba-spread-margin-v9",
         sport="NBA",

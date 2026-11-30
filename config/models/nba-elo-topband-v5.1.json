@@ -1,0 +1,154 @@
+{
+  "artifact_hash": "3cc2d56a1b00318e4c16fd5aeb024df25755c7a67c4c5a07efe9fec19847a3bb",
+  "market_models": {
+    "moneyline": {
+      "calibration": {
+        "method": "top_band_logit_stretch",
+        "stretch": 3.999999887675054,
+        "threshold": 0.78
+      },
+      "coefficients": [
+        3.6045522931,
+        -0.0017739393,
+        -0.0114561272
+      ],
+      "confidence_threshold": 0.52544094,
+      "feature_names": [
+        "elo_probability",
+        "trend_gap",
+        "defensive_trend_gap"
+      ],
+      "intercept": -1.9376121604,
+      "positive_class": "home"
+    }
+  },
+  "method": "logistic_regression",
+  "model_version": "nba-elo-topband-v5.1",
+  "parent_artifact_hash": "4f4ad2d7dce2b4413a6956432457139a0c9ee122e361d45badb0549ab2723340",
+  "parent_model_version": "nba-elo-trend-lr-v5",
+  "qualification": {
+    "brier_score": 0.1929238331277533,
+    "calibration": {
+      "intercept": 0.03265206263773329,
+      "slope": 1.2500762355821373
+    },
+    "expected_calibration_error": 0.045995336242452556,
+    "failures": [
+      "shadow challenger: no prospective evidence yet",
+      "holdout was not blind"
+    ],
+    "framework": "locked_complete_date_60_20_20",
+    "hit_rate": 0.7047872340425532,
+    "holdout_brier_vs_v5": {
+      "ci95": [
+        -0.0018316149423359355,
+        -3.421964599012923e-05
+      ],
+      "delta": -0.0009803349409294164
+    },
+    "holdout_log_loss_vs_v5": {
+      "ci95": [
+        -0.007213349547202823,
+        0.00022225537342016478
+      ],
+      "delta": -0.0037922565427146037
+    },
+    "holdout_read": "first read for B",
+    "locked_holdout": true,
+    "log_loss": 0.569123541977665,
+    "market_type": "moneyline",
+    "note": "Flat-only shadow challenger; promotion is a separate governed decision.",
+    "qualified": false,
+    "total_predictions": 752,
+    "validation_brier_vs_v5": -0.0001680091447988668,
+    "verdict": "INCONCLUSIVE"
+  },
+  "schema_version": "1",
+  "sport": "nba",
+  "training": {
+    "coefficient_fit": {
+      "end": "2025-06-22",
+      "observations": 2104,
+      "start": "2024-01-08"
+    },
+    "locked_holdout": {
+      "end": "2026-11-11",
+      "observations": 636,
+      "start": "2026-02-23"
+    },
+    "market_inputs_used": false,
+    "recalibration": {
+      "no_validation_gain": false,
+      "research_doc": "docs/research/nba-moneyline-accuracy-2026-11-29.md",
+      "spec_sha256": "6a9bbdfb5a36858d44776943fc81fcc5e94725a80e30e3c5f4fc24546355baa9",
+      "stretch": 3.999999887675054,
+      "stretch_at_upper_bound": true,
+      "stretch_fit": "train rows in the band only, log loss, bounded to [0.25, 4.0]",
+      "table": [
+        {
+          "skipped": false,
+          "stretch": 1.7811851536731795,
+          "threshold": 0.7,
+          "train_band_log_loss": 0.5146622802413993,
+          "train_band_n": 657,
+          "validation_brier": 0.22337176814138665,
+          "validation_gain_vs_v5": -0.0001672894546618786
+        },
+        {
+          "skipped": false,
+          "stretch": 2.150949398650405,
+          "threshold": 0.72,
+          "train_band_log_loss": 0.4846490565440618,
+          "train_band_n": 550,
+          "validation_brier": 0.22326191257852188,
+          "validation_gain_vs_v5": -5.743389179710401e-05
+        },
+        {
+          "skipped": false,
+          "stretch": 2.7603742551001478,
+          "threshold": 0.74,
+          "train_band_log_loss": 0.4522834860737684,
+          "train_band_n": 434,
+          "validation_brier": 0.223275660080832,
+          "validation_gain_vs_v5": -7.118139410722257e-05
+        },
+        {
+          "skipped": false,
+          "stretch": 3.5278931055169673,
+          "threshold": 0.76,
+          "train_band_log_loss": 0.39737709426798734,
+          "train_band_n": 296,
+          "validation_brier": 0.22328720907498809,
+          "validation_gain_vs_v5": -8.273038826331347e-05
+        },
+        {
+          "skipped": false,
+          "stretch": 3.999999887675054,
+          "threshold": 0.78,
+          "train_band_log_loss": 0.37914255957252724,
+          "train_band_n": 184,
+          "validation_brier": 0.22303646954192594,
+          "validation_gain_vs_v5": 0.00016800914479883633
+        },
+        {
+          "skipped": false,
+          "stretch": 3.999999887675054,
+          "threshold": 0.8,
+          "train_band_log_loss": 0.30883569838400776,
+          "train_band_n": 89,
+          "validation_brier": 0.22311165564625193,
+          "validation_gain_vs_v5": 9.282304047283918e-05
+        }
+      ],
+      "threshold": 0.78,
+      "threshold_choice": "validation Brier over all validation games, ties to the higher threshold"
+    },
+    "threshold_selection": {
+      "end": "2026-02-22",
+      "observations": 856,
+      "start": "2025-10-21"
+    },
+    "threshold_source": "later validation cohort; never locked holdout",
+    "walk_forward_features": true
+  }
+}

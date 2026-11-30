@@ -195,3 +195,262 @@ def test_elo_logit_matches_the_research_logit_including_the_extremes() -> None:
     assert ELO_LOGIT_PROBABILITY_FEATURE == "elo_logit_probability"
     for p in (0.0, 1e-9, 1e-6, 0.01, 0.3, 0.5, 0.64, 0.99, 1 - 1e-6, 1.0):
         assert elo_logit(p) == _logit(p)
+
+
+# ---------------------------------------------------------------- A and B: serving, training rows, artifacts
+
+A_PATH = REPO / "config" / "models" / "nba-elo-logit-v11.json"
+B_PATH = REPO / "config" / "models" / "nba-elo-topband-v5.1.json"
+A_ID = "nba-elo-logit-v11"
+B_ID = "nba-elo-topband-v5.1"
+
+TEAMS = ("Boston Celtics", "Miami Heat", "Denver Nuggets", "Phoenix Suns")
+
+
+def _write_store(root: Path, *, target_day: str = "2026-03-20") -> list[dict]:
+    """Sixty days of two NBA games per day plus the target day's game, as an on-disk FeatureStore."""
+    rng = random.Random(5)
+    rows: list[dict] = []
+    day = datetime(2026, 1, 15, 23, 0, tzinfo=UTC)
+    index = 0
+    while day.date().isoformat() < target_day:
+        for pair in ((0, 1), (2, 3)):
+            home, away = (
+                (TEAMS[pair[0]], TEAMS[pair[1]]) if rng.random() < 0.5 else (TEAMS[pair[1]], TEAMS[pair[0]])
+            )
+            rows.append(
+                {
+                    "event_id": f"hist-{index}",
+                    "event_start_utc": day.isoformat().replace("+00:00", "Z"),
+                    "league": "NBA",
+                    "away_team": away,
+                    "home_team": home,
+                    "away_score": 90 + rng.randint(0, 30),
+                    "home_score": 92 + rng.randint(0, 30),
+                }
+            )
+            index += 1
+        day += timedelta(days=1)
+    rows.append(
+        {
+            "event_id": "target",
+            "event_start_utc": f"{target_day}T23:00:00Z",
+            "league": "NBA",
+            "away_team": TEAMS[1],
+            "home_team": TEAMS[0],
+            "away_score": 99,
+            "home_score": 104,
+        }
+    )
+    path = root / "processed" / "nba" / "games.jsonl"
+    path.parent.mkdir(parents=True)
+    path.write_text("".join(json.dumps(row) + "\n" for row in rows), encoding="utf-8")
+    return rows
+
+
+class _TargetESPN:
+    def __init__(self, day: str) -> None:
+        self.day = day
+
+    def scoreboard(self, league: str, game_date: str) -> dict:
+        assert league == "NBA"
+        return {
+            "events": [
+                {
+                    "id": "target",
+                    "date": f"{self.day}T23:00:00Z",
+                    "competitions": [
+                        {
+                            "competitors": [
+                                {"homeAway": "away", "team": {"displayName": TEAMS[1]}},
+                                {"homeAway": "home", "team": {"displayName": TEAMS[0]}},
+                            ]
+                        }
+                    ],
+                }
+            ]
+        }
+
+
+def _artifact_file(tmp_path: Path, name: str, *, feature: str, extra: dict | None = None) -> Path:
+    from model_prediction.models.learned_market import build_artifact
+
+    payload = build_artifact(
+        sport="nba",
+        model_version=name,
+        market_models={
+            "moneyline": {
+                "feature_names": [feature],
+                "coefficients": [1.1],
+                "intercept": -0.4,
+                "confidence_threshold": 0.54,
+                "positive_class": "home",
+            }
+        },
+        training={"market_inputs_used": False},
+        qualification={"qualified": False},
+    )
+    payload.update(extra or {})
+    payload["artifact_hash"] = artifact_hash(payload)
+    path = tmp_path / f"{name}.json"
+    path.write_text(json.dumps(payload), encoding="utf-8")
+    return path
+
+
+def _slate(tmp_path: Path, artifact_path: Path, *, day: str = "2026-03-20"):
+    from model_prediction.features.base import FeatureStore
+    from model_prediction.learned_forward import build_learned_moneyline_slate
+
+    candidates, skipped, scheduled = build_learned_moneyline_slate(
+        sport="nba",
+        game_date=day,
+        store=FeatureStore(tmp_path),
+        client=_TargetESPN(day),
+        artifact_path=artifact_path,
+        observed_at=datetime(2026, 3, 20, 12, tzinfo=UTC),
+        minimum_team_history_games=10,
+    )
+    assert scheduled == 1 and skipped == [] and len(candidates) == 1
+    return candidates[0]
+
+
+def test_serving_passes_the_artifact_elo_k_only_when_it_has_one(tmp_path: Path, monkeypatch) -> None:
+    from model_prediction import learned_forward
+
+    _write_store(tmp_path)
+    seen: list[dict] = []
+    real = learned_forward.build_elo
+
+    def spy(history, sport, **kwargs):
+        seen.append(kwargs)
+        return real(history, sport, **kwargs)
+
+    monkeypatch.setattr(learned_forward, "build_elo", spy)
+    plain = _artifact_file(tmp_path, "plain-v1", feature="elo_probability")
+    tuned = _artifact_file(tmp_path, "tuned-v1", feature="elo_probability", extra={"elo_k": 7.0})
+    _slate(tmp_path, plain)
+    learned_forward._slate_cache.clear()
+    _slate(tmp_path, tuned)
+    assert "k" not in seen[0]
+    assert seen[1]["k"] == 7.0
+
+
+def test_elo_logit_feature_is_inert_unless_an_artifact_lists_it(tmp_path: Path) -> None:
+    _write_store(tmp_path)
+    plain = _slate(tmp_path, _artifact_file(tmp_path, "plain-v2", feature="elo_probability"))
+    assert ELO_LOGIT_PROBABILITY_FEATURE not in plain.feature_basis
+    logit_artifact = _artifact_file(tmp_path, "logit-v2", feature=ELO_LOGIT_PROBABILITY_FEATURE)
+    candidate = _slate(tmp_path, logit_artifact)
+    assert candidate.feature_basis[ELO_LOGIT_PROBABILITY_FEATURE] == pytest.approx(
+        elo_logit(candidate.feature_basis["elo_probability"]), abs=1e-9
+    )
+
+
+def test_train_serve_parity_for_the_elo_logit_feature_and_the_per_artifact_k(tmp_path: Path) -> None:
+    """A walk-forward training row and the served slate for the same game must carry the same numbers."""
+    from model_prediction import learned_forward
+    from model_prediction.features.base import FeatureStore
+    from model_prediction.validation import build_walk_forward_rows
+
+    _write_store(tmp_path)
+    settings = {"elo_k": 7.0, "home_advantage": 90.0, "offseason_regression": 0.65}
+    path = _artifact_file(tmp_path, "parity-v1", feature=ELO_LOGIT_PROBABILITY_FEATURE, extra=settings)
+    served = _slate(tmp_path, path)
+    rows = build_walk_forward_rows(
+        FeatureStore(tmp_path),
+        "nba",
+        elo_k=settings["elo_k"],
+        elo_home_advantage=settings["home_advantage"],
+        elo_offseason_regression=settings["offseason_regression"],
+    )
+    row = next(r for r in rows if r.event_id == "target")
+    assert served.feature_basis["elo_probability"] == pytest.approx(row.elo_probability, abs=1e-9)
+    assert served.feature_basis[ELO_LOGIT_PROBABILITY_FEATURE] == pytest.approx(
+        row.elo_logit_probability, abs=1e-9
+    )
+    assert row.elo_logit_probability == elo_logit(row.elo_probability)
+    # The override matters: the same game without the settings gets a different Elo.
+    default_row = next(
+        r for r in build_walk_forward_rows(FeatureStore(tmp_path), "nba") if r.event_id == "target"
+    )
+    assert default_row.elo_probability != pytest.approx(row.elo_probability, abs=1e-6)
+    learned_forward._slate_cache.clear()
+
+
+def test_walk_forward_rows_are_unchanged_for_existing_callers(tmp_path: Path) -> None:
+    from model_prediction.features.base import FeatureStore
+    from model_prediction.validation import ValidationRow, build_walk_forward_rows
+
+    _write_store(tmp_path)
+    store = FeatureStore(tmp_path)
+    default = build_walk_forward_rows(store, "nba")
+    explicit = build_walk_forward_rows(
+        store, "nba", elo_k=None, elo_home_advantage=None, elo_offseason_regression=None
+    )
+    assert default == explicit
+    assert ValidationRow.__dataclass_fields__["elo_logit_probability"].default == 0.0
+    assert list(ValidationRow.__dataclass_fields__)[-1] == "elo_logit_probability"
+    # An existing positional construction still works and the new field keeps its default.
+    assert ValidationRow("2026-02-01", "end", 0, 0.5, 0, 1, 1, False, False).elo_logit_probability == 0.0
+
+
+def test_a_artifact_is_not_capped_the_way_v5_is() -> None:
+    """The defect the research found: v5's formula cannot reach the top band; A's can."""
+    a = LearnedMarketArtifact.load(A_PATH)
+    v5 = LearnedMarketArtifact.load(V5_PATH)
+    elo_p = 0.92
+    a_p = a.probability("moneyline", {ELO_LOGIT_PROBABILITY_FEATURE: elo_logit(elo_p)})
+    v5_p = v5.probability(
+        "moneyline", {"elo_probability": elo_p, "trend_gap": 0.0, "defensive_trend_gap": 0.0}
+    )
+    assert a_p > 0.84
+    assert v5_p < 0.84
+
+
+def test_artifacts_load_and_both_hash_conventions_agree() -> None:
+    from model_prediction.production_registry import compute_artifact_hash
+
+    for path, model_id in ((A_PATH, A_ID), (B_PATH, B_ID)):
+        raw = json.loads(path.read_text(encoding="utf-8"))
+        artifact = LearnedMarketArtifact.load(path)
+        assert artifact.version == model_id
+        assert raw["artifact_hash"] == artifact_hash(raw) == compute_artifact_hash(raw)
+        assert artifact.qualified is False
+        assert raw["market_models"]["moneyline"]["positive_class"] == "home"
+    a_raw = json.loads(A_PATH.read_text(encoding="utf-8"))
+    assert {k: a_raw[k] for k in ("elo_k", "home_advantage", "offseason_regression")} == {
+        "elo_k": 10.0,
+        "home_advantage": 90.0,
+        "offseason_regression": 0.65,
+    }
+    # offseason_gap_days is left off on purpose: it would also switch TrendEngine's game counting.
+    assert "offseason_gap_days" not in a_raw
+
+
+def test_b_artifact_is_v5_plus_a_bound_top_band_stretch() -> None:
+    v5_raw = _v5_payload()
+    b_raw = json.loads(B_PATH.read_text(encoding="utf-8"))
+    block = {k: v for k, v in b_raw["market_models"]["moneyline"].items() if k != "calibration"}
+    assert block == v5_raw["market_models"]["moneyline"]
+    assert b_raw["parent_artifact_hash"] == v5_raw["artifact_hash"]
+    assert b_raw["parent_model_version"] == "nba-elo-trend-lr-v5"
+    calibration = b_raw["market_models"]["moneyline"]["calibration"]
+    assert calibration["method"] == TOP_BAND_LOGIT_STRETCH_METHOD
+    b = LearnedMarketArtifact.load(B_PATH)
+    v5 = LearnedMarketArtifact.load(V5_PATH)
+    for elo_p in (0.3, 0.45, 0.5, 0.58, 0.66, 0.74, 0.82, 0.9, 0.96):
+        features = {"elo_probability": elo_p, "trend_gap": 0.05, "defensive_trend_gap": -0.1}
+        base = v5.probability("moneyline", features)
+        got = b.probability("moneyline", features)
+        assert got == top_band_logit_stretch(base, calibration["threshold"], calibration["stretch"])
+        if max(base, 1 - base) < calibration["threshold"]:
+            assert got == base
+    assert b.probability(
+        "moneyline", {"elo_probability": 0.96, "trend_gap": 0, "defensive_trend_gap": 0}
+    ) > v5.probability("moneyline", {"elo_probability": 0.96, "trend_gap": 0, "defensive_trend_gap": 0})
+
+
+def test_v5_artifact_file_is_untouched() -> None:
+    assert (
+        _v5_payload()["artifact_hash"] == "4f4ad2d7dce2b4413a6956432457139a0c9ee122e361d45badb0549ab2723340"
+    )

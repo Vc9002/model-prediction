@@ -110,11 +110,13 @@ def test_real_production_yaml_resolves_every_model() -> None:
     # 2026-11-23 (quick-261123-6q6): +1 enabled entry, nfl-spread-structural-v7.2, promoted NFL spread champion.
     # 2026-11-23 (quick-261123-h40): +1 enabled entry, nba-total-margin-v9.2, promoted NBA total champion.
     # 2026-11-28: +1 enabled entry, nba-anchor-v10 (spread,total), registered for the operator-override promotion.
-    assert len(registry.entries) == 100
+    # 2026-11-29 (quick-261129-mfu): +2 enabled entries, the NBA moneyline shadow challengers
+    # nba-elo-logit-v11 and nba-elo-topband-v5.1 (routed under challengers.NBA.moneyline; never champions).
+    assert len(registry.entries) == 102
     # Scope 2026-11-13: the 40 entries for switched-off sports are enabled: false and
     # therefore unavailable by decision, not by a failed contract. Every in-scope entry
     # must still resolve, so a healthy registry has zero *failed* entries.
-    assert len(registry.available_entries()) == 60
+    assert len(registry.available_entries()) == 62
     problems = registry.problem_entries()
     assert len(problems) == 40
     assert all(not e.enabled and e.load_error is None for e in problems)
@@ -585,3 +587,19 @@ def test_promoted_champions_are_on_the_paper_buyer_whitelist() -> None:
         ("NFL", "total"),
     ):
         assert registry.champion(sport, market).model_id in DEFAULT_WHITELIST_MODELS, (sport, market)
+
+
+def test_nba_moneyline_shadow_challengers_are_routed_and_the_champion_is_unchanged() -> None:
+    """quick-261129-mfu: two Flat-only shadow challengers behind the unchanged v5 champion."""
+    registry = ProductionModelRegistry.load(REPO)
+    routed = [entry.model_id for entry in registry.challengers_for("NBA", "moneyline")]
+    assert routed == ["nba-elo-logit-v11", "nba-elo-topband-v5.1"]
+    assert registry.champion("NBA", "moneyline").model_id == "nba-elo-trend-lr-v5"
+    assert not [problem for problem in registry.challenger_problems if problem.startswith("challengers[NBA]")]
+    for model_id in routed:
+        entry = registry.entries[model_id]
+        assert entry.available and entry.serving_status == "shadow" and entry.evidence_status == "unverified"
+        assert entry.rollback_model is None
+        assert model_id not in {
+            champion for markets in registry.champions.values() for champion in markets.values()
+        }

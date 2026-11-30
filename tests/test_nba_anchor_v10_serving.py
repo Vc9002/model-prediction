@@ -234,7 +234,12 @@ def test_checked_in_registry_has_v10_registered_and_never_as_a_routed_challenger
     assert entry.artifact_hash == artifact["artifact_hash"] == compute_artifact_hash(artifact)
     # The route is set by model_promotion, never by hand (the champions map is not asserted here: it moves).
     config = yaml.safe_load((REPO / "config/production.yaml").read_text(encoding="utf-8"))
-    assert config["prediction_service"]["challengers"]["NBA"] == {}
+    # 2026-11-29 (quick-261129-mfu): NBA moneyline gained two shadow challengers, so the NBA route is no longer
+    # empty; the invariant that matters is that v10 itself is never routed as a challenger.
+    nba_routes = config["prediction_service"]["challengers"]["NBA"]
+    routed_ids = {model_id for ids in nba_routes.values() for model_id in ids}
+    assert V10 not in routed_ids
+    assert set(nba_routes) <= {"moneyline"}
 
 
 def test_production_artifact_derives_from_the_research_artifact():
