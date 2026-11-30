@@ -721,7 +721,9 @@ def build_learned_moneyline_slate(
     elo_offseason_gap = artifact.raw.get("offseason_gap_days")
     # Per-artifact Elo K (nba-elo-logit-v11). Passed only when the artifact carries ``elo_k``, so
     # every existing artifact calls build_elo with exactly the arguments it always did.
-    elo_k_kwargs = {"k": float(artifact.raw["elo_k"])} if artifact.raw.get("elo_k") is not None else {}
+    elo_k_kwargs: dict[str, Any] = (
+        {"k": float(artifact.raw["elo_k"])} if artifact.raw.get("elo_k") is not None else {}
+    )
     elo = build_elo(
         history,
         key,
