@@ -22,6 +22,7 @@ path above does not run, so no market ever holds two copies of the same call.
 
 from __future__ import annotations
 
+import dataclasses
 import json
 import logging
 import math
@@ -110,6 +111,18 @@ def _row_mid(side: Any) -> float | None:
 def _row_ask(side: Any) -> float | None:
     ask = _finite(side.get("ask")) if isinstance(side, dict) else None
     return ask if ask is not None and 0.0 < ask < 1.0 else None
+
+
+def devig_market_probability(ask: float | None, opp_ask: float | None) -> float | None:
+    """Proportional devig of a two-sided executable ask pair: the picked side's fair price.
+
+    Polymarket quotes both sides of a contract as asks that sum to a little over 1 (the overround),
+    so the raw ask overstates what the market thinks the side is worth. Both asks are required;
+    a one-sided or malformed quote returns None and the caller keeps the raw-ask edge.
+    """
+    if ask is None or opp_ask is None or not 0.0 < ask < 1.0 or not 0.0 < opp_ask < 1.0:
+        return None
+    return ask / (ask + opp_ask)
 
 
 def _season_types(events: list[dict]) -> dict[str, str]:
@@ -602,6 +615,11 @@ def log_nba_anchor_v10(
         anchor_meta = meta.get((event_id, market, call.anchor_source, call.anchor_observed_at_utc), {})
         mp = params.markets[market]
         tb = _tb_block(entry, call, anchor_meta, mp.sigma)
+        # Devigged price of the picked side (operator 2026-11-30): consensus is already devigged, so the
+        # logged edge compares it with the devigged Polymarket price, not the raw ask.
+        opp_ask = next((a for side, a in entry["asks"].items() if side != call.side), None)
+        devig_prob = devig_market_probability(call.ask, opp_ask)
+        devig_edge = None if devig_prob is None else round(call.probability - devig_prob, 6)
         age = (decision_time - parse_utc(str(call.anchor_observed_at_utc))).total_seconds()
         components = {
             "model_version": NBA_ANCHOR_V10_VERSION,
@@ -629,6 +647,9 @@ def log_nba_anchor_v10(
             "fee": None if call.fee is None else round(call.fee, 6),
             "net_edge": None if call.edge is None else round(call.edge, 6),
             "gross_gap": round(call.probability - call.ask, 6),
+            "opp_ask": opp_ask,
+            "devig_prob": None if devig_prob is None else round(devig_prob, 6),
+            "devig_edge": devig_edge,
             "main_eligible": bool(serving and call.main_eligible),
             "reason_codes": list(call.reason_codes),
             "tb": tb,
@@ -717,6 +738,10 @@ def log_nba_anchor_v10(
                     now=decision_time,
                 )
                 eligibility = _forecast._downgrade_unserved(evaluated)
+                if devig_edge is not None:
+                    # Stored edge only: units are sized from request.american_odds (the ask), never
+                    # from eligibility.edge, so stakes are unchanged. trade_candidate follows it.
+                    eligibility = dataclasses.replace(eligibility, edge=devig_edge)
                 if serving:
                     wrote = _append_champion_rows(
                         summary,

@@ -285,6 +285,34 @@ def test_champion_v10_writes_main_and_flat_rows_with_the_v10_identity(monkeypatc
 
 
 @pytest.mark.parametrize("market", ["spread", "total"])
+def test_champion_v10_stores_the_devigged_edge_and_leaves_stakes_on_the_ask(
+    monkeypatch, repo, tmp_path, market
+):
+    """Operator 2026-11-30: the stored edge is consensus minus the devigged two-sided Polymarket price.
+    Units are still sized from the ask (request.american_odds), so the stake must not move."""
+    _, flat, main = _serve(monkeypatch, repo, tmp_path, market)
+    snapshot = json.loads(flat.rows()[0]["model_input_snapshot_json"])
+    ask, opp_ask, probability = snapshot["ask"], snapshot["opp_ask"], snapshot["probability"]
+    devig_prob = ask / (ask + opp_ask)
+    assert opp_ask is not None and 0.0 < opp_ask < 1.0
+    assert snapshot["devig_prob"] == pytest.approx(devig_prob, abs=1e-6)
+    assert snapshot["devig_edge"] == pytest.approx(probability - devig_prob, abs=1e-6)
+    # The raw gap is untouched: T-B and net-edge pricing still read the ask.
+    assert snapshot["gross_gap"] == pytest.approx(probability - ask, abs=1e-6)
+    for row in (flat.rows()[0], main.rows()[0]):
+        assert float(row["edge"]) == pytest.approx(snapshot["devig_edge"], abs=1e-6)
+        assert row["trade_candidate"] == str(float(row["edge"]) > 0)
+        assert float(row["units"]) >= 1.0  # sized from the ask, not zeroed by a thin devigged edge
+
+
+def test_devig_market_probability_needs_both_sides():
+    assert v10.devig_market_probability(0.51, 0.50) == pytest.approx(0.51 / 1.01)
+    assert v10.devig_market_probability(0.50, 0.50) == pytest.approx(0.5)
+    for ask, opp in ((None, 0.5), (0.5, None), (0.0, 0.5), (0.5, 1.0), (1.2, 0.5)):
+        assert v10.devig_market_probability(ask, opp) is None
+
+
+@pytest.mark.parametrize("market", ["spread", "total"])
 def test_champion_v10_leaves_no_second_copy_from_the_side_logger(
     monkeypatch, repo, tmp_path, sqlite_runtime, market
 ):
@@ -397,6 +425,20 @@ def test_rollback_state_still_serves_the_old_champion_and_runs_the_side_logger(
     assert all(r["model_version"] != V10 for r in main.rows())  # the side-logger never writes Main
 
 
+# Fields added to the v10 snapshot on 2026-11-30 (quick 261130-37n); the signed hash covers them.
+_DEVIG_SNAPSHOT_FIELDS = ("opp_ask", "devig_prob", "devig_edge", "snapshot_hash")
+
+
+def _without_devig_fields(row: dict) -> dict:
+    """The row with the additive devig snapshot fields removed, so the rest stays pinned to the baseline."""
+    request = dict(row["request"])
+    raw = request.get("model_input_snapshot_json")
+    if raw:
+        snapshot = {k: v for k, v in json.loads(raw).items() if k not in _DEVIG_SNAPSHOT_FIELDS}
+        request["model_input_snapshot_json"] = json.dumps(snapshot, sort_keys=True)
+    return {**row, "request": request}
+
+
 def test_rollback_requests_match_the_baseline_captured_before_this_change(monkeypatch, tmp_path):
     """Champion v9 / v9.2 (what the wiring tests' fake registry returns): every request the slate writes
     is identical to the one the untouched code wrote (tests/fixtures/nba_anchor_v10_serving)."""
@@ -415,7 +457,7 @@ def test_rollback_requests_match_the_baseline_captured_before_this_change(monkey
             for ledger, version, request in log
         ]
         was = json.loads(json.dumps(baseline[market]["rows"], default=str))
-        assert now == was
+        assert [_without_devig_fields(row) for row in now] == [_without_devig_fields(row) for row in was]
         assert result["anchor_v10"] == baseline[market]["anchor_v10"]
 
 
@@ -558,9 +600,10 @@ def _consensus(tmp_path: Path, *, home_line: float, away_fair: float) -> None:
 def test_main_has_no_edge_floor_so_a_negative_edge_call_is_still_a_main_row(monkeypatch, repo, tmp_path):
     """A Polymarket-mid anchor never clears its own ask plus fee (edge < 0): Main still takes it."""
     _, flat, main = _serve(monkeypatch, repo, tmp_path, "spread")
-    assert float(main.rows()[0]["edge"]) < 0 and len(main.rows()) == 1
+    assert len(main.rows()) == 1
     snapshot = json.loads(flat.rows()[0]["model_input_snapshot_json"])
-    assert snapshot["net_edge"] < 0 and snapshot["main_eligible"] is True
+    # The stored edge is now devigged (a hair above 0 here); the no-floor point is the ask-based gap and net edge.
+    assert snapshot["gross_gap"] < 0 and snapshot["net_edge"] < 0 and snapshot["main_eligible"] is True
 
 
 def test_a_raised_main_threshold_keeps_the_call_in_flat_only(monkeypatch, repo, tmp_path):
