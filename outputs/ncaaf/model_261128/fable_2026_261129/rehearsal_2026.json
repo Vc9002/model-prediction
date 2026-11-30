@@ -16895,7 +16895,7 @@
   "pinned_flat_rows": 1229
  },
  "csv": {
-  "path": "E:\\MP\\outputs\\ncaaf\\model_261128\\fable_2026_261129\\rehearsal_game_by_game.csv",
+  "path": "outputs/ncaaf/model_261128/fable_2026_261129/rehearsal_game_by_game.csv",
   "rows": 929
  },
  "disagreement": {

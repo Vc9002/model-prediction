@@ -375,6 +375,8 @@ def s8(r: Mapping[str, Any]) -> list[str]:
         ],
     )
     out.append(f"Reason codes: {codes}")
+    if r.get("pre_claim"):
+        out.append(f"Pre-claim ledger dry-select (status only): {r['pre_claim']}")
     lc = r.get("load_counts") or {}
     out.append(f"2026 loads: {lc}")
     g = r.get("all_games") or {}
@@ -425,14 +427,15 @@ def s10(r: Mapping[str, Any]) -> list[str]:
     out: list[str] = []
     rows = []
     for key, c in sorted(r["cells_fable"].items()):
+        label = key.replace("|", " / ")
         if "error" in c:
-            rows.append([key, f"ERROR {c['error']}", "", "", "", ""])
+            rows.append([label, f"ERROR {c['error']}", "", "", "", ""])
             continue
         p = c["production"].get("flat_1u_at_logged_ask") or {}
         f = c["new_model"].get("0.000") or {}
         rows.append(
             [
-                key,
+                label,
                 p.get("bets"),
                 units(p.get("pnl")),
                 f.get("bets"),
@@ -468,7 +471,12 @@ def s11(r: Mapping[str, Any]) -> list[str]:
         "- The v5 replay admits games that kicked off strictly before the target, which is later than T_row, and was run on 2026-11-21 with the then-current code. It differs from what production logged live (aggregate below). It is kept because the coefficients were fitted on it.",
         "- Line source: the coefficients were fitted on ESPN consensus closes; the 2026 closes are the same file family, fetched on 2026-11-15 after the fact; ledger prices are Polymarket or ESPN consensus quotes. Serving parity: RISK_OPEN_UNTESTED.",
     ]
-    pf = r.get("pinned_facts") or {}
+    pf = r.get("pinned_facts")
+    if pf is None:
+        out.append(
+            f"- pinned outcome-free facts (replay vs live v5, parity checks): {NOT_EVALUATED} (no pinned facts in this result)"
+        )
+        pf = {}
     if pf.get("replay_vs_live_v5"):
         out.append(f"- replay vs live v5 (pinned aggregate): {pf['replay_vs_live_v5']}")
     if pf.get("probability_parity"):

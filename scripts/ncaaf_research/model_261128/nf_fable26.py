@@ -372,8 +372,8 @@ def load_2025_inputs(frame: Any, event_ids: Iterable[str], unlock: object | None
     guard_2026([2025], unlock)
     tok = _tok(unlock)
     outcomes = nf_fable.load_outcomes_2025(frame, event_ids, tok)
-    closes = nf_fable.load_closes_for([2025], tok)
-    v5, skipped = nf_fable.load_v5_raw([2025], tok)
+    closes = nf_fable.load_closes_for([2025], tok, path=nf_fable.LINES)
+    v5, skipped = nf_fable.load_v5_raw([2025], tok, path=nf_fable.REPLAY)
     return {"outcomes": outcomes, "closes": closes, "v5": v5, "v5_skipped": skipped}
 
 
@@ -1491,7 +1491,11 @@ def run_blocks(
         res["game_by_game"] = gbg
         res["disagreement"] = disagreement_breakdown(gbg)
         nf_fable26_report.write_csv(gbg, ctx.csv_path)
-        res["csv"] = {"path": str(ctx.csv_path), "rows": len(gbg)}
+        try:
+            shown = Path(ctx.csv_path).resolve().relative_to(REPO_ROOT).as_posix()
+        except ValueError:
+            shown = str(ctx.csv_path)
+        res["csv"] = {"path": shown, "rows": len(gbg)}
 
     def b9() -> None:  # the labelled 2025 reconstruction comparison (2025 already read)
         ids = [r["event_id"] for r in ctx.base_rows_2025]

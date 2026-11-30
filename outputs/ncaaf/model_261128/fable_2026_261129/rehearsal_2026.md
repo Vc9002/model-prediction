@@ -682,15 +682,15 @@ NOT EVALUATED (KeyError: 'descriptive_2025')
 
 | cell | production bets | production PnL u | Fable bets | Fable PnL u | Fable win rate |
 |---|---|---|---|---|---|
-| flat|ALL_dedup|ALL|ALL | 929 | -60.50 | 580 | -36.28 | 50.9% |
-| flat|ALL_dedup|ALL|archived_two_sided_bbo | 439 | +29.88 | 344 | +0.05 | 52.7% |
-| flat|ALL_dedup|ALL|espn_consensus | 3 | +1.04 | 2 | +0.95 | 100.0% |
-| flat|ALL_dedup|ALL|executable_quote_not_checked | 3 | -3.00 | 0 | +0.00 | n/a |
-| flat|ALL_dedup|ALL|executable_quote_snapshot_unrecovered | 6 | -0.91 | 4 | -0.93 | 50.0% |
-| flat|ALL_dedup|ALL|indicative_slate | 478 | -87.51 | 230 | -36.35 | 48.0% |
-| flat|ALL_dedup|moneyline|ALL | 343 | -10.04 | 151 | -42.56 | 48.3% |
-| flat|ALL_dedup|spread|ALL | 292 | -56.98 | 189 | -0.08 | 50.8% |
-| flat|ALL_dedup|total|ALL | 294 | +6.51 | 240 | +6.36 | 52.5% |
+| flat / ALL_dedup / ALL / ALL | 929 | -60.50 | 580 | -36.28 | 50.9% |
+| flat / ALL_dedup / ALL / archived_two_sided_bbo | 439 | +29.88 | 344 | +0.05 | 52.7% |
+| flat / ALL_dedup / ALL / espn_consensus | 3 | +1.04 | 2 | +0.95 | 100.0% |
+| flat / ALL_dedup / ALL / executable_quote_not_checked | 3 | -3.00 | 0 | +0.00 | n/a |
+| flat / ALL_dedup / ALL / executable_quote_snapshot_unrecovered | 6 | -0.91 | 4 | -0.93 | 50.0% |
+| flat / ALL_dedup / ALL / indicative_slate | 478 | -87.51 | 230 | -36.35 | 48.0% |
+| flat / ALL_dedup / moneyline / ALL | 343 | -10.04 | 151 | -42.56 | 48.3% |
+| flat / ALL_dedup / spread / ALL | 292 | -56.98 | 189 | -0.08 | 50.8% |
+| flat / ALL_dedup / total / ALL | 294 | +6.51 | 240 | +6.36 | 52.5% |
 
 ### I1 PIT-clean sensitivity (no v5 input; I1M was KILLED in 2025), pooled
 
@@ -714,6 +714,7 @@ NOT EVALUATED (KeyError: 'descriptive_2025')
 - Point-in-time: a game's lagged term uses only ESPN closes of earlier final games of the same team admitted at the row's own decision time (strictly earlier ET date, kickoff + 5 h <= T_row), through forward_core.forward_closes (fetched at or after kickoff + 5 h). Tests with mutation proofs show a game's own close and every later close never move its term.
 - The v5 replay admits games that kicked off strictly before the target, which is later than T_row, and was run on 2026-11-21 with the then-current code. It differs from what production logged live (aggregate below). It is kept because the coefficients were fitted on it.
 - Line source: the coefficients were fitted on ESPN consensus closes; the 2026 closes are the same file family, fetched on 2026-11-15 after the fact; ledger prices are Polymarket or ESPN consensus quotes. Serving parity: RISK_OPEN_UNTESTED.
+- pinned outcome-free facts (replay vs live v5, parity checks): NOT EVALUATED (no pinned facts in this result)
 
 ## 12. Disclosures
 
@@ -725,7 +726,7 @@ NOT EVALUATED (KeyError: 'consistency')
 
 ## 14. Game-by-game table
 
-CSV: `E:\MP\outputs\ncaaf\model_261128\fable_2026_261129\rehearsal_game_by_game.csv` with 929 rows (one per cohort game-market dedup row).
+CSV: `outputs/ncaaf/model_261128/fable_2026_261129/rehearsal_game_by_game.csv` with 929 rows (one per cohort game-market dedup row).
 
 Columns: et_date, kickoff_utc, event_id, home, away, market, line, provenance, ask_opp_cents, prod_model, prod_selection, prod_prob_pct, prod_ask_cents, prod_result, prod_pnl_flat_u, prod_pnl_as_logged_u, base_side_t0, base_prob_pct, base_pnl_t0_u, fable_status, fable_margin, fable_total, x_m, x_t, v5_raw_margin, fable_prob_pct, fable_side_t0, fable_selection_t0, fable_ask_cents_t0, fable_result_t0, fable_pnl_u_t0, flag_t0, fable_side_t3_5, fable_selection_t3_5, fable_ask_cents_t3_5, fable_result_t3_5, fable_pnl_u_t3_5, flag_t3_5, fable_side_t5, fable_selection_t5, fable_ask_cents_t5, fable_result_t5, fable_pnl_u_t5, flag_t5
 

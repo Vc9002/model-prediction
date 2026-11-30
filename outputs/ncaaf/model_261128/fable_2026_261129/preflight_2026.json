@@ -81,7 +81,7 @@
   "production_projections_content_sha256": "de70ec57951fdee45b0978ae1cac7604b23b9e9410cb1847521d3085580f8047"
  },
  "ledger_snapshot": {
-  "as_of_utc": "2026-11-30T03:01:12+00:00",
+  "as_of_utc": "2026-11-30T03:22:19+00:00",
   "label": "timestamped snapshot of a live ledger, not recounted",
   "ledger_key_presence": {
    "found": 1229,
