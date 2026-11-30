@@ -454,3 +454,425 @@ def test_v5_artifact_file_is_untouched() -> None:
     assert (
         _v5_payload()["artifact_hash"] == "4f4ad2d7dce2b4413a6956432457139a0c9ee122e361d45badb0549ab2723340"
     )
+
+
+# ---------------------------------------------------------------- Flat-only logger and the forecast hook
+
+
+class _FakeFlatLedger:
+    """Append-only stand-in for the Flat ledger with the real duplicate rule (event, market, book, model)."""
+
+    def __init__(self) -> None:
+        self.rows: list[dict] = []
+
+    def exposure(self, request, now=None, canonical_team_ids=None):
+        return None
+
+    def append_evaluated(self, request, eligibility, now=None):
+        from model_prediction.ledger import DuplicatePickError
+
+        key = (request.event_id, request.market_type.value, request.sportsbook, request.model_version)
+        for row in self.rows:
+            if row["key"] == key:
+                raise DuplicatePickError(row["pick_id"])
+        row = {
+            "key": key,
+            "pick_id": f"pick-{len(self.rows)}",
+            "model_version": request.model_version,
+            "model_artifact_hash": request.model_artifact_hash,
+            "event_id": request.event_id,
+            "selection": request.selection,
+            "model_probability": request.model_probability,
+            "qualified": eligibility.qualified,
+            "reason_code": eligibility.reason_code,
+            "sportsbook": request.sportsbook,
+        }
+        self.rows.append(row)
+        return row
+
+
+class _FakeEntities:
+    version = "test-entities"
+
+    def resolve(self, league, team, start):
+        from types import SimpleNamespace
+
+        return SimpleNamespace(canonical_team_id=f"{league}:{team}")
+
+
+class _FakeProductionRegistry:
+    def __init__(self, ids: list[str], champion_id: str = "nba-elo-trend-lr-v5") -> None:
+        from types import SimpleNamespace
+
+        self.ids = ids
+        self._champion = SimpleNamespace(model_id=champion_id)
+
+    def challengers_for(self, sport: str, market: str):
+        from types import SimpleNamespace
+
+        assert (sport, market) == ("NBA", "moneyline")
+        return [SimpleNamespace(model_id=model_id) for model_id in self.ids]
+
+    def champion(self, sport: str, market: str):
+        return self._champion
+
+
+def _candidate(model_id: str, event_id: str = "401"):
+    """A candidate whose replay snapshot is real, so PickRequest validation exercises the true contract."""
+    from model_prediction.learned_forward import LearnedForwardCandidate
+    from model_prediction.learned_replay import build_snapshot
+
+    path = REPO / "config" / "models" / f"{model_id}.json"
+    artifact = LearnedMarketArtifact.load(path)
+    basis = {"elo_probability": 0.6, "trend_gap": 0.1, "defensive_trend_gap": -0.2}
+    features = (
+        {ELO_LOGIT_PROBABILITY_FEATURE: elo_logit(0.6)}
+        if ELO_LOGIT_PROBABILITY_FEATURE in artifact.raw["market_models"]["moneyline"]["feature_names"]
+        else dict(basis)
+    )
+    home = artifact.probability("moneyline", features)
+    assert home >= 0.5
+    snapshot = build_snapshot(
+        artifact,
+        features,
+        event_id=event_id,
+        observed_at_utc="2026-11-29T20:00:00+00:00",
+        event_start_utc="2026-11-30T00:30:00+00:00",
+        base_home_probability=home,
+        served_home_probability=home,
+        adjustment={"method": "identity", "applied": False, "reason": "not_applicable"},
+    )
+    return LearnedForwardCandidate(
+        event_id=event_id,
+        event_start_utc="2026-11-30T00:30:00+00:00",
+        away_team="Miami Heat",
+        home_team="Boston Celtics",
+        market_type="moneyline",
+        selection="home",
+        model_probability=round(home, 6),
+        home_probability=round(home, 6),
+        confidence_threshold=0.5254,
+        call=True,
+        action="CALL",
+        reason="CALL_LEARNED_CONFIDENCE",
+        model_version=model_id,
+        model_artifact_hash=artifact.hash,
+        model_qualified=False,
+        feature_basis={**basis, **features},
+        feature_snapshot_hash="f" * 64,
+        model_input_snapshot=snapshot,
+    )
+
+
+@pytest.fixture
+def challenger_env(monkeypatch, tmp_path):
+    """The logger module with its slate, quote and registry dependencies replaced by recording fakes."""
+    from model_prediction.cli import forecast as forecast_module
+    from model_prediction.cli import forecast_nba_moneyline_challengers as module
+
+    state = {
+        "routed": ["nba-elo-logit-v11", "nba-elo-topband-v5.1"],
+        "slate_calls": [],
+        "slate_raises": set(),
+        "quote": {
+            "executable_ask": 0.58,
+            "timestamp_valid": True,
+            "observed_at_utc": "2026-11-29T20:00:00+00:00",
+            "market_slug": "nba-bos-mia",
+            "no_vig_probability": 0.57,
+        },
+        "champion_hash_override": None,
+    }
+
+    def fake_load(_cls, _root):
+        return _FakeProductionRegistry(state["routed"])
+
+    def fake_slate(**kwargs):
+        model_id = Path(kwargs["artifact_path"]).stem
+        state["slate_calls"].append(model_id)
+        if model_id in state["slate_raises"]:
+            raise RuntimeError("boom")
+        return [_candidate(model_id)], [], 1
+
+    def fake_quote(data_root, sport, date, candidate):
+        return dict(state["quote"]) if state["quote"] is not None else None
+
+    real_load_exact = forecast_module._load_exact_artifact_contract
+
+    def fake_exact(model_id):
+        payload, error = real_load_exact(model_id)
+        if model_id == "nba-elo-trend-lr-v5" and state["champion_hash_override"] and payload is not None:
+            payload = dict(payload, artifact_hash=state["champion_hash_override"])
+        return payload, error
+
+    def fake_eligibility(request, registry, bans, exposure, policy, **kwargs):
+        from model_prediction.eligibility import EligibilityResult
+
+        return EligibilityResult(
+            qualified=True,
+            decision="CALL",
+            reason_code="CALL",
+            units=1.0,
+            confidence_score=1,
+            edge=0.0,
+            adjusted_edge=0.0,
+            away_team=None,
+            home_team=None,
+        )
+
+    monkeypatch.setattr(module.ProductionModelRegistry, "load", classmethod(fake_load))
+    monkeypatch.setattr(module, "build_learned_moneyline_slate", fake_slate)
+    monkeypatch.setattr(module, "match_executable_quote", fake_quote)
+    monkeypatch.setattr(module, "evaluate_eligibility", fake_eligibility)
+    monkeypatch.setattr(module, "unit_policy", lambda config: None)
+    monkeypatch.setattr(module, "ledger_path", lambda config: tmp_path / "ledger.xlsx")
+    monkeypatch.setattr(module, "ESPNClient", lambda: object())
+    monkeypatch.setattr(
+        forecast_module,
+        "_canonical_market_snapshot_lineage",
+        lambda quote, path: {
+            "market_quote_observed_at_utc": quote["observed_at_utc"],
+            "market_quote_timestamp_valid": True,
+            "market_quote_source": "polymarket_us",
+            "market_quote_provenance": "decision_time_executable_quote",
+            "market_quote_reconstructed": False,
+            "market_snapshot_hash": "a" * 64,
+            "market_snapshot_archive_path": str(path),
+            "market_snapshot_record_id": "a" * 64,
+        },
+    )
+    monkeypatch.setattr(forecast_module, "_load_exact_artifact_contract", fake_exact)
+    state["module"] = module
+    state["config"] = {"models": {"NBA": {"minimum_team_history_games": 8}}}
+    state["observed_at"] = datetime(2026, 11, 29, 21, 0, tzinfo=UTC)
+    return state
+
+
+def _log(env, ledger, **overrides):
+    kwargs = {
+        "args_date": "2026-11-29",
+        "config": env["config"],
+        "registry": _FakeEntities(),
+        "bans": object(),
+        "flat_ledger": ledger,
+        "observed_at": env["observed_at"],
+    }
+    kwargs.update(overrides)
+    return env["module"].log_nba_moneyline_challengers(**kwargs)
+
+
+def test_logger_writes_one_flat_row_per_game_per_challenger_under_its_own_id(challenger_env) -> None:
+    ledger = _FakeFlatLedger()
+    result = _log(challenger_env, ledger)
+    assert result["status"] == "ok"
+    for entry in result["challengers"].values():
+        assert entry["skipped"] == [] and entry["status"] == "ok", entry
+    assert sorted(row["model_version"] for row in ledger.rows) == [
+        "nba-elo-logit-v11",
+        "nba-elo-topband-v5.1",
+    ]
+    for row in ledger.rows:
+        payload = json.loads(
+            (REPO / "config" / "models" / f"{row['model_version']}.json").read_text(encoding="utf-8")
+        )
+        assert row["model_artifact_hash"] == payload["artifact_hash"]
+        assert row["qualified"] is False and row["reason_code"] == "PAPER_CALL_MODEL_UNVALIDATED"
+        assert row["sportsbook"] == "polymarket_us"
+    for model_id in ("nba-elo-logit-v11", "nba-elo-topband-v5.1"):
+        assert result["challengers"][model_id]["logged"] == 1
+        assert result["challengers"][model_id]["logged_event_ids"] == ["401"]
+
+
+def test_logger_follows_the_route_and_only_the_route(challenger_env) -> None:
+    challenger_env["routed"] = ["nba-elo-topband-v5.1"]
+    ledger = _FakeFlatLedger()
+    _log(challenger_env, ledger)
+    assert challenger_env["slate_calls"] == ["nba-elo-topband-v5.1"]
+    assert [row["model_version"] for row in ledger.rows] == ["nba-elo-topband-v5.1"]
+
+
+def test_empty_route_logs_nothing_and_says_so(challenger_env) -> None:
+    challenger_env["routed"] = []
+    ledger = _FakeFlatLedger()
+    result = _log(challenger_env, ledger)
+    assert result == {"status": "no_challengers_routed", "challengers": {}}
+    assert ledger.rows == [] and challenger_env["slate_calls"] == []
+
+
+def test_game_without_a_valid_quote_is_skipped_with_the_reason_code(challenger_env) -> None:
+    challenger_env["quote"] = None
+    ledger = _FakeFlatLedger()
+    result = _log(challenger_env, ledger)
+    assert ledger.rows == []
+    for entry in result["challengers"].values():
+        assert entry["logged"] == 0
+        assert entry["skipped"] == [{"event_id": "401", "reason": "NO_CALL_MONEYLINE_QUOTE_UNAVAILABLE"}]
+
+
+def test_a_rerun_is_a_duplicate_skip_and_is_not_counted_as_logged(challenger_env) -> None:
+    ledger = _FakeFlatLedger()
+    first = _log(challenger_env, ledger)
+    second = _log(challenger_env, ledger)
+    assert len(ledger.rows) == 2
+    for model_id in ("nba-elo-logit-v11", "nba-elo-topband-v5.1"):
+        assert first["challengers"][model_id]["logged"] == 1
+        assert second["challengers"][model_id]["logged"] == 0
+        assert second["challengers"][model_id]["logged_event_ids"] == []
+        skipped = second["challengers"][model_id]["skipped"]
+        assert [s["reason"] for s in skipped] == ["duplicate"] and skipped[0]["existing_pick_id"].startswith(
+            "pick-"
+        )
+
+
+def test_a_parent_hash_mismatch_blocks_the_child_and_still_logs_the_independent_challenger(
+    challenger_env,
+) -> None:
+    challenger_env["champion_hash_override"] = "0" * 64
+    ledger = _FakeFlatLedger()
+    result = _log(challenger_env, ledger)
+    blocked = result["challengers"]["nba-elo-topband-v5.1"]
+    assert blocked["status"] == "blocked" and blocked["reason"].startswith(
+        "NO_CALL_PARENT_ARTIFACT_HASH_MISMATCH"
+    )
+    assert blocked["logged"] == 0
+    assert [row["model_version"] for row in ledger.rows] == ["nba-elo-logit-v11"]
+    assert "nba-elo-topband-v5.1" not in challenger_env["slate_calls"]
+
+
+def test_one_challenger_failing_leaves_the_other_challengers_rows(challenger_env) -> None:
+    challenger_env["slate_raises"] = {"nba-elo-logit-v11"}
+    ledger = _FakeFlatLedger()
+    result = _log(challenger_env, ledger)
+    assert result["challengers"]["nba-elo-logit-v11"]["status"] == "error"
+    assert result["challengers"]["nba-elo-logit-v11"]["logged"] == 0
+    assert [row["model_version"] for row in ledger.rows] == ["nba-elo-topband-v5.1"]
+
+
+def test_force_decides_each_game_just_before_its_own_start(challenger_env) -> None:
+    challenger_env["observed_at"] = datetime(2026, 11, 29, 0, 0, tzinfo=UTC)
+    ledger = _FakeFlatLedger()
+    result = _log(challenger_env, ledger, force=True)
+    assert result["challengers"]["nba-elo-logit-v11"]["logged"] == 1
+
+
+def test_best_effort_wrapper_never_raises(challenger_env, monkeypatch) -> None:
+    module = challenger_env["module"]
+
+    def explode(**kwargs):
+        raise RuntimeError("registry unreadable")
+
+    monkeypatch.setattr(module, "log_nba_moneyline_challengers", explode)
+    result = module.run_nba_moneyline_challengers_best_effort(args_date="2026-11-29")
+    assert result["status"] == "error" and "registry unreadable" in result["reason"]
+
+
+class _EmptyESPN:
+    def scoreboard(self, league, game_date):
+        return {"events": []}
+
+
+def _hook_config(tmp_path: Path) -> dict:
+    return {
+        "models": {
+            "NBA": {
+                "production_artifact": "config/models/nba-elo-trend-lr-v5.json",
+                "minimum_team_history_games": 8,
+                "daily_forecast_enabled": True,
+            }
+        },
+        "project": {"ledger_path": str(tmp_path / "ledger.xlsx")},
+    }
+
+
+def _run_champion_flat_pass(
+    monkeypatch, tmp_path, *, flat_mode: bool, log: bool, sport: str = "nba", bans: object | None = object()
+):
+    from model_prediction.cli import forecast as forecast_module
+
+    monkeypatch.setattr(forecast_module, "build_learned_moneyline_slate", lambda **kw: ([], [], 0))
+    monkeypatch.setattr(forecast_module, "_load_market_residual_model", lambda config: None)
+    monkeypatch.setattr(forecast_module, "is_sport_daily_enabled", lambda config, name: True)
+    monkeypatch.setattr(forecast_module, "ledger_path", lambda config: tmp_path / "ledger.xlsx")
+    monkeypatch.setattr(forecast_module, "ESPNClient", lambda: _EmptyESPN())
+    return forecast_module._forecast_learned_sport(
+        sport,
+        "2026-11-29",
+        log,
+        _hook_config(tmp_path),
+        _FakeEntities(),
+        bans,
+        _FakeFlatLedger(),
+        flat_mode=flat_mode,
+        observed_at=datetime(2026, 11, 29, 21, 0, tzinfo=UTC),
+    )
+
+
+def test_hook_adds_only_the_challenger_key_in_nba_flat_logging_and_survives_an_empty_slate(
+    monkeypatch, tmp_path
+) -> None:
+    from model_prediction.cli import forecast as forecast_module
+
+    seen: list[dict] = []
+
+    def record(**kwargs):
+        seen.append(kwargs)
+        return {"status": "ok", "challengers": {}}
+
+    monkeypatch.setattr(forecast_module, "run_nba_moneyline_challengers_best_effort", record)
+    not_logging = _run_champion_flat_pass(monkeypatch, tmp_path, flat_mode=True, log=False)
+    assert "moneyline_challengers" not in not_logging and seen == []
+    baseline = _run_champion_flat_pass(monkeypatch, tmp_path, flat_mode=True, log=True, bans=None)
+    assert "moneyline_challengers" not in baseline and seen == []
+    main_pass = _run_champion_flat_pass(monkeypatch, tmp_path, flat_mode=False, log=True)
+    assert "moneyline_challengers" not in main_pass and seen == []
+    flat = _run_champion_flat_pass(monkeypatch, tmp_path, flat_mode=True, log=True)
+    # The slate is empty here (nothing for the champion to log), and the hook still runs and cannot fail the pass.
+    assert flat["moneyline_challengers"] == {"status": "ok", "challengers": {}}
+    assert {key: value for key, value in flat.items() if key != "moneyline_challengers"} == baseline
+    assert seen[0]["args_date"] == "2026-11-29" and seen[0]["force"] is False
+    assert seen[0]["observed_at"] == datetime(2026, 11, 29, 21, 0, tzinfo=UTC)
+    assert "data_root" not in seen[0]
+
+
+def test_hook_keeps_the_champions_result_even_when_the_challenger_logger_raises(
+    monkeypatch, tmp_path
+) -> None:
+    from model_prediction.cli import forecast as forecast_module
+
+    def explode(**kwargs):
+        raise RuntimeError("challenger logger blew up")
+
+    monkeypatch.setattr(forecast_module, "run_nba_moneyline_challengers_best_effort", explode)
+    baseline = _run_champion_flat_pass(monkeypatch, tmp_path, flat_mode=True, log=True, bans=None)
+    flat = _run_champion_flat_pass(monkeypatch, tmp_path, flat_mode=True, log=True)
+    assert {key: value for key, value in flat.items() if key != "moneyline_challengers"} == baseline
+    assert flat["moneyline_challengers"]["status"] == "error"
+
+
+def test_hook_does_not_run_for_other_sports(monkeypatch, tmp_path) -> None:
+    from model_prediction.cli import forecast as forecast_module
+
+    calls: list[dict] = []
+    monkeypatch.setattr(
+        forecast_module, "run_nba_moneyline_challengers_best_effort", lambda **kw: calls.append(kw) or {}
+    )
+    config = _hook_config(tmp_path)
+    config["models"]["WNBA"] = dict(config["models"]["NBA"])
+    config["models"]["WNBA"]["production_artifact"] = "config/models/wnba-elo-trend-lr-v4.json"
+    monkeypatch.setattr(forecast_module, "build_learned_moneyline_slate", lambda **kw: ([], [], 0))
+    monkeypatch.setattr(forecast_module, "_load_market_residual_model", lambda config: None)
+    monkeypatch.setattr(forecast_module, "is_sport_daily_enabled", lambda config, name: True)
+    monkeypatch.setattr(forecast_module, "ledger_path", lambda config: tmp_path / "ledger.xlsx")
+    monkeypatch.setattr(forecast_module, "ESPNClient", lambda: _EmptyESPN())
+    result = forecast_module._forecast_learned_sport(
+        "wnba",
+        "2026-11-29",
+        True,
+        config,
+        _FakeEntities(),
+        object(),
+        _FakeFlatLedger(),
+        flat_mode=True,
+        observed_at=datetime(2026, 11, 29, 21, 0, tzinfo=UTC),
+    )
+    assert "moneyline_challengers" not in result and calls == []

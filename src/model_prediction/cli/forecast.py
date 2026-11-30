@@ -106,6 +106,7 @@ from .forecast_nba_anchor_v10 import log_nba_anchor_v10, log_nba_anchor_v10_serv
 from .forecast_nba_anchor_v10 import serving_slate as nba_anchor_v10_serving_slate
 from .forecast_nba_anchor_v10 import spread_inputs as nba_anchor_v10_spread_inputs
 from .forecast_nba_anchor_v10 import total_inputs as nba_anchor_v10_total_inputs
+from .forecast_nba_moneyline_challengers import run_nba_moneyline_challengers_best_effort
 from .forecast_nfl_moneyline_shadow import (
     log_nfl_margin_moneyline_shadow,
     moneyline_shadow_input,
@@ -4792,7 +4793,7 @@ def _forecast_learned_sport(
             f"{len(duplicates)} duplicates, {len(unmatched)} without a matched quote, "
             f"{len(edge_blocked)} below min-edge (logged anyway, operator review)."
         )
-    return {
+    result = {
         "sport": sport,
         "status": "learned_forecast_complete",
         "model_version": candidates[0].model_version
@@ -4814,6 +4815,33 @@ def _forecast_learned_sport(
         "candidates": [candidate.to_dict() for candidate in candidates],
         "note": logging_note,
     }
+    # NBA moneyline shadow challengers (quick 261129-mfu): after the champion's own Flat pass has finished
+    # and its result dict is built, price the same slate with each routed challenger and append Flat-only
+    # rows under their own ids. The wrapper never raises and the call is guarded again here, so nothing on
+    # this path can change or fail what nba-elo-trend-lr-v5 just logged. data_root is deliberately not
+    # passed: it is bound only inside the write block above, and the logger resolves it from config.
+    if (
+        sport.lower() == "nba"
+        and flat_mode
+        and log
+        and ledger is not None
+        and registry is not None
+        and bans is not None
+    ):
+        try:
+            result["moneyline_challengers"] = run_nba_moneyline_challengers_best_effort(
+                args_date=args_date,
+                config=config,
+                registry=registry,
+                bans=bans,
+                flat_ledger=ledger,
+                observed_at=decision_observed_at,
+                force=force,
+            )
+        except Exception:
+            logger.warning("NBA moneyline challenger hook failed", exc_info=True)
+            result["moneyline_challengers"] = {"status": "error", "reason": "hook failed"}
+    return result
 
 
 def _log_esports_forecast(
