@@ -315,3 +315,38 @@ pytest tests/research/test_nba_moneyline_accuracy.py -o addopts='' -q
 ```
 
 Results are in `E:\model-prediction-runtime\research\nba_moneyline_accuracy\` (`challengers_frozen.json`, `challengers_validation.json`, `challengers_validation_preds.jsonl`, `challengers_holdout.json`, `challengers_holdout_rows.jsonl`). Run without `MODEL_PREDICTION_*` environment variables.
+
+### 8.7 Shadow wiring
+
+Both challengers are registered, available and routed in `config/production.yaml` under `challengers.NBA.moneyline` (in that order). Nothing was promoted and the `champions:` map is byte-identical to before: `nba-elo-trend-lr-v5` still serves NBA moneyline.
+
+| | Artifact | Artifact hash |
+|---|---|---|
+| A | `config/models/nba-elo-logit-v11.json` | `2d571d12d83d40e6e568922cd507dec0b7dac8b5232a795d2e2d5f17ade32dd1` |
+| B | `config/models/nba-elo-topband-v5.1.json` | `3cc2d56a1b00318e4c16fd5aeb024df25755c7a67c4c5a07efe9fec19847a3bb` |
+| v5 (parent of B) | `config/models/nba-elo-trend-lr-v5.json` | `4f4ad2d7dce2b4413a6956432457139a0c9ee122e361d45badb0549ab2723340` |
+
+- **Route.** The route alone writes no rows (only NCAAF code reads it), so `src/model_prediction/cli/forecast_nba_moneyline_challengers.py` reads `challengers_for("NBA", "moneyline")` and a best-effort hook at the end of `_forecast_learned_sport` calls it after the champion's own Flat pass. Removing an id from `challengers.NBA.moneyline` stops that challenger's rows at the next run.
+- **Flat only.** Rows go to the Flat ledger under the challenger's own model id and artifact hash, are downgraded to paper, and never reach Main. The ledger's duplicate key includes the model id, so a challenger row never collides with v5's row for the same game, and a same-day re-run is counted as a skip, not a logged row.
+- **The auto-buyer cannot select them.** It matches candidates by exact model id (whitelist or cohort id), and the live state file lists neither new id (checked read-only: 0 occurrences). The other session's untracked NBA moneyline paper trial takes one open NBA moneyline row per game as a template, whichever model wrote it, and overwrites the model fields; a challenger row could be picked as the template but no challenger probability reaches the trial. Neither file was edited.
+- **B is bound to v5.** B's artifact carries v5's artifact hash as `parent_artifact_hash`. If v5's artifact ever changes, B logs nothing (`NO_CALL_PARENT_ARTIFACT_HASH_MISMATCH`) rather than log recalibrated numbers under a model it no longer extends.
+- **Decision time.** Both challengers use the decision time the champion's Flat pass captured; no second clock read. Each quote is bounded to its candidate's own decision time. A game without a valid executable quote is skipped (`NO_CALL_MONEYLINE_QUOTE_UNAVAILABLE`), unlike v5, which logs without one; on 2026-11-29 the first Polymarket snapshot of the day was captured at 00:44 ET, after the 00:30 ET run, so expect challenger rows from the later runs.
+- **A deliberate omission.** A's artifact does not carry `offseason_gap_days`. `build_elo` already defaults to 90 days, and the key would also switch the trend engine to current-season game counting, changing which early-season games clear the team-history gate compared with v5.
+- **Train/serve parity.** `validation.build_walk_forward_rows` takes the same Elo settings and emits `elo_logit_probability` through the same helper serving uses. At A's settings the training rows and A's artifact reproduce all 3,712 recorded research predictions to 2e-16, and B reproduces the recorded holdout predictions to 4e-16 (gates G1 to G5 pass).
+
+**Evidence that both run in shadow (what was observed).**
+
+1. *Live read-only preview* of the real 2026-11-30 NBA slate (7 games), home-win probability, v5 / A / B: Washington at Charlotte 59.8% / 59.3% / 59.8%; Denver at Detroit 62.6% / 62.3% / 62.6%; Oklahoma City at Brooklyn 30.6% / 29.2% / 30.6%; Los Angeles at Houston 60.9% / 56.3% / 60.9%; Boston at Dallas 46.6% / 41.8% / 46.6%; San Antonio at Milwaukee 17.4% / 14.9% / 8.0% (the only game in B's band, where it stretches v5's 82.6% away favourite to 92.0%); New Orleans at Sacramento 46.3% / 45.4% / 46.3%.
+2. *Scratch-ledger write* with the real quotes, entity registry and bans, and a Flat ledger whose SQLite file was asserted to sit under a scratch directory: 20 Flat rows (10 games x 2 challengers) were written and read back, each under its own model id and artifact hash. The live ledger still holds 0 rows for either id.
+3. *End-to-end hook run on real data with a scratch ledger.* The real `_forecast_learned_sport` Flat pass for NBA on the 2026-11-29 slate (decision time pinned to 2026-11-29 16:00 UTC, so every game was still in the future) logged 10 v5 rows and the hook added 10 rows each for A and B, all in the scratch ledger. v5's result kept every pre-existing key (also pinned by a test). In the four B rows printed, B's probability equalled v5's, as designed for games below its band.
+4. *Scheduled run.* The next `ModelPrediction-Daily` run is 2026-11-30 00:30 ET, about 2 hours after the hook commit, so no scheduled run could be observed inside the 2-hour window. NOT VERIFIED: a challenger row written by a scheduled run into the live Flat ledger. To check after the next runs: `select model_id, ledger_tier, count(*) from ledger_records where model_id in ('nba-elo-logit-v11','nba-elo-topband-v5.1') group by 1, 2` against `E:/model-prediction-runtime/ledgers/ledgers.db` (open it with `mode=ro`), and grep the daily log for `moneyline_challengers`.
+
+**Commits.** `50883026` research base, `2a80ec5d` spec PIN and trace, `5083868a` validation-only tuning and the one holdout read, `126efc7f` plumbing, artifacts and registration, `9c2bee57` Flat logger and hook.
+
+**Revert proofs (each in a detached worktree, never the live tree).** Stretch no-op: `test_stretch_of_one_is_the_identity_and_above_one_moves_the_favourite_out` fails, passes when restored. `build_elo` ignores `k`: the k test and three Elo-twin parametrisations fail, pass when restored. Serving drops the `elo_k` passthrough: the passthrough and parity tests fail. Served feature is the raw Elo probability instead of its log-odds: the inertness and parity tests fail. Slate ignores the route: six logger tests fail. Parent-hash check removed: the mismatch test fails. Every one passes again once restored.
+
+**Not verified.**
+- A live Flat row from a scheduled run (see item 4 above).
+- Whether a quote gap in one run drops a challenger's row for that run: the daily job clears and re-logs the day's open Flat rows, and a game the run re-priced is not restored from the previous run. The next run with a quote writes it again.
+- Forward accuracy: nothing here is evidence beyond the retrospective holdout. The forward rule in 8.5 applies.
+- Six tests fail at the commit before this work started, for reasons unrelated to it: `tests/test_model_naming.py::test_catalog_covers_production_registry` (no catalog entry for `cfb-structural-v6.2`), `tests/test_model_lifecycle.py` (two tests, an NCAAB `candidate` status), `tests/test_nba_v9.py::test_nba_v9_production_registry` and two in `tests/test_qualification_integrity.py`.
