@@ -15,6 +15,18 @@ from .base import FeatureContext, GameRecord, register_feature
 
 DEFAULT_ELO = 1500.0
 
+# Shadow feature (quick 261129-mfu): the log-odds of the Elo win probability. Computed by one
+# shared helper so research, walk-forward training rows and serving produce literally the same
+# number; it stays inert until an artifact's feature_names lists it.
+ELO_LOGIT_PROBABILITY_FEATURE = "elo_logit_probability"
+_ELO_LOGIT_EPS = 1e-6
+
+
+def elo_logit(probability: float) -> float:
+    """Log-odds of ``probability`` with the 1e-6 clamp the research study used."""
+    clamped = min(max(probability, _ELO_LOGIT_EPS), 1 - _ELO_LOGIT_EPS)
+    return log(clamped / (1 - clamped))
+
 
 def expected_win_probability(rating_a: float, rating_b: float, advantage: float = 0.0) -> float:
     """The one Elo logistic formula, shared by every Elo implementation in
@@ -153,6 +165,7 @@ def build_elo(
     home_advantage: float | None = None,
     team_priors: dict[str, float] | None = None,
     default_prior: float = DEFAULT_ELO,
+    k: float | None = None,
 ) -> EloBook:
     """Build chronological Elo ratings with offseason regression.
 
@@ -169,6 +182,7 @@ def build_elo(
         home_advantage: optional explicit home advantage (overriding sport config default)
         team_priors: optional mapping from team names to their baseline initial Elo rating
         default_prior: fallback baseline rating for teams not in team_priors
+        k: optional per-artifact K-factor; None keeps the sport's ``ELO_CONFIG`` K for every caller
     """
     config = ELO_CONFIG.get(sport.lower(), ELO_CONFIG["generic"])
     if offseason_regression is None:
@@ -176,7 +190,7 @@ def build_elo(
     adv = float(config["home_advantage"]) if home_advantage is None else float(home_advantage)
     book = EloBook(
         ratings={},
-        k=config["k"],
+        k=float(config["k"]) if k is None else float(k),
         home_advantage=adv,
         team_priors=team_priors or {},
         default_prior=default_prior,

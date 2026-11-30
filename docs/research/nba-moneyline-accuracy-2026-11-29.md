@@ -230,3 +230,88 @@ pytest tests/research/test_nba_moneyline_accuracy.py -o addopts='' -q
 ```
 
 Run without `MODEL_PREDICTION_*` environment variables. Results are in `E:\model-prediction-runtime\research\nba_moneyline_accuracy\` (`rows_serving.jsonl`, `rows_long.jsonl`, `frozen.json`, `validation_results.json`, `holdout_results.json`, `holdout.log`, `long_sample.json`). `ruff check` and `ruff format` are clean on the new files; the five research tests pass.
+
+## 8. Addendum 2026-11-29: two shadow challengers
+
+Quick task 261129-mfu turns the lead in section 4 into two shadow challengers. Nothing is promoted: `nba-elo-trend-lr-v5` still serves NBA moneyline and the `champions:` map is unchanged. Both challengers are judged here on accuracy only (winner-correct, Brier, log loss, calibration). No market price enters a fit or a metric.
+
+### 8.1 What was pinned before any fit
+
+The grid, functional forms, selection rules and holdout-read rule are fixed in `scripts/research/nba_moneyline_accuracy/challengers_spec_261129.json` (sha256 `6a9bbdfb5a36858d44776943fc81fcc5e94725a80e30e3c5f4fc24546355baa9`), committed in `2a80ec5d` before either challenger was fitted. `challengers.py` refuses to run if the file no longer matches its pin. The windows are v5's own (train to 2025-06-22, validation to 2026-02-22, holdout after).
+
+- **A, `nba-elo-logit-v11`.** A logistic regression on the log-odds of Elo, with K, home advantage and offseason regression re-chosen on validation over a widened 324-point grid (K 4 to 28, home advantage 30 to 130, regression 0.2 to 1.0; a strict superset of the 60-point study grid).
+- **B, `nba-elo-topband-v5.1`.** v5's own probability, with the log-odds of a favourite beyond a threshold t stretched by a factor s. s is fit on train rows in the band, t is chosen on validation, and the map is the identity below t.
+
+### 8.2 Validation (856 games; settings were chosen here)
+
+The widened grid reproduced the study's 60 recorded validation scores to six decimals before it was used. Latest outcome date read: 2026-02-22 (the command works on a copy of the rows with every later outcome removed).
+
+| Candidate | Settings | Brier | Brier vs v5 [95%] | Log loss vs v5 [95%] |
+|---|---|---|---|---|
+| A | K 10, home advantage 90, regression 0.65 | 0.22089 | -0.0023 [-0.0047, +0.0001] | -0.0036 [-0.0096, +0.0027] |
+| B | t 78%, s 4.00 | 0.22304 | -0.0002 [-0.0007, +0.0005] | -0.0007 [-0.0027, +0.0018] |
+| C0_ELO (previous) | K 20, home advantage 70, regression 0.35 | 0.22229 | -0.0009 [-0.0023, +0.0005] | -0.0020 [-0.0059, +0.0020] |
+| C1_TUNED (previous) | K 12, home advantage 90, regression 0.5 | 0.22133 | -0.0019 [-0.0038, +0.0003] | -0.0030 [-0.0084, +0.0028] |
+
+All four are in-sample for selection. v5's validation Brier is 0.22320.
+
+**A's grid result.** The optimum is not on an edge, so the worry in section 4 (the chosen setting sitting on the grid boundary) is resolved: K 12 was the old grid's smallest value and the widened optimum is K 10. The surface is flat there. The best interior axis neighbour, (K 10, home advantage 110, regression 0.65), is worse by only 0.00000004 Brier, and the next best points are within 0.0001. So A's exact settings are not well identified, which is why A and C1_TUNED are practically the same model. The full 324-point table, losers included, is in `challengers_validation.json` under `a.grid_table`.
+
+**B's threshold table** (every t, none hidden; v5's own validation Brier is 0.22320):
+
+| t | Train band rows | s (fit on train) | Validation Brier | Gain vs v5 |
+|---|---|---|---|---|
+| 70% | 657 | 1.78 | 0.22337 | -0.00017 |
+| 72% | 550 | 2.15 | 0.22326 | -0.00006 |
+| 74% | 434 | 2.76 | 0.22328 | -0.00007 |
+| 76% | 296 | 3.53 | 0.22329 | -0.00008 |
+| **78%** | **184** | **4.00 (at the upper bound)** | **0.22304** | **+0.00017** |
+| 80% | 89 | 4.00 (at the upper bound) | 0.22311 | +0.00009 |
+
+B is frozen at t 78% by the pinned rule, with s at the bound of 4.0. The bound was fixed before the fit and was not widened. The validation gain is 0.00017 Brier with an interval that spans zero, so it is a very small gain on a thin band (184 rows); this is flagged in the frozen file as `stretch_at_upper_bound`.
+
+### 8.3 Locked holdout (752 games)
+
+A's settings are new (not C1_TUNED's), so its read is labelled **second read of this holdout for the C family, non-blind**. B's is the first read for B. The holdout is not blind for either: v5's qualification block showed its under-confident top band before B was designed, and the C family had already been read once. Holm adjustment is over the two newly read challengers.
+
+| | Winner-correct | Brier | Log loss | Brier vs v5 [95%] (Holm p) | Log loss vs v5 [95%] (Holm p) | Calibration slope | ECE |
+|---|---|---|---|---|---|---|---|
+| v5 | 70.5% | 0.19390 | 0.57292 | | | 1.35 | 5.2% |
+| A | 70.6% | 0.19151 | 0.56497 | -0.0024 [-0.0049, +0.0002] (0.065) | -0.0079 [-0.0144, -0.0012] (0.037) | 1.27 | 4.4% |
+| B | 70.5% | 0.19292 | 0.56912 | -0.0010 [-0.0018, -0.00003] (0.065) | -0.0038 [-0.0072, +0.0002] (0.044) | 1.25 | 4.6% |
+| C0_ELO (previously read) | 70.7% | 0.19255 | 0.56776 | -0.0014 | -0.0052 | | |
+| C1_TUNED (previously read) | 70.9% | 0.19147 | 0.56482 | -0.0024 | -0.0081 | | |
+| A1_PLATT (previously read) | 70.6% | 0.19496 | 0.57598 | +0.0011 | +0.0031 | | |
+
+On the 661 regular-season holdout games: A is -0.0027 Brier [-0.0054, -0.00003] and -0.0091 log loss [-0.0161, -0.0017]; B is -0.0011 Brier [-0.0021, -0.00002] and -0.0043 log loss [-0.0081, +0.0002].
+
+**Favourite-band reliability** (the model's favoured side, bands of 10 points; mean predicted versus actual hit rate):
+
+| Band | v5 | A | B |
+|---|---|---|---|
+| 60-70% | 229 games, 65.1% vs 65.5% | 226 games, 65.1% vs 67.3% | 229 games, 65.1% vs 65.5% |
+| 70-80% | 254 games, 74.8% vs 81.9% | 169 games, 74.4% vs 81.7% | 217 games, 74.0% vs 81.1% |
+| 80%+ | 58 games, 81.4% vs 91.4% | 124 games, 85.7% vs 89.5% | 95 games, 86.4% vs 89.5% |
+
+Before the change v5's 80%+ band was 10 points under-confident; after it, A is about 4 points and B about 3 points under-confident there. B leaves every game below 78% untouched, so its gain comes entirely from the top.
+
+### 8.4 Verdicts (the section 1 taxonomy)
+
+- **A, `nba-elo-logit-v11`: INCONCLUSIVE.** Log loss is lower than v5's with an interval that excludes zero (Holm p 0.037) and Brier is lower with an interval that just includes zero on all 752 games (Holm p 0.065; it excludes zero on the 661 regular-season games). Winner-correct is unchanged (70.6% vs 70.5%). Validation agrees in sign but its intervals include zero and the settings were chosen there. The read was a second, non-blind read, and the settings sit on a flat ridge. It is practically C1_TUNED.
+- **B, `nba-elo-topband-v5.1`: INCONCLUSIVE.** Brier is lower with an interval whose upper end is -0.00003 (Holm p 0.065) and log loss is lower with an interval that includes zero. Winner-correct is identical to v5's, as designed. The stretch sits at its bound and the validation gain was 0.00017 Brier, so B is a choice the data barely supports. Its gain is the same fix as A's (the 80%+ band) applied to v5 alone.
+- Neither is "established". Both are cheap to follow forward, which is the purpose of shadow logging.
+
+### 8.5 Forward rule (descriptive only, pinned in the spec)
+
+Score every settled NBA game after 2026-11-28 by point-in-time replay, cross-checked against the Flat rows' served probabilities. Read it when 400 or more such games have settled. A challenger shows forward support if the 95% interval of its Brier difference against v5 excludes zero in the good direction and the log-loss difference has the same sign. This informs a future operator decision and never triggers a promotion.
+
+### 8.6 Reproduction
+
+```
+cd scripts/research/nba_moneyline_accuracy
+python challengers.py validate    # checks the spec pin, the 60-point gate, tunes A and B on validation only
+python challengers.py holdout     # once; refuses a second run
+pytest tests/research/test_nba_moneyline_accuracy.py -o addopts='' -q
+```
+
+Results are in `E:\model-prediction-runtime\research\nba_moneyline_accuracy\` (`challengers_frozen.json`, `challengers_validation.json`, `challengers_validation_preds.jsonl`, `challengers_holdout.json`, `challengers_holdout_rows.jsonl`). Run without `MODEL_PREDICTION_*` environment variables.
