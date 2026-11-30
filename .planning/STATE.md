@@ -160,7 +160,7 @@ None yet.
 | 261129-l0u | NCAAF research model: pinned 2025 read of Fable ideas 1 and 2 (lagged close-gap correction, v5 stack); idea 1 and idea 2 alone killed, combined survives (lower bound +0.014 margin MAE) | 2026-11-29 | 9015a7b7 | [261129-l0u-pre-registered-single-read-of-fable-idea](./quick/261129-l0u-pre-registered-single-read-of-fable-idea/) |
 | 261129-t1d | NCAAF: pinned 2026 game-by-game comparison of the Fable combined model vs production as logged (929 flat picks): NOT SHOWN BETTER; margin MAE gain not distinguishable, total head confirmed | 2026-11-29 | 338b4995 | [261129-t1d-pre-registered-game-by-game-2026-compari](./quick/261129-t1d-pre-registered-game-by-game-2026-compari/) |
 | 261129-mfu | NBA moneyline shadow challengers nba-elo-logit-v11 and nba-elo-topband-v5.1 (Flat-only, v5 stays champion) | 2026-11-29 | 908f9444 | [261129-mfu-nba-moneyline-shadow-challengers-retuned](./quick/261129-mfu-nba-moneyline-shadow-challengers-retuned/) |
-| 261130-37n | NBA anchor-v10: stored edge is now consensus minus the DEVIGGED Polymarket price (forward + 176-row ledger backfill, operator-chosen overwrite); stakes/thresholds unchanged | 2026-11-30 | TBD | [261130-37n-devig-edge-nba-anchor-v10](./quick/261130-37n-devig-edge-nba-anchor-v10/) |
+| 261130-37n | NBA anchor-v10: stored edge is now consensus minus the DEVIGGED Polymarket price (forward + 176-row ledger backfill, operator-chosen overwrite); stakes/thresholds unchanged | 2026-11-30 | f48ff262 | [261130-37n-devig-edge-nba-anchor-v10](./quick/261130-37n-devig-edge-nba-anchor-v10/) |
 
 ## Milestone History
 
