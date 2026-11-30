@@ -4,10 +4,10 @@ current_phase: 1
 current_phase_name: Portfolio Circuit Breaker
 status: planning
 stopped_at: ROADMAP.md and STATE.md written; REQUIREMENTS.md traceability updated to 4-phase structure
-last_updated: "2026-11-25T17:38:20.062Z"
-last_activity: 2026-11-25
+last_updated: "2026-11-30T03:47:44.039Z"
+last_activity: 2026-11-26
 last_activity_desc: ROADMAP.md and STATE.md created from REQUIREMENTS.md and research/SUMMARY.md
-state_head: 7ffe43a4101bbdfcfd35e0b406a68b1c06b81beb
+state_head: 908f9444a664df5631211ac3d4be894408143fa5
 progress:
   total_phases: 4
   completed_phases: 0
@@ -159,6 +159,7 @@ None yet.
 | 261128-r5g | CFBD as-published preseason-prior snapshot job (opt-in task, not registered; no live call made) | 2026-11-28 | 955c14c4 | [261128-r5g-cfbd-snapshot-job-for-as-published-prese](./quick/261128-r5g-cfbd-snapshot-job-for-as-published-prese/) |
 | 261129-l0u | NCAAF research model: pinned 2025 read of Fable ideas 1 and 2 (lagged close-gap correction, v5 stack); idea 1 and idea 2 alone killed, combined survives (lower bound +0.014 margin MAE) | 2026-11-29 | 9015a7b7 | [261129-l0u-pre-registered-single-read-of-fable-idea](./quick/261129-l0u-pre-registered-single-read-of-fable-idea/) |
 | 261129-t1d | NCAAF: pinned 2026 game-by-game comparison of the Fable combined model vs production as logged (929 flat picks): NOT SHOWN BETTER; margin MAE gain not distinguishable, total head confirmed | 2026-11-29 | 338b4995 | [261129-t1d-pre-registered-game-by-game-2026-compari](./quick/261129-t1d-pre-registered-game-by-game-2026-compari/) |
+| 261129-mfu | NBA moneyline shadow challengers nba-elo-logit-v11 and nba-elo-topband-v5.1 (Flat-only, v5 stays champion) | 2026-11-29 | 908f9444 | [261129-mfu-nba-moneyline-shadow-challengers-retuned](./quick/261129-mfu-nba-moneyline-shadow-challengers-retuned/) |
 
 ## Milestone History
 
