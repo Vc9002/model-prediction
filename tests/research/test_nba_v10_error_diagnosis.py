@@ -474,6 +474,11 @@ def test_engine_to_renderer_to_check_on_synthetic_frame() -> None:
     )
     assert result["holdout_rows_seen"] == 0
     assert result["k_f1"] > 0 and result["k_f2"] > 0
+    # TOO SMALL slices (and team / outcome rows) are shown but never tested or ranked
+    status = {(x["cell"], x["key"]): x["status"] for x in result["slices"]}
+    tested = [h for h in result["f1"] + result["f2"] if h["kind"] in ("bias", "gap")]
+    assert tested and all(status[(h["cell"], h["key"])] == "readable" for h in tested)
+    assert any(v == "TOO SMALL" for v in status.values())
     ids = {c["id"] for c in result["candidates"]}
     assert ids == {f"C{k}" for k in range(1, 11)}
     assert result["cohort_n"] == len(games_in_c(games))
