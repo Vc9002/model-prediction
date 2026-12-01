@@ -1881,6 +1881,11 @@ def incl(text: str) -> list[str]:
     return [f"Inclusion: {text}", ""]
 
 
+def show_tid(tid: str | None) -> str:
+    """Test ids contain "|"; show them with ":" so markdown table cells stay intact."""
+    return (tid or "none").replace("|", ":")
+
+
 def _cands(result: Mapping[str, Any]) -> dict[str, Mapping[str, Any]]:
     return {c["id"]: c for c in result["candidates"]}
 
@@ -1956,7 +1961,10 @@ SLICE_DIMS = [
             "(small: home only, away only, both back-to-back)"
         ),
     ),
-    ("D4 availability shift", "|avail mean - exavail mean| per market: < 0.5, 0.5 to < 2.0, >= 2.0 points"),
+    (
+        "D4 availability shift",
+        "absolute gap between the avail and exavail means, per market: < 0.5, 0.5 to < 2.0, >= 2.0 points",
+    ),
     ("D5 close spread size", "|close margin|: < 3, 3 to < 7, 7 to < 11, >= 11"),
     ("D6 close favorite", "home or away team favored by the close"),
     ("D7 close total", "terciles from W: low (small), mid, high"),
@@ -2266,7 +2274,7 @@ def _section_f2(r: Mapping[str, Any]) -> list[str]:
         ["test", "estimate [CI]", "null", "p", "BH survivor", "conservative gain"],
         [
             [
-                h["tid"],
+                show_tid(h["tid"]),
                 fci([h["estimate"], h["low"], h["high"]], 3, True),
                 h["null"],
                 fnum(h["p"], 4),
@@ -2284,7 +2292,7 @@ def _cand_row(c: Mapping[str, Any]) -> list[Any]:
     return [
         c["id"],
         c["name"],
-        c["sizing_test"] or "none",
+        show_tid(c["sizing_test"]),
         c["sizing_basis"],
         fnum(c["gain"], 5),
         fnum(c["d_rmse"], 4) if c["d_rmse"] is not None else "n/a",
@@ -2317,6 +2325,22 @@ def _section_shortlist(r: Mapping[str, Any]) -> list[str]:
             "surviving test are ranked by dRMSE (RMSE on C minus the RMSE after the conservative correction), "
             "ties by smaller forward n_min; dispersion (C8) is ranked in its own probability-layer table."
         )
+        survivors = [Hypothesis(**h) for h in r["f2"] if h["bh"]]
+        out.append("")
+        out.append(
+            "Surviving F2 tests: "
+            + "; ".join(
+                f"{show_tid(h.tid)} (maps to {candidate_of(h) or 'no player-v10 candidate'})"
+                for h in survivors
+            )
+            + "."
+        )
+        if not any(candidate_of(h) for h in survivors):
+            out.append(
+                "None of them belongs to a player-v10 candidate, so the ranked tables below are empty: the "
+                "mode is ranked by the pinned rule (any F2 test survives), but no player-v10 correction has "
+                "surviving evidence."
+            )
         out.append("")
         out += incl(
             "player-v10 avail on cohort C; BH-surviving F2 tests only; gain from the CI bound nearest the null"
