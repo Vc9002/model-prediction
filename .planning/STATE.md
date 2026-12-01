@@ -4,10 +4,10 @@ current_phase: 1
 current_phase_name: Portfolio Circuit Breaker
 status: planning
 stopped_at: ROADMAP.md and STATE.md written; REQUIREMENTS.md traceability updated to 4-phase structure
-last_updated: "2026-11-30T03:47:44.039Z"
+last_updated: "2026-12-01T08:49:14.228Z"
 last_activity: 2026-11-26
 last_activity_desc: ROADMAP.md and STATE.md created from REQUIREMENTS.md and research/SUMMARY.md
-state_head: 908f9444a664df5631211ac3d4be894408143fa5
+state_head: 5a661d0a5149a7b050df196cec53376a7f562a26
 progress:
   total_phases: 4
   completed_phases: 0
@@ -161,6 +161,7 @@ None yet.
 | 261129-t1d | NCAAF: pinned 2026 game-by-game comparison of the Fable combined model vs production as logged (929 flat picks): NOT SHOWN BETTER; margin MAE gain not distinguishable, total head confirmed | 2026-11-29 | 338b4995 | [261129-t1d-pre-registered-game-by-game-2026-compari](./quick/261129-t1d-pre-registered-game-by-game-2026-compari/) |
 | 261129-mfu | NBA moneyline shadow challengers nba-elo-logit-v11 and nba-elo-topband-v5.1 (Flat-only, v5 stays champion) | 2026-11-29 | 908f9444 | [261129-mfu-nba-moneyline-shadow-challengers-retuned](./quick/261129-mfu-nba-moneyline-shadow-challengers-retuned/) |
 | 261130-37n | NBA anchor-v10: stored edge is now consensus minus the DEVIGGED Polymarket price (forward + 176-row ledger backfill, operator-chosen overwrite); stakes/thresholds unchanged | 2026-11-30 | f48ff262 | [261130-37n-devig-edge-nba-anchor-v10](./quick/261130-37n-devig-edge-nba-anchor-v10/) |
+| 261201-46q | Diagnose where nba-player-v10 and v9.1 lose margin/total accuracy to the closing line (read-only report, ranked error sources) | 2026-12-01 | 5a661d0a | [261201-46q-diagnose-where-nba-player-v10-and-v9-1-l](./quick/261201-46q-diagnose-where-nba-player-v10-and-v9-1-l/) |
 
 ## Milestone History
 
