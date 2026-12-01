@@ -1,0 +1,355 @@
+{
+  "artifact_hash": "945d35a72f2f861bd720edc039df480c30ca0574a39120e46743aa1731a246d0",
+  "cohort_n": 759,
+  "cutpoints": {
+    "poss": [
+      99.4469,
+      101.5895
+    ],
+    "total": [
+      221.5,
+      230.5
+    ]
+  },
+  "game_rows_written": 762,
+  "holdout_rows_seen": 0,
+  "holdout_rows_skipped_at_read": 0,
+  "input_sha256": {
+    "anchor_artifact": "67e37e8a8bb50d4c57fe32890703fd99231034fdc946456052dca0135d89ad41",
+    "cv": "ce57f412b51c0b578d2d24467790a99eefb0bc860b1f54d12b443bed50e51fae",
+    "features": "979940e66c5063b7688a749d6bfa2661d883ebbc86323d18f799774810c3c44a",
+    "features_meta": "c2c93c7f2a8c4c2098a2f0da0b604fba8661198f785b2bef154821162b9ca93f",
+    "player_artifact": "2eb9abf396fad1ab04c5f433c4af79d70db0f754ed12404cfd9f4dfec9a9cfbf",
+    "v9": "6019a89b64427d51bc3a07f8d208a42822d01c50f65859b4864f67a06cb67141",
+    "v91_spread_final": "6d495b2b030c6587055b1b91efa158a8fbe1c075c121146c95959bf95d8f593d",
+    "v91_total_final": "27d97435ce7410ff9f70a336e1b222c350602603a0ccc4ee30e680666ea30134"
+  },
+  "mismatches": [],
+  "n762": 762,
+  "ok": true,
+  "oracle_refit_n_margin": 10047,
+  "slice_counts": {
+    "D1/early": {
+      "dates": 21,
+      "n": 136
+    },
+    "D1/later": {
+      "dates": 87,
+      "n": 623
+    },
+    "D2/2025-11": {
+      "dates": 27,
+      "n": 203
+    },
+    "D2/2025-12": {
+      "dates": 30,
+      "n": 198
+    },
+    "D2/2026-01": {
+      "dates": 31,
+      "n": 232
+    },
+    "D2/2026-02": {
+      "dates": 16,
+      "n": 126
+    },
+    "D3/any_3in4_no_b2b": {
+      "dates": 66,
+      "n": 174
+    },
+    "D3/away_b2b_only": {
+      "dates": 56,
+      "n": 94
+    },
+    "D3/both_b2b": {
+      "dates": 32,
+      "n": 47
+    },
+    "D3/home_b2b_only": {
+      "dates": 59,
+      "n": 87
+    },
+    "D3/no_b2b": {
+      "dates": 103,
+      "n": 531
+    },
+    "D3/one_b2b": {
+      "dates": 73,
+      "n": 181
+    },
+    "D4/0.5to2@spread": {
+      "dates": 99,
+      "n": 373
+    },
+    "D4/0.5to2@total": {
+      "dates": 100,
+      "n": 396
+    },
+    "D4/ge2@spread": {
+      "dates": 66,
+      "n": 124
+    },
+    "D4/ge2@total": {
+      "dates": 73,
+      "n": 125
+    },
+    "D4/lt0.5@spread": {
+      "dates": 99,
+      "n": 262
+    },
+    "D4/lt0.5@total": {
+      "dates": 94,
+      "n": 238
+    },
+    "D5/3to7": {
+      "dates": 97,
+      "n": 274
+    },
+    "D5/7to11": {
+      "dates": 89,
+      "n": 202
+    },
+    "D5/ge11": {
+      "dates": 74,
+      "n": 126
+    },
+    "D5/lt3": {
+      "dates": 80,
+      "n": 157
+    },
+    "D6/away_fav": {
+      "dates": 99,
+      "n": 314
+    },
+    "D6/home_fav": {
+      "dates": 104,
+      "n": 445
+    },
+    "D7/high": {
+      "dates": 102,
+      "n": 414
+    },
+    "D7/low": {
+      "dates": 51,
+      "n": 79
+    },
+    "D7/mid": {
+      "dates": 93,
+      "n": 266
+    },
+    "D8/high": {
+      "dates": 99,
+      "n": 432
+    },
+    "D8/low": {
+      "dates": 61,
+      "n": 122
+    },
+    "D8/mid": {
+      "dates": 86,
+      "n": 205
+    }
+  },
+  "targets": {
+    "n759/avail/spread": {
+      "computed": [
+        14.132597,
+        -0.976347
+      ],
+      "pinned": [
+        14.133,
+        -0.98
+      ]
+    },
+    "n759/avail/total": {
+      "computed": [
+        18.899368,
+        -1.179913
+      ],
+      "pinned": [
+        18.899,
+        -1.18
+      ]
+    },
+    "n759/close/spread": {
+      "computed": [
+        13.872205,
+        -0.826087
+      ],
+      "pinned": [
+        13.872,
+        -0.83
+      ]
+    },
+    "n759/close/total": {
+      "computed": [
+        18.175337,
+        -0.554018
+      ],
+      "pinned": [
+        18.175,
+        -0.55
+      ]
+    },
+    "n759/exavail/spread": {
+      "computed": [
+        14.306728,
+        -0.824473
+      ],
+      "pinned": [
+        14.307,
+        -0.82
+      ]
+    },
+    "n759/exavail/total": {
+      "computed": [
+        19.02967,
+        -0.990552
+      ],
+      "pinned": [
+        19.03,
+        -0.99
+      ]
+    },
+    "n759/v9/spread": {
+      "computed": [
+        14.463236,
+        -0.334772
+      ],
+      "pinned": [
+        14.463,
+        -0.33
+      ]
+    },
+    "n759/v9/total": {
+      "computed": [
+        19.412981,
+        3.372449
+      ],
+      "pinned": [
+        19.413,
+        3.37
+      ]
+    },
+    "n759/v91/spread": {
+      "computed": [
+        14.46258,
+        -0.334195
+      ],
+      "pinned": [
+        14.463,
+        -0.33
+      ]
+    },
+    "n759/v91/total": {
+      "computed": [
+        19.010262,
+        -0.300052
+      ],
+      "pinned": [
+        19.01,
+        -0.3
+      ]
+    },
+    "n762/close/spread": {
+      "computed": [
+        13.966777,
+        -0.769029
+      ],
+      "pinned": [
+        13.967,
+        -0.77
+      ]
+    },
+    "n762/close/total": {
+      "computed": [
+        18.182826,
+        -0.584646
+      ],
+      "pinned": [
+        18.183,
+        -0.58
+      ]
+    },
+    "n762/exavail/spread": {
+      "computed": [
+        14.400136,
+        -0.764088
+      ],
+      "pinned": [
+        14.4,
+        -0.76
+      ]
+    },
+    "n762/exavail/total": {
+      "computed": [
+        19.041391,
+        -1.038514
+      ],
+      "pinned": [
+        19.041,
+        -1.04
+      ]
+    },
+    "n762/oracle/spread": {
+      "computed": [
+        13.983569,
+        -0.850863
+      ],
+      "pinned": [
+        13.984,
+        -0.85
+      ]
+    },
+    "n762/oracle/total": {
+      "computed": [
+        18.708509,
+        -1.260231
+      ],
+      "pinned": [
+        18.709,
+        -1.26
+      ]
+    },
+    "n762/v9/spread": {
+      "computed": [
+        14.590626,
+        -0.26844
+      ],
+      "pinned": [
+        14.591,
+        -0.27
+      ]
+    },
+    "n762/v9/total": {
+      "computed": [
+        19.422892,
+        3.33662
+      ],
+      "pinned": [
+        19.423,
+        3.34
+      ]
+    },
+    "n762/v91/spread": {
+      "computed": [
+        14.589914,
+        -0.267939
+      ],
+      "pinned": [
+        14.59,
+        -0.27
+      ]
+    },
+    "n762/v91/total": {
+      "computed": [
+        19.024697,
+        -0.340531
+      ],
+      "pinned": [
+        19.025,
+        -0.34
+      ]
+    }
+  }
+}
