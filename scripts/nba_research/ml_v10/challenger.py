@@ -3232,10 +3232,17 @@ def live_planning_check(cohort: Sequence[dict[str, Any]]) -> dict[str, Any]:
     games = [e for e in cohort if e["date"] <= LIVE_FEATURES_END]
     if not games:
         raise SystemExit("planning check: no live-era games")
+    # Serving stores anchor_mean unrounded and blended_mean as round(..., 4)
+    # (cli/forecast_nba_anchor_v10.py), so at lambda 0 they agree only after rounding. The first pinned
+    # form (equality within 1e-9) failed on 130 of 150 rows, largest gap 4.988e-05; amended 2026-12-02
+    # before any logged read, with operator approval.
     worst = max(
-        abs(float(e[m]["blended_mean"]) - float(e[m]["anchor_mean"]))
+        abs(float(e[m]["blended_mean"]) - round(float(e[m]["anchor_mean"]), 4))
         for e in games
         for m in ("spread", "total")
+    )
+    lambda_nonzero = sum(
+        e[m].get("lambda") is None or float(e[m]["lambda"]) != 0.0 for e in games for m in ("spread", "total")
     )
     margin = np.array([e["score"][0] - e["score"][1] for e in games], dtype=float)
     total = np.array([e["score"][0] + e["score"][1] for e in games], dtype=float)
@@ -3244,7 +3251,8 @@ def live_planning_check(cohort: Sequence[dict[str, Any]]) -> dict[str, Any]:
     got = {
         "n": len(games),
         "n_dates": len({e["date"] for e in games}),
-        "max_blended_minus_anchor": worst,
+        "max_blended_minus_rounded_anchor": worst,
+        "rows_with_nonzero_or_missing_lambda": lambda_nonzero,
         "anchor_margin_mae": float(np.abs(am - margin).mean()),
         "anchor_total_mae": float(np.abs(at - total).mean()),
         "anchor_total_bias": float((at - total).mean()),
@@ -3259,7 +3267,9 @@ def live_planning_check(cohort: Sequence[dict[str, Any]]) -> dict[str, Any]:
         if abs(got[k] - LIVE_PLAN[k]) > LIVE_PLAN_TOL
     ]
     if worst > 1e-9:
-        bad.append("max_blended_minus_anchor")
+        bad.append("max_blended_minus_rounded_anchor")
+    if lambda_nonzero:
+        bad.append("rows_with_nonzero_or_missing_lambda")
     if not got["corr_anchor_margin_actual"] > 0:
         bad.append("corr_anchor_margin_actual")
     if bad:
@@ -3569,14 +3579,23 @@ def live_coverage(paths: Paths, cohort: Sequence[dict[str, Any]]) -> dict[str, A
 
 
 def side_orientation(cohort: Sequence[dict[str, Any]]) -> dict[str, Any]:
-    """The pinned side rule applied to the stored engine mean must reproduce v10's stored side."""
+    """v10's serving side rule (models/nba_anchor_v10.price_market) must reproduce its stored side.
+
+    At lambda 0 the side is the anchor's side of the contract line; only when the anchor sits exactly on
+    the line does the raw engine direction decide. The first form of this check assumed the engine
+    direction throughout and matched 40/75 spreads and 39/75 totals; amended 2026-12-02 before any logged
+    read, with operator approval."""
     out = {}
     for market, above, below in (("spread", "home", "away"), ("total", "over", "under")):
-        got = [
-            side_of(float(e[market]["model_mean"]), float(e[market]["contract_line"]), above, below)
-            == e[market]["side"]
-            for e in cohort
-        ]
+        got = []
+        for e in cohort:
+            line = float(e[market]["contract_line"])
+            mean = float(e[market]["anchor_mean"])
+            if abs(mean - line) < 1e-9:
+                side = below if float(e[market]["model_mean"]) < line else above
+            else:
+                side = side_of(mean, line, above, below)
+            got.append(side == e[market]["side"])
         out[market] = {"n": len(got), "match": sum(got)}
     return out
 
@@ -3641,7 +3660,8 @@ def cmd_live(args: argparse.Namespace) -> int:
             )
         )
         return 0
-    append_read_log(paths, "live")
+    # The 2027 refit and every ML projection run BEFORE the read is logged (amended 2026-12-02 with
+    # operator approval): neither uses a live outcome, and a crash here must not use up the one live read.
     fit = read_json(paths.out / "fit_selection.json")
     split = read_json(paths.manifest)["split"]
     rows = load_rows(paths.feature_rows, split["holdout_start"], allow_holdout=True).rows
@@ -3657,7 +3677,9 @@ def cmd_live(args: argparse.Namespace) -> int:
             "heads": wf_heads,
         }
     )
-    records = live_records(cohort, live_model_outputs(paths, cohort, model, wf_heads))
+    ml_outputs = live_model_outputs(paths, cohort, model, wf_heads)
+    append_read_log(paths, "live")
+    records = live_records(cohort, ml_outputs)
     live = compute_live(records)
     live.update(
         {
@@ -4680,6 +4702,15 @@ def render_report(
         rows,
     )
     out += ["### Picked-side agreement (descriptive, not a success test)", ""]
+    out += [
+        (
+            "Caveat: at lambda 0 the stored v10 spread and total side is the side of its anchor against the "
+            "contract line, and the raw engine direction only when the anchor sits exactly on the line. The "
+            "contract line is on or next to the anchor, so ML versus v10 picked-side agreement says little "
+            "about v10's view of a game."
+        ),
+        "",
+    ]
     out += md_table(
         f"{live_inc}; spread and total sides against the stored v10 contract line, moneyline at P(home) 50%",
         [
