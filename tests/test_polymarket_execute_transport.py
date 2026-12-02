@@ -280,7 +280,7 @@ class _Throttled:
         (" 5 ", [5.0, 5.0]),
         ("0.75", [0.75, 1.0]),
         ("0", [0.5, 1.0]),  # never three reads back to back
-        ("60", [10.0, 10.0]),
+        ("60", [9.5, 1.0]),  # one wait takes the whole extra budget
         (None, [0.5, 1.0]),
         ("", [0.5, 1.0]),
         ("-3", [0.5, 1.0]),
@@ -301,6 +301,14 @@ def test_a_get_throttled_on_every_attempt_is_refused_with_its_status(tmp_path, m
         _client(tmp_path)._request("GET", BALANCES)
     assert refused.value.status_code == 429
     assert fake.waits == [5.0, 5.0]
+
+
+def test_the_extra_waiting_is_capped_across_all_of_one_executors_reads(tmp_path, monkeypatch):
+    fake = _Throttled(monkeypatch, [(0.2, "5"), (0.2, "5"), (0.2, "ok"), (0.2, "5"), (0.2, "ok")])
+    client = _client(tmp_path)
+    client._request("GET", BALANCES)
+    client._request("GET", BALANCES)
+    assert fake.waits == [5.0, 5.0, 1.0]  # 8.5 s of the 9 s extra, then 0.5 s on top of the backoff
 
 
 @pytest.mark.parametrize("path", ["/v1/order/abc", "/v1/orders/open?slugs=a"])

@@ -380,6 +380,9 @@ _RETRY_AFTER_CAP_SECONDS = 10.0
 # Order reads keep the short backoff: the cancel backstop, the pending-fallback reconcile and the IOC
 # fill poll all read before they cancel or post, so a 5 s Retry-After there delays the order action.
 _RETRY_AFTER_PATH_PREFIXES = ("/v1/portfolio/", "/v1/account/")
+# One snapshot is many requests, and the dashboard's sell check (30 s subprocess) and the live-book
+# lock wait on it: the waiting beyond the old backoff is capped for an executor's whole life.
+_RETRY_AFTER_EXTRA_BUDGET_SECONDS = 9.0
 _PLAIN_NUMBER_RE = re.compile(r"[0-9]+(?:\.[0-9]+)?")
 _HTTPX_REQUEST = httpx.request
 _monotonic = time.monotonic
@@ -612,6 +615,7 @@ class PolymarketExecutor:
         # (Idempotency-Key, leg, event start) for the order POST in flight. An attribute rather than a
         # _request argument so the 3-positional-argument _request fakes in the tests keep working.
         self._order_post_context: tuple[str, str, datetime | None] | None = None
+        self._retry_after_extra_left = _RETRY_AFTER_EXTRA_BUDGET_SECONDS
 
     # ------------------------------------------------------------------ gate
 
@@ -1043,11 +1047,13 @@ class PolymarketExecutor:
                 )
                 if response.status_code == 429 and attempt < max_retries - 1:
                     # Cancels and order reads keep their old waits: only account reads honour Retry-After.
-                    time.sleep(
-                        _rate_limit_wait(response, attempt, backoff, _monotonic() - started)
-                        if method.upper() == "GET" and request_path.startswith(_RETRY_AFTER_PATH_PREFIXES)
-                        else backoff * (2**attempt)
-                    )
+                    wait = backoff * (2**attempt)
+                    if method.upper() == "GET" and request_path.startswith(_RETRY_AFTER_PATH_PREFIXES):
+                        asked = _rate_limit_wait(response, attempt, backoff, _monotonic() - started)
+                        extra = max(0.0, min(asked - wait, self._retry_after_extra_left))
+                        self._retry_after_extra_left -= extra
+                        wait = min(asked, wait + extra)
+                    time.sleep(wait)
                     continue
                 response.raise_for_status()
                 output = response.json()

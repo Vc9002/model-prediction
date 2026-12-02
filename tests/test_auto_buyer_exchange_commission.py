@@ -284,6 +284,8 @@ def test_settling_on_a_matching_resolution_still_charges_the_position_cost(tmp_p
     [row] = _settle(tmp_path, [_trade("T1", "OID1", 10.0, "0.17"), _resolution("5.12")])
 
     assert (row["result"], row["pnl_usd"]) == ("loss", -5.12)
+    assert (row["fee_usd"], row["fee_source"]) == (0.12, "exchange_position_cost")
+    assert row["cost_incl_fee_usd"] == 5.12
     assert row["exchange_commission_usd"] == 0.17
 
 
@@ -301,6 +303,8 @@ def test_a_later_resolution_corrects_the_pnl_once_and_keeps_the_commission(tmp_p
 
     assert second["pnl_usd"] == -5.12
     assert second["settled_at_utc"] == "2026-11-25T03:00:00Z"
+    assert (second["fee_usd"], second["fee_source"]) == (0.12, "exchange_position_cost")
+    assert second["cost_incl_fee_usd"] == 5.12
     assert second["exchange_commission_usd"] == 0.17
     assert third == second
 
