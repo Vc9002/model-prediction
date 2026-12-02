@@ -163,6 +163,7 @@ None yet.
 | 261130-37n | NBA anchor-v10: stored edge is now consensus minus the DEVIGGED Polymarket price (forward + 176-row ledger backfill, operator-chosen overwrite); stakes/thresholds unchanged | 2026-11-30 | f48ff262 | [261130-37n-devig-edge-nba-anchor-v10](./quick/261130-37n-devig-edge-nba-anchor-v10/) |
 | 261201-46q | Diagnose where nba-player-v10 and v9.1 lose margin/total accuracy to the closing line (read-only report, ranked error sources) | 2026-12-01 | 5a661d0a | [261201-46q-diagnose-where-nba-player-v10-and-v9-1-l](./quick/261201-46q-diagnose-where-nba-player-v10-and-v9-1-l/) |
 | 261202-3t9 | NCAAB total v6.1 shadow challenger (level + density + over/under scale); holdout IMPROVES log loss 0.7037->0.6931 and MAE -0.039, all 714 settled games NO-DIFFERENCE; v6 untouched, no registry entry, promotion not run | 2026-12-02 | 9b03f5f3 | [261202-3t9-ncaab-total-v6-shadow-challenger-correct](./quick/261202-3t9-ncaab-total-v6-shadow-challenger-correct/) |
+| 261202-ijd | nba-ml-v10 shadow challenger (trained line-free NBA model) and lambda refit; holdout WORSE than v10/close on all five metrics, beats v9.1 on margin MAE and Brier; live 75 games margin NO-DIFFERENCE, total WORSE; forward test not powerable; not registered | 2026-12-02 | f9824f42 | [261202-ijd-shadow-ml-nba-challenger-nba-ml-v10-and-](./quick/261202-ijd-shadow-ml-nba-challenger-nba-ml-v10-and-/) |
 
 ## Milestone History
 
