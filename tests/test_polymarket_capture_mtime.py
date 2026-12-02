@@ -72,7 +72,13 @@ class _Slate:
         os.utime(self.store.path, ns=(completed, completed))
         return self.store.path.stat().st_mtime_ns
 
+    def settle(self) -> None:
+        """Wait out a write in flight: between it and the restore the mtime reads as just written."""
+        with polymarket_us._snapshot_writer_lock(self.store.path):
+            pass
+
     def mtime(self) -> int:
+        self.settle()
         return self.store.path.stat().st_mtime_ns
 
     def slugs(self) -> list[str]:
@@ -125,6 +131,7 @@ def test_buyer_sees_an_unfinished_or_failed_capture_as_if_nothing_was_written(tm
             deadline = time.monotonic() + 5
             while "m1" not in slate.slugs() and time.monotonic() < deadline:
                 time.sleep(0.01)
+            slate.settle()  # m2 is the last request, so no further write follows
             mid_capture.extend((slate.mtime(), slate.buyer_would_recapture(**limit)) for limit in limits)
             raise RuntimeError("worker died")
         return slate.row(slug)
@@ -177,7 +184,11 @@ def test_unfinished_capture_never_rewinds_another_captures_completion(tmp_path, 
 
     def fetch(slug: str) -> dict:
         if slug == "m1":
-            # A second capture of the same slate starts and completes while this one is running.
+            # A second capture of the same slate starts and completes while this one is running,
+            # after this one's first write.
+            deadline = time.monotonic() + 5
+            while "m0" not in slate.slugs() and time.monotonic() < deadline:
+                time.sleep(0.01)
             slate.capture(slate.row, "other")
             other_completed.append(slate.mtime())
         if slug == "m2":

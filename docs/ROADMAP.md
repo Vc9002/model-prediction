@@ -329,7 +329,8 @@ Still open:
   behaves as before, with one exception it cannot be given through the mtime: a file that a failed
   or running capture created exists, and its stale test only applies within 12 h of the start. With
   a lookahead above 12 h (code default 24 h; live state 0.58 h) such a slate waits until 12 h out.
-  Fix in `auto_executor.py`: also treat `st_mtime_ns == INCOMPLETE_CAPTURE_MTIME_NS` as missing.
+  Fix in `auto_executor.py`: also treat a file whose mtime is before 2000 as missing (it is
+  `INCOMPLETE_CAPTURE_MTIME_NS`, 1980; a cutoff survives copies and coarser file systems).
 - **Dashboard quote cache.** `dashboard/backtests._load_snapshot_file` compares only the mtime, so
   it does not re-read rows saved by an unfinished capture until a later one completes. Comparing
   the stored size too would fix it.

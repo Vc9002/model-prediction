@@ -947,7 +947,8 @@ def _ends_mid_line(path: Path) -> bool:
 # this mtime: older than any limit (the non-executing pass allows hours), and after 1980 so that
 # archive tools still accept it.
 INCOMPLETE_CAPTURE_MTIME_NS = int(datetime(1980, 1, 2, tzinfo=UTC).timestamp()) * 1_000_000_000
-_SNAPSHOT_LOCK_WAIT_SECONDS = 30.0
+# Holders only do one small write. Kept short because the wait is per row, outside any capture budget.
+_SNAPSHOT_LOCK_WAIT_SECONDS = 5.0
 
 
 @contextmanager
