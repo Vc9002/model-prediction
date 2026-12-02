@@ -6,11 +6,11 @@ import math
 import os
 import random
 import time
-from collections.abc import Callable, Iterable, Mapping
+from collections.abc import Callable, Iterable, Iterator, Mapping
 from concurrent.futures import Future, ThreadPoolExecutor, as_completed
-from contextlib import suppress
+from contextlib import contextmanager, suppress
 from dataclasses import dataclass
-from datetime import date, datetime, timedelta
+from datetime import UTC, date, datetime, timedelta
 from itertools import zip_longest
 from pathlib import Path
 from threading import Event, Lock
@@ -20,6 +20,7 @@ from zoneinfo import ZoneInfo
 import httpx
 
 from ..domain import iso_utc, parse_utc, utc_now
+from ..filelock import lock_exclusive, unlock
 
 # Verified against GET /v2/leagues on the live gateway (2026-07-16;
 # South American/friendlies additions re-verified 2026-07-27 via
@@ -941,6 +942,65 @@ def _ends_mid_line(path: Path) -> bool:
         return False
 
 
+# The auto-buyer reads a snapshot file's mtime as "when a capture last completed" and re-captures a
+# slate whose file is older than its quote-age limit. A file that an unfinished capture created gets
+# this mtime: older than any limit (the non-executing pass allows hours), and after 1980 so that
+# archive tools still accept it.
+INCOMPLETE_CAPTURE_MTIME_NS = int(datetime(1980, 1, 2, tzinfo=UTC).timestamp()) * 1_000_000_000
+_SNAPSHOT_LOCK_WAIT_SECONDS = 30.0
+
+
+@contextmanager
+def _snapshot_writer_lock(path: Path) -> Iterator[bool]:
+    """Exclude other writers of ``path``, in this process or another, while its mtime is in flux.
+
+    Yields False when the lock cannot be had. The caller still writes (a row is never dropped
+    for this) but must not put an older mtime back.
+    """
+    handle: int | None = None
+    locked = False
+    try:
+        try:
+            handle = os.open(path.with_name(f"{path.name}.lock"), os.O_RDWR | os.O_CREAT)
+            deadline = time.monotonic() + _SNAPSHOT_LOCK_WAIT_SECONDS
+            while not locked:
+                try:
+                    lock_exclusive(handle, blocking=False)
+                    locked = True
+                except BlockingIOError:
+                    if time.monotonic() >= deadline:
+                        raise
+                    time.sleep(0.01)
+        except OSError:
+            logger.warning("snapshot writer lock unavailable for %s", path, exc_info=True)
+        yield locked
+    finally:
+        if handle is not None:
+            if locked:
+                with suppress(OSError):
+                    unlock(handle)
+            os.close(handle)
+
+
+def _mtime_to_keep(path: Path) -> int | None:
+    """The mtime an unfinished capture's write must leave on ``path``; None when it cannot be read."""
+    try:
+        return path.stat().st_mtime_ns
+    except FileNotFoundError:
+        return INCOMPLETE_CAPTURE_MTIME_NS
+    except OSError:
+        logger.warning("cannot read the mtime of %s", path, exc_info=True)
+        return None
+
+
+def _set_mtime(path: Path, mtime_ns: int) -> None:
+    """Best effort: the rows are already saved, so a refused mtime change must not fail the capture."""
+    try:
+        os.utime(path, ns=(time.time_ns(), mtime_ns))
+    except OSError:
+        logger.warning("cannot set the mtime of %s", path, exc_info=True)
+
+
 # Sport directories whose close must be observed strictly after the decision quote
 # (``closing_snapshot(after_utc=...)``). NCAAB's decision quote was the last pre-tip snapshot and
 # NCAAF's day-ahead capture files books observed before the decision, so an unbounded close was the
@@ -963,15 +1023,32 @@ class PolymarketSnapshotStore:
     def for_sport_date(cls, data_root: str | Path, sport: str, game_date: str) -> PolymarketSnapshotStore:
         return cls(Path(data_root) / "odds" / sport.lower() / game_date / "polymarket_snapshots.jsonl")
 
-    def append(self, snapshot: dict[str, Any]) -> None:
+    def append(self, snapshot: dict[str, Any], *, capture_in_progress: bool = False) -> None:
+        """Append one row.
+
+        With ``capture_in_progress`` the file keeps the mtime it had just before this write
+        (``INCOMPLETE_CAPTURE_MTIME_NS`` when this write creates it); ``mark_captured`` moves it
+        once the capture completes. Any other append is complete in itself and advances it.
+        """
         self.path.parent.mkdir(parents=True, exist_ok=True)
         line = json.dumps(snapshot, sort_keys=True, separators=(",", ":")) + "\n"
-        # A run killed mid-write leaves a partial last line. Start on a new line so that
-        # fragment stays the only unreadable one instead of swallowing this row as well.
-        if _ends_mid_line(self.path):
-            line = "\n" + line
-        with self.path.open("a", encoding="utf-8") as handle:
-            handle.write(line)
+        with _snapshot_writer_lock(self.path) as locked:
+            # Read under the lock and just before the write, never once per run: another
+            # capture may have completed since, and its mtime must not be rewound.
+            keep = _mtime_to_keep(self.path) if capture_in_progress and locked else None
+            # A run killed mid-write leaves a partial last line. Start on a new line so that
+            # fragment stays the only unreadable one instead of swallowing this row as well.
+            if _ends_mid_line(self.path):
+                line = "\n" + line
+            with self.path.open("a", encoding="utf-8") as handle:
+                handle.write(line)
+            if keep is not None:  # after the close, which would otherwise stamp the write time
+                _set_mtime(self.path, keep)
+
+    def mark_captured(self) -> None:
+        """Advance the mtime to now: a capture that wrote to this file completed."""
+        with _snapshot_writer_lock(self.path):
+            _set_mtime(self.path, time.time_ns())
 
     def latest(self, slug: str) -> dict[str, Any] | None:
         """Return the newest stored snapshot for one exact contract."""
@@ -1599,7 +1676,8 @@ def capture_slate_snapshots(
 
     Rows are appended as they arrive, so a killed or failed run keeps what it had
     fetched: every pass 1 row before any pass 2 request, then pass 2 rows as their
-    requests finish (no fixed order between different markets).
+    requests finish (no fixed order between different markets). A written file's mtime
+    advances only when this function returns (see ``PolymarketSnapshotStore.append``).
 
     ``captured``, ``captured_by_league``, ``missing_executable_ask``,
     ``timestamp_invalid_count`` and ``nba_missing_quote_event_ids`` count rows
@@ -1707,7 +1785,7 @@ def capture_slate_snapshots(
             return
         if sport not in stores:
             stores[sport] = PolymarketSnapshotStore.for_sport_date(data_root, sport, game_date)
-        stores[sport].append(snapshot)
+        stores[sport].append(snapshot, capture_in_progress=True)
 
     detail_pass = _capture_event_detail_quotes(
         client,
@@ -1829,6 +1907,10 @@ def capture_slate_snapshots(
         market: sorted(event_id for event_id in nba_events if market not in nba_captured.get(event_id, set()))
         for market in ("moneyline", "spread", "total")
     }
+    # Only here, never in a ``finally``: a run that raised or was killed must look to the
+    # auto-buyer's file-age check as if it had written nothing.
+    for store in stores.values():
+        store.mark_captured()
     return {
         "status": ("ok" if failures == 0 and missing_bbo == 0 and timestamp_invalid == 0 else "partial"),
         "captured": captured,
