@@ -106,6 +106,10 @@ def _league_events(gateway: Gateway, leagues: list[str]) -> list[tuple[datetime,
     return sorted(events, key=lambda item: item[0])
 
 
+def _game_row(league: str, event: dict[str, Any], start: datetime, markets: int) -> dict[str, Any]:
+    return {"league": league, "event": event["slug"], "start_utc": iso_utc(start), "markets": markets}
+
+
 def soon_markets(gateway: Gateway, leagues: list[str], count: int) -> tuple[list[str], list[dict]]:
     """Quoted markets of the games starting soonest (or under way), near-even lines first."""
     cutoff = utc_now() - IN_PROGRESS_WINDOW
@@ -122,14 +126,7 @@ def soon_markets(gateway: Gateway, leagues: list[str], count: int) -> tuple[list
         markets = sorted(filter(_quoted, detail.get("markets", [])), key=_distance_from_even)
         if markets:
             slugs += [market["slug"] for market in markets]
-            games.append(
-                {
-                    "league": league,
-                    "event": event["slug"],
-                    "start_utc": iso_utc(start),
-                    "markets": len(markets),
-                }
-            )
+            games.append(_game_row(league, event, start, len(markets)))
     return list(dict.fromkeys(slugs))[:count], games
 
 
@@ -144,14 +141,7 @@ def quiet_markets(gateway: Gateway, leagues: list[str], count: int) -> tuple[lis
         markets = [market["slug"] for market in event.get("markets", []) if _quoted(market)]
         if markets:
             slugs += markets
-            games.append(
-                {
-                    "league": league,
-                    "event": event["slug"],
-                    "start_utc": iso_utc(start),
-                    "markets": len(markets),
-                }
-            )
+            games.append(_game_row(league, event, start, len(markets)))
     if not slugs:
         listing = gateway.get(
             "/v1/markets", {"limit": 500, "active": "true", "closed": "false", "categories": "sports"}
@@ -475,6 +465,8 @@ def listen(connection: Any, slugs: list[str], until: float, drop_at: float | Non
         previous[slug] = (transacted, book)
     ended = time.monotonic()
     listened = ended - subscribed
+    messages = sum(kinds.values())
+    later_updates = sum(updates.values())
     return {
         "listened_seconds": round(listened, 2),
         "end_reason": end_reason,
@@ -482,12 +474,12 @@ def listen(connection: Any, slugs: list[str], until: float, drop_at: float | Non
         "ended_monotonic": ended,
         "dropped_monotonic": dropped,
         "subscribed_monotonic": subscribed,
-        "messages": sum(kinds.values()),
+        "messages": messages,
         "kinds": dict(kinds),
         "payload_bytes": payload_bytes,
-        "messages_per_second": round(sum(kinds.values()) / listened, 2) if listened else None,
-        "updates_after_first_book": sum(updates.values()),
-        "updates_per_second": round(sum(updates.values()) / listened, 2) if listened else None,
+        "messages_per_second": round(messages / listened, 2) if listened else None,
+        "updates_after_first_book": later_updates,
+        "updates_per_second": round(later_updates / listened, 2) if listened else None,
         "markets_heard": len(first_book),
         "last_first_book_seconds": round(max(first_book.values()), 3) if first_book else None,
         "markets_with_updates": len(updates),
@@ -503,6 +495,16 @@ def listen(connection: Any, slugs: list[str], until: float, drop_at: float | Non
         "heard": sorted(first_book),
         "first_book_seconds": first_book,
     }
+
+
+# listen() fields that only feed the recovery figures; dropped from the report.
+_WATCH_INTERNAL_KEYS = (
+    "heard",
+    "first_book_seconds",
+    "ended_monotonic",
+    "dropped_monotonic",
+    "subscribed_monotonic",
+)
 
 
 def check_watch(gateway: Gateway, args: argparse.Namespace) -> dict[str, Any]:
@@ -552,13 +554,7 @@ def check_watch(gateway: Gateway, args: argparse.Namespace) -> dict[str, Any]:
             "markets_not_recovered": missing,
         }
     for stats in connections:
-        for key in (
-            "heard",
-            "first_book_seconds",
-            "ended_monotonic",
-            "dropped_monotonic",
-            "subscribed_monotonic",
-        ):
+        for key in _WATCH_INTERNAL_KEYS:
             stats.pop(key, None)
     return {"games": games, "markets_requested": len(slugs), "connections": connections, "recovery": recovery}
 

@@ -210,9 +210,13 @@ class _Session:
         self.connections = 0
         self.connecting = False
 
+    def _unanswered(self) -> list[str]:
+        """Requested slugs with neither a book nor a rejection yet. The caller holds ``self.lock``."""
+        return [slug for slug in self.slugs if slug not in self.books and slug not in self.rejected]
+
     def pending(self) -> list[str]:
         with self.lock:
-            return [slug for slug in self.slugs if slug not in self.books and slug not in self.rejected]
+            return self._unanswered()
 
     def remaining(self) -> float:
         return self.deadline - time.monotonic()
@@ -313,7 +317,7 @@ class _Session:
             if broken is None and self.connecting:
                 broken = "deadline_exceeded_while_connecting"
                 errors.append(broken)
-            unheard = [slug for slug in self.slugs if slug not in self.books and slug not in self.rejected]
+            unheard = self._unanswered()
             failure = broken if unheard else None
             missing = "no_snapshot_connection_failed" if failure else "no_snapshot_before_deadline"
             return WsBookResult(
