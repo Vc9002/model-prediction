@@ -24,6 +24,8 @@ from typing import Any
 
 from .base import GamePrediction
 from .basketball import UpcomingGame
+from .ncaab_spread_v6 import load_verified_artifact
+from .ncaab_total_v6 import ARTIFACT_PATH as V6_ARTIFACT_PATH
 from .ncaab_total_v6 import NCAABTotalModelV6, _normal_cdf
 
 _logger = logging.getLogger(__name__)
@@ -233,6 +235,36 @@ class NCAABTotalModelV61:
     predict_games = predict_totals
 
 
+def ncaab_total_v6_1_model(
+    artifact_path: Path | str = ARTIFACT_PATH,
+    base_artifact_path: Path | str = V6_ARTIFACT_PATH,
+) -> NCAABTotalModelV61:
+    """Shadow factory. Fails closed on any hash mismatch: the v6.1 artifact, the v6 artifact, or the
+    v6 hash that the v6.1 artifact was fitted against. Never called by serving code."""
+    artifact = load_verified_artifact(artifact_path)
+    base_artifact = load_verified_artifact(base_artifact_path)
+    if str(artifact.get("base_model")) != BASE_MODEL_ID:
+        raise ValueError(
+            f"{artifact_path}: base_model {artifact.get('base_model')!r} is not {BASE_MODEL_ID!r}"
+        )
+    if str(artifact.get("base_artifact_hash")) != str(base_artifact["artifact_hash"]):
+        raise ValueError(
+            f"{artifact_path}: base_artifact_hash {str(artifact.get('base_artifact_hash'))[:12]} does not match "
+            f"the v6 artifact {str(base_artifact['artifact_hash'])[:12]}"
+        )
+    params = TotalCorrectionParams.from_dict(artifact["params"])
+    if params.credibility_constant != float(base_artifact["credibility_constant"]):
+        raise ValueError(f"{artifact_path}: credibility_constant differs from the v6 artifact")
+    base = NCAABTotalModelV6.from_artifact(base_artifact)
+    base.model_artifact_hash = str(base_artifact["artifact_hash"])
+    return NCAABTotalModelV61(
+        base,
+        params,
+        version=str(artifact.get("model_version", NCAAB_TOTAL_V6_1_VERSION)),
+        artifact_hash=str(artifact["artifact_hash"]),
+    )
+
+
 __all__ = [
     "BASE_MODEL_ID",
     "DEFAULT_BUCKET_EDGES",
@@ -244,5 +276,6 @@ __all__ = [
     "bucket_index",
     "correct_total",
     "credibility",
+    "ncaab_total_v6_1_model",
     "over_under_probabilities",
 ]

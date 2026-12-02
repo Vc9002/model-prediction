@@ -1,0 +1,58 @@
+{
+  "artifact_hash": "e61f1114f4919ace38e0e22cc71c553c9872f1e57efaca5659a702acfde69261",
+  "base_artifact_hash": "fe0155c5db84600a42cfc1077e2c7d3377d3888a637c80a02e3350a57b2cca61",
+  "base_model": "ncaab-total-v6",
+  "credibility_constant": 4.0,
+  "fit_note": "fitted on the train split of a 60/20/20 chronological split of v6's replay; forms chosen on validation",
+  "market": "total",
+  "model_id": "ncaab-total-v6.1",
+  "model_version": "ncaab-total-v6.1",
+  "not_served": true,
+  "params": {
+    "a": [
+      0.6014883148831491,
+      -3.37463153875525,
+      -2.3599797707349963,
+      -0.5677078798432741
+    ],
+    "bucket_edges": [
+      5,
+      10,
+      20
+    ],
+    "credibility_constant": 4.0,
+    "k": [
+      0.9958445206726902,
+      0.9958445206726902,
+      0.9958445206726902,
+      0.9958445206726902
+    ],
+    "k_ou": 8.681222426612894,
+    "v6_widening": 0.4,
+    "w": [
+      0.04161980818545289,
+      0.04161980818545289,
+      0.04161980818545289,
+      0.04161980818545289
+    ]
+  },
+  "replay_rows_sha256": "466cbca93c7331be91a936376ce9f0483572adf84ec1608e73be9031e1f084a8",
+  "rollback_model": "ncaab-total-v6",
+  "selected": {
+    "density": "D2B",
+    "level": "L2",
+    "ou": "P1"
+  },
+  "sport": "ncaab",
+  "status": "research_shadow",
+  "v6_widening": 0.4,
+  "verdict": "SELECTED",
+  "windows": {
+    "holdout_end": "2026-11-07",
+    "holdout_start": "2025-12-08",
+    "train_end": "2025-01-11",
+    "train_start": "2022-11-07",
+    "validation_end": "2025-12-07",
+    "validation_start": "2025-01-12"
+  }
+}

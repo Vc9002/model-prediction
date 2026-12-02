@@ -120,3 +120,135 @@ def test_params_validate_shape_and_round_trip() -> None:
         TotalCorrectionParams(credibility_constant=K, bucket_edges=(5, 10), a=(0.0,), k=(1.0,), w=(0.4,))
     params = TotalCorrectionParams.identity(K).with_scalars(a=1.5, k=0.95)
     assert TotalCorrectionParams.from_dict(params.to_dict()) == params
+
+
+# ------------------------------------------------------------------------------------------ factory and parity
+def _write_artifact(path, payload: dict) -> None:
+    import json
+
+    from model_prediction.models.ncaab_spread_v6 import artifact_hash
+
+    body = {k: v for k, v in payload.items() if k != "artifact_hash"}
+    body["artifact_hash"] = artifact_hash(body)
+    path.write_text(json.dumps(body, indent=2, sort_keys=True), encoding="utf-8")
+
+
+def _v61_payload(base_hash: str) -> dict:
+    return {
+        "model_id": "ncaab-total-v6.1",
+        "model_version": "ncaab-total-v6.1",
+        "status": "research_shadow",
+        "not_served": True,
+        "base_model": "ncaab-total-v6",
+        "base_artifact_hash": base_hash,
+        "rollback_model": "ncaab-total-v6",
+        "params": TotalCorrectionParams.identity(K).with_scalars(a=1.0).to_dict(),
+    }
+
+
+def test_factory_fails_closed_on_hash_mismatches(tmp_path) -> None:
+    import json
+
+    from model_prediction.models.ncaab_total_v6 import ARTIFACT_PATH as V6_PATH
+    from model_prediction.models.ncaab_total_v6_1 import ncaab_total_v6_1_model
+
+    base_hash = json.loads(V6_PATH.read_text(encoding="utf-8"))["artifact_hash"]
+    good = tmp_path / "good.json"
+    _write_artifact(good, _v61_payload(base_hash))
+    model = ncaab_total_v6_1_model(good)
+    assert model.version == "ncaab-total-v6.1" and model.params.a[0] == 1.0
+    # a tampered v6.1 artifact (embedded hash no longer matches the body)
+    tampered = tmp_path / "tampered.json"
+    payload = json.loads(good.read_text(encoding="utf-8"))
+    payload["params"]["a"][0] = 9.0
+    tampered.write_text(json.dumps(payload), encoding="utf-8")
+    with pytest.raises(ValueError, match="artifact_hash"):
+        ncaab_total_v6_1_model(tampered)
+    # a v6.1 artifact fitted against a different v6 artifact
+    stale = tmp_path / "stale.json"
+    _write_artifact(stale, _v61_payload("0" * 64))
+    with pytest.raises(ValueError, match="base_artifact_hash"):
+        ncaab_total_v6_1_model(stale)
+    # a v6.1 artifact that names another base model
+    other = tmp_path / "other.json"
+    _write_artifact(other, {**_v61_payload(base_hash), "base_model": "ncaab-total-v5"})
+    with pytest.raises(ValueError, match="base_model"):
+        ncaab_total_v6_1_model(other)
+
+
+def test_real_data_serving_parity_with_correct_total() -> None:
+    """The factory's predictions equal correct_total(frozen params) applied to v6's own stored fields."""
+    import json
+    from datetime import UTC, datetime
+    from pathlib import Path
+
+    from model_prediction.domain import EASTERN, parse_utc
+    from model_prediction.features.base import GameRecord
+    from model_prediction.models.basketball import UpcomingGame
+    from model_prediction.models.ncaab_total_v6 import ncaab_total_v6_model
+    from model_prediction.models.ncaab_total_v6_1 import ARTIFACT_PATH, ncaab_total_v6_1_model
+
+    path = Path(__file__).resolve().parents[1] / "data" / "historical" / "ncaab_games_all.jsonl"
+    if not path.exists() or not ARTIFACT_PATH.exists():
+        pytest.skip("local NCAAB history or the frozen v6.1 artifact is absent")
+    day = "2026-01-15"
+    cutoff = datetime(2026, 1, 15, tzinfo=EASTERN).astimezone(UTC)
+    history, slate = [], []
+    for raw in path.read_text(encoding="utf-8").splitlines():
+        if not raw.strip():
+            continue
+        r = json.loads(raw)
+        rec = GameRecord(
+            event_id=str(r["event_id"]),
+            event_start_utc=r["event_start_utc"],
+            league="NCAAB",
+            away_team=r["away_team"],
+            home_team=r["home_team"],
+            away_score=int(r["away_score"]),
+            home_score=int(r["home_score"]),
+            season_type=r.get("season_type", "unknown"),
+            season_year=int(r["season_year"]),
+            competition_type=r.get("competition_type", "unknown"),
+        )
+        start = parse_utc(r["event_start_utc"])
+        if start < cutoff:
+            history.append(rec)
+        elif start.astimezone(EASTERN).date().isoformat() == day:
+            slate.append(rec)
+    assert history and slate
+    assert max(parse_utc(g.event_start_utc) for g in history) < cutoff  # point in time
+    base = ncaab_total_v6_model()
+    no_line = [
+        UpcomingGame(g.event_id, g.event_start_utc, g.away_team, g.home_team, league="NCAAB") for g in slate
+    ]
+    raw_means = {
+        p.event_id: p.inference_inputs["raw_model_mean"] for p in base.predict_totals(history, no_line)
+    }
+    upcoming = [
+        UpcomingGame(
+            g.event_id,
+            g.event_start_utc,
+            g.away_team,
+            g.home_team,
+            total_line=round(raw_means[g.event_id]) + 0.5,
+            league="NCAAB",
+        )
+        for g in slate
+    ]
+    base_preds = {p.event_id: p for p in base.predict_totals(history, upcoming)}
+    model = ncaab_total_v6_1_model()
+    out = model.predict_totals(history, upcoming)
+    assert len(out) == len(upcoming) > 0
+    for pred in out:
+        b = base_preds[pred.event_id]
+        ref = correct_total(
+            b.inference_inputs["mean"],
+            b.inference_inputs["sd"],
+            b.feature_basis["current_season_sample"],
+            b.line,
+            model.params,
+        )
+        assert pred.model_version == "ncaab-total-v6.1"
+        assert pred.probabilities["over"] == pytest.approx(ref.p_over, abs=1e-6)
+        assert pred.probabilities["under"] == pytest.approx(ref.p_under, abs=1e-6)
+        assert pred.inference_inputs["base_mean"] == pytest.approx(b.inference_inputs["mean"])

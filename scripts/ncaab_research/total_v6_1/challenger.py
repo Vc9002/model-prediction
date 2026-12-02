@@ -24,20 +24,35 @@ import importlib.util
 import json
 import sqlite3
 import statistics
+import subprocess
 import sys
 import time
 from collections import defaultdict
 from concurrent.futures import ProcessPoolExecutor
+from dataclasses import dataclass, replace
 from datetime import date, datetime
 from datetime import time as dtime
 from pathlib import Path
 from typing import Any
+
+import numpy as np
+from scipy.optimize import minimize, minimize_scalar
+from scipy.special import ndtr
 
 HERE = Path(__file__).resolve().parent
 REPO = HERE.parents[2]
 for _p in (REPO / "src", REPO / "scripts"):
     if str(_p) not in sys.path:
         sys.path.insert(0, str(_p))
+
+from model_prediction.models.ncaab_total_v6_1 import (
+    BASE_MODEL_ID,
+    DEFAULT_BUCKET_EDGES,
+    NCAAB_TOTAL_V6_1_VERSION,
+    V6_WIDENING,
+    TotalCorrectionParams,
+    bucket_index,
+)
 
 DATA = REPO / "data" / "research" / "ncaab_market"
 SCOREBOARD = DATA / "scoreboard.jsonl"
@@ -176,6 +191,18 @@ def load_espn_closes() -> dict[str, float]:
 
 
 # ------------------------------------------------------------------------------------------ replay worker
+def history_window(games: list[Any], starts: list[Any], day: str, season: int, mode: str) -> list[Any]:
+    """Games a projection on ET ``day`` may see: strictly before that ET midnight, and (mode "live") from the
+    game's own season or the one before it, which is what serving's history file holds."""
+    from model_prediction.domain import EASTERN
+
+    cutoff = datetime.combine(date.fromisoformat(day), dtime.min, tzinfo=EASTERN)
+    pre = games[: bisect.bisect_left(starts, cutoff)]
+    if mode == "all":
+        return pre
+    return [g for g in pre if int(g.season_year or 0) >= season - 1]
+
+
 def _worker_total(args: tuple[list[str], str, bool, bool, bool, dict[str, float]]) -> list[dict[str, Any]]:
     """v6's own point-in-time total projection for a list of ET days (runs in a worker process).
 
@@ -202,14 +229,12 @@ def _worker_total(args: tuple[list[str], str, bool, bool, bool, dict[str, float]
         model._stats = NCAABScoreboardStats(res.STATS_ROOT)
     rows: list[dict[str, Any]] = []
     for day in days:
-        cutoff = datetime.combine(date.fromisoformat(day), dtime.min, tzinfo=EASTERN)
-        pre = games[: bisect.bisect_left(starts, cutoff)]
         todays = [g for g in by_day.get(day, []) if int(g.season_year or 0) >= MIN_ROW_SEASON]
         by_season: dict[int, list[Any]] = defaultdict(list)
         for g in todays:
             by_season[int(g.season_year or 0)].append(g)
         for season, group in sorted(by_season.items()):
-            hist = pre if mode == "all" else [g for g in pre if int(g.season_year or 0) >= season - 1]
+            hist = history_window(games, starts, day, season, mode)
             if len(hist) < 20:
                 continue
             upcoming = [
@@ -570,12 +595,561 @@ def cmd_gate(args: argparse.Namespace) -> int:
     return 0 if result["G_A"]["ok"] and result["G_C"]["ok"] else 1
 
 
+# ------------------------------------------------------------------------------------------ rows, split, guards
+FIT_PATH = OUT / "fit_selection.json"
+ARTIFACT_OUT = REPO / "config" / "models" / "research" / "ncaab-total-v6.1.json"
+V6_BASE_ARTIFACT_HASH = "fe0155c5db84600a42cfc1077e2c7d3377d3888a637c80a02e3350a57b2cca61"
+MIN_BUCKET_TRAIN_ROWS = 500
+BOOT_B = 10_000
+BOOT_SEED = 20261202
+MSE_BAND = 0.01  # points^2
+LOG_BAND = 0.0001
+K_BOUNDS = (0.5, 1.5)
+W_BOUNDS = (0.0, 2.0)
+KOU_BOUNDS = (0.5, 20.0)
+LEVEL_OPTIONS = ("L0", "L1", "L2")
+DENSITY_OPTIONS = ("D0", "D1F", "D2F", "D1B", "D2B")
+OU_OPTIONS = ("P0", "P1")
+
+
+@dataclass(frozen=True)
+class Row:
+    """One replayed v6 projection. ``y`` is None for holdout rows unless the loader was told otherwise."""
+
+    event_id: str
+    date: str
+    season_year: int
+    R: float
+    E: float
+    S: float
+    sample: int
+    close: float | None
+    y: int | None
+    p_over: float
+    p_under: float
+    p_push: float
+
+
+def load_rows(
+    path: Path | None = None, *, allow_holdout: bool = False, eval_start: str = EVAL_START
+) -> list[Row]:
+    """Replay rows sorted by (date, event_id). Refuses any row dated on or after ``eval_start``.
+
+    Outcomes of rows in the locked holdout come back as None unless ``allow_holdout`` is True; only the
+    ``holdout`` subcommand passes it.
+    """
+    rows: list[Row] = []
+    with Path(path if path is not None else ROWS_PATH).open(encoding="utf-8") as fh:
+        for raw in fh:
+            raw = raw.strip()
+            if not raw:
+                continue
+            r = json.loads(raw)
+            if r["date"] >= eval_start:
+                raise ValueError(f"replay row {r['event_id']} is dated {r['date']}, on or after {eval_start}")
+            rows.append(
+                Row(
+                    event_id=str(r["event_id"]),
+                    date=r["date"],
+                    season_year=int(r["season_year"]),
+                    R=float(r["R"]),
+                    E=float(r["E"]),
+                    S=float(r["S"]),
+                    sample=int(r["sample"]),
+                    close=None if r.get("close") is None else float(r["close"]),
+                    y=None if r.get("y") is None else int(r["y"]),
+                    p_over=float(r["p_over"]),
+                    p_under=float(r["p_under"]),
+                    p_push=float(r["p_push"]),
+                )
+            )
+    rows.sort(key=lambda x: (x.date, x.event_id))
+    if allow_holdout:
+        return rows
+    holdout_start = split_rows(rows)[2][0].date
+    return [replace(r, y=None) if r.date >= holdout_start else r for r in rows]
+
+
+def split_rows(rows: list[Row]) -> tuple[list[Row], list[Row], list[Row], dict[str, Any]]:
+    from model_prediction.validation import chronological_split
+
+    ordered = sorted(rows, key=lambda x: (x.date, x.event_id))
+    return chronological_split(ordered)  # type: ignore[arg-type,return-value]
+
+
+def pinned_credibility_constant() -> float:
+    return float(json.loads(V6_ARTIFACT.read_text(encoding="utf-8"))["credibility_constant"])
+
+
+def merged_bucket_edges(train: list[Row]) -> tuple[tuple[int, ...], list[dict[str, Any]]]:
+    """Merge any bucket with fewer than 500 train rows (with a close) into the next bucket up.
+
+    The top bucket, which has no bucket above it, merges down. Every merge is recorded.
+    """
+    edges = list(DEFAULT_BUCKET_EDGES)
+    merges: list[dict[str, Any]] = []
+    while True:
+        counts = [0] * (len(edges) + 1)
+        for r in train:
+            if r.close is not None:
+                counts[bucket_index(r.sample, edges)] += 1
+        small = [i for i, c in enumerate(counts) if c < MIN_BUCKET_TRAIN_ROWS]
+        if not small or not edges:
+            return tuple(edges), merges
+        i = small[0]
+        drop = i if i < len(edges) else len(edges) - 1  # edge between bucket i and i+1 (or i-1 and i)
+        merges.append({"bucket": i, "train_rows_with_close": counts[i], "dropped_edge": edges[drop]})
+        del edges[drop]
+
+
+# ------------------------------------------------------------------------------------------ vector arithmetic
+def arrays(rows: list[Row]) -> dict[str, np.ndarray]:
+    return {
+        "R": np.array([r.R for r in rows]),
+        "E": np.array([r.E for r in rows]),
+        "S": np.array([r.S for r in rows]),
+        "s": np.array([r.sample for r in rows], dtype=float),
+        "C": np.array([np.nan if r.close is None else r.close for r in rows]),
+        "y": np.array([np.nan if r.y is None else r.y for r in rows]),
+    }
+
+
+def vec_mean_sd(
+    E: np.ndarray, S: np.ndarray, s: np.ndarray, params: TotalCorrectionParams
+) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
+    """Vector form of correct_total's mean and densities (parity-tested against it)."""
+    K = params.credibility_constant
+    z = s / (s + K)
+    drag = K / (s + K)
+    b = np.searchsorted(np.array(params.bucket_edges, dtype=float), s, side="right")
+    a = np.array(params.a)[b]
+    k = np.array(params.k)[b]
+    w = np.array(params.w)[b]
+    mean = E + z * a
+    s_base = S / (1.0 + params.v6_widening * drag)
+    dsd = s_base * k * (1.0 + w * drag)
+    ou_sd = dsd if params.k_ou is None else S * params.k_ou
+    return mean, dsd, ou_sd
+
+
+def vec_over_under(C: np.ndarray, mean: np.ndarray, sd: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
+    """(p_over, p_under) with v6's push rule and clipping, for rows that have a line."""
+    integer = np.isclose(C, np.round(C))
+    t_over = np.where(integer, C + 0.5, C)
+    t_under = np.where(integer, C - 0.5, C)
+    over = 1.0 - np.clip(ndtr((t_over - mean) / sd), 0.0001, 0.9999)
+    cdf_under = np.clip(ndtr((t_under - mean) / sd), 0.0001, 0.9999)
+    under = np.where(integer, cdf_under, 1.0 - over)
+    return np.clip(over, 0.0001, 0.9999), np.clip(under, 0.0001, 0.9999)
+
+
+def ou_log_losses(a: dict[str, np.ndarray], params: TotalCorrectionParams) -> tuple[np.ndarray, np.ndarray]:
+    """(per-row over-under log loss at the close, mask of rows that count). Non-push rows with a close."""
+    C, y = a["C"], a["y"]
+    mask = ~np.isnan(C) & ~np.isnan(y) & (y != C)
+    mean, _, ou_sd = vec_mean_sd(a["E"], a["S"], a["s"], params)
+    over, under = vec_over_under(np.where(mask, C, 0.0), mean, ou_sd)
+    p = over / (over + under)
+    loss = np.where(y > C, -np.log(p), -np.log(1.0 - p))
+    return loss, mask
+
+
+def density_log_scores(a: dict[str, np.ndarray], params: TotalCorrectionParams) -> np.ndarray:
+    mean, dsd, _ = vec_mean_sd(a["E"], a["S"], a["s"], params)
+    return -0.5 * np.log(2.0 * np.pi * dsd**2) - (a["y"] - mean) ** 2 / (2.0 * dsd**2)
+
+
+# ------------------------------------------------------------------------------------------ bootstrap
+class ClusterBootstrap:
+    """Date-cluster bootstrap with one shared draw matrix per window (seed and shape pinned)."""
+
+    def __init__(self, dates: list[str], n_boot: int = BOOT_B, seed: int = BOOT_SEED) -> None:
+        self.unique = sorted(set(dates))
+        index = {d: i for i, d in enumerate(self.unique)}
+        self.idx = np.array([index[d] for d in dates], dtype=int)
+        n = len(self.unique)
+        draws = np.random.default_rng(seed).integers(0, n, size=(n_boot, n))
+        self.weights = np.stack([np.bincount(d, minlength=n) for d in draws]).astype(float)
+        self.counts = np.bincount(self.idx, minlength=n).astype(float)
+
+    def means(self, values: np.ndarray) -> np.ndarray:
+        sums = np.bincount(self.idx, weights=values, minlength=len(self.unique))
+        return (self.weights @ sums) / (self.weights @ self.counts)
+
+    def mean_ci(self, values: np.ndarray) -> dict[str, float]:
+        boots = self.means(values)
+        lo, hi = np.percentile(boots, [2.5, 97.5])
+        return {"mean": float(np.mean(values)), "lo": float(lo), "hi": float(hi)}
+
+
+def diff_label(ci: dict[str, float], *, lower_is_better: bool) -> str:
+    """IMPROVES / WORSE only when the whole interval sits on one side of zero."""
+    if lower_is_better:
+        if ci["hi"] < 0:
+            return "IMPROVES"
+        if ci["lo"] > 0:
+            return "WORSE"
+    else:
+        if ci["lo"] > 0:
+            return "IMPROVES"
+        if ci["hi"] < 0:
+            return "WORSE"
+    return "NO-DIFFERENCE"
+
+
+# ------------------------------------------------------------------------------------------ fitting
+def make_params(
+    K: float,
+    edges: tuple[int, ...],
+    a: tuple[float, ...] | None = None,
+    k: float = 1.0,
+    w: float = V6_WIDENING,
+    k_ou: float | None = None,
+) -> TotalCorrectionParams:
+    n = len(edges) + 1
+    return TotalCorrectionParams(
+        credibility_constant=K,
+        bucket_edges=edges,
+        a=a if a is not None else (0.0,) * n,
+        k=(k,) * n,
+        w=(w,) * n,
+        k_ou=k_ou,
+    )
+
+
+def _at_bound(x: float, bounds: tuple[float, float]) -> bool:
+    span = bounds[1] - bounds[0]
+    return bool(x - bounds[0] <= 0.01 * span or bounds[1] - x <= 0.01 * span)
+
+
+def fit_levels(train: list[Row], edges: tuple[int, ...]) -> dict[str, tuple[float, ...]]:
+    """L0 a = 0; L1 a = mean(y - R) over all train rows; L2 per-bucket mean(y - R)."""
+    n = len(edges) + 1
+    resid = np.array([r.y - r.R for r in train], dtype=float)
+    buckets = np.array([bucket_index(r.sample, edges) for r in train])
+    l1 = float(resid.mean())
+    l2 = tuple(float(resid[buckets == b].mean()) for b in range(n))
+    return {"L0": (0.0,) * n, "L1": (l1,) * n, "L2": l2}
+
+
+def _density_nll(k: float, w: float, r: np.ndarray, s_base: np.ndarray, drag: np.ndarray) -> float:
+    sd = s_base * k * (1.0 + w * drag)
+    return float(np.mean(np.log(sd) + r**2 / (2.0 * sd**2)))
+
+
+def fit_density(
+    option: str, train: list[Row], level_a: tuple[float, ...], edges: tuple[int, ...], K: float
+) -> dict[str, Any]:
+    """D1/D2 by Gaussian MLE of y around R + a (F, line-free) or around mu' with E at the close (B)."""
+    if option == "D0":
+        return {"k": 1.0, "w": V6_WIDENING, "at_bound": [], "n": len(train)}
+    rows = train if option.endswith("F") else [r for r in train if r.close is not None]
+    a = arrays(rows)
+    b = np.searchsorted(np.array(edges, dtype=float), a["s"], side="right")
+    a_row = np.array(level_a)[b]
+    z = a["s"] / (a["s"] + K)
+    drag = K / (a["s"] + K)
+    center = a["R"] + a_row if option.endswith("F") else a["E"] + z * a_row
+    r = a["y"] - center
+    s_base = a["S"] / (1.0 + V6_WIDENING * drag)
+    if option.startswith("D1"):
+        sd1 = s_base * (1.0 + V6_WIDENING * drag)
+        k_raw = float(np.sqrt(np.mean(r**2 / sd1**2)))
+        k = float(min(max(k_raw, K_BOUNDS[0]), K_BOUNDS[1]))
+        return {
+            "k": k,
+            "w": V6_WIDENING,
+            "k_unbounded": k_raw,
+            "at_bound": ["k"] if _at_bound(k, K_BOUNDS) else [],
+            "n": len(rows),
+        }
+    sol = minimize(
+        lambda x: _density_nll(x[0], x[1], r, s_base, drag),
+        x0=np.array([1.0, V6_WIDENING]),
+        method="L-BFGS-B",
+        bounds=[K_BOUNDS, W_BOUNDS],
+    )
+    k, w = float(sol.x[0]), float(sol.x[1])
+    return {
+        "k": k,
+        "w": w,
+        "at_bound": [n for n, v, bd in (("k", k, K_BOUNDS), ("w", w, W_BOUNDS)) if _at_bound(v, bd)],
+        "converged": bool(sol.success),
+        "n": len(rows),
+    }
+
+
+def fit_ou_scale(train: list[Row], params: TotalCorrectionParams) -> dict[str, Any]:
+    """k_ou minimizing the train over-under log loss at the close, with mean mu' held at params."""
+    a = arrays([r for r in train if r.close is not None])
+
+    def loss(k_ou: float) -> float:
+        vals, mask = ou_log_losses(a, replace(params, k_ou=float(k_ou)))
+        return float(vals[mask].mean())
+
+    sol = minimize_scalar(loss, bounds=KOU_BOUNDS, method="bounded", options={"xatol": 1e-6})
+    k_ou = float(sol.x)
+    return {"k_ou": k_ou, "at_bound": ["k_ou"] if _at_bound(k_ou, KOU_BOUNDS) else [], "n": len(a["C"])}
+
+
+def pick_option(order: tuple[str, ...], losses: dict[str, float], band: float) -> str:
+    """The best point estimate; options within ``band`` of it tie, and the earlier option wins."""
+    best = min(losses[o] for o in order)
+    return next(o for o in order if losses[o] <= best + band)
+
+
+def _val_arrays(val: list[Row]) -> dict[str, np.ndarray]:
+    """Validation rows that have an ESPN close, as arrays."""
+    return arrays([r for r in val if r.close is not None])
+
+
+def _validation_scores(va: dict[str, np.ndarray], params: TotalCorrectionParams) -> dict[str, Any]:
+    mean, _, _ = vec_mean_sd(va["E"], va["S"], va["s"], params)
+    err = va["y"] - mean
+    ou_vals, mask = ou_log_losses(va, params)
+    return {
+        "mse": float(np.mean(err**2)),
+        "mae": float(np.mean(np.abs(err))),
+        "bias": float(np.mean(-err)),
+        "density_log_score": float(np.mean(density_log_scores(va, params))),
+        "ou_log_loss": float(ou_vals[mask].mean()),
+        "n": len(err),
+        "n_ou": int(mask.sum()),
+    }
+
+
+def _row_metrics(va: dict[str, np.ndarray], params: TotalCorrectionParams) -> dict[str, np.ndarray]:
+    mean, _, _ = vec_mean_sd(va["E"], va["S"], va["s"], params)
+    ou_vals, mask = ou_log_losses(va, params)
+    return {
+        "sq": (va["y"] - mean) ** 2,
+        "ls": density_log_scores(va, params),
+        "ou": ou_vals,
+        "mask": mask,
+    }
+
+
+def _paired_ci(
+    boot: ClusterBootstrap, metric: str, option: dict[str, np.ndarray], none: dict[str, np.ndarray]
+) -> dict[str, float]:
+    if metric == "ou":
+        mask = option["mask"] & none["mask"]
+        diff = np.where(mask, option["ou"] - none["ou"], 0.0)
+        # mean over counted rows only: weight rows by the mask through a ratio of sums
+        sums = np.bincount(boot.idx, weights=diff, minlength=len(boot.unique))
+        cnt = np.bincount(boot.idx, weights=mask.astype(float), minlength=len(boot.unique))
+        boots = (boot.weights @ sums) / (boot.weights @ cnt)
+        lo, hi = np.percentile(boots, [2.5, 97.5])
+        return {"mean": float(diff.sum() / mask.sum()), "lo": float(lo), "hi": float(hi)}
+    key = {"sq": "sq", "ls": "ls"}[metric]
+    return boot.mean_ci(option[key] - none[key])
+
+
+def select_forms(
+    train: list[Row],
+    val: list[Row],
+    edges: tuple[int, ...],
+    K: float,
+    *,
+    non_none_only: bool = False,
+) -> dict[str, Any]:
+    """The pinned sequential selection: level, then density given the level, then over-under scale."""
+    va = _val_arrays(val)
+    boot = ClusterBootstrap([r.date for r in val if r.close is not None])
+    levels = fit_levels(train, edges)
+    level_order = tuple(o for o in LEVEL_OPTIONS if not (non_none_only and o == "L0"))
+    level_rows = {o: _row_metrics(va, make_params(K, edges, levels[o])) for o in LEVEL_OPTIONS}
+    level_scores = {o: _validation_scores(va, make_params(K, edges, levels[o])) for o in LEVEL_OPTIONS}
+    l_star = pick_option(level_order, {o: level_scores[o]["mse"] for o in level_order}, MSE_BAND)
+    options: dict[str, Any] = {}
+    for o in LEVEL_OPTIONS:
+        options[o] = {
+            "step": "level",
+            "a": list(levels[o]),
+            "val": level_scores[o],
+            "paired_vs_L0_mse": None
+            if o == "L0"
+            else _paired_ci(boot, "sq", level_rows[o], level_rows["L0"]),
+        }
+
+    a_star = levels[l_star]
+    density_params: dict[str, dict[str, Any]] = {}
+    dens_rows: dict[str, dict[str, np.ndarray]] = {}
+    dens_scores: dict[str, dict[str, Any]] = {}
+    for o in DENSITY_OPTIONS:
+        fit = fit_density(o, train, a_star, edges, K)
+        density_params[o] = fit
+        p = make_params(K, edges, a_star, fit["k"], fit["w"])
+        dens_rows[o] = _row_metrics(va, p)
+        dens_scores[o] = _validation_scores(va, p)
+    dens_order = tuple(o for o in DENSITY_OPTIONS if not (non_none_only and o == "D0"))
+    d_star = pick_option(dens_order, {o: -dens_scores[o]["density_log_score"] for o in dens_order}, LOG_BAND)
+    for o in DENSITY_OPTIONS:
+        options[o] = {
+            "step": "density",
+            "given_level": l_star,
+            "fit": density_params[o],
+            "val": dens_scores[o],
+            "paired_vs_D0_density_log_score": None
+            if o == "D0"
+            else _paired_ci(boot, "ls", dens_rows[o], dens_rows["D0"]),
+            "label_note": "the close is post-decision information, so a B-arm SD runs narrow"
+            if o.endswith("B")
+            else None,
+        }
+
+    d_fit = density_params[d_star]
+    base_p = make_params(K, edges, a_star, d_fit["k"], d_fit["w"])
+    ou_fit = fit_ou_scale(train, base_p)
+    ou_params = {"P0": replace(base_p, k_ou=None), "P1": replace(base_p, k_ou=ou_fit["k_ou"])}
+    ou_rows = {o: _row_metrics(va, ou_params[o]) for o in OU_OPTIONS}
+    ou_scores = {o: _validation_scores(va, ou_params[o]) for o in OU_OPTIONS}
+    ou_order = tuple(o for o in OU_OPTIONS if not (non_none_only and o == "P0"))
+    p_star = pick_option(ou_order, {o: ou_scores[o]["ou_log_loss"] for o in ou_order}, LOG_BAND)
+    for o in OU_OPTIONS:
+        options[o] = {
+            "step": "ou_scale",
+            "given_level": l_star,
+            "given_density": d_star,
+            "fit": ou_fit if o == "P1" else {"k_ou": None, "at_bound": []},
+            "val": ou_scores[o],
+            "paired_vs_P0_ou_log_loss": None
+            if o == "P0"
+            else _paired_ci(boot, "ou", ou_rows[o], ou_rows["P0"]),
+        }
+    final = ou_params[p_star]
+    return {
+        "selected": {"level": l_star, "density": d_star, "ou": p_star},
+        "options": options,
+        "params": final,
+    }
+
+
+def git_head() -> str:
+    return subprocess.run(
+        ["git", "rev-parse", "HEAD"], cwd=REPO, capture_output=True, text=True, check=True
+    ).stdout.strip()
+
+
+def bucket_counts(rows: list[Row], edges: tuple[int, ...]) -> dict[str, int]:
+    out: dict[str, int] = defaultdict(int)
+    for r in rows:
+        out[f"b{bucket_index(r.sample, edges)}"] += 1
+    return dict(sorted(out.items()))
+
+
+def cmd_fit(args: argparse.Namespace) -> int:
+    from model_prediction.models.ncaab_spread_v6 import artifact_hash
+
+    if FIT_PATH.exists() and not args.force:
+        raise SystemExit(
+            f"{FIT_PATH} exists; fit is a single mechanical run (keep a run1 copy if a bug forces a rerun)"
+        )
+    rows = load_rows()
+    train, val, hold, meta = split_rows(rows)
+    assert all(r.y is None for r in hold), "holdout outcomes must not be loaded for the fit"
+    assert max(r.date for r in rows) < EVAL_START
+    K = pinned_credibility_constant()
+    edges, merges = merged_bucket_edges(train)
+    primary = select_forms(train, val, edges, K)
+    sel = primary["selected"]
+    none_selected = (sel["level"], sel["density"], sel["ou"]) == ("L0", "D0", "P0")
+    diagnostic = None
+    if none_selected:
+        diagnostic = select_forms(train, val, edges, K, non_none_only=True)
+        frozen = diagnostic
+        verdict = "NO CORRECTION SELECTED"
+        status = "diagnostic_not_selected"
+    else:
+        frozen = primary
+        verdict = "SELECTED"
+        status = "research_shadow"
+    params: TotalCorrectionParams = frozen["params"]
+    rows_sha = sha256_file(ROWS_PATH)
+    windows = {
+        "train_start": train[0].date,
+        "train_end": train[-1].date,
+        "validation_start": val[0].date,
+        "validation_end": val[-1].date,
+        "holdout_start": hold[0].date,
+        "holdout_end": hold[-1].date,
+    }
+    artifact = {
+        "model_id": NCAAB_TOTAL_V6_1_VERSION,
+        "model_version": NCAAB_TOTAL_V6_1_VERSION,
+        "status": status,
+        "not_served": True,
+        "sport": "ncaab",
+        "market": "total",
+        "base_model": BASE_MODEL_ID,
+        "base_artifact_hash": V6_BASE_ARTIFACT_HASH,
+        "rollback_model": BASE_MODEL_ID,
+        "credibility_constant": K,
+        "v6_widening": V6_WIDENING,
+        "params": params.to_dict(),
+        "selected": frozen["selected"],
+        "verdict": verdict,
+        "windows": windows,
+        "replay_rows_sha256": rows_sha,
+        "fit_note": "fitted on the train split of a 60/20/20 chronological split of v6's replay; forms chosen on validation",
+    }
+    artifact["artifact_hash"] = artifact_hash(artifact)
+    ARTIFACT_OUT.parent.mkdir(parents=True, exist_ok=True)
+    ARTIFACT_OUT.write_text(json.dumps(artifact, indent=2, sort_keys=True) + "\n", encoding="utf-8")
+    result = {
+        "holdout_outcomes_read": 0,
+        "verdict": verdict,
+        "selected": primary["selected"],
+        "frozen_selected": frozen["selected"],
+        "frozen_status": status,
+        "windows": windows,
+        "split_meta": meta,
+        "counts": {
+            "train": len(train),
+            "validation": len(val),
+            "holdout": len(hold),
+            "train_with_close": sum(1 for r in train if r.close is not None),
+            "validation_with_close": sum(1 for r in val if r.close is not None),
+            "train_by_bucket": bucket_counts(train, edges),
+            "validation_by_bucket": bucket_counts(val, edges),
+            "holdout_by_bucket": bucket_counts(hold, edges),
+        },
+        "bucket_edges": list(edges),
+        "bucket_merges": merges,
+        "options": primary["options"],
+        "diagnostic": None
+        if diagnostic is None
+        else {"selected": diagnostic["selected"], "options": diagnostic["options"]},
+        "frozen_params": params.to_dict(),
+        "artifact_sha256": sha256_file(ARTIFACT_OUT),
+        "artifact_hash": artifact["artifact_hash"],
+        "replay_rows_sha256": rows_sha,
+        "code_commit_at_fit": git_head(),
+        "bootstrap": {"B": BOOT_B, "seed": BOOT_SEED},
+        "params_at_bound": sorted(
+            {n for o in primary["options"].values() for n in (o.get("fit") or {}).get("at_bound", [])}
+        ),
+    }
+    FIT_PATH.write_text(json.dumps(result, indent=2, sort_keys=True) + "\n", encoding="utf-8")
+    print(
+        json.dumps(
+            {k: result[k] for k in ("verdict", "selected", "frozen_selected", "windows", "counts")}, indent=1
+        )
+    )
+    return 0
+
+
 def build_parser() -> argparse.ArgumentParser:
     ap = argparse.ArgumentParser(description=__doc__)
     sub = ap.add_subparsers(dest="cmd", required=True)
     p = sub.add_parser("replay", help="v6 point-in-time replay on history before 2026-11-08")
     p.add_argument("--workers", type=int, default=6)
     p.set_defaults(func=cmd_replay)
+    p = sub.add_parser(
+        "fit", help="train fit, validation selection, frozen artifact (no holdout outcome read)"
+    )
+    p.add_argument("--force", action="store_true")
+    p.set_defaults(func=cmd_fit)
     p = sub.add_parser("gate", help="outcome-free reproduction gates G-A, G-B, G-C")
     p.add_argument("--ledger", default=str(LEDGER_DEFAULT))
     p.set_defaults(func=cmd_gate)
