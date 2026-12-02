@@ -31,6 +31,7 @@ from ..pricing import american_to_decimal
 from ..research_io import identity_key as _identity_key
 from ..runtime_paths import RuntimePaths
 from ..xlsx_ledger import _replace_with_retry, read_xlsx_rows, write_xlsx_rows_atomic
+from .polymarket_rebates import record_snapshot_fee_rebates
 
 # Reverse of esports.TITLE_SPECS[title]["polymarket_league"] -- the Auto-Buyer
 # ledger's own `sport` field is written as that league string (e.g. "CS2",
@@ -2338,6 +2339,9 @@ def settle_auto_buyer_ledger(
             offset_fills.update(_exchange_offset_fills(snapshot))
         except (OSError, ValueError, KeyError, TypeError, RuntimeError):
             pass
+    if exchange_snapshot is not None:
+        # Account-level credits go to their own file; nothing below reads them.
+        record_snapshot_fee_rebates(exchange_snapshot, root)
     open_position_costs = _exchange_open_position_costs(exchange_snapshot) if exchange_snapshot else {}
 
     for r in records:

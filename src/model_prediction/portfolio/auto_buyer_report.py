@@ -49,6 +49,7 @@ from .auto_buyer_tracking import (
     tracking_log_path,
 )
 from .cohort_engine_guard import required_margin_engine
+from .polymarket_rebates import account_rebates_path, read_fee_rebates
 
 # A close taken by the buy's own cycle lands seconds after the buy and measures nothing.
 INDEPENDENT_CLOSE_SECONDS = 300.0
@@ -713,6 +714,15 @@ def _twin_comparison(
     return out
 
 
+def _fee_rebate_totals(runtime_root: Path) -> dict[str, Any] | None:
+    """All recorded account rebate credits; None when the file cannot be read (unknown, not zero)."""
+    try:
+        rows = read_fee_rebates(account_rebates_path(runtime_root))
+    except OSError:
+        return None
+    return {"credits": len(rows), "total_usd": round(sum(float(r["amount_usd"]) for r in rows), 2)}
+
+
 def build_auto_buyer_report(
     runtime_root: Path | str,
     report_date: str,
@@ -786,6 +796,7 @@ def build_auto_buyer_report(
             "pnl_net_usd": "ledger pnl_usd minus fee_usd where the row records a fee",
         },
         "cohorts": summaries,
+        "fee_rebates": _fee_rebate_totals(root),
         "skip_reasons": _skip_reasons(terminal, _fill_log_reasons(fill_records), bought),
         "loss_stop_cycles": _loss_stop_cycles(root, report_date),
         "twin_comparison": _twin_comparison(rows, report_date, terminal),
@@ -878,6 +889,11 @@ def render_markdown(report: dict[str, Any]) -> str:
         for cohort, counts in sorted(by_cohort.items()):
             detail = ", ".join(f"{reason} {n}" for reason, n in sorted(counts.items(), key=lambda kv: -kv[1]))
             lines.append(f"- {book} {cohort}: {detail}")
+    rebates = report.get("fee_rebates")
+    if rebates and rebates["credits"]:
+        total = _fmt(rebates["total_usd"], kind="usd")
+        note = f"({rebates['credits']} credits; not part of any P&L above)."
+        lines += ["", f"Account fee rebates recorded to date: {total} {note}"]
     lines += ["", f"Loss-stop cycles: {report['loss_stop_cycles']}", "", "## Paper twin vs live", ""]
     for t in report["twin_comparison"]:
         lines.append(
