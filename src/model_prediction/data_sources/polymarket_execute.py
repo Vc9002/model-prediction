@@ -371,8 +371,8 @@ API_HOST = "https://api.polymarket.us"
 # on a new connection, 24 ms reused). Nothing that is not a GET may use it: a POST written to a stale
 # pooled socket ends as "sent, no answer", an ambiguous order outcome.
 _REQUEST_TIMEOUT_SECONDS = 15
-# Long enough to span the reads of one pass or a dashboard poll, short enough that a socket a NAT or
-# the edge dropped without a FIN is rarely picked up again.
+# Long enough to span the back-to-back reads of one pass or one dashboard sync, short enough that a
+# socket a NAT or the edge dropped without a FIN is rarely picked up again.
 _GET_KEEPALIVE_EXPIRY_SECONDS = 30.0
 # Fewer idle sockets than a GET has attempts: if every pooled one is dead, the last attempt dials anew.
 _GET_MAX_IDLE_CONNECTIONS = 2

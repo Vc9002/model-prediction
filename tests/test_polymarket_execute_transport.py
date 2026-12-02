@@ -7,6 +7,7 @@ real HTTP transport refuses every other host.
 
 from __future__ import annotations
 
+import itertools
 import threading
 import time
 from concurrent.futures import ThreadPoolExecutor
@@ -123,7 +124,8 @@ def test_gets_reuse_one_connection_across_executors_and_never_return_cookies(tmp
 def test_a_dead_keep_alive_connection_is_retried_on_a_new_one_with_a_fresh_signature(
     tmp_path, server, monkeypatch
 ):
-    clock = iter(range(1_800_000_000, 1_800_000_100))
+    # pe.time is the global module, so the server thread draws from this clock too: it must not run out.
+    clock = itertools.count(1_800_000_000)
     monkeypatch.setattr(pe.time, "time", lambda: float(next(clock)))
     monkeypatch.setattr(pe.time, "sleep", lambda *_a: None)
     client = _client(tmp_path)
@@ -271,6 +273,7 @@ class _Throttled:
         ("5", [5.0, 5.0]),
         (" 5 ", [5.0, 5.0]),
         ("0.25", [0.25, 0.25]),
+        ("0", [0.0, 0.0]),  # the server's number is taken as given, even below the backoff
         ("60", [10.0, 10.0]),
         (None, [0.5, 1.0]),
         ("", [0.5, 1.0]),
