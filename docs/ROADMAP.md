@@ -205,7 +205,7 @@ flowchart TD
 - **Two-Stage Decoupling (P0)**: [`src/model_prediction/two_stage.py`](file:///E:/MP/src/model_prediction/two_stage.py) cleanly isolates Stage 1 (fundamental physical probability simulation, run once per game and cached) from Stage 2 (microsecond market valuation and Hard Edge Gate enforcement).
 - **Stealth Runtime & Minimal System Load (P0)**: [`src/model_prediction/stealth_runtime.py`](file:///E:/MP/src/model_prediction/stealth_runtime.py) automatically demotes background 24/7 worker processes to Windows `PROCESS_MODE_BACKGROUND_BEGIN` with idle CPU and low disk I/O priority. Throttled dashboard cache warmer from 5s to 30s cooperative sleep, guaranteeing 0% frame drops during gaming or schoolwork.
 - **Online Bayesian Drift Correction (P1)**: [`src/model_prediction/online_bayesian.py`](file:///E:/MP/src/model_prediction/online_bayesian.py) tracks dynamic form for high-velocity sports (Tennis, Esports) using $O(1)$ recursive Kalman scalar updating upon settlement, preventing calibration drift without heavy retrains.
-- **WebSocket Order Book Streaming (P2)**: [`src/model_prediction/polymarket_stream.py`](file:///E:/MP/src/model_prediction/polymarket_stream.py) provides event-driven async streaming to Stage 2 with automatic idle sleep.
+- **WebSocket Order Book Streaming (P2) — NOT IMPLEMENTED** (corrected 2026-12-02): no order book stream is connected. [`src/model_prediction/polymarket_stream.py`](file:///E:/MP/src/model_prediction/polymarket_stream.py) only keeps an in-memory top-of-book and runs Stage 2 valuation when something calls `process_book_update`; it opens no socket and only its own test imports it. The unused international-CLOB module `portfolio/polymarket_ws.py` was removed (this project is Polymarket US only).
 
 #### 5. Edge scanner cross-date p_model fallback (OPEN)
 - `_lookup_model_prob` in `portfolio/polymarket_scanner.py` gives a same-date match only a +10 score bonus, so a stale earlier-date Main/Flat pick for the same team pair can supply `p_model` for a different, current event.
@@ -315,6 +315,22 @@ Still open:
 - **Unpin Telegram message 142 (operator).**
 - **Turning live back on** is the dashboard "Live (real money)" toggle; the buy window stays on gross
   edge, fees are recorded and never gate.
+
+#### 9. Quote capture follow-ups (OPEN, 2026-12-02)
+
+`capture_slate_snapshots` now appends each quote as it arrives. Left open:
+
+- **Torn lines.** A run killed mid-write can leave one unreadable line in a
+  `polymarket_snapshots.jsonl` (the next append starts a new line after it). The Daily's snapshot
+  count read-back in `cli/daily.py` parses every line unguarded and would raise on it.
+  `_manual_position_rows` in `auto_buyer_ledger.py` stops reading that file at it. Several
+  scripts under `scripts/` parse unguarded too.
+- **File age as a freshness signal.** `_capture_missing_active_snapshot_slates` in
+  `auto_executor.py` skips a re-capture while the file's mtime is recent, which a partial or
+  still-running capture now satisfies. Per-row quote age gates are unaffected.
+- **Bulk read shape.** `PolymarketUSClient.top_of_book` expects `{"markets": [{"slug": ...}]}`; no
+  recorded `/v1/markets` response is in the repo to pin it. On any mismatch the dashboard falls
+  back to per-market reads, so confirm once that positions actually come from the bulk route.
 
 ---
 

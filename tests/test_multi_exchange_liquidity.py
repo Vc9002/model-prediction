@@ -5,49 +5,6 @@ from model_prediction.portfolio.kalshi_client import (
     KalshiClient,
     calculate_dutching_arbitrage,
 )
-from model_prediction.portfolio.polymarket_ws import PolymarketWebSocketFeed
-
-
-def test_polymarket_ws_snapshot_and_delta():
-    feed = PolymarketWebSocketFeed()
-    received = []
-    feed.register_listener(
-        lambda tid, book: received.append((tid, book.best_bid, book.best_ask, book.spread))
-    )
-
-    # 1. Snapshot message
-    snapshot_msg = json.dumps(
-        {
-            "event_type": "book",
-            "asset_id": "tok_123",
-            "bids": [{"price": "0.50", "size": "100"}, {"price": "0.49", "size": "200"}],
-            "asks": [{"price": "0.52", "size": "150"}, {"price": "0.53", "size": "300"}],
-            "timestamp": "2026-08-31T07:00:00Z",
-        }
-    )
-    feed.handle_message(snapshot_msg)
-    assert len(received) == 1
-    assert received[0] == ("tok_123", 0.50, 0.52, 0.02)
-    book = feed.books["tok_123"]
-    assert book.midpoint == 0.51
-
-    # 2. Price change message (delta)
-    delta_msg = json.dumps(
-        {
-            "event_type": "price_change",
-            "asset_id": "tok_123",
-            "changes": [
-                {"side": "buy", "price": "0.51", "size": "250"},
-                {"side": "sell", "price": "0.52", "size": "0"},  # ask removed
-            ],
-        }
-    )
-    feed.handle_message(delta_msg)
-    assert len(received) == 2
-    book = feed.books["tok_123"]
-    assert book.best_bid == 0.51
-    assert book.best_ask == 0.53
-    assert book.spread == 0.02
 
 
 def test_dutching_arbitrage_detection():
