@@ -162,6 +162,7 @@ None yet.
 | 261129-mfu | NBA moneyline shadow challengers nba-elo-logit-v11 and nba-elo-topband-v5.1 (Flat-only, v5 stays champion) | 2026-11-29 | 908f9444 | [261129-mfu-nba-moneyline-shadow-challengers-retuned](./quick/261129-mfu-nba-moneyline-shadow-challengers-retuned/) |
 | 261130-37n | NBA anchor-v10: stored edge is now consensus minus the DEVIGGED Polymarket price (forward + 176-row ledger backfill, operator-chosen overwrite); stakes/thresholds unchanged | 2026-11-30 | f48ff262 | [261130-37n-devig-edge-nba-anchor-v10](./quick/261130-37n-devig-edge-nba-anchor-v10/) |
 | 261201-46q | Diagnose where nba-player-v10 and v9.1 lose margin/total accuracy to the closing line (read-only report, ranked error sources) | 2026-12-01 | 5a661d0a | [261201-46q-diagnose-where-nba-player-v10-and-v9-1-l](./quick/261201-46q-diagnose-where-nba-player-v10-and-v9-1-l/) |
+| 261202-3t9 | NCAAB total v6.1 shadow challenger (level + density + over/under scale); holdout IMPROVES log loss 0.7037->0.6931 and MAE -0.039, all 714 settled games NO-DIFFERENCE; v6 untouched, no registry entry, promotion not run | 2026-12-02 | 9b03f5f3 | [261202-3t9-ncaab-total-v6-shadow-challenger-correct](./quick/261202-3t9-ncaab-total-v6-shadow-challenger-correct/) |
 
 ## Milestone History
 
