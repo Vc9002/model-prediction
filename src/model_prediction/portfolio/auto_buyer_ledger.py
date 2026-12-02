@@ -228,11 +228,11 @@ def _true_up_fee_from_position_cost(row: dict[str, Any], position_cost: float) -
     """Replace the modeled fee with the exchange's: position cost minus shares x limit.
 
     Only for a row that records fees and whose position the caller matched share for share. The
-    difference also carries any price improvement below the limit; the position cost cannot split
-    the two. A row already carrying the exchange's own commission keeps it: this is an estimate of
-    that figure. Returns whether the row changed.
+    difference also carries any price improvement below the limit, which keeps ``cost_usd + fee_usd``
+    equal to what the account paid, so it replaces the exchange commission too (that figure stays in
+    ``exchange_commission_usd``). Returns whether the row changed.
     """
-    if row.get("fee_usd") is None or row.get("fee_source") == "exchange_commission":
+    if row.get("fee_usd") is None:
         return False
     try:
         cost = float(row.get("cost_usd") or 0.0)
@@ -620,6 +620,7 @@ def record_auto_buy_execution(
             elif rec.get("fee_source") == "exchange_commission":
                 # The commission covered the earlier legs only; the label must not claim this one.
                 rec["fee_source"] = "modeled_taker_fee"
+            rec.pop("exchange_commission_usd", None)  # it no longer covers every leg
             _refresh_fee_fields(rec)
             # The earlier leg's fallback fills are now in the primary baseline above; the new leg has
             # none yet. A stale count would be subtracted from the new remainder (C6) and under-count
@@ -2021,7 +2022,8 @@ def _true_up_fee_from_commission(
     order_fills: dict[str, dict[str, tuple[str, str, float, float]] | None],
     shared_order_ids: set[str],
 ) -> bool:
-    """Replace the row's fee with the commission the exchange collected on its own orders.
+    """Record the commission the exchange collected on the row's own orders, and use it as the fee
+    unless the position cost already set one.
 
     Only for a row that records fees, whose orders no other row claims, and whose fills in the feed
     add up to exactly its shares: a missing page, an unreadable fill or a stale share count leaves
@@ -2048,8 +2050,13 @@ def _true_up_fee_from_commission(
     fee = round(fee, 4)
     if abs(covered - shares) > 1e-6 or fee > _MAX_PLAUSIBLE_FEE_PER_SHARE * shares:
         return False
-    if row.get("fee_source") == "exchange_commission" and abs(row_fee_usd(row) - fee) < 1e-9:
-        return False
+    recorded = row.get("exchange_commission_usd")
+    new_figure = recorded is None or abs(float(recorded) - fee) >= 1e-9
+    row["exchange_commission_usd"] = fee
+    if row.get("fee_source") == "exchange_position_cost" or (
+        row.get("fee_source") == "exchange_commission" and abs(row_fee_usd(row) - fee) < 1e-9
+    ):
+        return new_figure
     row["fee_usd"] = fee
     row["fee_source"] = "exchange_commission"
     _refresh_fee_fields(row)

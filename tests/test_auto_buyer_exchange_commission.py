@@ -259,14 +259,16 @@ def test_a_row_that_records_no_fee_gets_none(tmp_path):
     assert "fee_usd" not in row
 
 
-def test_commission_beats_the_position_cost_estimate_and_is_not_overwritten(tmp_path):
+def test_the_position_cost_keeps_the_cost_basis_and_the_commission_is_recorded_beside_it(tmp_path):
     _row(tmp_path)
+    # 10 shares at a 50% limit filled 5c better: the account paid 5.12, of which 0.17 is commission.
     [row] = _settle(tmp_path, [_trade("T1", "OID1", 10.0, "0.17")], _position("5.12"))
-    assert (row["fee_usd"], row["fee_source"]) == (0.17, "exchange_commission")
+    assert (row["fee_usd"], row["fee_source"]) == (0.12, "exchange_position_cost")
+    assert row["cost_incl_fee_usd"] == 5.12
+    assert row["exchange_commission_usd"] == 0.17
 
-    # The trades have paged out of the feed; the position estimate must not take the row back.
-    [row] = _settle(tmp_path, [], _position("5.12"))
-    assert (row["fee_usd"], row["fee_source"]) == (0.17, "exchange_commission")
+    [again] = _settle(tmp_path, [_trade("T1", "OID1", 10.0, "0.17")], _position("5.12"))
+    assert again == row
 
 
 def test_settling_without_a_matching_resolution_charges_the_commission(tmp_path):
@@ -282,7 +284,7 @@ def test_settling_on_a_matching_resolution_still_charges_the_position_cost(tmp_p
     [row] = _settle(tmp_path, [_trade("T1", "OID1", 10.0, "0.17"), _resolution("5.12")])
 
     assert (row["result"], row["pnl_usd"]) == ("loss", -5.12)
-    assert (row["fee_usd"], row["fee_source"]) == (0.17, "exchange_commission")
+    assert row["exchange_commission_usd"] == 0.17
 
 
 def test_a_later_resolution_corrects_the_pnl_once_and_keeps_the_commission(tmp_path):
@@ -299,7 +301,7 @@ def test_a_later_resolution_corrects_the_pnl_once_and_keeps_the_commission(tmp_p
 
     assert second["pnl_usd"] == -5.12
     assert second["settled_at_utc"] == "2026-11-25T03:00:00Z"
-    assert (second["fee_usd"], second["fee_source"]) == (0.17, "exchange_commission")
+    assert second["exchange_commission_usd"] == 0.17
     assert third == second
 
 
