@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import importlib.util
 import json
+import sqlite3
 import sys
 from pathlib import Path
 
@@ -373,3 +374,390 @@ def test_real_data_parity_serving_vs_frozen_features() -> None:
         assert (
             g.start.isoformat() < "2026-11-30T05:00:00+00:00"
         )  # every game starts before ET midnight of day + 1
+
+
+# ------------------------------------------------------------------------------------------ Task 3: read code
+def _ledger(tmp_path: Path, rows: list[tuple]) -> sqlite3.Connection:
+    db = tmp_path / "ledger.db"
+    conn = sqlite3.connect(db)
+    conn.execute(
+        "create table ledger_records (ledger_tier text, sport text, model_id text, event_id text, "
+        "market_type text, event_start_utc text, created_at_utc text, status text, feature_payload_json text, "
+        "selection text, model_probability real, decision_payload_json text)"
+    )
+    conn.executemany("insert into ledger_records values (?,?,?,?,?,?,?,?,?,?,?,?)", rows)
+    conn.commit()
+    conn.close()
+    return ch.open_ledger_ro(str(db))
+
+
+def test_final_pretip_selection_uses_instants_and_excludes_tip_time(tmp_path: Path) -> None:
+    def row(created: str, tag: str, status: str = "superseded") -> tuple:
+        payload = json.dumps({"model_input_snapshot": {"side": tag}})
+        start = "2026-11-22T19:00:00-0500"  # the instant 2026-11-23T00:00Z
+        return ("flat", "nba", "m", "e1", "moneyline", start, created, status, payload, tag, 0.6, "{}")
+
+    conn = _ledger(
+        tmp_path,
+        [
+            row("2026-11-22T10:00:00Z", "early"),
+            row("2026-11-22T23:59:00Z", "latest", "settled"),
+            row("2026-11-23T00:00:00Z", "at_tip"),
+            row("2026-11-23T00:01:00Z", "after_tip"),
+            row("2026-11-22T23:59:30Z", "open_row", "open"),
+        ],
+    )
+    got = ch.final_pretip_rows(conn, "m", ("moneyline",))
+    conn.close()
+    assert got[("e1", "moneyline")]["selection"] == "latest"
+    assert got[("e1", "moneyline")]["model_probability"] == 0.6
+
+
+def test_settled_scores_come_from_settled_rows_and_must_agree(tmp_path: Path) -> None:
+    def row(status: str, home: object) -> tuple:
+        payload = json.dumps({"home_score": home, "away_score": "99"})
+        return ("flat", "nba", ch.V10_MODEL_ID, "e1", "spread", "x", "y", status, "{}", "home", 0.5, payload)
+
+    (tmp_path / "a").mkdir()
+    (tmp_path / "b").mkdir()
+    conn = _ledger(tmp_path / "a", [row("settled", "101"), row("superseded", "5")])
+    assert ch.settled_scores(conn) == {"e1": (101, 99)}
+    conn.close()
+    conn = _ledger(tmp_path / "b", [row("settled", "101"), row("settled", "102")])
+    with pytest.raises(ValueError, match="disagree"):
+        ch.settled_scores(conn)
+    conn.close()
+
+
+def test_picked_sides_and_winner_credit() -> None:
+    assert ch.side_of(4.6, 4.5, "home", "away") == "home"
+    assert ch.side_of(4.4, 4.5, "home", "away") == "away"
+    assert ch.side_of(4.5, 4.5, "home", "away") is None
+    assert ch.side_ml(0.5) is None
+    assert ch.side_ml(0.51) == "home"
+    assert ch.side_ml(None) is None
+    home_win = np.array([1.0, 0.0, 1.0, 0.0])
+    margin = ch.Series(margin=np.array([0.0, -2.0, -1.0, np.nan]), p_home=np.array([0.9, 0.9, 0.9, 0.9]))
+    got = ch.winner_credit(margin, home_win)
+    assert got[:3].tolist() == [0.5, 1.0, 0.0]
+    assert np.isnan(got[3])
+    from_prob = ch.winner_credit(ch.Series(p_home=np.array([0.5, 0.4, 0.6, 0.6])), home_win)
+    assert from_prob.tolist() == [0.5, 1.0, 1.0, 0.0]
+
+
+def test_labels_at_the_boundaries_and_the_few_clusters_flag() -> None:
+    assert ch.diff_label({"lo": -1.0, "hi": 0.0}, lower_is_better=True) == "NO-DIFFERENCE"
+    assert ch.diff_label({"lo": 0.0, "hi": 1.0}, lower_is_better=True) == "NO-DIFFERENCE"
+    assert ch.diff_label({"lo": 0.1, "hi": 1.0}, lower_is_better=False) == "IMPROVES"
+    dates = [f"2026-11-{21 + i % 10:02d}" for i in range(40)]
+    act = ch.Actuals(dates, np.arange(40.0) - 20.5, np.full(40, 220.0))
+    boot = ch.ClusterBootstrap(dates, n_boot=500)
+    mask = np.ones(40, dtype=bool)
+    entry = ch.paired_entry("margin_mae", np.full(40, 1.0), np.full(40, 3.0), act, mask, boot)
+    assert entry["label"] == "IMPROVES"
+    assert entry["few_clusters"]
+    assert entry["iid"]["label"] == "IMPROVES"
+    one = np.array([d == "2026-11-21" for d in dates])
+    single = ch.paired_entry("margin_mae", np.full(40, 1.0), np.full(40, 3.0), act, one, boot)
+    assert single["label"] is None
+    assert single["lo"] is None
+    assert single["one_cluster"]
+    squared = ch.paired_entry("margin_mse", np.full(40, 1.0), np.full(40, 3.0), act, mask, boot)
+    assert "label" not in squared
+    many = [f"2026-01-{1 + i:02d}" for i in range(25)]
+    act = ch.Actuals(many, np.ones(25), np.full(25, 220.0))
+    boot = ch.ClusterBootstrap(many, n_boot=500)
+    entry = ch.paired_entry("winner_correct", np.ones(25), np.zeros(25), act, np.ones(25, dtype=bool), boot)
+    assert entry["label"] == "IMPROVES"
+    assert "few_clusters" not in entry
+
+
+def test_wilson_interval_and_bootstrap_reference_draw() -> None:
+    lo, hi = ch.wilson(5, 10)
+    assert lo == pytest.approx(0.23659, abs=1e-4)
+    assert hi == pytest.approx(0.76341, abs=1e-4)
+    assert ch.wilson(0, 0) is None
+    boot = ch.ClusterBootstrap(["a", "b", "b", "c"], n_boot=50)
+    draws = np.random.default_rng(ch.SEED).integers(0, 3, size=(50, 3))
+    assert np.array_equal(boot.weights, np.stack([np.bincount(d, minlength=3) for d in draws]))
+
+
+def _refusal_tree(tmp_path: Path):
+    paths = ch.Paths(tmp_path)
+    for path, text in (
+        (paths.history_games, "h"),
+        (paths.feature_rows, "f"),
+        (paths.v91_rows, "v"),
+        (paths.live_feature_rows, "l"),
+        (paths.root / ch.DEFAULT_ARTIFACT_REL, "{}"),
+    ):
+        ch.write_text(path, text)
+    ch.write_json(
+        paths.out / "fit_selection.json",
+        {"artifact_sha256": ch.sha256_file(paths.root / ch.DEFAULT_ARTIFACT_REL)},
+    )
+    keys = {
+        "history_store": paths.history_games,
+        "feature_rows": paths.feature_rows,
+        "v91_rows": paths.v91_rows,
+        "live_feature_rows": paths.live_feature_rows,
+    }
+    ch.write_json(paths.manifest, {"sha256": {k: ch.sha256_file(p) for k, p in keys.items()}})
+    return paths
+
+
+def test_read_once_refusals(tmp_path: Path) -> None:
+    paths = _refusal_tree(tmp_path)
+
+    def ok(*_args: str) -> bool:
+        return True
+
+    assert ch.read_refusals("holdout", paths, ok) == []
+    assert any("second" in r for r in ch.read_refusals("live", paths, ok))
+    dirty = ch.read_refusals("holdout", paths, lambda *a: a[0] != "diff")
+    assert any("differs from HEAD" in r for r in dirty)
+    uncommitted = ch.read_refusals("holdout", paths, lambda *a: a[0] != "cat-file")
+    assert any("not committed" in r for r in uncommitted)
+    ch.write_text(paths.v91_rows, "changed")
+    assert any("v91_rows" in r for r in ch.read_refusals("holdout", paths, ok))
+    ch.write_text(paths.v91_rows, "v")
+    ch.write_text(paths.out / "read_log.jsonl", json.dumps({"cmd": "holdout"}))
+    assert any("already records" in r for r in ch.read_refusals("holdout", paths, ok))
+    ch.write_text(paths.out / "holdout_result.json", "{}")
+    assert any("read once" in r for r in ch.read_refusals("holdout", paths, ok))
+    assert ch.read_refusals("live", paths, ok) == []
+    ch.write_text(paths.out / "result.json", "{}")
+    assert any("read once" in r for r in ch.read_refusals("live", paths, ok))
+    ch.write_text(paths.root / ch.DEFAULT_ARTIFACT_REL, "{ }")
+    assert any("artifact sha256" in r for r in ch.read_refusals("live", paths, ok))
+
+
+def test_check_report_failures() -> None:
+    good = "\n".join([*ch.REPORT_SECTIONS, "Inclusion: x", "", "| a |", "|---|", "| 1 |", ""])
+    assert ch.check_report(good) == []
+    assert any("missing section" in f for f in ch.check_report(good.replace("## 15. Reading", "")))
+    assert any("Inclusion" in f for f in ch.check_report(good.replace("Inclusion: x", "x")))
+    for bad in ("the CLV was", "closing-line value", "it beats the market", "an edge", "we out-predict"):
+        assert any("banned" in f for f in ch.check_report(good + "\n" + bad)), bad
+    assert ch.check_report(good + "\nedges of the window, 2026-11-21, +12.5 and -105.5") == []
+    assert any("odds-style" in f for f in ch.check_report(good + "\nprice -110"))
+    assert any("placeholder" in f for f in ch.check_report(good + "\nTO BE WRITTEN"))
+
+
+def test_forward_test_sizing() -> None:
+    rng = np.random.default_rng(1)
+    dates = [f"d{i // 10:03d}" for i in range(2000)]
+    boot = ch.ClusterBootstrap(dates, n_boot=1000)
+    ref = np.abs(rng.normal(10, 3, 2000))
+    worse = ch.forward_test_inputs(ref + 0.5, ref, dates, boot, "2026-12-02")
+    assert worse["status"] == "not powerable"
+    assert "n_min" not in worse
+    assert worse["delta"] < 0
+    better = ch.forward_test_inputs(ref - 0.5 + rng.normal(0, 2, 2000), ref, dates, boot, "2026-12-02")
+    assert better["status"] == "powerable"
+    assert better["n_min"] >= 500
+    assert better["earliest_date"] > "2026-12-02"
+
+
+def _synthetic_model():
+    from model_prediction.models.nba_ml_v10 import FEATURE_NAMES, NBAMLV10Model
+
+    rng = np.random.default_rng(3)
+    x = rng.normal(size=(400, len(FEATURE_NAMES) + 2))
+    margin = 3 * x[:, 0] + rng.normal(size=400)
+    total = x[:, 1] + rng.normal(size=400)
+    heads = {
+        group: {
+            "margin": ch.fit_r_head("reg", x[:, :width], margin, 1.0),
+            "total": ch.fit_r_head("reg", x[:, :width], total, 1.0),
+            "win": ch.fit_d_head(13.0),
+        }
+        for group, width in (("headline", len(FEATURE_NAMES)), ("line_aware", len(FEATURE_NAMES) + 2))
+    }
+    lam = {"lambda_served": 0.1, "sigma": 12.0}
+    return NBAMLV10Model(
+        {
+            "model_version": "nba-ml-v10",
+            "status": "research_shadow",
+            "not_served": True,
+            "feature_spec": {"feature_names": list(FEATURE_NAMES)},
+            "heads": heads,
+            "anchored": {"spread": lam, "total": lam},
+            "baselines": {
+                "HCO": {"margin": 2.8, "total_rel": -0.1, "win_rate": 0.58},
+                "ELO": {"a": 2.8, "b": 0.03, "c": 0.4, "d": 0.0045},
+            },
+        }
+    )
+
+
+def _synthetic_rows() -> list:
+    from model_prediction.models.nba_ml_v10 import FEATURE_NAMES
+
+    rng = np.random.default_rng(4)
+    days = [
+        (f"{prefix}-{1 + i:02d}", season)
+        for prefix, season in (("2022-01", 2022), ("2024-01", 2024), ("2026-03", 2026))
+        for i in range(20)
+    ]
+    rows = []
+    for n, (day, season) in enumerate(days):
+        for g in range(4):
+            feats = rng.normal(size=len(FEATURE_NAMES))
+            feats[list(FEATURE_NAMES).index("league_total_baseline")] = 220.0
+            margin = float(rng.integers(1, 20)) * (1 if rng.random() > 0.45 else -1)
+            rows.append(
+                ch.Row(
+                    event_id=f"g{n}-{g}",
+                    date=day,
+                    season_year=season,
+                    season_type="post-season" if g == 3 else "regular-season",
+                    features=feats,
+                    no_call=None,
+                    baseline=220.0,
+                    line_margin=float(rng.normal(0, 5)),
+                    line_total=220.0 + float(rng.normal(0, 3)),
+                    y_margin=margin,
+                    y_total=220.0 + float(rng.normal(0, 15)),
+                    y_home_win=int(margin > 0),
+                    elo_diff_post=0.0,
+                )
+            )
+    return rows
+
+
+class _Game:
+    def __init__(self, home: int, away: int) -> None:
+        self.home_team, self.away_team = "Portland Trail Blazers", "New York Knicks"
+        self.home_score, self.away_score = home, away
+
+
+def _synthetic_live() -> tuple[dict, dict, dict]:
+    rng = np.random.default_rng(5)
+    v10: dict = {}
+    lr: dict = {}
+    games: dict = {}
+    for i in range(30):
+        event, start = f"L{i}", f"2026-11-{21 + i % 10:02d}T23:00Z"
+        for market, mean, line, side in (("spread", 3.0, 2.5, "home"), ("total", 228.0, 229.5, "under")):
+            v10[(event, market)] = {
+                "event_start_utc": start,
+                "snapshot": {
+                    "model_mean": mean + float(rng.normal()),
+                    "model_source": "nba-spread-margin-v9" if i % 10 < 4 else "nba-spread-margin-v9-1",
+                    "anchor_mean": mean,
+                    "anchor_source": "polymarket_mid",
+                    "blended_mean": mean,
+                    "contract_line": line,
+                    "sigma": 13.792,
+                    "side": side,
+                },
+            }
+        lr[(event, "moneyline")] = {"selection": "away", "model_probability": 0.7}
+        games[event] = _Game(100 + int(rng.integers(0, 30)), 99 - int(rng.integers(0, 20)))
+    # a later unscored date: it must fall outside the window
+    for market in ("spread", "total"):
+        v10[("U", market)] = {
+            "event_start_utc": "2026-12-05T23:00Z",
+            "snapshot": v10[("L0", market)]["snapshot"],
+        }
+    return v10, lr, games
+
+
+def _synthetic_live_outputs(model, cohort: list, rows: list) -> dict:
+    selected = {
+        "margin": {"family": "R", "params": {"alpha": 1.0}},
+        "total": {"family": "R", "params": {"alpha": 1000.0}},
+        "win": {"family": "D", "params": {"s": 13.0}},
+    }
+    heads = ch.fit_heads_from_selection(selected, rows)
+    out = {}
+    for i, e in enumerate(cohort):
+        feats = rows[i].features
+        out[e["event_id"]] = {
+            **ch.model_outputs(model, feats, e["spread"]["anchor_mean"], e["total"]["anchor_mean"]),
+            **ch.head_outputs(heads, feats[None, :], np.array([220.0]))[0],
+            "v91_replay_margin": None,
+            "v91_replay_total": None,
+            "v91_replay_p_home": None,
+        }
+    return out
+
+
+def test_live_cohort_window_lr_orientation_and_identity() -> None:
+    v10, lr, games = _synthetic_live()
+    cohort, meta = ch.build_live_cohort(v10, lr, {}, [("store", games)])
+    assert len(cohort) == 30
+    assert meta["end"] == "2026-11-30"
+    assert meta["events_after_window"] == 1
+    assert meta["score_sources"] == {"store": 30}
+    assert not meta["cap_binds"]
+    ml = _synthetic_live_outputs(_synthetic_model(), cohort, _synthetic_rows())
+    records = ch.live_records(cohort, ml)
+    assert records[0]["lr_p_home"] == pytest.approx(0.3)
+    assert records[0]["v10_side_spread"] == "home"
+    identity = ch.compute_live(ch.live_records(cohort, {}, identity=True))
+    assert set(identity["labels"]["vs_v10"].values()) == {"NO-DIFFERENCE"}
+    assert all(identity["paired"]["vs_v10"][m]["mean"] == 0.0 for m in ch.LABELLED)
+
+
+def test_read_code_end_to_end_on_synthetic_data_renders_a_clean_report() -> None:
+    model = _synthetic_model()
+    rows = _synthetic_rows()
+    window = [r for r in rows if r.date >= "2022-01-11"]
+    selected = {
+        "margin": {"family": "R", "params": {"alpha": 1.0}},
+        "total": {"family": "R", "params": {"alpha": 1000.0}},
+        "win": {"family": "D", "params": {"s": 13.0}},
+    }
+    wf, segments = ch.holdout_wf(rows, window, selected)
+    assert [s["fit_rows"] for s in segments] == [40, 80, 160]
+    teams = {r.event_id: ("Boston Celtics", "Miami Heat") for r in rows}
+    v91 = {r.event_id: {"v91s_margin": 1.0, "v91s_p_home_ml": 0.52, "v91t_total": 221.0} for r in rows}
+    records = ch.holdout_records(window, teams, v91, model, wf)
+    hold = ch.compute_holdout(records, segments, "2026-12-02")
+    hold["reads"] = 1
+    ch.strict_json(hold)
+    assert ch.csv_text(records).splitlines()[0].startswith("event_id,date,season")
+    assert set(hold["labels"]["vs_v10"]) == set(ch.LABELLED)
+
+    v10, lr, games = _synthetic_live()
+    cohort, meta = ch.build_live_cohort(v10, lr, {}, [("store", games)])
+    live_games = ch.live_records(cohort, _synthetic_live_outputs(model, cohort, rows))
+    live = ch.compute_live(live_games)
+    planning = dict.fromkeys(
+        (
+            "anchor_margin_mae",
+            "anchor_total_mae",
+            "anchor_total_bias",
+            "corr_anchor_margin_actual",
+            "mean_actual_margin",
+        ),
+        1.0,
+    ) | {"n": 30, "n_dates": 10}
+    live.update(
+        {
+            "reads": 1,
+            "cohort": meta,
+            "window": {"start": ch.LIVE_START, "end": meta["end"]},
+            "planning_check": planning,
+            "games": live_games,
+        }
+    )
+    committed = REPO / "outputs" / "nba" / "ml_v10_challenger"
+    fit, repro, manifest = (
+        json.loads((committed / name).read_text(encoding="utf-8"))
+        for name in ("fit_selection.json", "reproduction.json", "manifest.json")
+    )
+    result = {
+        "holdout": hold,
+        "live": live,
+        "forward_test": hold["forward_test"],
+        "artifact_hash": "a" * 64,
+        "protected_dirty_hashes_end": repro["protected_dirty_hashes"],
+        "protected_dirty_changed": [],
+    }
+    text = ch.render_report(json.loads(ch.strict_json(result)), fit, repro, manifest)
+    failures = ch.check_report(text)
+    assert [f for f in failures if "placeholder" not in f] == []
+    assert sum("placeholder" in f for f in failures) == 3
