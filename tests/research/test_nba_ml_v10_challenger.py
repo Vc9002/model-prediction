@@ -364,16 +364,14 @@ def test_real_data_parity_serving_vs_frozen_features() -> None:
         frozen_rows[g.event_id]["features"] is None for g in games if g.event_id in frozen_rows
     ):
         pytest.skip("a NoCall on this date (the live store rolled)")
-    assert preds and day < "2026-11-30"
+    # every history record starts before the target day's ET midnight (2026-11-29T05:00Z)
+    assert preds and history
+    assert max(g.start for g in history).isoformat() < "2026-11-29T05:00:00+00:00"
     for p in preds:
         ref = frozen_rows[p.event_id]
         assert max(abs(a - b) for a, b in zip(p.features, ref["features"], strict=True)) <= 1e-9
         want = model.outputs_from_vector(ref["features"])
         assert abs(p.margin - want["margin"]) <= 1e-9 and abs(p.p_home - want["p_home"]) <= 1e-9
-    for g in games:
-        assert (
-            g.start.isoformat() < "2026-11-30T05:00:00+00:00"
-        )  # every game starts before ET midnight of day + 1
 
 
 # ------------------------------------------------------------------------------------------ Task 3: read code

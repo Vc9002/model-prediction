@@ -1216,6 +1216,8 @@ Rule, pinned before the holdout read. Cohort: final pre-tip nba-anchor-v10 Flat 
 - On the holdout, v10 is the close: information from after any decision time, which favours v10.
 - The holdout is unscored for nba-ml-v10 but not unread: v9.1's B5/B6/B7 constants and the anchor lambda were fitted on 2024-01-29..2026-02-22 inside it, lr-v5 was fitted on 2024-01-08..2025-06-22, the harness validation and the registry holdout were read repeatedly, and lab 261127 read a deep holdout.
 - The engine reference is a replay on the holdout. On the live era the replay under the same window rule differs from the stored served engine by a signed mean of -0.222 points on spreads (exact on 12 of 75) and -0.323 on totals (exact on 5 of 75); section 3.
+- Found in review after both reads, not refitted: three Rising Stars exhibitions (events 401018033, 401098038, 401197814, World against USA, labelled regular-season in the archive) passed the exhibition filter. Two are train rows and all three sit in history windows for a time, where they lift the league total baseline. None falls in the holdout or live windows, so only the fitted weights and train-fitted baselines carry the effect, which was not measured.
+- Found in review: home_cs_games and away_cs_games return the previous season's count before a team's first game of a season. It is the same in training and serving, and no live-era game is a season opener.
 - The live era is 75 games on 10 dates, descriptive only, and its v10-only numbers were seen during planning.
 - The spread engine reference is v9 on part of the dates through 2026-11-28 and v9.1 after; section 9 splits it by stored source.
 - The line-aware variant is trained on closes and given decision-time anchors in the live era: a train/serve skew.
