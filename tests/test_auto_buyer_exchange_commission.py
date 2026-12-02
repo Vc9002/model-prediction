@@ -147,6 +147,13 @@ def test_primary_and_maker_fallback_legs_are_summed_from_our_side_only(tmp_path)
     assert (row["fee_usd"], row["fee_source"]) == (0.1, "exchange_commission")
 
 
+def test_a_short_row_matches_its_short_entry_intent(tmp_path):
+    _row(tmp_path, token_side="short")
+    [row] = _settle(tmp_path, [_trade("T1", "OID1", 10.0, "0.17", intent="ORDER_INTENT_BUY_SHORT")])
+
+    assert (row["fee_usd"], row["fee_source"]) == (0.17, "exchange_commission")
+
+
 def test_a_repeated_activity_is_counted_once(tmp_path):
     _row(tmp_path)
     fill = _trade("T1", "OID1", 10.0, "0.17")
