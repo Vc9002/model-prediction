@@ -22,11 +22,20 @@ The report is ``outputs/nba/ml_v10_challenger/REPORT.md``.
 
 from __future__ import annotations
 
+import base64
 import copy
+import functools
+import hashlib
+import json
 import logging
-from collections.abc import Sequence
+from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
 from datetime import date, datetime, time
+from pathlib import Path
+from typing import Any
+
+import numpy as np
+from scipy.special import expit, ndtr
 
 from ..domain import EASTERN, iso_utc, parse_utc
 from ..features.base import GameRecord
@@ -374,3 +383,218 @@ def postgame_elo_diffs(
         book.update(record)
         out[record.event_id] = book.rating(record.home_team) - book.rating(record.away_team)
     return out
+
+
+# --------------------------------------------------------------------------------------------- heads
+# Each head is a plain dict so the frozen artifact is plain JSON. Families:
+#   R  ridge / logistic on standardised features: scaler_mean, scaler_scale, coef, intercept, kind
+#   X  XGBoost booster restored from universal-binary-JSON bytes: booster (b64 or sidecar), kind
+#   D  win head only: P(home) = Phi(margin / s) from the margin head of the same set
+FAMILIES = ("R", "X", "D")
+KIND_REG = "reg"
+KIND_PROB = "prob"
+PROB_CLIP = 1e-6
+SPREAD_SIGMA_V10 = 13.792  # nba-anchor-v10's spread sigma: P(home) of the close at contract line 0
+GOLDEN_TOL = 1e-6
+
+
+@functools.lru_cache(maxsize=64)
+def _restore_booster(b64: str) -> Any:
+    import xgboost as xgb
+
+    booster = xgb.Booster()
+    booster.load_model(bytearray(base64.b64decode(b64)))
+    booster.set_param({"nthread": 1})
+    return booster
+
+
+def booster_b64(booster: Any) -> str:
+    return base64.b64encode(bytes(booster.save_raw("ubj"))).decode("ascii")
+
+
+def head_predict(head: Mapping[str, Any], x: np.ndarray) -> np.ndarray:
+    """Output of an R or X head: a margin or total_rel (reg) or a probability (prob)."""
+    family = head["family"]
+    if family == "R":
+        z = (x - np.asarray(head["scaler_mean"], dtype=float)) / np.asarray(head["scaler_scale"], dtype=float)
+        raw = z @ np.asarray(head["coef"], dtype=float) + float(head["intercept"])
+        return expit(raw) if head["kind"] == KIND_PROB else raw
+    if family == "X":
+        import xgboost as xgb
+
+        b64 = head["booster"].get("b64")
+        if b64 is None:
+            raise ValueError("an X head must carry its booster inline (sidecars are resolved at load)")
+        return np.asarray(_restore_booster(b64).predict(xgb.DMatrix(np.asarray(x, dtype=float))), dtype=float)
+    raise ValueError(f"head_predict does not evaluate family {family!r}")
+
+
+def evaluate_heads(
+    heads: Mapping[str, Mapping[str, Any]], x: np.ndarray
+) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
+    """(margin, total_rel, p_home) for a feature matrix. The D win head uses the margin head's output."""
+    x = np.atleast_2d(np.asarray(x, dtype=float))
+    margin = head_predict(heads["margin"], x)
+    total_rel = head_predict(heads["total"], x)
+    win = heads["win"]
+    p = ndtr(margin / float(win["s"])) if win["family"] == "D" else head_predict(win, x)
+    return margin, total_rel, np.clip(p, PROB_CLIP, 1.0 - PROB_CLIP)
+
+
+def anchored_outputs(
+    anchored: Mapping[str, Any], margin: float, total: float, line_margin: float, line_total: float
+) -> dict[str, float]:
+    """The shadow variant nba-ml-anchor-v10: close + lambda * (ML mean - close), Normal at sigma."""
+    sp, tt = anchored["spread"], anchored["total"]
+    a_margin = line_margin + float(sp["lambda_served"]) * (margin - line_margin)
+    a_total = line_total + float(tt["lambda_served"]) * (total - line_total)
+    p = float(ndtr(a_margin / float(sp["sigma"])))
+    return {
+        "anchored_margin": a_margin,
+        "anchored_total": a_total,
+        "anchored_p_home": min(max(p, PROB_CLIP), 1.0 - PROB_CLIP),
+    }
+
+
+@dataclass(frozen=True)
+class MLPrediction:
+    event_id: str
+    margin: float
+    total: float
+    p_home: float
+    model_version: str
+    features: tuple[float, ...]
+    # Labelled variants, present only when the close (or decision-time line) is passed in.
+    la_margin: float | None = None
+    la_total: float | None = None
+    la_p_home: float | None = None
+    anchored_margin: float | None = None
+    anchored_total: float | None = None
+    anchored_p_home: float | None = None
+
+
+class NBAMLV10Model:
+    """The frozen nba-ml-v10 heads behind the single feature path. Shadow only, never served."""
+
+    def __init__(self, artifact: Mapping[str, Any]) -> None:
+        if artifact.get("model_version") != NBA_ML_V10_VERSION:
+            raise ValueError(f"not an {NBA_ML_V10_VERSION} artifact")
+        if artifact.get("status") != "research_shadow" or artifact.get("not_served") is not True:
+            raise ValueError("the artifact must be research_shadow and not_served")
+        if tuple(artifact["feature_spec"]["feature_names"]) != FEATURE_NAMES:
+            raise ValueError("artifact feature names differ from the module")
+        self.artifact = artifact
+        self.version = NBA_ML_V10_VERSION
+        self.headline: dict[str, Any] = artifact["heads"]["headline"]
+        self.line_aware: dict[str, Any] = artifact["heads"]["line_aware"]
+        self.anchored: dict[str, Any] = artifact["anchored"]
+
+    def outputs_from_vector(
+        self, values: Sequence[float], line_margin: float | None = None, line_total: float | None = None
+    ) -> dict[str, float | None]:
+        """Every output for one feature vector. predict() and the golden check both go through here."""
+        x = np.asarray([values], dtype=float)
+        margin, total_rel, p = evaluate_heads(self.headline, x)
+        base = float(values[FEATURE_NAMES.index(BASELINE_FEATURE)])
+        out: dict[str, float | None] = {
+            "margin": float(margin[0]),
+            "total": base + float(total_rel[0]),
+            "p_home": float(p[0]),
+            "la_margin": None,
+            "la_total": None,
+            "la_p_home": None,
+            "anchored_margin": None,
+            "anchored_total": None,
+            "anchored_p_home": None,
+        }
+        if line_margin is not None and line_total is not None:
+            xl = np.asarray([[*values, float(line_margin), float(line_total) - base]], dtype=float)
+            lm, lt, lp = evaluate_heads(self.line_aware, xl)
+            out.update(
+                {"la_margin": float(lm[0]), "la_total": base + float(lt[0]), "la_p_home": float(lp[0])}
+            )
+            out.update(
+                anchored_outputs(
+                    self.anchored, float(margin[0]), base + float(total_rel[0]), line_margin, line_total
+                )
+            )
+        return out
+
+    def predict(
+        self,
+        history: Sequence[GameRecord],
+        targets: Sequence[TargetGame],
+        as_of_date: str,
+        lines: Mapping[str, tuple[float, float]] | None = None,
+    ) -> tuple[list[MLPrediction], list[NoCall]]:
+        """Price the games of ET date ``as_of_date``; ``lines`` maps event_id to (margin line, total line)."""
+        rows, no_calls = day_features(history, targets, as_of_date)
+        preds: list[MLPrediction] = []
+        for row in rows:
+            line = (lines or {}).get(row.event_id)
+            out = self.outputs_from_vector(row.values, *(line if line is not None else (None, None)))
+            preds.append(
+                MLPrediction(
+                    event_id=row.event_id,
+                    margin=float(out["margin"] or 0.0),
+                    total=float(out["total"] or 0.0),
+                    p_home=float(out["p_home"] or 0.0),
+                    model_version=self.version,
+                    features=row.values,
+                    la_margin=out["la_margin"],
+                    la_total=out["la_total"],
+                    la_p_home=out["la_p_home"],
+                    anchored_margin=out["anchored_margin"],
+                    anchored_total=out["anchored_total"],
+                    anchored_p_home=out["anchored_p_home"],
+                )
+            )
+        return preds, no_calls
+
+
+def artifact_digest(payload: Mapping[str, Any]) -> str:
+    """Canonical artifact hash (same recipe as production_registry.compute_artifact_hash)."""
+    canonical = {k: v for k, v in payload.items() if k != "artifact_hash"}
+    return hashlib.sha256(json.dumps(canonical, sort_keys=True, separators=(",", ":")).encode()).hexdigest()
+
+
+def _resolve_sidecars(artifact: dict[str, Any], base_dir: Path) -> None:
+    """Replace each X head's sidecar reference by its inline bytes after verifying the sha256."""
+    for group in artifact["heads"].values():
+        for head in group.values():
+            booster = head.get("booster")
+            if head.get("family") == "X" and booster is not None and "sidecar" in booster:
+                raw = (base_dir / booster["sidecar"]).read_bytes()
+                if hashlib.sha256(raw).hexdigest() != booster["sha256"]:
+                    raise ValueError(f"sidecar {booster['sidecar']} sha256 does not match the artifact")
+                head["booster"] = {"b64": base64.b64encode(raw).decode("ascii")}
+
+
+DEFAULT_ARTIFACT_RELATIVE = Path("config") / "models" / "research" / "nba-ml-v10.json"
+
+
+def nba_ml_v10_model(path: Path | str | None = None) -> NBAMLV10Model:
+    """Load the frozen artifact; fail closed on a hash, sidecar or golden-prediction mismatch."""
+    if path is None:
+        path = Path(__file__).resolve().parents[3] / DEFAULT_ARTIFACT_RELATIVE
+    path = Path(path)
+    payload = json.loads(path.read_text(encoding="utf-8"))
+    expected = str(payload.get("artifact_hash") or "")
+    actual = artifact_digest(payload)
+    if expected != actual:
+        raise ValueError(f"{path}: artifact_hash {expected[:12]} does not match content hash {actual[:12]}")
+    working = copy.deepcopy(payload)
+    _resolve_sidecars(working, path.parent / NBA_ML_V10_VERSION)
+    model = NBAMLV10Model(working)
+    golden = working["golden"]
+    for row, want in zip(golden["rows"], golden["expected"], strict=True):
+        got = model.outputs_from_vector(row["values"], row.get("line_margin"), row.get("line_total"))
+        for key, value in want.items():
+            if value is None:
+                if got[key] is not None:
+                    raise ValueError(f"golden mismatch for {row['event_id']} {key}: expected None")
+                continue
+            actual_value = got[key]
+            if actual_value is None or abs(actual_value - float(value)) > GOLDEN_TOL:
+                raise ValueError(f"golden mismatch for {row['event_id']} {key}: {actual_value} vs {value}")
+    return model

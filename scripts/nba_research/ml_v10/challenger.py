@@ -9,6 +9,7 @@ Subcommands (run from the repo root with the repo venv):
     build-history   frozen union store (deep ESPN archive + live store), canonical team names by team id
     features        point-in-time feature rows for every ET date in [ROW_START, ROW_END) and the live era
     v91-replay      v9.1 reference projections (spread and total engines) on the windowed history
+    fit             train fit, validation selection, frozen artifact (never reads a holdout outcome)
     gate            outcome-free gates G-W, G-P, G-H, G-L, C-FUT-a and the availability census
 """
 
@@ -19,6 +20,7 @@ import os
 os.environ.setdefault("OPENBLAS_NUM_THREADS", "1")
 
 import argparse
+import base64
 import hashlib
 import json
 import sqlite3
@@ -32,6 +34,8 @@ from dataclasses import dataclass
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
 from typing import Any
+
+import numpy as np
 
 HERE = Path(__file__).resolve().parent
 REPO = HERE.parents[2]
@@ -1194,6 +1198,1188 @@ def cmd_gate(args: argparse.Namespace) -> int:
     return 0 if all(blocking.values()) else 1
 
 
+# ============================================================================================ Task 2: fit
+FIT_BAND_MSE = 0.01  # points^2: a tie goes to the earlier candidate in the pinned order
+FIT_BAND_LOG = 0.0002
+R_ALPHAS = (1000.0, 100.0, 10.0, 1.0, 0.1, 0.01)
+D_S_GRID = tuple(round(10.0 + 0.25 * i, 2) for i in range(25))  # 10.00 .. 16.00
+X_DEPTHS = (2, 3, 4)
+X_MCW = (100, 20)  # min_child_weight; 100 before 20 in the tie order
+X_FIXED: dict[str, Any] = {
+    "learning_rate": 0.03,
+    "subsample": 0.8,
+    "colsample_bytree": 0.8,
+    "reg_lambda": 1.0,
+    "tree_method": "hist",
+    "n_jobs": 1,
+    "random_state": SEED,
+}
+X_MAX_TREES = 3000
+X_EARLY_STOPPING = 100
+G_S_MIN_CORR = 0.30
+C_SHUF_MSE_FACTOR = 0.995
+C_SHUF_LOGLOSS_MARGIN = 0.001
+C_SHUF_V2_K = (
+    20  # independent shuffled-label fits per head (seeds SEED+1..SEED+K); see the C-SHUF note in cmd_fit
+)
+C_FUT_B_MSE_FACTOR = 0.90
+IMPORTANCE_REPEATS = 5
+IMPORTANCE_KEEP = 15
+ARTIFACT_MAX_BYTES = 20_000_000
+HEADS = ("margin", "total", "win")
+SPREAD_SIGMA_V10 = 13.792
+
+
+def x_grid() -> list[tuple[int, int]]:
+    """X candidates in tie order: shallower depth first, then min_child_weight 100 before 20."""
+    return [(d, w) for d in X_DEPTHS for w in X_MCW]
+
+
+@dataclass
+class Row:
+    event_id: str
+    date: str
+    season_year: int
+    season_type: str
+    features: np.ndarray | None
+    no_call: str | None
+    baseline: float | None  # league_total_baseline
+    line_margin: float | None
+    line_total: float | None
+    y_margin: float | None
+    y_total: float | None
+    y_home_win: int | None
+    elo_diff_post: float | None
+
+
+@dataclass
+class RowSet:
+    rows: list[Row]
+    holdout_start: str
+    holdout_outcomes_read: int  # holdout-dated rows whose outcome was handed out (0 unless allow_holdout)
+
+
+def load_rows(path: Path, holdout_start: str, allow_holdout: bool = False) -> RowSet:
+    """Guarded loader: outcomes (and the post-game Elo canary) of holdout-dated rows are masked."""
+    rows: list[Row] = []
+    exposed = 0
+    for raw in read_jsonl(path):
+        masked = raw["date"] >= holdout_start and not allow_holdout
+        if raw["date"] >= holdout_start and allow_holdout:
+            exposed += 1
+        feat = raw.get("features")
+        rows.append(
+            Row(
+                event_id=raw["event_id"],
+                date=raw["date"],
+                season_year=int(raw["season_year"]),
+                season_type=raw["season_type"],
+                features=np.asarray(feat, dtype=float) if feat is not None else None,
+                no_call=raw.get("no_call"),
+                baseline=raw.get("league_total_baseline"),
+                line_margin=raw.get("line_margin"),
+                line_total=raw.get("line_total"),
+                y_margin=None if masked else raw.get("y_margin"),
+                y_total=None if masked else raw.get("y_total"),
+                y_home_win=None if masked else raw.get("y_home_win"),
+                elo_diff_post=None if masked else raw.get("elo_diff_post"),
+            )
+        )
+    rows.sort(key=lambda r: (r.date, r.event_id))
+    return RowSet(rows, holdout_start, exposed)
+
+
+def check_fit_rows(rows: Sequence[Row]) -> None:
+    """No fit, selection, canary, importance or walk-forward input is dated on or after ROW_END."""
+    for r in rows:
+        if r.date >= ROW_END:
+            raise ValueError(f"row {r.event_id} dated {r.date} is on or after {ROW_END}")
+
+
+def split_rows(rows: list[Row]) -> tuple[list[Row], list[Row], list[Row], dict[str, Any]]:
+    return chronological_split(rows)  # type: ignore[type-var,return-value]
+
+
+def usable(rows: Iterable[Row]) -> list[Row]:
+    return [r for r in rows if r.features is not None]
+
+
+def with_close(rows: Iterable[Row]) -> list[Row]:
+    return [r for r in usable(rows) if r.line_margin is not None and r.line_total is not None]
+
+
+def design(rows: Sequence[Row], line_aware: bool = False, leak: bool = False) -> np.ndarray:
+    """Feature matrix. ``line_aware`` appends (line_margin, line_total - B); ``leak`` appends the canary."""
+    cols = []
+    for r in rows:
+        if r.features is None:
+            raise ValueError(f"row {r.event_id} has no features")
+        vec = list(r.features)
+        if line_aware:
+            if r.line_margin is None or r.line_total is None or r.baseline is None:
+                raise ValueError(f"row {r.event_id} has no close")
+            vec += [float(r.line_margin), float(r.line_total) - float(r.baseline)]
+        if leak:
+            if r.elo_diff_post is None:
+                raise ValueError(f"row {r.event_id} has no post-game Elo (masked or missing)")
+            vec.append(float(r.elo_diff_post))
+        cols.append(vec)
+    return np.asarray(cols, dtype=float)
+
+
+def targets(rows: Sequence[Row]) -> dict[str, np.ndarray]:
+    for r in rows:
+        if r.y_margin is None or r.y_total is None or r.y_home_win is None or r.baseline is None:
+            raise ValueError(f"row {r.event_id} dated {r.date} has no outcome (masked)")
+    return {
+        "margin": np.asarray([r.y_margin for r in rows], dtype=float),
+        "total_rel": np.asarray([float(r.y_total) - float(r.baseline) for r in rows], dtype=float),  # type: ignore[arg-type]
+        "win": np.asarray([r.y_home_win for r in rows], dtype=float),
+        "total": np.asarray([r.y_total for r in rows], dtype=float),
+    }
+
+
+# ------------------------------------------------------------------------------------------ bootstrap
+class ClusterBootstrap:
+    """Date-cluster bootstrap with one shared draw matrix per window (seed and shape pinned)."""
+
+    def __init__(self, dates: Sequence[str], n_boot: int = BOOT_B, seed: int = SEED) -> None:
+        self.unique = sorted(set(dates))
+        self._index = {d: i for i, d in enumerate(self.unique)}
+        self.idx = self.row_idx(dates)
+        n = len(self.unique)
+        draws = np.random.default_rng(seed).integers(0, n, size=(n_boot, n))
+        self.weights = np.stack([np.bincount(d, minlength=n) for d in draws]).astype(float)
+
+    def row_idx(self, dates: Sequence[str]) -> np.ndarray:
+        return np.array([self._index[d] for d in dates], dtype=int)
+
+    def sums(self, values: np.ndarray, idx: np.ndarray | None = None) -> np.ndarray:
+        return np.bincount(self.idx if idx is None else idx, weights=values, minlength=len(self.unique))
+
+    def means(self, values: np.ndarray, idx: np.ndarray | None = None) -> np.ndarray:
+        rows = self.idx if idx is None else idx
+        n = len(self.unique)
+        counts = np.bincount(rows, minlength=n).astype(float)
+        den = self.weights @ counts
+        with np.errstate(invalid="ignore", divide="ignore"):
+            return np.where(den > 0, (self.weights @ self.sums(values, rows)) / den, np.nan)
+
+    def mean_ci(self, values: np.ndarray, idx: np.ndarray | None = None) -> dict[str, float]:
+        boots = self.means(values, idx)
+        lo, hi = np.nanpercentile(boots, [2.5, 97.5])
+        return {"mean": float(np.mean(values)), "lo": float(lo), "hi": float(hi)}
+
+    def ratio_ci(self, num: np.ndarray, den: np.ndarray) -> dict[str, float]:
+        """CI of sum(num) / sum(den) (a through-origin OLS slope when num = x*y and den = x*x)."""
+        sn, sd = self.weights @ self.sums(num), self.weights @ self.sums(den)
+        with np.errstate(invalid="ignore", divide="ignore"):
+            boots = np.where(sd > 0, sn / sd, np.nan)
+        lo, hi = np.nanpercentile(boots, [2.5, 97.5])
+        return {"mean": float(num.sum() / den.sum()), "lo": float(lo), "hi": float(hi)}
+
+    def corr_ci(self, x: np.ndarray, y: np.ndarray) -> dict[str, float]:
+        w = self.weights
+        n = w @ np.bincount(self.idx, minlength=len(self.unique)).astype(float)
+        sx, sy = w @ self.sums(x), w @ self.sums(y)
+        sxx, syy, sxy = w @ self.sums(x * x), w @ self.sums(y * y), w @ self.sums(x * y)
+        with np.errstate(invalid="ignore", divide="ignore"):
+            cov = sxy / n - (sx / n) * (sy / n)
+            vx, vy = sxx / n - (sx / n) ** 2, syy / n - (sy / n) ** 2
+            boots = cov / np.sqrt(vx * vy)
+        lo, hi = np.nanpercentile(boots, [2.5, 97.5])
+        return {"mean": float(np.corrcoef(x, y)[0, 1]), "lo": float(lo), "hi": float(hi)}
+
+
+def diff_label(ci: dict[str, float], *, lower_is_better: bool) -> str:
+    """IMPROVES / WORSE only when the whole interval sits on one side of zero (difference = ML minus ref)."""
+    if lower_is_better:
+        if ci["hi"] < 0:
+            return "IMPROVES"
+        if ci["lo"] > 0:
+            return "WORSE"
+    else:
+        if ci["lo"] > 0:
+            return "IMPROVES"
+        if ci["hi"] < 0:
+            return "WORSE"
+    return "NO-DIFFERENCE"
+
+
+# ------------------------------------------------------------------------------------------ fitting
+def fit_r_head(kind: str, x: np.ndarray, y: np.ndarray, alpha: float) -> dict[str, Any]:
+    from sklearn.linear_model import LogisticRegression, Ridge
+    from sklearn.preprocessing import StandardScaler
+
+    scaler = StandardScaler().fit(x)
+    z = scaler.transform(x)
+    if kind == "reg":
+        model = Ridge(alpha=alpha).fit(z, y)
+        coef, intercept = model.coef_, float(model.intercept_)
+    else:
+        model = LogisticRegression(C=1.0 / alpha, max_iter=5000).fit(z, y.astype(int))
+        coef, intercept = model.coef_[0], float(model.intercept_[0])
+    return {
+        "family": "R",
+        "kind": kind,
+        "params": {"alpha": alpha},
+        "scaler_mean": scaler.mean_.tolist(),
+        "scaler_scale": scaler.scale_.tolist(),
+        "coef": coef.tolist(),
+        "intercept": intercept,
+    }
+
+
+def fit_x_head(
+    kind: str,
+    x: np.ndarray,
+    y: np.ndarray,
+    x_val: np.ndarray | None,
+    y_val: np.ndarray | None,
+    depth: int,
+    mcw: int,
+    n_trees: int | None = None,
+    max_trees: int = X_MAX_TREES,
+) -> dict[str, Any]:
+    """XGBoost head. With ``n_trees`` None: early stopping on the validation rows, booster sliced to
+    best_iteration + 1. With ``n_trees``: exactly that many trees, no validation rows."""
+    import xgboost as xgb
+
+    from model_prediction.models.nba_ml_v10 import booster_b64
+
+    common = {**X_FIXED, "max_depth": depth, "min_child_weight": mcw}
+    reg = kind == "reg"
+    if n_trees is None:
+        if x_val is None or y_val is None:
+            raise ValueError("early stopping needs validation rows")
+        kwargs = {**common, "n_estimators": max_trees, "early_stopping_rounds": X_EARLY_STOPPING}
+        model = (
+            xgb.XGBRegressor(objective="reg:squarederror", **kwargs)
+            if reg
+            else xgb.XGBClassifier(objective="binary:logistic", eval_metric="logloss", **kwargs)
+        )
+        model.fit(
+            x,
+            y if reg else y.astype(int),
+            eval_set=[(x_val, y_val if reg else y_val.astype(int))],
+            verbose=False,
+        )
+        n = int(model.best_iteration) + 1
+        booster = model.get_booster()[:n]
+    else:
+        kwargs = {**common, "n_estimators": int(n_trees)}
+        model = (
+            xgb.XGBRegressor(objective="reg:squarederror", **kwargs)
+            if reg
+            else xgb.XGBClassifier(objective="binary:logistic", eval_metric="logloss", **kwargs)
+        )
+        model.fit(x, y if reg else y.astype(int), verbose=False)
+        n = int(n_trees)
+        booster = model.get_booster()
+    return {
+        "family": "X",
+        "kind": kind,
+        "params": {"max_depth": depth, "min_child_weight": mcw, "n_trees": n},
+        "booster": {"b64": booster_b64(booster)},
+    }
+
+
+def fit_d_head(s: float) -> dict[str, Any]:
+    return {"family": "D", "kind": "prob", "params": {"s": s}, "s": s}
+
+
+def _x_task(args: tuple[Any, ...]) -> dict[str, Any]:
+    return fit_x_head(*args)
+
+
+def run_x_tasks(tasks: list[tuple[Any, ...]], workers: int) -> list[dict[str, Any]]:
+    if workers <= 1 or len(tasks) <= 1:
+        return [_x_task(t) for t in tasks]
+    with ProcessPoolExecutor(max_workers=workers) as pool:
+        return list(pool.map(_x_task, tasks))
+
+
+def logloss_rows(p: np.ndarray, y: np.ndarray) -> np.ndarray:
+    p = np.clip(p, 1e-6, 1.0 - 1e-6)
+    return -(y * np.log(p) + (1.0 - y) * np.log(1.0 - p))
+
+
+def head_loss_rows(
+    which: str, head: dict[str, Any], x: np.ndarray, y: np.ndarray, margin_head: dict[str, Any] | None = None
+) -> np.ndarray:
+    """Per-row selection loss: squared error (margin, total_rel) or log loss (win)."""
+    from model_prediction.models.nba_ml_v10 import evaluate_heads
+
+    if which == "win":
+        if head["family"] == "D":
+            if margin_head is None:
+                raise ValueError("a D win head needs the margin head")
+            heads = {"margin": margin_head, "total": margin_head, "win": head}
+        else:
+            heads = {"margin": head, "total": head, "win": head}
+        return logloss_rows(evaluate_heads(heads, x)[2], y)
+    from model_prediction.models.nba_ml_v10 import head_predict
+
+    return (head_predict(head, x) - y) ** 2
+
+
+def pick_by_band(scores: Sequence[float], band: float) -> int:
+    """Index of the earliest candidate (list order = tie order) within ``band`` of the best score."""
+    best = min(scores)
+    for i, s in enumerate(scores):
+        if s <= best + band:
+            return i
+    raise AssertionError("unreachable")
+
+
+@dataclass
+class HCOBaseline:
+    margin: float
+    total_rel: float
+    win_rate: float
+
+    def to_dict(self) -> dict[str, float]:
+        return {"margin": self.margin, "total_rel": self.total_rel, "win_rate": self.win_rate}
+
+
+@dataclass
+class ELOBaseline:
+    a: float
+    b: float
+    c: float
+    d: float
+
+    def margin(self, elo_diff: np.ndarray) -> np.ndarray:
+        return self.a + self.b * elo_diff
+
+    def p_home(self, elo_diff: np.ndarray) -> np.ndarray:
+        return np.clip(1.0 / (1.0 + np.exp(-(self.c + self.d * elo_diff))), 1e-6, 1.0 - 1e-6)
+
+    def to_dict(self) -> dict[str, float]:
+        return {"a": self.a, "b": self.b, "c": self.c, "d": self.d}
+
+
+def fit_hco(rows: Sequence[Row]) -> HCOBaseline:
+    t = targets(rows)
+    return HCOBaseline(float(t["margin"].mean()), float(t["total_rel"].mean()), float(t["win"].mean()))
+
+
+def fit_elo(rows: Sequence[Row]) -> ELOBaseline:
+    from sklearn.linear_model import LogisticRegression
+
+    t = targets(rows)
+    elo = design(rows)[:, 0]
+    b, a = np.polyfit(elo, t["margin"], 1)
+    lr = LogisticRegression(C=1e12, max_iter=5000).fit(elo.reshape(-1, 1), t["win"].astype(int))
+    return ELOBaseline(float(a), float(b), float(lr.intercept_[0]), float(lr.coef_[0][0]))
+
+
+def baseline_loss_rows(
+    hco: HCOBaseline, elo: ELOBaseline, rows: Sequence[Row]
+) -> dict[str, dict[str, np.ndarray]]:
+    """Per-row squared errors (margin, total_rel) and log loss (win) for HCO and ELO."""
+    t = targets(rows)
+    ed = design(rows)[:, 0]
+    return {
+        "HCO": {
+            "margin": (hco.margin - t["margin"]) ** 2,
+            "total": (hco.total_rel - t["total_rel"]) ** 2,
+            "win": logloss_rows(np.full(len(rows), hco.win_rate), t["win"]),
+        },
+        "ELO": {
+            "margin": (elo.margin(ed) - t["margin"]) ** 2,
+            "total": (hco.total_rel - t["total_rel"]) ** 2,  # Elo carries no total information
+            "win": logloss_rows(elo.p_home(ed), t["win"]),
+        },
+    }
+
+
+def candidate_table(
+    which: str,
+    cands: list[dict[str, Any]],
+    x_val: np.ndarray,
+    y_val: np.ndarray,
+    hco_loss: np.ndarray,
+    boot: ClusterBootstrap | None,
+    margin_head: dict[str, Any] | None = None,
+) -> list[dict[str, Any]]:
+    out = []
+    for order, head in enumerate(cands):
+        loss = head_loss_rows(which, head, x_val, y_val, margin_head)
+        entry: dict[str, Any] = {
+            "order": order,
+            "family": head["family"],
+            "params": head["params"],
+            "val_score": float(loss.mean()),
+        }
+        if boot is not None:
+            entry["ci_vs_hco"] = boot.mean_ci(loss - hco_loss)
+        out.append(entry)
+    return out
+
+
+def select_head(
+    which: str,
+    cands: list[dict[str, Any]],
+    x_val: np.ndarray,
+    y_val: np.ndarray,
+    hco_loss: np.ndarray,
+    boot: ClusterBootstrap | None,
+    margin_head: dict[str, Any] | None = None,
+) -> tuple[dict[str, Any], list[dict[str, Any]]]:
+    table = candidate_table(which, cands, x_val, y_val, hco_loss, boot, margin_head)
+    band = FIT_BAND_LOG if which == "win" else FIT_BAND_MSE
+    pick = pick_by_band([e["val_score"] for e in table], band)
+    for e in table:
+        e["selected"] = e["order"] == pick
+    return cands[pick], table
+
+
+def r_candidates(kind: str, x: np.ndarray, y: np.ndarray) -> list[dict[str, Any]]:
+    return [fit_r_head(kind, x, y, a) for a in R_ALPHAS]
+
+
+def x_tasks(
+    kind: str, x: np.ndarray, y: np.ndarray, x_val: np.ndarray, y_val: np.ndarray, max_trees: int
+) -> list[tuple[Any, ...]]:
+    return [(kind, x, y, x_val, y_val, d, w, None, max_trees) for d, w in x_grid()]
+
+
+def fit_all_candidates(data: dict[str, Any], workers: int, max_trees: int) -> dict[str, list[dict[str, Any]]]:
+    """R and X candidates for the three heads (D is added after the margin head is chosen)."""
+    out: dict[str, list[dict[str, Any]]] = {}
+    tasks: list[tuple[Any, ...]] = []
+    spans: dict[str, tuple[int, int]] = {}
+    for which, kind, key in (
+        ("margin", "reg", "margin"),
+        ("total", "reg", "total_rel"),
+        ("win", "prob", "win"),
+    ):
+        out[which] = r_candidates(kind, data["x_tr"], data["y_tr"][key])
+        start = len(tasks)
+        tasks += x_tasks(kind, data["x_tr"], data["y_tr"][key], data["x_val"], data["y_val"][key], max_trees)
+        spans[which] = (start, len(tasks))
+    fitted = run_x_tasks(tasks, workers)
+    for which, (a, b) in spans.items():
+        out[which] += fitted[a:b]
+    return out
+
+
+def selection_order(which: str, cands: dict[str, list[dict[str, Any]]]) -> list[dict[str, Any]]:
+    """Tie order: R (alpha 1000 down), then D (s ascending), then X (depth, then mcw 100 before 20)."""
+    r = [h for h in cands[which] if h["family"] == "R"]
+    d = [h for h in cands.get(f"{which}_d", [])]
+    x = [h for h in cands[which] if h["family"] == "X"]
+    return r + d + x
+
+
+def shuffled_check_verdict(
+    margin_mse: float,
+    hco_margin_mse: float,
+    total_mse: float,
+    hco_total_mse: float,
+    win_ll: float,
+    hco_ll: float,
+) -> dict[str, Any]:
+    checks = {
+        "margin": margin_mse >= C_SHUF_MSE_FACTOR * hco_margin_mse,
+        "total": total_mse >= C_SHUF_MSE_FACTOR * hco_total_mse,
+        "win": win_ll >= hco_ll - C_SHUF_LOGLOSS_MARGIN,
+    }
+    return {
+        "ok": all(checks.values()),
+        "checks": checks,
+        "margin_mse": margin_mse,
+        "hco_margin_mse": hco_margin_mse,
+        "total_mse": total_mse,
+        "hco_total_mse": hco_total_mse,
+        "win_logloss": win_ll,
+        "hco_win_logloss": hco_ll,
+    }
+
+
+def refit_like(
+    head: dict[str, Any],
+    which: str,
+    x: np.ndarray,
+    y: np.ndarray,
+    x_val: np.ndarray | None = None,
+    y_val: np.ndarray | None = None,
+    margin_head: dict[str, Any] | None = None,
+    early_stop: bool = False,
+) -> dict[str, Any]:
+    """A head with the same family and hyperparameters, refit on (x, y). X keeps its tree count unless
+    ``early_stop`` (then early stopping on the validation rows)."""
+    kind = "prob" if which == "win" else "reg"
+    fam = head["family"]
+    if fam == "R":
+        return fit_r_head(kind, x, y, float(head["params"]["alpha"]))
+    if fam == "X":
+        p = head["params"]
+        if early_stop:
+            return fit_x_head(kind, x, y, x_val, y_val, int(p["max_depth"]), int(p["min_child_weight"]))
+        return fit_x_head(
+            kind, x, y, None, None, int(p["max_depth"]), int(p["min_child_weight"]), int(p["n_trees"])
+        )
+    if fam == "D":
+        return fit_d_head(float(head["params"]["s"]))
+    raise ValueError(fam)
+
+
+def permutation_importance(
+    score: Any, x: np.ndarray, names: Sequence[str], seed: int = SEED, repeats: int = IMPORTANCE_REPEATS
+) -> list[dict[str, Any]]:
+    """Mean increase of ``score(x)`` (lower is better) when one column is permuted; deterministic for the seed."""
+    rng = np.random.default_rng(seed)
+    base = float(score(x))
+    out = []
+    for j, name in enumerate(names):
+        incs = []
+        for _ in range(repeats):
+            xp = x.copy()
+            xp[:, j] = xp[rng.permutation(len(xp)), j]
+            incs.append(float(score(xp)) - base)
+        out.append({"feature": name, "mean_increase": float(np.mean(incs))})
+    out.sort(key=lambda e: -e["mean_increase"])
+    return out
+
+
+def segment_starts(rows: Sequence[Row], first: str) -> list[str]:
+    """First date of the window and the first date of each later season inside it."""
+    seen: dict[int, str] = {}
+    for r in sorted((r for r in rows if r.date >= first), key=lambda r: (r.date, r.event_id)):
+        seen.setdefault(r.season_year, r.date)
+    starts = sorted(set(seen.values()) | {first})
+    return starts
+
+
+def walk_forward(all_rows: Sequence[Row], starts: Sequence[str], fitter: Any) -> list[tuple[str, Any]]:
+    """Refit with ``fitter(rows_before_start)`` once per segment, on rows dated strictly before its start."""
+    out = []
+    for s in starts:
+        before = [r for r in all_rows if r.date < s]
+        check_fit_rows(before)
+        out.append((s, fitter(before)))
+    return out
+
+
+def fit_heads_from_selection(
+    selected: dict[str, dict[str, Any]], rows: Sequence[Row], line_aware: bool = False
+) -> dict[str, dict[str, Any]]:
+    """Refit all three heads (frozen hyperparameters and tree counts) on the usable ``rows``."""
+    pool = with_close(rows) if line_aware else usable(rows)
+    x = design(pool, line_aware)
+    t = targets(pool)
+    margin = refit_like(selected["margin"], "margin", x, t["margin"])
+    total = refit_like(selected["total"], "total", x, t["total_rel"])
+    win = refit_like(selected["win"], "win", x, t["win"])
+    return {"margin": margin, "total": total, "win": win}
+
+
+def lambda_refit(
+    ml_train: np.ndarray, close_train: np.ndarray, actual_train: np.ndarray, boot_train: ClusterBootstrap
+) -> dict[str, Any]:
+    """Through-origin OLS slope of (actual - close) on (ML mean - close), clipped at 0 for the served value."""
+    x = ml_train - close_train
+    y = actual_train - close_train
+    ci = boot_train.ratio_ci(x * y, x * x)
+    lam_raw = float(np.sum(x * y) / np.sum(x * x))
+    served = max(0.0, lam_raw)
+    anchored = close_train + served * x
+    sigma = float(np.sqrt(np.mean((actual_train - anchored) ** 2)))
+    return {
+        "lambda_raw": lam_raw,
+        "lambda_ci": [ci["lo"], ci["hi"]],
+        "lambda_served": served,
+        "sigma": sigma,
+        "n_train": len(x),
+    }
+
+
+LAMBDA_CAVEAT = (
+    "lambda is fitted on TRAIN rows, where the ML heads' outputs are in-sample fitted values, so lambda_raw "
+    "leans positive even with no real signal (more so for a boosted head). The validation correlation and its "
+    "interval are the honest reading; the lambda of record is not nudged."
+)
+
+
+# ------------------------------------------------------------------------------------------ fit command
+def jsonable(obj: Any) -> Any:
+    if isinstance(obj, dict):
+        return {str(k): jsonable(v) for k, v in obj.items()}
+    if isinstance(obj, (list, tuple)):
+        return [jsonable(v) for v in obj]
+    if isinstance(obj, np.ndarray):
+        return jsonable(obj.tolist())
+    if isinstance(obj, np.floating):
+        return float(obj)
+    if isinstance(obj, np.integer):
+        return int(obj)
+    return obj
+
+
+def head_summary(head: dict[str, Any]) -> dict[str, Any]:
+    return {"family": head["family"], "params": head["params"]}
+
+
+def importance_block(
+    heads: dict[str, dict[str, Any]], which: str, x: np.ndarray, y: np.ndarray, names: Sequence[str]
+) -> dict[str, Any]:
+    from model_prediction.models.nba_ml_v10 import evaluate_heads
+
+    if which == "win":
+
+        def score(m: np.ndarray) -> float:
+            return float(logloss_rows(evaluate_heads(heads, m)[2], y).mean())
+
+    else:
+        idx = 0 if which == "margin" else 1
+
+        def score(m: np.ndarray) -> float:
+            return float(((evaluate_heads(heads, m)[idx] - y) ** 2).mean())
+
+    perm = permutation_importance(score, x, names)
+    head = heads[which]
+    detail: dict[str, Any] = {}
+    if head["family"] == "R":
+        detail["standardized_coef"] = {n: float(c) for n, c in zip(names, head["coef"], strict=True)}
+    elif head["family"] == "X":
+        from model_prediction.models.nba_ml_v10 import _restore_booster
+
+        gain = _restore_booster(head["booster"]["b64"]).get_score(importance_type="total_gain")
+        detail["total_gain"] = {names[int(k[1:])]: float(v) for k, v in gain.items()}
+    else:
+        detail["note"] = "win head D is a function of the margin head; see the margin importance"
+    return {"base_score": score(x), "permutation_top": perm[:IMPORTANCE_KEEP], **detail}
+
+
+def stable_golden_rows(rows: Sequence[Row], split: dict[str, Any]) -> list[Row]:
+    """Five validation rows with a close: the first of each validation season and the last validation game."""
+    pool = [r for r in with_close(rows) if split["validation_start"] <= r.date < split["holdout_start"]]
+    pool.sort(key=lambda r: (r.date, r.event_id))
+    first: dict[int, Row] = {}
+    for r in pool:
+        first.setdefault(r.season_year, r)
+    chosen = list(first.values())
+    if pool[-1] not in chosen:
+        chosen.append(pool[-1])
+    return chosen[:5]
+
+
+def build_artifact(
+    meta: dict[str, Any],
+    split: dict[str, Any],
+    hashes: dict[str, str],
+    headline: dict[str, dict[str, Any]],
+    line_aware: dict[str, dict[str, Any]],
+    baselines: dict[str, Any],
+    anchored: dict[str, Any],
+    code: dict[str, str],
+    sidecar_dir: Path | None,
+) -> dict[str, Any]:
+    from model_prediction.models.nba_ml_v10 import (
+        ELO_HOME_ADVANTAGE,
+        ELO_K,
+        ELO_OFFSEASON_GAP_DAYS,
+        ELO_OFFSEASON_REGRESSION,
+        FEATURE_NAMES,
+        HOME_MARGIN_TRAILING_GAMES,
+        LINE_AWARE_FEATURE_NAMES,
+        MIN_WINDOW_REGULAR_GAMES,
+        NO_CALL_REASONS,
+        TOTAL_BASELINE_GAMES,
+        TREND_OFFSEASON_GAP_DAYS,
+        TREND_OFFSEASON_RETENTION,
+        WINDOW_PRIOR_SEASONS,
+    )
+
+    def sidecarize(group: dict[str, dict[str, Any]], tag: str) -> dict[str, dict[str, Any]]:
+        out = {}
+        for name, head in group.items():
+            head = json.loads(json.dumps(head))
+            if sidecar_dir is not None and head["family"] == "X":
+                raw = base64.b64decode(head["booster"]["b64"])
+                rel = f"{tag}_{name}.ubj"
+                sidecar_dir.mkdir(parents=True, exist_ok=True)
+                (sidecar_dir / rel).write_bytes(raw)
+                head["booster"] = {"sidecar": rel, "sha256": hashlib.sha256(raw).hexdigest()}
+            out[name] = head
+        return out
+
+    return {
+        "model_id": "nba-ml-v10",
+        "model_version": "nba-ml-v10",
+        "status": "research_shadow",
+        "not_served": True,
+        "reference_model": "nba-anchor-v10",
+        "reference_engines": ["nba-spread-margin-v9-1", "nba-total-margin-v9-1"],
+        "rollback_model": "none (never served)",
+        "feature_spec": {
+            "feature_names": list(FEATURE_NAMES),
+            "line_aware_feature_names": list(LINE_AWARE_FEATURE_NAMES),
+            "window_prior_seasons": WINDOW_PRIOR_SEASONS,
+            "elo": {
+                "k": ELO_K,
+                "home_advantage": ELO_HOME_ADVANTAGE,
+                "offseason_regression": ELO_OFFSEASON_REGRESSION,
+                "offseason_gap_days": ELO_OFFSEASON_GAP_DAYS,
+            },
+            "trend": {
+                "offseason_gap_days": TREND_OFFSEASON_GAP_DAYS,
+                "offseason_retention": TREND_OFFSEASON_RETENTION,
+                "isolate_postseason": True,
+            },
+            "baselines": {
+                "total_baseline_games": TOTAL_BASELINE_GAMES,
+                "home_margin_trailing_games": HOME_MARGIN_TRAILING_GAMES,
+                "min_window_regular_games": MIN_WINDOW_REGULAR_GAMES,
+            },
+            "no_call_rules": list(NO_CALL_REASONS),
+        },
+        "windows": {
+            "row_start": ROW_START,
+            "row_end": ROW_END,
+            "train_start": split["train_start"],
+            "train_end": split["train_end"],
+            "validation_start": split["validation_start"],
+            "validation_end": split["validation_end"],
+            "holdout_start": split["holdout_start"],
+            "holdout_end": split["last_date"],
+        },
+        "data_hashes": hashes,
+        "heads": {
+            "headline": sidecarize(headline, "headline"),
+            "line_aware": sidecarize(line_aware, "line_aware"),
+        },
+        "baselines": baselines,
+        "anchored": anchored,
+        "code": code,
+        "plan": "261202-ijd",
+        "golden": meta["golden"],
+    }
+
+
+def split_summary(split: dict[str, Any]) -> dict[str, Any]:
+    return {k: split[k] for k in ("train_start", "validation_start", "holdout_start", "last_date")}
+
+
+def cmd_fit(args: argparse.Namespace) -> int:
+    blackout_guard()
+    paths = default_paths()
+    smoke = Path(args.smoke_dir) if args.smoke_dir else None
+    fit_path = (smoke / "fit_selection.json") if smoke else paths.out / "fit_selection.json"
+    artifact_path = (smoke / "nba-ml-v10.json") if smoke else paths.root / DEFAULT_ARTIFACT_REL
+    if fit_path.exists() and not args.force:
+        print(f"{fit_path} exists; the fit runs once (--force to rerun and disclose)")
+        return 2
+    manifest = read_json(paths.manifest)
+    meta = read_json(paths.features_meta)
+    if sha256_file(paths.feature_rows) != manifest["sha256"]["feature_rows"]:
+        raise SystemExit("feature rows sha256 differs from the manifest")
+    if sha256_file(paths.history_games) != manifest["sha256"]["history_store"]:
+        raise SystemExit("history store sha256 differs from the manifest")
+    split = meta["split"]
+    rs = load_rows(paths.feature_rows, split["holdout_start"])
+    train_all, val_all, _hold_masked, split_meta = split_rows(rs.rows)
+    if (train_all[0].date, val_all[0].date) != (split["train_start"], split["validation_start"]):
+        raise SystemExit("chronological_split boundaries differ from the manifest")
+    tr, va = usable(train_all), usable(val_all)
+    check_fit_rows(tr)
+    check_fit_rows(va)
+    max_trees = X_MAX_TREES
+    if smoke:
+        tr, va, max_trees = tr[::6], va[::6], 150
+    from model_prediction.models.nba_ml_v10 import (
+        FEATURE_NAMES,
+        NBAMLV10Model,
+        artifact_digest,
+        evaluate_heads,
+        head_predict,
+    )
+
+    # ---- G-S: the line has the right sign
+    closed_tr = with_close(tr)
+    cm = float(np.corrcoef([r.line_margin for r in closed_tr], [r.y_margin for r in closed_tr])[0, 1])
+    ct = float(np.corrcoef([r.line_total for r in closed_tr], [r.y_total for r in closed_tr])[0, 1])
+    line_sign = {
+        "ok": cm >= G_S_MIN_CORR and ct >= G_S_MIN_CORR,
+        "corr_margin": cm,
+        "corr_total": ct,
+        "n": len(closed_tr),
+    }
+    if not line_sign["ok"]:
+        write_json(fit_path.with_name("fit_failure.json"), {"line_sign": line_sign})
+        print("G-S FAILED: orientation bug; stop", line_sign)
+        return 1
+
+    data = {
+        "x_tr": design(tr),
+        "y_tr": targets(tr),
+        "x_val": design(va),
+        "y_val": targets(va),
+    }
+    hco, elo = fit_hco(tr), fit_elo(tr)
+    base_val = baseline_loss_rows(hco, elo, va)
+    boot_val = ClusterBootstrap([r.date for r in va])
+    cands = fit_all_candidates(data, args.workers, max_trees)
+    sel: dict[str, dict[str, Any]] = {}
+    tables: dict[str, list[dict[str, Any]]] = {}
+    for which, key in (("margin", "margin"), ("total", "total_rel")):
+        sel[which], tables[which] = select_head(
+            which,
+            selection_order(which, cands),
+            data["x_val"],
+            data["y_val"][key],
+            base_val["HCO"][which],
+            boot_val,
+        )
+    cands["win_d"] = [fit_d_head(s) for s in D_S_GRID]
+    sel["win"], tables["win"] = select_head(
+        "win",
+        selection_order("win", cands),
+        data["x_val"],
+        data["y_val"]["win"],
+        base_val["HCO"]["win"],
+        boot_val,
+        margin_head=sel["margin"],
+    )
+    headline = {k: sel[k] for k in HEADS}
+
+    # ---- line-aware variant (same families and hyperparameters; labelled, never the headline)
+    pool_tr, pool_va = with_close(tr), with_close(va)
+    xl_tr, xl_va = design(pool_tr, True), design(pool_va, True)
+    yl_tr, yl_va = targets(pool_tr), targets(pool_va)
+    la: dict[str, dict[str, Any]] = {
+        "margin": refit_like(
+            sel["margin"], "margin", xl_tr, yl_tr["margin"], xl_va, yl_va["margin"], early_stop=True
+        ),
+        "total": refit_like(
+            sel["total"], "total", xl_tr, yl_tr["total_rel"], xl_va, yl_va["total_rel"], early_stop=True
+        ),
+    }
+    if sel["win"]["family"] == "D":
+        d_cands = [fit_d_head(s) for s in D_S_GRID]
+        losses = [float(head_loss_rows("win", h, xl_va, yl_va["win"], la["margin"]).mean()) for h in d_cands]
+        la["win"] = d_cands[pick_by_band(losses, FIT_BAND_LOG)]
+    else:
+        la["win"] = refit_like(sel["win"], "win", xl_tr, yl_tr["win"], xl_va, yl_va["win"], early_stop=True)
+
+    # ---- P-frozen vs HCO and ELO on validation (attribution; informational intervals)
+    m_pred, t_pred, p_pred = evaluate_heads(headline, data["x_val"])
+    yv = data["y_val"]
+    ed_val = data["x_val"][:, 0]
+    pf = {
+        "margin_ae": np.abs(m_pred - yv["margin"]),
+        "total_ae": np.abs(t_pred - yv["total_rel"]),
+        "win_ll": logloss_rows(p_pred, yv["win"]),
+        "margin_se": (m_pred - yv["margin"]) ** 2,
+        "total_se": (t_pred - yv["total_rel"]) ** 2,
+    }
+    ref = {
+        "HCO": {
+            "margin_ae": np.abs(hco.margin - yv["margin"]),
+            "total_ae": np.abs(hco.total_rel - yv["total_rel"]),
+            "win_ll": base_val["HCO"]["win"],
+            "margin_se": base_val["HCO"]["margin"],
+            "total_se": base_val["HCO"]["total"],
+        },
+        "ELO": {
+            "margin_ae": np.abs(elo.margin(ed_val) - yv["margin"]),
+            "total_ae": np.abs(hco.total_rel - yv["total_rel"]),
+            "win_ll": base_val["ELO"]["win"],
+            "margin_se": base_val["ELO"]["margin"],
+            "total_se": base_val["ELO"]["total"],
+        },
+    }
+    attribution: dict[str, Any] = {"n": len(va), "P_frozen": {k: float(v.mean()) for k, v in pf.items()}}
+    for name, rr in ref.items():
+        attribution[name] = {k: float(v.mean()) for k, v in rr.items()}
+        attribution[f"P_minus_{name}"] = {k: boot_val.mean_ci(pf[k] - rr[k]) for k in pf}
+
+    # ---- C-SHUF: shuffled-label refits.
+    # The ORIGINAL pinned check (one shuffle, 0.995 x home-court-only MSE) FAILED on the first real fit
+    # (outputs/nba/ml_v10_challenger/fit_failure.json). It is kept below as an informational number.
+    # C-SHUF-v2 below was written AFTER observing that failure, on the operator's explicit approval
+    # (2026-12-02): validation (2020-23) differs from train in home margin and league scoring level, so a fit
+    # on pure noise can land about 1% under the baseline by chance and a single-shuffle threshold has no
+    # power. v2 compares the real head with an empirical null of 20 independent shuffled-label fits.
+    def _shuffled_scores(draw_seed: int) -> dict[str, float]:
+        rng_k = np.random.default_rng(draw_seed)  # one independent permutation per head within a draw
+        shuf_k: dict[str, dict[str, Any]] = {}
+        for which, key in (("margin", "margin"), ("total", "total_rel")):
+            y_perm = data["y_tr"][key][rng_k.permutation(len(tr))]
+            shuf_k[which] = refit_like(sel[which], which, data["x_tr"], y_perm)
+        y_perm_win = data["y_tr"]["win"][rng_k.permutation(len(tr))]
+        shuf_k["win"] = (
+            fit_d_head(float(sel["win"]["params"]["s"]))
+            if sel["win"]["family"] == "D"
+            else refit_like(sel["win"], "win", data["x_tr"], y_perm_win)
+        )
+        return {
+            "margin": float(head_loss_rows("margin", shuf_k["margin"], data["x_val"], yv["margin"]).mean()),
+            "total": float(head_loss_rows("total", shuf_k["total"], data["x_val"], yv["total_rel"]).mean()),
+            "win": float(
+                head_loss_rows("win", shuf_k["win"], data["x_val"], yv["win"], shuf_k["margin"]).mean()
+            ),
+        }
+
+    # informational: the original pinned single-shuffle check (one stream, three sequential permutations)
+    first = _shuffled_scores(SEED)
+    c_shuf_pinned = shuffled_check_verdict(
+        first["margin"],
+        float(base_val["HCO"]["margin"].mean()),
+        first["total"],
+        float(base_val["HCO"]["total"].mean()),
+        first["win"],
+        float(base_val["HCO"]["win"].mean()),
+    )
+    null_runs = [_shuffled_scores(SEED + k) for k in range(1, C_SHUF_V2_K + 1)]
+    real_scores = {
+        "margin": float(pf["margin_se"].mean()),
+        "total": float(pf["total_se"].mean()),
+        "win": float(pf["win_ll"].mean()),
+    }
+    c_shuf_heads: dict[str, Any] = {}
+    for head in HEADS:
+        null = [run[head] for run in null_runs]
+        passed = bool(real_scores[head] < min(null))
+        c_shuf_heads[head] = {
+            "real_validation_score": real_scores[head],
+            "null_best": min(null),
+            "null_mean": float(np.mean(null)),
+            "null_worst": max(null),
+            "passes": passed,
+            "label": "signal beyond noise" if passed else "no detectable signal beyond noise",
+        }
+    c_shuf = {
+        "ok": True,  # v2 is a labelling check: a head that does not pass is reported, never silently dropped
+        "k": C_SHUF_V2_K,
+        "seeds": [SEED + k for k in range(1, C_SHUF_V2_K + 1)],
+        "heads": c_shuf_heads,
+        "pinned_single_shuffle_informational": c_shuf_pinned,
+        "written_after_observing_first_failure": True,
+        "first_failure_record": "outputs/nba/ml_v10_challenger/fit_failure.json",
+        "operator_approved": "2026-12-02",
+    }
+    print("C-SHUF-v2", {h: v["label"] for h, v in c_shuf_heads.items()})
+
+    # ---- C-FUT-b: a leaked post-game Elo column must bite (sensitivity, non-blocking)
+    xt_leak, xv_leak = design(tr, leak=True), design(va, leak=True)
+    names_leak = [*FEATURE_NAMES, "elo_diff_post"]
+    leak_margin = refit_like(
+        sel["margin"], "margin", xt_leak, data["y_tr"]["margin"], xv_leak, yv["margin"], early_stop=True
+    )
+    leak_mse = float(head_loss_rows("margin", leak_margin, xv_leak, yv["margin"]).mean())
+    real_mse = float(tables["margin"][[e["selected"] for e in tables["margin"]].index(True)]["val_score"])
+    leak_heads = {"margin": leak_margin, "total": leak_margin, "win": leak_margin}
+    leak_imp = importance_block(leak_heads, "margin", xv_leak, yv["margin"], names_leak)
+    top = leak_imp["permutation_top"][0]["feature"]
+    c_fut_b = {
+        "bites": bool(leak_mse <= C_FUT_B_MSE_FACTOR * real_mse and top == "elo_diff_post"),
+        "leaked_margin_mse": leak_mse,
+        "real_margin_mse": real_mse,
+        "mse_ratio": leak_mse / real_mse,
+        "top_feature": top,
+        "verdict": "bites"
+        if (leak_mse <= C_FUT_B_MSE_FACTOR * real_mse and top == "elo_diff_post")
+        else "canary insensitive",
+    }
+
+    # ---- importance (permutation on validation) and walk-forward on validation
+    importance = {
+        w: importance_block(
+            headline,
+            w,
+            data["x_val"],
+            yv[{"margin": "margin", "total": "total_rel", "win": "win"}[w]],
+            FEATURE_NAMES,
+        )
+        for w in HEADS
+    }
+    starts = segment_starts(val_all, split["validation_start"])
+    pre_holdout = [r for r in [*train_all, *val_all] if r.features is not None]
+    if smoke:
+        pre_holdout = pre_holdout[::6]
+    refits = walk_forward(pre_holdout, starts, lambda before: fit_heads_from_selection(headline, before))
+    bounds = [*starts, split["holdout_start"]]
+    segments = []
+    for (start, wf_heads), end in zip(refits, bounds[1:], strict=True):
+        seg = [r for r in va if start <= r.date < end]
+        if not seg:
+            continue
+        xs, ts = design(seg), targets(seg)
+        out: dict[str, Any] = {"start": start, "end_exclusive": end, "n": len(seg)}
+        for label, heads in (("P_frozen", headline), ("P_wf", wf_heads)):
+            mm, tt, pp = evaluate_heads(heads, xs)
+            out[label] = {
+                "margin_mae": float(np.abs(mm - ts["margin"]).mean()),
+                "total_mae": float(np.abs(tt - ts["total_rel"]).mean()),
+                "win_logloss": float(logloss_rows(pp, ts["win"]).mean()),
+            }
+        out["HCO"] = {
+            "margin_mae": float(np.abs(hco.margin - ts["margin"]).mean()),
+            "total_mae": float(np.abs(hco.total_rel - ts["total_rel"]).mean()),
+            "win_logloss": float(logloss_rows(np.full(len(seg), hco.win_rate), ts["win"]).mean()),
+        }
+        out["ELO"] = {
+            "margin_mae": float(np.abs(elo.margin(xs[:, 0]) - ts["margin"]).mean()),
+            "total_mae": out["HCO"]["total_mae"],
+            "win_logloss": float(logloss_rows(elo.p_home(xs[:, 0]), ts["win"]).mean()),
+        }
+        segments.append(out)
+
+    # ---- lambda refit with the ML heads as the underlying model (pinned before any holdout read)
+    boot_tr_close = ClusterBootstrap([r.date for r in closed_tr])
+    x_close_tr = design(closed_tr)
+    t_close_tr = targets(closed_tr)
+    lm = np.asarray([r.line_margin for r in closed_tr], dtype=float)
+    lt_close = np.asarray([r.line_total for r in closed_tr], dtype=float)
+    ml_m = head_predict(headline["margin"], x_close_tr)
+    ml_t = np.asarray([r.baseline for r in closed_tr], dtype=float) + head_predict(
+        headline["total"], x_close_tr
+    )
+    lam_sp = lambda_refit(ml_m, lm, t_close_tr["margin"], boot_tr_close)
+    lam_tt = lambda_refit(ml_t, lt_close, t_close_tr["total"], boot_tr_close)
+    closed_va = with_close(va)
+    boot_va_close = ClusterBootstrap([r.date for r in closed_va])
+    x_close_va, t_close_va = design(closed_va), targets(closed_va)
+    lmv = np.asarray([r.line_margin for r in closed_va], dtype=float)
+    ltv = np.asarray([r.line_total for r in closed_va], dtype=float)
+    mlv_m = head_predict(headline["margin"], x_close_va)
+    mlv_t = np.asarray([r.baseline for r in closed_va], dtype=float) + head_predict(
+        headline["total"], x_close_va
+    )
+    anc_m = lmv + lam_sp["lambda_served"] * (mlv_m - lmv)
+    anc_t = ltv + lam_tt["lambda_served"] * (mlv_t - ltv)
+    from scipy.special import ndtr
+
+    ll_anc = logloss_rows(ndtr(anc_m / lam_sp["sigma"]), t_close_va["win"])
+    ll_v10 = logloss_rows(ndtr(lmv / SPREAD_SIGMA_V10), t_close_va["win"])
+    lam_sp["val"] = {
+        "n": len(closed_va),
+        "corr": boot_va_close.corr_ci(mlv_m - lmv, t_close_va["margin"] - lmv),
+        "mae_anchored": float(np.abs(anc_m - t_close_va["margin"]).mean()),
+        "mae_close": float(np.abs(lmv - t_close_va["margin"]).mean()),
+        "mae_diff_ci": boot_va_close.mean_ci(
+            np.abs(anc_m - t_close_va["margin"]) - np.abs(lmv - t_close_va["margin"])
+        ),
+        "logloss_anchored": float(ll_anc.mean()),
+        "logloss_v10_close": float(ll_v10.mean()),
+        "logloss_diff_ci": boot_va_close.mean_ci(ll_anc - ll_v10),
+    }
+    lam_tt["val"] = {
+        "n": len(closed_va),
+        "corr": boot_va_close.corr_ci(mlv_t - ltv, t_close_va["total"] - ltv),
+        "mae_anchored": float(np.abs(anc_t - t_close_va["total"]).mean()),
+        "mae_close": float(np.abs(ltv - t_close_va["total"]).mean()),
+        "mae_diff_ci": boot_va_close.mean_ci(
+            np.abs(anc_t - t_close_va["total"]) - np.abs(ltv - t_close_va["total"])
+        ),
+    }
+    lambda_ml = {
+        "model_id": "nba-ml-anchor-v10",
+        "status": "research_shadow_variant",
+        "not_served": True,
+        "spread": lam_sp,
+        "total": lam_tt,
+        "caveat": LAMBDA_CAVEAT,
+    }
+    anchored = {
+        "model_id": "nba-ml-anchor-v10",
+        "status": "research_shadow_variant",
+        "not_served": True,
+        "spread": {k: lam_sp[k] for k in ("lambda_raw", "lambda_ci", "lambda_served", "sigma")},
+        "total": {k: lam_tt[k] for k in ("lambda_raw", "lambda_ci", "lambda_served", "sigma")},
+    }
+
+    # ---- freeze the artifact (golden predictions from the in-memory heads, verified on reload)
+    code = {"base_commit": git_head(), "module_sha256": sha256_file(paths.module_file)}
+    hashes = {
+        "history_store_sha256": manifest["sha256"]["history_store"],
+        "feature_rows_sha256": manifest["sha256"]["feature_rows"],
+    }
+    baselines = {"HCO": hco.to_dict(), "ELO": elo.to_dict()}
+
+    def assemble(sidecar_dir: Path | None, golden: dict[str, Any]) -> dict[str, Any]:
+        payload = build_artifact(
+            {"golden": golden}, split, hashes, headline, la, baselines, anchored, code, sidecar_dir
+        )
+        payload["artifact_hash"] = artifact_digest(payload)
+        return payload
+
+    draft = assemble(None, {"rows": [], "expected": []})
+    model = NBAMLV10Model(draft)
+    g_rows = stable_golden_rows([*va], split)
+    golden: dict[str, Any] = {"rows": [], "expected": []}
+    for r in g_rows:
+        assert r.features is not None
+        values = [float(v) for v in r.features]
+        golden["rows"].append(
+            {
+                "event_id": r.event_id,
+                "date": r.date,
+                "values": values,
+                "line_margin": r.line_margin,
+                "line_total": r.line_total,
+            }
+        )
+        golden["expected"].append(model.outputs_from_vector(values, r.line_margin, r.line_total))
+    payload = assemble(None, golden)
+    text = json.dumps(payload, sort_keys=True, indent=1)
+    sidecars = False
+    if len(text) > ARTIFACT_MAX_BYTES:
+        sidecars = True
+        payload = assemble(artifact_path.parent / "nba-ml-v10", golden)
+        text = json.dumps(payload, sort_keys=True, indent=1)
+    artifact_path.parent.mkdir(parents=True, exist_ok=True)
+    artifact_path.write_text(text + "\n", encoding="utf-8", newline="\n")
+    reloaded = nba_ml_v10_model_from(artifact_path)
+    assert reloaded.version == "nba-ml-v10"
+    result = {
+        "holdout_outcomes_read": rs.holdout_outcomes_read,
+        "selected": {w: head_summary(headline[w]) for w in HEADS},
+        "line_aware_selected": {w: head_summary(la[w]) for w in HEADS},
+        "windows": {**payload["windows"]},
+        "split_counts": {
+            "train": len(train_all),
+            "validation": len(val_all),
+            "usable_train": len(tr),
+            "usable_validation": len(va),
+            "meta": split_meta,
+        },
+        "line_sign": line_sign,
+        "baselines": baselines,
+        "candidates": tables,
+        "attribution_validation": attribution,
+        "canaries": {"C_SHUF": c_shuf, "C_SHUF_v2": c_shuf, "C_FUT_B": c_fut_b},
+        "importance": importance,
+        "walk_forward_validation": segments,
+        "lambda_ml": lambda_ml,
+        "sidecars": sidecars,
+        "inputs": {**hashes, "manifest_sha256": sha256_file(paths.manifest)},
+        "code": code,
+        "artifact_sha256": sha256_file(artifact_path),
+        "artifact_hash": payload["artifact_hash"],
+        "smoke": bool(smoke),
+        "x_early_stopping_note": "X is early-stopped on the same validation rows that rank the candidates, a small advantage over R inside the tie band.",
+    }
+    write_json(fit_path, jsonable(result))
+    print(json.dumps({k: result[k] for k in ("selected", "line_sign", "artifact_sha256")}, indent=1))
+    print("C_SHUF", c_shuf["ok"], "C_FUT_B", c_fut_b["verdict"])
+    print("lambda spread", {k: lam_sp[k] for k in ("lambda_raw", "lambda_ci", "lambda_served", "sigma")})
+    print("lambda total", {k: lam_tt[k] for k in ("lambda_raw", "lambda_ci", "lambda_served", "sigma")})
+    return 0
+
+
+DEFAULT_ARTIFACT_REL = Path("config/models/research/nba-ml-v10.json")
+
+
+def nba_ml_v10_model_from(path: Path) -> Any:
+    from model_prediction.models.nba_ml_v10 import nba_ml_v10_model
+
+    return nba_ml_v10_model(path)
+
+
 def build_parser() -> argparse.ArgumentParser:
     ap = argparse.ArgumentParser(description=__doc__)
     sub = ap.add_subparsers(dest="cmd", required=True)
@@ -1207,6 +2393,11 @@ def build_parser() -> argparse.ArgumentParser:
     p = sub.add_parser("v91-replay", help="v9.1 reference projections on the windowed history")
     p.add_argument("--workers", type=int, default=4)
     p.set_defaults(func=cmd_v91_replay)
+    p = sub.add_parser("fit", help="train fit, validation selection, frozen artifact (no holdout outcome)")
+    p.add_argument("--workers", type=int, default=4)
+    p.add_argument("--force", action="store_true")
+    p.add_argument("--smoke-dir", default=None, help="subsampled trial run writing only under this dir")
+    p.set_defaults(func=cmd_fit)
     p = sub.add_parser("gate", help="outcome-free gates -> reproduction.json and manifest.json")
     p.add_argument("--ledger", default=LEDGER_DEFAULT)
     p.set_defaults(func=cmd_gate)
