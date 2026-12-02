@@ -146,6 +146,10 @@ flowchart TD
    - **Total position key.** How the exchange keys a `tsc-` total position is unverified (no position snapshot is stored). Confirm it on the first live total position; dedup handles any full total slug meanwhile.
    - **Same-key retry of ambiguous order POSTs.** `ORDER_POST_RETRY_AMBIGUOUS_WITH_SAME_KEY` ships False. Turning it on is an operator decision, once a real fallback has shown the exchange honours `Idempotency-Key`.
 
+5. **NCAAB total v6.1 shadow challenger (quick-261202-3t9, open)**:
+   - **Forward read.** `ncaab-total-v6.1` (shadow only, `config/models/research/ncaab-total-v6.1.json`, `src/model_prediction/models/ncaab_total_v6_1.py`, report `outputs/ncaab/total_v6_1_challenger/REPORT.md`) corrects v6's level and dispersion. Holdout (4,504 games): MAE 13.635 to 13.596 and over/under log loss 0.7037 to 0.6931 (IMPROVES), but 0.6931 is a constant 50% forecast, so the gain is v6's overstated probability being removed, not new skill. All settled games from 2026-11-08 (714): NO-DIFFERENCE on all three pinned metrics. Pre-registered forward test: a read-only replay of future v6 Flat rows, n_min 1,263 paired games (about 43 game days at 30 a day), earliest read 2027-01-14, pass = paired log-loss difference with the 95% date-cluster upper bound below zero, read once, FAIL final. Nothing is registered or promoted.
+   - **Operator decisions.** Whether to run the forward read at all, and whether to shrink v6's stated over/under probability toward 50% (the settled and holdout bins show no information in the model-minus-line gap). The replay-versus-served gap (-1.08 points on the raw total, -1.67 on SD, driven by served rows that differ in history_games and the hl10 and pace fields and that omit the neutral and tempo fields) is an observed serving-input discrepancy that was not diagnosed.
+
 ---
 
 ### Horizon 2: Offseason Rebuilds & Market Architecture (Q1 2027)
