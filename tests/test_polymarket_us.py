@@ -529,6 +529,29 @@ def test_slate_capture_resumes_after_a_single_rate_limit(tmp_path, monkeypatch) 
     assert sum(clock.sleeps) >= 5.0
 
 
+def test_slate_capture_pacer_waits_out_the_gateway_retry_after(tmp_path, monkeypatch) -> None:
+    # 7, not the 5 Cloudflare sends: 5 is also the pacer's own base pause.
+    clock = _FakeClock(monkeypatch)
+
+    class ThrottledOnce:
+        calls = 0
+
+        def snapshot(self, slug: str) -> dict:
+            self.calls += 1
+            if self.calls > 1:
+                return _stub_snapshot(slug)
+            request = httpx.Request("GET", f"https://example.test/{slug}")
+            response = httpx.Response(429, headers={"Retry-After": "7"}, request=request)
+            raise httpx.HTTPStatusError("rate limited", request=request, response=response)
+
+    result = capture_slate_snapshots(
+        ThrottledOnce(), _moneyline_events(1), tmp_path, "2026-07-18", max_workers=1
+    )
+
+    assert result["captured"] == 1
+    assert sum(clock.sleeps) == pytest.approx(7.0)
+
+
 def test_slate_capture_spaces_requests_by_the_minimum_interval(tmp_path, monkeypatch) -> None:
     clock = _FakeClock(monkeypatch)
     monkeypatch.setattr(polymarket_us, "CAPTURE_MIN_REQUEST_INTERVAL_SECONDS", 0.5, raising=False)

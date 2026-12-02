@@ -3,10 +3,11 @@ from __future__ import annotations
 import json
 import logging
 import math
+import os
 import random
 import time
-from collections.abc import Mapping
-from concurrent.futures import ThreadPoolExecutor
+from collections.abc import Callable, Mapping
+from concurrent.futures import Future, ThreadPoolExecutor, as_completed
 from contextlib import suppress
 from dataclasses import dataclass
 from datetime import date, datetime, timedelta
@@ -504,8 +505,8 @@ class PolymarketUSClient:
 
     def _get_response(self, path: str, params: dict[str, Any] | None = None) -> httpx.Response:
         # The gateway throttles bursts from the 16-worker snapshot pool with
-        # plain 429s (no Retry-After header observed in practice); a short
-        # bounded backoff recovers most of these in place instead of losing
+        # 429s (Cloudflare was observed sending "Retry-After: 5" on 2026-12-02); a
+        # short bounded backoff recovers most of these in place instead of losing
         # the market's book snapshot for the day (2026-08-24, ~1,700/day
         # dropped book fetches -- concentrated in ITF tennis and esports,
         # the highest-market-count leagues).
@@ -887,6 +888,16 @@ def _slug_prefilter(slug: str) -> bool:
     return bool(slug) and json.dumps(slug)[1:-1] == slug
 
 
+def _ends_mid_line(path: Path) -> bool:
+    """True when ``path`` holds data that does not end with a newline."""
+    try:
+        with path.open("rb") as handle:
+            handle.seek(-1, os.SEEK_END)
+            return handle.read(1) != b"\n"
+    except OSError:  # missing or empty file
+        return False
+
+
 # Sport directories whose close must be observed strictly after the decision quote
 # (``closing_snapshot(after_utc=...)``). NCAAB's decision quote was the last pre-tip snapshot and
 # NCAAF's day-ahead capture files books observed before the decision, so an unbounded close was the
@@ -911,8 +922,13 @@ class PolymarketSnapshotStore:
 
     def append(self, snapshot: dict[str, Any]) -> None:
         self.path.parent.mkdir(parents=True, exist_ok=True)
+        line = json.dumps(snapshot, sort_keys=True, separators=(",", ":")) + "\n"
+        # A run killed mid-write leaves a partial last line. Start on a new line so that
+        # fragment stays the only unreadable one instead of swallowing this row as well.
+        if _ends_mid_line(self.path):
+            line = "\n" + line
         with self.path.open("a", encoding="utf-8") as handle:
-            handle.write(json.dumps(snapshot, sort_keys=True, separators=(",", ":")) + "\n")
+            handle.write(line)
 
     def latest(self, slug: str) -> dict[str, Any] | None:
         """Return the newest stored snapshot for one exact contract."""
@@ -1040,6 +1056,8 @@ _SKIP_RATE_LIMITED = "source_rate_limited_after_http_429"
 _SKIP_TIME_BUDGET = "capture_time_budget_exhausted"
 
 _CaptureEntry = tuple[str, str, dict[str, Any], dict[str, Any]]
+# (league, sport, market slug, snapshot or None, error or None)
+_CaptureResult = tuple[str, str, str, dict[str, Any] | None, str | None]
 
 
 class _CapturePacer:
@@ -1349,7 +1367,7 @@ def _event_detail_quote_book(detail_market: dict[str, Any], slate_line: Any) -> 
 
 @dataclass
 class _EventDetailPass:
-    results: list[tuple[str, str, str, dict[str, Any] | None, str | None]]
+    results: list[_CaptureResult]
     events_requested: int = 0
     failures: int = 0
 
@@ -1362,6 +1380,7 @@ def _capture_event_detail_quotes(
     keep_slugs: frozenset[str],
     now: datetime,
     deadline: float | None,
+    on_row: Callable[[_CaptureResult], None] | None = None,
 ) -> _EventDetailPass:
     """Pass 1: one event-detail GET per upcoming event quotes all of its slate markets.
 
@@ -1370,7 +1389,8 @@ def _capture_event_detail_quotes(
     events of other leagues holding an open-pick slug (their CLV history);
     other events are not requested. Each event is fail-soft (an error leaves its
     markets to the /book pass); a 429 ends the pass because the gateway limit is
-    IP-wide and the /book pass needs what is left of it.
+    IP-wide and the /book pass needs what is left of it. ``on_row`` receives each
+    row as soon as it is built.
     """
     outcome = _EventDetailPass(results=[])
     fetch = getattr(client, "event_detail", None)
@@ -1446,6 +1466,8 @@ def _capture_event_detail_quotes(
             snapshot["quote_cache_age_seconds"] = detail.cache_age_seconds
             covered.add(slug)
             outcome.results.append((league, sport, slug, snapshot, None))
+            if on_row is not None:
+                on_row(outcome.results[-1])
     return outcome
 
 
@@ -1453,6 +1475,37 @@ def _uncovered_first(entries: list[_CaptureEntry], covered: set[str]) -> list[_C
     """Stable partition: contracts with no event-detail quote first, the rest after, each in order."""
     uncovered = [entry for entry in entries if entry[3].get("market_slug") not in covered]
     return uncovered + [entry for entry in entries if entry[3].get("market_slug") in covered]
+
+
+def _persist_as_completed(
+    futures: list[Future[_CaptureResult]], persist: Callable[[_CaptureResult], None]
+) -> list[_CaptureResult]:
+    """Persist each result as its request finishes; return them all in submission order.
+
+    ``pool.map`` yields in submission order, so one slow request kept every later finished
+    row in memory only. On an error the queued requests are cancelled (as ``pool.map``
+    did), the ones already running are still drained to disk, then the first error is raised.
+    """
+
+    def _cancel_queued() -> None:
+        for future in futures:
+            future.cancel()
+
+    errors: list[Exception] = []
+    try:
+        for future in as_completed(futures):
+            if future.cancelled():
+                continue
+            try:
+                persist(future.result())
+            except Exception as error:  # noqa: BLE001 - re-raised once the running requests are saved
+                errors.append(error)
+                _cancel_queued()
+    finally:
+        _cancel_queued()  # an interrupt must not leave the whole queue to run at pool exit
+    if errors:
+        raise errors[0]
+    return [future.result() for future in futures]
 
 
 def capture_slate_snapshots(
@@ -1500,6 +1553,10 @@ def capture_slate_snapshots(
     set and budget, but each tier now fetches contracts pass 1 could not quote
     first, then refreshes the rest for depth. A later /book row wins over an
     earlier event-detail row in the latest-per-market readers.
+
+    Rows are appended as they arrive, so a killed or failed run keeps what it had
+    fetched: every pass 1 row before any pass 2 request, then pass 2 rows in the order
+    their requests finish.
 
     ``captured``, ``captured_by_league``, ``missing_executable_ask``,
     ``timestamp_invalid_count`` and ``nba_missing_quote_event_ids`` count rows
@@ -1598,6 +1655,17 @@ def capture_slate_snapshots(
             kept = pruned
         all_contracts.extend(kept)
 
+    stores: dict[str, PolymarketSnapshotStore] = {}
+
+    def _persist(result: _CaptureResult) -> None:
+        """Append one fetched row. Called from the main thread only."""
+        _league, sport, _slug, snapshot, _error = result
+        if snapshot is None:
+            return
+        if sport not in stores:
+            stores[sport] = PolymarketSnapshotStore.for_sport_date(data_root, sport, game_date)
+        stores[sport].append(snapshot)
+
     detail_pass = _capture_event_detail_quotes(
         client,
         detail_candidates,
@@ -1605,6 +1673,7 @@ def capture_slate_snapshots(
         keep_slugs=ladder_keep_slugs,
         now=capture_now,
         deadline=overall_deadline,
+        on_row=_persist,
     )
     covered_slugs = {slug for _league, _sport, slug, _snapshot, _error in detail_pass.results}
     primary_contracts, secondary_contracts = _capture_tiers(
@@ -1654,7 +1723,7 @@ def capture_slate_snapshots(
     # The secondary tier (out-of-scope leagues, started games) runs only after
     # the primary tier and on its own short clock, so research capture never
     # holds the daily run hostage; max_capture_seconds bounds both.
-    results: list[tuple[str, str, str, dict[str, Any] | None, str | None]] = list(detail_pass.results)
+    results: list[_CaptureResult] = list(detail_pass.results)
     for tier_contracts, tier_seconds in (
         (primary_contracts, None),
         (secondary_contracts, secondary_max_seconds),
@@ -1666,11 +1735,9 @@ def capture_slate_snapshots(
             tier_deadline = time.monotonic() + tier_seconds
             deadline = tier_deadline if deadline is None else min(deadline, tier_deadline)
         with ThreadPoolExecutor(max_workers=min(max_workers, len(tier_contracts))) as pool:
-            results.extend(
-                pool.map(lambda entry, _deadline=deadline: _fetch(entry, _deadline), tier_contracts)
-            )
+            futures = [pool.submit(_fetch, entry, deadline) for entry in tier_contracts]
+            results.extend(_persist_as_completed(futures, _persist))
 
-    stores: dict[str, PolymarketSnapshotStore] = {}
     nba_captured: dict[str, set[str]] = {}
     captured_by_league: dict[str, int] = {}
     failures_by_league: dict[str, int] = {}
@@ -1693,11 +1760,6 @@ def capture_slate_snapshots(
                 }
             )
             continue
-        store = stores.get(sport)
-        if store is None:
-            store = PolymarketSnapshotStore.for_sport_date(data_root, sport, game_date)
-            stores[sport] = store
-        store.append(snapshot)
         if (
             league.upper() == "NBA"
             and snapshot.get("timestamp_valid")
