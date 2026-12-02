@@ -13,6 +13,7 @@ import logging
 import math
 import os
 import re
+from collections import Counter
 from collections.abc import Callable
 from contextlib import suppress
 from datetime import datetime, timedelta
@@ -153,9 +154,10 @@ def _earliest_utc(*values: Any) -> str | None:
 # 2026-11-25 cost 0.07 x p x (1 - p) to the cent: exchange position cost minus shares x limit was
 # $0.29 on 16.69 sh at 49c (Rice), $0.35 on 20.02 sh at 49c, $0.20 on 11.62 sh at 56c. That is
 # about 1.75c a share at 50c. The order read-back this code parses (cumQuantity) carries no fee, so
-# every fill is recorded with this modeled fee and the live rows are trued up to the exchange
-# position cost in settle_auto_buyer_ledger. A post-only resting remainder is a maker fill and is
-# not charged here.
+# every fill is recorded with this modeled fee and the live rows are trued up in
+# settle_auto_buyer_ledger: to the commission on their own trade activities when those cover the
+# row's shares, else to the exchange position cost. A post-only resting remainder is a maker fill and
+# is not charged here.
 TAKER_FEE_COEFFICIENT = 0.07
 # The buy cycle refreshes snapshots after its pass-start stamp (executed_at_utc) and before it posts,
 # so on 2026-11-25 12 of 24 live closes were observed 66-306 s before the fill (975491ee89d246ee:
@@ -227,9 +229,10 @@ def _true_up_fee_from_position_cost(row: dict[str, Any], position_cost: float) -
 
     Only for a row that records fees and whose position the caller matched share for share. The
     difference also carries any price improvement below the limit; the position cost cannot split
-    the two. Returns whether the row changed.
+    the two. A row already carrying the exchange's own commission keeps it: this is an estimate of
+    that figure. Returns whether the row changed.
     """
-    if row.get("fee_usd") is None:
+    if row.get("fee_usd") is None or row.get("fee_source") == "exchange_commission":
         return False
     try:
         cost = float(row.get("cost_usd") or 0.0)
@@ -613,6 +616,9 @@ def record_auto_buy_execution(
             if fee_usd is not None:
                 rec["fee_usd"] = round(row_fee_usd(rec) + fee_usd, 4)
                 rec["primary_fee_usd"] = rec["fee_usd"]
+                rec["fee_source"] = "modeled_taker_fee"
+            elif rec.get("fee_source") == "exchange_commission":
+                # The commission covered the earlier legs only; the label must not claim this one.
                 rec["fee_source"] = "modeled_taker_fee"
             _refresh_fee_fields(rec)
             # The earlier leg's fallback fills are now in the primary baseline above; the new leg has
@@ -1933,6 +1939,123 @@ def _manual_position_rows(
     return new_rows
 
 
+_ENTRY_INTENT = {"long": "ORDER_INTENT_BUY_LONG", "short": "ORDER_INTENT_BUY_SHORT"}
+
+
+def _finite_amount(value: Any) -> float | None:
+    """A finite non-negative number as the exchange sends it (number or numeric string), else None."""
+    if isinstance(value, bool) or not isinstance(value, (str, int, float)):
+        return None
+    try:
+        amount = float(value)
+    except (ValueError, OverflowError):
+        return None
+    return amount if math.isfinite(amount) and amount >= 0 else None
+
+
+def _own_fill(trade: dict[str, Any], execution: dict[str, Any]) -> tuple[str, str, float, float] | None:
+    """(market slug, order intent, shares, commission USD) of our side of one trade; None if unsure."""
+    order = execution.get("order") or {}
+    slug = trade.get("marketSlug")
+    money = execution.get("commissionNotionalCollected")
+    if not isinstance(slug, str) or not slug or order.get("marketSlug", slug) != slug:
+        return None
+    if not isinstance(money, dict) or money.get("currency") != "USD":
+        return None
+    shares = _finite_amount(execution.get("lastShares"))
+    commission = _finite_amount(money.get("value"))
+    if not shares or commission is None:
+        return None
+    if trade.get("qtyDecimal") is not None:
+        traded = _finite_amount(trade.get("qtyDecimal"))
+        if traded is None or abs(traded - shares) > 1e-6:
+            return None
+    return slug, str(order.get("intent") or ""), shares, commission
+
+
+def _exchange_order_fills(
+    snapshot: dict[str, Any],
+) -> dict[str, dict[str, tuple[str, str, float, float]] | None]:
+    """{our order id: {trade id: own fill}} from the trade activities; None marks an order with a fill
+    that cannot be trusted.
+
+    ``isAggressor`` alone says which execution is ours, so a trade without a boolean one is skipped
+    rather than guessed. Keyed on trade id because overlapping pages can repeat an activity.
+    """
+    orders: dict[str, dict[str, tuple[str, str, float, float]] | None] = {}
+    activities = snapshot.get("activities")
+    # This runs outside the snapshot's own try block, so a malformed feed must read as empty.
+    for activity in activities if isinstance(activities, list) else []:
+        if not isinstance(activity, dict) or activity.get("type") != "ACTIVITY_TYPE_TRADE":
+            continue
+        trade = activity.get("trade")
+        if not isinstance(trade, dict) or not isinstance(trade.get("isAggressor"), bool):
+            continue
+        execution = trade.get("aggressorExecution" if trade["isAggressor"] else "passiveExecution")
+        if not isinstance(execution, dict) or not isinstance(execution.get("order"), dict):
+            continue
+        order_id = execution["order"].get("id")
+        if not isinstance(order_id, str) or not order_id:
+            continue
+        fills = orders.setdefault(order_id, {})
+        if fills is None:
+            continue
+        trade_id = trade.get("id")
+        fill = _own_fill(trade, execution)
+        if not isinstance(trade_id, str) or not trade_id or fill is None or fills.get(trade_id, fill) != fill:
+            orders[order_id] = None
+            continue
+        fills[trade_id] = fill
+    return orders
+
+
+def _row_order_ids(row: dict[str, Any]) -> set[str]:
+    """Every exchange order behind a row: the primary, any fallback and any top-up legs."""
+    listed = row.get("order_ids")
+    ids = [row.get("order_id"), row.get("fallback_order_id"), *(listed if isinstance(listed, list) else [])]
+    return {str(order_id) for order_id in ids if order_id}
+
+
+def _true_up_fee_from_commission(
+    row: dict[str, Any],
+    order_fills: dict[str, dict[str, tuple[str, str, float, float]] | None],
+    shared_order_ids: set[str],
+) -> bool:
+    """Replace the row's fee with the commission the exchange collected on its own orders.
+
+    Only for a row that records fees, whose orders no other row claims, and whose fills in the feed
+    add up to exactly its shares: a missing page, an unreadable fill or a stale share count leaves
+    the row as it is. A leg without any trade (a zero fill) adds nothing and the share total decides.
+    Returns whether the row changed.
+    """
+    if row.get("fee_usd") is None:
+        return False
+    shares = _finite_amount(row.get("shares"))
+    intent = _ENTRY_INTENT.get(str(row.get("token_side") or "").lower())
+    order_ids = _row_order_ids(row)
+    if not shares or intent is None or order_ids & shared_order_ids:
+        return False
+    covered = fee = 0.0
+    for order_id in order_ids & order_fills.keys():
+        fills = order_fills[order_id]
+        if fills is None:
+            return False
+        for slug, fill_intent, fill_shares, commission in fills.values():
+            if slug != row.get("market_slug") or fill_intent != intent:
+                return False
+            covered += fill_shares
+            fee += commission
+    fee = round(fee, 4)
+    if abs(covered - shares) > 1e-6 or fee > _MAX_PLAUSIBLE_FEE_PER_SHARE * shares:
+        return False
+    if row.get("fee_source") == "exchange_commission" and abs(row_fee_usd(row) - fee) < 1e-9:
+        return False
+    row["fee_usd"] = fee
+    row["fee_source"] = "exchange_commission"
+    _refresh_fee_fields(row)
+    return True
+
+
 def _position_fully_exited(sell_trade: dict[str, Any] | None, held_shares: Any) -> bool:
     """Whether closing fills cover the whole recorded position.
 
@@ -2343,6 +2466,9 @@ def settle_auto_buyer_ledger(
         # Account-level credits go to their own file; nothing below reads them.
         record_snapshot_fee_rebates(exchange_snapshot, root)
     open_position_costs = _exchange_open_position_costs(exchange_snapshot) if exchange_snapshot else {}
+    order_fills = _exchange_order_fills(exchange_snapshot) if exchange_snapshot else {}
+    claims = Counter(order_id for record in records for order_id in _row_order_ids(record))
+    shared_order_ids = {order_id for order_id, count in claims.items() if count > 1}
 
     for r in records:
         sport = str(r.get("sport") or "").upper()
@@ -2378,6 +2504,17 @@ def settle_auto_buyer_ledger(
         units = float(r["units"])
         if str(r.get("status") or "").lower() == "settled":
             r["pnl_units"] = _usd_to_auto_buyer_units(float(r.get("pnl_usd") or 0.0), unit_value_usd)
+
+        # The exchange's own commission on this row's orders is the exact fee. Open rows only, so a
+        # settled row is never restated by it; a row settling in this pass is still open here.
+        if (
+            str(r.get("status") or "").lower() == "open"
+            and r.get("fill_known") is not False
+            and not (r.get("fallback_order_id") and not r.get("fallback_reconciled"))
+            and not (r.get("submit_unknown") is True or is_fallback_submit_unknown(r))
+            and not is_manual_auto_buyer_record(r)
+        ):
+            _true_up_fee_from_commission(r, order_fills, shared_order_ids)
 
         # Replace the modeled fee with the exchange's once the open position is this row's alone,
         # share for share (a pending fill would make the comparison premature).
