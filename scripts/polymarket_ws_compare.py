@@ -27,7 +27,7 @@ from typing import Any
 
 import httpx
 
-sys.path.append(str(Path(__file__).resolve().parents[1] / "src"))
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 
 from model_prediction.data_sources import polymarket_us_ws as ws
 from model_prediction.data_sources.polymarket_us import LEAGUE_SLUGS, _best_level
@@ -111,11 +111,13 @@ def soon_markets(gateway: Gateway, leagues: list[str], count: int) -> tuple[list
     cutoff = utc_now() - IN_PROGRESS_WINDOW
     slugs: list[str] = []
     games: list[dict] = []
+    detail_calls = 0
     for start, league, event in _league_events(gateway, leagues):
         if start < cutoff:
             continue
-        if len(slugs) >= count or len(games) >= MAX_DETAIL_CALLS:
+        if len(slugs) >= count or detail_calls >= MAX_DETAIL_CALLS:
             break
+        detail_calls += 1
         detail = gateway.get(f"/v1/events/slug/{event['slug']}").json()["event"]
         markets = sorted(filter(_quoted, detail.get("markets", [])), key=_distance_from_even)
         if markets:
@@ -150,6 +152,12 @@ def quiet_markets(gateway: Gateway, leagues: list[str], count: int) -> tuple[lis
                     "markets": len(markets),
                 }
             )
+    if not slugs:
+        listing = gateway.get(
+            "/v1/markets", {"limit": 500, "active": "true", "closed": "false", "categories": "sports"}
+        ).json()
+        slugs = [market["slug"] for market in listing.get("markets", []) if _quoted(market)]
+        games.append({"source": "/v1/markets fallback", "markets": len(slugs)})
     return list(dict.fromkeys(slugs))[:count], games
 
 
@@ -162,11 +170,18 @@ def top_of_book(book: dict[str, Any]) -> dict[str, float | None]:
     return {"bid": bid, "bid_size": bid_size, "ask": ask, "ask_size": ask_size}
 
 
-def depth(book: dict[str, Any]) -> list[list[tuple[float, float]]]:
-    return [
-        sorted((float(level["px"]["value"]), float(level["qty"])) for level in book.get(side) or [])
-        for side in ("bids", "offers")
-    ]
+def depth(book: dict[str, Any]) -> list[list[tuple[str, str]]]:
+    """Both sides as sorted (price, size) pairs; never raises, because ``--watch`` reads unvalidated books."""
+    sides = []
+    for side in ("bids", "offers"):
+        pairs = []
+        for level in book.get(side) or []:
+            try:
+                pairs.append((f"{float(level['px']['value']):.6f}", f"{float(level['qty']):.6f}"))
+            except (KeyError, TypeError, ValueError):
+                pairs.append(("unparseable", repr(level)[:80]))
+        sides.append(sorted(pairs))
+    return sides
 
 
 def age_seconds(observed_at: datetime, transact_time: Any) -> float | None:
@@ -224,7 +239,7 @@ class Stream:
     def close(self) -> None:
         self.stop.set()
         self.thread.join(2.0)
-        self.socket.close()
+        ws._close_quietly(self.socket)
 
 
 def judge(
@@ -265,7 +280,10 @@ def judge(
 
 
 def compare_with_rest(gateway: Gateway, sample: list[str]) -> dict[str, Any]:
-    stream = Stream(sample)
+    try:
+        stream = Stream(sample)
+    except Exception as exc:  # noqa: BLE001 - the class name only: never header or error text
+        return {"sample_requested": len(sample), "rest_books": 0, "stream_error": type(exc).__name__}
     fetched: list[tuple[str, datetime, httpx.Response]] = []
     errors: list[str] = []
     try:
@@ -285,7 +303,11 @@ def compare_with_rest(gateway: Gateway, sample: list[str]) -> dict[str, Any]:
         stream.close()
     rows = []
     for slug, received_at, response in fetched:
-        rest = response.json()["marketData"]
+        try:
+            rest = response.json()["marketData"]
+        except (KeyError, ValueError) as exc:
+            errors.append(f"{slug}: {type(exc).__name__}")
+            continue
         rows.append(
             {
                 "slug": slug,
@@ -503,8 +525,11 @@ def check_watch(gateway: Gateway, args: argparse.Namespace) -> dict[str, Any]:
         extensions = connection.response.headers.get("Sec-WebSocket-Extensions")
         try:
             stats = listen(connection, slugs, deadline, started + seconds / 2 if number == 1 else None)
+        except Exception as exc:  # noqa: BLE001 - keep what the earlier connection measured
+            connections.append({"error": type(exc).__name__})
+            break
         finally:
-            connection.close()
+            ws._close_quietly(connection)
         stats |= {"open_seconds": round(open_seconds, 3), "negotiated_extensions": extensions}
         connections.append(stats)
         if stats["end_reason"] == "window_elapsed":
@@ -580,6 +605,11 @@ def main(argv: list[str] | None = None) -> int:
         parser.error("choose at least one of --snapshot, --quiet, --watch SECONDS")
     if args.env_file:
         load_dotenv_into_environ(args.env_file)
+    try:
+        ws.default_auth_headers()  # before spending any of the shared gateway limit
+    except Exception as exc:  # noqa: BLE001 - the class name only: never header or key text
+        print(f"credentials unavailable ({type(exc).__name__}); nothing was requested")
+        return 2
     args.out_dir.mkdir(parents=True, exist_ok=True)
     gateway = Gateway(args.rest_spacing)
     status = 0
@@ -587,8 +617,14 @@ def main(argv: list[str] | None = None) -> int:
         started = utc_now()
         try:
             report = function(gateway, args)
-        except (RateLimited, httpx.HTTPError) as exc:
-            report, status = {"error": f"{type(exc).__name__}: {exc}"}, 1
+        except RateLimited as exc:
+            report, status = {"error": f"RateLimited: {exc}"}, 1
+        except Exception as exc:  # noqa: BLE001 - one failed check must not stop the others
+            report, status = {"error": type(exc).__name__}, 1
+        if report.get("snapshot", {}).get("failure"):
+            status = 1
+        if any("error" in connection for connection in report.get("connections", [])):
+            status = 1
         report = {
             "check": name,
             "started_utc": iso_utc(started),
@@ -600,6 +636,8 @@ def main(argv: list[str] | None = None) -> int:
         path = args.out_dir / f"{name}_{started:%Y%m%dT%H%M%SZ}.json"
         path.write_text(json.dumps(report, indent=2), encoding="utf-8")
         brief = {key: value for key, value in report.items() if key not in ("books", "omitted")}
+        if len(brief.get("games", [])) > 5:
+            brief["games"] = [*brief["games"][:5], f"... {len(report['games'])} in the report file"]
         if brief.get("rest_comparison"):
             brief["rest_comparison"] = {k: v for k, v in brief["rest_comparison"].items() if k != "rows"}
         print(json.dumps(brief, indent=1))
