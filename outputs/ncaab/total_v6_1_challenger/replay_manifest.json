@@ -1,0 +1,18 @@
+{
+  "dates": 595,
+  "eval_start": "2026-11-08",
+  "max_date": "2026-11-07",
+  "min_date": "2022-11-07",
+  "mode": "live-like history window: season_year >= game season_year - 1, games before the ET midnight",
+  "raw_stats_date_folders": 743,
+  "rows": 25500,
+  "rows_with_close": 23471,
+  "seconds": 34.2,
+  "sha256": {
+    "espn_lines": "3386b8d1f1f8d50fa59bbfb9af0f2c015afff3866ec1a668611147d839e8a4f4",
+    "history_rows": "466cbca93c7331be91a936376ce9f0483572adf84ec1608e73be9031e1f084a8",
+    "ncaab-total-v6.json": "7fd119294204e57154095106a2b9f050611543e80dc14192b982d5c882d8725d",
+    "ncaab_total_v6.py": "767c0cf742e5fdb3f4449f84dbddb8a6e8d5e24e44d35a867f0285f0f6732469",
+    "scoreboard": "ee5394da02380ae9ca4780813ba9cfa851f450d87d94206031c7be81a5d8d1a7"
+  }
+}

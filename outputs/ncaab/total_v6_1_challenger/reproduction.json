@@ -1,0 +1,131 @@
+{
+  "G_A": {
+    "compared": 695,
+    "days": [
+      {
+        "pinned": "2022-11-07",
+        "used": "2022-11-07"
+      },
+      {
+        "pinned": "2023-01-15",
+        "used": "2023-01-15"
+      },
+      {
+        "pinned": "2023-11-20",
+        "used": "2023-11-20"
+      },
+      {
+        "pinned": "2024-02-10",
+        "used": "2024-02-10"
+      },
+      {
+        "pinned": "2024-12-01",
+        "used": "2024-12-01"
+      },
+      {
+        "pinned": "2025-03-01",
+        "used": "2025-03-01"
+      },
+      {
+        "pinned": "2025-11-15",
+        "used": "2025-11-15"
+      },
+      {
+        "pinned": "2026-01-12",
+        "used": "2026-01-12"
+      }
+    ],
+    "max_abs_diff": 0.0,
+    "ok": true,
+    "per_day": {
+      "2022-11-07": {
+        "max_abs_diff": 0.0,
+        "n": 200
+      },
+      "2023-01-15": {
+        "max_abs_diff": 0.0,
+        "n": 13
+      },
+      "2023-11-20": {
+        "max_abs_diff": 0.0,
+        "n": 61
+      },
+      "2024-02-10": {
+        "max_abs_diff": 0.0,
+        "n": 155
+      },
+      "2024-12-01": {
+        "max_abs_diff": 0.0,
+        "n": 34
+      },
+      "2025-03-01": {
+        "max_abs_diff": 0.0,
+        "n": 133
+      },
+      "2025-11-15": {
+        "max_abs_diff": 0.0,
+        "n": 82
+      },
+      "2026-01-12": {
+        "max_abs_diff": 0.0,
+        "n": 17
+      }
+    },
+    "tolerance": 0.005
+  },
+  "G_B": {
+    "definition": "stored raw_model_total (served) minus replayed raw total; SD likewise; latest created_at_utc per game",
+    "exact": 107,
+    "field_count_note": "a field is counted only where the served ledger row stores it; the served rows in this window omit neutral_site and the tempo fields on many games, so the planning count of 90 neutral-site disagreements cannot be re-derived from the ledger",
+    "field_mismatch_counts": {
+      "away_conference": 5,
+      "away_points_hl10": 94,
+      "current_season_sample": 1,
+      "expected_pace": 91,
+      "history_games": 104,
+      "home_conference": 5,
+      "home_points_hl10": 92,
+      "tempo_away": 3,
+      "tempo_home": 2
+    },
+    "field_stored_counts_on_mismatched": {
+      "away_conference": 104,
+      "away_points_hl10": 104,
+      "current_season_sample": 104,
+      "expected_pace": 104,
+      "history_games": 104,
+      "home_conference": 104,
+      "home_points_hl10": 104,
+      "league_baseline": 14,
+      "league_tempo": 13,
+      "neutral_site": 14,
+      "tempo_away": 13,
+      "tempo_home": 13
+    },
+    "ledger_games": 219,
+    "matched": 211,
+    "mismatched_games_with_replay_neutral_flag_true": 8,
+    "planning_values": {
+      "exact": 107,
+      "matched": 211,
+      "sd_signed_mean": -1.67,
+      "signed_mean": -1.08
+    },
+    "raw_mismatched": 104,
+    "reproduces_planning": true,
+    "sample_keyed_differently": false,
+    "sd_signed_mean": -1.6698104265402842,
+    "signed_mean": -1.0799526066350713,
+    "signed_median": 0.0,
+    "window": [
+      "2026-11-09",
+      "2026-11-14"
+    ]
+  },
+  "G_C": {
+    "max_abs_diff": 0.00015494891668621502,
+    "n": 3280,
+    "ok": true,
+    "tolerance": 0.0005
+  }
+}
