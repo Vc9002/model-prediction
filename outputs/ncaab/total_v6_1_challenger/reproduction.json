@@ -76,7 +76,28 @@
   "G_B": {
     "definition": "stored raw_model_total (served) minus replayed raw total; SD likewise; latest created_at_utc per game",
     "exact": 107,
-    "field_count_note": "a field is counted only where the served ledger row stores it; the served rows in this window omit neutral_site and the tempo fields on many games, so the planning count of 90 neutral-site disagreements cannot be re-derived from the ledger",
+    "field_absent_counts_on_mismatched": {
+      "league_baseline": 90,
+      "league_tempo": 91,
+      "neutral_site": 90,
+      "tempo_away": 91,
+      "tempo_home": 91
+    },
+    "field_absent_or_differs_counts": {
+      "away_conference": 5,
+      "away_points_hl10": 94,
+      "current_season_sample": 1,
+      "expected_pace": 91,
+      "history_games": 104,
+      "home_conference": 5,
+      "home_points_hl10": 92,
+      "league_baseline": 90,
+      "league_tempo": 91,
+      "neutral_site": 90,
+      "tempo_away": 94,
+      "tempo_home": 93
+    },
+    "field_count_note": "field_mismatch_counts counts a field only where the served row stores it and it differs from the replay; field_absent_counts counts games whose served row does not store the field. The planning counts (neutral_site 90, tempo about 91) are absent-or-differs counts: the served rows predate those fields being stored, and no stored neutral flag disagrees with the replay's",
     "field_mismatch_counts": {
       "away_conference": 5,
       "away_points_hl10": 94,

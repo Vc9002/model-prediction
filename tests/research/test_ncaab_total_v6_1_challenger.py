@@ -157,6 +157,7 @@ def _synthetic_rows(
     gap_noise: float = 0.0,
     ou_truth_sd: float | None = None,
     s_base: float = 16.5,
+    per_day: int = 60,
 ) -> list:
     """Rows whose outcome is R + a_b + noise with the planted density parameters."""
     rng = np.random.default_rng(seed)
@@ -176,7 +177,7 @@ def _synthetic_rows(
         rows.append(
             ch.Row(
                 event_id=f"e{i}",
-                date=(d0 + timedelta(days=i // 60)).isoformat(),
+                date=(d0 + timedelta(days=i // per_day)).isoformat(),
                 season_year=2025,
                 R=R,
                 E=E,
@@ -359,3 +360,257 @@ def test_label_rules_at_the_interval_boundaries() -> None:
     up = {"mean": 0.2, "lo": 0.0001, "hi": 0.4}
     assert ch.diff_label(up, lower_is_better=True) == "WORSE"
     assert ch.diff_label(up, lower_is_better=False) == "IMPROVES"
+
+
+# ------------------------------------------------------------------------------------------ report check
+GOOD_REPORT = "\n".join(
+    [f"## {i}. {t}\n\nbody\n" for i, t in enumerate(ch.SECTION_TITLES, start=1)]
+    + ["Inclusion: window and n", "", "| a | b |", "|---|---|", "| 1 | 2 |", ""]
+)
+
+
+def test_check_passes_a_clean_report_and_flags_every_rule() -> None:
+    assert ch.check_report_text(GOOD_REPORT) == []
+    swapped = GOOD_REPORT.replace("## 3. Reproduction", "## 3. Other")
+    assert any("missing section 3" in p for p in ch.check_report_text(swapped))
+    no_inclusion = GOOD_REPORT.replace("Inclusion: window and n\n\n", "")
+    assert any("Inclusion" in p for p in ch.check_report_text(no_inclusion))
+    for bad in (
+        "the CLV was fine",
+        "closing line value",
+        "it will beat the market",
+        "beating the line",
+        "a real edge here",
+        "we out-predict it",
+        "priced at -110 today",
+        "priced at +150 today",
+        "TO BE WRITTEN",
+    ):
+        assert ch.check_report_text(GOOD_REPORT + "\n" + bad + "\n"), bad
+    # near misses that must pass
+    for ok in (
+        "bucket edges move",
+        "the date 2026-11-08",
+        "a diff of -1.79 and +0.0123",
+        "n = 4,816 and -150.2",
+    ):
+        assert ch.check_report_text(GOOD_REPORT + "\n" + ok + "\n") == [], ok
+
+
+def test_wilson_interval_and_bucket_names() -> None:
+    w = ch.wilson(50, 100)
+    assert w["rate"] == 0.5
+    assert w["lo"] == pytest.approx(0.4038, abs=1e-3)
+    assert w["hi"] == pytest.approx(0.5962, abs=1e-3)
+    assert ch.bucket_names([5, 10, 20]) == ["0-4", "5-9", "10-19", "20+"]
+    assert ch.bucket_names([10, 20]) == ["0-9", "10-19", "20+"]
+
+
+# ------------------------------------------------------------------------------------------ end to end
+LEDGER_DDL = """CREATE TABLE ledger_records (
+    pick_id TEXT NOT NULL, operation_id TEXT, ledger_tier TEXT NOT NULL, sport TEXT NOT NULL,
+    event_id TEXT, event_start_utc TEXT, market_type TEXT, selection TEXT, line REAL, model_id TEXT,
+    model_probability REAL, status TEXT, result TEXT, units REAL, created_at_utc TEXT NOT NULL,
+    decision_payload_json TEXT, feature_payload_json TEXT, PRIMARY KEY (pick_id, ledger_tier))"""
+
+
+def _ledger_fixture(path: Path) -> list[dict]:
+    """Flat ledger rows in the real payload shape (string numbers, scores only on settled rows).
+
+    Returns the history-file lines for the events that have no settled row.
+    """
+    import sqlite3
+
+    rng = np.random.default_rng(21)
+    conn = sqlite3.connect(path)
+    conn.execute(LEDGER_DDL)
+    n_pick = 0
+    teams = [f"Team {i}" for i in range(40)]
+    history_lines: list[dict] = []
+    for d in range(30):
+        day = date(2026, 11, 8) + timedelta(days=d)
+        for g in range(6):
+            eid = f"{d}-{g}"
+            home, away = teams[(2 * g + d) % 40], teams[(2 * g + d + 1) % 40]
+            start = f"{day.isoformat()}T23:00:00Z"
+            push_event = d == 1 and g == 1
+            line = 146.0 if push_event else 145.5 + g
+            E = line + float(rng.normal(0, 3))
+            S = 18.0
+            sample = int(rng.integers(1, 10))
+            y = 146 if push_event else int(rng.normal(E - 1.0, 16))
+            pm = "polymarket_us" if g % 2 == 0 else "model_opinion"
+            final_settled = g % 3 != 0
+            for version in range(3):  # two superseded rows, then the final pre-tip row
+                created = f"{day.isoformat()}T{10 + version}:00:00.123456Z"
+                status = "settled" if (version == 2 and final_settled) else "superseded"
+                sel = "over" if version % 2 == 0 else "under"
+                dec = {"home_team": home, "away_team": away, "market_quote_source": pm}
+                feat: dict = {
+                    "expected_total": f"{E:.2f}",
+                    "effective_total_sd": f"{S:.2f}",
+                    "current_season_sample": str(sample),
+                    "neutral_site": "False",
+                }
+                if d > 0:
+                    feat["raw_model_total"] = f"{E + 1.0:.2f}"
+                if status == "settled" and not push_event:
+                    dec.update({"home_score": str(y // 2), "away_score": str(y - y // 2)})
+                n_pick += 1
+                conn.execute(
+                    "INSERT INTO ledger_records VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
+                    (
+                        f"p{n_pick}",
+                        f"op{n_pick}",
+                        "flat",
+                        "ncaab",
+                        eid,
+                        start,
+                        "total",
+                        sel,
+                        line,
+                        "ncaab-total-v6",
+                        0.52,
+                        status,
+                        ("push" if push_event else "win") if status == "settled" else None,
+                        1.0,
+                        created,
+                        json.dumps(dec),
+                        json.dumps({"features": feat}),
+                    ),
+                )
+            if not final_settled:  # no settled row: the actual comes from the history file
+                history_lines.append(
+                    {
+                        "event_start_utc": start,
+                        "home_team": home,
+                        "away_team": away,
+                        "home_score": y // 2,
+                        "away_score": y - y // 2,
+                    }
+                )
+    conn.commit()
+    conn.close()
+    return history_lines
+
+
+def _wire(monkeypatch: pytest.MonkeyPatch, tmp: Path) -> Path:
+    out = tmp / "out"
+    out.mkdir()
+    monkeypatch.setattr(ch, "OUT", out)
+    for name, rel in (
+        ("FIT_PATH", "fit_selection.json"),
+        ("HOLDOUT_PATH", "holdout_result.json"),
+        ("SETTLED_CSV", "settled_rows.csv"),
+        ("RESULT_PATH", "result.json"),
+        ("READ_LOG", "read_log.jsonl"),
+        ("REPORT_PATH", "REPORT.md"),
+        ("MANIFEST_PATH", "replay_manifest.json"),
+        ("REPRO_PATH", "reproduction.json"),
+    ):
+        monkeypatch.setattr(ch, name, out / rel)
+    monkeypatch.setattr(ch, "ARTIFACT_OUT", tmp / "cfg" / "ncaab-total-v6.1.json")
+    monkeypatch.setattr(ch, "ROWS_PATH", tmp / "history_rows.jsonl")
+    return out
+
+
+REPRO_FIXTURE = {
+    "G_A": {"ok": True, "max_abs_diff": 0.0, "compared": 5},
+    "G_B": {
+        "matched": 10,
+        "exact": 5,
+        "raw_mismatched": 5,
+        "signed_mean": -1.0,
+        "signed_median": 0.0,
+        "sd_signed_mean": -1.5,
+        "field_mismatch_counts": {"history_games": 5},
+        "field_stored_counts_on_mismatched": {"history_games": 5},
+        "mismatched_games_with_replay_neutral_flag_true": 1,
+        "sample_keyed_differently": False,
+        "reproduces_planning": True,
+    },
+    "G_C": {"ok": True, "max_abs_diff": 0.0001, "n": 99},
+}
+LOOSE_PLANNING = {
+    "n": (1, 10**6),
+    "served_bias": (0.0, 1e9),
+    "raw_bias": (0.0, 1e9),
+    "implied_sd": (0.0, 1e9),
+    "realized_sd": (0.0, 1e9),
+    "polymarket_min": 0,
+    "chosen_row_settled": (0, 10**6),
+    "picks_min": 0,
+}
+
+
+def test_full_pipeline_on_synthetic_data_reads_each_window_once(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    out = _wire(monkeypatch, tmp_path)
+    rows = _synthetic_rows(24_000, a_by_bucket=(2.0, 2.0, 2.0, 2.0), seed=31, start="2025-03-18", per_day=40)
+    _jsonl(tmp_path / "history_rows.jsonl", _rows_as_dicts(rows))
+    assert ch.cmd_fit(ch.build_parser().parse_args(["fit"])) == 0
+    manifest = {"sha256": {"scoreboard": "a" * 64, "espn_lines": "b" * 64}}
+    (out / "replay_manifest.json").write_text(json.dumps(manifest), encoding="utf-8")
+    (out / "reproduction.json").write_text(json.dumps(REPRO_FIXTURE), encoding="utf-8")
+    # pin refusals: a dirty pin and a missing prerequisite refuse, and a refused read leaves no log line
+    monkeypatch.setattr(ch, "git_clean", lambda paths=ch.PIN_PATHS: False)
+    monkeypatch.setattr(ch, "git_tracked", lambda path=ch.PIN_PATHS[2]: True)
+    assert any("differs from HEAD" in r for r in ch.pin_refusals("holdout"))
+    with pytest.raises(SystemExit):
+        ch.cmd_holdout(ch.build_parser().parse_args(["holdout"]))
+    assert not (out / "read_log.jsonl").exists()
+    monkeypatch.setattr(ch, "git_clean", lambda paths=ch.PIN_PATHS: True)
+    assert any("holdout_result.json is absent" in r for r in ch.pin_refusals("settled"))
+    # holdout: one read, one log line, and a second run refuses
+    assert ch.cmd_holdout(ch.build_parser().parse_args(["holdout"])) == 0
+    ho = json.loads((out / "holdout_result.json").read_text(encoding="utf-8"))
+    assert ho["reads"] == 1
+    early = [v for k, v in ho["slices"].items() if k.startswith("2026-11-03..2026-11-07")]
+    assert (
+        early
+        and early[0]["n"] > 0
+        and early[0]["paired"]["mae"]["label"] in {"IMPROVES", "NO-DIFFERENCE", "WORSE"}
+    )
+    assert set(ho["labels"]) == {"ou_log_loss", "mae", "density_log_score"}
+    assert ho["paired"]["mae"]["label"] in {"IMPROVES", "NO-DIFFERENCE", "WORSE"}
+    assert any("already records a holdout read" in r for r in ch.pin_refusals("holdout"))
+    with pytest.raises(SystemExit):
+        ch.cmd_holdout(ch.build_parser().parse_args(["holdout"]))
+    # settled: a planning-check failure stops before any log line
+    ledger = tmp_path / "ledgers.db"
+    _jsonl(tmp_path / "hist.jsonl", _ledger_fixture(ledger))
+    monkeypatch.setattr(ch, "HISTORY_FILE", tmp_path / "hist.jsonl")
+    args = ch.build_parser().parse_args(["settled", "--ledger", str(ledger)])
+    with pytest.raises(SystemExit, match="planning values"):
+        ch.cmd_settled(args)
+    assert len(ch.read_log_entries()) == 1
+    monkeypatch.setattr(ch, "PLANNING_CHECKS", LOOSE_PLANNING)
+    assert ch.cmd_settled(args) == 0
+    assert len(ch.read_log_entries()) == 2
+    res = json.loads((out / "result.json").read_text(encoding="utf-8"))
+    assert res["holdout"]["reads"] == 1 and res["settled"]["reads"] == 1
+    st = res["settled"]
+    assert st["all"]["n"] == st["scored_games"] == 180 - st["unmatched_games"]
+    assert st["picks"]["n"] > 0 and st["polymarket_listed"]["n"] == 90
+    assert st["actual_from_history_file"] > 0
+    assert st["actual_sources"]["push_result"] == 1 and st["pick_actual_sources"]["push_result"] == 1
+    assert st["unmatched_picks"] == 0
+    rec = st["picks"]["v6_selection_record"]
+    assert rec["w"] + rec["l"] + rec["p"] == st["picks"]["n"] and rec["p"] == 1
+    assert (out / "settled_rows.csv").read_text(encoding="utf-8").count("\n") == st["scored_games"] + 1
+    assert "n_min" in res["forward_test"] or res["forward_test"].get("status") == "not powerable"
+    with pytest.raises(SystemExit):
+        ch.cmd_settled(args)
+    # report: placeholders fail the check, hand-written sections pass it and survive a re-render
+    assert ch.cmd_report(ch.build_parser().parse_args(["report"])) == 0
+    report = (out / "REPORT.md").read_text(encoding="utf-8")
+    problems = ch.check_report_text(report)
+    assert any("placeholder" in p for p in problems)
+    assert [p for p in problems if "placeholder" not in p] == []
+    edited = report.replace(ch.PLACEHOLDER, "Written by hand.")
+    (out / "REPORT.md").write_text(edited, encoding="utf-8")
+    assert ch.check_report_text(edited) == []
+    assert ch.cmd_report(ch.build_parser().parse_args(["report"])) == 0
+    assert "Written by hand." in (out / "REPORT.md").read_text(encoding="utf-8")
+    assert ch.cmd_check(ch.build_parser().parse_args(["check"])) == 0

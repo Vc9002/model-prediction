@@ -6,7 +6,10 @@ runtime root, or edits a serving config. The ledger is opened read-only (SQLite 
 Subcommands (run from the repo root with the repo venv):
     replay    v6's point-in-time projections on ESPN scoreboard history dated before 2026-11-08
     gate      outcome-free reproduction gates G-A, G-B, G-C -> reproduction.json
-    (later tasks add: fit, holdout, settled, report, check)
+    fit       train fit, validation selection, frozen artifact (never reads a holdout outcome)
+    holdout   the locked holdout, read once, after the pin commit
+    settled   every settled 2026-27 game, read once, after the holdout
+    report    render REPORT.md from result.json;  check  verify it against the pinned rules
 
 Accuracy is the only frame: MAE, bias, RMSE, realized vs implied SD, Brier, log loss, calibration.
 """
@@ -30,7 +33,7 @@ import time
 from collections import defaultdict
 from concurrent.futures import ProcessPoolExecutor
 from dataclasses import dataclass, replace
-from datetime import date, datetime
+from datetime import UTC, date, datetime, timedelta
 from datetime import time as dtime
 from pathlib import Path
 from typing import Any
@@ -52,6 +55,7 @@ from model_prediction.models.ncaab_total_v6_1 import (
     V6_WIDENING,
     TotalCorrectionParams,
     bucket_index,
+    correct_total,
 )
 
 DATA = REPO / "data" / "research" / "ncaab_market"
@@ -501,6 +505,7 @@ def gate_b(ledger: Path) -> dict[str, Any]:
     mismatched = 0
     field_counts: dict[str, int] = defaultdict(int)
     stored_counts: dict[str, int] = defaultdict(int)
+    absent_counts: dict[str, int] = defaultdict(int)
     mismatched_replay_neutral = 0
     for key, srow in served.items():
         rrow = by_key.get(key)
@@ -516,6 +521,7 @@ def gate_b(ledger: Path) -> dict[str, Any]:
         mismatched_replay_neutral += int(bool(rrow["neutral"]))
         for field in (*FEATURE_FIELDS_NUMERIC, *FEATURE_FIELDS_EXACT):
             if field not in srow["feat"]:
+                absent_counts[field] += 1
                 continue
             stored_counts[field] += 1
             if _field_differs(field, srow["feat"][field], rrow["fb"].get(field)):
@@ -534,9 +540,15 @@ def gate_b(ledger: Path) -> dict[str, Any]:
         "field_mismatch_counts": dict(sorted(field_counts.items())),
         "field_stored_counts_on_mismatched": dict(sorted(stored_counts.items())),
         "mismatched_games_with_replay_neutral_flag_true": mismatched_replay_neutral,
-        "field_count_note": "a field is counted only where the served ledger row stores it; the served rows "
-        "in this window omit neutral_site and the tempo fields on many games, so the planning count of 90 "
-        "neutral-site disagreements cannot be re-derived from the ledger",
+        "field_absent_counts_on_mismatched": dict(sorted(absent_counts.items())),
+        "field_absent_or_differs_counts": {
+            f: field_counts.get(f, 0) + absent_counts.get(f, 0)
+            for f in sorted({*field_counts, *absent_counts})
+        },
+        "field_count_note": "field_mismatch_counts counts a field only where the served row stores it and it "
+        "differs from the replay; field_absent_counts counts games whose served row does not store the field. "
+        "The planning counts (neutral_site 90, tempo about 91) are absent-or-differs counts: the served rows "
+        "predate those fields being stored, and no stored neutral flag disagrees with the replay's",
         "planning_values": GATE_B_PLANNING,
         "sample_keyed_differently": bool(mismatched and sample_mismatch / mismatched > 0.10),
         "definition": "stored raw_model_total (served) minus replayed raw total; SD likewise; latest created_at_utc per game",
@@ -761,25 +773,45 @@ def density_log_scores(a: dict[str, np.ndarray], params: TotalCorrectionParams) 
 
 # ------------------------------------------------------------------------------------------ bootstrap
 class ClusterBootstrap:
-    """Date-cluster bootstrap with one shared draw matrix per window (seed and shape pinned)."""
+    """Date-cluster bootstrap with one shared draw matrix per window (seed and shape pinned).
+
+    ``dates`` is the universe of clusters for the window; rows of any subset (or of a second row set whose
+    dates lie in the universe) are weighted by the same draws.
+    """
 
     def __init__(self, dates: list[str], n_boot: int = BOOT_B, seed: int = BOOT_SEED) -> None:
         self.unique = sorted(set(dates))
-        index = {d: i for i, d in enumerate(self.unique)}
-        self.idx = np.array([index[d] for d in dates], dtype=int)
+        self._index = {d: i for i, d in enumerate(self.unique)}
+        self.idx = self.row_idx(dates)
         n = len(self.unique)
         draws = np.random.default_rng(seed).integers(0, n, size=(n_boot, n))
         self.weights = np.stack([np.bincount(d, minlength=n) for d in draws]).astype(float)
         self.counts = np.bincount(self.idx, minlength=n).astype(float)
 
-    def means(self, values: np.ndarray) -> np.ndarray:
-        sums = np.bincount(self.idx, weights=values, minlength=len(self.unique))
-        return (self.weights @ sums) / (self.weights @ self.counts)
+    def row_idx(self, dates: list[str]) -> np.ndarray:
+        return np.array([self._index[d] for d in dates], dtype=int)
 
-    def mean_ci(self, values: np.ndarray) -> dict[str, float]:
-        boots = self.means(values)
-        lo, hi = np.percentile(boots, [2.5, 97.5])
-        return {"mean": float(np.mean(values)), "lo": float(lo), "hi": float(hi)}
+    def means(
+        self, values: np.ndarray, valid: np.ndarray | None = None, idx: np.ndarray | None = None
+    ) -> np.ndarray:
+        """Per-draw ratio-of-sums mean of ``values`` over the valid rows (nan if a draw has none)."""
+        rows = self.idx if idx is None else idx
+        if valid is not None:
+            values, rows = values[valid], rows[valid]
+        n = len(self.unique)
+        sums = np.bincount(rows, weights=values, minlength=n)
+        counts = np.bincount(rows, minlength=n).astype(float)
+        den = self.weights @ counts
+        with np.errstate(invalid="ignore", divide="ignore"):
+            return np.where(den > 0, (self.weights @ sums) / den, np.nan)
+
+    def mean_ci(
+        self, values: np.ndarray, valid: np.ndarray | None = None, idx: np.ndarray | None = None
+    ) -> dict[str, float]:
+        boots = self.means(values, valid, idx)
+        lo, hi = np.nanpercentile(boots, [2.5, 97.5])
+        used = values if valid is None else values[valid]
+        return {"mean": float(np.mean(used)), "lo": float(lo), "hi": float(hi)}
 
 
 def diff_label(ci: dict[str, float], *, lower_is_better: bool) -> str:
@@ -1139,6 +1171,1520 @@ def cmd_fit(args: argparse.Namespace) -> int:
     return 0
 
 
+# ------------------------------------------------------------------------------------------ read-side: metrics
+HOLDOUT_PATH = OUT / "holdout_result.json"
+SETTLED_CSV = OUT / "settled_rows.csv"
+RESULT_PATH = OUT / "result.json"
+READ_LOG = OUT / "read_log.jsonl"
+REPORT_PATH = OUT / "REPORT.md"
+HISTORY_FILE = REPO / "data" / "historical" / "ncaab_games_all.jsonl"
+PIN_PATHS = (
+    "scripts/ncaab_research/total_v6_1/challenger.py",
+    "src/model_prediction/models/ncaab_total_v6_1.py",
+    "config/models/research/ncaab-total-v6.1.json",
+)
+PLANNING_CHECK_LAST_DAY = "2026-12-01"
+EARLY_SEASON_SLICE = ("2026-11-03", "2026-11-07")
+SPLIT_DAY = "2026-11-27"
+GAMES_PER_DAY = 30
+Z_ALPHA = 1.959964
+Z_BETA = 0.841621
+PLANNING_CHECKS = {
+    "n": (714, 717),
+    "served_bias": (1.20, 0.3),
+    "raw_bias": (2.55, 0.3),
+    "implied_sd": (19.26, 0.3),
+    "realized_sd": (16.46, 0.3),
+    "polymarket_min": 638,
+    "chosen_row_settled": (607, 613),
+    "picks_min": 611,
+}
+MAX_SIDE_BINS = ((0.50, 0.55), (0.55, 0.60), (0.60, 0.65), (0.65, 1.0001))
+
+
+def wilson(successes: int, n: int, z: float = Z_ALPHA) -> dict[str, float]:
+    if n == 0:
+        return {"rate": float("nan"), "lo": float("nan"), "hi": float("nan")}
+    p = successes / n
+    denom = 1.0 + z**2 / n
+    centre = (p + z**2 / (2 * n)) / denom
+    half = z * np.sqrt(p * (1 - p) / n + z**2 / (4 * n**2)) / denom
+    return {"rate": p, "lo": float(centre - half), "hi": float(centre + half)}
+
+
+@dataclass
+class Cohort:
+    """Per-row stored v6 projection fields, line and outcome (arrays)."""
+
+    dates: list[str]
+    E: np.ndarray
+    S: np.ndarray
+    s: np.ndarray
+    line: np.ndarray  # nan when absent
+    y: np.ndarray
+    raw: np.ndarray  # nan when absent
+    selection: list[str | None]
+
+    def __len__(self) -> int:
+        return len(self.dates)
+
+
+def cohort_from_rows(rows: list[Row]) -> Cohort:
+    rs = [r for r in rows if r.close is not None and r.y is not None]
+    a = arrays(rs)
+    return Cohort(
+        dates=[r.date for r in rs],
+        E=a["E"],
+        S=a["S"],
+        s=a["s"],
+        line=a["C"],
+        y=a["y"],
+        raw=a["R"],
+        selection=[None] * len(rs),
+    )
+
+
+def apply_params(c: Cohort, params: TotalCorrectionParams) -> dict[str, np.ndarray]:
+    """correct_total on every row (the single serving code path)."""
+    n = len(c)
+    out = {k: np.empty(n) for k in ("mean", "dsd", "ou_sd", "p_over", "p_under", "p_push")}
+    for i in range(n):
+        line = None if np.isnan(c.line[i]) else float(c.line[i])
+        res = correct_total(float(c.E[i]), float(c.S[i]), float(c.s[i]), line, params)
+        out["mean"][i], out["dsd"][i], out["ou_sd"][i] = res.mean, res.density_sd, res.ou_sd
+        out["p_over"][i], out["p_under"][i], out["p_push"][i] = res.p_over, res.p_under, res.p_push
+    return out
+
+
+def per_row_scores(c: Cohort, out: dict[str, np.ndarray]) -> dict[str, np.ndarray]:
+    has_line = ~np.isnan(c.line)
+    push = has_line & (c.y == c.line)
+    valid = has_line & ~push
+    p = out["p_over"] / (out["p_over"] + out["p_under"])
+    over = np.where(valid, (c.y > c.line).astype(float), np.nan)
+    pc = np.clip(p, 1e-12, 1 - 1e-12)
+    loss = np.where(valid, -(over * np.log(pc) + (1 - over) * np.log(1 - pc)), np.nan)
+    err = out["mean"] - c.y
+    ls = -0.5 * np.log(2.0 * np.pi * out["dsd"] ** 2) - (c.y - out["mean"]) ** 2 / (2.0 * out["dsd"] ** 2)
+    side_over = out["p_over"] >= out["p_under"]
+    pmax = np.where(side_over, p, 1.0 - p)
+    side_hit = np.where(valid, np.where(side_over, over == 1.0, over == 0.0).astype(float), np.nan)
+    return {
+        "err": err,
+        "abs": np.abs(err),
+        "sq": err**2,
+        "ls": ls,
+        "ou_loss": loss,
+        "brier": np.where(valid, (p - over) ** 2, np.nan),
+        "p": p,
+        "over": over,
+        "valid": valid,
+        "push": push,
+        "pmax": pmax,
+        "side_hit": side_hit,
+        "side_over": side_over,
+    }
+
+
+def metric_block(
+    c: Cohort, out: dict[str, np.ndarray], sc: dict[str, np.ndarray], mask: np.ndarray
+) -> dict[str, Any]:
+    n = int(mask.sum())
+    v = mask & sc["valid"]
+    n_ou = int(v.sum())
+    if n == 0:
+        return {"n": 0}
+    realized = float(np.std((c.y - out["mean"])[mask], ddof=1)) if n > 1 else float("nan")
+    has_line = ~np.isnan(c.line)
+    lm = mask & has_line
+    bins = []
+    for lo in np.arange(0.0, 1.0, 0.1):
+        hi = lo + 0.1
+        inb = v & (sc["p"] >= lo) & ((sc["p"] < hi) | (hi >= 0.999))
+        bins.append(
+            {
+                "lo": round(float(lo), 1),
+                "hi": round(float(hi), 1),
+                "n": int(inb.sum()),
+                "mean_predicted": float(sc["p"][inb].mean()) if inb.any() else None,
+                "observed_over_rate": float(sc["over"][inb].mean()) if inb.any() else None,
+            }
+        )
+    side_bins = []
+    for lo, hi in MAX_SIDE_BINS:
+        inb = v & (sc["pmax"] >= lo) & (sc["pmax"] < hi)
+        k = int(np.nansum(sc["side_hit"][inb]))
+        w = wilson(k, int(inb.sum()))
+        side_bins.append(
+            {
+                "lo": lo,
+                "hi": min(hi, 1.0),
+                "n": int(inb.sum()),
+                "mean_predicted": float(sc["pmax"][inb].mean()) if inb.any() else None,
+                "hit_rate": w["rate"] if inb.any() else None,
+                "wilson_lo": w["lo"] if inb.any() else None,
+                "wilson_hi": w["hi"] if inb.any() else None,
+            }
+        )
+    wins = int(np.nansum(sc["side_hit"][v]))
+    losses = n_ou - wins
+    pushes = int((mask & sc["push"]).sum())
+    wl = wilson(wins, n_ou)
+    return {
+        "n": n,
+        "n_ou": n_ou,
+        "mae": float(sc["abs"][mask].mean()),
+        "bias_vs_actual": float(sc["err"][mask].mean()),
+        "bias_vs_line": float((out["mean"] - c.line)[lm].mean()) if lm.any() else None,
+        "line_bias_vs_actual": float((c.line - c.y)[lm].mean()) if lm.any() else None,
+        "line_mae": float(np.abs(c.line - c.y)[lm].mean()) if lm.any() else None,
+        "rmse": float(np.sqrt(sc["sq"][mask].mean())),
+        "implied_sd": float(np.sqrt((out["dsd"][mask] ** 2).mean())),
+        "realized_sd": realized,
+        "implied_ou_sd": float(np.sqrt((out["ou_sd"][mask] ** 2).mean())),
+        "density_log_score": float(sc["ls"][mask].mean()),
+        "brier": float(sc["brier"][v].mean()) if n_ou else None,
+        "log_loss": float(sc["ou_loss"][v].mean()) if n_ou else None,
+        "calibration_in_the_large": float((sc["p"][v] - sc["over"][v]).mean()) if n_ou else None,
+        "calibration_bins": bins,
+        "max_side_bins": side_bins,
+        "flat_wlp": {
+            "w": wins,
+            "l": losses,
+            "p": pushes,
+            "hit_rate": wl["rate"],
+            "wilson_lo": wl["lo"],
+            "wilson_hi": wl["hi"],
+        },
+    }
+
+
+PAIRED_METRICS = (
+    # (name, per-row key, lower is better, labelled)
+    ("ou_log_loss", "ou_loss", True, True),
+    ("mae", "abs", True, True),
+    ("density_log_score", "ls", False, True),
+    ("brier", "brier", True, False),
+    ("mse", "sq", True, False),
+)
+
+
+def paired_block(
+    sc_old: dict[str, np.ndarray],
+    sc_new: dict[str, np.ndarray],
+    boot: ClusterBootstrap,
+    mask: np.ndarray,
+    row_dates: list[str] | None = None,
+) -> dict[str, Any]:
+    """Per-game (new minus old) differences with date-cluster intervals and the pinned labels."""
+    idx = None if row_dates is None else boot.row_idx(row_dates)
+    out: dict[str, Any] = {}
+    for name, key, lower, labelled in PAIRED_METRICS:
+        diff = sc_new[key] - sc_old[key]
+        valid = mask & ~np.isnan(diff)
+        if valid.sum() < 2:
+            out[name] = None
+            continue
+        ci = boot.mean_ci(diff, valid=valid, idx=idx)
+        ci["n"] = int(valid.sum())
+        ci["label"] = diff_label(ci, lower_is_better=lower) if labelled else None
+        out[name] = ci
+    return out
+
+
+def compare_models(
+    c: Cohort,
+    old: TotalCorrectionParams,
+    new: TotalCorrectionParams,
+    boot: ClusterBootstrap,
+    mask: np.ndarray,
+) -> dict[str, Any]:
+    out_old, out_new = apply_params(c, old), apply_params(c, new)
+    sc_old, sc_new = per_row_scores(c, out_old), per_row_scores(c, out_new)
+    return {
+        "v6": metric_block(c, out_old, sc_old, mask),
+        "v6_1": metric_block(c, out_new, sc_new, mask),
+        "paired": paired_block(sc_old, sc_new, boot, mask, c.dates),
+        "_scores": (sc_old, sc_new),
+    }
+
+
+def labels_of(block: dict[str, Any]) -> dict[str, str]:
+    return {
+        m: (block["paired"][m] or {}).get("label", "NO-DIFFERENCE")
+        for m in ("ou_log_loss", "mae", "density_log_score")
+    }
+
+
+def strip_private(d: dict[str, Any]) -> dict[str, Any]:
+    return {k: v for k, v in d.items() if not k.startswith("_")}
+
+
+def components(params: TotalCorrectionParams) -> dict[str, TotalCorrectionParams]:
+    """Secondary arms: only the level, or only the density SD (no over-under scale)."""
+    ident = TotalCorrectionParams.identity(
+        params.credibility_constant, params.bucket_edges, params.v6_widening
+    )
+    return {
+        "level_only": replace(ident, a=params.a),
+        "density_only": replace(ident, k=params.k, w=params.w),
+    }
+
+
+# ------------------------------------------------------------------------------------------ pins and read log
+def git_clean(paths: tuple[str, ...] = PIN_PATHS) -> bool:
+    return (
+        subprocess.run(["git", "diff", "--quiet", "HEAD", "--", *paths], cwd=REPO, check=False).returncode
+        == 0
+    )
+
+
+def git_tracked(path: str = PIN_PATHS[2]) -> bool:
+    return (
+        subprocess.run(
+            ["git", "cat-file", "-e", f"HEAD:{path}"], cwd=REPO, capture_output=True, check=False
+        ).returncode
+        == 0
+    )
+
+
+def read_log_entries() -> list[dict[str, Any]]:
+    if not READ_LOG.exists():
+        return []
+    return [json.loads(x) for x in READ_LOG.read_text(encoding="utf-8").splitlines() if x.strip()]
+
+
+def pin_refusals(cmd: str) -> list[str]:
+    """Every reason the ``holdout`` / ``settled`` read must refuse; empty means it may run."""
+    reasons: list[str] = []
+    if not git_clean():
+        reasons.append(
+            "the script, the module or the frozen artifact differs from HEAD (commit the pin first)"
+        )
+    if not git_tracked():
+        reasons.append("the frozen artifact is not committed at HEAD")
+    if any(e.get("cmd") == cmd for e in read_log_entries()):
+        reasons.append(f"read_log.jsonl already records a {cmd} read; each window is read once")
+    if cmd == "holdout" and HOLDOUT_PATH.exists():
+        reasons.append("holdout_result.json exists")
+    if cmd == "settled":
+        if not HOLDOUT_PATH.exists():
+            reasons.append("holdout_result.json is absent; the holdout is read first")
+        if RESULT_PATH.exists() and json.loads(RESULT_PATH.read_text(encoding="utf-8")).get("settled"):
+            reasons.append("result.json already holds the settled read")
+    if FIT_PATH.exists() and ARTIFACT_OUT.exists():
+        fit = json.loads(FIT_PATH.read_text(encoding="utf-8"))
+        if sha256_file(ARTIFACT_OUT) != fit.get("artifact_sha256"):
+            reasons.append("the artifact sha256 differs from fit_selection.json")
+    else:
+        reasons.append("fit_selection.json or the artifact is missing")
+    return reasons
+
+
+def append_read_log(cmd: str) -> None:
+    OUT.mkdir(parents=True, exist_ok=True)
+    entry = {
+        "cmd": cmd,
+        "utc": datetime.now(UTC).strftime("%Y-%m-%dT%H:%M:%SZ"),
+        "head": git_head(),
+        "artifact_sha256": sha256_file(ARTIFACT_OUT),
+    }
+    with READ_LOG.open("a", encoding="utf-8", newline="\n") as fh:
+        fh.write(json.dumps(entry, sort_keys=True) + "\n")
+
+
+def frozen_params() -> TotalCorrectionParams:
+    art = json.loads(ARTIFACT_OUT.read_text(encoding="utf-8"))
+    return TotalCorrectionParams.from_dict(art["params"])
+
+
+def identity_params() -> TotalCorrectionParams:
+    p = frozen_params()
+    return TotalCorrectionParams.identity(p.credibility_constant, p.bucket_edges, p.v6_widening)
+
+
+# ------------------------------------------------------------------------------------------ forward-test sizing
+def forward_test_spec(
+    sc_old: dict[str, np.ndarray], sc_new: dict[str, np.ndarray], boot: ClusterBootstrap, today_et: str
+) -> dict[str, Any]:
+    """Pre-registered forward test: n_min from the holdout's paired over-under log-loss difference."""
+    valid = sc_old["valid"] & sc_new["valid"]
+    d = (sc_new["ou_loss"] - sc_old["ou_loss"])[valid]
+    n = int(valid.sum())
+    delta = float(-d.mean())  # improvement: positive when v6.1 has the lower loss
+    s_d = float(d.std(ddof=1))
+    boots = boot.means(np.where(valid, sc_new["ou_loss"] - sc_old["ou_loss"], 0.0), valid=valid)
+    deff = float(np.nanvar(boots) / (s_d**2 / n))
+    spec: dict[str, Any] = {
+        "primary": "paired per-game over-under log loss difference (v6.1 minus v6) at the row line",
+        "secondary": "total MAE",
+        "cohort": "final pre-tip v6 Flat rows of games on ET dates after the ET date of the Task 3 commit, replayed read-only",
+        "pass_rule": "mean difference < 0 and the 95% date-cluster upper bound < 0, read once at n_min; FAIL is final",
+        "holdout_delta": delta,
+        "holdout_s_d": s_d,
+        "holdout_n": n,
+        "deff": deff,
+        "games_per_day": GAMES_PER_DAY,
+        "commit_et_date": today_et,
+    }
+    if delta <= 0:
+        spec["status"] = "not powerable"
+        spec["note"] = "the holdout's paired improvement is not positive; no forward test is worth running"
+        return spec
+    n_min = max(700, int(np.ceil(deff * ((Z_ALPHA + Z_BETA) * s_d / delta) ** 2)))
+    days = int(np.ceil(n_min / GAMES_PER_DAY))
+    first = date.fromisoformat(today_et) + timedelta(days=1)
+    spec.update(
+        {
+            "n_min": n_min,
+            "days_needed": days,
+            "earliest_read_date": (first + timedelta(days=days - 1)).isoformat(),
+            "first_game_day": first.isoformat(),
+        }
+    )
+    return spec
+
+
+def today_et_date() -> str:
+    from model_prediction.domain import EASTERN
+
+    return datetime.now(UTC).astimezone(EASTERN).date().isoformat()
+
+
+# ------------------------------------------------------------------------------------------ holdout
+def compute_holdout_result(hold: list[Row], window_meta: dict[str, Any], today_et: str) -> dict[str, Any]:
+    c = cohort_from_rows(hold)
+    new = frozen_params()
+    old = identity_params()
+    boot = ClusterBootstrap(c.dates)
+    everything = np.ones(len(c), dtype=bool)
+    main = compare_models(c, old, new, boot, everything)
+    sc_old, sc_new = main["_scores"]
+    result: dict[str, Any] = {
+        "window": {"start": hold[0].date, "end": hold[-1].date, "split": window_meta},
+        "inclusion": f"locked walk-forward holdout, {hold[0].date}..{hold[-1].date}, replayed games with an ESPN close",
+        "n_rows_total": len(hold),
+        "n_with_close": len(c),
+        "v6": main["v6"],
+        "v6_1": main["v6_1"],
+        "paired": main["paired"],
+        "labels": labels_of(main),
+        "status": json.loads(ARTIFACT_OUT.read_text(encoding="utf-8")).get("status"),
+    }
+    comp: dict[str, Any] = {}
+    for name, params in components(new).items():
+        blk = compare_models(c, old, params, boot, everything)
+        comp[name] = {"v6_1_component": blk["v6_1"], "paired": blk["paired"], "labels": labels_of(blk)}
+    result["components_secondary"] = comp
+    edges = new.bucket_edges
+    bidx = np.array([bucket_index(s, edges) for s in c.s])
+    names = bucket_names(edges)
+    masks = {f"sample {names[b]}": bidx == b for b in range(len(edges) + 1)}
+    dates = np.array(c.dates)
+    masks[f"{EARLY_SEASON_SLICE[0]}..{EARLY_SEASON_SLICE[1]} (live early-season regime)"] = (
+        dates >= EARLY_SEASON_SLICE[0]
+    ) & (dates <= EARLY_SEASON_SLICE[1])
+    result["slices"] = slice_results(c, old, new, boot, masks)
+    result["forward_test"] = forward_test_spec(sc_old, sc_new, boot, today_et)
+    return result
+
+
+def slice_results(
+    c: Cohort,
+    old: TotalCorrectionParams,
+    new: TotalCorrectionParams,
+    boot: ClusterBootstrap,
+    masks: dict[str, np.ndarray],
+) -> dict[str, Any]:
+    keys = ("n", "n_ou", "mae", "bias_vs_actual", "log_loss", "density_log_score")
+    slices: dict[str, Any] = {}
+    for name, m in masks.items():
+        if not m.any():
+            slices[name] = {"n": 0}
+            continue
+        blk = compare_models(c, old, new, boot, m)
+        slices[name] = {
+            "n": int(m.sum()),
+            "v6": {k: blk["v6"].get(k) for k in keys},
+            "v6_1": {k: blk["v6_1"].get(k) for k in keys},
+            "paired": blk["paired"],
+            "labels": labels_of(blk),
+        }
+    return slices
+
+
+def cmd_holdout(args: argparse.Namespace) -> int:
+    if args.dry_run:
+        # validation rows (their outcomes were already used for selection); no log line, nothing written
+        rows = load_rows()
+        _t, val, _h, meta = split_rows(rows)
+        res = compute_holdout_result(val, meta["validation"], today_et_date())
+        print(
+            json.dumps(
+                {"dry_run_on": "validation", "labels": res["labels"], "n": res["n_with_close"]}, indent=1
+            )
+        )
+        return 0
+    reasons = pin_refusals("holdout")
+    if reasons:
+        raise SystemExit("holdout refused:\n  " + "\n  ".join(reasons))
+    append_read_log("holdout")
+    rows = load_rows(allow_holdout=True)
+    _train, _val, hold, meta = split_rows(rows)
+    result = compute_holdout_result(hold, meta["locked_holdout"], today_et_date())
+    result["reads"] = sum(1 for e in read_log_entries() if e.get("cmd") == "holdout")
+    HOLDOUT_PATH.write_text(
+        json.dumps(strip_private(result), indent=2, sort_keys=True) + "\n", encoding="utf-8"
+    )
+    fwd = result["forward_test"]
+    summary = {
+        "labels": result["labels"],
+        "n": result["n_with_close"],
+        "forward": {k: fwd.get(k) for k in ("n_min", "status", "earliest_read_date")},
+    }
+    print(json.dumps(summary, indent=1))
+    return 0
+
+
+def bucket_names(edges: tuple[int, ...] | list[int]) -> list[str]:
+    bounds = [0, *edges]
+    names = []
+    for i, lo in enumerate(bounds):
+        names.append(f"{lo}-{bounds[i + 1] - 1}" if i + 1 < len(bounds) else f"{lo}+")
+    return names
+
+
+# ------------------------------------------------------------------------------------------ settled cohort
+def load_history_totals() -> dict[tuple[str, frozenset[str]], int]:
+    """ET date + unordered canonical team pair -> actual total, from the local history file."""
+    out: dict[tuple[str, frozenset[str]], int] = {}
+    if not HISTORY_FILE.exists():
+        return out
+    with HISTORY_FILE.open(encoding="utf-8") as fh:
+        for raw in fh:
+            raw = raw.strip()
+            if not raw:
+                continue
+            r = json.loads(raw)
+            try:
+                key = pair_key(et_date_of_utc(r["event_start_utc"]), r["home_team"], r["away_team"])
+                out[key] = int(r["home_score"]) + int(r["away_score"])
+            except (KeyError, TypeError, ValueError):
+                continue
+    return out
+
+
+def final_pretip_row(rows: list[dict[str, Any]]) -> dict[str, Any] | None:
+    """Per event: the row with the greatest created_at_utc strictly before event_start_utc."""
+    from model_prediction.domain import parse_utc
+
+    best = None
+    best_created = None
+    for r in rows:
+        if not r["start_utc"]:
+            continue
+        created = parse_utc(r["created"])
+        if created >= parse_utc(r["start_utc"]):
+            continue
+        if best is None or created > best_created:
+            best, best_created = r, created
+    return best
+
+
+def resolve_actual(
+    row: dict[str, Any],
+    event_rows: list[dict[str, Any]],
+    history: dict[tuple[str, frozenset[str]], int],
+) -> tuple[int | None, str]:
+    """Actual total for a ledger row, never guessed.
+
+    Order: the row's own scores; another settled row of the same event; a settled row graded ``push`` on a
+    total (the total equals the line exactly); the local history file by ET date and unordered team pair.
+    """
+    if row["home_score"] is not None and row["away_score"] is not None:
+        return int(row["home_score"] + row["away_score"]), "settled_row"
+    for r in event_rows:
+        if r["status"] == "settled" and r["home_score"] is not None and r["away_score"] is not None:
+            return int(r["home_score"] + r["away_score"]), "settled_row"
+    for r in [row, *event_rows]:
+        graded_push = r["status"] == "settled" and str(r["result"]).lower() == "push"
+        if graded_push and r["line"] is not None and float(r["line"]).is_integer():
+            return int(r["line"]), "push_result"
+    if row["home_team"] and row["away_team"] and row["start_utc"]:
+        total = history.get(pair_key(et_date_of_utc(row["start_utc"]), row["home_team"], row["away_team"]))
+        if total is not None:
+            return int(total), "history_file"
+    return None, "unmatched"
+
+
+def build_settled_cohort(
+    ledger_rows: list[dict[str, Any]], history: dict[tuple[str, frozenset[str]], int]
+) -> dict[str, Any]:
+    by_event: dict[str, list[dict[str, Any]]] = defaultdict(list)
+    for r in ledger_rows:
+        by_event[str(r["event_id"])].append(r)
+    games: list[dict[str, Any]] = []
+    unmatched = 0
+    no_pretip = 0
+    for event_id, rows in by_event.items():
+        chosen = final_pretip_row(rows)
+        if chosen is None or None in (chosen["E"], chosen["S"], chosen["sample"]) or chosen["line"] is None:
+            no_pretip += 1
+            continue
+        actual, source = resolve_actual(chosen, rows, history)
+        if actual is None:
+            unmatched += 1
+            continue
+        games.append(
+            {
+                "event_id": event_id,
+                "date": et_date_of_utc(chosen["start_utc"]),
+                "home": chosen["home_team"],
+                "away": chosen["away_team"],
+                "line": float(chosen["line"]),
+                "y": actual,
+                "actual_source": source,
+                "E": float(chosen["E"]),
+                "S": float(chosen["S"]),
+                "s": float(chosen["sample"]),
+                "raw": chosen["raw"],
+                "polymarket": chosen["quote_source"] == "polymarket_us",
+                "chosen_status": chosen["status"],
+                "pick": any(r["status"] == "settled" for r in rows),
+            }
+        )
+    picks: list[dict[str, Any]] = []
+    picks_unmatched = 0
+    for r in ledger_rows:
+        if r["status"] != "settled" or None in (r["E"], r["S"], r["sample"]) or r["line"] is None:
+            continue
+        actual, source = resolve_actual(r, by_event[str(r["event_id"])], history)
+        if actual is None:
+            picks_unmatched += 1
+            continue
+        picks.append(
+            {
+                "event_id": str(r["event_id"]),
+                "date": et_date_of_utc(r["start_utc"]),
+                "line": float(r["line"]),
+                "y": actual,
+                "actual_source": source,
+                "E": float(r["E"]),
+                "S": float(r["S"]),
+                "s": float(r["sample"]),
+                "selection": r["selection"],
+            }
+        )
+    games.sort(key=lambda g: (g["date"], g["event_id"]))
+    picks.sort(key=lambda g: (g["date"], g["event_id"], str(g["selection"])))
+    return {
+        "games": games,
+        "picks": picks,
+        "events": len(by_event),
+        "unmatched": unmatched,
+        "picks_unmatched": picks_unmatched,
+        "no_pretip_row": no_pretip,
+    }
+
+
+def selection_record(picks: list[dict[str, Any]]) -> dict[str, Any]:
+    """W-L-P of v6's actual selections, graded at each pick's own line (descriptive)."""
+    w = l_ = p = 0
+    for g in picks:
+        if g["y"] == g["line"]:
+            p += 1
+        elif (g["y"] > g["line"]) == (str(g["selection"]).lower() == "over"):
+            w += 1
+        else:
+            l_ += 1
+    wl = wilson(w, w + l_)
+    return {"w": w, "l": l_, "p": p, "hit_rate": wl["rate"], "wilson_lo": wl["lo"], "wilson_hi": wl["hi"]}
+
+
+def cohort_from_records(recs: list[dict[str, Any]]) -> Cohort:
+    return Cohort(
+        dates=[g["date"] for g in recs],
+        E=np.array([g["E"] for g in recs]),
+        S=np.array([g["S"] for g in recs]),
+        s=np.array([g["s"] for g in recs]),
+        line=np.array([g["line"] for g in recs]),
+        y=np.array([g["y"] for g in recs], dtype=float),
+        raw=np.array([np.nan if g.get("raw") is None else g["raw"] for g in recs]),
+        selection=[g.get("selection") for g in recs],
+    )
+
+
+def planning_check(games: list[dict[str, Any]], picks: list[dict[str, Any]] | None = None) -> dict[str, Any]:
+    """v6-only re-derivation of the planning values on games through 2026-12-01; mismatch = extraction bug."""
+    sub = [g for g in games if g["date"] <= PLANNING_CHECK_LAST_DAY]
+    E = np.array([g["E"] for g in sub])
+    S = np.array([g["S"] for g in sub])
+    y = np.array([g["y"] for g in sub], dtype=float)
+    raw = np.array([g["raw"] for g in sub if g["raw"] is not None])
+    raw_y = np.array([g["y"] for g in sub if g["raw"] is not None], dtype=float)
+    got = {
+        "n": len(sub),
+        "served_bias": float((E - y).mean()),
+        "raw_bias": float((raw - raw_y).mean()),
+        "implied_sd": float(np.sqrt((S**2).mean())),
+        "realized_sd": float(np.std(y - E, ddof=1)),
+        "polymarket": sum(1 for g in sub if g["polymarket"]),
+        "chosen_row_settled": sum(1 for g in sub if g["chosen_status"] == "settled"),
+        "picks": None if picks is None else sum(1 for p in picks if p["date"] <= PLANNING_CHECK_LAST_DAY),
+    }
+    lo, hi = PLANNING_CHECKS["chosen_row_settled"]
+    ok = (
+        PLANNING_CHECKS["n"][0] <= got["n"] <= PLANNING_CHECKS["n"][1]
+        and all(
+            abs(got[k] - PLANNING_CHECKS[k][0]) <= PLANNING_CHECKS[k][1]
+            for k in ("served_bias", "raw_bias", "implied_sd", "realized_sd")
+        )
+        and got["polymarket"] >= PLANNING_CHECKS["polymarket_min"]
+        and lo <= got["chosen_row_settled"] <= hi
+        and (got["picks"] is None or got["picks"] >= PLANNING_CHECKS["picks_min"])
+    )
+    return {"ok": bool(ok), "got": got, "expected": dict(PLANNING_CHECKS)}
+
+
+def compute_settled(
+    cohort: dict[str, Any], old: TotalCorrectionParams, new: TotalCorrectionParams, check: dict[str, Any]
+) -> tuple[dict[str, Any], str]:
+    """Every settled-window number and the per-game csv. Pure: it reads no file and writes none."""
+    games, picks = cohort["games"], cohort["picks"]
+    cg, cp = cohort_from_records(games), cohort_from_records(picks)
+    boot = ClusterBootstrap(sorted({g["date"] for g in games} | {p["date"] for p in picks}))
+    all_mask = np.ones(len(cg), dtype=bool)
+    pm_mask = np.array([g["polymarket"] for g in games])
+    res_all = compare_models(cg, old, new, boot, all_mask)
+    res_pm = compare_models(cg, old, new, boot, pm_mask)
+    res_picks = compare_models(cp, old, new, boot, np.ones(len(cp), dtype=bool))
+
+    def block(res: dict[str, Any], inclusion: str) -> dict[str, Any]:
+        return {
+            "n": res["v6"]["n"],
+            "inclusion": inclusion,
+            "v6": res["v6"],
+            "v6_1": res["v6_1"],
+            "paired": res["paired"],
+            "labels": labels_of(res),
+        }
+
+    first, last = games[0]["date"], games[-1]["date"]
+    dates = np.array(cg.dates)
+    keys = ("n", "n_ou", "mae", "bias_vs_actual", "log_loss", "density_log_score")
+    windows: dict[str, Any] = {}
+    for name, m in (
+        (f"{first}..2026-11-26", dates <= "2026-11-26"),
+        (f"{SPLIT_DAY}..{last}", dates >= SPLIT_DAY),
+    ):
+        if not m.any():
+            windows[name] = {"n": 0}
+            continue
+        blk = compare_models(cg, old, new, boot, m)
+        windows[name] = {
+            "n": int(m.sum()),
+            "v6": {k: blk["v6"].get(k) for k in keys},
+            "v6_1": {k: blk["v6_1"].get(k) for k in keys},
+        }
+    edges = new.bucket_edges
+    bidx = np.array([bucket_index(s, edges) for s in cg.s])
+    names = bucket_names(edges)
+    slice_masks = {f"sample {names[b]}": bidx == b for b in range(len(edges) + 1)}
+    picks_block = block(res_picks, "every settled v6 pick row, graded at its own line and selection")
+    picks_block["v6_selection_record"] = selection_record(picks)
+    result = {
+        "planning_check": check,
+        "slices": slice_results(cg, old, new, boot, slice_masks),
+        "first_date": first,
+        "last_date": last,
+        "events": cohort["events"],
+        "scored_games": len(games),
+        "unmatched_games": cohort["unmatched"],
+        "unmatched_picks": cohort["picks_unmatched"],
+        "no_pretip_row": cohort["no_pretip_row"],
+        "actual_sources": {
+            src: sum(1 for g in games if g["actual_source"] == src)
+            for src in ("settled_row", "push_result", "history_file")
+        },
+        "pick_actual_sources": {
+            src: sum(1 for p in picks if p["actual_source"] == src)
+            for src in ("settled_row", "push_result", "history_file")
+        },
+        "actual_from_history_file": sum(1 for g in games if g["actual_source"] == "history_file"),
+        "chosen_row_settled": sum(1 for g in games if g["chosen_status"] == "settled"),
+        "all": block(res_all, f"every scored game, {first}..{last}, final pre-tip v6 Flat row per game"),
+        "polymarket_listed": block(res_pm, "games whose final pre-tip row carries a Polymarket-listed quote"),
+        "picks": picks_block,
+        "windows": windows,
+        "labels": labels_of(res_all),
+    }
+    out_old, out_new = apply_params(cg, old), apply_params(cg, new)
+    pick_events = {g["event_id"] for g in games if g["pick"]}
+    lines = [
+        "event_id,date,home,away,line,actual,sample,z,v6_mean,v6_sd,v6_p_over,v61_mean,v61_density_sd,v61_ou_sd,v61_p_over,polymarket_listed,settled_pick"
+    ]
+    K = old.credibility_constant
+    for i, g in enumerate(games):
+        z = g["s"] / (g["s"] + K)
+        row = [
+            g["event_id"],
+            g["date"],
+            str(g["home"]).replace(",", ";"),
+            str(g["away"]).replace(",", ";"),
+            f"{g['line']}",
+            f"{g['y']}",
+            f"{int(g['s'])}",
+            f"{z:.4f}",
+            f"{out_old['mean'][i]:.3f}",
+            f"{out_old['dsd'][i]:.3f}",
+            f"{out_old['p_over'][i]:.6f}",
+            f"{out_new['mean'][i]:.3f}",
+            f"{out_new['dsd'][i]:.3f}",
+            f"{out_new['ou_sd'][i]:.3f}",
+            f"{out_new['p_over'][i]:.6f}",
+            str(g["polymarket"]).lower(),
+            str(g["event_id"] in pick_events).lower(),
+        ]
+        lines.append(",".join(row))
+    return strip_private(result), "\n".join(lines) + "\n"
+
+
+def cmd_settled(args: argparse.Namespace) -> int:
+    reasons = [] if args.dry_run else pin_refusals("settled")
+    if reasons:
+        raise SystemExit("settled refused:\n  " + "\n  ".join(reasons))
+    conn = open_ledger_ro(Path(args.ledger))
+    try:
+        ledger_rows = load_ledger_rows(conn)
+    finally:
+        conn.close()
+    cohort = build_settled_cohort(ledger_rows, load_history_totals())
+    check = planning_check(cohort["games"], cohort["picks"])
+    if not check["ok"]:
+        raise SystemExit(
+            f"settled stopped before any v6.1 number: planning values not re-derived (extraction bug): {check}"
+        )
+    # Full dry compute with identity against identity (v6 only, result discarded): a code bug surfaces here,
+    # before the read is logged and before any v6.1 number exists.
+    ident = identity_params()
+    compute_settled(cohort, ident, ident, check)
+    if args.dry_run:  # v6-only extraction check: no log line, no files, no v6.1 number
+        summary = {"picks": len(cohort["picks"]), "games": len(cohort["games"]), "planning_check": check}
+        print(json.dumps(summary, indent=1))
+        return 0
+    append_read_log("settled")
+    result, csv_text = compute_settled(cohort, ident, frozen_params(), check)
+    result["reads"] = sum(1 for e in read_log_entries() if e.get("cmd") == "settled")
+    OUT.mkdir(parents=True, exist_ok=True)
+    SETTLED_CSV.write_text(csv_text, encoding="utf-8")
+    finalize_result(result)
+    print(
+        json.dumps(
+            {"labels": result["labels"], "scored": result["scored_games"], "picks": result["picks"]["n"]},
+            indent=1,
+        )
+    )
+    return 0
+
+
+def finalize_result(settled: dict[str, Any] | None = None) -> dict[str, Any]:
+    """result.json: every reported number in one place, built from the two read results."""
+    holdout = json.loads(HOLDOUT_PATH.read_text(encoding="utf-8"))
+    if settled is None and RESULT_PATH.exists():
+        settled = json.loads(RESULT_PATH.read_text(encoding="utf-8")).get("settled")
+    fit = json.loads(FIT_PATH.read_text(encoding="utf-8"))
+    repro = json.loads(REPRO_PATH.read_text(encoding="utf-8"))
+    manifest = json.loads(MANIFEST_PATH.read_text(encoding="utf-8"))
+    log = read_log_entries()
+    holdout["reads"] = sum(1 for e in log if e.get("cmd") == "holdout")
+    if settled is not None:
+        settled["reads"] = sum(1 for e in log if e.get("cmd") == "settled")
+    result = {
+        "holdout": holdout,
+        "settled": settled,
+        "forward_test": holdout["forward_test"],
+        "fit": {
+            k: fit[k]
+            for k in (
+                "verdict",
+                "selected",
+                "frozen_selected",
+                "frozen_status",
+                "windows",
+                "counts",
+                "bucket_edges",
+                "bucket_merges",
+                "frozen_params",
+                "params_at_bound",
+                "options",
+                "bootstrap",
+            )
+        },
+        "reproduction": repro,
+        "input_sha256": manifest["sha256"],
+        "artifact_sha256": sha256_file(ARTIFACT_OUT),
+        "artifact_hash": fit["artifact_hash"],
+        "read_log": log,
+    }
+    RESULT_PATH.write_text(json.dumps(result, indent=2, sort_keys=True) + "\n", encoding="utf-8")
+    return result
+
+
+# ------------------------------------------------------------------------------------------ report and check
+import re
+
+PLACEHOLDER = "TO BE WRITTEN"
+SECTION_TITLES = (
+    "Scope and what did not change",
+    "Facts established while planning",
+    "Reproduction",
+    "Fit and validation selection",
+    "Walk-forward holdout: the clean test",
+    "All settled games from 2026-11-08: the re-check",
+    "Early-season slices",
+    "Two scales: why density SD and over/under scale differ",
+    "Pre-registered forward test",
+    "Caveats",
+    "Promotion",
+    "Deviations",
+    "Reading",
+)
+BANNED_PATTERNS = (
+    r"\bCLV\b",
+    r"closing[- ]line value",
+    r"beat(s|ing)? the (market|close|line)",
+    r"\bedge\b",
+    r"out-?predict",
+)
+ODDS_TOKEN = re.compile(r"(?<![\w.])[+-](1\d\d|[2-9]\d\d)(?![\w.])")
+
+
+def f(x: Any, d: int = 3) -> str:
+    if x is None:
+        return "n/a"
+    if isinstance(x, bool):
+        return str(x)
+    if isinstance(x, int):
+        return f"{x:,}"
+    return f"{x:.{d}f}"
+
+
+def pct(x: Any, d: int = 1) -> str:
+    return "n/a" if x is None else f"{100.0 * x:.{d}f}%"
+
+
+def md_table(inclusion: str, headers: list[str], rows: list[list[Any]]) -> list[str]:
+    out = [
+        f"Inclusion: {inclusion}",
+        "",
+        "| " + " | ".join(headers) + " |",
+        "|" + "|".join("---" for _ in headers) + "|",
+    ]
+    out += ["| " + " | ".join(str(c) for c in r) + " |" for r in rows]
+    out.append("")
+    return out
+
+
+def ci_text(ci: dict[str, Any] | None, d: int = 4) -> str:
+    if not ci:
+        return "n/a"
+    return f"{ci['mean']:+.{d}f} [{ci['lo']:+.{d}f}, {ci['hi']:+.{d}f}]"
+
+
+def metric_rows(v6: dict[str, Any], v61: dict[str, Any]) -> list[list[Any]]:
+    spec = (
+        ("n (games)", "n", 0),
+        ("n (over/under graded)", "n_ou", 0),
+        ("total MAE", "mae", 3),
+        ("bias vs actual (model minus actual)", "bias_vs_actual", 3),
+        ("bias vs line (model minus line)", "bias_vs_line", 3),
+        ("RMSE", "rmse", 3),
+        ("implied SD (RMS of density SD)", "implied_sd", 3),
+        ("realized SD (of actual minus model mean)", "realized_sd", 3),
+        ("density log score (higher is better)", "density_log_score", 4),
+        ("over/under Brier", "brier", 4),
+        ("over/under log loss", "log_loss", 4),
+        ("calibration in the large (mean P(over) minus observed over rate)", "calibration_in_the_large", 4),
+    )
+    return [[label, f(v6.get(k), d), f(v61.get(k), d)] for label, k, d in spec]
+
+
+def paired_rows(paired: dict[str, Any]) -> list[list[Any]]:
+    names = {
+        "ou_log_loss": "over/under log loss (primary; lower is better)",
+        "mae": "total MAE (secondary; lower is better)",
+        "density_log_score": "density log score (tertiary; higher is better)",
+        "brier": "over/under Brier (not labelled)",
+        "mse": "squared error (not labelled)",
+    }
+    rows = []
+    for k, label in names.items():
+        ci = paired.get(k)
+        rows.append(
+            [label, ci_text(ci), (ci or {}).get("label") or "not labelled", f((ci or {}).get("n"), 0)]
+        )
+    return rows
+
+
+def calibration_rows(v6: dict[str, Any], v61: dict[str, Any]) -> list[list[Any]]:
+    rows = []
+    for b6, b61 in zip(v6["calibration_bins"], v61["calibration_bins"], strict=True):
+        rows.append(
+            [
+                f"{b6['lo']:.1f}-{b6['hi']:.1f}",
+                b6["n"],
+                f(b6["mean_predicted"]),
+                f(b6["observed_over_rate"]),
+                b61["n"],
+                f(b61["mean_predicted"]),
+                f(b61["observed_over_rate"]),
+            ]
+        )
+    return rows
+
+
+def side_bin_rows(v6: dict[str, Any], v61: dict[str, Any]) -> list[list[Any]]:
+    rows = []
+    for b6, b61 in zip(v6["max_side_bins"], v61["max_side_bins"], strict=True):
+        label = (
+            f"{int(b6['lo'] * 100)}-{int(b6['hi'] * 100)}%" if b6["hi"] < 1.0 else f"{int(b6['lo'] * 100)}%+"
+        )
+        rows.append(
+            [
+                label,
+                b6["n"],
+                f(b6["mean_predicted"]),
+                f(b6["hit_rate"]),
+                f"{f(b6['wilson_lo'])}-{f(b6['wilson_hi'])}" if b6["n"] else "n/a",
+                b61["n"],
+                f(b61["mean_predicted"]),
+                f(b61["hit_rate"]),
+                f"{f(b61['wilson_lo'])}-{f(b61['wilson_hi'])}" if b61["n"] else "n/a",
+            ]
+        )
+    return rows
+
+
+def wlp_text(block: dict[str, Any]) -> str:
+    w = block["flat_wlp"]
+    return f"{w['w']}-{w['l']}-{w['p']} (hit rate {pct(w['hit_rate'])}, Wilson 95% {pct(w['wilson_lo'])}-{pct(w['wilson_hi'])})"
+
+
+def cohort_tables(title: str, blk: dict[str, Any]) -> list[str]:
+    inc = f"{blk['inclusion']}; n = {blk['n']}"
+    out = [f"#### {title}", ""]
+    out += md_table(inc, ["metric", "v6 (pre-fix)", "v6.1 (post-fix)"], metric_rows(blk["v6"], blk["v6_1"]))
+    out += md_table(
+        inc + "; per-game difference v6.1 minus v6, date-cluster bootstrap 95% interval",
+        ["metric", "difference [95% interval]", "label", "n"],
+        paired_rows(blk["paired"]),
+    )
+    wlp_rows = [
+        ["v6 larger side (hypothetical)", wlp_text(blk["v6"])],
+        ["v6.1 larger side (hypothetical)", wlp_text(blk["v6_1"])],
+    ]
+    if blk.get("v6_selection_record"):
+        r = blk["v6_selection_record"]
+        wlp_rows.insert(
+            0,
+            [
+                "v6 selections as made",
+                f"{r['w']}-{r['l']}-{r['p']} (hit rate {pct(r['hit_rate'])}, Wilson 95% {pct(r['wilson_lo'])}-{pct(r['wilson_hi'])})",
+            ],
+        )
+    out += md_table(inc + "; flat 1U graded at the row line", ["record", "W-L-P"], wlp_rows)
+    return out
+
+
+def slice_rows(slices: dict[str, Any]) -> list[list[Any]]:
+    rows = []
+    for name, s in slices.items():
+        if not s.get("n"):
+            rows.append([name, 0, "n/a", "n/a", "n/a", "n/a", "n/a", "n/a", "n/a"])
+            continue
+        p = s.get("paired") or {}
+        rows.append(
+            [
+                name,
+                s["n"],
+                f(s["v6"]["mae"]),
+                f(s["v6_1"]["mae"]),
+                f(s["v6"]["log_loss"], 4),
+                f(s["v6_1"]["log_loss"], 4),
+                (p.get("ou_log_loss") or {}).get("label", "n/a"),
+                (p.get("mae") or {}).get("label", "n/a"),
+                (p.get("density_log_score") or {}).get("label", "n/a"),
+            ]
+        )
+    return rows
+
+
+def render_report(res: dict[str, Any], kept: dict[str, str]) -> str:
+    fit, ho, st, repro = res["fit"], res["holdout"], res["settled"], res["reproduction"]
+    fw = res["forward_test"]
+    gb, ga, gc = repro["G_B"], repro["G_A"], repro["G_C"]
+    sel = fit["selected"]
+    params = fit["frozen_params"]
+    L: list[str] = [
+        "# NCAAB total v6.1 shadow challenger: correcting the level and dispersion of ncaab-total-v6",
+        "",
+    ]
+    L += [
+        (
+            f"Quick task 261202-3t9. Verdict of the mechanical selection: **{fit['verdict']}**; selected forms "
+            f"level {sel['level']}, density {sel['density']}, over/under scale {sel['ou']}. "
+            f"Frozen artifact status: {fit['frozen_status']}. Accuracy is the only frame (operator directive 2026-11-28)."
+        ),
+        "",
+    ]
+    # 1
+    L += ["## 1. Scope and what did not change", ""]
+    L += [
+        (
+            "ncaab-total-v6 is unchanged and is still the only NCAAB total that serves. The v6 module, its artifact, "
+            "config/model.yaml and college_basketball_forward.py are byte-identical to HEAD. config/production.yaml, the auto-buyer "
+            "state, the cohorts, the ledgers and every real-money path were not written. The runtime ledger was opened read-only "
+            "(SQLite mode=ro) and nothing was written under the runtime root."
+        ),
+        "",
+        (
+            "v6.1 is a shadow module plus a hash-verified research artifact (config/models/research/ncaab-total-v6.1.json) that names "
+            "ncaab-total-v6 as base and rollback. It is a pure function of v6's stored projection (expected total, effective SD, "
+            "current-season sample, line). No registry entry was added, for three reasons: config/production.yaml carries another "
+            "session's uncommitted hunks (an edit would be staged with them or leave an uncommitted route that every scheduled run "
+            "loads); tests/test_production_registry.py pins the entry counts; and ncaab-total-v6 is a live auto-buyer cohort id. "
+            "Because v6.1 is a function of stored v6 rows, its forward test is a read-only replay of future v6 Flat rows and needs "
+            "no serving lane."
+        ),
+        "",
+    ]
+    # 2
+    L += ["## 2. Facts established while planning", ""]
+    L += [
+        "These were measured read-only before the build and are restated here with what this run measured.",
+        "",
+        (
+            f"- The local history file is short (8,009 games, 2025-11-03 to 2026-12-02), so the fit uses the ESPN scoreboard archive "
+            f"(season years 2022-2027, sha256 {res['input_sha256']['scoreboard'][:12]}) with the live-like history window "
+            f"(season year at least the game's season year minus one, games before the ET midnight of the game day)."
+        ),
+        (
+            f"- The walk-forward builder cannot reproduce v6; only chronological_split is reused. The replay has "
+            f"{f(fit['counts']['train'] + fit['counts']['validation'] + fit['counts']['holdout'], 0)} rows "
+            f"({fit['windows']['train_start']} to {fit['windows']['holdout_end']}); "
+            f"{f(fit['counts']['train_with_close'], 0)} train rows and {f(fit['counts']['validation_with_close'], 0)} validation rows have an ESPN close."
+        ),
+        f"- Sample buckets (train rows): {fit['counts']['train_by_bucket']}; cut points {fit['bucket_edges']}; merges: {fit['bucket_merges'] or 'none'}.",
+        "- v6's total SD (16.5) and pace sensitivity were selected on a 2025-12..2026-04 walk-forward, so v6 is partly in-sample on this holdout.",
+        "- The brief's numbers were recomputed on the pinned per-game cohort (below); the brief's 611-pick values differ from them.",
+        "",
+    ]
+    pc = st["planning_check"]
+    L += md_table(
+        f"settled games dated through {PLANNING_CHECK_LAST_DAY} (so the window does not move), v6 only",
+        ["quantity", "planning value", "re-derived", "within bound"],
+        [
+            [
+                "games scored",
+                "714-717",
+                pc["got"]["n"],
+                "yes" if PLANNING_CHECKS["n"][0] <= pc["got"]["n"] <= PLANNING_CHECKS["n"][1] else "no",
+            ],
+            ["served bias (model minus actual)", "1.20 +- 0.3", f(pc["got"]["served_bias"], 2), "yes"],
+            ["raw bias", "2.55 +- 0.3", f(pc["got"]["raw_bias"], 2), "yes"],
+            ["implied SD (RMS)", "19.26 +- 0.3", f(pc["got"]["implied_sd"], 2), "yes"],
+            ["realized SD", "16.46 +- 0.3", f(pc["got"]["realized_sd"], 2), "yes"],
+            ["Polymarket-listed games", ">= 638", pc["got"]["polymarket"], "yes"],
+        ],
+    )
+    # 3
+    L += ["## 3. Reproduction", ""]
+    L += md_table(
+        "outcome-free gates run before any fit",
+        ["gate", "what it checks", "result"],
+        [
+            [
+                "G-A (blocking)",
+                "cache mode (all-season history, no line) reproduces the cached v6 mean and SD on 8 pinned days",
+                f"{'PASS' if ga['ok'] else 'FAIL'}; max abs diff {f(ga['max_abs_diff'], 4)} over {f(ga['compared'], 0)} games",
+            ],
+            [
+                "G-B (measured, non-blocking)",
+                "live-like replay against the served rows of 2026-11-09..14",
+                f"{gb['matched']} matched, {gb['exact']} exact (<= 0.01); served minus replay mean {f(gb['signed_mean'], 3)}, median {f(gb['signed_median'], 3)}; SD mean {f(gb['sd_signed_mean'], 3)}; planning values reproduced: {gb['reproduces_planning']}",
+            ],
+            [
+                "G-C (blocking)",
+                "identity parameters reproduce every stored selection probability",
+                f"{'PASS' if gc['ok'] else 'FAIL'}; max abs diff {f(gc['max_abs_diff'], 6)} over {f(gc['n'], 0)} rows",
+            ],
+        ],
+    )
+    L += [
+        (
+            f"G-B diagnostic, on the {gb['raw_mismatched']} games whose raw total differs, per stored field. "
+            f"Stored on the served row and different from the replay's: {gb['field_mismatch_counts']}. "
+            f"Not stored on the served row: {gb.get('field_absent_counts_on_mismatched', {})}. "
+            f"Absent or different (the planning count): {gb.get('field_absent_or_differs_counts', {})}. "
+            f"The replay's neutral flag is true on {gb['mismatched_games_with_replay_neutral_flag_true']} of these games. "
+            f"Current-season sample differs on {gb['field_mismatch_counts'].get('current_season_sample', 0)} games, "
+            f"so z and the sample buckets are {'keyed differently' if gb['sample_keyed_differently'] else 'keyed the same way'} in fit and deployment."
+        ),
+        "",
+    ]
+    # 4
+    L += ["## 4. Fit and validation selection", ""]
+    L += [
+        (
+            f"Windows: train {fit['windows']['train_start']}..{fit['windows']['train_end']}, validation "
+            f"{fit['windows']['validation_start']}..{fit['windows']['validation_end']}, locked holdout "
+            f"{fit['windows']['holdout_start']}..{fit['windows']['holdout_end']}. Every parameter is fitted on train; each form is chosen "
+            "on validation by its pinned score (level by MSE of the mean, density by Gaussian log score given the level, over/under scale "
+            "by over/under log loss given both); ties within 0.01 points squared (mean) or 0.0001 (log scores) go to the earlier option. "
+            "Informational intervals are date-cluster bootstrap against the option's own none. The B arms use the ESPN close, which is "
+            "post-decision information, so their fitted SD runs narrow."
+        ),
+        "",
+    ]
+    opt_rows = []
+    for name, o in fit["options"].items():
+        v = o["val"]
+        if o["step"] == "level":
+            fitted = "a = " + ", ".join(f(x, 2) for x in o["a"][:4])
+            paired = ci_text(o.get("paired_vs_L0_mse"), 3) if o.get("paired_vs_L0_mse") else "none option"
+            score = f"MSE {f(v['mse'], 3)} (MAE {f(v['mae'], 3)}, bias {f(v['bias'], 3)})"
+        elif o["step"] == "density":
+            fv = o["fit"]
+            fitted = f"k {f(fv['k'], 4)}, w {f(fv['w'], 4)}; at bound: {fv['at_bound'] or 'none'}"
+            paired = (
+                ci_text(o.get("paired_vs_D0_density_log_score"), 4)
+                if o.get("paired_vs_D0_density_log_score")
+                else "none option"
+            )
+            score = f"density log score {f(v['density_log_score'], 4)}"
+        else:
+            fv = o["fit"]
+            fitted = f"k_ou {f(fv.get('k_ou'), 3)}; at bound: {fv['at_bound'] or 'none'}"
+            paired = (
+                ci_text(o.get("paired_vs_P0_ou_log_loss"), 4)
+                if o.get("paired_vs_P0_ou_log_loss")
+                else "none option"
+            )
+            score = f"over/under log loss {f(v['ou_log_loss'], 4)}"
+        opt_rows.append([name, o["step"], fitted, score, paired])
+    L += md_table(
+        f"validation rows with an ESPN close, n = {fit['counts']['validation_with_close']}, {fit['windows']['validation_start']}..{fit['windows']['validation_end']}",
+        ["option", "step", "fitted on train", "validation score", "paired vs none [95% interval]"],
+        opt_rows,
+    )
+    L += [
+        (
+            f"Selected: level {sel['level']}, density {sel['density']}, over/under {sel['ou']}. Frozen parameters: a per bucket "
+            f"{[round(x, 3) for x in params['a']]}, k {round(params['k'][0], 4)}, w {round(params['w'][0], 4)}, k_ou {params['k_ou']}. "
+            f"Parameters at a bound: {fit['params_at_bound'] or 'none'}."
+        ),
+        "",
+    ]
+    # 5
+    h = ho
+    L += ["## 5. Walk-forward holdout: the clean test", ""]
+    L += [
+        (
+            f"The locked holdout was read once (read log entries: {h['reads']}). {h['inclusion']}. "
+            "It overlaps the phase-1 holdout, where the frozen -1.79 shift was already scored and was worse on MAE, and v6's own SD "
+            "was tuned on part of it, so it is unscored for this rule but not unread."
+        ),
+        "",
+    ]
+    L += md_table(
+        f"{h['inclusion']}; n = {h['n_with_close']}",
+        ["metric", "v6 (pre-fix)", "v6.1 (post-fix)"],
+        metric_rows(h["v6"], h["v6_1"]),
+    )
+    L += md_table(
+        f"{h['inclusion']}; n = {h['n_with_close']}; per-game difference v6.1 minus v6, date-cluster bootstrap 95% interval",
+        ["metric", "difference [95% interval]", "label", "n"],
+        paired_rows(h["paired"]),
+    )
+    comp_rows = []
+    for name, cblk in h["components_secondary"].items():
+        p = cblk["paired"]
+        comp_rows.append(
+            [
+                name,
+                ci_text(p.get("ou_log_loss")),
+                cblk["labels"]["ou_log_loss"],
+                ci_text(p.get("mae")),
+                cblk["labels"]["mae"],
+                ci_text(p.get("density_log_score")),
+                cblk["labels"]["density_log_score"],
+            ]
+        )
+    L += md_table(
+        f"{h['inclusion']}; secondary, component arms only",
+        ["arm", "log loss diff", "label", "MAE diff", "label", "density log score diff", "label"],
+        comp_rows,
+    )
+    L += md_table(
+        f"{h['inclusion']}; P(over) fixed bins, n and observed over rate",
+        [
+            "P(over) bin",
+            "v6 n",
+            "v6 mean predicted",
+            "v6 observed",
+            "v6.1 n",
+            "v6.1 mean predicted",
+            "v6.1 observed",
+        ],
+        calibration_rows(h["v6"], h["v6_1"]),
+    )
+    L += md_table(
+        f"{h['inclusion']}; larger-side probability bins",
+        [
+            "bin",
+            "v6 n",
+            "v6 mean predicted",
+            "v6 hit rate",
+            "v6 Wilson 95%",
+            "v6.1 n",
+            "v6.1 mean predicted",
+            "v6.1 hit rate",
+            "v6.1 Wilson 95%",
+        ],
+        side_bin_rows(h["v6"], h["v6_1"]),
+    )
+    L += [
+        f"Labels on the holdout: over/under log loss {h['labels']['ou_log_loss']}, total MAE {h['labels']['mae']}, density log score {h['labels']['density_log_score']}.",
+        "",
+    ]
+    # 6
+    L += ["## 6. All settled games from 2026-11-08: the re-check", ""]
+    L += [
+        (
+            f"The settled window was read once (read log entries: {st['reads']}). {st['scored_games']} of {st['events']} ledger events are scored "
+            f"({st['unmatched_games']} unmatched, {st['no_pretip_row']} without a usable pre-tip row); actuals came from {st['actual_sources']} (settled rows, graded pushes on an integer line, the local history file); picks {st['pick_actual_sources']}; {st['unmatched_picks']} picks unmatched. "
+            f" v6 here is the stored served projection; v6.1 applies the frozen parameters to the same stored fields, with no refit. "
+            "This is a re-check, not independent proof: the 2.15 and 1.4 offsets that motivated the work came from this window."
+        ),
+        "",
+    ]
+    L += cohort_tables("All scored games", st["all"])
+    L += cohort_tables("Polymarket-listed games", st["polymarket_listed"])
+    L += cohort_tables("Settled picks (rows)", st["picks"])
+    L += md_table(
+        f"{st['first_date']}..{st['last_date']}, all scored games, descriptive split by game day",
+        ["window", "n", "v6 MAE", "v6.1 MAE", "v6 log loss", "v6.1 log loss", "v6 bias", "v6.1 bias"],
+        [
+            [
+                k,
+                v["n"],
+                f(v["v6"]["mae"]),
+                f(v["v6_1"]["mae"]),
+                f(v["v6"]["log_loss"], 4),
+                f(v["v6_1"]["log_loss"], 4),
+                f(v["v6"]["bias_vs_actual"]),
+                f(v["v6_1"]["bias_vs_actual"]),
+            ]
+            for k, v in st["windows"].items()
+            if v.get("n")
+        ],
+    )
+    L += md_table(
+        f"{st['first_date']}..{st['last_date']}, all scored games; P(over) fixed bins",
+        [
+            "P(over) bin",
+            "v6 n",
+            "v6 mean predicted",
+            "v6 observed",
+            "v6.1 n",
+            "v6.1 mean predicted",
+            "v6.1 observed",
+        ],
+        calibration_rows(st["all"]["v6"], st["all"]["v6_1"]),
+    )
+    L += md_table(
+        f"{st['first_date']}..{st['last_date']}, all scored games; larger-side probability bins",
+        [
+            "bin",
+            "v6 n",
+            "v6 mean predicted",
+            "v6 hit rate",
+            "v6 Wilson 95%",
+            "v6.1 n",
+            "v6.1 mean predicted",
+            "v6.1 hit rate",
+            "v6.1 Wilson 95%",
+        ],
+        side_bin_rows(st["all"]["v6"], st["all"]["v6_1"]),
+    )
+    L += [
+        f"Labels on all scored games: over/under log loss {st['labels']['ou_log_loss']}, total MAE {st['labels']['mae']}, density log score {st['labels']['density_log_score']}.",
+        "",
+    ]
+    # 7
+    L += ["## 7. Early-season slices", ""]
+    L += md_table(
+        f"{h['inclusion']}; slices by current-season sample and the live early-season days",
+        [
+            "slice",
+            "n",
+            "v6 MAE",
+            "v6.1 MAE",
+            "v6 log loss",
+            "v6.1 log loss",
+            "log loss label",
+            "MAE label",
+            "density label",
+        ],
+        slice_rows(h["slices"]),
+    )
+    L += md_table(
+        f"{st['first_date']}..{st['last_date']}, all scored games, slices by current-season sample",
+        [
+            "slice",
+            "n",
+            "v6 MAE",
+            "v6.1 MAE",
+            "v6 log loss",
+            "v6.1 log loss",
+            "log loss label",
+            "MAE label",
+            "density label",
+        ],
+        slice_rows(st["slices"]),
+    )
+    # 8
+    a6, a61 = st["all"]["v6"], st["all"]["v6_1"]
+    L += ["## 8. Two scales: why density SD and over/under scale differ", ""]
+    L += [
+        (
+            "A wider SD pulls a probability toward one half; it does not make it over-confident. v6's over/under probabilities miss because of the level "
+            "bias and because model-minus-line gaps are mostly noise, not because the density SD is too wide. So v6.1 carries two scales, each chosen by "
+            "its own pinned score: a density SD for the total, and an over/under scale for the stated probability."
+        ),
+        "",
+    ]
+    L += md_table(
+        f"{st['first_date']}..{st['last_date']}, all scored games, n = {st['all']['n']}",
+        ["quantity", "v6", "v6.1"],
+        [
+            ["implied density SD (RMS)", f(a6["implied_sd"], 2), f(a61["implied_sd"], 2)],
+            ["implied over/under SD (RMS)", f(a6["implied_ou_sd"], 2), f(a61["implied_ou_sd"], 2)],
+            ["realized SD of actual minus model mean", f(a6["realized_sd"], 2), f(a61["realized_sd"], 2)],
+            ["density log score", f(a6["density_log_score"], 4), f(a61["density_log_score"], 4)],
+            ["over/under log loss", f(a6["log_loss"], 4), f(a61["log_loss"], 4)],
+        ],
+    )
+    # 9
+    L += ["## 9. Pre-registered forward test", ""]
+    L += [
+        (
+            f"Cohort: {fw['cohort']}. Primary: {fw['primary']}. Secondary: {fw['secondary']}. Pass rule: {fw['pass_rule']}. A pass only makes v6.1 eligible for the "
+            "governed path (production_feature_ablation / roadmap_challenger, then model_promotion promote), run by the operator."
+        ),
+        "",
+    ]
+    rows9 = [
+        ["holdout paired improvement (delta, positive is better)", f(fw["holdout_delta"], 5)],
+        ["per-game SD of the paired difference", f(fw["holdout_s_d"], 4)],
+        ["design effect from the cluster bootstrap", f(fw["deff"], 3)],
+    ]
+    if fw.get("status") == "not powerable":
+        rows9.append(["status", "not powerable; no forward test is worth running"])
+    else:
+        rows9 += [
+            ["n_min = max(700, ceil(DEFF * ((1.959964 + 0.841621) * s_d / delta)^2))", f(fw["n_min"], 0)],
+            ["days at about 30 games a day", f(fw["days_needed"], 0)],
+            ["earliest read date (games after " + fw["commit_et_date"] + ")", fw["earliest_read_date"]],
+        ]
+    L += md_table(
+        f"locked holdout paired over/under log loss differences, n = {fw['holdout_n']}",
+        ["quantity", "value"],
+        rows9,
+    )
+    # 10
+    dm = [round(x, 2) for x in params["a"]]
+    L += ["## 10. Caveats", ""]
+    L += [
+        (
+            f"1. **Replay versus served (leading caveat).** The fit uses v6's own point-in-time replay, which is not bit-identical to what served in early season (G-B). "
+            f"Level gap: served minus replay raw total is {f(gb['signed_mean'], 2)} points (median {f(gb['signed_median'], 2)}), to be compared with the fitted level shifts {dm} (points, per sample bucket), "
+            "so the level fitted on the replay may not transfer to served early-season rows. "
+            f"SD gap: {f(gb['sd_signed_mean'], 2)} on an SD of about 19, the same order as the density correction, so a k fitted on replay SDs may run narrow on served rows. "
+            "The settled re-check below runs on the stored served projections, not the replay."
+        ),
+        f"2. **Neutral flag.** The planning note attributed the gap mainly to a neutral-site flag disagreement between serving and ESPN (90 of 104 games). That count is games whose served row does not store the flag: neutral_site is absent on {gb.get('field_absent_counts_on_mismatched', {}).get('neutral_site', 'n/a')} of the {gb['raw_mismatched']} mismatched games and, where stored ({gb['field_stored_counts_on_mismatched'].get('neutral_site', 0)} games), disagrees on {gb['field_mismatch_counts'].get('neutral_site', 0)}. The ledger therefore does not show a flag disagreement; what it shows is that history_games ({gb['field_mismatch_counts'].get('history_games', 0)} games) and the hl10 and pace fields differ, and that the served rows of that window do not store the neutral and tempo fields on many games. This is reported to the operator as an observed serving-input discrepancy and was not diagnosed or fixed here.",
+        "3. **The ESPN close is post-decision information.** It affects the B-arm density fits and every score on the replay history, because v6's served mean there is shrunk toward the close.",
+        "4. **The holdout is unscored for this rule but not unread.** The phase-1 frozen -1.79 shift was scored on the same window and was worse on MAE, and v6's SD was tuned on part of it, which slightly favours v6.",
+        "5. **The settled window is a re-check, not independent proof.** The 2.15 and 1.4 offsets came from it.",
+        "6. **Days from 2026-11-27 onward.** These are the days of the bc-candidate's W3 read. They are now seen for served v6 and for a level shift; the W3 read itself was not run.",
+        "7. **Pinned cohort.** The brief's numbers were recomputed on the per-game cohort defined in this task; the brief's 611-pick values differ.",
+        "8. **Selection noise.** The sequential rule picks the best point estimate with a small tie band; a form can win on validation by chance. The informational intervals in section 4 show how large each difference is.",
+        "",
+    ]
+    # 11
+    L += ["## 11. Promotion", ""]
+    L += [
+        (
+            "Promotion is a separate operator decision. `python -m model_prediction.model_promotion promote` was not run and no registry entry exists. "
+            "The artifact is marked not served. The governed path (production_feature_ablation / roadmap_challenger, then model_promotion promote) is the only route to serving."
+        ),
+        "",
+    ]
+    L += ["## 12. Deviations", "", kept.get("12", PLACEHOLDER), ""]
+    L += ["## 13. Reading", "", kept.get("13", PLACEHOLDER), ""]
+    return "\n".join(L)
+
+
+def kept_sections() -> dict[str, str]:
+    """Hand-written bodies of sections 12 and 13, preserved across re-renders."""
+    if not REPORT_PATH.exists():
+        return {}
+    text = REPORT_PATH.read_text(encoding="utf-8")
+    kept: dict[str, str] = {}
+    for num in ("12", "13"):
+        m = re.search(rf"^## {num}\. [^\n]*\n\n(.*?)(?=^## \d+\. |\Z)", text, re.DOTALL | re.MULTILINE)
+        if m and PLACEHOLDER not in m.group(1):
+            kept[num] = m.group(1).strip()
+    return kept
+
+
+def check_report_text(text: str) -> list[str]:
+    """Every reason the report fails the pinned checks; empty means pass."""
+    problems: list[str] = []
+    for i, title in enumerate(SECTION_TITLES, start=1):
+        if not re.search(rf"^## {i}\. {re.escape(title)}\s*$", text, re.MULTILINE):
+            problems.append(f"missing section {i}: {title}")
+    lines = text.splitlines()
+    for i, line in enumerate(lines):
+        starts_table = line.startswith("|") and (i == 0 or not lines[i - 1].startswith("|"))
+        if starts_table and not any(x.startswith("Inclusion:") for x in lines[max(0, i - 3) : i]):
+            problems.append(f"table at line {i + 1} has no Inclusion line in the 3 lines above it")
+    for pattern in BANNED_PATTERNS:
+        for m in re.finditer(pattern, text, re.IGNORECASE):
+            problems.append(f"banned framing {pattern!r}: {m.group(0)!r}")
+    for m in ODDS_TOKEN.finditer(text):
+        problems.append(f"odds-style token {m.group(0)!r}")
+    if PLACEHOLDER in text:
+        problems.append("placeholder text remains")
+    return problems
+
+
+def cmd_report(_args: argparse.Namespace) -> int:
+    res = json.loads(RESULT_PATH.read_text(encoding="utf-8"))
+    REPORT_PATH.write_text(render_report(res, kept_sections()) + "\n", encoding="utf-8")
+    print(f"wrote {REPORT_PATH}")
+    return 0
+
+
+def cmd_check(_args: argparse.Namespace) -> int:
+    problems = check_report_text(REPORT_PATH.read_text(encoding="utf-8"))
+    for p in problems:
+        print("FAIL:", p)
+    print("report check:", "FAIL" if problems else "PASS")
+    return 1 if problems else 0
+
+
 def build_parser() -> argparse.ArgumentParser:
     ap = argparse.ArgumentParser(description=__doc__)
     sub = ap.add_subparsers(dest="cmd", required=True)
@@ -1150,6 +2696,19 @@ def build_parser() -> argparse.ArgumentParser:
     )
     p.add_argument("--force", action="store_true")
     p.set_defaults(func=cmd_fit)
+    p = sub.add_parser("holdout", help="read the locked holdout once (refuses a second run)")
+    p.add_argument(
+        "--dry-run", action="store_true", help="run the same code on validation rows; no log, no files"
+    )
+    p.set_defaults(func=cmd_holdout)
+    p = sub.add_parser("settled", help="read the settled 2026-27 games once, after the holdout")
+    p.add_argument("--ledger", default=str(LEDGER_DEFAULT))
+    p.add_argument("--dry-run", action="store_true", help="v6-only extraction check; no log, no files")
+    p.set_defaults(func=cmd_settled)
+    p = sub.add_parser("report", help="render REPORT.md from result.json")
+    p.set_defaults(func=cmd_report)
+    p = sub.add_parser("check", help="check REPORT.md against the pinned rules")
+    p.set_defaults(func=cmd_check)
     p = sub.add_parser("gate", help="outcome-free reproduction gates G-A, G-B, G-C")
     p.add_argument("--ledger", default=str(LEDGER_DEFAULT))
     p.set_defaults(func=cmd_gate)
