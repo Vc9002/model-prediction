@@ -1,0 +1,111 @@
+{
+  "C_FUT_A": {
+    "ok": true,
+    "rows": [
+      {
+        "date": "2020-03-10",
+        "event_id": "401161602",
+        "raised": true
+      },
+      {
+        "date": "2020-12-22",
+        "event_id": "401266805",
+        "raised": true
+      },
+      {
+        "date": "2021-10-19",
+        "event_id": "401358773",
+        "raised": true
+      },
+      {
+        "date": "2022-10-18",
+        "event_id": "401468016",
+        "raised": true
+      },
+      {
+        "date": "2023-05-08",
+        "event_id": "401544976",
+        "raised": true
+      }
+    ],
+    "rows_tested": 5
+  },
+  "G_H": {
+    "dates": 6,
+    "engines_used": "research_artifacts",
+    "max_abs_diff": 0.0,
+    "ok": true,
+    "replay_root_sha256": "634c8a580978f7c88e96a60ea8f99983ce1b1e75eb4debed3d8a49b934d5473a",
+    "rows": 35
+  },
+  "G_L": {
+    "dates": 10,
+    "events": 75,
+    "spread": {
+      "full_store": {
+        "exact": 30,
+        "matched": 75,
+        "signed_mean": -0.2226666666666667,
+        "signed_median": 0.0,
+        "unmatched": 0
+      },
+      "window": {
+        "exact": 12,
+        "matched": 75,
+        "signed_mean": -0.22155700933763872,
+        "signed_median": -0.0014202580475513038,
+        "unmatched": 0
+      }
+    },
+    "spread_v9_rows": 46,
+    "total": {
+      "full_store": {
+        "exact": 63,
+        "matched": 75,
+        "signed_mean": -0.3262999999999996,
+        "signed_median": 0.0,
+        "unmatched": 0
+      },
+      "window": {
+        "exact": 5,
+        "matched": 75,
+        "signed_mean": -0.322706561295026,
+        "signed_median": -0.012129440470403097,
+        "unmatched": 0
+      }
+    }
+  },
+  "G_P": {
+    "dates": 10,
+    "differing": [],
+    "games": 76,
+    "identical_history_dates": 10,
+    "live_store_sha256_at_build": "4edd3b928f1b9907ad79833cc57c2bfbd04eb0d08d348ca0bf6a5fcb78be4f84",
+    "max_abs_diff": 0.0,
+    "ok": true
+  },
+  "G_W": {
+    "history_after_cutoff": [],
+    "no_call_by_reason": {
+      "NO_CALL_TEAM_UNSEEN": 1
+    },
+    "no_call_rows": [
+      {
+        "date": "2018-02-16",
+        "event_id": "401018033",
+        "reason": "NO_CALL_TEAM_UNSEEN"
+      }
+    ],
+    "ok": true,
+    "rows": 20500,
+    "rows_on_or_after_row_end": 0,
+    "unknown_reasons": [],
+    "window_start_not_y_minus_2": []
+  },
+  "protected_dirty_hashes": {
+    "config/production.yaml": "582263370dd52400e4db52b13a697ac1c75a3626",
+    "src/model_prediction/auto_buyer_worker.py": "b9ac955ca2bb760ab3cbcb431867b88f96ddd02d",
+    "src/model_prediction/portfolio/auto_executor.py": "ba051b48c28264b6e947d3a7a42d05152c823b49",
+    "src/model_prediction/portfolio/nba_ml_v6_paper_trial.py": "8502ef15a9839777d3ff869535103d5207516c6c"
+  }
+}
