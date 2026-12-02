@@ -824,6 +824,24 @@ def _live_position_bbos(market_slugs: list[str]) -> dict[str, dict]:
     return quotes
 
 
+def _position_display_quotes(market_slugs: list[str]) -> dict[str, dict]:
+    """Bid/ask shown beside held positions: one bulk read, per-market fetches for the rest.
+
+    Display only. A bulk quote has no sizes and may be 30 s old, so the sell preview and
+    submit paths do not use this: they keep fetching their own book through ``_live_bbo``.
+    """
+    if not market_slugs:
+        return {}
+    from model_prediction.data_sources.polymarket_us import PolymarketUSClient
+
+    try:
+        # Two attempts: there is a full fallback below, so a long backoff here buys nothing.
+        quotes = PolymarketUSClient(max_attempts=2).top_of_book(market_slugs)
+    except Exception:  # noqa: BLE001 - any failure => quote every market individually, as before
+        quotes = {}
+    return {**quotes, **_live_position_bbos([slug for slug in market_slugs if slug not in quotes])}
+
+
 def preview_position_sell(payload: dict) -> dict:
     """Preview a resting SELL limit against a held live exchange position."""
     slug = str(payload.get("market_slug") or "")
@@ -1726,8 +1744,12 @@ def _portfolio_history_summary(
     }
 
 
-def live_portfolio_view() -> dict:
-    """Exchange-confirmed positions and activity; model picks never count as exposure."""
+def live_portfolio_view(*, display_only: bool = False) -> dict:
+    """Exchange-confirmed positions and activity; model picks never count as exposure.
+
+    ``display_only`` lets the position bid/ask come from the bulk top-of-book read; every
+    other caller (the sell preview and submit among them) keeps the per-market fetch.
+    """
     cached = _load_portfolio_history()
     empty_open = {
         "positions": [],
@@ -1778,7 +1800,8 @@ def live_portfolio_view() -> dict:
             continue
         active_positions.append((str(slug), item, net))
 
-    live_quotes = _live_position_bbos([slug for slug, _, _ in active_positions])
+    fetch_quotes = _position_display_quotes if display_only else _live_position_bbos
+    live_quotes = fetch_quotes([slug for slug, _, _ in active_positions])
     positions = []
     for slug, item, net in active_positions:
         side = "long" if net > 0 else "short"
@@ -1866,7 +1889,7 @@ def live_portfolio_view() -> dict:
 
 def bets_view() -> dict:
     """Backward-compatible route name for the authenticated live portfolio."""
-    return live_portfolio_view()
+    return live_portfolio_view(display_only=True)
 
 
 def _model_version_rank(row: dict) -> tuple:

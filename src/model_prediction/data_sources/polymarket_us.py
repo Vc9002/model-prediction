@@ -6,7 +6,7 @@ import math
 import os
 import random
 import time
-from collections.abc import Callable, Mapping
+from collections.abc import Callable, Iterable, Mapping
 from concurrent.futures import Future, ThreadPoolExecutor, as_completed
 from contextlib import suppress
 from dataclasses import dataclass
@@ -475,6 +475,9 @@ def _connect_retry_delay_seconds(attempt: int) -> float:
     return base + random.uniform(0.0, base / 4)
 
 
+# Slugs per ``GET /v1/markets`` request in ``top_of_book``.
+BULK_MARKETS_CHUNK_SIZE = 100
+
 # `_response_source` marks which endpoint a book-shaped dict came from; absent means /book.
 _RECONSTRUCTION_SOURCE_BY_RESPONSE = {
     "bbo": "live_gateway_market_and_bbo_response",
@@ -667,6 +670,46 @@ class PolymarketUSClient:
 
     def book(self, slug: str) -> dict[str, Any]:
         return self._get(f"/v1/markets/{slug}/book")["marketData"]
+
+    def top_of_book(self, slugs: Iterable[str]) -> dict[str, dict[str, Any]]:
+        """Display/paper top-of-book for many markets from ``GET /v1/markets``. Never executable.
+
+        The rows carry no sizes and no transactTime and the response is CDN-cached
+        (max-age 30), so this must not feed capture's executable rows or any order gate.
+        A market that is missing, not open, or without a finite 0 < bid < ask < 1 quote is
+        absent from the result. ``limit`` is required: without it the endpoint silently
+        returns 20 rows. The filter is the repeated ``slug`` parameter (``slugs`` is
+        ignored and returns unrelated markets), so a row nobody asked for means the filter
+        did not apply and the whole read raises ``ValueError``.
+        """
+        wanted = list(dict.fromkeys(slug for slug in slugs if slug))
+        quotes: dict[str, dict[str, Any]] = {}
+        for start in range(0, len(wanted), BULK_MARKETS_CHUNK_SIZE):
+            chunk = wanted[start : start + BULK_MARKETS_CHUNK_SIZE]
+            response = self._get_response("/v1/markets", {"slug": chunk, "limit": len(chunk)})
+            observed_at = iso_utc(utc_now())
+            cache_age = _cache_age_seconds(response)
+            rows = response.json()["markets"]
+            if not isinstance(rows, list):
+                raise TypeError("bulk_markets_payload_not_a_list")
+            requested = set(chunk)
+            for row in rows:
+                slug = row.get("slug") if isinstance(row, dict) else None
+                if slug not in requested:
+                    raise ValueError(f"bulk_markets_returned_unrequested_slug_{slug}")
+                book = _event_detail_quote_book(row, None)
+                if book is None:
+                    continue
+                bid, ask = float(_amount(book["bestBid"])), float(_amount(book["bestAsk"]))
+                quotes[slug] = {
+                    "market_slug": slug,
+                    "observed_at_utc": observed_at,
+                    "quote_cache_age_seconds": cache_age,
+                    "source": "live_gateway_bulk_markets_quote",
+                    "long": {"bid": bid, "ask": ask},
+                    "short": {"bid": round(1 - ask, 6), "ask": round(1 - bid, 6)},
+                }
+        return quotes
 
     def _book_with_bbo_fallback(self, slug: str) -> dict[str, Any]:
         """Recover an exact, two-sided top-of-book quote if full depth is throttled."""
