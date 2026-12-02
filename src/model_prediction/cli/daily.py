@@ -93,6 +93,43 @@ from .state import (
 logger = logging.getLogger("model_prediction.cli")
 
 
+def _snapshot_archive_summary(snap_path: Path) -> dict[str, int]:
+    """Row counts of one quote archive for the Daily report.
+
+    A capture killed mid-write leaves an unreadable line in the archive for good. It is
+    skipped, counted and logged: a summary must never fail the Daily.
+    """
+    snaps: list[dict[str, Any]] = []
+    unreadable = 0
+    with snap_path.open(encoding="utf-8", errors="replace") as handle:
+        for line in handle:
+            if not line.strip():
+                continue
+            try:
+                row = json.loads(line)
+            except ValueError:
+                row = None
+            if isinstance(row, dict):
+                snaps.append(row)
+            else:
+                unreadable += 1
+    summary = {
+        "snapshots": len(snaps),
+        "moneyline_snapshots": sum(1 for s in snaps if s.get("market_type") == "moneyline"),
+        "spread_snapshots": sum(1 for s in snaps if s.get("market_type") == "spread"),
+        "total_snapshots": sum(1 for s in snaps if s.get("market_type") == "total"),
+        "with_executable_bbo": sum(
+            1
+            for s in snaps
+            if s.get("long", {}).get("ask") is not None and s.get("short", {}).get("ask") is not None
+        ),
+    }
+    if unreadable:
+        logger.warning("skipped %d unreadable line(s) in %s", unreadable, snap_path)
+        summary["unreadable_lines"] = unreadable
+    return summary
+
+
 class DailyIntegrityError(RuntimeError):
     """Raised after fail-soft work completes when a material substep failed."""
 
@@ -1777,22 +1814,7 @@ def run_daily(args, config, registry, bans, ledger, audit, data_root) -> dict:
             / "polymarket_snapshots.jsonl"
         )
         if snap_path.exists():
-            snaps = [
-                json.loads(line)
-                for line in snap_path.read_text(encoding="utf-8").strip().split("\n")
-                if line.strip()
-            ]
-            odds_by_sport[sport] = {
-                "snapshots": len(snaps),
-                "moneyline_snapshots": sum(1 for s in snaps if s.get("market_type") == "moneyline"),
-                "spread_snapshots": sum(1 for s in snaps if s.get("market_type") == "spread"),
-                "total_snapshots": sum(1 for s in snaps if s.get("market_type") == "total"),
-                "with_executable_bbo": sum(
-                    1
-                    for s in snaps
-                    if s.get("long", {}).get("ask") is not None and s.get("short", {}).get("ask") is not None
-                ),
-            }
+            odds_by_sport[sport] = _snapshot_archive_summary(snap_path)
     for result in flat_result.values():
         result.pop("candidates", None)
     _research_settlement: dict[str, Any]

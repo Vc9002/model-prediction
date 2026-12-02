@@ -321,13 +321,18 @@ Still open:
 `capture_slate_snapshots` now appends each quote as it arrives. Left open:
 
 - **Torn lines.** A run killed mid-write can leave one unreadable line in a
-  `polymarket_snapshots.jsonl` (the next append starts a new line after it). The Daily's snapshot
-  count read-back in `cli/daily.py` parses every line unguarded and would raise on it.
-  `_manual_position_rows` in `auto_buyer_ledger.py` stops reading that file at it. Several
-  scripts under `scripts/` parse unguarded too.
-- **File age as a freshness signal.** `_capture_missing_active_snapshot_slates` in
-  `auto_executor.py` skips a re-capture while the file's mtime is recent, which a partial or
-  still-running capture now satisfies. Per-row quote age gates are unaffected.
+  `polymarket_snapshots.jsonl` (the next append starts a new line after it; the Daily's read-back
+  skips and counts it). `_manual_position_rows` in `auto_buyer_ledger.py` stops reading that file
+  at it. Several scripts under `scripts/` parse unguarded.
+- **New file from an unfinished capture, games over 12 h out.** The file mtime still means "a
+  capture last completed", so `_capture_missing_active_snapshot_slates` in `auto_executor.py`
+  behaves as before, with one exception it cannot be given through the mtime: a file that a failed
+  or running capture created exists, and its stale test only applies within 12 h of the start. With
+  a lookahead above 12 h (code default 24 h; live state 0.58 h) such a slate waits until 12 h out.
+  Fix in `auto_executor.py`: also treat `st_mtime_ns == INCOMPLETE_CAPTURE_MTIME_NS` as missing.
+- **Dashboard quote cache.** `dashboard/backtests._load_snapshot_file` compares only the mtime, so
+  it does not re-read rows saved by an unfinished capture until a later one completes. Comparing
+  the stored size too would fix it.
 - **Bulk read shape.** `PolymarketUSClient.top_of_book` expects `{"markets": [{"slug": ...}]}`
   (matches the official SDK 2.1.0 types, which do not list the quote fields); no recorded
   `/v1/markets` response is in the repo to pin it. On a failure the dashboard logs
