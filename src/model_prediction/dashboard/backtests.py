@@ -367,7 +367,8 @@ def _load_snapshot_file(path: Path, *, remember_missing: bool = True) -> list[di
 
     with _SNAPSHOT_FILE_CACHE_LOCK:
         cached = _SNAPSHOT_FILE_CACHE.get(path)
-        if cached is not None and cached[0] == mtime:
+        # Size too: a capture in progress appends rows while it holds the mtime still.
+        if cached is not None and cached[0] == mtime and cached[1] == size:
             _SNAPSHOT_FILE_CACHE.move_to_end(path)
             return cached[2]
 
