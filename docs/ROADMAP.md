@@ -328,9 +328,11 @@ Still open:
 - **File age as a freshness signal.** `_capture_missing_active_snapshot_slates` in
   `auto_executor.py` skips a re-capture while the file's mtime is recent, which a partial or
   still-running capture now satisfies. Per-row quote age gates are unaffected.
-- **Bulk read shape.** `PolymarketUSClient.top_of_book` expects `{"markets": [{"slug": ...}]}`; no
-  recorded `/v1/markets` response is in the repo to pin it. On any mismatch the dashboard falls
-  back to per-market reads, so confirm once that positions actually come from the bulk route.
+- **Bulk read shape.** `PolymarketUSClient.top_of_book` expects `{"markets": [{"slug": ...}]}`
+  (matches the official SDK 2.1.0 types, which do not list the quote fields); no recorded
+  `/v1/markets` response is in the repo to pin it. On a failure the dashboard logs
+  `bulk position quotes failed` to `dashboard/server.log` and falls back to per-market reads;
+  markets the bulk read merely omits fall back silently. Confirm once on live positions.
 
 ---
 

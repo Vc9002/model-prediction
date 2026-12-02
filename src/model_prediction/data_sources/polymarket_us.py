@@ -1598,8 +1598,8 @@ def capture_slate_snapshots(
     earlier event-detail row in the latest-per-market readers.
 
     Rows are appended as they arrive, so a killed or failed run keeps what it had
-    fetched: every pass 1 row before any pass 2 request, then pass 2 rows in the order
-    their requests finish.
+    fetched: every pass 1 row before any pass 2 request, then pass 2 rows as their
+    requests finish (no fixed order between different markets).
 
     ``captured``, ``captured_by_league``, ``missing_executable_ask``,
     ``timestamp_invalid_count`` and ``nba_missing_quote_event_ids`` count rows

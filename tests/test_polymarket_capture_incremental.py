@@ -109,7 +109,8 @@ def test_failed_book_pass_keeps_rows_already_fetched_and_cancels_the_queue(tmp_p
     with pytest.raises(RuntimeError, match="worker died"):
         _capture(Client(), [_event("ev", slugs)], tmp_path, max_workers=1)
 
-    assert _saved(tmp_path)[:2] == ["m0", "m1"]
+    # No order between markets: requests already finished when drained come out in any order.
+    assert {"m0", "m1"} <= set(_saved(tmp_path))
     assert len(calls) < len(slugs)
     # Whatever was fetched is on disk; only the request that raised has no row.
     assert sorted(_saved(tmp_path)) == sorted(slug for slug in calls if slug != "m2")
@@ -175,7 +176,9 @@ def test_event_detail_rows_are_on_disk_before_the_next_request(tmp_path) -> None
     assert seen_at_first_book_request == [["ev-a-ml", "ev-b-ml"]]
     assert result["captured"] == 4
     assert result["event_detail_captured"] == 2
-    assert _saved(tmp_path) == ["ev-a-ml", "ev-b-ml", "ev-a-ml", "ev-b-ml"]
+    saved = _saved(tmp_path)
+    assert saved[:2] == ["ev-a-ml", "ev-b-ml"]  # every detail row precedes every /book row
+    assert sorted(saved[2:]) == ["ev-a-ml", "ev-b-ml"]
 
 
 def test_failure_during_event_detail_pass_keeps_earlier_rows(tmp_path) -> None:

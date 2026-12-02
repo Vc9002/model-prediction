@@ -837,7 +837,9 @@ def _position_display_quotes(market_slugs: list[str]) -> dict[str, dict]:
     try:
         # Two attempts: there is a full fallback below, so a long backoff here buys nothing.
         quotes = PolymarketUSClient(max_attempts=2).top_of_book(market_slugs)
-    except Exception:  # noqa: BLE001 - any failure => quote every market individually, as before
+    except Exception as error:  # noqa: BLE001 - any failure => quote every market individually, as before
+        # Logged because the fallback hides it: a changed response shape would look like it worked.
+        _log(f"bulk position quotes failed ({type(error).__name__}); quoting each market")
         quotes = {}
     return {**quotes, **_live_position_bbos([slug for slug in market_slugs if slug not in quotes])}
 
