@@ -377,6 +377,9 @@ _GET_KEEPALIVE_EXPIRY_SECONDS = 30.0
 # Fewer idle sockets than a GET has attempts: if every pooled one is dead, the last attempt dials anew.
 _GET_MAX_IDLE_CONNECTIONS = 2
 _RETRY_AFTER_CAP_SECONDS = 10.0
+# Order reads keep the short backoff: the cancel backstop, the pending-fallback reconcile and the IOC
+# fill poll all read before they cancel or post, so a 5 s Retry-After there delays the order action.
+_RETRY_AFTER_PATH_PREFIXES = ("/v1/portfolio/", "/v1/account/")
 _PLAIN_NUMBER_RE = re.compile(r"[0-9]+(?:\.[0-9]+)?")
 _HTTPX_REQUEST = httpx.request
 _monotonic = time.monotonic
@@ -414,7 +417,8 @@ def _send(method: str, url: str, **kwargs: Any) -> httpx.Response:
 
 
 def _rate_limit_wait(response: httpx.Response, attempt: int, backoff: float, elapsed: float) -> float:
-    """Seconds to wait after a 429 on a GET: its plain-number ``Retry-After`` (capped), else the backoff.
+    """Seconds to wait after a 429 on an account read: its plain-number ``Retry-After`` (capped), never
+    below the backoff.
 
     The longer wait is paid only from time the attempts so far left unused. With every attempt running
     to its timeout a call took ``3 x 15 + 0.5 + 1.0`` s, and callers budget on that
@@ -425,7 +429,7 @@ def _rate_limit_wait(response: httpx.Response, attempt: int, backoff: float, ela
     if not _PLAIN_NUMBER_RE.fullmatch(value):
         return default
     scheduled = (attempt + 1) * _REQUEST_TIMEOUT_SECONDS + backoff * (2 ** (attempt + 1) - 1)
-    return min(float(value), _RETRY_AFTER_CAP_SECONDS, max(scheduled - elapsed, default))
+    return max(default, min(float(value), _RETRY_AFTER_CAP_SECONDS, scheduled - elapsed))
 
 
 class ExecutionGateError(RuntimeError):
@@ -1038,10 +1042,10 @@ class PolymarketExecutor:
                     timeout=_REQUEST_TIMEOUT_SECONDS,
                 )
                 if response.status_code == 429 and attempt < max_retries - 1:
-                    # A non-GET (cancel) keeps its old waits: only reads honour Retry-After.
+                    # Cancels and order reads keep their old waits: only account reads honour Retry-After.
                     time.sleep(
                         _rate_limit_wait(response, attempt, backoff, _monotonic() - started)
-                        if method.upper() == "GET"
+                        if method.upper() == "GET" and request_path.startswith(_RETRY_AFTER_PATH_PREFIXES)
                         else backoff * (2**attempt)
                     )
                     continue

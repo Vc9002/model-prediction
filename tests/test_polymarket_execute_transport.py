@@ -67,7 +67,9 @@ def _pool(monkeypatch, handler) -> None:
 class _Loopback(ThreadingHTTPServer):
     def __init__(self) -> None:
         super().__init__(("127.0.0.1", 0), _Handler)
-        self.seen: list[tuple[int, dict[str, str]]] = []  # (client port = connection, request headers)
+        self.seen: list[tuple[int, dict[str, str]]] = []  # (connection id, request headers)
+        # Not the client port: Windows can hand a just-closed port straight to the next dial.
+        self.ids = itertools.count(1)
         self.answered: set[int] = set()
         # True: a connection that already answered once reads its next request and hangs up unanswered,
         # which is what a keep-alive socket the far end gave up on looks like.
@@ -79,10 +81,14 @@ class _Handler(BaseHTTPRequestHandler):
     protocol_version = "HTTP/1.1"
     server: _Loopback
 
+    def setup(self) -> None:
+        super().setup()
+        self.connection_id = next(self.server.ids)
+
     def do_GET(self) -> None:
-        port = self.client_address[1]
-        self.server.seen.append((port, dict(self.headers)))
-        if self.server.drop_reused and port in self.server.answered:
+        connection = self.connection_id
+        self.server.seen.append((connection, dict(self.headers)))
+        if self.server.drop_reused and connection in self.server.answered:
             self.close_connection = True
             return
         if self.server.warmup is not None:
@@ -94,7 +100,7 @@ class _Handler(BaseHTTPRequestHandler):
         self.send_header("Content-Length", str(len(body)))
         self.end_headers()
         self.wfile.write(body)
-        self.server.answered.add(port)
+        self.server.answered.add(connection)
 
     def log_message(self, *_a: Any) -> None:
         pass
@@ -147,7 +153,7 @@ def test_every_pooled_connection_dead_still_leaves_an_attempt_for_a_new_one(tmp_
     server.warmup = threading.Barrier(3)
     with ThreadPoolExecutor(max_workers=3) as threads:
         list(threads.map(lambda _i: client._request("GET", BALANCES), range(3)))
-    assert len({port for port, _headers in server.seen}) == 3
+    assert len({connection for connection, _headers in server.seen}) == 3
     server.warmup = None
     server.drop_reused = True
 
@@ -272,8 +278,8 @@ class _Throttled:
     [
         ("5", [5.0, 5.0]),
         (" 5 ", [5.0, 5.0]),
-        ("0.25", [0.25, 0.25]),
-        ("0", [0.0, 0.0]),  # the server's number is taken as given, even below the backoff
+        ("0.75", [0.75, 1.0]),
+        ("0", [0.5, 1.0]),  # never three reads back to back
         ("60", [10.0, 10.0]),
         (None, [0.5, 1.0]),
         ("", [0.5, 1.0]),
@@ -295,6 +301,13 @@ def test_a_get_throttled_on_every_attempt_is_refused_with_its_status(tmp_path, m
         _client(tmp_path)._request("GET", BALANCES)
     assert refused.value.status_code == 429
     assert fake.waits == [5.0, 5.0]
+
+
+@pytest.mark.parametrize("path", ["/v1/order/abc", "/v1/orders/open?slugs=a"])
+def test_a_throttled_order_read_keeps_the_short_waits(tmp_path, monkeypatch, path):
+    fake = _Throttled(monkeypatch, [(0.2, "5"), (0.2, "5"), (0.2, "ok")])
+    _client(tmp_path)._request("GET", path)
+    assert fake.waits == [0.5, 1.0]
 
 
 def test_a_throttled_cancel_post_keeps_the_old_waits(tmp_path, monkeypatch):
@@ -320,7 +333,7 @@ def test_retry_after_never_lengthens_the_worst_case_the_cancel_worker_budgets_on
 ):
     fake = _Throttled(monkeypatch, steps)
     with pytest.raises(pe.ExecutionGateError):
-        _client(tmp_path)._request("GET", "/v1/order/abc")
+        _client(tmp_path)._request("GET", BALANCES)
     assert not fake.steps
     assert fake.now <= 3 * 15 + 0.5 + 1.0 + 1e-9
     assert fake.now <= cancel_worker.MAX_EXCHANGE_CALL_SECONDS
