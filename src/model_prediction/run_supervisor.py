@@ -322,15 +322,23 @@ class RunSupervisor:
                     continue
                 self._record_final(row)
                 path.unlink(missing_ok=True)
-            except sqlite3.OperationalError as exc:
-                # The database itself is unavailable: each further file would wait out its timeout
-                # before the worker is even started. They keep for the next run.
-                self._log_error(f"saved outcomes wait for the next run: {exc}")
-                return
-            except (ValueError, KeyError, TypeError, sqlite3.Error) as exc:
+            except (
+                ValueError,
+                KeyError,
+                TypeError,
+                sqlite3.IntegrityError,
+                sqlite3.ProgrammingError,
+                sqlite3.InterfaceError,
+                sqlite3.DataError,
+            ) as exc:  # this file's content
                 self._log_error(f"setting aside the saved outcome {path.name}: {exc}")
                 with suppress(OSError):
                     path.replace(Path(f"{path}.bad"))
+            except sqlite3.Error as exc:
+                # The database itself (locked, damaged): every further file would fail the same way,
+                # each after its timeout and before the worker has started. They keep for the next run.
+                self._log_error(f"saved outcomes wait for the next run: {exc}")
+                return
             except OSError as exc:
                 self._log_error(f"could not read the saved outcome {path.name}: {exc}")
 

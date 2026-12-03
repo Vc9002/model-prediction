@@ -710,4 +710,11 @@ def test_an_unreadable_saved_outcome_is_set_aside_and_a_locked_database_stops_th
     sup._replay_saved_outcomes("daily")
     assert tries == ["daily-1"]
     assert len(list(sup.log_dir.glob("daily-*.outcome.json"))) == 2
+
+    def damaged(row):
+        raise sqlite3.DatabaseError("database disk image is malformed")
+
+    monkeypatch.setattr(sup, "_record_final", damaged)
+    sup._replay_saved_outcomes("daily")
+    assert len(list(sup.log_dir.glob("daily-*.outcome.json"))) == 2
     sup.close()
