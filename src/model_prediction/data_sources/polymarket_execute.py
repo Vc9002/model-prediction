@@ -39,14 +39,12 @@ import logging
 import math
 import os
 import re
-import threading
 import time
 import uuid
 from collections.abc import Callable
 from contextlib import suppress
 from dataclasses import dataclass
 from datetime import UTC, datetime, timedelta
-from http.cookiejar import CookieJar, DefaultCookiePolicy
 from typing import Any
 
 import httpx
@@ -366,74 +364,6 @@ KEY_ID_ENV = "POLYMARKET_KEY_ID"
 SECRET_KEY_ENV = "POLYMARKET_SECRET_KEY"
 API_HOST = "https://api.polymarket.us"
 
-# ------------------------------------------------------------------ transport for _request
-# Authenticated GETs share one pooled client (measured 2026-12-02 on /v1/account/balances: 183 ms median
-# on a new connection, 24 ms reused). Nothing that is not a GET may use it: a POST written to a stale
-# pooled socket ends as "sent, no answer", an ambiguous order outcome.
-_REQUEST_TIMEOUT_SECONDS = 15
-# Long enough to span the back-to-back reads of one pass or one dashboard sync, short enough that a
-# socket a NAT or the edge dropped without a FIN is rarely picked up again.
-_GET_KEEPALIVE_EXPIRY_SECONDS = 30.0
-# Fewer idle sockets than a GET has attempts: if every pooled one is dead, the last attempt dials anew.
-_GET_MAX_IDLE_CONNECTIONS = 2
-_RETRY_AFTER_CAP_SECONDS = 10.0
-# Order reads keep the short backoff: the cancel backstop, the pending-fallback reconcile and the IOC
-# fill poll all read before they cancel or post, so a 5 s Retry-After there delays the order action.
-_RETRY_AFTER_PATH_PREFIXES = ("/v1/portfolio/", "/v1/account/")
-# One snapshot is many requests, and the dashboard's sell check (30 s subprocess) and the live-book
-# lock wait on it: the waiting beyond the old backoff is capped for an executor's whole life.
-_RETRY_AFTER_EXTRA_BUDGET_SECONDS = 9.0
-_PLAIN_NUMBER_RE = re.compile(r"[0-9]+(?:\.[0-9]+)?")
-_HTTPX_REQUEST = httpx.request
-_monotonic = time.monotonic
-_get_client_lock = threading.Lock()
-_get_client: tuple[int, httpx.Client] | None = None  # (owning pid, client): a fork must not share sockets
-
-
-def _new_get_client() -> httpx.Client:
-    # httpx.request never kept cookies, so the edge's must not start riding on signed reads.
-    return httpx.Client(
-        limits=httpx.Limits(
-            max_connections=100,
-            max_keepalive_connections=_GET_MAX_IDLE_CONNECTIONS,
-            keepalive_expiry=_GET_KEEPALIVE_EXPIRY_SECONDS,
-        ),
-        cookies=CookieJar(DefaultCookiePolicy(allowed_domains=[])),
-    )
-
-
-def _shared_get_client() -> httpx.Client:
-    global _get_client
-    with _get_client_lock:
-        if _get_client is None or _get_client[0] != os.getpid():
-            _get_client = (os.getpid(), _new_get_client())
-        return _get_client[1]
-
-
-def _send(method: str, url: str, **kwargs: Any) -> httpx.Response:
-    """``_request``'s one transport choice: a GET goes through the pooled client, anything else through a
-    one-off ``httpx.request``. A replaced ``httpx.request`` (how the tests fake the exchange) takes the
-    GETs too, so faking it can never leave signed GETs going to the real network."""
-    if method.upper() == "GET" and httpx.request is _HTTPX_REQUEST:
-        return _shared_get_client().request(method, url, **kwargs)
-    return httpx.request(method, url, **kwargs)
-
-
-def _rate_limit_wait(response: httpx.Response, attempt: int, backoff: float, elapsed: float) -> float:
-    """Seconds to wait after a 429 on an account read: its plain-number ``Retry-After`` (capped), never
-    below the backoff.
-
-    The longer wait is paid only from time the attempts so far left unused. With every attempt running
-    to its timeout a call took ``3 x 15 + 0.5 + 1.0`` s, and callers budget on that
-    (auto_buyer_cancel_worker.MAX_EXCHANGE_CALL_SECONDS), so it must not grow.
-    """
-    default = backoff * (2**attempt)
-    value = response.headers.get("Retry-After", "").strip()
-    if not _PLAIN_NUMBER_RE.fullmatch(value):
-        return default
-    scheduled = (attempt + 1) * _REQUEST_TIMEOUT_SECONDS + backoff * (2 ** (attempt + 1) - 1)
-    return max(default, min(float(value), _RETRY_AFTER_CAP_SECONDS, scheduled - elapsed))
-
 
 class ExecutionGateError(RuntimeError):
     """Raised whenever any gate condition fails. Nothing was submitted.
@@ -615,7 +545,6 @@ class PolymarketExecutor:
         # (Idempotency-Key, leg, event start) for the order POST in flight. An attribute rather than a
         # _request argument so the 3-positional-argument _request fakes in the tests keep working.
         self._order_post_context: tuple[str, str, datetime | None] | None = None
-        self._retry_after_extra_left = _RETRY_AFTER_EXTRA_BUDGET_SECONDS
 
     # ------------------------------------------------------------------ gate
 
@@ -1035,25 +964,17 @@ class PolymarketExecutor:
         # string (Polymarket US signature spec), while the request URL keeps
         # the full path including any pagination cursor/query parameters.
         request_path = path.split("?", 1)[0]
-        started = _monotonic()
         for attempt in range(max_retries):
             try:
-                response = _send(
+                response = httpx.request(
                     method,
                     f"{API_HOST}{path}",
                     headers=self._auth_headers(method, request_path),
                     json=payload,
-                    timeout=_REQUEST_TIMEOUT_SECONDS,
+                    timeout=15,
                 )
                 if response.status_code == 429 and attempt < max_retries - 1:
-                    # Cancels and order reads keep their old waits: only account reads honour Retry-After.
-                    wait = backoff * (2**attempt)
-                    if method.upper() == "GET" and request_path.startswith(_RETRY_AFTER_PATH_PREFIXES):
-                        asked = _rate_limit_wait(response, attempt, backoff, _monotonic() - started)
-                        extra = max(0.0, min(asked - wait, self._retry_after_extra_left))
-                        self._retry_after_extra_left -= extra
-                        wait = min(asked, wait + extra)
-                    time.sleep(wait)
+                    time.sleep(backoff * (2**attempt))
                     continue
                 response.raise_for_status()
                 output = response.json()
