@@ -12,6 +12,10 @@ This script only ever OPENS THE SOURCE READ-ONLY (`mode=ro` URI) -- it never
 issues a checkpoint or any write against the live databases, so it cannot
 contend with or block the daily/production/rebuild-shadow schedulers.
 
+Database copies are stored xz-compressed (`<name>.<stamp>.db.xz`): the ledger
+is mostly repeated JSON and was filling the backup disk at ~2 GB a night.
+Get a usable database back with `scripts/restore_backup.py`.
+
 Destination is local by default (`--dest`, default `<runtime_root>/backups`)
 -- wiring an actual OFFSITE target (rclone/rsync/cloud bucket) is a follow-up
 decision for whoever owns those credentials, not something to guess at here.
@@ -22,6 +26,7 @@ from __future__ import annotations
 
 import argparse
 import hashlib
+import lzma
 import os
 import re
 import shutil
@@ -53,6 +58,53 @@ AUTO_BUYER_KEEP_DAYS = 30
 # Long enough for one buyer cycle to finish its writes; past it the copy goes ahead unlocked.
 AUTO_BUYER_LOCK_WAIT_SECONDS = 120.0
 _STAMP_DIR = re.compile(r"^\d{8}T\d{6}Z$")
+# Preset 1 packs the 2 GB ledger about 20x in well under a minute; higher presets cost
+# minutes a night for little more.
+XZ_PRESET = 1
+_CHUNK = 8 * 1024 * 1024
+
+
+def _sha256_stream(handle) -> str:
+    digest = hashlib.sha256()
+    while chunk := handle.read(_CHUNK):
+        digest.update(chunk)
+    return digest.hexdigest()
+
+
+def compress_verified(path: Path) -> tuple[Path, str]:
+    """Replace ``path`` with ``path.xz``; return the new path and the original's sha256.
+
+    The original is removed only after the compressed copy has been read back and decompresses to
+    the same bytes. The mtime carries over because retention below orders copies by it.
+    """
+    packed = path.with_name(path.name + ".xz")
+    if packed.exists():
+        raise FileExistsError(f"refusing to overwrite {packed}")
+    partial = packed.with_name(packed.name + ".tmp")
+    before = path.stat()
+    digest = hashlib.sha256()
+    try:
+        with partial.open("wb") as raw:
+            with path.open("rb") as source, lzma.open(raw, "wb", preset=XZ_PRESET) as out:
+                while chunk := source.read(_CHUNK):
+                    digest.update(chunk)
+                    out.write(chunk)
+            raw.flush()
+            os.fsync(raw.fileno())
+        with lzma.open(partial, "rb") as check:
+            if _sha256_stream(check) != digest.hexdigest():
+                raise RuntimeError(f"compressed copy of {path} does not match the original")
+        os.utime(partial, ns=(before.st_atime_ns, before.st_mtime_ns))
+        os.replace(partial, packed)
+    finally:
+        partial.unlink(missing_ok=True)
+    try:
+        path.unlink()
+    except OSError:
+        if path.exists():  # if the original is somehow gone, the archive is the only copy
+            packed.unlink(missing_ok=True)  # two copies of one night would take two retention slots
+        raise
+    return packed, digest.hexdigest()
 
 
 def backup_auto_buyer_files(
@@ -161,14 +213,26 @@ def _backup_one(source: Path, dest_dir: Path, stamp: str) -> dict:
     stray_wal = dest_path.with_name(dest_path.name + "-wal")
     if stray_wal.exists():
         raise RuntimeError(f"backup left a stray WAL sidecar: {stray_wal}")
-    integrity = sqlite3.connect(dest_path).execute("PRAGMA integrity_check").fetchone()[0]
-    return {
+    check_conn = sqlite3.connect(dest_path)
+    try:
+        integrity = check_conn.execute("PRAGMA integrity_check").fetchone()[0]
+    finally:
+        check_conn.close()  # Windows cannot delete the raw copy while this is open
+    result = {
         "source": str(source),
         "dest": str(dest_path),
         "bytes": dest_path.stat().st_size,
         "integrity_check": integrity,
         "status": "ok" if integrity == "ok" else "integrity_check_failed",
     }
+    if integrity != "ok":
+        return result  # left uncompressed for inspection
+    try:
+        packed, digest = compress_verified(dest_path)
+    except (OSError, EOFError, RuntimeError, lzma.LZMAError) as exc:
+        # The raw copy is still there and good; report it and let the other databases run.
+        return {**result, "status": "compression_failed", "error": str(exc)}
+    return {**result, "dest": str(packed), "compressed_bytes": packed.stat().st_size, "sha256": digest}
 
 
 def main() -> int:
@@ -209,9 +273,14 @@ def main() -> int:
     # Retention: keep the most recent --keep copies per source stem.
     pruned = []
     if dest_dir.exists():
+        # A killed run leaves its half-written archive behind; no later run reuses that name.
+        for partial in dest_dir.glob("*.xz.tmp"):
+            if partial.stat().st_mtime < (now - timedelta(days=1)).timestamp():
+                partial.unlink()
         by_stem: dict[str, list[Path]] = {}
         for path in dest_dir.iterdir():
-            if not path.is_file():
+            # A .tmp is a half-written archive from a killed run, never one of the copies to keep.
+            if not path.is_file() or path.suffix == ".tmp":
                 continue
             stem = path.name.split(".")[0]
             by_stem.setdefault(stem, []).append(path)

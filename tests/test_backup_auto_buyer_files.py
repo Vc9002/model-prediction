@@ -127,11 +127,13 @@ def test_nightly_main_backs_up_databases_and_auto_buyer_files(monkeypatch, tmp_p
     for relative, data in files.items():
         assert (dated[0] / relative).read_bytes() == data
         assert (runtime / relative).read_bytes() == data
-    assert sorted(p.name.split(".")[0] for p in (runtime / "backups").glob("*.db")) == [
+    assert sorted(p.name.split(".")[0] for p in (runtime / "backups").glob("*.db.xz")) == [
         "ledgers",
         "production",
         "runs",
     ]
+    assert not list((runtime / "backups").glob("*.db"))  # no raw copy left behind
+    assert not list((runtime / "backups").glob("*.tmp"))
 
 
 def test_nightly_main_exits_zero_when_the_copy_went_ahead_unlocked(monkeypatch, tmp_path):
