@@ -431,7 +431,9 @@ def _polymarket_slate(args, config) -> dict:
             ladder_keep_slugs=_open_pick_slugs(snapshot_root, None),
             priority_leagues=_capture_priority_leagues(config, list(events)),
             max_capture_seconds=_capture_seconds("POLYMARKET_CAPTURE_MAX_SECONDS", 600.0),
-            secondary_max_seconds=_capture_seconds("POLYMARKET_CAPTURE_SECONDARY_SECONDS", 120.0),
+            # Kept to about a second: these quotes drive no forecast, and every extra REST second
+            # spends the IP rate limit the 2-minute live buyer shares.
+            secondary_max_seconds=_capture_seconds("POLYMARKET_CAPTURE_SECONDARY_SECONDS", 1.0),
             ws_book_fetcher=_capture_ws_fetcher(),
         )
     )
