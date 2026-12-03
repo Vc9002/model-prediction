@@ -43,6 +43,30 @@
   `66c56072` (review: an unusable stamp now fails closed before the shift too, and a rerun keeps the first
   migration report; rebuilt archive sha unchanged).
 
+## 2026-12-02 (late) — buyer reads positions only, report fee fix, live buyer blocked by a disk stall (quick-261202-pma follow-up)
+
+- **Positions-only dedup read (`4f3ed0e3`):** `_build_bought_index` called `portfolio_snapshot()` in every
+  2-minute live pass, walking the whole activity history and reading balances to use only the positions. Both
+  429-failed live passes failed inside that call; the logs do not say which request was refused.
+  `account_positions()` reads positions pages only and raises on a final page marked `eof: false`. One live
+  read: 11 open positions keyed by market, one page, `eof: true`, 0.41 s. 959 tests passed on the change and
+  1015 with the other session's uncommitted edits applied; review PASS WITH NITS. Speed gain not measured.
+- **Report double-counted fees (`a0717cd9`):** the ledger settles `pnl_usd` against the fee-inclusive cost and
+  `auto_buyer_report` subtracted `fee_usd` again from net profit, ROI and drawdown. 56 settled live rows
+  matched the fee-inclusive formula, none the fee-exclusive one. Reports generated before this are low by the
+  fees they show.
+- **Also merged:** the loose incomplete-capture re-capture hunk (`f207373b`), the 1 s lower-priority capture cap
+  (`293b7aee`). Dashboard restarted 04:05Z.
+- **Live buyer blocked about 03:35-03:57Z (host, not a code error found):** the 5-minute worker (03:35:12Z) took
+  `auto_buyer_live.lock` for the live-book settle and sat with a thread in a page-in wait; live passes skipped or
+  were marked failed, two NCAAF pre-kickoff captures, one NBA pre-tip capture and two cancel passes failed,
+  and the worker finished on its own after 1,480 s of its 1,500 s limit. E: (Kingston SNVS1000GB, 36 GB free of
+  930) showed about 0.3 s per transfer with a queue of 10; Steam was moving about 30 MB/s at one sample. This
+  session had just made three temporary checkouts (about 0.4 GB each) on E: and run test suites, and another
+  session's analysis script started at 03:49Z. Cause not proven. Passes before and after placed no orders.
+- **Daily loss stop** tripped at the 04:02Z pass (all 121 live cohort rows refused). Live rows settled on
+  12-02 ET show losses of $58.21 against the $50 limit.
+
 ## 2026-12-02 — Polymarket US API work, two live-pass 429s and a client rollback (quick-261202-pma)
 
 - **Merged (c4193283..415bb6e8 plus one uncommitted `auto_executor.py` hunk):** capture rows saved as they
