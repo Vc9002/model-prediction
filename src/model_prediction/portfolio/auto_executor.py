@@ -389,6 +389,8 @@ class LedgerScope:
     twin_windows: tuple[tuple[str, str, float, float | None], ...] = ()
     # The complement view: every paper row the twin group does not own.
     complement: bool = False
+    # An isolated trial's book: exactly the rows whose order id starts with this.
+    order_prefix: str = ""
 
     def _twin_owns(self, row: dict[str, Any]) -> bool:
         label = row.get("cohort")
@@ -414,10 +416,18 @@ class LedgerScope:
         )
 
     def owns(self, row: dict[str, Any]) -> bool:
+        if self.order_prefix:
+            return str(row.get("order_id") or "").startswith(self.order_prefix)
         return self._twin_owns(row) != self.complement
 
     def others(self) -> LedgerScope:
         return replace(self, complement=not self.complement)
+
+
+# Paper trials that keep their own book inside the shared paper ledger. Their fills are seen on the
+# paper ledger, but no other buy pass counts them for spend, loss stop, game exposure or dedup.
+NBA_ML_V6_PAPER_ORDER_PREFIX = "PAPER-NBA-ML-V6-"
+ISOLATED_TRIAL_ORDER_PREFIXES = (NBA_ML_V6_PAPER_ORDER_PREFIX,)
 
 
 def _cohort_edge(value: Any) -> float | None:
@@ -3249,6 +3259,16 @@ class BoughtIndexUnavailableError(RuntimeError):
 class AutoPolymarketBuyer:
     """Automated buyer executing qualified model picks with risk gates."""
 
+    def _owns_ledger_row(self, row: dict[str, Any]) -> bool:
+        """Whether this pass counts an Auto-Buyer ledger row (dedup, game exposure, daily totals).
+
+        An isolated trial's rows belong to that trial's pass and to no other."""
+        scope = self.config.ledger_scope
+        trial_pass = scope is not None and bool(scope.order_prefix)
+        if not trial_pass and str(row.get("order_id") or "").startswith(ISOLATED_TRIAL_ORDER_PREFIXES):
+            return False
+        return scope is None or scope.owns(row)
+
     def __init__(
         self,
         config: AutoExecutionConfig | None = None,
@@ -3476,7 +3496,7 @@ class AutoPolymarketBuyer:
                 from .auto_buyer_ledger import read_auto_buyer_ledger
 
                 for r in read_auto_buyer_ledger(auto_ledger_file):
-                    if self.config.ledger_scope is not None and not self.config.ledger_scope.owns(r):
+                    if not self._owns_ledger_row(r):
                         continue
                     # An unknown primary submission, or an unknown fallback leg (the remainder may
                     # rest or fill with no id to track): never a top-up candidate, always blocked.
@@ -3891,7 +3911,6 @@ class AutoPolymarketBuyer:
             if self.config.mode == "paper" and not self.config.execute_live
             else self.data_root
         )
-        scope = self.config.ledger_scope
         # Rows counted for an unreadable field are named in the breaker's skip detail and the budget
         # rejection's note, so a tightened cap is traceable to its row, not a bare rejected_* reason.
         unreadable_rows: list[str] = []
@@ -3901,7 +3920,7 @@ class AutoPolymarketBuyer:
             unreadable_spend_usd=self.config.max_daily_spend_usd,
             unreadable_loss_usd=self.config.max_game_stake_usd,
             unreadable_rows=unreadable_rows,
-            **({"row_scope": scope.owns} if scope is not None else {}),
+            **({"row_scope": self._owns_ledger_row} if self.config.mode == "paper" else {}),
         )
 
         def _named_detail(fields: tuple[str, ...]) -> str | None:

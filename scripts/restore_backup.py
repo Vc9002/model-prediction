@@ -37,7 +37,7 @@ def restore(archive: Path, output: Path) -> Path:
                 conn.close()
             if integrity != "ok":
                 raise RuntimeError(f"integrity check failed for {archive}: {integrity}")
-        os.rename(partial, output)  # rename, not replace: fails if output appeared meanwhile
+        os.link(partial, output)  # fails if output appeared meanwhile; rename overwrites on POSIX
     finally:
         partial.unlink(missing_ok=True)
     return output

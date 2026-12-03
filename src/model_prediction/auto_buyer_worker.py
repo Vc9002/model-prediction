@@ -17,6 +17,7 @@ from .auto_buyer_lock import AUTO_BUYER_LOCK_WAIT_SECONDS, LOCK_BUSY_EXIT, auto_
 from .daily_lock import acquire_lock
 from .domain import utc_now
 from .portfolio.auto_executor import run_auto_buyer_cycle
+from .portfolio.nba_ml_v6_paper_trial import run_nba_ml_v6_paper_trial
 from .portfolio.ncaab_paper_trial import run_ncaab_spread_paper_trial
 from .pretip_close_capture import capture_pretip_closes
 from .runtime_paths import RuntimePaths
@@ -75,7 +76,15 @@ def main() -> int:
             result["ncaab_spread_paper_trial"] = run_ncaab_spread_paper_trial()
         except (OSError, ValueError, KeyError, TypeError, RuntimeError) as exc:
             result["ncaab_spread_paper_trial"] = {"status": "error", "reason": str(exc)}
-        failed = live_error is not None or result["ncaab_spread_paper_trial"]["status"] == "error"
+        try:
+            result["nba_ml_v6_paper_trial"] = run_nba_ml_v6_paper_trial()
+        except (OSError, ValueError, KeyError, TypeError, RuntimeError) as exc:
+            result["nba_ml_v6_paper_trial"] = {"status": "error", "reason": str(exc)}
+        failed = (
+            live_error is not None
+            or result["ncaab_spread_paper_trial"]["status"] == "error"
+            or result["nba_ml_v6_paper_trial"]["status"] == "error"
+        )
         # After the buys, and deliberately not part of `failed`: CLV accounting only.
         result["pretip_close_capture"] = _pretip_close_capture(paths, started)
         print(json.dumps({"status": "error" if failed else "ok", **result}, default=str), flush=True)
