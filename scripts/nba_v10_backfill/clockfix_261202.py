@@ -426,7 +426,9 @@ def run(root: Path, expected_sha: str = EXPECTED_PRE_SHA, report: Path | None = 
         "provenance_key_diff": diff,
         **audit.report(),
     }
-    if report is not None:
+    # A rerun must not overwrite the report of the real migration. If it had to refresh a stale
+    # PROVENANCE, any unexpected key change is printed in full below.
+    if report is not None and not (status == "already applied" and report.exists()):
         report.parent.mkdir(parents=True, exist_ok=True)
         report.write_text(json.dumps(result, indent=2, sort_keys=True) + "\n", encoding="utf-8")
     late = result["late_era_post_tip"]
@@ -447,6 +449,8 @@ def run(root: Path, expected_sha: str = EXPECTED_PRE_SHA, report: Path | None = 
         f"{len(result['postseason_2018_moved'])}"
     )
     print(f"provenance key diff: {'unchanged, not rewritten' if diff is None else json.dumps(diff)[:600]}")
+    if diff is not None:
+        print(f"unexpected provenance changes: {json.dumps(diff['unexpected_provenance_changes'])}")
     return 0
 
 

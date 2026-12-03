@@ -225,14 +225,15 @@ def correct_tr_line_date(raw: str | None, event_start_utc: str | None) -> str | 
     start = _event_start(event_start_utc)
     if start is None or start >= TR_CLOCK_VERIFIED_BEFORE_UTC:
         return None
-    if start < TR_CLOCK_SHIFT_FROM_UTC:
-        return raw
+    # Checked before the pass-through too: movement_summary compares stamps as strings.
     if not isinstance(raw, str) or not _TR_STAMP.fullmatch(raw):
         return None
     try:
         stamp = datetime.strptime(raw, _TR_STAMP_FORMAT).replace(tzinfo=UTC)
     except ValueError:
         return None
+    if start < TR_CLOCK_SHIFT_FROM_UTC:
+        return raw
     offset = stamp.astimezone(_PACIFIC).utcoffset()
     if offset is None:
         return None

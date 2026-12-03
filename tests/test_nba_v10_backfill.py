@@ -196,6 +196,12 @@ def test_tr_clock_fails_closed_on_an_unusable_stamp_in_the_window(raw: str | Non
     assert correct_tr_line_date(raw, "2019-01-05T00:30Z") is None
 
 
+@pytest.mark.parametrize("raw", [None, "", "2016-12-02 03:03", "2016-12-02T03:03:00Z", "2016-13-02T03:03Z"])
+def test_tr_clock_fails_closed_on_an_unusable_stamp_before_the_shift(raw: str | None) -> None:
+    # A space-separated stamp sorts before "T", so passing it through would count a post-tip row as pre-tip.
+    assert correct_tr_line_date(raw, "2016-12-02T00:30Z") is None
+
+
 def test_tr_clock_fall_back_reorders_by_corrected_time() -> None:
     items = restamp_movement(
         [_item("2018-11-04T08:30Z", 1.0), _item("2018-11-04T09:10Z", 2.0)], "2018-11-05T00:00Z"
@@ -345,7 +351,9 @@ def test_clockfix_migration_corrects_once_and_keeps_the_original(tmp_path: Path)
 
     stamps = (archive.stat().st_mtime_ns, (tmp_path / "espn_odds" / "PROVENANCE.json").stat().st_mtime_ns)
     migrated, kept = archive.read_bytes(), backup.stat().st_mtime_ns
-    assert mig.run(tmp_path, expected_sha=sha) == 0
+    first_report = report.read_bytes()
+    assert mig.run(tmp_path, expected_sha=sha, report=report) == 0
+    assert report.read_bytes() == first_report  # a rerun must not erase the record of the real migration
     assert archive.read_bytes() == migrated
     assert (
         archive.stat().st_mtime_ns,
