@@ -14,7 +14,9 @@ version (NCAAB, NFL 7-12, NCAAF, NBA v10 logs) is archived verbatim in `docs/DEB
 3. **WebSocket quotes are built and checked but not wired into any capture.** To make them primary: add a
    `ws_market_data` entry to `_RECONSTRUCTION_SOURCE_BY_RESPONSE` first (an unknown source is labelled REST),
    allow it in `research_quote_contracts.py`, decide the one-sided-book policy, keep REST `/book` as fallback.
-4. Check the first full daily capture on the new code.
+4. First full daily capture on the new code (00:30Z 12-03) completed: 1,750 captured, 132 priority contracts,
+   143 NBA/NCAAB without a quote, 8 rate-limit pauses; the same slot on 12-01 gave 1,539, 105, 110 and 13.
+   Compare a few more days before judging.
 5. Connection reuse was rolled back (`10525d5d`) after the 00:10Z live-pass 429. Re-apply only with a longer
    `_paginate` page pause, then watch live passes for 429s for several hours.
 

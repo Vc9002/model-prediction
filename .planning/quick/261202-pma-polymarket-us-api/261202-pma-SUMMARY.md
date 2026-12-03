@@ -35,6 +35,9 @@ live buyer pass failed closed (`BoughtIndexUnavailableError`); the 22:36 and 22:
 A second live pass (00:10:02Z on 12-03) failed the same way about 15 minutes after the pooled client went
 live; the client change was rolled back (cause suspected, not proven; see `docs/DEBUG.md`).
 
+First full daily capture on the new code (00:30Z, 12-03): exit 0, 1,750 captured in 614 s, no unreadable lines.
+23 live, 25 cancel and 5 paper buyer runs after the rollback (to 01:03Z) had no failures.
+
 ## Deferred
 Dashboard order subprocess timeout (30 s) left alone; per-call `PolymarketUSClient()` construction left
 alone; Orders v2 and batch endpoints not assessed; unguarded torn-line readers remain in
