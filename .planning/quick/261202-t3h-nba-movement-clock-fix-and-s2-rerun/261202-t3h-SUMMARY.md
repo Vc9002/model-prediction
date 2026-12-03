@@ -151,7 +151,9 @@ exit 0
 Archive sha and mtime, PROVENANCE mtime and backup mtime were identical before and after the second run. The
 games, closing_lines and injury_reports PROVENANCE files keep their 2026-11-21 mtimes.
 
-The close-match share before is 28.75% under the definition in `migration.json`; the operator measured 28.7%.
+The close-match share before is 28.75% under the definition in `migration.json`; the diagnosing session measured
+28.7% (its proof scripts are `proof_opener.py` and `proof_two_sided.py` beside this file; opener proof covers
+season 2018-19 only).
 After is 57.3% in both.
 
 ## Consumer audit

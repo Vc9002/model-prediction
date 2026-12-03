@@ -6,8 +6,13 @@
   (39.8%) of games starting from 2018-05-10 were stamped more than 15 min after tip. Research only; no
   serving, ledger or buyer path reads these stamps.
 - **Trace and proof:** the provider `lineDate` (labelled UTC) is late by the America/Los_Angeles offset at the
-  stamp. The operator's two-sided proof (taken from the task brief, not re-derived here): 43/43 winter and
-  35/35 summer, and fixed offsets fail.
+  stamp. Proof from the diagnosing session, no results used (the operator approved the fix, they did not
+  measure it): the placeholder opener (listed tip minus 7 days, same Eastern wall clock) is hit exactly in
+  43/43 winter and 35/35 summer games of **season 2018-19 only** (fixed 7 h: 3/43 winter; fixed 8 h: 4/35
+  summer). Later winters have no such openers and rest on the envelope: the 99th-percentile last stored entry
+  per season is 7.97-8.17 h after tip in winter against 6.97-7.42 h in summer (2018-19 to 2022-23). If a later
+  winter were really 7 h, its corrected stamps would be an hour early, which is the leaky direction. Scripts:
+  `.planning/quick/261202-t3h-nba-movement-clock-fix-and-s2-rerun/proof_*.py` (read the pre-fix backup).
 - **Boundary is a UTC instant, 2018-05-10T00:00Z inclusive, not an Eastern date:** 401031675 (tip
   2018-05-10T00:00Z, May 9 ET) had its last spread stamp at 06:34Z (corrected 2018-05-09T23:34Z, 26 min before
   tip); 401031648 (tip 2018-05-09T02:30Z, last stamp 02:34Z) is already true UTC. 2016-17 holds real in-game
