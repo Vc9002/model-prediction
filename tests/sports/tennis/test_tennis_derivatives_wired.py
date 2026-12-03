@@ -15,26 +15,13 @@ REPO = Path(__file__).resolve().parents[3]
 def test_tennis_serving_models_wired_end_to_end():
     registry = ProductionModelRegistry.load(REPO)
 
-    # 1. Moneyline champion wired to v6
-    champ_ml = registry.champion("TENNIS", "moneyline")
-    assert champ_ml is not None
-    assert champ_ml.model_id == TENNIS_V6_VERSION
-    assert champ_ml.model_id == "tennis-surface-elo-v6"
-    assert champ_ml.rollback_model == "tennis-surface-elo-v5"
-
-    # 2. Spread champion wired to v4
-    champ_spread = registry.champion("TENNIS", "spread")
-    assert champ_spread is not None
-    assert champ_spread.model_id == SPREAD_V4
-    assert champ_spread.model_id == "tennis-games-markov-v4"
-    assert champ_spread.rollback_model == "tennis-games-markov-v3"
-
-    # 3. Total champion wired to v4
-    champ_total = registry.champion("TENNIS", "total")
-    assert champ_total is not None
-    assert champ_total.model_id == TOTAL_V4
-    assert champ_total.model_id == "tennis-games-markov-v4"
-    assert champ_total.rollback_model == "tennis-games-markov-v3"
+    # Tennis is out of scope (2026-11-13): nothing serves, and the entries to restore stay registered.
+    for market in ("moneyline", "spread", "total"):
+        assert registry.champion("TENNIS", market) is None
+    assert TENNIS_V6_VERSION == "tennis-surface-elo-v6"
+    assert registry.entries[TENNIS_V6_VERSION].rollback_model == "tennis-surface-elo-v5"
+    assert SPREAD_V4 == TOTAL_V4 == "tennis-games-markov-v4"
+    assert registry.entries[SPREAD_V4].rollback_model == "tennis-games-markov-v3"
 
     # 4. Model entry points instantiate cleanly
     m_spread = spread_games_model()
