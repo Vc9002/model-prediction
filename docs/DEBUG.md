@@ -50,6 +50,16 @@
   sold row is still ungraded (sold before the game ended) leaves it out of the W-L; the recap is not re-sent when
   the grade arrives. (5) The dashboard server's Python-side summary changes only after its next restart (not
   done here).
+- **Review fixes (same day).** (a) Netting let a winning row dated by a corrupt stamp offset real losses
+  (test input: -60 held loss plus a +300 undatable win read +240); on the live book such a row now only adds a
+  loss. (b) The widget's day recap now waits while a hand sale of that day has no `pick_result`, for up to 7
+  days, which closes the recap half of open note (4); backup `BestPicks.py.pre-recaphold.bak`. (c) An ungraded
+  sale blanked or cut the dashboard's current streak; it is now left out of it.
+- **Open, from review, not changed:** a settle pass without an account snapshot (`cli/daily.py` and
+  `cli/settle.py` pass a `data_root`) that grades a finished game before the live worker has booked the sale
+  would record it as held, and the settled branch never looks for the sale again; `_exchange_sell_trades`
+  matches by slug with no entry-time filter, so an earlier hand sale on the same slug could mark a later buyer
+  row `manual_sell` and now keep its loss out of the stop. Neither was seen in the ledger.
 
 ## 2026-12-02 — NBA teamrankings movement clock late by the Pacific offset (quick-261202-t3h)
 

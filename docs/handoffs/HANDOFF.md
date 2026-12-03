@@ -28,7 +28,9 @@ version (NCAAB, NFL 7-12, NCAAF, NBA v10 logs) is archived verbatim in `docs/DEB
    `pick_result` by the scheduled live run at 06:20Z on 12-03. Still open: a netted (offset)
    exit's derived profit leaves the entry fee in (about line 1843); a plain push records 0 while keeping the fee
    (exchange refund behaviour not confirmed); a partial manual sale leaves the row open and is later graded on full
-   shares, without the partial sale's realized P&L.
+   shares, without the partial sale's realized P&L. Since hand sales no longer count toward the live loss stop
+   (12-03), also open: sale detection matches by slug with no entry-time filter, and a settle pass without an
+   account snapshot can book a sold row as held (`docs/DEBUG.md`, 12-03).
 6. **In season now:** `learned_forward.match_executable_quote` can lose a pregame NBA/NCAAB price when a newer
    `timestamp_valid: false` row shadows it (fails closed; train/serve parity file, change deliberately).
    Before MLB season: the NRFI selector (`cli/forecast_market_select.py`) must drop such rows. Minor: no

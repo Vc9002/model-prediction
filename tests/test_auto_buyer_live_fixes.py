@@ -1250,6 +1250,27 @@ def test_wins_never_offset_the_unreadable_pnl_penalty(tmp_path, frozen_now):
     assert auto_executor._today_auto_buyer_totals(tmp_path)[1] == float("-inf")
 
 
+@pytest.mark.parametrize(
+    ("start", "settled"),
+    [("garbage", "garbage"), ("", "garbage"), ("garbage", "2026-11-26T14:30:00Z")],
+)
+def test_a_win_dated_by_a_corrupt_stamp_never_offsets_losses(tmp_path, frozen_now, start, settled):
+    # Such a row may not be today's at all: its loss still counts, its win never does.
+    _write_ledger(
+        tmp_path / "auto_buyer_ledger.jsonl",
+        [
+            _settled_row(-60.0, **_AM),
+            _settled_row(300.0, start=start, settled=settled, executed_at_utc=_AM["start"]),
+        ],
+    )
+    assert auto_executor._today_auto_buyer_totals(tmp_path)[1] == -60.0
+    _write_ledger(
+        tmp_path / "auto_buyer_ledger.jsonl",
+        [_settled_row(-9.0, start=start, settled=settled, executed_at_utc=_AM["start"])],
+    )
+    assert auto_executor._today_auto_buyer_totals(tmp_path)[1] == -9.0
+
+
 def test_a_hand_sold_row_with_unreadable_pnl_still_tightens_the_stop(tmp_path, frozen_now):
     _write_ledger(
         tmp_path / "auto_buyer_ledger.jsonl",

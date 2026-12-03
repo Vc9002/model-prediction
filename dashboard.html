@@ -4327,7 +4327,10 @@ function autoBuyerPerformanceCell(metrics) {
 }
 
 function autoBuyerCurrentStreak(rows) {
-  const sorted = [...rows].sort((a, b) => autoBuyerEventDateEt(b).localeCompare(autoBuyerEventDateEt(a)));
+  // A hand sale whose pick is not graded yet is in neither column, so it neither starts nor ends a streak.
+  const sorted = rows
+    .filter(r => r.settlement_source !== "manual_sell" || autoBuyerRecordResult(r))
+    .sort((a, b) => autoBuyerEventDateEt(b).localeCompare(autoBuyerEventDateEt(a)));
   if (!sorted.length) return null;
   const firstResult = autoBuyerRecordResult(sorted[0]);
   if (!["win", "loss"].includes(firstResult)) return null;

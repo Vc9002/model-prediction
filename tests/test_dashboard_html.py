@@ -1491,6 +1491,23 @@ def test_auto_buyer_streak_follows_the_pick_of_a_hand_sold_row() -> None:
     assert streak == {"result": "win", "streak": 2}
 
 
+@pytest.mark.parametrize("day", ["2026-12-09", "2026-12-01"])
+def test_auto_buyer_streak_ignores_an_ungraded_sale_wherever_it_sorts(day: str) -> None:
+    # Newest it blanked the streak; between two wins it cut the streak short.
+    ungraded = {
+        "status": "settled",
+        "result": "loss",
+        "pnl_usd": -1,
+        "settlement_source": "manual_sell",
+        "event_start_utc": f"{day}T20:00:00Z",
+    }
+    streak = _auto_buyer_js(
+        "process.stdout.write(JSON.stringify(autoBuyerCurrentStreak(input)));",
+        [*_sold_record_rows(), ungraded],
+    )
+    assert streak == {"result": "win", "streak": 2}
+
+
 def test_auto_buyer_kpis_show_the_pick_record_and_keep_the_money_average_stake() -> None:
     html = _auto_buyer_js(
         "const elements={};"

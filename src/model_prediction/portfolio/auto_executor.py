@@ -1588,8 +1588,10 @@ def _today_auto_buyer_totals(
     ``executed_at_utc``; loss: a settled row whose start and settlement are both unreadable), so a
     corrupt value tightens the cap and the stop instead of hiding real spend. A settled row with no
     readable start counts toward the loss when its settlement stamp is present but unreadable, whether
-    the start is blank or corrupt. A blank or missing spend stamp still counts for nothing, and the paper
-    book never counts either, so a legacy row can't pin it. Each counted row is named in a warning.
+    the start is blank or corrupt. On the live book such a row, and any row whose start is corrupt, can
+    only add a loss: its win never offsets one. A blank or missing spend stamp still counts for nothing,
+    and the paper book never counts either, so a legacy row can't pin it. Each counted row is named in a
+    warning.
 
     A dollar amount that is present but not a finite number (garbage text, NaN, inf, an overflowing
     int) fails closed in the direction that can only trip a stop EARLIER, on either book: a counted
@@ -1670,6 +1672,10 @@ def _today_auto_buyer_totals(
         # penalty on purpose: a corrupt sold row still tightens the stop.
         if live_book and row.get("settlement_source") == "manual_sell":
             continue
+        # A row dated only by or despite a corrupt stamp may not be today's: its loss counts, its win
+        # never does, or an old winner would offset today's real losses.
+        if live_book and (undatable or _unreadable(row.get("event_start_utc"))):
+            pnl = min(pnl, 0.0)
         # Signed, whatever the result label says: a fair-value push can lose money too.
         net_pnl += pnl
 
