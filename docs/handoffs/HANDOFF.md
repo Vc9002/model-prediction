@@ -47,6 +47,12 @@ version (NCAAB, NFL 7-12, NCAAF, NBA v10 logs) is archived verbatim in `docs/DEB
 
 Record: `.planning/quick/261202-pma-polymarket-us-api/` (SUMMARY and FOLLOWUP).
 
+## NBA injury side test (2026-12-03, collecting)
+
+Games from 2026-12-04; one read at 850 games, likely mid-April to 05-01. Nothing runs it: run
+`scripts/nba_research/injury_side/report.py` now and then (counts only before the read; backfill any
+`overdue_dates`). Spec `outputs/nba/v10_injury_side/PREREG.md`; do not change it or the scorer constants.
+
 ## Next action
 
 NCAAB. **Audit DONE (11-26); step-0 fixes DONE (11-27, quick-261126-uwm, commits 6a089478 5d99fd88 7dcb4d51 11c5fcbf).** Audit: no grading, identity,
