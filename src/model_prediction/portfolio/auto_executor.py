@@ -1055,9 +1055,15 @@ def _capture_missing_active_snapshot_slates(
         is_stale = False
         max_quote_age = config.max_quote_age_seconds
         if not is_missing:
+            from model_prediction.data_sources.polymarket_us import INCOMPLETE_CAPTURE_MTIME_NS
+
             try:
-                age_seconds = now.timestamp() - snapshot_path.stat().st_mtime
-                if age_seconds > max_quote_age and seconds_until_start <= 12 * 3600:
+                stat = snapshot_path.stat()
+                if stat.st_mtime_ns <= INCOMPLETE_CAPTURE_MTIME_NS:
+                    # Created by a capture that has not completed. The 12 h stale limit below would
+                    # leave such a partial file in place for a later game; with no file it recaptured.
+                    is_missing = True
+                elif now.timestamp() - stat.st_mtime > max_quote_age and seconds_until_start <= 12 * 3600:
                     is_stale = True
             except OSError:
                 pass

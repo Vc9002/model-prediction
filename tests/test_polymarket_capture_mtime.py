@@ -37,11 +37,11 @@ def _unpaced_capture(monkeypatch) -> None:
 
 
 class _Slate:
-    """One NBA game two hours out, with the archive path a capture of it writes."""
+    """One NBA game (two hours out by default), with the archive path a capture of it writes."""
 
-    def __init__(self, root: Path) -> None:
+    def __init__(self, root: Path, hours_out: float = 2) -> None:
         self.root = root
-        self.start = utc_now() + timedelta(hours=2)
+        self.start = utc_now() + timedelta(hours=hours_out)
         self.day = self.start.astimezone(ZoneInfo("America/New_York")).date().isoformat()
         self.store = PolymarketSnapshotStore.for_sport_date(root, "nba", self.day)
 
@@ -143,6 +143,14 @@ def test_buyer_sees_an_unfinished_or_failed_capture_as_if_nothing_was_written(tm
     assert slate.mtime() == completed  # ... and the file does not claim a completed capture
     assert mid_capture == [(completed, True)] * len(limits)
     assert all(slate.buyer_would_recapture(**limit) for limit in limits)
+
+
+def test_buyer_recaptures_an_unfinished_new_file_for_a_game_more_than_twelve_hours_out(tmp_path) -> None:
+    slate = _Slate(tmp_path, hours_out=14)
+    slate.store.append(slate.row("partial"))
+    os.utime(slate.store.path, ns=(INCOMPLETE_CAPTURE_MTIME_NS, INCOMPLETE_CAPTURE_MTIME_NS))
+
+    assert slate.buyer_would_recapture(max_event_lookahead_hours=24)
 
 
 @pytest.mark.parametrize("existing", [True, False], ids=["existing-file", "new-file"])
