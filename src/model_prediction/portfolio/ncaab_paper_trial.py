@@ -252,6 +252,7 @@ def run_ncaab_spread_paper_trial() -> dict[str, Any]:
     # these fills are visible on Auto-Buyer Paper Ledger. Writing to an isolated
     # paper_trials/<id>/paper_auto_buyer/ root left six real paper fills
     # invisible to the dashboard (2026-11-11).
+    buyer_state = load_auto_buyer_state()
     trial_root = runtime / "paper_trials" / "ncaab_spread_v6"
     paper_root = PAPER_AUTO_BUYER_DATA_ROOT
     paper_root.mkdir(parents=True, exist_ok=True)
@@ -299,7 +300,10 @@ def run_ncaab_spread_paper_trial() -> dict[str, Any]:
         # Same window as the live buyer. Without it this cohort fell back to the
         # 24h default and could buy hours before tip-off, off a pick that a later
         # forecast run would supersede.
-        max_event_lookahead_hours=float(load_auto_buyer_state()["max_event_lookahead_hours"]),
+        max_event_lookahead_hours=float(buyer_state["max_event_lookahead_hours"]),
+        # Same 1U dollar value as the main buyer. Without it the trial fell back to the $0.50
+        # code default and sized every fill 10-20x smaller than the buyer it shadows.
+        unit_value_usd=float(buyer_state["unit_value_usd"]),
         capture_missing_slates=False,
         refresh_stale_quotes=True,
         require_model_timestamp=True,

@@ -69,7 +69,9 @@ def test_trial_runner_passes_only_exact_cohort_to_paper_buyer(tmp_path, monkeypa
     )
     monkeypatch.setattr(trial, "read_flat_picks", list)
     monkeypatch.setattr(trial, "settle_auto_buyer_ledger", lambda **_: None)
-    monkeypatch.setattr(trial, "load_auto_buyer_state", lambda: {"max_event_lookahead_hours": 1.0})
+    monkeypatch.setattr(
+        trial, "load_auto_buyer_state", lambda: {"max_event_lookahead_hours": 1.0, "unit_value_usd": 5.0}
+    )
     # Stop this test from reading/creating the operator's real runtime paper ledger.
     monkeypatch.setattr(trial, "PAPER_AUTO_BUYER_DATA_ROOT", tmp_path / "paper_auto_buyer")
     monkeypatch.setattr(trial, "capture_unmapped_cohort_markets", lambda picks, root: 0)
@@ -97,6 +99,8 @@ def test_trial_runner_passes_only_exact_cohort_to_paper_buyer(tmp_path, monkeypa
     assert captured["config"].whitelisted_models == ("ncaab-spread-v6",)
     # The cohort must share the live buyer's persisted window, not the 24h default.
     assert captured["config"].max_event_lookahead_hours == 1.0
+    # ...and the buyer's 1U dollar value, not the $0.50 code default.
+    assert captured["config"].unit_value_usd == 5.0
 
 
 def _install_cohort(tmp_path, monkeypatch, *, picks, flat_picks=()):
@@ -120,7 +124,9 @@ def _install_cohort(tmp_path, monkeypatch, *, picks, flat_picks=()):
     monkeypatch.setattr(trial, "read_picks", lambda: list(picks))
     monkeypatch.setattr(trial, "read_flat_picks", lambda: list(flat_picks))
     monkeypatch.setattr(trial, "settle_auto_buyer_ledger", lambda **_: None)
-    monkeypatch.setattr(trial, "load_auto_buyer_state", lambda: {"max_event_lookahead_hours": 1.0})
+    monkeypatch.setattr(
+        trial, "load_auto_buyer_state", lambda: {"max_event_lookahead_hours": 1.0, "unit_value_usd": 5.0}
+    )
     monkeypatch.setattr(trial, "capture_unmapped_cohort_markets", lambda picks, root: 0)
     captured: dict = {}
 
@@ -353,7 +359,9 @@ def test_v7_trial_config_trades_v7_rows_only(tmp_path, monkeypatch):
     )
     monkeypatch.setattr(trial, "read_flat_picks", list)
     monkeypatch.setattr(trial, "settle_auto_buyer_ledger", lambda **_: None)
-    monkeypatch.setattr(trial, "load_auto_buyer_state", lambda: {"max_event_lookahead_hours": 1.0})
+    monkeypatch.setattr(
+        trial, "load_auto_buyer_state", lambda: {"max_event_lookahead_hours": 1.0, "unit_value_usd": 5.0}
+    )
     monkeypatch.setattr(trial, "PAPER_AUTO_BUYER_DATA_ROOT", tmp_path / "paper_auto_buyer")
     monkeypatch.setattr(trial, "capture_unmapped_cohort_markets", lambda picks, root: 0)
     captured = {}
@@ -380,7 +388,9 @@ def test_trial_config_naming_another_model_raises(tmp_path, monkeypatch):
     monkeypatch.setattr(trial, "settle_auto_buyer_ledger", lambda **_: None)
     monkeypatch.setattr(trial, "read_picks", list)
     monkeypatch.setattr(trial, "read_flat_picks", list)
-    monkeypatch.setattr(trial, "load_auto_buyer_state", lambda: {"max_event_lookahead_hours": 1.0})
+    monkeypatch.setattr(
+        trial, "load_auto_buyer_state", lambda: {"max_event_lookahead_hours": 1.0, "unit_value_usd": 5.0}
+    )
     monkeypatch.setattr(trial, "capture_unmapped_cohort_markets", lambda picks, root: 0)
     monkeypatch.setattr(
         trial,
