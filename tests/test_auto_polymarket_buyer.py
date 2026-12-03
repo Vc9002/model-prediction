@@ -29,6 +29,7 @@ from model_prediction.portfolio.auto_executor import (
     BoughtIndexUnavailableError,
     _capture_missing_active_snapshot_slates,
     _get_quarantined_underperforming_models,
+    _is_disabled_auto_buyer_sport_market,
     _merge_auto_buyer_pick_sources,
     _today_auto_buyer_totals,
     load_auto_buyer_state,
@@ -2953,3 +2954,58 @@ def test_reforecast_total_on_moved_line_is_blocked_on_both_ledger_roots(tmp_path
         event_start_utc="2026-11-08T01:30Z",
         bought_index=index,
     )
+
+
+@pytest.mark.parametrize("sport", ["ncaaf", "cfb", "college_football", "NCAAF"])
+@pytest.mark.parametrize("market_type", ["moneyline", "spread", "total"])
+def test_ncaaf_is_disabled_for_every_market_and_league_spelling(sport: str, market_type: str):
+    # Operator directive 2026-11-24: NCAAF is pulled from every auto-buyer path, whatever
+    # spelling the row's sport/league carries and without needing the state file's list.
+    row = {"sport": sport, "market_type": market_type, "model_id": "cfb-structural-v5.2"}
+    assert _is_disabled_auto_buyer_sport_market(row) is True
+    # Sibling sport stays buyable, so the block is not a blanket one.
+    assert _is_disabled_auto_buyer_sport_market({**row, "sport": "nba", "market_type": "spread"}) is False
+
+
+def _nba_spread_pick(now, model_probability: float) -> dict:
+    return {
+        "pick_id": "nba_spread_1",
+        "model_id": "nba-spread-margin-v9",
+        "sport": "nba",
+        "market_type": "spread",
+        "selection": "home",
+        "line": -4.5,
+        "event_id": "401",
+        "away_team": "Dallas Mavericks",
+        "home_team": "Denver Nuggets",
+        "status": "open",
+        "decision": "CALL",
+        "event_start_utc": iso_utc(now + timedelta(minutes=20)),
+        "created_at_utc": iso_utc(now),
+        "model_probability": model_probability,
+    }
+
+
+def test_nba_spread_edge_floor_is_3_5_percent_not_5(tmp_path: Path):
+    """Operator directive 2026-11-24: the NBA spread hurdle is 3.5% (it was a hard-coded 5%)."""
+    now = utc_now()
+
+    def run(model_probability: float, root: Path):
+        buyer = AutoPolymarketBuyer(
+            config=AutoExecutionConfig(
+                whitelisted_models=("nba-spread-margin-v9",),
+                min_edge=0.035,
+                max_edge=0.12,
+                unit_value_usd=5.0,
+            ),
+            live_quote_fn=lambda slug: {"ask": 0.50, "market_slug": slug, "side": "long"},
+            data_root=root,
+        )
+        return buyer.evaluate_and_execute([_nba_spread_pick(now, model_probability)])
+
+    bought = run(0.54, tmp_path / "in_band")  # 4.0% edge: above 3.5%, below the old 5% floor
+    assert len(bought.dry_run_orders) == 1
+    low = run(0.53, tmp_path / "low")  # 3.0%
+    assert not low.dry_run_orders and low.rejected_low_edge == 1
+    high = run(0.63, tmp_path / "high")  # 13%
+    assert not high.dry_run_orders and high.rejected_unrealistic_edge == 1

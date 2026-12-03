@@ -980,6 +980,12 @@ def _is_disabled_auto_buyer_sport_market(
         "intl_basketball",
         "tennis",
         "soccer",
+        # NCAAF pulled from every auto-buyer path 2026-11-24 (operator directive). Forecasting and
+        # settlement of open picks continue; only execution is blocked. "cfb" and
+        # "college_football" are the league spellings some rows carry.
+        "ncaaf",
+        "cfb",
+        "college_football",
     ):
         return True
     if target in DISABLED_AUTO_BUYER_SPORT_MARKETS:
@@ -3818,6 +3824,13 @@ class AutoPolymarketBuyer:
             except (ValueError, TypeError):
                 pass
             return base
+
+        # NBA spread: 3.5% (operator directive 2026-11-24). On the v9 spread's 45 settled picks the
+        # 3.5-12% band returned +14.0% (26-19) against +9.3% at the old 5% floor. One month of games,
+        # intervals roughly -13% to +41%, so this is a measurement choice, not a proven edge. NBA totals
+        # keep 5% (and stay disabled).
+        if s == "nba" and m == "spread":
+            return 0.035
 
         # 2. Major pro sports (NBA, WNBA, MLB): 5.0% for spreads/totals
         if s in ("nba", "wnba", "mlb"):
