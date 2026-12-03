@@ -21,9 +21,16 @@ progress. Nothing pushed.
 | 11 buyer tests reached the public exchange gateway (one file took 197 s) | no client stub | stubbed (`f58d1e12`, `4e04e4a7`) |
 | Tests failing on the branch before this run | scope change and later promotions left old pins | re-pinned (NFL v7.x, tennis and hockey disabled, NBA anchor-v10, edge scanner on); four CFB challengers added to the name catalog |
 | 23 | The dashboard's model evidence showed no settled rows for MLB, WNBA, NFL and NCAAF (after the fix, Flat rows for each champion: 706, 142, 127, 198) | those ledgers live under `data/sports/<sport>/`; the evidence looked under `data/main`, `data/flat`, `data/research` | names come from the same path lists that are read (`8167b1f9`). The promotion flag was False before and after |
+| 24 | The dashboard's edge scanner kept the first picks it read until restarted; each lookup walked every logged pick | a process-lifetime cache | re-read after 300 s at the start of a scan (a failed re-read keeps the earlier copy); lookup indexed, same results on 504 market lines (`bc2131a6`) |
+| 25 | Dashboard capture health showed old dates | it counted the checkout's `data/odds`, frozen since 11-04 | reads the runtime root (`904d8995`) |
+| 26 | Open NFL and college picks were not protected from the daily capture's ladder pruning (only NBA was), so a held line could lose its later quotes | open picks were looked up as ledger workbooks under the runtime root, where only NBA placeholders exist | open rows read from the ledger database for the pruned leagues (48 slugs on the live ledger against 9 NBA). No affected closing quote was counted |
 
 A stack dump in a daily log is not a failure: the 21:30Z run on 12-03 dumped at 600 s during a
 healthy 11-minute unified step, which is why the timer is now 1200 s. That run exited 0 on every step.
+
+At 22:05Z on 12-03 `runs.db` was locked for about 35 s during a slow patch on the machine (a few minutes
+after a dashboard restart, whose cache warm-up is heavy; cause not established). `supervisor_errors.log`
+has five lines; the affected run was saved beside its log, recorded afterwards and shows completed.
 
 Removed (git history keeps them): the 18-sport adapter layer, `sports/base.py`, `sports/esports_base.py`,
 `cli/dispatcher.py`, `two_stage.py`, `polymarket_stream.py`, `portfolio/kalshi_client.py`,

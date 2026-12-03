@@ -13,7 +13,7 @@ import json
 import logging
 import os
 import time
-from collections.abc import Callable, Collection, Sequence
+from collections.abc import Callable, Collection, Iterable, Sequence
 from concurrent.futures import ThreadPoolExecutor
 from contextlib import contextmanager
 from dataclasses import asdict
@@ -360,6 +360,31 @@ def _open_pick_slugs(data_root: Path, sport: str | None = None) -> frozenset[str
     return frozenset(slugs)
 
 
+def _capture_keep_slugs(ledger_root: Path, leagues: Iterable[str]) -> frozenset[str]:
+    """Open Main/Flat pick slugs of the leagues whose ladders get pruned.
+
+    ``ledger_root`` is the checkout's data root, where the ledgers live: captured quotes go to the runtime
+    root, and looking for ledger workbooks there found only NBA's, so NFL and college picks lost this
+    safeguard. Under sqlite authority only the open rows are read, through the index.
+    """
+    from ..main_ledgers import ledger_authority
+    from ..ncaaf_prekickoff_capture import ncaaf_contract_slug
+    from ..pretip_close_capture import open_pick_slugs
+
+    if ledger_authority() != "sqlite":
+        return _open_pick_slugs(ledger_root, None)
+    slugs: set[str] = set()
+    for league in leagues:
+        try:
+            ledgers_db = RuntimePaths.resolve(repo_root=ledger_root.parent).ledgers_db
+            found = open_pick_slugs(ledgers_db, league.lower(), ("main", "flat"))
+            # an NCAAF moneyline row records the contract slug with the side on the end
+            slugs |= {ncaaf_contract_slug(slug) for slug in found} if league == "NCAAF" else found
+        except Exception:  # losing the safeguard must not stop the capture
+            logger.warning("open-pick slug lookup failed for %s", league, exc_info=True)
+    return frozenset(slugs)
+
+
 def _polymarket_slate(args, config) -> dict:
     if args.provider == "kalshi":
         return {"provider": "kalshi", "status": "deferred", "note": KALSHI_DEFERRED_MESSAGE}
@@ -428,7 +453,7 @@ def _polymarket_slate(args, config) -> dict:
             horizon_hours=_capture_horizon_hours(),
             ladder_keep=ladder_keep,
             ladder_leagues=frozenset(ladder_keep),
-            ladder_keep_slugs=_open_pick_slugs(snapshot_root, None),
+            ladder_keep_slugs=_capture_keep_slugs(Path(ledger_path(config)).parent, ladder_keep),
             priority_leagues=_capture_priority_leagues(config, list(events)),
             max_capture_seconds=_capture_seconds("POLYMARKET_CAPTURE_MAX_SECONDS", 600.0),
             # Kept to about a second: these quotes drive no forecast, and every extra REST second

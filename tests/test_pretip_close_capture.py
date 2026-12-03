@@ -373,3 +373,80 @@ def test_open_rows_are_read_through_the_indexes_and_match_a_full_filter(tmp_path
         pc.open_pick_slugs(path, sport, ("gated_research",) if "gated_research" not in tiers else ())
         == frozenset()
     )
+
+
+def test_daily_capture_keeps_open_picks_of_every_pruned_league(tmp_path: Path, monkeypatch) -> None:
+    """The ledgers live with the checkout and the quotes under the runtime root: looking for ledger
+    workbooks under the runtime root protected NBA's open picks only."""
+    from model_prediction.cli import commands
+
+    runtime = tmp_path / "runtime"
+    (runtime / "ledgers").mkdir(parents=True)
+    later = timedelta(hours=3)
+    _ledger(
+        runtime / "ledgers",
+        [
+            {"sport": "ncaaf", "slug": "asc-cfb-open", "starts_in": later},
+            {"sport": "ncaaf", "slug": "aec-cfb-aaa-bbb-2026-11-28-home", "starts_in": later},
+            {"sport": "nfl", "slug": "tsc-nfl-open", "starts_in": later},
+            {"sport": "nfl", "slug": "tsc-nfl-settled", "starts_in": later, "status": "settled"},
+            {"sport": "wnba", "slug": "asc-wnba-unpruned", "starts_in": later},
+        ],
+    )
+    monkeypatch.setenv("MODEL_PREDICTION_RUNTIME_ROOT", str(runtime))
+    monkeypatch.setenv("MODEL_PREDICTION_LEDGER_AUTHORITY", "sqlite")
+
+    slugs = commands._capture_keep_slugs(tmp_path / "repo" / "data", ["NBA", "NCAAF", "NCAAB", "NFL"])
+
+    assert slugs == frozenset({"asc-cfb-open", "aec-cfb-aaa-bbb-2026-11-28", "tsc-nfl-open"})
+
+
+def test_the_daily_capture_reads_open_picks_from_the_checkout_not_the_quote_root(
+    tmp_path: Path, monkeypatch
+) -> None:
+    from argparse import Namespace
+
+    from model_prediction.cli import commands
+    from model_prediction.runtime_paths import RuntimePaths
+
+    class Client:
+        base_url, client = "x", None
+
+        def __init__(self, *args, **kwargs) -> None:
+            pass
+
+        def sport_slate(self, sport, game_date, timezone_name):
+            return SimpleNamespace(events={}, errors={})
+
+    monkeypatch.setenv("MODEL_PREDICTION_RUNTIME_ROOT", str(tmp_path / "runtime"))
+    checkout_data = RuntimePaths.resolve().repo_root / "data"
+    seen: dict = {}
+    monkeypatch.setattr(commands, "PolymarketUSClient", Client)
+    monkeypatch.setattr(
+        commands,
+        "capture_slate_snapshots",
+        lambda client, events, root, day, **kw: seen.update(kw, root=root) or {},
+    )
+
+    def keeps(ledger_root, leagues):
+        seen.update(ledger_root=ledger_root, leagues=set(leagues))
+        return frozenset({"held"})
+
+    monkeypatch.setattr(commands, "_capture_keep_slugs", keeps)
+    args = Namespace(
+        provider="polymarket",
+        league=None,
+        all=False,
+        sport="basketball",
+        date="2026-11-14",
+        timezone="America/New_York",
+        no_snapshot_bbo=False,
+    )
+
+    commands._polymarket_slate(
+        args, {"project": {"ledger_path": str(checkout_data / "ledger.xlsx")}, "models": {}}
+    )
+
+    assert seen["root"] == tmp_path / "runtime"  # quotes go to the runtime root
+    assert seen["ledger_root"] == checkout_data and seen["leagues"] == {"NBA", "NCAAF", "NCAAB", "NFL"}
+    assert seen["ladder_keep_slugs"] == frozenset({"held"})
