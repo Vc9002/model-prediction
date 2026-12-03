@@ -10,9 +10,6 @@ prediction_service:
     market: moneyline
     model_id: wnba-elo-trend-lr-v4
   models:
-  # Scope (operator directive 2026-11-13, CLAUDE.md 'Scope'): entries for sports outside
-  # NBA/NCAAF/NFL/MLB/WNBA/NCAAB carry enabled: false and have no champion route. Their
-  # artifacts and code are kept; re-enabling a sport is an explicit governance decision.
   - model_id: wnba-elo-trend-lr-v4
     sport: WNBA
     market: moneyline
@@ -251,16 +248,18 @@ prediction_service:
     serving_status: production
     evidence_status: historical_only
     replacement_priority: high
-    rollback_model: nba-spread-margin-v9
+    rollback_model: nba-total-margin-v9.2
     promotion_basis: operator_override
     promotion_evidence_level: historical_only
-    promotion_note: 'Operator-confirmed override 2026-11-28: nba-anchor-v10 serves the NBA spread and
-      total markets. The operator was shown that the model carries weight 0 (the served price is the
-      devigged sportsbook consensus at the Polymarket contract line, else the Polymarket mid) and that
-      gate G1 failed in both markets. Main takes every priced call that has an anchor (main_min_edge
-      -1.0, no edge floor). One id serves two markets, so rollback_model holds only the champion
-      replaced by the LAST promote (spread nba-spread-margin-v9, total nba-total-margin-v9.2): roll one
-      market back with promote --new <old champion> for that market, not with the rollback command.'
+    promotion_note: 'Operator-confirmed override 2026-11-28: nba-anchor-v10 serves
+      the NBA spread and total markets. The operator was shown that the model carries
+      weight 0 (the served price is the devigged sportsbook consensus at the Polymarket
+      contract line, else the Polymarket mid) and that gate G1 failed in both markets.
+      Main takes every priced call that has an anchor (main_min_edge -1.0, no edge
+      floor). One id serves two markets, so rollback_model holds only the champion
+      replaced by the LAST promote (spread nba-spread-margin-v9, total nba-total-margin-v9.2):
+      roll one market back with promote --new <old champion> for that market, not
+      with the rollback command.'
   - model_id: nba-spread-margin-v9
     sport: NBA
     market: spread
@@ -690,9 +689,6 @@ prediction_service:
     evidence_status: unverified
     replacement_priority: low
     rollback_model: null
-  # quick-261121-v7: research challenger. quick-261121-v7r routes it as the second challenger beside v6.2
-  # (Flat/research rows only). Never champion, never Main, never the auto-buyer; the 2027 forward gate
-  # decides (docs/CFB_V7_2027_GATE.md).
   - model_id: cfb-structural-v7
     sport: NCAAF
     market: multi
@@ -703,9 +699,6 @@ prediction_service:
     evidence_status: unverified
     replacement_priority: low
     rollback_model: null
-  # quick-261122-v71: v7 refit with the 2026-11-22 bug-hunt fixes (neutral-site intercept, FBS-only CFBD
-  # covariates, validated fit time, 404 retry, feature snapshot). Paper challenger: Flat/research rows only,
-  # never champion, never Main, never the auto-buyer. It replaces v7 in challengers.NCAAF; v7 stays registered.
   - model_id: cfb-structural-v7.1
     sport: NCAAF
     market: multi
@@ -716,9 +709,6 @@ prediction_service:
     evidence_status: unverified
     replacement_priority: low
     rollback_model: null
-  # quick-261122-v51: v5 with the 2026-11-21 bug-hunt fixes (season-keyed conference flag, in-path scoring proxy,
-  # refit, integer margin pmf, max-edge sides). Paper challenger routed after v6.2 and v7.1: Flat/research rows only,
-  # never champion, never Main, never the auto-buyer. Promotion not approved.
   - model_id: cfb-structural-v5.1
     sport: NCAAF
     market: multi
@@ -1125,8 +1115,8 @@ prediction_service:
       nrfi: mlb-nrfi-v4
     NBA:
       moneyline: nba-elo-trend-lr-v5
-      spread: nba-spread-margin-v9
-      total: nba-total-margin-v9.2
+      spread: nba-anchor-v10
+      total: nba-anchor-v10
     NFL:
       moneyline: nfl-elo-trend-lr-v4
       spread: nfl-spread-structural-v7.2
@@ -1148,10 +1138,6 @@ prediction_service:
       moneyline: wnba-moneyline-v5
       spread: wnba-spread-structural-v3
       total: wnba-total-possession-v3
-    # quick-261121-v7r: a route may list several challengers; the first is the primary (lifecycle
-    # contract, qualification). Each prices its own Flat/research rows; none reaches Main or the buyer.
-    # quick-261122-v71: the v7.1 refit replaces v7 (registered, unrouted); v6.2 stays first.
-    # quick-261122-v51: v5.1 is the third challenger.
     NCAAF:
       moneyline:
       - cfb-structural-v6.2
