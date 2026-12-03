@@ -20,6 +20,10 @@ progress. Nothing pushed.
 | Restore script could overwrite an output created meanwhile | `replace` | rename on Windows, link elsewhere |
 | 11 buyer tests reached the public exchange gateway (one file took 197 s) | no client stub | stubbed (`f58d1e12`, `4e04e4a7`) |
 | Tests failing on the branch before this run | scope change and later promotions left old pins | re-pinned (NFL v7.x, tennis and hockey disabled, NBA anchor-v10, edge scanner on); four CFB challengers added to the name catalog |
+| 23 | The dashboard's model evidence showed no settled rows for MLB, WNBA, NFL and NCAAF (after the fix, Flat rows for each champion: 706, 142, 127, 198) | those ledgers live under `data/sports/<sport>/`; the evidence looked under `data/main`, `data/flat`, `data/research` | names come from the same path lists that are read (`8167b1f9`). The promotion flag was False before and after |
+
+A stack dump in a daily log is not a failure: the 21:30Z run on 12-03 dumped at 600 s during a
+healthy 11-minute unified step, which is why the timer is now 1200 s. That run exited 0 on every step.
 
 Removed (git history keeps them): the 18-sport adapter layer, `sports/base.py`, `sports/esports_base.py`,
 `cli/dispatcher.py`, `two_stage.py`, `polymarket_stream.py`, `portfolio/kalshi_client.py`,

@@ -108,7 +108,8 @@ Quality and platform:
 - Daily runs sometimes reach the 60-minute limit. Stack dumps now land in the daily log; per-phase timers
   in the settle row loop are not built. Daily logs stay in `data/logs/` and `httpx` request lines are most
   of them.
-- `production_evidence` still parses every xlsx ledger export (about 43 s and 1 GB); the warmed
+- `production_evidence` still parses every xlsx ledger export (about 16 s unloaded for 27,000 rows
+  on 12-03; 43 s and 1 GB traced earlier); the warmed
   `flat-picks` dashboard entry lacks the quote and order fields; re-sample dashboard memory growth.
 - Small: `_manual_position_rows` stops at a torn line (that import is off by default);
   `_get_quarantined_underperforming_models` raises on non-numeric ledger values (legacy paper pass only);
