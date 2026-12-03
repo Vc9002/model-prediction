@@ -1,5 +1,41 @@
 # DEBUG.md — Current Project Audit and Reproduction Guide
 
+## 2026-12-02 — NBA teamrankings movement clock late by the Pacific offset (quick-261202-t3h)
+
+- **Symptom:** in `data/research/nba_v10/espn_odds/espn_lines.jsonl`, 91,080 of 228,853 movement entries
+  (39.8%) of games starting from 2018-05-10 were stamped more than 15 min after tip. Research only; no
+  serving, ledger or buyer path reads these stamps.
+- **Trace and proof:** the provider `lineDate` (labelled UTC) is late by the America/Los_Angeles offset at the
+  stamp. The operator's two-sided proof (taken from the task brief, not re-derived here): 43/43 winter and
+  35/35 summer, and fixed offsets fail.
+- **Boundary is a UTC instant, 2018-05-10T00:00Z inclusive, not an Eastern date:** 401031675 (tip
+  2018-05-10T00:00Z, May 9 ET) had its last spread stamp at 06:34Z (corrected 2018-05-09T23:34Z, 26 min before
+  tip); 401031648 (tip 2018-05-09T02:30Z, last stamp 02:34Z) is already true UTC. 2016-17 holds real in-game
+  entries past tip, so "no post-tip entries" is never a valid check across all seasons.
+- **Fix layer:** import only. `nba_backfill_odds.trim_movement(payload, event_start_utc)` keeps
+  `line_date_raw` and writes the corrected `line_date_utc` (`correct_tr_line_date`, `restamp_movement`).
+  Starts at or after 2023-07-01T00:00Z, or an unparseable start or stamp, fail closed (None). Consumers do not
+  shift again; `lab_261127/structure.py` is unedited.
+- **Migration** (`scripts/nba_v10_backfill/clockfix_261202.py`): sha256 before
+  `bacc1ed435e8948e42ca6f07bb304a6c253cb81526c20085df07153a5b5893d8` (kept byte for byte as
+  `espn_odds/espn_lines.pre_clockfix.jsonl`), after
+  `962ea0824cd323b617608490f22364185663afdd8508c3a475afe4f3979eb193`. 13,081 records, 4,192 byte-identical, 0
+  fail-closed items, 0 fall-back reorders; post-tip share 39.8% to 0.010% (23 entries); a second run changed
+  nothing. Only `espn_odds/PROVENANCE.json` was regenerated. Record:
+  `outputs/nba/lab_261127/clockfix_261202/migration.json`.
+- **Consumers:** `structure.load_tr_events` reads `line_date_utc` and `line`; `inventory.py` counts movement
+  presence; `build_base.load_espn_close` (also called by `daily_261127/features_fwd.py`),
+  `nba_v10/player_fit._opens` and `nba_v10/tb_settled_replay.load_dk_backfill` read `selected` / `providers`
+  only. `outputs/nba/lab_261127/base_manifest.json` line 108 still records the pre-fix sha; nothing asserts it
+  at run time and it was not edited.
+- **S2 CORRECTED RERUN** (not a new pre-registration; the 261127 verdicts stay on record as issued): the
+  pre-fix archive reproduced the card exactly (spread n 4,590, 53.3%; total n 7,371, 54.4%). Corrected: spread
+  n 5,263, 53.5% [52.2%, 54.9%]; total n 7,919, 54.4% [53.4%, 55.5%]. First moves: none removed or replaced;
+  spread 3,146 moved earlier and 683 added, total 5,062 and 550. No new verdict. Report:
+  `outputs/nba/lab_261127/clockfix_261202/REPORT.md`.
+- **Commits:** `86d3975a` (import), `1fe6ac29` (migration), `f9fe803a` (rerun script, before the run), then
+  the report commit that carries this entry.
+
 ## 2026-12-02 — Polymarket US API work, two live-pass 429s and a client rollback (quick-261202-pma)
 
 - **Merged (c4193283..415bb6e8 plus one uncommitted `auto_executor.py` hunk):** capture rows saved as they
