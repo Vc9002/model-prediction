@@ -233,8 +233,11 @@ def correct_tr_line_date(raw: str | None, event_start_utc: str | None) -> str | 
         stamp = datetime.strptime(raw, _TR_STAMP_FORMAT).replace(tzinfo=UTC)
     except ValueError:
         return None
+    offset = stamp.astimezone(_PACIFIC).utcoffset()
+    if offset is None:
+        return None
     # The offset is negative (-8 h or -7 h), so adding it moves the stamp earlier.
-    return (stamp + stamp.astimezone(_PACIFIC).utcoffset()).strftime(_TR_STAMP_FORMAT)
+    return (stamp + offset).strftime(_TR_STAMP_FORMAT)
 
 
 def restamp_movement(items: list[dict[str, Any]], event_start_utc: str | None) -> list[dict[str, Any]]:
