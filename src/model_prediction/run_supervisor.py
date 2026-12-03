@@ -31,6 +31,7 @@ import threading
 import time
 import uuid
 from collections.abc import Callable, Sequence
+from contextlib import suppress
 from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
@@ -167,9 +168,10 @@ CREATE INDEX IF NOT EXISTS idx_runs_worker_started
 """
 
 
-# The final outcome is retried across a stalled disk; past this it is written beside the log, and the
-# next run of the worker records it instead of calling the finished run killed.
-FINAL_RECORD_ATTEMPTS = 6
+# When the final write fails, the whole row is first saved beside the log and then retried, briefly:
+# the lease is still held, and the two-minute workers drop triggers while it is. If every attempt fails
+# (or the machine goes down), the next run of the worker records the saved row.
+FINAL_RECORD_ATTEMPTS = 3
 FINAL_RECORD_PAUSE_SECONDS = 5.0
 OUTCOME_SUFFIX = ".outcome.json"
 _OUTCOME_FIELDS = ("status", "finished_at_utc", "exit_code", "note", "counters")
@@ -248,7 +250,8 @@ class RunSupervisor:
     def _log_error(self, message: str) -> None:
         """Supervisor stderr is not captured by Task Scheduler, so errors go to a file."""
         line = f"{datetime.now(UTC).isoformat()} {message}"
-        print(f"run_supervisor: {line}", file=sys.stderr)
+        with suppress(OSError, ValueError):
+            print(f"run_supervisor: {line}", file=sys.stderr)
         try:
             self.log_dir.mkdir(parents=True, exist_ok=True)
             with (self.log_dir / "supervisor_errors.log").open("a", encoding="utf-8") as handle:
@@ -266,6 +269,10 @@ class RunSupervisor:
                 return True
             except sqlite3.Error as exc:
                 self._log_error(f"could not {what} (attempt {attempt + 1}/{attempts}): {exc}")
+                # After a disk I/O error the same handle keeps failing: the next write reopens.
+                with suppress(sqlite3.Error):
+                    self.close()
+                self._conn = None
                 if attempt + 1 < attempts:
                     time.sleep(pause)
         return False
@@ -282,27 +289,51 @@ class RunSupervisor:
         if cursor.rowcount == 0:
             self._insert_run(row)
 
+    def _record_final_or_save(self, row: dict[str, Any], log_path: Path) -> None:
+        """Record a finished run; a copy is on disk before any retry, and removed once recorded."""
+        what = "record the run outcome"
+        if self._try_record(what, lambda: self._record_final(row)):
+            return
+        saved = Path(f"{log_path}{OUTCOME_SUFFIX}")
+        try:
+            saved.write_text(json.dumps(row), encoding="utf-8")
+        except OSError as exc:
+            self._log_error(f"could not write the outcome file for {row['run_id']}: {exc}")
+        time.sleep(FINAL_RECORD_PAUSE_SECONDS)
+        if self._try_record(
+            what,
+            lambda: self._record_final(row),
+            attempts=FINAL_RECORD_ATTEMPTS - 1,
+            pause=FINAL_RECORD_PAUSE_SECONDS,
+        ):
+            with suppress(OSError):
+                saved.unlink(missing_ok=True)
+
+    def _replay_saved_outcomes(self, worker: str) -> None:
+        """Record the outcomes earlier runs of this worker could only save beside their logs, including
+        runs whose start was never recorded either."""
+        for path in sorted(self.log_dir.glob(f"{worker}-*{OUTCOME_SUFFIX}")):
+            try:
+                row = json.loads(path.read_text(encoding="utf-8"))
+                # ``auto-buyer-*`` also matches the -live and -cancel workers' files.
+                if row["worker"] != worker:
+                    continue
+                self._record_final(row)
+                path.unlink(missing_ok=True)
+            except (OSError, ValueError, KeyError, TypeError, sqlite3.Error) as exc:
+                self._log_error(f"could not record the saved outcome {path.name}: {exc}")
+
     def _close_orphans(self, worker: str) -> None:
-        """Close rows still marked 'started'. The lease guarantees no OTHER live supervisor runs this
-        worker, so each belongs to a supervisor that is gone: use the outcome it left beside its log,
-        else it was killed (machine reboot, launchctl bootout mid-run)."""
-        started = self.conn.execute(
-            "SELECT run_id, log_path FROM runs WHERE worker = ? AND status = 'started'", (worker,)
-        ).fetchall()
-        for run_id, log_path in started:
-            fields: dict[str, Any] = {
-                "status": "failed",
-                "finished_at_utc": datetime.now(UTC).isoformat(),
-                "note": "previous supervisor process did not complete (killed or crashed)",
-            }
-            sidecar = Path(f"{log_path}{OUTCOME_SUFFIX}") if log_path else None
-            if sidecar is not None and sidecar.is_file():
-                try:
-                    saved = json.loads(sidecar.read_text(encoding="utf-8"))
-                    fields = {key: saved.get(key) for key in _OUTCOME_FIELDS}
-                except (OSError, ValueError, AttributeError):
-                    self._log_error(f"unreadable outcome file {sidecar}")
-            self._update_run(run_id, **fields)
+        """Record saved outcomes, then close rows still marked 'started'. The lease guarantees no OTHER
+        live supervisor runs this worker, so each of those was killed (reboot, bootout mid-run)."""
+        self._replay_saved_outcomes(worker)
+        with self.conn:
+            self.conn.execute(
+                "UPDATE runs SET status = 'failed', finished_at_utc = :now, "
+                "note = 'previous supervisor process did not complete (killed or crashed)' "
+                "WHERE worker = :worker AND status = 'started'",
+                {"worker": worker, "now": datetime.now(UTC).isoformat()},
+            )
 
     def latest_runs(self, worker: str | None = None, limit: int = 20) -> list[dict[str, Any]]:
         """Most recent runs (optionally for one worker), newest first."""
@@ -479,19 +510,7 @@ class RunSupervisor:
                 note=note,
                 counters=json.dumps(counters) if counters else None,
             )
-            recorded = self._try_record(
-                "record the run outcome",
-                lambda: self._record_final(row),
-                attempts=FINAL_RECORD_ATTEMPTS,
-                pause=FINAL_RECORD_PAUSE_SECONDS,
-            )
-            if not recorded:
-                try:
-                    Path(f"{log_path}{OUTCOME_SUFFIX}").write_text(
-                        json.dumps({key: row.get(key) for key in _OUTCOME_FIELDS}), encoding="utf-8"
-                    )
-                except OSError as exc:
-                    self._log_error(f"could not write the outcome file for {run_id}: {exc}")
+            self._record_final_or_save(row, log_path)
             return exit_code
         finally:
             unlock(lease)

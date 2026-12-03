@@ -39,13 +39,14 @@ def _ledger(tmp_path: Path, rows: list[dict], now: datetime = NOW) -> Path:
                 }
             )
         conn.execute(
-            "INSERT INTO ledger_records (pick_id, operation_id, ledger_tier, sport, event_start_utc, "
-            "status, created_at_utc, decision_payload_json) VALUES (?,?,?,?,?,?,?,?)",
+            "INSERT INTO ledger_records (pick_id, operation_id, ledger_tier, sport, event_id, "
+            "event_start_utc, status, created_at_utc, decision_payload_json) VALUES (?,?,?,?,?,?,?,?,?)",
             (
                 f"p{i}",
                 f"op{i}",
                 "flat",
                 row.get("sport", "ncaab"),
+                row.get("event_id", f"e{i}"),
                 iso_utc(now + row["starts_in"]),
                 row.get("status", "open"),
                 "2026-11-21T12:00:00Z",
@@ -141,8 +142,8 @@ def test_only_open_in_window_archive_mapped_contracts_are_captured(tmp_path):
             {"slug": "asc-cbb-later-2026-11-21", "starts_in": timedelta(hours=2)},
             {"slug": "asc-cbb-settled-2026-11-21", "starts_in": timedelta(minutes=10), "status": "settled"},
             {"slug": "aec-nba-other-sport-2026-11-21", "starts_in": timedelta(minutes=10), "sport": "nba"},
-            # A malformed payload must not abort the query for every other row.
-            {"slug": None, "starts_in": timedelta(minutes=10), "payload": "{not json"},
+            # A malformed payload (only possible outside the open-contract index) must not abort the query.
+            {"slug": None, "starts_in": timedelta(minutes=10), "payload": "{not json", "event_id": None},
             # In the window, but the Daily never archived it: no guessed line, no capture.
             {"slug": "asc-cbb-never-archived-2026-11-21", "starts_in": timedelta(minutes=12)},
         ],
@@ -352,7 +353,9 @@ def test_open_rows_are_read_through_the_indexes_and_match_a_full_filter(tmp_path
     )
     conn = sqlite3.connect(path)
     plan = " ".join(r[-1] for r in conn.execute("EXPLAIN QUERY PLAN " + pc._OPEN_ROWS_SQL, ("nba", "nba")))
-    assert "SCAN ledger_records" not in plan
+    # each arm through its own index; the sport index would walk every row the sport ever had
+    assert "ux_ledger_active_contract_model" in plan and "idx_ledger_records_event" in plan
+    assert "idx_ledger_records_tier_sport" not in plan and "SCAN ledger_records" not in plan
     sport = conn.execute("SELECT sport FROM ledger_records LIMIT 1").fetchone()[0]
     # a row with no event id is outside the partial index and must still be read; a settled one must not
     conn.execute("UPDATE ledger_records SET event_id = NULL WHERE rowid = 1")

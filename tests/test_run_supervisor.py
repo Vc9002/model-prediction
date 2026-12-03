@@ -635,3 +635,31 @@ def test_unrecordable_outcome_is_recovered_by_the_next_run_not_called_killed(tmp
     statuses = [(row["status"], row["note"]) for row in sup.latest_runs()]
     assert statuses == [("completed", None), ("completed", None)]
     sup.close()
+
+
+def test_a_run_nothing_could_record_still_gets_its_row_from_the_next_run(tmp_path, monkeypatch) -> None:
+    monkeypatch.setattr(run_supervisor, "FINAL_RECORD_PAUSE_SECONDS", 0.0)
+    sup = _supervisor(tmp_path)
+    with monkeypatch.context() as stalled:
+        stalled.setattr(sup, "_insert_run", _locked)
+        stalled.setattr(sup, "_record_final", _locked)
+        assert sup.run_worker("daily", command=[sys.executable, "-c", "raise SystemExit(3)"]) == 3
+    assert sup.latest_runs() == []
+    (saved,) = sup.log_dir.glob("*.outcome.json")
+    assert sup.run_worker("daily", command=[sys.executable, "-c", "print(2)"]) == 0
+    assert [(row["status"], row["exit_code"]) for row in sup.latest_runs()] == [
+        ("completed", 0),
+        ("failed", 3),
+    ]
+    assert not saved.exists()
+    sup.close()
+
+
+def test_another_workers_saved_outcome_is_left_alone(tmp_path) -> None:
+    sup = _supervisor(tmp_path)
+    sup.log_dir.mkdir(parents=True, exist_ok=True)
+    other = sup.log_dir / "daily-extra-1.log.outcome.json"
+    other.write_text('{"worker": "daily-extra", "run_id": "x"}', encoding="utf-8")
+    assert sup.run_worker("daily", command=[sys.executable, "-c", "print(1)"]) == 0
+    assert other.exists()
+    sup.close()
