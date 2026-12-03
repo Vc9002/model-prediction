@@ -9,7 +9,7 @@
 - **429 one (22:34:02Z live pass, failed closed, `BoughtIndexUnavailableError`):** caused by a manual walk of
   the whole account activity history at 0.25 s a page during validation.
 - **429 two (00:10:02Z on 12-03, same failure):** about 15 minutes after pooled authenticated GETs went
-  live. No 429-failed live pass in 11-26..12-01 (about 1,500+ passes on 11-29..12-01 alone). Suspected, not
+  live. No 429-failed live pass on 11-29..12-01 (1,293 passes in `runs.db`). Suspected, not
   proven: reuse cut each paginated read from about 0.18 s to 0.02 s, so `_paginate` (0.25 s sleep, up to 50
   pages) ran about 60% faster. Rolled back at 00:12:39Z (`10525d5d`): `polymarket_execute.py` is the
   pre-pooling version, so `Retry-After` handling is gone too.
