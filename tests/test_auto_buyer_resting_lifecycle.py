@@ -22,6 +22,7 @@ import pytest
 
 from model_prediction.audit import AuditLog
 from model_prediction.calibration_pipeline import ServingCalibration
+from model_prediction.data_sources.polymarket_execute import ExecutionGateError
 from model_prediction.domain import iso_utc, utc_now
 from model_prediction.portfolio import auto_buyer_ledger, auto_executor
 from model_prediction.portfolio.auto_buyer_ledger import (
@@ -53,6 +54,9 @@ class _BuyExecutor:
 
     def portfolio_snapshot(self) -> dict[str, Any]:
         return {"positions": dict(_BuyExecutor.positions)}
+
+    def account_positions(self) -> dict[str, Any]:
+        return dict(_BuyExecutor.positions)
 
     def execute(self, ticket: Any, pick_row: dict[str, Any], **_kwargs: Any) -> dict[str, Any]:
         _BuyExecutor.executed.append((ticket, dict(pick_row)))
@@ -275,6 +279,19 @@ def test_exchange_position_on_a_total_blocks_a_moved_line(tmp_path, monkeypatch)
     result = _buyer(tmp_path).evaluate_and_execute([moved])
     assert _BuyExecutor.executed == []
     assert result.rejected_dedup == 1
+
+
+def test_unreadable_account_positions_fail_the_pass_closed(tmp_path, monkeypatch):
+    monkeypatch.setenv("POLYMARKET_KEY_ID", "test-key")
+
+    def _refused(_self):
+        raise ExecutionGateError("REFUSED by Polymarket US (429): slow down", status_code=429)
+
+    monkeypatch.setattr(_BuyExecutor, "account_positions", _refused)
+    row = _row(TOTAL_V6, pick_id="t1", event="g1", market="total", market_slug=_slug("total", "g1", "143pt5"))
+    with pytest.raises(auto_executor.BoughtIndexUnavailableError):
+        _buyer(tmp_path).evaluate_and_execute([row])
+    assert _BuyExecutor.executed == []
 
 
 def test_manual_total_row_blocks_a_moved_line(tmp_path):

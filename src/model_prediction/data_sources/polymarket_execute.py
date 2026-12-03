@@ -1485,6 +1485,19 @@ class PolymarketExecutor:
             time.sleep(0.25)
         return (dict_items if saw_dict else list_items), eof
 
+    def account_positions(self) -> Any:
+        """The live account's open positions, keyed by market slug, and nothing else.
+
+        For the buyer's duplicate-bet index, which runs every 2 minutes and uses neither the
+        activity history nor the balances that ``portfolio_snapshot`` also reads on the same IP
+        rate limit. A read that ends on a page marked ``eof: false`` raises, because a partial list
+        would let a held market be bought again; a page without the flag counts as the last one.
+        """
+        positions, eof = self._paginate("/v1/portfolio/positions", "positions")
+        if not eof:
+            raise ExecutionGateError("REFUSED: the account positions read ended before its last page.")
+        return positions
+
     def portfolio_snapshot(self) -> dict[str, Any]:
         """Read the authenticated live account without inferring fills.
 

@@ -3,6 +3,7 @@ from datetime import UTC, datetime, timedelta
 import pytest
 
 from model_prediction.audit import AuditLog
+from model_prediction.data_sources import polymarket_execute
 from model_prediction.data_sources.polymarket_execute import (
     ExecutionGateError,
     OrderTicket,
@@ -882,6 +883,44 @@ def test_portfolio_snapshot_uses_exchange_positions_and_activity_endpoints(tmp_p
         ("GET", "/v1/portfolio/activities", None),
         ("GET", "/v1/account/balances", None),
     ]
+
+
+def test_account_positions_walks_only_the_positions_endpoint(tmp_path, monkeypatch) -> None:
+    client = executor(tmp_path, env=US_CREDS)
+    pages = {
+        "/v1/portfolio/positions": {
+            "positions": {"market-1": {"netPositionDecimal": "2"}},
+            "eof": False,
+            "nextCursor": "c1",
+        },
+        "/v1/portfolio/positions?cursor=c1": {
+            "positions": {"market-2": {"netPositionDecimal": "-1"}},
+            "eof": True,
+        },
+    }
+    called = []
+
+    def fake_request(method, path, payload=None):
+        called.append(path)
+        return pages[path]
+
+    monkeypatch.setattr(client, "_request", fake_request)
+    monkeypatch.setattr(polymarket_execute.time, "sleep", lambda *_a: None)
+
+    assert sorted(client.account_positions()) == ["market-1", "market-2"]
+    assert called == list(pages)
+
+
+def test_account_positions_refuses_a_read_that_stops_before_the_last_page(tmp_path, monkeypatch) -> None:
+    client = executor(tmp_path, env=US_CREDS)
+    monkeypatch.setattr(
+        client,
+        "_request",
+        lambda *_a, **_k: {"positions": {"market-1": {"netPositionDecimal": "2"}}, "eof": False},
+    )
+
+    with pytest.raises(ExecutionGateError, match="before its last page"):
+        client.account_positions()
 
 
 def test_order_snapshots_read_authoritative_exchange_state(tmp_path, monkeypatch) -> None:

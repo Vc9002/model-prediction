@@ -3625,8 +3625,7 @@ class AutoPolymarketBuyer:
         if self.config.execute_live and os.environ.get("POLYMARKET_KEY_ID") and self._live_quote_fn is None:
             try:
                 executor = PolymarketExecutor(audit=self.audit, live_quote=self._live_quote_fn)
-                snap = executor.portfolio_snapshot()
-                for pos_slug, pos_data in (snap.get("positions") or {}).items():
+                for pos_slug, pos_data in (executor.account_positions() or {}).items():
                     if isinstance(pos_data, dict):
                         qty = float(pos_data.get("netPositionDecimal") or pos_data.get("netPosition") or 0.0)
                         if abs(qty) > 0:
