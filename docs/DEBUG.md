@@ -49,6 +49,8 @@
   proven: reuse cut each paginated read from about 0.18 s to 0.02 s, so `_paginate` (0.25 s sleep, up to 50
   pages) ran about 60% faster. Rolled back at 00:12:39Z (`10525d5d`): `polymarket_execute.py` is the
   pre-pooling version, so `Retry-After` handling is gone too.
+- **Later (02:45Z):** the markets WebSocket was wired into the daily capture's primary tier (`b134d2fa`,
+  `c2e3c206`; off switch `POLYMARKET_CAPTURE_WS=off`). Proven live only into a temp root (9 NBA contracts).
 - **Before re-applying:** lengthen the `_paginate` page pause so the page rate is no higher than before, and
   count 429s across several hours of live passes.
 - **Testing lesson:** an extra caller beside the scheduled jobs shares their IP limit, read-only or not.

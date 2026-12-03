@@ -11,13 +11,17 @@ version (NCAAB, NFL 7-12, NCAAF, NBA v10 logs) is archived verbatim in `docs/DEB
    mtime check in `_capture_missing_active_snapshot_slates` and its test in
    `tests/test_polymarket_capture_mtime.py` (live in the working tree; HEAD lacks it).
 2. **Restart the dashboard** (needs operator yes): it still runs the old code and takes no capture file lock.
-3. **WebSocket quotes are wired into the daily capture only** (primary tier, REST `/book` fallback; off switch
-   `POLYMARKET_CAPTURE_WS=off`). Check `ws_failure`, `ws_captured`, `ws_omitted` on daily runs and live-pass
-   429s; then decide on the pre-tip workers and the buyer's own capture. Review nits still open: no warning when
-   the socket returns nothing without a failure; WS rows are appended after the fetch (up to 10 s) while the
-   unpinned resolver in `dashboard/backtests.py` keeps the last line; the secondary tier now gets its 120 s of
-   REST (more in-play rows), so **before MLB season** make the NRFI selector (`cli/forecast_market_select.py`)
-   drop `timestamp_valid: false` rows, and `learned_forward.match_executable_quote` skip them.
+3. **WebSocket quotes are wired into the daily capture only** (primary tier, REST `/book` fallback), merged
+   02:45Z on 12-03 (`b134d2fa`, `c2e3c206`); not yet run in production (first run due 00:30 ET 12-03). Check
+   `ws_failure`, `ws_captured`, `ws_omitted` and live-pass 429s. Off switch: `POLYMARKET_CAPTURE_WS=off`, `0`
+   or `false` in `.env` (any other value leaves it on). Pre-tip, pre-kickoff and the buyer's capture stay REST.
+   **Operator decision:** the secondary tier now gets up to 120 s of REST per daily run (out-of-scope and
+   started games); limit it with a small positive `POLYMARKET_CAPTURE_SECONDARY_SECONDS` (0 removes the cap).
+   **In season now:** `learned_forward.match_executable_quote` can lose a pregame NBA/NCAAB price when a newer
+   `timestamp_valid: false` row shadows it (fails closed; train/serve parity file, change deliberately).
+   Before MLB season: the NRFI selector (`cli/forecast_market_select.py`) must drop such rows. Minor: no
+   warning when the socket returns nothing without a failure; WS rows are appended up to 10 s after receipt
+   while the unpinned resolver in `dashboard/backtests.py` keeps the last line.
 4. First full daily capture on the new code (00:30Z 12-03) completed: 1,750 captured, 132 priority contracts,
    143 NBA/NCAAB without a quote, 8 rate-limit pauses; the same slot on 12-01 gave 1,539, 105, 110 and 13.
    Compare a few more days before judging.

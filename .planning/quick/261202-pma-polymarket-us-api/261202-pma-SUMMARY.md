@@ -42,6 +42,8 @@ First full daily capture on the new code (00:30Z, 12-03): exit 0, 1,750 captured
 Primary tier only, daily call site only, REST `/book` for everything it omits. critical-reviewer: pass with
 nits. Live proof into a temp root: 9 of 9 requested books in 1.3 s; rows matched the event-detail rows of the
 same markets on identity fields and top of book. code-simplifier skipped (about 150 source lines).
+Not yet run in production. Daily run and manual `cli polymarket-slate` use it. The secondary tier now gets up
+to 120 s of REST per run (merged without a separate operator decision; see HANDOFF).
 
 ## Deferred
 Dashboard order subprocess timeout (30 s) left alone; per-call `PolymarketUSClient()` construction left
