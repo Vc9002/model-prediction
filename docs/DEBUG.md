@@ -50,20 +50,31 @@
   429-failed live passes failed inside that call; the logs do not say which request was refused.
   `account_positions()` reads positions pages only and raises on a final page marked `eof: false`. One live
   read: 11 open positions keyed by market, one page, `eof: true`, 0.41 s. 959 tests passed on the change and
-  1015 with the other session's uncommitted edits applied; review PASS WITH NITS. Speed gain not measured.
+  1015 with the other session's uncommitted edits applied; review PASS WITH NITS. Only four production passes
+  (03:32-04:00Z) reached it before the loss stop began returning ahead of the index; success writes no log
+  line, so there has been no soak. Speed gain not measured.
 - **Report double-counted fees (`a0717cd9`):** the ledger settles `pnl_usd` against the fee-inclusive cost and
   `auto_buyer_report` subtracted `fee_usd` again from net profit, ROI and drawdown. 56 settled live rows
   matched the fee-inclusive formula, none the fee-exclusive one. Reports generated before this are low by the
   fees they show.
 - **Also merged:** the loose incomplete-capture re-capture hunk (`f207373b`), the 1 s lower-priority capture cap
   (`293b7aee`). Dashboard restarted 04:05Z.
-- **Live buyer blocked about 03:35-03:57Z (host, not a code error found):** the 5-minute worker (03:35:12Z) took
-  `auto_buyer_live.lock` for the live-book settle and sat with a thread in a page-in wait; live passes skipped or
-  were marked failed, two NCAAF pre-kickoff captures, one NBA pre-tip capture and two cancel passes failed,
-  and the worker finished on its own after 1,480 s of its 1,500 s limit. E: (Kingston SNVS1000GB, 36 GB free of
-  930) showed about 0.3 s per transfer with a queue of 10; Steam was moving about 30 MB/s at one sample. This
-  session had just made three temporary checkouts (about 0.4 GB each) on E: and run test suites, and another
-  session's analysis script started at 03:49Z. Cause not proven. Passes before and after placed no orders.
+- **Live buyer blocked about 03:35-03:57Z; this session's disk work probably caused or worsened it:** the
+  5-minute worker (03:35:12Z) took `auto_buyer_live.lock` for the live-book settle and sat with a thread in a
+  page-in wait; live passes skipped or were marked failed, two NCAAF pre-kickoff captures, one NBA pre-tip
+  capture and two cancel passes failed, and the worker finished on its own after 1,480 s of its 1,500 s limit.
+  Cancel passes that logged showed no candidates, and no resting or pending live order was left in the ledger.
+  Timing: temporary checkouts on E: (about 6,000 files each) were made at about 03:10, 03:20 and 03:28Z, and
+  the live passes starting at 03:08, 03:20, 03:24 and 03:28Z took 297, 127, 178 and 155 s against a usual
+  30-60 s (passes at 03:14-03:18, during test runs only, took 31-53 s). VS Code's mypy checker was also running
+  on the checkouts. Slow passes began before the 03:30:41Z merge. E: (Kingston SNVS1000GB, 96% full) showed
+  about 0.3 s per transfer with a queue of 10; Steam was moving about 30 MB/s at one sample and another
+  session's script started at 03:49Z. Correlation, not proof. Recovered: about 1 ms at 04:13Z, live passes 56 s
+  and 8 s. Passes before and after the gap placed no orders.
+- **A bad commit, undone (about 04:20Z):** a docs checkout failed on a long path and the following lines ran in
+  `E:\MP`, where `git commit -a` committed 111 files of other sessions' uncommitted work (`dbd3b630`, never
+  pushed). `git reset --mixed 8c54c9b3` restored the branch and an empty index; no file on disk changed.
+  Lesson: script worktree commits with `set -e` and `git -C <worktree>`, and never `commit -a`.
 - **Daily loss stop** tripped at the 04:02Z pass (all 121 live cohort rows refused). Live rows settled on
   12-02 ET show losses of $58.21 against the $50 limit.
 

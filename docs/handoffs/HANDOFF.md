@@ -12,14 +12,15 @@ version (NCAAB, NFL 7-12, NCAAF, NBA v10 logs) is archived verbatim in `docs/DEB
    or `false` in `.env` (any other value leaves it on). Pre-tip, pre-kickoff and the buyer's capture stay REST.
    The lower-priority REST tier is capped at 1 s (`293b7aee`; `POLYMARKET_CAPTURE_SECONDARY_SECONDS` overrides,
    0 removes the cap).
-2. **The buyer's duplicate-bet index now reads positions only** (`4f3ed0e3`, live 03:30:41Z on 12-03). Not yet
-   seen through a busy pre-tip evening. Check `live_polymarket_positions` and "before its last page" in live
-   logs. Rollback: put `portfolio_snapshot().get("positions")` back in `_build_bought_index` by hand
+2. **The buyer's duplicate-bet index now reads positions only** (`4f3ed0e3`, live 03:30:41Z on 12-03). Only
+   four passes ran it before the 12-02 loss stop returned ahead of the index, so no soak yet: after 00:00 ET and
+   through the next pre-tip evening, check `live_polymarket_positions` and "before its last page" in live logs.
+   Rollback: put `portfolio_snapshot().get("positions")` back in `_build_bought_index` by hand
    (`auto_executor.py` carries another session's uncommitted edits, so `git revert` will refuse).
-3. **E: drive stall, 12-03 about 03:35-03:57Z:** no live pass completed between 03:34 and 03:58 because the
-   5-minute worker sat in a page-in wait holding `auto_buyer_live.lock` (details in `docs/DEBUG.md`). E: had
-   36 GB free of 930. Free space, and keep large downloads off E: around tip-off. Consider whether the paper
-   worker's live-book settle should hold the live lock under a shorter limit than its 25-minute timeout.
+3. **E: drive stall, 12-03 about 03:35-03:57Z:** no live pass completed between 03:34 and 03:58. A session's
+   temporary checkouts on E: line up with the slow passes (details in `docs/DEBUG.md`). **Do not create
+   checkouts or large file copies on E: beside live jobs; use C:.** E: is 96% full: free space. Consider whether
+   the paper worker's live-book settle should hold the live lock under a shorter limit than its 25-minute timeout.
 4. **Connection reuse: declined** (rolled back `10525d5d`). With a page pause long enough to keep the old page
    rate it saves only about 0.16 s on unpaged reads, against one failed pass in eight pooled ones.
 5. Ledger writer gaps found in review, none fixed, no affected row seen: the score re-verification in
