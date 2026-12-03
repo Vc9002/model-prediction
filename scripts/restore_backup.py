@@ -37,7 +37,12 @@ def restore(archive: Path, output: Path) -> Path:
                 conn.close()
             if integrity != "ok":
                 raise RuntimeError(f"integrity check failed for {archive}: {integrity}")
-        os.link(partial, output)  # fails if output appeared meanwhile; rename overwrites on POSIX
+        # Neither may overwrite an output that appeared meanwhile. Windows rename already refuses and
+        # works on drives without hard links; POSIX rename overwrites, so link there.
+        if os.name == "nt":
+            os.rename(partial, output)
+        else:
+            os.link(partial, output)
     finally:
         partial.unlink(missing_ok=True)
     return output

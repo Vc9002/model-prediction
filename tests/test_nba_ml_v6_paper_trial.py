@@ -1,4 +1,5 @@
 import json
+from dataclasses import replace
 from datetime import timedelta
 from types import SimpleNamespace
 
@@ -398,3 +399,65 @@ def test_stale_history_prices_nothing():
     rows = [_game("1", "Denver Nuggets", "Dallas Mavericks", utc_now() + timedelta(hours=1))]
     store = _Store({"Denver Nuggets", "Dallas Mavericks"}, history_age_days=trial.MAX_HISTORY_AGE_DAYS + 1)
     assert trial.home_win_probabilities(rows, engine=_Engine({"1": 0.62}), store=store) == {}
+
+
+def _ledger_row(order_id: str, event_id: str, **extra) -> dict:
+    now = iso_utc(utc_now())
+    return {
+        "pick_id": order_id,
+        "order_id": order_id,
+        "model_id": trial.TRIAL_MODEL_ID,
+        "event_id": event_id,
+        "sport": "NBA",
+        "market_type": "moneyline",
+        "selection": "home",
+        "market_slug": f"aec-nba-{event_id}",
+        "token_side": "long",
+        "event_start_utc": now,
+        "executed_at_utc": now,
+        "status": "open",
+        "cost_usd": 5.0,
+        "shares": 10.0,
+        **extra,
+    }
+
+
+@pytest.mark.parametrize("trial_owns_rows", [True, False])
+def test_a_paper_book_neither_dedups_nor_stops_on_another_books_rows(tmp_path, trial_owns_rows):
+    prefix = trial.PAPER_ORDER_PREFIX if trial_owns_rows else "PAPER-cohort-"
+    rows = [
+        _ledger_row(f"{prefix}open", "401"),
+        _ledger_row(
+            f"{prefix}lost",
+            "402",
+            status="settled",
+            result="loss",
+            pnl_usd=-5.0,
+            settled_at_utc=iso_utc(utc_now()),
+        ),
+    ]
+    book = tmp_path / "paper_auto_buyer"
+    book.mkdir()
+    (book / "auto_buyer_ledger.jsonl").write_text(
+        "".join(json.dumps(row) + "\n" for row in rows), encoding="utf-8"
+    )
+    trial_config = replace(trial._trial_config({"unit_value_usd": 5.0}), max_daily_loss_usd=1.0)
+    buyers = {
+        True: trial._TrialBuyer(config=trial_config, data_root=tmp_path, live_quote_fn=lambda slug: {}),
+        False: AutoPolymarketBuyer(
+            config=AutoExecutionConfig(mode="paper", max_daily_loss_usd=1.0),
+            data_root=tmp_path,
+            live_quote_fn=lambda slug: {},
+        ),
+    }
+    for is_trial, buyer in buyers.items():
+        own = is_trial == trial_owns_rows
+        assert (f"{prefix}open" in buyer._build_bought_index()["pick_ids"]) is own
+        result = buyer.evaluate_and_execute([{"pick_id": "new", "sport": "NBA", "status": "open"}])
+        assert (result.rejected_daily_loss_breaker > 0) is own
+
+
+def test_a_pass_that_can_send_real_orders_still_sees_trial_rows(tmp_path):
+    mine = {"order_id": f"{trial.PAPER_ORDER_PREFIX}x", "model_id": trial.TRIAL_MODEL_ID}
+    for config in (AutoExecutionConfig(mode="live"), AutoExecutionConfig(mode="paper", execute_live=True)):
+        assert AutoPolymarketBuyer(config=config, data_root=tmp_path)._owns_ledger_row(mine)

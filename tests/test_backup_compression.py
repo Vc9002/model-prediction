@@ -171,3 +171,22 @@ def test_restore_refuses_to_overwrite(tmp_path):
     with pytest.raises(FileExistsError):
         restore.restore(packed, source)
     assert source.read_bytes() == before
+
+
+def test_restore_never_overwrites_an_output_that_appears_meanwhile(tmp_path, monkeypatch):
+    backup, restore = _script("backup_runtime_databases"), _script("restore_backup")
+    source = tmp_path / "ledgers.db"
+    _seed_db(source)
+    packed = Path(backup._backup_one(source, tmp_path / "backups", "20261203T080000Z")["dest"])
+    output = tmp_path / "out" / "ledgers.db"
+    copy = restore.shutil.copyfileobj
+
+    def copy_while_someone_else_writes_the_output(*args):
+        copy(*args)
+        output.write_bytes(b"theirs")
+
+    monkeypatch.setattr(restore.shutil, "copyfileobj", copy_while_someone_else_writes_the_output)
+    with pytest.raises(OSError):
+        restore.restore(packed, output)
+    assert output.read_bytes() == b"theirs"
+    assert not output.with_name("ledgers.db.tmp").exists()

@@ -1578,6 +1578,11 @@ def _row_filled_cost(row: dict[str, Any], fee_in_caps: bool, unreadable_usd: flo
     return cost + (row_fee_usd(row) if fee_in_caps else 0.0)
 
 
+def _is_isolated_trial_row(row: dict[str, Any]) -> bool:
+    """A paper row owned by an isolated trial, which no other paper book counts."""
+    return str(row.get("order_id") or "").startswith(ISOLATED_TRIAL_ORDER_PREFIXES)
+
+
 def _today_auto_buyer_totals(
     data_root: Path | str = DATA,
     *,
@@ -3150,6 +3155,7 @@ def _get_quarantined_underperforming_models(
     data_root: Path | str = DATA,
     min_picks: int = 15,
     max_loss_roi: float = -0.10,
+    row_scope: Callable[[dict[str, Any]], bool] | None = None,
 ) -> dict[str, dict[str, Any]]:
     """Identify whitelisted models currently in steep rolling drawdown (>=15 picks and ROI < -10%).
 
@@ -3173,7 +3179,7 @@ def _get_quarantined_underperforming_models(
     for r in all_rows:
         # MANUAL rows are hand-placed and carry no model edge; grouping them made a
         # fake "manual" model that could show up in quarantined_models.
-        if is_manual_auto_buyer_record(r):
+        if is_manual_auto_buyer_record(r) or (row_scope is not None and not row_scope(r)):
             continue
         # C4: a void zero-fill row (an order that never filled) or an unknown submission is not a
         # bet; counting it diluted the ROI sample. Only an explicit zero excludes: a row with no
@@ -3262,10 +3268,12 @@ class AutoPolymarketBuyer:
     def _owns_ledger_row(self, row: dict[str, Any]) -> bool:
         """Whether this pass counts an Auto-Buyer ledger row (dedup, game exposure, daily totals).
 
-        An isolated trial's rows belong to that trial's pass and to no other."""
+        An isolated trial's rows belong to that trial's pass and to no other paper pass. A pass that
+        can send real orders still sees them, so it never buys more than it did before the trial."""
         scope = self.config.ledger_scope
+        paper_only = self.config.mode == "paper" and not self.config.execute_live
         trial_pass = scope is not None and bool(scope.order_prefix)
-        if not trial_pass and str(row.get("order_id") or "").startswith(ISOLATED_TRIAL_ORDER_PREFIXES):
+        if paper_only and not trial_pass and _is_isolated_trial_row(row):
             return False
         return scope is None or scope.owns(row)
 
@@ -3970,6 +3978,7 @@ class AutoPolymarketBuyer:
                 totals_root,
                 min_picks=self.config.auto_quarantine_min_picks,
                 max_loss_roi=self.config.auto_quarantine_max_loss_roi,
+                **({"row_scope": self._owns_ledger_row} if self.config.mode == "paper" else {}),
             )
             if self.config.auto_quarantine_underperforming
             else {}

@@ -285,8 +285,12 @@ def _cmd_status(ctx: _Context, _args: list[str]) -> dict[str, Any]:
         "unreadable_loss_usd": status.get("max_game_stake_usd"),
     }
     live_spend, live_pnl = ae._today_auto_buyer_totals(root, live_book=True, **unreadable)
+    # The isolated paper trial has its own cap, so its fills are not part of this figure.
     paper_spend, _paper_pnl = ae._today_auto_buyer_totals(
-        root / "paper_auto_buyer", live_book=False, **unreadable
+        root / "paper_auto_buyer",
+        live_book=False,
+        row_scope=lambda row: not ae._is_isolated_trial_row(row),
+        **unreadable,
     )
     live_loss = abs(min(live_pnl, 0.0))
     caps = {
