@@ -1146,7 +1146,8 @@ def frozen_now(monkeypatch):
     return now
 
 
-def test_loss_stop_counts_gross_losses_so_morning_wins_never_offset_them(tmp_path, frozen_now):
+def test_loss_stop_nets_wins_against_losses_on_both_books(tmp_path, frozen_now):
+    # Operator-approved 2026-12-03: the live stop compares wins minus losses.
     _write_ledger(
         tmp_path / "auto_buyer_ledger.jsonl",
         [
@@ -1154,8 +1155,7 @@ def test_loss_stop_counts_gross_losses_so_morning_wins_never_offset_them(tmp_pat
             _settled_row(-250.0, start="2026-11-26T14:10:00Z", settled="2026-11-26T14:40:00Z"),
         ],
     )
-    assert auto_executor._today_auto_buyer_totals(tmp_path)[1] == -250.0
-    # The paper book keeps the net figure.
+    assert auto_executor._today_auto_buyer_totals(tmp_path)[1] == -50.0
     assert auto_executor._today_auto_buyer_totals(tmp_path, live_book=False)[1] == -50.0
 
 
@@ -1189,7 +1189,7 @@ def test_a_late_game_settled_after_midnight_counts_against_its_own_day(tmp_path,
     assert auto_executor._today_auto_buyer_totals(tmp_path)[1] == -20.0
 
 
-def test_live_book_stops_on_gross_loss_while_the_paper_book_nets(tmp_path, frozen_now, buyer_env):
+def test_live_breaker_trips_on_the_net_loss_not_the_gross(tmp_path, frozen_now, buyer_env):
     rows = [
         _settled_row(200.0, start="2026-11-26T14:00:00Z", settled="2026-11-26T14:30:00Z"),
         _settled_row(-250.0, start="2026-11-26T14:10:00Z", settled="2026-11-26T14:40:00Z"),
@@ -1197,14 +1197,91 @@ def test_live_book_stops_on_gross_loss_while_the_paper_book_nets(tmp_path, froze
     _write_ledger(tmp_path / "auto_buyer_ledger.jsonl", rows)
     _write_ledger(tmp_path / "paper_auto_buyer" / "auto_buyer_ledger.jsonl", rows)
     pick = _pick(SPREAD_V7, pick_id="after-stop", event="gs1")
+    # Net -50 against a 250 stop: the 250 lost is no longer counted without the 200 won. Only the
+    # breaker count is asserted; other gates may refuse the pick for timing.
     live = _live_buyer(tmp_path, max_daily_loss_usd=250.0).evaluate_and_execute([dict(pick)])
-    assert live.rejected_daily_loss_breaker == 1
+    assert live.rejected_daily_loss_breaker == 0
+    tripped = _live_buyer(tmp_path, max_daily_loss_usd=50.0).evaluate_and_execute([dict(pick)])
+    assert tripped.rejected_daily_loss_breaker == 1
     paper = AutoPolymarketBuyer(
         config=AutoExecutionConfig(mode="paper", max_daily_loss_usd=250.0, whitelisted_models=()),
         audit=AuditLog(tmp_path / "audit.jsonl"),
         data_root=tmp_path,
     ).evaluate_and_execute([dict(pick)])
     assert paper.rejected_daily_loss_breaker == 0
+
+
+_AM = {"start": "2026-11-26T14:00:00Z", "settled": "2026-11-26T14:30:00Z"}
+
+
+def test_loss_stop_skips_hand_sold_rows_both_ways(tmp_path, frozen_now):
+    _write_ledger(
+        tmp_path / "auto_buyer_ledger.jsonl",
+        [
+            _settled_row(-30.0, **_AM),
+            _settled_row(-40.0, **_AM, settlement_source="manual_sell"),
+            _settled_row(25.0, **_AM, settlement_source="manual_sell"),
+        ],
+    )
+    assert auto_executor._today_auto_buyer_totals(tmp_path)[1] == -30.0
+    # The paper book is untouched.
+    assert auto_executor._today_auto_buyer_totals(tmp_path, live_book=False)[1] == -45.0
+
+
+def test_a_hand_sold_row_still_counts_in_daily_spend(tmp_path, frozen_now):
+    _write_ledger(
+        tmp_path / "auto_buyer_ledger.jsonl",
+        [
+            _settled_row(5.0, **_AM),
+            _settled_row(-5.0, **_AM),
+            _settled_row(-7.0, **_AM, settlement_source="manual_sell", fee_usd=0.35),
+        ],
+    )
+    # Three 10.00 buys plus the sold one's fee, the figure the code before 2026-12-03 gave.
+    assert auto_executor._today_auto_buyer_totals(tmp_path)[0] == 30.35
+
+
+def test_wins_never_offset_the_unreadable_pnl_penalty(tmp_path, frozen_now):
+    _write_ledger(
+        tmp_path / "auto_buyer_ledger.jsonl",
+        [_settled_row(100.0, **_AM), _settled_row(float("nan"), **_AM)],
+    )
+    assert auto_executor._today_auto_buyer_totals(tmp_path, unreadable_loss_usd=25.0)[1] == -25.0
+    assert auto_executor._today_auto_buyer_totals(tmp_path)[1] == float("-inf")
+
+
+def test_a_hand_sold_row_with_unreadable_pnl_still_tightens_the_stop(tmp_path, frozen_now):
+    _write_ledger(
+        tmp_path / "auto_buyer_ledger.jsonl",
+        [_settled_row(float("nan"), **_AM, settlement_source="manual_sell", pick_id="sold-bad")],
+    )
+    named: list[str] = []
+    totals = auto_executor._today_auto_buyer_totals(tmp_path, unreadable_loss_usd=25.0, unreadable_rows=named)
+    assert totals[1] == -25.0
+    assert named == ["sold-bad (pnl_usd)"]
+
+
+def test_live_breaker_nets_wins_skips_sales_and_still_counts_corrupt_rows(tmp_path, frozen_now, buyer_env):
+    rows = [
+        _settled_row(30.0, **_AM),
+        _settled_row(-60.0, **_AM),
+        _settled_row(-40.0, **_AM, settlement_source="manual_sell"),
+    ]
+    pick = _pick(SPREAD_V7, pick_id="after-sale", event="gs2")
+    _write_ledger(tmp_path / "auto_buyer_ledger.jsonl", rows)
+    # Net of the held rows is -30; gross with the sale was -100.
+    clear = _live_buyer(tmp_path, max_daily_loss_usd=50.0).evaluate_and_execute([dict(pick)])
+    assert clear.rejected_daily_loss_breaker == 0
+
+    _write_ledger(
+        tmp_path / "auto_buyer_ledger.jsonl", [*rows, _settled_row(float("nan"), **_AM, pick_id="corrupt")]
+    )
+    # -30 net, then the corrupt row at the 25 per-game cap: -55.
+    tripped = _live_buyer(tmp_path, max_daily_loss_usd=50.0).evaluate_and_execute([dict(pick)])
+    assert tripped.rejected_daily_loss_breaker == 1
+    (record,) = tripped.cohort_skips
+    assert record["reason"] == "rejected_daily_loss_breaker"
+    assert "corrupt (pnl_usd)" in record["detail"]
 
 
 # ---------------------------------------------------------------- 6. settle takes daily.lock

@@ -320,12 +320,13 @@ def _post_loss_review_alerts(picks: list[dict] | None = None) -> dict[str, Any]:
 
 
 def _auto_buyer_daily_loss_alert() -> dict[str, Any] | None:
-    """Surface today's Auto-Buyer realized P&L once it's a meaningfully bad day.
+    """Surface today's Auto-Buyer net realized P&L once it's a meaningfully bad day.
 
-    Warns at half the configured drawdown circuit-breaker threshold, escalates to
-    error once the breaker has actually tripped (auto_executor.py blocks new buys
-    at that point; this just makes the fact visible without requiring someone to
-    ask). Returns None on a normal or profitable day.
+    The figure is the live loss stop's own: wins minus losses, hand sales not
+    counted. Warns at half the configured drawdown circuit-breaker threshold,
+    escalates to error once the breaker has actually tripped (auto_executor.py
+    blocks new buys at that point; this just makes the fact visible without
+    requiring someone to ask). Returns None on a normal or profitable day.
     """
     from model_prediction.portfolio.auto_executor import _today_auto_buyer_totals, load_auto_buyer_state
 
@@ -350,7 +351,7 @@ def _auto_buyer_daily_loss_alert() -> dict[str, Any] | None:
         "level": level,
         "kind": "auto_buyer_daily_drawdown",
         "text": (
-            f"Auto-Buyer realized P&L today: ${realized_pnl_today:+.2f} "
+            f"Auto-Buyer net realized P&L today (hand sales not counted): ${realized_pnl_today:+.2f} "
             f"({'breaker tripped, no new buys' if level == 'error' else 'approaching'} "
             f"-${threshold:.2f} drawdown limit)"
         ),

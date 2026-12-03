@@ -1578,8 +1578,11 @@ def _today_auto_buyer_totals(
     in neither half. A settled row belongs to the ET date of its game's start (its settlement time
     only when the start is missing), so a late tip settled after midnight still counts against the
     day it was bought for. For the live book (``live_book``) spend includes each row's recorded fee
-    and the second value is minus the sum of today's losses alone: morning wins must not let
-    afternoon losses run past the stop. The paper book keeps fee-exclusive spend and net P&L.
+    and the second value is net realized P&L, wins minus losses (operator-approved 2026-12-03;
+    before that it was the losses alone). Rows the operator sold by hand (``settlement_source``
+    "manual_sell") count in neither direction there, though their cost still counts in spend. A
+    row whose P&L cannot be read counts as a loss at the cap, and wins cannot offset it. The paper
+    book keeps fee-exclusive spend and net P&L over every settled row.
 
     On the live book a row whose timestamp is present but unreadable counts toward today (spend: its
     ``executed_at_utc``; loss: a settled row whose start and settlement are both unreadable), so a
@@ -1620,7 +1623,8 @@ def _today_auto_buyer_totals(
 
     today = utc_now().astimezone(EASTERN).date()
     spend = 0.0
-    realized_pnl = 0.0
+    net_pnl = 0.0
+    unreadable_loss = 0.0
     j_path = Path(data_root) / "auto_buyer_ledger.jsonl"
     for row in read_auto_buyer_ledger(jsonl_path=j_path):
         # Hand-placed positions are imported for visibility: neither buyer spend nor buyer P&L.
@@ -1660,13 +1664,19 @@ def _today_auto_buyer_totals(
         pnl = _readable_money(row.get("pnl_usd"))
         if pnl is None:
             _warn_unreadable_row_counted(row, "pnl_usd", "daily loss stop", unreadable_rows)
-            realized_pnl -= loss_if_unreadable
+            unreadable_loss += loss_if_unreadable
             continue
-        # Any negative row counts, not only result "loss": a fair-value push or a manual-sell exit
-        # can realize a loss too.
-        realized_pnl += min(pnl, 0.0) if live_book else pnl
+        # A hand sale is the operator's exit, not the buyer's result. Checked after the unreadable
+        # penalty on purpose: a corrupt sold row still tightens the stop.
+        if live_book and row.get("settlement_source") == "manual_sell":
+            continue
+        # Signed, whatever the result label says: a fair-value push can lose money too.
+        net_pnl += pnl
 
-    return round(spend, 2), round(realized_pnl, 2)
+    if live_book and unreadable_loss:
+        # Wins must never buy back a row whose loss cannot be read.
+        net_pnl = min(net_pnl, 0.0)
+    return round(spend, 2), round(net_pnl - unreadable_loss, 2)
 
 
 def _parse_disabled_sport_markets(state: dict[str, Any]) -> tuple[tuple[str, str], ...]:
@@ -3884,8 +3894,9 @@ class AutoPolymarketBuyer:
         unreadable_detail = _named_detail(("settled_at_utc", "pnl_usd"))
         unreadable_spend_detail = _named_detail(("executed_at_utc", "cost_usd", "pending_exposure"))
 
-        # Drawdown circuit breaker: once today's realized loss (gross on the live book) crosses
-        # the configured threshold, stop considering new buys for the rest of the calendar day.
+        # Drawdown circuit breaker: once today's realized loss (live book: net of wins, hand sales
+        # excluded, since 2026-12-03) crosses the configured threshold, stop considering new buys
+        # for the rest of the calendar day.
         # Reconciliation/settlement of already-open positions happens separately in
         # run_auto_buyer_cycle, before this method is called, so it is unaffected.
         # A non-finite total can never prove the day is within its stop (NaN <= -limit is False), so it

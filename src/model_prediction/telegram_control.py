@@ -306,7 +306,8 @@ def _cmd_status(ctx: _Context, _args: list[str]) -> dict[str, Any]:
         + (f" ({', '.join(cohorts)})" if cohorts else " (no live cohort)"),
         (
             f"Live today: {_usd(round(live_spend, 2))} spent of {_usd(caps['daily_spend_usd'])}; "
-            f"loss {_usd(round(live_loss, 2))} of {_usd(caps['daily_loss_usd'])}; "
+            f"net loss {_usd(round(live_loss, 2))} of {_usd(caps['daily_loss_usd'])} "
+            f"(hand sales not counted); "
             f"per-game cap {_usd(caps['per_game_usd'])}"
         ),
         f"Paper today: {_usd(round(paper_spend, 2))} spent (same {_usd(caps['daily_spend_usd'])} cap)",
