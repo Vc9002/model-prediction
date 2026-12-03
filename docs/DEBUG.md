@@ -1,5 +1,56 @@
 # DEBUG.md — Current Project Audit and Reproduction Guide
 
+## 2026-12-03 — Hand-sold bets: re-grade bug, pick record and net loss stop (quick-261203-0th)
+
+- **Re-grade bug (latent, fixed `1e78f705`):** the settled branch of `settle_auto_buyer_ledger` had no
+  `manual_sell` guard. The ESPN block runs when a score is missing even though the result came from the sale, so a
+  sale settled after the final stores the scores, and the next pass's totals/spread recheck then replaces the
+  sale's realized P&L with a held-to-settlement win or loss. The exchange position-resolution recheck (keyed by
+  slug from the account snapshot) and the tennis recheck (which can reopen a row) could do the same. No damaged
+  row: only `a7c05c1fd532442e` carried scores, and sale and score both said loss. The settled branch now handles
+  hand-sold rows first; only pick grading and the closing-price backfill still apply to them.
+- **Pick outcome (A):** a sold row gains `pick_result` (win, loss or push) from the resolved Polymarket market
+  (index 0 long, 1 short; resolved without a terminal price, or fair value, is push). The pass that books the
+  sale uses the read it already made; later passes ask only from event start to start plus 7 days, at most once
+  per 15 minutes per row (`pick_result_checked_at_utc`). Unresolved leaves it unset. `record_result(row)` returns
+  `pick_result` for `manual_sell` rows (empty while ungraded) and `result` otherwise. It drives
+  `summarize_auto_buyer_performance`, the drawdown cohort W-L, the daily report book stats and twin
+  `same_result`, the dashboard auto-buyer counts, win rate and streak (plus a SOLD badge in the ledger table), and
+  the desktop widget's LIVE tab, recap, today and status tallies (`b3f38276`; the widget is outside git, backup
+  `BestPicks.py.pre-soldrec.bak`). Every dollar, ROI, drawdown, quarantine, dedupe, top-up, xlsx, void and open
+  figure still reads `result` / `pnl_usd`. Buying and the sold-row re-buy lockout are unchanged.
+- **Loss stop (B and C, operator decision of 2026-12-03, `43434321`; the operator was told that each change
+  loosens a real-money limit):** (B) the live $50 daily stop compares net realized P&L, wins minus losses, no
+  longer the losses alone. (C) hand-sold rows count in it in neither direction. Their cost still counts in the
+  spend cap, which is unchanged. An unreadable `pnl_usd`, sold or not, still adds a loss at the per-game cap, and
+  wins cannot offset it. The paper book is unchanged. ET 12-02 on the 20 rows settled at planning (about 05:50Z):
+  old rule -53.06, B alone -16.44, B with C **+5.56** (the six sales sum to -22.00). The operator was quoted B
+  alone. With the two Minnesota at LA Clippers rows settled at 06:05Z (22 rows), old and new code on one ledger
+  copy: -58.23 under the old rule, -16.78 for B alone, **+5.22** for B with C.
+- **The six sold rows** (sale money unchanged): `232b165476cb42cb` BKN-OKC spread -4.11 loss;
+  `3c7e858d5e38430e` TOR-SA under -3.62 loss; `4488a299f71242f5` LAL-NO under -4.71 loss; `a7c05c1fd532442e`
+  ORL-DAL over -5.08 loss; `37424b97a0514f42` SAC-PHO under -2.33 **win**; `fd94e76865f34403` SAC-PHO spread
+  -2.15 loss.
+- **Verification:** dry run on copies of the live ledger (previous code settled once, new code twice): the 67
+  other rows identical to the previous code's output, the six sold rows kept their money fields and gained the
+  outcomes above, the second pass changed nothing. Live backfill seen: the `auto-buyer-live` run of 06:20Z
+  stamped all six at 06:20:14Z, money equal to the 06:13Z backup. No settle was run by hand on the live ledger.
+- **Tests rewritten to the approved stop rule** (`tests/test_auto_buyer_live_fixes.py`):
+  `test_loss_stop_counts_gross_losses_so_morning_wins_never_offset_them` (live -250.0) is now
+  `test_loss_stop_nets_wins_against_losses_on_both_books` (-50.0);
+  `test_live_book_stops_on_gross_loss_while_the_paper_book_nets` (breaker trips at a 250 limit) is now
+  `test_live_breaker_trips_on_the_net_loss_not_the_gross` (clear at 250, trips at 50). One fixture edit:
+  `tests/test_dashboard_html.py::test_auto_buyer_metrics_exclude_manual_rows` gives its `manual_sell` row
+  `pick_result: loss`; its assertions are unchanged.
+- **Open notes, none changed here:** (1) a partial manual sale sets `manual_exit_shares` and leaves the row open
+  without `manual_sell`; at resolution it is graded on full shares and the partial sale's realized P&L is not in
+  it. (2) Netted exits (bought out through the opposite token) are tagged `manual_sell` too, so A and C cover
+  them. (3) A sale booked while the market is already resolved at fair value keeps `settlement_type: fair_value`
+  and `settlement_price` beside `settlement_source: manual_sell`. (4) A day recap or settled alert built while a
+  sold row is still ungraded (sold before the game ended) leaves it out of the W-L; the recap is not re-sent when
+  the grade arrives. (5) The dashboard server's Python-side summary changes only after its next restart (not
+  done here).
+
 ## 2026-12-02 — NBA teamrankings movement clock late by the Pacific offset (quick-261202-t3h)
 
 - **Symptom:** in `data/research/nba_v10/espn_odds/espn_lines.jsonl`, 91,080 of 228,853 movement entries

@@ -23,11 +23,12 @@ version (NCAAB, NFL 7-12, NCAAF, NBA v10 logs) is archived verbatim in `docs/DEB
    the paper worker's live-book settle should hold the live lock under a shorter limit than its 25-minute timeout.
 4. **Connection reuse: declined** (rolled back `10525d5d`). With a page pause long enough to keep the old page
    rate it saves only about 0.16 s on unpaged reads, against one failed pass in eight pooled ones.
-5. Ledger writer gaps found in review, none fixed, no affected row seen: the score re-verification in
-   `auto_buyer_ledger.py` (about line 2730) does not skip `settlement_source == "manual_sell"`, so a sold
-   total or spread row with scores could be re-graded as held to settlement (most serious); a netted (offset)
+5. Ledger writer gaps found in review, no affected row seen. **Fixed (`1e78f705`, quick-261203-0th):** the settle
+   pass no longer re-grades a `manual_sell` row (`docs/DEBUG.md`, 12-03); the six sold rows were backfilled with
+   `pick_result` by the scheduled live run at 06:20Z on 12-03. Still open: a netted (offset)
    exit's derived profit leaves the entry fee in (about line 1843); a plain push records 0 while keeping the fee
-   (exchange refund behaviour not confirmed).
+   (exchange refund behaviour not confirmed); a partial manual sale leaves the row open and is later graded on full
+   shares, without the partial sale's realized P&L.
 6. **In season now:** `learned_forward.match_executable_quote` can lose a pregame NBA/NCAAB price when a newer
    `timestamp_valid: false` row shadows it (fails closed; train/serve parity file, change deliberately).
    Before MLB season: the NRFI selector (`cli/forecast_market_select.py`) must drop such rows. Minor: no
