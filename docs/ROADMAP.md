@@ -84,6 +84,9 @@ Money and safety paths:
 - The paper worker's settle of the live book can hold the live lock for over 20 minutes.
 
 Data and pricing:
+- The dashboard edge scanner (`/api/polymarket/scan`) reads `data/odds` in the checkout, which stopped
+  growing on 11-04, so it scans nothing. Pointing it at the runtime root is one line, but do the mascot-join
+  fix below first: the scanner's order suggestions can take another game's probability.
 - `learned_forward.match_executable_quote`: a newer `timestamp_valid: false` row can shadow a good pregame
   quote. Looked at 12-03 and left as is: such a row was observed after the exchange's start, so falling back
   to an older quote could price a game already under way. Consumers already refuse invalid rows. Before MLB:

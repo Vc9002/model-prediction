@@ -44,6 +44,7 @@ from model_prediction.dashboard.matrix import (
     _newest_validation,
     _production_artifact,
 )
+from model_prediction.runtime_paths import rerouted_data_root
 
 # ── SECTION: Status & Health ────────────────────────────────────────
 
@@ -435,7 +436,8 @@ def _clv_summary(sport: str | None = None) -> dict:
 
 def _capture_health_summary() -> dict:
     """Report prospective BBO snapshot capture health and freshness by sport."""
-    odds_root = DATA / "odds"
+    # Capture writes under the runtime root; the checkout's own data/odds stopped growing on 2026-11-04.
+    odds_root = rerouted_data_root(DATA) / "odds"
     summary_by_sport: dict = {}
     if odds_root.exists():
         for sport_dir in odds_root.iterdir():
