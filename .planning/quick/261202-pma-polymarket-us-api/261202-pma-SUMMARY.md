@@ -38,6 +38,11 @@ live; the client change was rolled back (cause suspected, not proven; see `docs/
 First full daily capture on the new code (00:30Z, 12-03): exit 0, 1,750 captured in 614 s, no unreadable lines.
 23 live, 25 cancel and 5 paper buyer runs after the rollback (to 01:03Z) had no failures.
 
+## WebSocket wired into the daily capture (operator: "Wire the WebSocket into captures.")
+Primary tier only, daily call site only, REST `/book` for everything it omits. critical-reviewer: pass with
+nits. Live proof into a temp root: 9 of 9 requested books in 1.3 s; rows matched the event-detail rows of the
+same markets on identity fields and top of book. code-simplifier skipped (about 150 source lines).
+
 ## Deferred
 Dashboard order subprocess timeout (30 s) left alone; per-call `PolymarketUSClient()` construction left
 alone; Orders v2 and batch endpoints not assessed; unguarded torn-line readers remain in

@@ -11,9 +11,13 @@ version (NCAAB, NFL 7-12, NCAAF, NBA v10 logs) is archived verbatim in `docs/DEB
    mtime check in `_capture_missing_active_snapshot_slates` and its test in
    `tests/test_polymarket_capture_mtime.py` (live in the working tree; HEAD lacks it).
 2. **Restart the dashboard** (needs operator yes): it still runs the old code and takes no capture file lock.
-3. **WebSocket quotes are built and checked but not wired into any capture.** To make them primary: add a
-   `ws_market_data` entry to `_RECONSTRUCTION_SOURCE_BY_RESPONSE` first (an unknown source is labelled REST),
-   allow it in `research_quote_contracts.py`, decide the one-sided-book policy, keep REST `/book` as fallback.
+3. **WebSocket quotes are wired into the daily capture only** (primary tier, REST `/book` fallback; off switch
+   `POLYMARKET_CAPTURE_WS=off`). Check `ws_failure`, `ws_captured`, `ws_omitted` on daily runs and live-pass
+   429s; then decide on the pre-tip workers and the buyer's own capture. Review nits still open: no warning when
+   the socket returns nothing without a failure; WS rows are appended after the fetch (up to 10 s) while the
+   unpinned resolver in `dashboard/backtests.py` keeps the last line; the secondary tier now gets its 120 s of
+   REST (more in-play rows), so **before MLB season** make the NRFI selector (`cli/forecast_market_select.py`)
+   drop `timestamp_valid: false` rows, and `learned_forward.match_executable_quote` skip them.
 4. First full daily capture on the new code (00:30Z 12-03) completed: 1,750 captured, 132 priority contracts,
    143 NBA/NCAAB without a quote, 8 rate-limit pauses; the same slot on 12-01 gave 1,539, 105, 110 and 13.
    Compare a few more days before judging.
