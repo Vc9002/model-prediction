@@ -108,7 +108,7 @@ def _held_rows(
     counts = {"open_rows": 0, "in_window_rows": 0, "rows_without_slug": 0}
     conn = sqlite3.connect(f"{ledgers_db.resolve().as_uri()}?mode=ro", uri=True, timeout=5.0)
     try:
-        rows = conn.execute(_OPEN_ROWS_SQL, (SPORT,)).fetchall()
+        rows = conn.execute(_OPEN_ROWS_SQL, (SPORT, SPORT)).fetchall()
     finally:
         conn.close()
     every: set[str] = set()

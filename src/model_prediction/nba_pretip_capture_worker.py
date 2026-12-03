@@ -62,12 +62,16 @@ def _in_memory_pressure_window(now_et: datetime) -> bool:
     return start <= now_et.time() < end
 
 
-def _open_nba_pick_slugs(data_root) -> frozenset[str]:
-    """Open NBA pick slugs, so their rungs always get a sized /book quote. Fail-soft."""
-    try:
-        from .cli.commands import _open_pick_slugs
+def _open_nba_pick_slugs(paths) -> frozenset[str]:
+    """Open NBA Main/Flat pick slugs, so their rungs always get a sized /book quote. Fail-soft.
 
-        return _open_pick_slugs(data_root, "nba")
+    Reads only the open rows: going through the ledger classes decoded every NBA row ever written
+    (about 90 MB for 21 open ones) and, with the CLI import, could eat the worker's whole time limit.
+    """
+    try:
+        from .pretip_close_capture import open_pick_slugs
+
+        return open_pick_slugs(paths.ledgers_db, "nba", ("main", "flat"))
     except Exception:  # losing the safeguard must not stop the capture
         _logger.warning("open NBA pick slug lookup failed", exc_info=True)
         return frozenset()
@@ -115,7 +119,7 @@ def main(argv: list[str] | None = None) -> int:
         paths.data_root,
         window_minutes=args.window_minutes,
         espn_window_minutes=args.espn_window_minutes,
-        keep_slugs=_open_nba_pick_slugs(paths.data_root),
+        keep_slugs=_open_nba_pick_slugs(paths),
         polymarket_max_seconds=args.polymarket_max_seconds,
     )
     # Fixed from the capture alone, before any research step runs.

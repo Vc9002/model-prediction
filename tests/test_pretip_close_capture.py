@@ -339,3 +339,34 @@ def test_an_error_status_from_the_capture_is_not_a_worker_failure(monkeypatch, t
     assert 0 < seen["max_capture_seconds"] <= worker.PRETIP_CAPTURE_MAX_SECONDS
     out = json.loads(capsys.readouterr().out.strip().splitlines()[-1])
     assert out["status"] == "ok"
+
+
+def test_open_rows_are_read_through_the_indexes_and_match_a_full_filter(tmp_path) -> None:
+    soon = timedelta(minutes=30)
+    path = _ledger(
+        tmp_path,
+        [
+            {"slug": f"aec-nba-{pair}-2026-11-21", "starts_in": soon, "sport": "nba"}
+            for pair in ("aaa-bbb", "ccc-ddd")
+        ],
+    )
+    conn = sqlite3.connect(path)
+    plan = " ".join(r[-1] for r in conn.execute("EXPLAIN QUERY PLAN " + pc._OPEN_ROWS_SQL, ("nba", "nba")))
+    assert "SCAN ledger_records" not in plan
+    sport = conn.execute("SELECT sport FROM ledger_records LIMIT 1").fetchone()[0]
+    # a row with no event id is outside the partial index and must still be read; a settled one must not
+    conn.execute("UPDATE ledger_records SET event_id = NULL WHERE rowid = 1")
+    conn.commit()
+    full = conn.execute(
+        "SELECT COUNT(*) FROM ledger_records WHERE lower(sport) = ? AND status = 'open'", (sport,)
+    ).fetchone()[0]
+    assert len(conn.execute(pc._OPEN_ROWS_SQL, (sport, sport)).fetchall()) == full == 2
+    conn.execute("UPDATE ledger_records SET status = 'settled' WHERE rowid = 2")
+    conn.commit()
+    tiers = tuple({r[0] for r in conn.execute("SELECT ledger_tier FROM ledger_records")})
+    conn.close()
+    assert pc.open_pick_slugs(path, sport.upper(), tiers) == frozenset({"aec-nba-aaa-bbb-2026-11-21"})
+    assert (
+        pc.open_pick_slugs(path, sport, ("gated_research",) if "gated_research" not in tiers else ())
+        == frozenset()
+    )
