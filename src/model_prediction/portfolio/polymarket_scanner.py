@@ -8,6 +8,9 @@ Quarter-Kelly orders passing the minimum edge gate.
 from __future__ import annotations
 
 import json
+import logging
+import time
+from collections import defaultdict
 from dataclasses import dataclass, field
 from datetime import UTC, datetime
 from pathlib import Path
@@ -18,6 +21,8 @@ from .polymarket_dispatcher import (
     PolymarketDispatcher,
     PolymarketOrderDecision,
 )
+
+_logger = logging.getLogger(__name__)
 
 
 def _normalize_league(lg: str) -> str:
@@ -92,26 +97,78 @@ def _event_utc_date(value: str | None) -> str | None:
 
 
 _PICKS_INDEX_CACHE: list[dict] | None = None
+_PICKS_LOADED_AT = 0.0
+_PICKS_MAX_AGE_SECONDS = 300.0
+# (the list it was built from, {(league, market type, UTC date): picks in list order})
+_PICKS_BY_KEY: tuple[list[dict], dict[tuple[str, str, str], list[dict]]] | None = None
 
 
+def _read_logged_picks() -> list[dict]:
+    from model_prediction.dashboard.picks import (
+        read_flat_picks,
+        read_picks,
+    )
+
+    # The research tier has been frozen since 2026-10-22 and its settled
+    # history is already in Flat; _lookup_model_prob accepts cross-date
+    # matches, so frozen rows could otherwise price today's markets and
+    # double-weight the pooled Platt fit.
+    return read_picks() + read_flat_picks()
+
+
+# Readers below take each cache global into a local once: the dashboard serves scans on several threads.
 def _get_logged_picks() -> list[dict]:
-    global _PICKS_INDEX_CACHE
-    if _PICKS_INDEX_CACHE is not None:
-        return _PICKS_INDEX_CACHE
+    global _PICKS_INDEX_CACHE, _PICKS_LOADED_AT
+    cached = _PICKS_INDEX_CACHE
+    if cached is not None:
+        return cached
     try:
-        from model_prediction.dashboard.picks import (
-            read_flat_picks,
-            read_picks,
-        )
+        loaded = _read_logged_picks()
+    except Exception:
+        _logger.warning("logged picks could not be read", exc_info=True)
+        loaded = []
+    _PICKS_LOADED_AT = time.monotonic()
+    _PICKS_INDEX_CACHE = loaded
+    return loaded
 
-        # The research tier has been frozen since 2026-10-22 and its settled
-        # history is already in Flat; _lookup_model_prob accepts cross-date
-        # matches, so frozen rows could otherwise price today's markets and
-        # double-weight the pooled Platt fit.
-        _PICKS_INDEX_CACHE = read_picks() + read_flat_picks()
-    except Exception:  # noqa: BLE001
-        _PICKS_INDEX_CACHE = []
-    return _PICKS_INDEX_CACHE
+
+def _refresh_stale_picks() -> None:
+    """Run at the start of a scan: the dashboard lives for days, and its first copy of the picks never saw
+    a later forecast. A reload that fails keeps the picks already held."""
+    global _PICKS_INDEX_CACHE, _PICKS_LOADED_AT, _PLATT_CALIBRATOR
+    if _PICKS_INDEX_CACHE is None or time.monotonic() - _PICKS_LOADED_AT <= _PICKS_MAX_AGE_SECONDS:
+        return
+    try:
+        fresh = _read_logged_picks()
+    except Exception:
+        _logger.warning("logged picks could not be re-read; keeping the earlier copy", exc_info=True)
+        return
+    _PICKS_LOADED_AT = time.monotonic()
+    _PICKS_INDEX_CACHE = fresh
+    _PLATT_CALIBRATOR = None
+
+
+def _picks_for(league: str, market_type: str, utc_date: str) -> list[dict]:
+    """The logged picks of one league, market type and UTC date.
+
+    Indexed once per loaded list: a scan looks up one market line at a time.
+    """
+    global _PICKS_BY_KEY
+    picks = _get_logged_picks()
+    cached = _PICKS_BY_KEY
+    if cached is None or cached[0] is not picks:
+        index: dict[tuple[str, str, str], list[dict]] = defaultdict(list)
+        for p in picks:
+            day = _event_utc_date(p.get("event_start_utc"))
+            if day is not None:
+                key = (
+                    _normalize_league(str(p.get("league") or "")),
+                    str(p.get("market_type") or "moneyline").lower(),
+                    day,
+                )
+                index[key].append(p)
+        cached = _PICKS_BY_KEY = (picks, index)
+    return cached[1].get((league, market_type, utc_date), [])
 
 
 _PLATT_CALIBRATOR: Any | None = None
@@ -119,8 +176,9 @@ _PLATT_CALIBRATOR: Any | None = None
 
 def _get_platt_calibrator() -> Any | None:
     global _PLATT_CALIBRATOR
-    if _PLATT_CALIBRATOR is not None:
-        return _PLATT_CALIBRATOR
+    calibrator = _PLATT_CALIBRATOR
+    if calibrator is not None:
+        return calibrator
     try:
         from model_prediction.calibration import TrainablePlattCalibrator
 
@@ -135,12 +193,12 @@ def _get_platt_calibrator() -> Any | None:
         if len(settled) >= 50:
             probs = [float(p["model_probability"]) for p in settled]
             outcomes = [1 if p["result"] == "win" else 0 for p in settled]
-            _PLATT_CALIBRATOR = TrainablePlattCalibrator.fit(
+            calibrator = _PLATT_CALIBRATOR = TrainablePlattCalibrator.fit(
                 probs, outcomes, base_model_version="polymarket-unified-v1", minimum_sample=50
             )
-    except Exception:  # noqa: BLE001
-        _PLATT_CALIBRATOR = None
-    return _PLATT_CALIBRATOR
+    except Exception:
+        _logger.warning("scanner calibrator could not be fitted", exc_info=True)
+    return calibrator
 
 
 def _lookup_model_prob(
@@ -151,7 +209,6 @@ def _lookup_model_prob(
     market_type: str = "moneyline",
     calibrate: bool = True,
 ) -> float | None:
-    picks = _get_logged_picks()
     lg_norm = _normalize_league(league)
     target_utc_date = _event_utc_date(event_start_utc)
     if target_utc_date is None:
@@ -160,22 +217,12 @@ def _lookup_model_prob(
         return None
 
     candidates: list[tuple[str, float]] = []
-    for p in picks:
-        p_lg = _normalize_league(str(p.get("league") or ""))
-        if p_lg != lg_norm:
-            continue
-        p_mtype = str(p.get("market_type") or "moneyline").lower()
-        if p_mtype != market_type.lower():
-            continue
-
-        # Point-in-time correctness: a different-date pick may have been
-        # superseded, rained out/rescheduled, or (for esports) be a wholly
-        # different fixture months apart. The live-data audit found no case
-        # needing a multi-day tolerance -- an exact same-UTC-date match is
-        # required before a pick is even considered as a candidate.
-        if _event_utc_date(p.get("event_start_utc")) != target_utc_date:
-            continue
-
+    # Point-in-time correctness: a different-date pick may have been
+    # superseded, rained out/rescheduled, or (for esports) be a wholly
+    # different fixture months apart. The live-data audit found no case
+    # needing a multi-day tolerance -- an exact same-UTC-date match is
+    # required before a pick is even considered as a candidate.
+    for p in _picks_for(lg_norm, market_type.lower(), target_utc_date):
         p_home = str(p.get("home_team") or "")
         p_away = str(p.get("away_team") or "")
         if not p_home or not p_away:
@@ -381,6 +428,7 @@ class PolymarketSlateScanner:
         max_age_minutes: int | None = None,
     ) -> list[PolymarketOrderDecision]:
         """Scan a specific polymarket_snapshots.jsonl file with market deduplication."""
+        _refresh_stale_picks()
         p = Path(snapshot_path)
         if not p.exists():
             return []
@@ -418,6 +466,7 @@ class PolymarketSlateScanner:
         max_age_minutes: int | None = None,
     ) -> PolymarketScanResult:
         """Scan multiple snapshot files across sports and dates."""
+        _refresh_stale_picks()
         base = Path(base_dir)
         if not base.exists():
             return PolymarketScanResult(

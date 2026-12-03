@@ -216,3 +216,43 @@ def test_lookup_model_prob_same_day_tie_break_prefers_most_recent(monkeypatch):
     )
 
     assert result == pytest.approx(0.63)
+
+
+def test_a_long_lived_scanner_sees_picks_logged_after_its_first_scan(monkeypatch, tmp_path):
+    pick = {
+        "league": "NBA",
+        "market_type": "moneyline",
+        "home_team": "Lakers",
+        "away_team": "Celtics",
+        "event_start_utc": "2026-10-20T00:00:00Z",
+        "model_probability": 0.52,
+        "selection": "home",
+        "created_at_utc": "2026-10-19T12:00:00Z",
+    }
+    logged = [pick]
+    for name in ("_PICKS_INDEX_CACHE", "_PICKS_BY_KEY", "_PLATT_CALIBRATOR"):
+        monkeypatch.setattr(scanner_mod, name, None)
+    monkeypatch.setattr(picks_mod, "read_picks", lambda: list(logged))
+    monkeypatch.setattr(picks_mod, "read_flat_picks", list)
+    clock = [1000.0]
+    monkeypatch.setattr(scanner_mod.time, "monotonic", lambda: clock[0])
+
+    def lookup():
+        scanner_mod.PolymarketSlateScanner().scan_directory(tmp_path / "none")
+        return scanner_mod._lookup_model_prob(
+            "NBA", "Lakers", "Celtics", event_start_utc="2026-10-20T00:00:00Z", calibrate=False
+        )
+
+    assert lookup() == pytest.approx(0.52)
+    logged.append({**pick, "model_probability": 0.63, "created_at_utc": "2026-10-19T23:00:00Z"})
+    clock[0] += 60
+    assert lookup() == pytest.approx(0.52)  # recent enough to keep
+    clock[0] += 600
+    assert lookup() == pytest.approx(0.63)
+
+    def unreadable():
+        raise OSError("ledger cache is locked")
+
+    monkeypatch.setattr(picks_mod, "read_picks", unreadable)
+    clock[0] += 600
+    assert lookup() == pytest.approx(0.63)  # a failed re-read keeps the picks already held
