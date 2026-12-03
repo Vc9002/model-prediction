@@ -28,8 +28,9 @@ import sqlite3
 import subprocess
 import sys
 import threading
+import time
 import uuid
-from collections.abc import Sequence
+from collections.abc import Callable, Sequence
 from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
@@ -166,6 +167,14 @@ CREATE INDEX IF NOT EXISTS idx_runs_worker_started
 """
 
 
+# The final outcome is retried across a stalled disk; past this it is written beside the log, and the
+# next run of the worker records it instead of calling the finished run killed.
+FINAL_RECORD_ATTEMPTS = 6
+FINAL_RECORD_PAUSE_SECONDS = 5.0
+OUTCOME_SUFFIX = ".outcome.json"
+_OUTCOME_FIELDS = ("status", "finished_at_utc", "exit_code", "note", "counters")
+
+
 class RunSupervisor:
     """Lease + heartbeat + outcome recording for one scheduled worker."""
 
@@ -236,6 +245,65 @@ class RunSupervisor:
                 {**fields, "run_id": run_id},
             )
 
+    def _log_error(self, message: str) -> None:
+        """Supervisor stderr is not captured by Task Scheduler, so errors go to a file."""
+        line = f"{datetime.now(UTC).isoformat()} {message}"
+        print(f"run_supervisor: {line}", file=sys.stderr)
+        try:
+            self.log_dir.mkdir(parents=True, exist_ok=True)
+            with (self.log_dir / "supervisor_errors.log").open("a", encoding="utf-8") as handle:
+                handle.write(line + "\n")
+        except OSError:
+            pass
+
+    def _try_record(
+        self, what: str, action: Callable[[], None], *, attempts: int = 1, pause: float = 0.0
+    ) -> bool:
+        """Run a run-state write; a database error is logged, never allowed to abandon a worker."""
+        for attempt in range(attempts):
+            try:
+                action()
+                return True
+            except sqlite3.Error as exc:
+                self._log_error(f"could not {what} (attempt {attempt + 1}/{attempts}): {exc}")
+                if attempt + 1 < attempts:
+                    time.sleep(pause)
+        return False
+
+    def _record_final(self, row: dict[str, Any]) -> None:
+        """Write a run's outcome, inserting the whole row when its start could not be recorded."""
+        fields = {key: row.get(key) for key in _OUTCOME_FIELDS}
+        assignments = ", ".join(f"{k} = :{k}" for k in fields)
+        with self.conn:
+            cursor = self.conn.execute(
+                f"UPDATE runs SET {assignments} WHERE run_id = :run_id",
+                {**fields, "run_id": row["run_id"]},
+            )
+        if cursor.rowcount == 0:
+            self._insert_run(row)
+
+    def _close_orphans(self, worker: str) -> None:
+        """Close rows still marked 'started'. The lease guarantees no OTHER live supervisor runs this
+        worker, so each belongs to a supervisor that is gone: use the outcome it left beside its log,
+        else it was killed (machine reboot, launchctl bootout mid-run)."""
+        started = self.conn.execute(
+            "SELECT run_id, log_path FROM runs WHERE worker = ? AND status = 'started'", (worker,)
+        ).fetchall()
+        for run_id, log_path in started:
+            fields: dict[str, Any] = {
+                "status": "failed",
+                "finished_at_utc": datetime.now(UTC).isoformat(),
+                "note": "previous supervisor process did not complete (killed or crashed)",
+            }
+            sidecar = Path(f"{log_path}{OUTCOME_SUFFIX}") if log_path else None
+            if sidecar is not None and sidecar.is_file():
+                try:
+                    saved = json.loads(sidecar.read_text(encoding="utf-8"))
+                    fields = {key: saved.get(key) for key in _OUTCOME_FIELDS}
+                except (OSError, ValueError, AttributeError):
+                    self._log_error(f"unreadable outcome file {sidecar}")
+            self._update_run(run_id, **fields)
+
     def latest_runs(self, worker: str | None = None, limit: int = 20) -> list[dict[str, Any]]:
         """Most recent runs (optionally for one worker), newest first."""
         query = "SELECT * FROM runs"
@@ -296,34 +364,23 @@ class RunSupervisor:
         if lease is None:
             # The lease proves another live supervisor owns this worker.
             # Do not rewrite that owner's started row as an orphan.
-            self._insert_run(
-                {
-                    "run_id": self._new_run_id(worker),
-                    "worker": worker,
-                    "command": json.dumps(cmd),
-                    "status": "skipped",
-                    "started_at_utc": datetime.now(UTC).isoformat(),
-                    "finished_at_utc": datetime.now(UTC).isoformat(),
-                    "heartbeat_at_utc": datetime.now(UTC).isoformat(),
-                    "git_sha": self._git_sha(),
-                    "note": f"lease held by another {worker} run",
-                }
-            )
+            skipped = {
+                "run_id": self._new_run_id(worker),
+                "worker": worker,
+                "command": json.dumps(cmd),
+                "status": "skipped",
+                "started_at_utc": datetime.now(UTC).isoformat(),
+                "finished_at_utc": datetime.now(UTC).isoformat(),
+                "heartbeat_at_utc": datetime.now(UTC).isoformat(),
+                "git_sha": self._git_sha(),
+                "note": f"lease held by another {worker} run",
+            }
+            self._try_record("record a skipped run", lambda: self._insert_run(skipped))
             return _LOCK_BUSY_EXIT
 
-        # A supervisor that was SIGKILLed (machine reboot, launchctl
-        # bootout mid-run) can never write its own failed row. The lease
-        # guarantees no OTHER live supervisor is running this worker, so
-        # any rows still marked 'started' are orphans from a dead process
-        # — close them truthfully before starting fresh.
-        with self.conn:
-            self.conn.execute(
-                "UPDATE runs SET status = 'failed', "
-                "finished_at_utc = :now, note = 'previous supervisor "
-                "process did not complete (killed or crashed)' "
-                "WHERE worker = :worker AND status = 'started'",
-                {"worker": worker, "now": datetime.now(UTC).isoformat()},
-            )
+        # A killed supervisor can never write its own row: close what it left before starting fresh.
+        # A stalled database must not stop the worker itself from running.
+        self._try_record("close orphaned rows", lambda: self._close_orphans(worker))
         run_id = self._new_run_id(worker)
         started_at = datetime.now(UTC).isoformat()
         self.log_dir.mkdir(parents=True, exist_ok=True)
@@ -340,33 +397,44 @@ class RunSupervisor:
                     env=self._worker_env(run_id, log_path, worker=worker),
                     creationflags=creationflags,
                 )
-                self._insert_run(
-                    {
-                        "run_id": run_id,
-                        "worker": worker,
-                        "command": json.dumps(cmd),
-                        "status": "started",
-                        "started_at_utc": started_at,
-                        "heartbeat_at_utc": started_at,
-                        "pid": proc.pid,
-                        "git_sha": self._git_sha(),
-                        "log_path": str(log_path),
-                    }
-                )
+                row = {
+                    "run_id": run_id,
+                    "worker": worker,
+                    "command": json.dumps(cmd),
+                    "status": "started",
+                    "started_at_utc": started_at,
+                    "heartbeat_at_utc": started_at,
+                    "pid": proc.pid,
+                    "git_sha": self._git_sha(),
+                    "log_path": str(log_path),
+                }
+                # The child is already running: whatever happens to this write, it keeps its lease and
+                # its time limit (an unrecorded run once ran 21 minutes against a 5 minute limit).
+                self._try_record("record the run start", lambda: self._insert_run(row))
                 stop_heartbeat = threading.Event()
 
                 def _heartbeat() -> None:
                     # Own connection: sqlite3 forbids sharing the main
                     # thread's connection across threads.
-                    conn = sqlite3.connect(self.db_path, timeout=10.0)
-                    conn.execute("PRAGMA busy_timeout=5000")
+                    conn: sqlite3.Connection | None = None
                     while not stop_heartbeat.wait(self.heartbeat_interval_seconds):
-                        with conn:
-                            conn.execute(
-                                "UPDATE runs SET heartbeat_at_utc = ? WHERE run_id = ?",
-                                (datetime.now(UTC).isoformat(), run_id),
-                            )
-                    conn.close()
+                        try:
+                            if conn is None:
+                                conn = sqlite3.connect(self.db_path, timeout=10.0)
+                                conn.execute("PRAGMA busy_timeout=5000")
+                            with conn:
+                                conn.execute(
+                                    "UPDATE runs SET heartbeat_at_utc = ? WHERE run_id = ?",
+                                    (datetime.now(UTC).isoformat(), run_id),
+                                )
+                        except sqlite3.Error as exc:
+                            # One failed beat used to end the heartbeat for the rest of the run.
+                            self._log_error(f"heartbeat failed for {run_id}: {exc}")
+                            if conn is not None:
+                                conn.close()
+                                conn = None
+                    if conn is not None:
+                        conn.close()
 
                 heartbeat_thread = threading.Thread(target=_heartbeat, daemon=True)
                 heartbeat_thread.start()
@@ -404,14 +472,26 @@ class RunSupervisor:
                 # failure (a timeout-killed run keeps its note and stays failed).
                 status = "skipped"
                 note = f"worker exited {_LOCK_BUSY_EXIT} (lock busy; coalesced skip)"
-            self._update_run(
-                run_id,
+            row.update(
                 status=status,
                 finished_at_utc=datetime.now(UTC).isoformat(),
                 exit_code=exit_code,
                 note=note,
                 counters=json.dumps(counters) if counters else None,
             )
+            recorded = self._try_record(
+                "record the run outcome",
+                lambda: self._record_final(row),
+                attempts=FINAL_RECORD_ATTEMPTS,
+                pause=FINAL_RECORD_PAUSE_SECONDS,
+            )
+            if not recorded:
+                try:
+                    Path(f"{log_path}{OUTCOME_SUFFIX}").write_text(
+                        json.dumps({key: row.get(key) for key in _OUTCOME_FIELDS}), encoding="utf-8"
+                    )
+                except OSError as exc:
+                    self._log_error(f"could not write the outcome file for {run_id}: {exc}")
             return exit_code
         finally:
             unlock(lease)

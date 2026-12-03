@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import os
 import re
+import sqlite3
 import subprocess
 import sys
 import time
@@ -573,4 +574,64 @@ def test_run_worker_daily_child_process_sees_the_decoupled_flag(tmp_path, monkey
         row = sup.latest_runs()[0]
         log_text = (tmp_path / "runtime" / "logs" / "supervisor" / f"{row['run_id']}.log").read_text()
         assert f"DECOUPLED={expected}" in log_text, worker
+    sup.close()
+
+
+def _locked(*_args, **_kwargs):
+    raise sqlite3.OperationalError("database is locked")
+
+
+def test_run_whose_start_cannot_be_recorded_keeps_its_time_limit_and_gets_a_row(
+    tmp_path, monkeypatch
+) -> None:
+    sup = _supervisor(tmp_path)
+    real_insert = sup._insert_run
+    calls = []
+
+    def insert(row):
+        calls.append(row["status"])
+        if len(calls) == 1:
+            _locked()
+        real_insert(row)
+
+    monkeypatch.setattr(sup, "_insert_run", insert)
+    code = sup.run_worker(
+        "daily", command=[sys.executable, "-c", "import time; time.sleep(60)"], timeout_seconds=1.0
+    )
+    assert code != 0
+    (row,) = sup.latest_runs()
+    assert row["status"] == "failed" and "exceeded timeout" in row["note"]
+    assert "could not record the run start" in (sup.log_dir / "supervisor_errors.log").read_text()
+    sup.close()
+
+
+def test_outcome_is_retried_while_the_database_is_locked(tmp_path, monkeypatch) -> None:
+    monkeypatch.setattr(run_supervisor, "FINAL_RECORD_PAUSE_SECONDS", 0.0)
+    sup = _supervisor(tmp_path)
+    real_final = sup._record_final
+    failures = [1, 1]
+
+    def final(row):
+        if failures:
+            failures.pop()
+            _locked()
+        real_final(row)
+
+    monkeypatch.setattr(sup, "_record_final", final)
+    assert sup.run_worker("daily", command=[sys.executable, "-c", "print(1)"]) == 0
+    (row,) = sup.latest_runs()
+    assert row["status"] == "completed" and row["exit_code"] == 0
+    sup.close()
+
+
+def test_unrecordable_outcome_is_recovered_by_the_next_run_not_called_killed(tmp_path, monkeypatch) -> None:
+    monkeypatch.setattr(run_supervisor, "FINAL_RECORD_PAUSE_SECONDS", 0.0)
+    sup = _supervisor(tmp_path)
+    with monkeypatch.context() as stalled:
+        stalled.setattr(sup, "_record_final", _locked)
+        assert sup.run_worker("daily", command=[sys.executable, "-c", "print(1)"]) == 0
+    assert sup.latest_runs()[0]["status"] == "started"
+    assert sup.run_worker("daily", command=[sys.executable, "-c", "print(2)"]) == 0
+    statuses = [(row["status"], row["note"]) for row in sup.latest_runs()]
+    assert statuses == [("completed", None), ("completed", None)]
     sup.close()
