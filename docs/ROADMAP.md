@@ -32,7 +32,7 @@ open items here; do not start a second planning document.
 
 | # | Decision | Recommendation | Why |
 |---|---|---|---|
-| 0 | The nightly calibration never shrinks a probability that carries no information (its slope check rejects every shrinking candidate and falls back to identity) | **Fix the fallback** to the best out-of-fold candidate when identity fails the check too, after your yes. | `ncaab-spread-v7` states 57.5% and hits 48.4%; forward Brier 0.2612 against 0.2508 shrunk. It changes what the NCAAB paper cohorts buy (spread edges mostly vanish). `outputs/accuracy_scorecard/261203.md`. |
+| 0 | The nightly calibration can leave an overconfident probability unshrunk: every shrinking candidate for `ncaab-spread-v7` fails its slope check, and the fallback is identity, which is not held to it | **Fix the fallback** to the best out-of-fold candidate when identity fails the check too, after your yes. | On 351 forward-scored logged picks `ncaab-spread-v7` states 57.5% and hits 48.4%; Brier 0.2612 as served against 0.2508 with a one-slope shrink (the fallback candidate itself, beta on the stored scorecard, was not tested this way; Flat rows are not every priced game). It changes what the NCAAB paper cohorts buy (spread edges mostly vanish). `outputs/accuracy_scorecard/261203.md`. |
 | 1 | Free space on E: and move Windows "Optimize Drives" for E: to 02:00-08:00 ET | **Do it.** | Nearly all recent scheduled-run failures were whole-machine stalls; two on 12-02 line up with drive optimisation, and the storage driver reset once on 11-29. E: was 96% full (the project is about 28 GB of it, mostly research data that must be kept). |
 | 2 | RAM test (MemTest86 overnight, or XMP off for a week) | **Do it.** | Three bugchecks with no driver frame and single-bit flips in a database; detail in `docs/handoffs/HANDOFF.md`. |
 | 3 | A manual CLI/dashboard BUY ignores the live switch, the per-game and daily caps and the $50 stop | Honour the $50 stop and per-game cap; refuse when the quote has no exchange start. | A hand order can exceed every limit the buyer keeps. |
@@ -85,7 +85,9 @@ Money and safety paths:
 
 Data and pricing:
 - `learned_forward.match_executable_quote`: a newer `timestamp_valid: false` row can shadow a good pregame
-  quote (fails closed; train/serve parity file). Before MLB: the NRFI selector must drop such rows.
+  quote. Looked at 12-03 and left as is: such a row was observed after the exchange's start, so falling back
+  to an older quote could price a game already under way. Consumers already refuse invalid rows. Before MLB:
+  the NRFI selector must drop such rows.
 - Pinned-slug resolution for writers that record `market_slug=` without `token_side=` (NBA v10, NCAAF
   v5.1), including `dashboard/backtests._resolve_pick_quote`.
 - NBA v10: spread rows carry no underlying artifact hash; upcoming games are treated as regular season
@@ -99,7 +101,7 @@ Data and pricing:
 - NCAAF: refresh the `calibration` block of `cfb-structural-v4`; a denser college QB availability source.
 
 Quality and platform:
-- Accuracy check of the serving champions: `python scripts/accuracy_scorecard.py --ledgers-db <restored backup>`
+- Accuracy check of the serving champions: `python scripts/accuracy_scorecard.py --ledgers-db <restored backup> --shrink`
   (read-only; `scripts/restore_backup.py` unpacks a nightly backup, tested 12-03).
 - mypy is not enforced on the package; add a gate once the live-module errors are cleared.
 - `PickLedger.settle`/`void`/`update_closing` read a whole tier and sport per pick; time it first.

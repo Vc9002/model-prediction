@@ -113,3 +113,55 @@ def test_the_database_is_read_only_and_limited_to_the_serving_model(tmp_path):
     rows = card.read_rows(db, {("nba", "spread"): "serving"}, "2026-08-01")
     assert [r[2] for r in rows] == ["serving"]
     assert db.read_bytes() == before
+
+
+@pytest.mark.parametrize(
+    "market, snapshot, expected",
+    [
+        # NCAAF prices from the recalibrated team means, not the raw projection kept in features
+        (
+            "spread",
+            {
+                "inference_inputs": {"mu_home": 26.1, "mu_away": 13.3},
+                "features": {"projected_margin_home": 10.0},
+            },
+            12.8,
+        ),
+        (
+            "total",
+            {"inference_inputs": {"mu_home": 26.1, "mu_away": 13.3}, "features": {"projected_total": 40.9}},
+            39.4,
+        ),
+        ("total", {"inference_inputs": {"mean": 42.16, "line": 43.5}}, 42.16),
+        ("moneyline", {"inference_inputs": {"mean": 99.0}, "features": {"expected_margin": -6.2}}, -6.2),
+        ("spread", {"blended_mean": 9.13}, 9.13),
+        ("spread", {"features": {"projected_margin_home": 10.0}}, None),
+    ],
+)
+def test_the_predicted_number_is_the_one_the_row_was_priced_from(market, snapshot, expected):
+    got = _script().predicted_number(market, snapshot)
+    assert got == (None if expected is None else pytest.approx(expected))
+
+
+def test_shrink_is_fitted_on_earlier_days_only_and_finds_a_useless_probability():
+    card = _script()
+    games = [
+        card.Game(f"2026-11-{day:02d}", 0.7, i % 2 == 0, None, None)
+        for day in range(1, 12)
+        for i in range(40)
+    ]
+    result = card.walk_forward_shrink(games, before="2026-11-11")
+    assert result["served"]["scored"] == 40 * 7  # days 1-3 only train; day 11 is left out
+    assert result["shrunk"]["brier"] == pytest.approx(0.25, abs=1e-3)
+    assert result["served"]["brier"] == pytest.approx(0.29)
+    assert result["slope"] == pytest.approx(0.0, abs=0.02)
+    assert card.walk_forward_shrink(games[:100]) is None
+    # a scored day unlike the days before it: its own results must not reach its slope
+    surprise = games[:120] + [card.Game("2026-11-04", 0.7, True, None, None) for _ in range(40)]
+    assert card.walk_forward_shrink(surprise)["shrunk"]["brier"] == pytest.approx(0.25, abs=1e-3)
+
+
+def test_a_champion_without_rows_is_named_in_the_report():
+    card = _script()
+    report = card.render({}, "2026-08-01", {("mlb", "total"): "served-total"})
+    assert "MLB total (`served-total`)" in report and "NRFI is not scored" in report

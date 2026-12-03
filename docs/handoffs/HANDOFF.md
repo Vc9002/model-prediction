@@ -35,8 +35,10 @@ Games from 2026-12-04; one read at 850 games, likely mid-April to 05-01. Nothing
 Serving: moneyline `ncaab-moneyline-v7m`, spread `ncaab-spread-v7`, total `ncaab-total-v6`. Analyse
 spread v7 only on `ncaab-spread-v7` rows from 11-21. Forward checks split on
 `COALESCE(json_extract(json_extract(decision_payload_json,'$.model_input_snapshot_json'),'$.features.margin_engine'),'v6')`.
-Rollback order: moneyline, then spread. Daily research commands: `scripts/ncaab_research/focus_261127/`
-(`shadow_logger.py`, `daily_report.py`), nothing scheduled.
+Rollback order: moneyline, then spread. Research commands, nothing scheduled (run with
+`.venv\Scripts\python.exe` from `E:\MP`): `scripts\ncaab_research\focus_261127\shadow_logger.py` before
+tips (appends a row per pre-tip game-market), `scripts\ncaab_research\focus_261127\daily_report.py` after a
+day settles.
 
 ## Hardware (operator)
 
