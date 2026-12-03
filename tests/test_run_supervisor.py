@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import json
 import os
 import re
 import sqlite3
@@ -659,7 +660,54 @@ def test_another_workers_saved_outcome_is_left_alone(tmp_path) -> None:
     sup = _supervisor(tmp_path)
     sup.log_dir.mkdir(parents=True, exist_ok=True)
     other = sup.log_dir / "daily-extra-1.log.outcome.json"
-    other.write_text('{"worker": "daily-extra", "run_id": "x"}', encoding="utf-8")
+    row = {
+        "run_id": "daily-extra-1",
+        "worker": "daily-extra",
+        "command": "[]",
+        "status": "completed",
+        "started_at_utc": "2026-12-01T00:00:00+00:00",
+    }
+    other.write_text(json.dumps(row), encoding="utf-8")
     assert sup.run_worker("daily", command=[sys.executable, "-c", "print(1)"]) == 0
     assert other.exists()
+    assert [r["worker"] for r in sup.latest_runs()] == ["daily"]
+    sup.close()
+
+
+def test_a_disk_error_while_recording_never_escapes_the_run(tmp_path, monkeypatch) -> None:
+    monkeypatch.setattr(run_supervisor, "FINAL_RECORD_PAUSE_SECONDS", 0.0)
+    sup = _supervisor(tmp_path)
+
+    def gone(*_args, **_kwargs):
+        raise OSError("the device is not ready")
+
+    monkeypatch.setattr(sup, "_record_final", gone)
+    monkeypatch.setattr(sup, "_insert_run", gone)
+    assert sup.run_worker("daily", command=[sys.executable, "-c", "raise SystemExit(75)"]) == 75
+    sup.close()
+
+
+def test_an_unreadable_saved_outcome_is_set_aside_and_a_locked_database_stops_the_replay(
+    tmp_path, monkeypatch
+) -> None:
+    sup = _supervisor(tmp_path)
+    sup.log_dir.mkdir(parents=True, exist_ok=True)
+    broken = sup.log_dir / "daily-0.log.outcome.json"
+    broken.write_text('{"worker": "dai', encoding="utf-8")
+    assert sup.run_worker("daily", command=[sys.executable, "-c", "print(1)"]) == 0
+    assert not broken.exists() and Path(f"{broken}.bad").exists()
+    for name in ("daily-1", "daily-2"):
+        (sup.log_dir / f"{name}.log.outcome.json").write_text(
+            json.dumps({"worker": "daily", "run_id": name}), encoding="utf-8"
+        )
+    tries = []
+
+    def locked(row):
+        tries.append(row["run_id"])
+        _locked()
+
+    monkeypatch.setattr(sup, "_record_final", locked)
+    sup._replay_saved_outcomes("daily")
+    assert tries == ["daily-1"]
+    assert len(list(sup.log_dir.glob("daily-*.outcome.json"))) == 2
     sup.close()

@@ -262,12 +262,12 @@ class RunSupervisor:
     def _try_record(
         self, what: str, action: Callable[[], None], *, attempts: int = 1, pause: float = 0.0
     ) -> bool:
-        """Run a run-state write; a database error is logged, never allowed to abandon a worker."""
+        """Run a run-state write; a database or disk error is logged, never allowed to abandon a worker."""
         for attempt in range(attempts):
             try:
                 action()
                 return True
-            except sqlite3.Error as exc:
+            except (sqlite3.Error, OSError) as exc:  # reopening the database touches the disk too
                 self._log_error(f"could not {what} (attempt {attempt + 1}/{attempts}): {exc}")
                 # After a disk I/O error the same handle keeps failing: the next write reopens.
                 with suppress(sqlite3.Error):
@@ -296,7 +296,9 @@ class RunSupervisor:
             return
         saved = Path(f"{log_path}{OUTCOME_SUFFIX}")
         try:
-            saved.write_text(json.dumps(row), encoding="utf-8")
+            partial = Path(f"{saved}.tmp")
+            partial.write_text(json.dumps(row), encoding="utf-8")
+            os.replace(partial, saved)
         except OSError as exc:
             self._log_error(f"could not write the outcome file for {row['run_id']}: {exc}")
         time.sleep(FINAL_RECORD_PAUSE_SECONDS)
@@ -320,8 +322,17 @@ class RunSupervisor:
                     continue
                 self._record_final(row)
                 path.unlink(missing_ok=True)
-            except (OSError, ValueError, KeyError, TypeError, sqlite3.Error) as exc:
-                self._log_error(f"could not record the saved outcome {path.name}: {exc}")
+            except sqlite3.OperationalError as exc:
+                # The database itself is unavailable: each further file would wait out its timeout
+                # before the worker is even started. They keep for the next run.
+                self._log_error(f"saved outcomes wait for the next run: {exc}")
+                return
+            except (ValueError, KeyError, TypeError, sqlite3.Error) as exc:
+                self._log_error(f"setting aside the saved outcome {path.name}: {exc}")
+                with suppress(OSError):
+                    path.replace(Path(f"{path}.bad"))
+            except OSError as exc:
+                self._log_error(f"could not read the saved outcome {path.name}: {exc}")
 
     def _close_orphans(self, worker: str) -> None:
         """Record saved outcomes, then close rows still marked 'started'. The lease guarantees no OTHER
