@@ -293,22 +293,34 @@ class Ingestor:
 
     # ------------------------------------------------------------- bootstrap
 
-    def bootstrap(self, sport: str, from_date: str, to_date: str | None = None) -> dict[str, Any]:
-        """Idempotent, rate-limited historical backfill from ESPN."""
+    def bootstrap(
+        self, sport: str, from_date: str, to_date: str | None = None, max_seconds: float | None = None
+    ) -> dict[str, Any]:
+        """Idempotent, rate-limited historical backfill from ESPN.
+
+        With ``max_seconds`` it works newest date first and starts no further date after that long,
+        so the scheduled self-healing pass cannot push the daily job over its limit."""
         start = date.fromisoformat(from_date)
         end = date.fromisoformat(to_date) if to_date else eastern_today()
         if start > end:
             raise ValueError("from date must not be after to date")
         days = 0
         totals = {"fetched": 0, "cached": 0, "errors": 0, "new_games_appended": 0}
-        cursor = start
-        while cursor <= end:
+        dates = [start + timedelta(days=offset) for offset in range((end - start).days + 1)]
+        deadline = None
+        if max_seconds is not None:
+            dates.reverse()
+            deadline = time_module.monotonic() + max_seconds
+        for cursor in dates:
+            if deadline is not None and time_module.monotonic() >= deadline:
+                break
             result = self.ingest_scores(sport, cursor.isoformat())
             for key in totals:
                 totals[key] += int(result.get(key, 0))
             days += 1
-            cursor += timedelta(days=1)
         summary = {"sport": sport.lower(), "from": from_date, "to": end.isoformat(), "days": days, **totals}
+        if days < len(dates):
+            summary["stopped_early"] = True
         if self.audit:
             self.audit.append("bootstrap_completed", f"{sport.lower()}:{from_date}", summary)
         return summary

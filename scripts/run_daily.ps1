@@ -49,6 +49,11 @@ function Invoke-Step([string[]]$PyArgs, [string]$PythonPath = 'src') {
 
 $RunDate = Get-NewYorkDate
 $Yesterday = Get-NewYorkDate -1
+$BackfillFrom = Get-NewYorkDate -7
+$BackfillTo = Get-NewYorkDate -2
+# A command still running after 25 minutes prints its thread stacks into the log, so a run killed
+# at the supervisor's hour limit shows where it was.
+$env:MODEL_PREDICTION_HANG_DUMP_SECONDS = '1500'
 $Log = "data\logs\daily_$RunDate.log"
 New-Item -ItemType Directory -Force -Path 'data\logs' | Out-Null
 
@@ -104,8 +109,8 @@ $IngestExit = 0
 # lines from different sports do not interleave in the log.
 $env:PYTHONPATH = 'src'
 $IngestJobs = foreach ($sport in $Sports) {
-    Start-Job -ArgumentList $Py, $RepoRoot, $sport, $Yesterday, $RunDate -ScriptBlock {
-        param($Py, $RepoRoot, $sport, $d1, $d2)
+    Start-Job -ArgumentList $Py, $RepoRoot, $sport, $Yesterday, $RunDate, $BackfillFrom, $BackfillTo -ScriptBlock {
+        param($Py, $RepoRoot, $sport, $d1, $d2, $from, $to)
         Set-Location $RepoRoot
         # Seven interpreters import numpy/scipy at once; OpenBLAS reserves a
         # per-thread buffer pool per process (12 cores here), and the 00:30 ET
@@ -118,6 +123,13 @@ $IngestJobs = foreach ($sport in $Sports) {
         foreach ($d in @($d1, $d2)) {
             & $Py -m model_prediction.cli ingest --sport $sport --date $d 2>&1
             if ($LASTEXITCODE -ne 0) { $worst = $LASTEXITCODE }
+        }
+        # A day of failed runs used to lose that slate's finals for good. Dates already complete are
+        # read from cache; the time bound keeps this from ever eating the daily's budget, and its exit
+        # code does not fail the step. Tennis is switched off and its history file is large.
+        if ($sport -ne 'tennis') {
+            & $Py -m model_prediction.cli bootstrap --sport $sport --from $from --to $to --max-seconds 45 2>&1
+            if ($LASTEXITCODE -ne 0) { "backfill $sport exit code: $LASTEXITCODE" }
         }
         "INGEST_EXIT=$worst"
     }

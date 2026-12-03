@@ -1,7 +1,9 @@
 from __future__ import annotations
 
+import faulthandler
 import json
 import logging
+import os
 import sys
 from pathlib import Path
 from typing import Any
@@ -127,7 +129,19 @@ from .state import (  # noqa: F401 -- re-export for compat (DD-6 split)
 )
 
 
+def _arm_hang_dump() -> None:
+    """Print every thread's stack if the command is still running after the configured time, and
+    again at each such interval: a daily run killed at its limit otherwise leaves no trace of where."""
+    try:
+        seconds = float(os.environ.get("MODEL_PREDICTION_HANG_DUMP_SECONDS") or 0)
+    except ValueError:
+        return
+    if seconds > 0:
+        faulthandler.dump_traceback_later(seconds, repeat=True)
+
+
 def main(argv: list[str] | None = None) -> None:
+    _arm_hang_dump()
     args = parser().parse_args(argv)
     config = load_config()
     audit = AuditLog(audit_path(config))

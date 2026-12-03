@@ -10,7 +10,9 @@ the cycle history, and every buy pass (dedup and the daily/game caps read the le
 placed and recorded). Holders take it at their entry points and hold it for the whole operation:
 
 - the scheduled buyer worker (``auto_buyer_worker``), for the whole cycle;
-- the daily job, around its steps 11b (reconcile + settle), 12 (buy cycle) and 12b (reconcile);
+- the daily job, around its steps 11b (reconcile + settle), 12 (buy cycle) and 12b (reconcile),
+  except when settlement is skipped and the buy cycle is decoupled: then only 12b runs, under
+  ``auto_buyer_live.lock`` alone;
 - ``cli settle --all-unsettled``, around its Auto-Buyer reconcile + settle block;
 - the dashboard's manual run, settle and NCAAB paper-trial run routes (non-blocking, 409 when busy).
 

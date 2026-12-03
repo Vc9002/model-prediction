@@ -104,6 +104,7 @@ def test_cmd_calibrate_cli(capsys):
     captured = capsys.readouterr()
     assert "system_status" in captured.out
     assert "total_evaluated_models" in captured.out
+    assert '"models": [' not in captured.out  # the per-model list goes to the report files only
 
 
 def _ncaab_row(

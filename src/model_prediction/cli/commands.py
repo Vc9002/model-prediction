@@ -1075,9 +1075,12 @@ def cmd_wnba_availability_capture(args, config, registry, bans, ledger, audit, d
 def cmd_bootstrap(args, config, registry, bans, ledger, audit, data_root) -> dict:
     ingestor = Ingestor(data_root, audit=audit)
     if args.all:
-        output = {sport: ingestor.bootstrap(sport, args.from_date, args.to_date) for sport in ESPN_SPORTS}
+        output = {
+            sport: ingestor.bootstrap(sport, args.from_date, args.to_date, args.max_seconds)
+            for sport in ESPN_SPORTS
+        }
     elif args.sport:
-        output = ingestor.bootstrap(args.sport, args.from_date, args.to_date)
+        output = ingestor.bootstrap(args.sport, args.from_date, args.to_date, args.max_seconds)
     else:
         raise ValueError("provide --sport or --all")
     return output
@@ -1264,7 +1267,7 @@ def cmd_calibrate(args, config, registry, bans, ledger, audit, data_root) -> dic
 
     out_file = Path(args.output) if args.output else None
     out_dir = out_file.parent if out_file else None
-    return run_full_calibration_pipeline(
+    report = run_full_calibration_pipeline(
         data_root=data_root,
         output_dir=out_dir,
         sport_filter=getattr(args, "sport", None),
@@ -1272,6 +1275,8 @@ def cmd_calibrate(args, config, registry, bans, ledger, audit, data_root) -> dic
         min_sample=getattr(args, "min_sample", 20),
         update_artifacts=getattr(args, "update_artifacts", False),
     )
+    # The per-model list is written to the report files; printed it was over half of every daily log.
+    return {key: value for key, value in report.items() if key != "models"}
 
 
 def cmd_reconstruct_mlb_markets(args, config, registry, bans, ledger, audit, data_root) -> dict:

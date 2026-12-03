@@ -109,6 +109,7 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--forward-budget-seconds", type=float, default=FORWARD_BUDGET_SECONDS)
     args = parser.parse_args(argv)
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s: %(message)s")
+    logging.getLogger("httpx").setLevel(logging.WARNING)  # one INFO line per request: half the log
     paths = RuntimePaths.resolve(require_external_runtime=True)
     result = capture_nba_pretip(
         paths.data_root,

@@ -206,6 +206,12 @@ def parser() -> argparse.ArgumentParser:
     bootstrap.add_argument("--all", action="store_true")
     bootstrap.add_argument("--from", dest="from_date", required=True)
     bootstrap.add_argument("--to", dest="to_date")
+    bootstrap.add_argument(
+        "--max-seconds",
+        type=float,
+        default=None,
+        help="work newest date first and start no further date after this long",
+    )
 
     esports_backfill = commands.add_parser(
         "esports-backfill",

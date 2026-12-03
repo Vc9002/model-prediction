@@ -302,6 +302,32 @@ def test_genuinely_final_cache_is_never_refetched_even_for_a_past_date(tmp_path)
     assert fake.calls == 1
 
 
+def test_bounded_bootstrap_takes_the_newest_dates_first_and_stops(tmp_path, monkeypatch) -> None:
+    from model_prediction import ingest as ingest_module
+
+    clock = [0.0]
+    asked: list[str] = []
+    monkeypatch.setattr(ingest_module.time_module, "monotonic", lambda: clock[0])
+    ingestor = Ingestor(tmp_path, client=FakeESPN(), rate_limit_seconds=0)
+
+    def one_date(sport, day):
+        asked.append(day)
+        clock[0] += 30.0
+        return {"fetched": 1}
+
+    monkeypatch.setattr(ingestor, "ingest_scores", one_date)
+    summary = ingestor.bootstrap("wnba", "2026-07-01", "2026-07-05", max_seconds=45)
+    assert asked == ["2026-07-05", "2026-07-04"]
+    assert summary["days"] == 2 and summary["stopped_early"] is True and summary["fetched"] == 2
+
+
+def test_daily_script_bounds_its_backfill() -> None:
+    from pathlib import Path
+
+    script = (Path(__file__).resolve().parents[1] / "scripts" / "run_daily.ps1").read_text(encoding="utf-8")
+    assert "bootstrap --sport $sport --from $from --to $to --max-seconds 45" in script
+
+
 def test_bootstrap_walks_the_date_range(tmp_path) -> None:
     ingestor = Ingestor(tmp_path, client=FakeESPN(), rate_limit_seconds=0)
     summary = ingestor.bootstrap("wnba", "2026-07-01", "2026-07-03")
@@ -348,7 +374,9 @@ def test_ncaaf_divisions_issue_two_pinned_queries_and_merge_by_id(monkeypatch) -
 
 def test_non_ncaab_scoreboards_keep_the_default_query(monkeypatch) -> None:
     seen = []
-    monkeypatch.setattr(ESPNClient, "_get", lambda self, url, params: seen.append(dict(params)) or {"events": []})
+    monkeypatch.setattr(
+        ESPNClient, "_get", lambda self, url, params: seen.append(dict(params)) or {"events": []}
+    )
     for league in ("NCAAF", "NFL", "NBA", "MLB"):
         ESPNClient().scoreboard(league, "2026-09-19")
     assert seen == [{"dates": "20260919", "limit": 100}] * 4

@@ -403,10 +403,14 @@ def _run_auto_buyer_steps(
     the Auto-Buyer ledgers or run a buy pass) must exclude a concurrent worker cycle themselves.
     A skip is safe: the worker's own cycle reconciles and settles the live book.
     """
-    # A verification run touches no Auto-Buyer file, so it never waits on the buyer.
+    # A verification run touches no Auto-Buyer file. With settlement already done and the buy cycle
+    # owned by the independent worker, only 12b is left and it takes auto_buyer_live.lock itself, so
+    # waiting here only spent the daily's time budget (up to 300 s; the 2026-12-03 02:00Z run ran out)
+    # and a timeout then skipped the 12b reconcile too.
+    only_live_reconcile = args.skip_settlement and _auto_buyer_is_decoupled()
     guard = (
         nullcontext(True)
-        if _skip_auto_buyer_for_verification()
+        if _skip_auto_buyer_for_verification() or only_live_reconcile
         else hold_auto_buyer_lock(AUTO_BUYER_LOCK_DAILY_STEPS_WAIT_SECONDS)
     )
     with guard as auto_buyer_lock:
@@ -416,6 +420,7 @@ def _run_auto_buyer_steps(
                 AUTO_BUYER_LOCK_DAILY_STEPS_WAIT_SECONDS,
             )
             busy = {"status": "skipped", "reason": "auto_buyer_lock_busy"}
+            lap("auto_buyer_settle_11b")  # otherwise the wait is booked as report building
             return dict(busy), dict(busy), dict(busy)
         # Step 11b: Automated Auto-Buyer Settlement & Pre-Cycle Fallback Reconciliation
         #
