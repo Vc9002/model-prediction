@@ -163,6 +163,7 @@ def runtime(tmp_path: Path) -> Path:
                 submitted_at_utc="2026-11-25T20:40:02Z",
                 event_start_utc=a_start,
                 fee_usd=0.10,
+                pnl_usd=9.90,  # as the ledger writes it: shares - cost - fee
                 requested_shares=20.0,
                 primary_filled_shares=12.0,
             ),
@@ -175,7 +176,8 @@ def runtime(tmp_path: Path) -> Path:
                 submitted_at_utc="2026-11-25T23:40:01Z",
                 event_start_utc=b_start,
                 result="loss",
-                pnl_usd=-10.0,
+                fee_usd=0.20,
+                pnl_usd=-10.20,
             ),
             _buy(
                 "pd",
@@ -468,7 +470,8 @@ def test_daily_cohort_summary(runtime):
     day = spread["day"]
     assert day["orders"] == 2
     assert day["wins"] == 1 and day["losses"] == 0 and day["open"] == 1
-    assert day["pnl_usd"] == pytest.approx(10.0)
+    # The ledger's profit already has the fee out of it: taking it off again gave 9.80 and 0.98.
+    assert day["pnl_usd"] == pytest.approx(9.90)
     assert day["fees_usd"] == pytest.approx(0.10)
     assert day["pnl_net_usd"] == pytest.approx(9.90)
     assert day["roi"] == pytest.approx(0.99)
@@ -484,7 +487,7 @@ def test_daily_cohort_summary(runtime):
     assert spread["fills"]["outcomes"] == {"submitted": 1, "refused": 1}
     total = next(c for c in report["cohorts"] if c["cohort"].startswith(TOTAL_V6))
     assert total["day"]["losses"] == 1
-    assert total["cumulative"]["max_drawdown_usd"] == pytest.approx(10.0)
+    assert total["cumulative"]["max_drawdown_usd"] == pytest.approx(10.20)
     assert report["loss_stop_cycles"]["live"] == 1
 
 

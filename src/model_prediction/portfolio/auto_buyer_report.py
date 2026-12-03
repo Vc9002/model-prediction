@@ -541,8 +541,9 @@ def _book_stats(rows: list[dict[str, Any]]) -> dict[str, Any]:
         "pnl_usd": pnl,
         "fees_usd": fees,
         "fee_known_orders": sum(1 for r in rows if r["fee_usd"] is not None),
-        "pnl_net_usd": round(pnl - fees, 2),
-        "roi": round((pnl - fees) / staked_settled, 4) if staked_settled > 0 else None,
+        # The ledger's pnl_usd is settled against the fee-inclusive cost: nothing more comes off.
+        "pnl_net_usd": pnl,
+        "roi": round(pnl / staked_settled, 4) if staked_settled > 0 else None,
         "clv_n": len(with_close),
         "clv_cents_mean": _mean(r["clv_cents"] for r in with_close),
         "clv_mid_cents_mean": _mean(r["clv_mid_cents"] for r in with_close),
@@ -566,7 +567,7 @@ def _max_drawdown(rows: list[dict[str, Any]]) -> float:
         (r for r in rows if _settled(r)), key=lambda r: (str(r["tip_utc"]), str(r["executed_at_utc"]))
     )
     for row in ordered:
-        running += (row["pnl_usd"] or 0.0) - (row["fee_usd"] or 0.0)
+        running += row["pnl_usd"] or 0.0
         peak = max(peak, running)
         drawdown = max(drawdown, peak - running)
     return round(drawdown, 2)
@@ -793,7 +794,10 @@ def build_auto_buyer_report(
                 f"close observed at least {INDEPENDENT_CLOSE_SECONDS:g} s after the buy, and the buy time "
                 "known (not the pass start, not a resting fallback fill)"
             ),
-            "pnl_net_usd": "ledger pnl_usd minus fee_usd where the row records a fee",
+            "pnl_net_usd": (
+                "ledger pnl_usd as settled: the recorded fee is already out of wins, losses and fair-value "
+                "settlements; a plain push records 0 and a netted exit's derived part leaves the entry fee in"
+            ),
         },
         "cohorts": summaries,
         "fee_rebates": _fee_rebate_totals(root),
