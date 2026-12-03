@@ -7,7 +7,8 @@ provider list, trimmed and parsed by ``nba_backfill_odds``, plus the teamranking
 event to ``espn_odds/espn_lines.jsonl``; resumable (event ids already in the file are skipped).
 
 Closing values are a benchmark, never decision inputs (no capture time). Movement entries carry
-``lineDate``; consumers must keep only entries before tip (``movement_summary`` does).
+the corrected ``line_date_utc`` plus the provider ``line_date_raw``; only corrected entries before
+tip are usable (``movement_summary`` keeps only those).
 
     PYTHONPATH=E:/MP-wt/backfill/src E:/MP/.venv/Scripts/python.exe scripts/nba_v10_backfill/espn_odds.py
 """
@@ -110,7 +111,7 @@ def main() -> None:
                 m_status, m_payload = fetcher.get_json(
                     f"{base}/{TEAMRANKINGS_ID}/history/{hist}/movement?limit=300"
                 )
-                items_m = trim_movement(m_payload) if m_status == 200 else []
+                items_m = trim_movement(m_payload, ev.get("event_start_utc")) if m_status == 200 else []
                 record[f"tr_{key}_movement"] = items_m
                 record[f"tr_{key}_movement_status"] = m_status
                 record[f"tr_{key}_summary"] = movement_summary(items_m, ev.get("event_start_utc"))

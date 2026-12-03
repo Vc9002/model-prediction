@@ -2,19 +2,35 @@
 
 from __future__ import annotations
 
+import importlib.util
 import json
+import re
 from collections import Counter
 from pathlib import Path
+from types import ModuleType
 
 import pytest
 
 from model_prediction.data_sources.nba_backfill_box import parse_player_rows, parse_team_rows, trim_payload
-from model_prediction.data_sources.nba_backfill_common import american_to_implied, resolve_out_root
-from model_prediction.data_sources.nba_backfill_odds import select_lines, trim_item
+from model_prediction.data_sources.nba_backfill_common import (
+    american_to_implied,
+    append_jsonl,
+    resolve_out_root,
+)
+from model_prediction.data_sources.nba_backfill_odds import (
+    correct_tr_line_date,
+    movement_summary,
+    restamp_movement,
+    select_lines,
+    trim_item,
+    trim_movement,
+)
 from model_prediction.data_sources.nba_injury_report import parse_report, row_is_consistent
 from model_prediction.features.nba_player_logs import parse_nba_player_boxscore
 
 FIX = Path(__file__).parent / "fixtures" / "nba_v10"
+BACKFILL = Path(__file__).resolve().parents[1] / "scripts" / "nba_v10_backfill"
+TR_STAMP = re.compile(r"^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}Z$")
 
 
 def test_player_rows_are_a_superset_of_the_serving_parser() -> None:
@@ -104,3 +120,137 @@ def test_out_root_guard_refuses_live_paths(monkeypatch: pytest.MonkeyPatch) -> N
     with pytest.raises(SystemExit):
         resolve_out_root("E:/MP/data/historical")
     assert resolve_out_root("E:/MP/data/research/nba_v10/games").name == "games"
+
+
+# ------------------------------------------------------------------ teamrankings movement clock (quick-261202-t3h)
+
+
+def _load_script(name: str) -> ModuleType:
+    """A backfill script by path, under a unique module name, without touching sys.path."""
+    spec = importlib.util.spec_from_file_location(f"nba_v10_backfill_test_{name}", BACKFILL / f"{name}.py")
+    assert spec is not None and spec.loader is not None
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+def _item(stamp: str | None, line: float = 1.0) -> dict:
+    return {"line_date_utc": stamp, "line": line}
+
+
+@pytest.mark.parametrize(
+    ("start", "raw", "expected"),
+    [
+        ("2019-01-05T00:30Z", "2019-01-05T06:10Z", "2019-01-04T22:10Z"),  # PST: 8 h
+        ("2019-04-02T23:30Z", "2019-04-03T05:00Z", "2019-04-02T22:00Z"),  # PDT: 7 h
+        ("2018-05-09T02:30Z", "2018-05-09T02:34Z", "2018-05-09T02:34Z"),  # before the shift instant
+        ("2018-05-09T23:59Z", "2018-05-09T23:50Z", "2018-05-09T23:50Z"),
+        ("2018-05-10T00:00Z", "2018-05-10T06:34Z", "2018-05-09T23:34Z"),  # May 9 in ET, shifted anyway
+        ("2018-11-04T20:00Z", "2018-11-04T08:30Z", "2018-11-04T01:30Z"),  # still PDT at that instant
+        ("2018-11-04T20:00Z", "2018-11-04T09:10Z", "2018-11-04T01:10Z"),  # PST
+        ("2019-03-10T20:00Z", "2019-03-10T09:50Z", "2019-03-10T01:50Z"),  # spring-forward gap
+        ("2019-03-10T20:00Z", "2019-03-10T10:10Z", "2019-03-10T03:10Z"),
+        ("2023-06-13T00:30Z", "2023-06-13T06:00Z", "2023-06-12T23:00Z"),  # last verified window
+    ],
+)
+def test_tr_clock_correction_table(start: str, raw: str, expected: str) -> None:
+    corrected = correct_tr_line_date(raw, start)
+    assert corrected == expected
+    assert TR_STAMP.match(corrected)
+
+
+def test_tr_clock_late_post_tip_stamp_becomes_pre_tip() -> None:
+    start = "2019-01-05T00:30Z"
+    items = restamp_movement([_item("2019-01-05T06:10Z")], start)
+    assert items[0]["line_date_raw"] == "2019-01-05T06:10Z"
+    assert items[0]["line_date_utc"] == "2019-01-04T22:10Z"
+    assert movement_summary(items, start)["n_pre_tip"] == 1
+
+
+def test_tr_clock_leaves_the_2016_17_in_game_entry_after_tip() -> None:
+    start = "2016-12-02T00:30Z"
+    items = restamp_movement([_item("2016-12-02T03:03Z")], start)
+    assert items[0]["line_date_utc"] == "2016-12-02T03:03Z" > start
+    assert movement_summary(items, start)["n_pre_tip"] == 0
+
+
+def test_tr_clock_fails_closed_after_the_verified_window() -> None:
+    start = "2023-10-25T23:30Z"
+    items = restamp_movement([_item("2023-10-25T20:00Z"), _item("2023-10-25T19:00Z")], start)
+    assert [i["line_date_utc"] for i in items] == [None, None]
+    assert [i["line_date_raw"] for i in items] == ["2023-10-25T19:00Z", "2023-10-25T20:00Z"]
+    assert movement_summary(items, start)["n_pre_tip"] == 0
+    assert correct_tr_line_date("2023-07-01T00:00Z", "2023-07-01T00:00Z") is None
+
+
+@pytest.mark.parametrize("start", [None, "", "not-a-time", "2019-01-05T00:30"])
+def test_tr_clock_fails_closed_on_an_unusable_event_start(start: str | None) -> None:
+    assert correct_tr_line_date("2019-01-05T06:10Z", start) is None
+
+
+@pytest.mark.parametrize(
+    "raw", [None, "", "2019-01-05T06:10:00Z", "2019-01-05 06:10", "2019-1-5T6:10Z", "2019-13-05T06:10Z"]
+)
+def test_tr_clock_fails_closed_on_an_unusable_stamp_in_the_window(raw: str | None) -> None:
+    assert correct_tr_line_date(raw, "2019-01-05T00:30Z") is None
+
+
+def test_tr_clock_fall_back_reorders_by_corrected_time() -> None:
+    items = restamp_movement(
+        [_item("2018-11-04T08:30Z", 1.0), _item("2018-11-04T09:10Z", 2.0)], "2018-11-05T00:00Z"
+    )
+    assert [i["line_date_utc"] for i in items] == ["2018-11-04T01:10Z", "2018-11-04T01:30Z"]
+    assert [i["line"] for i in items] == [2.0, 1.0]
+
+
+def test_tr_clock_restamp_is_idempotent_and_handles_legacy_rows() -> None:
+    start = "2019-01-05T00:30Z"
+    legacy = [{"line_date_utc": "2019-01-05T06:10Z", "line": 1.5, "home_implied": 0.52}]
+    once = restamp_movement(legacy, start)
+    assert restamp_movement(once, start) == once
+    fresh = trim_movement({"items": [{"lineDate": "2019-01-05T06:10Z", "line": "1.5"}]}, start)
+    assert (fresh[0]["line_date_utc"], fresh[0]["line_date_raw"]) == (
+        once[0]["line_date_utc"],
+        once[0]["line_date_raw"],
+    )
+    assert legacy[0]["line_date_utc"] == "2019-01-05T06:10Z"  # the input is not mutated
+
+
+def test_tr_clock_tracer_from_provider_payload_to_provenance(tmp_path: Path) -> None:
+    start = "2019-01-05T00:30Z"
+    payload = {
+        "items": [
+            {"lineDate": "2019-01-05T06:10Z", "line": "2.5", "homeOdds": "-110", "awayOdds": "-110",
+             "overOdds": "+100", "underOdds": "-120"},
+        ]
+    }  # fmt: skip
+    items = trim_movement(payload, start)
+    assert items[0]["line_date_utc"] == "2019-01-04T22:10Z"
+    assert items[0]["line_date_raw"] == "2019-01-05T06:10Z"
+    assert items[0]["home_implied"] == pytest.approx(0.52381, abs=1e-5)
+    assert all(0.0 < v < 1.0 for k, v in items[0].items() if k.endswith("_implied"))
+    summary = movement_summary(items, start)
+    assert summary["n_pre_tip"] == 1
+    record = {
+        "event_id": "t1",
+        "season_year": 2019,
+        "event_start_utc": start,
+        "fetched_at_utc": "2026-11-21T00:00:00Z",
+        "selected": {
+            "n_books": 0,
+            "close_home_spread": None,
+            "close_total": None,
+            "close_ml_devig_home": None,
+            "open_home_spread_books": None,
+            "opening_provider_home_spread": None,
+        },
+        "tr_spread_movement": items,
+        "tr_spread_summary": summary,
+    }
+    append_jsonl(tmp_path / "espn_odds" / "espn_lines.jsonl", [record])
+    prov = _load_script("provenance").espn_odds(tmp_path)
+    season = prov["per_season"]["2018-19"]
+    assert season["tr_spread_pre_tip"] == 1
+    assert season["tr_stamps_shifted"] >= 1
+    assert season["tr_stamps_unverified"] == 0
+    assert "line_date_raw" in prov["semantics"]
