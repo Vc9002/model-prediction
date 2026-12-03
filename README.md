@@ -312,11 +312,9 @@ combo, bundle, RFQ, or atomic multi-leg order endpoint. See
 [`docs/POLYMARKET_US_API.md`](docs/POLYMARKET_US_API.md) for the verified API
 boundary and credential guidance.
 
-The international Polymarket product has a separate Combo RFQ workflow. The
-optional `combo-international` dependency and
-`model_prediction.portfolio.polymarket_combos` adapter are retained only for
-that separate product and are fail-closed when `POLYMARKET_PLATFORM=us`.
-They must not be used with Polymarket US credentials. The Auto-Buyer does not
+The international Polymarket product has a separate Combo RFQ workflow, which
+this project does not use (its unused adapter was removed 2026-12-03; it is in
+git history). The Auto-Buyer does not
 place synthetic multi-leg orders: submitting separate US legs is not an
 atomic combo and creates partial-fill and legging risk.
 
