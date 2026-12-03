@@ -12,7 +12,7 @@ progress. Nothing pushed.
 | Daily runs near or at the 60-minute limit | With `--skip-settlement` and the buyer decoupled, the daily still took `auto_buyer.lock` for a live-only reconcile it does not need that lock for | takes only the live lock on that path (`0cc19e62`) |
 | Daily log lost its start; every run rewrote databases | log maintenance truncated `daily_*.log` at the common limit and vacuumed unconditionally | 10x limit for daily logs; vacuum only with at least 20% free pages |
 | A day of failed runs lost that slate's finals | ingestion only covers yesterday and today | newest-first backfill of D-7..D-2 per sport, no new date after 45 s; a half-written cache file skips only its date |
-| A hung daily step left no trace | no stack dump, and job output was collected before writing | repeating dump every 600 s; job output written as it arrives |
+| A hung daily step left no trace | no stack dump, and job output was collected before writing | repeating dump every 1200 s; job output written as it arrives |
 | A run ran 21 minutes against a 5-minute limit; finished runs shown as killed | a locked `runs.db` made the supervisor abandon the run it had started | run-state writes never end a run; unrecorded outcomes are saved beside the log and replayed (`3ac7282c`, follow-ups) |
 | Captures spent their whole limit reading 21 open NBA rows; the live pass's open-row refresh took up to 401 s | `lower(sport)` and a bound `status = ?` cannot use the partial index on open contracts | two-arm literal queries through the index; same rows on the live ledger, milliseconds (`6eeed4c5`, `0ad1726c`) |
 | A rate limit or a lost account snapshot left no record | 429s unlogged; settlement swallowed snapshot errors | warnings with method, path and `Retry-After` |
@@ -29,8 +29,8 @@ the bet-type modules stay. A merged clean worktree and a stray 59-byte file were
 Review: each change went to the independent reviewer; the supervisor change took three rounds
 (second round: a disk error could escape the run; third: a damaged database would have set saved outcomes
 aside). All findings fixed and covered. Last run before landing: 1,615 buyer-related tests passed; the
-changed-file suites passed except three `tests/test_dashboard_server.py` cases that also fail on the base
-commit (export picks, soccer and tennis quote names). The full suite was not run.
+changed-file suites passed except three `tests/test_dashboard_server.py` cases that need the live data
+tree (they fail in a bare checkout, before and after, and pass in `E:\MP`). The full suite was not run.
 
 Not changed, found on the way: committed `config/production.yaml` had lagged the 11-28 NBA promotion
 (`9d3c352a`, parsed difference exactly that promotion). Open items are in `docs/ROADMAP.md`.

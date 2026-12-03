@@ -51,10 +51,10 @@ $RunDate = Get-NewYorkDate
 $Yesterday = Get-NewYorkDate -1
 $BackfillFrom = Get-NewYorkDate -7
 $BackfillTo = Get-NewYorkDate -2
-# A command still running after 10 minutes prints its thread stacks into the log, and again every 10,
-# so a run killed at the supervisor's hour limit shows where it was. The hour also covers the lock wait
-# and every other step, so a longer timer could miss the command that was killed.
-$env:MODEL_PREDICTION_HANG_DUMP_SECONDS = '600'
+# A command still running after 20 minutes prints its thread stacks into the log, and again every 20,
+# so a run killed at the supervisor's hour limit shows where it was. A healthy unified step has taken
+# 18 minutes, and the hour also covers the lock wait and the other steps, hence not longer.
+$env:MODEL_PREDICTION_HANG_DUMP_SECONDS = '1200'
 $Log = "data\logs\daily_$RunDate.log"
 New-Item -ItemType Directory -Force -Path 'data\logs' | Out-Null
 

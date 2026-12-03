@@ -23,7 +23,7 @@ open items here; do not start a second planning document.
 | NFL | `nfl-elo-trend-lr-v4` | `nfl-spread-structural-v7.2` | `nfl-total-structural-v7.1` | |
 | MLB | `mlb-moneyline-v9-residual` | `mlb-structural-runline-v4` | `mlb-structural-v10-frozen` | `mlb-nrfi-v4` |
 | WNBA | `wnba-elo-trend-lr-v4` | `wnba-spread-margin-v2` | `wnba-total-margin-v2` | |
-| NCAAB | `ncaab-moneyline-v7m` | `ncaab-spread-v7` | `ncaab-total-v6` | `ncaab-tempo-v2` |
+| NCAAB | `ncaab-moneyline-v7m` | `ncaab-spread-v7` | `ncaab-total-v6` | |
 
 - **Promotion:** `python -m model_prediction.model_promotion promote|rollback` only, against the
   validation contract in `docs/ARCHITECTURE.md`. Nothing comes off production because it lost.
