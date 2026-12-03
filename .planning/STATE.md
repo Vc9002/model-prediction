@@ -167,6 +167,7 @@ None yet.
 | 261202-pma | Polymarket US API: incremental capture, bulk dashboard quotes, markets WebSocket, later wired into the daily capture, rebate and commission records; pooled trading client merged then ROLLED BACK after a live-pass 429 | 2026-12-02 | c2e3c206 | [261202-pma-polymarket-us-api](./quick/261202-pma-polymarket-us-api/) |
 | 261202-t3h | NBA teamrankings movement clock fixed (late by Pacific offset from 2018-05-10): import and archive corrected, original kept as backup; S2 corrected rerun reproduced old card first, then spread 53.5% / total 54.4%, no new verdict | 2026-12-02 | 66c56072 | [261202-t3h-nba-movement-clock-fix-and-s2-rerun](./quick/261202-t3h-nba-movement-clock-fix-and-s2-rerun/) |
 | 261202-pmb | Polymarket follow-up: buyer dedup index reads positions only, report no longer subtracts fees twice, lower-priority capture REST capped at 1 s, incomplete-capture hunk committed, dashboard restarted, connection reuse declined | 2026-12-02 | a0717cd9 | [follow-up](./quick/261202-pma-polymarket-us-api/261202-pma-FOLLOWUP.md) |
+| 261203-0th | Hand-sold auto-buyer bets: sale P&L no longer re-graded, win-loss records count the pick's own outcome (dashboard, report, widget), live $50 loss stop now nets wins and skips hand sales (operator-approved loosening); 3 review fixes, second review PASS WITH NITS; dashboard restarted | 2026-12-03 | 6d342de2 | [261203-0th-hand-sold-bet-record-and-net-loss-stop](./quick/261203-0th-hand-sold-bet-record-and-net-loss-stop/) |
 
 ## Milestone History
 

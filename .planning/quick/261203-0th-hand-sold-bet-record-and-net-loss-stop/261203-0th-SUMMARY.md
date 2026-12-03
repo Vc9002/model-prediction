@@ -217,3 +217,13 @@ None.
 - `tests/test_auto_buyer_sold_record.py` and `BestPicks.py.pre-soldrec.bak` exist.
 - `1e78f705`, `b3f38276` and `43434321` are ancestors of HEAD.
 - `git diff HEAD -U0` on `auto_executor.py` shows 2 hunks, both the other session's.
+
+## Review and fixes (orchestrator)
+
+- Simplification pass on a scratch copy: no changes.
+- Critical review 1: changes required (corrupt-dated win offsetting losses; recap sent before a sale was graded; ungraded
+  sale breaking the dashboard streak). Fixed in `6d342de2` and the widget; new tests seen failing first; 509 passed in
+  the affected files.
+- Critical review 2: pass with nits. Left unfixed: the widget gives an unreadable `event_start_utc` today's date, so one
+  corrupt ungraded sale would push each day's recap past midnight (`BestPicks.py` `_awaits_grade`).
+- Dashboard server restarted 2026-12-03 01:56 ET; `/api/auto-buyer/summary` read 39W - 34L, +$3.81.
