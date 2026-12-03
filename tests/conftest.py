@@ -37,6 +37,13 @@ def _clear_runtime_root_env(monkeypatch: pytest.MonkeyPatch) -> None:
 
 
 @pytest.fixture(autouse=True)
+def _capture_websocket_off(monkeypatch: pytest.MonkeyPatch) -> None:
+    """The slate CLI hands the capture a real WebSocket fetcher by default; no test may open that
+    socket, even from a shell holding credentials. The tests of the switch itself override this."""
+    monkeypatch.setenv("POLYMARKET_CAPTURE_WS", "off")
+
+
+@pytest.fixture(autouse=True)
 def _live_cash_check_stubbed(monkeypatch: pytest.MonkeyPatch) -> None:
     """A live buyer cycle reads the account balance once (a real GET). Every test gets ample cash and
     no network; the tests of the check itself override ``_live_cash_check`` or call the executor."""

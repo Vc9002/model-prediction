@@ -6,6 +6,7 @@ import base64
 import importlib
 import json
 import logging
+import re
 import sys
 import threading
 import time
@@ -333,15 +334,21 @@ def test_imports_and_fails_closed_without_the_websockets_package(monkeypatch):
     assert result.failure == "websockets_not_installed"
 
 
-def test_nothing_else_in_the_package_or_scripts_uses_the_module():
-    # Side by side on purpose: wiring it into a scheduled path is a separate decision.
-    users = {
-        path.relative_to(REPO).as_posix()
+def test_only_the_daily_slate_capture_wires_the_module_in():
+    # The auto-buyer, pre-tip workers and dashboard stay on REST: wiring one of them is a separate decision.
+    commands = "src/model_prediction/cli/commands.py"
+    capture = "src/model_prediction/data_sources/polymarket_us.py"
+    texts = {
+        path.relative_to(REPO).as_posix(): path.read_text(encoding="utf-8", errors="ignore")
         for root in ("src", "scripts")
         for path in (REPO / root).rglob("*.py")
-        if "polymarket_us_ws" in path.read_text(encoding="utf-8", errors="ignore")
     }
-    assert users <= {
+    assert {name for name, text in texts.items() if "polymarket_us_ws" in text} <= {
         "src/model_prediction/data_sources/polymarket_us_ws.py",
         "scripts/polymarket_ws_compare.py",
+        commands,
+        capture,  # names it in comments and is handed the fetcher; never imports it
     }
+    assert not re.search(r"(from|import)\s+\S*polymarket_us_ws", texts[capture])
+    assert {name for name, text in texts.items() if "ws_book_fetcher" in text} == {commands, capture}
+    assert texts[commands].count("ws_book_fetcher=") == 1  # not the NFL week-ahead or NCAAF day-ahead

@@ -6,10 +6,11 @@ import math
 import os
 import random
 import time
+from collections import Counter
 from collections.abc import Callable, Iterable, Iterator, Mapping
 from concurrent.futures import Future, ThreadPoolExecutor, as_completed
 from contextlib import contextmanager, suppress
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from datetime import UTC, date, datetime, timedelta
 from itertools import zip_longest
 from pathlib import Path
@@ -483,6 +484,8 @@ BULK_MARKETS_CHUNK_SIZE = 100
 _RECONSTRUCTION_SOURCE_BY_RESPONSE = {
     "bbo": "live_gateway_market_and_bbo_response",
     "event_detail": "live_gateway_event_detail_quote",
+    # polymarket_us_ws.RESPONSE_SOURCE (a literal: that module imports this one).
+    "ws_market_data": "live_ws_market_data",
 }
 
 
@@ -1173,6 +1176,10 @@ EVENT_DETAIL_MIN_REQUEST_INTERVAL_SECONDS = 0.25
 # Unthrottled responses needed before a widened spacing eases back by 20%.
 _CAPTURE_INTERVAL_RECOVERY_SUCCESSES = 20
 
+# Longest the WebSocket pass may take. It answers in about a second, but a closed or
+# unknown market sends nothing at all, so a request holding one runs to this deadline.
+CAPTURE_WS_DEADLINE_SECONDS = 10.0
+
 _SKIP_RATE_LIMITED = "source_rate_limited_after_http_429"
 _SKIP_TIME_BUDGET = "capture_time_budget_exhausted"
 
@@ -1592,6 +1599,97 @@ def _capture_event_detail_quotes(
     return outcome
 
 
+def _buildable_from_slate(client: Any, market: dict[str, Any]) -> bool:
+    """True when a snapshot needs only the book: the slate market already holds the metadata."""
+    return hasattr(client, "snapshot_from_slate") and bool(market.get("sides") and market.get("market_id"))
+
+
+@dataclass
+class _WsPass:
+    results: list[_CaptureResult] = field(default_factory=list)
+    captured: set[tuple[str, str]] = field(default_factory=set)  # (league, slug) rows written
+    requested: int = 0
+    omitted: Counter[str] = field(default_factory=Counter)
+    failure: str | None = None
+    elapsed_seconds: float = 0.0
+
+    def result_keys(self) -> dict[str, Any]:
+        return {
+            "ws_requested": self.requested,
+            "ws_captured": len(self.results),
+            "ws_omitted": dict(sorted(self.omitted.items())),
+            "ws_failure": self.failure,
+            "ws_elapsed_seconds": round(self.elapsed_seconds, 2),
+        }
+
+
+def _capture_ws_books(
+    client: Any,
+    contracts: list[_CaptureEntry],
+    fetch: Callable[..., Any],
+    *,
+    deadline: float | None,
+    on_row: Callable[[_CaptureResult], None],
+) -> _WsPass:
+    """Quote ``contracts`` with full books from one WebSocket read (``polymarket_us_ws.fetch_ws_books``).
+
+    Fail-soft throughout: whatever is not written here stays in the /book queue, adds no failure
+    and never touches the REST pacer, so a broken socket costs only the time spent.
+    """
+    outcome = _WsPass()
+    eligible = [entry for entry in contracts if _buildable_from_slate(client, entry[3])]
+    slugs = list(dict.fromkeys(str(entry[3]["market_slug"]) for entry in eligible))
+    if not slugs:
+        return outcome
+    started = time.monotonic()
+    budget = CAPTURE_WS_DEADLINE_SECONDS
+    if deadline is not None:
+        budget = min(budget, deadline - started)
+    if budget <= 0:
+        outcome.failure = "no_time_budget"
+        return outcome
+    outcome.requested = len(slugs)
+    try:
+        response = fetch(slugs, deadline_seconds=budget)
+        books = dict(response.books)
+        outcome.omitted.update(response.omitted.get(slug, "no_book") for slug in slugs if slug not in books)
+        outcome.failure = response.failure
+    except Exception as exc:  # noqa: BLE001 - no socket failure may change what REST captures
+        books = {}
+        outcome.omitted = Counter({"fetch_failed": len(slugs)})
+        outcome.failure = f"fetch_failed:{type(exc).__name__}"
+    for league, sport, event, market in eligible:
+        slug = str(market["market_slug"])
+        if slug not in books:
+            continue
+        try:
+            received_at = books[slug].observed_at_utc
+            # _build_snapshot stamps "now" over a missing time and reads a naive one as local.
+            if received_at.utcoffset() is None:
+                raise ValueError("ws_receipt_time_without_timezone")
+            snapshot = client._build_snapshot(
+                client._slate_market_like(event, market), books[slug].book, slug, observed_at=received_at
+            )
+            _annotate_capture(snapshot, league, event, market)
+        except Exception:  # any failure leaves this contract to /book
+            outcome.omitted["row_build_failed"] += 1
+            logger.debug("Polymarket WebSocket row failed for %s", slug, exc_info=True)
+            continue
+        outcome.results.append((league, sport, slug, snapshot, None))
+        on_row(outcome.results[-1])
+        outcome.captured.add((league, slug))
+    outcome.elapsed_seconds = time.monotonic() - started
+    if outcome.failure is not None or outcome.omitted["row_build_failed"]:
+        logger.warning(
+            "Polymarket WebSocket capture: failure=%s, %d rows written, %d failed to build; "
+            "/book takes the rest",
+            outcome.failure,
+            len(outcome.results),
+            outcome.omitted["row_build_failed"],
+        )
+    return outcome
+
+
 def _uncovered_first(entries: list[_CaptureEntry], covered: set[str]) -> list[_CaptureEntry]:
     """Stable partition: contracts with no event-detail quote first, the rest after, each in order."""
     uncovered = [entry for entry in entries if entry[3].get("market_slug") not in covered]
@@ -1646,6 +1744,7 @@ def capture_slate_snapshots(
     rate_limit_budget: int | None = None,
     max_capture_seconds: float | None = None,
     secondary_max_seconds: float | None = None,
+    ws_book_fetcher: Callable[..., Any] | None = None,
 ) -> dict[str, Any]:
     """Persist a prospective executable BBO for every discovered contract.
 
@@ -1675,6 +1774,15 @@ def capture_slate_snapshots(
     first, then refreshes the rest for depth. A later /book row wins over an
     earlier event-detail row in the latest-per-market readers.
 
+    With ``ws_book_fetcher`` (``polymarket_us_ws.fetch_ws_books``; default None, REST
+    only) one WebSocket read between the passes asks for full books of the primary
+    tier, within ``CAPTURE_WS_DEADLINE_SECONDS`` and inside ``max_capture_seconds``.
+    Its rows are source ``live_ws_market_data``, stamped with each book's own receipt
+    time, and pass 2 skips those contracts. Every other contract, and the whole
+    secondary tier, goes to pass 2 as before. Only then does the result also carry
+    ``ws_requested``, ``ws_captured``, ``ws_omitted`` (count by reason),
+    ``ws_failure`` and ``ws_elapsed_seconds``.
+
     Rows are appended as they arrive, so a killed or failed run keeps what it had
     fetched: every pass 1 row before any pass 2 request, then pass 2 rows as their
     requests finish (no fixed order between different markets). A written file's mtime
@@ -1682,7 +1790,7 @@ def capture_slate_snapshots(
 
     ``captured``, ``captured_by_league``, ``missing_executable_ask``,
     ``timestamp_invalid_count`` and ``nba_missing_quote_event_ids`` count rows
-    written by BOTH passes (consumers read ``captured`` as snapshots persisted);
+    written by EVERY pass (consumers read ``captured`` as snapshots persisted);
     ``captured_by_source`` gives the split. ``failures`` keeps meaning
     "contracts left with no snapshot from this run": a /book failure on a market
     pass 1 already quoted is counted in ``covered_book_failures`` instead, and
@@ -1834,7 +1942,7 @@ def capture_slate_snapshots(
                 return league, sport, slug, None, str(exc)[:200]
 
     def _fetch_once(league, sport, event, market, slug):
-        if hasattr(client, "snapshot_from_slate") and market.get("sides") and market.get("market_id"):
+        if _buildable_from_slate(client, market):
             snapshot = client.snapshot_from_slate(event, market)
         else:
             snapshot = client.snapshot(slug)
@@ -1846,8 +1954,21 @@ def capture_slate_snapshots(
     # the primary tier and on its own short clock, so research capture never
     # holds the daily run hostage; max_capture_seconds bounds both.
     results: list[_CaptureResult] = list(detail_pass.results)
+    ws_pass = None
+    book_contracts = primary_contracts
+    if ws_book_fetcher is not None:
+        ws_pass = _capture_ws_books(
+            client, primary_contracts, ws_book_fetcher, deadline=overall_deadline, on_row=_persist
+        )
+        results.extend(ws_pass.results)
+        # Not covered_slugs, which only reorders: these contracts need no /book request at all.
+        book_contracts = [
+            entry
+            for entry in primary_contracts
+            if (entry[0], entry[3]["market_slug"]) not in ws_pass.captured
+        ]
     for tier_contracts, tier_seconds in (
-        (primary_contracts, None),
+        (book_contracts, None),
         (secondary_contracts, secondary_max_seconds),
     ):
         if not tier_contracts:
@@ -1946,6 +2067,7 @@ def capture_slate_snapshots(
         "timestamp_invalid_count": timestamp_invalid,
         "sports_scope": sorted(qualification_sports),
         "storage": f"data/odds/<sport>/{game_date}/polymarket_snapshots.jsonl",
+        **({} if ws_pass is None else ws_pass.result_keys()),
     }
 
 

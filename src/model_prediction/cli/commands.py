@@ -56,6 +56,7 @@ from ..data_sources.polymarket_us import (
     probability_to_american,
     refresh_contract_snapshots,
 )
+from ..data_sources.polymarket_us_ws import fetch_ws_books
 from ..data_sources.wnba_injuries import capture_latest_report
 from ..domain import (
     EASTERN,
@@ -308,6 +309,14 @@ def _capture_seconds(name: str, default: float) -> float | None:
     return seconds if seconds > 0 else None
 
 
+def _capture_ws_fetcher():
+    """The WebSocket book source of the slate capture. On by default, with REST /book as the
+    fallback; POLYMARKET_CAPTURE_WS=off, 0 or false returns None (REST only)."""
+    if os.environ.get("POLYMARKET_CAPTURE_WS", "").strip().lower() in {"off", "0", "false"}:
+        return None
+    return fetch_ws_books
+
+
 def _capture_priority_leagues(config: dict, leagues: Sequence[str]) -> frozenset[str]:
     """Leagues whose sport is in daily production scope, so their contracts are captured first.
 
@@ -423,6 +432,7 @@ def _polymarket_slate(args, config) -> dict:
             priority_leagues=_capture_priority_leagues(config, list(events)),
             max_capture_seconds=_capture_seconds("POLYMARKET_CAPTURE_MAX_SECONDS", 600.0),
             secondary_max_seconds=_capture_seconds("POLYMARKET_CAPTURE_SECONDARY_SECONDS", 120.0),
+            ws_book_fetcher=_capture_ws_fetcher(),
         )
     )
     missing_nba = bbo_capture.get("nba_missing_quote_event_ids", {})

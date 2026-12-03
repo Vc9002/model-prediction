@@ -1,13 +1,14 @@
 """Polymarket US markets WebSocket: a bounded, one-shot full-book quote source.
 
-Side by side with the REST capture in ``polymarket_us`` and deliberately not
-wired into it: nothing scheduled imports this module, and it writes nothing (no
-snapshot store, no ledger).
+This module writes nothing (no snapshot store, no ledger). The daily slate
+capture passes ``fetch_ws_books`` to ``polymarket_us.capture_slate_snapshots``,
+which builds and stores the rows and keeps REST ``/book`` as the fallback; every
+other capture caller is REST only.
 
-Before a later step feeds a ``WsBook`` into ``PolymarketUSClient._build_snapshot``,
-``polymarket_us._RECONSTRUCTION_SOURCE_BY_RESPONSE`` needs an entry for
-``RESPONSE_SOURCE``: the builder labels any source it does not know as a REST
-``/book`` response, which ``research_quote_contracts`` accepts as verified depth.
+``RESPONSE_SOURCE`` has its own entry in
+``polymarket_us._RECONSTRUCTION_SOURCE_BY_RESPONSE``: the builder labels any
+source it does not know as a REST ``/book`` response, which
+``research_quote_contracts`` accepts as verified depth.
 
 ``websockets`` is imported only when a socket is opened, so importing this module
 never fails on a host without the package.
@@ -77,9 +78,13 @@ class WsBookResult:
 
 def default_auth_headers() -> dict[str, str]:
     """Freshly signed handshake headers (the signature is timestamped: call once per connection)."""
-    from .polymarket_execute import PolymarketExecutor
+    from .polymarket_execute import KEY_ID_ENV, PolymarketExecutor
 
-    return PolymarketExecutor(audit=None)._auth_headers("GET", WS_PATH)  # type: ignore[arg-type]
+    executor = PolymarketExecutor(audit=None)  # type: ignore[arg-type]
+    # A blank key id would still sign and connect; a missing or blank secret already raises.
+    if not executor.environ.get(KEY_ID_ENV):
+        raise ValueError(f"{KEY_ID_ENV} is not set")
+    return executor._auth_headers("GET", WS_PATH)
 
 
 def open_markets_socket(headers: dict[str, str], open_timeout: float) -> Any:
