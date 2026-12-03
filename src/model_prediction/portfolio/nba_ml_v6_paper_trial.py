@@ -8,7 +8,7 @@ point-in-time history, and hands the rows to the normal buyer in PAPER mode. The
 decide what is bought (edge band, ask ceiling, win-probability floor, caps, dedup, quote freshness).
 Fills go to the shared paper ledger, so they show on the Auto-Buyer Paper Ledger. The trial keeps its
 own book inside it (``PAPER_ORDER_PREFIX``): its spend, loss stop and bought-index read only its rows,
-and no other buy pass counts them, so what it measures does not depend on which buyer ran first.
+and no other paper pass counts them, so what it measures does not depend on which buyer ran first.
 
 The ledger rows carry model id ``nba-moneyline-v9`` on purpose (it is the id the display layer names
 v6). That id also belongs to an unfitted placeholder artifact (``config/models/nba-moneyline-v9.json``)

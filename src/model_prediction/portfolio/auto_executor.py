@@ -424,8 +424,8 @@ class LedgerScope:
         return replace(self, complement=not self.complement)
 
 
-# Paper trials that keep their own book inside the shared paper ledger. Their fills are seen on the
-# paper ledger, but no other buy pass counts them for spend, loss stop, game exposure or dedup.
+# Paper trials that keep their own book inside the shared paper ledger. No other paper pass counts
+# their fills for spend, loss stop, game exposure or dedup; a pass that can send real orders does.
 NBA_ML_V6_PAPER_ORDER_PREFIX = "PAPER-NBA-ML-V6-"
 ISOLATED_TRIAL_ORDER_PREFIXES = (NBA_ML_V6_PAPER_ORDER_PREFIX,)
 

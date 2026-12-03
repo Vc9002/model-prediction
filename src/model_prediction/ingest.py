@@ -321,7 +321,7 @@ class Ingestor:
             days += 1
             try:
                 result = self.ingest_scores(sport, cursor.isoformat())
-            except (OSError, UnicodeDecodeError, json.JSONDecodeError):
+            except (UnicodeDecodeError, json.JSONDecodeError):
                 # One half-written cache file must not hide every date after it, run after run.
                 _logger.warning("bootstrap %s %s failed", sport, cursor, exc_info=True)
                 totals["errors"] += 1

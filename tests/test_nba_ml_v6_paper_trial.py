@@ -461,3 +461,30 @@ def test_a_pass_that_can_send_real_orders_still_sees_trial_rows(tmp_path):
     mine = {"order_id": f"{trial.PAPER_ORDER_PREFIX}x", "model_id": trial.TRIAL_MODEL_ID}
     for config in (AutoExecutionConfig(mode="live"), AutoExecutionConfig(mode="paper", execute_live=True)):
         assert AutoPolymarketBuyer(config=config, data_root=tmp_path)._owns_ledger_row(mine)
+
+
+def test_trial_losses_never_quarantine_a_model_in_another_paper_book(tmp_path):
+    old = "2026-11-01T00:00:00Z"
+    lost = {"status": "settled", "result": "loss", "pnl_usd": -5.0}
+    rows = [
+        _ledger_row(
+            f"{trial.PAPER_ORDER_PREFIX}{i}",
+            str(500 + i),
+            event_start_utc=old,
+            executed_at_utc=old,
+            settled_at_utc=old,
+            **lost,
+        )
+        for i in range(16)
+    ]
+    book = tmp_path / "paper_auto_buyer"
+    book.mkdir()
+    (book / "auto_buyer_ledger.jsonl").write_text(
+        "".join(json.dumps(row) + "\n" for row in rows), encoding="utf-8"
+    )
+    buyer = AutoPolymarketBuyer(
+        config=AutoExecutionConfig(mode="paper"), data_root=tmp_path, live_quote_fn=lambda slug: {}
+    )
+    assert buyer.config.auto_quarantine_underperforming
+    result = buyer.evaluate_and_execute([{"pick_id": "new", "sport": "NBA", "status": "open"}])
+    assert not result.quarantined_models

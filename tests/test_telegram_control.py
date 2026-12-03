@@ -211,7 +211,9 @@ def test_status_reports_switches_caps_spend_and_ledger_known_resting(env):
     live_row = _row("ioc-1", fallback="gtd-1", cost_usd=12.0, executed_at_utc=iso_utc(utc_now()))
     _write_ledger(env.root / "auto_buyer_ledger.jsonl", [live_row])
     paper_row = _row("p-1", cost_usd=7.0, executed_at_utc=iso_utc(utc_now()))
-    _write_ledger(env.root / "paper_auto_buyer" / "auto_buyer_ledger.jsonl", [paper_row])
+    # the isolated paper trial's fill has its own cap and is not part of the paper figure
+    trial_row = _row("PAPER-NBA-ML-V6-1", cost_usd=5.0, executed_at_utc=iso_utc(utc_now()))
+    _write_ledger(env.root / "paper_auto_buyer" / "auto_buyer_ledger.jsonl", [paper_row, trial_row])
     result = _run("status")
     assert result["ok"] is True
     assert result["enabled"] is True and result["live_enabled"] is True

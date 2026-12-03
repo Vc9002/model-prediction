@@ -1069,6 +1069,13 @@ class PolymarketExecutor:
             status = response.status_code
             body_text = response.text[:500]
             if status == 429:
+                logger.warning(
+                    "Polymarket US rate limit: order POST (%s leg, %s) attempt %d, Retry-After=%s",
+                    leg,
+                    market_slug,
+                    attempt + 1,
+                    getattr(response, "headers", {}).get("retry-after"),
+                )
                 if not final_attempt:
                     time.sleep(backoff * (2**attempt))
                     continue
