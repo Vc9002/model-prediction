@@ -33,8 +33,8 @@
   n 5,263, 53.5% [52.2%, 54.9%]; total n 7,919, 54.4% [53.4%, 55.5%]. First moves: none removed or replaced;
   spread 3,146 moved earlier and 683 added, total 5,062 and 550. No new verdict. Report:
   `outputs/nba/lab_261127/clockfix_261202/REPORT.md`.
-- **Commits:** `86d3975a` (import), `1fe6ac29` (migration), `f9fe803a` (rerun script, before the run), then
-  the report commit that carries this entry.
+- **Commits:** `86d3975a` (import), `1fe6ac29` (migration), `f9fe803a` (rerun script, before the run),
+  `4f634691` (report and this entry), `c77fd137` (type fix on the offset; rebuilt archive sha unchanged).
 
 ## 2026-12-02 — Polymarket US API work, two live-pass 429s and a client rollback (quick-261202-pma)
 
