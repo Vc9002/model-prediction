@@ -120,7 +120,12 @@ def _settle_one_buy(
             }
         ]
     }
-    assert settle_auto_buyer_ledger(data_root=tmp_path, espn=espn)["newly_settled"] == 1
+    # An unresolved market from a stub: without it the settle pass asks the public gateway, which
+    # shares the live buyer's IP rate limit.
+    gateway = MagicMock()
+    gateway.market.return_value = {}
+    settled = settle_auto_buyer_ledger(data_root=tmp_path, espn=espn, polymarket_client=gateway)
+    assert settled["newly_settled"] == 1
     return json.loads(path.read_text(encoding="utf-8").splitlines()[0])
 
 
