@@ -6,7 +6,7 @@
 
 A multi-sport event-prediction and paper-trading system: point-in-time feature computation and per-sport models generate forecasts, which are compared against prediction-market prices (Polymarket) and, where edge exists, bought in a simulated paper ledger with full market fidelity. A separate, explicitly gated real-money execution path exists and is never run automatically. Production scope since 2026-11-13 is NBA, NCAAF, NFL, MLB, WNBA and NCAAB. The single statement of scope and of the paper/real-money boundary is the root `CLAUDE.md` ("What this project is" and "Scope"); this file defers to it. Runs on a daily scheduler with a dashboard for monitoring. Built and operated by a single developer (Vincent).
 
-**Core Value:** The system must be profitable and accurate in predicting events — forecasts must beat the market (or at minimum identify real edge), and the trading layer must only fire on genuine edge, not noise. If accuracy or profitability erodes, everything else (dashboard polish, coverage breadth) is secondary.
+**Core Value:** The system must predict events accurately. Accuracy is judged on the model's own predictions of results (margin and total error, winner-correct rate, Brier/log loss, calibration), not on beating the market: with so many market makers and quants on Polymarket, out-predicting the line is not the goal (operator directive 2026-11-28; see root `CLAUDE.md` "Research objective"). The paper ledger records what the trading layer did, but profit is not a reason to promote or tune a model. If prediction accuracy erodes, everything else (dashboard polish, coverage breadth) is secondary.
 
 ### Constraints
 

@@ -6,6 +6,29 @@ session history in `docs/DEBUG.md`, open items in `docs/ROADMAP.md`, and the
 documentation index in `docs/INDEX.md`. When a dated note stops being a rule,
 move it to `docs/DEBUG.md` instead of leaving it here.
 
+## Research objective (operator directive 2026-11-28)
+
+**The goal of model work is to predict results more accurately. It is not to
+beat the market.** Polymarket has many market makers and quant desks, so
+"beat the line / the close / the market" is not a goal, a success test, or a
+framing for research here.
+
+- Judge models on their own prediction accuracy: margin and total error (MAE,
+  bias), winner-correct rate, Brier / log loss, and calibration, on all
+  settled games (no cherry-picked slices).
+- Do not frame, justify, gate, or report model work as "beating the market",
+  closing-line value, edge versus the market, or market-skill tests. Do not
+  propose research whose success criterion is out-predicting the line.
+  Do not build market-relative loss-accounting studies (ask, fee, slippage
+  decompositions) unless the operator asks for one.
+- The market line and quotes remain legitimate inputs and settlement or
+  execution data. Paper trading and the gated real-money path keep running as
+  described below; this rule changes what research is trying to prove, not the
+  trading machinery.
+- Profit is tracked only as a plain record of what the paper ledger did. A
+  profit figure is never the reason to promote, tune, or reject a prediction
+  model; accuracy is.
+
 ## What this project is
 
 A multi-sport quantitative prediction, research, ledger, and local-dashboard
