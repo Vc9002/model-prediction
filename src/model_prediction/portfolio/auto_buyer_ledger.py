@@ -112,6 +112,12 @@ def live_switch_on(state: dict[str, Any]) -> bool:
 
 
 AUTO_BUYER_TERMINAL_RESULTS = frozenset({"win", "loss", "push"})
+# How long after the start a hand-sold row's market is still asked for the pick's own outcome. A
+# market not resolved a week after the start is not coming, so stop asking.
+SOLD_PICK_GRADE_WINDOW = timedelta(days=7)
+# Shortest gap between two such asks for one row: the public gateway shares the live buyer's rate
+# limit, and settle runs every few minutes.
+SOLD_PICK_RECHECK = timedelta(minutes=15)
 # An order POST whose outcome is unknown (quick-261125-hih B1): no exchange id, nothing known filled.
 ORDER_STATE_SUBMIT_UNKNOWN = "ORDER_STATE_SUBMIT_UNKNOWN"
 # Execution facts passed through to the JSONL row when the payload carries them.
@@ -375,6 +381,67 @@ def is_manual_auto_buyer_record(record: dict[str, Any]) -> bool:
     if str(record.get("order_id") or "").startswith("MANUAL-"):
         return True
     return str(record.get("model_id") or "").strip().lower() == "manual"
+
+
+def record_result(row: dict[str, Any]) -> str:
+    """What a win-loss record counts for this row: "win", "loss", "push" or "".
+
+    A hand-sold row's ``result`` describes the sale, so a record counts ``pick_result``, the
+    pick's own final outcome; an ungraded sale is in neither W nor L. Money stays on
+    ``result``/``pnl_usd``, because the sale paid what it paid.
+    """
+    if row.get("settlement_source") == "manual_sell":
+        pick = str(row.get("pick_result") or "").lower()
+        return pick if pick in AUTO_BUYER_TERMINAL_RESULTS else ""
+    return str(row.get("result") or "").strip().lower()
+
+
+def _resolved_market_result(m_info: dict[str, Any], token_side: str) -> str | None:
+    """The bought side's outcome from a resolved gateway market, or None when it cannot be told.
+
+    The same rule the settle pass applies to an open row: binary outcome index 0 is long and index
+    1 is short; no terminal price, or a market that says it settles to fair price, is a push.
+    """
+    try:
+        if m_info.get("status") != "MARKET_STATUS_RESOLVED" or token_side not in {"long", "short"}:
+            return None
+        raw_pxs = m_info.get("outcomePrices")
+        prices = json.loads(raw_pxs) if isinstance(raw_pxs, str) else (raw_pxs or [])
+        if len(prices) != 2:
+            return None
+        terminal_winners = [
+            index for index, raw_price in enumerate(prices) if abs(float(raw_price) - 1.0) <= 1e-9
+        ]
+    except (ValueError, KeyError, TypeError, AttributeError):
+        return None
+    if len(terminal_winners) == 1:
+        winning_side = "long" if terminal_winners[0] == 0 else "short"
+        return "win" if token_side == winning_side else "loss"
+    description = str(m_info.get("description") or "").lower()
+    fair_terms = ("fair market price", "fair price", "last fair market price", "settle to fair")
+    if not terminal_winners or any(term in description for term in fair_terms):
+        return "push"
+    return None
+
+
+def _sold_pick_due(row: dict[str, Any], now: datetime) -> bool:
+    """Whether to ask the market for a hand-sold row's pick outcome in this pass."""
+    if str(row.get("pick_result") or "").lower() in AUTO_BUYER_TERMINAL_RESULTS:
+        return False
+    if not row.get("market_slug") or str(row.get("token_side") or "").lower() not in {"long", "short"}:
+        return False
+    try:
+        start = parse_utc(str(row.get("event_start_utc") or ""))
+    except (TypeError, ValueError, OverflowError):
+        return False
+    if not start <= now <= start + SOLD_PICK_GRADE_WINDOW:
+        return False
+    try:
+        checked = parse_utc(str(row.get("pick_result_checked_at_utc") or ""))
+    except (TypeError, ValueError, OverflowError):
+        # Missing or unreadable counts as never asked: grading carries no money.
+        return True
+    return now - checked >= SOLD_PICK_RECHECK
 
 
 def is_fallback_submit_unknown(record: dict[str, Any]) -> bool:
@@ -2422,6 +2489,25 @@ def settle_auto_buyer_ledger(
                 _espn_scoreboard_cache[k] = {}
         return _espn_scoreboard_cache[k]
 
+    def _backfill_settled_clv(
+        row: dict[str, Any], sport: str, slug: str, sel: str, home: str, away: str, price: float
+    ) -> None:
+        if not row.get("probability_clv") or row.get("probability_clv") == "0.0":
+            c_prob = _resolve_closing_probability_for_auto_buyer(
+                odds_root,
+                sport,
+                slug,
+                str(row.get("event_start_utc") or ""),
+                row.get("token_side") or "",
+                selection=sel,
+                home_team=home,
+                away_team=away,
+                decided_at_utc=_clv_close_bound_utc(row),
+            )
+            if c_prob is not None:
+                row["closing_price"] = f"{c_prob:.6f}"
+                row["probability_clv"] = f"{c_prob - price:+.6f}"
+
     if not j_path.exists():
         return {
             "settled": 0,
@@ -2579,6 +2665,34 @@ def settle_auto_buyer_ledger(
 
         # 1. Re-verify already settled records against reality
         if r.get("status") == "settled":
+            # A hand sale is final: its P&L is the exchange's realizedPnl. The rechecks below
+            # (exchange resolution, tennis, scores) would replace it with a held-to-settlement
+            # result, and scores reach sold rows because the ESPN block fills them whenever the
+            # game is final. Latent until 2026-12-03 (quick-261203-0th). Only the pick's own
+            # outcome is still looked up, for the win-loss record.
+            if r.get("settlement_source") == "manual_sell":
+                if _sold_pick_due(r, now):
+                    # Stamped before the ask, so a failing gateway is not retried every pass.
+                    r["pick_result_checked_at_utc"] = iso_utc(now)
+                    try:
+                        from ..data_sources.polymarket_us import PolymarketUSClient
+
+                        if _polymarket_market_client is None:
+                            _polymarket_market_client = PolymarketUSClient()
+                        m_info = _polymarket_market_cache.get(slug)
+                        if m_info is None:
+                            m_info = _polymarket_market_client.market(slug)
+                            _polymarket_market_cache[slug] = m_info
+                        pick = _resolved_market_result(m_info, str(r.get("token_side") or "").lower())
+                        if pick is not None:
+                            r["pick_result"] = pick
+                    except (httpx.HTTPError, OSError, ValueError, KeyError, TypeError, RuntimeError):
+                        pass
+                _backfill_settled_clv(r, sport, slug, sel, home, away, price)
+                settled_count += 1
+                updated_records.append(r)
+                continue
+
             # Exchange resolution is authoritative for positions that have
             # already left the account. Recheck these first so a prior
             # zero-realized parsing error can repair a false push.
@@ -2774,21 +2888,7 @@ def settle_auto_buyer_ledger(
                             h_sc,
                             line,
                         )
-            if not r.get("probability_clv") or r.get("probability_clv") == "0.0":
-                c_prob = _resolve_closing_probability_for_auto_buyer(
-                    odds_root,
-                    sport,
-                    slug,
-                    str(r.get("event_start_utc") or ""),
-                    r.get("token_side") or "",
-                    selection=sel,
-                    home_team=home,
-                    away_team=away,
-                    decided_at_utc=_clv_close_bound_utc(r),
-                )
-                if c_prob is not None:
-                    r["closing_price"] = f"{c_prob:.6f}"
-                    r["probability_clv"] = f"{c_prob - price:+.6f}"
+            _backfill_settled_clv(r, sport, slug, sel, home, away, price)
             settled_count += 1
             updated_records.append(r)
             continue
@@ -2884,6 +2984,9 @@ def settle_auto_buyer_ledger(
                         result = "push"
             except (httpx.HTTPError, OSError, ValueError, KeyError, TypeError, RuntimeError):
                 pass
+
+        # What the market block above says about the pick itself, before a sale replaces ``result``.
+        market_result = result
 
         # A sell trade means the position no longer exists to be graded by the
         # market's eventual outcome -- it must take priority over any later
@@ -3188,6 +3291,9 @@ def settle_auto_buyer_ledger(
                 r["settlement_source"] = "manual_sell"
                 if sell_trade is not None and sell_trade.get("derived_pnl_shares"):
                     r["settlement_pnl_derived_shares"] = sell_trade["derived_pnl_shares"]
+                if market_result in AUTO_BUYER_TERMINAL_RESULTS:
+                    r["pick_result"] = market_result
+                    r["pick_result_checked_at_utc"] = iso_utc(now)
             else:
                 exchange_resolution = pm_resolutions.get(slug)
                 settlement_cost = _exchange_settlement_cost(exchange_resolution, shares, cost, r)
@@ -3362,7 +3468,8 @@ def summarize_auto_buyer_performance(
     MANUAL rows (hand-placed exchange positions, see ``is_manual_auto_buyer_record``) carry
     no model edge and are excluded from every metric below; they are reported separately
     under ``manual_orders``/``manual_settled_orders``/``manual_realized_pnl_usd`` so they
-    stay visible instead of silently disappearing from the ledger total.
+    stay visible instead of silently disappearing from the ledger total. W, L and pushes count
+    a hand-sold row by its pick's own outcome (``record_result``); every dollar figure is the sale's.
     """
     rows_all = records if records is not None else read_auto_buyer_ledger()
     manual_rows = [r for r in rows_all if is_manual_auto_buyer_record(r)]
@@ -3370,9 +3477,10 @@ def summarize_auto_buyer_performance(
     settled_rows = [r for r in rows if _is_settled_auto_buyer_record(r)]
     open_rows = [r for r in rows if r not in settled_rows]
 
-    wins = sum(1 for r in settled_rows if r.get("result") == "win")
-    losses = sum(1 for r in settled_rows if r.get("result") == "loss")
-    pushes = sum(1 for r in settled_rows if r.get("result") == "push")
+    counted = [record_result(r) for r in settled_rows]
+    wins = counted.count("win")
+    losses = counted.count("loss")
+    pushes = counted.count("push")
 
     total_cost_usd = sum(float(r.get("cost_usd") or 0.0) for r in rows)
     settled_cost_usd = sum(float(r.get("cost_usd") or 0.0) for r in settled_rows)
