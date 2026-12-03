@@ -32,6 +32,7 @@ open items here; do not start a second planning document.
 
 | # | Decision | Recommendation | Why |
 |---|---|---|---|
+| 0 | The nightly calibration never shrinks a probability that carries no information (its slope check rejects every shrinking candidate and falls back to identity) | **Fix the fallback** to the best out-of-fold candidate when identity fails the check too, after your yes. | `ncaab-spread-v7` states 57.5% and hits 48.4%; forward Brier 0.2612 against 0.2508 shrunk. It changes what the NCAAB paper cohorts buy (spread edges mostly vanish). `outputs/accuracy_scorecard/261203.md`. |
 | 1 | Free space on E: and move Windows "Optimize Drives" for E: to 02:00-08:00 ET | **Do it.** | Nearly all recent scheduled-run failures were whole-machine stalls; two on 12-02 line up with drive optimisation, and the storage driver reset once on 11-29. E: was 96% full (the project is about 28 GB of it, mostly research data that must be kept). |
 | 2 | RAM test (MemTest86 overnight, or XMP off for a week) | **Do it.** | Three bugchecks with no driver frame and single-bit flips in a database; detail in `docs/handoffs/HANDOFF.md`. |
 | 3 | A manual CLI/dashboard BUY ignores the live switch, the per-game and daily caps and the $50 stop | Honour the $50 stop and per-game cap; refuse when the quote has no exchange start. | A hand order can exceed every limit the buyer keeps. |
@@ -93,10 +94,13 @@ Data and pricing:
   exhibitions from training; availability needs a replayable point-in-time source.
 - WebSocket reader: no warning when the socket returns nothing without a failure; `_paginate` treats a
   page with no `eof` flag as the last.
-- Player-box rows marked final with empty scores were read as 0-0 on 11-27; check their grading.
+- Player-box rows marked final with empty scores were read as 0-0 by a research script on 11-27; no
+  settled ledger row for NBA, NCAAB, NFL, NCAAF or WNBA is graded at 0-0 (checked on the 12-03 backup).
 - NCAAF: refresh the `calibration` block of `cfb-structural-v4`; a denser college QB availability source.
 
 Quality and platform:
+- Accuracy check of the serving champions: `python scripts/accuracy_scorecard.py --ledgers-db <restored backup>`
+  (read-only; `scripts/restore_backup.py` unpacks a nightly backup, tested 12-03).
 - mypy is not enforced on the package; add a gate once the live-module errors are cleared.
 - `PickLedger.settle`/`void`/`update_closing` read a whole tier and sport per pick; time it first.
 - Daily runs sometimes reach the 60-minute limit. Stack dumps now land in the daily log; per-phase timers
