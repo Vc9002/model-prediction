@@ -5,6 +5,19 @@ version (NCAAB, NFL 7-12, NCAAF, NBA v10 logs) is archived verbatim in `docs/DEB
 "2026-11-22 — Handoff archive". Nothing is pushed. The scheduled tasks run the working tree, so check
 `runs.db` for `started` rows before editing source in `E:\MP`.
 
+## Polymarket US API work (merged 2026-12-02 ~00:00Z 12-03), open items
+
+1. **Commit one uncommitted hunk** with the other session's `auto_executor.py` edits: the incomplete-capture
+   mtime check in `_capture_missing_active_snapshot_slates` and its test in
+   `tests/test_polymarket_capture_mtime.py` (live in the working tree; HEAD lacks it).
+2. **Restart the dashboard** (needs operator yes): it still runs the old code and takes no capture file lock.
+3. **WebSocket quotes are built and checked but not wired into any capture.** To make them primary: add a
+   `ws_market_data` entry to `_RECONSTRUCTION_SOURCE_BY_RESPONSE` first (an unknown source is labelled REST),
+   allow it in `research_quote_contracts.py`, decide the one-sided-book policy, keep REST `/book` as fallback.
+4. Check the first full daily capture on the new code.
+
+Record: `.planning/quick/261202-pma-polymarket-us-api/261202-pma-SUMMARY.md`.
+
 ## Next action
 
 NCAAB. **Audit DONE (11-26); step-0 fixes DONE (11-27, quick-261126-uwm, commits 6a089478 5d99fd88 7dcb4d51 11c5fcbf).** Audit: no grading, identity,
