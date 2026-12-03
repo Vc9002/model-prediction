@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import hashlib
 import importlib.util
 import json
 import re
@@ -254,3 +255,154 @@ def test_tr_clock_tracer_from_provider_payload_to_provenance(tmp_path: Path) -> 
     assert season["tr_stamps_shifted"] >= 1
     assert season["tr_stamps_unverified"] == 0
     assert "line_date_raw" in prov["semantics"]
+
+
+# ------------------------------------------------------------------ archive migration (synthetic root only)
+
+_SELECTED = {
+    "n_books": 0,
+    "close_home_spread": -2.5,
+    "close_total": None,
+    "close_ml_devig_home": None,
+    "open_home_spread_books": None,
+    "opening_provider_home_spread": None,
+}
+
+
+def _legacy_record(eid: str, season: int, start: str, stamps: list[str] | None) -> dict:
+    """A pre-fix archive row: the provider lineDate sits in line_date_utc, summaries computed on it."""
+    record = {
+        "event_id": eid,
+        "season_year": season,
+        "season_type": "regular-season",
+        "event_start_utc": start,
+        "away_team": "A",
+        "home_team": "H",
+        "fetched_at_utc": "2026-11-21T00:00:00Z",
+        "selected": _SELECTED,
+    }
+    if stamps is None:
+        return record
+    for market in ("spread", "total"):
+        items = [
+            {"line_date_utc": s, "line": 2.5 + i, "home_implied": 0.52, "away_implied": 0.52,
+             "over_implied": None, "under_implied": None}
+            for i, s in enumerate(stamps)
+        ]  # fmt: skip
+        record[f"tr_{market}_movement"] = items
+        record[f"tr_{market}_movement_status"] = 200
+        record[f"tr_{market}_summary"] = movement_summary(items, start)
+    return record
+
+
+def _fixture_root(root: Path, records: list[dict]) -> tuple[Path, str]:
+    archive = root / "espn_odds" / "espn_lines.jsonl"
+    append_jsonl(archive, records)
+    return archive, hashlib.sha256(archive.read_bytes()).hexdigest()
+
+
+def _migration_records() -> list[dict]:
+    return [
+        _legacy_record("a", 2024, "2023-11-01T23:30Z", None),
+        _legacy_record("b", 2017, "2016-12-02T00:30Z", ["2016-12-01T20:00Z", "2016-12-02T03:03Z"]),
+        _legacy_record("c", 2019, "2019-01-05T00:30Z", ["2019-01-04T23:00Z", "2019-01-05T06:10Z"]),
+    ]
+
+
+def test_clockfix_migration_corrects_once_and_keeps_the_original(tmp_path: Path) -> None:
+    mig = _load_script("clockfix_261202")
+    archive, sha = _fixture_root(tmp_path, _migration_records())
+    original = archive.read_bytes()
+    lines = original.splitlines(keepends=True)
+    terminator = lines[0][len(lines[0].rstrip(b"\r\n")) :]
+    report = tmp_path / "report.json"
+
+    assert mig.run(tmp_path, expected_sha=sha, report=report) == 0
+
+    backup = archive.with_name("espn_lines.pre_clockfix.jsonl")
+    assert backup.read_bytes() == original
+    new_lines = archive.read_bytes().splitlines(keepends=True)
+    assert len(new_lines) == len(lines)
+    assert all(line.endswith(terminator) for line in new_lines)
+    assert new_lines[0] == lines[0]
+    old = [json.loads(line) for line in lines]
+    new = [json.loads(line) for line in new_lines]
+    assert [r["event_id"] for r in new] == ["a", "b", "c"]
+    for market in ("spread", "total"):
+        key, summary = f"tr_{market}_movement", f"tr_{market}_summary"
+        assert all("line_date_raw" in item for item in new[1][key])
+        assert [i["line_date_utc"] for i in new[1][key]] == [i["line_date_utc"] for i in old[1][key]]
+        assert new[1][summary] == old[1][summary]
+        assert [i["line_date_utc"] for i in new[2][key]] == ["2019-01-04T15:00Z", "2019-01-04T22:10Z"]
+        assert (old[2][summary]["n_pre_tip"], new[2][summary]["n_pre_tip"]) == (1, 2)
+    assert (tmp_path / "espn_odds" / "PROVENANCE.json").is_file()
+    assert list(tmp_path.rglob("PROVENANCE.json")) == [tmp_path / "espn_odds" / "PROVENANCE.json"]
+    assert not list(tmp_path.rglob("*.tmp"))
+    payload = json.loads(report.read_text(encoding="utf-8"))
+    assert payload["sha_before"] == sha
+    assert payload["sha_after"] == hashlib.sha256(archive.read_bytes()).hexdigest() != sha
+    assert (payload["n_records"], payload["n_byte_identical"], payload["n_fail_closed_items"]) == (3, 1, 0)
+
+    stamps = (archive.stat().st_mtime_ns, (tmp_path / "espn_odds" / "PROVENANCE.json").stat().st_mtime_ns)
+    migrated, kept = archive.read_bytes(), backup.stat().st_mtime_ns
+    assert mig.run(tmp_path, expected_sha=sha) == 0
+    assert archive.read_bytes() == migrated
+    assert (
+        archive.stat().st_mtime_ns,
+        (tmp_path / "espn_odds" / "PROVENANCE.json").stat().st_mtime_ns,
+    ) == stamps
+    assert backup.read_bytes() == original and backup.stat().st_mtime_ns == kept
+
+
+def test_clockfix_migration_refuses_an_unexpected_input(tmp_path: Path) -> None:
+    mig = _load_script("clockfix_261202")
+    archive, _sha = _fixture_root(tmp_path, _migration_records())
+    original = archive.read_bytes()
+    assert mig.run(tmp_path, expected_sha="0" * 64) == 2
+    assert archive.read_bytes() == original
+    assert not archive.with_name("espn_lines.pre_clockfix.jsonl").exists()
+
+
+def test_clockfix_migration_refuses_a_corrupted_backup(tmp_path: Path) -> None:
+    mig = _load_script("clockfix_261202")
+    archive, sha = _fixture_root(tmp_path, _migration_records())
+    original = archive.read_bytes()
+    backup = archive.with_name("espn_lines.pre_clockfix.jsonl")
+    backup.write_bytes(original[:-5])
+    assert mig.run(tmp_path, expected_sha=sha) == 2
+    assert archive.read_bytes() == original and backup.read_bytes() == original[:-5]
+    assert not list(tmp_path.rglob("PROVENANCE.json"))
+
+
+def test_clockfix_migration_verification_failure_leaves_the_archive(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    mig = _load_script("clockfix_261202")
+    archive, sha = _fixture_root(tmp_path, _migration_records())
+    original = archive.read_bytes()
+    real = mig.restamp_movement
+
+    def tampered(items: list[dict], start: str) -> list[dict]:
+        out = real(items, start)
+        out[0]["line"] += 0.5
+        return out
+
+    monkeypatch.setattr(mig, "restamp_movement", tampered)
+    assert mig.run(tmp_path, expected_sha=sha) == 3
+    assert "item multiset differs" in capsys.readouterr().out
+    assert archive.read_bytes() == original
+    assert not list(tmp_path.rglob("*.tmp"))
+
+
+def test_clockfix_migration_fails_closed_rather_than_nulling_stamps(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    mig = _load_script("clockfix_261202")
+    records = [*_migration_records(), _legacy_record("bad", 2019, "unknown", ["2019-01-04T23:00Z"])]
+    archive, sha = _fixture_root(tmp_path, records)
+    original = archive.read_bytes()
+    assert mig.run(tmp_path, expected_sha=sha) == 3
+    out = capsys.readouterr().out
+    assert "fail-closed gate" in out and "'bad'" in out
+    assert archive.read_bytes() == original
+    assert not list(tmp_path.rglob("*.tmp"))
