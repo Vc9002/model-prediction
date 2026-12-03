@@ -2,7 +2,17 @@ import json
 from pathlib import Path
 from unittest.mock import MagicMock
 
+import pytest
+
+from model_prediction.data_sources.polymarket_us import PolymarketUSClient
 from model_prediction.portfolio.auto_buyer_ledger import settle_auto_buyer_ledger
+
+
+@pytest.fixture(autouse=True)
+def _no_gateway(monkeypatch):
+    """The settle pass asks the public gateway whether a market resolved; these rows settle from ESPN,
+    and a real request would share the live buyer's IP rate limit."""
+    monkeypatch.setattr(PolymarketUSClient, "market", lambda self, slug: {})
 
 
 def test_settle_auto_buyer_ledger_grades_ncaab_from_espn(tmp_path: Path):

@@ -1458,7 +1458,12 @@ def test_open_pick_slugs_reads_main_and_flat_and_survives_a_ledger_error(monkeyp
     rows = [{"rationale": "Over 55.5 (tsc-cfb-aaa-bbb-2026-10-24-total-55pt5)"}, {"rationale": ""}]
     monkeypatch.setattr(main_ledgers, "main_ledger", lambda root, sport: _Ledger(rows))
     monkeypatch.setattr(main_ledgers, "flat_ledger", lambda root, sport: _Ledger(RuntimeError("boom")))
-    assert commands._open_pick_slugs(tmp_path) == frozenset({"tsc-cfb-aaa-bbb-2026-10-24-total-55pt5"})
+    expected = frozenset({"tsc-cfb-aaa-bbb-2026-10-24-total-55pt5"})
+    assert commands._open_pick_slugs(tmp_path, "ncaaf") == expected
+    # With no sport, only ledgers that already exist are read.
+    monkeypatch.setattr(main_ledgers, "existing_main_ledgers", lambda root: [_Ledger(rows)])
+    monkeypatch.setattr(main_ledgers, "existing_flat_ledgers", lambda root: [_Ledger(RuntimeError("boom"))])
+    assert commands._open_pick_slugs(tmp_path) == expected
 
 
 def test_ladder_keep_never_prunes_moneylines_or_other_market_types(tmp_path) -> None:
