@@ -15,6 +15,8 @@ version (NCAAB, NFL 7-12, NCAAF, NBA v10 logs) is archived verbatim in `docs/DEB
    `ws_market_data` entry to `_RECONSTRUCTION_SOURCE_BY_RESPONSE` first (an unknown source is labelled REST),
    allow it in `research_quote_contracts.py`, decide the one-sided-book policy, keep REST `/book` as fallback.
 4. Check the first full daily capture on the new code.
+5. Connection reuse was rolled back (`10525d5d`) after the 00:10Z live-pass 429. Re-apply only with a longer
+   `_paginate` page pause, then watch live passes for 429s for several hours.
 
 Record: `.planning/quick/261202-pma-polymarket-us-api/261202-pma-SUMMARY.md`.
 

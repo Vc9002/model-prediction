@@ -164,6 +164,7 @@ None yet.
 | 261201-46q | Diagnose where nba-player-v10 and v9.1 lose margin/total accuracy to the closing line (read-only report, ranked error sources) | 2026-12-01 | 5a661d0a | [261201-46q-diagnose-where-nba-player-v10-and-v9-1-l](./quick/261201-46q-diagnose-where-nba-player-v10-and-v9-1-l/) |
 | 261202-3t9 | NCAAB total v6.1 shadow challenger (level + density + over/under scale); holdout IMPROVES log loss 0.7037->0.6931 and MAE -0.039, all 714 settled games NO-DIFFERENCE; v6 untouched, no registry entry, promotion not run | 2026-12-02 | 9b03f5f3 | [261202-3t9-ncaab-total-v6-shadow-challenger-correct](./quick/261202-3t9-ncaab-total-v6-shadow-challenger-correct/) |
 | 261202-ijd | nba-ml-v10 shadow challenger (trained line-free NBA model) and lambda refit; holdout WORSE than v10/close on all five metrics, beats v9.1 on margin MAE and Brier; live 75 games margin NO-DIFFERENCE, total WORSE; forward test not powerable; not registered | 2026-12-02 | f9824f42 | [261202-ijd-shadow-ml-nba-challenger-nba-ml-v10-and-](./quick/261202-ijd-shadow-ml-nba-challenger-nba-ml-v10-and-/) |
+| 261202-pma | Polymarket US API: incremental capture, bulk dashboard quotes, side-by-side markets WebSocket (not wired in), rebate and commission records; pooled trading client merged then ROLLED BACK after a live-pass 429 | 2026-12-02 | 10525d5d | [261202-pma-polymarket-us-api](./quick/261202-pma-polymarket-us-api/) |
 
 ## Milestone History
 

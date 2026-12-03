@@ -14,8 +14,7 @@ nits, pass).
 - `portfolio/polymarket_ws.py` (international socket) removed.
 - New `data_sources/polymarket_us_ws.py` and `scripts/polymarket_ws_compare.py`; `websockets` 15.0.1
   installed in `.venv`. Nothing scheduled imports it.
-- Authenticated GETs reuse connections. `Retry-After` honoured on account reads only, capped per executor;
-  order reads, cancels and POSTs unchanged.
+- ROLLED BACK at 00:12:39Z on 12-03 (`10525d5d`): pooled authenticated GETs and `Retry-After` handling.
 - Rebate credits recorded in `<runtime>/polymarket_rebates.jsonl`; exchange commission recorded per open row
   (`exchange_commission_usd`); position cost still sets the cost basis. `TAKER_FEE_COEFFICIENT` unchanged.
 
@@ -32,6 +31,9 @@ nits, pass).
 ## Incident
 At 22:34Z a manual read of the whole activity history (0.25 s a page) drew a Cloudflare 429. The 22:34:02Z
 live buyer pass failed closed (`BoughtIndexUnavailableError`); the 22:36 and 22:38 passes completed.
+
+A second live pass (00:10:02Z on 12-03) failed the same way about 15 minutes after the pooled client went
+live; the client change was rolled back (cause suspected, not proven; see `docs/DEBUG.md`).
 
 ## Deferred
 Dashboard order subprocess timeout (30 s) left alone; per-call `PolymarketUSClient()` construction left

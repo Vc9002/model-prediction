@@ -1,5 +1,22 @@
 # DEBUG.md — Current Project Audit and Reproduction Guide
 
+## 2026-12-02 — Polymarket US API work, two live-pass 429s and a client rollback (quick-261202-pma)
+
+- **Merged (c4193283..415bb6e8 plus one uncommitted `auto_executor.py` hunk):** capture rows saved as they
+  arrive (mtime only advances on completion), bulk top-of-book for the dashboard portfolio view, side-by-side
+  markets WebSocket module (not wired into any capture), rebate credits and exchange commission recorded,
+  international WebSocket module removed.
+- **429 one (22:34:02Z live pass, failed closed, `BoughtIndexUnavailableError`):** caused by a manual walk of
+  the whole account activity history at 0.25 s a page during validation.
+- **429 two (00:10:02Z on 12-03, same failure):** about 15 minutes after pooled authenticated GETs went
+  live. No 429-failed live pass in 11-26..12-01 (about 1,500+ passes on 11-29..12-01 alone). Suspected, not
+  proven: reuse cut each paginated read from about 0.18 s to 0.02 s, so `_paginate` (0.25 s sleep, up to 50
+  pages) ran about 60% faster. Rolled back at 00:12:39Z (`10525d5d`): `polymarket_execute.py` is the
+  pre-pooling version, so `Retry-After` handling is gone too.
+- **Before re-applying:** lengthen the `_paginate` page pause so the page rate is no higher than before, and
+  count 429s across several hours of live passes.
+- **Testing lesson:** an extra caller beside the scheduled jobs shares their IP limit, read-only or not.
+
 ## 2026-11-26 autonomous audit and hardening run (operator away 14:00-~20:00 ET; Opus planned and reviewed, Sonnet executed)
 
 Trigger: operator said "what about project wide" and then "carry on without me". Method: an Opus read-only audit of src/ for the bug classes that the day's reviews kept finding (fail-open time handling, ungated exchange writes, fuzzy-match fallbacks, dead code, hygiene, weak tests), an Opus plan with a verdict per finding, then ten Sonnet batches, each followed by an Opus critical review (max three cycles; none needed a fourth). Live stayed OFF (paper ON) the whole time; no state-file change, no scheduled-task change, no order or exchange write. Every finding below was verified against the code before work started; the plan marked several as PARK (see HANDOFF section 0 items 7-8).
