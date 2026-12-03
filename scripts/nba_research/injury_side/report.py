@@ -42,6 +42,7 @@ SCORE_WAIT = timedelta(hours=72)
 # The daily job ingests only yesterday and today, so a day of failed runs loses a slate's finals for
 # good until backfilled. Postponements aside, an overdue score is that, and must not be read over.
 MAX_OVERDUE_UNSCORED = 10
+RESCHEDULE_GAP = timedelta(hours=12)  # history this far after the logged tip: another day's game
 PRIMARY_LEAD = (30.0, 120.0)  # minutes before tip, both ends included
 NEAREST_LEAD = (0.0, 120.0)  # nearest-tip record, 0 excluded; descriptive
 COEFFICIENT = 0.5
@@ -103,8 +104,13 @@ def decisions(
     out: dict[str, dict[str, Any]] = {}
     for event_id, entries in by_event.items():
         entries.sort(key=lambda e: e[0])
-        tip = entries[-1][1]
-        tip = min(tip, (starts or {}).get(event_id, tip))
+        logged = entries[-1][1]
+        history = (starts or {}).get(event_id, logged)
+        if history - logged > RESCHEDULE_GAP:
+            # Postponed and never logged for the new date: the old records describe a different night.
+            out[event_id] = {"tip": history, "primary": None, "nearest": None, "excluded": "RESCHEDULED"}
+            continue
+        tip = min(logged, history)
         picked: dict[str, dict[str, float] | None] = {"primary": None, "nearest": None}
         why = "NO_RECORD_IN_WINDOW"
         for observed, _, record in entries:

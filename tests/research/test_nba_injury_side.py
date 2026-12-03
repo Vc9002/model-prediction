@@ -110,11 +110,25 @@ def test_read_uses_the_first_n_games_and_half_the_adjustment(monkeypatch) -> Non
 
 
 def test_window_bounds_and_a_tip_that_moved_earlier() -> None:
+    assert side.decisions([_record(120, line=6.0)])["e1"]["primary"]["line_margin"] == 6.0
+    assert side.decisions([_record(121)])["e1"]["primary"] is None
     got = side.decisions([_record(120, line=1.0), _record(30, line=2.0), _record(29, line=3.0)])["e1"]
     assert got["primary"]["line_margin"] == 2.0 and got["nearest"]["line_margin"] == 3.0
     # The history says the game began an hour before the logged start: the 40-minute record is in-game.
     moved = side.decisions([_record(100, line=1.0), _record(40, line=2.0)], {"e1": TIP - timedelta(hours=1)})
     assert moved["e1"]["primary"]["line_margin"] == 1.0
+
+
+def test_postponed_game_never_relogged_is_excluded() -> None:
+    replay = TIP + timedelta(days=20)
+    got = side.decisions([_record(40)], {"e1": replay})["e1"]
+    assert (got["primary"], got["nearest"], got["excluded"], got["tip"]) == (
+        None,
+        None,
+        "RESCHEDULED",
+        replay,
+    )
+    assert side.decisions([_record(40)], {"e1": TIP + timedelta(hours=2)})["e1"]["primary"] is not None
 
 
 def test_end_date_read_with_too_few_games_is_insufficient() -> None:
@@ -158,6 +172,12 @@ def test_main_needs_clean_commits_and_writes_the_read_once(monkeypatch, tmp_path
     monkeypatch.setattr(
         side.RuntimePaths, "resolve", lambda **_kw: type("P", (), {"research_root": tmp_path})()
     )
+    monkeypatch.setattr(side.FeatureStore, "load_games", lambda _self, _sport: games)
+    monkeypatch.setattr(side.FeatureStore, "load_games", lambda _self, _sport: [])
+    monkeypatch.setattr(side, "_commit_of", lambda _path: "abc")
+    with pytest.raises(SystemExit, match="no NBA game history"):
+        side.main()
+    assert not side.RESULT.exists()
     monkeypatch.setattr(side.FeatureStore, "load_games", lambda _self, _sport: games)
     monkeypatch.setattr(side, "_commit_of", lambda path: None if path == side.PREREG else "abc")
     with pytest.raises(SystemExit):

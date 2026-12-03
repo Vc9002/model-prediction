@@ -29,7 +29,8 @@ Exploratory looks, none of which counts here:
 - Player artifact hash must be
   `945d35a72f2f861bd720edc039df480c30ca0574a39120e46743aa1731a246d0`; other records are excluded.
 - Tip: the earlier of `event_start_utc` of the game's latest-observed record and the start in the
-  game history.
+  game history. A game whose history start is more than 12 hours after that logged start was
+  postponed and never logged for its new date: it is excluded (`RESCHEDULED`).
 - A record is usable when it has no record or variant reason, finite `avail` and `exavail` margin
   and total, and a consensus mean for both spread and total.
 - Primary decision record: the latest usable record observed 30 to 120 minutes before tip (about
