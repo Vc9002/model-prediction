@@ -793,3 +793,30 @@ def test_records_does_not_retry_non_transient_operational_errors(tmp_path, monke
             store.records(tier="main")
         assert calls["n"] == 1
         store._local.conn = real_conn
+
+
+def test_open_rows_are_read_through_the_open_contract_index(tmp_path) -> None:
+    paths = RuntimePaths.for_test(tmp_path)
+    with RuntimeLedgerStore(paths) as store:
+        wanted = [
+            _mutation(ledger_tier="flat", event_id="1", created_at_utc="2026-12-01T00:00:00+00:00"),
+            _mutation(ledger_tier="flat", event_id=None, created_at_utc="2026-12-02T00:00:00+00:00"),
+            _mutation(ledger_tier="flat", event_id="3", created_at_utc="2026-12-03T00:00:00+00:00"),
+        ]
+        for mutation in [
+            *reversed(wanted),
+            _mutation(ledger_tier="flat", event_id="4", status="settled"),
+            _mutation(ledger_tier="main", event_id="5"),
+        ]:
+            assert store.apply(mutation) is True
+        seen: list[str] = []
+        store._conn.set_trace_callback(seen.append)
+        rows = store.records(tier="flat", status="open", exclude_statuses={"removed"})
+        store._conn.set_trace_callback(None)
+        assert [row["pick_id"] for row in rows] == [mutation.pick_id for mutation in wanted]
+        plan = " ".join(row[-1] for row in store._conn.execute("EXPLAIN QUERY PLAN " + seen[-1]))
+        assert "ux_ledger_active_contract_model" in plan
+        assert "idx_ledger_records_tier_sport" not in plan
+        assert [row["pick_id"] for row in store.records(sport="mlb", event_id="3", status="open")] == [
+            wanted[2].pick_id
+        ]

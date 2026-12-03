@@ -2541,7 +2541,9 @@ def settle_auto_buyer_ledger(
             sell_trades.update(_exchange_sell_trades(snapshot))
             offset_fills.update(_exchange_offset_fills(snapshot))
         except (OSError, ValueError, KeyError, TypeError, RuntimeError):
-            pass
+            logger.warning(
+                "settlement runs without the exchange snapshot: it could not be read", exc_info=True
+            )
     elif data_root is None:
         try:
             from ..audit import AuditLog
@@ -2554,7 +2556,9 @@ def settle_auto_buyer_ledger(
             sell_trades.update(_exchange_sell_trades(snapshot))
             offset_fills.update(_exchange_offset_fills(snapshot))
         except (OSError, ValueError, KeyError, TypeError, RuntimeError):
-            pass
+            logger.warning(
+                "settlement runs without the exchange snapshot: it could not be read", exc_info=True
+            )
     if exchange_snapshot is not None:
         # Account-level credits go to their own file; nothing below reads them.
         record_snapshot_fee_rebates(exchange_snapshot, root)

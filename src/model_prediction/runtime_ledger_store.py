@@ -460,7 +460,6 @@ class RuntimeLedgerStore:
         """Canonical rows, oldest first. ``status`` keeps one lifecycle state (the live buyer's
         fresh read of open rows); ``exclude_statuses`` drops states in SQL instead of in Python,
         so retired rows are never decoded. ``status`` is NOT NULL, so NOT IN loses no row."""
-        query = "SELECT * FROM ledger_records"
         clauses: list[str] = []
         params: list[Any] = []
         if tier is not None:
@@ -473,15 +472,27 @@ class RuntimeLedgerStore:
             # Served by idx_ledger_records_event (event_id, ledger_tier).
             clauses.append("event_id = ?")
             params.append(event_id)
-        if status is not None:
+        if status is not None and status != "open":
             clauses.append("status = ?")
             params.append(status)
         if exclude_statuses:
             excluded = sorted(exclude_statuses)
             clauses.append(f"status NOT IN ({','.join('?' * len(excluded))})")
             params.extend(excluded)
-        if clauses:
-            query += " WHERE " + " AND ".join(clauses)
+        if status == "open":
+            # Literal, in two arms: a bound ``status = ?`` cannot use the partial index on open
+            # contracts, so a few dozen rows cost a walk of the whole tier (401 s on a busy disk,
+            # inside the live buyer's pass). Rows without an event id are outside that index.
+            arms = [
+                " AND ".join([*clauses, "status = 'open'", f"event_id IS {null_test}"])
+                for null_test in ("NOT NULL", "NULL")
+            ]
+            query = " UNION ALL ".join(f"SELECT * FROM ledger_records WHERE {arm}" for arm in arms)
+            params = params * 2
+        else:
+            query = "SELECT * FROM ledger_records"
+            if clauses:
+                query += " WHERE " + " AND ".join(clauses)
         query += " ORDER BY created_at_utc"
         attempt = 0
         while True:

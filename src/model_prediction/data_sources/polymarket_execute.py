@@ -973,6 +973,16 @@ class PolymarketExecutor:
                     json=payload,
                     timeout=15,
                 )
+                if response.status_code == 429:
+                    # Which call was limited, and for how long, is otherwise never recorded.
+                    logger.warning(
+                        "Polymarket US rate limit: %s %s attempt %d/%d, Retry-After=%s",
+                        method,
+                        request_path,
+                        attempt + 1,
+                        max_retries,
+                        getattr(response, "headers", {}).get("retry-after"),
+                    )
                 if response.status_code == 429 and attempt < max_retries - 1:
                     time.sleep(backoff * (2**attempt))
                     continue
