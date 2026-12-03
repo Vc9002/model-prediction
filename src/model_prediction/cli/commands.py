@@ -13,7 +13,7 @@ import json
 import logging
 import os
 import time
-from collections.abc import Collection, Sequence
+from collections.abc import Callable, Collection, Sequence
 from concurrent.futures import ThreadPoolExecutor
 from contextlib import contextmanager
 from dataclasses import asdict
@@ -309,7 +309,7 @@ def _capture_seconds(name: str, default: float) -> float | None:
     return seconds if seconds > 0 else None
 
 
-def _capture_ws_fetcher():
+def _capture_ws_fetcher() -> Callable[..., Any] | None:
     """The WebSocket book source of the slate capture. On by default, with REST /book as the
     fallback; POLYMARKET_CAPTURE_WS=off, 0 or false returns None (REST only)."""
     if os.environ.get("POLYMARKET_CAPTURE_WS", "").strip().lower() in {"off", "0", "false"}:
