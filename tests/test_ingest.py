@@ -433,3 +433,20 @@ def test_mlb_ingest_rows_keep_their_key_set_and_parser_version(tmp_path) -> None
     row = json.loads(ingestor.processed_path("mlb").read_text().strip())
     assert row["parser_version"] == "espn-scoreboard-1"
     assert "feed_groups" not in row and "week" not in row
+
+
+def test_bootstrap_carries_on_past_a_half_written_cache(tmp_path, monkeypatch) -> None:
+    ingestor = Ingestor(tmp_path)
+    seen: list[str] = []
+
+    def ingest(sport, day):
+        seen.append(day)
+        if day == "2026-11-02":
+            json.loads('{"events": [')
+        return {"fetched": 1}
+
+    monkeypatch.setattr(ingestor, "ingest_scores", ingest)
+    summary = ingestor.bootstrap("nba", "2026-11-01", "2026-11-03", max_seconds=30)
+    assert seen == ["2026-11-03", "2026-11-02", "2026-11-01"]
+    assert summary["days"] == 3 and summary["errors"] == 1 and summary["fetched"] == 2
+    assert "stopped_early" not in summary

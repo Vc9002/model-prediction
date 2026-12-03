@@ -14,6 +14,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import logging
 import threading
 import time as time_module
 from collections.abc import Iterable
@@ -62,6 +63,9 @@ def _has_unfinished_events(scoreboard: dict[str, Any]) -> bool:
         if state in _NONTERMINAL_STATES:
             return True
     return False
+
+
+_logger = logging.getLogger(__name__)
 
 
 class Ingestor:
@@ -314,10 +318,16 @@ class Ingestor:
         for cursor in dates:
             if deadline is not None and time_module.monotonic() >= deadline:
                 break
-            result = self.ingest_scores(sport, cursor.isoformat())
+            days += 1
+            try:
+                result = self.ingest_scores(sport, cursor.isoformat())
+            except (OSError, UnicodeDecodeError, json.JSONDecodeError):
+                # One half-written cache file must not hide every date after it, run after run.
+                _logger.warning("bootstrap %s %s failed", sport, cursor, exc_info=True)
+                totals["errors"] += 1
+                continue
             for key in totals:
                 totals[key] += int(result.get(key, 0))
-            days += 1
         summary = {"sport": sport.lower(), "from": from_date, "to": end.isoformat(), "days": days, **totals}
         if days < len(dates):
             summary["stopped_early"] = True

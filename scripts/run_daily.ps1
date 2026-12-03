@@ -51,9 +51,10 @@ $RunDate = Get-NewYorkDate
 $Yesterday = Get-NewYorkDate -1
 $BackfillFrom = Get-NewYorkDate -7
 $BackfillTo = Get-NewYorkDate -2
-# A command still running after 25 minutes prints its thread stacks into the log, so a run killed
-# at the supervisor's hour limit shows where it was.
-$env:MODEL_PREDICTION_HANG_DUMP_SECONDS = '1500'
+# A command still running after 10 minutes prints its thread stacks into the log, and again every 10,
+# so a run killed at the supervisor's hour limit shows where it was. The hour also covers the lock wait
+# and every other step, so a longer timer could miss the command that was killed.
+$env:MODEL_PREDICTION_HANG_DUMP_SECONDS = '600'
 $Log = "data\logs\daily_$RunDate.log"
 New-Item -ItemType Directory -Force -Path 'data\logs' | Out-Null
 
@@ -125,8 +126,8 @@ $IngestJobs = foreach ($sport in $Sports) {
             if ($LASTEXITCODE -ne 0) { $worst = $LASTEXITCODE }
         }
         # A day of failed runs used to lose that slate's finals for good. Dates already complete are
-        # read from cache; the time bound keeps this from ever eating the daily's budget, and its exit
-        # code does not fail the step. Tennis is switched off and its history file is large.
+        # read from cache. No new date is started after 45 s (one slow date can still overrun), and the
+        # exit code does not fail the step. Tennis is switched off and its history file is large.
         if ($sport -ne 'tennis') {
             & $Py -m model_prediction.cli bootstrap --sport $sport --from $from --to $to --max-seconds 45 2>&1
             if ($LASTEXITCODE -ne 0) { "backfill $sport exit code: $LASTEXITCODE" }
@@ -135,10 +136,12 @@ $IngestJobs = foreach ($sport in $Sports) {
     }
 }
 foreach ($job in $IngestJobs) {
-    $lines = @(Receive-Job -Job $job -Wait -AutoRemoveJob)
-    $lines | Where-Object { $_ -notmatch '^INGEST_EXIT=' } | Out-File -FilePath $Log -Append -Encoding utf8
-    $exitLine = $lines | Where-Object { $_ -match '^INGEST_EXIT=' } | Select-Object -Last 1
-    $code = if ($exitLine) { [int]($exitLine -replace '^INGEST_EXIT=', '') } else { 1 }
+    # Written as it arrives: collecting first lost everything, stack dump included, when a job hung
+    # until the supervisor killed the run.
+    $code = 1
+    Receive-Job -Job $job -Wait -AutoRemoveJob | ForEach-Object {
+        if ($_ -match '^INGEST_EXIT=') { $code = [int]($_ -replace '^INGEST_EXIT=', '') } else { $_ }
+    } | Out-File -FilePath $Log -Append -Encoding utf8
     if ($code -ne 0) { $IngestExit = $code }
 }
 Write-Log "Ingestion exit code: $IngestExit"
