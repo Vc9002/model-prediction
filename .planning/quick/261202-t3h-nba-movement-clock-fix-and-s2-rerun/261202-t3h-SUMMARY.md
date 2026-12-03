@@ -221,6 +221,16 @@ was not repeated; its input archive is unchanged. Commit `c77fd137`.
 REQUIREMENTS.md and the default metadata commit were skipped on purpose. No review or simplifier agent was
 spawned.
 
+## Review (run by the top-level session after execution)
+
+- First critical review: PASS WITH NITS, two minor findings, both confirmed in the code and fixed in
+  `66c56072`: an unusable stamp passed through for games before the shift; a rerun with `--report` overwrote
+  the first migration report. New tests before the fix: 5 failed, 40 passed. After: the three affected test
+  files 62 passed; the rebuild from the backup gave the same sha_after and left `migration.json` unchanged.
+- Re-review of those fixes: PASS WITH NITS, one inaccurate comment, corrected in `66c56072`; then
+  `tests/test_nba_v10_backfill.py` 45 passed, ruff clean.
+- No simplifier pass: the rerun script was committed before its read and the migration is one-off.
+
 ## Left open (not acted on)
 
 These are judged informational, so `docs/ROADMAP.md` got no item; the operator may promote any of them.

@@ -165,6 +165,7 @@ None yet.
 | 261202-3t9 | NCAAB total v6.1 shadow challenger (level + density + over/under scale); holdout IMPROVES log loss 0.7037->0.6931 and MAE -0.039, all 714 settled games NO-DIFFERENCE; v6 untouched, no registry entry, promotion not run | 2026-12-02 | 9b03f5f3 | [261202-3t9-ncaab-total-v6-shadow-challenger-correct](./quick/261202-3t9-ncaab-total-v6-shadow-challenger-correct/) |
 | 261202-ijd | nba-ml-v10 shadow challenger (trained line-free NBA model) and lambda refit; holdout WORSE than v10/close on all five metrics, beats v9.1 on margin MAE and Brier; live 75 games margin NO-DIFFERENCE, total WORSE; forward test not powerable; not registered | 2026-12-02 | f9824f42 | [261202-ijd-shadow-ml-nba-challenger-nba-ml-v10-and-](./quick/261202-ijd-shadow-ml-nba-challenger-nba-ml-v10-and-/) |
 | 261202-pma | Polymarket US API: incremental capture, bulk dashboard quotes, markets WebSocket, later wired into the daily capture, rebate and commission records; pooled trading client merged then ROLLED BACK after a live-pass 429 | 2026-12-02 | c2e3c206 | [261202-pma-polymarket-us-api](./quick/261202-pma-polymarket-us-api/) |
+| 261202-t3h | NBA teamrankings movement clock fixed (late by Pacific offset from 2018-05-10): import and archive corrected, original kept as backup; S2 corrected rerun reproduced old card first, then spread 53.5% / total 54.4%, no new verdict | 2026-12-02 | 66c56072 | [261202-t3h-nba-movement-clock-fix-and-s2-rerun](./quick/261202-t3h-nba-movement-clock-fix-and-s2-rerun/) |
 
 ## Milestone History
 
