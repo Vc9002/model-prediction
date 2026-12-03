@@ -1,5 +1,12 @@
 # Project status and source of truth
 
+## 2026-12-03 — Current state
+
+Live is ON for `nba-anchor-v10` spread and total (flat 1U = $5, saved edge -25% to under 25%); every
+other cohort is paper. $25 a game, $500 spend and $50 net loss a day (hand sales not counted). The runtime
+`auto_buyer_state.json` is the authority. Open work: `docs/ROADMAP.md` and `docs/handoffs/HANDOFF.md`.
+Sections below are dated history; where they disagree with this one, this one is newer.
+
 ## 2026-11-26 — Auto-buyer is paper-only; live is OFF
 
 **Status: `enabled: true`, `live_enabled: false`, `mode: paper`.** After the first live day (also the cumulative record, 2026-11-25: 7-17, -$74.90 on $177; spread v7 5-11 -$45.23, total v6 2-6 -$29.67) the operator turned the live book off and paper on. Nothing is disabled in code: the two live cohorts (`ncaab-spread-v7` and `ncaab-total-v6`, saved edge 5-12%) stay configured and are skipped as `LIVE_DISABLED`, and paper twins of both now buy the same picks. Paper cohorts: `ncaab-moneyline-v7m` 12%+, the two NCAAB twins, `nba-anchor-v10` spread and total [0, 25%) (the code block that kept NBA totals paper-only was lifted 2026-11-28), and `nba-elo-trend-lr-v5` moneyline [5%, 25%). Turning live back on is the dashboard "Live (real money)" toggle, an operator decision; `enabled` stays the master switch that stops both books.

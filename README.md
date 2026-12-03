@@ -3,9 +3,9 @@
 Multi-sport quantitative prediction, ledger, and portfolio research engine with Polymarket US CLOB integration.
 
 > [!IMPORTANT]
-> **100% Paper Trading ("Fugazi") Invariant & Realistic Execution Mechanics**
-> - **Zero Real Money**: The entire system is **100% paper trading ("fugazi")**. Under no circumstances is real money ever used, risked, or authorized for live execution (`automated_orders: false`, `mode: "paper"`).
-> - **Full Financial Fidelity**: Although simulated, the platform functions with strict institutional realism *as if* real capital were deployed:
+> **Paper trading first, real money only through the gates**
+> - **Money**: Paper is the operating mode. Real orders also exist and are gated: on an explicit per-request operator instruction, or from the scheduled auto-buyer for cohorts the operator set to `mode: live` in the runtime `auto_buyer_state.json`. Root `CLAUDE.md` ("What this project is") is the single statement of that boundary; `docs/ROADMAP.md` section 1 records what is live now.
+> - **Full Financial Fidelity**: the paper ledgers run with strict realism, as if real capital were deployed:
 >   - **Realistic Sizing**: Kelly-criterion and edge-scaled unit stakes (1.0U–2.0U per pick).
 >   - **Live CLOB Pricing**: Quotes evaluated against real-time Polymarket US executable orderbook asks and bid-ask spreads.
 >   - **Mark-to-Market Accounting**: PnL tracking, daily bankroll drawdown circuit breakers, and post-match CLV (Closing Line Value) benchmarking.
@@ -29,7 +29,7 @@ Promotion policy: **[`docs/PROMOTION_POLICY.md`](docs/PROMOTION_POLICY.md)**.
 |--------|-------|
 | Tests | **2,205+ passed, 3 skipped, 0 failed** |
 | Ruff | **0 findings** (clean across `src/`, `tests/`, and `scripts/`) |
-| Execution Mode | **100% Paper Simulation ("Fugazi")** with realistic Kelly sizing & PnL |
+| Execution Mode | Paper by default; gated real-money cohorts set by the operator |
 | Promotion Policy | **Direct Model Wiring** — latest models wired directly across all leagues |
 | Type safety | `src/model_prediction/py.typed` marker + library overrides |
 | Git | `main` (clean branch topology) |
@@ -57,7 +57,7 @@ The operating principle is **direct wiring**: every sport, league, and market is
 
 ## Key Design & Operational Decisions
 
-- **100% Paper ("Fugazi")**: Zero real money is ever used. No orders are sent to live accounts.
+- **Paper first**: every scheduled run writes simulated ledgers; real orders only through the gated paths.
 - **Realistic Sizing & Kelly Discipline**: 1.0U–2.0U range, with `model_uncertainty` haircutting the edge and hard edge gating ($0.02 \le \text{Edge} \le 0.08$).
 - **Direct Model Wiring**: When an updated model is ready, it is directly wired into the active serving pipeline; no bureaucratic "shadow-qualified" gating.
 - **Main Ledger**: Comprehensive operator review ("show everything, operator decides") across all primary sports.
@@ -295,13 +295,9 @@ is only one forecast/settlement code path regardless of how it's invoked:
 
 ### 7. Real-money execution surface (separate, heavily gated)
 
-`execute` and `sell-position` place and close real Polymarket orders. This
-path is architecturally separate from every shadow ledger above, requires
-its own authenticated dashboard endpoint (added 2026-08-02), and is currently
-**not released for real money** per [`docs/PROJECT_STATUS.md`](docs/PROJECT_STATUS.md)'s Release verdict
-repair of known execution-binding and ledger/audit transaction defects. None
-of the workflows above ever touch real money — Main, Flat, Research, and
-Gated Research are shadow/paper-trading only.
+`execute` and `sell-position` place and close real Polymarket orders. The path is separate from every
+shadow ledger above. Paper is the operating mode. Real orders also exist and are gated: on an explicit per-request operator instruction, or from the scheduled auto-buyer for cohorts the operator set to `mode: live` in the runtime `auto_buyer_state.json`. Root `CLAUDE.md` ("What this project is") is the single statement of that boundary; `docs/ROADMAP.md` section 1 records what is live now.
+See [`docs/PROJECT_STATUS.md`](docs/PROJECT_STATUS.md) for the current state.
 
 ### 8. Polymarket US API and combo support
 

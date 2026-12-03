@@ -8,12 +8,12 @@
 
 ## 1. Executive Summary & Core Invariant
 
-The `model-prediction` platform is a **100% paper trading ("fugazi")** multi-sport quantitative forecasting and portfolio simulation system.
+The `model-prediction` platform is a multi-sport forecasting and portfolio simulation system that trades paper by default.
 
 > [!IMPORTANT]
-> ### The 100% Paper ("Fugazi") Invariant
-> - **Zero Real Money**: Under NO circumstances is real money used, risked, or authorized for execution. Automated live order submission is strictly barred (`automated_orders: false`, `mode: "paper"`).
-> - **Full Institutional Realism**: Although simulated ("fugazi"), every pick, stake, quote, and PnL calculation operates with rigorous realism *as if* real capital were at stake:
+> ### Paper first, real money only through the gates
+> - **Money**: Paper is the operating mode. Real orders also exist and are gated: on an explicit per-request operator instruction, or from the scheduled auto-buyer for cohorts the operator set to `mode: live` in the runtime `auto_buyer_state.json`. Root `CLAUDE.md` ("What this project is") is the single statement of that boundary; `docs/ROADMAP.md` section 1 records what is live now.
+> - **Full Institutional Realism**: every paper pick, stake, quote and PnL calculation is run *as if* real capital were at stake:
 >   - **Realistic Unit Sizing**: Kelly-criterion and edge-scaled sizing (1.0U–2.0U per pick).
 >   - **Live CLOB Orderbook Pricing**: Orders price against real Polymarket US executable asks and market spreads.
 >   - **Daily Risk Controls**: Daily spend caps, league concentration limits, and drawdown circuit breakers.
