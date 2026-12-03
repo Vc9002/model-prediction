@@ -12,6 +12,7 @@ from __future__ import annotations
 
 import json
 import math
+import os
 import subprocess
 import sys
 from collections import Counter, defaultdict
@@ -38,6 +39,9 @@ LAST_TIP = datetime(2027, 5, 1, tzinfo=UTC)
 N_GAMES = 850
 MIN_GAMES_AT_END = 200
 SCORE_WAIT = timedelta(hours=72)
+# The daily job ingests only yesterday and today, so a day of failed runs loses a slate's finals for
+# good until backfilled. Postponements aside, an overdue score is that, and must not be read over.
+MAX_OVERDUE_UNSCORED = 10
 PRIMARY_LEAD = (30.0, 120.0)  # minutes before tip, both ends included
 NEAREST_LEAD = (0.0, 120.0)  # nearest-tip record, 0 excluded; descriptive
 COEFFICIENT = 0.5
@@ -79,9 +83,14 @@ def record_values(record: Mapping[str, Any]) -> tuple[dict[str, float] | None, s
     return values, None
 
 
-def decisions(records: Iterable[Mapping[str, Any]]) -> dict[str, dict[str, Any]]:
-    """Per event: tip (from the latest-observed record), the primary and nearest-tip values, and
-    why there is no primary record. The log is append-ordered, so every pick is a max-scan."""
+def decisions(
+    records: Iterable[Mapping[str, Any]], starts: Mapping[str, datetime] | None = None
+) -> dict[str, dict[str, Any]]:
+    """Per event: tip, the primary and nearest-tip values, and why there is no primary record.
+
+    Tip is the earlier of the latest-observed record's start and the game history's: if a tip moved
+    earlier, the pre-tip worker can keep logging the old later time after the game has begun.
+    The log is append-ordered, so every pick is a max-scan."""
     by_event: dict[str, list[tuple[datetime, datetime, Mapping[str, Any]]]] = defaultdict(list)
     for record in records:
         try:
@@ -95,6 +104,7 @@ def decisions(records: Iterable[Mapping[str, Any]]) -> dict[str, dict[str, Any]]
     for event_id, entries in by_event.items():
         entries.sort(key=lambda e: e[0])
         tip = entries[-1][1]
+        tip = min(tip, (starts or {}).get(event_id, tip))
         picked: dict[str, dict[str, float] | None] = {"primary": None, "nearest": None}
         why = "NO_RECORD_IN_WINDOW"
         for observed, _, record in entries:
@@ -121,7 +131,6 @@ def cohort(
     ``games`` are schedule/result rows with ``event_id``, ``start``, ``home_score``, ``away_score``.
     A 0 score is treated as no score: a "final" with empty point totals has been seen in a feed.
     """
-    found = decisions(records)
     scores: dict[str, tuple[float, float]] = {}
     starts: dict[str, datetime] = {}
     for game in games:
@@ -130,6 +139,7 @@ def cohort(
         home, away = _finite(game.home_score), _finite(game.away_score)
         if home and away:
             scores[event_id] = (home, away)
+    found = decisions(records, starts)
     scored: list[dict[str, Any]] = []
     unscored: list[datetime] = []
     excluded: Counter = Counter()
@@ -161,6 +171,11 @@ def cohort(
     return scored, sorted(unscored), excluded
 
 
+def _sample_end(sample: Sequence[Mapping[str, Any]]) -> datetime:
+    """The last tip that could still belong to the sample."""
+    return sample[-1]["tip"] if len(sample) == N_GAMES else LAST_TIP
+
+
 def sample_for_read(
     scored: Sequence[dict[str, Any]], unscored: Sequence[datetime], as_of: datetime
 ) -> list[dict[str, Any]] | None:
@@ -171,7 +186,7 @@ def sample_for_read(
         sample = list(scored)
     else:
         return None
-    end = sample[-1]["tip"] if len(sample) == N_GAMES else LAST_TIP
+    end = _sample_end(sample)
     if any(tip <= end and as_of - tip < SCORE_WAIT for tip in unscored):
         return None  # a late score would change who is in the sample
     return sample
@@ -239,16 +254,22 @@ def verdict(margin: Mapping[str, Any]) -> str:
 
 def build(records: Iterable[Mapping[str, Any]], games: Iterable[Any], as_of: datetime) -> dict[str, Any]:
     scored, unscored, excluded = cohort(records, games, as_of)
+    overdue = [tip for tip in unscored if as_of - tip >= SCORE_WAIT]
     out: dict[str, Any] = {
         "as_of": as_of.isoformat(),
         "status": "COLLECTING",
         "games_scored": len(scored),
         "games_needed": N_GAMES,
         "games_unscored": len(unscored),
+        "games_unscored_overdue": len(overdue),
+        "overdue_dates": sorted({tip.astimezone(EASTERN).date().isoformat() for tip in overdue}),
         "excluded": dict(sorted(excluded.items())),
     }
     sample = sample_for_read(scored, unscored, as_of)
     if sample is None:
+        return out
+    if sum(tip <= _sample_end(sample) for tip in overdue) > MAX_OVERDUE_UNSCORED:
+        out["status"] = "BLOCKED_MISSING_SCORES"
         return out
     out["status"] = "READ"
     out["sample_games"] = len(sample)
@@ -261,14 +282,28 @@ def build(records: Iterable[Mapping[str, Any]], games: Iterable[Any], as_of: dat
     return out
 
 
-def _prereg_committed() -> bool:
+def _commit_of(path: Path) -> str | None:
+    """The last commit of ``path``, or None if it was never committed or has uncommitted changes."""
+
     def git(*args: str) -> str:
         return subprocess.run(
             ["git", "-C", str(REPO_ROOT), *args], capture_output=True, text=True, check=True
         ).stdout.strip()
 
-    path = PREREG.relative_to(REPO_ROOT).as_posix()
-    return bool(git("log", "--format=%H", "--", path)) and not git("status", "--porcelain", "--", path)
+    name = path.relative_to(REPO_ROOT).as_posix()
+    if git("status", "--porcelain", "--", name):
+        return None
+    return git("log", "-1", "--format=%H", "--", name) or None
+
+
+def _write_once(path: Path, text: str) -> None:
+    """Create ``path`` complete or not at all, and never over an existing file."""
+    tmp = path.with_suffix(".tmp")
+    tmp.write_text(text, encoding="utf-8")
+    try:
+        os.link(tmp, path)
+    finally:
+        tmp.unlink()
 
 
 def _read_log(path: Path) -> list[dict[str, Any]]:
@@ -286,17 +321,21 @@ def main() -> int:
     if RESULT.exists():
         print(RESULT.read_text(encoding="utf-8"))
         return 0
-    if not _prereg_committed():
-        sys.exit("PREREG.md is not committed or has uncommitted changes: nothing is scored")
+    commits = {"prereg_commit": _commit_of(PREREG), "scorer_commit": _commit_of(Path(__file__).resolve())}
+    if not all(commits.values()):
+        sys.exit("PREREG.md and report.py must be committed with no local changes: nothing is scored")
     paths = RuntimePaths.resolve(require_external_runtime=True)
     records = _read_log(paths.research_root / "nba_v10_forward" / "player_log.jsonl")
     games = FeatureStore(REPO_ROOT / "data").load_games("nba")
-    report = build(records, games, utc_now())
-    text = json.dumps(report, indent=2, sort_keys=True)
+    if not games:
+        sys.exit("no NBA game history under data/: run this from the live checkout")
+    report = {**build(records, games, utc_now()), **commits}
+    text = json.dumps(report, indent=2, sort_keys=True) + "\n"
     if report["status"] == "READ":
-        with RESULT.open("x", encoding="utf-8") as handle:
-            handle.write(text + "\n")
-    print(text)
+        _write_once(RESULT, text)
+    print(text, end="")
+    if report["status"] == "READ":
+        print(f"first read written to {RESULT}: commit it", file=sys.stderr)
     return 0
 
 
