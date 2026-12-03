@@ -416,6 +416,20 @@ def _deduplicate_ledger_rows(rows: list[dict]) -> tuple[list[dict], int]:
     return list(unique.values()), len(rows) - len(unique)
 
 
+def _sources_by_sport(paths: list[Path]) -> dict[str, str]:
+    """Each sport's workbook among ``paths``, in either layout.
+
+    Some sports' ledgers live in data/sports/<sport>/<tier>.xlsx and the rest in data/<tier>/<sport>.xlsx;
+    guessing one layout made the others read as having no settled rows.
+    """
+    return {
+        (path.parent.name if path.parent.parent.name == "sports" else path.stem).casefold(): path.relative_to(
+            ROOT
+        ).as_posix()
+        for path in paths
+    }
+
+
 def _config_qualified(model_config: dict) -> bool:
     """Whether config marks the model as serving. ``enabled:`` wins; a legacy ``status:`` only counts when it named a qualified tier."""
     if "enabled" in model_config:
@@ -958,11 +972,15 @@ def production_evidence() -> dict:
     configured_models = config.get("models") or {}
     esports_validation = _read_json(OUTPUTS / "esports-baseline-validation.json") or {}
     international_validation = _read_json(OUTPUTS / "international-baseball-baseline-validation.json") or {}
-    ledger_paths = (
-        *_main_ledger_paths(),
-        *_flat_ledger_paths(),
-        *_research_ledger_paths(),
+    main_paths, flat_paths, research_paths = (
+        _main_ledger_paths(),
+        _flat_ledger_paths(),
+        _research_ledger_paths(),
     )
+    ledger_paths = (*main_paths, *flat_paths, *research_paths)
+    main_sources = _sources_by_sport(main_paths)
+    flat_sources = _sources_by_sport(flat_paths)
+    research_sources = _sources_by_sport(research_paths)
     # openpyxl parsing is pure Python and GIL-bound, so 8 threads bought little
     # speed while multiplying the transient peak (989 MB traced in a 43 s status()
     # build); 2 keeps some I/O overlap.
@@ -1021,12 +1039,10 @@ def production_evidence() -> dict:
                     ),
                 }
             )
-        # Main/Flat are per-sport files now (data/main/<sport>.xlsx,
-        # data/flat/<sport>.xlsx) -- only sports in _MAIN_LEDGER_SPORTS
-        # (mlb/wnba/soccer/tennis) have one; every other configured sport
-        # (nba/nfl/esports/kbo/npb) correctly gets empty evidence here since
-        # rows_by_source has no entry for a file that was never created.
-        main_source = f"data/main/{str(sport).casefold()}.xlsx"
+        # A configured sport with no workbook gets a name with no rows behind it, so its evidence
+        # reads as empty.
+        key = str(sport).casefold()
+        main_source = main_sources.get(key, f"data/main/{key}.xlsx")
         main_ledger = _ledger_evidence_for_source(
             str(sport),
             model_config,
@@ -1036,7 +1052,7 @@ def production_evidence() -> dict:
             artifact,
             feature_names,
         )
-        flat_source = f"data/flat/{str(sport).casefold()}.xlsx"
+        flat_source = flat_sources.get(key, f"data/flat/{key}.xlsx")
         flat_ledger = _ledger_evidence_for_source(
             str(sport),
             model_config,
@@ -1047,11 +1063,7 @@ def production_evidence() -> dict:
             feature_names,
         )
 
-        sport_research_source = f"data/research/{str(sport).casefold()}.xlsx"
-        legacy_research_source = "data/research.xlsx"
-        research_source = (
-            sport_research_source if sport_research_source in rows_by_source else legacy_research_source
-        )
+        research_source = research_sources.get(key, "data/research.xlsx")
         research_ledger = _ledger_evidence_for_source(
             str(sport),
             model_config,
