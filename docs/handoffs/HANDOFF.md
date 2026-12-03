@@ -7,14 +7,14 @@ version (NCAAB, NFL 7-12, NCAAF, NBA v10 logs) is archived verbatim in `docs/DEB
 
 ## Polymarket US API work (2026-12-02), open items
 
-1. **First WebSocket daily run** (00:30 ET 12-03) is the first production use of `b134d2fa`/`c2e3c206`. Check
-   `ws_failure`, `ws_captured`, `ws_omitted` and live-pass 429s. Off switch: `POLYMARKET_CAPTURE_WS=off`, `0`
-   or `false` in `.env` (any other value leaves it on). Pre-tip, pre-kickoff and the buyer's capture stay REST.
-   The lower-priority REST tier is capped at 1 s (`293b7aee`; `POLYMARKET_CAPTURE_SECONDARY_SECONDS` overrides,
-   0 removes the cap).
-2. **The buyer's duplicate-bet index now reads positions only** (`4f3ed0e3`, live 03:30:41Z on 12-03). Only
-   four passes ran it before the 12-02 loss stop returned ahead of the index, so no soak yet: after 00:00 ET and
-   through the next pre-tip evening, check `live_polymarket_positions` and "before its last page" in live logs.
+1. **WebSocket daily capture: first run passed** (05:30Z 12-03: 96 of 96 in 1.19 s, no failure, no rate-limit
+   pause). Still to check, a run with games under way (19:30 or 21:00 ET 12-03): `ws_failure`, `ws_captured`,
+   `ws_omitted`, live-pass 429s. Off switch: `POLYMARKET_CAPTURE_WS=off`, `0` or `false` in `.env` (any other
+   value leaves it on). Pre-tip, pre-kickoff and the buyer's capture stay REST. The lower-priority REST tier is
+   capped at 1 s (`293b7aee`; `POLYMARKET_CAPTURE_SECONDARY_SECONDS` overrides, 0 removes the cap).
+2. **The buyer's duplicate-bet index reads positions only** (`4f3ed0e3`, live 03:30:41Z on 12-03). Overnight
+   passes were clean and the live phase fell from about 27 s to under 2 s (`docs/DEBUG.md`, 12-03). Still to
+   check on a busy pre-tip evening: `live_polymarket_positions` and "before its last page" in live logs.
    Rollback: put `portfolio_snapshot().get("positions")` back in `_build_bought_index` by hand
    (`auto_executor.py` carries another session's uncommitted edits, so `git revert` will refuse).
 3. **E: drive stall, 12-03 about 03:35-03:57Z:** no live pass completed between 03:34 and 03:58. A session's
@@ -38,6 +38,9 @@ version (NCAAB, NFL 7-12, NCAAF, NBA v10 logs) is archived verbatim in `docs/DEB
 7. First full daily capture on the new code, before the WebSocket (00:30Z 12-03): 1,750 captured, 132 priority
    contracts, 143 NBA/NCAAB without a quote, 8 rate-limit pauses; the same slot on 12-01 gave 1,539, 105, 110
    and 13. Compare a few more days before judging.
+8. **Daily runs hit their 60-minute limit 6 times in 80 since 11-26** (latest 02:00Z 12-03, killed in the final
+   log-cleanup step; 12-02 15:30Z stopped inside the unified daily). Cause not investigated; compare the
+   per-step "took" lines in `data/logs/daily_<date>.log`.
 
 Record: `.planning/quick/261202-pma-polymarket-us-api/` (SUMMARY and FOLLOWUP).
 

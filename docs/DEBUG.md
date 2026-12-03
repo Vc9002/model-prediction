@@ -43,6 +43,29 @@
   `66c56072` (review: an unusable stamp now fails closed before the shift too, and a rerun keeps the first
   migration report; rebuilt archive sha unchanged).
 
+## 2026-12-03 (00:30 ET) — first WebSocket daily run, positions-only timing, daily timeouts (quick-261202-pma follow-up)
+
+- **First production WebSocket capture (daily 05:30Z, `8c0a0b78`, exit 0, 2,066 s; same slot a day earlier
+  2,061 s):** `ws_requested` 96, `ws_captured` 96 in 1.19 s, `ws_failure` null, `ws_omitted` empty, 0 rate-limit
+  pauses, 0 invalid timestamps (also 0 in the same slot a day earlier), no NBA quote missing and no NBA, NCAAB,
+  NCAAF or NFL failure. 1,520 captured: 1,422 from event detail, 96 from the socket, 2 from REST books. Status
+  `partial` is the 890 of 892 lower-priority contracts skipped under the 1 s cap (a day earlier all 899 were
+  skipped). Capture took 10.6 s against 609 s, not like for like: 96 priority contracts against 251, and the
+  socket and the cap landed together. One quiet-hour run: volume with games under way and reconnects are untested.
+- **Positions-only read measured:** the live pass's `live_pass` phase had a median of 27-28 s in every window
+  sampled before the change (12-02 05:00-06:10Z, 12:00-14:00Z, 19:00-21:00Z, 12-03 00:30-02:00Z), 1.0-1.5 s on
+  the first passes after it, and 0.3 s over 35 passes at 05:00-06:10Z on 12-03 (p90 0.6, max 1.5). Median whole
+  pass: 28-34 s before, 6.5 s in the last window. The 33 passes checked after the loss stop reset (05:00-06:05Z)
+  all completed with no 429 and no positions-read error. Eleven positions fit one page, so paging is unexercised
+  in production.
+- **The 21:00 ET daily (02:00Z 12-03, `02b31cf6`) was killed at its 3,600 s limit**, in the last step (log
+  rotation and WAL checkpoint); the 05:30Z run completed that step. Its settlement step took 1,259 s against
+  43-164 s in that day's 07:00-19:30 ET runs (the 00:30 ET runs took 554 s and 1,101 s). This session created a
+  worktree on E: at 02:06Z and ran agents and checks there until about 02:47Z, overlapping it, so it may have
+  contributed; not shown. Daily runs also hit the limit on 11-27 21:30Z, 11-29 21:38Z and 23:00Z, 11-30 02:00Z
+  and 12-02 15:30Z, all before this session started (12-02 21:29Z): 6 of 80 runs since 11-26. The 15:30Z run
+  stopped inside the unified daily step. Cause not investigated.
+
 ## 2026-12-02 (late) — buyer reads positions only, report fee fix, live buyer blocked by a disk stall (quick-261202-pma follow-up)
 
 - **Positions-only dedup read (`4f3ed0e3`):** `_build_bought_index` called `portfolio_snapshot()` in every
@@ -52,7 +75,7 @@
   read: 11 open positions keyed by market, one page, `eof: true`, 0.41 s. 959 tests passed on the change and
   1015 with the other session's uncommitted edits applied; review PASS WITH NITS. Only four production passes
   (03:32-04:00Z) reached it before the loss stop began returning ahead of the index; success writes no log
-  line, so there has been no soak. Speed gain not measured.
+  line, so there had been no soak and no speed measurement at the time (both in the 12-03 entry above).
 - **Report double-counted fees (`a0717cd9`):** the ledger settles `pnl_usd` against the fee-inclusive cost and
   `auto_buyer_report` subtracted `fee_usd` again from net profit, ROI and drawdown. 56 settled live rows
   matched the fee-inclusive formula, none the fee-exclusive one. Reports generated before this are low by the
@@ -71,7 +94,7 @@
   about 0.3 s per transfer with a queue of 10; Steam was moving about 30 MB/s at one sample and another
   session's script started at 03:49Z. Correlation, not proof. Recovered: about 1 ms at 04:13Z, live passes 56 s
   and 8 s. Passes before and after the gap placed no orders.
-- **A bad commit, undone (about 04:20Z):** a docs checkout failed on a long path and the following lines ran in
+- **A bad commit, undone (made 04:14:49Z, reset 04:15:19Z):** a docs checkout failed on a long path and the following lines ran in
   `E:\MP`, where `git commit -a` committed 111 files of other sessions' uncommitted work (`dbd3b630`, never
   pushed). `git reset --mixed 8c54c9b3` restored the branch and an empty index; no file on disk changed.
   Lesson: script worktree commits with `set -e` and `git -C <worktree>`, and never `commit -a`.
