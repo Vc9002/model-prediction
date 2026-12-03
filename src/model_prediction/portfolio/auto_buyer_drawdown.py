@@ -102,6 +102,8 @@ def _cohort_report(
     warn_usd: float,
     warn_units: float,
 ) -> dict[str, Any]:
+    from .auto_buyer_ledger import record_result
+
     approved = _approval_start(approved_raw)
     matched: list[dict[str, Any]] = []
     for row in rows:
@@ -162,6 +164,9 @@ def _cohort_report(
             f"(warning at ${warn_usd:.2f} or {warn_units:.1f}U)"
         )
     total_pnl = sum(pnl)
+    # Money stays on the sale; the win-loss record counts the pick (a hand-sold row's ``result``
+    # is the sale's, and an ungraded sale is in neither column).
+    counted = [record_result(r) for r in settled]
     return {
         "label": cohort.label,
         "model_id": cohort.model_id,
@@ -172,9 +177,9 @@ def _cohort_report(
         "rows": len(matched),
         "open": len(open_rows),
         "open_cost_usd": round(sum(_float(r.get("cost_usd")) for r in open_rows), 4),
-        "wins": sum(1 for r in settled if str(r.get("result")).lower() == "win"),
-        "losses": sum(1 for r in settled if str(r.get("result")).lower() == "loss"),
-        "pushes": sum(1 for r in settled if str(r.get("result")).lower() == "push"),
+        "wins": counted.count("win"),
+        "losses": counted.count("loss"),
+        "pushes": counted.count("push"),
         "settled": len(settled),
         "cost_usd": round(cost, 4),
         "pnl_usd": round(total_pnl, 4),

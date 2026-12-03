@@ -890,6 +890,7 @@ def test_auto_buyer_metrics_exclude_manual_rows() -> None:
             "result": "loss",
             "model_id": "ncaab-spread-v6",
             "settlement_source": "manual_sell",
+            "pick_result": "loss",
             "cost_usd": 0.5,
             "pnl_usd": -0.2,
         },
@@ -1422,3 +1423,108 @@ def test_enabling_the_master_with_live_off_is_a_paper_confirm_not_real_money() -
     confirm = out["confirms"][0]
     assert "REAL MONEY" not in confirm["message"] and "PAPER" in confirm["message"]
     assert not confirm["opts"].get("danger")
+
+
+def _auto_buyer_js(script: str, payload: object, *, with_kpis: bool = False) -> object:
+    node = shutil.which("node")
+    if node is None:
+        pytest.skip("Node.js is unavailable")
+    html = (ROOT / "dashboard.html").read_text(encoding="utf-8")
+    helpers = re.search(r"function isSettledAutoBuyerRow[\s\S]*?(?=function populateAbsSportDropdown)", html)
+    assert helpers, "Auto-Buyer performance helpers are missing"
+    source = helpers.group(0)
+    if with_kpis:
+        kpis = re.search(r"function renderAutoBuyerKpisFor[\s\S]*?(?=function formatAutoBuyerPickText)", html)
+        assert kpis, "renderAutoBuyerKpisFor is missing"
+        source += kpis.group(0)
+    result = subprocess.run(
+        [node, "-e", source + "\nconst input=JSON.parse(process.argv[1]);" + script, json.dumps(payload)],
+        text=True,
+        encoding="utf-8",
+        check=True,
+        capture_output=True,
+    )
+    return json.loads(result.stdout)
+
+
+def _sold_record_rows() -> list[dict]:
+    """A win, a loss, a hand sale at a loss whose pick won (latest game) and an ungraded sale."""
+    base = {"status": "settled", "cost_usd": 5, "model_id": "nba-anchor-v10"}
+    return [
+        {**base, "result": "win", "pnl_usd": 5, "event_start_utc": "2026-11-30T20:00:00Z"},
+        {**base, "result": "loss", "pnl_usd": -5, "event_start_utc": "2026-11-29T20:00:00Z"},
+        {
+            **base,
+            "result": "loss",
+            "pnl_usd": -2.33,
+            "settlement_source": "manual_sell",
+            "pick_result": "win",
+            "event_start_utc": "2026-12-02T20:00:00Z",
+        },
+        {
+            **base,
+            "result": "loss",
+            "pnl_usd": -1,
+            "settlement_source": "manual_sell",
+            "event_start_utc": "2026-11-28T20:00:00Z",
+        },
+    ]
+
+
+def test_auto_buyer_metrics_count_a_hand_sold_row_by_its_pick() -> None:
+    metrics = _auto_buyer_js(
+        "process.stdout.write(JSON.stringify(autoBuyerCohortMetrics(input)));", _sold_record_rows()
+    )
+    assert (metrics["wins"], metrics["losses"], metrics["pushes"]) == (2, 1, 0)
+    assert metrics["pnlUsd"] == pytest.approx(-3.33)
+    assert round(metrics["winRatePct"], 1) == 66.7
+    # Dollar averages and profit factor stay on what the money did: one result win, three losses.
+    assert metrics["avgWinUsd"] == pytest.approx(5.0)
+    assert metrics["avgLossUsd"] == pytest.approx(-8.33 / 3)
+    assert metrics["profitFactor"] == pytest.approx(5 / 8.33)
+
+
+def test_auto_buyer_streak_follows_the_pick_of_a_hand_sold_row() -> None:
+    streak = _auto_buyer_js(
+        "process.stdout.write(JSON.stringify(autoBuyerCurrentStreak(input)));", _sold_record_rows()
+    )
+    assert streak == {"result": "win", "streak": 2}
+
+
+def test_auto_buyer_kpis_show_the_pick_record_and_keep_the_money_average_stake() -> None:
+    html = _auto_buyer_js(
+        "const elements={};"
+        "const $=sel=>(elements[sel]=elements[sel]||{textContent:'',innerHTML:''});"
+        "const esc=s=>String(s);"
+        "function getAutoBuyerMode(m){return m;}"
+        "const _autoBuyerStore={live:{cache:input,filterMode:'settled'}};"
+        "renderAutoBuyerKpisFor('live');"
+        "process.stdout.write(JSON.stringify(elements['#liveAutoBuyerKpis'].innerHTML));",
+        _sold_record_rows(),
+        with_kpis=True,
+    )
+    assert "2W - 1L</b><span>Settled Record (66.7%)" in html
+    assert "$5.00</b><span>Avg Stake / Bet" in html
+    assert "$-3.33" in html
+
+
+def test_auto_buyer_record_result_mirrors_the_ledger_rule() -> None:
+    rows = [
+        {"settlement_source": "manual_sell", "result": "loss", "pick_result": "win"},
+        {"settlement_source": "manual_sell", "result": "loss", "pick_result": "WIN"},
+        {"settlement_source": "manual_sell", "result": "loss"},
+        {"settlement_source": "manual_sell", "result": "loss", "pick_result": ""},
+        {"settlement_source": "manual_sell", "result": "loss", "pick_result": "garbage"},
+        {"result": "Loss"},
+        {"result": "loss", "pick_result": "win"},
+    ]
+    counted = _auto_buyer_js("process.stdout.write(JSON.stringify(input.map(autoBuyerRecordResult)));", rows)
+    assert counted == ["win", "win", "", "", "", "loss", "loss"]
+
+
+def test_auto_buyer_ledger_table_marks_a_hand_sold_row() -> None:
+    html = (ROOT / "dashboard.html").read_text(encoding="utf-8")
+    table = re.search(r"function renderAutoBuyerTablesFor[\s\S]*?(?=function renderAbsPendingTableFor)", html)
+    assert table, "renderAutoBuyerTablesFor is missing"
+    assert "autoBuyerRecordResult" in table.group(0)
+    assert "SOLD" in table.group(0)

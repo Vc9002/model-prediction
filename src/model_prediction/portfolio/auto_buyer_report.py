@@ -346,6 +346,8 @@ def _base_rows(
     context: dict[str, dict[str, Any]],
     sent: dict[str, datetime],
 ) -> list[dict[str, Any]]:
+    from .auto_buyer_ledger import record_result
+
     rows: list[dict[str, Any]] = []
     for book, relative in _BOOKS:
         for raw in _read_jsonl(runtime_root / relative):
@@ -396,6 +398,8 @@ def _base_rows(
                     "token_side": str(raw.get("token_side") or "").lower(),
                     "status": raw.get("status"),
                     "result": str(raw.get("result") or "").lower(),
+                    # What W-L counts: a hand-sold row's pick outcome, not the sale's result.
+                    "record_result": record_result(raw),
                     "shares": shares,
                     "requested_shares": _number(raw.get("requested_shares")),
                     "primary_filled_shares": primary,
@@ -533,9 +537,9 @@ def _book_stats(rows: list[dict[str, Any]]) -> dict[str, Any]:
         "orders": len(rows),
         "filled_orders": sum(1 for r in rows if r["shares"] > 0),
         "staked_usd": round(sum(r["cost_usd"] for r in rows), 2),
-        "wins": sum(1 for r in settled if r["result"] == "win"),
-        "losses": sum(1 for r in settled if r["result"] == "loss"),
-        "pushes": sum(1 for r in settled if r["result"] == "push"),
+        "wins": sum(1 for r in settled if r["record_result"] == "win"),
+        "losses": sum(1 for r in settled if r["record_result"] == "loss"),
+        "pushes": sum(1 for r in settled if r["record_result"] == "push"),
         "voids": sum(1 for r in rows if r["result"] == "void"),
         "open": sum(1 for r in rows if not _settled(r) and r["result"] != "void"),
         "pnl_usd": pnl,
@@ -707,7 +711,7 @@ def _twin_comparison(
                 "entry_diff_cents_mean": _mean(
                     _cents(live[p]["buy_price"], paper[p]["buy_price"]) for p in both
                 ),
-                "same_result": sum(1 for p in both if live[p]["result"] == paper[p]["result"]),
+                "same_result": sum(1 for p in both if live[p]["record_result"] == paper[p]["record_result"]),
                 "live": _book_stats(list(live.values())),
                 "paper": _book_stats(list(paper.values())),
             }

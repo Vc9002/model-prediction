@@ -4242,6 +4242,16 @@ function isManualAutoBuyerRow(row) {
   return String(row.model_id || "").trim().toLowerCase() === "manual";
 }
 
+function autoBuyerRecordResult(row) {
+  // Mirrors record_result in auto_buyer_ledger.py -- the two must stay in sync. A hand-sold row's
+  // result is the sale's, so a record counts the pick's own outcome; dollars stay on result/pnl_usd.
+  if (row.settlement_source === "manual_sell") {
+    const pick = String(row.pick_result || "").toLowerCase();
+    return ["win", "loss", "push"].includes(pick) ? pick : "";
+  }
+  return String(row.result || "").trim().toLowerCase();
+}
+
 function autoBuyerEventDateEt(row) {
   const raw = row.event_start_utc || row.executed_at_utc || "";
   const date = new Date(raw);
@@ -4258,9 +4268,9 @@ function autoBuyerEventDateEt(row) {
 
 function autoBuyerCohortMetrics(rows) {
   const settled = rows.filter(isSettledAutoBuyerRow);
-  const wins = settled.filter(row => String(row.result || "").toLowerCase() === "win").length;
-  const losses = settled.filter(row => String(row.result || "").toLowerCase() === "loss").length;
-  const pushes = settled.filter(row => String(row.result || "").toLowerCase() === "push").length;
+  const wins = settled.filter(row => autoBuyerRecordResult(row) === "win").length;
+  const losses = settled.filter(row => autoBuyerRecordResult(row) === "loss").length;
+  const pushes = settled.filter(row => autoBuyerRecordResult(row) === "push").length;
   const stakeUsd = settled.reduce((sum, row) => sum + (Number(row.cost_usd) || 0), 0);
   const pnlUsd = settled.reduce((sum, row) => sum + (Number(row.pnl_usd) || 0), 0);
   const pnlUnits = settled.reduce((sum, row) => {
@@ -4274,17 +4284,16 @@ function autoBuyerCohortMetrics(rows) {
   const totalDecided = wins + losses;
   const winRatePct = totalDecided > 0 ? (wins / totalDecided) * 100 : 0;
   const roiPct = stakeUsd > 0 ? (pnlUsd / stakeUsd) * 100 : 0;
-  const grossWinUsd = settled
-    .filter(row => String(row.result || "").toLowerCase() === "win")
-    .reduce((sum, row) => sum + (Number(row.pnl_usd) || 0), 0);
-  const grossLossUsd = settled
-    .filter(row => String(row.result || "").toLowerCase() === "loss")
-    .reduce((sum, row) => sum + (Number(row.pnl_usd) || 0), 0);
+  // Dollar figures follow what the money did (result), so their divisors do too.
+  const wonMoney = settled.filter(row => String(row.result || "").toLowerCase() === "win");
+  const lostMoney = settled.filter(row => String(row.result || "").toLowerCase() === "loss");
+  const grossWinUsd = wonMoney.reduce((sum, row) => sum + (Number(row.pnl_usd) || 0), 0);
+  const grossLossUsd = lostMoney.reduce((sum, row) => sum + (Number(row.pnl_usd) || 0), 0);
   const profitFactor = grossLossUsd < 0
     ? grossWinUsd / Math.abs(grossLossUsd)
     : (grossWinUsd > 0 ? null : 0);
-  const avgWinUsd = wins > 0 ? grossWinUsd / wins : 0;
-  const avgLossUsd = losses > 0 ? grossLossUsd / losses : 0;
+  const avgWinUsd = wonMoney.length > 0 ? grossWinUsd / wonMoney.length : 0;
+  const avgLossUsd = lostMoney.length > 0 ? grossLossUsd / lostMoney.length : 0;
   return {
     settled: settled.length,
     wins,
@@ -4320,11 +4329,11 @@ function autoBuyerPerformanceCell(metrics) {
 function autoBuyerCurrentStreak(rows) {
   const sorted = [...rows].sort((a, b) => autoBuyerEventDateEt(b).localeCompare(autoBuyerEventDateEt(a)));
   if (!sorted.length) return null;
-  const firstResult = String(sorted[0].result || "").toLowerCase();
+  const firstResult = autoBuyerRecordResult(sorted[0]);
   if (!["win", "loss"].includes(firstResult)) return null;
   let count = 0;
   for (const r of sorted) {
-    if (String(r.result || "").toLowerCase() === firstResult) count++;
+    if (autoBuyerRecordResult(r) === firstResult) count++;
     else break;
   }
   return { result: firstResult, streak: count };
@@ -4460,10 +4469,12 @@ function renderAutoBuyerKpisFor(mode) {
   // counts just below, but carry no model edge and must not feed any metric past this point.
   const modelRows = rows.filter(r => !isManualAutoBuyerRow(r));
   const modelSettled = settledRows.filter(r => !isManualAutoBuyerRow(r));
-  const wins = modelSettled.filter(r => r.result === "win").length;
-  const losses = modelSettled.filter(r => r.result === "loss").length;
-  const pushes = modelSettled.filter(r => r.result === "push").length;
+  const wins = modelSettled.filter(r => autoBuyerRecordResult(r) === "win").length;
+  const losses = modelSettled.filter(r => autoBuyerRecordResult(r) === "loss").length;
+  const pushes = modelSettled.filter(r => autoBuyerRecordResult(r) === "push").length;
   const settledTotal = wins + losses + pushes;
+  // The average stake is a money figure: every row with a money result, hand sales included.
+  const moneyDecided = modelSettled.filter(r => ["win", "loss", "push"].includes(r.result)).length;
 
   const totalCostSettled = modelSettled.reduce((s, r) => s + (Number(r.cost_usd) || 0), 0);
   const totalCostAll = modelRows.reduce((s, r) => s + (Number(r.cost_usd) || 0), 0);
@@ -4476,7 +4487,7 @@ function renderAutoBuyerKpisFor(mode) {
   }, 0);
   const roiPct = totalCostSettled > 0 ? (totalPnlUsd / totalCostSettled) * 100 : 0;
   const avgEdge = modelSettled.length ? (modelSettled.reduce((s, r) => s + (Number(r.edge) || 0), 0) / modelSettled.length) * 100 : 0;
-  const avgStakeUsd = settledTotal > 0 ? totalCostSettled / settledTotal : 0;
+  const avgStakeUsd = moneyDecided > 0 ? totalCostSettled / moneyDecided : 0;
   const streak = autoBuyerCurrentStreak(modelSettled);
   const { best, worst } = autoBuyerBestWorstDay(modelSettled);
   const grossWinUsd = modelSettled.filter(r => r.result === "win").reduce((s, r) => s + (Number(r.pnl_usd) || 0), 0);
@@ -4634,6 +4645,10 @@ function renderAutoBuyerTablesFor(mode) {
       const isPush = r.result === "push";
       const isOpen = !isWin && !isLoss && !isPush;
       const resBadge = isWin ? '<span class="badge green">WIN</span>' : isLoss ? '<span class="badge red">LOSS</span>' : isPush ? '<span class="badge yellow">PUSH</span>' : '<span class="badge yellow">PENDING</span>';
+      // The badge above is what the money did; a hand-sold row also shows what its pick did.
+      const soldBadge = r.settlement_source === "manual_sell"
+        ? ` <span class="badge dim small">SOLD · ${autoBuyerRecordResult(r).toUpperCase() || 'pick pending'}</span>`
+        : '';
 
       const pnlUsd = Number(r.pnl_usd) || 0;
       const unitVal = Number(r.unit_value_usd) || 10.0;
@@ -4661,7 +4676,7 @@ function renderAutoBuyerTablesFor(mode) {
           <td class="mono">${Number(r.shares || 1).toFixed(1)}</td>
           <td class="mono">$${Number(r.entry_price || 0).toFixed(2)}</td>
           <td class="mono font-bold">$${Number(r.cost_usd || 0).toFixed(2)}</td>
-          <td>${resBadge}</td>
+          <td>${resBadge}${soldBadge}</td>
           <td class="mono">${pnlStr}</td>
           <td class="mono small dim">${settledStr}</td>
         </tr>

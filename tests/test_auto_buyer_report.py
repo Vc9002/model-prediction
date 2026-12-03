@@ -947,3 +947,60 @@ def test_twin_comparison_names_the_twins_skip_reason_for_live_only_picks(runtime
     (twin,) = report["twin_comparison"]
     assert twin["live_only"] == ["pc"]
     assert twin["live_only_reasons"] == {"pc": "rejected_low_edge"}
+
+
+def _sold_buy(pick_id: str, **extra: Any) -> dict[str, Any]:
+    """A live buy the operator sold at a loss on a pick that went on to win."""
+    return _buy(
+        pick_id,
+        SLUG_A,
+        model=SPREAD_V7,
+        market="spread",
+        cohort=LIVE_SPREAD_LABEL,
+        executed_at_utc="2026-11-25T20:40:00Z",
+        event_start_utc="2026-11-25T21:00:00Z",
+        result="loss",
+        pnl_usd=-2.33,
+        settlement_source="manual_sell",
+        pick_result="win",
+        **extra,
+    )
+
+
+def _live_spread_day(root: Path) -> dict[str, Any]:
+    report = report_mod.build_auto_buyer_report(root, DATE)
+    return next(c for c in report["cohorts"] if (c["book"], c["cohort"]) == ("live", LIVE_SPREAD_LABEL))[
+        "day"
+    ]
+
+
+def test_a_hand_sold_buy_counts_its_pick_in_the_record_and_its_sale_in_the_money(runtime):
+    before = _live_spread_day(runtime)
+    _jsonl(runtime / "auto_buyer_ledger.jsonl", [_sold_buy("ps")])
+    after = _live_spread_day(runtime)
+    assert after["wins"] == before["wins"] + 1
+    assert after["losses"] == before["losses"]
+    assert after["pnl_usd"] == pytest.approx(before["pnl_usd"] - 2.33)
+    assert (after["voids"], after["open"]) == (before["voids"], before["open"])
+
+
+def test_twin_same_result_compares_the_pick_of_a_hand_sold_live_buy(runtime):
+    (before,) = report_mod.build_auto_buyer_report(runtime, DATE)["twin_comparison"]
+    _jsonl(runtime / "auto_buyer_ledger.jsonl", [_sold_buy("ps")])
+    _jsonl(
+        runtime / "paper_auto_buyer" / "auto_buyer_ledger.jsonl",
+        [
+            _buy(
+                "ps",
+                SLUG_A,
+                model=SPREAD_V7,
+                market="spread",
+                cohort=report_mod._cohort_label(COHORTS[1]),
+                executed_at_utc="2026-11-25T20:40:30Z",
+                event_start_utc="2026-11-25T21:00:00Z",
+            )
+        ],
+    )
+    (after,) = report_mod.build_auto_buyer_report(runtime, DATE)["twin_comparison"]
+    assert after["both"] == ["pa", "ps"]
+    assert after["same_result"] == before["same_result"] + 1

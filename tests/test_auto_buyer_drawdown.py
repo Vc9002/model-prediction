@@ -346,3 +346,20 @@ def test_rows_tagged_with_another_cohort_label_are_not_counted(tmp_path):
     c = _cohort(_report(tmp_path, rows))
     assert (c["wins"], c["losses"]) == (1, 1)
     assert c["pnl_usd"] == pytest.approx(-6.0)
+
+
+def test_a_hand_sold_row_counts_its_pick_in_the_record_and_its_sale_in_the_money(tmp_path):
+    rows = [
+        _row("win", 10.0),
+        _row("loss", -10.0),
+        _row("loss", -2.33, settlement_source="manual_sell", pick_result="win"),
+        _row("loss", -1.0, settlement_source="manual_sell"),  # ungraded: in neither W nor L
+    ]
+    c = _cohort(_report(tmp_path, rows))
+    assert (c["wins"], c["losses"], c["pushes"], c["settled"]) == (2, 1, 0, 4)
+    assert c["pnl_usd"] == pytest.approx(-3.33)
+
+    ungraded = [{k: v for k, v in row.items() if k != "pick_result"} for row in rows]
+    money = _cohort(_report(tmp_path, ungraded))
+    for key in ("max_drawdown_usd", "roi", "last30_roi"):
+        assert c[key] == money[key], key
