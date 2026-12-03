@@ -4,10 +4,10 @@ current_phase: 1
 current_phase_name: Portfolio Circuit Breaker
 status: planning
 stopped_at: ROADMAP.md and STATE.md written; REQUIREMENTS.md traceability updated to 4-phase structure
-last_updated: "2026-12-01T08:49:14.228Z"
+last_updated: "2026-12-03T19:45:25.772Z"
 last_activity: 2026-11-26
 last_activity_desc: ROADMAP.md and STATE.md created from REQUIREMENTS.md and research/SUMMARY.md
-state_head: 5a661d0a5149a7b050df196cec53376a7f562a26
+state_head: d341464cf98c3b28fcd0166101394272ef5c7afc
 progress:
   total_phases: 4
   completed_phases: 0
@@ -45,7 +45,7 @@ See: .planning/PROJECT.md (updated 2026-09-20 after initialization)
 Phase: 1 of 4 (Portfolio Circuit Breaker)
 Plan: None yet in current phase
 Status: Ready to plan
-Last activity: 2026-11-26 - Completed quick task 261125-hih: live auto-buyer safety (Tasks 1-4); the operator then turned live OFF and paper ON
+Last activity: 2026-12-03 - Completed quick task 261203-k02: NBA injury side test registered and collecting from 2026-12-04
 
 Progress: [░░░░░░░░░░] 0%
 
@@ -168,6 +168,7 @@ None yet.
 | 261202-t3h | NBA teamrankings movement clock fixed (late by Pacific offset from 2018-05-10): import and archive corrected, original kept as backup; S2 corrected rerun reproduced old card first, then spread 53.5% / total 54.4%, no new verdict | 2026-12-02 | 66c56072 | [261202-t3h-nba-movement-clock-fix-and-s2-rerun](./quick/261202-t3h-nba-movement-clock-fix-and-s2-rerun/) |
 | 261202-pmb | Polymarket follow-up: buyer dedup index reads positions only, report no longer subtracts fees twice, lower-priority capture REST capped at 1 s, incomplete-capture hunk committed, dashboard restarted, connection reuse declined | 2026-12-02 | a0717cd9 | [follow-up](./quick/261202-pma-polymarket-us-api/261202-pma-FOLLOWUP.md) |
 | 261203-0th | Hand-sold auto-buyer bets: sale P&L no longer re-graded, win-loss records count the pick's own outcome (dashboard, report, widget), live $50 loss stop now nets wins and skips hand sales (operator-approved loosening); 3 review fixes, second review PASS WITH NITS; dashboard restarted | 2026-12-03 | 6d342de2 | [261203-0th-hand-sold-bet-record-and-net-loss-stop](./quick/261203-0th-hand-sold-bet-record-and-net-loss-stop/) |
+| 261203-k02 | NBA injury side test pre-registered and collecting from 12-04 (v10 line + half player injury adjustment, one read at 850 games); research only, nothing served; review PASS on third pass | 2026-12-03 | d341464c | [261203-k02-nba-injury-side-test](./quick/261203-k02-nba-injury-side-test/) |
 
 ## Milestone History
 
