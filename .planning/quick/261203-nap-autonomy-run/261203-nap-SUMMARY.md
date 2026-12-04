@@ -35,6 +35,8 @@ session's uncommitted edits. No push, no paid services, no manual orders. Traces
   scan step was 100 s in the 16:30 run and 62 s in the 18:00 run (one run each, not attributed).
 - 18:56 ET live pass: both `nba-anchor-v10` orders submitted and filled, recorded in the live ledger, no
   alarms; the following passes did not buy them again.
+- 19:26 ET live pass: both orders for the next game filled the same way, and the pass after it bought
+  nothing again. 284 runs since the 16:08 ET landing had finished by 19:28 ET, all completed.
 - NBA ML v6 paper trial: saw its first candidate after the landing (23:55Z) and rejected it on its own
   rules. No trial order since, so its separation from the other books has only test coverage.
 - Not run: the full test suite.
