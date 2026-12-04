@@ -72,13 +72,13 @@ def served_sd() -> dict[str, float]:
 
 
 # --------------------------------------------------------------------------- loading
-def scoreboard() -> dict[str, tuple[str, str]]:
+def scoreboard() -> dict[str, dict[str, Any]]:
     out = {}
     with SCOREBOARD.open(encoding="utf-8") as handle:
         for line in handle:
             row = json.loads(line)
             if row["event_start_utc"] < CUTOFF:
-                out[str(row["event_id"])] = (row["season_type"], row["event_start_utc"])
+                out[str(row["event_id"])] = row
     return out
 
 
@@ -86,6 +86,7 @@ def load_games(include_held: bool, fake_held: bool) -> tuple[list[dict[str, Any]
     board = scoreboard()
     games: list[dict[str, Any]] = []
     dropped: Counter[str] = Counter()
+    replaced = 0
     with KAGGLE.open(encoding="utf-8") as handle:
         for line in handle:
             row = json.loads(line)
@@ -95,20 +96,26 @@ def load_games(include_held: bool, fake_held: bool) -> tuple[list[dict[str, Any]
             if season == HELD and not include_held:
                 continue
             entry = board.get(str(row["event_id"]))
-            if entry is None or entry[0] not in ("regular-season", *POSTSEASON_TYPES):
+            if entry is None or entry["season_type"] not in ("regular-season", *POSTSEASON_TYPES):
                 dropped["no_season_type"] += 1
                 continue
+            # PIN deviation 1: final scores come from the scoreboard index.
+            home, away = float(entry["home_score"]), float(entry["away_score"])
+            if (home, away) != (float(row["home_score"]), float(row["away_score"])):
+                replaced += 1
+            if home == away:
+                raise ValueError(f"{row['event_id']}: an NBA game cannot end level")
             games.append(
                 {
                     "event_id": str(row["event_id"]),
                     "season": season,
                     "date": row["date_et"],
-                    "tip": entry[1],
-                    "post": entry[0] in POSTSEASON_TYPES,
+                    "tip": entry["event_start_utc"],
+                    "post": entry["season_type"] in POSTSEASON_TYPES,
                     "margin_line": None if row["home_spread"] is None else -float(row["home_spread"]),
                     "total_line": None if row["total_line"] is None else float(row["total_line"]),
-                    "margin_y": float(row["home_score"]) - float(row["away_score"]),
-                    "total_y": float(row["home_score"]) + float(row["away_score"]),
+                    "margin_y": home - away,
+                    "total_y": home + away,
                 }
             )
     games.sort(key=lambda g: (g["date"], g["event_id"]))
@@ -126,7 +133,12 @@ def load_games(include_held: bool, fake_held: bool) -> tuple[list[dict[str, Any]
                 margin = float(np.rint((game["margin_line"] or 0.0) + rng.normal(0.0, 14.0)))
                 total = float(np.rint((game["total_line"] or 225.0) + rng.normal(0.0, 18.0)))
                 game["margin_y"], game["total_y"] = margin, total
-    meta = {"games": len(games), "dropped": dict(dropped), "latest_date": games[-1]["date"]}
+    meta = {
+        "games": len(games),
+        "dropped": dict(dropped),
+        "scores_replaced": replaced,
+        "latest_date": games[-1]["date"],
+    }
     if meta["latest_date"] >= CUTOFF:
         raise AssertionError("a game past the cut-off reached the table")
     return games, meta
@@ -569,7 +581,7 @@ def write_csv(path: Path, results: dict[str, Any]) -> None:
         writer.writerow(header)
         for market, block in results.items():
             for window, entries in block.items():
-                if not (isinstance(entries, dict) and "C1" in entries and "n" in entries["C1"]):
+                if not (isinstance(entries, dict) and "log_loss" in entries.get("C1", {})):
                     continue
                 for name, entry in entries.items():
                     row = [market, window, name, entry["n"], *(round(entry[m], 6) for m in METRICS)]

@@ -41,6 +41,14 @@ Clarification made before any run: "away-signed, so negated" means the negated s
 spread; the home-margin line used here (positive when the home side is favoured) is the stored value, as
 in `scripts/nba_research/ml_line_261204/core.py`.
 
+## Deviation 1 (after the first development run, before the held read)
+
+The first development run took final scores from the Kaggle file. One row (event 400278141, 2012-12-26)
+reads 95-95, which cannot happen; the scoreboard index has 97-99. It made NT's development log loss
+against C1 read +0.0128 [-0.0282, +0.0968]. Twelve development games differ between the two score
+sources. Final scores now come from the scoreboard index for every game, and a level score is refused.
+Lines, candidates, splits and rules are unchanged; development was rerun.
+
 ## Splits
 
 - Burn-in: seasons ending 2008 to 2012.
