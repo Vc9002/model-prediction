@@ -174,7 +174,7 @@ NCAAB-1 before conference play; then NBA-2 and NCAAB-3; NCAAF-1 by February; NCA
 |---|---|---|---|
 | NBA-1 | **Built 12-04**: `python scripts/nba_research/capture_health.py` (counts only; exit 1 means look). Checks a usable pre-tip record per listed game, injury report age, overdue finals, bad scoreboard files. Run every day or two until it is scheduled (row 24). | A gap is seen within two days; no outcome is printed. | done; scheduling open |
 | NBA-2 | **Studied 12-04** (result below). Moneyline priced from the anchor line (BR N2). | Forward replay test (row 23). | study done; decision open |
-| NBA-3 | Spread and total distribution (BR N3, N4): width by season phase (closing-line margin RMSE 12.24 in November, 15.58 in February), total level, postseason, shape. | Log score, CRPS, interval coverage. | 2 days; leave the research anchor alone while the injury test runs |
+| NBA-3 | **Studied 12-04, nothing supported** (result below). Spread and total distribution (BR N3, N4): width by season phase, total level, postseason, shape. | Revisit playoff margin width with NBA-4. | done |
 | NBA-4 | Postseason plan: v5 playoff Brier 0.2305 (251 games) against 0.2125 regular season; the forward logger treats upcoming games as regular season. | Playoff accuracy on past seasons, and a dated amendment or a decision to wait (the logger fix changes injury-test totals). | 1-2 days; before 04-13 |
 | NBA-5 | Finish injury availability in the moneyline: validation Brier -0.0036 (95% -0.0077 to +0.0004, 856 games); holdout not covered, report rows run past the 02-22 feature cut. | Paired Brier and log loss against the log-odds Elo, labelled exploratory (holdout reused). | 1-2 days; no `ELO_CONFIG["nba"]` change before the log-odds read |
 | NBA-6 | **Built 12-04**: `python scripts/nba_research/ml_rule85/report.py` (counts and parity) and `... read` (once) for the v11 and top-band shadows. Choices and seven open questions: `outputs/nba/ml_rule85/SCORER_NOTE.md`. | Read at 400 games and only after the log-odds test is read. | done; questions open |
@@ -201,6 +201,26 @@ only where missing, counted apart); every 2026-27 regular-season game dated afte
 one read on or after 2027-05-02, after the log-odds and injury tests are read; at least 600 games on 80
 dates and 90% with a decision capture, else insufficient; pass only if both Brier and log-loss differences
 have 95% intervals below zero, fail if either point difference is not below zero.
+
+**NBA-3 result** (`scripts/nba_research/dist_261204/`, `outputs/nba/dist_261204/` with `NOTE.md`; research
+only, reviewed). Closing lines and results 2007-08 to 2025-26; walk-forward development 2012-13 to 2024-25
+(about 16,790 games), 2025-26 read once (1,322). Log loss against a normal on the line whose width is refit
+on the three previous seasons; negative is better; 95% intervals by date.
+- Nothing met the pinned rule. Season-to-date, phase and total-line widths: no gain (phase width slightly
+  worse on margin). Season-to-date total level: no gain.
+- Student-t and empirical shapes: about -0.003 on margin in development, not confirmed on 2025-26
+  (Student-t -0.0033 [-0.0081, +0.0012]); mixed on totals.
+- The served width (13.79 margin, 17.62 total) against the refit width on 2025-26: -0.0022
+  [-0.0055, +0.0011] margin, +0.0005 [-0.0005, +0.0015] total. Central 50% / 80% coverage 51.8% / 79.8%
+  and 48.3% / 79.4%. No change indicated.
+- The November-to-February widening does not recur in earlier seasons (late against early season margin
+  RMSE 0.998 [0.97, 1.03] in development), though 2025-26 itself shows it.
+- Playoff margins are wider (ratio 1.09 [1.05, 1.14] in development, 1.15 [0.96, 1.34] in 2025-26); an
+  adjustment helped in development only. Totals show no playoff widening.
+- Removing the impossible tie from the margin distribution improves log loss on both windows but not
+  development CRPS; mostly mechanical.
+- Seen before the pin and unused: one 11-09 pick row with its result and an 82-game accuracy block from the
+  11-27 daily folder.
 
 Longer term: a decision-time minutes projection, for 2027-28. Tried without gain: Platt scaling, rest and
 travel, a margin rating on the moneyline, trained ridge or XGBoost margin and total models (0.45 and 0.55
