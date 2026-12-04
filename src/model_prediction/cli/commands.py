@@ -476,12 +476,30 @@ def _polymarket_slate(args, config) -> dict:
     missing_nba = bbo_capture.get("nba_missing_quote_event_ids", {})
     if missing_nba and any(missing_nba.values()):
         logger.warning("NBA pregame executable quote coverage incomplete: %s", missing_nba)
+    event_count = sum(len(items) for items in events.values())
+    listed = {league: items for league, items in events.items() if items}
+    bare = [league for league, items in listed.items() if not any(event.get("markets") for event in items)]
+    unusable: dict[str, Any] = {}
+    if bare:
+        drops = {league: getattr(client, "slate_drops", {}).get(league, {}) for league in bare}
+        logger.warning(
+            "Polymarket slate: no usable market in %d of %d leagues with events "
+            "(dropped by league: %s; fetch errors: %s)",
+            len(bare),
+            len(listed),
+            drops,
+            league_errors,
+        )
+        if len(bare) == len(listed):
+            # Listed games with nothing to quote is a failed capture, not a quiet day: it once reported ok.
+            unusable = {"status": "error", "reason": "no_usable_market", "dropped_markets": drops}
     return {
+        **unusable,
         "provider": "polymarket_us",
         "game_date": args.date,
         "timezone": args.timezone,
         "events_by_league": events,
-        "event_count": sum(len(items) for items in events.values()),
+        "event_count": event_count,
         "league_fetch_errors": league_errors,
         "prospective_bbo_capture": bbo_capture,
         "note": (

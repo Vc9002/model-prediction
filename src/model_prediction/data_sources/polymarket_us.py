@@ -506,6 +506,9 @@ class PolymarketUSClient:
         self.max_attempts = max_attempts
         self.prefer_bbo = prefer_bbo
         self._last_bbo_request = 0.0
+        # Why the last ``slate`` of each league left listed markets out. A run once listed 467 events and
+        # captured nothing, and which filter had dropped the markets could not be told afterwards.
+        self.slate_drops: dict[str, dict[str, int]] = {}
 
     def _get(self, path: str, params: dict[str, Any] | None = None) -> dict[str, Any]:
         return self._get_response(path, params).json()
@@ -616,7 +619,11 @@ class PolymarketUSClient:
             with ThreadPoolExecutor(max_workers=min(4, len(matching_events))) as pool:
                 matching_events = list(pool.map(_hydrate, matching_events))
 
-        slate = [self._normalize_event(event, league.upper(), timezone_name) for event in matching_events]
+        dropped: Counter = Counter()
+        slate = [
+            self._normalize_event(event, league.upper(), timezone_name, dropped) for event in matching_events
+        ]
+        self.slate_drops[league.upper()] = dict(dropped)
         return slate
 
     def sport_slate(
@@ -849,15 +856,22 @@ class PolymarketUSClient:
         }
 
     @staticmethod
-    def _normalize_event(event: dict[str, Any], league: str, timezone_name: str) -> dict[str, Any]:
+    def _normalize_event(
+        event: dict[str, Any], league: str, timezone_name: str, dropped: Counter | None = None
+    ) -> dict[str, Any]:
+        """``dropped``, when given, counts the markets left out, by reason."""
         start = parse_utc(event["startTime"])
+        dropped = Counter() if dropped is None else dropped
         markets = []
+        if not event.get("markets"):
+            dropped["event_without_markets"] += 1
         for market in event.get("markets", []):
             raw_type_v2 = market.get("sportsMarketTypeV2")
             raw_type_legacy = market.get("sportsMarketType")
             market_type = MARKET_TYPES.get(raw_type_v2) or MARKET_TYPES.get(raw_type_legacy)
             if market_type is None:
                 _log_unknown_market_type(raw_type_v2 or raw_type_legacy, league)
+                dropped["unknown_market_type"] += 1
                 continue
             if (
                 league in FULL_GAME_LINE_LEAGUES
@@ -865,6 +879,7 @@ class PolymarketUSClient:
                 and raw_type_legacy is not None
                 and raw_type_legacy not in FULL_GAME_LINE_TYPES
             ):
+                dropped["not_a_full_game_line"] += 1
                 continue
             sides = []
             for side in market.get("marketSides", []):
@@ -903,6 +918,7 @@ class PolymarketUSClient:
                     }
                 )
             if len(sides) != 2:
+                dropped["not_two_priced_sides"] += 1
                 continue
             markets.append(
                 {
