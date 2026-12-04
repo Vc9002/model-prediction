@@ -1,6 +1,6 @@
 # Project status: the current state, in one place
 
-**As of 2026-12-04, about 09:20 ET.** This page says what is running now. It holds no history: when a fact
+**As of 2026-12-04, about 10:55 ET.** This page says what is running now. It holds no history: when a fact
 changes, change it here and write the story in `docs/DEBUG.md`. Open decisions live in
 `docs/ROADMAP.md`, next actions in `docs/handoffs/HANDOFF.md`, and every other document is mapped in
 `docs/INDEX.md`.

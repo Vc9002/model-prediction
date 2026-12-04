@@ -16,8 +16,11 @@ before editing source in `E:\MP`, and do not create checkouts or large copies on
    spread and total picks have a quote on their own line.
 
 Code changed in live paths on the morning of 12-04, each reviewed; revert the commit to undo: quote-capture
-empty-run status (`c325c818`), ledger reads drop retired rows in the query (`461fbc40`). The 07:00 and 09:00
-daily runs exited 0 on every step (the second on both changes).
+empty-run status (`c325c818`), ledger reads drop retired rows in the query (`461fbc40`). The 07:00, 09:00 and
+10:30 daily runs exited 0 on every step (the last two on both changes). The 09:00 and 10:30 runs had nothing
+new to settle, so settlement was rehearsed about 10:55 on two copies of last night's ledger backup, old code
+against new: 18 open picks (Main and Flat; NBA, NCAAB, NCAAF) settled with made-up scores gave identical rows,
+records and event contents apart from random event ids and clock columns.
 
 The WebSocket capture and positions-only read were checked through the 12-03 game evening and are closed
 (`docs/DEBUG.md` 12-04). WebSocket off switch: `POLYMARKET_CAPTURE_WS=off` in `.env`.
