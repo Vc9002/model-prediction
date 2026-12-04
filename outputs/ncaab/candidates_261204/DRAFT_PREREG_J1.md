@@ -276,3 +276,22 @@ cannot move a figure.
 
 CBBD rosters are the current revision, arenas are today's, and player-box lists miss a player on 7-9% of
 2019-2023 team sides.
+
+## To close before registration (third independent review, 2026-12-04: pass with notes)
+
+The review found no route to a second read and no outcome leakage. These still allow two readings, and the
+rules freeze at registration:
+
+1. No completeness limit covers the comparator and rest inputs (missing score-history rows, a raw scoreboard
+   still showing a game unfinished, missing team statistics). Count them in the 1% ratio or block on them.
+2. "Valid player box" is undefined once `box_quality` is excluded; it can decide the 1% block.
+3. Name the record that supplies 2026-27 shooting and rebound totals for J1's rating history (the team box
+   holds only points, field-goal and free-throw attempts, offensive rebounds and turnovers), and whether a
+   game with a valid team box and no player box enters that history.
+4. Name the source of the "completed games before the day" list used for N7 and N8, and whether all
+   opponents count.
+5. Give the attempt log and read log a path, tracked and committed before the comparison.
+6. Smaller: name and snapshot the Flat-ledger source for parity (and whether archived or replaced rows count
+   toward "earliest"); the replay cuts at each target's day while serving cuts at the earliest upcoming game's
+   day; say whether the zero-attempt filter applies before or after choosing the first file; name the data
+   root; say that the manifest copy of a raw scoreboard governs if it is refetched.
