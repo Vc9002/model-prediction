@@ -47,7 +47,7 @@ covers everything outside the cohorts; a cohort's own `mode` decides.
 | `nba-elo-trend-lr-v5` moneyline | paper | 5% to under 25% | flat 1U |
 | `ncaab-moneyline-v7m` moneyline | paper | 12% and up | edge-scaled |
 | `ncaab-spread-v7` spread | paper | 5% to under 8% | edge-scaled |
-| `ncaab-total-v6` total | paper | under 5% | edge-scaled |
+| `ncaab-total-v6` total | paper | 0% to under 5% | edge-scaled |
 
 `nba-spread-margin-v9` is a disabled cohort. A separate NBA moneyline paper trial is enabled
 (`auto_buyer_nba_ml_v6_paper_trial.json`; the model id inside is `nba-moneyline-v9`). The NCAAB spread

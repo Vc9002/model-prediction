@@ -46,13 +46,16 @@ Games tipping from 2026-12-04T00:00Z (19:00 ET on 12-03); one read at 850 games,
 
 ## NCAAB
 
-Analyse
-spread v7 only on `ncaab-spread-v7` rows from 11-21. Forward checks split on
+Analyse spread v7 only on `ncaab-spread-v7` rows from 11-21. Forward checks split on
 `COALESCE(json_extract(json_extract(decision_payload_json,'$.model_input_snapshot_json'),'$.features.margin_engine'),'v6')`.
 Rollback order: moneyline, then spread. Research commands, nothing scheduled (run with
 `.venv\Scripts\python.exe` from `E:\MP`): `scripts\ncaab_research\focus_261127\shadow_logger.py` before
 tips (appends a row per pre-tip game-market), `scripts\ncaab_research\focus_261127\daily_report.py` after a
 day settles.
+
+**Warning:** from 12-20, once its game gate passes, an ordinary `daily_report.py` run stops withholding the
+W3 candidate's total accuracy, which is that test's single read (`docs/research/sealed_tests.md` A4).
+Settle how W3 will be read before running it from then.
 
 ## Hardware (operator)
 
