@@ -38,7 +38,7 @@ open items here; do not start a second planning document.
 | 19 | The unused `combo-international` extra is still in `pyproject.toml` and `uv.lock` | Remove at the next lock refresh. | Its adapter is gone. |
 | 20 | Paid data (for example a multi-book odds feed) | Not now. | No accuracy gain shown that needs it. |
 | 22 | NCAAB spread v7 against the research ridge, 11-28 to 12-07: approve the one read | Yes. | Registered and built 12-04 (`docs/research/ncaab_spread_v7_clean_reread_261204.md`); one command on or after 12-08. Without your yes it is never run. |
-| 23 | NBA moneyline priced from the spread line: approve a season-long forward replay test (draft under 4A) | Yes; do not switch now. | History favours the line clearly; the only live-captured window (86 games) does not. |
+| 23 | NBA moneyline priced from the spread line: approve a season-long forward replay test (scorer built; draft `outputs/nba/ml_line_fwd/PREREG_DRAFT.md`) | Yes, soon; do not switch now. Its section 13 lists 20 choices to confirm; section 11 says how approval is recorded. | History favours the line clearly; the only live-captured window (86 games) does not. Only games after approval count (from 12-05 at the earliest). |
 | 24 | Run `scripts/nba_research/capture_health.py` from the scheduled health check | Yes. | The NBA injury capture can stop with every run green; today the check is manual. |
 | 25 | NCAAB moneyline formula: home is priced as P(margin > 0.5) and away as the rest, so the away side gets the whole tie band (`models/ncaab_spread_v6.py`, about line 632) | Fix as a new versioned rule after the spread read, with its own forward registration and a calibrator refit. | An even neutral-site game prices about 48.1-48.3% home before calibration. The symmetric rule gained 0.0010 log loss on 2022-23 to 2024-25 (found after the read, so post hoc) and nothing measurable on 2025-26 (-0.00003 [-0.0011, +0.0010]). |
 | 26 | NCAAF spread picks: the stated cover chance carries no measurable information (4A, NCAAF-5) | Before week 0 of 2027, record a calibrated figure beside each pick as for NCAAB; leave decisions and margins as they are. | Saying 50% scores as well as anything fitted; the margin forecast is the thing to improve. |
@@ -205,13 +205,14 @@ Adding v5 to the line showed no further gain on 2021-23. No window is blind. No 
 combination test also refits the line's weight, so it does not isolate v5; the recent window ends 11-19
 (9 games of 11-20 are in no window); the ESPN open's time cannot be checked.
 
-Forward test draft, not registered (row 23): candidate frozen as `Phi(m / 12.475780760081138)` with `m`
-the served anchor mean of the latest ESPN consensus spread at least 60 and at most 150 minutes before
-tip (observed at or before tip - 60 min, at most 90 min old); reference v5's final pre-tip Flat row (replay
-only where missing, counted apart); every 2026-27 regular-season game dated after the spec is committed;
-one read on or after 2027-05-02, after the log-odds and injury tests are read; at least 600 games on 80
-dates and 90% with a decision capture, else insufficient; pass only if both Brier and log-loss differences
-have 95% intervals below zero, fail if either point difference is not below zero.
+Forward test, built 12-04 and **not registered** (row 23; `scripts/nba_research/ml_line_fwd/report.py`,
+counts by default; spec `outputs/nba/ml_line_fwd/PREREG_DRAFT.md`; reviewed): candidate frozen as
+`Phi(m / 12.475780760081138)` with `m` the anchor mean of the latest ESPN consensus spread 60 to 150 minutes
+before tip; reference v5's final pre-tip Flat row (replay where unusable, counted apart); 2026-27
+regular-season games after approval; one read on or after 2027-05-02, after the log-odds and injury tests;
+at least 600 games on 80 dates with 90% captured, else insufficient; pass only if both Brier and log-loss
+differences have 95% intervals below zero. A dry count over 11-21 to 12-03 found a capture for 89 of 90
+games.
 
 **NBA-3 result** (`scripts/nba_research/dist_261204/`, `outputs/nba/dist_261204/` with `NOTE.md`; research
 only, reviewed). Closing lines and results 2007-08 to 2025-26; walk-forward development 2012-13 to 2024-25
