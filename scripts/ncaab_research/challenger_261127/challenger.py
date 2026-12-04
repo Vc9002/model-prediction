@@ -230,12 +230,15 @@ def w3_cohort(ledgers_db: Path, today: str) -> pd.DataFrame:
 
 
 def w3_join(d: pd.DataFrame, today: str) -> pd.DataFrame:
-    """Rows that can be scored, joined to local finals (actual_total stays NaN without one)."""
+    """Rows that can be scored, joined to local finals (actual_total stays NaN without one). A box marked final
+    with a side at 0 points carries no score and is not a final."""
     if not len(d):
         return pd.DataFrame(columns=["pick_id", "game_day", "actual_total"])
     called = d[d["no_call"].isna()].reset_index(drop=True)
     finals = fw.index_final_scores((date.fromisoformat(today) - timedelta(days=1)).isoformat())
     joined, _ = fw.join_outcomes(called, finals, True)
+    empty = (joined["pts_home"] == 0) | (joined["pts_away"] == 0)
+    joined.loc[empty, ["pts_home", "pts_away", "actual_margin", "actual_total"]] = np.nan
     return joined
 
 

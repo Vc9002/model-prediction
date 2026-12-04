@@ -141,6 +141,18 @@ def test_cohort_takes_the_final_pretip_row_and_never_a_voided_or_early_one(isola
     assert sorted(g["event_id"] for g in games if fr.is_paired(g)) == ["A", "ev-hist"]
 
 
+def test_placeholder_scores_from_resolution_settlement_are_never_a_total(isolated: Path) -> None:
+    over = row("over", day(0), None, home_score="145", away_score="0")
+    under = row("under", day(0), None, home_score="0", away_score="0", home_team="Alpha", away_team="Beta")
+    history = {"event_start_utc": f"{day(0)}T23:00:00+00:00", "home_team": "Alpha", "away_team": "Beta",
+               "home_score": 66, "away_score": 61}
+    ch.HISTORY_FILE.write_text(json.dumps(history) + "\n", encoding="utf-8")
+    rows = fr.load_rows(ledger(isolated / "l.db", [over, under]))
+    games, _ = fr.build(rows, ch.load_history_totals(), "2027-01-20")
+    assert {g["event_id"]: g["y"] for g in games} == {"ev-over": None, "ev-under": 127}
+    assert sum(r["placeholder_score"] for r in rows) == 2
+
+
 # ============================================================================================ trigger
 def test_trigger_needs_the_date_and_1263_paired_games_and_keeps_whole_days() -> None:
     games = [{"date": day(i // 30), "y": 150, "line": 144.5} for i in range(1300)]

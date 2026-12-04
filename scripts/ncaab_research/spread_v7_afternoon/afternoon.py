@@ -3,8 +3,8 @@
 Spec (frozen, registered 2026-11-25): ``docs/research/ncaab_spread_v7_afternoon_test.md``. Choices made where the
 spec is silent are listed in ``NOTES_261204.md`` next to this file.
 
-    counts (default)  qualifying-pick counts, exclusion reasons and trigger status. It does not select any
-                      result or score column. "interim, no decision".
+    counts (default)  qualifying-pick counts, exclusion reasons and trigger status. It returns no result or
+                      score column. "interim, no decision".
     read              the SINGLE read. Refuses before the trigger, refuses a second run.
 
 Run from the live checkout (the read log lives under ``outputs/`` of the checkout that runs it):
@@ -114,6 +114,14 @@ _BASE_COLUMNS = (
         f"CASE WHEN json_valid({_SNAPSHOT}) THEN json_extract({_SNAPSHOT}, '$.features.margin_engine') END",
     ),
 )
+def _zero(key: str) -> str:
+    value = f"json_extract(decision_payload_json, '$.{key}')"
+    return f"(trim(coalesce({value}, '')) <> '' AND CAST({value} AS REAL) = 0)"
+
+
+# A pick settled from the contract resolution stores made-up scores with one side at 0 (no basketball team
+# finishes there). The flag is a yes/no about how the row was settled, not a score.
+_BASE_COLUMNS += (("placeholder_score", f"({_zero('home_score')} OR {_zero('away_score')})"),)
 _OUTCOME_COLUMNS = (
     ("result", "result"),
     ("home_score", "json_extract(decision_payload_json, '$.home_score')"),
@@ -305,16 +313,17 @@ def through(rows: list[dict[str, Any]], cutoff: str) -> list[dict[str, Any]]:
 
 
 # ============================================================================================ grading + statistics
-def grade(pick: dict[str, Any]) -> tuple[str, float] | None:
-    """(win / loss / push, cover margin in points), or None when the stored fields are missing or disagree."""
+def grade(pick: dict[str, Any]) -> tuple[str, float | None] | None:
+    """(win / loss / push, cover margin in points), or None when the stored fields are missing or disagree.
+    A resolution-settled pick (placeholder score) keeps its stored win or loss and has no margin."""
     home, away = _number(pick.get("home_score")), _number(pick.get("away_score"))
     line = _number(pick.get("line"))
     side = str(pick.get("selection") or "").strip().lower()
     result = str(pick.get("result") or "").strip().lower()
     if home is None or away is None or line is None or side not in ("home", "away"):
         return None
-    if home == 0 and away == 0:  # an unplayed game stored as final, never a real score
-        return None
+    if home == 0 or away == 0:
+        return (result, None) if result in ("win", "loss") else None
     margin = round((home - away if side == "home" else away - home) + line, 6)
     expected = "win" if margin > 0 else "loss" if margin < 0 else "push"
     return (expected, margin) if result == expected else None
@@ -340,13 +349,13 @@ def welch(a: list[float], b: list[float]) -> tuple[float | None, float | None]:
     return (t, p) if math.isfinite(t) and math.isfinite(p) else (None, None)
 
 
-def score(picks: list[dict[str, Any]], grades: dict[str, tuple[str, float]], mode: str) -> dict[str, Any]:
+def score(picks: list[dict[str, Any]], grades: dict[str, tuple[str, float | None]], mode: str) -> dict[str, Any]:
     windows: dict[str, Any] = {}
     margins: dict[str, list[float]] = {}
     for w in WINDOWS:
         mine = [p for p in picks if p["tip_window"] == w]
         outcomes = Counter(grades[p["pick_id"]][0] for p in mine)
-        margins[w] = [grades[p["pick_id"]][1] for p in mine]
+        margins[w] = [m for m in (grades[p["pick_id"]][1] for p in mine) if m is not None]
         decided = outcomes["win"] + outcomes["loss"]
         windows[w] = {
             "picks": len(mine),
@@ -354,7 +363,8 @@ def score(picks: list[dict[str, Any]], grades: dict[str, tuple[str, float]], mod
             "losses": outcomes["loss"],
             "pushes": outcomes["push"],
             "win_rate_pct": 100 * outcomes["win"] / decided if decided else None,
-            "mean_cover_margin_points": float(np.mean(margins[w])) if mine else None,
+            "picks_with_a_cover_margin": len(margins[w]),
+            "mean_cover_margin_points": float(np.mean(margins[w])) if margins[w] else None,
         }
     a, e = windows[BEFORE_CUTOFF], windows[AT_OR_AFTER_CUTOFF]
     z, p_z = two_proportion_z(a["wins"], a["wins"] + a["losses"], e["wins"], e["wins"] + e["losses"])
@@ -522,6 +532,7 @@ def counts_report(db: Path, today: str) -> dict[str, Any]:
         "open_picks_that_would_block_the_read": len(through(cohort["open"], state["cutoff"] or today)),
         "margin_engine_of_qualifying_picks": dict(Counter(str(p["margin_engine"]) for p in cohort["picks"])),
         "qualifying_picks_without_a_decision_ask": sum(1 for p in cohort["picks"] if p["ask"] is None),
+        "qualifying_picks_with_a_placeholder_score": sum(1 for p in cohort["picks"] if p["placeholder_score"]),
         "excluded_rows": cohort["exclusions"],
         "extra_rows_dropped_by_one_per_game": cohort["extra_rows_dropped_by_one_per_game"],
         "games_merged_across_event_ids": cohort["games_merged_across_event_ids"],
@@ -580,6 +591,13 @@ def cmd_read(a: argparse.Namespace) -> int:
     bad = sum(1 for g in grades.values() if g is None)
     if bad:
         refuse(f"{bad} cohort picks have missing scores or a stored result that disagrees with score plus line")
+    no_margin = sum(1 for g in grades.values() if g is not None and g[1] is None)
+    if no_margin and not a.accept_placeholder_scores:
+        refuse(
+            f"{no_margin} cohort picks were settled from the contract resolution (placeholder scores), so their "
+            "cover margin does not exist; correct them from real finals first (--accept-placeholder-scores keeps "
+            "their win or loss and leaves them out of the margin comparison)"
+        )
 
     header = {
         "test": "ncaab-spread-v7 afternoon vs evening tips",
@@ -590,6 +608,7 @@ def cmd_read(a: argparse.Namespace) -> int:
         "scorer_sha256": hashlib.sha256(Path(__file__).read_bytes().replace(b"\r\n", b"\n")).hexdigest(),
         "cohort": window_counts(picks),
         "open_picks_left_out": len(blocking),
+        "picks_without_a_cover_margin": no_margin,
     }
     OUT.mkdir(parents=True, exist_ok=True)
     try:
@@ -616,6 +635,7 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--ledgers-db", default=None, help="default: <runtime root>/ledgers/ledgers.db")
     p.add_argument("--allow-outcomes", action="store_true", help="required by read")
     p.add_argument("--accept-open-picks", action="store_true")
+    p.add_argument("--accept-placeholder-scores", action="store_true")
     p.add_argument("--rehearse-secondary", action="store_true", help="counts: run the buyer tables, print nothing")
     a = p.parse_args(argv)
     return cmd_read(a) if a.stage == "read" else cmd_counts(a)

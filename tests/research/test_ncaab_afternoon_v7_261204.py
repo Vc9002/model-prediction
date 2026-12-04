@@ -266,6 +266,22 @@ def test_a_code_fault_or_a_dirty_pin_does_not_spend_the_read(isolated: Path, mon
     assert not af.READ_LOG.exists()
 
 
+def test_resolution_settled_picks_never_supply_a_cover_margin(isolated: Path, capsys) -> None:
+    rows = season(150, 60)
+    rows[0] = row("a0", "2026-11-28", "13:00", "win", home_score="4", away_score="0")
+    ledger(isolated / "ledgers" / "ledgers.db", rows)
+    assert af.main(["--runtime-root", str(isolated)]) == 0
+    assert json.loads(capsys.readouterr().out)["qualifying_picks_with_a_placeholder_score"] == 1
+    refused(isolated)
+    assert not af.READ_LOG.exists()
+    assert read(isolated, "--accept-placeholder-scores") == 0
+    result = json.loads(af.RESULT.read_text(encoding="utf-8"))
+    afternoon = result["primary"]["windows"]["before_5pm_et"]
+    assert result["picks_without_a_cover_margin"] == 1
+    assert afternoon["picks"] == 150 and afternoon["picks_with_a_cover_margin"] == 149
+    assert afternoon["wins"] == 38
+
+
 # ============================================================================================ rule + statistics
 def test_statistics_and_the_three_part_rule() -> None:
     z, p = af.two_proportion_z(30, 100, 50, 100)
@@ -296,7 +312,9 @@ def test_grading_uses_the_selection_oriented_line() -> None:
     assert af.grade(base) == ("win", 0.5)
     assert af.grade({**base, "selection": "home", "line": 1.5, "result": "loss"}) == ("loss", -0.5)
     assert af.grade({**base, "result": "loss"}) is None
-    assert af.grade({**base, "home_score": "0", "away_score": "0"}) is None
+    assert af.grade({**base, "home_score": "0", "away_score": "0", "result": "push", "line": 0.0}) is None
+    # settled from the contract resolution: made-up scores, so the stored result stands and no margin exists
+    assert af.grade({**base, "home_score": "0", "away_score": "2"}) == ("win", None)
 
 
 # ============================================================================================ secondary

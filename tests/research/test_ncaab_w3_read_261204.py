@@ -248,6 +248,17 @@ def test_coverage_rehearsal_builds_and_scores_made_up_totals(world, capsys) -> N
     assert not ch.READ_LOG.exists()
 
 
+def test_a_final_box_without_points_is_not_a_settled_game(world) -> None:
+    db = world(46)
+    path = ch.fw.SERVING_BOXES / DAYS[0] / "E0.json"
+    box = json.loads(path.read_text(encoding="utf-8"))
+    box["home"]["points"] = box["away"]["points"] = 0
+    path.write_text(json.dumps(box), encoding="utf-8")
+    d = ch.w3_cohort(db, "2026-12-20")
+    counts = ch.w3_counts(d, ch.w3_join(d, "2026-12-20"))
+    assert counts["w3_served_total_v6_events_so_far"] == 46 and counts["w3_settled_locally_now"] == 45
+
+
 # ============================================================================================ daily report gate
 def test_daily_report_withholds_until_the_w3_read_is_logged(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     import challenger

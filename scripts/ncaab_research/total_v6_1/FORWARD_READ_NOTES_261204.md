@@ -8,7 +8,7 @@ sibling of `challenger.py`, which stays unchanged. Only synthetic data was used.
 |---|---|---|
 | "replayed read-only" | | As the settled read did: v6 rebuilt from the stored projection fields (identity parameters) against the frozen v6.1 artifact, ledger opened read-only. |
 | Rows | final pre-tip v6 Flat rows | Settled, superseded and open rows compete for "final pre-tip". A voided pick is stored as `settled` / `push`: an event whose final pre-tip row is voided is left out, and a voided row never supplies a total. |
-| Actual total | | The pinned `resolve_actual` order (own scores, another settled row, graded push, local history file). A total of 0 counts as missing. |
+| Actual total | | The pinned `resolve_actual` order (own scores, another settled row, graded push, local history file). Row scores with a side at 0 (settlement from the contract resolution stores made-up scores) are ignored, and a total of 0 counts as missing. The pinned settled read of 12-02 did not do this. |
 | "paired games" | read once at 1,263 | Games with a total that is not the line, the set n_min was sized on. |
 | Which games at n_min | | The whole Eastern date on which the running paired count first reached 1,263. Later dates are never scored. Secondary MAE uses every game with a total in that window, pushes included. |
 | Games without a total | | Any in the window blocks the read (`--accept-unresolved` overrides and the count is recorded). |

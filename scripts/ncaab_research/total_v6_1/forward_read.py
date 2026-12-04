@@ -66,7 +66,9 @@ def result_path() -> Path:
 # ============================================================================================ cohort
 def load_rows(db: Path) -> list[dict[str, Any]]:
     """The pinned Flat v6 total loader, plus the artifact hash and the void marker (a voided pick is stored as
-    status 'settled', result 'push': it must neither stand as a game nor supply a total)."""
+    status 'settled', result 'push': it must neither stand as a game nor supply a total). A row settled from
+    the contract resolution stores made-up scores with one side at 0: those are dropped, so the total comes from
+    another row or the history file, or stays unresolved."""
     if not Path(db).is_file():
         refuse(f"ledgers db not found: {db}")
     conn = ch.open_ledger_ro(Path(db))
@@ -87,6 +89,9 @@ def load_rows(db: Path) -> list[dict[str, Any]]:
         r["artifact"], r["voided"] = extra.get(r["pick_id"], (None, False))
         if r["voided"]:
             r["status"] = "void"
+        r["placeholder_score"] = r["home_score"] == 0 or r["away_score"] == 0
+        if r["placeholder_score"]:
+            r["home_score"] = r["away_score"] = None
     return rows
 
 
@@ -231,7 +236,8 @@ def refusals() -> list[str]:
 
 def counts_report(db: Path, today: str) -> dict[str, Any]:
     """Counts only. Games without a total and games whose total is the line are reported together."""
-    games, excluded = build(load_rows(db), ch.load_history_totals(), today)
+    rows = load_rows(db)
+    games, excluded = build(rows, ch.load_history_totals(), today)
     state = trigger(games, today)
     unresolved = None
     if state["cutoff"]:
@@ -249,6 +255,7 @@ def counts_report(db: Path, today: str) -> dict[str, Any]:
         "games_without_a_total_through_the_cutoff": unresolved,
         "served_artifact_hashes": dict(Counter(str(g["artifact"]) for g in games)),
         "excluded_events": excluded,
+        "ledger_rows_with_placeholder_scores_ignored": sum(1 for r in rows if r["placeholder_score"]),
         "read_refusals_other_than_trigger": refusals(),
         "rehearsal_on_made_up_totals": f"ok ({rehearse(games)} games)",
     }
