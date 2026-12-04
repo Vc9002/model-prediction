@@ -22,7 +22,8 @@ model. Every window had been read before, so everything is exploratory.
   against -1.72.
 
 So: v7.2 is the form to put to the operator, as a decision on all three markets, mainly on margin and winner
-probability, with the total stated as unimproved and worse on FBS-FCS.
+probability (pooled Brier, v7.1 minus v5.2, -0.0085 [-0.0132, -0.0043]), with the total stated as unimproved and
+worse on FBS-FCS.
 
 ## The gain is concentrated
 
@@ -34,13 +35,14 @@ About 61% of the pooled -0.73 comes from the 249 FBS-FCS games. FBS-FBS: pooled 
 
 Stacking helped; weighting by games played did not. `global` minus v7.1 -0.153 [-0.261, -0.052];
 `by_games_played` minus `global` +0.016 [-0.037, +0.074]. `by_games_played` meets the pinned rule (against v7.1
--0.137 [-0.253, -0.014], against the ridge -0.259 [-0.485, -0.060]), but its gain over v7.1 is mostly 2026
+-0.137 [-0.253, -0.014], against the ridge -0.259 [-0.484, -0.060]), but its gain over v7.1 is mostly 2026
 (2025 -0.04 [-0.18, +0.12]). Design hindsight as stated in the pin; only 2027 can test it.
 
 ## Limits on the comparison
 
 - Decision times differ. v5.x admit any history row that started before kickoff; v7.1 cuts at the earlier of kickoff
-  and 08:00 ET with a 5-hour result buffer; the ridge uses 09:00Z and earlier dates only.
+  and 08:00 ET with a 5-hour result buffer; the ridge uses 09:00Z and earlier dates only. The difference favours
+  v5.x.
 - The v5.2 arm is an engine replay with the weather and QB-availability channels inert, and it widens blowout spread
   from the model's own line, where serving uses the market line. These are not ledger rows.
 - v7.1's neutral-site fix followed a read of residuals that included games inside the compared window.

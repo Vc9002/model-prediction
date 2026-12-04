@@ -11,8 +11,9 @@ Proposed id `ncaaf-champion-accuracy-2027` (new id). It does not edit `cfb_v7_20
 2. **A7** (`cfb_lopsided_prereg.json`) covers 2027 games that are FBS-vs-FCS or have a closing home spread of 28 or
    more in size. This gate's margin and winner figures, and condition 4 below, report errors on those games, which
    the sealed-test rule counts as a look. That needs the operator's written approval, logged against A7. Without it,
-   A7 games leave every figure and condition 4 is dropped; the operator accepts at registration that the FBS-FCS
-   total is then unchecked. On 2025-26 about 61% of the margin gain came from FBS-FCS games.
+   A7 games leave every figure and condition 4 is dropped: **margin, winner and total are then all unchecked on
+   every FBS-vs-FCS game and every game with a closing spread of 28 or more**, and a PASS says nothing about
+   them although v7.2 would price them. On 2025-26 about 61% of the margin gain came from FBS-FCS games.
 3. A registry entry for `cfb-structural-v7.2` in `config/production.yaml` (it has none).
 4. A per-game log of both arms (below), which does not exist.
 5. A committed read command with a counts-only mode, run on synthetic or counts-only input, logging its one read.
@@ -44,10 +45,14 @@ Proposed id `ncaaf-champion-accuracy-2027` (new id). It does not edit `cfb_v7_20
 2. Winner Brier: interval not wholly above zero.
 3. Total MAE on games outside A7's membership (the closing spread is read for membership only; a game without one is
    left out of this figure): interval not wholly above zero.
-4. FBS-FCS total bias (needs the A7 approval): the interval of |mean bias v7.2| minus |mean bias v5.2| is not wholly
-   above zero. Needs at least 100 FBS-FCS games; with fewer, PASS is not available. On 2025-26 (249 games) the
-   point biases were -5.31 (v7.1 total, which v7.2 uses) against -1.72, so the model as it stands would fail on point
-   values; the interval was not computed.
+4. FBS-FCS total bias (needs the A7 approval). **The operator chooses at registration whether it can veto all
+   three markets or is only reported.** As a veto: the interval of |mean bias v7.2| minus |mean bias v5.2| is not
+   wholly above zero, with at least 100 FBS-FCS games (fewer: PASS is not available). The model as it stands would
+   fail it if 2027 resembles 2025-26, whatever the margin does: on 249 games the biases were -5.31 (v7.1 total,
+   which v7.2 uses) against -1.72, and the paired bias difference is -3.59 [-4.61, -2.21] (2025 -4.19
+   [-5.46, -1.22], 2026 -2.98 [-3.51, -1.46]); with both biases negative that puts the statistic wholly on the
+   failing side (inferred from the paired interval, not computed directly). v7.2's over probability does not depend
+   on its projected total.
 
 - **PASS:** every condition in force holds.
 - **FAIL:** the margin MAE point difference is not below zero, or the interval in condition 2, 3 or 4 is wholly on
@@ -77,4 +82,24 @@ code are frozen before week 0.
 The 2025 and 2026 week intervals for v7.1 minus v5.2 imply a season margin standard error of about 0.17 to 0.32
 points: power about 99% to 63% for the pooled 0.73-point gain and 65% to 25% for 0.4. The pooled figure leans on
 FBS-FCS. On 2026 FBS-FBS games alone the gain was 0.21 [-0.25, 0.60], for which power is only about 25% to 10%.
-Dropping A7 games lowers it.
+
+These are chances of passing condition 1 only. By A7 choice:
+- **Approved, condition 4 as a veto:** the expected verdict is FAIL if 2027 resembles 2025-26.
+- **Approved, condition 4 reported only:** condition 1 has roughly the 99% to 63% above.
+- **Not approved:** most of the games behind the gain leave. Pooled FBS-FBS (-0.33, which still includes 28+
+  lines) suggests very roughly 18% to 50%; 2026 FBS-FBS alone 25% to 10%.
+
+## To settle before registration (second independent review)
+
+- Keeping A8 needs an A8 scorer and a rule for whether a CONTINUE verdict unblocks this read; reading A8 first
+  shows v7.1 against v5 on the same games.
+- Name the closing-spread source that decides A7 membership (A7 uses a specific ESPN rule); games without one fail
+  closed for every figure, not only condition 3.
+- Without A7 approval, say whether 600 games, 12 weeks and 95% coverage apply before or after the exclusion, and
+  whether a v7.2 no-call counts against coverage.
+- Condition 4: a minimum week count; recompute both mean biases inside each resample; say INSUFFICIENT beats FAIL,
+  and how a failing interval on under 100 games reads.
+- Say whether Brier uses the raw or the live-calibrated probability; pin the serving code, since a code change can
+  move forecasts with unchanged artifact hashes.
+- Time the separate bowl and playoff report so it does not conflict with the single read; the v7.2 registry entry
+  names v5.2 as rollback.
