@@ -1,4 +1,4 @@
-# Handoff — open work (2026-12-03)
+# Handoff — open work (2026-12-04)
 
 **Status: OPEN.** Delete this file when every item is done. Decisions and the full open list are in
 `docs/ROADMAP.md`. The previous handoff is archived verbatim in `docs/DEBUG.md`, "2026-12-03 — Handoff
@@ -7,9 +7,10 @@ before editing source in `E:\MP`, and do not create checkouts or large copies on
 
 ## Next action
 
-1. Operator: `docs/ROADMAP.md` section 2 (first: NCAAB calibration, row 0, and NFL moneyline, row 21), E: space
-   and drive-optimisation time, RAM test (below).
-2. After Sunday's NFL games (12-06): the week-ahead capture now keeps open-pick lines; check that open NFL
+1. First-run checks for the two switch-ons (below).
+2. Operator: `docs/ROADMAP.md` section 2 (first: the manual BUY limits, row 3), E: space and
+   drive-optimisation time, RAM test (below). The accuracy plan is section 4A.
+3. After Sunday's NFL games (12-06): the week-ahead capture now keeps open-pick lines; check that open NFL
    spread and total picks have a quote on their own line.
 
 The WebSocket capture and positions-only read were checked through the 12-03 game evening and are closed
@@ -22,18 +23,22 @@ no alarms. `logs/supervisor/supervisor_errors.log` holds five lines from a 35-se
 
 Current state (what serves, buys and runs): `docs/PROJECT_STATUS.md`.
 
-## Two approved changes waiting for the operator's last word (built, not switched on)
+## Switched on 12-04 about 01:03-01:08 ET: check the first runs
 
-Both passed independent review on 12-03. Both branches start at `501a2724`: rebase onto this branch first.
-
-- **NCAAB spread calibration** (`docs/ROADMAP.md` row 0), branch `ncaab-spread-calib-261203`, worktree
-  `C:\mpwt-cal`. Switching on: rebase onto this branch, fast-forward with no `started` row in `runs.db`; the
-  next settling daily run writes the calibrator. Record the branch's SUMMARY items then.
-- **NFL moneyline** `nfl-moneyline-line-lr-v5` (row 21), branch `nfl-moneyline-line-261203`, worktree
-  `C:\mpwt-nfl`. Switching on, in one window with no daily run between: fast-forward, run
-  `model_promotion promote` for NFL moneyline, set `models.NFL` `active_production_version`,
-  `production_artifact`, `protected_versions` in `config/model.yaml` and the two registry `serving_status`
-  lines, check the registry loads, commit.
+- **NFL moneyline** `nfl-moneyline-line-lr-v5` (paper only; promotion `promo-20261204T060238Z-0dd170`, commit
+  `15d48d17`). No NFL moneyline row was open at the switch. On the first run that forecasts the 12-06 games:
+  a v5 row for every game with 10 games of team history, no `NO_CALL_NFL_SPREAD` in the daily log, no
+  reopened v4 row, nothing new in the buyer ledger for NFL moneyline. Rollback:
+  `model_promotion rollback --sport NFL --market moneyline`, then check that `config/model.yaml`
+  `models.NFL` and the two registry `serving_status` lines point at v4 again.
+- **NCAAB spread calibration, recorded figure only** (operator choice B; commits to `284c1530`). The 07:00 ET
+  calibrate on 12-04 should fit a beta calibrator into
+  `data/calibration/models/ncaab-spread-v7.spread_calibrator.json`; the figure then shows on new spread rows
+  from the 07:00 or 09:00 daily. Check: rows carry `shadow_calibrated_probability` in the input snapshot and
+  a "[Calibrated chance ..]" sentence in the rationale, `calibration_method` stays `identity`, the daily
+  report's spread calibration reason is `shadow_only_decisions_use_raw`, and edges and paper buys look as
+  before. **Rolling back the code must also restore that calibrator file to the committed identity version
+  before the next forecast**, or the older guard applies the map to decisions.
 
 ## NBA log-odds moneyline forward test (frozen 12-03, collecting)
 

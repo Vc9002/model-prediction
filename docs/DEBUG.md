@@ -1,5 +1,23 @@
 # DEBUG.md — Current Project Audit and Reproduction Guide
 
+## 2026-12-04 — Switch-ons: NFL line moneyline and recorded NCAAB spread calibration (about 01:00-01:10 ET)
+
+- **NFL moneyline** promoted to `nfl-moneyline-line-lr-v5` (`promo-20261204T060238Z-0dd170`, `15d48d17`),
+  paper only. The first `promote` attempt failed with `database is locked` while frequent jobs were writing
+  `runs.db`; it left no record and no file change, and the retry in a quiet moment succeeded. 160 registry,
+  promotion, NFL and CLI tests passed on the switched config. Read-only check afterwards: champion and
+  `config/model.yaml` artifact both v5.
+- **NCAAB spread calibration** switched on as a recorded figure only (operator choice B, to `284c1530`).
+  `serving_guard_reason` refuses (`ncaab-spread-v7`, spread) as `shadow_only_decisions_use_raw`, so forecast
+  and buyer decisions use the engine's probability. Independent review passed (two passes). 1,542 tests
+  passed, 2 skipped, 1 failed: `test_ncaab_v5_production_registry_and_champions`, which fails the same way
+  without the change (stale champion pin). Read-only check afterwards: the live calibrator file is still
+  identity until the morning fit, and the buyer path returns the raw probability.
+- The dashboard held the old buyer import, so it was restarted (01:07 ET, HTTP 200). The Telegram bot starts a
+  new process for each action.
+- Another session committed two docs-only changes to the branch during the window; each branch was rebased
+  onto them before its fast-forward.
+
 ## 2026-12-04 — WebSocket capture and positions-only read checked through a game evening (quick-261202-pma)
 
 Read-only, from `runs.db`, job logs and daily logs, 12-03 05:30Z to 12-04 06:00Z.

@@ -1,8 +1,10 @@
 ---
-status: incomplete
+status: complete
 ---
 
 # NCAAB spread calibration recorded beside the pick (quick 261204-cal, operator choice B)
+
+**Switched on 2026-12-04, 01:07 ET** (to `284c1530`). First-run checks are in `docs/handoffs/HANDOFF.md`.
 
 The operator chose on 2026-12-04: switch the calibration on, keep choosing paper buys and main picks as
 before. Replaces branch `ncaab-spread-calib-261203`, which applied the map to decisions.

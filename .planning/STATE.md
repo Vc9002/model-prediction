@@ -171,6 +171,9 @@ None yet.
 | 261203-k02 | NBA injury side test pre-registered and collecting from 12-04 (v10 line + half player injury adjustment, one read at 850 games); research only, nothing served; review PASS on third pass | 2026-12-03 | d341464c | [261203-k02-nba-injury-side-test](./quick/261203-k02-nba-injury-side-test/) |
 | 261203-nap | Unattended optimize run: scheduled-job reliability, faster ledger reads, paper trial committed, unused code removed, dashboard and capture stale-folder fixes, accuracy scorecard, roadmap rewritten; no promotion or buyer setting change | 2026-12-03 | e3fd1244 | [261203-nap-autonomy-run](./quick/261203-nap-autonomy-run/) |
 | 261203-eve | Evening run: roadmap brainstorm, NBA log-odds moneyline forward test frozen, read-only calibration audit, NFL moneyline replay, capture and scanner fixes, one central status page and sealed-test registry; no promotion or buyer change | 2026-12-03 | de0f589f | [261203-evening-run](./quick/261203-evening-run/) |
+| 261203-nfl | NFL moneyline on the point spread (`nfl-moneyline-line-lr-v5`) built, reviewed and, on operator approval, promoted for paper; no buyer entry | 2026-12-04 | 15d48d17 | [261203-nfl-line-moneyline](./quick/261203-nfl-line-moneyline/) |
+| 261204-cal | NCAAB spread calibration switched on as a figure recorded beside each pick; every decision stays on the engine's probability (operator choice B); review PASS | 2026-12-04 | 284c1530 | [261204-ncaab-shadow-calibration](./quick/261204-ncaab-shadow-calibration/) |
+| 261204-plan | Accuracy plan for NBA, NCAAB and NCAAF added to the roadmap (section 4A) from a read-only research pass; nothing started | 2026-12-04 | this commit | [ROADMAP 4A](../docs/ROADMAP.md) |
 
 ## Milestone History
 

@@ -1,8 +1,11 @@
 ---
-status: incomplete
+status: complete
 ---
 
 # NFL moneyline from the point spread (quick 261203-nfl)
+
+**Switched on 2026-12-04, 01:03 ET** (operator: yes, for paper): `promo-20261204T060238Z-0dd170`, commit
+`15d48d17`. The sections below are as written before the switch.
 
 Operator approved building it on 2026-12-03 (about 22:15 ET).
 

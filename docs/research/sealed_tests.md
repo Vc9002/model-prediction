@@ -36,7 +36,7 @@ A2, running the report at or after the trigger *is* the read.
 - Read: at 150 afternoon picks; if not reached by 2027-02-28, report as inconclusive (`:49-53`). Before: counts only, labelled interim.
 - Feed: daily forecast, quote capture and settlement into the Flat ledger. Rows without a valid executable quote drop out of the population without an alarm `[I]`. Sources: spec `:86-92`.
 - Run: **no scorer implements the registered comparison** (no matching test code in `scripts/` or `src/`).
-- Contamination: `cli auto-buyer-report` and `/api/auto-buyer/daily-report` print the record per tip window (`portfolio/auto_buyer_report.py:768,860-862`), secondary data but the same question. The calibration fallback fix (ROADMAP 2.0, `docs/ROADMAP.md:35`) or any new NCAAB spread calibrator moves saved edge and so who is in the band. C reads and the focus daily report score the same games.
+- Contamination: `cli auto-buyer-report` and `/api/auto-buyer/daily-report` print the record per tip window (`portfolio/auto_buyer_report.py:768,860-862`), secondary data but the same question. Any NCAAB spread calibrator that reaches decisions moves saved edge and so who is in the band. The 12-04 switch-on does not: it records a calibrated figure only (operator choice B), and saved edge, `serving_probability` and `calibration_method` are unchanged. C reads and the focus daily report score the same games.
 
 **A4. NCAAB W3: total-v6 bias-correction candidate against served v6**
 - Spec `scripts/ncaab_research/challenger_261127/addendum_challenger_261127.json:121` (addendum-4).
@@ -128,4 +128,4 @@ the `nba-ml-v10` forward rule (ruled not powerable, its report s.11); the NBA ML
    `focus_261127/`; addendum-4 in `challenger_261127/` makes it a total test.
 7. **A3 text against state:** it describes a live cohort; every NCAAB cohort is now paper (`ROADMAP.md:15`).
 8. **A8 is stale:** comparator named v5 while v5.2 serves (`config/production.yaml`, NCAAF champions); its dropped primary needs a new gate id before 2027 data exists (brainstorm A1).
-9. **Before any calibration change** (ROADMAP 2.0 or brainstorm 3.1): decide A3 first; note the Brier secondaries of A4. The daily job can already rewrite calibrators on its own (brainstorm 3.1).
+9. **Before any calibration change that reaches decisions** (ROADMAP 4A NCAAB-4 or brainstorm 3.1): decide A3 first; note the Brier secondaries of A4. The daily job can already rewrite calibrators on its own (brainstorm 3.1).

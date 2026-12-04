@@ -1,6 +1,6 @@
 # Project status: the current state, in one place
 
-**As of 2026-12-03, evening (ET).** This page says what is running now. It holds no history: when a fact
+**As of 2026-12-04, about 01:30 ET.** This page says what is running now. It holds no history: when a fact
 changes, change it here and write the story in `docs/DEBUG.md`. Open decisions live in
 `docs/ROADMAP.md`, next actions in `docs/handoffs/HANDOFF.md`, and every other document is mapped in
 `docs/INDEX.md`.
@@ -26,12 +26,14 @@ Phase F protocol from before the 11-13 and 11-28 directives.
 |---|---|---|---|---|
 | NBA | `nba-elo-trend-lr-v5` | `nba-anchor-v10` | `nba-anchor-v10` | |
 | NCAAF | `cfb-structural-v5.2` | `cfb-structural-v5.2` | `cfb-structural-v5.2` | |
-| NFL | `nfl-elo-trend-lr-v4` | `nfl-spread-structural-v7.2` | `nfl-total-structural-v7.1` | |
+| NFL | `nfl-moneyline-line-lr-v5` | `nfl-spread-structural-v7.2` | `nfl-total-structural-v7.1` | |
 | MLB | `mlb-moneyline-v9-residual` | `mlb-structural-runline-v4` | `mlb-structural-v10-frozen` | `mlb-nrfi-v4` |
 | WNBA | `wnba-elo-trend-lr-v4` | `wnba-spread-margin-v2` | `wnba-total-margin-v2` | |
 | NCAAB | `ncaab-moneyline-v7m` | `ncaab-spread-v7` | `ncaab-total-v6` | |
 
 `nba-anchor-v10` gives its own model no weight: its probability is the devigged market price.
+`nfl-moneyline-line-lr-v5` (from 12-04, paper only) prices the home win from the point spread alone; it was
+fit on closing lines and has no untouched holdout. Rollback target `nfl-elo-trend-lr-v4`.
 Analyse NCAAB spread v7 only on `ncaab-spread-v7` rows from 2026-11-21.
 
 ## What buys
@@ -100,10 +102,10 @@ registry's "Gaps found").
 
 ## Known weaknesses
 
-- **Calibration.** `ncaab-spread-v7` probabilities are served unshrunk although they overstate; the
-  nightly tournament has further defects. Nothing was changed
-  (`outputs/calibration_audit/261203_notes.md`, ROADMAP section 2 row 0).
-- **NFL moneyline** trails a line-based model on replay (ROADMAP section 2 row 21).
+- **Calibration.** `ncaab-spread-v7` probabilities overstate, and by operator choice (12-04) every pick, edge,
+  stake and paper buy still uses them unshrunk. A calibrated figure (about 48% to 49% for any raw value) is
+  recorded and shown beside each new spread pick. The nightly tournament has further defects
+  (`outputs/calibration_audit/261203_notes.md`, ROADMAP section 4A NCAAB-4).
 - **Host.** E: is 96% full; no RAM test has completed after three bugchecks and one database bit flip
   (ROADMAP section 2 rows 1 and 2).
 - **Live safety.** The system cannot sell a position; a live row with no quote time skips the quote age
