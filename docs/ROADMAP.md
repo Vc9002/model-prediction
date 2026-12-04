@@ -37,6 +37,10 @@ open items here; do not start a second planning document.
 | 18 | `watchdog.py` is not wired to anything | Delete. | Health alerts run elsewhere. |
 | 19 | The unused `combo-international` extra is still in `pyproject.toml` and `uv.lock` | Remove at the next lock refresh. | Its adapter is gone. |
 | 20 | Paid data (for example a multi-book odds feed) | Not now. | No accuracy gain shown that needs it. |
+| 22 | NCAAB spread v7 against the research ridge, 11-28 to 12-07: approve the one read | Yes. | Registered and built 12-04 (`docs/research/ncaab_spread_v7_clean_reread_261204.md`); one command on or after 12-08. Without your yes it is never run. |
+| 23 | NBA moneyline priced from the spread line: approve a season-long forward replay test (draft under 4A) | Yes; do not switch now. | History favours the line clearly; the only live-captured window (86 games) does not. |
+| 24 | Run `scripts/nba_research/capture_health.py` from the scheduled health check | Yes. | The NBA injury capture can stop with every run green; today the check is manual. |
+| 25 | NCAAB moneyline formula: home is priced as P(margin > 0.5) and away as the rest, so the away side gets the whole tie band (`models/ncaab_spread_v6.py`, about line 632) | Fix as a new versioned rule after the spread read, with its own forward registration and a calibrator refit. | An even neutral-site game prices about 48.1-48.3% home before calibration. The symmetric rule gained 0.0010 log loss on 2022-23 to 2024-25 (found after the read, so post hoc) and nothing measurable on 2025-26 (-0.00003 [-0.0011, +0.0010]). |
 
 ## 3. Waiting on a date or on data (do not read early)
 
@@ -45,8 +49,9 @@ It also lists the NBA log-odds moneyline test frozen on 12-03 and gaps in severa
 
 | What | When / trigger | How |
 |---|---|---|
-| NCAAB spread v7 re-read; W3 read | about 12-06/07; about 12-20 (700+ games) | `scripts/ncaab_research/focus_261127/` |
-| NBA second forward read | about 12-05, needs a new addendum | `outputs/nba/nba_forward_261127.md` |
+| NCAAB spread v7 re-read (11-28 to 12-07) | on or after 12-08, once, needs your yes (row 22) | `scripts/ncaab_research/focus_261127/spread_reread.py` |
+| NCAAB W3 read | about 12-20 (700+ games) | `scripts/ncaab_research/challenger_261127/` |
+| NBA second forward read | not coming: the 200 settled v9 games will not arrive (16 games have v9 rows after 11-26, none created after 11-28) | `outputs/nba/nba_forward_261127.md` |
 | NCAAB spread v7 afternoon cut | pre-registered, forward only | `docs/research/ncaab_spread_v7_afternoon_test.md` |
 | NCAAB total v6.1 forward read | 2027-01-14 at the earliest, 1,263 paired games, once | `outputs/ncaab/total_v6_1_challenger/REPORT.md` |
 | NBA injury side test | 850 games (mid-April to 05-01), once; counts only before | `scripts/nba_research/injury_side/report.py`, spec `outputs/nba/v10_injury_side/PREREG.md` |
@@ -94,24 +99,28 @@ Data and pricing:
 - NBA v10: spread rows carry no underlying artifact hash; upcoming games are treated as regular season
   (fix before April); the 99 play-in and playoff rows of 04-13 to 06-14-2026 in
   `nba_games_all.jsonl` carry no `season_type` or `status` (checked 12-04; earlier text said they were missing).
-- `config/model.yaml` still names the v9 NBA spread and total artifacts while `nba-anchor-v10` serves:
-  check whether anything still reads them.
+- `config/model.yaml` NBA `spread_production_artifact` / `total_production_artifact` still name the v9
+  files. Checked 12-04: no code reads those two keys; drop them at the next config edit.
+- NCAAB player boxes: ESPN sometimes returns an empty summary that is stored as a final box and, by the
+  first-seen contract, never captured again (4 of 1,808 through 12-03). The research history loader
+  (`forward_261127/forward.py::event_from_player_box`) reads it as a 0-0 game; in a dry run it moved 6
+  of 244 research spread projections, by up to 0.23 points. Only the 12-08 re-read scorer leaves them
+  out; other research that loads 2026-27 history does not.
 - Calibration: a fit with no defined slope still passes the acceptance check outside the NCAAB spread
   fallback (`docs/DEBUG.md` 12-03).
 - NBA ML research: the total head sits on a stale league baseline; drop the three World-vs-USA
   exhibitions from training; availability needs a replayable point-in-time source.
 - WebSocket reader: no warning when the socket returns nothing without a failure; `_paginate` treats a
   page with no `eof` flag as the last.
-- Quote capture reports `ok` when events are found but no market survives parsing (07:00 ET 12-03: 467 events,
-  nothing captured, cause unconfirmed). Report it as a failure and log why markets were dropped. Check
-  whether it recurred at 07:00 ET on 12-04.
+- Quote capture, empty run (07:00 ET 12-03: 467 events, nothing captured, cause unconfirmed): since 12-04
+  a slate that lists games with no usable market reports `status: error` with the markets dropped by
+  reason, and bare leagues are logged. Open: the cause, at its next occurrence. The daily run is not
+  failed by it.
 - Player-box rows marked final with empty scores were read as 0-0 by a research script on 11-27; no
   settled ledger row for NBA, NCAAB, NFL, NCAAF or WNBA is graded at 0-0 (checked on the 12-03 backup).
 - NCAAF: refresh the `calibration` block of `cfb-structural-v4`; a denser college QB availability source.
 
 Quality and platform:
-- `tests/test_ncaab_v5.py::test_ncaab_v5_production_registry_and_champions` fails: it still expects a v5 or
-  v6 NCAAB moneyline champion (v7m since 11-21).
 - Accuracy check of the serving champions: `python scripts/accuracy_scorecard.py --ledgers-db <restored backup> --shrink`
   (read-only; `scripts/restore_backup.py` unpacks a nightly backup, tested 12-03).
 - mypy is not enforced on the package; add a gate once the live-module errors are cleared.
@@ -161,12 +170,35 @@ NCAAB-1 before conference play; then NBA-2 and NCAAB-3; NCAAF-1 by February; NCA
 
 | Item | What and why | Success test | Effort, timing |
 |---|---|---|---|
-| NBA-1 | Count-and-age monitor on the injury and log-odds test captures. The injury capture can stop with every exit code green (`docs/research/sealed_tests.md`). | A gap is seen within two days; no outcome is printed. | half a day; now |
-| NBA-2 | Moneyline priced from the anchor line (BR N2). On a 1,203-game replay with closing lines: Brier 0.193 against 0.206 for v5 (partly in-sample). | Walk-forward on decision-time lines: Brier, log loss, winner, reliability. | 1-2 days; score no game after 12-03 |
+| NBA-1 | **Built 12-04**: `python scripts/nba_research/capture_health.py` (counts only; exit 1 means look). Checks a usable pre-tip record per listed game, injury report age, overdue finals, bad scoreboard files. Run every day or two until it is scheduled (row 24). | A gap is seen within two days; no outcome is printed. | done; scheduling open |
+| NBA-2 | **Studied 12-04** (result below). Moneyline priced from the anchor line (BR N2). | Forward replay test (row 23). | study done; decision open |
 | NBA-3 | Spread and total distribution (BR N3, N4): width by season phase (closing-line margin RMSE 12.24 in November, 15.58 in February), total level, postseason, shape. | Log score, CRPS, interval coverage. | 2 days; leave the research anchor alone while the injury test runs |
 | NBA-4 | Postseason plan: v5 playoff Brier 0.2305 (251 games) against 0.2125 regular season; the forward logger treats upcoming games as regular season. | Playoff accuracy on past seasons, and a dated amendment or a decision to wait (the logger fix changes injury-test totals). | 1-2 days; before 04-13 |
 | NBA-5 | Finish injury availability in the moneyline: validation Brier -0.0036 (95% -0.0077 to +0.0004, 856 games); holdout not covered, report rows run past the 02-22 feature cut. | Paired Brier and log loss against the log-odds Elo, labelled exploratory (holdout reused). | 1-2 days; no `ELO_CONFIG["nba"]` change before the log-odds read |
 | NBA-6 | Write the missing scorer for the v11 and top-band moneyline shadows (rule at 400 games). | Scorer pinned before late January; read held until the log-odds test is read. | half a day |
+
+**NBA-2 result** (`scripts/nba_research/ml_line_261204/`, `outputs/nba/ml_line_261204/`; research only,
+latest game scored 12-02). `P(home wins) = Phi(anchor line / 12.48)` against v5 on identical games;
+negative Brier difference favours the line, 95% intervals by game date.
+
+| Games | Line used | Winners line / v5 | Brier line / v5 | Brier difference |
+|---|---|---|---|---|
+| 2,643, 2021-22 and 2022-23 | stamped at least 60 min before tip | 67.0% / 63.3% | 0.2139 / 0.2274 | -0.0135 [-0.0175, -0.0094] |
+| 1,548, 2025-10-21 to 11-19-2026 | ESPN open (no time stamp) | 68.2% / 67.1% | 0.2006 / 0.2090 | -0.0084 [-0.0130, -0.0039] |
+| 86, 11-21 to 12-02 | live captures | 54.7% / 60.5% | 0.2510 / 0.2461 | +0.0049 [-0.0109, +0.0212] |
+
+Adding v5 to the line showed no further gain on 2021-23. No window is blind. No stamped line exists from
+2023-24 to 11-20-2026. Review notes: the 2016-18 training seasons are incomplete (Elo warm-up); the
+combination test also refits the line's weight, so it does not isolate v5; the recent window ends 11-19
+(9 games of 11-20 are in no window); the ESPN open's time cannot be checked.
+
+Forward test draft, not registered (row 23): candidate frozen as `Phi(m / 12.475780760081138)` with `m`
+the served anchor mean of the latest ESPN consensus spread at least 60 and at most 150 minutes before
+tip (observed at or before tip - 60 min, at most 90 min old); reference v5's final pre-tip Flat row (replay
+only where missing, counted apart); every 2026-27 regular-season game dated after the spec is committed;
+one read on or after 2027-05-02, after the log-odds and injury tests are read; at least 600 games on 80
+dates and 90% with a decision capture, else insufficient; pass only if both Brier and log-loss differences
+have 95% intervals below zero, fail if either point difference is not below zero.
 
 Longer term: a decision-time minutes projection, for 2027-28. Tried without gain: Platt scaling, rest and
 travel, a margin rating on the moneyline, trained ridge or XGBoost margin and total models (0.45 and 0.55
@@ -181,9 +213,19 @@ pace, weekly refit.
 | NCAAB-2 | Read commands and count monitoring for pinned tests that have none (afternoon cut, W3, v6.1; sealed_tests "Gaps found"). | Each test can be read once, exactly as pinned. | about a day; before 12-20 |
 | NCAAB-3 | Re-judge, on result accuracy, candidates set aside earlier on other criteria: returning production (margin RMSE -0.025, moneyline log loss -0.0010, 22,947 games) and a joint ridge (margin MAE -0.066, RMSE 11.45 to 11.35). Includes the row 13 availability ablation. | Paired margin error and log loss against v7 on all D1 games. Windows already read, so provisional until a forward addendum. | 1 day to pin, 3-5 to build; ridge from December, returning production for October 2027 |
 | NCAAB-4 | Honest spread probability. A walk-forward rescale moves Brier 0.261 to 0.251 (351 picks) with a latest slope of 0.00: the stated cover chance carries little information, so the real gain needs better margins. Since 12-04 a calibrated figure is recorded beside each pick; decisions still use the raw one. | Brier, log loss, calibration. | nothing before the 12-06/07 spread read |
-| NCAAB-5 | Adaptive total level (extends row 11): a trailing residual correction shrunk toward zero. v6 already takes its league average from history, and an in-season scoring level did not beat last season's in the ratings study. | Replay 2022-23 to 2025-26: total MAE, bias, over log loss against v6 and v6.1. | 1-2 days; serve nothing before the 01-14 read |
-| NCAAB-6 | Moneyline v7m probability on all games: raw against a map fitted on earlier seasons' all-D1 predictions. | Log loss and reliability. | under a day; study only (row 12), any switch after the spread read |
+| NCAAB-5 | **Studied 12-04, not supported** (result below). Adaptive total level (extends row 11). | Wait for the 01-14 v6.1 read. | done |
+| NCAAB-6 | **Studied 12-04, no support for a fitted map** (result below). | None. See row 25. | done |
 | NCAAB-7 | Early season and mismatches: margin RMSE 13.34 with no games played against 11.18 at 8 or more; margins compressed at lines of 20 or more (bias -1.98, 1,513 games). Try a stretch by predicted margin and games played, stronger carry-over, a roster-continuity prior. | Margin error by those groups on history; expect small gains. | ready by November 2027 |
+
+**NCAAB-5 and NCAAB-6 results** (`scripts/ncaab_research/level_ml_261204/`, `outputs/ncaab/level_ml_261204/`;
+prior seasons only, 2025-26 read once, all windows seen before, so exploratory).
+- Trailing total correction (28-day, shrunk), 2025-26, 5,749 lined games: MAE 13.590 against 13.606 for v6
+  (-0.016 [-0.039, +0.008]) and 13.558 for the walk-forward v6.1 level (+0.032 [+0.001, +0.065]). It also
+  trailed a fixed shift (+0.027 [+0.010, +0.047]); that reference is v6.1's all-rows level, non-D1 games
+  included, about 0.7 points smaller than a D1-only one, so it does not show that adapting is worse than a
+  static level on the same games.
+- v7m raw moneyline against a Platt map, 2025-26, 5,752 games: log loss difference +0.00001
+  [-0.0013, +0.0013]. The raw figure is the model's own; serving adds the live calibrator.
 
 Tried without gain: rest, density, travel, altitude, team home court, polls, ESPN predictor, same-game
 starters, line movement, in-season refit, four factors, shot profile, bench, form, a boosted joint model,

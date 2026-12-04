@@ -1,0 +1,352 @@
+{
+ "model_prediction_from_this_checkout": true,
+ "cutoff_tip_utc": "2026-12-04T00:00:00+00:00",
+ "anchor_sigma_spread": 13.792,
+ "latest_game_date": "2026-12-02",
+ "archive": {
+  "rejected_movement_entries": {
+   "no_stamp": 0,
+   "no_line": 0,
+   "no_price_pair": 0
+  },
+  "team_name_mismatches": 0,
+  "price_side_check": {
+   "line_changes": 45815,
+   "corr_price_tilt_with_next_move": 0.3071966769649363
+  }
+ },
+ "captures": {
+  "files": 12,
+  "records": 4425,
+  "eligible_games": 87,
+  "covered": {
+   "360": 75,
+   "180": 85,
+   "60": 86,
+   "10": 86,
+   "0": 86
+  }
+ },
+ "served_v5": {
+  "pre_tip_rows": 1212,
+  "games": 148,
+  "rows_within_1e-6": 1178,
+  "max_abs_gap": 0.021543899372808012,
+  "dates_with_gap_over_1e-6": [
+   "2026-11-14",
+   "2026-11-18",
+   "2026-11-21",
+   "2026-11-22",
+   "2026-11-24",
+   "2026-12-02"
+  ],
+  "max_final_row_gap": 4.978766474650342e-07
+ },
+ "v5_reproduction": {
+  "recorded_holdout": {
+   "n": 636,
+   "home_win_rate": 0.5581761006289309,
+   "mean_p": 0.5407993285504834,
+   "winner_correct": 0.7185534591194969,
+   "brier": 0.18889307229846053,
+   "log_loss": 0.5619267861215471
+  },
+  "recorded_in_artifact_note": {
+   "n": 636,
+   "brier": 0.1889,
+   "log_loss": 0.5619,
+   "winner_correct": 0.719
+  },
+  "shared_with_study_rows": 3712,
+  "max_abs_gap_to_study_rows": 0.0
+ },
+ "coverage": {
+  "A-2017": {
+   "games": 1086,
+   "first": "2016-11-03",
+   "last": "2017-06-12",
+   "with_line": {
+    "close": 1056,
+    "tr0": 1086,
+    "tr10": 1086,
+    "tr1440": 1007,
+    "tr180": 1086,
+    "tr360": 1086,
+    "tr60": 1086,
+    "tr720": 1033
+   },
+   "corr_close_with_p_v5": 0.853817679918628,
+   "corr_close_with_close_moneyline": 0.9962995712380535,
+   "corr_tr60_with_p_v5": 0.8542117769712367,
+   "corr_tr60_with_close_moneyline": 0.9921145382345173,
+   "tr60_vs_close": {
+    "n": 1056,
+    "mean_signed": -0.05965909090909091,
+    "mean_abs": 0.3096590909090909,
+    "share_within_1.5": 0.9744318181818182
+   },
+   "tr60_age_hours": {
+    "median": 0.3,
+    "p95": 2.745833333333333,
+    "share_over_24h": 0.0055248618784530384
+   }
+  },
+  "A-2018": {
+   "games": 1141,
+   "first": "2017-10-17",
+   "last": "2018-06-08",
+   "with_line": {
+    "close": 1140,
+    "tr0": 1140,
+    "tr10": 1140,
+    "tr1440": 1051,
+    "tr180": 1140,
+    "tr360": 1140,
+    "tr60": 1140,
+    "tr720": 1100
+   },
+   "corr_close_with_p_v5": 0.8511107923746469,
+   "corr_close_with_close_moneyline": 0.9964695787773462,
+   "corr_tr60_with_p_v5": 0.8558182300818892,
+   "corr_tr60_with_close_moneyline": 0.9938443861794378,
+   "tr60_vs_close": {
+    "n": 1140,
+    "mean_signed": 0.01293859649122807,
+    "mean_abs": 0.32083333333333336,
+    "share_within_1.5": 0.9763157894736842
+   },
+   "tr60_age_hours": {
+    "median": 0.2833333333333333,
+    "p95": 3.1166666666666667,
+    "share_over_24h": 0.0
+   }
+  },
+  "A-2019": {
+   "games": 1313,
+   "first": "2018-10-16",
+   "last": "2019-06-13",
+   "with_line": {
+    "close": 1312,
+    "tr0": 1312,
+    "tr10": 1312,
+    "tr1440": 1040,
+    "tr180": 1312,
+    "tr360": 1312,
+    "tr60": 1312,
+    "tr720": 1102
+   },
+   "corr_close_with_p_v5": 0.8664714207232983,
+   "corr_close_with_close_moneyline": 0.9968532499643988,
+   "corr_tr60_with_p_v5": 0.8700787997767445,
+   "corr_tr60_with_close_moneyline": 0.9938582320415223,
+   "tr60_vs_close": {
+    "n": 1312,
+    "mean_signed": 0.007621951219512195,
+    "mean_abs": 0.3330792682926829,
+    "share_within_1.5": 0.9740853658536586
+   },
+   "tr60_age_hours": {
+    "median": 0.6166666666666667,
+    "p95": 3.95,
+    "share_over_24h": 0.0
+   }
+  },
+  "A-2020": {
+   "games": 1144,
+   "first": "2019-10-22",
+   "last": "2020-10-11",
+   "with_line": {
+    "close": 1143,
+    "tr0": 1143,
+    "tr10": 1143,
+    "tr1440": 763,
+    "tr180": 1143,
+    "tr360": 1133,
+    "tr60": 1143,
+    "tr720": 910
+   },
+   "corr_close_with_p_v5": 0.8108480256904885,
+   "corr_close_with_close_moneyline": 0.9948472997800962,
+   "corr_tr60_with_p_v5": 0.8086456571148961,
+   "corr_tr60_with_close_moneyline": 0.9941555154318207,
+   "tr60_vs_close": {
+    "n": 1143,
+    "mean_signed": -0.03477690288713911,
+    "mean_abs": 0.339676290463692,
+    "share_within_1.5": 0.973753280839895
+   },
+   "tr60_age_hours": {
+    "median": 0.5166666666666667,
+    "p95": 3.496666666666662,
+    "share_over_24h": 0.0008748906386701663
+   }
+  },
+  "A-2021": {
+   "games": 1165,
+   "first": "2020-12-22",
+   "last": "2021-07-20",
+   "with_line": {
+    "close": 1165,
+    "tr0": 1164,
+    "tr10": 1164,
+    "tr1440": 720,
+    "tr180": 1164,
+    "tr360": 1155,
+    "tr60": 1164,
+    "tr720": 1090
+   },
+   "corr_close_with_p_v5": 0.7912152622452452,
+   "corr_close_with_close_moneyline": 0.9967062521388108,
+   "corr_tr60_with_p_v5": 0.7960257012766484,
+   "corr_tr60_with_close_moneyline": 0.9898278046837513,
+   "tr60_vs_close": {
+    "n": 1164,
+    "mean_signed": -0.01675257731958763,
+    "mean_abs": 0.4166666666666667,
+    "share_within_1.5": 0.9467353951890034
+   },
+   "tr60_age_hours": {
+    "median": 0.5666666666666667,
+    "p95": 5.5,
+    "share_over_24h": 0.002577319587628866
+   }
+  },
+  "A-2022": {
+   "games": 1323,
+   "first": "2021-10-19",
+   "last": "2022-06-16",
+   "with_line": {
+    "close": 1323,
+    "tr0": 1323,
+    "tr10": 1323,
+    "tr1440": 1021,
+    "tr180": 1323,
+    "tr360": 1323,
+    "tr60": 1323,
+    "tr720": 1322
+   },
+   "corr_close_with_p_v5": 0.8325042072121963,
+   "corr_close_with_close_moneyline": 0.9965911480963067,
+   "corr_tr60_with_p_v5": 0.8360216688208852,
+   "corr_tr60_with_close_moneyline": 0.9914044504278808,
+   "tr60_vs_close": {
+    "n": 1323,
+    "mean_signed": -0.04157218442932729,
+    "mean_abs": 0.3858654572940287,
+    "share_within_1.5": 0.9569160997732427
+   },
+   "tr60_age_hours": {
+    "median": 1.9833333333333334,
+    "p95": 10.083333333333334,
+    "share_over_24h": 0.006802721088435374
+   }
+  },
+  "A-2023": {
+   "games": 1320,
+   "first": "2022-10-18",
+   "last": "2023-06-12",
+   "with_line": {
+    "close": 1320,
+    "tr0": 1320,
+    "tr10": 1320,
+    "tr1440": 1154,
+    "tr180": 1320,
+    "tr360": 1320,
+    "tr60": 1320,
+    "tr720": 1320
+   },
+   "corr_close_with_p_v5": 0.7779439137809555,
+   "corr_close_with_close_moneyline": 0.9966461930097691,
+   "corr_tr60_with_p_v5": 0.7851190391725328,
+   "corr_tr60_with_close_moneyline": 0.9905456465510614,
+   "tr60_vs_close": {
+    "n": 1320,
+    "mean_signed": -0.01628787878787879,
+    "mean_abs": 0.43825757575757573,
+    "share_within_1.5": 0.953030303030303
+   },
+   "tr60_age_hours": {
+    "median": 0.7,
+    "p95": 4.866666666666666,
+    "share_over_24h": 0.0
+   }
+  },
+  "S-2024": {
+   "games": 783,
+   "first": "2024-01-08",
+   "last": "2024-06-17",
+   "with_line": {
+    "close": 783,
+    "open": 783
+   },
+   "corr_open_with_p_v5": 0.8416276125441162,
+   "corr_open_with_close_moneyline": 0.970006679798355,
+   "corr_close_with_p_v5": 0.8361954961247421,
+   "corr_close_with_close_moneyline": 0.9964021407425055
+  },
+  "S-2025": {
+   "games": 1321,
+   "first": "2024-10-22",
+   "last": "2025-06-22",
+   "with_line": {
+    "close": 1320,
+    "open": 1320
+   },
+   "corr_open_with_p_v5": 0.8409589119612277,
+   "corr_open_with_close_moneyline": 0.9267874980286698,
+   "corr_close_with_p_v5": 0.8483336118473903,
+   "corr_close_with_close_moneyline": 0.9945083512843711
+  },
+  "S-2026": {
+   "games": 1322,
+   "first": "2025-10-21",
+   "last": "2026-06-13",
+   "with_line": {
+    "close": 1322,
+    "open": 1322
+   },
+   "corr_open_with_p_v5": 0.8857066821660865,
+   "corr_open_with_close_moneyline": 0.9627759626081911,
+   "corr_close_with_p_v5": 0.8631959021196279,
+   "corr_close_with_close_moneyline": 0.9934608106311505
+  },
+  "S-2027": {
+   "games": 322,
+   "first": "2026-10-20",
+   "last": "2026-12-02",
+   "with_line": {
+    "cap0": 86,
+    "cap10": 86,
+    "cap180": 85,
+    "cap360": 75,
+    "cap60": 86,
+    "close": 226,
+    "open": 226
+   },
+   "corr_open_with_p_v5": 0.8590843295780834,
+   "corr_open_with_close_moneyline": 0.9253435880627676,
+   "corr_close_with_p_v5": 0.8776008373354164,
+   "corr_close_with_close_moneyline": 0.9950933716107084,
+   "corr_cap60_with_p_v5": 0.8679646615640447,
+   "corr_cap60_with_close_moneyline": null
+  }
+ },
+ "inputs": {
+  "E:/model-prediction-runtime/research/nba_moneyline_accuracy/rows_long.jsonl": {
+   "sha256": "1d71fcc7fe3dc90cc502cce54d31b29abfe869792b063ecdd96497cb91eac7af",
+   "bytes": 6802060
+  },
+  "E:/MP/data/processed/nba/games.jsonl": {
+   "sha256": "b1c8c8ac529e48f58b23af1bc19c782f6a9f66b331bf9b61ad1a043e3a3b678f",
+   "bytes": 1295432
+  },
+  "E:/MP/data/research/nba_v10/espn_odds/espn_lines.jsonl": {
+   "sha256": "962ea0824cd323b617608490f22364185663afdd8508c3a475afe4f3979eb193",
+   "bytes": 160341020
+  }
+ },
+ "table": {
+  "games": 12240,
+  "sha256": "5b49b3641b4abbd1c2edb63c64c05973d46dc16086d097d93833d4a2be377af6"
+ }
+}
