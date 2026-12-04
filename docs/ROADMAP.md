@@ -156,7 +156,8 @@ see `docs/ESPORTS_OVERHAUL_2026-10.md` and root `CLAUDE.md` before re-enabling.
 
 ## 4A. Accuracy plan: NBA, NCAAB, NCAAF (added 2026-12-04)
 
-Added at the operator's request. Nothing here is started or approved to serve. Each item is research that ends
+Added at the operator's request. Nothing here is approved to serve; most items were studied on 12-04 (status
+in each row, results under each sport, decisions in section 2). Each item is research that ends
 in a recommendation; a change to what serves, to what the daily job records, or to a running test needs the
 operator's yes. Success means more accurate against results than the serving champion on the same games.
 Effort figures are estimates. "BR" marks ideas already written up in
@@ -174,8 +175,9 @@ predicted minus actual):
 | NCAAB total v6 (logged picks only) | 640 | 51.8% (56.3%) | total MAE 12.96, bias +1.06 |
 | NCAAF v5.2 | 66 (4 days) | winner 69.7% (70.0%) | margin MAE 11.67, bias -2.57; total MAE 11.61 |
 
-**Suggested order:** NCAAB-2 and NBA-1 before 12-20 (so running tests are not lost or spent by accident);
-NCAAB-1 before conference play; then NBA-2 and NCAAB-3; NCAAF-1 by February; NCAAF-2 and 3 before week 0.
+**Still to do:** NCAAB-1 before conference play (needs your yes); NCAAB-4 after the 12-06/07 spread read;
+NCAAF-1 by February (needs row 15); NCAAF-2 before week 0 (your call). The decisions the studies raised are
+rows 22 to 30.
 
 ### NBA
 
