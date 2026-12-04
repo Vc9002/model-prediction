@@ -27,4 +27,9 @@ auto-night-261203, landed by `git merge --ff-only` in E: with no run in progress
   nits; fixed: ahead captures keep open-pick lines, capture health needs a write within 36 h.
 - Edge scanner: review found more wrong-match paths and a disabled tab; route repoint dropped, cheap
   refusals kept, rest recorded in the roadmap. Combined diff in review.
+- ~20:05 combined diff passed review with nits and landed (`fda0ffe8`); Fable roadmap landed (`06b35797`).
+- Calibration repair will not land: the NCAAB forward reads of 11-27 compare cumulatively against the
+  served probability, and the afternoon-tip test picks its games by saved edge. Branch
+  `auto-calibration-261203` holds the read-only audit (roadmap T2).
+- Freezing the NBA log-odds Elo moneyline forward test (roadmap T6) before the first 12-04 tip.
 
