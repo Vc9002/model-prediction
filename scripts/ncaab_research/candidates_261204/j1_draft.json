@@ -7,7 +7,10 @@
  "read_not_before": "2027-04-15",
  "min_games": 3500,
  "min_dates": 60,
- "library_sha256": "bbca9a5dd909ad6afdfa8968896a322cf931c307ba3a65444f33380fd5eb012b",
+ "data_files_sha256": {
+  "data/research/ncaab_external/cbbdata/data__teams/all_44136fa355b3.parquet": "3688e30d662b122bc86a62e06b480f12437d70f951395dd7f3e465af10cb0ab4",
+  "data/research/ncaab_market/feature_lab_261127/library.parquet": "bbca9a5dd909ad6afdfa8968896a322cf931c307ba3a65444f33380fd5eb012b"
+ },
  "files_sha256": {
   "scripts/ncaab_research/candidates_261204/j1_frozen.json": "360aecc46ccd8a9cfd1d236ab8404cbd24578f0e93f3a7a0c27b885e956db83d",
   "scripts/ncaab_research/candidates_261204/metrics.py": "6da3dc6badf08143707612e8d7406dd50b775269fe4c2005edf8d5f11153bcfe",
@@ -17,13 +20,18 @@
   "scripts/ncaab_research/feature_lab_261127/lab_common.py": "f2da1a98c1c8b46529a9768848ece17f7b9c7c63f9ed274ba3f857b7749e8e5f",
   "scripts/ncaab_research/forward_261127/forward.py": "da3fcf54a5f09637949c94ed1d0ca5b68e94ff0699894e752a204b932b8daec9",
   "scripts/ncaab_research/player_features_261121.py": "29ab4b838360ff28259039d5b1e368c07f798a398536927f4b7719d68f65999a",
+  "scripts/ncaab_research/candidates_261204/forward_status.py": "61bacdab4fc54aedea29ae216d3e909f1468605b864bbcd2c714d5d3110db809",
   "src/model_prediction/models/ncaab_v7_serving.py": "358bb26d25f94c8774f34c4b60a9cd85bbad760d536c77608326af3118e55cc1",
+  "src/model_prediction/models/ncaab_v7_multiseason.py": "e6169d214640642a00e9b62fb771bb9d492c1c768b32c9eb5a6e863de71d29d2",
+  "src/model_prediction/models/ncaab_v7_shadow.py": "ab16c5ef6a5297d6887d0fd8471abada58c706d3de8310a4be7ea9679228a9a1",
+  "src/model_prediction/features/ncaab_scoreboard_stats.py": "ca1f6934e14e747c221222cbb698e59ad09e29e3b71e3313f0ad785d25e254d1",
   "src/model_prediction/models/ncaab_spread_v6.py": "a982a51ad7a08ee71b172ba0dcce0528f1f3aa2bf095b3d102edd6f090827b2d",
   "config/models/ncaab-spread-v6.json": "3b3680befe2182b83597cc1186038322364e4863413aa781b0d9bcf44edbd555",
   "outputs/ncaab/ncaab_v7_multiseason_frozen.json": "58185b13e445eab25f723f4c6b9f61349de272638d763e1c1b7e8d03800e249f",
   "data/archive/ncaab_v7_prior_seasons.jsonl.gz": "3eefee440755e223fad14e08fb37b1c9c300870f549e4c33ae1b7c74f63228f0"
  },
  "d1_rule": "teams with at least 8 completed scoreboard games in 2025-26",
+ "d1_team_ids_sha256": "efe11e59b9fa7bd0e18f0b50601c52bb3068f4d8a7ad04ce22c64cfa9674a53a",
  "d1_team_ids": [
   "103",
   "104",

@@ -177,6 +177,98 @@ def test_forward_power_and_frozen_adjustment() -> None:
     assert got.tolist() == [1.5, 6.5]
 
 
+@pytest.mark.parametrize(
+    "text",
+    [
+        '{"status": "DRAFT_NOT_REGISTERED", "registered_after_date": "2026-12-09"}',
+        '{"status": "DRAFT_NOT_REGISTERED", "capture_complete_after_date": "2026-12-09"}',
+        '{"status": "REGISTERED"}',
+        "{not json",
+    ],
+)
+def test_draft_never_overwrites_a_dated_or_registered_spec(tmp_path: Path, monkeypatch, text: str) -> None:
+    spec = tmp_path / "spec.json"
+    spec.write_text(text, encoding="utf-8")
+    monkeypatch.setattr(fs, "SPEC", spec)
+    monkeypatch.setattr(fs, "build_draft", lambda root: {"status": "DRAFT_NOT_REGISTERED"})
+    assert fs.main(["draft", "--data-root", str(tmp_path)]) == 2
+    assert spec.read_text(encoding="utf-8") == text
+
+
+def test_draft_rebuilds_an_undated_draft(tmp_path: Path, monkeypatch) -> None:
+    spec = tmp_path / "spec.json"
+    spec.write_text('{"status": "DRAFT_NOT_REGISTERED", "registered_after_date": null}', encoding="utf-8")
+    monkeypatch.setattr(fs, "SPEC", spec)
+    monkeypatch.setattr(fs, "build_draft", lambda root: {"status": "DRAFT_NOT_REGISTERED", "new": 1})
+    assert fs.main(["draft", "--data-root", str(tmp_path)]) == 0
+    assert json.loads(spec.read_text(encoding="utf-8"))["new"] == 1
+
+
+def test_status_refuses_a_schedule_without_completion_flag_unless_finals_are_named(
+    tmp_path: Path, monkeypatch, capsys
+) -> None:
+    spec = tmp_path / "spec.json"
+    spec.write_text(
+        json.dumps(
+            {
+                "status": "x",
+                "read_not_before": "x",
+                "season": 2027,
+                "d1_team_ids": ["1", "2"],
+                "files_sha256": {},
+            }
+        ),
+        encoding="utf-8",
+    )
+    monkeypatch.setattr(fs, "SPEC", spec)
+    event = {
+        "event_id": "a",
+        "season_year": 2026,
+        "start_utc": "2025-12-12T23:00Z",
+        "home_team_id": "1",
+        "away_team_id": "2",
+    }
+    schedule = tmp_path / "schedule.jsonl"
+    schedule.write_text(
+        json.dumps({"date": "2025-12-12", "http_status": 200, "events": [event]}), encoding="utf-8"
+    )
+    argv = ["status", "--events", str(schedule), "--rehearse-season", "2026", "--after", "2025-12-08"]
+    assert fs.main(argv) == 2
+    assert "--finals-dir" in capsys.readouterr().err
+    box = tmp_path / "boxes" / "2025-12-12" / "a.json"
+    box.parent.mkdir(parents=True)
+    box.write_bytes(b"never opened")
+    assert fs.main([*argv, "--finals-dir", str(tmp_path / "boxes")]) == 0
+    assert json.loads(capsys.readouterr().out)["completed_games"] == 1
+
+
+def test_pins_cover_the_v7_sources_the_status_tool_the_arena_table_and_the_team_list() -> None:
+    for rel in (
+        "scripts/ncaab_research/candidates_261204/forward_status.py",
+        "src/model_prediction/models/ncaab_v7_multiseason.py",
+        "src/model_prediction/models/ncaab_v7_shadow.py",
+        "src/model_prediction/features/ncaab_scoreboard_stats.py",
+    ):
+        assert rel in fs.PINNED_FILES
+    assert any(rel.endswith("all_44136fa355b3.parquet") for rel in fs.DATA_PINS)
+    spec = json.loads(fs.SPEC.read_text(encoding="utf-8"))
+    assert set(spec["files_sha256"]) == set(fs.PINNED_FILES)
+    assert fs.check_pins(spec)["drifted_files"] == []
+
+
+def test_pin_check_sees_a_changed_team_list_and_data_file(tmp_path: Path) -> None:
+    spec = json.loads(fs.SPEC.read_text(encoding="utf-8"))
+    changed = spec | {"d1_team_ids": spec["d1_team_ids"][1:]}
+    assert fs.check_pins(changed)["drifted_files"] == ["d1_team_ids"]
+    unchecked = fs.check_pins(spec)["unchecked_data_files"]
+    assert unchecked == sorted(fs.DATA_PINS)
+    for rel in fs.DATA_PINS:
+        (tmp_path / rel).parent.mkdir(parents=True, exist_ok=True)
+        (tmp_path / rel).write_bytes(b"not the pinned table")
+    seen = fs.check_pins(spec, data_root=tmp_path)
+    assert seen["drifted_files"] == sorted(fs.DATA_PINS) and seen["unchecked_data_files"] == []
+
+
 def test_drift_check_ignores_line_endings_and_sees_edits(tmp_path: Path) -> None:
     (tmp_path / "a.py").write_bytes(b"x = 1\r\n")
     want = {"a.py": fs.sha_file(tmp_path / "a.py")}
