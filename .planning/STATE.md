@@ -45,7 +45,7 @@ See: .planning/PROJECT.md (updated 2026-09-20 after initialization)
 Phase: 1 of 4 (Portfolio Circuit Breaker)
 Plan: None yet in current phase
 Status: Ready to plan
-Last activity: 2026-12-03 - Completed quick task 261203-nap: unattended optimize run
+Last activity: 2026-12-03 - Completed quick task 261203-eve: evening run and documentation consolidation
 
 Progress: [░░░░░░░░░░] 0%
 
@@ -170,6 +170,7 @@ None yet.
 | 261203-0th | Hand-sold auto-buyer bets: sale P&L no longer re-graded, win-loss records count the pick's own outcome (dashboard, report, widget), live $50 loss stop now nets wins and skips hand sales (operator-approved loosening); 3 review fixes, second review PASS WITH NITS; dashboard restarted | 2026-12-03 | 6d342de2 | [261203-0th-hand-sold-bet-record-and-net-loss-stop](./quick/261203-0th-hand-sold-bet-record-and-net-loss-stop/) |
 | 261203-k02 | NBA injury side test pre-registered and collecting from 12-04 (v10 line + half player injury adjustment, one read at 850 games); research only, nothing served; review PASS on third pass | 2026-12-03 | d341464c | [261203-k02-nba-injury-side-test](./quick/261203-k02-nba-injury-side-test/) |
 | 261203-nap | Unattended optimize run: scheduled-job reliability, faster ledger reads, paper trial committed, unused code removed, dashboard and capture stale-folder fixes, accuracy scorecard, roadmap rewritten; no promotion or buyer setting change | 2026-12-03 | e3fd1244 | [261203-nap-autonomy-run](./quick/261203-nap-autonomy-run/) |
+| 261203-eve | Evening run: roadmap brainstorm, NBA log-odds moneyline forward test frozen, read-only calibration audit, NFL moneyline replay, capture and scanner fixes, one central status page and sealed-test registry; no promotion or buyer change | 2026-12-03 | de0f589f | [261203-evening-run](./quick/261203-evening-run/) |
 
 ## Milestone History
 

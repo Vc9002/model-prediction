@@ -2,7 +2,7 @@
 quick_id: 261203-eve
 slug: evening-run
 date: 2026-12-03
-status: incomplete
+status: complete
 ---
 
 # Evening run, 2026-12-03, until midnight ET (05:00Z on 12-04)
@@ -40,4 +40,7 @@ auto-night-261203, landed by `git merge --ff-only` in E: with no run in progress
 - ~21:16 NFL moneyline replay (F2/F3), reviewed (pass with nits, noted in the report), landed with the
   docs (`ad1dedc9`, `655def6f`). Nothing promoted: no blind window, and the line model has no serving path.
 - ~21:20 sealed-test registry (T7, document only) started. ~21:25 operator returned: finish up.
-
+- ~21:30 operator: "clean up documentation, one central documented state". Registry landed with the new
+  `docs/PROJECT_STATUS.md` (`de0f589f`); temp ledger copy and the spare C: worktree removed.
+- 21:26 ET live pass bought UTA@POR total and spread; buyer runs through the window all exit 0, no
+  alarms, no 429.
