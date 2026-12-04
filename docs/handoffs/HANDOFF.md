@@ -46,8 +46,9 @@ Current state (what serves, buys and runs): `docs/PROJECT_STATUS.md`.
   all 23 new v7 spread rows (17 Flat, 6 Main) carry `shadow_calibrated_probability` and the
   "[Calibrated chance ..]" sentence, `calibration_method` is `identity`, the calibration reason is
   `shadow_only_decisions_use_raw`, edge still uses the model's own figure, and the dashboard's picks
-  endpoints serve the rows. Still to look at: the paper buys after the 08:00 buyer. **Rolling back the code must also restore that calibrator file to the committed identity version
-  before the next forecast**, or the older guard applies the map to decisions.
+  endpoints serve the rows. The 09:00 rows carry it too. Still to look at: the NCAAB paper buys around
+  tonight's first tips (18:00 ET). **Rolling back the code must also restore that calibrator file to the
+  committed identity version before the next forecast**, or the older guard applies the map to decisions.
 
 ## Check the NBA test captures every day or two (added 12-04)
 
