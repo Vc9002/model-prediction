@@ -712,7 +712,7 @@ def test_the_marker_refuses_a_second_read_from_another_checkout(world, monkeypat
     monkeypatch.setattr(r85, "REPO", other)
     assert r85.marker_path(r85._git) == _marker(world).resolve()
     assert not (other / r85.READ_LOG_REL).exists()  # the first read is not committed anywhere
-    with pytest.raises(SystemExit, match="shared marker"):
+    with pytest.raises(SystemExit, match="already taken from some checkout"):
         r85.read(world / "data", world / "ledger.db")
     assert not (other / r85.READ_LOG_REL).exists()
 
