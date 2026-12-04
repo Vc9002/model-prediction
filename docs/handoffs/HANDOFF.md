@@ -111,6 +111,7 @@ player boxes are never rewritten. Unless ESPN adds the team stats and the date i
 tree; not run), the read needs `--accept-events-without-final 1`. Counts on 12-04 also showed 4 games without
 a usable player box (`--accept-player-box-holes 4`); this game is expected to stay among them. Take both
 numbers fresh from `w3-coverage` at read time. The game is also missing from the two teams' box-score history.
+ESPN now has stats for the other three empty boxes (`docs/ROADMAP.md` section 4, NCAAB player boxes).
 
 ## Hardware (operator)
 

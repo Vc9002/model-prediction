@@ -1,6 +1,6 @@
 # DEBUG.md — Current Project Audit and Reproduction Guide
 
-## 2026-12-04 — Morning work block: capture status, ledger reads, sealed-test read paths, accuracy studies (05:45-09:35 ET)
+## 2026-12-04 — Morning work block: capture status, ledger reads, sealed-test read paths, accuracy studies (05:45-11:30 ET)
 
 No promotion, buyer, config or scheduled-task change. Code changes were independently reviewed, with one
 exception: the NCAAB spread re-read's last fix (empty player boxes kept out of the research history) came
@@ -19,6 +19,11 @@ merge (pass with notes, applied). Open decisions: `docs/ROADMAP.md` section 2, r
   (waits for the operator) and the NBA moneyline shadows. Reviews found real ways to spend or waste a read
   (overrides that accepted any amount of missing data, a report that printed the sealed window, empty player
   boxes read as 0-0, a re-approval dated from the wrong commit); all fixed before merge.
+- **After 09:35:** `scripts/pending_tests_status.py` (`d20a851e`) runs the waiting tests' counts modes in one
+  go. Settlement on the new ledger read was rehearsed on two copies of the nightly backup, old code against
+  new (18 open picks, made-up scores): identical apart from random event ids and clock columns. The W3 total
+  read has one called game with no local final (ESPN `401928625`: empty player box, no team stats;
+  `docs/ROADMAP.md` section 4).
 - **Found, recorded, not changed:** the NCAAB moneyline gives the away side the whole tie band (row 25); the
   NBA forward logger marks upcoming playoff games as regular season (row 27); `cli forecast --force` stamps
   rows one second before tip (`sealed_tests.md`); ESPN's empty NCAAB player summaries are stored as final

@@ -112,7 +112,14 @@ Data and pricing:
   first-seen contract, never captured again (4 of 1,808 through 12-03). The research history loader
   (`forward_261127/forward.py::event_from_player_box`) reads it as a 0-0 game; in a dry run it moved 6
   of 244 research spread projections, by up to 0.23 points. Only the 12-08 re-read scorer leaves them
-  out; other research that loads 2026-27 history does not.
+  out; other research that loads 2026-27 history does not. Checked 12-04 about 11:00 ET (yes/no flags only):
+  ESPN now lists player stats for all four. Three (events `401917547` 11-26, `401920737` and `401929289`
+  11-27) also have team stats there and could likely be recaptured by moving the empty file aside and
+  backfilling the date; that changes first-seen evidence and was not done or parsed. The fourth
+  (`401928625`, 11-30) has a second fault: its summary still has no team stats, so the team box fails with
+  `ncaab_home_possession_components_missing`, and the game has no local final and is missing from both
+  teams' box history. Open: recapture a summary that was empty, and decide what a team box does without team
+  stats.
 - Calibration: a fit with no defined slope still passes the acceptance check outside the NCAAB spread
   fallback (`docs/DEBUG.md` 12-03).
 - NBA ML research: the total head sits on a stale league baseline; drop the three World-vs-USA
