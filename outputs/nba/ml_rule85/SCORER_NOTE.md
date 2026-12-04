@@ -6,7 +6,9 @@ Roadmap item NBA-6. The rule itself is unchanged and is pinned in
 (sha256 `6a9bbdfb5a36858d44776943fc81fcc5e94725a80e30e3c5f4fc24546355baa9`). This note records the
 scorer, `scripts/nba_research/ml_rule85/report.py`, and the choices made where the rule is silent.
 No probability had been set against a result for any game after 2026-11-28 by this scorer when it was
-written. Research only: it changes nothing that serves and never triggers a promotion.
+written. Research only: it changes nothing that serves and never triggers a promotion. A look from
+outside this scorer, inside the sample: the 12-04 line-moneyline study (`outputs/nba/ml_line_261204/`)
+scored the champion v5, not these challengers, on 11-29 to 12-02.
 
 Scorer constants, sha256 as canonical JSON:
 `ddcc3d1462a36ad1849ff269663daf09773140469dd57b14592da73db16c8422`
@@ -113,3 +115,5 @@ Each has the choice above in force until answered; a change must be dated here b
    relabelled or de-duplicated old game refuses the read until a dated amendment. Keep it that strict?
 6. Neutral-site games (choice 7): the read scores the replayed home-advantage probability, not the
    served venue-neutral one. Is the replay figure the one wanted?
+7. Study holdout (choice 10): if it no longer reproduces at the read, that is recorded and does not
+   block, and `status` does not show it. Should it refuse the read instead?
