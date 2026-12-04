@@ -8,6 +8,11 @@ Section 3.4 counts six tests: A2, A3, A4, A5, A7 and its "sealed 2026-27 check" 
 **One rule for all:** a command that prints an outcome, error or return figure for a test's games is a look. For A1 and
 A2, running the report at or after the trigger *is* the read.
 
+**No forced backfills inside a test window.** `cli forecast --force` stamps each appended row one second before
+that game's start (`cli/forecast.py`, `effective_now`), so a row written after the game looks pre-tip to a scorer
+that takes the latest pre-tip row (A3, A5, the NBA cross-checks). Do not run it over dates inside a pending
+test's window; if it was run, date it and say so before that test's read.
+
 ## A. Registered and waiting
 
 **A1. NBA log-odds Elo moneyline (`C0_ELO` against `nba-elo-trend-lr-v5`)**
