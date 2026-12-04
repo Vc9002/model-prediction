@@ -13,6 +13,10 @@ Run from the live checkout (the read log lives under ``outputs/`` of the checkou
     python scripts/ncaab_research/spread_v7_afternoon/afternoon.py counts --rehearse-secondary
     python scripts/ncaab_research/spread_v7_afternoon/afternoon.py read --allow-outcomes
 
+Open picks and placeholder scores through the cutoff block the read unless ``--accept-open-picks N`` and
+``--accept-placeholder-scores N`` give exactly the counts that counts mode prints as
+``open_picks_that_would_block_the_read`` and ``placeholder_score_picks_that_would_block_the_read``.
+
 The read runs only from the main checkout and leaves a marker under the git common directory
 (``sealed_guard``). The ledger and runtime root are only read. Prices are percent or cents.
 """
@@ -80,6 +84,9 @@ TARGET_AFTERNOON = 150
 DEADLINE = "2027-02-28"
 ALPHA = 0.05
 WINDOWS = (BEFORE_CUTOFF, AT_OR_AFTER_CUTOFF)
+# printed by counts, recorded when accepted
+OPEN_COUNT = "open_picks_that_would_block_the_read"
+PLACEHOLDER_COUNT = "placeholder_score_picks_that_would_block_the_read"
 
 BUYER_LEDGERS = (
     ("live", Path("auto_buyer_ledger.jsonl")),
@@ -327,6 +334,15 @@ def through(rows: list[dict[str, Any]], cutoff: str) -> list[dict[str, Any]]:
     return [r for r in rows if r["tip_date"] <= cutoff]
 
 
+def gap_counts(cohort: dict[str, Any], until: str) -> dict[str, int]:
+    """The counts the read's two ``--accept-...`` flags must give exactly, for tip dates through ``until``.
+    Uses no result or score field."""
+    return {
+        OPEN_COUNT: len(through(cohort["open"], until)),
+        PLACEHOLDER_COUNT: sum(1 for p in through(cohort["picks"], until) if p["placeholder_score"]),
+    }
+
+
 # ============================================================================================ grading + statistics
 def grade(pick: dict[str, Any]) -> tuple[str, float | None] | None:
     """(win / loss / push, cover margin in points), or None when the stored fields are missing or disagree.
@@ -531,6 +547,7 @@ def counts_report(db: Path, today: str) -> dict[str, Any]:
     state = trigger(cohort, today)
     picks = through(cohort["picks"], state["cutoff"]) if state["met"] else cohort["picks"]
     rehearse(picks, state["mode"] or "target")
+    gaps = gap_counts(cohort, state["cutoff"] or today)
     return {
         "label": "interim, no decision",
         "as_of_et_date": today,
@@ -539,7 +556,7 @@ def counts_report(db: Path, today: str) -> dict[str, Any]:
         "afternoon_target": TARGET_AFTERNOON,
         "trigger_met": state["met"],
         "trigger": state["why"],
-        "open_picks_that_would_block_the_read": len(through(cohort["open"], state["cutoff"] or today)),
+        **gaps,
         "margin_engine_of_qualifying_picks": dict(Counter(str(p["margin_engine"]) for p in cohort["picks"])),
         "qualifying_picks_without_a_decision_ask": sum(1 for p in cohort["picks"] if p["ask"] is None),
         "qualifying_picks_with_a_placeholder_score": sum(1 for p in cohort["picks"] if p["placeholder_score"]),
@@ -572,6 +589,13 @@ def _write(obj: dict[str, Any]) -> None:
     RESULT.write_text(json.dumps(obj, indent=1, sort_keys=True) + "\n", encoding="utf-8", newline="\n")
 
 
+def require_exact(flag: str, given: int | None, key: str, count: int, what: str, fix: str) -> None:
+    """Refuse unless ``flag`` gave exactly ``count`` (no flag accepts zero)."""
+    if count != (given or 0):
+        told = "not accepted" if given is None else f"{flag} {given} was given"
+        refuse(f"{count} {what} ({told}): {fix}, or give {flag} exactly the count counts mode prints as {key}")
+
+
 def cmd_read(a: argparse.Namespace) -> int:
     if not a.allow_outcomes:
         refuse("the read needs --allow-outcomes; it can be run once")
@@ -586,12 +610,15 @@ def cmd_read(a: argparse.Namespace) -> int:
     if not state["met"]:
         refuse(f"trigger not met: {state['why']}")
     cutoff, mode = state["cutoff"], state["mode"]
-    blocking = through(cohort["open"], cutoff)
-    if blocking and not a.accept_open_picks:
-        refuse(
-            f"{len(blocking)} qualifying picks tipping on or before {cutoff} are still open; settle them first "
-            "(--accept-open-picks reads without them)"
-        )
+    gaps = gap_counts(cohort, cutoff)
+    require_exact(
+        "--accept-open-picks",
+        a.accept_open_picks,
+        OPEN_COUNT,
+        gaps[OPEN_COUNT],
+        f"qualifying picks tipping on or before {cutoff} are still open",
+        "settle them first",
+    )
     picks = through(cohort["picks"], cutoff)
     no_ask = sum(1 for p in picks if p["tip_window"] == BEFORE_CUTOFF and p["ask"] is None)
     if no_ask:
@@ -601,13 +628,17 @@ def cmd_read(a: argparse.Namespace) -> int:
     bad = sum(1 for g in grades.values() if g is None)
     if bad:
         refuse(f"{bad} cohort picks have missing scores or a stored result that disagrees with score plus line")
+    require_exact(
+        "--accept-placeholder-scores",
+        a.accept_placeholder_scores,
+        PLACEHOLDER_COUNT,
+        gaps[PLACEHOLDER_COUNT],
+        "cohort picks were settled from the contract resolution (placeholder scores), so their cover margin does "
+        "not exist",
+        "correct them from real finals first (accepted ones keep their win or loss and stay out of the margin "
+        "comparison)",
+    )
     no_margin = sum(1 for g in grades.values() if g is not None and g[1] is None)
-    if no_margin and not a.accept_placeholder_scores:
-        refuse(
-            f"{no_margin} cohort picks were settled from the contract resolution (placeholder scores), so their "
-            "cover margin does not exist; correct them from real finals first (--accept-placeholder-scores keeps "
-            "their win or loss and leaves them out of the margin comparison)"
-        )
 
     header = {
         "test": "ncaab-spread-v7 afternoon vs evening tips",
@@ -617,8 +648,9 @@ def cmd_read(a: argparse.Namespace) -> int:
         "spec_sha256": spec_sha(),
         "scorer_sha256": hashlib.sha256(Path(__file__).read_bytes().replace(b"\r\n", b"\n")).hexdigest(),
         "cohort": window_counts(picks),
-        "open_picks_left_out": len(blocking),
+        "open_picks_left_out": gaps[OPEN_COUNT],
         "picks_without_a_cover_margin": no_margin,
+        "accepted_gaps": gaps,
     }
     OUT.mkdir(parents=True, exist_ok=True)
     sealed_guard.claim(GUARD_REPO, MARKER_NAME, header)
@@ -645,8 +677,10 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--runtime-root", default=str(DEFAULT_RUNTIME))
     p.add_argument("--ledgers-db", default=None, help="default: <runtime root>/ledgers/ledgers.db")
     p.add_argument("--allow-outcomes", action="store_true", help="required by read")
-    p.add_argument("--accept-open-picks", action="store_true")
-    p.add_argument("--accept-placeholder-scores", action="store_true")
+    p.add_argument("--accept-open-picks", type=int, metavar="N", help="read although exactly N picks are still open")
+    p.add_argument(
+        "--accept-placeholder-scores", type=int, metavar="N", help="read although exactly N picks have no cover margin"
+    )
     p.add_argument("--rehearse-secondary", action="store_true", help="counts: run the buyer tables, print nothing")
     a = p.parse_args(argv)
     return cmd_read(a) if a.stage == "read" else cmd_counts(a)

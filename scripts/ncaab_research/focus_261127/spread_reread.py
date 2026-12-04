@@ -13,6 +13,7 @@ from __future__ import annotations
 import argparse
 import json
 import subprocess
+import sys
 from collections.abc import Callable, Iterator, Mapping
 from contextlib import contextmanager
 from datetime import datetime, timedelta
@@ -54,7 +55,14 @@ MARKET = "spread"
 
 
 def _git(args: list[str]) -> str | None:
-    done = subprocess.run(["git", *args], cwd=c.REPO, capture_output=True, text=True, check=False)
+    if str(c.RES) not in sys.path:
+        sys.path.append(str(c.RES))
+    import sealed_guard
+
+    # an inherited GIT_DIR or GIT_INDEX_FILE would answer the guard from somewhere else
+    done = subprocess.run(
+        ["git", *args], cwd=c.REPO, env=sealed_guard.git_env(), capture_output=True, text=True, check=False
+    )
     return done.stdout.strip() if done.returncode == 0 else None
 
 

@@ -288,13 +288,44 @@ def test_deadline_read_is_inconclusive_and_is_the_single_read(isolated: Path, mo
     refused(isolated)
 
 
-def test_open_picks_block_the_read_unless_accepted(isolated: Path) -> None:
-    pending = {**row("pending", "2026-11-29", "13:00", status="open"), "result": None}
-    ledger(isolated / "ledgers" / "ledgers.db", [*season(150, 60), pending])
-    refused(isolated)
-    assert not af.READ_LOG.exists()
-    assert read(isolated, "--accept-open-picks") == 0
-    assert json.loads(af.RESULT.read_text(encoding="utf-8"))["open_picks_left_out"] == 1
+def counts(runtime: Path, capsys) -> dict:
+    capsys.readouterr()
+    assert af.main(["--runtime-root", str(runtime)]) == 0
+    return json.loads(capsys.readouterr().out)
+
+
+def nothing_spent() -> bool:
+    return not af.READ_LOG.exists() and not af.RESULT.exists() and sr.markers(af.GUARD_REPO) == []
+
+
+def accepted_everywhere() -> list[dict]:
+    """The accepted counts as the result, the read log and the shared marker recorded them."""
+    texts = (af.RESULT.read_text(encoding="utf-8"), af.READ_LOG.read_text(encoding="utf-8"), marker().read_text())
+    return [json.loads(text)["accepted_gaps"] for text in texts]
+
+
+def test_open_picks_block_the_read_unless_the_exact_count_is_accepted(isolated: Path, capsys) -> None:
+    pending = [{**row(f"pending{i}", "2026-11-29", "13:00", status="open"), "result": None} for i in range(2)]
+    later = {**row("pending_later", "2027-01-02", "13:00", status="open"), "result": None}  # after the cutoff
+    ledger(isolated / "ledgers" / "ledgers.db", [*season(150, 60), *pending, later])
+    count = counts(isolated, capsys)["open_picks_that_would_block_the_read"]
+    assert count == 2
+    for extra in ((), ("--accept-open-picks", "1"), ("--accept-open-picks", "3")):
+        refused(isolated, *extra)
+    assert nothing_spent()
+    assert read(isolated, "--accept-open-picks", str(count)) == 0
+    assert json.loads(af.RESULT.read_text(encoding="utf-8"))["open_picks_left_out"] == 2
+    expected = {"open_picks_that_would_block_the_read": 2, "placeholder_score_picks_that_would_block_the_read": 0}
+    assert accepted_everywhere() == [expected] * 3
+
+
+@pytest.mark.parametrize("flag", ["--accept-open-picks", "--accept-placeholder-scores"])
+def test_a_nonzero_count_for_an_absent_gap_refuses(isolated: Path, capsys, flag: str) -> None:
+    ledger(isolated / "ledgers" / "ledgers.db", season(150, 60))
+    refused(isolated, flag, "1")
+    assert f"{flag} 1 was given" in capsys.readouterr().err
+    assert nothing_spent()
+    assert read(isolated, flag, "0") == 0
 
 
 @pytest.mark.parametrize("fault", [{"home_score": ""}, {"home_score": "100"}, {"market_probability": None}])
@@ -317,17 +348,24 @@ def test_a_code_fault_does_not_spend_the_read(isolated: Path, monkeypatch) -> No
 def test_resolution_settled_picks_never_supply_a_cover_margin(isolated: Path, capsys) -> None:
     rows = season(150, 60)
     rows[0] = row("a0", "2026-11-28", "13:00", "win", home_score="4", away_score="0")
-    ledger(isolated / "ledgers" / "ledgers.db", rows)
-    assert af.main(["--runtime-root", str(isolated)]) == 0
-    assert json.loads(capsys.readouterr().out)["qualifying_picks_with_a_placeholder_score"] == 1
-    refused(isolated)
-    assert not af.READ_LOG.exists()
-    assert read(isolated, "--accept-placeholder-scores") == 0
+    rows[1] = row("a1", "2026-11-28", "13:00", "loss", home_score="0", away_score="4")
+    later = row("later", "2027-01-02", "13:00", "win", home_score="4", away_score="0")  # after the cutoff
+    ledger(isolated / "ledgers" / "ledgers.db", [*rows, later])
+    out = counts(isolated, capsys)
+    assert out["qualifying_picks_with_a_placeholder_score"] == 3
+    count = out["placeholder_score_picks_that_would_block_the_read"]
+    assert count == 2
+    for extra in ((), ("--accept-placeholder-scores", "1"), ("--accept-placeholder-scores", "3")):
+        refused(isolated, *extra)
+    assert nothing_spent()
+    assert read(isolated, "--accept-placeholder-scores", str(count)) == 0
     result = json.loads(af.RESULT.read_text(encoding="utf-8"))
     afternoon = result["primary"]["windows"]["before_5pm_et"]
-    assert result["picks_without_a_cover_margin"] == 1
-    assert afternoon["picks"] == 150 and afternoon["picks_with_a_cover_margin"] == 149
+    assert result["picks_without_a_cover_margin"] == 2
+    assert afternoon["picks"] == 150 and afternoon["picks_with_a_cover_margin"] == 148
     assert afternoon["wins"] == 38
+    expected = {"open_picks_that_would_block_the_read": 0, "placeholder_score_picks_that_would_block_the_read": 2}
+    assert accepted_everywhere() == [expected] * 3
 
 
 # ============================================================================================ rule + statistics

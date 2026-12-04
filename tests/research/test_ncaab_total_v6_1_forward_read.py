@@ -11,6 +11,7 @@ import importlib.util
 import json
 import shutil
 import sqlite3
+import subprocess
 import sys
 from datetime import date, timedelta
 from pathlib import Path
@@ -26,6 +27,7 @@ fr = importlib.util.module_from_spec(_spec)
 sys.modules[_spec.name] = fr
 _spec.loader.exec_module(fr)
 ch = fr.ch
+REAL_GIT = fr._git  # the autouse fixture replaces it
 
 DDL = """CREATE TABLE ledger_records (
     pick_id TEXT, ledger_tier TEXT, sport TEXT, model_id TEXT, market_type TEXT, event_id TEXT,
@@ -277,12 +279,72 @@ def test_totals_taken_from_the_history_file_are_counted(isolated: Path, capsys) 
     assert json.loads(fr.result_path().read_text(encoding="utf-8"))["totals_from_the_history_file"] == 1
 
 
-def test_games_without_a_total_block_the_read_unless_accepted(isolated: Path) -> None:
-    db = ledger(isolated / "l.db", [*season(1300), row("pend", day(2), None, status="open")])
+def test_games_without_a_total_block_the_read_unless_the_exact_count_is_accepted(isolated: Path, capsys) -> None:
+    pending = [row(f"pend{i}", day(2), None, status="open") for i in range(2)]
+    later = row("pend_later", day(43), None, status="open")  # after the cutoff: not part of the count
+    db = ledger(isolated / "l.db", [*season(1300), *pending, later])
+    assert fr.main(["--ledger", str(db)]) == 0
+    count = json.loads(capsys.readouterr().out)["games_without_a_total_through_the_cutoff"]
+    assert count == 2
+    for extra in ((), ("--accept-unresolved", "1"), ("--accept-unresolved", "3")):
+        refused(db, *extra)
+    assert logged() == ["holdout"] and not fr.result_path().exists() and sr.markers(fr.GUARD_REPO) == []
+    assert read(db, "--accept-unresolved", str(count)) == 0
+    accepted = {"games_without_a_total_through_the_cutoff": 2}
+    result = json.loads(fr.result_path().read_text(encoding="utf-8"))
+    assert result["games_without_a_total_left_out"] == 2 and result["accepted_gaps"] == accepted
+    assert ch.read_log_entries()[-1]["accepted_gaps"] == accepted
+    assert '"cmd": "forward"' in ch.READ_LOG.read_text(encoding="utf-8")  # what the history search looks for
+
+
+def test_a_nonzero_count_for_an_absent_gap_refuses(isolated: Path, capsys) -> None:
+    db = ledger(isolated / "l.db", season(1300))
+    refused(db, "--accept-unresolved", "1")
+    assert "--accept-unresolved 1 was given" in capsys.readouterr().err
+    assert logged() == ["holdout"] and not fr.result_path().exists() and sr.markers(fr.GUARD_REPO) == []
+    assert read(db, "--accept-unresolved", "0") == 0
+
+
+def test_the_rehearsal_includes_a_push(monkeypatch) -> None:
+    seen: list[list[dict]] = []
+    monkeypatch.setattr(fr, "score", seen.append)
+    assert fr.rehearse([{"line": 144.5}] * 4) == 4
+    assert [g["y"] - g["line"] for g in seen[0]] == [3.5, -3.5, 0.0, 3.5]
+
+
+def fake_git_run(monkeypatch) -> list:
+    """Record the environment git would get, with a hook's location variables set. No git is run."""
+    seen: list = []
+
+    def run(cmd, **kwargs):
+        seen.append(kwargs.get("env"))
+        return subprocess.CompletedProcess(cmd, 0, "abc123\n", "")
+
+    monkeypatch.setenv("GIT_DIR", "elsewhere")
+    monkeypatch.setenv("GIT_INDEX_FILE", "elsewhere-index")
+    monkeypatch.setattr(subprocess, "run", run)
+    return seen
+
+
+@pytest.mark.parametrize("call", ["checks", "head"])
+def test_git_calls_drop_inherited_location_variables(monkeypatch, call: str) -> None:
+    seen = fake_git_run(monkeypatch)
+    if call == "checks":
+        assert REAL_GIT(["diff", "--quiet"]) is True
+    else:
+        assert fr.head_commit() == "abc123"
+    assert len(seen) == 1 and seen[0] is not None
+    assert not {"GIT_DIR", "GIT_INDEX_FILE"} & set(seen[0])
+
+
+def test_a_head_git_cannot_name_refuses_before_the_marker(isolated: Path, monkeypatch) -> None:
+    db = ledger(isolated / "l.db", season(1300))
+    real = fr.sealed_guard.git_out
+    monkeypatch.setattr(
+        fr.sealed_guard, "git_out", lambda repo, args: None if args == ["rev-parse", "HEAD"] else real(repo, args)
+    )
     refused(db)
-    assert logged() == ["holdout"]
-    assert read(db, "--accept-unresolved") == 0
-    assert json.loads(fr.result_path().read_text(encoding="utf-8"))["games_without_a_total_left_out"] == 1
+    assert logged() == ["holdout"] and sr.markers(fr.GUARD_REPO) == [] and not fr.result_path().exists()
 
 
 @pytest.mark.parametrize("broken", ["git", "artifact", "spec"])
@@ -313,7 +375,7 @@ def test_a_git_head_that_fails_leaves_no_marker(isolated: Path, monkeypatch) -> 
     def broken() -> str:
         raise OSError("git is gone")
 
-    monkeypatch.setattr(ch, "git_head", broken)
+    monkeypatch.setattr(fr, "head_commit", broken)
     with pytest.raises(OSError, match="git is gone"):
         read(db)
     assert logged() == ["holdout"] and sr.markers(fr.GUARD_REPO) == [] and not fr.result_path().exists()
@@ -324,10 +386,11 @@ def test_git_is_not_asked_after_the_marker_exists(isolated: Path, monkeypatch) -
         assert not marker().exists(), "git asked between the marker and the log line"
         return "head-before-the-claim"
 
-    monkeypatch.setattr(ch, "git_head", head)
+    monkeypatch.setattr(fr, "head_commit", head)
     assert read(ledger(isolated / "l.db", season(1300))) == 0
     entry = json.loads(ch.READ_LOG.read_text(encoding="utf-8").splitlines()[-1])
-    assert set(entry) == {"cmd", "utc", "head", "artifact_sha256"} and entry["head"] == "head-before-the-claim"
+    assert set(entry) == {"cmd", "utc", "head", "artifact_sha256", "accepted_gaps"}
+    assert entry["head"] == "head-before-the-claim"
     assert entry["artifact_sha256"] == ch.sha256_file(ch.ARTIFACT_OUT)
 
 

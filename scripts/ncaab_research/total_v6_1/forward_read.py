@@ -13,6 +13,9 @@ Run from the live checkout (the read log and the local history file belong to th
     python scripts/ncaab_research/total_v6_1/forward_read.py
     python scripts/ncaab_research/total_v6_1/forward_read.py read --allow-forward-outcomes
 
+Games without a total through the cutoff block the read unless ``--accept-unresolved N`` gives exactly the
+count that counts mode prints as ``games_without_a_total_through_the_cutoff``.
+
 The read runs only from the main checkout and leaves a marker under the git common directory
 (``sealed_guard``). The ledger is opened read-only.
 """
@@ -62,6 +65,7 @@ READ_LOG_REL = "outputs/ncaab/total_v6_1_challenger/read_log.jsonl"
 RESULT_REL = "outputs/ncaab/total_v6_1_challenger/forward_result.json"
 MARKER_NAME = "ncaab_total_v6_1_forward"
 GUARD_REPO = REPO
+UNRESOLVED_COUNT = "games_without_a_total_through_the_cutoff"  # printed by counts, recorded when accepted
 
 
 def refuse(msg: str) -> None:
@@ -201,8 +205,9 @@ def score(recs: list[dict[str, Any]]) -> dict[str, Any]:
 
 
 def rehearse(games: list[dict[str, Any]]) -> int:
-    """Run the whole computation on made-up totals, so a code fault surfaces before the read is spent."""
-    fake = [{**g, "y": g["line"] + (3.5 if i % 2 == 0 else -3.5)} for i, g in enumerate(games)]
+    """Run the whole computation on made-up totals (over, under, push), so a code fault surfaces before the read
+    is spent."""
+    fake = [{**g, "y": g["line"] + (3.5, -3.5, 0.0)[i % 3]} for i, g in enumerate(games)]
     if fake:
         score(fake)
     return len(fake)
@@ -210,7 +215,17 @@ def rehearse(games: list[dict[str, Any]]) -> int:
 
 # ============================================================================================ guards + commands
 def _git(args: list[str]) -> bool:
-    return subprocess.run(["git", *args], cwd=REPO, capture_output=True, check=False).returncode == 0
+    done = subprocess.run(["git", *args], cwd=REPO, env=sealed_guard.git_env(), capture_output=True, check=False)
+    return done.returncode == 0
+
+
+def head_commit() -> str:
+    """This checkout's HEAD for the read log. Not ``ch.git_head``: the pinned script lets an inherited GIT_DIR
+    name another repository's commit."""
+    head = sealed_guard.git_out(REPO, ["rev-parse", "HEAD"])
+    if not head:
+        refuse("git could not name HEAD")
+    return head
 
 
 def refusals() -> list[str]:
@@ -254,14 +269,17 @@ def from_history(games: list[dict[str, Any]]) -> int:
     return sum(1 for g in games if g["actual_source"] == "history_file")
 
 
+def unresolved_through(games: list[dict[str, Any]], cutoff: str) -> int:
+    """Cohort games through the cutoff with no total: the count ``--accept-unresolved`` must give exactly."""
+    return sum(1 for g in games if g["y"] is None and g["date"] <= cutoff)
+
+
 def counts_report(db: Path, today: str) -> dict[str, Any]:
     """Counts only. Games without a total and games whose total is the line are reported together."""
     rows = load_rows(db)
     games, excluded = build(rows, ch.load_history_totals(), today)
     state = trigger(games, today)
-    unresolved = None
-    if state["cutoff"]:
-        unresolved = sum(1 for g in games if g["y"] is None and g["date"] <= state["cutoff"])
+    unresolved = unresolved_through(games, state["cutoff"]) if state["cutoff"] else None
     return {
         "as_of_et_date": today,
         "cohort_games_so_far": len(games),
@@ -272,7 +290,7 @@ def counts_report(db: Path, today: str) -> dict[str, Any]:
         "earliest_read_date": FORWARD_EARLIEST,
         "trigger_met": state["met"],
         "trigger": state["why"],
-        "games_without_a_total_through_the_cutoff": unresolved,
+        UNRESOLVED_COUNT: unresolved,
         "totals_from_the_history_file": from_history(games),
         "served_artifact_hashes": dict(Counter(str(g["artifact"]) for g in games)),
         "excluded_events": excluded,
@@ -295,12 +313,15 @@ def cmd_read(a: argparse.Namespace) -> int:
         refuse(f"trigger not met: {state['why']}")
     cutoff = state["cutoff"]
     window = [g for g in games if g["date"] <= cutoff]
-    unresolved = sum(1 for g in window if g["y"] is None)
-    if unresolved and not a.accept_unresolved:
+    unresolved = unresolved_through(games, cutoff)
+    given = a.accept_unresolved
+    if unresolved != (given or 0):  # no flag accepts zero
+        told = "not accepted" if given is None else f"--accept-unresolved {given} was given"
         refuse(
-            f"{unresolved} cohort games through {cutoff} have no total yet; backfill and settle first "
-            "(--accept-unresolved reads without them)"
+            f"{unresolved} cohort games through {cutoff} have no total yet ({told}): backfill and settle first, "
+            f"or give --accept-unresolved exactly the count counts mode prints as {UNRESOLVED_COUNT}"
         )
+    accepted = {UNRESOLVED_COUNT: unresolved}
     scored = [g for g in window if g["y"] is not None]
     rehearse(scored)
     # the whole log line, git head included, exists before the marker: nothing that can fail sits between them
@@ -309,8 +330,9 @@ def cmd_read(a: argparse.Namespace) -> int:
         {
             "cmd": "forward",
             "utc": datetime.now(UTC).strftime("%Y-%m-%dT%H:%M:%SZ"),
-            "head": ch.git_head(),
+            "head": head_commit(),
             "artifact_sha256": ch.sha256_file(ch.ARTIFACT_OUT),
+            "accepted_gaps": accepted,
         },
         sort_keys=True,
     )
@@ -322,6 +344,7 @@ def cmd_read(a: argparse.Namespace) -> int:
         "first_date": scored[0]["date"],
         "cutoff_date": cutoff,
         "games_without_a_total_left_out": unresolved,
+        "accepted_gaps": accepted,
         "totals_from_the_history_file": from_history(scored),
         "excluded_events_all_dates": excluded,
         **score(scored),
@@ -337,7 +360,9 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("stage", nargs="?", choices=["counts", "read"], default="counts")
     p.add_argument("--ledger", default=str(ch.LEDGER_DEFAULT))
     p.add_argument("--allow-forward-outcomes", action="store_true", help="required by read")
-    p.add_argument("--accept-unresolved", action="store_true")
+    p.add_argument(
+        "--accept-unresolved", type=int, metavar="N", help="read although exactly N games through the cutoff have no total"
+    )
     a = p.parse_args(argv)
     if a.stage == "read":
         return cmd_read(a)

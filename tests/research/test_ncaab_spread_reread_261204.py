@@ -7,6 +7,7 @@ Run alone (module names are local to scripts/ncaab_research/focus_261127):
 from __future__ import annotations
 
 import json
+import subprocess
 import sys
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
@@ -47,6 +48,21 @@ def refused(**kwargs) -> bool:
     except SystemExit:
         return True
     return False
+
+
+def test_git_calls_drop_inherited_location_variables(monkeypatch) -> None:
+    seen: list = []
+
+    def run(cmd, **kwargs):
+        seen.append(kwargs.get("env"))
+        return subprocess.CompletedProcess(cmd, 0, "abc123\n", "")
+
+    monkeypatch.setenv("GIT_DIR", "elsewhere")
+    monkeypatch.setenv("GIT_INDEX_FILE", "elsewhere-index")
+    monkeypatch.setattr(subprocess, "run", run)  # no git is run
+    assert sr._git(["rev-parse", "HEAD"]) == "abc123"
+    assert len(seen) == 1 and seen[0] is not None
+    assert not {"GIT_DIR", "GIT_INDEX_FILE"} & set(seen[0])
 
 
 def test_refuses_before_the_read_date_and_opens_on_it(out) -> None:

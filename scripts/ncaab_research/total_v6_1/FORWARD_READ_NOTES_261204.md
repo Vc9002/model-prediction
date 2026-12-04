@@ -21,5 +21,11 @@ sibling of `challenger.py`, which stays unchanged. Only synthetic data was used.
 
 The log line, git head included, is built before the shared marker is created.
 
+2026-12-04, before any read (replaces the override wording in row 14): `--accept-unresolved N` now takes a count and
+the read refuses unless N equals the games without a total through the cutoff, which counts mode prints as
+`games_without_a_total_through_the_cutoff` (no flag accepts zero; a nonzero N with no gap also refuses). The accepted
+count is written to the read log line and the result as `accepted_gaps`. The script's git calls, the logged head
+included, ignore inherited git location variables, and the rehearsal on made-up totals now includes pushes.
+
 The read appends a `forward` line to `read_log.jsonl` and writes `forward_result.json`. Run it from the live checkout
 (it uses that checkout's `data/historical/ncaab_games_all.jsonl` and read log) and commit both files.
