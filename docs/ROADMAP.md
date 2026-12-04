@@ -30,7 +30,7 @@ open items here; do not start a second planning document.
 | 11 | NCAAB total v6 leans over by about 2 points; read the v6.1 forward test (2027-01-14 at the earliest) | Read it once when due. | v6.1 mostly removes overconfidence; nothing is registered. |
 | 12 | NCAAB: v7m calibrator, `ncaab-moneyline-v7m` `serving_status` label, same-slate direction cap, 12 live closes recorded before the fill | Keep the calibrator; fix the label; leave the closes. | Detail in the 11-26 audit entry in `docs/DEBUG.md`. |
 | 13 | NCAAB player availability (confirmed small accuracy gain): walk-forward ablation toward promotion | Optional; worth one ablation before March. | Margin RMSE 11.276 against 11.286 for v7. |
-| 14 | NCAAF `cfb-structural-v7.1`/`v7.2` as champion | Review on accuracy: v7.1 beat v5.2 on margin error by 0.82 points (provisional; its CFBD inputs are current-revised). | Not promoted without you. |
+| 14 | NCAAF champion: `cfb-structural-v7.2` (the only servable form of v7.1) against v5.2 | Your call, on all three markets together. Compared 12-04 on identical games (4A, NCAAF-3): better on margin and winner chance, total not better and worse on FBS-vs-FCS. | Margin MAE -0.73, about 61% of it from FBS-vs-FCS games; not separated from the research ridge; its preseason inputs are current-revised. It has no registry entry. Not promoted without you. |
 | 15 | Register a free CollegeFootballData key (`CFBD_API_KEY` in `.env`) | Yes if NCAAF work continues. | Returning production and history. An 11-27 report says a key may already be there (not checked; secret files are not read). |
 | 16 | History corrections: 21 ledger rows priced off 5 collided quote records, 8 line-move duplicate pairs, 64 test rows in the runtime buyer cycle history | Remove the test rows by their exact signature; leave the ledger rows. | Governed edits only. |
 | 17 | One full test-suite run, needed before adding an automatic no-network guard to the tests | Allow one. | Some tests reached the live exchange until today. |
@@ -45,6 +45,7 @@ open items here; do not start a second planning document.
 | 27 | NBA forward logger marks upcoming playoff games as regular season (`nba_v10_forward.py`, `_player_record` and `_tc2_for_game`) | Fix before 04-13: carry ESPN's season slug through the pre-tip record, without adding any new no-call path. | Playoff totals are logged about 9 points high. The injury test's margin verdict is unaffected, so it needs no amendment for this. |
 | 28 | NCAAB joint ridge rating: register a forward test for the rest of this season (draft in `outputs/ncaab/candidates_261204/`) | Decide by about 12-31. If yes, the draft's open points are closed and the scorer written first; also say how it relates to the sealed 2026-27 check. | The only NCAAB candidate with a clear margin gain on past seasons; power falls the later it starts. |
 | 29 | NCAAF starting-quarterback capture before 2027 (4A, NCAAF-8) | My judgement: hold, and revisit if the transfer to a pregame-knowable gain can be measured cheaply. | The leaky ceiling passes its bar; what is knowable before kickoff is not established either way. |
+| 30 | NCAAF 2027 accuracy gate (draft `outputs/ncaaf/champions_261204/DRAFT_GATE_2027.md`) | Decide before week 0: whether to register it, A7 approval, whether the FBS-vs-FCS total bias vetoes or is only reported, and what happens to the old v7 gate (A8, which has no scorer). | The old gate cannot be read; the new one has five prerequisites and a short list still to settle. |
 
 ## 3. Waiting on a date or on data (do not read early)
 
@@ -155,7 +156,8 @@ see `docs/ESPORTS_OVERHAUL_2026-10.md` and root `CLAUDE.md` before re-enabling.
 
 ## 4A. Accuracy plan: NBA, NCAAB, NCAAF (added 2026-12-04)
 
-Added at the operator's request. Nothing here is started or approved to serve. Each item is research that ends
+Added at the operator's request. Nothing here is approved to serve; most items were studied on 12-04 (status
+in each row, results under each sport, decisions in section 2). Each item is research that ends
 in a recommendation; a change to what serves, to what the daily job records, or to a running test needs the
 operator's yes. Success means more accurate against results than the serving champion on the same games.
 Effort figures are estimates. "BR" marks ideas already written up in
@@ -173,8 +175,9 @@ predicted minus actual):
 | NCAAB total v6 (logged picks only) | 640 | 51.8% (56.3%) | total MAE 12.96, bias +1.06 |
 | NCAAF v5.2 | 66 (4 days) | winner 69.7% (70.0%) | margin MAE 11.67, bias -2.57; total MAE 11.61 |
 
-**Suggested order:** NCAAB-2 and NBA-1 before 12-20 (so running tests are not lost or spent by accident);
-NCAAB-1 before conference play; then NBA-2 and NCAAB-3; NCAAF-1 by February; NCAAF-2 and 3 before week 0.
+**Still to do:** NCAAB-1 before conference play (needs your yes); NCAAB-4 after the 12-06/07 spread read;
+NCAAF-1 by February (needs row 15); NCAAF-2 before week 0 (your call). The decisions the studies raised are
+rows 22 to 30.
 
 ### NBA
 
@@ -312,12 +315,32 @@ targets 2027.
 |---|---|---|---|
 | NCAAF-1 | Capture preseason and FCS inputs as published, with dates. Margin MAE 14.61 under 3 games of history against 13.29 later (replay of the serving engine); FBS-vs-FCS margin MAE 16.3 with a 10-point one-way miss (123 games). Missed weeks cannot be rebuilt. | Margin error early season and FBS-vs-FCS in 2027. | hours; needs row 15; running by February |
 | NCAAF-2 | A forecast that takes the line as an input (v6.2 shadow exists; NBA anchor precedent). On 2026 games the closing line alone had margin and total MAE 11.87 and 12.25 (747 games), the serving-engine replay 13.74 and 12.91 (764); earlier lines will do less well than closing ones. | Margin and total MAE, bias, winner on decision-time lines against v5.2. | 1-2 days; your call; pin before week 0 |
-| NCAAF-3 | One champion decision on accuracy and a new 2027 gate: v5.2, v5.1, v7.1/v7.2 and the research ridge on identical games (v7.1 against the ridge never paired). The old gate has no scorer and its primary was dropped. | Paired margin and total error. | 2-4 days; before week 0 |
-| NCAAF-4 | Combine the line-free models with weights by games played (ridge plus v5 plus an earlier-lines term gave +0.195 margin walk-forward, with design hindsight; v7.1 not yet tried in it). | Walk-forward margin MAE; clean test in 2027. | 3-4 days |
+| NCAAF-3 | **Compared 12-04** (result below); a new 2027 gate is drafted, not registered. | Rows 14 and 30. | study done; decisions open |
+| NCAAF-4 | **Studied 12-04** (result below): stacking the models helped; weighting by games played did not. | A clean test only in 2027. | done |
 | NCAAF-5 | **Studied 12-04** (result below): no fitted rescaling kept measurable information in the stated spread cover chance. | See row 26. | study done; decision open |
 | NCAAF-6 | **Studied 12-04** (result below): served margins are only mildly compressed; no stretch supported; v7.1's 2026 weeks 1-4 error was not unusual. | None. | done |
 | NCAAF-7 | **Studied 12-04, not supported** (result below): pace by points-per-drive total term. Nothing registered. | None. | done |
 | NCAAF-8 | **Studied 12-04** (result below): starting quarterback worth considering for margin on the pinned rule; quarterback totals and observed weather not worth building. | Row 29. | study done; decision open |
+
+**NCAAF-3 and NCAAF-4 results** (`scripts/ncaaf_research/champions_261204/`,
+`outputs/ncaaf/champions_261204/` with `NOTE.md`; research only, 1,685 identical games of 2025 and 2026 before
+11-15, every window read before; reviewed).
+
+| Model | Margin MAE | Total MAE | Winners | Brier |
+|---|---|---|---|---|
+| v5.2 (serving, engine replay) | 13.29 | 12.88 | 74.6% | 0.1679 |
+| v5.1 | 13.15 | 12.90 | 74.5% | 0.1688 |
+| v7.1 (and v7.2 on these measures) | 12.56 | 12.87 | 75.6% | 0.1593 |
+| research ridge | 12.69 | 12.95 | 75.2% | 0.1599 |
+
+- Margin against v5.2: v7.1 -0.73 [-1.08, -0.41], ridge -0.61 [-0.91, -0.31]; v7.1 against the ridge -0.12
+  [-0.36, +0.11]. FBS against FBS the v7.1 gain is -0.33, and -0.21 [-0.60, +0.25] in 2026.
+- FBS-vs-FCS totals are worse under v7.1 (+0.91 MAE, bias -5.3 against -1.7).
+- A stack of the models: -0.15 [-0.26, -0.05] against v7.1 with one weight set; weights by games played added
+  nothing.
+- Draft 2027 gate (`DRAFT_GATE_2027.md`): one three-market decision. It has registration prerequisites,
+  including how it sits with sealed tests A7 and A8, and would be expected to fail on its FBS-vs-FCS total-bias
+  condition if that is made a veto.
 
 **NCAAF-5 and NCAAF-6 results** (`scripts/ncaaf_research/spread_261204/`, `outputs/ncaaf/spread_261204/`;
 research only, every window read before, so exploratory; reviewed, pass with notes). Figures are the stored

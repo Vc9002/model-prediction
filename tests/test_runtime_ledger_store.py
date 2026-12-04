@@ -399,6 +399,45 @@ def test_supersede_keeps_the_old_pick_in_the_store_but_hides_it_from_live_reads(
     store.close()
 
 
+def test_sqlite_authority_reads_never_decode_retired_rows(tmp_path, monkeypatch) -> None:
+    """Settlement reads the ledger once per pick; retired rows must be dropped by the query, and the live
+    rows returned must be the same as filtering in Python."""
+    from model_prediction.domain import RETIRED_STATUSES
+    from model_prediction.ledger import PickLedger
+    from model_prediction.runtime_ledger_store import RuntimeLedgerStore
+    from tests.test_ledger import request as make_request
+
+    paths = RuntimePaths.for_test(tmp_path)
+    store = RuntimeLedgerStore(paths)
+    ledger = PickLedger(tmp_path / "picks.xlsx", tier="flat", mirror=store, authority="sqlite", sport="mlb")
+    old = ledger.append_call(make_request(), 0.25, 70)
+    ledger.supersede_open_rows(
+        [old["pick_id"]], "re-forecast replacement for test", allow_staked_removal=True
+    )
+    new = ledger.append_call(make_request(), 0.25, 70)
+    expected = [
+        row["pick_id"]
+        for row in store.pick_rows(tier="flat", sport="mlb")
+        if row["status"] not in RETIRED_STATUSES
+    ]
+
+    decoded: list[str] = []
+    records = store.records
+
+    def spy(**kwargs):
+        found = records(**kwargs)
+        decoded.extend(record["status"] for record in found)
+        return found
+
+    monkeypatch.setattr(store, "records", spy)
+
+    assert [row["pick_id"] for row in ledger.rows()] == expected == [new["pick_id"]]
+    assert ledger.settle(new["pick_id"], away_score=2, home_score=3)["status"] == "settled"
+    assert decoded and not set(decoded) & RETIRED_STATUSES
+    assert [r["status"] for r in records(tier="flat")] == ["superseded", "settled"]
+    store.close()
+
+
 def test_backfill_replays_historical_rows_deterministically(tmp_path) -> None:
     """H-prep: rows written before the mirror existed are replayed with
     fixed op-backfill-<pick_id> ids; re-running is a no-op."""
