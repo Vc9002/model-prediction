@@ -23,7 +23,7 @@ import os
 import sqlite3
 import sys
 from collections import Counter
-from collections.abc import Mapping, Sequence
+from collections.abc import Collection, Mapping, Sequence
 from contextlib import closing
 from datetime import UTC, date, datetime, timedelta
 from pathlib import Path
@@ -364,7 +364,7 @@ def approval(repo: Path) -> tuple[str | None, str]:
 
 
 def _scoreboards(data_root: Path, first: date, as_of: datetime) -> tuple[list[Any], list[str], list[str]]:
-    days = fwd._days(first, min(as_of, fwd.LAST_TIP - timedelta(days=1)).astimezone(fwd.EASTERN).date())
+    days = fwd._days(first, min(as_of, fwd.LAST_TIP).astimezone(fwd.EASTERN).date())
     return fwd.read_scoreboards(data_root / "raw" / "nba", days)
 
 
@@ -452,8 +452,31 @@ def score(
     )
 
 
-def rehearse(games: Sequence[GameRecord], runtime: Path) -> dict[str, Any]:
-    """The scoring path on the live-capture window NBA-2 already read, while a failure still costs nothing."""
+def evaluate(
+    sample: Sequence[Game],
+    wins: Mapping[str, int],
+    means: Mapping[str, float],
+    v5: Mapping[str, float],
+    served: Collection[str],
+) -> dict[str, Any]:
+    """Everything the result derives from outcomes: figures, the reference split, the digest, the verdict."""
+    parts = {
+        "served_reference_only": [g for g in sample if g.event_id in served],
+        "replayed_reference_only": [g for g in sample if g.event_id not in served],
+    }
+    overall = score(sample, wins, means, v5)
+    digest = "".join(f"{g.event_id}:{wins[g.event_id]};" for g in sample)
+    return {
+        "sample_sha256": hashlib.sha256(digest.encode()).hexdigest(),
+        "statistics": overall,
+        "descriptive": {name: score(part, wins, means, v5) if part else None for name, part in parts.items()},
+        "verdict": verdict(overall["candidate_minus_reference"]),
+    }
+
+
+def rehearse(games: Sequence[GameRecord], runtime: Path) -> tuple[dict[str, Any], dict[str, Any]]:
+    """The scoring path on the live-capture window NBA-2 already read, while a failure still costs nothing:
+    (what the result records of it, the full evaluation for the write probe)."""
     early = [g for g in games if g.start < REHEARSAL_CUT and fwd._day(g.start) <= REHEARSAL_DAYS[1]]
     window, _ = population(early, [], REHEARSAL_CUT, REHEARSAL_DAYS[0])
     captures, _ = load_captures(runtime, REHEARSAL_DAYS[0])
@@ -462,12 +485,13 @@ def rehearse(games: Sequence[GameRecord], runtime: Path) -> dict[str, Any]:
     part = [g for g in window if g.final and means[g.event_id] is not None and g.event_id in v5]
     if not part:
         refuse("no rehearsal game: the scoring path cannot be proved before the read")
-    out = score(part, home_wins(early, part), means, v5)
+    # A split with one game on one side: the cohort's replayed-reference part is likely tiny.
+    out = evaluate(part, home_wins(early, part), means, v5, {g.event_id for g in part[1:]})
     reproduces = len(part) == REHEARSAL_PUBLISHED["n"] and all(
-        abs(out[side]["brier"] - REHEARSAL_PUBLISHED[f"{side}_brier"]) <= 5e-4
+        abs(out["statistics"][side]["brier"] - REHEARSAL_PUBLISHED[f"{side}_brier"]) <= 5e-4
         for side in ("candidate", "reference")
     )
-    return {"games": len(part), "reproduces_study_window": reproduces}
+    return {"games": len(part), "reproduces_study_window": reproduces}, out
 
 
 def load_games(data_root: Path) -> list[GameRecord]:
@@ -514,7 +538,7 @@ def missing_inputs(
 ) -> dict[str, list[str]]:
     """What the population or the v5 replay needs and the store lacks. No tolerance."""
     holes = fwd.cohort(games, listed, as_of)[2]
-    season_end = fwd._day(fwd.LAST_TIP - timedelta(days=1))
+    season_end = fwd._day(fwd.LAST_TIP)  # the last ET date a population tip can fall on
     seen = {e.event_id for e in listed} | {g.event_id for g in games}
     lost = {
         str(r["event_id"])
@@ -533,11 +557,12 @@ def serialise(out: Mapping[str, Any]) -> str:
     return json.dumps(out, indent=2, sort_keys=True) + "\n"
 
 
-def probe_result_write(repo: Path) -> None:
+def probe_result_write(repo: Path, text: str) -> None:
+    """Try the write-once path on a throwaway file beside the result, before anything is spent."""
     probe = repo / OUT_REL / f"write_probe_{os.getpid()}.json"
     try:
         probe.parent.mkdir(parents=True, exist_ok=True)
-        fwd._write_once(probe, "{}\n")
+        fwd._write_once(probe, text)
     except OSError as error:
         refuse(f"a file cannot be written beside {RESULT_REL} ({error})")
     finally:
@@ -604,9 +629,9 @@ def read(repo: Path, data_root: Path, runtime: Path, as_of: datetime, *, allow_o
         refuse("a sample game has neither a served v5 row nor a replay")
     v5 = {g.event_id: served.get(g.event_id, replayed.get(g.event_id)) for g in sample}
     gaps = [abs(served[i] - replayed[i]) for i in served if i in replayed]
-    rehearsal = rehearse(games, runtime)
+    rehearsal, rehearsed = rehearse(games, runtime)
 
-    line = {"read_at_utc": as_of.isoformat(), "head": head, "spec_hash": spec_hash()}
+    line ={"read_at_utc": as_of.isoformat(), "head": head, "spec_hash": spec_hash()}
     known = {
         **line,
         "status": "READ",
@@ -622,27 +647,13 @@ def read(repo: Path, data_root: Path, runtime: Path, as_of: datetime, *, allow_o
         "rehearsal": rehearsal,
         "effect": "informs a future operator decision only; never triggers a promotion",
     }
-    probe_result_write(repo)
+    probe_result_write(repo, serialise({**known, **rehearsed}))
     take_read(repo, line)
 
-    if not counted["gates"]["met"]:
+    if counted["gates"]["met"]:
+        out = {**known, **evaluate(sample, home_wins(games, sample), means, v5, served)}
+    else:
         out = {**known, "verdict": "INSUFFICIENT"}
-        write_result(repo, out)
-        return out
-    wins = home_wins(games, sample)
-    overall = score(sample, wins, means, v5)
-    parts = {
-        "served_reference_only": [g for g in sample if g.event_id in served],
-        "replayed_reference_only": [g for g in sample if g.event_id not in served],
-    }
-    digest = "".join(f"{g.event_id}:{wins[g.event_id]};" for g in sample)
-    out = {
-        **known,
-        "sample_sha256": hashlib.sha256(digest.encode()).hexdigest(),
-        "statistics": overall,
-        "descriptive": {name: score(part, wins, means, v5) if part else None for name, part in parts.items()},
-        "verdict": verdict(overall["candidate_minus_reference"]),
-    }
     write_result(repo, out)
     return out
 

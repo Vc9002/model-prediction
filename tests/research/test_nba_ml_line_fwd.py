@@ -126,7 +126,9 @@ def _games() -> list[GameRecord]:
     return out
 
 
-def _world(root: Path, games: list[GameRecord], *, captures: bool = True) -> tuple[Path, Path]:
+def _world(
+    root: Path, games: list[GameRecord], *, captures: bool = True, served: list[GameRecord] | None = None
+) -> tuple[Path, Path]:
     data, runtime = root / "data", root / "runtime"
     by_day: dict[str, list[GameRecord]] = {}
     for game in games:
@@ -167,7 +169,7 @@ def _world(root: Path, games: list[GameRecord], *, captures: bool = True) -> tup
         [
             (f"p{g.event_id}", g.event_id, rep.CHAMPION, rep.CHAMPION_HASH, g.event_start_utc,
              (g.start - timedelta(hours=5)).isoformat())
-            for g in games[::2]
+            for g in (games[::2] if served is None else served)
         ],
     )  # fmt: skip
     connection.commit()
@@ -286,6 +288,22 @@ def test_a_missing_final_refuses_before_the_marker(tmp_path, small, monkeypatch)
     monkeypatch.setattr(rep, "load_games", lambda _root: small[:-1])
     repo = _repo(tmp_path / "repo")
     with pytest.raises(SystemExit, match="missing_final_dates"):
+        rep.read(repo, data, runtime, AFTER, allow_outcomes=True)
+    assert sr.markers(repo) == []
+
+
+def test_a_one_game_replayed_part_is_scored(tmp_path, small):
+    data, runtime = _world(tmp_path, small, served=small[:-1])
+    out = rep.read(_repo(tmp_path / "repo"), data, runtime, AFTER, allow_outcomes=True)
+    assert out["descriptive"]["replayed_reference_only"]["n"] == 1
+    assert out["descriptive"]["served_reference_only"]["n"] == 19
+
+
+def test_the_last_population_date_needs_its_scoreboard(tmp_path, small):
+    data, runtime = _world(tmp_path, small)
+    (data / "raw" / "nba" / "2027-04-12" / "scores_nba.json").unlink()
+    repo = _repo(tmp_path / "repo")
+    with pytest.raises(SystemExit, match="2027-04-12"):
         rep.read(repo, data, runtime, AFTER, allow_outcomes=True)
     assert sr.markers(repo) == []
 

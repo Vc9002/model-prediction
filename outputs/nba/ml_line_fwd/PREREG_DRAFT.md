@@ -104,9 +104,10 @@ Any computation of this candidate against a result on a cohort game before the r
 
 ## 9. Rehearsal
 
-Inside the read, after every refusal and before the marker, the whole scoring path runs on 2026-11-21 to
-2026-12-02, the live-capture window the NBA-2 study already read (no game tipping from 2026-12-04T00:00Z is
-passed to it). A failure there spends nothing. Whether it reproduces the study's 86 games and Brier 0.2510
+Inside the read, after every refusal and before the marker, the scoring path (figures, reference split with one
+game on one side, digest, verdict) runs on 2026-11-21 to 2026-12-02, the live-capture window the NBA-2 study
+already read (no game tipping from 2026-12-04T00:00Z is passed to it), and is serialised through the result's
+write path on a throwaway file. A failure there spends nothing. Whether it reproduces the study's 86 games and Brier 0.2510
 (line) and 0.2461 (v5) is recorded and does not block. **It has never been run on real data**: doing so now
 would score 2026-27 games. It is tested on synthetic inputs only.
 
@@ -164,6 +165,15 @@ Nothing schedules either.
 9. NBA Cup championship and neutral-site games count; or are excluded.
 10. `counts` shows nothing about finals; or it may show how many games have one (presence only).
 11. If a prerequisite test is blocked for good, this one stays held; or a fallback date is pinned now.
+12. The anchor width stays pinned at 13.792; or follows whatever `nba-anchor-v10` (or a successor) serves.
+13. `m` is rebuilt from the raw capture's line and probability; or the mean serving logged is taken.
+14. A newer capture without a usable spread is passed over for an older one in the window, and no minimum book
+    count applies; or the game has no decision capture.
+15. The season cut is 2027-04-13T00:00Z (the log-odds test's), with scoreboards required through ET 04-12.
+16. No tolerance for a missing final or scoreboard file; or a small number is allowed (the injury test allows 10
+    overdue scores).
+17. Approval is `APPROVAL.json` (a device of this draft) and pins this file and the constants' hash, not the
+    scorer file's bytes (the scorer need only be committed and clean); or it also pins the scorer.
 
 ## 14. Counts at drafting (2026-12-04, no result used)
 
