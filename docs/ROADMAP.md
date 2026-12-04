@@ -100,7 +100,8 @@ Data and pricing:
 - WebSocket reader: no warning when the socket returns nothing without a failure; `_paginate` treats a
   page with no `eof` flag as the last.
 - Quote capture reports `ok` when events are found but no market survives parsing (07:00 ET 12-03: 467 events,
-  nothing captured, cause unconfirmed). Report it as a failure and log why markets were dropped.
+  nothing captured, cause unconfirmed). Report it as a failure and log why markets were dropped. Check
+  whether it recurred at 07:00 ET on 12-04.
 - Player-box rows marked final with empty scores were read as 0-0 by a research script on 11-27; no
   settled ledger row for NBA, NCAAB, NFL, NCAAF or WNBA is graded at 0-0 (checked on the 12-03 backup).
 - NCAAF: refresh the `calibration` block of `cfb-structural-v4`; a denser college QB availability source.
