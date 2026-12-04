@@ -7,7 +7,7 @@ before editing source in `E:\MP`, and do not create checkouts or large copies on
 
 ## Next action
 
-1. Operator: `docs/ROADMAP.md` section 2 (first: calibration, row 0; new: NFL moneyline, row 21), E: space
+1. Operator: `docs/ROADMAP.md` section 2 (first: NCAAB calibration, row 0, and NFL moneyline, row 21), E: space
    and drive-optimisation time, RAM test (below).
 2. After Sunday's NFL games (12-06): the week-ahead capture now keeps open-pick lines; check that open NFL
    spread and total picks have a quote on their own line.
@@ -22,13 +22,16 @@ no alarms. `logs/supervisor/supervisor_errors.log` holds five lines from a 35-se
 
 Current state (what serves, buys and runs): `docs/PROJECT_STATUS.md`.
 
-## Calibration (nothing changed; waits for the operator)
+## Two approved changes waiting for the operator's last word (built, not switched on)
 
-`scripts/calibration_tournament_audit.py --ledgers-db <restored backup> --served-dir E:\MP\data\calibration`
-shows what each rule would choose (`outputs/calibration_audit/261203.md` and `_notes.md`). Any shrinking of
-NCAAB probabilities moves two running reads: the 11-27 forward reads (spread about 12-06/07, W3 about
-12-20) and the afternoon-tip test, which picks games by saved edge
-(`docs/research/ncaab_spread_v7_afternoon_test.md`, target 2027-02-28).
+- **NCAAB spread calibration** (`docs/ROADMAP.md` row 0), branch `ncaab-spread-calib-261203`, worktree
+  `C:\mpwt-cal`. Switching on: rebase onto this branch, fast-forward with no `started` row in `runs.db`; the
+  next settling daily run writes the calibrator. Record the branch's SUMMARY items then.
+- **NFL moneyline** `nfl-moneyline-line-lr-v5` (row 21), branch `nfl-moneyline-line-261203`, worktree
+  `C:\mpwt-nfl`. Switching on, in one window with no daily run between: fast-forward, run
+  `model_promotion promote` for NFL moneyline, set `models.NFL` `active_production_version`,
+  `production_artifact`, `protected_versions` in `config/model.yaml` and the two registry `serving_status`
+  lines, check the registry loads, commit.
 
 ## NBA log-odds moneyline forward test (frozen 12-03, collecting)
 
