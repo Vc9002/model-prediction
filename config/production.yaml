@@ -212,14 +212,15 @@ prediction_service:
     evidence_status: unverified
     replacement_priority: low
     rollback_model: null
-    note: 'quick-261129-mfu shadow challenger. Logistic regression on the log-odds of Elo with
-      settings re-chosen on validation (K 10, home advantage 90, offseason regression 0.65; the
-      validation surface is flat there). Locked holdout 2026-02-23..2026-11-28 (752 games; a second,
-      non-blind read for the Elo family): Brier 0.1915 vs v5 0.1939 (-0.0024, 95% interval -0.0049
-      to +0.0002), log loss 0.5650 vs 0.5729 (-0.0079, -0.0144 to -0.0012), winner-correct 70.6% vs
-      70.5%. Verdict inconclusive. Flat-only shadow challenger, never champion, never Main, never
-      the auto-buyer; promotion is a separate governed model_promotion decision. Research:
-      docs/research/nba-moneyline-accuracy-2026-11-29.md section 8.'
+    note: 'quick-261129-mfu shadow challenger. Logistic regression on the log-odds
+      of Elo with settings re-chosen on validation (K 10, home advantage 90, offseason
+      regression 0.65; the validation surface is flat there). Locked holdout 2026-02-23..2026-11-28
+      (752 games; a second, non-blind read for the Elo family): Brier 0.1915 vs v5
+      0.1939 (-0.0024, 95% interval -0.0049 to +0.0002), log loss 0.5650 vs 0.5729
+      (-0.0079, -0.0144 to -0.0012), winner-correct 70.6% vs 70.5%. Verdict inconclusive.
+      Flat-only shadow challenger, never champion, never Main, never the auto-buyer;
+      promotion is a separate governed model_promotion decision. Research: docs/research/nba-moneyline-accuracy-2026-11-29.md
+      section 8.'
   - model_id: nba-elo-topband-v5.1
     sport: NBA
     market: moneyline
@@ -230,15 +231,16 @@ prediction_service:
     evidence_status: unverified
     replacement_priority: low
     rollback_model: null
-    note: 'quick-261129-mfu shadow challenger. The v5 moneyline model plus a top-band log-odds
-      stretch (threshold 78%, stretch 4.0 at its pinned upper bound; validation gain only 0.0002
-      Brier). Artifact is bound to nba-elo-trend-lr-v5 by parent_artifact_hash and logs nothing if
-      the v5 artifact hash changes. Locked holdout 2026-02-23..2026-11-28 (752 games, first read for
-      B, non-blind): Brier 0.1929 vs v5 0.1939 (-0.0010, 95% interval -0.0018 to -0.00003), log loss
-      0.5691 vs 0.5729 (-0.0038, -0.0072 to +0.0002), winner-correct unchanged at 70.5%. Verdict
-      inconclusive. Flat-only shadow challenger, never champion, never Main, never the auto-buyer;
-      promotion is a separate governed model_promotion decision. Research:
-      docs/research/nba-moneyline-accuracy-2026-11-29.md section 8.'
+    note: 'quick-261129-mfu shadow challenger. The v5 moneyline model plus a top-band
+      log-odds stretch (threshold 78%, stretch 4.0 at its pinned upper bound; validation
+      gain only 0.0002 Brier). Artifact is bound to nba-elo-trend-lr-v5 by parent_artifact_hash
+      and logs nothing if the v5 artifact hash changes. Locked holdout 2026-02-23..2026-11-28
+      (752 games, first read for B, non-blind): Brier 0.1929 vs v5 0.1939 (-0.0010,
+      95% interval -0.0018 to -0.00003), log loss 0.5691 vs 0.5729 (-0.0038, -0.0072
+      to +0.0002), winner-correct unchanged at 70.5%. Verdict inconclusive. Flat-only
+      shadow challenger, never champion, never Main, never the auto-buyer; promotion
+      is a separate governed model_promotion decision. Research: docs/research/nba-moneyline-accuracy-2026-11-29.md
+      section 8.'
   - model_id: nba-anchor-v10
     sport: NBA
     market: spread,total
@@ -416,7 +418,7 @@ prediction_service:
     implementation: json_artifact
     artifact: config/models/nfl-elo-trend-lr-v4.json
     enabled: true
-    serving_status: production
+    serving_status: rollback
     evidence_status: historical_only
     replacement_priority: medium
     rollback_model: nfl-elo-trend-lr-v3
@@ -426,7 +428,7 @@ prediction_service:
     implementation: json_artifact
     artifact: config/models/nfl-moneyline-line-lr-v5.json
     enabled: true
-    serving_status: candidate
+    serving_status: production
     evidence_status: historical_only
     replacement_priority: medium
     rollback_model: nfl-elo-trend-lr-v4
@@ -1128,7 +1130,7 @@ prediction_service:
       spread: nba-anchor-v10
       total: nba-anchor-v10
     NFL:
-      moneyline: nfl-elo-trend-lr-v4
+      moneyline: nfl-moneyline-line-lr-v5
       spread: nfl-spread-structural-v7.2
       total: nfl-total-structural-v7.1
     NCAAF:

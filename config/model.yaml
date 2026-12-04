@@ -409,8 +409,8 @@ models:
     family: nfl_structural_v7_bivariate_engine
     enabled: true
     origin: statistical_model
-    active_production_version: nfl-elo-trend-lr-v4
-    production_artifact: config/models/nfl-elo-trend-lr-v4.json
+    active_production_version: nfl-moneyline-line-lr-v5
+    production_artifact: config/models/nfl-moneyline-line-lr-v5.json
     active_spread_version: nfl-spread-structural-v7
     markets:
     - moneyline
@@ -422,6 +422,7 @@ models:
     spread_research_artifact: config/models/nfl-spread-structural-v7.json
     total_research_artifact: config/models/nfl-total-structural-v7.json
     protected_versions:
+    - nfl-moneyline-line-lr-v5
     - nfl-elo-trend-lr-v4
     - nfl-spread-structural-v5
     - nfl-total-structural-v5
