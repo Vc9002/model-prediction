@@ -1,0 +1,170 @@
+{
+ "engine_sha256": "fb7d026978bb7067f0ee88e961da32a291d699e8d9efb4d9ccbf45519dced016",
+ "held_season": 2026,
+ "inputs_sha256": {
+  "A_ml_w0/A_ml_w0.jsonl": "40db50ca1da57d2e5c78cc45b7895c4682b392e8e9ecb89d62718235effb4dc6",
+  "D1_prior_regression/d1_components.jsonl": "8b0ad211acf0204530673d7d6dd5676305071ff59828696e408f76005ac3dd8d",
+  "backfill_261120/espn_lines.jsonl": "2382fbb2b560aabadefa359cb6aa684f57af8ef74886b7792b2924fe50fe550f",
+  "backfill_261120/scoreboard.jsonl": "5eeeb8fc64d02ba400dec5ed525376b0267fdbd7bb8a8fbb7d49ef64b9ddb43a",
+  "components/components_2016.jsonl": "0f4c2501de384bb5a9bfadc86732a958ae3bbaf7084f6f81efd50b3560375bb2",
+  "components/components_2017.jsonl": "5597b8de94372fcaf04214e96abc4b052fd13dba309e63a9b3502bf7c9026e14",
+  "components/components_2018.jsonl": "ba6859f3a17913ef343b961baef4445da92df96572cd43f3b91ab3e5e1d4d824",
+  "components/components_2019.jsonl": "fcc8caa84d1d534052ece8ddf419ed6985134b8a7bac6df128a33a5d3df7d214",
+  "components/components_2020.jsonl": "775e36ca141312b590ac263929cd09c5348ac0fb2dfc77ffe09751a8cee9f0d7",
+  "components/components_2022.jsonl": "8fe7daf13b3c9154344b1cc37ae4b49e881f0b1af45c2267b9d241d0c609950a",
+  "confirmation/A_ml_w0_confirmation_preds.jsonl": "d1c0f45a15ad6249300e0d28871a54d3c4814f5aaeb10433a385479e76c2d930",
+  "ncaab_market/espn_lines.jsonl": "3386b8d1f1f8d50fa59bbfb9af0f2c015afff3866ec1a668611147d839e8a4f4",
+  "ncaab_market/scoreboard.jsonl": "ee5394da02380ae9ca4780813ba9cfa851f450d87d94206031c7be81a5d8d1a7",
+  "ncaab_market/v7ms_components.jsonl": "cf1b90760618bd90869a121c5fca12ef24a0327670c0016200dce3b13175fe94",
+  "player_features/pit_player_features.jsonl": "a9a406d87af14fc6ac9a6023dda79ad8ce8b02c0459825bebdc605f69f93062a",
+  "player_features_v5/pit_player_features.jsonl": "e08ff54483ef1cc7723b28f4b679c594d2cb317dc3bfb718a83294ff0255f928"
+ },
+ "specs": {
+  "C": {
+   "arm": "C",
+   "coef": [
+    0.96215748,
+    0.17317815
+   ],
+   "fit_seasons": [
+    2016,
+    2017,
+    2018,
+    2019,
+    2020,
+    2022,
+    2023,
+    2024,
+    2025
+   ],
+   "n_train": 50188,
+   "ridge_col": "c010_l02_off",
+   "season": 2026,
+   "train_rmse": 11.28769532,
+   "train_rmse_v7_prior": 11.28769532
+  },
+  "C_tier": {
+   "arm": "C_tier",
+   "coef": [
+    0.96215748,
+    0.17317815
+   ],
+   "fit_seasons": [
+    2016,
+    2017,
+    2018,
+    2019,
+    2020,
+    2022,
+    2023,
+    2024,
+    2025
+   ],
+   "n_train": 50188,
+   "ridge_col": "c010_l02_off",
+   "season": 2026,
+   "train_rmse": 11.28769532,
+   "train_rmse_v7_prior": 11.28769532
+  },
+  "F": {
+   "arm": "F",
+   "coef": [
+    0.96215747,
+    0.17317811
+   ],
+   "fit_seasons": [
+    2016,
+    2017,
+    2018,
+    2019,
+    2020,
+    2022,
+    2023,
+    2024,
+    2025
+   ],
+   "n_train": 50188,
+   "season": 2026
+  },
+  "R": {
+   "arm": "R",
+   "cbar": 0.54647217,
+   "coef": [
+    0.96260799,
+    0.18092568,
+    -0.02651135,
+    0.45141506
+   ],
+   "fit_seasons": [
+    2019,
+    2020,
+    2023,
+    2024,
+    2025
+   ],
+   "n_train": 28136,
+   "season": 2026
+  },
+  "R0": {
+   "arm": "R0",
+   "coef": [
+    0.96278141,
+    0.18118089,
+    -0.03793363
+   ],
+   "fit_seasons": [
+    2019,
+    2020,
+    2023,
+    2024,
+    2025
+   ],
+   "n_train": 28136,
+   "season": 2026
+  },
+  "S1": {
+   "arm": "S1",
+   "coef": [
+    0.95390942,
+    0.15435887,
+    0.04503152
+   ],
+   "fit_seasons": [
+    2016,
+    2017,
+    2018,
+    2019,
+    2020,
+    2022,
+    2023,
+    2024,
+    2025
+   ],
+   "n_train": 50188,
+   "season": 2026
+  },
+  "S2": {
+   "arm": "S2",
+   "coef": [
+    0.95661962,
+    0.21395074,
+    0.0551198,
+    -0.04383858,
+    -0.01686368
+   ],
+   "fit_seasons": [
+    2016,
+    2017,
+    2018,
+    2019,
+    2020,
+    2022,
+    2023,
+    2024,
+    2025
+   ],
+   "n_train": 50188,
+   "season": 2026
+  }
+ }
+}

@@ -1,0 +1,211 @@
+{
+ "coverage": {
+  "affected_primary_first_passer": 975,
+  "affected_primary_top_passer": 1055,
+  "cohort": 7883,
+  "cohort_by_season": {
+   "2017": 856,
+   "2018": 857,
+   "2019": 889,
+   "2020": 550,
+   "2021": 798,
+   "2022": 834,
+   "2023": 907,
+   "2024": 899,
+   "2025": 532
+  },
+  "cohort_primary": 2338,
+  "games": 8620,
+  "games_primary": 2796,
+  "team_games_identity_agreement": 0.9321
+ },
+ "first_passer": {
+  "margin_v52": {
+   "first_minus_top_mae_gain": [
+    -0.0791,
+    -0.1335,
+    -0.0259
+   ],
+   "first_passer_by_season": {
+    "2023": 0.121,
+    "2024": 0.0648,
+    "2025": 0.0656
+   },
+   "first_passer_rmse_gain": [
+    0.0576,
+    -0.0056,
+    0.126
+   ],
+   "n": 2338,
+   "q1_first_passer_mae_gain": [
+    0.0868,
+    0.0272,
+    0.1487
+   ],
+   "q1_top_passer_mae_gain": [
+    0.1659,
+    0.0777,
+    0.2579
+   ]
+  },
+  "margin_v71": {
+   "first_minus_top_mae_gain": [
+    -0.0784,
+    -0.1273,
+    -0.0292
+   ],
+   "first_passer_by_season": {
+    "2023": 0.0448,
+    "2024": 0.0772,
+    "2025": 0.0444
+   },
+   "first_passer_rmse_gain": [
+    0.0572,
+    0.0022,
+    0.1162
+   ],
+   "n": 2338,
+   "q1_first_passer_mae_gain": [
+    0.0572,
+    0.0073,
+    0.1091
+   ],
+   "q1_top_passer_mae_gain": [
+    0.1356,
+    0.0598,
+    0.2148
+   ]
+  },
+  "total_v52": {
+   "first_minus_top_mae_gain": [
+    -0.0148,
+    -0.0509,
+    0.0225
+   ],
+   "first_passer_by_season": {
+    "2023": 0.0718,
+    "2024": -0.0603,
+    "2025": 0.0228
+   },
+   "first_passer_rmse_gain": [
+    -0.0286,
+    -0.0762,
+    0.0202
+   ],
+   "n": 2338,
+   "q1_first_passer_mae_gain": [
+    0.0099,
+    -0.0308,
+    0.0503
+   ],
+   "q1_top_passer_mae_gain": [
+    0.0246,
+    -0.0239,
+    0.0734
+   ]
+  },
+  "total_v71": {
+   "first_minus_top_mae_gain": [
+    -0.005,
+    -0.0379,
+    0.0288
+   ],
+   "first_passer_by_season": {
+    "2023": 0.0626,
+    "2024": -0.0511,
+    "2025": 0.024
+   },
+   "first_passer_rmse_gain": [
+    -0.0051,
+    -0.0484,
+    0.0389
+   ],
+   "n": 2338,
+   "q1_first_passer_mae_gain": [
+    0.0101,
+    -0.0322,
+    0.0543
+   ],
+   "q1_top_passer_mae_gain": [
+    0.0151,
+    -0.0273,
+    0.0578
+   ]
+  }
+ },
+ "label": "LEAKY; post-result exploratory sensitivity (PIN addendum 1)",
+ "split_pinned_q1": {
+  "margin_v52": {
+   "flagged": {
+    "mae_gain": [
+     0.3115,
+     0.1656,
+     0.4706
+    ],
+    "n": 1266
+   },
+   "rest": {
+    "mae_gain": [
+     0.0681,
+     0.0094,
+     0.128
+    ],
+    "n": 1529
+   }
+  },
+  "margin_v71": {
+   "flagged": {
+    "mae_gain": [
+     0.2787,
+     0.1304,
+     0.4415
+    ],
+    "n": 1266
+   },
+   "rest": {
+    "mae_gain": [
+     0.0341,
+     -0.0075,
+     0.0771
+    ],
+    "n": 1529
+   }
+  },
+  "total_v52": {
+   "flagged": {
+    "mae_gain": [
+     0.0919,
+     0.0228,
+     0.168
+    ],
+    "n": 1266
+   },
+   "rest": {
+    "mae_gain": [
+     -0.0485,
+     -0.0946,
+     -0.0021
+    ],
+    "n": 1529
+   }
+  },
+  "total_v71": {
+   "flagged": {
+    "mae_gain": [
+     0.052,
+     -0.0218,
+     0.1289
+    ],
+    "n": 1266
+   },
+   "rest": {
+    "mae_gain": [
+     -0.0114,
+     -0.0427,
+     0.0199
+    ],
+    "n": 1529
+   }
+  }
+ }
+}

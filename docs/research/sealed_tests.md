@@ -118,6 +118,21 @@ the `nba-ml-v10` forward rule (ruled not powerable, its report s.11); the NBA ML
 | after the last 2027 bowl | A8 |
 | about 2030 | A7 |
 
+## Incidental looks logged 2026-12-04
+
+Research runs on 12-04 were limited to earlier seasons or cutoffs, but these figures were seen while
+searching or orienting. None entered a fit, a choice or a verdict, and no registered scorer ran.
+
+- NBA distribution study: one pick row dated 11-09 with its result and an 82-game accuracy block from the
+  11-27 daily folder (`outputs/nba/dist_261204/NOTE.md`). NBA playoff study: 2026-27 aggregate accuracy
+  figures in project documents.
+- NCAAB studies: 2026-27 record lines in the roadmap scorecard and older reports; a text search over
+  `outputs/ncaab/*.md` printed opening-weeks slope and error under carry-over settings and segment
+  summaries; its reviewer's search may have shown one interval fragment (relevant to A3 to A6 as prior
+  exposure to 2026-27 summaries).
+- NCAAF studies: aggregates of 2026 windows that end after the A7 cutoff, in existing cards,
+  `docs/DEBUG.md` and a recheck script's text; the 2026 forward card's V7 row (through 11-21).
+
 ## Gaps found
 
 1. **No way to read:** A6 and A8. (A3, A4, A5 and rule 8.5 got read commands on 12-04. They have run on synthetic or counts-only inputs; none has scored its real sample.)
