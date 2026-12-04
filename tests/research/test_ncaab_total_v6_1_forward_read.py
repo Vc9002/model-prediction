@@ -17,6 +17,7 @@ from pathlib import Path
 
 import numpy as np
 import pytest
+import sealed_repo_261204 as sr
 
 REPO = Path(__file__).resolve().parents[2]
 SCRIPT = REPO / "scripts" / "ncaab_research" / "total_v6_1" / "forward_read.py"
@@ -83,7 +84,10 @@ def isolated(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
     monkeypatch.setattr(ch, "HOLDOUT_PATH", holdout)
     monkeypatch.setattr(ch, "ARTIFACT_OUT", artifact)
     monkeypatch.setattr(ch, "FIT_PATH", fit)
+    (tmp_path / "history.jsonl").write_text("", encoding="utf-8")
     monkeypatch.setattr(ch, "HISTORY_FILE", tmp_path / "history.jsonl")
+    monkeypatch.setattr(fr, "GUARD_REPO", sr.make_repo(tmp_path / "repo", [fr.SCRIPT_REL]))
+    assert tmp_path in fr.sealed_guard.marker_path(fr.GUARD_REPO, fr.MARKER_NAME).parents
     monkeypatch.setattr(ch, "LEDGER_DEFAULT", tmp_path / "never.db")
     monkeypatch.setattr(ch, "today_et_date", lambda: "2027-01-20")
     monkeypatch.setattr(fr, "_git", lambda _args: True)
@@ -92,6 +96,10 @@ def isolated(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
 
 def read(db: Path, *extra: str) -> int:
     return fr.main(["read", "--allow-forward-outcomes", "--ledger", str(db), *extra])
+
+
+def marker() -> Path:
+    return fr.sealed_guard.marker_path(fr.GUARD_REPO, fr.MARKER_NAME)
 
 
 def refused(db: Path, *extra: str) -> None:
@@ -202,6 +210,7 @@ def test_second_read_is_refused_by_the_log_alone(isolated: Path) -> None:
     db = ledger(isolated / "l.db", season(1300))
     assert read(db) == 0
     fr.result_path().unlink()
+    marker().unlink()
     refused(db)
     assert not fr.result_path().exists() and logged() == ["holdout", "forward"]
 
@@ -210,8 +219,62 @@ def test_second_read_is_refused_by_the_result_alone(isolated: Path) -> None:
     db = ledger(isolated / "l.db", season(1300))
     assert read(db) == 0
     ch.READ_LOG.write_text(json.dumps({"cmd": "holdout", "head": "frozen-head"}) + "\n", encoding="utf-8")
+    marker().unlink()
     refused(db)
     assert logged() == ["holdout"]
+
+
+def test_second_read_is_refused_by_the_shared_marker_alone(isolated: Path) -> None:
+    db = ledger(isolated / "l.db", season(1300))
+    assert read(db) == 0
+    assert sr.markers(fr.GUARD_REPO) == ["ncaab_total_v6_1_forward.json"]
+    fr.result_path().unlink()  # as another worktree or branch would see it
+    ch.READ_LOG.write_text(json.dumps({"cmd": "holdout", "head": "frozen-head"}) + "\n", encoding="utf-8")
+    refused(db)
+    assert logged() == ["holdout"] and not fr.result_path().exists()
+
+
+def test_a_linked_worktree_cannot_read(isolated: Path, monkeypatch) -> None:
+    db = ledger(isolated / "l.db", season(1300))
+    main_repo = fr.GUARD_REPO
+    monkeypatch.setattr(fr, "GUARD_REPO", sr.linked_worktree(main_repo, isolated / "linked"))
+    refused(db)
+    assert logged() == ["holdout"] and sr.markers(main_repo) == []
+
+
+@pytest.mark.parametrize(
+    ("which", "text"), [("RESULT_REL", "{}\n"), ("READ_LOG_REL", '{"cmd": "forward", "head": "h"}\n')]
+)
+def test_a_read_committed_on_any_branch_refuses(isolated: Path, which: str, text: str) -> None:
+    db = ledger(isolated / "l.db", season(1300))
+    sr.commit_on_side_branch(fr.GUARD_REPO, getattr(fr, which), text)
+    refused(db)
+    assert logged() == ["holdout"] and sr.markers(fr.GUARD_REPO) == []
+
+
+def test_the_earlier_reads_in_the_committed_log_do_not_block(isolated: Path) -> None:
+    sr.commit(fr.GUARD_REPO, fr.READ_LOG_REL, '{"cmd": "holdout"}\n{"cmd": "settled"}\n')
+    assert read(ledger(isolated / "l.db", season(1300))) == 0
+
+
+def test_a_missing_history_file_refuses(isolated: Path, capsys) -> None:
+    db = ledger(isolated / "l.db", season(1300))
+    ch.HISTORY_FILE.unlink()
+    refused(db)
+    assert "history file" in capsys.readouterr().err
+    assert logged() == ["holdout"] and sr.markers(fr.GUARD_REPO) == []
+
+
+def test_totals_taken_from_the_history_file_are_counted(isolated: Path, capsys) -> None:
+    hist = row("h", day(0), None, status="open", home_team="Alpha", away_team="Beta")
+    line = {"event_start_utc": f"{day(0)}T23:00:00+00:00", "home_team": "Alpha", "away_team": "Beta",
+            "home_score": 66, "away_score": 61}
+    ch.HISTORY_FILE.write_text(json.dumps(line) + "\n", encoding="utf-8")
+    db = ledger(isolated / "l.db", [*season(1300), hist])
+    assert fr.main(["--ledger", str(db)]) == 0
+    assert json.loads(capsys.readouterr().out)["totals_from_the_history_file"] == 1
+    assert read(db) == 0
+    assert json.loads(fr.result_path().read_text(encoding="utf-8"))["totals_from_the_history_file"] == 1
 
 
 def test_games_without_a_total_block_the_read_unless_accepted(isolated: Path) -> None:
@@ -240,7 +303,7 @@ def test_a_code_fault_does_not_spend_the_read(isolated: Path, monkeypatch) -> No
     monkeypatch.setattr(ch, "paired_block", lambda *a, **k: 1 / 0)
     with pytest.raises(ZeroDivisionError):
         read(db)
-    assert logged() == ["holdout"]
+    assert logged() == ["holdout"] and sr.markers(fr.GUARD_REPO) == []
 
 
 def test_counts_mode_prints_no_outcome_and_spends_nothing(isolated: Path, capsys) -> None:

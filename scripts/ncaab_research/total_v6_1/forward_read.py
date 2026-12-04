@@ -13,7 +13,8 @@ Run from the live checkout (the read log and the local history file belong to th
     python scripts/ncaab_research/total_v6_1/forward_read.py
     python scripts/ncaab_research/total_v6_1/forward_read.py read --allow-forward-outcomes
 
-The ledger is opened read-only.
+The read runs only from the main checkout and leaves a marker under the git common directory
+(``sealed_guard``). The ledger is opened read-only.
 """
 
 from __future__ import annotations
@@ -29,6 +30,8 @@ from typing import Any
 
 HERE = Path(__file__).resolve().parent
 REPO = HERE.parents[2]
+if str(HERE.parent) not in sys.path:
+    sys.path.append(str(HERE.parent))
 
 
 def _load_pinned() -> Any:
@@ -46,12 +49,18 @@ def _load_pinned() -> Any:
 ch = _load_pinned()
 
 import numpy as np
+import sealed_guard
 
 SCRIPT_REL = "scripts/ncaab_research/total_v6_1/forward_read.py"
 FORWARD_FIRST_DAY = "2026-12-03"  # ET dates after the 2026-12-02 commit
 FORWARD_N_MIN = 1263
 FORWARD_EARLIEST = "2027-01-14"
 STATUSES = ("settled", "superseded", "open")
+# where the log and result are committed, whatever ``ch.OUT`` is pointed at
+READ_LOG_REL = "outputs/ncaab/total_v6_1_challenger/read_log.jsonl"
+RESULT_REL = "outputs/ncaab/total_v6_1_challenger/forward_result.json"
+MARKER_NAME = "ncaab_total_v6_1_forward"
+GUARD_REPO = REPO
 
 
 def refuse(msg: str) -> None:
@@ -118,13 +127,14 @@ def build(rows: list[dict[str, Any]], history: dict, today: str) -> tuple[list[d
         if None in (chosen["E"], chosen["S"], chosen["sample"]) or chosen["line"] is None:
             excluded["missing_projection_or_line"] += 1
             continue
-        actual, _source = ch.resolve_actual(chosen, mine, history)
+        actual, source = ch.resolve_actual(chosen, mine, history)
         games.append(
             {
                 "event_id": event_id,
                 "date": day,
                 "line": float(chosen["line"]),
                 "y": actual or None,  # a total of 0 is an unplayed game stored as final
+                "actual_source": source if actual else "none",
                 "E": float(chosen["E"]),
                 "S": float(chosen["S"]),
                 "s": float(chosen["sample"]),
@@ -206,9 +216,9 @@ def refusals() -> list[str]:
     """Every pin or one-read reason the read must not run, apart from the trigger itself."""
     reasons: list[str] = []
     module, artifact = ch.PIN_PATHS[1], ch.PIN_PATHS[2]
-    if not _git(["diff", "--quiet", "HEAD", "--", *ch.PIN_PATHS, SCRIPT_REL]):
+    if not _git(["diff", "--quiet", "HEAD", "--", *ch.PIN_PATHS, SCRIPT_REL, sealed_guard.SCRIPT_REL]):
         reasons.append("a script, the module or the frozen artifact differs from HEAD")
-    for rel in (artifact, SCRIPT_REL):
+    for rel in (artifact, SCRIPT_REL, sealed_guard.SCRIPT_REL):
         if not _git(["ls-files", "--error-unmatch", rel]):
             reasons.append(f"{rel} is not committed")
     if not (ch.FIT_PATH.exists() and ch.ARTIFACT_OUT.exists()):
@@ -231,7 +241,16 @@ def refusals() -> list[str]:
     frozen = (spec.get("n_min"), spec.get("first_game_day"), spec.get("earliest_read_date"))
     if frozen != (FORWARD_N_MIN, FORWARD_FIRST_DAY, FORWARD_EARLIEST):
         reasons.append("holdout_result.json's forward test differs from the numbers in this script")
+    if not ch.HISTORY_FILE.exists():  # the pinned loader would silently return no totals
+        reasons.append(f"the history file {ch.HISTORY_FILE} does not exist")
+    reasons += sealed_guard.read_once_refusals(
+        GUARD_REPO, MARKER_NAME, ((RESULT_REL, None), (READ_LOG_REL, '"cmd": "forward"'))
+    )
     return reasons
+
+
+def from_history(games: list[dict[str, Any]]) -> int:
+    return sum(1 for g in games if g["actual_source"] == "history_file")
 
 
 def counts_report(db: Path, today: str) -> dict[str, Any]:
@@ -253,6 +272,7 @@ def counts_report(db: Path, today: str) -> dict[str, Any]:
         "trigger_met": state["met"],
         "trigger": state["why"],
         "games_without_a_total_through_the_cutoff": unresolved,
+        "totals_from_the_history_file": from_history(games),
         "served_artifact_hashes": dict(Counter(str(g["artifact"]) for g in games)),
         "excluded_events": excluded,
         "ledger_rows_with_placeholder_scores_ignored": sum(1 for r in rows if r["placeholder_score"]),
@@ -282,12 +302,14 @@ def cmd_read(a: argparse.Namespace) -> int:
         )
     scored = [g for g in window if g["y"] is not None]
     rehearse(scored)
+    sealed_guard.claim(GUARD_REPO, MARKER_NAME, {"cutoff_date": cutoff, "read_on_et_date": today})
     ch.append_read_log("forward")
     result = {
         "read_on_et_date": today,
         "first_date": scored[0]["date"],
         "cutoff_date": cutoff,
         "games_without_a_total_left_out": unresolved,
+        "totals_from_the_history_file": from_history(scored),
         "excluded_events_all_dates": excluded,
         **score(scored),
     }

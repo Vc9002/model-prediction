@@ -13,9 +13,9 @@ and appends one record per (date, section, rule, sizing) to outputs/ncaab/focus_
 CI, worst day, max drawdown, a running Holm-free forward z (mean / (sd / sqrt(days)); uncorrected for peeking and for
 the number of rules, so it is a monitor, never a confirmatory test), and cumulative accuracy vs served.
 
-The research TOTAL accuracy on these days is the addendum-4 W3 test (one read, >= 700 games, not before
-2026-12-20): it is WITHHELD here until that read is logged in challenger's read_log.jsonl. A met gate is not enough:
-printing the accuracy would itself be the read.
+The research TOTAL on these days is the addendum-4 W3 test (one read, >= 700 games, not before 2026-12-20): its
+accuracy, its bet records and every shadow-log total bet record are WITHHELD here until that read is logged in
+challenger's read_log.jsonl (game counts stay). A met gate is not enough: printing them would itself be the read.
 
 Refuses days <= 2026-11-26 (read window) unless --dry-run, days not over (Eastern), days without a local box
 directory, and days with first-sighting keys or scored rows that have no local final (--allow-partial overrides).
@@ -62,6 +62,30 @@ def check_day(day: str, dry_run: bool) -> None:
         c.refuse(f"no local box directory for {day}: run the daily ingest first")
 
 
+# ============================================================================================ W3 seal
+def w3_read_logged() -> bool:
+    import challenger as ch
+
+    return ch.read_logged(ch.add4_sha(), "W3")
+
+
+def sealed_by_w3(r: dict[str, Any]) -> bool:
+    """A record showing how the W3 candidate did on a W3 day: research total accuracy or bets, or a shadow-log
+    total bet record."""
+    if str(r.get("date", "")) < c.FIRST_CLEAN_DAY:
+        return False
+    section, rule = r.get("section"), str(r.get("rule", ""))
+    if section == "_accuracy":
+        return rule == "total" and not r.get("withheld")
+    if section == "research_vs_served":
+        return rule.startswith("total:research")
+    return section == "shadow_log" and rule.startswith("total:")
+
+
+def releasable(recs: list[dict[str, Any]], w3_open: bool) -> list[dict[str, Any]]:
+    return list(recs) if w3_open else [r for r in recs if not sealed_by_w3(r)]
+
+
 # ============================================================================================ section 1: research
 def research_section(day: str, allow_partial: bool, w3_open: bool) -> tuple[list[dict], list[dict]]:
     df = frame.build([day])
@@ -82,26 +106,28 @@ def research_section(day: str, allow_partial: bool, w3_open: bool) -> tuple[list
         pts = mk[mk["role"] == "point"].reset_index(drop=True)
         if not len(pts):
             continue
+        sealed = m == "total" and not w3_open and day >= c.FIRST_CLEAN_DAY
         tables = {
             "served_as_served_one_per_game_market": (compare.served_bets(pts, True), "units_stored"),
             "control_served_prob_fixed_rule": (
                 compare.rule_bets(pts, "p_served", compare.FIXED),
                 "units_rule",
             ),
-            "research_fixed_rule": (
+        }
+        if not sealed:  # the research total is the W3 candidate: not even its bets before the read
+            tables["research_fixed_rule"] = (
                 compare.rule_bets(pts[pts["p_r"].notna()], "p_r", compare.FIXED),
                 "units_rule",
-            ),
-        }
-        if pin["pinned_rules"].get(m):
-            r = next(x for x in model.rule_grid(m) if x["id"] == pin["pinned_rules"][m])
-            tables["research_pinned"] = (compare.rule_bets(pts[pts["p_r"].notna()], "p_r", r), "units_rule")
+            )
+            if pin["pinned_rules"].get(m):
+                r = next(x for x in model.rule_grid(m) if x["id"] == pin["pinned_rules"][m])
+                tables["research_pinned"] = (compare.rule_bets(pts[pts["p_r"].notna()], "p_r", r), "units_rule")
         for name, (t, ucol) in tables.items():
             for sz in ("flat", "edge"):
                 recs.append(day_record(day, "research_vs_served", f"{m}:{name}", sz, t, ucol))
         act, line = compare.outcome(pts, m)
         ok = ~np.isnan(act) & pts["p_r"].notna().to_numpy()
-        if m == "total" and not w3_open and day >= c.FIRST_CLEAN_DAY:
+        if sealed:
             # the game count is kept (it decides when the W3 gate opens); the accuracy sums are not computed
             acc.append({"date": day, "market": m, "withheld": "addendum-4 W3", "n_games": int(ok.sum())})
             continue
@@ -324,7 +350,7 @@ def render(cum: dict[str, Any]) -> str:
             f"{f(r['units_net'])} | {f(r['roi_pct'], 1)}% | {f(r.get('mean_daily'))}{ci_s} | "
             f"{f(r.get('median_daily'))} | {pos_s} | {f(r.get('worst_day'))} | {dd_s} | {f(r['z_forward_holm_free'])} |"
         )
-    L += ["", "## Cumulative accuracy vs served (research total withheld until the W3 read is logged)", "",
+    L += ["", "## Cumulative accuracy vs served (research total and its bets withheld until the W3 read is logged)", "",
           "| Market | Games / days | MAE served | MAE research | Brier served | Brier research | z (daily MAE gain) |",
           "|---|---|---|---|---|---|---|"]  # fmt: skip
     for m, a in cum["accuracy"].items():
@@ -336,17 +362,15 @@ def render(cum: dict[str, Any]) -> str:
 
 
 def score_day(day: str, allow_partial: bool = False, dry_run: bool = False) -> list[dict]:
-    import challenger as ch
-
     check_day(day, dry_run)
-    w3_open = ch.read_logged(ch.add4_sha(), "W3")  # only after the single read, never merely after its gate
+    w3_open = w3_read_logged()  # only after the single read, never merely after its gate
     recs, acc = research_section(day, allow_partial, w3_open)
     srecs, cov = shadow_section(day)
     out = recs + srecs + scoreboard_section(day, allow_partial, dry_run) + buyer_section(day)
     for a in acc:
         out.append({"section": "_accuracy", "rule": a["market"], "sizing": "-", **a})
     out.append({"date": day, "section": "_coverage", "rule": "shadow_log", "sizing": "-", **cov})
-    return out
+    return releasable(out, w3_open)
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -382,7 +406,7 @@ def main(argv: list[str] | None = None) -> int:
         else:
             print(day, "appended", append(recs))
     if not a.dry_run:
-        cum = cumulative(stored())
+        cum = cumulative(releasable(stored(), w3_read_logged()))  # earlier runs may have stored sealed rows
         c.write_json(c.OUT / "daily_report_cumulative.json", cum)
         REPORT_MD.write_text(render(cum), encoding="utf-8", newline="\n")
         print(REPORT_MD)

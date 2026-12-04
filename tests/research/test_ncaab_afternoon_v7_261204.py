@@ -15,6 +15,7 @@ from pathlib import Path
 from zoneinfo import ZoneInfo
 
 import pytest
+import sealed_repo_261204 as sr
 
 REPO = Path(__file__).resolve().parents[2]
 SCRIPT = REPO / "scripts" / "ncaab_research" / "spread_v7_afternoon" / "afternoon.py"
@@ -100,13 +101,18 @@ def isolated(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
     monkeypatch.setattr(af, "OUT", tmp_path / "out")
     monkeypatch.setattr(af, "READ_LOG", tmp_path / "out" / "read_log.jsonl")
     monkeypatch.setattr(af, "RESULT", tmp_path / "out" / "result.json")
-    monkeypatch.setattr(af, "_git", lambda _args: True)
+    monkeypatch.setattr(af, "GUARD_REPO", sr.make_repo(tmp_path / "repo", af.CLEAN_PATHS))
+    assert tmp_path in af.sealed_guard.marker_path(af.GUARD_REPO, af.MARKER_NAME).parents
     monkeypatch.setattr(af, "et_today", lambda: "2027-01-15")
     return runtime
 
 
 def read(runtime: Path, *extra: str) -> int:
     return af.main(["read", "--allow-outcomes", "--runtime-root", str(runtime), *extra])
+
+
+def marker() -> Path:
+    return af.sealed_guard.marker_path(af.GUARD_REPO, af.MARKER_NAME)
 
 
 def refused(runtime: Path, *extra: str) -> None:
@@ -212,6 +218,7 @@ def test_second_read_is_refused_by_the_log_alone(isolated: Path) -> None:
     ledger(isolated / "ledgers" / "ledgers.db", season(150, 60))
     assert read(isolated) == 0
     af.RESULT.unlink()
+    marker().unlink()
     refused(isolated)
     assert not af.RESULT.exists()
     assert len(af.READ_LOG.read_text(encoding="utf-8").splitlines()) == 1
@@ -221,8 +228,52 @@ def test_second_read_is_refused_by_the_result_alone(isolated: Path) -> None:
     ledger(isolated / "ledgers" / "ledgers.db", season(150, 60))
     assert read(isolated) == 0
     af.READ_LOG.unlink()
+    marker().unlink()
     refused(isolated)
     assert not af.READ_LOG.exists()
+
+
+def test_second_read_is_refused_by_the_shared_marker_alone(isolated: Path) -> None:
+    ledger(isolated / "ledgers" / "ledgers.db", season(150, 60))
+    assert read(isolated) == 0
+    assert sr.markers(af.GUARD_REPO) == ["ncaab_spread_v7_afternoon.json"]
+    af.READ_LOG.unlink()  # as another worktree or branch would see it
+    af.RESULT.unlink()
+    refused(isolated)
+    assert not af.READ_LOG.exists() and not af.RESULT.exists()
+
+
+def test_a_linked_worktree_cannot_read(isolated: Path, tmp_path: Path, monkeypatch) -> None:
+    ledger(isolated / "ledgers" / "ledgers.db", season(150, 60))
+    main_repo = af.GUARD_REPO
+    monkeypatch.setattr(af, "GUARD_REPO", sr.linked_worktree(main_repo, tmp_path / "linked"))
+    refused(isolated)
+    assert not af.READ_LOG.exists() and sr.markers(main_repo) == []
+
+
+@pytest.mark.parametrize("which", ["READ_LOG_REL", "RESULT_REL"])
+def test_a_read_committed_on_any_branch_refuses(isolated: Path, which: str) -> None:
+    ledger(isolated / "ledgers" / "ledgers.db", season(150, 60))
+    sr.commit_on_side_branch(af.GUARD_REPO, getattr(af, which), "{}\n")
+    refused(isolated)
+    assert not af.READ_LOG.exists() and sr.markers(af.GUARD_REPO) == []
+
+
+@pytest.mark.parametrize(
+    "rel",
+    [
+        "docs/research/ncaab_spread_v7_afternoon_test.md",
+        "scripts/ncaab_research/spread_v7_afternoon/afternoon.py",
+        "scripts/ncaab_research/sealed_guard.py",
+        "src/model_prediction/portfolio/auto_buyer_tracking.py",
+        "src/model_prediction/portfolio/auto_buyer_report.py",
+    ],
+)
+def test_uncommitted_code_or_spec_refuses(isolated: Path, rel: str) -> None:
+    ledger(isolated / "ledgers" / "ledgers.db", season(150, 60))
+    sr.write(af.GUARD_REPO, rel, "edited\n")
+    refused(isolated)
+    assert not af.READ_LOG.exists() and sr.markers(af.GUARD_REPO) == []
 
 
 def test_deadline_read_is_inconclusive_and_is_the_single_read(isolated: Path, monkeypatch) -> None:
@@ -255,15 +306,12 @@ def test_bad_stored_fields_refuse_before_the_read_is_spent(isolated: Path, fault
     assert not af.READ_LOG.exists() and not af.RESULT.exists()
 
 
-def test_a_code_fault_or_a_dirty_pin_does_not_spend_the_read(isolated: Path, monkeypatch) -> None:
+def test_a_code_fault_does_not_spend_the_read(isolated: Path, monkeypatch) -> None:
     ledger(isolated / "ledgers" / "ledgers.db", season(150, 60))
-    monkeypatch.setattr(af, "_git", lambda _args: False)
-    refused(isolated)
-    monkeypatch.setattr(af, "_git", lambda _args: True)
     monkeypatch.setattr(af, "welch", lambda _a, _b: 1 / 0)
     with pytest.raises(ZeroDivisionError):
         read(isolated)
-    assert not af.READ_LOG.exists()
+    assert not af.READ_LOG.exists() and sr.markers(af.GUARD_REPO) == []
 
 
 def test_resolution_settled_picks_never_supply_a_cover_margin(isolated: Path, capsys) -> None:

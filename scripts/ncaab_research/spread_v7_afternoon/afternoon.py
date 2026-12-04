@@ -13,7 +13,8 @@ Run from the live checkout (the read log lives under ``outputs/`` of the checkou
     python scripts/ncaab_research/spread_v7_afternoon/afternoon.py counts --rehearse-secondary
     python scripts/ncaab_research/spread_v7_afternoon/afternoon.py read --allow-outcomes
 
-The ledger and runtime root are only read. Prices are percent or cents.
+The read runs only from the main checkout and leaves a marker under the git common directory
+(``sealed_guard``). The ledger and runtime root are only read. Prices are percent or cents.
 """
 
 from __future__ import annotations
@@ -23,7 +24,6 @@ import hashlib
 import json
 import math
 import sqlite3
-import subprocess
 import sys
 from collections import Counter
 from datetime import UTC, datetime
@@ -34,8 +34,11 @@ HERE = Path(__file__).resolve().parent
 REPO = HERE.parents[2]
 if str(REPO / "src") not in sys.path:
     sys.path.insert(0, str(REPO / "src"))
+if str(HERE.parent) not in sys.path:
+    sys.path.append(str(HERE.parent))
 
 import numpy as np
+import sealed_guard
 from scipy.stats import norm, ttest_ind
 
 from model_prediction.domain import parse_utc
@@ -54,6 +57,18 @@ SPEC_SHA256 = "9fbdbc272c14bbe23b66eccb101e2e5f3eedc059d707bf2b734e6f69d43a1417"
 OUT = REPO / "outputs" / "ncaab" / "spread_v7_afternoon"
 READ_LOG = OUT / "read_log.jsonl"
 RESULT = OUT / "result.json"
+# where the log and result are committed, whatever the paths above are pointed at
+READ_LOG_REL = "outputs/ncaab/spread_v7_afternoon/read_log.jsonl"
+RESULT_REL = "outputs/ncaab/spread_v7_afternoon/result.json"
+MARKER_NAME = "ncaab_spread_v7_afternoon"
+GUARD_REPO = REPO
+CLEAN_PATHS = (
+    SPEC_REL,
+    SCRIPT_REL,
+    sealed_guard.SCRIPT_REL,
+    "src/model_prediction/portfolio/auto_buyer_tracking.py",  # the tip window
+    "src/model_prediction/portfolio/auto_buyer_report.py",  # the buyer tables
+)
 DEFAULT_RUNTIME = Path("E:/model-prediction-runtime")
 
 # Fixed by the registration.
@@ -493,10 +508,6 @@ def secondary(runtime_root: Path, ledgers_db: Path, days: list[str]) -> dict[str
 
 
 # ============================================================================================ guards + commands
-def _git(args: list[str]) -> bool:
-    return subprocess.run(["git", *args], cwd=REPO, capture_output=True, check=False).returncode == 0
-
-
 def spec_sha() -> str:
     return hashlib.sha256(SPEC_PATH.read_bytes().replace(b"\r\n", b"\n")).hexdigest()
 
@@ -506,9 +517,8 @@ def refusals() -> list[str]:
     reasons = []
     if spec_sha() != SPEC_SHA256:
         reasons.append("the registration document differs from the one this scorer was written for")
-    for rel in (SPEC_REL, SCRIPT_REL):
-        if not _git(["ls-files", "--error-unmatch", rel]) or not _git(["diff", "--quiet", "HEAD", "--", rel]):
-            reasons.append(f"{rel} is not committed clean")
+    reasons += sealed_guard.unclean(GUARD_REPO, CLEAN_PATHS, CLEAN_PATHS)
+    reasons += sealed_guard.read_once_refusals(GUARD_REPO, MARKER_NAME, ((READ_LOG_REL, None), (RESULT_REL, None)))
     if READ_LOG.exists():
         reasons.append(f"{READ_LOG.name} already records the read: this test is read once")
     if RESULT.exists():
@@ -611,6 +621,7 @@ def cmd_read(a: argparse.Namespace) -> int:
         "picks_without_a_cover_margin": no_margin,
     }
     OUT.mkdir(parents=True, exist_ok=True)
+    sealed_guard.claim(GUARD_REPO, MARKER_NAME, header)
     try:
         with READ_LOG.open("x", encoding="utf-8", newline="\n") as fh:  # exclusive: the one-read guard
             fh.write(json.dumps({**header, "at_utc": datetime.now(UTC).isoformat(timespec="seconds")}) + "\n")
