@@ -378,6 +378,7 @@ def run_calibration_tournament(
     n_splits: int = 5,
     minimum_sample: int = 50,
     temporal: bool = True,
+    best_oof_when_none_valid: bool = False,
 ) -> dict[str, Any]:
     """Run an Out-Of-Fold tournament across 5 calibration methods:
     1. Identity
@@ -482,8 +483,11 @@ def run_calibration_tournament(
 
     # Evaluate all methods on full OOF predictions
     scorecard: dict[str, dict[str, Any]] = {}
+    undefined_fit: set[str] = set()  # the scorecard reports an undefined slope or intercept as ideal
     for method, preds in oof_preds.items():
         metrics: dict[str, Any] = calibration_metrics(preds, outcomes)
+        if metrics.get("calibration_slope") is None or metrics.get("calibration_intercept") is None:
+            undefined_fit.add(method)
         scorecard[method] = {
             "oof_log_loss": float(metrics["log_loss"]) if metrics.get("status") == "ok" else 1.0,
             "oof_brier_score": float(metrics["brier_score"]) if metrics.get("status") == "ok" else 0.25,
@@ -499,7 +503,9 @@ def run_calibration_tournament(
     # Pick champion method: minimum OOF log loss among valid non-pathological methods.
     # A candidate calibrator is rejected if its calibration slope or intercept deviates
     # excessively from ideal (slope dev > 0.5 or intercept dev > 0.5 or ECE > 0.15) to prevent
-    # overfitting on small slices. If all candidate calibrators fail this check, fallback to identity.
+    # overfitting on small slices. If all candidate calibrators fail this check, fallback to identity,
+    # unless the caller asks for the lowest out-of-fold log loss instead: when identity fails the check
+    # too, defaulting to it keeps an overstated probability unshrunk.
     valid_candidates = []
     for method, sc in scorecard.items():
         slope_dev = abs(sc["calibration_slope"] - 1.0)
@@ -509,6 +515,8 @@ def run_calibration_tournament(
 
     if not valid_candidates:
         valid_candidates = ["identity"]
+        if best_oof_when_none_valid:
+            valid_candidates = [m for m in scorecard if m not in undefined_fit] or ["identity"]
 
     champion_method = min(valid_candidates, key=lambda m: scorecard[m]["oof_log_loss"])
 

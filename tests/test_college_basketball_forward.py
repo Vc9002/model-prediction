@@ -1104,8 +1104,8 @@ def test_ncaab_serves_raw_when_the_calibrator_fails_the_guard(tmp_path, monkeypa
 # --- P1 player availability is a shadow field only (2026-11-25) ------------------------------------------
 
 
-def _p1_shadow_run(root, monkeypatch, *, margin_engine="v7", shadow=None):
-    root.mkdir()
+def _p1_shadow_run(root, monkeypatch, *, margin_engine="v7", shadow=None, exist_ok=False):
+    root.mkdir(exist_ok=exist_ok)
     day = _routing_fixture(root, monkeypatch)
     monkeypatch.setattr(
         "model_prediction.college_basketball_forward.ProductionModelRegistry.load",
@@ -1334,3 +1334,133 @@ def test_p1_shadow_never_serves_an_index_without_its_live_games_after_a_failed_l
     )
     assert out[id(decisions[0])]["shadow_p1_status"] == "error"
     assert seen == [live], "a game is only scored against an index that carries the live games"
+
+
+# --- ncaab-spread-v7 spread calibration is recorded beside the pick, never part of it (2026-12-04) --------
+
+
+def _shadow_artifact(root, market: str, *, sample_size: int = 150):
+    path = root / "calibration" / "models" / f"ncaab-spread-v7.{market}_calibrator.json"
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(
+        json.dumps(
+            {
+                "sport": "ncaab",
+                "market": market,
+                "model_version": "ncaab-spread-v7",
+                "champion_method": "temperature",
+                "parameters": {"temperature": 2.0},
+                "sample_size": sample_size,
+                "baseline_brier": 0.26,
+                "calibrated_oof_brier": 0.25,
+                "fit_model_versions": ["ncaab-spread-v7"],
+                "fit_source": "settled_live_rows",
+            }
+        ),
+        encoding="utf-8",
+    )
+
+
+def test_a_shadow_only_calibrator_is_refused_by_every_serving_path_and_loads_only_as_shadow(tmp_path):
+    from model_prediction import calibration_pipeline as pipeline
+
+    root = tmp_path / "data" / "calibration"
+    _shadow_artifact(tmp_path / "data", "spread")
+    served, decision = pipeline.load_serving_calibrator("ncaab-spread-v7", "spread", roots=(root,))
+    assert served is None and decision["reason"] == pipeline.SHADOW_ONLY_REASON
+    buyer = pipeline.calibrate_for_serving("ncaab-spread-v7", "spread", 0.62, data_root=tmp_path / "data")
+    assert (buyer.probability, buyer.applied, buyer.method) == (0.62, False, "identity")
+    shadow = pipeline.load_shadow_calibrator("ncaab-spread-v7", "spread", roots=(root,))
+    assert shadow is not None and shadow.transform(0.62) < 0.58
+
+    _shadow_artifact(tmp_path / "data", "spread", sample_size=50)
+    assert pipeline.load_shadow_calibrator("ncaab-spread-v7", "spread", roots=(root,)) is None
+    _shadow_artifact(tmp_path / "data", "total")
+    served, decision = pipeline.load_serving_calibrator("ncaab-spread-v7", "total", roots=(root,))
+    assert served is not None and decision["reason"] == "applied"
+    assert pipeline.load_shadow_calibrator("ncaab-spread-v7", "total", roots=(root,)) is None
+
+
+def test_the_calibrated_figure_is_recorded_and_changes_no_decision_field(tmp_path, monkeypatch):
+    from model_prediction import calibration_pipeline as pipeline
+
+    # The routing fixture lists a moneyline only, so that market stands in for the shadow-only one.
+    monkeypatch.setattr(pipeline, "SHADOW_ONLY_CALIBRATIONS", frozenset({("ncaab-spread-v7", "moneyline")}))
+    plain, plain_features = _p1_shadow_run(tmp_path / "plain", monkeypatch)
+    _shadow_artifact(tmp_path / "with", "moneyline")
+    with_file, features = _p1_shadow_run(tmp_path / "with", monkeypatch, exist_ok=True)
+    for name in (*_SERVED_FIELDS, "serving_probability", "calibration_method", "decision", "reason_code"):
+        assert plain[name] == with_file[name], name
+    assert with_file["calibration_method"] == "identity"
+    assert "shadow_calibrated_probability" not in plain_features
+    assert features["shadow_calibrated_method"] == "temperature"
+    assert features["shadow_calibrated_probability"] < float(with_file["model_probability"])
+    assert "[Calibrated chance " in with_file["rationale"]
+    assert with_file["rationale"].endswith(" market_slug=fixture-ml token_side=long")
+
+
+def _spread_run(root, monkeypatch, *, calibrated: bool):
+    """One v7 spread market priced at an indicative 52%, the fake model giving the home side 65%."""
+    root.mkdir()
+    day = _routing_fixture(root, monkeypatch)
+    start = (datetime.now(UTC) + timedelta(days=1)).isoformat()
+    sides = [
+        {
+            "selection": "away",
+            "description": "Away",
+            "price_probability": 0.48,
+            "is_long": False,
+            "line": 3.5,
+        },
+        {
+            "selection": "home",
+            "description": "Home",
+            "price_probability": 0.52,
+            "is_long": True,
+            "line": -3.5,
+        },
+    ]
+    market = {"market_id": "fixture-sp", "market_slug": "fixture-sp", "market_type": "spread", "line": -3.5}
+    event = {"event_id": "fixture", "event_start_utc": start, "title": "Away vs. Home"}
+    monkeypatch.setattr(
+        "model_prediction.college_basketball_forward.PolymarketUSClient.slate",
+        lambda *a: [{**event, "markets": [{**market, "sides": sides}]}],
+    )
+    monkeypatch.setattr(
+        "model_prediction.college_basketball_forward.ProductionModelRegistry.load",
+        _registry("ncaab-spread-v7"),
+    )
+    factory, _built = _fake_spread_model("ncaab-spread-v7", "h7", "v7")
+    model = factory()
+    model.predict_games = lambda history, upcoming: [
+        SimpleNamespace(
+            market_type="spread",
+            probabilities={"home": 0.65, "away": 0.35},
+            uncertainty=0.1,
+            rationale="fixture",
+            feature_basis={"margin_engine": "v7"},
+        )
+    ]
+    monkeypatch.setattr("model_prediction.college_basketball_forward.ncaab_spread_v7_model", lambda: model)
+    if calibrated:
+        _shadow_artifact(root, "spread")
+    flat = MultiSportPickLedger(root, flat=True)
+    config = {"models": {"NCAAB": {"decline_non_d1": False}}}
+    report = forecast_ncaab_sport(data_root=root, args_date=day, config=config, flat_ledger=flat)
+    assert not report["errors"] and report["flat_logged"] == 1, report["skipped"]
+    row = flat.rows()[0]
+    return report, row, json.loads(row["model_input_snapshot_json"])["features"]
+
+
+def test_a_spread_pick_is_decided_exactly_as_before_with_the_calibrator_on_file(tmp_path, monkeypatch):
+    _report, before, before_features = _spread_run(tmp_path / "plain", monkeypatch, calibrated=False)
+    report, after, features = _spread_run(tmp_path / "with", monkeypatch, calibrated=True)
+    assert before["market_type"] == "spread"
+    for name in (*_SERVED_FIELDS, "serving_probability", "calibration_method", "decision", "reason_code"):
+        assert before[name] == after[name], name
+    assert float(after["model_probability"]) == pytest.approx(0.65)
+    assert float(after["edge"]) == pytest.approx(0.13)
+    assert report["calibration"]["spread"]["reason"] == "shadow_only_decisions_use_raw"
+    assert "shadow_calibrated_probability" not in before_features
+    assert features["shadow_calibrated_probability"] == pytest.approx(0.5767, abs=1e-3)
+    assert "[Calibrated chance 57.7%; edge and stake use the model's own figure]" in after["rationale"]

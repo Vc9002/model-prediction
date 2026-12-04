@@ -64,6 +64,16 @@ CALIBRATION_POOL_NOTES: dict[str, str] = {
     NCAAB_MONEYLINE_V7M_ID: "own rows only: ncaab-moneyline-v7m moneyline rows (no v7 blended rows)",
 }
 
+# (sport, market, model) groups where, if no method passes the tournament's slope check, identity included,
+# the lowest out-of-fold log loss wins instead of identity. ncaab-spread-v7 overstates and was served raw
+# for that reason. Operator-approved 2026-12-03 for this group; another group needs its own replay and yes.
+BEST_OOF_FALLBACK_GROUPS = frozenset({("ncaab", "spread", NCAAB_SPREAD_V7_ID)})
+# (model, market) whose fitted transform is recorded beside a pick and never moves a decision. Its map sends
+# nearly every spread probability to 48-49%, which would stop every spread pick; the operator chose
+# (2026-12-04) to see the calibrated figure and keep choosing picks on the engine's own probability.
+SHADOW_ONLY_CALIBRATIONS = frozenset({(NCAAB_SPREAD_V7_ID, "spread")})
+SHADOW_ONLY_REASON = "shadow_only_decisions_use_raw"
+
 
 def _row_margin_engine(row: dict[str, Any]) -> str:
     """The margin engine that priced ``row`` ("v6" when the snapshot is absent, unreadable or untagged)."""
@@ -314,6 +324,7 @@ def evaluate_calibration_for_group(
         base_model_version=model_version,
         n_splits=5 if n >= 50 else 3,
         minimum_sample=min_sample,
+        best_oof_when_none_valid=(sport.lower(), market, model_version) in BEST_OOF_FALLBACK_GROUPS,
     )
 
     champ_method = tournament.get("champion_method", "identity")
@@ -732,7 +743,8 @@ def serving_guard_reason(payload: dict[str, Any], model_version: str, market: st
             return "no_oof_improvement"
     except (TypeError, ValueError):
         return "unreadable_artifact"
-    return None
+    # Last, so this reason means the transform is otherwise fit to serve.
+    return SHADOW_ONLY_REASON if (model_version, market) in SHADOW_ONLY_CALIBRATIONS else None
 
 
 def load_serving_calibrator(
@@ -786,6 +798,20 @@ def load_serving_calibrator(
         decision["reason"] = "applied"
         return calibrator, decision
     return None, decision
+
+
+def load_shadow_calibrator(model_version: str, market: str, *, roots: Sequence[Path]) -> Calibrator | None:
+    """The transform of a shadow-only (model, market) when it passes every other serving check, else None.
+
+    For recording beside a pick only: nothing that decides, sizes or buys may apply it.
+    """
+    _, decision = load_serving_calibrator(model_version, market, roots=roots)
+    if decision["reason"] != SHADOW_ONLY_REASON:
+        return None
+    try:
+        return load_calibrator_artifact(decision["path"])
+    except (OSError, ValueError, KeyError, TypeError):
+        return None
 
 
 @dataclass(frozen=True)

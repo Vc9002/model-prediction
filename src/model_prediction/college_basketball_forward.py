@@ -516,6 +516,34 @@ def _p1_shadow_fields(
     return out
 
 
+def _calibrated_shadow_fields(decisions: list[dict[str, Any]], data_root: Any) -> dict[int, dict[str, Any]]:
+    """The calibrated probability of shadow-only markets, keyed by id(decision).
+
+    Never feeds model_probability, edge, units or any gate: it is recorded after every served number is
+    fixed. A missing or refused transform records nothing.
+    """
+    from .calibration_pipeline import load_shadow_calibrator
+
+    loaded: dict[tuple[str, str], Any] = {}
+    out: dict[int, dict[str, Any]] = {}
+    for decision in decisions:
+        key = (decision["model_version"], decision["kind"])
+        if key not in loaded:
+            loaded[key] = load_shadow_calibrator(*key, roots=(Path(data_root) / "calibration",))
+        calibrator = loaded[key]
+        if calibrator is None:
+            continue
+        value = float(calibrator.transform(decision["raw_probability"]))
+        if not (math.isfinite(value) and 0.0 < value < 1.0):
+            continue
+        metadata = getattr(calibrator, "metadata", None)
+        out[id(decision)] = {
+            "shadow_calibrated_probability": round(value, 6),
+            "shadow_calibrated_method": metadata.calibration_method if metadata else "unknown",
+        }
+    return out
+
+
 def _apply_same_direction_total_cap(decisions: list[dict[str, Any]], cap: int) -> None:
     """Decline totals beyond ``cap`` per direction, keeping quoted then highest-edge picks."""
     if cap <= 0:
@@ -1087,6 +1115,11 @@ def forecast_ncaab_sport(
     except Exception:
         _logger.warning("NCAAB P1 shadow failed for the slate", exc_info=True)
         p1_shadow = {}
+    try:
+        calibrated_shadow = _calibrated_shadow_fields(decisions, archive_root)
+    except Exception:
+        _logger.warning("NCAAB calibrated shadow failed for the slate", exc_info=True)
+        calibrated_shadow = {}
 
     with defer_sqlite_xlsx_exports():
         for decision in decisions:
@@ -1144,6 +1177,7 @@ def forecast_ncaab_sport(
                         "history_scores_sha256": history_digest,
                         "history_cutoff_date": args_date,
                         **p1_shadow.get(id(decision), {}),
+                        **calibrated_shadow.get(id(decision), {}),
                         **(
                             {"main_line_source": main_line_source.get(game_key, "slate_price")}
                             if kind == "total"
@@ -1181,6 +1215,12 @@ def forecast_ncaab_sport(
                 rationale = (
                     f"{rationale} [UNQUOTED_SHADOW: no executable quote and the indicative price is "
                     "the 50% placeholder; zero stake]"
+                )
+            shadow = calibrated_shadow.get(id(decision))
+            if shadow:
+                rationale = (
+                    f"{rationale} [Calibrated chance {shadow['shadow_calibrated_probability']:.1%}; "
+                    "edge and stake use the model's own figure]"
                 )
             market_slug = str(market_def.get("market_slug") or "")
             if market_slug:

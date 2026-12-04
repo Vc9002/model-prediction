@@ -916,6 +916,7 @@ def collect_open_pick_audits(
                 "selection": r["selection"],
                 "line": r["line"],
                 "model_prob": mod_p,
+                "calibrated_prob": _calibrated_probability(p),
                 "market_prob": mkt_p,
                 "edge": edge,
                 "bucket_edge": fs if fs is not None else edge,
@@ -930,6 +931,21 @@ def collect_open_pick_audits(
             }
         )
     return audited_picks
+
+
+def _calibrated_probability(payload: dict) -> float | None:
+    """The calibrated figure a forecast recorded beside a pick; it never sets the pick's edge or stake."""
+    try:
+        features = json.loads(payload.get("model_input_snapshot_json") or "{}").get("features") or {}
+        value = features.get("shadow_calibrated_probability")
+    except (ValueError, TypeError, AttributeError):
+        return None
+    return float(value) if isinstance(value, int | float) else None
+
+
+def _calibrated_note(pick: dict) -> str:
+    value = pick.get("calibrated_prob")
+    return "" if value is None else f" | Calibrated chance: {value * 100:.1f}%"
 
 
 def audit_open_picks(
@@ -963,7 +979,7 @@ def audit_open_picks(
         line_str = _line_str(p)
         print(f"  [{p['tier']}] [{p['start_et']}] {p['sport']} | {p['away']} @ {p['home']}")
         print(
-            f"      {p['market']} -> {sel_name} {line_str} | Mod: {p['model_prob'] * 100:.1f}% | Mkt: {p['market_prob'] * 100:.1f}% | Edge: {p['edge'] * 100:+.1f}% | Stake: {p['units']:.2f}u"
+            f"      {p['market']} -> {sel_name} {line_str} | Mod: {p['model_prob'] * 100:.1f}% | Mkt: {p['market_prob'] * 100:.1f}% | Edge: {p['edge'] * 100:+.1f}% | Stake: {p['units']:.2f}u{_calibrated_note(p)}"
         )
         for f in p["flags"]:
             print(f"      >>> EVIDENCE: {f}")
@@ -981,7 +997,7 @@ def audit_open_picks(
         line_str = _line_str(p)
         print(f"  [{p['tier']}] [{p['start_et']}] {p['sport']} | {p['away']} @ {p['home']}")
         print(
-            f"      {p['market']} -> {sel_name} {line_str} | Nominal Edge: {p['edge'] * 100:+.1f}% | Stake: {p['units']:.2f}u"
+            f"      {p['market']} -> {sel_name} {line_str} | Nominal Edge: {p['edge'] * 100:+.1f}% | Stake: {p['units']:.2f}u{_calibrated_note(p)}"
         )
         for f in p["flags"]:
             print(f"      >>> WARNING: {f}")
@@ -996,7 +1012,7 @@ def audit_open_picks(
         sel_name = _sel_name(p)
         line_str = _line_str(p)
         print(
-            f"  [{p['tier']}] [{p['start_et']}] {p['sport']:<5} | {p['away']} @ {p['home']} | {p['market']} {sel_name} {line_str} | Edge: {p['edge'] * 100:+.1f}% | Stake: {p['units']:.2f}u"
+            f"  [{p['tier']}] [{p['start_et']}] {p['sport']:<5} | {p['away']} @ {p['home']} | {p['market']} {sel_name} {line_str} | Edge: {p['edge'] * 100:+.1f}% | Stake: {p['units']:.2f}u{_calibrated_note(p)}"
         )
         for f in p["flags"]:
             print(f"      >>> NOTE: {f}")
