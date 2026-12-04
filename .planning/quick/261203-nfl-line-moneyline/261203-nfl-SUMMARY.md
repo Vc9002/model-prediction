@@ -17,7 +17,12 @@ missing or more than 3 hours old. Artifact `nfl-moneyline-line-lr-v5`, registere
 1 game against v4's 2. The 12-06 slate priced 12 of 12 from stored lines. The frozen NBA scorer's count-only
 report differs only in its timestamp.
 
-**Not switched on.** To switch: merge, `model_promotion promote` for NFL moneyline, then set
+**Reviews.** Three passes; the last passed with no defect. Left as noted: restoring a row applies no
+cross-market coherence check (older behaviour, rare on Main).
+
+**Not switched on.** The operator was asked to confirm with the numbers in front of them.
+
+**Switch-on steps.** To switch: merge, `model_promotion promote` for NFL moneyline, then set
 `models.NFL.active_production_version`, `production_artifact` and `protected_versions` in `config/model.yaml`
 and the registry `serving_status` lines, in one window with no daily run between. The buyer whitelists and
 cohorts hold no NFL moneyline entry, so it buys nothing.
