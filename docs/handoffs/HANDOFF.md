@@ -24,6 +24,8 @@ Current state (what serves, buys and runs): `docs/PROJECT_STATUS.md`.
 
 ## Two approved changes waiting for the operator's last word (built, not switched on)
 
+Both passed independent review on 12-03. Both branches start at `501a2724`: rebase onto this branch first.
+
 - **NCAAB spread calibration** (`docs/ROADMAP.md` row 0), branch `ncaab-spread-calib-261203`, worktree
   `C:\mpwt-cal`. Switching on: rebase onto this branch, fast-forward with no `started` row in `runs.db`; the
   next settling daily run writes the calibrator. Record the branch's SUMMARY items then.
