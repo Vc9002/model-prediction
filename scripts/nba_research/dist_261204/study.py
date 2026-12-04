@@ -629,7 +629,8 @@ def main() -> None:
     log = OUT / "read_log.jsonl"
     if final and not args.dry_run and log.exists():
         raise SystemExit("the held season has been read; see read_log.jsonl")
-    if args.dry_run and args.out == OUT:
+    # resolved: a relative --out naming the results folder would overwrite them with fake outcomes
+    if args.dry_run and args.out.resolve() == OUT.resolve():
         raise SystemExit("--dry-run needs --out outside the results folder")
     games, meta = load_games(include_held=final, fake_held=args.dry_run)
     add_espn(games)

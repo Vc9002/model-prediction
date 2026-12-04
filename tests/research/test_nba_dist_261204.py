@@ -105,6 +105,20 @@ def test_verdict_needs_both_windows() -> None:
     assert core.verdict(good, good, -1.0, -1.0) == "supported"
 
 
+def test_dry_run_refuses_a_relative_path_to_the_results_folder(monkeypatch) -> None:
+    def no_load(**kwargs):
+        raise AssertionError("the guard let a dry run reach the data")
+
+    monkeypatch.setattr(study, "load_games", no_load)
+    monkeypatch.setattr(study, "lower_priority", lambda: None)
+    root = Path(study.__file__).resolve().parents[3]
+    monkeypatch.chdir(root)
+    relative = study.OUT.resolve().relative_to(root).as_posix()
+    monkeypatch.setattr(sys, "argv", ["study.py", "final", "--dry-run", "--out", relative])
+    with pytest.raises(SystemExit, match="outside the results folder"):
+        study.main()
+
+
 def test_stamped_entry_never_reads_past_the_decision_time() -> None:
     def item(stamp: str, line: float) -> dict:
         return {"line_date_utc": stamp, "line": line, "home_implied": 0.52, "away_implied": 0.52}
