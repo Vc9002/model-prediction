@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import json
 import os
+import time
 from datetime import UTC, datetime
 from typing import Any
 
@@ -434,6 +435,9 @@ def _clv_summary(sport: str | None = None) -> dict:
     }
 
 
+CAPTURE_FRESH_SECONDS = 36 * 3600  # the daily job captures every sport on its slate several times a day
+
+
 def _capture_health_summary() -> dict:
     """Report prospective BBO snapshot capture health and freshness by sport."""
     # Capture writes under the runtime root; the checkout's own data/odds stopped growing on 2026-11-04.
@@ -445,16 +449,20 @@ def _capture_health_summary() -> dict:
                 sport = sport_dir.name
                 date_dirs = sorted([d for d in sport_dir.iterdir() if d.is_dir()])
                 recent_dirs = date_dirs[-7:] if date_dirs else []
-                total_snapshots = 0
+                total_snapshots, newest = 0, 0.0
                 for d in recent_dirs:
                     snap_file = d / "polymarket_snapshots.jsonl"
                     if snap_file.exists():
                         total_snapshots += _count_lines(snap_file)
+                        newest = max(newest, snap_file.stat().st_mtime)
+                # Folders are named for game dates (ahead captures file under future ones), so only the
+                # last write says whether capture is still running.
+                fresh = total_snapshots > 0 and time.time() - newest <= CAPTURE_FRESH_SECONDS
                 summary_by_sport[sport] = {
                     "recent_dates_captured": len(recent_dirs),
                     "latest_date": recent_dirs[-1].name if recent_dirs else None,
                     "7day_snapshot_count": total_snapshots,
-                    "status": "healthy" if recent_dirs and total_snapshots > 0 else "inactive",
+                    "status": "healthy" if fresh else "inactive",
                 }
     return {
         "generated_at": datetime.now(UTC).isoformat(),

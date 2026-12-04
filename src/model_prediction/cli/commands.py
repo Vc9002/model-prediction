@@ -97,6 +97,15 @@ from .state import ESPN_SPORTS, SPORTS
 logger = logging.getLogger("model_prediction.cli")
 
 
+def _ahead_keep_slugs(config: dict, league: str) -> frozenset[str]:
+    """Lines of open picks on a later date, which the ahead captures would otherwise prune. Fail-soft."""
+    try:
+        return _capture_keep_slugs(Path(ledger_path(config)).parent, [league])
+    except Exception:  # losing the safeguard must not stop the capture
+        logger.warning("open-pick slug lookup failed for the %s ahead capture", league, exc_info=True)
+        return frozenset()
+
+
 def capture_nfl_polymarket_week_ahead(
     config: dict,
     start_date: str,
@@ -141,6 +150,7 @@ def capture_nfl_polymarket_week_ahead(
                 horizon_hours=None,
                 ladder_keep=2,
                 ladder_leagues=frozenset({"NFL"}),
+                ladder_keep_slugs=_ahead_keep_slugs(config, "NFL"),
             )
         except Exception as exc:  # noqa: BLE001 -- one date must not stop the rest of the week
             errors[game_date] = f"{type(exc).__name__}: {exc}"[:200]
@@ -228,6 +238,7 @@ def capture_ncaaf_polymarket_day_ahead(
                 ladder_leagues=frozenset({"NCAAF"}),
                 priority_leagues=frozenset({"NCAAF"}),
                 max_capture_seconds=remaining,
+                ladder_keep_slugs=_ahead_keep_slugs(config, "NCAAF"),
             )
         except Exception as exc:  # noqa: BLE001 -- one date must not stop the next
             errors[game_date] = f"{type(exc).__name__}: {exc}"[:200]

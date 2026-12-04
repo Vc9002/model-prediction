@@ -450,3 +450,29 @@ def test_the_daily_capture_reads_open_picks_from_the_checkout_not_the_quote_root
     assert seen["root"] == tmp_path / "runtime"  # quotes go to the runtime root
     assert seen["ledger_root"] == checkout_data and seen["leagues"] == {"NBA", "NCAAF", "NCAAB", "NFL"}
     assert seen["ladder_keep_slugs"] == frozenset({"held"})
+
+
+@pytest.mark.parametrize(
+    "name, league",
+    [("capture_nfl_polymarket_week_ahead", "NFL"), ("capture_ncaaf_polymarket_day_ahead", "NCAAF")],
+)
+def test_the_ahead_captures_keep_open_pick_lines(tmp_path: Path, monkeypatch, name, league) -> None:
+    from model_prediction.cli import commands
+
+    seen: dict = {}
+
+    def capture(client, events, root, day, **kwargs):
+        seen.update(kwargs)
+        return {"captured": 0}
+
+    monkeypatch.setattr(
+        commands, "_capture_keep_slugs", lambda root, leagues: frozenset({f"held-{leagues[0]}"})
+    )
+    client = SimpleNamespace(slate=lambda *a, **k: [{"id": 1}])
+    config = {"project": {"ledger_path": str(tmp_path / "data" / "ledger.xlsx")}}
+
+    getattr(commands, name)(
+        config, "2026-12-03", days=1, client=client, capture_fn=capture, snapshot_root=tmp_path
+    )
+
+    assert seen["ladder_keep_slugs"] == frozenset({f"held-{league}"})

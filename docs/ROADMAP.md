@@ -84,9 +84,13 @@ Money and safety paths:
 - The paper worker's settle of the live book can hold the live lock for over 20 minutes.
 
 Data and pricing:
-- The dashboard edge scanner (`/api/polymarket/scan`) reads `data/odds` in the checkout, which stopped
-  growing on 11-04, so it scans nothing. Pointing it at the runtime root is one line, but do the mascot-join
-  fix below first: the scanner's order suggestions can take another game's probability.
+- The dashboard edge scanner (`/api/polymarket/scan`; its tab is disabled) reads `data/odds` in the
+  checkout, which stopped growing on 11-04, so it scans nothing. Before pointing it at the runtime root: a
+  lone logged pick with the same two mascots can still belong to another college game (match school names),
+  and the scan reads only the last date folder per sport, which under the runtime root is a future date.
+  Deleting the scanner is the other option. The daily step already scans the runtime root and can record to
+  the paper edge ledger under the scanner gate alone, so these wrong matches are not dormant; two games with
+  the same pairing within 6 hours also count as one (newest pick wins, not nearest start).
 - Other readers still on the checkout's `data/odds`: `validate-models`, `polymarket-clv --sport --date`,
   `/api/polymarket/rehearsal` (no dashboard caller found); `polymarket-snapshot --sport` writes there.
   `auto_executor` reads `polymarket_picks.xlsx` under the runtime root, where it is never written (no effect
@@ -123,8 +127,7 @@ Quality and platform:
 - Small: `_manual_position_rows` stops at a torn line (that import is off by default);
   `_get_quarantined_underperforming_models` raises on non-numeric ledger values (legacy paper pass only);
   tennis settle paths and dashboard `_number` unguarded; `scripts/dedup_ncaaf_settled_picks.py` updates
-  rows without a ledger event; NCAAB frozen-fit files differ by line ending from their pinned hash; the
-  edge scanner's mascot join can take another game's probability into the research ledger;
+  rows without a ledger event; NCAAB frozen-fit files differ by line ending from their pinned hash;
   `BestPicks.py` (outside the repo) names its temp file by process id only.
 - Four artifacts that do not verify their hash are known and left alone (`nba-moneyline-v8`,
   `nba-spread-margin-v8`, `nba-total-margin-v8`, `tennis-games-markov-v3`;

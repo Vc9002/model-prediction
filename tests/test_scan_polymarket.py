@@ -256,3 +256,49 @@ def test_a_long_lived_scanner_sees_picks_logged_after_its_first_scan(monkeypatch
     monkeypatch.setattr(picks_mod, "read_picks", unreadable)
     clock[0] += 600
     assert lookup() == pytest.approx(0.63)  # a failed re-read keeps the picks already held
+
+
+def _mascot_pick(home, away, start, probability):
+    return {
+        "league": "NCAAB",
+        "market_type": "moneyline",
+        "home_team": home,
+        "away_team": away,
+        "event_start_utc": start,
+        "model_probability": probability,
+        "selection": "home",
+        "created_at_utc": "2026-12-03T12:00:00Z",
+    }
+
+
+def _huskies_phoenix(monkeypatch, picks, start="2026-12-04T00:30:00Z"):
+    monkeypatch.setattr(scanner_mod, "_get_logged_picks", lambda: picks)
+    return scanner_mod._lookup_model_prob(
+        "NCAAB", "Huskies", "Phoenix", event_start_utc=start, calibrate=False
+    )
+
+
+def test_a_market_named_by_mascots_that_fits_two_games_gets_no_probability(monkeypatch):
+    green_bay = _mascot_pick("Green Bay Phoenix", "Northern Illinois Huskies", "2026-12-04T00:30:00Z", 0.62)
+    elon = _mascot_pick("Elon Phoenix", "Washington Huskies", "2026-12-04T00:00:00Z", 0.20)
+    assert _huskies_phoenix(monkeypatch, [green_bay, elon]) is None
+    # the market names the home side first here, so the away pick's probability is flipped
+    assert _huskies_phoenix(monkeypatch, [green_bay]) == pytest.approx(0.38)
+
+
+def test_a_same_mascot_game_hours_away_is_not_this_market(monkeypatch):
+    far = _mascot_pick("Elon Phoenix", "Washington Huskies", "2026-12-04T09:00:00Z", 0.20)
+    green_bay = _mascot_pick("Green Bay Phoenix", "Northern Illinois Huskies", "2026-12-04T01:00:00Z", 0.62)
+    assert _huskies_phoenix(monkeypatch, [far, green_bay]) == pytest.approx(0.38)
+    assert _huskies_phoenix(monkeypatch, [far]) is None
+
+
+def test_a_market_whose_sides_share_a_mascot_gets_no_probability(monkeypatch):
+    pick = _mascot_pick("The Citadel Bulldogs", "South Carolina State Bulldogs", "2026-12-04T00:30:00Z", 0.7)
+    monkeypatch.setattr(scanner_mod, "_get_logged_picks", lambda: [pick])
+    assert (
+        scanner_mod._lookup_model_prob(
+            "NCAAB", "Bulldogs", "Bulldogs", event_start_utc="2026-12-04T00:30:00Z", calibrate=False
+        )
+        is None
+    )

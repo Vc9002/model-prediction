@@ -12,7 +12,7 @@ import logging
 import time
 from collections import defaultdict
 from dataclasses import dataclass, field
-from datetime import UTC, datetime
+from datetime import UTC, datetime, timedelta
 from pathlib import Path
 from typing import Any
 
@@ -74,6 +74,21 @@ def _team_matches(team_name: str, side_description: str) -> bool:
     return f" {shorter} " in f" {longer} "
 
 
+# Market sides are often a mascot only ("Tigers", "Phoenix"), so two games of one date can both match.
+_MAX_START_GAP = timedelta(hours=6)
+
+
+def _event_utc(value: str | None) -> datetime | None:
+    """The instant of an ISO-8601 timestamp that carries an offset, else None."""
+    if not value:
+        return None
+    try:
+        parsed = datetime.fromisoformat(value)
+    except (ValueError, TypeError):
+        return None
+    return None if parsed.tzinfo is None else parsed.astimezone(UTC)
+
+
 def _event_utc_date(value: str | None) -> str | None:
     """Parse an ISO-8601 timestamp and return its real-world UTC calendar date.
 
@@ -85,15 +100,8 @@ def _event_utc_date(value: str | None) -> str | None:
     Returning None on anything unparsable lets the caller fail closed instead
     of guessing.
     """
-    if not value:
-        return None
-    try:
-        parsed = datetime.fromisoformat(value)
-    except (ValueError, TypeError):
-        return None
-    if parsed.tzinfo is None:
-        return None
-    return parsed.astimezone(UTC).date().isoformat()
+    instant = _event_utc(value)
+    return None if instant is None else instant.date().isoformat()
 
 
 _PICKS_INDEX_CACHE: list[dict] | None = None
@@ -210,13 +218,15 @@ def _lookup_model_prob(
     calibrate: bool = True,
 ) -> float | None:
     lg_norm = _normalize_league(league)
-    target_utc_date = _event_utc_date(event_start_utc)
-    if target_utc_date is None:
+    market_start = _event_utc(event_start_utc)
+    if market_start is None:
         # The market's own date can't be verified -- fail closed rather than
         # match against an unbounded "any date" fallback.
         return None
+    target_utc_date = market_start.date().isoformat()
 
     candidates: list[tuple[str, float]] = []
+    pairings: set[frozenset[str]] = set()
     # Point-in-time correctness: a different-date pick may have been
     # superseded, rained out/rescheduled, or (for esports) be a wholly
     # different fixture months apart. The live-data audit found no case
@@ -227,10 +237,14 @@ def _lookup_model_prob(
         p_away = str(p.get("away_team") or "")
         if not p_home or not p_away:
             continue
+        if abs(_event_utc(p.get("event_start_utc")) - market_start) > _MAX_START_GAP:  # type: ignore[operator]
+            continue
 
         match_direct = _team_matches(p_home, home_desc) and _team_matches(p_away, away_desc)
         match_reverse = _team_matches(p_away, home_desc) and _team_matches(p_home, away_desc)
 
+        if match_direct and match_reverse and market_type.lower() not in ("nrfi", "yrfi"):
+            continue  # both sides fit both teams ("Bulldogs" vs "Bulldogs"): the side cannot be told
         if match_direct or match_reverse:
             prob = p.get("model_probability")
             if prob is not None:
@@ -252,9 +266,13 @@ def _lookup_model_prob(
                         p_win = p_home_prob if match_direct else (1.0 - p_home_prob)
 
                     candidates.append((str(p.get("created_at_utc") or ""), p_win))
+                    pairings.add(frozenset((_normalize_name(p_home), _normalize_name(p_away))))
                 except (ValueError, TypeError):
                     pass
 
+    if len(pairings) > 1:
+        # Two different games fit the market's names: guessing would hand one game the other's probability.
+        return None
     if candidates:
         # Every surviving candidate already passed the exact-UTC-date filter
         # above, so the only remaining ordering is most-recently-created wins
