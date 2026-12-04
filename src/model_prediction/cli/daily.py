@@ -1982,6 +1982,7 @@ def run_daily(args, config, registry, bans, ledger, audit, data_root) -> dict:
             "event_count": slate["event_count"],
             "leagues_with_events": [league for league, items in slate["events_by_league"].items() if items],
             "bbo_capture": slate.get("prospective_bbo_capture", {}),
+            **{key: slate[key] for key in ("reason", "dropped_markets") if key in slate},
         },
         "step2_3_forecast_and_log": forecast_result,
         "step2_3_unreplaced_restored": unreplaced_restored,
