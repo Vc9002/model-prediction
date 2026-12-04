@@ -3,12 +3,12 @@
 Spec: ``outputs/nba/ml_line_fwd/PREREG_DRAFT.md``. PENDING OPERATOR APPROVAL: no approval file exists,
 and without one the read refuses. Research only; nothing here serves or promotes.
 
-    python scripts/nba_research/ml_line_fwd/report.py                        counts only
-    ... report.py counts --data-root E:/MP/data                              counts, from a worktree
-    ... report.py counts --data-root E:/MP/data --since 2026-11-21           capture-coverage dry check
-    ... report.py read --allow-outcomes                                      the single read
+    python scripts/nba_research/ml_line_fwd/report.py                        # counts only
+    ... report.py counts --data-root E:/MP/data                              # counts, from a worktree
+    ... report.py counts --data-root E:/MP/data --since 2026-11-21           # capture-coverage dry check
+    ... report.py read --allow-outcomes                                      # the single read
 
-``counts`` reads scoreboard listings (no score), ESPN odds captures and the decision-time columns of the
+``counts`` reads scoreboard listings (no score), ESPN odds captures and identity and time columns of the
 v5 Flat rows. It loads no game history, selects no model probability and prices nothing. ``read`` is the
 only path that loads finals.
 """
@@ -75,6 +75,11 @@ MAX_CAPTURE_AGE = timedelta(minutes=90)
 RESCHEDULE_GAP = timedelta(hours=12)
 CHAMPION = "nba-elo-trend-lr-v5"
 CHAMPION_HASH = "4f4ad2d7dce2b4413a6956432457139a0c9ee122e361d45badb0549ab2723340"
+# Superseded rows were real decisions later replaced. Removed or archived rows were withdrawn from the ledger.
+USABLE_STATUSES = ("open", "settled", "superseded")
+# ``forecast --force`` stamps a row one second before the start however late it is written, and the NBA
+# moneyline path marks it no other way.
+FORCE_STAMP_LEAD = timedelta(seconds=1)
 FIRST_DAY_FLOOR = "2026-12-05"  # the ET date after the draft was committed
 READ_NOT_BEFORE = datetime(2027, 5, 2, 4, tzinfo=UTC)  # 00:00 ET on 2027-05-02
 MIN_GAMES = 600
@@ -129,8 +134,9 @@ def spec_hash() -> str:
     spec = {
         "candidate": [LINE_SIGMA, ANCHOR_SIGMA, DECISION_LEAD.total_seconds(), MAX_CAPTURE_AGE.total_seconds()],
         "reschedule_gap": RESCHEDULE_GAP.total_seconds(),
-        "reference": [CHAMPION, CHAMPION_HASH, "latest pre-tip flat moneyline row, replay where unusable"],
-        "population": [FIRST_DAY_FLOOR, "or the ET date after the approval was first committed, if later",
+        "reference": [CHAMPION, CHAMPION_HASH, "latest pre-tip flat moneyline row, replay where unusable",
+                      list(USABLE_STATUSES), "backfill rows unusable", FORCE_STAMP_LEAD.total_seconds()],
+        "population": [FIRST_DAY_FLOOR, "or the ET date after the approval was last added or changed, if later",
                        fwd.SEASON_YEAR, "regular-season", fwd.LAST_TIP.isoformat()],
         "read": [READ_NOT_BEFORE.isoformat(), sorted(PREREQUISITES.values())],
         "gates": [MIN_GAMES, MIN_DATES, MIN_CAPTURE_SHARE, "spent when unmet"],
@@ -227,13 +233,22 @@ def canary_ok() -> bool:
 
 
 def ledger_rows(runtime: Path, *, with_probability: bool) -> list[dict[str, Any]]:
-    """v5 Flat moneyline rows, decision-time columns only: never a result, a status or a return."""
+    """v5 Flat moneyline rows, never a result or a return. Of the status and the payload only two yes/no
+    facts are taken: whether the row is still a decision of record, and whether it is marked a backfill."""
     ledger = RuntimePaths(repo_root=REPO, runtime_root=runtime).ledgers_db
     if not ledger.is_file():
         refuse(f"no ledger at {ledger}")
     probability = ", model_probability" if with_probability else ""
+    usable = ", ".join(f"'{status}'" for status in USABLE_STATUSES)
+    flagged = (
+        "case when json_valid(decision_payload_json) then "
+        "lower(coalesce(json_extract(decision_payload_json, '$.is_backfill'), '')) in ('true', '1') "
+        "or instr(lower(coalesce(json_extract(decision_payload_json, '$.record_source'), '')), 'backfill') > 0 "
+        "else 0 end"
+    )
     query = (
         "select pick_id, event_id, model_artifact_hash, event_start_utc, created_at_utc, selection, "
+        f"lower(coalesce(status, '')) in ({usable}) as of_record, {flagged} as flagged_backfill, "
         f"model_probability is not null as has_probability{probability} from ledger_records "
         "where ledger_tier = 'flat' and market_type = 'moneyline' and model_id = ?"
     )
@@ -245,12 +260,19 @@ def ledger_rows(runtime: Path, *, with_probability: bool) -> list[dict[str, Any]
         refuse(f"the ledger could not be read ({error})")
 
 
+def is_backfill(row: Mapping[str, Any], created: datetime) -> bool:
+    """Whether ``created`` cannot be trusted as the time the row was written."""
+    lead = parse_utc(str(row["event_start_utc"])) - created
+    return bool(row["flagged_backfill"]) or timedelta(0) < lead <= FORCE_STAMP_LEAD
+
+
 def reference_rows(
     rows: Sequence[Mapping[str, Any]], games: Sequence[Game]
 ) -> dict[str, tuple[Mapping[str, Any] | None, str | None]]:
-    """Per game: v5's latest row written before tip, or why the replay has to stand in.
+    """Per game: v5's latest row stamped before tip, or why the replay has to stand in. An unusable latest
+    row is not replaced by an earlier one.
 
-    A max-scan on parsed times: the ledger mixes UTC and offset spellings, and keeps superseded rows."""
+    A max-scan on parsed times: the ledger mixes UTC and offset spellings, and keeps retired rows."""
     tips = {g.event_id: g.tip for g in games}
     latest: dict[str, tuple[tuple[datetime, str], Mapping[str, Any]]] = {}
     for row in rows:
@@ -268,8 +290,12 @@ def reference_rows(
         if event_id not in latest:
             out[event_id] = (None, "NO_PRE_TIP_ROW")
             continue
-        row = latest[event_id][1]
-        if row["model_artifact_hash"] != CHAMPION_HASH:
+        (created, _), row = latest[event_id]
+        if is_backfill(row, created):
+            out[event_id] = (None, "ROW_FROM_BACKFILL")
+        elif not row["of_record"]:
+            out[event_id] = (None, "ROW_WITHDRAWN")
+        elif row["model_artifact_hash"] != CHAMPION_HASH:
             out[event_id] = (None, "ROW_FROM_ANOTHER_ARTIFACT")
         elif row["selection"] not in ("home", "away") or not row["has_probability"]:
             out[event_id] = (None, "ROW_UNREADABLE")
@@ -353,19 +379,29 @@ def approval(repo: Path) -> tuple[str | None, str]:
         return None, "the approval file could not be understood"
     if not approved:
         return None, "the approval file does not approve this spec (status, approver, spec_hash, spec_sha256)"
-    added = guard.git_out(
-        repo, ["log", "--all", "--no-renames", "--diff-filter=A", "--format=%cI", "--", APPROVAL_REL]
-    )
-    if not added:
-        return None, "git could not say when the approval was first committed"
-    first = min(parse_utc(line) for line in added.splitlines())
-    after = (date.fromisoformat(fwd._day(first)) + timedelta(days=1)).isoformat()
+    # The latest add or change on any branch: a re-approval makes new rules, and no game that could have
+    # been played before them may count.
+    search = ["log", "--all", "--full-history", "--no-renames", "--diff-filter=AM", "--format=%cI"]
+    changed = guard.git_out(repo, [*search, "--", APPROVAL_REL])
+    if not changed:
+        return None, "git could not say when the approval was last committed"
+    last = max(parse_utc(line) for line in changed.splitlines())
+    after = (date.fromisoformat(fwd._day(last)) + timedelta(days=1)).isoformat()
     return max(FIRST_DAY_FLOOR, after), "approved"
 
 
 def _scoreboards(data_root: Path, first: date, as_of: datetime) -> tuple[list[Any], list[str], list[str]]:
     days = fwd._days(first, min(as_of, fwd.LAST_TIP).astimezone(fwd.EASTERN).date())
     return fwd.read_scoreboards(data_root / "raw" / "nba", days)
+
+
+def scoreboard_warnings(empty: Sequence[str]) -> list[str]:
+    """A file that lists nothing is taken at its word, so a feed gap there is invisible to every check."""
+    if not empty:
+        return []
+    dates = ", ".join(empty)
+    message = f"CHECK BY HAND: {len(empty)} ET date(s) have a scoreboard file listing no game, accepted as "
+    return [message + f"no games played: {dates}"]
 
 
 def read_taken(repo: Path) -> bool | None:
@@ -393,6 +429,7 @@ def counts(repo: Path, data_root: Path, runtime: Path, as_of: datetime, since: s
     reads = {name: committed_read(repo, rel)[1] for name, rel in PREREQUISITES.items()}
     return {
         "mode": "counts",
+        "warnings": scoreboard_warnings(empty),
         "as_of": as_of.isoformat(),
         "spec_hash": spec_hash(),
         "spec_sha256": file_digest(repo / SPEC_REL) if (repo / SPEC_REL).is_file() else None,
@@ -631,10 +668,11 @@ def read(repo: Path, data_root: Path, runtime: Path, as_of: datetime, *, allow_o
     gaps = [abs(served[i] - replayed[i]) for i in served if i in replayed]
     rehearsal, rehearsed = rehearse(games, runtime)
 
-    line ={"read_at_utc": as_of.isoformat(), "head": head, "spec_hash": spec_hash()}
+    line = {"read_at_utc": as_of.isoformat(), "head": head, "spec_hash": spec_hash()}
     known = {
         **line,
         "status": "READ",
+        "warnings": scoreboard_warnings(empty),
         "cohort_first_date": first,
         "counts": counted,
         "excluded": dict(sorted(excluded.items())),

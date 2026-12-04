@@ -4,7 +4,7 @@
 file exists. Research only: nothing here serves, promotes, schedules or changes a running test.
 
 Scorer: `scripts/nba_research/ml_line_fwd/report.py`. Spec hash of the scorer's frozen constants:
-`531541d45b9a083922caddc0740288235542d30dcf8729baced9a565ca6e506e`
+`24ce88d1a4df1c742fd62de3ae0ac1003ea687e2b4806d4e04fde4d476749ca5`
 
 ## 1. Question
 
@@ -34,11 +34,22 @@ results than `nba-elo-trend-lr-v5` on the same games? Accuracy only.
 
 `nba-elo-trend-lr-v5` (artifact hash `4f4ad2d7dce2b4413a6956432457139a0c9ee122e361d45badb0549ab2723340`).
 
-- Its latest Flat moneyline ledger row created strictly before tip (superseded rows included), converted to the
-  home side. This row may be newer than `tip - 60 min`, which favours the reference.
-- Replay only where there is no such row, or the latest one is from another artifact or unreadable. The replay
-  is the log-odds scorer's v5 (features from earlier ET dates only, listed home team given home advantage; the
-  served model uses a venue-neutral Elo on neutral-site games).
+- Its latest Flat moneyline ledger row stamped strictly before tip, converted to the home side. This row may be
+  newer than `tip - 60 min`, which favours the reference.
+- The replay stands in, counted by reason, where there is no such row or the latest one is unusable. No earlier
+  row is taken instead. Unusable, in this order:
+  - **backfill** (`ROW_FROM_BACKFILL`): the payload marks it (`is_backfill` true, or `record_source` containing
+    "backfill"), or it is stamped within the last second before the row's own event start. The second is the
+    `forecast --force` stamp (start minus one second, however late the row is written); the NBA moneyline path
+    sets neither payload field on such rows;
+  - **withdrawn** (`ROW_WITHDRAWN`): status other than `open`, `settled` or `superseded`, that is `removed`,
+    `archived` or anything else. Superseded rows were real decisions later replaced and count. The ledger has no
+    void status: a void is a settled result, which is never read, so such a row counts;
+  - another artifact, or no usable side and probability.
+- Limit: the store keeps no wall-clock write time, so a writer that stamps some other earlier time and sets no
+  flag cannot be detected.
+- The replay is the log-odds scorer's v5 (features from earlier ET dates only, listed home team given home
+  advantage; the served model uses a venue-neutral Elo on neutral-site games).
 - Replayed games are in the primary sample and are counted apart. Served-only and replayed-only figures are
   shown as description, with no verdict. Served against replayed agreement is reported and does not block.
 
@@ -46,8 +57,9 @@ results than `nba-elo-trend-lr-v5` on the same games? Accuracy only.
 
 - Every NBA game with `season_type` `regular-season`, `season_year` 2027, tipping before 2027-04-13T00:00Z, whose
   ET date is on or after the cohort's first date.
-- First date: the later of **2026-12-05** and the day after the ET date on which `APPROVAL.json` was first
-  committed on any branch. No game that could have been played before the rules were final is counted.
+- First date: the later of **2026-12-05** and the day after the ET commit date of the latest commit on any branch
+  that added or changed `APPROVAL.json`. Re-approving after any change to the rules therefore moves the start.
+  No game that could have been played before the final rules were approved is counted.
 - Excluded and counted by reason: all-star and exhibition games, play-in and playoff games, another season year,
   an unknown season label, postponed or canceled games with no final. A postponed game played later in the
   window counts on its new date. The NBA Cup championship (labelled regular-season) and neutral-site games count.
@@ -63,8 +75,11 @@ One read, on or after **2027-05-02T04:00Z** (00:00 ET), and only when all of the
    `READ`. Nothing else in those files is used.
 3. Complete inputs, with no tolerance: a readable scoreboard file for every ET date from 2026-10-20 to
    2027-04-12; a stored final for every game those files list that feeds the ratings; no v5 row for a cohort
-   game that neither the store nor a scoreboard knows; at least 3,750 stored games dated 2026-12-02 or earlier;
-   at least one capture file under the runtime root.
+   game that neither the store nor a scoreboard knows; at least 3,750 stored games dated 2024-01-01 to
+   2026-12-02; at least one capture file under the runtime root.
+   **A readable scoreboard file that lists no game is taken at its word**: it passes this check, and a feed gap
+   written that way drops its games unnoticed unless v5 logged them. Both `counts` and the result list such dates
+   under `warnings`; check each against the schedule by hand, before the trigger.
 4. The anchor, candidate and v5 replay code reproduce their canary values.
 5. The read runs from the repository's main checkout with the scorer, this file, the approval, the helper
    scripts and `src/model_prediction` committed and clean, and has not been taken before: no read log or result
@@ -94,9 +109,10 @@ served-reference and replayed-reference parts.
 
 ## 8. What may be seen before the read
 
-`counts` only: population and capture counts, dates, reasons, whether a served v5 row exists, scoreboard gaps,
-capture file counts, the other two tests' read status. It loads no game history, selects no model probability,
-status, result or return from the ledger, and prices nothing. It therefore does not show missing finals: use
+`counts` only: population and capture counts, dates, reasons, whether a usable served v5 row exists, scoreboard
+gaps, capture file counts, the other two tests' read status. It loads no game history, selects no model
+probability, result or return from the ledger (of status and payload only the withdrawn and backfill yes/no),
+and prices nothing. It therefore does not show missing finals: use
 `scripts/nba_research/capture_health.py` or the log-odds report for those. `--since` is a capture-coverage dry
 check on other dates and is labelled as not the cohort.
 
@@ -127,11 +143,12 @@ checkout:
     {"status": "APPROVED", "approved_by": "<operator>", "spec_hash": "<from counts>",
      "spec_sha256": "<spec_sha256 from counts>"}
 
-Changing any rule means editing this file (and the constants) before approval, so that both hashes are new. On
-registration, add the test to `docs/research/sealed_tests.md` and ROADMAP section 3.
+Changing any rule means editing this file (and the constants), so that both hashes are new, and approving again;
+the cohort then starts after the new approval (section 4). On registration, add the test to
+`docs/research/sealed_tests.md` and ROADMAP section 3.
 
-    .venv/Scripts/python.exe scripts/nba_research/ml_line_fwd/report.py                        counts
-    .venv/Scripts/python.exe scripts/nba_research/ml_line_fwd/report.py read --allow-outcomes  once
+    .venv/Scripts/python.exe scripts/nba_research/ml_line_fwd/report.py                        # counts
+    .venv/Scripts/python.exe scripts/nba_research/ml_line_fwd/report.py read --allow-outcomes  # the single read
 
 Nothing schedules either.
 
@@ -150,8 +167,8 @@ Nothing schedules either.
 
 ## 13. Open questions (settle before approving; the draft takes the first option)
 
-1. Cohort start: the later of 12-05 and the day after approval, or 12-05 whatever the approval date (more games,
-   but rules fixed after some were played).
+1. Cohort start: the later of 12-05 and the day after the latest approval, or 12-05 whatever the approval date
+   (more games, but rules fixed after some were played).
 2. Tip: the stored final's start with a 12-hour same-night filter, or the earlier of that and the capture's
    stated start (the injury test's convention).
 3. The 600 games and 80 dates count games with a decision capture, with the 90% measured against all population
@@ -174,6 +191,10 @@ Nothing schedules either.
     overdue scores).
 17. Approval is `APPROVAL.json` (a device of this draft) and pins this file and the constants' hash, not the
     scorer file's bytes (the scorer need only be committed and clean); or it also pins the scorer.
+18. The reference may be newer than `tip - 60 min` while the candidate may not, so v5 can use later information;
+    or v5's latest row at or before `tip - 60 min` is taken, matching the candidate's decision time.
+19. Archived rows count as withdrawn (if v5 were retired and its rows archived, the replay would stand in for all
+    of them); or they count as served decisions.
 
 ## 14. Counts at drafting (2026-12-04, no result used)
 

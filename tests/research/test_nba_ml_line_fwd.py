@@ -60,6 +60,8 @@ def _row(pick_id: str, created: str, **over):
         "event_start_utc": TIP.isoformat(),
         "created_at_utc": created,
         "selection": "away",
+        "of_record": 1,
+        "flagged_backfill": 0,
         "has_probability": 1,
         "model_probability": 0.4,
         **over,
@@ -77,6 +79,22 @@ def test_reference_is_the_last_row_before_tip_on_parsed_times():
     assert rep.home_probability(row) == pytest.approx(0.6)
     other = rows + [_row("newest", "2026-12-09T23:59:00Z", model_artifact_hash="x")]
     assert rep.reference_rows(other, [_game()])["g1"] == (None, "ROW_FROM_ANOTHER_ARTIFACT")
+
+
+@pytest.mark.parametrize(
+    ("created", "over", "reason"),
+    [
+        ("2026-12-09T23:59:59Z", {}, "ROW_FROM_BACKFILL"),  # forecast --force: one second before the start
+        ("2026-12-09T23:59:59.400000Z", {}, "ROW_FROM_BACKFILL"),
+        ("2026-12-09T23:00:00Z", {"flagged_backfill": 1}, "ROW_FROM_BACKFILL"),
+        ("2026-12-09T23:00:00Z", {"of_record": 0}, "ROW_WITHDRAWN"),
+        ("2026-12-09T23:59:58Z", {}, None),
+    ],
+)
+def test_an_unusable_latest_row_is_replayed_not_replaced_by_an_earlier_one(created, over, reason):
+    rows = [_row("genuine", "2026-12-09T10:00:00Z"), _row("latest", created, **over)]
+    row, why = rep.reference_rows(rows, [_game()])["g1"]
+    assert why == reason and (row is None if reason else row["pick_id"] == "latest")
 
 
 @pytest.mark.parametrize(
@@ -162,10 +180,10 @@ def _world(
     connection = sqlite3.connect(runtime / "ledgers" / "ledgers.db")
     connection.execute(
         "create table ledger_records (pick_id, ledger_tier, event_id, model_id, market_type, model_artifact_hash,"
-        " event_start_utc, created_at_utc, selection, model_probability)"
+        " event_start_utc, created_at_utc, selection, model_probability, status, decision_payload_json)"
     )
     connection.executemany(
-        "insert into ledger_records values (?, 'flat', ?, ?, 'moneyline', ?, ?, ?, 'home', 0.55)",
+        "insert into ledger_records values (?, 'flat', ?, ?, 'moneyline', ?, ?, ?, 'home', 0.55, 'settled', '{}')",
         [
             (f"p{g.event_id}", g.event_id, rep.CHAMPION, rep.CHAMPION_HASH, g.event_start_utc,
              (g.start - timedelta(hours=5)).isoformat())
@@ -306,6 +324,47 @@ def test_the_last_population_date_needs_its_scoreboard(tmp_path, small):
     with pytest.raises(SystemExit, match="2027-04-12"):
         rep.read(repo, data, runtime, AFTER, allow_outcomes=True)
     assert sr.markers(repo) == []
+
+
+def test_backfilled_and_withdrawn_ledger_rows_are_counted_apart(tmp_path, small):
+    data, runtime = _world(tmp_path, small)
+    served = [g for g in small[::2] if rep.fwd._day(g.start) >= rep.FIRST_DAY_FLOOR]
+    forced = (served[0].start - timedelta(seconds=1)).isoformat()
+    changes = [
+        ("created_at_utc", forced),
+        ("decision_payload_json", '{"is_backfill": "True"}'),
+        ("decision_payload_json", '{"is_backfill": true}'),
+        ("decision_payload_json", '{"record_source": "manual_backfill"}'),
+        ("status", "removed"),
+        ("status", "archived"),
+        ("status", "superseded"),
+        ("decision_payload_json", '{"is_backfill": "False", "record_source": "live_forecast"}'),
+    ]
+    connection = sqlite3.connect(runtime / "ledgers" / "ledgers.db")
+    for game, (column, value) in zip(served, changes, strict=False):
+        connection.execute(f"update ledger_records set {column} = ? where event_id = ?", (value, game.event_id))
+    connection.commit()
+    connection.close()
+    want = {"NO_PRE_TIP_ROW": 10, "ROW_FROM_BACKFILL": 4, "ROW_WITHDRAWN": 2}
+    repo = _repo(tmp_path / "repo")
+    assert rep.counts(repo, data, runtime, AFTER)["reference_needs_replay"] == want
+    out = rep.read(repo, data, runtime, AFTER, allow_outcomes=True)
+    assert out["counts"]["reference_needs_replay"] == want
+    assert out["descriptive"]["replayed_reference_only"]["n"] == 16
+    assert out["warnings"][0].startswith("CHECK BY HAND") and "2027-04-12" in out["warnings"][0]
+
+
+def test_re_approval_moves_the_cohort_start(tmp_path, monkeypatch):
+    monkeypatch.setenv("GIT_COMMITTER_DATE", "2026-12-10T12:00:00-05:00")
+    repo = _repo(tmp_path / "repo", prerequisites=False)
+    assert rep.approval(repo) == ("2026-12-11", "approved")
+    monkeypatch.setenv("GIT_COMMITTER_DATE", "2027-01-15T12:00:00-05:00")
+    sr.commit(repo, rep.SPEC_REL, f"amended {rep.spec_hash()}\n")
+    assert rep.approval(repo)[0] is None  # the old approval does not cover the amended rules
+    payload = json.loads((repo / rep.APPROVAL_REL).read_text(encoding="utf-8"))
+    payload["spec_sha256"] = rep.file_digest(repo / rep.SPEC_REL)
+    sr.commit(repo, rep.APPROVAL_REL, json.dumps(payload))
+    assert rep.approval(repo) == ("2027-01-16", "approved")
 
 
 def test_cohort_starts_the_day_after_a_late_approval(tmp_path):
