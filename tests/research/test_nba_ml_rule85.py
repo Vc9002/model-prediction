@@ -217,7 +217,7 @@ def _forbid_scoring(monkeypatch) -> None:
     def boom(*_args, **_kwargs):
         raise AssertionError("a probability was set against a result")
 
-    for name in ("outcomes", "statistics", "holdout_reproduces"):
+    for name in ("outcomes", "statistics", "holdout_reproduces"):  # nothing may reach any of them
         monkeypatch.setattr(r85, name, boom)
     for name in ("metrics", "calibration_line", "ece", "favorite_reliability", "paired_block_bootstrap"):
         monkeypatch.setattr(r85.study, name, boom)
@@ -619,3 +619,13 @@ def test_the_log_exists_before_any_figure_and_a_crash_spends_the_read(world, mon
     assert (world / r85.READ_LOG_REL).exists() and not (world / r85.RESULT_REL).exists()
     with pytest.raises(SystemExit, match="already taken"):
         _read(world)
+
+
+def test_a_failure_in_the_holdout_check_costs_nothing(world, monkeypatch) -> None:
+    def crash(*_args):
+        raise MemoryError("low memory")
+
+    monkeypatch.setattr(r85, "holdout_reproduces", crash)
+    with pytest.raises(MemoryError):
+        _read(world)
+    _assert_nothing_spent(world)

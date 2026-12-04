@@ -55,21 +55,31 @@ Scorer constants, sha256 as canonical JSON:
 
 ## Running it
 
-From the live checkout, with no `MODEL_PREDICTION_*` variables:
+From the live checkout (it holds `data/`), after this branch is merged into it and with the log-odds
+test's `result.json` committed there, with no `MODEL_PREDICTION_*` variables:
 
     .venv/Scripts/python.exe scripts/nba_research/ml_rule85/report.py        # counts and parity
     .venv/Scripts/python.exe scripts/nba_research/ml_rule85/report.py read   # once
 
 Commit `read_log.jsonl` and `result.json` right after the read: an uncommitted read is visible only
-in the checkout that took it. A change to any pinned constant or to this scorer after its first
-commit needs a dated amendment here, before the read.
+in the checkout that took it. Once merged, a change to any pinned constant or to this scorer needs a
+dated amendment here, before the read.
 
-## Verified when written (games to 2026-11-28 only)
+## Verified when written
 
-- Replay against the study's recorded predictions: v5 on 3,712 rows, v11 on 2,960 validation and 752
-  holdout rows, top band on 752 holdout rows, largest gap 4.4e-16. The holdout figures reproduce.
+On games to 2026-11-28 only:
+
+- Replay against the study's recorded predictions: v5 on 3,712 rows, v11 on 2,960 train and
+  validation rows and 752 holdout rows, top band on 752 holdout rows, largest gap 4.4e-16.
+- `statistics` on the 752-game study holdout reproduces both artifacts' recorded Brier and log-loss
+  differences and 95% intervals (to 1e-12), and its verdicts follow from those recorded intervals.
 - Replay against served v5 Flat rows, 2026-11-01 to 11-28: 112 of 112 within 4.9e-7.
+
+Without any result:
+
 - Replay against `build_learned_moneyline_slate` on synthetic games for all three artifacts (test).
+- Default command on 2026-11-29 to 12-03 (39 games, run 2026-12-04): served rows matched within 5e-7
+  for v5 on 39 of 39 and for each challenger on 29 of 29; the other 10 games have no challenger row.
 
 ## Open questions for the operator
 
@@ -81,3 +91,7 @@ Each has the choice above in force until answered; a change must be dated here b
    be in the sample?
 3. Cross-check (choice 7): should unexplained mismatches block the read?
 4. If the log-odds test stays blocked and is never read, this rule stays held. Is that intended?
+5. History floor (choice 10): it equals the count on the day of writing, with no slack, so one
+   relabelled or de-duplicated old game refuses the read until a dated amendment. Keep it that strict?
+6. Neutral-site games (choice 7): the read scores the replayed home-advantage probability, not the
+   served venue-neutral one. Is the replay figure the one wanted?

@@ -571,6 +571,9 @@ def read(data_root: Path, ledger: Path, git: Git = _git) -> dict[str, Any]:
     if unchecked:
         refuse(f"no served Flat row to cross-check against for: {', '.join(unchecked)}")
 
+    # Games to the study's end only, and a second full replay: run it while a failure still costs nothing.
+    reproduces = holdout_reproduces(games, models)
+
     line = {"read_at_utc": utc_now().isoformat(), "head": head, "spec_hash": spec_hash()}
     log = REPO / READ_LOG_REL
     log.parent.mkdir(parents=True, exist_ok=True)
@@ -590,7 +593,7 @@ def read(data_root: Path, ledger: Path, git: Git = _git) -> dict[str, Any]:
         ).hexdigest(),
         "excluded": dict(sorted(excluded.items())),
         "empty_scoreboard_dates": sorted(d for d in empty if d <= _through(cut)),
-        "history_reproduces_study_holdout": holdout_reproduces(games, models),
+        "history_reproduces_study_holdout": reproduces,
         "served_parity": check,
         "statistics": statistics(replayed, results, sample),
         "effect": "informs a future operator decision only; never triggers a promotion",
