@@ -1400,10 +1400,12 @@ def test_the_calibrated_figure_is_recorded_and_changes_no_decision_field(tmp_pat
 
 
 def _spread_run(root, monkeypatch, *, calibrated: bool):
-    """One v7 spread market priced at an indicative 52%, the fake model giving the home side 65%."""
+    """One v7 spread market with an executable 53c home ask, the fake model giving the home side 65% and
+    sizing by edge, so the pick reaches Main and any change to the figure decisions use would show."""
     root.mkdir()
     day = _routing_fixture(root, monkeypatch)
-    start = (datetime.now(UTC) + timedelta(days=1)).isoformat()
+    now = datetime.now(UTC)
+    start = (now + timedelta(days=1)).isoformat()
     sides = [
         {
             "selection": "away",
@@ -1426,12 +1428,27 @@ def _spread_run(root, monkeypatch, *, calibrated: bool):
         "model_prediction.college_basketball_forward.PolymarketUSClient.slate",
         lambda *a: [{**event, "markets": [{**market, "sides": sides}]}],
     )
+    quote = {
+        **event,
+        **market,
+        "provider": "polymarket_us",
+        "reconstructed": False,
+        "timestamp_valid": True,
+        "market_state": "MARKET_STATE_OPEN",
+        "observed_at_utc": (now - timedelta(minutes=1)).isoformat(),
+        "transact_time_utc": (now - timedelta(minutes=2)).isoformat(),
+        "long": {"bid": 0.51, "ask": 0.53},
+        "short": {"bid": 0.47, "ask": 0.49},
+    }
+    archive = root / "odds" / "ncaab" / day / "polymarket_snapshots.jsonl"
+    archive.write_text(json.dumps(quote) + "\n", encoding="utf-8")
     monkeypatch.setattr(
         "model_prediction.college_basketball_forward.ProductionModelRegistry.load",
         _registry("ncaab-spread-v7"),
     )
     factory, _built = _fake_spread_model("ncaab-spread-v7", "h7", "v7")
     model = factory()
+    model.compute_dynamic_units = lambda edge, min_edge: round(1 + 5 * edge, 2)
     model.predict_games = lambda history, upcoming: [
         SimpleNamespace(
             market_type="spread",
@@ -1445,21 +1462,29 @@ def _spread_run(root, monkeypatch, *, calibrated: bool):
     if calibrated:
         _shadow_artifact(root, "spread")
     flat = MultiSportPickLedger(root, flat=True)
+    main = MultiSportPickLedger(root)
     config = {"models": {"NCAAB": {"decline_non_d1": False}}}
-    report = forecast_ncaab_sport(data_root=root, args_date=day, config=config, flat_ledger=flat)
-    assert not report["errors"] and report["flat_logged"] == 1, report["skipped"]
-    row = flat.rows()[0]
-    return report, row, json.loads(row["model_input_snapshot_json"])["features"]
+    report = forecast_ncaab_sport(
+        data_root=root, args_date=day, config=config, flat_ledger=flat, main_ledger=main
+    )
+    assert not report["errors"], report["errors"]
+    assert (report["flat_logged"], report["main_logged"]) == (1, 1), report["skipped"]
+    row, main_row = flat.rows()[0], main.rows()[0]
+    return report, row, main_row, json.loads(row["model_input_snapshot_json"])["features"]
 
 
 def test_a_spread_pick_is_decided_exactly_as_before_with_the_calibrator_on_file(tmp_path, monkeypatch):
-    _report, before, before_features = _spread_run(tmp_path / "plain", monkeypatch, calibrated=False)
-    report, after, features = _spread_run(tmp_path / "with", monkeypatch, calibrated=True)
+    _report, before, before_main, before_features = _spread_run(
+        tmp_path / "plain", monkeypatch, calibrated=False
+    )
+    report, after, after_main, features = _spread_run(tmp_path / "with", monkeypatch, calibrated=True)
     assert before["market_type"] == "spread"
     for name in (*_SERVED_FIELDS, "serving_probability", "calibration_method", "decision", "reason_code"):
         assert before[name] == after[name], name
-    assert float(after["model_probability"]) == pytest.approx(0.65)
-    assert float(after["edge"]) == pytest.approx(0.13)
+        assert before_main[name] == after_main[name], name
+    assert float(after_main["model_probability"]) == pytest.approx(0.65)
+    assert float(after_main["edge"]) == pytest.approx(0.12)
+    assert float(after_main["units"]) == pytest.approx(1.6)  # the calibrated figure would size it near 1.2
     assert report["calibration"]["spread"]["reason"] == "shadow_only_decisions_use_raw"
     assert "shadow_calibrated_probability" not in before_features
     assert features["shadow_calibrated_probability"] == pytest.approx(0.5767, abs=1e-3)
