@@ -4,7 +4,7 @@ Data is read from ``--data-root`` (the live checkout, read only). Written: the e
 and ``dev.json``, ``frozen.json``, ``held.json`` under this checkout's ``outputs/ncaab/early_261204``.
 
     PYTHONPATH=src PYTHONDONTWRITEBYTECODE=1 OPENBLAS_NUM_THREADS=1 \
-        python scripts/ncaab_research/early_261204/run.py engine|dev|held --work DIR
+        python scripts/ncaab_research/early_261204/run.py engine|dev|held|curve --work DIR
 """
 
 from __future__ import annotations
@@ -412,6 +412,28 @@ def cmd_held(args: argparse.Namespace) -> int:
     return 0
 
 
+def cmd_curve(args: argparse.Namespace) -> int:
+    """Added after the held read, descriptive only: C's whole grid on seasons up to 2024-25 (no 2025-26 row).
+
+    One least-squares fit of a and c per variant over 2015-16..2024-25; RMSE on all games and under 8 games.
+    """
+    paths = Paths(args.data_root)
+    gates: dict[str, Any] = {}
+    df = build_frame(paths, args.work, core.HELD_SEASON - 1, gates)
+    y = df["margin"].to_numpy(float)
+    early = (df["g"] < core.EARLY_SPAN).to_numpy()
+    curve = {}
+    for col in core.carry_grid():
+        x = core.design(df, "C", {"ridge_col": col})
+        err = y - x @ core.ols(x, y)
+        curve[col] = {
+            "rmse_all": float(np.sqrt(np.mean(err**2))),
+            "rmse_lt8": float(np.sqrt(np.mean(err[early] ** 2))),
+        }
+    write_json(OUT / "carry_curve_posthoc.json", {"n": len(df), "n_lt8": int(early.sum()), "curve": curve})
+    return 0
+
+
 def write_json(path: Path, payload: dict[str, Any]) -> None:
     def rounded(v: Any) -> Any:
         if isinstance(v, float):
@@ -430,13 +452,14 @@ def write_json(path: Path, payload: dict[str, Any]) -> None:
 
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("stage", choices=("engine", "dev", "held"))
+    ap.add_argument("stage", choices=("engine", "dev", "held", "curve"))
     ap.add_argument("--data-root", type=Path, default=Path("E:/MP"))
     ap.add_argument("--work", type=Path, required=True, help="scratch directory for the engine table")
     ap.add_argument("--limit-days", type=int, default=None, help="engine timing probe")
     args = ap.parse_args(argv)
     below_normal_priority()
-    return {"engine": cmd_engine, "dev": cmd_dev, "held": cmd_held}[args.stage](args)
+    stages = {"engine": cmd_engine, "dev": cmd_dev, "held": cmd_held, "curve": cmd_curve}
+    return stages[args.stage](args)
 
 
 if __name__ == "__main__":
