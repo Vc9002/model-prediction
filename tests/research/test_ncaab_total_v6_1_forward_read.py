@@ -203,6 +203,7 @@ def test_reads_once_primary_and_secondary_only(isolated: Path, capsys) -> None:
     assert result["verdict"] == ("PASS" if diff["mean"] < 0 and diff["hi"] < 0 else "FAIL")
     assert set(result["secondary_total_mae_points"]) == {"v6", "v6_1", "v6_1_minus_v6"}
     assert logged() == ["holdout", "forward"]
+    assert ch.read_log_entries()[-1]["head"] == sr.git(fr.GUARD_REPO, "rev-parse", "HEAD")  # never the real one
     capsys.readouterr()
     refused(db)
     assert "read once" in capsys.readouterr().err

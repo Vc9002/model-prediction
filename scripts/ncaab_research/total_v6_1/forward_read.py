@@ -222,7 +222,7 @@ def _git(args: list[str]) -> bool:
 def head_commit() -> str:
     """This checkout's HEAD for the read log. Not ``ch.git_head``: the pinned script lets an inherited GIT_DIR
     name another repository's commit."""
-    head = sealed_guard.git_out(REPO, ["rev-parse", "HEAD"])
+    head = sealed_guard.git_out(GUARD_REPO, ["rev-parse", "HEAD"])
     if not head:
         refuse("git could not name HEAD")
     return head

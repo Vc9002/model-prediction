@@ -21,7 +21,7 @@ sibling of `challenger.py`, which stays unchanged. Only synthetic data was used.
 
 The log line, git head included, is built before the shared marker is created.
 
-2026-12-04, before any read (replaces the override wording in row 14): `--accept-unresolved N` now takes a count and
+2026-12-04, before any read (replaces the override wording in the "Games without a total" row): `--accept-unresolved N` now takes a count and
 the read refuses unless N equals the games without a total through the cutoff, which counts mode prints as
 `games_without_a_total_through_the_cutoff` (no flag accepts zero; a nonzero N with no gap also refuses). The accepted
 count is written to the read log line and the result as `accepted_gaps`. The script's git calls, the logged head
