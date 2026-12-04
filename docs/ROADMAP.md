@@ -128,9 +128,13 @@ Data and pricing:
 
 Quality and platform:
 - Accuracy check of the serving champions: `python scripts/accuracy_scorecard.py --ledgers-db <restored backup> --shrink`
-  (read-only; `scripts/restore_backup.py` unpacks a nightly backup, tested 12-03).
+  (read-only; `scripts/restore_backup.py` unpacks a nightly backup, tested 12-03; the 12-04 `runs`,
+  `production` and `ledgers` backups restored and passed the integrity check).
 - mypy is not enforced on the package; add a gate once the live-module errors are cleared.
-- `PickLedger.settle`/`void`/`update_closing` read a whole tier and sport per pick; time it first.
+- `PickLedger.settle`/`void`/`update_closing` read a whole tier and sport per pick. Timed 12-04 on a
+  restored backup: Flat NCAAB 0.96-1.6 s per read (17,970 rows fetched for 2,916 live ones), Flat NCAAF
+  0.6-1.0 s (11,172 for 1,866), others under 0.4 s. Filtering retired rows in the query, or reading by pick
+  id, would remove most of it; it is the settlement path, so change it with its own tests and review.
 - Daily runs sometimes reach the 60-minute limit. Stack dumps now land in the daily log; per-phase timers
   in the settle row loop are not built. Daily logs stay in `data/logs/` and `httpx` request lines are most
   of them. None hit it from 12-03 06:00Z to 12-04 06:00Z (11 runs, 10-30 min).
