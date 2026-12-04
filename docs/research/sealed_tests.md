@@ -12,6 +12,7 @@ A2, running the report at or after the trigger *is* the read.
 
 **A1. NBA log-odds Elo moneyline (`C0_ELO` against `nba-elo-trend-lr-v5`)**
 - Spec `outputs/nba/ml_logodds_fwd/PREREG.md` (frozen in `ae4da78f`, 12-03 20:39 ET). Scorer `scripts/nba_research/ml_logodds_fwd/report.py`.
+- Operator approved the registration as frozen, in chat on 2026-12-03 about 22:12 ET, before its first game. The spec file is left unchanged.
 - Population: all 2026-27 regular-season games with a final, tips from 2026-12-04T12:00Z to before 2027-04-13 (`PREREG.md:79-91`).
 - Read once: first 820 games, else on or after 2027-04-16 (under 600 games or 15 dates is INSUFFICIENT) (`:93-101`).
 - Before: counts, dates, exclusion reasons, spec hash. No probability or outcome (`:142-153`).
