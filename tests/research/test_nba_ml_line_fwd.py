@@ -9,6 +9,7 @@ import importlib.util
 import json
 import sqlite3
 import sys
+from contextlib import contextmanager
 from datetime import UTC, date, datetime, timedelta
 from pathlib import Path
 
@@ -195,17 +196,37 @@ def _world(
     return data, runtime
 
 
-def _repo(root: Path, *, approve: bool = True, prerequisites: bool = True) -> Path:
+@contextmanager
+def _on(day: str):
+    """Date the commits made inside the block at noon ET of ``day``."""
+    with pytest.MonkeyPatch.context() as env:
+        env.setenv("GIT_COMMITTER_DATE", f"{day}T12:00:00-05:00")
+        yield
+
+
+def _approval(repo: Path, approved_on: str) -> str:
+    payload = {
+        "status": "APPROVED",
+        "approved_by": "test",
+        "approved_on": approved_on,
+        "spec_hash": rep.spec_hash(),
+        "spec_sha256": rep.file_digest(repo / rep.SPEC_REL),
+    }
+    return json.dumps(payload)
+
+
+def _approve(repo: Path, approved_on: str, *, committed_on: str | None = None) -> None:
+    with _on(committed_on or approved_on):
+        sr.commit(repo, rep.APPROVAL_REL, _approval(repo, approved_on))
+
+
+def _repo(
+    root: Path, *, approve: bool = True, prerequisites: bool = True, approved_on: str = "2026-12-04"
+) -> Path:
     repo = sr.make_repo(root, [rep.SCRIPT_REL, rep.GUARD_REL])
     sr.commit(repo, rep.SPEC_REL, f"draft {rep.spec_hash()}\n")
     if approve:
-        payload = {
-            "status": "APPROVED",
-            "approved_by": "test",
-            "spec_hash": rep.spec_hash(),
-            "spec_sha256": rep.file_digest(repo / rep.SPEC_REL),
-        }
-        sr.commit(repo, rep.APPROVAL_REL, json.dumps(payload))
+        _approve(repo, approved_on)
     if prerequisites:
         for rel in rep.PREREQUISITES.values():
             sr.commit(repo, rel, '{"status": "READ"}')
@@ -220,9 +241,6 @@ def small(monkeypatch):
     monkeypatch.setattr(rep.fwd, "MIN_HISTORY_AT_FREEZE", 0)
     games = _games()
     monkeypatch.setattr(rep, "load_games", lambda _root: games)
-    # The synthetic repository dates its approval today by the wall clock; pin the cohort start instead.
-    real = rep.approval
-    monkeypatch.setattr(rep, "approval", lambda repo: ((r := real(repo))[0] and rep.FIRST_DAY_FLOOR, r[1]))
     return games
 
 
@@ -354,24 +372,62 @@ def test_backfilled_and_withdrawn_ledger_rows_are_counted_apart(tmp_path, small)
     assert out["warnings"][0].startswith("CHECK BY HAND") and "2027-04-12" in out["warnings"][0]
 
 
-def test_re_approval_moves_the_cohort_start(tmp_path, monkeypatch):
-    monkeypatch.setenv("GIT_COMMITTER_DATE", "2026-12-10T12:00:00-05:00")
-    repo = _repo(tmp_path / "repo", prerequisites=False)
+def test_re_approval_moves_the_cohort_start(tmp_path):
+    repo = _repo(tmp_path / "repo", prerequisites=False, approved_on="2026-12-10")
     assert rep.approval(repo) == ("2026-12-11", "approved")
-    monkeypatch.setenv("GIT_COMMITTER_DATE", "2027-01-15T12:00:00-05:00")
     sr.commit(repo, rep.SPEC_REL, f"amended {rep.spec_hash()}\n")
     assert rep.approval(repo)[0] is None  # the old approval does not cover the amended rules
-    payload = json.loads((repo / rep.APPROVAL_REL).read_text(encoding="utf-8"))
-    payload["spec_sha256"] = rep.file_digest(repo / rep.SPEC_REL)
-    sr.commit(repo, rep.APPROVAL_REL, json.dumps(payload))
+    _approve(repo, "2027-01-15")
     assert rep.approval(repo) == ("2027-01-16", "approved")
 
 
-def test_cohort_starts_the_day_after_a_late_approval(tmp_path):
-    repo = _repo(tmp_path / "repo", prerequisites=False)
-    committed = rep.parse_utc(sr.git(repo, "log", "-1", "--format=%cI", "--", rep.APPROVAL_REL))
-    after = (date.fromisoformat(rep.fwd._day(committed)) + timedelta(days=1)).isoformat()
-    assert rep.approval(repo) == (max(rep.FIRST_DAY_FLOOR, after), "approved")
+def test_the_same_approval_committed_later_elsewhere_does_not_move_the_start(tmp_path):
+    repo = _repo(tmp_path / "repo", prerequisites=False, approved_on="2026-12-10")
+    text = (repo / rep.APPROVAL_REL).read_text(encoding="utf-8")
+    home = sr.git(repo, "rev-parse", "--abbrev-ref", "HEAD")
+    sr.git(repo, "checkout", "-q", "-b", "side", "HEAD~1")
+    with _on("2027-01-15"):  # what a cherry-pick, rebase or squash elsewhere leaves behind
+        sr.commit(repo, rep.APPROVAL_REL, text)
+    sr.git(repo, "checkout", "-q", home)
+    assert rep.approval(repo) == ("2026-12-11", "approved")
+
+
+def test_approved_on_must_match_the_first_commit_git_can_reach(tmp_path):
+    repo = _repo(tmp_path / "repo", approve=False, prerequisites=False)
+    _approve(repo, "2026-12-09", committed_on="2026-12-10")
+    first, note = rep.approval(repo)
+    assert first is None and "approved_on is 2026-12-09" in note
+    _approve(repo, "2026-12-12")
+    assert rep.approval(repo) == ("2026-12-13", "approved")
+    with _on("2027-01-15"):  # rewriting the approval commit leaves only the later date reachable
+        sr.git(repo, "commit", "-q", "--amend", "--no-edit", "--no-verify")
+    first, note = rep.approval(repo)
+    assert first is None and "dated 2027-01-15" in note
+
+
+def test_an_approval_made_in_a_merge_resolution_is_dated_by_the_merge(tmp_path):
+    repo = _repo(tmp_path / "repo", approve=False, prerequisites=False)
+    sr.commit_on_side_branch(repo, "side.txt", "side\n")
+    sr.commit(repo, "home.txt", "home\n")
+    sr.git(repo, "merge", "--no-ff", "--no-commit", "side")
+    sr.write(repo, rep.APPROVAL_REL, _approval(repo, "2026-12-10"))
+    sr.git(repo, "add", "--", rep.APPROVAL_REL)
+    with _on("2026-12-10"):
+        sr.git(repo, "commit", "-q", "--no-verify", "-m", "merge")
+    assert rep.approval(repo) == ("2026-12-11", "approved")
+
+
+@pytest.mark.parametrize("approved_on", ["2026-12-02", "2026-12-04"])
+def test_the_cohort_never_starts_before_the_floor(tmp_path, approved_on):
+    repo = _repo(tmp_path / "repo", prerequisites=False, approved_on=approved_on)
+    assert rep.approval(repo) == (rep.FIRST_DAY_FLOOR, "approved")
+
+
+@pytest.mark.parametrize("start", ["", None])
+def test_a_latest_row_without_a_start_refuses_with_a_message(start):
+    rows = [_row("bad", "2026-12-09T10:00:00Z", event_start_utc=start)]
+    with pytest.raises(SystemExit, match="ledger row bad has no usable event_start_utc"):
+        rep.reference_rows(rows, [_game()])
 
 
 def test_main_refuses_chosen_paths_for_the_read():

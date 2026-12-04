@@ -136,7 +136,8 @@ def spec_hash() -> str:
         "reschedule_gap": RESCHEDULE_GAP.total_seconds(),
         "reference": [CHAMPION, CHAMPION_HASH, "latest pre-tip flat moneyline row, replay where unusable",
                       list(USABLE_STATUSES), "backfill rows unusable", FORCE_STAMP_LEAD.total_seconds()],
-        "population": [FIRST_DAY_FLOOR, "or the ET date after the approval was last added or changed, if later",
+        "population": [FIRST_DAY_FLOOR,
+                       "or the ET date after approved_on (the ET date git first saw that approval content), if later",
                        fwd.SEASON_YEAR, "regular-season", fwd.LAST_TIP.isoformat()],
         "read": [READ_NOT_BEFORE.isoformat(), sorted(PREREQUISITES.values())],
         "gates": [MIN_GAMES, MIN_DATES, MIN_CAPTURE_SHARE, "spent when unmet"],
@@ -260,9 +261,16 @@ def ledger_rows(runtime: Path, *, with_probability: bool) -> list[dict[str, Any]
         refuse(f"the ledger could not be read ({error})")
 
 
+def row_time(row: Mapping[str, Any], column: str) -> datetime:
+    try:
+        return parse_utc(str(row[column] or ""))
+    except (TypeError, ValueError):
+        refuse(f"ledger row {row['pick_id']} has no usable {column}: explain or repair it, then run again")
+
+
 def is_backfill(row: Mapping[str, Any], created: datetime) -> bool:
     """Whether ``created`` cannot be trusted as the time the row was written."""
-    lead = parse_utc(str(row["event_start_utc"])) - created
+    lead = row_time(row, "event_start_utc") - created
     return bool(row["flagged_backfill"]) or timedelta(0) < lead <= FORCE_STAMP_LEAD
 
 
@@ -279,7 +287,7 @@ def reference_rows(
         event_id = str(row["event_id"])
         if event_id not in tips:
             continue
-        created = parse_utc(str(row["created_at_utc"]))
+        created = row_time(row, "created_at_utc")
         if created >= tips[event_id]:
             continue
         order = (created, str(row["pick_id"]))
@@ -375,18 +383,27 @@ def approval(repo: Path) -> tuple[str | None, str]:
             and payload["spec_hash"] == spec_hash()
             and payload["spec_sha256"] == file_digest(repo / SPEC_REL)
         )
+        approved_on = date.fromisoformat(payload["approved_on"])
     except (OSError, ValueError, KeyError, TypeError):
-        return None, "the approval file could not be understood"
+        return None, "the approval file could not be understood (status, approver, hashes, approved_on)"
     if not approved:
         return None, "the approval file does not approve this spec (status, approver, spec_hash, spec_sha256)"
-    # The latest add or change on any branch: a re-approval makes new rules, and no game that could have
-    # been played before them may count.
-    search = ["log", "--all", "--full-history", "--no-renames", "--diff-filter=AM", "--format=%cI"]
-    changed = guard.git_out(repo, [*search, "--", APPROVAL_REL])
-    if not changed:
-        return None, "git could not say when the approval was last committed"
-    last = max(parse_utc(line) for line in changed.splitlines())
-    after = (date.fromisoformat(fwd._day(last)) + timedelta(days=1)).isoformat()
+    # When git first saw these exact bytes: a cherry-pick, rebase or merge that carries them later must not
+    # move the start, while a re-approval has new bytes. -m also lists a merge that made them itself.
+    blob = guard.git_out(repo, ["rev-parse", f"HEAD:{APPROVAL_REL}"])
+    if not blob:
+        return None, "git could not name the committed approval"
+    search = ["log", "--all", "--full-history", "--no-renames", "-m", f"--find-object={blob}", "--format=%cI"]
+    seen = guard.git_out(repo, [*search, "--", APPROVAL_REL])
+    if not seen:
+        return None, "git could not say when this approval was first committed"
+    first_seen = fwd._day(min(parse_utc(line) for line in seen.splitlines() if line))
+    if first_seen != approved_on.isoformat():
+        return None, (
+            f"approved_on is {approved_on.isoformat()} but the earliest reachable commit of this approval is "
+            f"dated {first_seen} (ET): if history was rewritten, restore the original commit"
+        )
+    after = (approved_on + timedelta(days=1)).isoformat()
     return max(FIRST_DAY_FLOOR, after), "approved"
 
 
@@ -581,7 +598,7 @@ def missing_inputs(
         str(r["event_id"])
         for r in rows
         if str(r["event_id"]) not in seen
-        and first <= fwd._day(parse_utc(str(r["event_start_utc"]))) <= season_end
+        and first <= fwd._day(row_time(r, "event_start_utc")) <= season_end
     }
     return {
         "missing_scoreboard_dates": sorted(d for d in missing if d <= season_end),

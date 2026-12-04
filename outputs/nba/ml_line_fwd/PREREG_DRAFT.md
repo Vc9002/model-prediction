@@ -4,7 +4,7 @@
 file exists. Research only: nothing here serves, promotes, schedules or changes a running test.
 
 Scorer: `scripts/nba_research/ml_line_fwd/report.py`. Spec hash of the scorer's frozen constants:
-`24ce88d1a4df1c742fd62de3ae0ac1003ea687e2b4806d4e04fde4d476749ca5`
+`790283d4ba6b33ea15f76c8c158e19917856b107e0d90fab1c731c42460d6c54`
 
 ## 1. Question
 
@@ -61,9 +61,14 @@ results than `nba-elo-trend-lr-v5` on the same games? Accuracy only.
 
 - Every NBA game with `season_type` `regular-season`, `season_year` 2027, tipping before 2027-04-13T00:00Z, whose
   ET date is on or after the cohort's first date.
-- First date: the later of **2026-12-05** and the day after the ET commit date of the latest commit on any branch
-  that added or changed `APPROVAL.json`. Re-approving after any change to the rules therefore moves the start.
-  No game that could have been played before the final rules were approved is counted.
+- First date: the later of **2026-12-05** and the day after `approved_on`, the ET date written in
+  `APPROVAL.json`. It must equal the ET commit date of the **earliest** commit reachable from any ref that holds
+  the committed approval's exact content (`git log --all --find-object`, merges included), else the read refuses.
+  So a cherry-pick, rebase, squash or merge carrying the same bytes later does not move the start, and if the
+  original commit becomes unreachable the test fails closed (restore it). A re-approval after any change to the
+  rules carries new hashes and a new `approved_on`, is new content, and moves the start. An approval written in a
+  merge resolution is dated by that merge. No game that could have been played before the final rules were
+  approved is counted.
 - Excluded and counted by reason: all-star and exhibition games, play-in and playoff games, another season year,
   an unknown season label, postponed or canceled games with no final. A postponed game played later in the
   window counts on its new date. The NBA Cup championship (labelled regular-season) and neutral-site games count.
@@ -144,11 +149,12 @@ would score 2026-27 games. It is tested on synthetic inputs only.
 Approval is the operator's yes, recorded by committing `outputs/nba/ml_line_fwd/APPROVAL.json` in the live
 checkout:
 
-    {"status": "APPROVED", "approved_by": "<operator>", "spec_hash": "<from counts>",
-     "spec_sha256": "<spec_sha256 from counts>"}
+    {"status": "APPROVED", "approved_by": "<operator>", "approved_on": "<YYYY-MM-DD, the ET date of the commit>",
+     "spec_hash": "<from counts>", "spec_sha256": "<spec_sha256 from counts>"}
 
-Changing any rule means editing this file (and the constants), so that both hashes are new, and approving again;
-the cohort then starts after the new approval (section 4). On registration, add the test to
+Commit it on the day it names, then check that `counts` reports `approved`. Changing any rule means editing this
+file (and the constants), so that both hashes are new, and approving again with that day's `approved_on`; the
+cohort then starts after the new approval (section 4). On registration, add the test to
 `docs/research/sealed_tests.md` and ROADMAP section 3.
 
     .venv/Scripts/python.exe scripts/nba_research/ml_line_fwd/report.py                        # counts
