@@ -78,9 +78,11 @@ Rollback order: moneyline, then spread. Research commands, nothing scheduled (ru
 tips (appends a row per pre-tip game-market), `scripts\ncaab_research\focus_261127\daily_report.py` after a
 day settles.
 
-**Warning:** from 12-20, once its game gate passes, an ordinary `daily_report.py` run stops withholding the
-W3 candidate's total accuracy, which is that test's single read (`docs/research/sealed_tests.md` A4).
-Settle how W3 will be read before running it from then.
+Since 12-04 `daily_report.py` withholds the W3 total accuracy (and the spread re-read window) until those
+reads are logged. Read commands for the afternoon cut, W3 and v6.1 are in `docs/ROADMAP.md` section 3; run
+them from `E:\MP` only, with `scripts\ncaab_research` and `src\model_prediction` committed clean. Operator
+choices still open, each dated before the read: W3 window from 11-27 or 11-28, and the choices listed in the
+three notes files beside the scorers.
 
 ## Hardware (operator)
 

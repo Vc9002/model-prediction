@@ -8,8 +8,9 @@ Stages (blocking order; each commits by pathspec):
 
 Day windows: development <= 2026-11-20 (totals only), test 2026-11-22..2026-11-26, both PROVISIONAL (earlier phases
 read every day <= 2026-11-26); CLEAN = game days >= 2026-11-27 (none complete at pin time). The research TOTAL mean is
-the addendum-4 W3 candidate, so its paired total accuracy on CLEAN days is withheld until challenger.w3_allowed passes
-(>= 700 games, not before 2026-12-20).
+the addendum-4 W3 candidate, so on CLEAN days its total accuracy, its bet records and the per-game total rows are
+withheld until the W3 read is logged in challenger's read_log.jsonl (the W3 gate being met is not enough: printing
+them would itself be the read). The rule pin's ``w3_blinding`` text names the older, weaker gate.
 """
 
 from __future__ import annotations
@@ -18,7 +19,6 @@ import argparse
 import math
 import subprocess
 from collections.abc import Callable
-from datetime import date
 from pathlib import Path
 from typing import Any
 
@@ -371,6 +371,13 @@ def windows_of(days_all: list[str]) -> dict[str, list[str]]:
     }
 
 
+def drop_research(blk: dict[str, Any]) -> None:
+    """Remove every research bet record from a window block."""
+    for key in ("rules", "paired"):
+        blk["pnl"][key] = {k: v for k, v in blk["pnl"][key].items() if "research" not in k}
+    blk["pnl_rebated_fee"] = {k: v for k, v in blk["pnl_rebated_fee"].items() if "research" not in k}
+
+
 def score(j: pd.DataFrame, pin: dict[str, Any], w3_open: bool) -> dict[str, Any]:
     """All accuracy and PnL tables from a joined frame (also run on fabricated null outcomes)."""
     res: dict[str, Any] = {}
@@ -386,7 +393,8 @@ def score(j: pd.DataFrame, pin: dict[str, Any], w3_open: bool) -> dict[str, Any]
             dw = pts[pts["game_day"].isin(wd)].reset_index(drop=True)
             kw = keys[keys["game_day"].isin(wd)].reset_index(drop=True)
             blk: dict[str, Any] = {"days": wd}
-            if wn == "clean" and m == "total" and not w3_open:
+            sealed = wn == "clean" and m == "total" and not w3_open
+            if sealed:
                 blk["accuracy"] = (
                     "WITHHELD: research total = addendum-4 W3 candidate (one read >= 2026-12-20, >= 700 games)"
                 )
@@ -396,6 +404,8 @@ def score(j: pd.DataFrame, pin: dict[str, Any], w3_open: bool) -> dict[str, Any]
             blk["pnl_rebated_fee"] = {k: {sz: {x: v[sz].get(x) for x in ("bets", "units_net", "roi_pct", "mean_daily")}
                                           for sz in ("flat", "edge")}
                                       for k, v in pnl_block(dw, kw, m, wd, pin, c.FEE_REBATED)["rules"].items()}  # fmt: skip
+            if sealed:
+                drop_research(blk)
             res[m]["windows"][wn] = blk
     return res
 
@@ -503,10 +513,13 @@ def cmd_plumbing(_a: argparse.Namespace) -> int:
 
 
 # ============================================================================================ read
-def side_by_side(j: pd.DataFrame, pin: dict[str, Any]) -> pd.DataFrame:
+def side_by_side(j: pd.DataFrame, pin: dict[str, Any], w3_open: bool = False) -> pd.DataFrame:
     recs = []
     for m in c.MARKETS:
-        pts = j[(j["market_type"] == m) & (j["role"] == "point") & j["no_call"].isna()].reset_index(drop=True)
+        pts = j[(j["market_type"] == m) & (j["role"] == "point") & j["no_call"].isna()]
+        if m == "total" and not w3_open:
+            pts = pts[pts["game_day"] < c.FIRST_CLEAN_DAY]
+        pts = pts.reset_index(drop=True)
         if not len(pts):
             continue
         act, line = outcome(pts, m)
@@ -556,14 +569,12 @@ def cmd_read(a: argparse.Namespace) -> int:
     )
     append_read_line(sha, window)
     j = join_all(df, last)
-    n_clean_tot = int(((j["market_type"] == "total") & (j["game_day"] >= c.FIRST_CLEAN_DAY)
-                       & j["actual_total"].notna() & (j["role"] == "point")).sum())  # fmt: skip
-    w3_open = ch.w3_allowed(date.fromisoformat(c.et_today()), n_clean_tot)
+    w3_open = ch.read_logged(ch.add4_sha(), "W3")  # only after the single W3 read, never merely after its gate
     res = score(j, pin, w3_open)
     out = {"rule_pin_sha256": sha, "window": window, "last_complete_day": last, "w3_open": w3_open,
            "markets": res, "family": family(res), "plumbing": plumb}  # fmt: skip
     c.write_json(RESULT, out)
-    sbs = side_by_side(j, pin)
+    sbs = side_by_side(j, pin, w3_open)
     sbs.to_csv(SIDE_CSV, index=False, lineterminator="\n")
     print("read logged; window:", window)
     for r in out["family"]["members"]:

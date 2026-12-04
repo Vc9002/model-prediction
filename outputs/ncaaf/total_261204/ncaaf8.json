@@ -1,0 +1,1142 @@
+{
+ "coverage": {
+  "qb_affected_primary": 1266,
+  "qb_cohort_primary": 2795,
+  "qb_games_with_a_flag_all_seasons": {
+   "backup": 2901,
+   "changed": 2121,
+   "never_seen": 1096,
+   "offseason_new": 629
+  },
+  "weather_cohort_by_season": {
+   "2017": 771,
+   "2018": 791,
+   "2019": 794,
+   "2020": 505,
+   "2021": 768,
+   "2022": 809,
+   "2023": 823,
+   "2024": 833,
+   "2025": 849
+  },
+  "weather_cohort_primary": 2505,
+  "weather_eligible_primary": 2505,
+  "wet_primary": 181,
+  "windy_15mph_primary": 53
+ },
+ "games": {
+  "primary_2023_2025": 2796,
+  "secondary_2019_2025": 6037
+ },
+ "inputs": {
+  "baseline_predictions.parquet": "3f7aec7d43e579f3aba95adc4c36c3a95bbfab59c385bf10d15b0abf4e521f93",
+  "candidate_spec.json": "2fa80c9d07a0041804936b89f16dcf6ecdc7e5a2376f47cc8ca03d63433fdfd9",
+  "cfb_v71_spec.json": "061e32d02542fe16439e897ab79c58be4e9aace148b782330172008c00bf5da7",
+  "history_snapshot.jsonl": "429870f9c869e2a4346b49fd3dd9c0ada044083debf679c519b4b30559245546",
+  "qb_team_game.jsonl": "fcab207199574ff18207d754bd24f80004cdd31fb31188301be0e8d9436713e2",
+  "v5_replay_rows.jsonl": "5cab58027f83e1a61c101c01aadf48bc4a4a28ef3173c66cef225f7db596c05e",
+  "v71_walk.jsonl": "718c3ca795cd21625c6d09f5a203b588e9d9a3e2763901dacc96acda74812149",
+  "v71_walk_holdout.jsonl": "4af08e5e8488fb8da4caf2edeb250ff0eb6d374131f5349d84faa3bee603a9ed"
+ },
+ "label": "LEAKY UPPER BOUND: actual starter and observed weather; never servable",
+ "results": {
+  "margin_v52": {
+   "excess_qb_affected": {
+    "all_games_gain_if_all_excess_vanished": [
+     0.1963,
+     -0.1679,
+     0.5782
+    ],
+    "excess_mae": [
+     0.433,
+     -0.371,
+     1.277
+    ],
+    "n_cohort": 2795,
+    "n_flagged": 1266
+   },
+   "excess_wet": {
+    "all_games_gain_if_all_excess_vanished": [
+     0.0477,
+     -0.0367,
+     0.1301
+    ],
+    "excess_mae": [
+     0.737,
+     -0.566,
+     2.01
+    ],
+    "n_cohort": 2505,
+    "n_flagged": 181
+   },
+   "excess_windy": {
+    "all_games_gain_if_all_excess_vanished": [
+     -0.0287,
+     -0.0879,
+     0.0358
+    ],
+    "excess_mae": [
+     -1.512,
+     -4.639,
+     1.887
+    ],
+    "n_cohort": 2505,
+    "n_flagged": 53
+   },
+   "qb_Q1": {
+    "in_sample_cap_2023_2025": {
+     "mae_gain": 0.2157,
+     "mae_gain_all_games": 0.2157,
+     "placebo_mean": 0.0174,
+     "placebo_p97_5": 0.0494
+    },
+    "primary_2023_2025": {
+     "by_season": {
+      "2023": 0.2189,
+      "2024": 0.126,
+      "2025": 0.1901
+     },
+     "mae_gain": [
+      0.1784,
+      0.1007,
+      0.2574
+     ],
+     "mae_gain_all_games": [
+      0.1783,
+      0.1007,
+      0.2573
+     ],
+     "mae_gain_vs_raw_base": [
+      0.1948,
+      0.1203,
+      0.2741
+     ],
+     "mae_leaky": 12.8091,
+     "mae_raw_base": 13.0039,
+     "mae_reference": 12.9875,
+     "n": 2795,
+     "rmse_gain": [
+      0.178,
+      0.0929,
+      0.2672
+     ],
+     "share_of_all_games": 0.9996
+    },
+    "secondary_2019_2025": {
+     "by_season": {
+      "2019": -0.0007,
+      "2020": 0.0983,
+      "2021": 0.1513,
+      "2022": 0.0765,
+      "2023": 0.2189,
+      "2024": 0.126,
+      "2025": 0.1901
+     },
+     "mae_gain": [
+      0.125,
+      0.0722,
+      0.177
+     ],
+     "mae_gain_all_games": [
+      0.1249,
+      0.0721,
+      0.1769
+     ],
+     "mae_gain_vs_raw_base": [
+      0.132,
+      0.0762,
+      0.1875
+     ],
+     "mae_leaky": 13.0292,
+     "mae_raw_base": 13.1613,
+     "mae_reference": 13.1542,
+     "n": 6032,
+     "rmse_gain": [
+      0.1336,
+      0.0767,
+      0.1919
+     ],
+     "share_of_all_games": 0.9992
+    }
+   },
+   "qb_Q2_hindsight": {
+    "in_sample_cap_2023_2025": {
+     "mae_gain": 0.2172,
+     "mae_gain_all_games": 0.2171,
+     "placebo_mean": 0.0194,
+     "placebo_p97_5": 0.0519
+    },
+    "primary_2023_2025": {
+     "by_season": {
+      "2023": 0.1871,
+      "2024": 0.1549,
+      "2025": 0.1783
+     },
+     "mae_gain": [
+      0.1734,
+      0.0933,
+      0.2587
+     ],
+     "mae_gain_all_games": [
+      0.1733,
+      0.0933,
+      0.2586
+     ],
+     "mae_gain_vs_raw_base": [
+      0.1899,
+      0.1091,
+      0.2759
+     ],
+     "mae_leaky": 12.814,
+     "mae_raw_base": 13.0039,
+     "mae_reference": 12.9875,
+     "n": 2795,
+     "rmse_gain": [
+      0.1841,
+      0.0969,
+      0.2769
+     ],
+     "share_of_all_games": 0.9996
+    },
+    "secondary_2019_2025": {
+     "by_season": {
+      "2019": 0.0549,
+      "2020": 0.0426,
+      "2021": 0.2346,
+      "2022": 0.1307,
+      "2023": 0.1871,
+      "2024": 0.1549,
+      "2025": 0.1783
+     },
+     "mae_gain": [
+      0.1458,
+      0.0916,
+      0.2006
+     ],
+     "mae_gain_all_games": [
+      0.1457,
+      0.0915,
+      0.2004
+     ],
+     "mae_gain_vs_raw_base": [
+      0.1529,
+      0.095,
+      0.2109
+     ],
+     "mae_leaky": 13.0084,
+     "mae_raw_base": 13.1613,
+     "mae_reference": 13.1542,
+     "n": 6032,
+     "rmse_gain": [
+      0.1537,
+      0.0892,
+      0.2177
+     ],
+     "share_of_all_games": 0.9992
+    }
+   },
+   "weather": {
+    "in_sample_cap_2023_2025": {
+     "mae_gain": 0.0091,
+     "mae_gain_all_games": 0.0081,
+     "placebo_mean": 0.0169,
+     "placebo_p97_5": 0.0496
+    },
+    "primary_2023_2025": {
+     "by_season": {
+      "2023": 0.0062,
+      "2024": -0.0187,
+      "2025": -0.0208
+     },
+     "mae_gain": [
+      -0.0112,
+      -0.0315,
+      0.0101
+     ],
+     "mae_gain_all_games": [
+      -0.01,
+      -0.0282,
+      0.009
+     ],
+     "mae_gain_vs_raw_base": [
+      0.0108,
+      -0.0375,
+      0.0644
+     ],
+     "mae_leaky": 12.9676,
+     "mae_raw_base": 12.9784,
+     "mae_reference": 12.9564,
+     "n": 2505,
+     "rmse_gain": [
+      -0.0016,
+      -0.0251,
+      0.0211
+     ],
+     "share_of_all_games": 0.8959
+    },
+    "secondary_2019_2025": {
+     "by_season": {
+      "2019": -0.1157,
+      "2020": -0.0639,
+      "2021": 0.0138,
+      "2022": 0.0113,
+      "2023": 0.0062,
+      "2024": -0.0187,
+      "2025": -0.0208
+     },
+     "mae_gain": [
+      -0.0246,
+      -0.048,
+      -0.0034
+     ],
+     "mae_gain_all_games": [
+      -0.0219,
+      -0.0428,
+      -0.003
+     ],
+     "mae_gain_vs_raw_base": [
+      -0.0145,
+      -0.0536,
+      0.0236
+     ],
+     "mae_leaky": 13.1988,
+     "mae_raw_base": 13.1843,
+     "mae_reference": 13.1742,
+     "n": 5381,
+     "rmse_gain": [
+      -0.0308,
+      -0.0584,
+      -0.0065
+     ],
+     "share_of_all_games": 0.8913
+    }
+   }
+  },
+  "margin_v71": {
+   "excess_qb_affected": {
+    "all_games_gain_if_all_excess_vanished": [
+     0.3347,
+     0.0102,
+     0.6816
+    ],
+    "excess_mae": [
+     0.739,
+     0.022,
+     1.505
+    ],
+    "n_cohort": 2795,
+    "n_flagged": 1266
+   },
+   "excess_wet": {
+    "all_games_gain_if_all_excess_vanished": [
+     0.0379,
+     -0.0436,
+     0.1196
+    ],
+    "excess_mae": [
+     0.585,
+     -0.674,
+     1.847
+    ],
+    "n_cohort": 2505,
+    "n_flagged": 181
+   },
+   "excess_windy": {
+    "all_games_gain_if_all_excess_vanished": [
+     -0.0375,
+     -0.0962,
+     0.0274
+    ],
+    "excess_mae": [
+     -1.977,
+     -5.074,
+     1.444
+    ],
+    "n_cohort": 2505,
+    "n_flagged": 53
+   },
+   "qb_Q1": {
+    "in_sample_cap_2023_2025": {
+     "mae_gain": 0.1712,
+     "mae_gain_all_games": 0.1711,
+     "placebo_mean": 0.0146,
+     "placebo_p97_5": 0.0425
+    },
+    "primary_2023_2025": {
+     "by_season": {
+      "2023": 0.1516,
+      "2024": 0.1112,
+      "2025": 0.1716
+     },
+     "mae_gain": [
+      0.1449,
+      0.077,
+      0.2172
+     ],
+     "mae_gain_all_games": [
+      0.1448,
+      0.077,
+      0.2171
+     ],
+     "mae_gain_vs_raw_base": [
+      0.1519,
+      0.0816,
+      0.2263
+     ],
+     "mae_leaky": 12.3044,
+     "mae_raw_base": 12.4563,
+     "mae_reference": 12.4493,
+     "n": 2795,
+     "rmse_gain": [
+      0.1867,
+      0.1026,
+      0.2749
+     ],
+     "share_of_all_games": 0.9996
+    },
+    "secondary_2019_2025": {
+     "by_season": {
+      "2019": -0.0479,
+      "2020": 0.0521,
+      "2021": 0.1888,
+      "2022": 0.1446,
+      "2023": 0.1516,
+      "2024": 0.1112,
+      "2025": 0.1716
+     },
+     "mae_gain": [
+      0.1137,
+      0.0632,
+      0.1644
+     ],
+     "mae_gain_all_games": [
+      0.1136,
+      0.0631,
+      0.1643
+     ],
+     "mae_gain_vs_raw_base": [
+      0.1178,
+      0.0671,
+      0.169
+     ],
+     "mae_leaky": 12.5825,
+     "mae_raw_base": 12.7003,
+     "mae_reference": 12.6962,
+     "n": 6032,
+     "rmse_gain": [
+      0.1472,
+      0.094,
+      0.2025
+     ],
+     "share_of_all_games": 0.9992
+    }
+   },
+   "qb_Q2_hindsight": {
+    "in_sample_cap_2023_2025": {
+     "mae_gain": 0.1758,
+     "mae_gain_all_games": 0.1758,
+     "placebo_mean": 0.0166,
+     "placebo_p97_5": 0.0437
+    },
+    "primary_2023_2025": {
+     "by_season": {
+      "2023": 0.1134,
+      "2024": 0.1321,
+      "2025": 0.1742
+     },
+     "mae_gain": [
+      0.14,
+      0.0674,
+      0.2195
+     ],
+     "mae_gain_all_games": [
+      0.1399,
+      0.0674,
+      0.2194
+     ],
+     "mae_gain_vs_raw_base": [
+      0.1471,
+      0.0734,
+      0.2275
+     ],
+     "mae_leaky": 12.3092,
+     "mae_raw_base": 12.4563,
+     "mae_reference": 12.4493,
+     "n": 2795,
+     "rmse_gain": [
+      0.1981,
+      0.1145,
+      0.2877
+     ],
+     "share_of_all_games": 0.9996
+    },
+    "secondary_2019_2025": {
+     "by_season": {
+      "2019": -0.0243,
+      "2020": 0.0125,
+      "2021": 0.2453,
+      "2022": 0.199,
+      "2023": 0.1134,
+      "2024": 0.1321,
+      "2025": 0.1742
+     },
+     "mae_gain": [
+      0.1275,
+      0.0711,
+      0.1849
+     ],
+     "mae_gain_all_games": [
+      0.1274,
+      0.071,
+      0.1847
+     ],
+     "mae_gain_vs_raw_base": [
+      0.1316,
+      0.0746,
+      0.1892
+     ],
+     "mae_leaky": 12.5687,
+     "mae_raw_base": 12.7003,
+     "mae_reference": 12.6962,
+     "n": 6032,
+     "rmse_gain": [
+      0.1611,
+      0.1018,
+      0.2213
+     ],
+     "share_of_all_games": 0.9992
+    }
+   },
+   "weather": {
+    "in_sample_cap_2023_2025": {
+     "mae_gain": 0.0077,
+     "mae_gain_all_games": 0.0069,
+     "placebo_mean": 0.0146,
+     "placebo_p97_5": 0.0425
+    },
+    "primary_2023_2025": {
+     "by_season": {
+      "2023": 0.0021,
+      "2024": 0.0016,
+      "2025": -0.0381
+     },
+     "mae_gain": [
+      -0.0117,
+      -0.0386,
+      0.0141
+     ],
+     "mae_gain_all_games": [
+      -0.0105,
+      -0.0346,
+      0.0126
+     ],
+     "mae_gain_vs_raw_base": [
+      -0.0048,
+      -0.0353,
+      0.0249
+     ],
+     "mae_leaky": 12.4408,
+     "mae_raw_base": 12.436,
+     "mae_reference": 12.4291,
+     "n": 2505,
+     "rmse_gain": [
+      -0.0077,
+      -0.0348,
+      0.0188
+     ],
+     "share_of_all_games": 0.8959
+    },
+    "secondary_2019_2025": {
+     "by_season": {
+      "2019": -0.0657,
+      "2020": -0.0851,
+      "2021": 0.0103,
+      "2022": -0.023,
+      "2023": 0.0021,
+      "2024": 0.0016,
+      "2025": -0.0381
+     },
+     "mae_gain": [
+      -0.0251,
+      -0.0548,
+      0.0016
+     ],
+     "mae_gain_all_games": [
+      -0.0224,
+      -0.0488,
+      0.0014
+     ],
+     "mae_gain_vs_raw_base": [
+      -0.0207,
+      -0.0514,
+      0.007
+     ],
+     "mae_leaky": 12.7313,
+     "mae_raw_base": 12.7106,
+     "mae_reference": 12.7062,
+     "n": 5381,
+     "rmse_gain": [
+      -0.0253,
+      -0.0552,
+      0.0004
+     ],
+     "share_of_all_games": 0.8913
+    }
+   }
+  },
+  "total_v52": {
+   "excess_qb_affected": {
+    "all_games_gain_if_all_excess_vanished": [
+     0.2967,
+     -0.0076,
+     0.5946
+    ],
+    "excess_mae": [
+     0.655,
+     -0.017,
+     1.313
+    ],
+    "n_cohort": 2795,
+    "n_flagged": 1266
+   },
+   "excess_wet": {
+    "all_games_gain_if_all_excess_vanished": [
+     -0.021,
+     -0.1067,
+     0.0663
+    ],
+    "excess_mae": [
+     -0.324,
+     -1.648,
+     1.023
+    ],
+    "n_cohort": 2505,
+    "n_flagged": 181
+   },
+   "excess_windy": {
+    "all_games_gain_if_all_excess_vanished": [
+     0.0014,
+     -0.0388,
+     0.0411
+    ],
+    "excess_mae": [
+     0.073,
+     -2.049,
+     2.168
+    ],
+    "n_cohort": 2505,
+    "n_flagged": 53
+   },
+   "qb_Q1": {
+    "in_sample_cap_2023_2025": {
+     "mae_gain": 0.0807,
+     "mae_gain_all_games": 0.0806,
+     "placebo_mean": 0.016,
+     "placebo_p97_5": 0.0395
+    },
+    "primary_2023_2025": {
+     "by_season": {
+      "2023": 0.0689,
+      "2024": -0.0104,
+      "2025": -0.0127
+     },
+     "mae_gain": [
+      0.0151,
+      -0.023,
+      0.0548
+     ],
+     "mae_gain_all_games": [
+      0.0151,
+      -0.023,
+      0.0548
+     ],
+     "mae_gain_vs_raw_base": [
+      0.0227,
+      -0.0161,
+      0.0623
+     ],
+     "mae_leaky": 12.9329,
+     "mae_raw_base": 12.9557,
+     "mae_reference": 12.948,
+     "n": 2795,
+     "rmse_gain": [
+      0.0001,
+      -0.0383,
+      0.0411
+     ],
+     "share_of_all_games": 0.9996
+    },
+    "secondary_2019_2025": {
+     "by_season": {
+      "2019": -0.0526,
+      "2020": 0.0163,
+      "2021": -0.0588,
+      "2022": 0.0933,
+      "2023": 0.0689,
+      "2024": -0.0104,
+      "2025": -0.0127
+     },
+     "mae_gain": [
+      0.0063,
+      -0.0269,
+      0.0387
+     ],
+     "mae_gain_all_games": [
+      0.0063,
+      -0.0269,
+      0.0387
+     ],
+     "mae_gain_vs_raw_base": [
+      0.0045,
+      -0.0293,
+      0.037
+     ],
+     "mae_leaky": 13.1293,
+     "mae_raw_base": 13.1339,
+     "mae_reference": 13.1356,
+     "n": 6032,
+     "rmse_gain": [
+      -0.0057,
+      -0.0416,
+      0.0289
+     ],
+     "share_of_all_games": 0.9992
+    }
+   },
+   "qb_Q2_hindsight": {
+    "in_sample_cap_2023_2025": {
+     "mae_gain": 0.0955,
+     "mae_gain_all_games": 0.0955,
+     "placebo_mean": 0.0191,
+     "placebo_p97_5": 0.0431
+    },
+    "primary_2023_2025": {
+     "by_season": {
+      "2023": 0.0888,
+      "2024": -0.012,
+      "2025": 0.0321
+     },
+     "mae_gain": [
+      0.0363,
+      -0.0147,
+      0.0877
+     ],
+     "mae_gain_all_games": [
+      0.0363,
+      -0.0147,
+      0.0877
+     ],
+     "mae_gain_vs_raw_base": [
+      0.0439,
+      -0.0083,
+      0.0959
+     ],
+     "mae_leaky": 12.9118,
+     "mae_raw_base": 12.9557,
+     "mae_reference": 12.948,
+     "n": 2795,
+     "rmse_gain": [
+      0.029,
+      -0.0181,
+      0.078
+     ],
+     "share_of_all_games": 0.9996
+    },
+    "secondary_2019_2025": {
+     "by_season": {
+      "2019": -0.0057,
+      "2020": -0.0088,
+      "2021": -0.047,
+      "2022": 0.1401,
+      "2023": 0.0888,
+      "2024": -0.012,
+      "2025": 0.0321
+     },
+     "mae_gain": [
+      0.0294,
+      -0.0069,
+      0.0652
+     ],
+     "mae_gain_all_games": [
+      0.0294,
+      -0.0069,
+      0.0651
+     ],
+     "mae_gain_vs_raw_base": [
+      0.0277,
+      -0.0093,
+      0.064
+     ],
+     "mae_leaky": 13.1062,
+     "mae_raw_base": 13.1339,
+     "mae_reference": 13.1356,
+     "n": 6032,
+     "rmse_gain": [
+      0.0116,
+      -0.0262,
+      0.0488
+     ],
+     "share_of_all_games": 0.9992
+    }
+   },
+   "weather": {
+    "in_sample_cap_2023_2025": {
+     "mae_gain": 0.019,
+     "mae_gain_all_games": 0.017,
+     "placebo_mean": 0.012,
+     "placebo_p97_5": 0.0409
+    },
+    "primary_2023_2025": {
+     "by_season": {
+      "2023": 0.0076,
+      "2024": -0.0559,
+      "2025": 0.0072
+     },
+     "mae_gain": [
+      -0.0137,
+      -0.0582,
+      0.0346
+     ],
+     "mae_gain_all_games": [
+      -0.0123,
+      -0.0521,
+      0.031
+     ],
+     "mae_gain_vs_raw_base": [
+      -0.0173,
+      -0.063,
+      0.0318
+     ],
+     "mae_leaky": 12.9112,
+     "mae_raw_base": 12.8939,
+     "mae_reference": 12.8975,
+     "n": 2505,
+     "rmse_gain": [
+      0.0087,
+      -0.0346,
+      0.0537
+     ],
+     "share_of_all_games": 0.8959
+    },
+    "secondary_2019_2025": {
+     "by_season": {
+      "2019": 0.0207,
+      "2020": 0.0164,
+      "2021": -0.0123,
+      "2022": 0.1079,
+      "2023": 0.0076,
+      "2024": -0.0559,
+      "2025": 0.0072
+     },
+     "mae_gain": [
+      0.0127,
+      -0.0253,
+      0.0525
+     ],
+     "mae_gain_all_games": [
+      0.0113,
+      -0.0226,
+      0.0468
+     ],
+     "mae_gain_vs_raw_base": [
+      0.0012,
+      -0.0375,
+      0.0413
+     ],
+     "mae_leaky": 13.1246,
+     "mae_raw_base": 13.1257,
+     "mae_reference": 13.1373,
+     "n": 5381,
+     "rmse_gain": [
+      0.0245,
+      -0.0145,
+      0.0638
+     ],
+     "share_of_all_games": 0.8913
+    }
+   }
+  },
+  "total_v71": {
+   "excess_qb_affected": {
+    "all_games_gain_if_all_excess_vanished": [
+     0.242,
+     -0.0293,
+     0.5072
+    ],
+    "excess_mae": [
+     0.534,
+     -0.065,
+     1.12
+    ],
+    "n_cohort": 2795,
+    "n_flagged": 1266
+   },
+   "excess_wet": {
+    "all_games_gain_if_all_excess_vanished": [
+     0.0008,
+     -0.0692,
+     0.0766
+    ],
+    "excess_mae": [
+     0.013,
+     -1.069,
+     1.183
+    ],
+    "n_cohort": 2505,
+    "n_flagged": 181
+   },
+   "excess_windy": {
+    "all_games_gain_if_all_excess_vanished": [
+     0.0099,
+     -0.0266,
+     0.0455
+    ],
+    "excess_mae": [
+     0.522,
+     -1.406,
+     2.398
+    ],
+    "n_cohort": 2505,
+    "n_flagged": 53
+   },
+   "qb_Q1": {
+    "in_sample_cap_2023_2025": {
+     "mae_gain": 0.0513,
+     "mae_gain_all_games": 0.0513,
+     "placebo_mean": 0.0164,
+     "placebo_p97_5": 0.0414
+    },
+    "primary_2023_2025": {
+     "by_season": {
+      "2023": 0.0481,
+      "2024": -0.0156,
+      "2025": 0.0194
+     },
+     "mae_gain": [
+      0.0173,
+      -0.0169,
+      0.0528
+     ],
+     "mae_gain_all_games": [
+      0.0173,
+      -0.0169,
+      0.0528
+     ],
+     "mae_gain_vs_raw_base": [
+      0.0352,
+      0.0011,
+      0.0705
+     ],
+     "mae_leaky": 12.7777,
+     "mae_raw_base": 12.8129,
+     "mae_reference": 12.795,
+     "n": 2795,
+     "rmse_gain": [
+      0.0166,
+      -0.0218,
+      0.0547
+     ],
+     "share_of_all_games": 0.9996
+    },
+    "secondary_2019_2025": {
+     "by_season": {
+      "2019": -0.0398,
+      "2020": -0.1021,
+      "2021": -0.0513,
+      "2022": 0.0481,
+      "2023": 0.0481,
+      "2024": -0.0156,
+      "2025": 0.0194
+     },
+     "mae_gain": [
+      -0.0077,
+      -0.0358,
+      0.0198
+     ],
+     "mae_gain_all_games": [
+      -0.0077,
+      -0.0358,
+      0.0198
+     ],
+     "mae_gain_vs_raw_base": [
+      -0.0037,
+      -0.0331,
+      0.0242
+     ],
+     "mae_leaky": 12.9307,
+     "mae_raw_base": 12.9269,
+     "mae_reference": 12.923,
+     "n": 6032,
+     "rmse_gain": [
+      -0.0103,
+      -0.044,
+      0.0206
+     ],
+     "share_of_all_games": 0.9992
+    }
+   },
+   "qb_Q2_hindsight": {
+    "in_sample_cap_2023_2025": {
+     "mae_gain": 0.058,
+     "mae_gain_all_games": 0.0579,
+     "placebo_mean": 0.019,
+     "placebo_p97_5": 0.0444
+    },
+    "primary_2023_2025": {
+     "by_season": {
+      "2023": 0.0652,
+      "2024": -0.011,
+      "2025": 0.0503
+     },
+     "mae_gain": [
+      0.0349,
+      -0.0039,
+      0.0755
+     ],
+     "mae_gain_all_games": [
+      0.0349,
+      -0.0039,
+      0.0755
+     ],
+     "mae_gain_vs_raw_base": [
+      0.0528,
+      0.0135,
+      0.0944
+     ],
+     "mae_leaky": 12.7601,
+     "mae_raw_base": 12.8129,
+     "mae_reference": 12.795,
+     "n": 2795,
+     "rmse_gain": [
+      0.045,
+      0.0072,
+      0.0836
+     ],
+     "share_of_all_games": 0.9996
+    },
+    "secondary_2019_2025": {
+     "by_season": {
+      "2019": 0.0034,
+      "2020": -0.1078,
+      "2021": -0.0435,
+      "2022": 0.077,
+      "2023": 0.0652,
+      "2024": -0.011,
+      "2025": 0.0503
+     },
+     "mae_gain": [
+      0.0119,
+      -0.0189,
+      0.0422
+     ],
+     "mae_gain_all_games": [
+      0.0119,
+      -0.0189,
+      0.0422
+     ],
+     "mae_gain_vs_raw_base": [
+      0.0158,
+      -0.0157,
+      0.047
+     ],
+     "mae_leaky": 12.9111,
+     "mae_raw_base": 12.9269,
+     "mae_reference": 12.923,
+     "n": 6032,
+     "rmse_gain": [
+      0.0064,
+      -0.0277,
+      0.0391
+     ],
+     "share_of_all_games": 0.9992
+    }
+   },
+   "weather": {
+    "in_sample_cap_2023_2025": {
+     "mae_gain": 0.0284,
+     "mae_gain_all_games": 0.0255,
+     "placebo_mean": 0.012,
+     "placebo_p97_5": 0.0332
+    },
+    "primary_2023_2025": {
+     "by_season": {
+      "2023": 0.0711,
+      "2024": -0.0395,
+      "2025": 0.0028
+     },
+     "mae_gain": [
+      0.0111,
+      -0.037,
+      0.0613
+     ],
+     "mae_gain_all_games": [
+      0.0099,
+      -0.0331,
+      0.0549
+     ],
+     "mae_gain_vs_raw_base": [
+      0.0324,
+      -0.0178,
+      0.0833
+     ],
+     "mae_leaky": 12.7162,
+     "mae_raw_base": 12.7486,
+     "mae_reference": 12.7274,
+     "n": 2505,
+     "rmse_gain": [
+      0.0332,
+      -0.0145,
+      0.0818
+     ],
+     "share_of_all_games": 0.8959
+    },
+    "secondary_2019_2025": {
+     "by_season": {
+      "2019": 0.0957,
+      "2020": 0.027,
+      "2021": 0.0439,
+      "2022": 0.1061,
+      "2023": 0.0711,
+      "2024": -0.0395,
+      "2025": 0.0028
+     },
+     "mae_gain": [
+      0.0441,
+      0.0078,
+      0.0837
+     ],
+     "mae_gain_all_games": [
+      0.0393,
+      0.007,
+      0.0746
+     ],
+     "mae_gain_vs_raw_base": [
+      0.0465,
+      0.0092,
+      0.0863
+     ],
+     "mae_leaky": 12.8587,
+     "mae_raw_base": 12.9053,
+     "mae_reference": 12.9028,
+     "n": 5381,
+     "rmse_gain": [
+      0.045,
+      0.0077,
+      0.0839
+     ],
+     "share_of_all_games": 0.8913
+    }
+   }
+  }
+ },
+ "verdicts": {
+  "margin": {
+   "quarterback": "WORTH CONSIDERING",
+   "weather": "NOT WORTH BUILDING"
+  },
+  "total": {
+   "quarterback": "NOT WORTH BUILDING",
+   "weather": "NOT WORTH BUILDING"
+  }
+ }
+}
