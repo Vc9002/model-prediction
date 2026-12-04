@@ -41,6 +41,7 @@ open items here; do not start a second planning document.
 | 23 | NBA moneyline priced from the spread line: approve a season-long forward replay test (draft under 4A) | Yes; do not switch now. | History favours the line clearly; the only live-captured window (86 games) does not. |
 | 24 | Run `scripts/nba_research/capture_health.py` from the scheduled health check | Yes. | The NBA injury capture can stop with every run green; today the check is manual. |
 | 25 | NCAAB moneyline formula: home is priced as P(margin > 0.5) and away as the rest, so the away side gets the whole tie band (`models/ncaab_spread_v6.py`, about line 632) | Fix as a new versioned rule after the spread read, with its own forward registration and a calibrator refit. | An even neutral-site game prices about 48.1-48.3% home before calibration. The symmetric rule gained 0.0010 log loss on 2022-23 to 2024-25 (found after the read, so post hoc) and nothing measurable on 2025-26 (-0.00003 [-0.0011, +0.0010]). |
+| 26 | NCAAF spread picks: the stated cover chance carries no measurable information (4A, NCAAF-5) | Before week 0 of 2027, record a calibrated figure beside each pick as for NCAAB; leave decisions and margins as they are. | Saying 50% scores as well as anything fitted; the margin forecast is the thing to improve. |
 
 ## 3. Waiting on a date or on data (do not read early)
 
@@ -55,6 +56,7 @@ It also lists the NBA log-odds moneyline test frozen on 12-03 and gaps in severa
 | NCAAB spread v7 afternoon cut | pre-registered, forward only | `docs/research/ncaab_spread_v7_afternoon_test.md` |
 | NCAAB total v6.1 forward read | 2027-01-14 at the earliest, 1,263 paired games, once | `outputs/ncaab/total_v6_1_challenger/REPORT.md` |
 | NBA injury side test | 850 games (mid-April to 05-01), once; counts only before | `scripts/nba_research/injury_side/report.py`, spec `outputs/nba/v10_injury_side/PREREG.md` |
+| NBA moneyline shadows v11 and top band against v5 (study rule 8.5) | 400 settled games after 11-28 and the log-odds test read, once | `scripts/nba_research/ml_rule85/report.py`; its questions are in `outputs/nba/ml_rule85/SCORER_NOTE.md` |
 | Sealed 2026-27 NBA check | 2027-04-15 | pre-registration in `outputs/nba/` |
 | NCAAF lopsided / FBS-vs-FCS tilt | 704 qualifying games (about 2030) | `python scripts/cfb_lopsided_prereg.py evaluate` |
 | MLB offseason rebuild and hourly weather, judged on result accuracy | before April 2027 | `docs/MLB_OFFSEASON_ROADMAP_2027.md` |
@@ -175,7 +177,7 @@ NCAAB-1 before conference play; then NBA-2 and NCAAB-3; NCAAF-1 by February; NCA
 | NBA-3 | Spread and total distribution (BR N3, N4): width by season phase (closing-line margin RMSE 12.24 in November, 15.58 in February), total level, postseason, shape. | Log score, CRPS, interval coverage. | 2 days; leave the research anchor alone while the injury test runs |
 | NBA-4 | Postseason plan: v5 playoff Brier 0.2305 (251 games) against 0.2125 regular season; the forward logger treats upcoming games as regular season. | Playoff accuracy on past seasons, and a dated amendment or a decision to wait (the logger fix changes injury-test totals). | 1-2 days; before 04-13 |
 | NBA-5 | Finish injury availability in the moneyline: validation Brier -0.0036 (95% -0.0077 to +0.0004, 856 games); holdout not covered, report rows run past the 02-22 feature cut. | Paired Brier and log loss against the log-odds Elo, labelled exploratory (holdout reused). | 1-2 days; no `ELO_CONFIG["nba"]` change before the log-odds read |
-| NBA-6 | Write the missing scorer for the v11 and top-band moneyline shadows (rule at 400 games). | Scorer pinned before late January; read held until the log-odds test is read. | half a day |
+| NBA-6 | **Built 12-04**: `python scripts/nba_research/ml_rule85/report.py` (counts and parity) and `... read` (once) for the v11 and top-band shadows. Choices and seven open questions: `outputs/nba/ml_rule85/SCORER_NOTE.md`. | Read at 400 games and only after the log-odds test is read. | done; questions open |
 
 **NBA-2 result** (`scripts/nba_research/ml_line_261204/`, `outputs/nba/ml_line_261204/`; research only,
 latest game scored 12-02). `P(home wins) = Phi(anchor line / 12.48)` against v5 on identical games;
@@ -242,10 +244,27 @@ targets 2027.
 | NCAAF-2 | A forecast that takes the line as an input (v6.2 shadow exists; NBA anchor precedent). On 2026 games the closing line alone had margin and total MAE 11.87 and 12.25 (747 games), the serving-engine replay 13.74 and 12.91 (764); earlier lines will do less well than closing ones. | Margin and total MAE, bias, winner on decision-time lines against v5.2. | 1-2 days; your call; pin before week 0 |
 | NCAAF-3 | One champion decision on accuracy and a new 2027 gate: v5.2, v5.1, v7.1/v7.2 and the research ridge on identical games (v7.1 against the ridge never paired). The old gate has no scorer and its primary was dropped. | Paired margin and total error. | 2-4 days; before week 0 |
 | NCAAF-4 | Combine the line-free models with weights by games played (ridge plus v5 plus an earlier-lines term gave +0.195 margin walk-forward, with design hindsight; v7.1 not yet tried in it). | Walk-forward margin MAE; clean test in 2027. | 3-4 days |
-| NCAAF-5 | Spread cover probability too confident (replay cover Brier 0.283; the same kind of shrink improved v7.1 by 0.016, provisional). | Cover Brier, log loss, slope; margins unchanged. | a day |
-| NCAAF-6 | Margins too compressed (actual-on-predicted slope 1.3 to 1.5) and why v7.1's weeks 1-4 error ran high in 2026. | Cause found or ruled out; weeks 1-4 margin MAE. | a day |
+| NCAAF-5 | **Studied 12-04** (result below): no fitted rescaling kept measurable information in the stated spread cover chance. | See row 26. | study done; decision open |
+| NCAAF-6 | **Studied 12-04** (result below): served margins are only mildly compressed; no stretch supported; v7.1's 2026 weeks 1-4 error was not unusual. | None. | done |
 | NCAAF-7 | Register a version of the pace by points-per-drive total (v7.1 total MAE better by 0.115 on its first 2026 read). | Walk-forward total MAE, bias, over Brier; confirm in 2027. | 2 days |
 | NCAAF-8 | Ceiling test for actual starter and observed weather (leaks by design, never servable), to decide whether capturing them is worth it. | Size of the margin and total gain. | a day |
+
+**NCAAF-5 and NCAAF-6 results** (`scripts/ncaaf_research/spread_261204/`, `outputs/ncaaf/spread_261204/`;
+research only, every window read before, so exploratory; reviewed, pass with notes). Figures are the stored
+replay of the serving engine, which widens the spread from the raw projection; the served model widens from
+the line (the study's rescale toward that gives cover Brier 0.268 and 0.279).
+- Cover chance at the closing line, 2023-25 (2,686 games) and 2026 (737): replay Brier 0.2698 and 0.2830
+  against 0.2500 for either cover-fitted rescaling. Both rescalings collapse to a constant 50% (one hit its
+  search bound), so this is not a fix that restores information; applied to the winner chance either would
+  move moneyline Brier from 0.170 to about 0.250. A width fitted on margin errors does not help (the stated
+  margin spread is about right, multiplier 0.97-1.01). Calibration slope of the stated cover chance 0.002 and
+  -0.14.
+- The 1.3-1.5 slope is the raw projection; served margins (after the stretch) are 1.07 and 1.16. No stretch
+  was supported under the pinned rule; a separate FBS-FCS fit came close (margin MAE -0.055, adjusted interval
+  reaching +0.007; the gain was in FCS games).
+- v7.1 weeks 1-4 of 2026 (331 games): margin MAE 13.25 against 13.13 for 2017-25, inside the prior range.
+  Prediction spread was unusually wide and the home bias is inconclusive. Its preseason inputs are
+  current-revised.
 
 Tried without gain: weekly refit, week-calibrated margins, a 71-feature screen, lagged quarterback, coach,
 rest, SP+ and polls (returning-production and portal group hurt), distribution shapes, key numbers,
