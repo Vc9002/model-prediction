@@ -1,0 +1,48 @@
+{
+ "failures": [],
+ "outcomes": {
+  "oos_bad": 0,
+  "oos_n": 1829,
+  "v51_bad": 0,
+  "v51_n": 1693,
+  "walk_bad": 0,
+  "walk_n": 1693
+ },
+ "parity": {
+  "v51_file_v5_block": {
+   "max_mu": 1.7145699999999993,
+   "max_p": 0.06016559999999993,
+   "max_tot": 4.737309999999994,
+   "means_differ": 4,
+   "n": 1693
+  },
+  "v71_walk_vs_parquet_2025": {
+   "max_mu": 0.0,
+   "max_p": 0.0,
+   "max_tot": 0.0,
+   "n": 941
+  }
+ },
+ "reproduction_2025": {
+  "raw v5 refit before 2025 (explanation only)": {
+   "mae": 12.8889,
+   "n": 934,
+   "published": 12.889
+  },
+  "ridge margin": {
+   "mae": 12.4377,
+   "n": 934,
+   "published": 12.438
+  },
+  "v52 margin": {
+   "mae": 12.9514,
+   "n": 941,
+   "published": 12.951
+  },
+  "v52 total": {
+   "mae": 12.8725,
+   "n": 941,
+   "published": 12.873
+  }
+ }
+}

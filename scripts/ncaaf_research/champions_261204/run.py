@@ -523,14 +523,35 @@ def cmd_check(_: argparse.Namespace) -> None:
             agree["oos_n"] += 1
             agree["oos_bad"] += int(abs(m - meta[eid]["margin"]) > 1e-9)
     fails += [f"outcome disagreement {k}={v}" for k, v in agree.items() if k.endswith("_bad") and v]
-    # Published 2025 margin MAE (outputs/ncaaf/model_261128/report_261128.md section 3, 934 games).
+    # Published 2025 figures. Ridge: model_261128/report_261128.md section 3 (934 games). Served champion: the
+    # ``season_2025 | v5`` row of cfb_v7_report.md (941 games), per PIN amendment 1.
     repro = {}
-    for model, published in (("ridge", 12.438), ("v52", 12.889)):
-        ids = population(meta, games, (2025,), ("ridge", "v52"))
-        mae = float(np.mean([abs(games[e]["preds"][model][0] - meta[e]["margin"]) for e in ids]))
-        repro[model] = {"n": len(ids), "margin_mae": round(mae, 4), "published": published}
-        if len(ids) != 934 or abs(mae - published) > 0.0015:
-            fails.append(f"reproduction {model}: {repro[model]}")
+    for name, model, idx, key, models, n, published in (
+        ("ridge margin", "ridge", 0, "margin", ("ridge", "v52"), 934, 12.438),
+        ("v52 margin", "v52", 0, "margin", ("v52",), 941, 12.951),
+        ("v52 total", "v52", 1, "total", ("v52",), 941, 12.873),
+    ):
+        ids = population(meta, games, (2025,), models)
+        mae = float(np.mean([abs(games[e]["preds"][model][idx] - meta[e][key]) for e in ids]))
+        repro[name] = {"n": len(ids), "mae": round(mae, 4), "published": published}
+        if len(ids) != n or abs(mae - published) > 0.0015:
+            fails.append(f"reproduction {name}: {repro[name]}")
+    # Explanation of the first failure: the 12.889 in the ridge report is a linear map of the raw v5 projection
+    # refitted on seasons before 2025, not the served artifact.
+    raw = {}
+    for r in jsonl(REPLAY):
+        eid = str(r.get("event_id"))
+        if lib.allowed(r.get("start_utc")) and r.get("season", 9999) <= 2025:
+            raw[eid] = (r["season"], float(r["raw_margin"]), float(r["margin"]))
+    fit = np.array([(m, y) for s, m, y in raw.values() if s < 2025])
+    slope = np.polyfit(fit[:, 0], fit[:, 1], 1)
+    ids = population(meta, games, (2025,), ("ridge", "v52"))
+    mae = float(np.mean([abs(np.polyval(slope, raw[e][1]) - raw[e][2]) for e in ids]))
+    repro["raw v5 refit before 2025 (explanation only)"] = {
+        "n": len(ids),
+        "mae": round(mae, 4),
+        "published": 12.889,
+    }
     out = {"parity": parity, "outcomes": dict(agree), "reproduction_2025": repro, "failures": fails}
     write("check.json", out)
     print(json.dumps(out, indent=1))

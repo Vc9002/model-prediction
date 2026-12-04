@@ -89,3 +89,14 @@ FBS-FBS, FBS-FCS, and each crossed with season. Closing-line error is not comput
 
 `scripts/ncaaf_research/champions_261204/run.py coverage | check | compare | combine`, `OPENBLAS_NUM_THREADS=1`,
 below-normal priority.
+
+## Amendment 1: load check 4 named the wrong reference (written before `compare` or `combine` ran)
+
+The first `check` run stopped on check 4: champion 2025 margin MAE 12.9637 on 934 games against the pinned 12.889
+(the ridge reproduced: 12.4377). Checks 1-3 passed. Cause: the 12.889 in the ridge report is its
+"v5.2 reconstruction", a linear map of the raw v5 projection refitted on seasons before 2025
+(`nf_cmpread.v52_reference_rows`), not the served artifact. That is my error in the pin.
+Replacement for the champion half of check 4: the served-v5 row of `cfb_v7_report.md`, 941 games of 2025, margin
+MAE 12.951 and total MAE 12.873, within 0.0015. The ridge half is unchanged. The stopped run showed those two 2025
+figures before this amendment. Arms, population, metrics and rules are unchanged: the champion arm stays the served
+artifact.
