@@ -7,11 +7,17 @@ before editing source in `E:\MP`, and do not create checkouts or large copies on
 
 ## Next action
 
-1. First-run checks for the two switch-ons (below).
-2. Operator: `docs/ROADMAP.md` section 2 (first: the manual BUY limits, row 3), E: space and
-   drive-optimisation time, RAM test (below). The accuracy plan is section 4A.
+1. Operator decisions with a date on them (`docs/ROADMAP.md` section 2): row 22 (the NCAAB spread re-read,
+   runnable from 12-08), row 23 (the NBA line-moneyline forward test counts only games after approval), row 28
+   (NCAAB ridge forward test, decide by about 12-31). Then the manual BUY limits (row 3), E: space and
+   drive-optimisation time, RAM test (below). Rows 24-27, 29 and 30 can wait.
+2. First-run checks for the two switch-ons (below).
 3. After Sunday's NFL games (12-06): the week-ahead capture now keeps open-pick lines; check that open NFL
    spread and total picks have a quote on their own line.
+
+Code changed in live paths on the morning of 12-04, each reviewed; revert the commit to undo: quote-capture
+empty-run status (`c325c818`), ledger reads drop retired rows in the query (`461fbc40`). The 07:00 and 09:00
+daily runs exited 0 on every step (the second on both changes).
 
 The WebSocket capture and positions-only read were checked through the 12-03 game evening and are closed
 (`docs/DEBUG.md` 12-04). WebSocket off switch: `POLYMARKET_CAPTURE_WS=off` in `.env`.
@@ -47,7 +53,7 @@ Current state (what serves, buys and runs): `docs/PROJECT_STATUS.md`.
 
 `.venv\Scripts\python.exe scripts\nba_research\capture_health.py` with
 `MODEL_PREDICTION_RUNTIME_ROOT=E:/model-prediction-runtime`: counts and dates only, exit 1 means look.
-Clean on 12-04 at about 06:20 and 07:20 ET (12-03: 3 of 3 games usable).
+Clean on 12-04 at about 06:20, 07:20 and 09:15 ET (12-03: 3 of 3 games usable).
 
 ## NCAAB spread re-read: operator's yes needed (ROADMAP row 22)
 
