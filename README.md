@@ -4,7 +4,7 @@ Multi-sport quantitative prediction, ledger, and portfolio research engine with 
 
 > [!IMPORTANT]
 > **Paper trading first, real money only through the gates**
-> - **Money**: Paper is the operating mode. Real orders also exist and are gated: on an explicit per-request operator instruction, or from the scheduled auto-buyer for cohorts the operator set to `mode: live` in the runtime `auto_buyer_state.json`. Root `CLAUDE.md` ("What this project is") is the single statement of that boundary; `docs/ROADMAP.md` section 1 records what is live now.
+> - **Money**: Paper is the operating mode. Real orders also exist and are gated: on an explicit per-request operator instruction, or from the scheduled auto-buyer for cohorts the operator set to `mode: live` in the runtime `auto_buyer_state.json`. Root `CLAUDE.md` ("What this project is") is the single statement of that boundary; `docs/PROJECT_STATUS.md` records what is live now.
 > - **Full Financial Fidelity**: the paper ledgers run with strict realism, as if real capital were deployed:
 >   - **Realistic Sizing**: Kelly-criterion and edge-scaled unit stakes (1.0U–2.0U per pick).
 >   - **Live CLOB Pricing**: Quotes evaluated against real-time Polymarket US executable orderbook asks and bid-ask spreads.
@@ -19,7 +19,7 @@ it.
 **Last updated**: 2026-10-16
 
 The current operational verdict and audit evidence live in
-[`docs/PROJECT_STATUS.md`](docs/PROJECT_STATUS.md) and [`docs/MASTER.md`](docs/MASTER.md).
+[`docs/PROJECT_STATUS.md`](docs/PROJECT_STATUS.md); the history is in [`docs/DEBUG.md`](docs/DEBUG.md).
 Complete documentation index lives in **[`docs/INDEX.md`](docs/INDEX.md)**.
 Promotion policy: **[`docs/PROMOTION_POLICY.md`](docs/PROMOTION_POLICY.md)**.
 
@@ -296,7 +296,7 @@ is only one forecast/settlement code path regardless of how it's invoked:
 ### 7. Real-money execution surface (separate, heavily gated)
 
 `execute` and `sell-position` place and close real Polymarket orders. The path is separate from every
-shadow ledger above. Paper is the operating mode. Real orders also exist and are gated: on an explicit per-request operator instruction, or from the scheduled auto-buyer for cohorts the operator set to `mode: live` in the runtime `auto_buyer_state.json`. Root `CLAUDE.md` ("What this project is") is the single statement of that boundary; `docs/ROADMAP.md` section 1 records what is live now.
+shadow ledger above. Paper is the operating mode. Real orders also exist and are gated: on an explicit per-request operator instruction, or from the scheduled auto-buyer for cohorts the operator set to `mode: live` in the runtime `auto_buyer_state.json`. Root `CLAUDE.md` ("What this project is") is the single statement of that boundary; `docs/PROJECT_STATUS.md` records what is live now.
 See [`docs/PROJECT_STATUS.md`](docs/PROJECT_STATUS.md) for the current state.
 
 ### 8. Polymarket US API and combo support
@@ -335,18 +335,8 @@ python3 dashboard_server.py  # then open http://127.0.0.1:8765/
 
 ## Documentation index
 
-- [`docs/PROJECT_STATUS.md`](docs/PROJECT_STATUS.md) — operational status and release verdict
-- [`docs/BURN_IN.md`](docs/BURN_IN.md) — burn-in window checks + results (through 08-18)
-- [`docs/ROADMAP.md`](docs/ROADMAP.md) — consolidated roadmap: promotion rules, verdict taxonomy, open research items (MLB v9 first)
-- [`docs/V8_REPRODUCTION.md`](docs/V8_REPRODUCTION.md) — v8 reproduction contract + parity findings (on the `research/mlb-v8-reproduction` branch)
-- [`docs/archive/`](docs/archive/) — one-shot investigation records and dated artifacts
-- [`docs/HISTORY.md`](docs/HISTORY.md) — chronological project history, all phases
-- [`DEBUG.md`](DEBUG.md) — full audit history, every bug found/fixed with trace
-- [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) — durable architecture contract
-- [`docs/LEDGER_ROUTING.md`](docs/LEDGER_ROUTING.md) — which sport goes into which ledger
-- [`docs/MODEL_IMPROVEMENTS.md`](docs/MODEL_IMPROVEMENTS.md) — per-sport feature roadmap
-- [`docs/ENGINEERING_ROADMAP.md`](docs/ENGINEERING_ROADMAP.md) — code quality, tests, dashboard gaps
-- [`docs/AGENTS.md`](docs/AGENTS.md) — execution rules (walk-forward only, protected files, etc.)
-- [`docs/FEATURE_REGISTRY.md`](docs/FEATURE_REGISTRY.md) — what's been tested, what must not be re-tested
-- [`CLAUDE.md`](CLAUDE.md) — working guidelines auto-loaded into every session
-- [`CHECKLIST.md`](CHECKLIST.md) — maintenance checklist (daily/weekly/monthly)
+- [`docs/PROJECT_STATUS.md`](docs/PROJECT_STATUS.md) — the current state, in one place
+- [`docs/INDEX.md`](docs/INDEX.md) — the map of every other document
+- [`docs/ROADMAP.md`](docs/ROADMAP.md) — open decisions and work
+- [`docs/DEBUG.md`](docs/DEBUG.md) — audit history, every bug found and fixed with its trace
+- [`CLAUDE.md`](CLAUDE.md) — working rules loaded into every session

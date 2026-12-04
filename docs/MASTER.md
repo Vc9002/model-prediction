@@ -1,5 +1,8 @@
 # MASTER.md — Unified Project Reference (In-Depth)
 
+> **Historical.** Last updated 2026-10-23. The current state is in
+> [PROJECT_STATUS.md](PROJECT_STATUS.md). Kept in place because source comments cite its entries.
+
 **Session 2026-08-29 — College Football (NCAAF) System Built, Validated & Production-Wired**:
 - **College Football Joint Prediction System Live**:
   - Full point-in-time feature extraction with opponent-adjusted efficiency, pace/possession modeling ($\mu = \text{Possessions} \times \text{PPP}$), exponential preseason decay schedule, transfer portal translation shrinkage, QB starter availability mixtures, multi-channel HFA ($+1.8$ off, $-1.0$ def), Haversine travel distance, high-altitude fatigue penalty ($>4000\text{ft}$), rest/bye-week advantages, and conditional weather physics (wind, precipitation, indoor dome overrides).

@@ -1,0 +1,130 @@
+# Sealed, forward and pre-registered tests with no final read (as of 2026-12-03)
+
+Roadmap item T7 (`docs/research/roadmap_brainstorm_261203.md` 3.4). Built from specs, code and documents in commit
+`655def6f`; no scorer was run. `outputs/nba/ML_VS_LADDER_FORWARD.md` (a scorer's output) was opened by mistake while
+looking for a spec; nothing in it is used here. `[I]` marks an inference. Everything else carries a file reference.
+Section 3.4 counts six tests: A2, A3, A4, A5, A7 and its "sealed 2026-27 check" (A6 `[I]`). The rest were added here.
+
+**One rule for all:** a command that prints an outcome, error or return figure for a test's games is a look. For A1 and
+A2, running the report at or after the trigger *is* the read.
+
+## A. Registered and waiting
+
+**A1. NBA log-odds Elo moneyline (`C0_ELO` against `nba-elo-trend-lr-v5`)**
+- Spec `outputs/nba/ml_logodds_fwd/PREREG.md` (frozen in `ae4da78f`, 12-03 20:39 ET). Scorer `scripts/nba_research/ml_logodds_fwd/report.py`.
+- Population: all 2026-27 regular-season games with a final, tips from 2026-12-04T12:00Z to before 2027-04-13 (`PREREG.md:79-91`).
+- Read once: first 820 games, else on or after 2027-04-16 (under 600 games or 15 dates is INSUFFICIENT) (`:93-101`).
+- Before: counts, dates, exclusion reasons, spec hash. No probability or outcome (`:142-153`).
+- Feed: game store and raw scoreboard files from the daily ingest. A missing final blocks the read; an empty scoreboard file is accepted as "no games" and can hide a gap (`:111-125`). Nothing schedules the report (`:186`).
+- Run (live checkout): `.venv/Scripts/python.exe scripts/nba_research/ml_logodds_fwd/report.py`
+- Contamination: the study's rule 8.5 (section C) scores a close relative (v11) on the same games from about late January `[I]`; the accuracy scorecard scores served v5 (`:148-153`). A change to Elo features or settings trips BLOCKED_CODE_DRIFT (`:157-160`; `ELO_CONFIG["nba"]` is shared, `docs/research/nba-moneyline-accuracy-2026-11-29.md:204`). A 2026 playoff backfill (ROADMAP section 4) can flip `history_reproduces_study_holdout` `[I]` (`:162-164`).
+
+**A2. NBA injury side (v10 line against line plus half the player model's injury adjustment)**
+- Spec `outputs/nba/v10_injury_side/PREREG.md`; scorer `scripts/nba_research/injury_side/report.py`.
+- Population: games tipping from 2026-12-04T00:00Z with a usable record 30 to 120 minutes before tip (`PREREG.md:31-50`). That is 19:00 ET on 12-03, so late 12-03 games are in the cohort; the freeze commits (14:26 to 14:44 ET) precede it.
+- Read once: first 850 games, else on or after 2027-05-01 (under 200 is INSUFFICIENT); more than 10 overdue finals blocks it (`:48-57`).
+- Before: counts and exclusion reasons only; an operator-requested look is logged as descriptive (`:58-61`).
+- Feed: task `ModelPrediction-NbaPretipCapture` (`scripts/register_windows_tasks.ps1:104`) writes `<runtime>/research/nba_v10_forward/player_log.jsonl` (`src/model_prediction/nba_v10_forward.py:1497`); finals from the daily ingest.
+- **Fails silently:** research runs in a thread after the capture's exit code is fixed (`nba_pretip_capture_worker.py:9-16`); it is skipped in memory or blackout windows, on short budget or a cold state build (`:145-151`; `nba_v10_forward.py:1458,1468`), and a step error is only a warning (`:1397`). No `system_health.py` check names this log. A stale box feed turns records into NO_CALLs (`nba_v10_forward.py:789-793`).
+- Run: `MODEL_PREDICTION_RUNTIME_ROOT=E:/model-prediction-runtime .venv/Scripts/python.exe scripts/nba_research/injury_side/report.py`
+- Contamination: deleting `nba_v10_forward.py` (proposed, brainstorm section 8, line 639) would end the capture. Changing the research anchor sigma would change logged consensus means mid-cohort `[I]` (`nba_v10_forward.py:479`).
+
+**A3. NCAAB spread v7, tips before against after 17:00 ET**
+- Spec `docs/research/ncaab_spread_v7_afternoon_test.md` (registered 11-25).
+- Population: `ncaab-spread-v7` Flat spread CALLs from 11-21, saved edge 5% to under 12%, executable quotes, one per game (`:15-29`).
+- Read: at 150 afternoon picks; if not reached by 2027-02-28, report as inconclusive (`:49-53`). Before: counts only, labelled interim.
+- Feed: daily forecast, quote capture and settlement into the Flat ledger. Rows without a valid executable quote drop out of the population without an alarm `[I]`. Sources: spec `:86-92`.
+- Run: **no scorer implements the registered comparison** (no matching test code in `scripts/` or `src/`).
+- Contamination: `cli auto-buyer-report` and `/api/auto-buyer/daily-report` print the record per tip window (`portfolio/auto_buyer_report.py:768,860-862`), secondary data but the same question. The calibration fallback fix (ROADMAP 2.0, `docs/ROADMAP.md:35`) or any new NCAAB spread calibrator moves saved edge and so who is in the band. C reads and the focus daily report score the same games.
+
+**A4. NCAAB W3: total-v6 bias-correction candidate against served v6**
+- Spec `scripts/ncaab_research/challenger_261127/addendum_challenger_261127.json:121` (addendum-4).
+- Population: game days from 11-27, served total v6 at the earliest pre-tip row, local finals. Read once, not before 12-20 and with at least 700 games. Primary: total MAE; secondary: over Brier.
+- Before: coverage counts only; the candidate's total accuracy is withheld (`outputs/ncaab/ncaab_focus_261127.md:610-612`).
+- Feed: daily v6 Flat rows; box directories from a daily step that fetches the previous day only and only logs a failure (`cli/daily.py:771-781`). A missed day needs a manual backfill `[I]`.
+- Run: count only, `challenger.py w3-coverage` (rewrites a tracked coverage file, `challenger.py:199-224`; the read guard hashes the committed addendum, `:308-309`, so the pin survives). **`read --window W3` always refuses** (`:492-495`).
+- Contamination: `focus_261127/daily_report.py:346-349` stops withholding once the gate passes, so an ordinary run then prints this candidate's total accuracy (focus total = same ridge, `focus_261127/model.py:6-7,48`). A5 is a close relative on overlapping games. A served total-level change (brainstorm C2) would change the comparator.
+
+**A5. NCAAB total v6.1 forward**
+- Spec: section 9 of `outputs/ncaab/total_v6_1_challenger/REPORT.md:310-323` (the same file holds completed reads).
+- Population: final pre-tip v6 Flat total rows, ET dates after 12-02. Read once at 1,263 paired games, not before 2027-01-14. Primary: over/under log loss; secondary: total MAE. FAIL is final.
+- Before: the spec does not say. Treat as counts only `[I]`.
+- Feed: daily v6 Flat rows and finals; no separate capture, no count job. Flat rows are not every priced game (brainstorm 3.2).
+- Run: **no forward subcommand** in `scripts/ncaab_research/total_v6_1/challenger.py` (`:2691-2712`).
+- Contamination: the A4 read (about 12-20) shows a v6 level correction on the first weeks of this cohort; the report already notes days from 11-27 are seen for served v6 and a level shift (section 10, caveat 6). Any v6 serving change alters the inputs. A calibrator change should not alter the paired comparison, which rebuilds v6 from stored projections in the past reads (`challenger.py:1395-1403`) `[I for the unwritten forward read]`.
+
+**A6. NCAAB sealed 2026-27 forward final (protocol 261120)**
+- Spec `scripts/ncaab_research/protocol_261120.md:29,44` and `.json:18`; also cited by `feature_lab_261127/rule_feature_lab_261127.json:1654`.
+- Population: 2026-27 season; only candidates that passed the confirmation window (which ones: not listed `[I]`). Not before 2027-04-15, once, with written operator go-ahead.
+- Before: the protocol says no 2026-27 outcome-by-line-by-model number from its tools. **Partly spent:** an operator-ordered read used games through 11-26 (`outputs/ncaab/ncaab_forward_261127.md:16-19`); `docs/DEBUG.md:165` says the check stays sealed.
+- Feed: daily rows, boxes and lines. Run: none; the grader refuses the locked season.
+- Contamination: every scorecard, daily report and A3 to A5 read looks at 2026-27 NCAAB games.
+
+**A7. NCAAF lopsided / FBS-vs-FCS totals tilt**
+- Spec `outputs/ncaaf/cfb_lopsided_prereg.json`. Games kicking off after 2026-11-15T06:28:59Z; lopsided closing spread (28+) or FBS-vs-FCS. Read at the first 704 qualifying games (about 2030).
+- Before: INSUFFICIENT N only. **`evaluate --show-interim` prints a running mean; do not use it** (`scripts/cfb_lopsided_prereg.py:361`).
+- Feed: none stored; fetched from ESPN at evaluation, so it depends on ESPN keeping that history. A failed odds fetch aborts.
+- Run: `python scripts/cfb_lopsided_prereg.py verify` (no game data) or `evaluate` (network). Contamination: other studies of closing-total error on post-11-15 lopsided games `[I]`.
+
+**A8. NCAAF v7 family 2027 gate**
+- Spec `outputs/ncaaf/cfb_v7_2027_gate.json`, summary `docs/CFB_V7_2027_GATE.md` (names v7.1). FBS-involved games, 2027 week 0 to the last bowl, Flat only; one verdict after the bowls; monthly descriptive tables allowed (`:34-57`).
+- Feed: daily v7.1 Flat rows; ESPN pregame capture, fail-soft and not a material daily error (`cli/daily.py:249-261`); `ModelPrediction-NcaafPrekickoffCapture` (`register_windows_tasks.ps1:113`). Live 2027 play-by-play is listed as missing (`CFB_V7_2027_GATE.md:66`). Whether the CFBD snapshot task is registered: not checked.
+- Run: **no scorer** (no `.py` file names the gate id).
+- Contamination: any v7 refit after week 0 restarts the count; the gate's primary is a market test that ROADMAP section 6 dropped (`docs/ROADMAP.md:162`), and changing it voids this gate id.
+
+## B. Dropped, superseded or dormant, never finally read (running one is still a look)
+
+| Test and spec | Trigger | State, command, hazard |
+|---|---|---|
+| NBA v10 test A, line movement (`outputs/nba/v10_forward/PREREG_FORWARD.md` s.2, s.5; from 11-21) | 400 games per market | Dropped `[I: covered by ROADMAP:164]`. Same capture as A2. `scripts/nba_v10/forward_report.py`, counts only below n (`nba_v10_forward_report.py:237-243`) |
+| NBA v10 test B, injury latency (same file s.3) | 100 events | As above; same command |
+| NBA gate G2 (`docs/NBA_REVIEW_AND_V10_PLAN_2026-11-20.md` s.6, s.9) | 150 picks; kill at 300 | Dropped `[I]`. `scripts/nba_v10/g2_report.py` renders criteria even while PENDING `[I from :149-164]` |
+| NBA 12% stored-edge gate (same plan s.9; picks after 11-22T02:00Z) | 150; final at 300 | Dropped `[I: profit]`. `gate_forward_report.py` prints returns below n (`:120-137`). v9 spread/total picks have likely stopped `[I]` |
+| NBA moneyline book against spread ladder (`scripts/nba_v10/ml_vs_ladder_forward.py` docstring; after 11-22T12:00Z) | 60 signals | Dropped `[I: profit]`. The script prints returns while PENDING; manual |
+| NBA player-layer locked holdout, from 2026-02-23 (`outputs/nba/v10_player/PREREG.md:35-37`) | none | Never loaded by that layer; plan s.6 calls it touched twice and exploratory only |
+| NFL early-line log (`docs/DEBUG.md:331`) | readable about 12-07 to 12-10 | Dropped (`ROADMAP.md:164`) but the daily job still logs it (`cli/daily.py:1524`); no registered statistic found |
+| MLB v10 prospective confirmation, F1C (`config/research/phase_f_state.yaml:2,6`; `docs/PHASE_F_EXECUTION_PROTOCOL.md`) | checkpoints from 250 games | State says capture ACTIVE; `scripts/mlb_v10_prospective_shadow.py` is in neither the daily job nor the task script. `docs/AGENTS.md:5-9` calls old locks obsolete |
+| `mlb_moneyline_v2` sealed test (`outputs/rebuild/test_consumption_registry.json:15`) | open-ended | Unconsumed; rebuild tree frozen (root `CLAUDE.md`, Scope) |
+| `ncaab-spread-v6` 5-8% edge forward pin (`docs/PROJECT_STATUS.md:100`; from 11-12) | about 50 picks (`git show f9026bad:docs/ROADMAP.md`, line 414) | Superseded by v7; forward checks now split on margin engine (`docs/DEBUG.md:320`) |
+| 2026-09 research generation, forward candidate pairs (`docs/PROJECT_STATUS.md:219`; `docs/REBUILD_SPRINT_2026-09.md:157,584`) | no fixed count found `[I]` | Manual `scripts/*research*.py` capture and scoring, not scheduled; `score_research_forward.py`, `evaluate_captured_pairs.py` and `evaluate_research_incumbents.py` score outcomes |
+
+Checked, not pending: the `A_ml_w0` backcast confirmation (read, commit `2e8b2bca`); the P1 confirmation (read, `docs/DEBUG.md:316`);
+the `nba-ml-v10` forward rule (ruled not powerable, its report s.11); the NBA ML v6 paper trial (no read rule in `portfolio/nba_ml_v6_paper_trial.py`).
+
+## C. Reads that are dated or described but not pinned (write the addendum before looking)
+
+- **NBA second forward read**, about 12-05, on 200 settled v9 games; needs a new addendum (`docs/ROADMAP.md:64`; `outputs/nba/nba_forward_261127.md:160`). v9 spread/total rows likely stopped at the v10 champion switch, so the count may never arrive `[I]` (`cli/forecast_nba_anchor_v10.py:303-315`).
+- **NCAAB spread v7 re-read**, about 12-06/07 (10 dates) (`ROADMAP.md:63`; `ncaab_focus_261127.md:628-629`). The pinned side-by-side `read` refuses a second run (`focus_261127/compare.py:226`).
+- **NCAAB V10 calibration re-read**, spread late December, totals about April (`ncaab_forward_261127.md:197-204`).
+- **NBA moneyline study rule 8.5** (v11 and topband v5.1 against v5, descriptive), at 400 settled games after 11-28 (`nba-moneyline-accuracy-2026-11-29.md:304-306`). Shadow rows come from the daily hook, fail-soft; **no forward scorer** (`challengers.py:932-936`).
+- **NCAAB shadow logs**: `focus_261127/shadow_logger.py` and `total_261128/fm_shadow_logger.py` are manual; a day not run before tips has no live record. The second has no scoring rule at all.
+- **MLB 2027 spring gate** (`docs/MLB_OFFSEASON_ROADMAP_2027.md:94-103`): March 2027; to be re-written for the accuracy goal (brainstorm M1).
+
+## Calendar
+
+| When | Event |
+|---|---|
+| about 12-05 to 12-10 | C: NBA second read, NCAAB spread re-read (neither pinned); NFL early-line "readable" (dropped) |
+| 12-20 or later | A4 W3 (needs a read command first; do not run the focus daily report past the gate before then) |
+| late December | C: NCAAB V10 spread re-read |
+| 2027-01-14 or later | A5 v6.1 (needs a scorer) |
+| about late January `[I]` | C: NBA rule 8.5 |
+| 02-28 | A3 deadline (needs a scorer) |
+| March `[I]` | MLB spring gate |
+| about April | A1 at 820 games, else 04-16; C: NCAAB totals re-read; A6 not before 04-15 |
+| mid-April to 05-01 `[I]` | A2 at 850 games, else on or after 05-01 |
+| after the last 2027 bowl | A8 |
+| about 2030 | A7 |
+
+## Gaps found
+
+1. **No way to read:** A3, A4 (refuses unconditionally), A5, A6, A8 and rule 8.5. A4's coverage tool also cannot count settled games once boxes exist (`challenger.py:217`), and its pinned key features cover earlier games only `[I]`.
+2. **No scheduled scorer, count or heartbeat** for any test; `scripts/sealed_tests_heartbeat.py` is not in this commit. A2 is the most exposed: its capture can stop with every exit code green.
+3. **"Sealed 2026-27 NBA check"** (`ROADMAP.md:68`, "pre-registration in `outputs/nba/`"): no NBA spec with that date was found. It is probably A6 mislabelled `[I]`. Needs the operator's confirmation, as does what remains sealed in A6 after the 11-27 read.
+4. **Spec against code, NBA v10 test A:** the paired player-minus-v9 slope required by `PREREG_FORWARD.md` s.5 is not in `nba_v10_forward_report.py` (also noted at `docs/DEBUG.md:329`), and its v9 comparator has likely stopped `[I]`. `DEBUG.md:325-329` says let the clocks run; `ROADMAP.md:164` says dropped. A PASS from that script would not meet the spec.
+5. **A2 text against code:** the spec says the daily job ingests only yesterday and today (`PREREG.md:53`); since `0cc19e62` `scripts/run_daily.ps1` also backfills days 7 to 2 back, time-bounded. Harmless, but the spec is frozen. `HANDOFF.md` says "from 12-04"; the cutoff is UTC (see A2).
+6. **A4 window:** pinned from 11-27; the focus document suggests counting from 11-28 because 11-27 totals were shown (`ncaab_focus_261127.md:73-75`). Decide by amendment before the read. Also, brainstorm 3.4 calls W3 a spread test and `ROADMAP.md:63` points at
+   `focus_261127/`; addendum-4 in `challenger_261127/` makes it a total test.
+7. **A3 text against state:** it describes a live cohort; every NCAAB cohort is now paper (`ROADMAP.md:15`).
+8. **A8 is stale:** comparator named v5 while v5.2 serves (`config/production.yaml`, NCAAF champions); its dropped primary needs a new gate id before 2027 data exists (brainstorm A1).
+9. **Before any calibration change** (ROADMAP 2.0 or brainstorm 3.1): decide A3 first; note the Brier secondaries of A4. The daily job can already rewrite calibrators on its own (brainstorm 3.1).

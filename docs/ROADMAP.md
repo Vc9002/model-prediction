@@ -9,22 +9,7 @@ open items here; do not start a second planning document.
 - **Scope:** NBA, NCAAF, NFL, MLB, WNBA, NCAAB (root `CLAUDE.md`, "Scope").
 - **Goal:** accurate prediction. Work is judged on the models' own results (margin and total error,
   winner rate, Brier and log loss, calibration), not on beating the market (operator, 2026-11-28).
-- **Money:** paper is the operating mode. Real orders come from the scheduled auto-buyer only for cohorts
-  the operator set to `mode: live`. The runtime `auto_buyer_state.json` is the authority. On 2026-12-03:
-  live ON for `nba-anchor-v10` spread and total (flat 1U = $5, every pick with saved edge from -25% to
-  under 25%); every NCAAB and other NBA cohort is paper. Limits: $25 a game, $500 spend and $50 net loss
-  a day (hand sales not counted), 35-minute buy window.
-- **Champions** (`config/production.yaml` is the authority):
-
-| Sport | Moneyline | Spread | Total | NRFI |
-|---|---|---|---|---|
-| NBA | `nba-elo-trend-lr-v5` | `nba-anchor-v10` | `nba-anchor-v10` | |
-| NCAAF | `cfb-structural-v5.2` | `cfb-structural-v5.2` | `cfb-structural-v5.2` | |
-| NFL | `nfl-elo-trend-lr-v4` | `nfl-spread-structural-v7.2` | `nfl-total-structural-v7.1` | |
-| MLB | `mlb-moneyline-v9-residual` | `mlb-structural-runline-v4` | `mlb-structural-v10-frozen` | `mlb-nrfi-v4` |
-| WNBA | `wnba-elo-trend-lr-v4` | `wnba-spread-margin-v2` | `wnba-total-margin-v2` | |
-| NCAAB | `ncaab-moneyline-v7m` | `ncaab-spread-v7` | `ncaab-total-v6` | |
-
+- **What serves, what buys and what runs:** `docs/PROJECT_STATUS.md` (the one current-state page).
 - **Promotion:** `python -m model_prediction.model_promotion promote|rollback` only, against the
   validation contract in `docs/ARCHITECTURE.md`. Nothing comes off production because it lost.
 
@@ -48,14 +33,17 @@ open items here; do not start a second planning document.
 | 13 | NCAAB player availability (confirmed small accuracy gain): walk-forward ablation toward promotion | Optional; worth one ablation before March. | Margin RMSE 11.276 against 11.286 for v7. |
 | 14 | NCAAF `cfb-structural-v7.1`/`v7.2` as champion | Review on accuracy: v7.1 beat v5.2 on margin error by 0.82 points (provisional; its CFBD inputs are current-revised). | Not promoted without you. |
 | 15 | Register a free CollegeFootballData key (`CFBD_API_KEY` in `.env`) | Yes if NCAAF work continues. | Returning production and history. |
-| 16 | NFL moneyline: a line-based model predicts clearly better than the serving `nfl-elo-trend-lr-v4` on replay | Your call to build a serving path for it (a decision-time line, `NO_CALL_*` when missing). The small no-line option is a refit of v4's own form. | `outputs/nfl_research/ml_accuracy_261203/REPORT.md`: log loss 0.6085 to 0.6130 against 0.642 to 0.644 at the closing line (a kickoff decision), gain about 0.02 at opening lines; winner-correct up 3.3 to 3.9 points. No window is blind. Nothing was promoted; the existing margin artifact cannot serve as it stands. |
 | 16 | History corrections: 21 ledger rows priced off 5 collided quote records, 8 line-move duplicate pairs, 64 test rows in the runtime buyer cycle history | Remove the test rows by their exact signature; leave the ledger rows. | Governed edits only. |
 | 17 | One full test-suite run, needed before adding an automatic no-network guard to the tests | Allow one. | Some tests reached the live exchange until today. |
 | 18 | `watchdog.py` is not wired to anything | Delete. | Health alerts run elsewhere. |
 | 19 | The unused `combo-international` extra is still in `pyproject.toml` and `uv.lock` | Remove at the next lock refresh. | Its adapter is gone. |
 | 20 | Paid data (for example a multi-book odds feed) | Not now. | No accuracy gain shown that needs it. |
+| 21 | NFL moneyline: a line-based model predicts clearly better than the serving `nfl-elo-trend-lr-v4` on replay | Your call to build a serving path for it (a decision-time line, `NO_CALL_*` when missing). The small no-line option is a refit of v4's own form. | `outputs/nfl_research/ml_accuracy_261203/REPORT.md`: log loss 0.6085 to 0.6130 against 0.642 to 0.644 at the closing line (a kickoff decision), gain about 0.02 at opening lines; winner-correct up 3.3 to 3.9 points. No window is blind. Nothing was promoted; the existing margin artifact cannot serve as it stands. |
 
 ## 3. Waiting on a date or on data (do not read early)
+
+Every forward test, with its read rule and what would contaminate it: `docs/research/sealed_tests.md`.
+It also lists the NBA log-odds moneyline test frozen on 12-03 and gaps in several rows below.
 
 | What | When / trigger | How |
 |---|---|---|
