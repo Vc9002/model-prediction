@@ -42,6 +42,7 @@ OUT = REPO / "outputs" / "ncaab" / "early_261204"
 CONFIRM_HISTORY_SEASONS = (2016, 2017, 2018, 2019, 2020, 2022)
 CURRENT_HISTORY_SEASONS = (2023, 2024, 2025, 2026)
 LINE_FIRST_SEASON = 2018
+V7_SETTINGS = "c010_l02_off"  # carry 0.1, prior strength 2, tier prior
 _EVENT_ID = re.compile(r'"event_id"\s*:\s*"(\d+)"')
 
 
@@ -390,6 +391,10 @@ def cmd_held(args: argparse.Namespace) -> int:
         results[arm] = {"groups": core.compare(held, arm)}
     for arm in core.CANDIDATES:
         verdicts[arm] = core.verdict(arm, dev["arms"][arm]["groups"], results[arm]["groups"])
+    choices = [f["C"]["ridge_col"] for f in dev["fits"].values()] + [frozen["specs"]["C"]["ridge_col"]]
+    if set(choices) == {V7_SETTINGS}:
+        # C then differs from F only by the 4-decimal rounding of the stored ridge: no sign to label.
+        verdicts["C"]["verdict"] = "not supported (every walk-forward choice was v7's own settings)"
     write_json(
         target,
         {
