@@ -100,7 +100,8 @@ Nothing here may be read early. Full registry, with what contaminates what:
 
 All but the NCAAB sealed final and the NCAAF 2027 gate have a read command (the NCAAF tilt through its own
 script). Nothing is scheduled to count or health-check any of them; `scripts/nba_research/capture_health.py`
-checks the two NBA captures when run by hand.
+checks the two NBA captures when run by hand, and `scripts/pending_tests_status.py` runs it with the counts
+modes of the NCAAB tests, the NBA shadows and the unapproved line moneyline.
 
 ## Known weaknesses
 
