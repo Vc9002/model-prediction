@@ -36,18 +36,18 @@ Current state (what serves, buys and runs): `docs/PROJECT_STATUS.md`.
   daily on 12-04 (its step 1d runs `calibrate --all --update-artifacts`; the separate Calibrate task does not
   write artifacts) wrote a beta calibrator at 07:03 into
   `data/calibration/models/ncaab-spread-v7.spread_calibrator.json` (735 rows; a 0.114, b 0.0001, c 0.039, so
-  the recorded figure sits near 49-50% for almost any stated chance). Check: new spread rows carry
-  `shadow_calibrated_probability` in the input snapshot and
-  a "[Calibrated chance ..]" sentence in the rationale, `calibration_method` stays `identity`, the daily
-  report's spread calibration reason is `shadow_only_decisions_use_raw`, and edges and paper buys look as
-  before. **Rolling back the code must also restore that calibrator file to the committed identity version
+  the recorded figure sits near 49-50% for almost any stated chance). **Checked on the 07:00 daily (exit 0):**
+  all 23 new v7 spread rows (17 Flat, 6 Main) carry `shadow_calibrated_probability` and the
+  "[Calibrated chance ..]" sentence, `calibration_method` is `identity`, the calibration reason is
+  `shadow_only_decisions_use_raw`, edge still uses the model's own figure, and the dashboard's picks
+  endpoints serve the rows. Still to look at: the paper buys after the 08:00 buyer. **Rolling back the code must also restore that calibrator file to the committed identity version
   before the next forecast**, or the older guard applies the map to decisions.
 
 ## Check the NBA test captures every day or two (added 12-04)
 
 `.venv\Scripts\python.exe scripts\nba_research\capture_health.py` with
 `MODEL_PREDICTION_RUNTIME_ROOT=E:/model-prediction-runtime`: counts and dates only, exit 1 means look.
-Clean on 12-04 at about 06:20 ET (12-03: 3 of 3 games usable).
+Clean on 12-04 at about 06:20 and 07:20 ET (12-03: 3 of 3 games usable).
 
 ## NCAAB spread re-read: operator's yes needed (ROADMAP row 22)
 
