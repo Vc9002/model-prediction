@@ -298,6 +298,15 @@ def test_a_moved_pin_refuses(isolated: Path, monkeypatch, broken: str) -> None:
     assert logged() == ["holdout"]
 
 
+@pytest.mark.parametrize("check", ["diff", "ls-files"])
+def test_an_uncommitted_shared_guard_refuses(isolated: Path, monkeypatch, check: str) -> None:
+    db = ledger(isolated / "l.db", season(1300))
+    guard = fr.sealed_guard.SCRIPT_REL
+    monkeypatch.setattr(fr, "_git", lambda args: not (args[0] == check and guard in args))
+    refused(db)
+    assert logged() == ["holdout"] and sr.markers(fr.GUARD_REPO) == []
+
+
 def test_a_code_fault_does_not_spend_the_read(isolated: Path, monkeypatch) -> None:
     db = ledger(isolated / "l.db", season(1300))
     monkeypatch.setattr(ch, "paired_block", lambda *a, **k: 1 / 0)
