@@ -33,9 +33,11 @@ Current state (what serves, buys and runs): `docs/PROJECT_STATUS.md`.
   three `models.NFL` keys and the two registry `serving_status` lines back by hand, then run
   `tests/test_nfl_moneyline_line.py` (it pins served file against champion).
 - **NCAAB spread calibration, recorded figure only** (operator choice B; commits to `284c1530`). The 07:00 ET
-  calibrate on 12-04 should fit a beta calibrator into
-  `data/calibration/models/ncaab-spread-v7.spread_calibrator.json`; the figure then shows on new spread rows
-  from the 07:00 or 09:00 daily. Check: rows carry `shadow_calibrated_probability` in the input snapshot and
+  daily on 12-04 (its step 1d runs `calibrate --all --update-artifacts`; the separate Calibrate task does not
+  write artifacts) wrote a beta calibrator at 07:03 into
+  `data/calibration/models/ncaab-spread-v7.spread_calibrator.json` (735 rows; a 0.114, b 0.0001, c 0.039, so
+  the recorded figure sits near 49-50% for almost any stated chance). Check: new spread rows carry
+  `shadow_calibrated_probability` in the input snapshot and
   a "[Calibrated chance ..]" sentence in the rationale, `calibration_method` stays `identity`, the daily
   report's spread calibration reason is `shadow_only_decisions_use_raw`, and edges and paper buys look as
   before. **Rolling back the code must also restore that calibrator file to the committed identity version
