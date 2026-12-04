@@ -7,14 +7,15 @@ before editing source in `E:\MP`, and do not create checkouts or large copies on
 
 ## Next action
 
-1. Check the first scheduled runs after the 12-03 landing (16:08 ET): `runs.db` failures;
-   `logs/supervisor/supervisor_errors.log` (should not exist or stay empty); in
-   `data/logs/daily_<date>.log` the `backfill <sport> exit code` lines (none expected) and the "took"
-   lines; the first NBA buy window (about 19:00 ET) in the live logs.
-2. After a run with games under way (19:30 or 21:00 ET): WebSocket capture `ws_failure`, `ws_captured`,
-   `ws_omitted`, live-pass 429s (now logged with `Retry-After`). Off switch:
-   `POLYMARKET_CAPTURE_WS=off` in `.env`.
-3. Operator: E: space and drive-optimisation time, RAM test (below), then `docs/ROADMAP.md` section 2.
+1. Operator: `docs/ROADMAP.md` section 2 (first: the calibration fallback), E: space and
+   drive-optimisation time, RAM test (below).
+2. After an evening with games under way: WebSocket capture `ws_failure`, `ws_captured`, `ws_omitted`,
+   live-pass 429s (logged with `Retry-After`). Off switch: `POLYMARKET_CAPTURE_WS=off` in `.env`.
+
+Checked on 12-03 after the day's changes went live: the 16:30 and 18:00 ET daily runs exited 0 on every
+step with no backfill errors; the first NBA buy window (18:56 ET) bought and filled both v10 orders with
+no alarms. `logs/supervisor/supervisor_errors.log` holds five lines from a 35-second database lock at
+17:05 ET; nothing was lost.
 
 ## Auto-buyer state
 
