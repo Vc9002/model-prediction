@@ -256,7 +256,7 @@ pace, weekly refit.
 | NCAAB-4 | Honest spread probability. A walk-forward rescale moves Brier 0.261 to 0.251 (351 picks) with a latest slope of 0.00: the stated cover chance carries little information, so the real gain needs better margins. Since 12-04 a calibrated figure is recorded beside each pick; decisions still use the raw one. | Brier, log loss, calibration. | nothing before the 12-06/07 spread read |
 | NCAAB-5 | **Studied 12-04, not supported** (result below). Adaptive total level (extends row 11). | Wait for the 01-14 v6.1 read. | done |
 | NCAAB-6 | **Studied 12-04, no support for a fitted map** (result below). | None. See row 25. | done |
-| NCAAB-7 | Early season and mismatches: margin RMSE 13.34 with no games played against 11.18 at 8 or more; margins compressed at lines of 20 or more (bias -1.98, 1,513 games). Try a stretch by predicted margin and games played, stronger carry-over, a roster-continuity prior. | Margin error by those groups on history; expect small gains. | ready by November 2027 |
+| NCAAB-7 | **Studied 12-04, nothing supported** (result below): early season and mismatches. No preseason roster snapshot is held, so openers have no point-in-time roster input. | None; capturing preseason rosters would be the new input. | done |
 
 **NCAAB-5 and NCAAB-6 results** (`scripts/ncaab_research/level_ml_261204/`, `outputs/ncaab/level_ml_261204/`;
 prior seasons only, 2025-26 read once, all windows seen before, so exploratory).
@@ -286,6 +286,14 @@ engine, 95% intervals by date; negative is better.
 - Forward draft for the ridge (`DRAFT_PREREG_J1.md`): one read on or after 2027-04-15, at least 3,500 games;
   power about 0.71 on the primary at 75% of the past effect. Its scorer and 2026-27 builders are not written,
   and its last section lists what must be closed before registering.
+
+**NCAAB-7 result** (`scripts/ncaab_research/early_261204/`, `outputs/ncaab/early_261204/` with `NOTE.md`;
+research only, development 2017-18 to 2024-25, 2025-26 read once, windows seen before; reviewed).
+- A margin stretch by games played, one also by predicted size, stronger carry-over and a continuity-scaled
+  carry-over: none met the rule. Carry-over kept choosing v7's own settings (tested at its two lowest game
+  weights only).
+- The compression at large lines is mostly relative to the line: grouped by its own margin, v7's bias is
+  within 0.2 in development, though +1.2 at margins of 20 or more in 2025-26 (449 games).
 
 Tried without gain: rest, density, travel, altitude, team home court, polls, ESPN predictor, same-game
 starters, line movement, in-season refit, four factors, shot profile, bench, form, a boosted joint model,
