@@ -13,21 +13,25 @@ Exploratory spread arm (v7 margin): S0 shift and ridges over V7 / N1. No moneyli
 Stages (OPENBLAS_NUM_THREADS=1):
     select                       validation-only spec choice -> artifacts (outcome reads only <= 2025-26 train/val)
     features --allow-2027-history  PIT features for the 2026-27 first-sighting keys (outcome-free)
-    w3-coverage                  outcome-free count of fresh (game day > 2026-11-26) served games so far
+    w3-coverage                  W3 counts only (served events, settled locally, trigger); prints, writes nothing
+                                 (--allow-2027-history also rehearses the feature and candidate build)
     pin / verify-pin             addendum-4 + sha256
     read --window W1|W2 [--allow-2027-outcomes]   one read per window
+    read --window W3 --allow-2027-history --allow-2027-outcomes   the single W3 read (>= 2026-12-20, >= 700 games;
+                                 main checkout only, marker under the git common directory: ../sealed_guard.py);
+                                 each gap needs its own --accept-... N giving exactly the count w3-coverage shows
+Choices made where addendum-4 is silent about the W3 read: W3_READ_NOTES_261204.md next to this file.
 """
 
 from __future__ import annotations
 
 import argparse
 import json
-import math
 import os
 import subprocess
 import sys
-from collections.abc import Callable
-from datetime import UTC, date, datetime
+from collections.abc import Callable, Iterator
+from datetime import UTC, date, datetime, timedelta
 from pathlib import Path
 from typing import Any
 
@@ -41,10 +45,13 @@ FWD = HERE.parent / "forward_261127"
 for _p in (FWD,):
     if str(_p) not in sys.path:
         sys.path.insert(0, str(_p))
+if str(HERE.parent) not in sys.path:
+    sys.path.append(str(HERE.parent))
 
 import forward as fw
 import forward_accuracy as fa
 import forward_pnl as fp
+import sealed_guard
 
 ev, lc = fw.ev, fw.lc
 REPO = fw.REPO
@@ -70,6 +77,13 @@ W3_MIN_GAMES = (
     700  # MAE MDE ~= 0.185 points (the W2 A1 gain) at the holdout per-game SD 1.76, two-sided 5%, 80%
 )
 W3_EARLIEST_READ = "2026-12-20"
+# W3 read guards: where the log and result are committed, and the code that must be committed clean
+W3_READ_LOG_REL = "outputs/ncaab/challenger_261127/read_log.jsonl"
+W3_RESULT_REL = "outputs/ncaab/challenger_261127/result_W3.json"
+W3_MARKER = "ncaab_w3_total_challenger"
+W3_CLEAN_PATHS = ("scripts/ncaab_research", "src/model_prediction")
+W3_TRACKED = ("scripts/ncaab_research/challenger_261127/challenger.py", sealed_guard.SCRIPT_REL)
+GUARD_REPO = REPO
 
 
 # ============================================================================================ specs
@@ -195,32 +209,192 @@ def cmd_features(a: argparse.Namespace) -> int:
     return 0
 
 
-# ============================================================================================ W3 coverage
-def cmd_w3_coverage(a: argparse.Namespace) -> int:
-    rows, archived = fw.load_ledger_rows(Path(a.ledgers_db))
+# ============================================================================================ W3 cohort
+def w3_today() -> str:
+    return datetime.now(fw.lc.EASTERN).date().isoformat()
+
+
+def w3_cohort(ledgers_db: Path, today: str) -> pd.DataFrame:
+    """Served total v6 events of complete game days (2026-11-27 .. the day before ``today``): the earliest pre-tip
+    Flat row per event, ESPN identity from the local box files (the ext schedule ends 2026-11-26), served numbers
+    reproduced. Ledger columns are the outcome-free ones."""
+    scoreboard_dir = str(HERE.parent / "daily_261127")
+    if scoreboard_dir not in sys.path:
+        sys.path.append(scoreboard_dir)
+    import scoreboard as sb
+
+    rows, archived = fw.load_ledger_rows(Path(ledgers_db))
     saved = fw.LAST_GAME_DAY
-    fw.LAST_GAME_DAY = "2099-12-31"
+    fw.LAST_GAME_DAY = (date.fromisoformat(today) - timedelta(days=1)).isoformat()
     try:
         evr, _ = fa.event_rows(rows, archived)
     finally:
         fw.LAST_GAME_DAY = saved
-    w3 = [r for r in evr if r["model_id"] == "ncaab-total-v6" and r["game_day"] >= W3_FIRST_DAY]
-    days = sorted({r["game_day"] for r in w3})
-    boxes = sorted(p.name for p in fw.SERVING_BOXES.iterdir() if p.is_dir() and p.name >= W3_FIRST_DAY)
-    w2_games, w2_days = 497, 16
+    evr = [r for r in evr if r["model_id"] == "ncaab-total-v6" and r["game_day"] >= W3_FIRST_DAY]
+    for r in evr:
+        r["no_call"] = None
+    sched = {d: sb.schedule_from_boxes(d)[d] for d in sorted({r["game_day"] for r in evr})}
+    fw.map_espn(evr, sched)
+    for r in evr:
+        if not r["no_call"]:
+            fa.served_numbers(r)
+    # one ESPN game once, whatever the ledger called it: the earliest usable pre-tip row, else the earliest
+    evr.sort(key=lambda r: (fw.parse_utc(r["created_at_utc"]), str(r["pick_id"])))
+    chosen: dict[str, int] = {}
+    for r in sorted(evr, key=lambda r: bool(r["no_call"])):  # stable: usable rows first, oldest first within each
+        if r["espn_event_id"] is not None:
+            chosen.setdefault(r["espn_event_id"], id(r))
+    kept = [r for r in evr if r["espn_event_id"] is None or chosen[r["espn_event_id"]] == id(r)]
+    d = pd.DataFrame(kept)
+    d.attrs["duplicate_espn_rows_dropped"] = len(evr) - len(kept)
+    return d
+
+
+def w3_join(d: pd.DataFrame, today: str) -> pd.DataFrame:
+    """Rows that can be scored, joined to local finals (actual_total stays NaN without one). A score source with
+    a side at 0 points (a box marked final but empty) is dropped, so another box can still score the game."""
+    if not len(d):
+        return pd.DataFrame(columns=["pick_id", "game_day", "actual_total"])
+    called = d[d["no_call"].isna()].reset_index(drop=True)
+    finals = fw.index_final_scores((date.fromisoformat(today) - timedelta(days=1)).isoformat())
+    real = {
+        event: {name: pts for name, pts in sources.items() if all(v > 0 for v in pts.values())}
+        for event, sources in finals.items()
+    }
+    joined, _ = fw.join_outcomes(called, real, True)
+    return joined
+
+
+def w3_player_box_gaps(today: str) -> int:
+    """Games of the season (through the day before ``today``) with no played player box: those with a completed
+    team box, and those whose final player box is an empty ESPN summary, with or without a team box."""
+    last = (date.fromisoformat(today) - timedelta(days=1)).isoformat()
+
+    def records(base: Path) -> Iterator[dict[str, Any]]:
+        if not base.is_dir():
+            return
+        for folder in base.iterdir():
+            if folder.is_dir() and fw.SEASON_2027_FIRST_DAY <= folder.name <= last:
+                for file in folder.glob("*.json"):
+                    yield json.loads(file.read_bytes())
+
+    team = {str(r["event_id"]) for r in records(fw.SERVING_BOXES) if r.get("status") == "completed"}
+    finals = [r for r in records(fw.SERVING_PBOXES) if w3_final(r)]
+    played = {str(r["event_id"]) for r in finals if w3_played(r)}
+    return len((team | {str(r["event_id"]) for r in finals}) - played)
+
+
+def w3_final(record: dict[str, Any]) -> bool:
+    return str(record.get("status_detail") or "").startswith("Final")
+
+
+def w3_played(record: dict[str, Any]) -> bool:
+    """A final player box without a field-goal attempt on both sides is an empty ESPN summary."""
+    return w3_final(record) and all(
+        ((record.get(side) or {}).get("totals") or {}).get("fga") for side in ("home", "away")
+    )
+
+
+# every ledger-side reason a served event cannot be scored; any other reason refuses with no override
+W3_NO_CALLS = {
+    "NO_CALL_ESPN_UNMATCHED": "espn_unmatched_or_ambiguous",
+    "NO_CALL_ESPN_AMBIGUOUS": "espn_unmatched_or_ambiguous",
+    "NO_CALL_SERVED_NOT_REPRODUCED": "served_not_reproduced",
+    "NO_CALL_MISSING_SERVED": "missing_served",
+}
+# (count printed by w3-coverage, the read flag that must give exactly that count, what is counted, what to do)
+W3_GAPS = (
+    ("espn_unmatched_or_ambiguous", "--accept-unmatched-events", "served events have no ESPN match",
+     "backfill the boxes"),
+    ("called_events_without_a_final", "--accept-events-without-final", "called events have no local final",
+     "backfill the boxes"),
+    ("served_not_reproduced", "--accept-served-not-reproduced",
+     "served events do not reproduce their served probability", "find out why"),
+    ("missing_served", "--accept-missing-served", "served events lack a served number", "find out why"),
+    ("games_without_a_usable_player_box", "--accept-player-box-holes", "games have no usable player box",
+     "capture them"),
+)  # fmt: skip
+W3_UNRATED = (("unrated_rows", "--accept-unrated-rows", "scored games have no feature row", "find out why"),)
+
+
+def w3_gap_refusals(a: argparse.Namespace, counts: dict[str, Any], gaps: tuple) -> list[str]:
+    """One reason per gap whose count is not exactly the one accepted (no flag accepts zero)."""
+    reasons = []
+    for key, flag, what, fix in gaps:
+        given = getattr(a, flag.lstrip("-").replace("-", "_"))
+        if counts[key] != (given or 0):
+            told = "not accepted" if given is None else f"{flag} {given} was given"
+            reasons.append(
+                f"{counts[key]} {what} ({told}): {fix}, or give {flag} exactly the count w3-coverage shows"
+            )
+    return reasons
+
+
+def w3_scored_rows(joined: pd.DataFrame) -> pd.DataFrame:
+    """The rows the read scores (those with a local final), outcome columns dropped."""
+    settled = joined[joined["actual_total"].notna()].reset_index(drop=True)
+    return settled.drop(columns=["pts_home", "pts_away", "actual_margin", "actual_total"], errors="ignore")
+
+
+def w3_counts(d: pd.DataFrame, joined: pd.DataFrame, today: str) -> dict[str, Any]:
+    """Counts only: nothing here carries a score, an error or a rate."""
+    settled = joined[joined["actual_total"].notna()]
+    served = d["game_day"].value_counts().to_dict() if len(d) else {}
+    done = settled["game_day"].value_counts().to_dict() if len(settled) else {}
+    no_call = d["no_call"].dropna().value_counts().to_dict() if len(d) else {}
+    return {
+        "w3_served_total_v6_events_so_far": len(d),
+        "w3_game_days_so_far": sorted(served),
+        "w3_settled_locally_now": len(settled),
+        "per_day": {k: {"served": int(served[k]), "settled": int(done.get(k, 0))} for k in sorted(served)},
+        "days_with_served_events_and_no_local_final": sorted(k for k in served if not done.get(k)),
+        "no_call": {str(k): int(v) for k, v in sorted(no_call.items())},
+        **{
+            key: sum(int(v) for k, v in no_call.items() if W3_NO_CALLS.get(k) == key)
+            for key in dict.fromkeys(W3_NO_CALLS.values())
+        },
+        "other_no_call": sum(int(v) for k, v in no_call.items() if k not in W3_NO_CALLS),
+        "called_events_without_a_final": len(joined) - len(settled),
+        "duplicate_espn_rows_dropped": int(d.attrs.get("duplicate_espn_rows_dropped", 0)),
+        "games_without_a_usable_player_box": w3_player_box_gaps(today),
+    }
+
+
+# ============================================================================================ W3 coverage
+def cmd_w3_coverage(a: argparse.Namespace) -> int:
+    """Prints only: ``w3_coverage.json`` is the 11-27 snapshot whose sha addendum-4 records."""
+    today = w3_today()
+    d = w3_cohort(Path(a.ledgers_db), today)
+    joined = w3_join(d, today)
+    out = w3_counts(d, joined, today)
+    n = out["w3_settled_locally_now"]
     out = {
         "outcome_free": True,
         "as_of_utc": datetime.now(UTC).isoformat(timespec="seconds"),
-        "w3_served_total_v6_events_so_far": len(w3),
-        "w3_game_days_so_far": days,
-        "local_final_box_days_from_w3_start": boxes,
-        "w3_settled_locally_now": 0 if not boxes else None,
-        "pace_games_per_day_from_w2": round(w2_games / w2_days, 1),
+        "complete_days_before_et": today,
+        **out,
+        "local_final_box_days_from_w3_start": sorted(
+            p.name for p in fw.SERVING_BOXES.iterdir() if p.is_dir() and p.name >= W3_FIRST_DAY
+        ),
         "pinned_min_games": W3_MIN_GAMES,
         "pinned_earliest_read": W3_EARLIEST_READ,
-        "mde_total_mae_points_at_min": round(2.8016 * 1.7601 / math.sqrt(W3_MIN_GAMES), 3),
+        "trigger_met": w3_allowed(date.fromisoformat(today), n),
+        "w3_read_already_logged": read_logged(add4_sha(), "W3"),
+        "read_refusals_other_than_trigger": w3_refusals(add4_sha()),
+        "rated_rows": None,  # needs the feature build: --allow-2027-history
+        "unrated_rows": None,
     }
-    fw.write_json(W3_COVERAGE, out)
+    if a.allow_2027_history:  # rehearsal: the whole read pipeline, scored against made-up totals
+        guard4()
+        rows = w3_scored_rows(joined)  # the read's rows, so its unrated count is this one
+        out["rated_rows"] = out["unrated_rows"] = 0
+        if len(rows):
+            arts = json.loads(ART_TOTAL.read_text(encoding="utf-8"))
+            m = w3_candidate(rows, w3_rule(), arts)
+            w3_score(m, w3_made_up_totals(m))
+            out["rated_rows"] = int(m["rated"].sum())
+            out["unrated_rows"] = int((~m["rated"]).sum())
+        out["rehearsal"] = f"ok ({len(rows)} rows built and scored on made-up totals)"
     print(json.dumps(out, indent=1))
     return 0
 
@@ -487,12 +661,143 @@ def read_w2(rule: dict, arts: dict) -> dict[str, Any]:
     return out
 
 
+# ============================================================================================ W3 read
+def w3_rule() -> dict[str, Any]:
+    """The phase-1 rule (design columns) through its own guard, without loading any phase-1 outcome."""
+    rule, sha = ev.guard()
+    if sha != fw.PHASE1_RULE_SHA:
+        fw.refuse("phase-1 rule sha changed")
+    return rule
+
+
+def w3_candidate(d: pd.DataFrame, rule: dict, art: dict) -> pd.DataFrame:
+    """Phase-1 features per decision day (history stops at that day, as ``focus_261127/frame.features``), then
+    the frozen candidate's mean and over probability. Uses no target-game outcome."""
+    saved, loader = fw.LAST_GAME_DAY, fw.event_from_player_box
+    parts = []
+
+    def played_only(record: dict, conference: dict) -> dict | None:
+        # the shared loader takes an empty "Final" summary as a real 0-0 game
+        return loader(record, conference) if w3_played(record) else None
+
+    fw.event_from_player_box = played_only
+    try:
+        for day, g in d.groupby("decision_day"):
+            fw.LAST_GAME_DAY = day
+            feats, _ = fp.build_features(g, True)
+            parts.append(feats)
+    finally:
+        fw.LAST_GAME_DAY, fw.event_from_player_box = saved, loader
+    feats = pd.concat(parts, ignore_index=True)
+    keep = [c for c in feats.columns if c != "pick_id" and c not in d.columns]
+    m = d.merge(feats[["pick_id", *keep]], on="pick_id", how="left", validate="one_to_one")
+    m["rated"] = m["rated"].astype("boolean").fillna(False).astype(bool)
+    m = fa._phase1_cols(m, True)
+    m["mu_candidate"] = m["mu"].to_numpy(float) + correction(art, m, rule)
+    m["p_over_candidate"] = prob_home_over(m["mu_candidate"].to_numpy(float), m, "total",
+                                           m["line_home"].to_numpy(float))  # fmt: skip
+    need = ["mu", "mu_candidate", "p_over_candidate", "p_home_or_over_served", "line_home"]
+    if not np.isfinite(m[need].to_numpy(float)).all():
+        fw.refuse("a served or candidate number is missing; nothing has been read")
+    return m
+
+
+def w3_made_up_totals(m: pd.DataFrame) -> np.ndarray:
+    return m["line_home"].to_numpy(float) + np.where(np.arange(len(m)) % 2 == 0, 3.5, -3.5)
+
+
+def w3_label(ci95: list[float]) -> str:
+    """``ci95`` is of served minus candidate absolute error: above zero means the candidate is more accurate."""
+    lo, hi = ci95
+    if lo > 0:
+        return "IMPROVES-ACCURACY"
+    if hi < 0:
+        return "WORSE"
+    return "NO-DIFFERENCE"
+
+
+def w3_score(m: pd.DataFrame, act: np.ndarray) -> dict[str, Any]:
+    dates = m["game_day"].to_numpy()
+    arms = {"candidate": (m["mu_candidate"].to_numpy(float), m["p_over_candidate"].to_numpy(float))}
+    acc = accuracy_block(dates, act, m["line_home"].to_numpy(float), m["mu"].to_numpy(float),
+                         m["p_home_or_over_served"].to_numpy(float), arms)  # fmt: skip
+    cand = acc["candidate"]
+    return {
+        "games": len(m),
+        "game_days": len(set(dates.tolist())),
+        "first_day": str(min(dates)),
+        "last_day": str(max(dates)),
+        "primary_total_mae": {"served_v6": acc["served"]["mae"], "candidate": cand["mae"],
+                              "served_minus_candidate": cand["d_mae"]},
+        "secondary_over_brier": {"served_v6": acc["served"]["brier"], "candidate": cand["brier"],
+                                 "served_minus_candidate": cand["d_brier"]},
+        "label": w3_label(cand["d_mae"]["ci95"]),
+        "accuracy": acc,
+    }
+
+
+def w3_refusals(sha: str) -> list[str]:
+    """Every one-read or pin reason W3 must not run, apart from its trigger and the completeness checks."""
+    reasons = []
+    if read_logged(sha, "W3"):
+        reasons.append("window W3 was already read (one read per window)")
+    if (OUT / "result_W3.json").exists():
+        reasons.append("result_W3.json exists: window W3 was already read")
+    reasons += sealed_guard.unclean(GUARD_REPO, W3_TRACKED, W3_CLEAN_PATHS)
+    reasons += sealed_guard.read_once_refusals(
+        GUARD_REPO, W3_MARKER, ((W3_RESULT_REL, None), (W3_READ_LOG_REL, '"window": "W3"'))
+    )
+    return reasons
+
+
+def cmd_read_w3(a: argparse.Namespace, sha: str) -> int:
+    if not (a.allow_2027_history and a.allow_2027_outcomes):
+        fw.refuse("W3 is read once: it needs --allow-2027-history and --allow-2027-outcomes")
+    path = OUT / "result_W3.json"
+    reasons = w3_refusals(sha)
+    if reasons:
+        fw.refuse("; ".join(reasons))
+    today = w3_today()
+    if today < W3_EARLIEST_READ:
+        fw.refuse(f"W3 is pinned for a read not before {W3_EARLIEST_READ} (Eastern today {today})")
+    d = w3_cohort(Path(a.ledgers_db), today)
+    joined = w3_join(d, today)
+    counts = w3_counts(d, joined, today)
+    n = counts["w3_settled_locally_now"]
+    if not w3_allowed(date.fromisoformat(today), n):
+        fw.refuse(f"W3 needs >= {W3_MIN_GAMES} games settled locally; {n} so far")
+    if counts["other_no_call"]:
+        fw.refuse(f"{counts['other_no_call']} served events carry an unexpected no-call reason: {counts['no_call']}")
+    reasons = w3_gap_refusals(a, counts, W3_GAPS)
+    if reasons:
+        days = ", ".join(counts["days_with_served_events_and_no_local_final"]) or "none"
+        fw.refuse(f"{'; '.join(reasons)} (days with no final at all: {days})")
+    settled = joined[joined["actual_total"].notna()]
+    actual = dict(zip(settled["pick_id"], settled["actual_total"].astype(float), strict=True))
+    art = json.loads(ART_TOTAL.read_text(encoding="utf-8"))
+    m = w3_candidate(w3_scored_rows(joined), w3_rule(), art)
+    unrated = int((~m["rated"]).sum())
+    reasons = w3_gap_refusals(a, {"unrated_rows": unrated}, W3_UNRATED)
+    if reasons:
+        fw.refuse("; ".join(reasons))
+    w3_score(m, w3_made_up_totals(m))  # a code fault must surface before the read is spent
+    accepted = {**{key: counts[key] for key, *_ in W3_GAPS}, "unrated_rows": unrated}
+    sealed_guard.claim(GUARD_REPO, W3_MARKER, {"addendum4_sha256": sha, "read_on_et_date": today})
+    append_read_line(sha, "W3")
+    res = {"addendum4_sha256": sha, "window": "W3", "read_on_et_date": today, "coverage": counts,
+           "rated_rows": len(m) - unrated, "accepted_gaps": accepted,
+           **w3_score(m, m["pick_id"].map(actual).to_numpy(float))}  # fmt: skip
+    fw.write_json(path, res)
+    print(json.dumps(ev._jsonable({k: res[k] for k in ("games", "game_days", "first_day", "last_day",
+                                  "primary_total_mae", "secondary_over_brier", "label")}), indent=1))  # fmt: skip
+    print(f"wrote {path}; commit it with {READ_LOG.name}")
+    return 0
+
+
 def cmd_read(a: argparse.Namespace) -> int:
     sha = guard4()
     if a.window == "W3":
-        fw.refuse(
-            f"W3 is pinned for a read not before {W3_EARLIEST_READ} with >= {W3_MIN_GAMES} local finals"
-        )
+        return cmd_read_w3(a, sha)
     if a.window == "W2":
         fw.require_opt_in(a.allow_2027_outcomes, "2026-27 outcomes (challenger W2)")
     rule, joined = fw.phase1_joined()
@@ -523,6 +828,8 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--ledgers-db", default=str(fw.DEFAULT_LEDGER))
     p.add_argument("--allow-2027-history", action="store_true")
     p.add_argument("--allow-2027-outcomes", action="store_true")
+    for _key, flag, what, _fix in (*W3_GAPS, *W3_UNRATED):
+        p.add_argument(flag, type=int, metavar="N", help=f"W3: read although exactly N {what}")
     a = p.parse_args(argv)
     return STAGES[a.stage](a)
 
