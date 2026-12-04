@@ -14,7 +14,8 @@ CI, worst day, max drawdown, a running Holm-free forward z (mean / (sd / sqrt(da
 the number of rules, so it is a monitor, never a confirmatory test), and cumulative accuracy vs served.
 
 The research TOTAL accuracy on these days is the addendum-4 W3 test (one read, >= 700 games, not before
-2026-12-20): it is WITHHELD here until challenger.w3_allowed passes.
+2026-12-20): it is WITHHELD here until that read is logged in challenger's read_log.jsonl. A met gate is not enough:
+printing the accuracy would itself be the read.
 
 Refuses days <= 2026-11-26 (read window) unless --dry-run, days not over (Eastern), days without a local box
 directory, and days with first-sighting keys or scored rows that have no local final (--allow-partial overrides).
@@ -30,7 +31,6 @@ import argparse
 import json
 import math
 from collections import defaultdict
-from datetime import date
 from pathlib import Path
 from typing import Any
 
@@ -324,7 +324,7 @@ def render(cum: dict[str, Any]) -> str:
             f"{f(r['units_net'])} | {f(r['roi_pct'], 1)}% | {f(r.get('mean_daily'))}{ci_s} | "
             f"{f(r.get('median_daily'))} | {pos_s} | {f(r.get('worst_day'))} | {dd_s} | {f(r['z_forward_holm_free'])} |"
         )
-    L += ["", "## Cumulative accuracy vs served (research total withheld until the W3 gate)", "",
+    L += ["", "## Cumulative accuracy vs served (research total withheld until the W3 read is logged)", "",
           "| Market | Games / days | MAE served | MAE research | Brier served | Brier research | z (daily MAE gain) |",
           "|---|---|---|---|---|---|---|"]  # fmt: skip
     for m, a in cum["accuracy"].items():
@@ -339,14 +339,7 @@ def score_day(day: str, allow_partial: bool = False, dry_run: bool = False) -> l
     import challenger as ch
 
     check_day(day, dry_run)
-    n_tot = sum(
-        r.get("n", r.get("n_games", 0))
-        for r in stored()
-        if r.get("section") == "_accuracy"
-        and r.get("market") == "total"
-        and r.get("date", "") >= c.FIRST_CLEAN_DAY
-    )  # clean total games scored so far; the W3 read itself re-checks the gate
-    w3_open = ch.w3_allowed(date.fromisoformat(c.et_today()), n_tot)
+    w3_open = ch.read_logged(ch.add4_sha(), "W3")  # only after the single read, never merely after its gate
     recs, acc = research_section(day, allow_partial, w3_open)
     srecs, cov = shadow_section(day)
     out = recs + srecs + scoreboard_section(day, allow_partial, dry_run) + buyer_section(day)
