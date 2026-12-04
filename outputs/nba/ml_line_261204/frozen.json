@@ -1,0 +1,36 @@
+{
+ "chosen": "anchor/normal",
+ "choice_inputs": {
+  "anchor/normal_shift": {
+   "delta": 0.00023322970074082997,
+   "upper": 0.0007050346192331811
+  },
+  "anchor/logistic": {
+   "delta": 0.0003103838343142068,
+   "upper": 0.0008571644942126679
+  },
+  "anchor/phase_sigma": {
+   "delta": 0.0009067888487492893,
+   "upper": 0.001676011271377278
+  },
+  "raw/normal": {
+   "delta": -0.00017881863953761692,
+   "upper": 0.0005828970065478071
+  },
+  "raw/normal_shift": {
+   "delta": 5.7201697294166353e-05,
+   "upper": 0.0009141802317974501
+  },
+  "raw/logistic": {
+   "delta": 0.00015199031917314924,
+   "upper": 0.0010718171946581866
+  },
+  "raw/phase_sigma": {
+   "delta": 0.0007851597131884023,
+   "upper": 0.0018366904405920936
+  }
+ },
+ "pin_sha256": "ab933e3b28fbd0206a9e754c715fc4592e9fc82e01508ae7e858bcf2b139da54",
+ "core_sha256": "8717d40c78d6d6136f4d80e8973948e1353645384439c44f9e64161f1ec25568",
+ "latest_outcome_date_read": "2021-07-20"
+}
