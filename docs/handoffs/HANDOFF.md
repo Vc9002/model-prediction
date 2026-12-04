@@ -29,8 +29,9 @@ Current state (what serves, buys and runs): `docs/PROJECT_STATUS.md`.
   `15d48d17`). No NFL moneyline row was open at the switch. On the first run that forecasts the 12-06 games:
   a v5 row for every game with 10 games of team history, no `NO_CALL_NFL_SPREAD` in the daily log, no
   reopened v4 row, nothing new in the buyer ledger for NFL moneyline. Rollback:
-  `model_promotion rollback --sport NFL --market moneyline`, then check that `config/model.yaml`
-  `models.NFL` and the two registry `serving_status` lines point at v4 again.
+  `model_promotion rollback --sport NFL --market moneyline`, which does not edit `config/model.yaml`: set the
+  three `models.NFL` keys and the two registry `serving_status` lines back by hand, then run
+  `tests/test_nfl_moneyline_line.py` (it pins served file against champion).
 - **NCAAB spread calibration, recorded figure only** (operator choice B; commits to `284c1530`). The 07:00 ET
   calibrate on 12-04 should fit a beta calibrator into
   `data/calibration/models/ncaab-spread-v7.spread_calibrator.json`; the figure then shows on new spread rows
