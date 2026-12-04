@@ -142,6 +142,41 @@ def test_status_refuses_without_registration_and_on_a_2027_rehearsal(tmp_path: P
     assert fs.main(["status", "--events", missing, "--rehearse-season", "2027", "--after", "2026-12-09"]) == 2
 
 
+def test_window_starts_at_the_later_of_registration_and_capture() -> None:
+    spec = {"registered_after_date": "2026-12-09", "capture_complete_after_date": None}
+    assert fs.window_start(spec) is None
+    assert fs.window_start(spec | {"capture_complete_after_date": "2026-12-20"}) == "2026-12-20"
+    assert fs.window_start(spec | {"capture_complete_after_date": "2026-12-01"}) == "2026-12-09"
+
+
+def test_finals_come_from_file_names_only(tmp_path: Path) -> None:
+    for name in ("2026-03-01/a.json", "2026-03-01/.b.json.tmp", "2026-11-20/c.json"):
+        path = tmp_path / name
+        path.parent.mkdir(exist_ok=True)
+        path.write_bytes(b"not json: never opened")
+    assert fs.final_ids(tmp_path, allow_locked=False) == {"a"}
+    assert fs.final_ids(tmp_path, allow_locked=True) == {"a", "c"}
+    schedule = [
+        {
+            "event_id": "a",
+            "season_year": 2027,
+            "start_utc": "2026-12-12T23:00Z",
+            "home_team_id": "1",
+            "away_team_id": "2",
+        }
+    ]
+    assert fs.count_eligible(schedule, {"1", "2"}, 2027, "2026-12-09", {"a"})["completed_games"] == 1
+    assert fs.count_eligible(schedule, {"1", "2"}, 2027, "2026-12-09", set())["listed_not_completed"] == 1
+
+
+def test_forward_power_and_frozen_adjustment() -> None:
+    n = m.games_needed(1000, 0.02, -0.1)
+    assert n is not None and m.power(n, 1000, 0.02, -0.1) == pytest.approx(0.8, abs=0.01)
+    frozen = {"mu": [1.0, 0.0], "sd": [2.0, 1.0], "ymean": 0.5, "beta": [1.0, 3.0]}
+    got = m.frozen_adjustment(np.array([[3.0, np.nan], [1.0, 2.0]]), frozen)
+    assert got.tolist() == [1.5, 6.5]
+
+
 def test_drift_check_ignores_line_endings_and_sees_edits(tmp_path: Path) -> None:
     (tmp_path / "a.py").write_bytes(b"x = 1\r\n")
     want = {"a.py": fs.sha_file(tmp_path / "a.py")}

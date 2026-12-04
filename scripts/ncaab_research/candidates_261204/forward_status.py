@@ -1,10 +1,15 @@
 """Counts-only status for the DRAFT J1 forward test (``outputs/ncaab/candidates_261204/DRAFT_PREREG_J1.md``).
 
-Not registered. This tool reads six identity fields of each scoreboard event and never a score, a line, a
-projection or a ledger row. No read-once scorer exists.
+Not registered. This tool reads identity fields of each scoreboard event and, for completion, either its
+completed flag or the NAMES of local player-box files (never opened). It reads no score, line, projection or
+ledger row. No read-once scorer exists.
+
+The 2026-27 feed: the schedule file ``pm_gap_261127/espn_extend.py scoreboard`` writes
+(``data/research/ncaab_market/pm_gap_261127/scoreboard_2027_ext.jsonl``, no completion flag, refreshed by
+hand) plus ``--finals-dir data/features/ncaab/player_boxes`` (written by the daily box capture).
 
     python forward_status.py draft --data-root E:/MP          # rebuild j1_draft.json (2025-26 inputs only)
-    python forward_status.py status --events FILE             # refuses until the spec carries a commit date
+    python forward_status.py status --events FILE --finals-dir DIR    # refuses until the spec has both dates
     python forward_status.py status --events FILE --rehearse-season 2026 --after 2025-12-08
 """
 
@@ -30,7 +35,7 @@ SPEC = HERE / "j1_draft.json"
 D1_PRIOR_SEASON = 2026
 D1_MIN_GAMES = 8
 SEASON = 2027
-MIN_GAMES, MIN_DATES = 3400, 60
+MIN_GAMES, MIN_DATES = 3500, 60
 READ_NOT_BEFORE = "2027-04-15"
 PINNED_FILES = (
     "scripts/ncaab_research/candidates_261204/j1_frozen.json",
@@ -90,10 +95,32 @@ def d1_teams(events: Iterable[Mapping[str, Any]], season: int) -> list[str]:
     return sorted(t for t, n in games.items() if n >= D1_MIN_GAMES)
 
 
+def final_ids(finals_dir: Path, *, allow_locked: bool) -> set[str]:
+    """Event ids that have a local player box, from file names alone: no file is opened."""
+    out: set[str] = set()
+    for day in finals_dir.iterdir():
+        if day.is_dir() and (allow_locked or not lc.is_locked(None, day.name)):
+            out.update(p.stem for p in day.glob("*.json") if not p.name.startswith("."))
+    return out
+
+
+def window_start(spec: Mapping[str, Any]) -> str | None:
+    """The later of registration and the first complete capture; games on or before it do not count."""
+    days = (spec.get("registered_after_date"), spec.get("capture_complete_after_date"))
+    return None if any(d is None for d in days) else max(days)
+
+
 def count_eligible(
-    events: Iterable[Mapping[str, Any]], d1: set[str], season: int, after: str
+    events: Iterable[Mapping[str, Any]],
+    d1: set[str],
+    season: int,
+    after: str,
+    finals: set[str] | None = None,
 ) -> dict[str, Any]:
-    """Completed Division I games of ``season`` on Eastern days strictly after ``after``. Counts only."""
+    """Completed Division I games of ``season`` on Eastern days strictly after ``after``. Counts only.
+
+    Completion is membership in ``finals`` when given (a schedule without a completed flag), else the flag.
+    """
     done: dict[str, str] = {}
     open_ids: set[str] = set()
     for e in events:
@@ -105,7 +132,7 @@ def count_eligible(
         if day <= after:
             continue
         eid = str(e["event_id"])
-        if e["completed"]:
+        if e["completed"] if finals is None else eid in finals:
             done[eid] = day
         else:
             open_ids.add(eid)
@@ -127,6 +154,7 @@ def build_draft(data_root: Path) -> dict[str, Any]:
         "status": "DRAFT_NOT_REGISTERED",
         "needs": "the operator's yes",
         "registered_after_date": None,
+        "capture_complete_after_date": None,
         "season": SEASON,
         "read_not_before": READ_NOT_BEFORE,
         "min_games": MIN_GAMES,
@@ -148,6 +176,7 @@ def main(argv: list[str] | None = None) -> int:
     s.add_argument("--events", required=True, type=Path)
     s.add_argument("--rehearse-season", type=int)
     s.add_argument("--after")
+    s.add_argument("--finals-dir", type=Path)
     args = ap.parse_args(argv)
     if args.cmd == "draft":
         SPEC.write_text(json.dumps(build_draft(args.data_root), indent=1) + "\n", encoding="utf-8")
@@ -161,12 +190,20 @@ def main(argv: list[str] | None = None) -> int:
             return 2
         season, after = args.rehearse_season, args.after
     else:
-        season, after = spec["season"], spec["registered_after_date"]
+        season, after = spec["season"], window_start(spec)
         if args.after or after is None:
-            print("REFUSED: the draft is not registered; no forward window exists", file=sys.stderr)
+            print(
+                "REFUSED: not registered or no complete capture yet; no forward window exists",
+                file=sys.stderr,
+            )
             return 2
+    finals = None if args.finals_dir is None else final_ids(args.finals_dir, allow_locked=not rehearsal)
     out = count_eligible(
-        iter_events(args.events, allow_locked=not rehearsal), set(spec["d1_team_ids"]), season, after
+        iter_events(args.events, allow_locked=not rehearsal),
+        set(spec["d1_team_ids"]),
+        season,
+        after,
+        finals,
     )
     out.update(
         status=spec["status"],

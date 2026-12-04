@@ -4,12 +4,14 @@ Written 2026-12-04, after the re-judge in this directory (`PIN.md`, `results.jso
 2026-27 result, box score, ledger row or report was read to write it. Registration means: the operator says
 yes, `registered_after_date` in `scripts/ncaab_research/candidates_261204/j1_draft.json` is set to the
 Eastern date of the commit that registers it, and that commit also records any change to this file.
+`capture_complete_after_date` is set, by a later commit made before any outcome is compared, to the Eastern
+date by which every input below was captured.
 Passing would not promote anything; serving and promotion stay separate operator decisions.
 
 ## Question
 
-On 2026-27 games not yet played at registration, is served v7's margin mean plus the frozen J1 adjustment
-more accurate against results than served v7's margin mean?
+On 2026-27 games after the window start (see Population), is served v7's margin mean plus the frozen J1
+adjustment more accurate against results than served v7's margin mean?
 
 ## Frozen candidate
 
@@ -32,15 +34,17 @@ read is BLOCKED.
 ## Population
 
 Season 2026-27; both teams in the 2025-26 Division I list (`j1_draft.json`, 367 teams); completed; Eastern
-game date strictly after `registered_after_date`; through the end of the season including postseason. Lined
-or not. No pick, price or edge filter.
+game date strictly after the **window start: the later of `registered_after_date` and
+`capture_complete_after_date`**; through the end of the season including postseason. Lined or not. No pick,
+price or edge filter.
 
 ## Data that does not exist yet (without it every game is NO_CALL)
 
 - 2026-27 point-in-time player features (N7, N8, and the player-list groups), built with the existing
   definitions from player boxes.
 - The CBBD 2027 roster (N13) and AP polls (N15), each saved with fetch time and sha256. Fetching them is new
-  collection and needs the operator's yes. A game dated before the capture it relies on is NO_CALL.
+  collection and needs the operator's yes. The window starts after the capture, so no game relies on a
+  later fetch; a game inside the window that still lacks a source is NO_CALL.
 - The 11-27 forward read made J1 NO_CALL on every row for exactly these gaps
   (`forward_261127/forward.py`, `J1_NO_CALL`), so J1 has not been scored on 2026-27.
 
@@ -48,7 +52,7 @@ or not. No pick, price or edge filter.
 
 - **One read, on or after 2027-04-15**, with the operator's go-ahead (the feature-lab rule ties any J1
   confirmation to the sealed 2026-27 check, not before that date).
-- Minimum 3,400 paired games on 60 game dates, and NO_CALL no more than 5% of the population; otherwise
+- Minimum 3,500 paired games on 60 game dates, and NO_CALL no more than 5% of the window's games; otherwise
   INSUFFICIENT and no accuracy figure is computed.
 - Primary: paired margin RMSE difference, J1 minus v7, 95% interval from resampling whole game dates (4,000
   draws, seed 17; `metrics.paired`).
@@ -56,16 +60,35 @@ or not. No pick, price or edge filter.
   below 0. **FAIL:** the RMSE point difference is not below 0. Otherwise INCONCLUSIVE. FAIL is final.
 - Secondary, no verdict: MAE, winner log loss and Brier with intervals, winner rate, bias, calibration
   slope, games with fewer than 10 prior games against the rest, by month.
-- Planning, taking 75% of the holdout effect and about 4,200 games (2025-26 had 4,204 completed Division I
-  games after 12-08): power about 0.87 for RMSE, 0.57 for an MAE interval below 0, 0.42 for log loss.
-- **Choice made after seeing results:** the pin sized the test on MAE (7,151 games), which the rest of one
-  season cannot reach. RMSE (3,396 games) is proposed as primary for that reason. The operator may instead
-  keep MAE primary and run it into 2027-28.
+
+## Power (computed after the results were seen)
+
+The holdout's pooled gain includes early-season games, which a window starting in December barely has. Sizing
+uses the 2025-26 holdout games after 12-08 (4,198 games, 111 dates, 3.8% with fewer than 10 prior games):
+RMSE -0.090 (SE 0.024), MAE -0.063 (SE 0.022), winner log loss -0.0037 (SE 0.0020). Assumed true effect: 75%
+of those.
+
+| window start | games in 2025-26 | RMSE power | MAE power | log loss power |
+|---|---|---|---|---|
+| after 12-08 | 4,198 | 0.79 | 0.56 | 0.30 |
+| after 12-22 | 3,712 | 0.74 | 0.51 | 0.27 |
+| after 12-31 | 3,543 | 0.72 | 0.49 | 0.26 |
+
+80% power needs 4,349 games on RMSE, 7,363 on MAE and 16,123 on log loss, so **one remaining season cannot
+reach 80%**, and a window start much after 12-31 would likely end INSUFFICIENT. The pin sized on MAE over
+the whole holdout (7,151 games); RMSE over the whole holdout gave 3,396. **RMSE as primary was chosen after
+seeing results.** The operator may instead keep MAE primary and run into 2027-28 (a longer window needs its
+own dated rule before registration).
 
 ## Before the read
 
-Counts only: `forward_status.py status --events FILE` (games, dates, minimum reached, drifted files). It
-does not count NO_CALL games, because no 2026-27 feature builder exists. No J1 prediction is compared with
+Counts only: `forward_status.py status --events FILE --finals-dir data/features/ncaab/player_boxes` (games,
+dates, minimum reached, drifted files). `FILE` is
+`data/research/ncaab_market/pm_gap_261127/scoreboard_2027_ext.jsonl`, an outcome-free schedule with no
+completion flag that is refreshed only by hand (`pm_gap_261127/espn_extend.py scoreboard`, a network call);
+a game is counted as final when a player-box file with its id exists (names only). This feed was never run
+against 2026-27 data here. The tool does not count NO_CALL games, because no 2026-27 feature builder
+exists. No J1 prediction is compared with
 a result. **No read-once scorer is built**: it needs the 2026-27 feature and v7 replay builders above, so it
 is not small. It must be written, reviewed and committed before the read.
 

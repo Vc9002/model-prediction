@@ -39,6 +39,8 @@ OUT = REPO / "outputs" / "ncaab" / "candidates_261204"
 FROZEN = HERE / "j1_frozen.json"
 CONFIRM_SHA = "70c6248e69ae31ebdf0c3e490c59c171c3e23ab7b5c7e66642b0ca740f376173"
 J1_ID, J1_ALPHA = "a:spread:J1", 10.0
+# candidate forward start days, as 2025-26 holdout strata (sizing added after the results were seen)
+FORWARD_STARTS = ("2025-12-08", "2025-12-22", "2025-12-31")
 EARLY_GAMES = 10
 
 
@@ -300,6 +302,17 @@ def j1_frames(
         "beta": [float(v) for v in fit.beta],
         "train_intercept_of_v7_residual": float(k0),
     }
+    copy = json.loads(json.dumps(frozen))  # what a forward scorer would load
+    x_copy, names_copy = ev.design(hold, copy["library_columns"], cand, "spread")
+    if names_copy != copy["design_names"]:
+        raise GateError("the serialised columns do not rebuild the design")
+    gate(
+        "j1_frozen_constants_max_abs_diff",
+        float(np.abs(m.frozen_adjustment(x_copy, copy) - adj).max()),
+        0.0,
+        1e-9,
+        gates,
+    )
     return f, shifted, frozen
 
 
@@ -320,6 +333,26 @@ def like_for_like(frames: dict[str, pd.DataFrame]) -> dict[str, Any]:
             *cols, f["mu_c"].to_numpy(), j1["mu_c"].to_numpy(), f["p_c"].to_numpy(), j1["p_c"].to_numpy()
         )
     return out
+
+
+def forward_stratum(j1: pd.DataFrame) -> dict[str, Any]:
+    """J1 on the 2025-26 games after each start day: the part of a season a forward test could still see.
+
+    Not in the pin. Sizing takes the effect and standard error of the first (longest) stratum.
+    """
+    cards = {}
+    for after in FORWARD_STARTS:
+        g = j1[(j1["season"] == 2026) & (j1["game_date"] > after)]
+        cols = (g[c].to_numpy() for c in ("game_date", "margin", "mu_v", "mu_c", "p_v", "p_c"))
+        cards[after] = m.paired(*cols)
+        cards[after]["share_early_lt10_games"] = float((g["gp"] < EARLY_GAMES).mean())
+    ref = cards[FORWARD_STARTS[0]]
+    for card in cards.values():
+        card["power_at_this_n"] = {
+            k: m.power(card["n"], ref["n"], ref[k]["se"], ref[k]["delta"]) for k in ("rmse", "mae", "logloss")
+        }
+    sizing = {k: m.games_needed(ref["n"], ref[k]["se"], ref[k]["delta"]) for k in ("rmse", "mae", "logloss")}
+    return {"strata": cards, "games_needed_from_first_stratum": sizing}
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -360,6 +393,7 @@ def main(argv: list[str] | None = None) -> int:
             ),
         }
     results["like_for_like_j1_holdout"] = like_for_like({"P1": dev["P1"], "P2": dev["P2"], "J1": j1})
+    results["j1_forward_stratum_after_the_fact"] = forward_stratum(j1)
     OUT.mkdir(parents=True, exist_ok=True)
     (OUT / "results.json").write_text(json.dumps(results, indent=1) + "\n", encoding="utf-8")
     FROZEN.write_text(json.dumps(frozen, indent=1) + "\n", encoding="utf-8")
@@ -372,6 +406,14 @@ def main(argv: list[str] | None = None) -> int:
                 for k in m.DELTA_KEYS
             )
             print(f"  {name} n={p['n']} dates={p['n_dates']} {line}")
+    fs = results["j1_forward_stratum_after_the_fact"]
+    print("forward stratum games needed", fs["games_needed_from_first_stratum"])
+    for after, card in fs["strata"].items():
+        deltas = " ".join(
+            f"{k} {card[k]['delta']:+.5f} [{card[k]['ci95'][0]:+.5f},{card[k]['ci95'][1]:+.5f}]"
+            for k in ("rmse", "mae", "logloss")
+        )
+        print(f"  after {after} n={card['n']} {deltas} power {card['power_at_this_n']}")
     print(json.dumps(gates, indent=1))
     return 0
 

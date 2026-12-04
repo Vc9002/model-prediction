@@ -150,3 +150,17 @@ def games_needed(n: int, se: float, effect: float) -> int | None:
         return None
     target_se = SHRUNK_EFFECT * -effect / Z_POWER
     return math.ceil(n * (se / target_se) ** 2)
+
+
+def power(n_target: int, n: int, se: float, effect: float) -> float:
+    """Chance a 95% two-sided interval on ``n_target`` games lies below 0 at SHRUNK_EFFECT of ``effect``."""
+    if effect >= 0 or se <= 0 or n <= 0 or n_target <= 0:
+        return 0.0
+    z = SHRUNK_EFFECT * -effect / (se * math.sqrt(n / n_target)) - 1.959964
+    return 0.5 * (1.0 + math.erf(z / math.sqrt(2.0)))
+
+
+def frozen_adjustment(x: np.ndarray, frozen: dict[str, Any]) -> np.ndarray:
+    """J1's margin adjustment from serialised constants only; a null input gives z = 0."""
+    z = (np.asarray(x, float) - np.asarray(frozen["mu"], float)) / np.asarray(frozen["sd"], float)
+    return frozen["ymean"] + np.where(np.isnan(z), 0.0, z) @ np.asarray(frozen["beta"], float)
