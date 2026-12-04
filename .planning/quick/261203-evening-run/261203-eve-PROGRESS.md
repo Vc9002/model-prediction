@@ -32,4 +32,12 @@ auto-night-261203, landed by `git merge --ff-only` in E: with no run in progress
   served probability, and the afternoon-tip test picks its games by saved edge. Branch
   `auto-calibration-261203` holds the read-only audit (roadmap T2).
 - Freezing the NBA log-odds Elo moneyline forward test (roadmap T6) before the first 12-04 tip.
+- ~20:39 forward test reviewed (pass with nits, fixed) and landed (`ae4da78f`); a count-only run on live
+  data: 0 of 820, nothing missing.
+- ~20:40 calibration audit (T2), three review rounds, landed (`795eb0f9`). No change to `calibration.py`.
+- 21:00 ET daily exit 0; ahead captures nothing skipped; WebSocket 42/42, no failure; the two NBA events
+  without quotes were already in progress.
+- ~21:16 NFL moneyline replay (F2/F3), reviewed (pass with nits, noted in the report), landed with the
+  docs (`ad1dedc9`, `655def6f`). Nothing promoted: no blind window, and the line model has no serving path.
+- ~21:20 sealed-test registry (T7, document only) started. ~21:25 operator returned: finish up.
 

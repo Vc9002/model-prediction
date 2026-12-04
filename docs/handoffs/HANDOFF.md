@@ -7,10 +7,13 @@ before editing source in `E:\MP`, and do not create checkouts or large copies on
 
 ## Next action
 
-1. Operator: `docs/ROADMAP.md` section 2 (first: the calibration fallback), E: space and
-   drive-optimisation time, RAM test (below).
-2. After an evening with games under way: WebSocket capture `ws_failure`, `ws_captured`, `ws_omitted`,
-   live-pass 429s (logged with `Retry-After`). Off switch: `POLYMARKET_CAPTURE_WS=off` in `.env`.
+1. Operator: `docs/ROADMAP.md` section 2 (first: calibration, row 0; new: NFL moneyline, row 16), E: space
+   and drive-optimisation time, RAM test (below).
+2. After Sunday's NFL games (12-06): the week-ahead capture now keeps open-pick lines; check that open NFL
+   spread and total picks have a quote on their own line.
+3. After an evening with games under way: WebSocket capture `ws_failure`, `ws_captured`, `ws_omitted`,
+   live-pass 429s (logged with `Retry-After`). Off switch: `POLYMARKET_CAPTURE_WS=off` in `.env`. Clean
+   on 12-03 through the 21:00 ET daily.
 
 Checked on 12-03 after the day's changes went live: the 16:30 and 18:00 ET daily runs exited 0 on every
 step with no backfill errors; the first NBA buy window (18:56 ET) bought and filled both v10 orders with
@@ -24,6 +27,22 @@ cohorts paper. $25 a game, $500 spend, $50 net loss a day (hand sales not counte
 The NBA moneyline v6 paper trial is committed and enabled (`auto_buyer_nba_ml_v6_paper_trial.json` under
 the runtime root). Controls: `enabled` stops both books; `live_enabled` stops the live book and cancels its
 resting orders; Telegram `/status`, `/orders`, `/liveoff`, `/pause`.
+
+## Calibration (nothing changed; waits for the operator)
+
+`scripts/calibration_tournament_audit.py --ledgers-db <restored backup> --served-dir E:\MP\data\calibration`
+shows what each rule would choose (`outputs/calibration_audit/261203.md` and `_notes.md`). Any shrinking of
+NCAAB probabilities moves two running reads: the 11-27 forward reads (spread about 12-06/07, W3 about
+12-20) and the afternoon-tip test, which picks games by saved edge
+(`docs/research/ncaab_spread_v7_afternoon_test.md`, target 2027-02-28).
+
+## NBA log-odds moneyline forward test (frozen 12-03, collecting)
+
+`outputs/nba/ml_logodds_fwd/PREREG.md`, commit `ae4da78f`. Games from 2026-12-04T12:00Z; one read at 820
+games, or all games from 2027-04-16 (near season end either way). Nothing runs it: run
+`.venv\Scripts\python.exe scripts\nba_research\ml_logodds_fwd\report.py` now and then; before the read it
+prints counts only. Look at `overdue_dates` and `empty_scoreboard_dates` and backfill. Do not edit the spec
+or the scorer constants.
 
 ## NBA injury side test (collecting)
 
