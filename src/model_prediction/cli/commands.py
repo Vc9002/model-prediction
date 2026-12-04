@@ -647,8 +647,8 @@ def _restorable_open_rows(ledger: Any, config: dict[str, Any]) -> list[dict[str,
     return _open_rows(ledger, enabled | {"ncaab"})
 
 
-def _declined_slots(result: dict[str, Any] | None) -> list[tuple[str, str, str]]:
-    """(league, event_id, market_type) slots a forecast result says a gate declined."""
+def _declined_slots(result: dict[str, Any] | None) -> list[tuple[str, ...]]:
+    """(league, event_id, market_type[, model version to keep]) slots a result says a gate declined."""
     return [tuple(item) for item in (result or {}).get("declined_slots", ())]  # type: ignore[misc]
 
 

@@ -1566,16 +1566,21 @@ class PickLedger:
     def restore_unreplaced_picks(
         self,
         prior_rows: list[dict[str, str]],
-        exclude_slots: Iterable[tuple[str, str, str]] = (),
+        exclude_slots: Iterable[tuple[str, ...]] = (),
     ) -> list[str]:
         """Reopen pre-refresh calls only where no new event/market call landed.
 
         ``exclude_slots`` are (league, event_id, market_type) slots the refresh
         deliberately declined (a serving gate said no). Those must stay retired:
         reopening the previous run's version would resurrect exactly the pick the
-        gate exists to stop.
+        gate exists to stop. A slot may carry a fourth element, a model version: the decline
+        is then about earlier models only, and that version's own row still reopens.
         """
-        declined = {(str(a).casefold(), str(b), str(c)) for a, b, c in exclude_slots}
+        declined: dict[tuple[str, str, str], str | None] = {}
+        for league, event_id, market_type, *keep in exclude_slots:
+            key = (str(league).casefold(), str(event_id), str(market_type))
+            version = str(keep[0]) if keep else None
+            declined[key] = version if declined.get(key, version) == version else None
         restored: list[str] = []
         with self._lock():
             current = self._read_unlocked()
@@ -1597,7 +1602,9 @@ class PickLedger:
                 slot = (row["league"].casefold(), row["event_id"], row["market_type"])
                 # The slot test uses the rows that were active BEFORE this restore, so every
                 # superseded row of an unevaluated slot (two models share one slot) reopens.
-                if slot in active_slots or slot in declined or row["pick_id"] in restored:
+                if slot in active_slots or row["pick_id"] in restored:
+                    continue
+                if slot in declined and (declined[slot] is None or row.get("model_version") != declined[slot]):
                     continue
                 # Only the rows this refresh actually retired are eligible.
                 if retired_ids is not None and row["pick_id"] not in retired_ids:

@@ -112,11 +112,12 @@ def test_real_production_yaml_resolves_every_model() -> None:
     # 2026-11-28: +1 enabled entry, nba-anchor-v10 (spread,total), registered for the operator-override promotion.
     # 2026-11-29 (quick-261129-mfu): +2 enabled entries, the NBA moneyline shadow challengers
     # nba-elo-logit-v11 and nba-elo-topband-v5.1 (routed under challengers.NBA.moneyline; never champions).
-    assert len(registry.entries) == 102
+    # 2026-12-03: +1 enabled entry, nfl-moneyline-line-lr-v5 (point spread only), registered as a candidate.
+    assert len(registry.entries) == 103
     # Scope 2026-11-13: the 40 entries for switched-off sports are enabled: false and
     # therefore unavailable by decision, not by a failed contract. Every in-scope entry
     # must still resolve, so a healthy registry has zero *failed* entries.
-    assert len(registry.available_entries()) == 62
+    assert len(registry.available_entries()) == 63
     problems = registry.problem_entries()
     assert len(problems) == 40
     assert all(not e.enabled and e.load_error is None for e in problems)

@@ -62,6 +62,7 @@ from ..feature_capture import contract_snapshot_json
 from ..features.base import FeatureStore
 from ..features.multi_sport_weather import resolve_nfl_game_weather
 from ..features.nfl_efficiency import NFLEfficiencyInputError, NFLEfficiencyStore, normalize_nfl_team_code
+from ..features.nfl_pregame_line import NO_CALL_PREFIX as NFL_LINE_NO_CALL_PREFIX
 from ..forward import build_mlb_slate
 from ..international_baseball import (
     refresh_recent_international_baseball_matches,
@@ -72,6 +73,7 @@ from ..ledger import DuplicatePickError
 from ..lifecycle import model_enabled
 from ..main_ledgers import MAIN_LEDGER_SPORTS, MultiSportPickLedger
 from ..market_blend import MarketBlendBlockedError, MarketBlendPolicy, canonical_config_logical_hash
+from ..models.learned_market import LearnedMarketArtifact
 from ..models.mlb import canonical_mlb_artifact_hash, load_formula_spec
 from ..models.nba_anchor_v10 import NBA_ANCHOR_V10_VERSION
 from ..models.nba_v91 import NBA_TOTAL_V92_VERSION, NBATotalModelV92
@@ -4815,6 +4817,24 @@ def _forecast_learned_sport(
         "candidates": [candidate.to_dict() for candidate in candidates],
         "note": logging_note,
     }
+    # A game the model refused for want of a current point spread must not reopen a previous champion's
+    # row. This model's own earlier row was priced on a line that was current then, so it may still reopen
+    # (the CLI forecast captures no line of its own, and a capture can fail).
+    line_no_calls = [
+        str(item.get("event_id"))
+        for item in skipped
+        if str(item.get("reason", "")).startswith(NFL_LINE_NO_CALL_PREFIX)
+    ]
+    if line_no_calls:
+        logger.warning(
+            "%s moneyline: no usable point spread for %d game(s); see skipped reasons",
+            sport.upper(),
+            len(line_no_calls),
+        )
+        serving_version = LearnedMarketArtifact.load(artifact_path).version
+        result["declined_slots"] = [
+            [sport.upper(), event_id, "moneyline", serving_version] for event_id in line_no_calls
+        ]
     # NBA moneyline shadow challengers (quick 261129-mfu): after the champion's own Flat pass has finished
     # and its result dict is built, price the same slate with each routed challenger and append Flat-only
     # rows under their own ids. The wrapper never raises and the call is guarded again here, so nothing on

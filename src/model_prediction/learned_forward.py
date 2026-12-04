@@ -40,6 +40,7 @@ from .features.ncaab_player_availability import (
     ncaab_season_year,
     p1_margin_adjustment,
 )
+from .features.nfl_pregame_line import HOME_FAVOURITISM_FEATURE, pregame_home_favouritism
 from .features.park_factors_pit import park_factor_at
 from .features.player_availability import FEATURE_NAMES as AVAILABILITY_FEATURE_NAMES
 from .features.player_availability import matchup_player_availability
@@ -475,6 +476,12 @@ def _compute_features(
             park_factor_at(h, es.astimezone(EASTERN).date().isoformat(), games_data=_history).get(
                 "park_factor", 1.0
             )
+        )
+    if HOME_FAVOURITISM_FEATURE in wanted:
+        # Deliberately not a registered provider: the loop below turns a provider's failure into 0.0, and a
+        # missing line must skip the game instead of serving it as a pick'em.
+        features[HOME_FAVOURITISM_FEATURE] = pregame_home_favouritism(
+            data_root, event_id, event_start, observed_at
         )
     for name in wanted:
         if name in features:

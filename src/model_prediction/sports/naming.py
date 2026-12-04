@@ -539,6 +539,14 @@ MODEL_CATALOG: dict[str, ModelDescriptor] = {
         display_name="NFL Moneyline (Elo Trend LR v4)",
         description="NFL Moneyline logistic regression model with trend gap.",
     ),
+    "nfl-moneyline-line-lr-v5": ModelDescriptor(
+        model_id="nfl-moneyline-line-lr-v5",
+        sport="NFL",
+        market="moneyline",
+        standard_name="nfl-moneyline-line-lr-v5",
+        display_name="NFL Moneyline (Point Spread LR v5)",
+        description="NFL Moneyline logistic regression on the pregame point spread alone.",
+    ),
     "nfl-moneyline-margin-v1": ModelDescriptor(
         model_id="nfl-moneyline-margin-v1",
         sport="NFL",

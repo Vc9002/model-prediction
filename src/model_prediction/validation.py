@@ -28,6 +28,7 @@ from .features.base import FeatureStore, GameRecord
 from .features.baselines import TeamRecordAccumulator, log5_matchup_probability
 from .features.bullpen import FATIGUE_WINDOW_DAYS, bullpen_profile
 from .features.elo_ratings import build_elo, elo_logit
+from .features.nfl_pregame_line import closing_home_favouritism
 from .features.park_factors import park_factor
 from .features.park_factors_pit import park_factor_at
 from .features.schedule_load import matchup_schedule_load
@@ -109,6 +110,9 @@ class ValidationRow:
     # Log-odds of elo_probability (nba-elo-logit-v11). Last field and defaulted so every existing
     # positional construction is unchanged; learned_forward emits the same number via elo_logit.
     elo_logit_probability: float = 0.0
+    # NFL closing spread as home favouritism (features/nfl_pregame_line). None when the game has no line:
+    # a fit on it must drop those rows, and _matrix raising on None is what keeps one from reading it as 0.
+    home_favouritism_points: float | None = None
 
 
 FEATURE_VARIANTS: dict[str, tuple[str, ...]] = {
@@ -391,6 +395,8 @@ def build_walk_forward_rows(
     by_date: dict[str, list[GameRecord]] = defaultdict(list)
     for game in games:
         by_date[game.start.astimezone(EASTERN).date().isoformat()].append(game)
+    # NFL only: other callers hand in stores that carry games and nothing else.
+    closing_lines = closing_home_favouritism(store.data_root) if sport.lower() == "nfl" else {}
 
     history: list[GameRecord] = []
     rows: list[ValidationRow] = []
@@ -566,6 +572,7 @@ def build_walk_forward_rows(
                         log5_probability=log5_p,
                         outcome_3way=outcome_3way,
                         elo_logit_probability=elo_logit(elo_prob),
+                        home_favouritism_points=closing_lines.get(str(game.event_id)),
                     )
                 )
         for g in day_games:

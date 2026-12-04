@@ -305,7 +305,12 @@ def _score_sport(config: Mapping[str, Any], sport: str, store: FeatureStore) -> 
         }
     raw_rows = sum(1 for line in source_path.read_text(encoding="utf-8").splitlines() if line.strip())
     loaded_games = store.load_games(sport)
-    rows = build_walk_forward_rows(store, sport)
+    # A row without one of the artifact's inputs (an NFL game with no closing line) cannot be scored.
+    rows = [
+        row
+        for row in build_walk_forward_rows(store, sport)
+        if all(getattr(row, name, 0.0) is not None for name in features)
+    ]
     source_evidence = {
         "path": str(source_path),
         "sha256": hashlib.sha256(source_path.read_bytes()).hexdigest(),

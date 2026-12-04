@@ -2549,6 +2549,22 @@ def test_clear_today_open_removes_a_not_yet_started_pick_by_creation_date(tmp_pa
     assert ledger.rows() == []
 
 
+def test_a_decline_that_names_a_model_reopens_only_that_models_row(tmp_path) -> None:
+    ledger = _ledger(tmp_path)
+    row = _log_pick(
+        ledger,
+        event_start_utc="2099-01-01T00:00:00Z",
+        created_at=datetime(2026, 7, 25, 10, tzinfo=UTC),
+    )
+    prior = ledger.rows()
+    slot = (row["league"], row["event_id"], row["market_type"])
+    assert _clear_today_open(ledger, "2026-07-25") == [row["pick_id"]]
+    assert ledger.restore_unreplaced_picks(prior, [slot]) == []
+    assert ledger.restore_unreplaced_picks(prior, [(*slot, "a-later-model")]) == []
+    assert ledger.restore_unreplaced_picks(prior, [(*slot, row["model_version"]), slot]) == []
+    assert ledger.restore_unreplaced_picks(prior, [(*slot, row["model_version"])]) == [row["pick_id"]]
+
+
 def test_refresh_restores_a_pick_when_no_replacement_was_logged(tmp_path) -> None:
     ledger = _ledger(tmp_path)
     row = _log_pick(

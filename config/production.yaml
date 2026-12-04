@@ -420,6 +420,16 @@ prediction_service:
     evidence_status: historical_only
     replacement_priority: medium
     rollback_model: nfl-elo-trend-lr-v3
+  - model_id: nfl-moneyline-line-lr-v5
+    sport: NFL
+    market: moneyline
+    implementation: json_artifact
+    artifact: config/models/nfl-moneyline-line-lr-v5.json
+    enabled: true
+    serving_status: candidate
+    evidence_status: historical_only
+    replacement_priority: medium
+    rollback_model: nfl-elo-trend-lr-v4
   - model_id: nfl-spread-structural-v7
     sport: NFL
     market: spread
@@ -1309,6 +1319,7 @@ prediction_service:
   - nba-total-margin-v3
   - nba-total-margin-v2
   - nfl-elo-trend-lr-v4
+  - nfl-moneyline-line-lr-v5
   - nfl-spread-structural-v7
   - nfl-spread-structural-v7.2
   - nfl-spread-structural-v6
@@ -1410,6 +1421,7 @@ prediction_service:
     nba-total-margin-v3: config/models/nba-total-margin-v3.json
     nba-total-margin-v2: config/models/nba-total-margin-v2.json
     nfl-elo-trend-lr-v4: config/models/nfl-elo-trend-lr-v4.json
+    nfl-moneyline-line-lr-v5: config/models/nfl-moneyline-line-lr-v5.json
     nfl-spread-structural-v7: config/models/nfl-spread-structural-v7.json
     nfl-spread-structural-v7.2: config/models/nfl-spread-structural-v7.2.json
     nfl-spread-structural-v6: config/models/nfl-spread-structural-v6.json

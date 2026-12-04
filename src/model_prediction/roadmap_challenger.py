@@ -307,7 +307,12 @@ def evaluate_sport(store: FeatureStore, sport: str, config: Mapping[str, Any]) -
     artifact_path = Path(str(model_config["production_artifact"]))
     artifact = LearnedMarketArtifact.load(artifact_path)
     incumbent_features = tuple(artifact.raw["market_models"]["moneyline"]["feature_names"])
-    rows = build_walk_forward_rows(store, sport)
+    # A row without one of the incumbent's inputs (an NFL game with no closing line) cannot be scored.
+    rows = [
+        row
+        for row in build_walk_forward_rows(store, sport)
+        if all(getattr(row, name, 0.0) is not None for name in incumbent_features)
+    ]
     train, validation, holdout, split = chronological_split(rows)
     active_model = artifact.raw["market_models"]["moneyline"]
     active_probabilities = {

@@ -348,12 +348,10 @@ def matrix() -> dict:
             "market": "Moneyline",
             "wired": True,
             "model": (
-                "learned_forward.py -- Elo + trend logistic regression "
-                f"({active_version('nfl')}); features: elo_probability, trend_gap. "
-                "Not in PRODUCTION_SPORTS (domain.py) -- never reaches Main regardless "
-                "of real-world strength."
+                f"learned_forward.py -- logistic regression ({active_version('nfl')}); "
+                "features are listed in the serving artifact."
             ),
-            "ledger": "Flat only",
+            "ledger": "Main + Flat",
         },
         {
             "sport": "Soccer",
