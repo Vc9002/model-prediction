@@ -1574,7 +1574,9 @@ class PickLedger:
         deliberately declined (a serving gate said no). Those must stay retired:
         reopening the previous run's version would resurrect exactly the pick the
         gate exists to stop. A slot may carry a fourth element, a model version: the decline
-        is then about earlier models only, and that version's own row still reopens.
+        is then about earlier models only, and that version's own row still reopens unless
+        that version itself logged a new one (another model's row in the slot, such as a
+        Flat-only challenger from the same run, does not replace it).
         """
         declined: dict[tuple[str, str, str], str | None] = {}
         for league, event_id, market_type, *keep in exclude_slots:
@@ -1593,18 +1595,23 @@ class PickLedger:
                 if self.mirror is not None and self.tier
                 else None
             )
-            active_slots = {
-                (row["league"].casefold(), row["event_id"], row["market_type"])
-                for row in current
-                if row["status"] in ("open", "settled")
+            active = [row for row in current if row["status"] in ("open", "settled")]
+            active_slots = {(row["league"].casefold(), row["event_id"], row["market_type"]) for row in active}
+            active_versions = {
+                (row["league"].casefold(), row["event_id"], row["market_type"], row.get("model_version"))
+                for row in active
             }
             for row in prior_rows:
                 slot = (row["league"].casefold(), row["event_id"], row["market_type"])
                 # The slot test uses the rows that were active BEFORE this restore, so every
                 # superseded row of an unevaluated slot (two models share one slot) reopens.
-                if slot in active_slots or row["pick_id"] in restored:
+                if row["pick_id"] in restored:
                     continue
-                if slot in declined and (declined[slot] is None or row.get("model_version") != declined[slot]):
+                if slot in declined:
+                    keep = declined[slot]
+                    if keep is None or row.get("model_version") != keep or (*slot, keep) in active_versions:
+                        continue
+                elif slot in active_slots:
                     continue
                 # Only the rows this refresh actually retired are eligible.
                 if retired_ids is not None and row["pick_id"] not in retired_ids:

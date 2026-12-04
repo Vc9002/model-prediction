@@ -2565,6 +2565,19 @@ def test_a_decline_that_names_a_model_reopens_only_that_models_row(tmp_path) -> 
     assert ledger.restore_unreplaced_picks(prior, [(*slot, row["model_version"])]) == [row["pick_id"]]
 
 
+def test_another_models_new_row_does_not_replace_the_named_models_row(tmp_path) -> None:
+    ledger = _ledger(tmp_path)
+    start, created = "2099-01-01T00:00:00Z", datetime(2026, 7, 25, 10, tzinfo=UTC)
+    row = _log_pick(ledger, event_start_utc=start, created_at=created)
+    prior = ledger.rows()
+    slot = (row["league"], row["event_id"], row["market_type"])
+    _clear_today_open(ledger, "2026-07-25")
+    _log_pick(ledger, event_start_utc=start, created_at=created, model_version="challenger")
+    assert ledger.restore_unreplaced_picks(prior) == []
+    assert ledger.restore_unreplaced_picks(prior, [(*slot, row["model_version"])]) == [row["pick_id"]]
+    assert ledger.restore_unreplaced_picks(prior, [(*slot, row["model_version"])]) == []
+
+
 def test_refresh_restores_a_pick_when_no_replacement_was_logged(tmp_path) -> None:
     ledger = _ledger(tmp_path)
     row = _log_pick(

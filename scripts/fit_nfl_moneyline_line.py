@@ -132,7 +132,7 @@ def fit(data_root: Path) -> dict[str, object]:
             "locked_holdout": True,
             "blind": False,
             "caveats": [
-                "inputs are closing lines; serving reads earlier lines, so these figures are an upper end",
+                "inputs are closing lines; serving reads earlier lines, so live accuracy is likely worse than this",
                 (
                     "the holdout overlaps the champion's own fit and threshold windows (2024-08 to 2025-11), "
                     "so the champion is not out of sample on all of it"

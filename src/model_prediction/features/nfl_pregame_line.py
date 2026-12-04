@@ -21,7 +21,7 @@ from ..data_sources.espn_nfl_odds import consensus_known_at
 from ..domain import parse_utc
 
 HOME_FAVOURITISM_FEATURE = "home_favouritism_points"
-# The daily job stores the consensus on every run just before it forecasts, so the age normally is seconds.
+# The daily job stores the consensus on every run just before it forecasts, so the age normally is minutes.
 # The limit bites when a run's capture failed or a run captures nothing (the CLI forecast): daytime runs are
 # 90 minutes apart, the overnight gaps 3.5 and 6.5 hours, so an overnight line is refused.
 MAX_LINE_AGE = timedelta(hours=3)

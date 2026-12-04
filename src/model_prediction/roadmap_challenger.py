@@ -327,7 +327,8 @@ def evaluate_sport(store: FeatureStore, sport: str, config: Mapping[str, Any]) -
         rows
     )
     data_validation["walk_forward_exclusion_rule"] = (
-        "The first 50 history games seed features; tied non-soccer results are excluded."
+        "The first 50 history games seed features; tied non-soccer results and rows missing one of the "
+        "incumbent's inputs are excluded."
     )
     data_validation["feature_stats"] = {
         cohort_name: {feature: _feature_stats(cohort, feature) for feature in feature_names}

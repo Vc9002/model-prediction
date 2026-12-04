@@ -1,5 +1,5 @@
 {
-  "artifact_hash": "b02b76a944c07307b07e423c5143efc34e4a53b6da6410bb1df868cdfeb0fd4a",
+  "artifact_hash": "fa534aa1d977dc9ab0de85f6bc236f07d0a1ccf3045571a10b4c55cd19557998",
   "market_models": {
     "moneyline": {
       "coefficients": [
@@ -104,7 +104,7 @@
     },
     "calls": 540,
     "caveats": [
-      "inputs are closing lines; serving reads earlier lines, so these figures are an upper end",
+      "inputs are closing lines; serving reads earlier lines, so live accuracy is likely worse than this",
       "the holdout overlaps the champion's own fit and threshold windows (2024-08 to 2025-11), so the champion is not out of sample on all of it",
       "the games include early-season weeks serving does not price (10 games per team first)",
       "calls counts nearly every game: only a pick'em falls below the reference threshold"
