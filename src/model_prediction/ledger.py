@@ -2253,9 +2253,11 @@ class PickLedger:
             if self.mirror is None or not self.tier:
                 raise RuntimeError("sqlite ledger authority requires a RuntimeLedgerStore and ledger tier")
             canonical_rows: list[dict[str, str]] = []
-            for projected in self.mirror.pick_rows(tier=self.tier, sport=self.sport, event_id=event_id):
-                if projected.get("status") in RETIRED_STATUSES:
-                    continue
+            # Retired rows are dropped in SQL: settlement reads once per pick, and most stored rows of a
+            # busy sport are superseded ones that were decoded only to be thrown away (about 1 s a read).
+            for projected in self.mirror.pick_rows(
+                tier=self.tier, sport=self.sport, event_id=event_id, exclude_statuses=RETIRED_STATUSES
+            ):
                 row = dict.fromkeys(FIELDNAMES, "")
                 row.update(
                     {
