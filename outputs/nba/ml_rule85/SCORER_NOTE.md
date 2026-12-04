@@ -1,0 +1,83 @@
+# Scorer note for the forward rule of the NBA moneyline study, section 8.5 (2026-12-04)
+
+Roadmap item NBA-6. The rule itself is unchanged and is pinned in
+`docs/research/nba-moneyline-accuracy-2026-11-29.md` section 8.5 and in
+`scripts/research/nba_moneyline_accuracy/challengers_spec_261129.json`
+(sha256 `6a9bbdfb5a36858d44776943fc81fcc5e94725a80e30e3c5f4fc24546355baa9`). This note records the
+scorer, `scripts/nba_research/ml_rule85/report.py`, and the choices made where the rule is silent.
+No probability had been set against a result for any game after 2026-11-28 by this scorer when it was
+written. Research only: it changes nothing that serves and never triggers a promotion.
+
+Scorer constants, sha256 as canonical JSON:
+`f109cb5f566fbfc9db0b6cec57462f44618688efe84097c2e000b80c802cd2f2`
+
+## From the rule and the study
+
+- Compared: `nba-elo-logit-v11` and `nba-elo-topband-v5.1`, each against `nba-elo-trend-lr-v5`, the
+  three frozen artifacts by hash. The comparison stays against v5 if the champion changes.
+- Replay: `validation.build_walk_forward_rows` (a date sees earlier ET dates only) with each
+  artifact's own Elo settings, then `LearnedMarketArtifact.probability`. History starts 2024-01-01.
+- Support: the 95% interval of the Brier difference (challenger minus v5) lies below zero and the
+  log-loss difference is negative. Interval: the study's `paired_block_bootstrap`, whole ET dates,
+  4,000 draws, seed 261129.
+
+## Choices where the rule is silent
+
+1. **After 2026-11-28** means a game date (ET) of 2026-11-29 or later. **Settled** means a stored
+   final, not a settled ledger row; a 0 or level score is not a final.
+2. **Season phases:** 2026-27 regular season only (as labelled by the feed, so the NBA Cup
+   championship counts). Play-in, playoff, all-star, exhibition and other seasons are excluded and
+   counted by reason. All stored finals still feed the ratings.
+3. **Triggers:** at least 400 population games with a final, and the log-odds test read. That read
+   counts when `outputs/nba/ml_logodds_fwd/result.json` is committed in the checkout, unchanged, with
+   status READ (an INSUFFICIENT verdict is still a read). Only its status and time are used.
+4. **Sample at the read:** every population game on the ET dates from 2026-11-29 to the later of the
+   day before the log-odds read and the date of the 400th game. The two triggers fix it, so waiting
+   to run the command changes nothing. Today's games are never a partial date.
+5. **One read.** The read log is written before any figure; a crash while scoring spends the read.
+6. **Output:** the verdict is FORWARD_SUPPORT or NO_FORWARD_SUPPORT per challenger, with no
+   correction for there being two. Winner-correct, Brier, log loss, calibration and favourite bands
+   are descriptive. No slice, no other candidate, no market price.
+7. **Cross-check:** per model, the latest Flat row written before tip, converted to a home-win
+   probability, tolerance 1e-6. Mismatches are counted and listed (neutral-site flagged apart) and do
+   **not** block the read. The replay gives the listed home team home advantage, serving uses a
+   venue-neutral Elo on neutral-site games, so those are expected to differ. The read refuses if the
+   ledger cannot be read or a model has no row to compare.
+8. **Missing rows:** a game without a Flat row is still scored from the replay.
+9. **Missing games and finals:** from 2026-10-20 to the sample's last date every ET date needs a
+   readable raw scoreboard file, every listed game that feeds the ratings needs a stored final
+   (postponed and canceled apart), and every game with a Flat row must be known to the store or a
+   scoreboard. There is no tolerance and no waiting period: the read refuses and spends nothing. A
+   scoreboard file that lists no games is taken at its word and reported.
+10. **History floor:** 3,767 stored finals dated 2024-01-01 to 2026-11-28. Fewer refuses. Whether the
+    study's 752-game holdout still reproduces is recorded at the read and does not block.
+11. **Code drift:** canary values on synthetic games must reproduce, or the read refuses.
+
+## Running it
+
+From the live checkout, with no `MODEL_PREDICTION_*` variables:
+
+    .venv/Scripts/python.exe scripts/nba_research/ml_rule85/report.py        # counts and parity
+    .venv/Scripts/python.exe scripts/nba_research/ml_rule85/report.py read   # once
+
+Commit `read_log.jsonl` and `result.json` right after the read: an uncommitted read is visible only
+in the checkout that took it. A change to any pinned constant or to this scorer after its first
+commit needs a dated amendment here, before the read.
+
+## Verified when written (games to 2026-11-28 only)
+
+- Replay against the study's recorded predictions: v5 on 3,712 rows, v11 on 2,960 validation and 752
+  holdout rows, top band on 752 holdout rows, largest gap 4.4e-16. The holdout figures reproduce.
+- Replay against served v5 Flat rows, 2026-11-01 to 11-28: 112 of 112 within 4.9e-7.
+- Replay against `build_learned_moneyline_slate` on synthetic games for all three artifacts (test).
+
+## Open questions for the operator
+
+Each has the choice above in force until answered; a change must be dated here before the read.
+
+1. Sample (choice 4): keep it, or use the first 400 games in tip order, or everything settled on the
+   day the command is run?
+2. Season phases (choice 2): the rule says "every settled NBA game". Should play-in and playoff games
+   be in the sample?
+3. Cross-check (choice 7): should unexplained mismatches block the read?
+4. If the log-odds test stays blocked and is never read, this rule stays held. Is that intended?
