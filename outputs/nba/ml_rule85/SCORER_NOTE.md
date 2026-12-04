@@ -9,7 +9,11 @@ No probability had been set against a result for any game after 2026-11-28 by th
 written. Research only: it changes nothing that serves and never triggers a promotion.
 
 Scorer constants, sha256 as canonical JSON:
-`f109cb5f566fbfc9db0b6cec57462f44618688efe84097c2e000b80c802cd2f2`
+`ddcc3d1462a36ad1849ff269663daf09773140469dd57b14592da73db16c8422`
+
+Amended 2026-12-04, before this scorer was merged and before any read, after an independent review:
+unexplained parity mismatches now block (choice 7), and choices 12 and 13 were added. The hash above
+replaces `f109cb5f566fbfc9db0b6cec57462f44618688efe84097c2e000b80c802cd2f2`.
 
 ## From the rule and the study
 
@@ -39,10 +43,14 @@ Scorer constants, sha256 as canonical JSON:
    correction for there being two. Winner-correct, Brier, log loss, calibration and favourite bands
    are descriptive. No slice, no other candidate, no market price.
 7. **Cross-check:** per model, the latest Flat row written before tip, converted to a home-win
-   probability, tolerance 1e-6. Mismatches are counted and listed (neutral-site flagged apart) and do
-   **not** block the read. The replay gives the listed home team home advantage, serving uses a
-   venue-neutral Elo on neutral-site games, so those are expected to differ. The read refuses if the
-   ledger cannot be read or a model has no row to compare.
+   probability, tolerance 1e-6. The replay gives the listed home team home advantage, serving uses a
+   venue-neutral Elo on neutral-site games, so games a stored scoreboard flags neutral-site are
+   expected to differ and are only listed. **Any other mismatch refuses the read** before anything is
+   spent. `read --accept-parity-mismatches` reads anyway and records each one in the read log and the
+   result. This is a conservative choice pending the operator. Serving can also treat a game as neutral
+   from its venue or country alone; such a game without the flag counts as unexplained. Rows from
+   another artifact, unreadable rows and games without a row are counted and do not block. The read
+   also refuses if the ledger cannot be read or a model has no row to compare.
 8. **Missing rows:** a game without a Flat row is still scored from the replay.
 9. **Missing games and finals:** from 2026-10-20 to the sample's last date every ET date needs a
    readable raw scoreboard file, every listed game that feeds the ratings needs a stored final
@@ -52,6 +60,14 @@ Scorer constants, sha256 as canonical JSON:
 10. **History floor:** 3,767 stored finals dated 2024-01-01 to 2026-11-28. Fewer refuses. Whether the
     study's 752-game holdout still reproduces is recorded at the read and does not block.
 11. **Code drift:** canary values on synthetic games must reproduce, or the read refuses.
+12. **Rehearsal:** before the read log exists, the same statistics and JSON writing run on the study's
+    holdout games (nothing after 2026-11-28 is passed in) and a throwaway file is written beside the
+    result by the same write-once path. A failure there spends nothing. If the real result still
+    cannot be written, it is printed instead; save that output as `result.json`.
+13. **One read across checkouts:** the read creates, exclusively and together with the read log, the
+    marker `nba-ml-rule85-261204.read-marker` in the directory `git rev-parse --git-common-dir` names,
+    which every checkout and branch of this repository shares. The read refuses if it exists. It does
+    not travel to another clone; the committed log covers that. Do not delete it.
 
 ## Running it
 
@@ -61,8 +77,8 @@ test's `result.json` committed there, with no `MODEL_PREDICTION_*` variables:
     .venv/Scripts/python.exe scripts/nba_research/ml_rule85/report.py        # counts and parity
     .venv/Scripts/python.exe scripts/nba_research/ml_rule85/report.py read   # once
 
-Commit `read_log.jsonl` and `result.json` right after the read: an uncommitted read is visible only
-in the checkout that took it. Once merged, a change to any pinned constant or to this scorer needs a
+Commit `read_log.jsonl` and `result.json` right after the read: until then only the shared marker
+shows other checkouts that it was taken. Once merged, a change to any pinned constant or to this scorer needs a
 dated amendment here, before the read.
 
 ## Verified when written
@@ -73,6 +89,7 @@ On games to 2026-11-28 only:
   validation rows and 752 holdout rows, top band on 752 holdout rows, largest gap 4.4e-16.
 - `statistics` on the 752-game study holdout reproduces both artifacts' recorded Brier and log-loss
   differences and 95% intervals (to 1e-12), and its verdicts follow from those recorded intervals.
+  The rehearsal (choice 12) runs on the stored history and the study holdout reproduces in it.
 - Replay against served v5 Flat rows, 2026-11-01 to 11-28: 112 of 112 within 4.9e-7.
 
 Without any result:
@@ -89,7 +106,8 @@ Each has the choice above in force until answered; a change must be dated here b
    day the command is run?
 2. Season phases (choice 2): the rule says "every settled NBA game". Should play-in and playoff games
    be in the sample?
-3. Cross-check (choice 7): should unexplained mismatches block the read?
+3. Cross-check (choice 7): is blocking on unexplained mismatches, with the accept flag, the wanted
+   rule?
 4. If the log-odds test stays blocked and is never read, this rule stays held. Is that intended?
 5. History floor (choice 10): it equals the count on the day of writing, with no slack, so one
    relabelled or de-duplicated old game refuses the read until a dated amendment. Keep it that strict?

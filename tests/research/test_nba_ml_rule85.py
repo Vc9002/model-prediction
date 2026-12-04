@@ -89,7 +89,12 @@ def _event(game: GameRecord, *, completed: bool = True, state: str = "post", neu
     }
 
 
-def _write_data(root: Path, games: Sequence[GameRecord], listed: Sequence[GameRecord] | None = None) -> None:
+def _write_data(
+    root: Path,
+    games: Sequence[GameRecord],
+    listed: Sequence[GameRecord] | None = None,
+    neutral: Sequence[str] = (),
+) -> None:
     processed = root / "data" / "processed" / "nba"
     processed.mkdir(parents=True, exist_ok=True)
     (processed / "games.jsonl").write_text(
@@ -97,7 +102,7 @@ def _write_data(root: Path, games: Sequence[GameRecord], listed: Sequence[GameRe
     )
     by_day: dict[str, list] = {d: [] for d in r85.fwd._days(date(2026, 10, 20), AS_OF.date())}
     for game in games if listed is None else listed:
-        by_day[r85.fwd._day(game.start)].append(_event(game))
+        by_day[r85.fwd._day(game.start)].append(_event(game, neutral=game.event_id in neutral))
     for day, events in by_day.items():
         target = root / "data" / "raw" / "nba" / day
         target.mkdir(parents=True, exist_ok=True)
@@ -203,8 +208,14 @@ def _status(root: Path) -> dict:
     return r85.status(root / "data", root / "ledger.db")
 
 
+def _marker(root: Path) -> Path:
+    return root / ".git" / r85.MARKER_NAME
+
+
 def _assert_nothing_spent(root: Path) -> None:
     assert not (root / r85.READ_LOG_REL).exists() and not (root / r85.RESULT_REL).exists()
+    assert not _marker(root).exists()
+    assert not list((root / r85.RESULT_REL).parent.glob("write_probe*"))
 
 
 def _refused(root: Path, match: str) -> None:
@@ -217,7 +228,7 @@ def _forbid_scoring(monkeypatch) -> None:
     def boom(*_args, **_kwargs):
         raise AssertionError("a probability was set against a result")
 
-    for name in ("outcomes", "statistics", "holdout_reproduces"):  # nothing may reach any of them
+    for name in ("outcomes", "statistics", "rehearse"):  # nothing may reach any of them
         monkeypatch.setattr(r85, name, boom)
     for name in ("metrics", "calibration_line", "ece", "favorite_reliability", "paired_block_bootstrap"):
         monkeypatch.setattr(r85.study, name, boom)
@@ -608,9 +619,13 @@ def test_reads_once_and_writes_the_log_and_result(world) -> None:
         _read(world)
 
 
-def test_the_log_exists_before_any_figure_and_a_crash_spends_the_read(world, monkeypatch) -> None:
-    def crash(*_args):
-        assert (world / r85.READ_LOG_REL).exists()
+def test_the_log_exists_before_any_later_figure_and_a_crash_spends_the_read(world, monkeypatch) -> None:
+    real = r85.outcomes
+
+    def crash(games, sample):
+        if sample[-1].day <= r85.STUDY_LAST_DAY:  # the rehearsal
+            return real(games, sample)
+        assert (world / r85.READ_LOG_REL).exists() and _marker(world).exists()
         raise RuntimeError("crash while scoring")
 
     monkeypatch.setattr(r85, "outcomes", crash)
@@ -621,11 +636,199 @@ def test_the_log_exists_before_any_figure_and_a_crash_spends_the_read(world, mon
         _read(world)
 
 
-def test_a_failure_in_the_holdout_check_costs_nothing(world, monkeypatch) -> None:
-    def crash(*_args):
-        raise MemoryError("low memory")
+# ------------------------------------------------------------------ rehearsal and writing
 
-    monkeypatch.setattr(r85, "holdout_reproduces", crash)
-    with pytest.raises(MemoryError):
+
+def test_only_study_games_are_scored_before_the_read_log(world, monkeypatch) -> None:
+    real = r85.statistics
+    calls = []
+
+    def spy(replayed, results, sample):
+        calls.append(
+            ((world / r85.READ_LOG_REL).exists(), min(g.day for g in sample), max(g.day for g in sample))
+        )
+        assert set(results) == {g.event_id for g in sample}
+        return real(replayed, results, sample)
+
+    monkeypatch.setattr(r85, "statistics", spy)
+    _read(world)
+    (before, _, rehearsed_to), (after, read_from, _) = calls
+    assert before is False and rehearsed_to == r85.STUDY_LAST_DAY
+    assert after is True and read_from == r85.FIRST_DAY
+
+
+@pytest.mark.parametrize("failure", ["statistics", "serialisation"])
+def test_a_failing_rehearsal_costs_nothing(world, monkeypatch, failure) -> None:
+    real = r85.statistics
+
+    def broken(*args):
+        if failure == "statistics":
+            raise MemoryError("low memory")
+        return {**real(*args), "unwritable": object()}
+
+    monkeypatch.setattr(r85, "statistics", broken)
+    with pytest.raises(MemoryError if failure == "statistics" else TypeError):
         _read(world)
     _assert_nothing_spent(world)
+
+
+def test_an_unwritable_result_directory_costs_nothing(world, monkeypatch) -> None:
+    def full(path, _text):
+        path.with_suffix(".tmp").write_text("partial", encoding="utf-8")
+        raise OSError("no space left")
+
+    monkeypatch.setattr(r85.fwd, "_write_once", full)
+    _refused(world, "cannot be written beside")
+    assert not list((world / r85.RESULT_REL).parent.glob("*.tmp"))
+
+
+def test_a_result_that_cannot_be_written_after_the_read_is_printed(world, monkeypatch, capsys) -> None:
+    real = r85.fwd._write_once
+
+    def fails_for_the_result(path, text):
+        if path.name == "result.json":
+            raise OSError("no space left")
+        real(path, text)
+
+    monkeypatch.setattr(r85.fwd, "_write_once", fails_for_the_result)
+    with pytest.raises(SystemExit, match="THE READ IS SPENT"):
+        _read(world)
+    printed = json.loads(capsys.readouterr().out)
+    assert printed["sample_games"] == 48 and set(printed["statistics"]["against_champion"]) == set(
+        r85.CHALLENGERS
+    )
+    assert (world / r85.READ_LOG_REL).exists() and _marker(world).exists()
+    assert not (world / r85.RESULT_REL).exists()
+
+
+# ------------------------------------------------------------------ the shared marker
+
+
+def test_the_marker_refuses_a_second_read_from_another_checkout(world, monkeypatch, tmp_path_factory) -> None:
+    other = tmp_path_factory.mktemp("other") / "checkout"
+    _run_git(world, "worktree", "add", "-q", "-b", "other", str(other))
+    _read(world)
+    assert json.loads(_marker(world).read_text(encoding="utf-8"))["spec_hash"] == r85.spec_hash()
+    monkeypatch.setattr(r85, "REPO", other)
+    assert r85.marker_path(r85._git) == _marker(world).resolve()
+    assert not (other / r85.READ_LOG_REL).exists()  # the first read is not committed anywhere
+    with pytest.raises(SystemExit, match="shared marker"):
+        r85.read(world / "data", world / "ledger.db")
+    assert not (other / r85.READ_LOG_REL).exists()
+
+
+def test_a_marker_alone_refuses_and_shows_as_read(world, monkeypatch) -> None:
+    _forbid_scoring(monkeypatch)
+    _marker(world).write_text("{}", encoding="utf-8")
+    with pytest.raises(SystemExit, match="shared marker"):
+        _read(world)
+    assert not (world / r85.READ_LOG_REL).exists()
+    assert _status(world)["read_taken"] is True
+
+
+def test_the_marker_is_exclusive_when_two_reads_race(world, monkeypatch) -> None:
+    real = r85.rehearse
+
+    def overtaken(*args):
+        out = real(*args)
+        _marker(world).write_text("theirs", encoding="utf-8")  # taken after this read passed its guard
+        return out
+
+    monkeypatch.setattr(r85, "rehearse", overtaken)
+    with pytest.raises(SystemExit, match="just taken"):
+        _read(world)
+    assert _marker(world).read_text(encoding="utf-8") == "theirs"
+    assert not (world / r85.READ_LOG_REL).exists() and not (world / r85.RESULT_REL).exists()
+
+
+def test_a_read_log_that_cannot_be_created_releases_the_marker(world, monkeypatch) -> None:
+    monkeypatch.setattr(r85, "READ_LOG_REL", "src/model_prediction/placeholder.py/read_log.jsonl")
+    with pytest.raises(OSError):
+        _read(world)
+    assert not _marker(world).exists() and not (world / r85.RESULT_REL).exists()
+
+
+def test_refuses_when_git_cannot_name_the_common_directory(world) -> None:
+    def git(args):
+        return None if "--git-common-dir" in args else r85._git(args)
+
+    with pytest.raises(SystemExit, match="common directory"):
+        r85.read(world / "data", world / "ledger.db", git)
+    _assert_nothing_spent(world)
+
+
+# ------------------------------------------------------------------ unexplained parity mismatches
+
+
+def _shift_served(world: Path, event_ids: Sequence[str]) -> None:
+    """Served champion rows of these games no longer match the replay."""
+    rows = _served(WARMUP + COHORT)
+    for row in rows:
+        if row["event_id"] in event_ids and row["model_id"] == r85.CHAMPION:
+            row["model_probability"] = round(row["model_probability"] - 0.003, 6)
+    _write_ledger(world / "ledger.db", rows)
+
+
+def test_an_unexplained_mismatch_refuses_before_anything_is_spent(world, monkeypatch) -> None:
+    _forbid_scoring(monkeypatch)
+    _shift_served(world, [COHORT[5].event_id])
+    _refused(world, "1 served rows differ from the replay outside neutral-site games.*c0005")
+    assert _status(world)["unexplained_parity_mismatches"] == 1
+
+
+def test_a_neutral_site_mismatch_does_not_block(world) -> None:
+    _shift_served(world, [COHORT[5].event_id])
+    _write_data(world, WARMUP + COHORT, neutral=[COHORT[5].event_id])
+    out = _read(world)
+    assert out["served_parity"][r85.CHAMPION]["mismatched_NEUTRAL_SITE"] == 1
+    assert out["accepted_parity_mismatches"] == [] and out["accept_parity_mismatches"] is False
+
+
+def test_a_mismatch_after_the_sample_does_not_block(world) -> None:
+    _shift_served(world, [COHORT[-1].event_id])
+    assert _read(world)["accepted_parity_mismatches"] == []
+
+
+def test_the_accept_flag_reads_and_records_every_mismatch(world, capsys) -> None:
+    shifted = [g.event_id for g in COHORT[:45]]
+    _shift_served(world, shifted)
+    with pytest.raises(SystemExit, match="45 served rows differ"):
+        r85.main(["read"])
+    _assert_nothing_spent(world)
+    with pytest.raises(SystemExit, match="belongs to the read"):
+        r85.main(["--accept-parity-mismatches"])
+    assert r85.main(["read", "--accept-parity-mismatches"]) == 0
+    log = json.loads((world / r85.READ_LOG_REL).read_text(encoding="utf-8"))
+    result = json.loads((world / r85.RESULT_REL).read_text(encoding="utf-8"))
+    for record in (log, result):
+        assert record["accept_parity_mismatches"] is True
+        assert sorted(m["event_id"] for m in record["accepted_parity_mismatches"]) == shifted
+        assert {m["model_id"] for m in record["accepted_parity_mismatches"]} == {r85.CHAMPION}
+
+
+# ------------------------------------------------------------------ Eastern dates
+
+
+def test_dates_are_eastern_when_the_utc_date_is_a_day_later(world) -> None:
+    late = [replace(g, event_start_utc=(g.start + timedelta(hours=3)).isoformat()) for g in COHORT]
+    assert (
+        late[0].event_start_utc.startswith("2026-11-30T02") and r85.fwd._day(late[0].start) == r85.FIRST_DAY
+    )
+    _write_data(world, WARMUP + late)
+    rows = _served(WARMUP + late)
+    for row in rows:  # the ledger stores tips with the Eastern offset
+        start = datetime.fromisoformat(row["event_start_utc"]).astimezone(r85.fwd.EASTERN)
+        row["event_start_utc"] = start.strftime("%Y-%m-%dT%H:%M:%S%z")
+    _write_ledger(world / "ledger.db", rows)
+    # 03:00 UTC on 12-11 is still 12-10 in Eastern time, so the sample stops on 12-09.
+    (world / r85.A1_RESULT_REL).write_text(
+        json.dumps({"status": "READ", "as_of": "2026-12-11T03:00:00+00:00"}), encoding="utf-8"
+    )
+    _run_git(world, "commit", "-q", "-am", "late read")
+    out = _read(world)
+    assert (out["sample_first_date"], out["sample_last_date"], out["sample_games"]) == (
+        "2026-11-29",
+        "2026-12-09",
+        44,
+    )
+    assert out["served_parity"][r85.CHAMPION]["matched"] == 44

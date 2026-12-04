@@ -7,6 +7,7 @@ never triggers a promotion. The choices made where the rule is silent are in
 
     python scripts/nba_research/ml_rule85/report.py          counts and served parity, no outcomes
     python scripts/nba_research/ml_rule85/report.py read     the single read
+    ... read --accept-parity-mismatches                      read despite unexplained served mismatches
 
 Run from the live checkout (it holds ``data/``). Anything that sets a probability against a result
 for these games is the read, so only ``read`` calls ``outcomes`` or ``statistics`` on them.
@@ -18,6 +19,7 @@ import argparse
 import hashlib
 import importlib.util
 import json
+import os
 import sqlite3
 import subprocess
 import sys
@@ -72,7 +74,9 @@ MIN_GAMES = 400
 MIN_HISTORY_TO_STUDY_END = 3767
 SAMPLE_RULE = "complete ET dates from FIRST_DAY to max(day before the log-odds read, date of game 400)"
 PARITY_TOLERANCE = 1e-6  # the ledger stores six decimals
-MISMATCHES_LISTED = 40
+# Under the git common directory, which every checkout and branch of this repository shares. The read
+# log is only visible where the read was taken until it is committed.
+MARKER_NAME = "nba-ml-rule85-261204.read-marker"
 
 SCRIPT_REL = "scripts/nba_research/ml_rule85/report.py"
 NOTE_REL = "outputs/nba/ml_rule85/SCORER_NOTE.md"
@@ -150,6 +154,7 @@ def spec_hash() -> str:
         "bootstrap": [study.BOOTSTRAP_DRAWS, study.BOOTSTRAP_SEED, study.EPS],
         "parity": PARITY_TOLERANCE,
         "support": "brier ci95 upper < 0 and log loss delta < 0",
+        "parity_block": "a mismatch outside neutral-site games refuses unless accepted and recorded",
     }
     return hashlib.sha256(json.dumps(spec, sort_keys=True, separators=(",", ":")).encode()).hexdigest()
 
@@ -357,9 +362,19 @@ def parity(
             "matched": sum(g <= PARITY_TOLERANCE for g in gaps),
             "max_abs_gap": max(gaps, default=None),
             **dict(sorted(counts.items())),
-            "mismatches": mismatches[:MISMATCHES_LISTED],
+            "mismatches": mismatches,
         }
     return out
+
+
+def unexplained(check: Mapping[str, Any]) -> list[dict[str, Any]]:
+    """Parity mismatches that the neutral-site difference does not account for."""
+    return [
+        {"model_id": model_id, **item}
+        for model_id in MODELS
+        for item in check[model_id]["mismatches"]
+        if item["reason"] != "NEUTRAL_SITE"
+    ]
 
 
 def gaps(
@@ -415,10 +430,20 @@ def a1_read(git: Git) -> tuple[str | None, str]:
         return None, "its result file could not be understood"
 
 
+def marker_path(git: Git) -> Path:
+    common = git(["rev-parse", "--git-common-dir"])
+    if not common:
+        refuse("git could not name its common directory, so the shared read marker cannot be checked")
+    return (REPO / common).resolve() / MARKER_NAME  # git answers relative to REPO in a main checkout
+
+
 def guard(git: Git) -> str:
     """Refuse a repeated or unpinned read before anything else happens. Returns HEAD."""
     if (REPO / READ_LOG_REL).exists() or (REPO / RESULT_REL).exists():
         refuse(f"the single read was already taken: see {(REPO / RESULT_REL).parent}")
+    marker = marker_path(git)
+    if marker.exists():
+        refuse(f"the single read was already taken from some checkout: shared marker {marker}")
     for rel in (READ_LOG_REL, RESULT_REL):
         committed = git(["log", "--all", "-1", "--format=%H", "--", rel])
         if committed is None or committed:
@@ -462,10 +487,11 @@ def status(data_root: Path, ledger: Path, git: Git = _git) -> dict[str, Any]:
     a1_day, a1_note = a1_read(git)
     fixed = sample_of(settled, a1_day)
     replayed = replay(games, settled[-1].day, models) if settled else {}
+    check = parity(replayed, served, settled, neutral_events(data_root / "raw" / "nba", days))
     return {
         "as_of": as_of.isoformat(),
         "spec_hash": spec_hash(),
-        "read_taken": (REPO / READ_LOG_REL).exists() or (REPO / RESULT_REL).exists(),
+        "read_taken": any(p.exists() for p in (REPO / READ_LOG_REL, REPO / RESULT_REL, marker_path(git))),
         "settled_games": len(settled),
         "settled_games_needed": MIN_GAMES,
         "settled_dates": len({g.day for g in settled}),
@@ -483,7 +509,8 @@ def status(data_root: Path, ledger: Path, git: Git = _git) -> dict[str, Any]:
         "code_matches_canary": canary_ok(models),
         **gaps(games, listed, missing, served, as_of, _through(yesterday)),
         "empty_scoreboard_dates": sorted(d for d in empty if d <= _through(today)),
-        "served_parity": parity(replayed, served, settled, neutral_events(data_root / "raw" / "nba", days)),
+        "unexplained_parity_mismatches": len(unexplained(check)),
+        "served_parity": check,
     }
 
 
@@ -520,23 +547,80 @@ def statistics(
     return out
 
 
-def holdout_reproduces(games: Sequence[GameRecord], models: Models) -> bool:
-    replayed = replay(games, STUDY_LAST_DAY, models)
-    part = [Game(g.start, g.event_id, fwd._day(g.start)) for g in games if g.event_id in replayed]
+def rehearse(games: Sequence[GameRecord], models: Models) -> tuple[bool, dict[str, Any]]:
+    """The whole scoring path on the study's holdout games, run while a failure still costs nothing:
+    (whether the study's holdout figures still reproduce, the statistics). Only games to
+    ``STUDY_LAST_DAY`` are passed on."""
+    early = [g for g in games if fwd._day(g.start) <= STUDY_LAST_DAY]
+    replayed = replay(early, STUDY_LAST_DAY, models)
+    part = [Game(g.start, g.event_id, fwd._day(g.start)) for g in early if g.event_id in replayed]
     part = [g for g in part if fwd.HOLDOUT[0] <= g.day <= fwd.HOLDOUT[1]]
-    if len(part) != HOLDOUT_GAMES:
-        return False
-    results = outcomes(games, part)
-    y = [results[g.event_id] for g in part]
-    for model_id, frozen in HOLDOUT_FROZEN.items():
-        got = study.metrics([replayed[g.event_id][model_id] for g in part], y)
-        if any(abs(got[name] - value) > 1e-6 for name, value in frozen.items()):
-            return False
-    return True
+    if not part:
+        refuse("no study holdout game to rehearse the scoring on")
+    out = statistics(replayed, outcomes(early, part), part)
+    reproduces = len(part) == HOLDOUT_GAMES and all(
+        abs(out["models"][model_id][name] - value) <= 1e-6
+        for model_id, frozen in HOLDOUT_FROZEN.items()
+        for name, value in frozen.items()
+    )
+    return reproduces, out
 
 
-def read(data_root: Path, ledger: Path, git: Git = _git) -> dict[str, Any]:
-    """The single read. Every refusal comes before the read log; the log comes before any figure."""
+def serialise(out: Mapping[str, Any]) -> str:
+    return json.dumps(out, indent=2, sort_keys=True) + "\n"
+
+
+def probe_result_write(text: str) -> None:
+    """Try the write-once path on a throwaway file beside the result, before anything is spent."""
+    probe = (REPO / RESULT_REL).with_name(f"write_probe_{os.getpid()}.json")
+    try:
+        probe.parent.mkdir(parents=True, exist_ok=True)
+        fwd._write_once(probe, text)
+    except OSError as error:
+        refuse(f"a file cannot be written beside {RESULT_REL} ({error})")
+    finally:
+        probe.unlink(missing_ok=True)
+        probe.with_suffix(".tmp").unlink(missing_ok=True)
+
+
+def take_read(marker: Path, line: Mapping[str, Any]) -> None:
+    """Create the shared marker (exclusively) and this checkout's read log, before any figure exists,
+    so that neither a crash while scoring nor another checkout can buy a second look."""
+    text = json.dumps(line, sort_keys=True) + "\n"
+    try:
+        handle = marker.open("x", encoding="utf-8", newline="\n")
+    except FileExistsError:
+        refuse(f"another checkout has just taken the single read: shared marker {marker}")
+    log = REPO / READ_LOG_REL
+    try:
+        with handle:
+            handle.write(text)
+        log.parent.mkdir(parents=True, exist_ok=True)
+        with log.open("x", encoding="utf-8", newline="\n") as record:
+            record.write(text)
+    except BaseException:
+        if not log.exists():  # nothing was logged or scored, so nothing is spent
+            marker.unlink(missing_ok=True)
+        raise
+
+
+def write_result(text: str) -> None:
+    """The read is spent by now: if the file cannot be written, print the result rather than lose it."""
+    try:
+        fwd._write_once(REPO / RESULT_REL, text)
+    except (OSError, MemoryError) as error:
+        print(text, end="", flush=True)
+        raise SystemExit(
+            f"THE READ IS SPENT and writing {RESULT_REL} failed ({error}). The result is printed above: "
+            "save it there and commit it with read_log.jsonl."
+        ) from None
+
+
+def read(
+    data_root: Path, ledger: Path, git: Git = _git, *, accept_parity_mismatches: bool = False
+) -> dict[str, Any]:
+    """The single read. Every refusal comes before the read log; the log comes before any figure for a
+    game after the study."""
     head = guard(git)
     models = load_models()
     a1_day, a1_note = a1_read(git)
@@ -571,34 +655,46 @@ def read(data_root: Path, ledger: Path, git: Git = _git) -> dict[str, Any]:
     if unchecked:
         refuse(f"no served Flat row to cross-check against for: {', '.join(unchecked)}")
 
-    # Games to the study's end only, and a second full replay: run it while a failure still costs nothing.
-    reproduces = holdout_reproduces(games, models)
+    loose = unexplained(check)
+    if loose and not accept_parity_mismatches:
+        refuse(
+            f"{len(loose)} served rows differ from the replay outside neutral-site games, first "
+            f"{json.dumps(loose[:5])}: explain or repair them, or pass --accept-parity-mismatches to read "
+            "anyway and record them"
+        )
 
-    line = {"read_at_utc": utc_now().isoformat(), "head": head, "spec_hash": spec_hash()}
-    log = REPO / READ_LOG_REL
-    log.parent.mkdir(parents=True, exist_ok=True)
-    # Written before any figure exists, so a crash while scoring cannot buy a second look.
-    with log.open("x", encoding="utf-8", newline="\n") as handle:
-        handle.write(json.dumps(line, sort_keys=True) + "\n")
-    results = outcomes(games, sample)
-    out = {
+    reproduces, rehearsal = rehearse(games, models)
+    line = {
+        "read_at_utc": utc_now().isoformat(),
+        "head": head,
+        "spec_hash": spec_hash(),
+        "accept_parity_mismatches": accept_parity_mismatches,
+        "accepted_parity_mismatches": loose,
+    }
+    known = {
         **line,
         "log_odds_test_read_date": a1_day,
         "sample_games": len(sample),
         "sample_dates": len({g.day for g in sample}),
         "sample_first_date": sample[0].day,
         "sample_last_date": sample[-1].day,
-        "sample_sha256": hashlib.sha256(
-            "".join(f"{g.event_id}:{results[g.event_id]};" for g in sample).encode()
-        ).hexdigest(),
         "excluded": dict(sorted(excluded.items())),
         "empty_scoreboard_dates": sorted(d for d in empty if d <= _through(cut)),
         "history_reproduces_study_holdout": reproduces,
         "served_parity": check,
-        "statistics": statistics(replayed, results, sample),
         "effect": "informs a future operator decision only; never triggers a promotion",
     }
-    fwd._write_once(REPO / RESULT_REL, json.dumps(out, indent=2, sort_keys=True) + "\n")
+    probe_result_write(serialise({**known, "statistics": rehearsal}))
+
+    take_read(marker_path(git), line)
+    results = outcomes(games, sample)
+    digest = "".join(f"{g.event_id}:{results[g.event_id]};" for g in sample)
+    out = {
+        **known,
+        "sample_sha256": hashlib.sha256(digest.encode()).hexdigest(),
+        "statistics": statistics(replayed, results, sample),
+    }
+    write_result(serialise(out))
     return out
 
 
@@ -609,14 +705,23 @@ def main(argv: Sequence[str] | None = None) -> int:
     parser.add_argument("command", nargs="?", choices=("status", "read"), default="status")
     parser.add_argument("--data-root", type=Path, help="status only: read game data from here")
     parser.add_argument("--ledger", type=Path, help="status only: read served rows from this ledger")
+    parser.add_argument(
+        "--accept-parity-mismatches",
+        action="store_true",
+        help="read only: read although served rows differ from the replay; they are recorded",
+    )
     args = parser.parse_args(argv)
-    if args.command == "read" and (args.data_root or args.ledger):
+    if args.command == "status":
+        if args.accept_parity_mismatches:
+            refuse("--accept-parity-mismatches belongs to the read")
+        out = status(args.data_root or REPO / "data", args.ledger or DEFAULT_LEDGER)
+        print(serialise(out), end="")
+        return 0
+    if args.data_root or args.ledger:
         refuse("the read takes this checkout's data and the runtime ledger; no path may be chosen")
-    run = status if args.command == "status" else read
-    out = run(args.data_root or REPO / "data", args.ledger or DEFAULT_LEDGER)
-    print(json.dumps(out, indent=2, sort_keys=True))
-    if args.command == "read":
-        print(f"written to {REPO / RESULT_REL}: commit it with read_log.jsonl", file=sys.stderr)
+    out = read(REPO / "data", DEFAULT_LEDGER, accept_parity_mismatches=args.accept_parity_mismatches)
+    print(serialise(out), end="")
+    print(f"written to {REPO / RESULT_REL}: commit it with read_log.jsonl", file=sys.stderr)
     return 0
 
 
