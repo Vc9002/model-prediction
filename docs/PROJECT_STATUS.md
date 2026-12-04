@@ -1,6 +1,6 @@
 # Project status: the current state, in one place
 
-**As of 2026-12-04, about 01:30 ET.** This page says what is running now. It holds no history: when a fact
+**As of 2026-12-04, about 09:20 ET.** This page says what is running now. It holds no history: when a fact
 changes, change it here and write the story in `docs/DEBUG.md`. Open decisions live in
 `docs/ROADMAP.md`, next actions in `docs/handoffs/HANDOFF.md`, and every other document is mapped in
 `docs/INDEX.md`.
@@ -90,22 +90,25 @@ Nothing here may be read early. Full registry, with what contaminates what:
 
 | Test | Read |
 |---|---|
-| NCAAB spread v7 re-read; W3 total-bias read | about 12-06/07; about 12-20 or later |
+| NCAAB spread v7 re-read (**waits for your yes**); W3 total-bias read | on or after 12-08; about 12-20 or later |
 | NCAAB total v6.1 forward | 2027-01-14 or later |
 | NCAAB spread v7 afternoon against evening tips | 150 afternoon picks, or 2027-02-28 |
 | NBA log-odds Elo moneyline (frozen 12-03) | 820 games, else all after 2027-04-16 |
 | NBA injury side | 850 games, else on or after 2027-05-01 |
+| NBA moneyline shadows v11 and top band (study rule 8.5) | 400 games, and only after the log-odds read |
 | NCAAB sealed final; NCAAF 2027 gate; NCAAF lopsided tilt | 2027-04-15; after the 2027 bowls; about 2030 |
 
-Several of these have no working read command yet, and nothing counts or health-checks any of them (the
-registry's "Gaps found").
+All but the NCAAB sealed final and the NCAAF 2027 gate have a read command (the NCAAF tilt through its own
+script). Nothing is scheduled to count or health-check any of them; `scripts/nba_research/capture_health.py`
+checks the two NBA captures when run by hand.
 
 ## Known weaknesses
 
 - **Calibration.** `ncaab-spread-v7` probabilities overstate, and by operator choice (12-04) every pick, edge,
-  stake and paper buy still uses them unshrunk. A calibrated figure (about 48% to 49% for any raw value) is
+  stake and paper buy still uses them unshrunk. A calibrated figure (about 49% to 50% for any raw value) is
   recorded and shown beside each new spread pick. The nightly tournament has further defects
-  (`outputs/calibration_audit/261203_notes.md`, ROADMAP section 4A NCAAB-4).
+  (`outputs/calibration_audit/261203_notes.md`, ROADMAP section 4A NCAAB-4). The NCAAF stated spread cover
+  chance carries no measurable information either (ROADMAP 4A NCAAF-5).
 - **Host.** E: is 96% full; no RAM test has completed after three bugchecks and one database bit flip
   (ROADMAP section 2 rows 1 and 2).
 - **Live safety.** The system cannot sell a position; a live row with no quote time skips the quote age
