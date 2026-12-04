@@ -792,7 +792,25 @@ def daily_series(t: pd.DataFrame, days: list[str]) -> list[dict]:
     )
 
 
+# every column that carries the research total: its mean, SD and probabilities, and the bc candidate itself
+W3_RESEARCH_COLUMNS = ("mu_r", "mu_r_point", "sd_r", "p_r", "p_r_unshrunk", "p_r_proxy", "p_bc_served_scale")
+
+
+def withhold_w3(j: pd.DataFrame, w3_open: bool) -> pd.DataFrame:
+    """Until the single addendum-4 W3 read is logged, no research-total number exists for game days from 11-27:
+    blanked in the joined rows, so no window, view, paired series or CSV can show one."""
+    if w3_open:
+        return j
+    out = j.copy()
+    sealed = (out["market_type"] == "total") & (out["game_day"] >= c.FIRST_CLEAN_DAY)
+    for col in W3_RESEARCH_COLUMNS:
+        if col in out:
+            out.loc[sealed, col] = np.nan
+    return out
+
+
 def cmd_read(_a: argparse.Namespace) -> int:
+    import challenger as ch
     import compare
 
     sha = guard()
@@ -807,6 +825,8 @@ def cmd_read(_a: argparse.Namespace) -> int:
         df.assign(espn_event_id=df["espn_event_id"].where(df["no_call"].isna(), "")), finals, True
     )
     j["in_cohort"] = j["espn_event_id"].isin(d1) & j["no_call"].isna()
+    w3_open = ch.read_logged(ch.add4_sha(), "W3")
+    j = withhold_w3(j, w3_open)
     jc = j[j["in_cohort"]].reset_index(drop=True)
     windows = {
         "all": lambda s: s.notna(),
@@ -819,6 +839,7 @@ def cmd_read(_a: argparse.Namespace) -> int:
         acc[co] = {w: acc_block(x[f(x["game_day"])].reset_index(drop=True)) for w, f in windows.items()}
     all_days = sorted(set(jc["game_day"]))
     res: dict[str, Any] = {"addendum_sha256": sha, "last_complete_day": last, "join_stats": dict(jst),
+                           "research_total_withheld_until_w3": not w3_open,
                            "settled_d1_games": len(d1), "accuracy": acc}  # fmt: skip
     res["view_b"] = {
         w: view_b(jc[f(jc["game_day"])], [d for d in all_days if f(pd.Series([d])).iloc[0]])

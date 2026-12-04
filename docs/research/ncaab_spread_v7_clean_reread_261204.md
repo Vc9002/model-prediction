@@ -86,4 +86,7 @@ computes nothing from outcomes. Commit the result file and the read log.
   the separate V10 calibration re-read.
 - Running the focus `daily_report.py` over these dates also prints research-against-served spread
   accuracy (on its own, selective rows). Running it first makes this read a re-statement.
+  Added 2026-12-04, after registration: the daily report now withholds research and shadow spread accuracy
+  and spread bet records for 11-28..12-07 until this read's log exists. It has no override; if the read is
+  declined, lifting that seal is a dated code change. This read's own rules are unchanged.
 - The afternoon-versus-evening test (A3) scores some of the same games; this read reports no tip-time split.
