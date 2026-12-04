@@ -528,15 +528,20 @@ def held(tables: dict[str, dict[str, np.ndarray]], dev: dict[str, Any]) -> dict[
             "held_postseason": games["post"],
             "held_without_flagged": ~games["flag"],
             "held_from_2025_11_03": recent,
+            "held_from_2025_11_03_without_flagged": recent & ~games["flag"],
         }
         block: dict[str, Any] = {name: summarize(games, scores, mask) for name, mask in windows.items()}
         block["flagged_games"] = int(games["flag"].sum())
-        block["served_minus_c1_from_2025_11_03"] = {
-            metric: core.date_bootstrap(
-                (scores["C0"][metric] - scores["C1"][metric])[recent], games["date"][recent]
-            )
-            for metric in PAIRED
-        }
+        for label, mask in (
+            ("served_minus_c1_from_2025_11_03", recent),
+            ("served_minus_c1_from_2025_11_03_without_flagged", recent & ~games["flag"]),
+        ):
+            block[label] = {
+                metric: core.date_bootstrap(
+                    (scores["C0"][metric] - scores["C1"][metric])[mask], games["date"][mask]
+                )
+                for metric in PAIRED
+            }
         block["against_served_from_2025_11_03"] = {
             name: core.date_bootstrap(
                 (v["log_loss"] - scores["C0"]["log_loss"])[recent], games["date"][recent]
@@ -563,6 +568,9 @@ def held(tables: dict[str, dict[str, np.ndarray]], dev: dict[str, Any]) -> dict[
         month = np.array([d[:7] for d in table["date"]])
         block["reference_months"] = {
             "2025-11": spread_row(table, (month == "2025-11") & ~table["post"]),
+            "2025-11_from_11-03": spread_row(
+                table, (month == "2025-11") & (table["date"] >= SERVED_OOS_FROM) & ~table["post"]
+            ),
             "2026-02_to_02-22": spread_row(table, (month == "2026-02") & (table["date"] <= "2026-02-22")),
             "2026-02": spread_row(table, (month == "2026-02") & ~table["post"]),
         }
@@ -605,6 +613,11 @@ def dump(path: Path, payload: Any) -> None:
     path.write_text(json.dumps(payload, indent=1, default=float) + "\n", encoding="utf-8", newline="\n")
 
 
+def canonical(results: Any) -> str:
+    """Order-free text of a results block after a JSON round trip."""
+    return json.dumps(json.loads(json.dumps(results, default=float)), sort_keys=True)
+
+
 def main() -> None:
     parser = argparse.ArgumentParser()
     parser.add_argument("stage", choices=("dev", "final"))
@@ -629,6 +642,10 @@ def main() -> None:
         write_csv(args.out / "dev_metrics.csv", dev)
         print("development written", meta["games"], "games to", meta["latest_date"])
         return
+    committed = json.loads((OUT / "dev.json").read_text(encoding="utf-8"))["results"]
+    if canonical(dev) != canonical(committed):
+        raise SystemExit("development rerun differs from dev.json; the held season is not scored")
+    print("development rerun equals dev.json")
     if not args.dry_run:
         entry = {"stage": "final", "pin_sha256": digest(OUT / "PIN.md"), "inputs": meta["inputs"]}
         entry["code_sha256"] = {n: digest(Path(__file__).with_name(n)) for n in ("core.py", "study.py")}
