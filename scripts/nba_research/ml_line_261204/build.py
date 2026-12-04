@@ -3,7 +3,8 @@
 Inputs are read only: the long walk-forward rows of the 2026-11-29 moneyline study, the live game
 store (copied, after the cut-off filter, to a local scratch store), the ESPN line archive, the live
 pre-tip ESPN consensus captures and the served v5 Flat rows. Everything written goes to ``--work``
-(local temp by default) except ``build_meta.json``, the outcome-free gate record.
+(local temp by default) except ``build_meta.json``, the gate record. It is not outcome-free: its
+recorded-holdout reproduction holds v5's own accuracy figures (no line figure).
 
     PYTHONPATH=src python scripts/nba_research/ml_line_261204/build.py
 """
