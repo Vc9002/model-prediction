@@ -24,5 +24,7 @@ Proposed id `ncaaf-champion-accuracy-2027` (new id). It does not edit `cfb_v7_20
 - **Reported, not deciding.** Weeks 1-4 and 5+, FBS-FBS and FBS-FCS, margin and total bias (predicted minus actual),
   winner-correct, log loss. The research ridge and any stack of arms are descriptive only, and only if their weights
   and code are frozen before week 0.
-- **Power.** From the 2025-26 paired spread, an 850-game season gives a margin standard error near 0.24 points: about
-  85% power for a 0.73-point gain, about 40% for 0.4.
+- **Scorer.** A read command with a counts-only mode is committed and run on synthetic or counts-only input before
+  week 0, with the read logged once. Without it the gate is not registered (the old gate's defect).
+- **Power.** The 2025 and 2026 week intervals for v7.1 minus v5.2 imply a season margin standard error of about 0.17
+  to 0.32 points. Power for a 0.73-point gain is then about 99% to 63%, and for a 0.4-point gain about 65% to 25%.
