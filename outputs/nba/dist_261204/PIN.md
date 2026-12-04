@@ -37,6 +37,10 @@ line agreement between the two line files.
 - Not opened: the live game store, any ledger, the runtime `odds/` captures, any 2026-27 file or row.
 - A game with no line for a market is left out of that market.
 
+Clarification made before any run: "away-signed, so negated" means the negated stored value is the home
+spread; the home-margin line used here (positive when the home side is favoured) is the stored value, as
+in `scripts/nba_research/ml_line_261204/core.py`.
+
 ## Splits
 
 - Burn-in: seasons ending 2008 to 2012.
