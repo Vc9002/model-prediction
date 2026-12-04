@@ -2,8 +2,11 @@
 
 ## 2026-12-04 — Morning work block: capture status, ledger reads, sealed-test read paths, accuracy studies (05:45-09:35 ET)
 
-No promotion, buyer, config or scheduled-task change. Each code change passed an independent review; study
-branches were reviewed before merge. Open decisions: `docs/ROADMAP.md` section 2, rows 22-30.
+No promotion, buyer, config or scheduled-task change. Code changes were independently reviewed, with one
+exception: the NCAAB spread re-read's last fix (empty player boxes kept out of the research history) came
+after its third and last review. Study branches were reviewed before merge; the NBA-3 and NCAAF-7/8 merges
+closed "changes required" reviews with the author's own notes and a guard fix, and were re-reviewed after
+merge (pass with notes, applied). Open decisions: `docs/ROADMAP.md` section 2, rows 22-30.
 
 - **A quote capture that listed games and captured nothing reported ok** (07:00 ET 12-03: 467 events, no
   quote; cause still unknown). Since `c325c818` the slate reports `status: error`, `no_usable_market`, with

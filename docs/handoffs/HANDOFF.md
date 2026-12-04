@@ -91,6 +91,18 @@ them from `E:\MP` only, with `scripts\ncaab_research` and `src\model_prediction`
 choices still open, each dated before the read: W3 window from 11-27 or 11-28, and the choices listed in the
 three notes files beside the scorers.
 
+### The W3 total read has one game with no local final (looked at 12-04 about 10:05 ET)
+
+ESPN event `401928625` (Lindenwood at Missouri State, 11-30): no team box on disk, and the stored player box
+is an empty "Final" summary. The daily capture on 12-01 failed it with
+`ncaab_home_possession_components_missing`. ESPN's summary on 12-04 is final and lists player stats but still
+no team stats, and the current parser fails the same way, so a backfill would not clear it today. First-seen
+player boxes are never rewritten. Unless ESPN adds the team stats and the date is backfilled
+(`cli ncaab-player-box-backfill --since 2026-11-30 --until 2026-11-30`, which writes into the live box
+tree; not run), the read needs `--accept-events-without-final 1`. Counts on 12-04 also showed 4 games without
+a usable player box (`--accept-player-box-holes 4`); this game is expected to stay among them. Take both
+numbers fresh from `w3-coverage` at read time. The game is also missing from the two teams' box-score history.
+
 ## Hardware (operator)
 
 - Three bugchecks with no driver frame (`0x139` 11-07, `0x133` 11-19, `0x1a` 11-21) and single-bit flips

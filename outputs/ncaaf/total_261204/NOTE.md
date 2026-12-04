@@ -5,7 +5,9 @@ The pin and JSON outputs are left as written. No pinned verdict changes.
 ## NCAAF-7 (pace by points-per-drive total term): not supported, inconclusive
 
 - The whole net holdout gain is in FCS-involved games (+0.330 MAE [0.093, 0.567], 175 games); FBS against
-  FBS is -0.006 [-0.033, 0.023] (1,516 games). The term correlates 0.978 with the v7.1 margin: it acts as a
+  FBS is -0.006 [-0.033, 0.023] (1,516 games). This is a holdout breakdown the pin never lets select, not
+  corrected for multiple looks, so it is not an established FCS effect. The term correlates 0.978 with the
+  v7.1 margin: it acts as a
   margin tilt. Any follow-up on FCS or lopsided totals after 2026-11-15 would be a related look at the games
   of the pre-registered lopsided-total test (`docs/research/sealed_tests.md` A7).
 - Its over probability is better than v7.1 only within noise and worse than v5.2 and a constant 50%.
@@ -21,4 +23,4 @@ The pin and JSON outputs are left as written. No pinned verdict changes.
   isolated. **Whether to build starter capture is an open decision, not a study verdict.**
 - The switch-game split (0.279 against 0.034) uses flags from the top passer, so it contains in-game
   switches and is not evidence of pregame-knowable value.
-- The first-passer cohort has only 532 games in 2025 (about 900 in each earlier season).
+- The first-passer cohort has 907 games in 2023, 899 in 2024 and only 532 in 2025.

@@ -45,7 +45,7 @@ See: .planning/PROJECT.md (updated 2026-09-20 after initialization)
 Phase: 1 of 4 (Portfolio Circuit Breaker)
 Plan: None yet in current phase
 Status: Ready to plan
-Last activity: 2026-12-03 - Completed quick task 261203-eve: evening run and documentation consolidation
+Last activity: 2026-12-04 - Completed quick task 261204-am: accuracy plan studies and read-once commands
 
 Progress: [░░░░░░░░░░] 0%
 
@@ -174,7 +174,7 @@ None yet.
 | 261203-nfl | NFL moneyline on the point spread (`nfl-moneyline-line-lr-v5`) built, reviewed and, on operator approval, promoted for paper; no buyer entry | 2026-12-04 | 15d48d17 | [261203-nfl-line-moneyline](./quick/261203-nfl-line-moneyline/) |
 | 261204-cal | NCAAB spread calibration switched on as a figure recorded beside each pick; every decision stays on the engine's probability (operator choice B); review PASS | 2026-12-04 | 284c1530 | [261204-ncaab-shadow-calibration](./quick/261204-ncaab-shadow-calibration/) |
 | 261204-plan | Accuracy plan for NBA, NCAAB and NCAAF added to the roadmap (section 4A) from a read-only research pass; nothing started | 2026-12-04 | c27f93b7 | [ROADMAP 4A](../docs/ROADMAP.md) |
-| 261204-am | Accuracy plan worked through: NBA capture monitor; read-once commands for the NCAAB afternoon, W3, v6.1 tests, the spread re-read and the NBA moneyline shadows; research studies for NBA, NCAAB and NCAAF (nothing promoted); quote-capture empty-run status; faster sqlite ledger reads | 2026-12-04 | 7c5cd9a7 | [ROADMAP sections 2 and 4A](../docs/ROADMAP.md) |
+| 261204-am | Accuracy plan worked through: NBA capture monitor; read-once commands for the NCAAB afternoon, W3, v6.1 tests, the spread re-read and the NBA moneyline shadows; research studies for NBA, NCAAB and NCAAF (nothing promoted); quote-capture empty-run status; faster sqlite ledger reads | 2026-12-04 | fc9b83de | [ROADMAP sections 2 and 4A](../docs/ROADMAP.md) |
 
 ## Milestone History
 

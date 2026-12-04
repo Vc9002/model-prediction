@@ -44,7 +44,7 @@ open items here; do not start a second planning document.
 | 26 | NCAAF spread picks: the stated cover chance carries no measurable information (4A, NCAAF-5) | Before week 0 of 2027, record a calibrated figure beside each pick as for NCAAB; leave decisions and margins as they are. | Saying 50% scores as well as anything fitted; the margin forecast is the thing to improve. |
 | 27 | NBA forward logger marks upcoming playoff games as regular season (`nba_v10_forward.py`, `_player_record` and `_tc2_for_game`) | Fix before 04-13: carry ESPN's season slug through the pre-tip record, without adding any new no-call path. | Playoff totals are logged about 9 points high. The injury test's margin verdict is unaffected, so it needs no amendment for this. |
 | 28 | NCAAB joint ridge rating: register a forward test for the rest of this season (draft in `outputs/ncaab/candidates_261204/`) | Decide by about 12-31. If yes, the draft's open points are closed and the scorer written first; also say how it relates to the sealed 2026-27 check. | The only NCAAB candidate with a clear margin gain on past seasons; power falls the later it starts. |
-| 29 | NCAAF starting-quarterback capture before 2027 (4A, NCAAF-8) | My judgement: hold, and revisit if the transfer to a pregame-knowable gain can be measured cheaply. | The leaky ceiling passes its bar; what is knowable before kickoff is not established either way. |
+| 29 | NCAAF starting-quarterback capture before 2027 (4A, NCAAF-8) | My judgement: hold, and revisit if the transfer to a pregame-knowable gain can be measured cheaply. | The leaky ceiling passes its bar on margin (totals fail); whether a gain of 0.10 can be reached with what is knowable before kickoff is not established either way. |
 | 30 | NCAAF 2027 accuracy gate (draft `outputs/ncaaf/champions_261204/DRAFT_GATE_2027.md`) | Decide before week 0: whether to register it, A7 approval, whether the FBS-vs-FCS total bias vetoes or is only reported, and what happens to the old v7 gate (A8, which has no scorer). | The old gate cannot be read; the new one has five prerequisites and a short list still to settle. |
 
 ## 3. Waiting on a date or on data (do not read early)
@@ -132,10 +132,10 @@ Quality and platform:
   (read-only; `scripts/restore_backup.py` unpacks a nightly backup, tested 12-03; the 12-04 `runs`,
   `production` and `ledgers` backups restored and passed the integrity check).
 - mypy is not enforced on the package; add a gate once the live-module errors are cleared.
-- `PickLedger.settle`/`void`/`update_closing` read a whole tier and sport per pick. Timed 12-04 on a
-  restored backup: Flat NCAAB 0.96-1.6 s per read (17,970 rows fetched for 2,916 live ones), Flat NCAAF
-  0.6-1.0 s (11,172 for 1,866), others under 0.4 s. Filtering retired rows in the query, or reading by pick
-  id, would remove most of it; it is the settlement path, so change it with its own tests and review.
+- `PickLedger.settle`/`void`/`update_closing` read a whole tier and sport per pick. Retired rows are now
+  filtered in the query (`461fbc40`, 12-04, its own test and review): on a restored backup Flat NCAAB went
+  from 1.83 to 0.57 s per read, NCAAF 1.65 to 0.14, NBA 1.03 to 0.07. Reading by pick id is still open; it
+  is the settlement path, so change it with its own tests and review.
 - Daily runs sometimes reach the 60-minute limit. Stack dumps now land in the daily log; per-phase timers
   in the settle row loop are not built. Daily logs stay in `data/logs/` and `httpx` request lines are most
   of them. None hit it from 12-03 06:00Z to 12-04 06:00Z (11 runs, 10-30 min).
@@ -221,18 +221,19 @@ on the three previous seasons; negative is better; 95% intervals by date.
 - Nothing met the pinned rule. Season-to-date, phase and total-line widths: no gain (phase width slightly
   worse on margin). Season-to-date total level: no gain.
 - Student-t and empirical shapes: about -0.003 on margin in development, not confirmed on 2025-26
-  (Student-t -0.0033 [-0.0081, +0.0012]); mixed on totals.
-- The served width (13.79 margin, 17.62 total) against the refit width on 2025-26: -0.0022
-  [-0.0055, +0.0011] margin, +0.0005 [-0.0005, +0.0015] total. Central 50% / 80% coverage 51.8% / 79.8%
-  and 48.3% / 79.4%. No change indicated.
+  (Student-t -0.0033 [-0.0080, +0.0012]); mixed on totals.
+- The served width (13.79 margin, 17.62 total) against the refit width on the 1,228 games from 2025-11-03:
+  -0.0022 [-0.0055, +0.0011] margin, +0.0005 [-0.0005, +0.0015] total. Central 50% / 80% coverage on the
+  same games 51.7% / 79.8% and 48.3% / 79.4%. No change indicated.
 - The November-to-February widening does not recur in earlier seasons (late against early season margin
-  RMSE 0.998 [0.97, 1.03] in development), though 2025-26 itself shows it.
-- Playoff margins are wider (ratio 1.09 [1.05, 1.14] in development, 1.15 [0.96, 1.34] in 2025-26); an
-  adjustment helped in development only. Totals show no playoff widening.
+  RMSE 0.998 [0.97, 1.03] in development). 2025-26 shows it on point estimates only (late against early
+  1.08 [0.96, 1.22], February against November 1.19 [0.98, 1.40]; both intervals include 1).
+- Playoff margins are wider (season-standardised ratio 1.09 [1.04, 1.14] in development, 1.15
+  [0.96, 1.34] in 2025-26); an adjustment helped in development only. Totals show no playoff widening.
 - Removing the impossible tie from the margin distribution improves log loss on both windows but not
   development CRPS; mostly mechanical.
-- Seen before the pin and unused: one 11-09 pick row with its result and an 82-game accuracy block from the
-  11-27 daily folder.
+- Seen before the pin and unused, both 2026-27 results: one pick row dated 11-09-2026 with its result, and
+  an 82-game accuracy block from the 11-27 daily folder.
 
 **NBA-4 and NBA-5 results** (`scripts/nba_research/playoffs_261204/`, `outputs/nba/playoffs_261204/` with
 `NOTE.md`; research only, seasons through 2025-26, all windows seen before, reviewed). Postseason means play-in
@@ -320,8 +321,8 @@ targets 2027.
 | NCAAF-4 | **Studied 12-04** (result below): stacking the models helped; weighting by games played did not. | A clean test only in 2027. | done |
 | NCAAF-5 | **Studied 12-04** (result below): no fitted rescaling kept measurable information in the stated spread cover chance. | See row 26. | study done; decision open |
 | NCAAF-6 | **Studied 12-04** (result below): served margins are only mildly compressed; no stretch supported; v7.1's 2026 weeks 1-4 error was not unusual. | None. | done |
-| NCAAF-7 | **Studied 12-04, not supported** (result below): pace by points-per-drive total term. Nothing registered. | None. | done |
-| NCAAF-8 | **Studied 12-04** (result below): starting quarterback worth considering for margin on the pinned rule; quarterback totals and observed weather not worth building. | Row 29. | study done; decision open |
+| NCAAF-7 | **Studied 12-04, not supported (inconclusive)** (result below): pace by points-per-drive total term. Nothing registered. | None. | done |
+| NCAAF-8 | **Studied 12-04** (result below): on a leaky ceiling and the pinned rule, the actual starting quarterback is worth considering for margin; quarterback totals and observed weather not worth building. | Row 29. | study done; decision open |
 
 **NCAAF-3 and NCAAF-4 results** (`scripts/ncaaf_research/champions_261204/`,
 `outputs/ncaaf/champions_261204/` with `NOTE.md`; research only, 1,685 identical games of 2025 and 2026 before
@@ -361,12 +362,18 @@ the line (the study's rescale toward that gives cover Brier 0.268 and 0.279).
   current-revised.
 
 **NCAAF-7 and NCAAF-8 results** (`scripts/ncaaf_research/total_261204/`, `outputs/ncaaf/total_261204/` with
-`NOTE.md`; research only, no 2026 game used, all windows seen before; reviewed). Gains are error reductions.
+`NOTE.md`; research only, no 2026-season game used, all windows seen before; reviewed). Gains are error
+reductions.
 - Total term on v7.1, 09-2024 to 01-2026 (1,691 games): total MAE 12.778 against 12.807 for v7.1 (gain 0.029
-  [-0.012, 0.074]) and 12.927 for the v5.2 replay. All of the net gain is in FCS-involved games.
-- Ceiling with the actual starting quarterback (leaks by design), 2023-25: margin MAE gain 0.145
-  [0.077, 0.217] on v7.1, 0.178 on v5.2. Using only the first passer, 0.057 [0.007, 0.109] remains
-  (exploratory), so a gain of 0.10 knowable before the game is neither shown nor excluded. Totals: nothing.
+  [-0.012, 0.074]) and 12.927 for the v5.2 replay (gain 0.149 [-0.017, 0.315]). Its over probability is better
+  than v7.1 only within noise and worse than v5.2 and a constant 50%. All of the net gain is in FCS-involved
+  games (a holdout breakdown the pin never lets select, not corrected for multiple looks). The item rested on
+  a first 2026 read through 11-21 (gain 0.115 [0.040, 0.186], 764 games; cited, not recomputed).
+- Ceiling with the actual starting quarterback (taken as the game's most-attempts passer, so it absorbs
+  in-game injuries and benchings; leaks by design), 2023-25: margin MAE gain 0.145 [0.077, 0.217] on v7.1,
+  0.178 on v5.2. Using only the first passer, on the 2,338 games where both exist, 0.057 [0.007, 0.109]
+  remains against 0.136 (exploratory), so a gain of 0.10 knowable before the game is neither shown nor
+  excluded. Totals: nothing.
 - Observed weather: no worthwhile gain.
 
 Tried without gain: weekly refit, week-calibrated margins, a 71-feature screen, lagged quarterback, coach,

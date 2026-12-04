@@ -3,7 +3,7 @@
 `PIN.md`, `dev.json` and `final.json` are left as written (the read log records the pin's hash). Nothing
 was rerun and 2025-26 was not looked at again.
 
-## Disclosure: two 2026-27 outcomes were seen before the pin
+## Disclosure: 2026-27 results (one pick and one 82-game aggregate) were seen before the pin
 
 The pin says no 2026-27 data is opened and that only outcome-free checks ran before it. That is not
 complete. While looking for the source of the 12.24 / 15.58 phase figures, a search printed:
@@ -14,7 +14,8 @@ complete. While looking for the source of the 12.24 / 15.58 phase figures, a sea
 
 Neither was used in the pin, the candidates, a fit or a verdict. Both are older than the 12-04 test
 cohorts in `docs/research/sealed_tests.md`. Whether either overlaps the "sealed 2026-27 NBA check" listed
-there as unlocated (gap 3) cannot be ruled out.
+there as unlocated (gap 3) cannot be ruled out. Nor can overlap with the dropped, never-read NBA tests in
+section B of that file, which start 11-21 and 11-22.
 
 ## Corrections to how the result should be quoted
 
@@ -24,7 +25,8 @@ there as unlocated (gap 3) cannot be ruled out.
   code's "development only" label means no more than that here. The pin calls this gain largely
   mechanical (an NBA game cannot end level). "No candidate supported" stands.
 - **Phase.** The pinned phase test is late against early season, not February against November:
-  development margin 0.998 [0.966, 1.030] raw, total 0.990 [0.959, 1.019]. The February/November ratio on
+  development margin 0.998 [0.966, 1.030] raw, total 0.990 [0.959, 1.019] season-standardised (raw 0.989
+  [0.958, 1.018]). The February/November ratio on
   2025-26 is 1.19 [0.98, 1.40], above every development season, so "does not recur" rests on the earlier
   seasons.
 - **Postseason.** Margin width is "development only" (log loss -0.0104 [-0.0172, -0.0043] on 1,120
