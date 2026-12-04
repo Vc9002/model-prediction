@@ -118,3 +118,25 @@ Rule, per source and target, base v7.1, walk-forward primary window:
 - Otherwise UNDETERMINED (if only Q2 passes, say that a starter capture alone is not shown to deliver it).
 A ceiling here is a ceiling for these feature encodings and this linear head, not a mathematical one. A
 point-in-time capture (announced starter, forecast weather) can only recover part of it.
+
+## Addendum 1 (written after the pinned results of commit 050048ae; changes no pinned verdict)
+
+**Erratum to "Already seen".** The line saying V7's holdout total gain was not recorded in any output is wrong.
+`challenger_261127` window W1 is the phase-1 holdout (2024-09-08 to 2026-01-20), its candidate total is v7.1 plus
+this head, and `read_log.jsonl` shows W1 read on 2026-11-27T22:09:37Z. The NCAAF-7 primary is therefore a second
+look at that window, not a first one. (The result file was not opened by this study.)
+
+**Post-result sensitivity for NCAAF-8 quarterback (exploratory).** The top passer by attempts also absorbs in-game
+injuries and benchings, which no pregame capture could know.
+- (a) The pinned Q1 walk-forward margin and total gains, split into games with a pinned switch flag (either side
+  backup, changed or off-season new) and the rest.
+- (b) First-passer starter. From the stored ESPN summaries `E:/MP/data/research/ncaaf_v7/raw/<season>/`, seasons
+  2016 to 2025 only (the 2026 folder is never listed or opened): for each team, the passer of the first play in
+  drive order, offence = that team, whose type text contains Pass, Sack or Interception and whose text (leading
+  bracketed tags removed) begins with the display name of an athlete in that team's box passing list. The target
+  game's identity is replaced by this passer; all history stays as pinned (top-passer rows of earlier games).
+- Cohort for (b): games where both teams resolve a first passer and have a top-passer row. Q1 by most attempts and
+  Q1 by first passer are fitted and scored on those identical games, same heads, same windows, bases v7.1 and v5.2.
+  Reported: resolution coverage, agreement of the two identities, gains and intervals, and their paired difference.
+- Reading: a first-passer gain below 0.10, or with a lower bound at or below 0, means the capturable share of the
+  pinned margin ceiling is not shown. Name matching errors push the first-passer figure toward zero.
