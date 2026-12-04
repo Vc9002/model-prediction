@@ -55,6 +55,7 @@ It also lists the NBA log-odds moneyline test frozen on 12-03 and gaps in severa
 | NCAAB spread v7 afternoon cut | pre-registered, forward only | `docs/research/ncaab_spread_v7_afternoon_test.md` |
 | NCAAB total v6.1 forward read | 2027-01-14 at the earliest, 1,263 paired games, once | `outputs/ncaab/total_v6_1_challenger/REPORT.md` |
 | NBA injury side test | 850 games (mid-April to 05-01), once; counts only before | `scripts/nba_research/injury_side/report.py`, spec `outputs/nba/v10_injury_side/PREREG.md` |
+| NBA moneyline shadows v11 and top band against v5 (study rule 8.5) | 400 settled games after 11-28 and the log-odds test read, once | `scripts/nba_research/ml_rule85/report.py`; its questions are in `outputs/nba/ml_rule85/SCORER_NOTE.md` |
 | Sealed 2026-27 NBA check | 2027-04-15 | pre-registration in `outputs/nba/` |
 | NCAAF lopsided / FBS-vs-FCS tilt | 704 qualifying games (about 2030) | `python scripts/cfb_lopsided_prereg.py evaluate` |
 | MLB offseason rebuild and hourly weather, judged on result accuracy | before April 2027 | `docs/MLB_OFFSEASON_ROADMAP_2027.md` |
@@ -175,7 +176,7 @@ NCAAB-1 before conference play; then NBA-2 and NCAAB-3; NCAAF-1 by February; NCA
 | NBA-3 | Spread and total distribution (BR N3, N4): width by season phase (closing-line margin RMSE 12.24 in November, 15.58 in February), total level, postseason, shape. | Log score, CRPS, interval coverage. | 2 days; leave the research anchor alone while the injury test runs |
 | NBA-4 | Postseason plan: v5 playoff Brier 0.2305 (251 games) against 0.2125 regular season; the forward logger treats upcoming games as regular season. | Playoff accuracy on past seasons, and a dated amendment or a decision to wait (the logger fix changes injury-test totals). | 1-2 days; before 04-13 |
 | NBA-5 | Finish injury availability in the moneyline: validation Brier -0.0036 (95% -0.0077 to +0.0004, 856 games); holdout not covered, report rows run past the 02-22 feature cut. | Paired Brier and log loss against the log-odds Elo, labelled exploratory (holdout reused). | 1-2 days; no `ELO_CONFIG["nba"]` change before the log-odds read |
-| NBA-6 | Write the missing scorer for the v11 and top-band moneyline shadows (rule at 400 games). | Scorer pinned before late January; read held until the log-odds test is read. | half a day |
+| NBA-6 | **Built 12-04**: `python scripts/nba_research/ml_rule85/report.py` (counts and parity) and `... read` (once) for the v11 and top-band shadows. Choices and seven open questions: `outputs/nba/ml_rule85/SCORER_NOTE.md`. | Read at 400 games and only after the log-odds test is read. | done; questions open |
 
 **NBA-2 result** (`scripts/nba_research/ml_line_261204/`, `outputs/nba/ml_line_261204/`; research only,
 latest game scored 12-02). `P(home wins) = Phi(anchor line / 12.48)` against v5 on identical games;
