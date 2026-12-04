@@ -73,3 +73,14 @@ Paired differences, percentile 95% intervals, 5,000 resamples of whole ET game d
 blocks as a sensitivity because the trailing correction is serially dependent. No multiplicity adjustment.
 `run.py final` refuses unless this file, the code and `select.json` are committed and unchanged, and refuses a
 second read once `final.json` exists. Each attempt is appended to `read_log.jsonl`.
+
+## Amendment 1 (2026-12-04, after the 2022-23..2024-25 selection, before any 2025-26 outcome was scored)
+
+Reading the selection result led to the served formula: raw = P(margin > 0.5), and the away side gets
+1 - raw, so the whole mass between -0.5 and 0.5 (a tie, which cannot happen) goes to the away side. An even
+neutral game is priced 48.3% home against 51.7% away. One reference arm with no fitted parameter is added to
+NCAAB-6: `symmetric` = a / (a + b), a = P(margin > 0.5), b = P(margin < -0.5), same t(8), same clip. It is not
+in `lm_ml.MAPS`: selection, the tie-break and the support rule are unchanged, and the selected map stays the
+one read. Added pairs: symmetric against raw, and each map against symmetric. Because the arm was suggested by
+earlier-season results, treat it as post-selection on those seasons.
+

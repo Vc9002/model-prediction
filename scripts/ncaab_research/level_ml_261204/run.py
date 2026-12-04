@@ -144,8 +144,8 @@ def cmd_select(args: argparse.Namespace) -> None:
     total = data.load_total_rows(args.data_root, max_season=max(level.SELECT_SEASONS))
     games = data.load_ml_rows(args.data_root, max_season=max(ml.SELECT_SEASONS))
     payload = {
-        "pin_sha256": data.sha256_file(PIN),
-        "code_sha256": {name: data.sha256_file(HERE / name) for name in CODE},
+        "pin_sha256": lf_sha256(PIN),
+        "code_sha256": {name: lf_sha256(HERE / name) for name in CODE},
         "inputs_sha256": inputs,
         "ncaab5": level.select(total),
         "ncaab6": ml.select(games),
@@ -187,9 +187,9 @@ def refusals() -> list[str]:
         out.append("PIN.md, the code or select.json differ from HEAD")
     if SELECT.exists():
         sel = json.loads(SELECT.read_text(encoding="utf-8"))
-        if sel["pin_sha256"] != data.sha256_file(PIN):
+        if sel["pin_sha256"] != lf_sha256(PIN):
             out.append("PIN.md changed after the selection")
-        if sel["code_sha256"] != {name: data.sha256_file(HERE / name) for name in CODE}:
+        if sel["code_sha256"] != {name: lf_sha256(HERE / name) for name in CODE}:
             out.append("the code changed after the selection")
     else:
         out.append("select.json is missing")

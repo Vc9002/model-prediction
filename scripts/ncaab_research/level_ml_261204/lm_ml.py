@@ -7,6 +7,7 @@ from typing import Any
 import lm_stats as st
 import numpy as np
 from lm_data import assert_unsealed
+from scipy.special import stdtr
 
 # Order is the tie-break order (fewest free parameters first).
 MAPS = ("raw", "slope", "slope_home", "platt", "isotonic")
@@ -17,12 +18,27 @@ TIE_BAND = 0.0001  # log loss
 ISO_CLIP = (0.001, 0.999)
 GAMES_BUCKETS = ((0, 1), (1, 3), (3, 8), (8, 1000))
 FAVOURITE_EDGES = (0.5, 0.6, 0.7, 0.8, 0.9, 1.0)
+# Reference arm added by PIN amendment 1: not a selectable map, so it never enters ``MAPS``.
+SYMMETRIC = "symmetric"
 
 
 def arrays(rows: list[dict[str, Any]]) -> dict[str, np.ndarray]:
     return {
         k: np.array([r[k] for r in rows]) for k in ("day", "season", "neutral", "games_played_min", "p", "y")
     }
+
+
+def symmetric_probability(mu: np.ndarray, scale: np.ndarray) -> np.ndarray:
+    """P(margin > 0.5) / (P(margin > 0.5) + P(margin < -0.5)) under t(8): the impossible tie is split
+    between both sides. The raw rule is the numerator alone, so the away side gets all of the tie mass."""
+    mu, scale = np.asarray(mu, float), np.asarray(scale, float)
+    home = 1.0 - stdtr(8.0, (0.5 - mu) / scale)
+    away = stdtr(8.0, (-0.5 - mu) / scale)
+    return np.clip(home / (home + away), 0.0001, 0.9999)
+
+
+def _symmetric_arm(rows: list[dict[str, Any]]) -> np.ndarray:
+    return symmetric_probability([r["mu"] for r in rows], [r["scale"] for r in rows])
 
 
 def _design(name: str, p: np.ndarray, neutral: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
@@ -88,8 +104,9 @@ def metrics(p: np.ndarray, y: np.ndarray) -> dict[str, Any]:
 
 
 def score_window(
-    a: dict[str, np.ndarray], probs: dict[str, np.ndarray], window: np.ndarray, ref: str = "raw"
+    a: dict[str, np.ndarray], probs: dict[str, np.ndarray], window: np.ndarray
 ) -> dict[str, Any]:
+    """Metrics per arm; paired differences of every arm against raw and against the symmetric reference."""
     for day, season in zip(a["day"][window], a["season"][window], strict=True):
         assert_unsealed(str(day), int(season))
     y = a["y"][window].astype(float)
@@ -97,15 +114,18 @@ def score_window(
     out: dict[str, Any] = {"arms": {}, "pairs": {}}
     for name, p in probs.items():
         out["arms"][name] = metrics(p[window], y)
-    q = probs[ref][window]
-    for name, full in probs.items():
-        if name == ref:
+    for ref in ("raw", SYMMETRIC):
+        if ref not in probs:
             continue
-        p = full[window]
-        out["pairs"][f"{name} - {ref}"] = {
-            "log_loss": st.paired_mean(days, st.log_loss_rows(p, y), st.log_loss_rows(q, y)),
-            "brier": st.paired_mean(days, (p - y) ** 2, (q - y) ** 2),
-        }
+        q = probs[ref][window]
+        for name, full in probs.items():
+            if name == ref or (ref == SYMMETRIC and name == "raw"):
+                continue
+            p = full[window]
+            out["pairs"][f"{name} - {ref}"] = {
+                "log_loss": st.paired_mean(days, st.log_loss_rows(p, y), st.log_loss_rows(q, y)),
+                "brier": st.paired_mean(days, (p - y) ** 2, (q - y) ** 2),
+            }
     return out
 
 
@@ -121,6 +141,7 @@ def select(rows: list[dict[str, Any]]) -> dict[str, Any]:
     probs, fits = {}, {}
     for name in MAPS:
         probs[name], fits[name] = walk_forward(a, name, SELECT_SEASONS)
+    probs[SYMMETRIC] = _symmetric_arm(rows)
     pooled = score_window(a, probs, np.isin(a["season"], SELECT_SEASONS))
     losses = {n: pooled["arms"][n]["log_loss"] for n in MAPS}
     selected = choose_map(losses)
@@ -142,6 +163,7 @@ def final(rows: list[dict[str, Any]], read_map: str) -> dict[str, Any]:
     probs = {name: walk_forward(a, name, season)[0] for name in ("raw", read_map)}
     dev_name = f"{read_map}_fit_2023_on"
     probs[dev_name] = walk_forward(a, read_map, season, first_fit_season=DEV_FIRST)[0]
+    probs[SYMMETRIC] = _symmetric_arm(rows)
     full = a["season"] == FINAL_SEASON
     out: dict[str, Any] = {
         "read_map": read_map,

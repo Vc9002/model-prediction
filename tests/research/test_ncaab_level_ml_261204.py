@@ -198,3 +198,12 @@ def test_ties_go_to_the_simpler_choice():
     assert ml.choose_map(loss) == "raw"
     loss["platt"] = 0.49
     assert ml.choose_map(loss) == "platt"
+
+
+def test_symmetric_rule_splits_the_impossible_tie():
+    mu = np.array([0.0, 7.0, -7.0])
+    scale = np.full(3, 11.0)
+    p = ml.symmetric_probability(mu, scale)
+    assert p[0] == pytest.approx(0.5)
+    assert p[1] + p[2] == pytest.approx(1.0)  # swapping the sides swaps the probability
+    assert "symmetric" not in ml.MAPS
