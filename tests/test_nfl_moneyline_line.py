@@ -15,6 +15,7 @@ import pytest
 from model_prediction import cli as cli_package
 from model_prediction import learned_forward, validation
 from model_prediction.cli import forecast as cli_forecast
+from model_prediction.config import PROJECT_ROOT, load_config
 from model_prediction.data_sources.espn_nfl_odds import capture_nfl_espn_odds
 from model_prediction.features.base import FeatureStore
 from model_prediction.features.elo_ratings import build_elo
@@ -28,6 +29,7 @@ from model_prediction.features.nfl_pregame_line import (
 from model_prediction.features.trends import TrendEngine
 from model_prediction.learned_replay import build_snapshot, replay_snapshot
 from model_prediction.models.learned_market import LearnedMarketArtifact
+from model_prediction.production_registry import ProductionModelRegistry
 
 ARTIFACT = Path(__file__).resolve().parents[1] / "config" / "models" / "nfl-moneyline-line-lr-v5.json"
 KICKOFF = datetime(2026, 12, 6, 18, tzinfo=UTC)
@@ -224,3 +226,12 @@ def test_only_a_line_no_call_declines_the_slot_for_earlier_models(
     result = cli_package._forecast_learned_sport("nfl", "2026-12-06", False, config)
     assert [item["reason"].startswith(reason) for item in result["skipped"]] == [True]
     assert result.get("declined_slots") == declined
+
+
+def test_the_served_moneyline_file_is_the_registered_champion():
+    """NFL moneyline serves from config/model.yaml, which promotion does not edit: a half switch would
+    serve one model and downgrade every call as not the champion."""
+    served = LearnedMarketArtifact.load(PROJECT_ROOT / load_config()["models"]["NFL"]["production_artifact"])
+    champion = ProductionModelRegistry.load(PROJECT_ROOT).champion("NFL", "moneyline")
+    assert served.version == champion.model_id
+    assert load_config()["models"]["NFL"]["active_production_version"] == champion.model_id

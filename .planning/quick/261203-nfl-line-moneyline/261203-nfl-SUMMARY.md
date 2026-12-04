@@ -26,3 +26,11 @@ cross-market coherence check (older behaviour, rare on Main).
 `models.NFL.active_production_version`, `production_artifact` and `protected_versions` in `config/model.yaml`
 and the registry `serving_status` lines, in one window with no daily run between. The buyer whitelists and
 cohorts hold no NFL moneyline entry, so it buys nothing.
+
+**Rehearsal of the whole switch** (throwaway worktree, scratch runtime root and ledgers, every host but ESPN
+refused; nothing was blocked): v4 forecast, `promote`, the five `model.yaml` and `serving_status` edits, v5
+forecast of 12-06. 12 of 12 Flat rows logged, Main 0, 12 joint packets with no gaps, the margin challenger
+logged beside it; 231 registry, config, CLI and NFL tests passed on the switched state. `promote` re-wraps two
+long registry notes without changing them. The live ledger held no open NFL moneyline row for a later date.
+v5 keeps v4's floor of 10 current-season games per team, so it too is silent early in a season.
+
