@@ -44,9 +44,21 @@ page only says where everything else is.
 
 - [research/](research/): NBA moneyline, shooting swings, star news (2026-11-29); NCAAB afternoon-tip
   pre-registration; [roadmap brainstorm 2026-12-03](research/roadmap_brainstorm_261203.md).
-- Tonight's studies: [calibration audit](../outputs/calibration_audit/261203.md),
+- 12-03 evening: [calibration audit](../outputs/calibration_audit/261203.md),
   [NFL moneyline replay](../outputs/nfl_research/ml_accuracy_261203/REPORT.md),
   [accuracy scorecard](../outputs/accuracy_scorecard/261203.md).
+- 12-04 accuracy plan studies (results summarised in [ROADMAP](ROADMAP.md) section 4A; each folder holds its
+  pin, numbers and, where a review corrected how to quote it, a `NOTE.md`). NBA:
+  [line moneyline](../outputs/nba/ml_line_261204/), [distributions](../outputs/nba/dist_261204/),
+  [playoffs and injuries](../outputs/nba/playoffs_261204/), [shadow scorer](../outputs/nba/ml_rule85/),
+  [line moneyline forward draft](../outputs/nba/ml_line_fwd/). NCAAB:
+  [total level and moneyline](../outputs/ncaab/level_ml_261204/),
+  [set-aside candidates and J1 draft](../outputs/ncaab/candidates_261204/),
+  [early season](../outputs/ncaab/early_261204/),
+  [spread re-read registration](research/ncaab_spread_v7_clean_reread_261204.md). NCAAF:
+  [cover chance and margins](../outputs/ncaaf/spread_261204/),
+  [total term and ceilings](../outputs/ncaaf/total_261204/),
+  [champion comparison and 2027 gate draft](../outputs/ncaaf/champions_261204/).
 - Reviews: [NBA and others 11-11](MODEL_REVIEW_2026-11-11.md), [NBA v10 plan](NBA_REVIEW_AND_V10_PLAN_2026-11-20.md),
   [NBA v5 refit](NBA_LR_V5_REFIT_2026-11-12.md), [NFL losses](NFL_LOSS_INVESTIGATION_2026-11-12.md),
   [NCAAB losses](NCAAB_LOSS_AUDIT_2026-11-10.md), [NCAAB v6 fixes](NCAAB_V6_REVIEW_FIXES_2026-11-12.md),
