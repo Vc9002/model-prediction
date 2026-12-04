@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import json
 import math
+import re
 from collections.abc import Callable, Iterable, Mapping, Sequence
 from dataclasses import dataclass
 from datetime import UTC, date, datetime
@@ -179,6 +180,42 @@ def logloss_rows(p: np.ndarray, y: np.ndarray) -> np.ndarray:
 
 
 # ------------------------------------------------------------------------------------------------ quarterbacks
+_LEADING_TAGS = re.compile(r"^\s*(\([^)]*\)\s*)+")
+_DROPBACK_TYPES = ("pass", "sack", "interception")
+
+
+def first_passers(body: Mapping[str, Any]) -> dict[str, str]:
+    """team id -> athlete id of the passer on the team's first pass, sack or interception play (drive order).
+
+    A play counts only when its text begins with the name of an athlete in that team's box passing list."""
+    names: dict[str, list[tuple[str, str]]] = {}
+    for block in (body.get("boxscore") or {}).get("players") or []:
+        team = str((block.get("team") or {}).get("id") or "")
+        for stat in block.get("statistics") or []:
+            if stat.get("name") != "passing":
+                continue
+            for entry in stat.get("athletes") or []:
+                athlete = entry.get("athlete") or {}
+                name, ident = str(athlete.get("displayName") or ""), str(athlete.get("id") or "")
+                if team and name and ident:
+                    names.setdefault(team, []).append((name.casefold() + " ", ident))
+    for listed in names.values():
+        listed.sort(key=lambda pair: -len(pair[0]))
+    found: dict[str, str] = {}
+    for drive in (body.get("drives") or {}).get("previous") or []:
+        for play in drive.get("plays") or []:
+            kind = str((play.get("type") or {}).get("text") or "").casefold()
+            team = str(((play.get("start") or {}).get("team") or {}).get("id") or "")
+            if team in found or team not in names or not any(k in kind for k in _DROPBACK_TYPES):
+                continue
+            text = _LEADING_TAGS.sub("", str(play.get("text") or "")).casefold()
+            for prefix, ident in names[team]:
+                if text.startswith(prefix):
+                    found[team] = ident
+                    break
+    return found
+
+
 def shrunk_ypa(yds: float, att: float, league: float) -> float:
     return (yds + QB_K * league) / (att + QB_K)
 
@@ -204,7 +241,8 @@ def _leader(att_by_qb: Mapping[str, float]) -> str | None:
 def qb_features(rows: Sequence[Mapping[str, Any]]) -> dict[tuple[str, str], dict[str, float]]:
     """(event_id, team_id) -> features. From the target game only the passer's identity is read (``d_hind``
     additionally reads OTHER games of the same season, including later ones: hindsight by design). All other state
-    comes from rows with a strictly earlier kickoff."""
+    comes from rows with a strictly earlier kickoff. A row's optional ``starter_id`` replaces the identity of that
+    game only; history is always built from the top passer (``qb_id``)."""
     league = league_means(rows)
     ordered = sorted(rows, key=lambda r: (parse_utc(r["kickoff_utc"]), str(r["event_id"]), str(r["team_id"])))
     season_team: dict[tuple[int, str, str], list[float]] = {}
@@ -223,7 +261,8 @@ def qb_features(rows: Sequence[Mapping[str, Any]]) -> dict[tuple[str, str], dict
         while j < len(ordered) and parse_utc(ordered[j]["kickoff_utc"]) == kick:
             j += 1
         for r in ordered[i:j]:
-            s, t, q, e = int(r["season"]), str(r["team_id"]), str(r["qb_id"]), str(r["event_id"])
+            s, t, e = int(r["season"]), str(r["team_id"]), str(r["event_id"])
+            q = str(r.get("starter_id") or r["qb_id"])
             m = league[s]
             leader = _leader(season_att.get((s, t), {}))
             previous = last_qb.get((s, t))
@@ -234,11 +273,12 @@ def qb_features(rows: Sequence[Mapping[str, Any]]) -> dict[tuple[str, str], dict
             d_ref = d_hind = 0.0
             if ref is not None and ref != q:
                 d_ref = q_shr - shrunk_ypa(*career.get(ref, (0.0, 0.0)), m)
-                own = season_team[(s, t, q)]
+                own = season_team.get((s, t, q), [0.0, 0.0])
                 other = season_team.get((s, t, ref), [0.0, 0.0])
-                d_hind = shrunk_ypa(own[0] - float(r["qb_yds"]), own[1] - float(r["qb_att"]), m) - shrunk_ypa(
-                    other[0], other[1], m
-                )
+                here = q == str(r["qb_id"])  # this game is in ``own`` only if the starter was its top passer
+                yds = own[0] - (float(r["qb_yds"]) if here else 0.0)
+                att = own[1] - (float(r["qb_att"]) if here else 0.0)
+                d_hind = shrunk_ypa(yds, att, m) - shrunk_ypa(other[0], other[1], m)
             out[(e, t)] = {
                 "backup": float(leader is not None and q != leader),
                 "changed": float(previous is not None and q != previous),

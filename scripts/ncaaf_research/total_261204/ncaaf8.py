@@ -111,11 +111,16 @@ def excess(
     }
 
 
-def qb_matrix(df: pd.DataFrame) -> tuple[dict[str, np.ndarray], np.ndarray, np.ndarray, dict[str, int]]:
-    rows = [
+def qb_rows() -> list[dict[str, Any]]:
+    return [
         r for r in lib.jsonl(lib.QB_ROWS) if lib.is_allowed(r["season"], r["kickoff_utc"]) and r.get("qb_id")
     ]
-    feats = lib.qb_features(rows)
+
+
+def qb_matrix(
+    df: pd.DataFrame, rows: list[dict[str, Any]] | None = None
+) -> tuple[dict[str, np.ndarray], np.ndarray, np.ndarray, dict[str, int]]:
+    feats = lib.qb_features(qb_rows() if rows is None else rows)
     names = (*lib.QB_FEATURES, lib.QB_HINDSIGHT)
     home = np.full((len(df), len(names)), np.nan)
     away = np.full((len(df), len(names)), np.nan)

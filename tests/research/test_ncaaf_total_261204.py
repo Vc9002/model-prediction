@@ -93,6 +93,34 @@ def test_only_the_hindsight_column_sees_later_games():
     assert after[("c", "1")][lib.QB_HINDSIGHT] > base[("c", "1")][lib.QB_HINDSIGHT]
 
 
+def test_starter_override_changes_only_that_games_identity():
+    rows = _season()
+    rows[2] = {**rows[2], "starter_id": "starter"}
+    f = lib.qb_features(rows)
+    assert f[("c", "1")]["backup"] == 0.0
+    assert f[("d", "1")]["changed"] == 1.0  # history still holds the top passer of game c
+
+
+def test_first_passer_is_the_first_matching_dropback_not_the_busiest():
+    def play(kind, text, team="1"):
+        return {"type": {"text": kind}, "text": text, "start": {"team": {"id": team}}}
+
+    athletes = [{"athlete": {"id": i, "displayName": n}} for i, n in (("7", "Al Able"), ("8", "Bo Baker"))]
+    body = {
+        "boxscore": {
+            "players": [{"team": {"id": "1"}, "statistics": [{"name": "passing", "athletes": athletes}]}]
+        },
+        "drives": {
+            "previous": [
+                {"plays": [play("Rush", "Bo Baker run for 3 yds"), play("Pass Reception", "TEAM pass")]},
+                {"plays": [play("Sack", "(Shotgun) Al Able sacked for a loss of 2 yards")]},
+                {"plays": [play("Pass Incompletion", "Bo Baker pass incomplete")]},
+            ]
+        },
+    }
+    assert lib.first_passers(body) == {"1": "7"}
+
+
 def test_offseason_change_is_flagged_once():
     rows = [*_season(), _qb("n", "2021-09-04T16:00Z", "newman", season=2021)]
     f = lib.qb_features(rows)[("n", "1")]
