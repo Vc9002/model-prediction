@@ -1,5 +1,16 @@
 # DEBUG.md — Current Project Audit and Reproduction Guide
 
+## 2026-12-03 (evening) — A calibration fit with no defined slope passes the acceptance check (found, not fixed)
+
+`calibration._logistic_calibration` returns `(None, None)` when its own regression is singular, and
+`run_calibration_tournament` substitutes slope 1 and intercept 0, so that method passes the slope,
+intercept and calibration-error check while better-measured methods fail it. Seen on the 12-03 backup:
+`ncaab-total-v6` isotonic (640 rows) crowned that way; the nightly run on 641 rows had a defined slope of
+-0.31 and kept identity. On that backup the serving guard refused the file (`no_oof_improvement`), so no
+served number was affected. Reproduce:
+`pytest tests/test_calibration_tournament_audit.py -k undefined_slope -o addopts='' -q`. Left in place:
+`calibration.py` changes wait for the operator's decision on ROADMAP section 2 item 0.
+
 ## 2026-12-03 — Autonomous run: scheduled-job reliability, slow ledger reads, paper trial isolation, cleanup
 
 Operator-approved scope: fix real bugs without changing stakes, limits, cohorts or live switches; no
