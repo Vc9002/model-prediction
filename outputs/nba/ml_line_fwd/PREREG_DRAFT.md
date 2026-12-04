@@ -123,9 +123,9 @@ served-reference and replayed-reference parts.
 `counts` only: population and capture counts, dates, reasons, whether a usable served v5 row exists, scoreboard
 gaps, capture file counts, the other two tests' read status. It loads no game history, selects no model
 probability, result or return from the ledger (of status and payload only the withdrawn and backfill yes/no),
-and prices nothing. It refuses, as the read does, on a v5 row whose times it needs and cannot parse (section 5). It therefore does not show missing finals: use
-`scripts/nba_research/capture_health.py` or the log-odds report for those. `--since` is a capture-coverage dry
-check on other dates and is labelled as not the cohort.
+and prices nothing. It therefore does not show missing finals: use `scripts/nba_research/capture_health.py` or
+the log-odds report for those. It refuses, as the read does, on a v5 row whose times it needs and cannot parse
+(section 5). `--since` is a capture-coverage dry check on other dates and is labelled as not the cohort.
 
 Any computation of this candidate against a result on a cohort game before the read must be logged in this file.
 
@@ -156,8 +156,12 @@ checkout:
 
 Commit it on the day it names, then check that `counts` reports `approved`. Changing any rule means editing this
 file (and the constants), so that both hashes are new, and approving again with that day's `approved_on`; the
-cohort then starts after the new approval (section 4). On registration, add the test to
-`docs/research/sealed_tests.md` and ROADMAP section 3.
+cohort then starts after the new approval (section 4). Restoring an earlier approval byte for byte (for example
+by reverting an amendment) also restores its earlier start; do that only knowingly, and say so here. Tag the
+approval commit: if a rebase or squash strands it and git later prunes it, it cannot be restored, and approving
+again starts the cohort late, where INSUFFICIENT would spend the read. On registration, add the test to
+`docs/research/sealed_tests.md` and ROADMAP section 3. Before approving, run `counts --since` as a dry check and
+look at `reference_needs_replay`.
 
     .venv/Scripts/python.exe scripts/nba_research/ml_line_fwd/report.py                        # counts
     .venv/Scripts/python.exe scripts/nba_research/ml_line_fwd/report.py read --allow-outcomes  # the single read
