@@ -1,5 +1,29 @@
 # DEBUG.md — Current Project Audit and Reproduction Guide
 
+## 2026-12-04 — Morning work block: capture status, ledger reads, sealed-test read paths, accuracy studies (05:45-09:35 ET)
+
+No promotion, buyer, config or scheduled-task change. Each code change passed an independent review; study
+branches were reviewed before merge. Open decisions: `docs/ROADMAP.md` section 2, rows 22-30.
+
+- **A quote capture that listed games and captured nothing reported ok** (07:00 ET 12-03: 467 events, no
+  quote; cause still unknown). Since `c325c818` the slate reports `status: error`, `no_usable_market`, with
+  markets dropped by reason; bare leagues are logged. The 07:00 and 09:00 runs on 12-04 captured normally.
+- **Ledger reads decoded retired rows and threw them away**, once per settled pick (Flat NCAAB: 17,970 rows
+  fetched for 2,916 live). `461fbc40` filters in SQL; on a restored backup the rows were identical for all 49
+  tier/sport groups, 3 to 13 times faster. The 09:00 daily ran on it with every step exit 0.
+- **A stale test pin** failed on the NCAAB champions (`tests/test_ncaab_v5.py`); re-pinned.
+- **Pinned tests with no read path** got read-once commands: NCAAB afternoon cut, W3, v6.1, a spread re-read
+  (waits for the operator) and the NBA moneyline shadows. Reviews found real ways to spend or waste a read
+  (overrides that accepted any amount of missing data, a report that printed the sealed window, empty player
+  boxes read as 0-0, a re-approval dated from the wrong commit); all fixed before merge.
+- **Found, recorded, not changed:** the NCAAB moneyline gives the away side the whole tie band (row 25); the
+  NBA forward logger marks upcoming playoff games as regular season (row 27); `cli forecast --force` stamps
+  rows one second before tip (`sealed_tests.md`); ESPN's empty NCAAB player summaries are stored as final
+  boxes.
+- **Slips, caught:** Windows paths patched through a Bash heredoc put control characters into the handoff
+  (repaired, `e533a062`, `373c0ba6`); several research helpers broke the same rule, searched past their data
+  limit and saw 2026-27 summaries (logged in `sealed_tests.md`; none used).
+
 ## 2026-12-04 — Switch-ons: NFL line moneyline and recorded NCAAB spread calibration (about 01:00-01:10 ET)
 
 - **NFL moneyline** promoted to `nfl-moneyline-line-lr-v5` (`promo-20261204T060238Z-0dd170`, `15d48d17`),
