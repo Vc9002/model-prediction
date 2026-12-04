@@ -51,8 +51,8 @@ Every file used is listed in a manifest with path, fetch time and sha256.
 
 - the CBBD 2027 roster: height, first season, ESPN athlete ids (N13) and the CBBD-to-ESPN team mapping that
   N15 also needs. New collection; it needs the operator's yes;
-- already held: the arena table, the 2025-26 and 2024-25 end-of-season ratings, the 2025-26 player boxes
-  (N8, N12) and the Division I list.
+- held, or rebuilt from 2025-26 data by the pinned builder: the arena table, the 2025-26 and 2024-25
+  end-of-season ratings, the 2025-26 player boxes (N8, N12) and the Division I list.
 
 **Accruing feeds.** These grow all season, so they may be fetched or backfilled after the window starts.
 Each is filtered on the time of the event, never on the fetch time:
@@ -65,6 +65,11 @@ Each is filtered on the time of the event, never on the fetch time:
 
 N7 and N8 are not a feed: they are built from the player boxes under the same filter
 (`player_features_261121.py` definitions). A late fetch gives the record as it reads at fetch time.
+
+**History games pass the same checks as outcomes.** A history game that fails the validity checks under
+"Final scores" is left out of the rating and player history and counted as a missing player box. The pinned
+`forward.py` loader alone would accept any "Final" player box with points present, so an empty ESPN summary
+would enter as a 0-0 game; the builder still to be written must add this filter.
 
 **Backfill cutoff: 2027-04-14 23:59 Eastern** for every accruing feed, the schedule and the finals. The
 manifest is committed before the first comparison of a prediction with a result, and a file not in it is not
@@ -80,7 +85,8 @@ games must be compared and at least 95% must agree within 0.5 points, else BLOCK
 ## Population
 
 - Season 2026-27, both teams in the **2025-26 Division I list** (`j1_draft.json`, 367 teams, list sha256
-  `efe11e59b9fa7bd0e18f0b50601c52bb3068f4d8a7ad04ce22c64cfa9674a53a`).
+  `efe11e59b9fa7bd0e18f0b50601c52bb3068f4d8a7ad04ce22c64cfa9674a53a`; the same 367 ids as the builder's own
+  2025-26 set from `build_library.load_events`, checked 2026-12-04).
 - Listed in the schedule file, one row per ESPN event id (the entry of the latest-fetched record).
 - Eastern game date strictly after the **window start: the later of `registered_after_date` and
   `capture_complete_after_date`**; through the end of the season including postseason.
