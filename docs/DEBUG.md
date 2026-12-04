@@ -28,9 +28,11 @@ progress. Nothing pushed.
 A stack dump in a daily log is not a failure: the 21:30Z run on 12-03 dumped at 600 s during a
 healthy 11-minute unified step, which is why the timer is now 1200 s. That run exited 0 on every step.
 
-At 22:05Z on 12-03 `runs.db` was locked for about 35 s during a slow patch on the machine (a few minutes
-after a dashboard restart, whose cache warm-up is heavy; cause not established). `supervisor_errors.log`
-has five lines; the affected run was saved beside its log, recorded afterwards and shows completed.
+At 22:05Z on 12-03 `runs.db` was locked for about 35 s while scheduled jobs were also starting late. In
+the few minutes before there had been two dashboard restarts and a test run in the live folder; the cause is
+not established, and the Windows System log has no warning or storage event between 16:55 and 17:15 ET.
+`supervisor_errors.log` has five lines from that window and had not grown by 19:10 ET; no saved-outcome
+file remains and every run since the 16:08 landing that has finished shows completed.
 
 Removed (git history keeps them): the 18-sport adapter layer, `sports/base.py`, `sports/esports_base.py`,
 `cli/dispatcher.py`, `two_stage.py`, `polymarket_stream.py`, `portfolio/kalshi_client.py`,

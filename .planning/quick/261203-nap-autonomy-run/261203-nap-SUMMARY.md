@@ -30,9 +30,14 @@ session's uncommitted edits. No push, no paid services, no manual orders. Traces
 
 ## Verified live
 
-- 16:30 and 18:00 ET daily runs: every step exit 0. The 18:00 run's edge scan took 62 s (100 s before).
+- 16:30 and 18:00 ET daily runs: every step exit 0.
+- Edge-scan lookup, benchmarked on 504 market lines: 5 s to under 0.1 s with identical results. The whole
+  scan step was 100 s in the 16:30 run and 62 s in the 18:00 run (one run each, not attributed).
 - 18:56 ET live pass: both `nba-anchor-v10` orders submitted and filled, recorded in the live ledger, no
-  alarms.
+  alarms; the following passes did not buy them again.
+- NBA ML v6 paper trial: saw its first candidate after the landing (23:55Z) and rejected it on its own
+  rules. No trial order since, so its separation from the other books has only test coverage.
+- Not run: the full test suite.
 
 ## Not done, on purpose
 
