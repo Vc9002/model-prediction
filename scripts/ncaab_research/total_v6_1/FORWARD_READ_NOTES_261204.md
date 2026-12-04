@@ -15,9 +15,11 @@ sibling of `challenger.py`, which stays unchanged. Only synthetic data was used.
 | Before the read | silent | Counts only. Pushes and games without a total are reported as one number. |
 | Output | primary, secondary, pass rule | Those only: no calibration table, win record or slice. |
 | Frozen code | | The module and artifact must be unchanged since the holdout read's commit; this script, `sealed_guard.py`, `challenger.py`, the module and the artifact must be committed clean. |
-| Reading twice | read once | The read refuses in a linked worktree; creates an exclusive marker `<git common dir>/sealed_reads/ncaab_total_v6_1_forward.json` immediately before the read log (shared by every worktree and branch of the repository) and refuses if it exists; and refuses if `forward_result.json`, or a `forward` line in the read log, is committed on any ref (`git log --all`). A separate clone would not share the marker. |
+| Reading twice | read once | The read refuses in a linked worktree; creates an exclusive marker `<git common dir>/sealed_reads/ncaab_total_v6_1_forward.json` immediately before the read log (shared by every worktree and branch of the repository) and refuses if it exists; and refuses if `forward_result.json`, or a `forward` line in the read log, is committed on any ref (`git log --all --full-history`). A separate clone would not share the marker. |
 | History file | | The read refuses when the local history file is absent (the pinned loader would silently return no totals). The result and the counts say how many totals came from it. |
 | v6 serving changes | | Not blocked. Counts mode prints the served v6 artifact hashes in the cohort. |
+
+The log line, git head included, is built before the shared marker is created.
 
 The read appends a `forward` line to `read_log.jsonl` and writes `forward_result.json`. Run it from the live checkout
 (it uses that checkout's `data/historical/ncaab_games_all.jsonl` and read log) and commit both files.

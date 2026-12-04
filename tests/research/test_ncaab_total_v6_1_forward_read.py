@@ -307,6 +307,30 @@ def test_an_uncommitted_shared_guard_refuses(isolated: Path, monkeypatch, check:
     assert logged() == ["holdout"] and sr.markers(fr.GUARD_REPO) == []
 
 
+def test_a_git_head_that_fails_leaves_no_marker(isolated: Path, monkeypatch) -> None:
+    db = ledger(isolated / "l.db", season(1300))
+
+    def broken() -> str:
+        raise OSError("git is gone")
+
+    monkeypatch.setattr(ch, "git_head", broken)
+    with pytest.raises(OSError, match="git is gone"):
+        read(db)
+    assert logged() == ["holdout"] and sr.markers(fr.GUARD_REPO) == [] and not fr.result_path().exists()
+
+
+def test_git_is_not_asked_after_the_marker_exists(isolated: Path, monkeypatch) -> None:
+    def head() -> str:
+        assert not marker().exists(), "git asked between the marker and the log line"
+        return "head-before-the-claim"
+
+    monkeypatch.setattr(ch, "git_head", head)
+    assert read(ledger(isolated / "l.db", season(1300))) == 0
+    entry = json.loads(ch.READ_LOG.read_text(encoding="utf-8").splitlines()[-1])
+    assert set(entry) == {"cmd", "utc", "head", "artifact_sha256"} and entry["head"] == "head-before-the-claim"
+    assert entry["artifact_sha256"] == ch.sha256_file(ch.ARTIFACT_OUT)
+
+
 def test_a_code_fault_does_not_spend_the_read(isolated: Path, monkeypatch) -> None:
     db = ledger(isolated / "l.db", season(1300))
     monkeypatch.setattr(ch, "paired_block", lambda *a, **k: 1 / 0)

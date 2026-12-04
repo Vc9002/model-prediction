@@ -25,6 +25,7 @@ import json
 import subprocess
 import sys
 from collections import Counter, defaultdict
+from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
 
@@ -302,8 +303,20 @@ def cmd_read(a: argparse.Namespace) -> int:
         )
     scored = [g for g in window if g["y"] is not None]
     rehearse(scored)
+    # the whole log line, git head included, exists before the marker: nothing that can fail sits between them
+    # (``ch.append_read_log`` asks git for the head while it writes)
+    line = json.dumps(
+        {
+            "cmd": "forward",
+            "utc": datetime.now(UTC).strftime("%Y-%m-%dT%H:%M:%SZ"),
+            "head": ch.git_head(),
+            "artifact_sha256": ch.sha256_file(ch.ARTIFACT_OUT),
+        },
+        sort_keys=True,
+    )
     sealed_guard.claim(GUARD_REPO, MARKER_NAME, {"cutoff_date": cutoff, "read_on_et_date": today})
-    ch.append_read_log("forward")
+    with ch.READ_LOG.open("a", encoding="utf-8", newline="\n") as fh:
+        fh.write(line + "\n")
     result = {
         "read_on_et_date": today,
         "first_date": scored[0]["date"],

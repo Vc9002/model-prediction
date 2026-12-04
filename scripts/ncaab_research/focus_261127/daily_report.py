@@ -17,6 +17,12 @@ The research TOTAL on these days is the addendum-4 W3 test (one read, >= 700 gam
 accuracy, its bet records and every shadow-log total bet record are WITHHELD here until that read is logged in
 challenger's read_log.jsonl (game counts stay). A met gate is not enough: printing them would itself be the read.
 
+The research SPREAD on game days 2026-11-28 .. 12-07 is the registered spread re-read
+(docs/research/ncaab_spread_v7_clean_reread_261204.md): its accuracy, its bet records and every shadow-log spread
+bet record of those days are WITHHELD the same way until spread_reread's read log exists, here or committed on any
+branch (if git cannot answer, they stay withheld). No flag opens either seal. If the operator declines the re-read,
+lifting the spread seal is a dated code change to this file.
+
 Refuses days <= 2026-11-26 (read window) unless --dry-run, days not over (Eastern), days without a local box
 directory, and days with first-sighting keys or scored rows that have no local final (--allow-partial overrides).
 
@@ -30,6 +36,7 @@ from __future__ import annotations
 import argparse
 import json
 import math
+import sys
 from collections import defaultdict
 from pathlib import Path
 from typing import Any
@@ -44,6 +51,8 @@ import pandas as pd
 fw, fp, core, daily = c.fw, c.fp, c.core, c.daily
 REPORT = c.OUT / "daily_report.jsonl"
 REPORT_MD = c.OUT / "daily_report.md"
+GUARD_REPO = c.REPO
+SEALS = {"total": "addendum-4 W3", "spread": "spread re-read 261204"}
 
 
 # ============================================================================================ refusals
@@ -62,32 +71,61 @@ def check_day(day: str, dry_run: bool) -> None:
         c.refuse(f"no local box directory for {day}: run the daily ingest first")
 
 
-# ============================================================================================ W3 seal
+# ============================================================================================ seals
 def w3_read_logged() -> bool:
     import challenger as ch
 
     return ch.read_logged(ch.add4_sha(), "W3")
 
 
-def sealed_by_w3(r: dict[str, Any]) -> bool:
-    """A record showing how the W3 candidate did on a W3 day: research total accuracy or bets, or a shadow-log
-    total bet record."""
-    if str(r.get("date", "")) < c.FIRST_CLEAN_DAY:
+def spread_reread_logged() -> bool:
+    """The registered spread re-read has been taken: its read log is here, or was committed on any branch. Git
+    failing to answer leaves it not taken."""
+    if str(c.RES) not in sys.path:
+        sys.path.append(str(c.RES))
+    import sealed_guard
+    import spread_reread as rr
+
+    if rr.READ_LOG.exists():
+        return True
+    rel = (rr.OUT / "read_log.jsonl").relative_to(c.REPO).as_posix()
+    return bool(sealed_guard.git_out(GUARD_REPO, ["log", "--all", "--full-history", "-1", "--format=%H", "--", rel]))
+
+
+def open_seals() -> dict[str, bool]:
+    """Per sealed market: whether its single read has been taken."""
+    return {"total": w3_read_logged(), "spread": spread_reread_logged()}
+
+
+def sealed_day(market: str, day: str) -> bool:
+    if market == "total":
+        return day >= c.FIRST_CLEAN_DAY
+    if market == "spread":
+        import spread_reread as rr
+
+        return rr.FIRST_DAY <= day <= rr.LAST_DAY
+    return False
+
+
+def sealed_record(r: dict[str, Any], market: str) -> bool:
+    """A record showing how the research ``market`` model did on one of its sealed days: research accuracy or bets,
+    or any shadow-log bet record of the market."""
+    if not sealed_day(market, str(r.get("date", ""))):
         return False
     section, rule = r.get("section"), str(r.get("rule", ""))
     if section == "_accuracy":
-        return rule == "total" and not r.get("withheld")
+        return rule == market and not r.get("withheld")
     if section == "research_vs_served":
-        return rule.startswith("total:research")
-    return section == "shadow_log" and rule.startswith("total:")
+        return rule.startswith(f"{market}:research")
+    return section == "shadow_log" and rule.startswith(f"{market}:")
 
 
-def releasable(recs: list[dict[str, Any]], w3_open: bool) -> list[dict[str, Any]]:
-    return list(recs) if w3_open else [r for r in recs if not sealed_by_w3(r)]
+def releasable(recs: list[dict[str, Any]], opened: dict[str, bool]) -> list[dict[str, Any]]:
+    return [r for r in recs if not any(sealed_record(r, m) for m in SEALS if not opened[m])]
 
 
 # ============================================================================================ section 1: research
-def research_section(day: str, allow_partial: bool, w3_open: bool) -> tuple[list[dict], list[dict]]:
+def research_section(day: str, allow_partial: bool, opened: dict[str, bool]) -> tuple[list[dict], list[dict]]:
     df = frame.build([day])
     if not len(df):
         return [], []
@@ -106,7 +144,7 @@ def research_section(day: str, allow_partial: bool, w3_open: bool) -> tuple[list
         pts = mk[mk["role"] == "point"].reset_index(drop=True)
         if not len(pts):
             continue
-        sealed = m == "total" and not w3_open and day >= c.FIRST_CLEAN_DAY
+        sealed = m in SEALS and not opened[m] and sealed_day(m, day)
         tables = {
             "served_as_served_one_per_game_market": (compare.served_bets(pts, True), "units_stored"),
             "control_served_prob_fixed_rule": (
@@ -114,7 +152,7 @@ def research_section(day: str, allow_partial: bool, w3_open: bool) -> tuple[list
                 "units_rule",
             ),
         }
-        if not sealed:  # the research total is the W3 candidate: not even its bets before the read
+        if not sealed:  # a sealed research model shows not even its bets before its read
             tables["research_fixed_rule"] = (
                 compare.rule_bets(pts[pts["p_r"].notna()], "p_r", compare.FIXED),
                 "units_rule",
@@ -129,7 +167,7 @@ def research_section(day: str, allow_partial: bool, w3_open: bool) -> tuple[list
         ok = ~np.isnan(act) & pts["p_r"].notna().to_numpy()
         if sealed:
             # the game count is kept (it decides when the W3 gate opens); the accuracy sums are not computed
-            acc.append({"date": day, "market": m, "withheld": "addendum-4 W3", "n_games": int(ok.sum())})
+            acc.append({"date": day, "market": m, "withheld": SEALS[m], "n_games": int(ok.sum())})
             continue
         o = compare.binary(act[ok], line[ok])
         ob = ~np.isnan(o)
@@ -318,7 +356,19 @@ def cumulative(recs: list[dict]) -> dict[str, Any]:
             if len(dd) > 1 and dd.std(ddof=1) > 0
             else None,
         }
-    return {"days": days, "rules": out, "accuracy": accuracy}
+    return {"days": days, "rules": out, "accuracy": accuracy, "scored_while_sealed": not_rescored(recs)}
+
+
+def not_rescored(recs: list[dict]) -> dict[str, list[str]]:
+    """Per sealed market, the days whose research was withheld when scored and has not been scored since."""
+    out = {}
+    for m in SEALS:
+        held = {r["date"] for r in recs if r["section"] == "_accuracy" and r.get("withheld") and r["market"] == m}
+        held -= {r["date"] for r in recs
+                 if r["section"] == "research_vs_served" and r["rule"].startswith(f"{m}:research")}  # fmt: skip
+        if held:
+            out[m] = sorted(held)
+    return out
 
 
 def render(cum: dict[str, Any]) -> str:
@@ -331,6 +381,11 @@ def render(cum: dict[str, Any]) -> str:
         f"Generated by daily_report.py. Days scored: {', '.join(cum['days']) or 'none yet'}.",
         "The forward z is Holm-free and uncorrected for daily peeking or for the number of rules: a monitor only.",
         "",
+        *(
+            f"Scored while the {m} seal was closed and not since: {', '.join(held)}. The {m} rules withheld then "
+            "count these as zero-PnL days; after the read, --day adds their bets (not the withheld accuracy row).\n"
+            for m, held in cum.get("scored_while_sealed", {}).items()
+        ),
         (
             "| Section | Rule | Sizing | Days | Bets | W-L | Net U | ROI | Mean/day [95% CI] | Median/day | "
             "Positive days [CI] | Worst day | Max DD | Forward z |"
@@ -350,7 +405,7 @@ def render(cum: dict[str, Any]) -> str:
             f"{f(r['units_net'])} | {f(r['roi_pct'], 1)}% | {f(r.get('mean_daily'))}{ci_s} | "
             f"{f(r.get('median_daily'))} | {pos_s} | {f(r.get('worst_day'))} | {dd_s} | {f(r['z_forward_holm_free'])} |"
         )
-    L += ["", "## Cumulative accuracy vs served (research total and its bets withheld until the W3 read is logged)", "",
+    L += ["", "## Cumulative accuracy vs served (a sealed research model is withheld until its read is logged)", "",
           "| Market | Games / days | MAE served | MAE research | Brier served | Brier research | z (daily MAE gain) |",
           "|---|---|---|---|---|---|---|"]  # fmt: skip
     for m, a in cum["accuracy"].items():
@@ -363,14 +418,14 @@ def render(cum: dict[str, Any]) -> str:
 
 def score_day(day: str, allow_partial: bool = False, dry_run: bool = False) -> list[dict]:
     check_day(day, dry_run)
-    w3_open = w3_read_logged()  # only after the single read, never merely after its gate
-    recs, acc = research_section(day, allow_partial, w3_open)
+    opened = open_seals()  # only after a single read, never merely after its gate
+    recs, acc = research_section(day, allow_partial, opened)
     srecs, cov = shadow_section(day)
     out = recs + srecs + scoreboard_section(day, allow_partial, dry_run) + buyer_section(day)
     for a in acc:
         out.append({"section": "_accuracy", "rule": a["market"], "sizing": "-", **a})
     out.append({"date": day, "section": "_coverage", "rule": "shadow_log", "sizing": "-", **cov})
-    return releasable(out, w3_open)
+    return releasable(out, opened)
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -406,7 +461,7 @@ def main(argv: list[str] | None = None) -> int:
         else:
             print(day, "appended", append(recs))
     if not a.dry_run:
-        cum = cumulative(releasable(stored(), w3_read_logged()))  # earlier runs may have stored sealed rows
+        cum = cumulative(releasable(stored(), open_seals()))  # earlier runs may have stored sealed rows
         c.write_json(c.OUT / "daily_report_cumulative.json", cum)
         REPORT_MD.write_text(render(cum), encoding="utf-8", newline="\n")
         print(REPORT_MD)

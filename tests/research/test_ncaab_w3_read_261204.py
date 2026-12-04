@@ -177,33 +177,50 @@ def test_w3_refuses_below_700_settled_games(world, capsys) -> None:
     assert not ch.READ_LOG.exists()
 
 
-def test_w3_refuses_a_whole_day_without_finals_unless_accepted(world, capsys) -> None:
+def accepted_result() -> dict:
+    return json.loads((ch.OUT / "result_W3.json").read_text(encoding="utf-8"))
+
+
+def wrong_counts_refuse(db: Path, flag: str, exact: int, *others: str) -> None:
+    """One too few, one too many, zero and no flag at all each refuse without spending the read."""
+    for wrong in sorted({exact - 1, exact + 1, 0} - {exact}):
+        refused(db, *others, flag, str(wrong))
+    refused(db, *others)
+    assert not ch.READ_LOG.exists() and sr.markers(ch.GUARD_REPO) == []
+
+
+def test_w3_refuses_a_whole_day_without_finals_unless_its_count_is_accepted(world, capsys) -> None:
     db = world(760, ("2026-12-05",))
+    missing = sum(1 for i in range(760) if DAYS[i % len(DAYS)] == "2026-12-05")
     refused(db)
-    assert "2026-12-05" in capsys.readouterr().err and not ch.READ_LOG.exists()
-    assert read_w3(db, "--accept-unscored-events") == 0
+    assert "2026-12-05" in capsys.readouterr().err
+    wrong_counts_refuse(db, "--accept-unmatched-events", missing)
+    assert read_w3(db, "--accept-unmatched-events", str(missing)) == 0
 
 
-def test_w3_refuses_a_partly_missing_day_unless_accepted_and_records_it(world, capsys) -> None:
+def test_w3_unmatched_and_unfinished_events_are_accepted_separately(world, capsys) -> None:
     db = world(760)
     drop_boxes(0, DAYS[0])  # no box at all: the event cannot be matched
-    path = ch.fw.SERVING_BOXES / DAYS[0] / "E23.json"
-    box = json.loads(path.read_text(encoding="utf-8"))
-    path.write_text(json.dumps({**box, "status": "in_progress"}), encoding="utf-8")
-    (ch.fw.SERVING_PBOXES / DAYS[0] / "E23.json").unlink()  # matched, but no final
+    for event in (23, 46):  # matched, but no final
+        path = ch.fw.SERVING_BOXES / DAYS[0] / f"E{event}.json"
+        box = json.loads(path.read_text(encoding="utf-8"))
+        path.write_text(json.dumps({**box, "status": "in_progress"}), encoding="utf-8")
+        (ch.fw.SERVING_PBOXES / DAYS[0] / f"E{event}.json").unlink()
     refused(db)
     err = capsys.readouterr().err
-    assert "1 served events have no ESPN match and 1 have no local final" in err
-    assert not ch.READ_LOG.exists() and sr.markers(ch.GUARD_REPO) == []
-    assert read_w3(db, "--accept-unscored-events") == 0
-    result = json.loads((ch.OUT / "result_W3.json").read_text(encoding="utf-8"))
-    assert result["games"] == 758
+    assert "1 served events have no ESPN match" in err and "2 called events have no local final" in err
+    wrong_counts_refuse(db, "--accept-unmatched-events", 1, "--accept-events-without-final", "2")
+    wrong_counts_refuse(db, "--accept-events-without-final", 2, "--accept-unmatched-events", "1")
+    refused(db, "--accept-unmatched-events", "3")  # the sum is not either count
+    assert read_w3(db, "--accept-unmatched-events", "1", "--accept-events-without-final", "2") == 0
+    result = accepted_result()
+    assert result["games"] == 757
     assert result["accepted_gaps"]["espn_unmatched_or_ambiguous"] == 1
-    assert result["accepted_gaps"]["called_events_without_a_final"] == 1
+    assert result["accepted_gaps"]["called_events_without_a_final"] == 2
 
 
 @pytest.mark.parametrize("fault", ["absent", "empty"])
-def test_w3_refuses_a_game_without_a_player_box_unless_accepted(world, fault: str, capsys) -> None:
+def test_w3_refuses_a_game_without_a_player_box_unless_its_count_is_accepted(world, fault: str, capsys) -> None:
     db = world(710)
     if fault == "absent":
         (ch.fw.SERVING_PBOXES / DAYS[0] / "E0.json").unlink()
@@ -211,27 +228,133 @@ def test_w3_refuses_a_game_without_a_player_box_unless_accepted(world, fault: st
         box = json.loads((ch.fw.SERVING_BOXES / DAYS[0] / "E0.json").read_text(encoding="utf-8"))
         put_player_box(ch.fw.SERVING_BOXES.parent, DAYS[0], box, fga=0)
     refused(db)
-    assert "1 completed games have no usable player box" in capsys.readouterr().err
-    assert not ch.READ_LOG.exists()
-    assert read_w3(db, "--accept-feature-gaps") == 0
-    result = json.loads((ch.OUT / "result_W3.json").read_text(encoding="utf-8"))
+    assert "1 games have no usable player box" in capsys.readouterr().err
+    wrong_counts_refuse(db, "--accept-player-box-holes", 1)
+    refused(db, "--accept-unrated-rows", "1")  # another gap's flag waives nothing here
+    assert read_w3(db, "--accept-player-box-holes", "1") == 0
+    result = accepted_result()
     assert result["games"] == 710  # the team box still supplies the final
-    assert result["accepted_gaps"]["team_box_games_without_a_player_box"] == 1
+    assert result["accepted_gaps"]["games_without_a_usable_player_box"] == 1
 
 
-def test_w3_refuses_unrated_games_unless_accepted(world, monkeypatch) -> None:
-    def one_unrated(points: pd.DataFrame, opt_in: bool):
+def unrated(*picks: str):
+    def build(points: pd.DataFrame, opt_in: bool):
         feats, man = fake_features(points, opt_in)
-        feats.loc[feats["pick_id"] == "p0", "rated"] = False
+        feats.loc[feats["pick_id"].isin(picks), "rated"] = False
         return feats, man
 
+    return build
+
+
+def test_w3_refuses_unrated_games_unless_their_count_is_accepted(world, monkeypatch) -> None:
     db = world(710)
-    monkeypatch.setattr(ch.fp, "build_features", one_unrated)
-    refused(db)
-    assert not ch.READ_LOG.exists() and sr.markers(ch.GUARD_REPO) == []
-    assert read_w3(db, "--accept-feature-gaps") == 0
-    result = json.loads((ch.OUT / "result_W3.json").read_text(encoding="utf-8"))
+    monkeypatch.setattr(ch.fp, "build_features", unrated("p0"))
+    (ch.fw.SERVING_PBOXES / DAYS[0] / "E23.json").unlink()
+    holes = ("--accept-player-box-holes", "1")
+    wrong_counts_refuse(db, "--accept-unrated-rows", 1, *holes)  # the player-box flag does not waive these
+    assert read_w3(db, *holes, "--accept-unrated-rows", "1") == 0
+    result = accepted_result()
     assert result["rated_rows"] == 709 and result["accepted_gaps"]["unrated_rows"] == 1
+
+
+def test_w3_a_count_given_for_an_absent_gap_refuses(world) -> None:
+    db = world(710)
+    flags = [flag for _key, flag, _what, _fix in (*ch.W3_GAPS, *ch.W3_UNRATED)]
+    assert len(set(flags)) == 6
+    for flag in flags:
+        refused(db, flag, "1")
+    assert not ch.READ_LOG.exists()
+    assert read_w3(db, *(part for flag in flags for part in (flag, "0"))) == 0
+
+
+def break_served_numbers(db: Path) -> None:
+    """p0 stops reproducing its served probability; p1 loses its stored mean."""
+    conn = sqlite3.connect(db)
+    for pick, change in (("p0", {"serving_probability": 0.999}), ("p1", {"model_input_snapshot_json": "{}"})):
+        raw = conn.execute("SELECT decision_payload_json FROM ledger_records WHERE pick_id = ?", (pick,)).fetchone()
+        conn.execute("UPDATE ledger_records SET decision_payload_json = ? WHERE pick_id = ?",
+                     (json.dumps({**json.loads(raw[0]), **change}), pick))  # fmt: skip
+    conn.commit()
+    conn.close()
+
+
+def test_w3_served_rows_that_cannot_be_rebuilt_need_their_counts(world, capsys) -> None:
+    db = world(710)
+    break_served_numbers(db)
+    refused(db)
+    err = capsys.readouterr().err
+    assert "1 served events do not reproduce" in err and "1 served events lack a served number" in err
+    wrong_counts_refuse(db, "--accept-served-not-reproduced", 1, "--accept-missing-served", "1")
+    wrong_counts_refuse(db, "--accept-missing-served", 1, "--accept-served-not-reproduced", "1")
+    assert ch.main(["w3-coverage", "--ledgers-db", str(db)]) == 0
+    out = json.loads(capsys.readouterr().out)
+    assert out["served_not_reproduced"] == 1 and out["missing_served"] == 1 and out["other_no_call"] == 0
+    assert read_w3(db, "--accept-served-not-reproduced", "1", "--accept-missing-served", "1") == 0
+    result = accepted_result()
+    assert result["games"] == 708
+    assert result["accepted_gaps"]["served_not_reproduced"] == 1 and result["accepted_gaps"]["missing_served"] == 1
+
+
+def test_w3_an_unknown_no_call_reason_has_no_override(world, monkeypatch, capsys) -> None:
+    db = world(710)
+    real = ch.fa.served_numbers
+
+    def odd(row: dict) -> None:
+        real(row)
+        if row["pick_id"] == "p0":
+            row["no_call"] = "NO_CALL_SOMETHING_NEW"
+
+    monkeypatch.setattr(ch.fa, "served_numbers", odd)
+    refused(db)
+    assert "unexpected no-call reason" in capsys.readouterr().err
+    assert not ch.READ_LOG.exists()
+
+
+def test_w3_coverage_shows_the_unrated_count_the_read_will_see(world, monkeypatch, capsys) -> None:
+    db = world(710)
+    path = ch.fw.SERVING_BOXES / DAYS[0] / "E0.json"
+    box = json.loads(path.read_text(encoding="utf-8"))
+    path.write_text(json.dumps({**box, "status": "in_progress"}), encoding="utf-8")
+    (ch.fw.SERVING_PBOXES / DAYS[0] / "E0.json").unlink()
+    monkeypatch.setattr(ch.fp, "build_features", unrated("p0", "p1"))  # p0 has no final: the read never builds it
+    assert ch.main(["w3-coverage", "--allow-2027-history", "--ledgers-db", str(db)]) == 0
+    out = json.loads(capsys.readouterr().out)
+    assert out["called_events_without_a_final"] == 1 and out["unrated_rows"] == 1 and out["rated_rows"] == 708
+    assert read_w3(db, "--accept-events-without-final", "1", "--accept-unrated-rows", str(out["unrated_rows"])) == 0
+
+
+def test_w3_an_empty_player_summary_without_a_team_box_counts_as_a_hole(world) -> None:
+    world(46)
+    box = {"event_id": "E999", "home": {"team_name": "A", "team_id": "a", "points": 0},
+           "away": {"team_name": "B", "team_id": "b", "points": 0}}  # fmt: skip
+    assert ch.w3_player_box_gaps("2026-12-20") == 0
+    put_player_box(ch.fw.SERVING_BOXES.parent, DAYS[0], box, fga=0)
+    assert ch.w3_player_box_gaps("2026-12-20") == 1
+
+
+@pytest.mark.parametrize("later_usable", [True, False])
+def test_w3_one_espn_game_prefers_the_earliest_usable_row(world, later_usable: bool) -> None:
+    db = world(46)
+    break_served_numbers(db)  # p0, the earliest row of its game, cannot be used
+    conn = sqlite3.connect(db)
+    served, raw = conn.execute(
+        "SELECT model_probability, decision_payload_json FROM ledger_records WHERE pick_id = 'p0'"
+    ).fetchone()
+    payload = json.loads(raw)
+    if later_usable:
+        payload["serving_probability"] = served
+    conn.execute(
+        "INSERT INTO ledger_records SELECT 'twin', ledger_tier, sport, model_id, market_type, selection, line, edge, "
+        "market_probability, model_probability, '2026-11-27T15:00:00+00:00', 'L-twin', event_start_utc, "
+        "model_artifact_hash, status, ? FROM ledger_records WHERE pick_id = 'p0'",
+        (json.dumps(payload),),
+    )
+    conn.commit()
+    conn.close()
+    d = ch.w3_cohort(db, "2026-12-20")
+    kept = set(d["pick_id"])
+    assert ("twin" in kept) is later_usable and ("p0" in kept) is not later_usable
+    assert len(d) == 46 and d.attrs["duplicate_espn_rows_dropped"] == 1
 
 
 def test_w3_feature_history_leaves_out_empty_player_summaries(world, monkeypatch) -> None:
@@ -401,7 +524,7 @@ def test_coverage_counts_settled_games_once_boxes_exist_and_writes_nothing(world
     assert out["days_with_served_events_and_no_local_final"] == ["2026-12-05"]
     assert out["trigger_met"] is False
     assert out["espn_unmatched_or_ambiguous"] == missing and out["called_events_without_a_final"] == 0
-    assert out["team_box_games_without_a_player_box"] == 0 and out["rated_rows"] is None
+    assert out["games_without_a_usable_player_box"] == 0 and out["rated_rows"] is None
     assert out["read_refusals_other_than_trigger"] == []
     assert not [k for k in out if any(w in k for w in OUTCOME_WORDS)]
     assert not ch.W3_COVERAGE.exists() and not ch.READ_LOG.exists()
@@ -432,17 +555,37 @@ def test_a_final_without_points_is_never_a_score(world) -> None:
     assert joined.loc[joined["pick_id"] == "p23", "actual_total"].iloc[0] > 100
 
 
-# ============================================================================================ daily report gate
-def test_daily_report_withholds_until_the_w3_read_is_logged(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+# ============================================================================================ daily report seals
+@pytest.fixture
+def seals(tmp_path: Path, monkeypatch: pytest.MonkeyPatch):
+    """Both seals pointed at temp read logs and a temp repository, so the real reads never change these tests."""
+    import challenger
+    import daily_report as dr
+    import spread_reread
+
+    monkeypatch.setattr(challenger, "READ_LOG", tmp_path / "read_log.jsonl")
+    monkeypatch.setattr(spread_reread, "READ_LOG", tmp_path / "spread" / "read_log.jsonl")
+    monkeypatch.setattr(dr, "GUARD_REPO", sr.make_repo(tmp_path / "seal_repo", ()))
+
+    def take(*markets: str) -> None:
+        if "total" in markets:
+            challenger.append_read_line(challenger.add4_sha(), "W3")
+        if "spread" in markets:
+            spread_reread.READ_LOG.parent.mkdir(parents=True, exist_ok=True)
+            spread_reread.READ_LOG.write_text("{}\n", encoding="utf-8")
+
+    return take
+
+
+def test_daily_report_withholds_until_the_w3_read_is_logged(seals, tmp_path, monkeypatch) -> None:
     import challenger
     import daily_report as dr
 
     seen: list[bool] = []
-    monkeypatch.setattr(challenger, "READ_LOG", tmp_path / "read_log.jsonl")
     monkeypatch.setattr(dr, "REPORT", tmp_path / "report.jsonl")
     monkeypatch.setattr(dr.c, "et_today", lambda: "2027-01-10")  # past the date gate
     monkeypatch.setattr(dr, "check_day", lambda *a: None)
-    monkeypatch.setattr(dr, "research_section", lambda day, partial, w3_open: (seen.append(w3_open), ([], []))[1])
+    monkeypatch.setattr(dr, "research_section", lambda day, partial, opened: (seen.append(opened["total"]), ([], []))[1])
     monkeypatch.setattr(dr, "shadow_section", lambda day: ([], {}))
     monkeypatch.setattr(dr, "scoreboard_section", lambda *a: [])
     monkeypatch.setattr(dr, "buyer_section", lambda day: [])
@@ -456,6 +599,34 @@ def test_daily_report_withholds_until_the_w3_read_is_logged(tmp_path: Path, monk
     challenger.append_read_line(sha, "W3")
     dr.score_day("2027-01-09")
     assert seen == [False, False, True]
+
+
+def test_spread_seal_opens_on_a_log_that_is_present_or_committed(seals) -> None:
+    import daily_report as dr
+
+    assert dr.spread_reread_logged() is False
+    seals("spread")
+    assert dr.spread_reread_logged() is True
+
+
+def test_spread_seal_opens_on_a_log_committed_on_another_branch(seals) -> None:
+    import daily_report as dr
+    import spread_reread
+
+    rel = (spread_reread.OUT / "read_log.jsonl").relative_to(dr.c.REPO).as_posix()
+    assert rel == "outputs/ncaab/focus_261127/spread_reread_261204/read_log.jsonl"
+    sr.commit_on_side_branch(dr.GUARD_REPO, rel, "{}\n")
+    assert dr.spread_reread_logged() is True
+
+
+def test_spread_seal_stays_closed_when_git_cannot_answer(seals, tmp_path, monkeypatch) -> None:
+    import daily_report as dr
+
+    plain = tmp_path / "plain"
+    plain.mkdir()
+    monkeypatch.setenv("GIT_CEILING_DIRECTORIES", str(tmp_path))
+    monkeypatch.setattr(dr, "GUARD_REPO", plain)
+    assert dr.spread_reread_logged() is False
 
 
 def research_frame() -> pd.DataFrame:
@@ -477,20 +648,37 @@ def research_frame() -> pd.DataFrame:
     return pd.DataFrame(rows)
 
 
-@pytest.mark.parametrize("w3_open", [False, True])
-def test_research_section_shows_nothing_of_the_research_total_while_w3_is_closed(monkeypatch, w3_open) -> None:
+@pytest.mark.parametrize("spread_open", [False, True])
+@pytest.mark.parametrize("total_open", [False, True])
+def test_research_section_shows_nothing_of_a_sealed_research_model(monkeypatch, total_open, spread_open) -> None:
     import daily_report as dr
 
     monkeypatch.setattr(dr.frame, "build", lambda days: research_frame())
     monkeypatch.setattr(dr.compare, "join_all", lambda df, day: df)
-    recs, acc = dr.research_section("2026-11-28", False, w3_open)
+    opened = {"total": total_open, "spread": spread_open}
+    recs, acc = dr.research_section("2026-11-28", False, opened)
     rules = {r["rule"] for r in recs}
-    assert "spread:research_fixed_rule" in rules and "total:control_served_prob_fixed_rule" in rules
-    assert any(r.startswith("total:research") for r in rules) is w3_open
-    total = next(a for a in acc if a["market"] == "total")
-    assert any(k.startswith("sum_") for k in total) is w3_open
-    assert total.get("n_games", total.get("n")) == 2  # the game count stays
-    assert any(k.startswith("sum_") for k in next(a for a in acc if a["market"] == "spread"))
+    for market, is_open in opened.items():
+        assert f"{market}:control_served_prob_fixed_rule" in rules
+        assert any(r.startswith(f"{market}:research") for r in rules) is is_open
+        row = next(a for a in acc if a["market"] == market)
+        assert any(k.startswith("sum_") for k in row) is is_open
+        assert row.get("n_games", row.get("n")) == 2  # the game count stays
+        assert row.get("withheld") == (None if is_open else dr.SEALS[market])
+
+
+@pytest.mark.parametrize(("day", "shown"), [("2026-11-27", True), ("2026-11-28", False), ("2026-12-07", False),
+                                            ("2026-12-08", True)])  # fmt: skip
+def test_spread_seal_covers_exactly_the_registered_window(monkeypatch, day: str, shown: bool) -> None:
+    import daily_report as dr
+
+    monkeypatch.setattr(dr.frame, "build", lambda days: research_frame())
+    monkeypatch.setattr(dr.compare, "join_all", lambda df, d: df)
+    recs, acc = dr.research_section(day, False, {"total": True, "spread": False})
+    assert any(r["rule"].startswith("spread:research") for r in recs) is shown
+    assert any(k.startswith("sum_") for k in next(a for a in acc if a["market"] == "spread")) is shown
+    stored = [{"date": day, "section": "shadow_log", "rule": "spread:control_served|fixed"}]
+    assert bool(dr.releasable(stored, {"total": True, "spread": False})) is shown
 
 
 def sealed_records() -> list[dict]:
@@ -500,35 +688,101 @@ def sealed_records() -> list[dict]:
     out = [{"date": "2026-11-28", "section": s, "rule": r, **bet} for s, r in (
         ("research_vs_served", "total:research_fixed_rule"), ("research_vs_served", "total:research_pinned"),
         ("research_vs_served", "total:served_as_served_one_per_game_market"),
-        ("research_vs_served", "spread:research_fixed_rule"), ("shadow_log", "total:research|fixed"),
-        ("shadow_log", "total:control_served|fixed"), ("shadow_log", "spread:research|fixed"))]  # fmt: skip
+        ("research_vs_served", "spread:research_fixed_rule"),
+        ("research_vs_served", "spread:served_as_served_one_per_game_market"), ("shadow_log", "total:research|fixed"),
+        ("shadow_log", "total:control_served|fixed"), ("shadow_log", "spread:research|fixed"),
+        ("shadow_log", "spread:control_served|fixed"))]  # fmt: skip
     out += [{**acc, "date": "2026-11-28", "rule": m, "market": m} for m in ("total", "spread")]
     return out
 
 
-@pytest.mark.parametrize("logged", [False, True])
-def test_daily_report_never_renders_sealed_rows_before_the_read(tmp_path: Path, monkeypatch, logged) -> None:
+@pytest.mark.parametrize("taken", [(), ("total",), ("spread",), ("total", "spread")])
+def test_daily_report_never_renders_sealed_rows_before_the_read(seals, tmp_path, monkeypatch, taken) -> None:
     """Rows an earlier run already stored must not reach the cumulative tables either."""
-    import challenger
     import daily_report as dr
 
-    monkeypatch.setattr(challenger, "READ_LOG", tmp_path / "read_log.jsonl")
     monkeypatch.setattr(dr, "REPORT", tmp_path / "report.jsonl")
     monkeypatch.setattr(dr, "REPORT_MD", tmp_path / "report.md")
     monkeypatch.setattr(dr.c, "OUT", tmp_path)
     monkeypatch.setattr(dr.c, "et_today", lambda: "2026-11-27")  # nothing new to score
     dr.c.append_jsonl(dr.REPORT, sealed_records())
-    if logged:
-        challenger.append_read_line(challenger.add4_sha(), "W3")
+    seals(*taken)
     assert dr.main([]) == 0
     cum = json.loads((tmp_path / "daily_report_cumulative.json").read_text(encoding="utf-8"))
     rules = {(r["section"], r["rule"]) for r in cum["rules"]}
-    sealed = {("research_vs_served", "total:research_fixed_rule"), ("research_vs_served", "total:research_pinned"),
-              ("shadow_log", "total:research|fixed"), ("shadow_log", "total:control_served|fixed")}  # fmt: skip
-    assert (sealed <= rules) is logged and bool(sealed & rules) is logged
-    assert ("research_vs_served", "spread:research_fixed_rule") in rules
-    assert ("total" in cum["accuracy"]) is logged and "spread" in cum["accuracy"]
-    assert ("total:research" in (tmp_path / "report.md").read_text(encoding="utf-8")) is logged
+    text = (tmp_path / "report.md").read_text(encoding="utf-8")
+    for market in ("total", "spread"):
+        sealed = {("research_vs_served", f"{market}:research_fixed_rule"), ("shadow_log", f"{market}:research|fixed"),
+                  ("shadow_log", f"{market}:control_served|fixed")}  # fmt: skip
+        is_open = market in taken
+        assert (sealed <= rules) is is_open and bool(sealed & rules) is is_open
+        assert ("research_vs_served", f"{market}:served_as_served_one_per_game_market") in rules
+        assert (market in cum["accuracy"]) is is_open
+        assert (f"{market}:research" in text) is is_open
+
+
+def test_daily_report_says_which_days_were_scored_while_sealed() -> None:
+    import daily_report as dr
+
+    held = [{"date": d, "section": "_accuracy", "rule": "total", "sizing": "-", "market": "total",
+             "withheld": "addendum-4 W3", "n_games": 4} for d in ("2026-11-28", "2026-11-29")]  # fmt: skip
+    again = {"date": "2026-11-29", "section": "research_vs_served", "rule": "total:research_fixed_rule",
+             "sizing": "flat", "bets": 0, "staked_u": 0.0, "pnl_u": 0.0, "wins": 0, "losses": 0}  # fmt: skip
+    cum = dr.cumulative([*held, again])
+    assert cum["scored_while_sealed"] == {"total": ["2026-11-28"]}
+    text = dr.render(cum)
+    assert "total seal was closed and not since: 2026-11-28." in text and "zero-PnL days" in text
+    assert "seal was closed" not in dr.render(dr.cumulative([again]))
+
+
+# ============================================================================================ full cohort
+@pytest.mark.parametrize("w3_open", [False, True])
+def test_full_cohort_read_carries_no_research_total_while_w3_is_closed(monkeypatch, w3_open: bool) -> None:
+    import challenger
+    import compare
+    import fullcohort as fc
+
+    cols = fc.W3_RESEARCH_COLUMNS
+    rows = []
+    for market, day in (("total", "2026-11-26"), ("total", "2026-11-27"), ("spread", "2026-11-27")):
+        rows.append({"cohort": market, "market_type": market, "game_day": day, "espn_event_id": f"{market}{day}",
+                     "no_call": None, "p_r_other": 0.5, "p_served": 0.6, "ask_home_over": 0.5,
+                     "ask_away_under": 0.5, **dict.fromkeys(cols, 0.7)})  # fmt: skip
+    frame_in = pd.DataFrame(rows)
+    games = {r["espn_event_id"]: {"d1": True} for r in rows}
+    seen: dict[str, list[pd.DataFrame]] = {"views": [], "bets": [], "csv": [], "json": []}
+    monkeypatch.setattr(challenger, "read_logged", lambda sha, window: w3_open and window == "W3")
+    monkeypatch.setattr(fc, "guard", lambda: "pin")
+    monkeypatch.setattr(fc, "append_read_line", lambda sha: None)
+    monkeypatch.setattr(fc.c, "read_json", lambda path: {"last_complete_day": "2026-11-27"})
+    monkeypatch.setattr(fc.pd, "read_parquet", lambda path: frame_in.copy())
+    monkeypatch.setattr(fc, "settled_d1_games", lambda last: games)
+    monkeypatch.setattr(fc.fw, "index_final_scores", lambda last: {})
+    monkeypatch.setattr(fc.fw, "join_outcomes", lambda df, finals, flag: (df, {}))
+    monkeypatch.setattr(fc, "acc_block", lambda d: (seen["views"].append(d), {})[1])
+    monkeypatch.setattr(fc, "view_b", lambda j, days, coef=0.0: (seen["views"].append(j), {})[1])
+    monkeypatch.setattr(fc, "view_c", lambda j, days: (seen["views"].append(j), {})[1])
+    monkeypatch.setattr(fc, "view_a", dict)
+    monkeypatch.setattr(fc, "bets", lambda d, *a: (seen["bets"].append(d), pd.DataFrame())[1])
+    monkeypatch.setattr(compare, "paired_daily", lambda a, b: {})
+    monkeypatch.setattr(fc, "family", lambda acc, pairs: {"members": []})
+    monkeypatch.setattr(fc.c, "write_json", lambda path, obj: seen["json"].append(obj))
+    monkeypatch.setattr(fc, "write_csv", lambda j, games, d1: seen["csv"].append(j))
+    assert fc.cmd_read(None) == 0
+    for name in ("views", "bets", "csv"):
+        assert seen[name]
+        shown = pd.concat(seen[name], ignore_index=True)
+        mask = (shown["market_type"] == "total") & (shown["game_day"] >= "2026-11-27")
+        sealed, other = shown[mask], shown[~mask]
+        if len(sealed):
+            assert bool(sealed[list(cols)].notna().all().all()) is w3_open
+            assert bool(sealed[list(cols)].isna().all().all()) is not w3_open
+            assert sealed["p_served"].notna().all()
+        assert other[list(cols)].notna().all().all()
+    assert any(
+        ((d["market_type"] == "total") & (d["game_day"] >= "2026-11-27")).any() for d in seen["csv"]
+    )
+    assert seen["json"][0]["research_total_withheld_until_w3"] is not w3_open
 
 
 @pytest.mark.parametrize("logged", [False, True])

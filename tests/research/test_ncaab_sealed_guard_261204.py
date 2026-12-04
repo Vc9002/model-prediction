@@ -52,3 +52,32 @@ def test_a_second_claim_is_refused_and_keeps_the_first_record(tmp_path: Path) ->
         sg.claim(repo, "t", {"read": 2})
     assert stop.value.code == 2
     assert marker.read_text(encoding="utf-8") == '{"read": 1}\n'
+
+
+@pytest.mark.parametrize("var", ["GIT_DIR", "GIT_WORK_TREE", "GIT_INDEX_FILE"])
+def test_inherited_location_variables_do_not_move_the_guard_or_the_helper(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, var: str
+) -> None:
+    repo = sr.make_repo(tmp_path / "repo", ())
+    other = sr.make_repo(tmp_path / "other", ())  # only ever a second temp repository
+    sr.commit(other, "README", "elsewhere\n")  # its tree and index must not pass for the first one's
+    before = sr.git(other, "rev-parse", "HEAD")
+    value = {"GIT_DIR": other / ".git", "GIT_WORK_TREE": other, "GIT_INDEX_FILE": other / ".git" / "index"}[var]
+    monkeypatch.setenv(var, str(value))
+    assert sg.marker_path(repo, "t") == (repo / ".git" / sg.MARKER_DIR / "t.json").resolve()
+    assert sg.unclean(repo, ("README",), ("README",)) == []
+    sr.commit(repo, "code/new.txt", "x\n")
+    assert sg.git_out(repo, ["ls-files", "--", "code"]) == "code/new.txt"
+    monkeypatch.delenv(var)
+    assert sr.git(other, "rev-parse", "HEAD") == before
+    assert sr.git(other, "status", "--porcelain") == ""
+    assert sr.git(repo, "status", "--porcelain") == ""
+
+
+def test_a_read_log_merged_away_from_a_deleted_branch_still_refuses(tmp_path: Path) -> None:
+    repo = sr.make_repo(tmp_path / "repo", ())
+    sr.commit_on_side_branch(repo, "out/read_log.jsonl", "{}\n")
+    sr.git(repo, "merge", "-q", "--no-ff", "-s", "ours", "--no-verify", "-m", "drop it", "side")
+    sr.git(repo, "branch", "-q", "-D", "side")
+    reasons = sg.read_once_refusals(repo, "t", (("out/read_log.jsonl", None),))
+    assert len(reasons) == 1 and "already committed" in reasons[0]

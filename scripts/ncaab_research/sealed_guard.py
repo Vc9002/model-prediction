@@ -9,6 +9,7 @@ its log or result was ever committed on any ref. Anything git cannot answer refu
 from __future__ import annotations
 
 import json
+import os
 import subprocess
 import sys
 from collections.abc import Iterable
@@ -17,13 +18,26 @@ from typing import Any
 
 SCRIPT_REL = "scripts/ncaab_research/sealed_guard.py"
 MARKER_DIR = "sealed_reads"
+# inherited from a hook or a parent git, these point git somewhere other than ``cwd``
+# (``git rev-parse --local-env-vars``, plus the namespace)
+GIT_LOCATION_VARS = (
+    "GIT_ALTERNATE_OBJECT_DIRECTORIES", "GIT_COMMON_DIR", "GIT_CONFIG", "GIT_CONFIG_COUNT", "GIT_CONFIG_PARAMETERS",
+    "GIT_DIR", "GIT_GRAFT_FILE", "GIT_IMPLICIT_WORK_TREE", "GIT_INDEX_FILE", "GIT_NAMESPACE",
+    "GIT_NO_REPLACE_OBJECTS", "GIT_OBJECT_DIRECTORY", "GIT_PREFIX", "GIT_REPLACE_REF_BASE", "GIT_SHALLOW_FILE",
+    "GIT_WORK_TREE",
+)  # fmt: skip
+
+
+def git_env() -> dict[str, str]:
+    return {k: v for k, v in os.environ.items() if k.upper() not in GIT_LOCATION_VARS}
 
 
 def git_out(repo: Path, args: list[str]) -> str | None:
     """Stripped stdout, or None when git failed."""
     done = subprocess.run(
-        ["git", *args], cwd=repo, capture_output=True, text=True, encoding="utf-8", errors="replace", check=False
-    )
+        ["git", *args], cwd=repo, env=git_env(), capture_output=True, text=True, encoding="utf-8",
+        errors="replace", check=False,
+    )  # fmt: skip
     return done.stdout.strip() if done.returncode == 0 else None
 
 
@@ -57,7 +71,8 @@ def read_once_refusals(repo: Path, name: str, committed: Iterable[tuple[str, str
         reasons.append(f"the shared marker {marker} exists: this test is read once")
     for rel, pattern in committed:
         search = [f"-G{pattern}"] if pattern else []
-        found = git_out(repo, ["log", "--all", "-1", "--format=%H", *search, "--", rel])
+        # --full-history: a merge that dropped the file must not hide the branch commit that held it
+        found = git_out(repo, ["log", "--all", "--full-history", "-1", "--format=%H", *search, "--", rel])
         if found is None:
             reasons.append(f"git could not search the history of {rel}")
         elif found:

@@ -3,15 +3,21 @@
 
 from __future__ import annotations
 
+import os
 import subprocess
 from collections.abc import Iterable
 from pathlib import Path
+
+# kept apart from the guard's own list: a hook's GIT_DIR must never turn a test's commit onto a real repository
+LOCATION_VARS = ("GIT_ALTERNATE_OBJECT_DIRECTORIES", "GIT_COMMON_DIR", "GIT_CONFIG", "GIT_DIR", "GIT_INDEX_FILE",
+                 "GIT_NAMESPACE", "GIT_OBJECT_DIRECTORY", "GIT_PREFIX", "GIT_WORK_TREE")  # fmt: skip
 
 
 def git(repo: Path, *args: str) -> str:
     done = subprocess.run(
         ["git", "-c", "user.name=test", "-c", "user.email=test@example.invalid", "-c", "commit.gpgsign=false", *args],
         cwd=repo,
+        env={k: v for k, v in os.environ.items() if k.upper() not in LOCATION_VARS},
         capture_output=True,
         text=True,
         check=True,
