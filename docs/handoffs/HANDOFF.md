@@ -54,7 +54,13 @@ Current state (what serves, buys and runs): `docs/PROJECT_STATUS.md`.
 
 `.venv\Scripts\python.exe scripts\nba_research\capture_health.py` with
 `MODEL_PREDICTION_RUNTIME_ROOT=E:/model-prediction-runtime`: counts and dates only, exit 1 means look.
-Clean on 12-04 at about 06:20, 07:20 and 09:15 ET (12-03: 3 of 3 games usable).
+Clean on 12-04 at about 06:20, 07:20, 09:15 and 10:09 ET (12-03: 3 of 3 games usable).
+
+For progress of A3, A4, A5, the spread re-read, rule 8.5 and the line moneyline, plus the A1/A2 capture
+check, in one go (counts only, about a minute, nothing scheduled): `.venv\Scripts\python.exe
+scripts\pending_tests_status.py`. A1 and A2 cohort counts are not shown, and exit 0 does not mean no gaps:
+read each block. On 12-04: A3 60 of 150 afternoon picks; W3 191 settled of 700; v6.1 20 paired of 1,263;
+rule 8.5 39 settled of 400.
 
 ## NCAAB spread re-read: operator's yes needed (ROADMAP row 22)
 
