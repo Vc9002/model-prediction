@@ -41,6 +41,20 @@ Current state (what serves, buys and runs): `docs/PROJECT_STATUS.md`.
   before. **Rolling back the code must also restore that calibrator file to the committed identity version
   before the next forecast**, or the older guard applies the map to decisions.
 
+## Check the NBA test captures every day or two (added 12-04)
+
+`.venv\Scripts\python.exe scripts
+ba_research\capture_health.py` with
+`MODEL_PREDICTION_RUNTIME_ROOT=E:/model-prediction-runtime`: counts and dates only, exit 1 means look.
+Clean on 12-04 at about 06:20 ET (12-03: 3 of 3 games usable).
+
+## NCAAB spread re-read: operator's yes needed (ROADMAP row 22)
+
+Once, on or after 12-08: `scripts
+caab_researchocus_261127\spread_reread.py read`
+(`status` counts only). Do not run the focus `daily_report.py` over 11-28 to 12-07 first. The scorer's last
+fix (empty player boxes kept out of the research history) came after its third and last review.
+
 ## NBA log-odds moneyline forward test (frozen 12-03, collecting)
 
 `outputs/nba/ml_logodds_fwd/PREREG.md`, commit `ae4da78f`. Games from 2026-12-04T12:00Z; one read at 820

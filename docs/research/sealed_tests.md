@@ -94,10 +94,10 @@ the `nba-ml-v10` forward rule (ruled not powerable, its report s.11); the NBA ML
 
 ## C. Reads that are dated or described but not pinned (write the addendum before looking)
 
-- **NBA second forward read**, about 12-05, on 200 settled v9 games; needs a new addendum (`docs/ROADMAP.md:64`; `outputs/nba/nba_forward_261127.md:160`). v9 spread/total rows likely stopped at the v10 champion switch, so the count may never arrive `[I]` (`cli/forecast_nba_anchor_v10.py:303-315`).
-- **NCAAB spread v7 re-read**, about 12-06/07 (10 dates) (`ROADMAP.md:63`; `ncaab_focus_261127.md:628-629`). The pinned side-by-side `read` refuses a second run (`focus_261127/compare.py:226`).
+- **NBA second forward read**, about 12-05, on 200 settled v9 games; needs a new addendum (`outputs/nba/nba_forward_261127.md:160`). **It will not arrive** (checked 12-04, row counts only): 16 games have v9 spread/total Flat rows created on or after 11-27, and none after 11-28.
+- **NCAAB spread v7 re-read** (research ridge against served v7). Registered 12-04, **waiting for the operator**: `docs/research/ncaab_spread_v7_clean_reread_261204.md`, window 11-28 to 12-07 (11-27 was compared by the 11-28 full-cohort read), once on or after 12-08, `scripts/ncaab_research/focus_261127/spread_reread.py` (`status` counts only). Running the focus `daily_report.py` over the window first would spend its first look.
 - **NCAAB V10 calibration re-read**, spread late December, totals about April (`ncaab_forward_261127.md:197-204`).
-- **NBA moneyline study rule 8.5** (v11 and topband v5.1 against v5, descriptive), at 400 settled games after 11-28 (`nba-moneyline-accuracy-2026-11-29.md:304-306`). Shadow rows come from the daily hook, fail-soft; **no forward scorer** (`challengers.py:932-936`).
+- **NBA moneyline study rule 8.5** (v11 and topband v5.1 against v5, descriptive), at 400 settled games after 11-28 (`nba-moneyline-accuracy-2026-11-29.md:304-306`). Shadow rows come from the daily hook, fail-soft; **no forward scorer** (`challengers.py:932-936`). Seen since: the 12-04 line-moneyline study scored v5 (not the challengers) on 11-29 to 12-02 (`outputs/nba/ml_line_261204/`).
 - **NCAAB shadow logs**: `focus_261127/shadow_logger.py` and `total_261128/fm_shadow_logger.py` are manual; a day not run before tips has no live record. The second has no scoring rule at all.
 - **MLB 2027 spring gate** (`docs/MLB_OFFSEASON_ROADMAP_2027.md:94-103`): March 2027; to be re-written for the accuracy goal (brainstorm M1).
 
@@ -105,7 +105,8 @@ the `nba-ml-v10` forward rule (ruled not powerable, its report s.11); the NBA ML
 
 | When | Event |
 |---|---|
-| about 12-05 to 12-10 | C: NBA second read, NCAAB spread re-read (neither pinned); NFL early-line "readable" (dropped) |
+| 12-08 or later | C: NCAAB spread re-read (pinned 12-04, needs the operator's yes) |
+| about 12-07 to 12-10 | NFL early-line "readable" (dropped) |
 | 12-20 or later | A4 W3 (needs a read command first; do not run the focus daily report past the gate before then) |
 | late December | C: NCAAB V10 spread re-read |
 | 2027-01-14 or later | A5 v6.1 (needs a scorer) |
@@ -120,7 +121,7 @@ the `nba-ml-v10` forward rule (ruled not powerable, its report s.11); the NBA ML
 ## Gaps found
 
 1. **No way to read:** A3, A4 (refuses unconditionally), A5, A6, A8 and rule 8.5. A4's coverage tool also cannot count settled games once boxes exist (`challenger.py:217`), and its pinned key features cover earlier games only `[I]`.
-2. **No scheduled scorer, count or heartbeat** for any test; `scripts/sealed_tests_heartbeat.py` is not in this commit. A2 is the most exposed: its capture can stop with every exit code green.
+2. **No scheduled scorer, count or heartbeat** for any test; `scripts/sealed_tests_heartbeat.py` is not in this commit. A2 is the most exposed: its capture can stop with every exit code green. Since 12-04 a manual check covers A1 and A2: `python scripts/nba_research/capture_health.py` (counts only, never reaches a read path).
 3. **"Sealed 2026-27 NBA check"** (`ROADMAP.md:68`, "pre-registration in `outputs/nba/`"): no NBA spec with that date was found. It is probably A6 mislabelled `[I]`. Needs the operator's confirmation, as does what remains sealed in A6 after the 11-27 read.
 4. **Spec against code, NBA v10 test A:** the paired player-minus-v9 slope required by `PREREG_FORWARD.md` s.5 is not in `nba_v10_forward_report.py` (also noted at `docs/DEBUG.md:329`), and its v9 comparator has likely stopped `[I]`. `DEBUG.md:325-329` says let the clocks run; `ROADMAP.md:164` says dropped. A PASS from that script would not meet the spec.
 5. **A2 text against code:** the spec says the daily job ingests only yesterday and today (`PREREG.md:53`); since `0cc19e62` `scripts/run_daily.ps1` also backfills days 7 to 2 back, time-bounded. Harmless, but the spec is frozen. `HANDOFF.md` says "from 12-04"; the cutoff is UTC (see A2).
