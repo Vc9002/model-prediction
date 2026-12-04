@@ -47,7 +47,6 @@ It also lists the NBA log-odds moneyline test frozen on 12-03 and gaps in severa
 
 | What | When / trigger | How |
 |---|---|---|
-| WebSocket daily capture with games under way; live logs after the positions-only index | next NBA/NCAAB evening | `ws_failure`, `ws_captured`, `ws_omitted`, live-pass 429s; `live_polymarket_positions` |
 | NCAAB spread v7 re-read; W3 read | about 12-06/07; about 12-20 (700+ games) | `scripts/ncaab_research/focus_261127/` |
 | NBA second forward read | about 12-05, needs a new addendum | `outputs/nba/nba_forward_261127.md` |
 | NCAAB spread v7 afternoon cut | pre-registered, forward only | `docs/research/ncaab_spread_v7_afternoon_test.md` |
@@ -71,6 +70,8 @@ Money and safety paths:
   resolve command.
 - Honour `Retry-After` on account reads (429s are now logged with it); the outer cash check does not retry.
 - The paper worker's settle of the live book can hold the live lock for over 20 minutes.
+- Some pre-tip live passes spend 20-118 s in the live phase (10 of 535 on 12-03/04), each while the paper
+  worker or the daily ran. Add per-step times to the pass result before naming a cause (`docs/DEBUG.md` 12-04).
 
 Data and pricing:
 - The dashboard edge scanner (`/api/polymarket/scan`; its tab is disabled) reads `data/odds` in the
@@ -98,6 +99,8 @@ Data and pricing:
   exhibitions from training; availability needs a replayable point-in-time source.
 - WebSocket reader: no warning when the socket returns nothing without a failure; `_paginate` treats a
   page with no `eof` flag as the last.
+- Quote capture reports `ok` when events are found but no market survives parsing (07:00 ET 12-03: 467 events,
+  nothing captured, cause unconfirmed). Report it as a failure and log why markets were dropped.
 - Player-box rows marked final with empty scores were read as 0-0 by a research script on 11-27; no
   settled ledger row for NBA, NCAAB, NFL, NCAAF or WNBA is graded at 0-0 (checked on the 12-03 backup).
 - NCAAF: refresh the `calibration` block of `cfb-structural-v4`; a denser college QB availability source.
@@ -109,7 +112,7 @@ Quality and platform:
 - `PickLedger.settle`/`void`/`update_closing` read a whole tier and sport per pick; time it first.
 - Daily runs sometimes reach the 60-minute limit. Stack dumps now land in the daily log; per-phase timers
   in the settle row loop are not built. Daily logs stay in `data/logs/` and `httpx` request lines are most
-  of them.
+  of them. None hit it from 12-03 06:00Z to 12-04 06:00Z (11 runs, 10-30 min).
 - `production_evidence` still parses every xlsx ledger export (about 16 s unloaded for 27,000 rows
   on 12-03; 43 s and 1 GB traced earlier); the warmed
   `flat-picks` dashboard entry lacks the quote and order fields; re-sample dashboard memory growth.
@@ -126,6 +129,9 @@ Switched-off sports (esports overhaul evidence gaps, hockey, tennis and others) 
 see `docs/ESPORTS_OVERHAUL_2026-10.md` and root `CLAUDE.md` before re-enabling.
 
 ## 5. Closed
+
+2026-12-04 (`docs/DEBUG.md` 12-04): the WebSocket daily capture and the buyer's positions-only dedup read held
+up through a game evening. Two things found on the way are listed in section 4.
 
 2026-12-03 (traces in `docs/DEBUG.md`, "2026-12-03 autonomous run"): the daily job no longer waits on a
 lock it does not need, keeps its logs and backfills missed finals; the run supervisor no longer loses or

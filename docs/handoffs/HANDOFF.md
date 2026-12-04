@@ -11,9 +11,9 @@ before editing source in `E:\MP`, and do not create checkouts or large copies on
    and drive-optimisation time, RAM test (below).
 2. After Sunday's NFL games (12-06): the week-ahead capture now keeps open-pick lines; check that open NFL
    spread and total picks have a quote on their own line.
-3. After an evening with games under way: WebSocket capture `ws_failure`, `ws_captured`, `ws_omitted`,
-   live-pass 429s (logged with `Retry-After`). Off switch: `POLYMARKET_CAPTURE_WS=off` in `.env`. Clean
-   on 12-03 through the 21:00 ET daily.
+
+The WebSocket capture and positions-only read were checked through the 12-03 game evening and are closed
+(`docs/DEBUG.md` 12-04). WebSocket off switch: `POLYMARKET_CAPTURE_WS=off` in `.env`.
 
 Checked on 12-03 after the day's changes went live: the 16:30 and 18:00 ET daily runs exited 0 on every
 step with no backfill errors; the first NBA buy window (18:56 ET) bought and filled both v10 orders with

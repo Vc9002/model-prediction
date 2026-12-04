@@ -1,5 +1,32 @@
 # DEBUG.md — Current Project Audit and Reproduction Guide
 
+## 2026-12-04 — WebSocket capture and positions-only read checked through a game evening (quick-261202-pma)
+
+Read-only, from `runs.db`, job logs and daily logs, 12-03 05:30Z to 12-04 06:00Z.
+
+- **WebSocket capture:** 12 daily captures; the 11 that had contracts to price got every quote they asked for
+  over the socket (42 to 191), `ws_failure` null, nothing omitted, 0 rate-limit pauses. In the 18:00, 19:30
+  and 21:00 ET runs, 7, 38 and 80 NBA, NCAAB and NFL contracts were left as `capture_time_budget_exhausted`;
+  the 124 with a stored start were all scheduled at or before their run began (one NCAAB slug has none), so
+  they are games under way in the lower tier under the 1 s cap. The 00:30 ET run on 12-04 took 1,786 s,
+  exit 0 on every step. A socket dropping mid-capture has not happened in production.
+- **One empty capture, 07:00 ET 12-03 (found, not fixed):** 467 events discovered, no league fetch error, no
+  contract in either tier, status `ok`; the three evening NBA games were listed as missing quotes. The same
+  commit (`e58aec9a`) captured 1,543 at 09:00 ET, and it is the only empty one among the 73 capture records
+  still in the daily logs from 11-20 (older logs are partly truncated). The parser drops a market without two
+  sides priced between 0 and 1, or of unknown type; which applied was not logged. A web search found no
+  announced maintenance window. Cause unconfirmed.
+- **Positions-only dedup read:** all 535 live passes from 12-03 06:00Z completed; none ended on the loss stop,
+  none failed on a rate limit or the positions read, and no rate-limit warning is in a live pass log, the
+  buyer log or the daily logs. Six live buys landed on six market sides across three games, and later passes
+  rejected held picks as duplicates (the result does not say which source matched). Positions paging has not
+  been exercised.
+- **Slow live passes (found, not explained):** the live phase had a median of 0.3 s (p90 0.7), but ten passes
+  between 00:16Z and 02:56Z on 12-04 took 23-118 s in it, each while the paper worker or the daily was also
+  running. The tail predates the positions-only read (00:30-02:00Z on 12-03: p90 103 s). Pass results carry no
+  per-step times and the buyer audit log has no event inside the slowest pass (02:34:07Z, no order). In the
+  two slow passes that bought (00:26Z, 02:26Z) the orders are stamped within 2 s of the start.
+
 ## 2026-12-03 (evening) — A calibration fit with no defined slope passes the acceptance check (found, not fixed)
 
 `calibration._logistic_calibration` returns `(None, None)` when its own regression is singular, and
