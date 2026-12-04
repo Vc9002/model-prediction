@@ -43,8 +43,7 @@ Current state (what serves, buys and runs): `docs/PROJECT_STATUS.md`.
 
 ## Check the NBA test captures every day or two (added 12-04)
 
-`.venv\Scripts\python.exe scripts
-ba_research\capture_health.py` with
+`.venv\Scripts\python.exe scripts\nba_research\capture_health.py` with
 `MODEL_PREDICTION_RUNTIME_ROOT=E:/model-prediction-runtime`: counts and dates only, exit 1 means look.
 Clean on 12-04 at about 06:20 ET (12-03: 3 of 3 games usable).
 
