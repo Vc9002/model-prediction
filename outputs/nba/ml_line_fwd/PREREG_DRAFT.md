@@ -86,6 +86,8 @@ One read, on or after **2027-05-02T04:00Z** (00:00 ET), and only when all of the
    2027-04-12; a stored final for every game those files list that feeds the ratings; no v5 row for a cohort
    game that neither the store nor a scoreboard knows; at least 3,750 stored games dated 2024-01-01 to
    2026-12-02; at least one capture file under the runtime root.
+   A v5 row for a population game with an unusable `created_at_utc`, a latest pre-tip row with an unusable
+   `event_start_utc`, or a v5 row for an unknown game with an unusable start refuses with the row's id.
    **A readable scoreboard file that lists no game is taken at its word**: it passes this check, and a feed gap
    written that way drops its games unnoticed unless v5 logged them. Both `counts` and the result list such dates
    under `warnings`; check each against the schedule by hand, before the trigger.
@@ -121,7 +123,7 @@ served-reference and replayed-reference parts.
 `counts` only: population and capture counts, dates, reasons, whether a usable served v5 row exists, scoreboard
 gaps, capture file counts, the other two tests' read status. It loads no game history, selects no model
 probability, result or return from the ledger (of status and payload only the withdrawn and backfill yes/no),
-and prices nothing. It therefore does not show missing finals: use
+and prices nothing. It refuses, as the read does, on a v5 row whose times it needs and cannot parse (section 5). It therefore does not show missing finals: use
 `scripts/nba_research/capture_health.py` or the log-odds report for those. `--since` is a capture-coverage dry
 check on other dates and is labelled as not the cohort.
 
@@ -205,6 +207,10 @@ Nothing schedules either.
     or v5's latest row at or before `tip - 60 min` is taken, matching the candidate's decision time.
 19. Archived rows count as withdrawn (if v5 were retired and its rows archived, the replay would stand in for all
     of them); or they count as served decisions.
+20. `approved_on` must match git's earliest reachable commit of the approval's bytes: if that commit is rebased or
+    squashed away on a later day, the test is blocked until it is restored, and approving again instead moves the
+    start. Commit dates are trusted as git records them. Or the date is pinned some other way (a signed tag, a
+    remote's record).
 
 ## 14. Counts at drafting (2026-12-04, no result used)
 
