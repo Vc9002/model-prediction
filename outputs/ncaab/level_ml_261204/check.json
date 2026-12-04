@@ -1,0 +1,48 @@
+{
+ "gates": {
+  "v6_p_over_from_stored_mean_sd_max_abs_diff": 0.0001478904388980129,
+  "v6_served_mean_from_raw_and_line_max_abs_diff": 0.009142857142876437,
+  "v7m_p_from_margin_max_abs_diff": 0.0,
+  "v7m_seasons_2023_2026_d1_games_without_prediction": 0,
+  "v7m_seasons_2025_2026_margin_from_served_constants_max_abs_diff": 0.0
+ },
+ "inputs_sha256": {
+  "A_ml_w0.jsonl": "4d0282d93951a7ed43a7dfabb60209108f0e1478b70e29f744dd98f6575cae5c",
+  "A_ml_w0_confirmation_preds.jsonl": "d1c0f45a15ad6249300e0d28871a54d3c4814f5aaeb10433a385479e76c2d930",
+  "backfill_261120/scoreboard.jsonl": "5eeeb8fc64d02ba400dec5ed525376b0267fdbd7bb8a8fbb7d49ef64b9ddb43a",
+  "scoreboard.jsonl": "ee5394da02380ae9ca4780813ba9cfa851f450d87d94206031c7be81a5d8d1a7",
+  "total_v6_1/history_rows.jsonl": "466cbca93c7331be91a936376ce9f0483572adf84ec1608e73be9031e1f084a8",
+  "v7ms_components.jsonl": "cf1b90760618bd90869a121c5fca12ef24a0327670c0016200dce3b13175fe94"
+ },
+ "ml_games_by_season": {
+  "2016": 5514,
+  "2017": 5520,
+  "2018": 5533,
+  "2019": 5597,
+  "2020": 5328,
+  "2022": 5485,
+  "2023": 5721,
+  "2024": 5726,
+  "2025": 5764,
+  "2026": 5752
+ },
+ "passed": true,
+ "total_d1_by_season": {
+  "2023": 5721,
+  "2024": 5726,
+  "2025": 5764,
+  "2026": 5752
+ },
+ "total_lined_by_season": {
+  "2023": 5841,
+  "2024": 5819,
+  "2025": 5762,
+  "2026": 5749
+ },
+ "total_rows_by_season": {
+  "2023": 6228,
+  "2024": 6243,
+  "2025": 6292,
+  "2026": 6300
+ }
+}
