@@ -20,4 +20,16 @@ the buyer, and both running tests (the 11-27 reads and the afternoon-tip test), 
 identity to beta); the calibration health report is identical apart from its timestamp. The map sends raw 45%
 to 70% into 48.2% to 49.4%.
 
+**Rolling back.** Only the guard line keeps the fitted map off decisions. Reverting this commit, or running a
+ref without it, must also restore `data/calibration/models/ncaab-spread-v7.spread_calibrator.json` to the
+committed identity file before the next forecast; the older guard would otherwise apply the beta map that the
+scheduled job wrote there.
+
+**Review** (critical-reviewer): pass with minor points. The decision-unchanged spread test now reaches Main
+through an executable quote with edge-scaled units; the audit line has its own test; the rollback step is the
+paragraph above. The replayed file passes every other guard check, so the shadow figure loads.
+
+**Where the figure shows:** the pick's rationale and `scripts/audit_best_picks.py` (its moderate section lists
+only the first ten picks). The desktop widget does not show it.
+
 **Not fixed:** the model's predictions, and the undefined-slope defect outside the fallback.
