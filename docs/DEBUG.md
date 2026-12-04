@@ -1,6 +1,6 @@
 # DEBUG.md — Current Project Audit and Reproduction Guide
 
-## 2026-12-04 — Morning work block: capture status, ledger reads, sealed-test read paths, accuracy studies (05:45-11:30 ET)
+## 2026-12-04 — Morning work block: capture status, ledger reads, sealed-test read paths, accuracy studies (05:45-11:05 ET)
 
 No promotion, buyer, config or scheduled-task change. Code changes were independently reviewed, with one
 exception: the NCAAB spread re-read's last fix (empty player boxes kept out of the research history) came
