@@ -24,6 +24,9 @@ results than `nba-elo-trend-lr-v5` on the same games? Accuracy only.
   `tip - 60 min`, both ends included (at or before tip - 60, at most 90 min old then). Files are
   ingest-ordered, so this is a maximum over observed times. A newer record without a usable spread is passed
   over. No minimum book count.
+- `observed_at_utc` is trusted: the one writer of these files is the pre-tip capture
+  (`data_sources/nba_pretip_capture.py`), which stamps its own wall clock after the ESPN response returns, and no
+  backfill writes to them (code read 2026-12-04).
 - A record whose own stated start differs from the game's tip by more than 12 hours describes another night and
   is ignored.
 - Tip: the stored final's start (before the read, `counts` uses the stored scoreboard listing's start).
@@ -46,8 +49,9 @@ results than `nba-elo-trend-lr-v5` on the same games? Accuracy only.
     `archived` or anything else. Superseded rows were real decisions later replaced and count. The ledger has no
     void status: a void is a settled result, which is never read, so such a row counts;
   - another artifact, or no usable side and probability.
-- Limit: the store keeps no wall-clock write time, so a writer that stamps some other earlier time and sets no
-  flag cannot be detected.
+- Limit: a writer that stamps some other earlier time and sets no flag is not detected. The store keeps no
+  wall-clock write time; `ledger_events.sequence` keeps insertion order, from which a check could be built, and
+  none is.
 - The replay is the log-odds scorer's v5 (features from earlier ET dates only, listed home team given home
   advantage; the served model uses a venue-neutral Elo on neutral-site games).
 - Replayed games are in the primary sample and are counted apart. Served-only and replayed-only figures are
@@ -158,8 +162,8 @@ Nothing schedules either.
   the log-odds read (v5 on up to the first 820 games), the injury side read (line error), study rule 8.5. The
   candidate is frozen, so these must not move it, its population, gates or verdict.
 - The read stays held for as long as either prerequisite test has no committed `READ` result.
-- Captures come from `ModelPrediction-NbaPretipCapture` and the daily job. A capture outage cannot be repaired
-  and counts against the 90% gate.
+- Captures come from `ModelPrediction-NbaPretipCapture` alone. A capture outage cannot be repaired and counts
+  against the 90% gate.
 - Rough power, from the NBA-2 intervals scaled by game count (date clustering not re-estimated): at about 800
   games the Brier interval half-width is near 0.0074, against past gains of 0.0135 (stamped lines, 2021-23) and
   0.0084 (untimed open, 2025-26). PASS is far from assured if the gain is the smaller one. The only

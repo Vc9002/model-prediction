@@ -8,9 +8,9 @@ and without one the read refuses. Research only; nothing here serves or promotes
     ... report.py counts --data-root E:/MP/data --since 2026-11-21           # capture-coverage dry check
     ... report.py read --allow-outcomes                                      # the single read
 
-``counts`` reads scoreboard listings (no score), ESPN odds captures and identity and time columns of the
-v5 Flat rows. It loads no game history, selects no model probability and prices nothing. ``read`` is the
-only path that loads finals.
+``counts`` reads scoreboard listings (no score), ESPN odds captures and, of the v5 Flat rows, identity and
+time columns plus two yes/no facts taken from status and payload (withdrawn, backfill). It loads no game
+history, selects no model probability and prices nothing. ``read`` is the only path that loads finals.
 """
 
 from __future__ import annotations
