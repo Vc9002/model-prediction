@@ -1,6 +1,6 @@
 # Project status: the current state, in one place
 
-**As of 2026-12-04, about 10:55 ET; the NCAAB all-games paragraph and decision row 31 added about 21:25 ET.** This page says what is running now. It holds no history: when a fact
+**As of 2026-12-04, about 10:55 ET; the NCAAB all-games paragraph, the home and away defect and decision rows 31-32 updated to 12-05 about 01:20 ET.** This page says what is running now. It holds no history: when a fact
 changes, change it here and write the story in `docs/DEBUG.md`. Open decisions live in
 `docs/ROADMAP.md`, next actions in `docs/handoffs/HANDOFF.md`, and every other document is mapped in
 `docs/INDEX.md`.
@@ -85,9 +85,9 @@ authority), `auto_buyer_ledger.jsonl` and `paper_auto_buyer/`, `auto_buyer_state
 
 From the evening of 12-04 each daily run ends by storing a prediction for every NCAAB game on ESPN's Division I
 board that has not started, picked or not (`research/research.db`, table `ncaab_game_predictions`; report step
-`step3c_ncaab_all_games`; 11 to 79 seconds in trials on 12-04, the shorter figures on a 121-game Saturday
-board). It changes no pick, holds no result and never fails the run. Coverage,
-counts only: `python scripts/ncaab_all_games_coverage.py`.
+`step3c_ncaab_all_games`; first live run 12-05 00:30 ET: 121 games in 9.7 seconds, and 187 of 189 served rows
+matched it exactly, the other 2 being one game served with home and away reversed). It changes no pick, holds no
+result and never fails the run. Coverage, counts only: `python scripts/ncaab_all_games_coverage.py`.
 
 ## Tests collecting data
 
@@ -116,6 +116,9 @@ modes of the NCAAB tests, the NBA shadows and the unapproved line moneyline.
   recorded and shown beside each new spread pick. The nightly tournament has further defects
   (`outputs/calibration_audit/261203_notes.md`, ROADMAP section 4A NCAAB-4). The NCAAF stated spread cover
   chance carries no measurable information either (ROADMAP 4A NCAAF-5).
+- **NCAAB home and away.** The forecast takes both from Polymarket and never checks ESPN's. Saint Joseph's at
+  Villanova (12-05) is served reversed in open Flat and Main spread rows; one earlier non-neutral case on 11-08
+  (ROADMAP row 32).
 - **Host.** E: is 96% full; no RAM test has completed after three bugchecks and one database bit flip
   (ROADMAP section 2 rows 1 and 2).
 - **Live safety.** The system cannot sell a position; a live row with no quote time skips the quote age

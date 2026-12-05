@@ -113,6 +113,15 @@ include the games of A3, A4, A5 and the NCAAB spread re-read, so joining it to f
 winner or calibration figure from it, is a look at them. Before the first such figure, write an addendum here
 saying which tests it counts against. `scripts/ncaab_all_games_coverage.py` prints counts only.
 
+**A served row with a known input defect (logged 12-05 about 01:15 ET, before the game was played).** Saint
+Joseph's at Villanova, 12-05 (ESPN `401929280`): the served `ncaab-spread-v7` Flat spread row from the 00:30 ET
+run has home and away the opposite way round from ESPN's board, which lists a non-neutral game
+(`docs/DEBUG.md` 12-05). The game falls inside the NCAAB spread re-read window, whose registered population
+includes it; nothing in that registration or its scorer is changed. Whether to report the read with and without
+it must be decided, as a dated line in the addendum, before the read. A3: the row's saved edge (21.2%) is
+outside the 5% to under 12% band as of this note; a later run could move it. No A4 or A5 total row existed for
+the game at this time.
+
 ## Calendar
 
 | When | Event |

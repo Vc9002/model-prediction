@@ -1,5 +1,28 @@
 # DEBUG.md — Current Project Audit and Reproduction Guide
 
+## 2026-12-05 — NCAAB forecast takes home and away from Polymarket (found, not fixed)
+
+Found by the first live run of the all-games store (00:30 ET, exit 0; 121 games stored in 9.7 s; 187 of the
+run's 189 NCAAB rows for the date matched it exactly). The two others are Saint Joseph's at Villanova (ESPN
+`401929280`, tip 19:30 ET 12-05): ESPN's board lists Villanova as home and not neutral; the served Flat and
+Main spread rows have Saint Joseph's as home (Saint Joseph's +10.5, saved edge 21.2%, Villanova expected by
+4.1 against 10.3 under ESPN's ordering). The venue is a Philadelphia arena shared in the Big 5 Classic, so
+what home advantage the game deserves is a separate question.
+
+Path: `data_sources/polymarket_us.py:903` takes each side's `team.ordering`; `college_basketball_forward.py`
+reads the schools from it (`_event_team_names`, line 236) and uses ESPN's board only for the neutral flag
+(lines 775-833). Nothing compares ESPN's home and away with it.
+
+How often, 11-01 to 12-04 (team names, dates and the site flag only; no score or result read): 1,256 served
+games, 1,211 matched to a local final.
+- Home and away reversed on a non-neutral site: 1 (11-08, served as Evansville at Southern Indiana).
+- Neutral on ESPN's final board but served as a home game: 10, all 11-07 to 11-11 (Polymarket ordering opposite
+  to ESPN's on 4 of them). Why the flag was missed is not established.
+- Neutral and served neutral with the ordering opposite to ESPN's: 110 (no home advantage applied).
+- Site flag unknown (no local box), ordering the same: 5.
+
+Open: ROADMAP section 2 row 32.
+
 ## 2026-12-04 (evening) — A stored prediction for every college basketball game (quick 261204-allg)
 
 Operator approved ROADMAP NCAAB-1. No served number, ledger, buyer, config or scheduled-task change. Every
