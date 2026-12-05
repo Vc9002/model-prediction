@@ -1,6 +1,6 @@
 # DEBUG.md — Current Project Audit and Reproduction Guide
 
-## 2026-12-05 — NCAAB forecast takes home and away from Polymarket (found, not fixed)
+## 2026-12-05 — NCAAB forecast takes home and away from Polymarket (found and fixed, `7cc5c3da`)
 
 Found by the first live run of the all-games store (00:30 ET, exit 0; 121 games stored in 9.7 s; 187 of the
 run's 189 NCAAB rows for the date matched it exactly). The two others are Saint Joseph's at Villanova (ESPN
@@ -21,7 +21,22 @@ games, 1,211 matched to a local final.
 - Neutral and served neutral with the ordering opposite to ESPN's: 110 (no home advantage applied).
 - Site flag unknown (no local box), ordering the same: 5.
 
-Open: ROADMAP section 2 row 32.
+Fix (operator "yes fix", merged 03:36 ET): when ESPN's board has a non-neutral game the other way round from
+the slate, and the slate does not itself call the floor neutral, the game declines every market
+(`NO_CALL_HOME_AWAY_CONFLICT`), its earlier rows are not restored, and its main lines still reach the all-games
+store (status `orientation_flipped`; its total line there is the slate-price choice). Sides are not swapped. A
+declined total also frees its slot under the same-direction totals cap. A school the two sources resolve to
+different names is not detected.
+
+Checks: 95 tests in the three NCAAB files; the new tests fail with the condition disabled or the store line
+dropped; review passed with three minor notes (a mixed-slate test added, the other two documented). The new
+helper on real data, read-only: today's board against the 00:30 pairings declines exactly this game (the 8
+served games it has no non-neutral listing for are all listed neutral); against 1,267 games served earlier with
+archived boards it would have declined one (the 11-07 Eastern date of the case above).
+
+Still open: the 10 neutral games served as home games.
+
+First live run with the fix: see HANDOFF.
 
 ## 2026-12-04 (evening) — A stored prediction for every college basketball game (quick 261204-allg)
 

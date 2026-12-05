@@ -7,8 +7,8 @@ before editing source in `E:\MP`, and do not create checkouts or large copies on
 
 ## Next action
 
-**Today (12-05), before 19:30 ET:** tell the operator about the Saint Joseph's at Villanova rows served with
-home and away reversed (section below; ROADMAP row 32).
+**Today (12-05):** check the first run with the home and away fix (07:00 ET; section below). The 18:00 ET run
+is the last that can retire the two Saint Joseph's +10.5 rows before the 19:30 tip.
 
 1. Operator decisions with a date on them (`docs/ROADMAP.md` section 2): row 22 (the NCAAB spread re-read,
    runnable from 12-08), row 23 (the NBA line-moneyline forward test counts only games after approval), row 28
@@ -56,7 +56,11 @@ Current state (what serves, buys and runs): `docs/PROJECT_STATUS.md`.
   tonight's first tips (18:00 ET). **Rolling back the code must also restore that calibrator file to the
   committed identity version before the next forecast**, or the older guard applies the map to decisions.
 
-## One NCAAB game served with home and away reversed (found 12-05, ROADMAP row 32)
+## One NCAAB game served with home and away reversed (found 12-05; fixed `7cc5c3da`, first run to check)
+
+**First run with the fix:** both open rows for ledger event `339806` should read `superseded`, with no new row,
+`NO_CALL_HOME_AWAY_CONFLICT` in the daily log, other NCAAB rows as usual, and the all-games store still
+counting one `orientation_flipped`. To turn it off, revert `7cc5c3da`. What follows describes the 00:30 run.
 
 **Saint Joseph's at Villanova, 12-05 19:30 ET** (ESPN `401929280`; ESPN lists Villanova as home, not neutral,
 at Xfinity Mobile Arena in the Big 5 Classic). The forecast served it as Villanova at Saint Joseph's. Open Flat

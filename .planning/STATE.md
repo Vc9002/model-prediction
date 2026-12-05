@@ -176,6 +176,7 @@ None yet.
 | 261204-plan | Accuracy plan for NBA, NCAAB and NCAAF added to the roadmap (section 4A) from a read-only research pass; nothing started | 2026-12-04 | c27f93b7 | [ROADMAP 4A](../docs/ROADMAP.md) |
 | 261204-am | Accuracy plan worked through: NBA capture monitor; read-once commands for the NCAAB afternoon, W3, v6.1 tests, the spread re-read and the NBA moneyline shadows; research studies for NBA, NCAAB and NCAAF (nothing promoted); quote-capture empty-run status; faster sqlite ledger reads; one counts-only command for the waiting tests (`scripts/pending_tests_status.py`) | 2026-12-04 | d20a851e | [ROADMAP sections 2 and 4A](../docs/ROADMAP.md) |
 | 261204-allg | NCAAB-1: a prediction stored for every Division I game at the end of each daily run, picked or not; counts-only coverage script; review PASS | 2026-12-04 | 027d93a2 | [261204-ncaab-all-games](./quick/261204-ncaab-all-games/) |
+| 261205-hag | NCAAB: no pick when ESPN has a non-neutral game the other way round from Polymarket; first live run still to check; review PASS | 2026-12-05 | 7cc5c3da | [261205-ncaab-home-away](./quick/261205-ncaab-home-away/) |
 
 ## Milestone History
 

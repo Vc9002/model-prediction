@@ -116,9 +116,9 @@ modes of the NCAAB tests, the NBA shadows and the unapproved line moneyline.
   recorded and shown beside each new spread pick. The nightly tournament has further defects
   (`outputs/calibration_audit/261203_notes.md`, ROADMAP section 4A NCAAB-4). The NCAAF stated spread cover
   chance carries no measurable information either (ROADMAP 4A NCAAF-5).
-- **NCAAB home and away.** The forecast takes both from Polymarket and never checks ESPN's. Saint Joseph's at
-  Villanova (12-05) is served reversed in open Flat and Main spread rows; one earlier non-neutral case on 11-08
-  (ROADMAP row 32).
+- **NCAAB home and away.** The forecast takes both from Polymarket. From 12-05 03:36 ET a non-neutral game that
+  ESPN has the other way round gets no pick (`7cc5c3da`); 10 early-November neutral games served as home games
+  are unexplained (ROADMAP row 32).
 - **Host.** E: is 96% full; no RAM test has completed after three bugchecks and one database bit flip
   (ROADMAP section 2 rows 1 and 2).
 - **Live safety.** The system cannot sell a position; a live row with no quote time skips the quote age
