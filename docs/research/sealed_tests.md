@@ -126,7 +126,11 @@ restoring them. The re-read's loader (`scripts/ncaab_research/forward_261127/for
 filters no status, so the retired 00:30 row stays its earliest row for this game. A3 counts settled rows, so
 the retired row drops out of it. From this commit on, a game of this kind enters none of these tests through a
 new row. **Added 12-05 about 07:20 ET:** the 07:00 ET run retired both open rows (Flat and Main) and wrote no
-new one for the game.
+new one for the game. **Added 12-05 about 15:30 ET, before the game:** ESPN changed its listing (now neutral,
+Saint Joseph's home) and the 15:00 ET run wrote new Flat and Main rows priced as neutral, saved edge 9.0%,
+inside A3's 5% to under 12% band as of this note. No test registration or scorer is changed. The re-read's
+loader still takes the earlier, defective 00:30 row as this game's earliest, so the with-and-without decision
+still applies.
 
 ## Calendar
 

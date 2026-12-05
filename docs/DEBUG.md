@@ -46,6 +46,14 @@ Later runs apply the check afresh. Restore cannot reopen the retired rows (only 
 clear are eligible), but a run whose ESPN board came back without the game, or calling it neutral, would price
 it again from Polymarket's ordering. To turn the check off, revert `7cc5c3da`.
 
+**ESPN changed the listing the same afternoon (seen 12-05 about 15:25 ET).** The five daily runs from 07:00 to
+13:30 declined the game. The 15:00 run wrote new Flat and Main spread rows (15:17 ET): Saint Joseph's +9.5,
+saved edge 9.0%, `neutral_site` true, no home advantage, expecting Villanova by 7.15. A public ESPN scoreboard
+read about 15:25 showed event `401929280` as neutral with Saint Joseph's listed home, where it had shown
+non-neutral with Villanova home overnight. The two sources now agree, so these rows do not carry the defect.
+Neither buyer ledger mentions the event. A possible lead for the 10 early-November neutral games, not checked:
+ESPN's site flag can change on game day.
+
 ## 2026-12-04 (evening) — A stored prediction for every college basketball game (quick 261204-allg)
 
 Operator approved ROADMAP NCAAB-1. No served number, ledger, buyer, config or scheduled-task change. Every
