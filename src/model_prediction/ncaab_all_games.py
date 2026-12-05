@@ -133,12 +133,18 @@ def line_for(game: dict[str, Any], served_lines: Sequence[dict[str, Any]]) -> di
             continue
         (same if pair == (game["away"], game["home"]) else flipped).append(entry)
     matched = same or flipped
+    if same:
+        line_status = LINE_PRICED
+    elif flipped:
+        line_status = LINE_FLIPPED
+    else:
+        line_status = LINE_NONE
 
     def first(key: str) -> float | None:
         return next((float(e[key]) for e in matched if e.get(key) is not None), None)
 
     return {
-        "line_status": LINE_PRICED if same else LINE_FLIPPED if flipped else LINE_NONE,
+        "line_status": line_status,
         "spread_away_line": first("spread_away_line") if same else None,
         "total_line": first("total_line"),
         "neutral": any(bool(e.get("neutral_site")) for e in matched),
@@ -301,8 +307,12 @@ def capture_ncaab_all_games(
     if board is None:
         board = ESPNClient().scoreboard("NCAAB", game_date)
     history = FeatureStore(data_root).games_before("ncaab", game_date)
-    result: dict[str, Any] = {"status": "ok", "date": game_date, "stored": 0}
-    result["board_games"] = len(board.get("events") or [])
+    result: dict[str, Any] = {
+        "status": "ok",
+        "date": game_date,
+        "stored": 0,
+        "board_games": len(board.get("events") or []),
+    }
     if not history:
         return {**result, "status": "data_unavailable", "reason": "no_completed_ncaab_history"}
     # After the board fetch: a game that tipped while it was in flight is then already excluded.

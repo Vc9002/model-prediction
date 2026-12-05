@@ -107,6 +107,12 @@ the `nba-ml-v10` forward rule (ruled not powerable, its report s.11); the NBA ML
 - **NCAAB shadow logs**: `focus_261127/shadow_logger.py` and `total_261128/fm_shadow_logger.py` are manual; a day not run before tips has no live record. The second has no scoring rule at all.
 - **MLB 2027 spring gate** (`docs/MLB_OFFSEASON_ROADMAP_2027.md:94-103`): March 2027; to be re-written for the accuracy goal (brainstorm M1).
 
+**A prediction store that is not a test (from 12-04, evening).** `research/research.db`, table
+`ncaab_game_predictions` (ROADMAP NCAAB-1) holds a prediction for every Division I game and no result. Its games
+include the games of A3, A4, A5 and the NCAAB spread re-read, so joining it to finals, or printing any error,
+winner or calibration figure from it, is a look at them. Before the first such figure, write an addendum here
+saying which tests it counts against. `scripts/ncaab_all_games_coverage.py` prints counts only.
+
 ## Calendar
 
 | When | Event |

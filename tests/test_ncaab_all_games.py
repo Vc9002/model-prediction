@@ -11,6 +11,10 @@ from pathlib import Path
 from types import SimpleNamespace
 from typing import ClassVar
 
+import pytest
+from test_ncaab_tier1_guardrails import START as GUARDRAIL_START
+from test_ncaab_tier1_guardrails import _run_full
+
 from model_prediction import ncaab_all_games as store
 from model_prediction.cli import daily
 from model_prediction.features.base import GameRecord
@@ -254,17 +258,13 @@ def test_the_clock_is_read_after_the_board_so_a_game_tipping_in_between_is_exclu
 
 
 def test_a_champion_the_models_cannot_execute_stores_nothing(tmp_path, monkeypatch):
-    try:
+    with pytest.raises(ValueError, match="total champion"):
         _capture(
             tmp_path,
             monkeypatch,
             [_espn("1", "Duke Blue Devils", "Kansas Jayhawks")],
             registry=_registry(total="ncaab-total-v9"),
         )
-    except ValueError as exc:
-        assert "total champion" in str(exc)
-    else:
-        raise AssertionError("a mismatched champion must fail closed")
     assert not store.store_path(tmp_path).exists()
 
 
@@ -290,6 +290,29 @@ def test_coverage_counts_the_last_pretip_row_and_never_a_row_from_after_the_tip(
     assert coverage(finals, stored, _Spread.team_priors, "2026-12-01", "9999-12-31") == [
         ("2026-12-05", 2, 1, 0)
     ]
+
+
+def test_a_shared_database_without_the_table_reads_as_nothing_stored(tmp_path):
+    path = store.store_path(tmp_path)
+    assert stored_pregame(path) == {}
+    path.parent.mkdir(parents=True)
+    connection = sqlite3.connect(path)
+    with connection:
+        connection.execute("CREATE TABLE something_else (id INTEGER)")
+    connection.close()
+    assert stored_pregame(path) == {}
+
+
+def test_the_forecast_reports_the_lines_it_priced_and_the_store_attaches_them(tmp_path, monkeypatch):
+    lines = _run_full(tmp_path, monkeypatch)["served_main_lines"]
+    assert sorted((e["spread_away_line"] or 0, e["total_line"] or 0) for e in lines) == [(0, 145.5), (5.5, 0)]
+    assert {(e["away"], e["home"]) for e in lines} == {("Away", "Home")}
+    matched = store.line_for({"away": "Away", "home": "Home", "start": GUARDRAIL_START}, lines)
+    assert (matched["line_status"], matched["spread_away_line"], matched["total_line"]) == (
+        store.LINE_PRICED,
+        5.5,
+        145.5,
+    )
 
 
 def test_daily_step_never_raises_and_honours_the_sport_switch(tmp_path, monkeypatch):

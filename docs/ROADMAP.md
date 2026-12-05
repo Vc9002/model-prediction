@@ -182,7 +182,7 @@ predicted minus actual):
 | NCAAB total v6 (logged picks only) | 640 | 51.8% (56.3%) | total MAE 12.96, bias +1.06 |
 | NCAAF v5.2 | 66 (4 days) | winner 69.7% (70.0%) | margin MAE 11.67, bias -2.57; total MAE 11.61 |
 
-**Still to do:** NCAAB-1 before conference play (needs your yes); NCAAB-4 after the 12-06/07 spread read;
+**Still to do:** NCAAB-1 coverage check and its all-games report; NCAAB-4 after the 12-06/07 spread read;
 NCAAF-1 by February (needs row 15); NCAAF-2 before week 0 (your call). The decisions the studies raised are
 rows 22 to 30.
 
@@ -266,7 +266,7 @@ pace, weekly refit.
 
 | Item | What and why | Success test | Effort, timing |
 |---|---|---|---|
-| NCAAB-1 | Store every game's prediction before the pick gates (BR 3.2). Total rows covered 609 of 1,188 D1 games through 11-27. | At least 98% coverage; all metrics on all games. | 2-3 days; needs your yes; served numbers unchanged |
+| NCAAB-1 | **Storing since 12-04 evening** (approved that day; `ncaab_all_games.py`, last step of the daily run). Every not-yet-started Division I board game, with a Polymarket line only where the forecast priced that pairing. Total rows covered 609 of 1,188 D1 games through 11-27. Earlier games are not backfilled. | At least 98% coverage (`scripts/ncaab_all_games_coverage.py`, check after a week); all metrics on all games. | The all-games accuracy report is not built: its games are in the waiting NCAAB tests (`docs/research/sealed_tests.md`) |
 | NCAAB-2 | **Built 12-04** (reviewed, pass with notes): counts and read-once commands for the afternoon cut, W3 and v6.1, with a shared one-read marker; the focus daily report withholds the W3 total accuracy and the spread re-read window until those reads are logged. | Each test can be read once. Choices the registrations did not cover: the notes file beside each scorer. | done; choices open |
 | NCAAB-3 | **Re-judged 12-04** (result below): returning production and the joint ridge hold up on past seasons, availability partly. Forward test for the ridge drafted, not registered. | Row 28. | study done; decision open |
 | NCAAB-4 | Honest spread probability. A walk-forward rescale moves Brier 0.261 to 0.251 (351 picks) with a latest slope of 0.00: the stated cover chance carries little information, so the real gain needs better margins. Since 12-04 a calibrated figure is recorded beside each pick; decisions still use the raw one. | Brier, log loss, calibration. | nothing before the 12-06/07 spread read |

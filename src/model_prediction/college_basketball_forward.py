@@ -665,6 +665,8 @@ def _served_main_lines(
     """The spread and total main lines being priced, in resolved team names, for the all-games store
     (``ncaab_all_games``). A copy: nothing in the forecast reads it back."""
     by_key = {game.event_id: game for game in upcoming_batch}
+    # One entry per priced market, not per game: line_for takes spread and total from separate entries.
+    priced_games = [by_key[entry[9]] for entry in planned if entry[2] in {"spread", "total"}]
     return [
         {
             "away": game.away_team,
@@ -674,7 +676,7 @@ def _served_main_lines(
             "spread_away_line": game.spread_away_line,
             "total_line": game.total_line,
         }
-        for game in (by_key[entry[9]] for entry in planned if entry[2] in {"spread", "total"})
+        for game in priced_games
     ]
 
 

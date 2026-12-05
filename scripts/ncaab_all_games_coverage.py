@@ -27,16 +27,20 @@ from model_prediction.runtime_paths import RuntimePaths
 TARGET = 0.98
 
 
+def _select(path: Path, columns: str) -> list[tuple]:
+    """Every stored row's ``columns``; empty when the file or the table is not there yet."""
+    if not path.is_file():
+        return []
+    with closing(sqlite3.connect(f"file:{path}?mode=ro", uri=True, timeout=5.0)) as connection:
+        # research.db is a shared file: it can exist before this table does.
+        if not connection.execute("SELECT 1 FROM sqlite_master WHERE name = ?", (TABLE,)).fetchone():
+            return []
+        return connection.execute(f"SELECT {columns} FROM {TABLE}").fetchall()
+
+
 def stored_pregame(path: Path) -> dict[str, bool]:
     """event id -> whether its prediction of record (the last row before tip) carried a priced line."""
-    if not path.is_file():
-        return {}
-    with closing(sqlite3.connect(f"file:{path}?mode=ro", uri=True, timeout=5.0)) as connection:
-        if not connection.execute("SELECT 1 FROM sqlite_master WHERE name = ?", (TABLE,)).fetchone():
-            return {}
-        rows = connection.execute(
-            f"SELECT event_id, observed_at_utc, event_start_utc, line_status FROM {TABLE}"
-        ).fetchall()
+    rows = _select(path, "event_id, observed_at_utc, event_start_utc, line_status")
     last: dict[str, tuple] = {}
     for event_id, observed, start, line_status in rows:
         seen = parse_utc(observed)
@@ -73,12 +77,11 @@ def main() -> int:
     RuntimePaths.resolve(require_external_runtime=True)
     data_root = Path(ledger_path(load_config())).parent
     path = store_path(data_root)
-    if not path.is_file():
-        print(f"no store yet at {path}")
+    dates = [row[0] for row in _select(path, "game_date")]
+    if not dates:
+        print(f"nothing stored yet at {path}")
         return 1
-    with closing(sqlite3.connect(f"file:{path}?mode=ro", uri=True, timeout=5.0)) as connection:
-        first_stored = connection.execute(f"SELECT MIN(game_date) FROM {TABLE}").fetchone()[0]
-    first = args.first or first_stored
+    first = args.first or min(dates)
     rows = coverage(
         FeatureStore(data_root).load_games("ncaab"),
         stored_pregame(path),

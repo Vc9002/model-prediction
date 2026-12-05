@@ -83,6 +83,11 @@ Runtime root `E:\model-prediction-runtime`: `runs.db` (run history), `ledgers/le
 authority), `auto_buyer_ledger.jsonl` and `paper_auto_buyer/`, `auto_buyer_state.json`,
 `logs/supervisor/`, `backups/`. Daily logs are in `data/logs/` in the checkout.
 
+From the evening of 12-04 each daily run ends by storing a prediction for every NCAAB game on ESPN's Division I
+board that has not started, picked or not (`research/research.db`, table `ncaab_game_predictions`; report step
+`step3c_ncaab_all_games`; about a minute). It changes no pick, holds no result and never fails the run. Coverage,
+counts only: `python scripts/ncaab_all_games_coverage.py`.
+
 ## Tests collecting data
 
 Nothing here may be read early. Full registry, with what contaminates what:
