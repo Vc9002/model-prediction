@@ -83,7 +83,9 @@ rule 8.5 39 settled of 400.
 ## NCAAB spread re-read: operator's yes needed (ROADMAP row 22)
 
 Once, on or after 12-08: `scripts\ncaab_research\focus_261127\spread_reread.py read`
-(`status` counts only). Do not run the focus `daily_report.py` over 11-28 to 12-07 first. The scorer's last
+(`status` counts only). Before the read, decide whether to report it with and without Saint Joseph's at
+Villanova (12-05; its earliest row has a wrong home advantage) and write that as a dated addendum line
+(`docs/research/sealed_tests.md`). Do not run the focus `daily_report.py` over 11-28 to 12-07 first. The scorer's last
 fix (empty player boxes kept out of the research history) came after its third and last review.
 
 ## NBA log-odds moneyline forward test (frozen 12-03, collecting)
