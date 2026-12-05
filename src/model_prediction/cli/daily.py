@@ -246,8 +246,38 @@ def _run_ncaaf_day_ahead_capture(config, game_date: str) -> dict[str, Any]:
         return {"status": "error"}
 
 
+def _ncaab_all_games_inputs(
+    config, data_root, forecast_result: dict[str, Any]
+) -> tuple[list[dict[str, Any]] | None, dict[str, Any] | None]:
+    """The lines the NCAAB forecast priced and the calibrators it used, for the all-games store.
+
+    Taken right after the forecast: the daily calibration step refits the calibrator files later in the same
+    run. Lines are None when the forecast never got that far, which is not Polymarket listing nothing. Pops
+    the lines so they stay out of the run report. Never raises.
+    """
+    result = forecast_result.get("ncaab")
+    lines: list[dict[str, Any]] | None = None
+    if isinstance(result, dict):
+        lines = result.pop("served_main_lines", None)
+        if lines is None and result.get("status") == "ok":
+            lines = []  # ran through with nothing listed
+    calibrators = None
+    try:
+        if is_sport_daily_enabled(config, "NCAAB"):
+            from ..ncaab_all_games import serving_calibrators
+
+            calibrators = serving_calibrators(data_root)
+    except Exception:
+        logger.warning("NCAAB all-games calibrators unavailable", exc_info=True)
+    return lines, calibrators
+
+
 def _run_ncaab_all_games(
-    config, data_root, game_date: str, served_lines: list[dict[str, Any]]
+    config,
+    data_root,
+    game_date: str,
+    served_lines: list[dict[str, Any]] | None,
+    calibrators: dict[str, Any] | None = None,
 ) -> dict[str, Any]:
     """Store a prediction for every NCAAB game on the board, picked or not (ROADMAP NCAAB-1).
 
@@ -260,7 +290,9 @@ def _run_ncaab_all_games(
             return {"status": "skipped", "reason": "ncaab_daily_forecast_disabled"}
         from ..ncaab_all_games import capture_ncaab_all_games
 
-        return capture_ncaab_all_games(data_root=data_root, game_date=game_date, served_lines=served_lines)
+        return capture_ncaab_all_games(
+            data_root=data_root, game_date=game_date, served_lines=served_lines, calibrators=calibrators
+        )
     except Exception:
         logger.warning("NCAAB all-games store failed for %s", game_date, exc_info=True)
         return {"status": "error"}
@@ -1816,9 +1848,7 @@ def run_daily(args, config, registry, bans, ledger, audit, data_root) -> dict:
     for result in forecast_result.values():
         if isinstance(result, dict):
             result.pop("declined_slots", None)
-    # Input of the all-games store below, not part of the run report.
-    ncaab_result = forecast_result.get("ncaab")
-    ncaab_served_lines = ncaab_result.pop("served_main_lines", []) if isinstance(ncaab_result, dict) else []
+    ncaab_served_lines, ncaab_calibrators = _ncaab_all_games_inputs(config, data_directory, forecast_result)
     flat_result = {
         sport: forecast_result.get(f"_flat_{sport}", forecast_result.get(sport, {}))
         for sport in DAILY_LEARNED_SPORTS
@@ -1985,7 +2015,9 @@ def run_daily(args, config, registry, bans, ledger, audit, data_root) -> dict:
     )
 
     # Last: it changes no pick, so nothing above waits on it.
-    ncaab_all_games_result = _run_ncaab_all_games(config, data_directory, args.date, ncaab_served_lines)
+    ncaab_all_games_result = _run_ncaab_all_games(
+        config, data_directory, args.date, ncaab_served_lines, ncaab_calibrators
+    )
     _lap("ncaab_all_games")
 
     report = {

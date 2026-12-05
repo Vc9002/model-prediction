@@ -8,6 +8,7 @@ import logging
 import math
 import re
 import unicodedata
+from collections.abc import Sequence
 from datetime import date, datetime, timedelta
 from pathlib import Path
 from typing import Any
@@ -647,7 +648,7 @@ def _v7_fallback_count(summary: Any) -> int:
         return 0
 
 
-def history_scores_digest(history: list[Any]) -> str:
+def history_scores_digest(history: Sequence[Any]) -> str:
     """Identity of the completed-game history a prediction was computed from."""
     return hashlib.sha256(
         json.dumps(

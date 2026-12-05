@@ -13,6 +13,7 @@ import sqlite3
 import sys
 from collections.abc import Iterable
 from contextlib import closing
+from datetime import date, timedelta
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "src"))
@@ -68,9 +69,16 @@ def coverage(
     return [(day, *counts) for day, counts in sorted(days.items())]
 
 
+def default_first(stored_dates: Iterable[str]) -> str:
+    """The day after the first stored one: capture starts mid-day and earlier games are not backfilled."""
+    return (date.fromisoformat(min(stored_dates)) + timedelta(days=1)).isoformat()
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    parser.add_argument("--from", dest="first", help="first ET date (default: the first stored date)")
+    parser.add_argument(
+        "--from", dest="first", help="first ET date (default: the day after the first stored)"
+    )
     parser.add_argument("--to", dest="last", default="9999-12-31", help="last ET date")
     args = parser.parse_args()
 
@@ -81,7 +89,7 @@ def main() -> int:
     if not dates:
         print(f"nothing stored yet at {path}")
         return 1
-    first = args.first or min(dates)
+    first = args.first or default_first(dates)
     rows = coverage(
         FeatureStore(data_root).load_games("ncaab"),
         stored_pregame(path),

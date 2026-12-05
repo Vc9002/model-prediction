@@ -3,6 +3,7 @@ that it matches what the forecast serves, and that it can neither change nor bre
 
 from __future__ import annotations
 
+import inspect
 import json
 import sqlite3
 import sys
@@ -20,7 +21,7 @@ from model_prediction.cli import daily
 from model_prediction.features.base import GameRecord
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
-from ncaab_all_games_coverage import coverage, stored_pregame
+from ncaab_all_games_coverage import coverage, default_first, stored_pregame
 
 NOW = datetime(2026, 12, 5, 15, 0, tzinfo=UTC)
 TIP = (NOW + timedelta(hours=5)).isoformat()
@@ -143,14 +144,15 @@ def _registry(**ids):
     )
 
 
-def _capture(tmp_path, monkeypatch, events, lines=(), *, clock=lambda: NOW, registry=None):
+def _capture(tmp_path, monkeypatch, events, lines=(), *, clock=lambda: NOW, registry=None, calibrators=None):
     monkeypatch.setattr(store.FeatureStore, "games_before", lambda *a: _history())
     monkeypatch.setattr(store, "_ncaab_serving_spread_model", lambda registry: _Spread())
     monkeypatch.setattr(store, "ncaab_total_model", _Total)
     return store.capture_ncaab_all_games(
         data_root=tmp_path,
         game_date="2026-12-05",
-        served_lines=list(lines),
+        served_lines=None if lines is None else list(lines),
+        calibrators=calibrators,
         board={"events": events},
         registry=registry or _registry(),
         clock=clock,
@@ -313,6 +315,71 @@ def test_the_forecast_reports_the_lines_it_priced_and_the_store_attaches_them(tm
         5.5,
         145.5,
     )
+
+
+@pytest.mark.parametrize(
+    ("forecast", "expected"),
+    [
+        ({"ncaab": {"status": "ok", "served_main_lines": [{"x": 1}]}}, [{"x": 1}]),
+        # A ledger error after pricing: the lines were still priced.
+        ({"ncaab": {"status": "error", "served_main_lines": [{"x": 1}]}}, [{"x": 1}]),
+        ({"ncaab": {"status": "ok"}}, []),
+        ({"ncaab": {"status": "error", "reason": "slate failed"}}, None),
+        ({"ncaab": {"status": "data_unavailable"}}, None),
+        ({}, None),
+    ],
+)
+def test_daily_inputs_tell_a_failed_forecast_from_an_empty_listing(tmp_path, monkeypatch, forecast, expected):
+    monkeypatch.setattr(store, "serving_calibrators", lambda root: {"moneyline": "as-served"})
+    lines, calibrators = daily._ncaab_all_games_inputs({"models": {"NCAAB": {}}}, tmp_path, forecast)
+    assert lines == expected
+    assert calibrators == {"moneyline": "as-served"}
+    assert "served_main_lines" not in forecast.get("ncaab", {})
+
+
+def test_a_failed_forecast_is_not_recorded_as_polymarket_listing_nothing(tmp_path, monkeypatch):
+    result = _capture(tmp_path, monkeypatch, [_espn("1", "Duke Blue Devils", "Kansas Jayhawks")], None)
+    assert _rows(tmp_path)["1"]["line_status"] == store.LINE_UNKNOWN
+    assert result["line_forecast_unavailable"] == 1
+
+
+def test_served_probabilities_use_the_calibrators_handed_in_not_a_later_refit(tmp_path, monkeypatch):
+    class _Halve:
+        metadata = SimpleNamespace(calibration_method="beta", artifact_hash="as-served-hash")
+
+        def transform(self, value):
+            return value / 2
+
+    def refit(*args, **kwargs):
+        raise AssertionError("the calibrator files must not be read again")
+
+    monkeypatch.setattr(store, "serving_calibrators", refit)
+    identity = SimpleNamespace(transform=lambda value: value)
+    _capture(
+        tmp_path,
+        monkeypatch,
+        [_espn("1", "Duke Blue Devils", "Kansas Jayhawks")],
+        calibrators={"moneyline": _Halve(), "spread": identity, "total": identity},
+    )
+    moneyline = json.loads(_rows(tmp_path)["1"]["markets_json"])["moneyline"]
+    assert moneyline["served"] == {"home": 0.3, "away": 0.2}
+    assert moneyline["raw"] == {"home": 0.6, "away": 0.4}
+    assert moneyline["calibration_artifact_hash"] == "as-served-hash"
+
+
+def test_the_daily_run_takes_the_inputs_before_calibration_and_stores_after_the_buyer():
+    source = inspect.getsource(daily.run_daily)
+    taken = source.index("_ncaab_all_games_inputs(config, data_directory, forecast_result)")
+    refit = source.index("run_full_calibration_pipeline(")
+    buyer = source.index("_run_auto_buyer_steps(")
+    stored = source.index("_run_ncaab_all_games(")
+    assert taken < refit < buyer < stored
+    assert "ncaab_served_lines, ncaab_calibrators\n" in source[stored : stored + 200]
+    assert '"step3c_ncaab_all_games": ncaab_all_games_result' in source
+
+
+def test_coverage_starts_the_day_after_the_part_covered_first_day():
+    assert default_first(["2026-12-05", "2026-12-04"]) == "2026-12-05"
 
 
 def test_daily_step_never_raises_and_honours_the_sport_switch(tmp_path, monkeypatch):

@@ -12,7 +12,10 @@ Rules fixed before the first row:
 - A game's prediction of record is the last row observed before its tip.
 - A game that has started, or that ESPN does not show as pre-game, is never written.
 - A line is used only where the forecast priced that team pairing on Polymarket; no other line is
-  substituted. Without one there is no cover or over probability.
+  substituted. Without one there is no cover or over probability. A forecast that failed before pricing
+  anything is recorded as ``forecast_unavailable``, not as Polymarket listing nothing.
+- ``served`` probabilities use the calibrators the run's forecast used, taken before the daily
+  calibration step refits them; ``calibration_artifact_hash`` names each one.
 - ``total_mean`` is what the served model says given that line (it shrinks toward it on thin samples);
   ``total_raw_mean`` is line-free and so comparable across all games.
 """
@@ -48,6 +51,7 @@ TABLE = "ncaab_game_predictions"
 LINE_PRICED = "polymarket_main"
 LINE_FLIPPED = "orientation_flipped"  # listed with home and away swapped: only the total line applies
 LINE_NONE = "unlisted"
+LINE_UNKNOWN = "forecast_unavailable"
 # The same two teams listed further apart than this are not taken to be the same game.
 _SAME_GAME_TOLERANCE = timedelta(hours=6)
 
@@ -101,7 +105,7 @@ def pregame_games(board: dict[str, Any], observed: datetime) -> tuple[list[dict[
             competition = event["competitions"][0]
             state = (competition.get("status") or event.get("status") or {})["type"]["state"]
             sides = {item["homeAway"]: item["team"] for item in competition["competitors"]}
-            game = {
+            game: dict[str, Any] = {
                 "event_id": str(event["id"]),
                 "start": str(event["date"]),
                 "away": str(sides["away"]["displayName"]),
@@ -120,12 +124,15 @@ def pregame_games(board: dict[str, Any], observed: datetime) -> tuple[list[dict[
     return games, not_pregame, unreadable
 
 
-def line_for(game: dict[str, Any], served_lines: Sequence[dict[str, Any]]) -> dict[str, Any]:
-    """The Polymarket main lines the forecast priced for this pairing, or none."""
+def line_for(game: dict[str, Any], served_lines: Sequence[dict[str, Any]] | None) -> dict[str, Any]:
+    """The Polymarket main lines the forecast priced for this pairing, or none.
+
+    ``None`` means the forecast never got as far as pricing, so what Polymarket lists is not known.
+    """
     start = parse_utc(game["start"])
     same: list[dict[str, Any]] = []
     flipped: list[dict[str, Any]] = []
-    for entry in served_lines:
+    for entry in served_lines or ():
         pair = (entry.get("away"), entry.get("home"))
         if pair not in {(game["away"], game["home"]), (game["home"], game["away"])}:
             continue
@@ -138,7 +145,7 @@ def line_for(game: dict[str, Any], served_lines: Sequence[dict[str, Any]]) -> di
     elif flipped:
         line_status = LINE_FLIPPED
     else:
-        line_status = LINE_NONE
+        line_status = LINE_UNKNOWN if served_lines is None else LINE_NONE
 
     def first(key: str) -> float | None:
         return next((float(e[key]) for e in matched if e.get(key) is not None), None)
@@ -159,6 +166,23 @@ def _check_champions(registry: ProductionModelRegistry, spread_model: Any, total
             raise ValueError(f"NCAAB {market} champion does not match executable model {expected}")
 
 
+def _identities(spread_model: Any, total_model: Any) -> dict[str, tuple[str, str]]:
+    return {
+        market: _market_identity(total_model if market == "total" else spread_model, market)
+        for market in ("moneyline", "spread", "total")
+    }
+
+
+def serving_calibrators(data_root: Path | str, registry: ProductionModelRegistry | None = None) -> dict:
+    """The calibrator per market that the forecast prices with, as the files stand now."""
+    spread_model = _ncaab_serving_spread_model(registry or ProductionModelRegistry.load(PROJECT_ROOT))
+    identities = _identities(spread_model, ncaab_total_model())
+    calibrators, _ = _load_ncaab_calibrators(
+        Path(data_root), {market: identity[0] for market, identity in identities.items()}
+    )
+    return calibrators
+
+
 def _market_entry(prediction: Any, calibrator: Any, sides: tuple[str, str], line: float | None) -> dict:
     raw = {side: float(prediction.probabilities[side]) for side in sides}
     metadata = getattr(calibrator, "metadata", None)
@@ -167,6 +191,7 @@ def _market_entry(prediction: Any, calibrator: Any, sides: tuple[str, str], line
         "raw": raw,
         "served": {side: round(_served_probability(calibrator, value), 6) for side, value in raw.items()},
         "calibration": metadata.calibration_method if metadata else "identity",
+        "calibration_artifact_hash": metadata.artifact_hash if metadata else "",
     }
 
 
@@ -176,21 +201,18 @@ def build_rows(
     game_date: str,
     games: Sequence[dict[str, Any]],
     history: Sequence[GameRecord],
-    served_lines: Sequence[dict[str, Any]],
+    served_lines: Sequence[dict[str, Any]] | None,
     observed: datetime,
     registry: ProductionModelRegistry,
+    calibrators: dict[str, Any] | None = None,
 ) -> tuple[list[dict[str, Any]], Any]:
     """One row per game from fresh instances of the serving champions, and the spread engine summary."""
     spread_model = _ncaab_serving_spread_model(registry)
     total_model = ncaab_total_model()
     _check_champions(registry, spread_model, total_model)
-    identities = {
-        market: _market_identity(total_model if market == "total" else spread_model, market)
-        for market in ("moneyline", "spread", "total")
-    }
-    calibrators, _ = _load_ncaab_calibrators(
-        Path(data_root), {market: identity[0] for market, identity in identities.items()}
-    )
+    identities = _identities(spread_model, total_model)
+    if calibrators is None:
+        calibrators = serving_calibrators(data_root, registry)
 
     lines = [line_for(game, served_lines) for game in games]
     # The id is deliberately not the ESPN id: the forecast prices games under market ids, so nothing in
@@ -297,7 +319,8 @@ def capture_ncaab_all_games(
     *,
     data_root: Path | str,
     game_date: str,
-    served_lines: Sequence[dict[str, Any]] = (),
+    served_lines: Sequence[dict[str, Any]] | None = (),
+    calibrators: dict[str, Any] | None = None,
     board: dict[str, Any] | None = None,
     registry: ProductionModelRegistry | None = None,
     clock: Callable[[], datetime] = utc_now,
@@ -327,9 +350,10 @@ def capture_ncaab_all_games(
             served_lines=served_lines,
             observed=observed,
             registry=registry or ProductionModelRegistry.load(PROJECT_ROOT),
+            calibrators=calibrators,
         )
         result["stored"] = write_rows(store_path(data_root), rows)
-        for status in (LINE_PRICED, LINE_FLIPPED, LINE_NONE):
+        for status in (LINE_PRICED, LINE_FLIPPED, LINE_NONE, LINE_UNKNOWN):
             result[f"line_{status}"] = sum(row["line_status"] == status for row in rows)
         result["d1_matchups"] = sum(row["d1_matchup"] for row in rows)
         result["margin_engine"] = engine
