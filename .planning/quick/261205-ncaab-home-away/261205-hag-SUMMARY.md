@@ -1,5 +1,5 @@
 ---
-status: incomplete
+status: complete
 quick_id: 261205-hag
 date: 2026-12-05
 commit: 7cc5c3da
@@ -22,8 +22,12 @@ Operator approval: "yes fix", then "fix", 2026-12-05 (ROADMAP section 2 row 32).
   was skipped: the change is small.
 - Merged into `E:\MP` 03:36 ET with no run in progress.
 
-## Still open
-- First live run with the fix (07:00 ET): rows for event `339806` superseded, none new, reason logged.
+## First live run (12-05 07:00 ET, exit 0)
+- Both rows for event `339806` superseded, none new; the reason is logged for that event only; NCAAB row counts
+  match the 00:30 run less the two reversed rows; all-games step `ok` with 1 `orientation_flipped`.
+
+## Not part of this task
+- The 10 early-November neutral games served as home games (ROADMAP section 2 row 32).
 
 ## How run
 Inline, without planner or executor subagents; no separate PLAN.md (the approved rule is ROADMAP row 32).

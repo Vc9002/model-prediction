@@ -125,7 +125,8 @@ declines such a game, so no later row can be written for it, and the next run re
 restoring them. The re-read's loader (`scripts/ncaab_research/forward_261127/forward.py`, `load_ledger_rows`)
 filters no status, so the retired 00:30 row stays its earliest row for this game. A3 counts settled rows, so
 the retired row drops out of it. From this commit on, a game of this kind enters none of these tests through a
-new row.
+new row. **Added 12-05 about 07:20 ET:** the 07:00 ET run retired both open rows (Flat and Main) and wrote no
+new one for the game.
 
 ## Calendar
 

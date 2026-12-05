@@ -36,7 +36,11 @@ archived boards it would have declined one (the 11-07 Eastern date of the case a
 
 Still open: the 10 neutral games served as home games.
 
-First live run with the fix: see HANDOFF.
+First live run with the fix (12-05 07:00 ET, exit 0, checked about 07:18): both open rows for ledger event
+`339806` read `superseded` with no new row; `NO_CALL_HOME_AWAY_CONFLICT` appears in the log for that event's
+three markets only (one warning line). The run wrote 157 spread, 28 total and 2 moneyline NCAAB rows, the same
+counts as the 00:30 rows that matched the store, which excluded the two reversed ones. The all-games step was
+`ok`: 121 stored, 107 priced, 13 unlisted, 1 `orientation_flipped`. Neither buyer ledger mentions the event.
 
 ## 2026-12-04 (evening) — A stored prediction for every college basketball game (quick 261204-allg)
 

@@ -1,6 +1,6 @@
 # Project status: the current state, in one place
 
-**As of 2026-12-04, about 10:55 ET; the NCAAB all-games paragraph, the home and away defect and decision rows 31-32 updated to 12-05 about 03:40 ET.** This page says what is running now. It holds no history: when a fact
+**As of 2026-12-04, about 10:55 ET; the NCAAB all-games paragraph, the home and away defect and decision rows 31-32 updated to 12-05 about 07:20 ET.** This page says what is running now. It holds no history: when a fact
 changes, change it here and write the story in `docs/DEBUG.md`. Open decisions live in
 `docs/ROADMAP.md`, next actions in `docs/handoffs/HANDOFF.md`, and every other document is mapped in
 `docs/INDEX.md`.
@@ -117,8 +117,8 @@ modes of the NCAAB tests, the NBA shadows and the unapproved line moneyline.
   (`outputs/calibration_audit/261203_notes.md`, ROADMAP section 4A NCAAB-4). The NCAAF stated spread cover
   chance carries no measurable information either (ROADMAP 4A NCAAF-5).
 - **NCAAB home and away.** The forecast takes both from Polymarket. From 12-05 03:36 ET a non-neutral game that
-  ESPN has the other way round gets no pick (`7cc5c3da`); 10 early-November neutral games served as home games
-  are unexplained (ROADMAP row 32).
+  ESPN has the other way round gets no pick (`7cc5c3da`; first run checked 07:00 ET); 10 early-November neutral
+  games served as home games are unexplained (ROADMAP row 32).
 - **Host.** E: is 96% full; no RAM test has completed after three bugchecks and one database bit flip
   (ROADMAP section 2 rows 1 and 2).
 - **Live safety.** The system cannot sell a position; a live row with no quote time skips the quote age

@@ -7,9 +7,6 @@ before editing source in `E:\MP`, and do not create checkouts or large copies on
 
 ## Next action
 
-**Today (12-05):** check the first run with the home and away fix (07:00 ET; section below). The 18:00 ET run
-is the last that can retire the two Saint Joseph's +10.5 rows before the 19:30 tip.
-
 1. Operator decisions with a date on them (`docs/ROADMAP.md` section 2): row 22 (the NCAAB spread re-read,
    runnable from 12-08), row 23 (the NBA line-moneyline forward test counts only games after approval), row 28
    (NCAAB ridge forward test, decide by about 12-31). Then the manual BUY limits (row 3), E: space and
@@ -56,27 +53,13 @@ Current state (what serves, buys and runs): `docs/PROJECT_STATUS.md`.
   tonight's first tips (18:00 ET). **Rolling back the code must also restore that calibrator file to the
   committed identity version before the next forecast**, or the older guard applies the map to decisions.
 
-## One NCAAB game served with home and away reversed (found 12-05; fixed `7cc5c3da`, first run to check)
-
-**First run with the fix:** both open rows for ledger event `339806` should read `superseded`, with no new row,
-`NO_CALL_HOME_AWAY_CONFLICT` in the daily log, other NCAAB rows as usual, and the all-games store still
-counting one `orientation_flipped`. To turn it off, revert `7cc5c3da`. What follows describes the 00:30 run.
-
-**Saint Joseph's at Villanova, 12-05 19:30 ET** (ESPN `401929280`; ESPN lists Villanova as home, not neutral,
-at Xfinity Mobile Arena in the Big 5 Classic). The forecast served it as Villanova at Saint Joseph's. Open Flat
-and Main spread rows from the 00:30 run: Saint Joseph's +10.5, 2U, saved edge 21.2%, raw chance 73.2%,
-expecting Villanova by 4.1; with ESPN's home team the same model expects Villanova by 10.3. Paper only, and
-21.2% is outside the spread paper band (5% to under 8%). Nothing was changed or removed. Later runs that day
-will reprice it from the same inputs unless Polymarket changes its ordering. Cause: home and away come from
-Polymarket's side `ordering` (`data_sources/polymarket_us.py:903`, `college_basketball_forward.py:236`); the
-neutral flag comes from the event or ESPN's board (`:775-833`), whose home and away are never compared.
-
 ## NCAAB all-games store: first live run checked (12-05)
 
 The 00:30 ET run exited 0; `step3c_ncaab_all_games` was `ok`: 121 board games stored in 9.7 s, 107 priced, 13
 unlisted (5 Division I, 8 not), 1 flipped (above), 0 forecast unavailable. Of that run's 189 NCAAB rows for the
 date, 187 (157 spread, 28 total, 2 moneyline) matched the store exactly on margin or total, raw probability,
-line and score history; the other 2 are the reversed game.
+line and score history; the other 2 are one game served with home and away reversed (fixed `7cc5c3da`; first
+run checked 12-05 07:00 ET; `docs/DEBUG.md` 12-05).
 
 The 12-05 03:01 backup holds it (`research.20261205T080001Z.db.xz`; restored to a temporary copy:
 integrity `ok`, 121 rows). Still to do, after about a week:
