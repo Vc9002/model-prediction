@@ -647,6 +647,37 @@ def _v7_fallback_count(summary: Any) -> int:
         return 0
 
 
+def history_scores_digest(history: list[Any]) -> str:
+    """Identity of the completed-game history a prediction was computed from."""
+    return hashlib.sha256(
+        json.dumps(
+            sorted(
+                (game.event_id, game.event_start_utc, game.home_score, game.away_score) for game in history
+            ),
+            separators=(",", ":"),
+        ).encode()
+    ).hexdigest()
+
+
+def _served_main_lines(
+    planned: list[tuple[Any, ...]], upcoming_batch: list[UpcomingGame]
+) -> list[dict[str, Any]]:
+    """The spread and total main lines being priced, in resolved team names, for the all-games store
+    (``ncaab_all_games``). A copy: nothing in the forecast reads it back."""
+    by_key = {game.event_id: game for game in upcoming_batch}
+    return [
+        {
+            "away": game.away_team,
+            "home": game.home_team,
+            "event_start_utc": game.event_start_utc,
+            "neutral_site": game.neutral_site,
+            "spread_away_line": game.spread_away_line,
+            "total_line": game.total_line,
+        }
+        for game in (by_key[entry[9]] for entry in planned if entry[2] in {"spread", "total"})
+    ]
+
+
 def forecast_ncaab_sport(
     *,
     data_root,
@@ -689,14 +720,7 @@ def forecast_ncaab_sport(
     if not history:
         result.update(status="data_unavailable", reason="no_completed_ncaab_history")
         return result
-    history_digest = hashlib.sha256(
-        json.dumps(
-            sorted(
-                (game.event_id, game.event_start_utc, game.home_score, game.away_score) for game in history
-            ),
-            separators=(",", ":"),
-        ).encode()
-    ).hexdigest()
+    history_digest = history_scores_digest(history)
     events = PolymarketUSClient().slate("NCAAB", date.fromisoformat(args_date))
     observed = utc_now()
     for market, expected_model in (
@@ -959,6 +983,7 @@ def forecast_ncaab_sport(
         max_quote_age_seconds=max_quote_age_seconds,
         source_by_game_key=main_line_source,
     )
+    result["served_main_lines"] = _served_main_lines(planned, upcoming_batch)
 
     decisions: list[dict[str, Any]] = []
     for event, market_def, kind, line, sides, away, home, start, identity, game_key in planned:

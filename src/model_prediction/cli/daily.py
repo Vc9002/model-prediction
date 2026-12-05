@@ -246,6 +246,26 @@ def _run_ncaaf_day_ahead_capture(config, game_date: str) -> dict[str, Any]:
         return {"status": "error"}
 
 
+def _run_ncaab_all_games(
+    config, data_root, game_date: str, served_lines: list[dict[str, Any]]
+) -> dict[str, Any]:
+    """Store a prediction for every NCAAB game on the board, picked or not (ROADMAP NCAAB-1).
+
+    A measurement record that changes no pick, so any failure is returned as a status dict.
+    ``step3c_ncaab_all_games`` is deliberately not in ``_material_daily_errors``, so this can never turn the
+    daily run red; ``scripts/ncaab_all_games_coverage.py`` is where a gap shows.
+    """
+    try:
+        if not is_sport_daily_enabled(config, "NCAAB"):
+            return {"status": "skipped", "reason": "ncaab_daily_forecast_disabled"}
+        from ..ncaab_all_games import capture_ncaab_all_games
+
+        return capture_ncaab_all_games(data_root=data_root, game_date=game_date, served_lines=served_lines)
+    except Exception:
+        logger.warning("NCAAB all-games store failed for %s", game_date, exc_info=True)
+        return {"status": "error"}
+
+
 def _run_cfb_pregame_capture(config, data_root, game_date: str) -> dict[str, Any]:
     """Forward capture of timestamped NCAAF pregame lines and injuries (quick 261115-w7k).
 
@@ -1796,6 +1816,9 @@ def run_daily(args, config, registry, bans, ledger, audit, data_root) -> dict:
     for result in forecast_result.values():
         if isinstance(result, dict):
             result.pop("declined_slots", None)
+    # Input of the all-games store below, not part of the run report.
+    ncaab_result = forecast_result.get("ncaab")
+    ncaab_served_lines = ncaab_result.pop("served_main_lines", []) if isinstance(ncaab_result, dict) else []
     flat_result = {
         sport: forecast_result.get(f"_flat_{sport}", forecast_result.get(sport, {}))
         for sport in DAILY_LEARNED_SPORTS
@@ -1961,6 +1984,10 @@ def run_daily(args, config, registry, bans, ledger, audit, data_root) -> dict:
         args, data_directory, _lap
     )
 
+    # Last: it changes no pick, so nothing above waits on it.
+    ncaab_all_games_result = _run_ncaab_all_games(config, data_directory, args.date, ncaab_served_lines)
+    _lap("ncaab_all_games")
+
     report = {
         "ncaab_boxscores_capture": ncaab_boxscores_result,
         "timing": {
@@ -1986,6 +2013,7 @@ def run_daily(args, config, registry, bans, ledger, audit, data_root) -> dict:
         },
         "step2_3_forecast_and_log": forecast_result,
         "step2_3_unreplaced_restored": unreplaced_restored,
+        "step3c_ncaab_all_games": ncaab_all_games_result,
         "step3b_polymarket_odds_snapshots": odds_by_sport,
         "step4_settlement": settlement,
         "step4b_calibration": calibration_result,
