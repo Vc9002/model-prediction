@@ -53,6 +53,15 @@ Current state (what serves, buys and runs): `docs/PROJECT_STATUS.md`.
   tonight's first tips (18:00 ET). **Rolling back the code must also restore that calibrator file to the
   committed identity version before the next forecast**, or the older guard applies the map to decisions.
 
+## NCAAB all-games store: check the first runs (added 12-04 evening)
+
+The first daily run with it is 12-05 00:30 ET. In `data/logs/daily_2026-12-05.log`, `step3c_ncaab_all_games`
+should read `status: ok` with `stored` above zero, `line_polymarket_main` above zero once games are listed, and
+`line_forecast_unavailable` at zero. After the 03:00 backup, `research.<stamp>.db.xz` should be among the
+copies. After about a week: `.venv\Scripts\python.exe scripts\ncaab_all_games_coverage.py` (counts only,
+target 98%). To turn it off, revert its commits (`6b3aa6f5`, `905ba1a3`, `027d93a2`). **Do not compute accuracy
+from the store** before reading its note in `docs/research/sealed_tests.md`.
+
 ## Check the NBA test captures every day or two (added 12-04)
 
 `.venv\Scripts\python.exe scripts\nba_research\capture_health.py` with

@@ -85,7 +85,8 @@ authority), `auto_buyer_ledger.jsonl` and `paper_auto_buyer/`, `auto_buyer_state
 
 From the evening of 12-04 each daily run ends by storing a prediction for every NCAAB game on ESPN's Division I
 board that has not started, picked or not (`research/research.db`, table `ncaab_game_predictions`; report step
-`step3c_ncaab_all_games`; about a minute). It changes no pick, holds no result and never fails the run. Coverage,
+`step3c_ncaab_all_games`; 11 to 79 seconds in trials on 12-04, the shorter figures on a 121-game Saturday
+board). It changes no pick, holds no result and never fails the run. Coverage,
 counts only: `python scripts/ncaab_all_games_coverage.py`.
 
 ## Tests collecting data

@@ -45,7 +45,7 @@ See: .planning/PROJECT.md (updated 2026-09-20 after initialization)
 Phase: 1 of 4 (Portfolio Circuit Breaker)
 Plan: None yet in current phase
 Status: Ready to plan
-Last activity: 2026-12-04 - Completed quick task 261204-am: accuracy plan studies and read-once commands
+Last activity: 2026-12-04 - Completed quick task 261204-allg: stored prediction for every NCAAB game
 
 Progress: [░░░░░░░░░░] 0%
 
@@ -175,6 +175,7 @@ None yet.
 | 261204-cal | NCAAB spread calibration switched on as a figure recorded beside each pick; every decision stays on the engine's probability (operator choice B); review PASS | 2026-12-04 | 284c1530 | [261204-ncaab-shadow-calibration](./quick/261204-ncaab-shadow-calibration/) |
 | 261204-plan | Accuracy plan for NBA, NCAAB and NCAAF added to the roadmap (section 4A) from a read-only research pass; nothing started | 2026-12-04 | c27f93b7 | [ROADMAP 4A](../docs/ROADMAP.md) |
 | 261204-am | Accuracy plan worked through: NBA capture monitor; read-once commands for the NCAAB afternoon, W3, v6.1 tests, the spread re-read and the NBA moneyline shadows; research studies for NBA, NCAAB and NCAAF (nothing promoted); quote-capture empty-run status; faster sqlite ledger reads; one counts-only command for the waiting tests (`scripts/pending_tests_status.py`) | 2026-12-04 | d20a851e | [ROADMAP sections 2 and 4A](../docs/ROADMAP.md) |
+| 261204-allg | NCAAB-1: a prediction stored for every Division I game at the end of each daily run, picked or not; counts-only coverage script; review PASS | 2026-12-04 | 027d93a2 | [261204-ncaab-all-games](./quick/261204-ncaab-all-games/) |
 
 ## Milestone History
 

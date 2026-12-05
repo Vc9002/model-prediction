@@ -1,5 +1,17 @@
 # DEBUG.md — Current Project Audit and Reproduction Guide
 
+## 2026-12-04 (evening) — A stored prediction for every college basketball game (quick 261204-allg)
+
+Operator approved ROADMAP NCAAB-1. No served number, ledger, buyer, config or scheduled-task change. Every
+NCAAB accuracy figure described logged picks only, because the forecast prices Polymarket-listed games and logs
+what passes its gates. Detail and trial figures: `.planning/quick/261204-ncaab-all-games/`.
+
+Two things found while building that matter to anyone adding a similar record:
+- `production.db` is not a free store: the canary's freshness check reads the latest prediction time and its
+  normalisation check reads the last 20 probability sets there.
+- The NCAAB total is shrunk toward the line it is priced against (`ncaab_total_v6.py`, credibility step), so a
+  game with no line gets a different total from the served one. The store keeps the line-free figure as well.
+
 ## 2026-12-04 — Morning work block: capture status, ledger reads, sealed-test read paths, accuracy studies (05:45-11:05 ET)
 
 No promotion, buyer, config or scheduled-task change. Code changes were independently reviewed, with one
