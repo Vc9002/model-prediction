@@ -55,10 +55,16 @@ Current state (what serves, buys and runs): `docs/PROJECT_STATUS.md`.
 
 ## NCAAB all-games store: check the first runs (added 12-04 evening)
 
-The first daily run with it is 12-05 00:30 ET. In `data/logs/daily_2026-12-05.log`, `step3c_ncaab_all_games`
-should read `status: ok` with `stored` above zero, `line_polymarket_main` above zero once games are listed, and
-`line_forecast_unavailable` at zero. After the 03:00 backup, `research.<stamp>.db.xz` should be among the
-copies. After about a week: `.venv\Scripts\python.exe scripts\ncaab_all_games_coverage.py` (counts only,
+The first daily run with it is 12-05 00:30 ET. It should exit 0 with the usual NCAAB logged counts, and in
+`data/logs/daily_2026-12-05.log` `step3c_ncaab_all_games` should read `status: ok` with `stored` above zero and
+`line_forecast_unavailable` at zero. Then compare stored rows with that run's own NCAAB Flat rows on margin,
+total and raw probability (model inputs only, no result column): the live path has only been tried with lines
+rebuilt from ledger rows. No priced line at 00:30 may just mean nothing is listed yet; check 07:00 before
+calling it a fault. Note the step's `seconds` (trials took 61-79 s on 21 games and 11-16 s on 121; the cause of
+the difference was not established). A `line_orientation_flipped` count on a non-neutral game would suggest the
+forecast has home and away swapped: record it, do not fix it in passing. After the 03:00 backup,
+`research.<stamp>.db.xz` should be among the copies. A rollback of an NCAAB champion turns
+`tests/test_ncaab_all_games.py::test_real_champions_...` red, because it names v7 and v7m. After about a week: `.venv\Scripts\python.exe scripts\ncaab_all_games_coverage.py` (counts only,
 target 98%). To turn it off, revert its commits (`6b3aa6f5`, `905ba1a3`, `027d93a2`). **Do not compute accuracy
 from the store** before reading its note in `docs/research/sealed_tests.md`.
 
