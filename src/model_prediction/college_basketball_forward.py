@@ -373,6 +373,33 @@ def _resolve_ncaab_team(
     return combined_raw
 
 
+def _resolve_espn_team(team: dict[str, Any], names: set[str], normalized_names: dict[str, str]) -> str:
+    school = team.get("location") or team.get("displayName", "")
+    return _resolve_ncaab_team(school, team.get("name", ""), names, normalized_names)
+
+
+def _espn_home_teams(
+    board: dict[str, Any], names: set[str], normalized_names: dict[str, str]
+) -> dict[frozenset[str], str]:
+    """ESPN's home team for each non-neutral board game, keyed by the pairing in resolved names.
+
+    A game whose sides do not resolve to two teams, or a pairing listed both ways round, has no entry.
+    """
+    homes: dict[frozenset[str], set[str]] = {}
+    for event in board.get("events", []):
+        competitions = event.get("competitions") or []
+        if not competitions or competitions[0].get("neutralSite", False):
+            continue
+        sides = {
+            c["homeAway"]: _resolve_espn_team(c["team"], names, normalized_names)
+            for c in competitions[0].get("competitors", [])
+            if c.get("team") and c.get("homeAway") in ("home", "away")
+        }
+        if len(sides) == 2 and sides["home"] != sides["away"]:
+            homes.setdefault(frozenset(sides.values()), set()).add(sides["home"])
+    return {pair: next(iter(found)) for pair, found in homes.items() if len(found) == 1}
+
+
 def _balance(market: dict[str, Any]) -> float:
     prices = [
         float(s["price_probability"])
@@ -419,6 +446,10 @@ QUOTE_BALANCE_MAX_DEVIATION = 0.10
 # seeing those cohorts (post-hoc), so judge it forward only. Reason code matches the v7 shadow.
 DECLINE_NON_D1 = True
 NON_D1_REASON = "NO_CALL_NON_D1"
+# Home and away come from Polymarket's side ordering. On 2026-12-05 it had Saint Joseph's hosting a
+# game ESPN listed at Villanova, so the model gave home court to the other team. Which source is right
+# is not decided here: such a game gets no pick (operator approved 2026-12-05).
+HOME_AWAY_CONFLICT_REASON = "NO_CALL_HOME_AWAY_CONFLICT"
 
 
 def _model_line_divergence(
@@ -661,10 +692,14 @@ def history_scores_digest(history: Sequence[Any]) -> str:
 
 
 def _served_main_lines(
-    planned: list[tuple[Any, ...]], upcoming_batch: list[UpcomingGame]
+    planned: list[tuple[Any, ...]],
+    upcoming_batch: list[UpcomingGame],
+    conflicted: Sequence[UpcomingGame] = (),
 ) -> list[dict[str, Any]]:
     """The spread and total main lines being priced, in resolved team names, for the all-games store
-    (``ncaab_all_games``). A copy: nothing in the forecast reads it back."""
+    (``ncaab_all_games``). A copy: nothing in the forecast reads it back. ``conflicted`` games are not
+    priced; their lines are passed on so the store still records them as listed the other way round. Their
+    total line is the slate-price choice: the quote-based re-pick needs a prediction."""
     by_key = {game.event_id: game for game in upcoming_batch}
     # One entry per priced market, not per game: line_for takes spread and total from separate entries.
     priced_games = [by_key[entry[9]] for entry in planned if entry[2] in {"spread", "total"}]
@@ -677,7 +712,7 @@ def _served_main_lines(
             "spread_away_line": game.spread_away_line,
             "total_line": game.total_line,
         }
-        for game in priced_games
+        for game in [*priced_games, *conflicted]
     ]
 
 
@@ -778,17 +813,12 @@ def forecast_ncaab_sport(
         if comps and comps[0].get("neutralSite", False):
             competitors = comps[0].get("competitors", [])
             pair = frozenset(
-                _resolve_ncaab_team(
-                    c.get("team", {}).get("location") or c.get("team", {}).get("displayName", ""),
-                    c.get("team", {}).get("name", ""),
-                    names,
-                    normalized_names,
-                )
-                for c in competitors
-                if c.get("team")
+                _resolve_espn_team(c["team"], names, normalized_names) for c in competitors if c.get("team")
             )
             if len(pair) == 2:
                 espn_neutral_pairs.add(pair)
+    espn_home_teams = _espn_home_teams(board, names, normalized_names)
+    conflicted_games: list[UpcomingGame] = []  # main lines of games declined for a home/away conflict
 
     planned: list[
         tuple[
@@ -832,7 +862,25 @@ def forecast_ncaab_sport(
             or frozenset({away, home}) in espn_neutral_pairs
         )
 
-        non_d1 = decline_non_d1 and (away not in d1_teams or home not in d1_teams)
+        conflict = not is_neutral and espn_home_teams.get(frozenset({away, home})) == away
+        if conflict:
+            _logger.warning(
+                "NCAAB %s: Polymarket lists %s at %s, ESPN has %s at home; no pick",
+                identity,
+                away,
+                home,
+                away,
+            )
+            listed = {m.get("market_type") for m in event.get("markets", [])}
+            for kind in ("moneyline", "spread", "total"):
+                if kind in listed:
+                    result["skipped"].append(
+                        {"event_id": identity, "market_type": kind, "reason": HOME_AWAY_CONFLICT_REASON}
+                    )
+                # Every kind, listed or not: an earlier run's row for it must not be reopened.
+                result["declined_slots"].append(["NCAAB", str(identity), kind])
+
+        non_d1 = not conflict and decline_non_d1 and (away not in d1_teams or home not in d1_teams)
         if non_d1:
             # Recorded here, before any later per-market `continue`, so every slot of the event
             # lands in declined_slots and a restore cannot reopen an earlier run's row for it.
@@ -848,6 +896,7 @@ def forecast_ncaab_sport(
 
         if (
             not non_d1
+            and not conflict
             and min_team_games > 0
             and (games_by_team.get(away, 0) < min_team_games or games_by_team.get(home, 0) < min_team_games)
         ):
@@ -878,6 +927,10 @@ def forecast_ncaab_sport(
                 total_line=line if kind == "total" else None,
                 neutral_site=is_neutral,
             )
+            if conflict:  # never predicted: the model would give home court to the wrong team
+                if kind != "moneyline" and id(market_def) in main_market_ids:
+                    conflicted_games.append(upcoming)
+                continue
             upcoming_batch.append(upcoming)
             if slug:
                 market_game_keys[slug] = (game_key, kind)
@@ -900,6 +953,7 @@ def forecast_ncaab_sport(
         )
         packet = save_candidate_evidence(candidate_rows, candidate_summary, archive_root)
         result["candidate_quote_coverage"] = {**candidate_summary, "packet_path": str(packet)}
+        result["served_main_lines"] = _served_main_lines([], [], conflicted_games)
         result["logged"] = 0
         result["status"] = "ok"
         return result
@@ -986,7 +1040,7 @@ def forecast_ncaab_sport(
         max_quote_age_seconds=max_quote_age_seconds,
         source_by_game_key=main_line_source,
     )
-    result["served_main_lines"] = _served_main_lines(planned, upcoming_batch)
+    result["served_main_lines"] = _served_main_lines(planned, upcoming_batch, conflicted_games)
 
     decisions: list[dict[str, Any]] = []
     for event, market_def, kind, line, sides, away, home, start, identity, game_key in planned:

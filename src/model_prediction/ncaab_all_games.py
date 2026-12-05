@@ -11,7 +11,7 @@ Rules fixed before the first row:
 
 - A game's prediction of record is the last row observed before its tip.
 - A game that has started, or that ESPN does not show as pre-game, is never written.
-- A line is used only where the forecast priced that team pairing on Polymarket; no other line is
+- A line is used only where the forecast saw that team pairing on Polymarket; no other line is
   substituted. Without one there is no cover or over probability. A forecast that failed before pricing
   anything is recorded as ``forecast_unavailable``, not as Polymarket listing nothing.
 - ``served`` probabilities use the calibrators the run's forecast used, taken before the daily
