@@ -74,7 +74,8 @@ unlisted (5 Division I, 8 not), 1 flipped (above), 0 forecast unavailable. Of th
 date, 187 (157 spread, 28 total, 2 moneyline) matched the store exactly on margin or total, raw probability,
 line and score history; the other 2 are the reversed game.
 
-Still to do: after the 03:00 backup, `research.<stamp>.db.xz` should be among the copies. After about a week:
+The 12-05 03:01 backup holds it (`research.20261205T080001Z.db.xz`; restored to a temporary copy:
+integrity `ok`, 121 rows). Still to do, after about a week:
 `.venv\Scripts\python.exe scripts\ncaab_all_games_coverage.py` (counts only, target 98%). A rollback of an
 NCAAB champion turns `tests/test_ncaab_all_games.py::test_real_champions_...` red, because it names v7 and
 v7m. To turn the store off, revert its commits (`6b3aa6f5`, `905ba1a3`, `027d93a2`). **Do not compute accuracy
