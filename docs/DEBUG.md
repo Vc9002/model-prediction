@@ -42,6 +42,10 @@ three markets only (one warning line). The run wrote 157 spread, 28 total and 2 
 counts as the 00:30 rows that matched the store, which excluded the two reversed ones. The all-games step was
 `ok`: 121 stored, 107 priced, 13 unlisted, 1 `orientation_flipped`. Neither buyer ledger mentions the event.
 
+Later runs apply the check afresh. Restore cannot reopen the retired rows (only rows open at that run's own
+clear are eligible), but a run whose ESPN board came back without the game, or calling it neutral, would price
+it again from Polymarket's ordering. To turn the check off, revert `7cc5c3da`.
+
 ## 2026-12-04 (evening) — A stored prediction for every college basketball game (quick 261204-allg)
 
 Operator approved ROADMAP NCAAB-1. No served number, ledger, buyer, config or scheduled-task change. Every
