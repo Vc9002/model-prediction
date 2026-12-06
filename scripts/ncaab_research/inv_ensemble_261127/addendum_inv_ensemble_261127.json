@@ -1,0 +1,115 @@
+{
+ "anchors": {
+  "accuracy": "ESPN close, stamped at tip (after every served decision): a TIP-TIME forecast; never used in a bet rule",
+  "espn_open": "not used: no timestamp, absent before season 2024, sign swings observed",
+  "pnl": "decision-time market-implied centre m: fair P(home/over at the key line) = midpoint of the home ask and 1 - away ask of the key's own two-sided quote (decision_quotes.jsonl), inverted through the frozen L pmf. TRANSFER ASSUMPTION: weights fitted with the ESPN close as anchor are applied to m."
+ },
+ "cohorts": {
+  "espn": "addendum-3 ESPN cohort, rated D1 games with a close",
+  "inputs_sha256": {
+   "acc_features_espn": "aad6d245d4d87947804e3e526a48c7e053b09cb78310d6aacd0470b7067e2e85",
+   "acc_features_served": "5edddb2d5d4c4123243bc5da1e9b129e33434be6d445d69da3bcf9e87ed859c2",
+   "challenger_key_features": "2997895be3148a9868f35527129b6b27110af0a4618e74974b12bfbfa775e106",
+   "decision_quotes": "5f93c10c38e18ae6a2afa09e51bb658e8ad6d7e290b89b11bd194605b28ce394",
+   "espn_cohort_rows": "7eec32147fb5bae8ba9915d325d144445f6743446ef6cdcab5a93802708bb08f",
+   "espn_lines_2027_ext": "94636af5b8b0cbeeb2ee3d75d6da93611eeea3473e2ce22fc6659ec16e5bcf5b",
+   "forward_rows": "5878d1d5bee3e1f22f66a31ea3f69a89e766c350abd42a02fda755572388da88",
+   "served_event_rows": "3dfa6cd46be04a9aaaae5213ceec54aa865845bf6fb1e9a5b42fcf95f7e28db7"
+  },
+  "keys": "addendum-1 first-sighting spread/total keys with a two-sided decision quote",
+  "served": "addendum-3 served_event_rows (earliest pre-tip Flat row per (model, event); spread v7 from 2026-11-21 only) with the ESPN close joined by espn_event_id in ledger orientation",
+  "window": "2026-27 Eastern game days <= 2026-11-26 (days from 2026-11-27 are addendum-4 W3)"
+ },
+ "date": "2026-11-27",
+ "discovery": {
+  "choice": "per market and family (L = no served input, S = may use the served mean): lowest validation MAE (2023-12-18 .. 2025-02-09); fall back to L0 (close + train mean residual k) unless the best spec's date-clustered 95% lower bound of the MAE gain vs L0 is > 0. pmf: normal unless the best of {t8, empirical, |line|-bucket x early28 normal} beats it on validation (mean Brier at the close +- {0, 3, 6, 10} points, plus win Brier for spread) with a 95% LB > 0",
+  "data": "phase-1 library joined to <= 2025-26 outcomes via forward.phase1_joined (guarded)",
+  "discovery_sha256": "96712ceca5695b7902fb4abd10821e6d560c3d9fc392a65e6202d7eb9924c4de",
+  "fit": "phase-1 train window (< 2023-12-18); L specs on every train row with an ESPN close, S specs on train rows with a served mean (totals 2023+)",
+  "honest_check": "phase-1 holdout (>= 2025-02-09), already read in phase 1 -> PROVISIONAL",
+  "ideas_log_sha256": "7a5b3823ea048f4d20231bf21a076d6093008aa4043fdf0e250d6f2bbf702e6a",
+  "ideas_tried": 50
+ },
+ "family": {
+  "K": 6,
+  "descriptive": "everything else: ESPN cohort (close raw / close + k / best-L ridge / ESPN moneyline close), served-cohort full tables (MAE, RMSE, bias, Brier, log-loss, hit, calibration), blend B1, PnL",
+  "labels": "INSUFFICIENT-N if n = 0 or < 10 game dates; else IMPROVES-ACCURACY (Holm p < 0.05, point > 0) / WORSE (Holm p < 0.05, point < 0) / NO-DIFFERENCE; PROVISIONAL (the <= 11-26 window was read before for other candidates)",
+  "members": {
+   "F1_total_mae_candS_vs_served": "served v6 cohort: |actual - served mu| - |actual - candS| (candS total = chosen S spec at the close), tip-time",
+   "F2_total_mae_candS_vs_served_S0": "same, baseline served mu + frozen S0 shift (the known v6 bias fix), tip-time",
+   "F3_margin_mae_candS_vs_served": "served v7 spread cohort, margin MAE, candS spread at the close",
+   "F4_win_brier_candL_vs_served": "served v7m moneyline cohort: home-win Brier, served probability vs candL spread mean + frozen L pmf at 0",
+   "F5_over_brier_candS_vs_served": "served v6 cohort: over Brier at the served row's own line, served probability vs candS total mean + frozen S pmf",
+   "F6_total_mae_pit_centre_vs_served": "decision-time: earliest quoted total key per event, |actual - served mu| - |actual - (m + k)|, m = market-implied centre"
+  },
+  "test": "paired (baseline loss - candidate loss), date-clustered bootstrap (4000, seed 17), two-sided; Holm over K"
+ },
+ "frozen": {
+  "L0_k": {
+   "spread": 0.11806400201316948,
+   "total": 0.7182401543429937
+  },
+  "chosen": {
+   "spread": {
+    "L": "L0",
+    "S": "RS_a1"
+   },
+   "total": {
+    "L": "L0",
+    "S": "L0"
+   }
+  },
+  "frozen_fits_sha256": "e9ee368b91700f30bdcfc40bc24d5bb9321f2478b07927446272060211f7149a",
+  "no_refit_on_2026_27": true,
+  "pmf": {
+   "spread": {
+    "L": "normal",
+    "S": "normal"
+   },
+   "total": {
+    "L": "normal",
+    "S": "normal"
+   }
+  },
+  "served_S0_shift": {
+   "spread": 0.06584532974006566,
+   "total": -1.7865418176936503
+  }
+ },
+ "id": "ncaab-inv-ensemble-261127-addendum",
+ "not_a_promotion": "research only: nothing served, promoted, wired, or written to src/config/ledger/state",
+ "operator_instruction": "investigate NCAAB, and find ways and test accuracy and profitability",
+ "plumbing": "5 seeds, actuals permuted within game date on each forward cohort; each arm's mean error on the shuffled data is removed (level-neutral: a level offset survives a date-preserving shuffle and is not a leak); share of testable family members with a plain two-sided 95% CI excluding 0; STOP if > 10%",
+ "plumbing_amended": {
+  "check": "symmetric null: actual* = midpoint of the two arms' means + (actual - midpoint) centred on its game-date mean and permuted within game date; 400 seeds; pass = plain two-sided 95% date-clustered CI excluding 0",
+  "construction_check": "every family arm (means, probabilities) is fingerprinted before the outcome join and must match after it; STOP otherwise",
+  "fail_closed": "a feature spec (RS_a1) on a row without a PIT feature row is NaN (NO_CALL), not imputed",
+  "null_baseline_share": 0.0925,
+  "null_dryrun_sha256": "d683c891337b967f2fcba44a46d560a02bd0eea6711c51d89c5449b49f847571",
+  "seeds": 400,
+  "stop_line": 0.14250000000000002,
+  "stop_line_rule": "max(10%, the dry-run null pass share + 5 points): the few-cluster bootstrap undercovers",
+  "stop_members": "F1 (stands for F1 and F2, same games) and F6; F5 (Brier, different pmf scales) reported only",
+  "supersedes": "first pin sha 07f6b6d681290c9da6e05b190484162bc6427581b5dbc2b51938b80bcd8ca73f (commit 738d5deb); NO 2026-27 outcome was read under it (no read_log line); amended before the read",
+  "why": "the first pinned check (level-neutral plain shuffle, 5 seeds, 4 testable members = 20 tests) was never run: 3 false passes in 20 trip 10%, and a plain shuffle favours the arm with less within-date spread (served total v6 7.8 vs close 10.2 points). Outcome-free dry run on synthetic actuals: a midpoint null without date-centring passed 17-22% per member (the residual keeps the arms' level gap); with centring 7.75-10%, the few-cluster (12-16 dates) bootstrap undercoverage"
+ },
+ "pnl": {
+  "label": "descriptive only",
+  "paired": "CANDIDATE - CONTROL and ANCHOR - CONTROL per key (no bet = 0), date-clustered CI",
+  "rules": [
+   "served as served (every key)",
+   "CONTROL: served probability of the key's selection - ask - fee >= 0",
+   "ANCHOR: (m + k) probability - ask - fee >= 0 (the line-anchored rebuild alone)",
+   "CANDIDATE: chosen S spec at anchor m, its pmf: probability - ask - fee >= 0"
+  ],
+  "unit": "1U flat per first-sighting key at its ledger ask, net of 0.07 p (1 - p); pushes 0"
+ },
+ "price_format": "percent or cents only",
+ "quick_task": "261127-inv-ncaab-line-ensemble",
+ "relation": {
+  "addendum_1": "e2a2258e6c7aa9dc094fd4a3a2e6a970e634259a092ddd1a2324c8db2776b26a",
+  "addendum_3": "17b97780090f04bbecad289558a2e394d932bf74a947b0fb2f2aa0fbcc6c8168",
+  "addendum_4_challenger": "f0d010e6b1705396ae9665da17b6caa22009fc12531a0be116a610e89de2b72b",
+  "phase1_rule": "58833750c854d0de6f119c406e231c2bcf945ec1479431bfa9d1469cc4a3c615"
+ }
+}

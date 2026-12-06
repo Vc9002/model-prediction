@@ -409,8 +409,8 @@ models:
     family: nfl_structural_v7_bivariate_engine
     enabled: true
     origin: statistical_model
-    active_production_version: nfl-elo-trend-lr-v4
-    production_artifact: config/models/nfl-elo-trend-lr-v4.json
+    active_production_version: nfl-moneyline-line-lr-v5
+    production_artifact: config/models/nfl-moneyline-line-lr-v5.json
     active_spread_version: nfl-spread-structural-v7
     markets:
     - moneyline
@@ -422,6 +422,7 @@ models:
     spread_research_artifact: config/models/nfl-spread-structural-v7.json
     total_research_artifact: config/models/nfl-total-structural-v7.json
     protected_versions:
+    - nfl-moneyline-line-lr-v5
     - nfl-elo-trend-lr-v4
     - nfl-spread-structural-v5
     - nfl-total-structural-v5
@@ -429,12 +430,14 @@ models:
     - nfl-total-structural-v6
     - nfl-spread-structural-v7
     - nfl-total-structural-v7
+    - nfl-total-structural-v7.1
+    - nfl-spread-structural-v7.2
   NCAAF:
     family: cfb_structural_v5_calibrated_bivariate_engine
     enabled: true
     origin: statistical_model
-    active_production_version: cfb-structural-v5
-    production_artifact: config/models/cfb-structural-v5.json
+    active_production_version: cfb-structural-v5.2
+    production_artifact: config/models/cfb-structural-v5.2.json
     markets:
     - moneyline
     - spread
@@ -453,7 +456,8 @@ models:
     - cfb-structural-v3
     - cfb-structural-v4
     - cfb-structural-v5
-    note: v5 (promoted 2026-11-13) = v4 bivariate Negative Binomial projection with walk-forward-fitted margin/total mean calibration, residual-based margin SD table and residual total SD; blowout tail expansion and key-number handling retained.
+    - cfb-structural-v5.2
+    note: v5.2 (promoted 2026-11-23) = v5 with only the total probability shrunk toward 50% (logit slope 0.0095, outputs/ncaaf/cfb_v52_total_shrink.md); spread and moneyline are bit-identical to v5. v5 (promoted 2026-11-13) = v4 bivariate Negative Binomial projection with walk-forward-fitted margin/total mean calibration, residual-based margin SD table and residual total SD; blowout tail expansion and key-number handling retained.
   TENNIS:
     family: surface_blended_elo
     enabled: true

@@ -1,0 +1,231 @@
+{
+ "candidate_reproduction": {
+  "ml_no_pit_spread_line": 1,
+  "total_not_reproduced": 24,
+  "total_reproduced": 105
+ },
+ "causes": {
+  "anchor_first_pnl_unit": {
+   "ok_one_side": 68
+  },
+  "anchor_spread": {
+   "ok": 34
+  },
+  "anchor_total": {
+   "ok": 34
+  },
+  "moneyline": {
+   "ok": 96
+  },
+  "spread": {
+   "ok": 129
+  },
+  "total_any": {
+   "ok": 129
+  }
+ },
+ "decisions_by_day": {
+  "anchor_spread": {
+   "2026-11-21": 5,
+   "2026-11-22": 7,
+   "2026-11-23": 10,
+   "2026-11-24": 3,
+   "2026-11-25": 9
+  },
+  "anchor_total": {
+   "2026-11-21": 5,
+   "2026-11-22": 7,
+   "2026-11-23": 10,
+   "2026-11-24": 3,
+   "2026-11-25": 9
+  },
+  "moneyline": {
+   "2026-11-13": 9,
+   "2026-11-14": 5,
+   "2026-11-15": 9,
+   "2026-11-16": 8,
+   "2026-11-17": 5,
+   "2026-11-18": 12,
+   "2026-11-19": 4,
+   "2026-11-20": 9,
+   "2026-11-21": 6,
+   "2026-11-22": 7,
+   "2026-11-23": 10,
+   "2026-11-24": 3,
+   "2026-11-25": 9
+  },
+  "spread": {
+   "2026-11-08": 7,
+   "2026-11-09": 8,
+   "2026-11-10": 5,
+   "2026-11-11": 10,
+   "2026-11-12": 4,
+   "2026-11-13": 9,
+   "2026-11-14": 5,
+   "2026-11-15": 9,
+   "2026-11-16": 8,
+   "2026-11-17": 5,
+   "2026-11-18": 12,
+   "2026-11-19": 3,
+   "2026-11-20": 9,
+   "2026-11-21": 6,
+   "2026-11-22": 7,
+   "2026-11-23": 10,
+   "2026-11-24": 3,
+   "2026-11-25": 9
+  },
+  "total": {
+   "2026-11-08": 7,
+   "2026-11-09": 8,
+   "2026-11-10": 4,
+   "2026-11-11": 10,
+   "2026-11-12": 4,
+   "2026-11-13": 9,
+   "2026-11-14": 5,
+   "2026-11-15": 9,
+   "2026-11-16": 8,
+   "2026-11-17": 5,
+   "2026-11-18": 12,
+   "2026-11-19": 4,
+   "2026-11-20": 9,
+   "2026-11-21": 6,
+   "2026-11-22": 7,
+   "2026-11-23": 10,
+   "2026-11-24": 3,
+   "2026-11-25": 9
+  }
+ },
+ "dev_days": [
+  "2026-11-08",
+  "2026-11-09",
+  "2026-11-10",
+  "2026-11-11",
+  "2026-11-12",
+  "2026-11-13",
+  "2026-11-14",
+  "2026-11-15",
+  "2026-11-16",
+  "2026-11-17",
+  "2026-11-18"
+ ],
+ "feature_library": {
+  "forward_score_audit": {
+   "guard": "forward_261127.join_forward_outcomes (explicit opt-in)",
+   "max_et_date": "2026-11-18",
+   "min_et_date": "2026-10-20",
+   "n_input": 222,
+   "n_joined": 222,
+   "n_unjoinable": 0,
+   "opt_in": "--allow-2026-27-outcomes",
+   "seasons": [
+    2027
+   ]
+  },
+  "injury_prior_stats": {
+   "games": 6151,
+   "games_with_report": 6150,
+   "match_rate": 0.7989902670067142
+  },
+  "n_events": 270,
+  "parity": {
+   "bad_columns": [],
+   "columns": 162,
+   "max_abs_dev": 0.0,
+   "ok": true,
+   "rows": 10749
+  },
+  "prior_score_audit": {
+   "banned_season_year_min": 2027,
+   "guard": "lab_common.assert_prior_season + prior-season-only scoreboard lookup",
+   "max_et_date": "2026-04-12",
+   "min_et_date": "2016-10-25",
+   "n_input": 12010,
+   "n_joined": 12010,
+   "n_unjoinable": 0,
+   "outcome_date_cutoff_et": "2026-07-01",
+   "rule_source": "operator hard rule 2026-11-27",
+   "seasons": [
+    2017,
+    2018,
+    2019,
+    2020,
+    2021,
+    2022,
+    2023,
+    2024,
+    2025,
+    2026
+   ]
+  },
+  "score_cutoff": "2026-11-19",
+  "sources": {
+   "live_capture": 270
+  }
+ },
+ "feature_meta": {
+  "dropped": [
+   {
+    "id": "a|spread|N11",
+    "why": "ALREADY-TESTED for 2026-27 in challenger_261127 (W2); not rebuilt here"
+   },
+   {
+    "id": "a|total|N11",
+    "why": "ALREADY-TESTED for 2026-27 in challenger_261127 (W2); not rebuilt here"
+   },
+   {
+    "id": "b|spread|N11",
+    "why": "ALREADY-TESTED for 2026-27 in challenger_261127 (W2); not rebuilt here"
+   },
+   {
+    "id": "b|total|N11",
+    "why": "ALREADY-TESTED for 2026-27 in challenger_261127 (W2); not rebuilt here"
+   }
+  ],
+  "n_candidates": 82
+ },
+ "feature_validation_reproduction": {
+  "max_abs_dev": 8.548717289613705e-15,
+  "n": 82,
+  "not_reproduced": [],
+  "ok": true
+ },
+ "frozen_fits_hash": "22b23cd58c41642b5d1a86564c9d8bd845326ce4e75bd80d25b8634bc236d50a",
+ "generated_utc": "2026-11-28T03:29:21.066654+00:00",
+ "label": "OUTCOME-FREE: decisions, real asks, candidate probabilities, feature fits (no 2026-27 score is graded)",
+ "n": {
+  "anchor_first_pnl_unit": 68,
+  "anchor_spread": 34,
+  "anchor_total": 34,
+  "moneyline": 96,
+  "served_keys": 409,
+  "spread": 129,
+  "total": 129
+ },
+ "seconds": 72.4,
+ "sizing_parity_ledger_units": {
+  "match": 277,
+  "match_rate": 0.7824858757062146,
+  "n": 354,
+  "top_mismatches": {
+   "nba-elo-trend-lr-v5: rule 1.25 vs ledger 1.00": 17,
+   "nba-elo-trend-lr-v5: rule 1.50 vs ledger 1.00": 8,
+   "nba-elo-trend-lr-v5: rule 1.75 vs ledger 1.00": 4,
+   "nba-spread-margin-v9: rule 1.25 vs ledger 1.52": 2,
+   "nba-spread-margin-v9: rule 1.50 vs ledger 1.25": 8,
+   "nba-spread-margin-v9: rule 2.00 vs ledger 1.75": 2,
+   "nba-total-margin-v9: rule 1.25 vs ledger 1.59": 3,
+   "nba-total-margin-v9: rule 1.50 vs ledger 1.25": 5
+  },
+  "use": "served-as-served rules use the STORED ledger units; candidate rules use the ledger rule on the real ask"
+ },
+ "test_days": [
+  "2026-11-19",
+  "2026-11-20",
+  "2026-11-21",
+  "2026-11-22",
+  "2026-11-23",
+  "2026-11-24",
+  "2026-11-25"
+ ],
+ "universe_rows_sha256": "79535286c566a28795358c2bca49aad62ca06d75334fda6a78ba1367d3e88aa2"
+}

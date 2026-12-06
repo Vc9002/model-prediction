@@ -19,6 +19,32 @@ def _sigmoid(value: float) -> float:
     return exponential / (1.0 + exponential)
 
 
+TOP_BAND_LOGIT_STRETCH_METHOD = "top_band_logit_stretch"
+
+
+def top_band_logit_stretch(probability: float, threshold: float, stretch: float) -> float:
+    """Stretch the log-odds of a favourite beyond ``threshold``; the identity everywhere below it.
+
+    Fold to the favoured side q = max(p, 1 - p). When q >= threshold,
+    logit(q') = logit(threshold) + stretch * (logit(q) - logit(threshold)); below it the input is
+    returned untouched (bit for bit). The map is continuous at the threshold, monotone for
+    stretch > 0, symmetric (f(1 - p) = 1 - f(p)) and the identity at stretch 1. Fails closed on a
+    threshold outside (0.5, 1) or a non-positive stretch.
+    """
+    if not 0.5 < threshold < 1.0:
+        raise ValueError(f"top_band_logit_stretch threshold must be in (0.5, 1), got {threshold}")
+    if not stretch > 0.0:
+        raise ValueError(f"top_band_logit_stretch stretch must be positive, got {stretch}")
+    favourite = max(probability, 1.0 - probability)
+    if favourite < threshold:
+        return probability
+    pivot = math.log(threshold / (1.0 - threshold))
+    clamped = min(0.999999, max(0.000001, favourite))
+    log_odds = math.log(clamped / (1.0 - clamped))
+    stretched = min(0.999999, max(0.000001, _sigmoid(pivot + stretch * (log_odds - pivot))))
+    return stretched if probability >= 0.5 else 1.0 - stretched
+
+
 def artifact_hash(payload: Mapping[str, Any]) -> str:
     canonical = {key: value for key, value in payload.items() if key != "artifact_hash"}
     encoded = json.dumps(canonical, sort_keys=True, separators=(",", ":")).encode()
@@ -116,6 +142,13 @@ class LearnedMarketArtifact:
                 raise ValueError(f"invalid {market_type} calibration temperature")
             logit = math.log(probability / (1 - probability))
             return min(0.999999, max(0.000001, _sigmoid(logit / temperature)))
+        if method == TOP_BAND_LOGIT_STRETCH_METHOD:
+            # Challenger nba-elo-topband-v5.1 (quick 261129-mfu): the recalibration must live where
+            # the served probability is computed, and research fits and serving share this one
+            # function, so the fitted stretch cannot drift from the served one.
+            return top_band_logit_stretch(
+                probability, float(calibration["threshold"]), float(calibration["stretch"])
+            )
         raise ValueError(f"unsupported {market_type} calibration method: {method}")
 
     def threshold(self, market_type: str) -> float:

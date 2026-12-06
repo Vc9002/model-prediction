@@ -1,0 +1,98 @@
+{
+ "accuracy_frame_content_sha": "0d166248b0464496cc0774227f01438a1ed04020df94ca0c2ea03fc14fcc354d",
+ "frame_content_sha": "b1cadba5c3c2aa9433c24afcad22e029b2f1212d5b28c9f4b7c962c06388dd24",
+ "markets": {
+  "moneyline": {
+   "A_differs_from_B_share": 0.016260162601626018,
+   "bets_A": 123,
+   "bets_B": 123,
+   "bets_C": 123,
+   "bets_D": 123,
+   "d_p_quantiles_1_50_99": [
+    0.1958751509074203,
+    0.5736196610273651,
+    0.9906730292496927
+   ],
+   "games": 123,
+   "no_bet_A": 0,
+   "no_bet_B": 0,
+   "no_bet_C": 0,
+   "no_bet_D": 0,
+   "opposite_D_vs_A": {
+    "games_both_sided": 123,
+    "opposite_share": 0.12195121951219512
+   },
+   "opposite_D_vs_B": {
+    "games_both_sided": 123,
+    "opposite_share": 0.12195121951219512
+   },
+   "price_basis": {
+    "proxy": 2,
+    "real_ask": 121
+   },
+   "real_ask_older_than_30min": 0
+  },
+  "spread": {
+   "A_differs_from_B_share": 0.006644518272425249,
+   "bets_A": 301,
+   "bets_B": 301,
+   "bets_C": 0,
+   "bets_D": 301,
+   "d_p_quantiles_1_50_99": [
+    0.30452684690656373,
+    0.48569206860525926,
+    0.6637763878374577
+   ],
+   "games": 301,
+   "no_bet_A": 0,
+   "no_bet_B": 0,
+   "no_bet_C": 301,
+   "no_bet_D": 0,
+   "opposite_D_vs_A": {
+    "games_both_sided": 301,
+    "opposite_share": 0.18272425249169436
+   },
+   "opposite_D_vs_B": {
+    "games_both_sided": 301,
+    "opposite_share": 0.1760797342192691
+   },
+   "price_basis": {
+    "proxy": 15,
+    "real_ask": 286
+   },
+   "real_ask_older_than_30min": 0
+  },
+  "total": {
+   "A_differs_from_B_share": 0.07060755336617405,
+   "bets_A": 609,
+   "bets_B": 609,
+   "bets_C": 0,
+   "bets_D": 609,
+   "d_p_quantiles_1_50_99": [
+    0.21364983526764303,
+    0.49515963908415056,
+    0.7258143772640959
+   ],
+   "games": 609,
+   "no_bet_A": 0,
+   "no_bet_B": 0,
+   "no_bet_C": 609,
+   "no_bet_D": 0,
+   "opposite_D_vs_A": {
+    "games_both_sided": 609,
+    "opposite_share": 0.24794745484400657
+   },
+   "opposite_D_vs_B": {
+    "games_both_sided": 609,
+    "opposite_share": 0.24630541871921183
+   },
+   "price_basis": {
+    "proxy": 242,
+    "real_ask": 367
+   },
+   "real_ask_older_than_30min": 3
+  }
+ },
+ "outcome_free": true,
+ "parity": 1.7053025658242404e-13
+}

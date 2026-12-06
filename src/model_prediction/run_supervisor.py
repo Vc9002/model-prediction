@@ -28,8 +28,10 @@ import sqlite3
 import subprocess
 import sys
 import threading
+import time
 import uuid
-from collections.abc import Sequence
+from collections.abc import Callable, Sequence
+from contextlib import suppress
 from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
@@ -38,6 +40,10 @@ from model_prediction.filelock import lock_exclusive, unlock
 
 from .config import PROJECT_ROOT
 from .runtime_paths import RuntimePaths, migrate_legacy_state
+from .stealth_runtime import enable_background_priority
+
+# Longest ``git rev-parse HEAD`` the supervisor waits for; it runs before every worker starts.
+GIT_SHA_TIMEOUT_SECONDS = 5.0
 
 # Interpreter and launcher paths differ per OS: the venv puts python under
 # Scripts on Windows and bin/ elsewhere; scheduled daily/rebuild jobs are
@@ -81,11 +87,6 @@ WORKERS: dict[str, list[str]] = {
         "model_prediction.auto_buyer_worker",
     ],
     "rebuild-shadow": _launcher("run_rebuild"),
-    "manual-bet-sync": [
-        _VENV_PYTHON,
-        "-m",
-        "model_prediction.portfolio.manual_bet_ledger",
-    ],
     "calibrate": [
         _VENV_PYTHON,
         "-m",
@@ -107,22 +108,53 @@ WORKERS: dict[str, list[str]] = {
         "-m",
         "model_prediction.ncaaf_prekickoff_capture_worker",
     ],
+    # Every 2 minutes 08:00-02:00 ET: the cancel-only backstop for live resting fallbacks
+    # (quick-261125-hih D-01/D-02). Own lock, never daily.lock; cancels by order id only, never
+    # places an order and never writes the ledger.
+    "auto-buyer-cancel": [
+        _VENV_PYTHON,
+        "-m",
+        "model_prediction.auto_buyer_cancel_worker",
+    ],
+    # Every 2 minutes 08:00-02:00 ET: the live cohort pass alone, in its own lease and
+    # auto_buyer_live.lock, so live buys never wait behind paper work. Exits 0 at once unless the state
+    # key live_pass_split is true (auto_buyer_split.py); then the auto-buyer worker skips the live pass.
+    "auto-buyer-live": [
+        _VENV_PYTHON,
+        "-m",
+        "model_prediction.auto_buyer_live_worker",
+    ],
+    # Every 5 minutes: live-book settlement and the NCAAB pre-tip close capture, out of the buyer run
+    # (operator 2026-12-05). While it is not completing, the auto-buyer worker does both itself.
+    "auto-buyer-chores": [
+        _VENV_PYTHON,
+        "-m",
+        "model_prediction.auto_buyer_chores_worker",
+    ],
 }
 
 _RUN_STATUSES = ("started", "completed", "failed", "skipped")
 _LOCK_BUSY_EXIT = 75  # matches daily_lock.py's convention
 
 DEFAULT_WORKER_TIMEOUTS: dict[str, float] = {
-    # 5 minutes of work, plus auto_buyer_worker.FORECAST_LOCK_WAIT_SECONDS spent
-    # idle waiting for a running forecast to release the writer lock.
+    # 5 minutes of work, plus up to auto_buyer_worker.LOCK_WAIT_SECONDS (600 s) spent
+    # idle waiting for a daily-job or manual holder to release auto_buyer.lock.
     "auto-buyer": 1500.0,
-    "manual-bet-sync": 300.0,  # 5 minutes max
     "production": 900.0,  # 15 minutes max
     "calibrate": 1800.0,  # 30 minutes max
     # Polymarket capture is budgeted at 180 s; the rest covers ESPN and slow starts.
     "nba-pretip-capture": 300.0,
     # Capture is budgeted at 240 s and writes only at the end; under the 10-minute cadence.
     "ncaaf-prekickoff-capture": 360.0,
+    # Under the 2-minute cadence. The worker stops starting cancels at 90 s
+    # (auto_buyer_cancel_worker.RUN_DEADLINE_SECONDS); one exchange call can take ~46 s.
+    "auto-buyer-cancel": 115.0,
+    # 75 s lock wait + reconcile + a 40 s capture cap + a pass of up to ten orders (each up to ~47 s; the
+    # pass has no order-count cap, only the dollar caps). A kill mid-submit leaves a submit_unknown order,
+    # and IgnoreNew makes a long timeout free (it only drops triggers while a run is alive).
+    "auto-buyer-live": 1200.0,
+    # Same ceiling as the buyer, whose settlement it took over; IgnoreNew drops triggers while one runs.
+    "auto-buyer-chores": 1500.0,
     "daily": 3600.0,  # 60 minutes max
     "rebuild-shadow": 3600.0,  # 60 minutes max
 }
@@ -146,6 +178,15 @@ CREATE TABLE IF NOT EXISTS runs (
 CREATE INDEX IF NOT EXISTS idx_runs_worker_started
     ON runs (worker, started_at_utc DESC);
 """
+
+
+# When the final write fails, the whole row is first saved beside the log and then retried, briefly:
+# the lease is still held, and the two-minute workers drop triggers while it is. If every attempt fails
+# (or the machine goes down), the next run of the worker records the saved row.
+FINAL_RECORD_ATTEMPTS = 3
+FINAL_RECORD_PAUSE_SECONDS = 5.0
+OUTCOME_SUFFIX = ".outcome.json"
+_OUTCOME_FIELDS = ("status", "finished_at_utc", "exit_code", "note", "counters")
 
 
 class RunSupervisor:
@@ -218,6 +259,113 @@ class RunSupervisor:
                 {**fields, "run_id": run_id},
             )
 
+    def _log_error(self, message: str) -> None:
+        """Supervisor stderr is not captured by Task Scheduler, so errors go to a file."""
+        line = f"{datetime.now(UTC).isoformat()} {message}"
+        with suppress(OSError, ValueError):
+            print(f"run_supervisor: {line}", file=sys.stderr)
+        try:
+            self.log_dir.mkdir(parents=True, exist_ok=True)
+            with (self.log_dir / "supervisor_errors.log").open("a", encoding="utf-8") as handle:
+                handle.write(line + "\n")
+        except OSError:
+            pass
+
+    def _try_record(
+        self, what: str, action: Callable[[], None], *, attempts: int = 1, pause: float = 0.0
+    ) -> bool:
+        """Run a run-state write; a database or disk error is logged, never allowed to abandon a worker."""
+        for attempt in range(attempts):
+            try:
+                action()
+                return True
+            except (sqlite3.Error, OSError) as exc:  # reopening the database touches the disk too
+                self._log_error(f"could not {what} (attempt {attempt + 1}/{attempts}): {exc}")
+                # After a disk I/O error the same handle keeps failing: the next write reopens.
+                with suppress(sqlite3.Error):
+                    self.close()
+                self._conn = None
+                if attempt + 1 < attempts:
+                    time.sleep(pause)
+        return False
+
+    def _record_final(self, row: dict[str, Any]) -> None:
+        """Write a run's outcome, inserting the whole row when its start could not be recorded."""
+        fields = {key: row.get(key) for key in _OUTCOME_FIELDS}
+        assignments = ", ".join(f"{k} = :{k}" for k in fields)
+        with self.conn:
+            cursor = self.conn.execute(
+                f"UPDATE runs SET {assignments} WHERE run_id = :run_id",
+                {**fields, "run_id": row["run_id"]},
+            )
+        if cursor.rowcount == 0:
+            self._insert_run(row)
+
+    def _record_final_or_save(self, row: dict[str, Any], log_path: Path) -> None:
+        """Record a finished run; a copy is on disk before any retry, and removed once recorded."""
+        what = "record the run outcome"
+        if self._try_record(what, lambda: self._record_final(row)):
+            return
+        saved = Path(f"{log_path}{OUTCOME_SUFFIX}")
+        try:
+            partial = Path(f"{saved}.tmp")
+            partial.write_text(json.dumps(row), encoding="utf-8")
+            os.replace(partial, saved)
+        except OSError as exc:
+            self._log_error(f"could not write the outcome file for {row['run_id']}: {exc}")
+        time.sleep(FINAL_RECORD_PAUSE_SECONDS)
+        if self._try_record(
+            what,
+            lambda: self._record_final(row),
+            attempts=FINAL_RECORD_ATTEMPTS - 1,
+            pause=FINAL_RECORD_PAUSE_SECONDS,
+        ):
+            with suppress(OSError):
+                saved.unlink(missing_ok=True)
+
+    def _replay_saved_outcomes(self, worker: str) -> None:
+        """Record the outcomes earlier runs of this worker could only save beside their logs, including
+        runs whose start was never recorded either."""
+        for path in sorted(self.log_dir.glob(f"{worker}-*{OUTCOME_SUFFIX}")):
+            try:
+                row = json.loads(path.read_text(encoding="utf-8"))
+                # ``auto-buyer-*`` also matches the -live and -cancel workers' files.
+                if row["worker"] != worker:
+                    continue
+                self._record_final(row)
+                path.unlink(missing_ok=True)
+            except (
+                ValueError,
+                KeyError,
+                TypeError,
+                sqlite3.IntegrityError,
+                sqlite3.ProgrammingError,
+                sqlite3.InterfaceError,
+                sqlite3.DataError,
+            ) as exc:  # this file's content
+                self._log_error(f"setting aside the saved outcome {path.name}: {exc}")
+                with suppress(OSError):
+                    path.replace(Path(f"{path}.bad"))
+            except sqlite3.Error as exc:
+                # The database itself (locked, damaged): every further file would fail the same way,
+                # each after its timeout and before the worker has started. They keep for the next run.
+                self._log_error(f"saved outcomes wait for the next run: {exc}")
+                return
+            except OSError as exc:
+                self._log_error(f"could not read the saved outcome {path.name}: {exc}")
+
+    def _close_orphans(self, worker: str) -> None:
+        """Record saved outcomes, then close rows still marked 'started'. The lease guarantees no OTHER
+        live supervisor runs this worker, so each of those was killed (reboot, bootout mid-run)."""
+        self._replay_saved_outcomes(worker)
+        with self.conn:
+            self.conn.execute(
+                "UPDATE runs SET status = 'failed', finished_at_utc = :now, "
+                "note = 'previous supervisor process did not complete (killed or crashed)' "
+                "WHERE worker = :worker AND status = 'started'",
+                {"worker": worker, "now": datetime.now(UTC).isoformat()},
+            )
+
     def latest_runs(self, worker: str | None = None, limit: int = 20) -> list[dict[str, Any]]:
         """Most recent runs (optionally for one worker), newest first."""
         query = "SELECT * FROM runs"
@@ -278,34 +426,23 @@ class RunSupervisor:
         if lease is None:
             # The lease proves another live supervisor owns this worker.
             # Do not rewrite that owner's started row as an orphan.
-            self._insert_run(
-                {
-                    "run_id": self._new_run_id(worker),
-                    "worker": worker,
-                    "command": json.dumps(cmd),
-                    "status": "skipped",
-                    "started_at_utc": datetime.now(UTC).isoformat(),
-                    "finished_at_utc": datetime.now(UTC).isoformat(),
-                    "heartbeat_at_utc": datetime.now(UTC).isoformat(),
-                    "git_sha": self._git_sha(),
-                    "note": f"lease held by another {worker} run",
-                }
-            )
+            skipped = {
+                "run_id": self._new_run_id(worker),
+                "worker": worker,
+                "command": json.dumps(cmd),
+                "status": "skipped",
+                "started_at_utc": datetime.now(UTC).isoformat(),
+                "finished_at_utc": datetime.now(UTC).isoformat(),
+                "heartbeat_at_utc": datetime.now(UTC).isoformat(),
+                "git_sha": self._git_sha(),
+                "note": f"lease held by another {worker} run",
+            }
+            self._try_record("record a skipped run", lambda: self._insert_run(skipped))
             return _LOCK_BUSY_EXIT
 
-        # A supervisor that was SIGKILLed (machine reboot, launchctl
-        # bootout mid-run) can never write its own failed row. The lease
-        # guarantees no OTHER live supervisor is running this worker, so
-        # any rows still marked 'started' are orphans from a dead process
-        # — close them truthfully before starting fresh.
-        with self.conn:
-            self.conn.execute(
-                "UPDATE runs SET status = 'failed', "
-                "finished_at_utc = :now, note = 'previous supervisor "
-                "process did not complete (killed or crashed)' "
-                "WHERE worker = :worker AND status = 'started'",
-                {"worker": worker, "now": datetime.now(UTC).isoformat()},
-            )
+        # A killed supervisor can never write its own row: close what it left before starting fresh.
+        # A stalled database must not stop the worker itself from running.
+        self._try_record("close orphaned rows", lambda: self._close_orphans(worker))
         run_id = self._new_run_id(worker)
         started_at = datetime.now(UTC).isoformat()
         self.log_dir.mkdir(parents=True, exist_ok=True)
@@ -319,36 +456,47 @@ class RunSupervisor:
                     cwd=self.repo_root,
                     stdout=log_handle,
                     stderr=subprocess.STDOUT,
-                    env=self._worker_env(run_id, log_path),
+                    env=self._worker_env(run_id, log_path, worker=worker),
                     creationflags=creationflags,
                 )
-                self._insert_run(
-                    {
-                        "run_id": run_id,
-                        "worker": worker,
-                        "command": json.dumps(cmd),
-                        "status": "started",
-                        "started_at_utc": started_at,
-                        "heartbeat_at_utc": started_at,
-                        "pid": proc.pid,
-                        "git_sha": self._git_sha(),
-                        "log_path": str(log_path),
-                    }
-                )
+                row = {
+                    "run_id": run_id,
+                    "worker": worker,
+                    "command": json.dumps(cmd),
+                    "status": "started",
+                    "started_at_utc": started_at,
+                    "heartbeat_at_utc": started_at,
+                    "pid": proc.pid,
+                    "git_sha": self._git_sha(),
+                    "log_path": str(log_path),
+                }
+                # The child is already running: whatever happens to this write, it keeps its lease and
+                # its time limit (an unrecorded run once ran 21 minutes against a 5 minute limit).
+                self._try_record("record the run start", lambda: self._insert_run(row))
                 stop_heartbeat = threading.Event()
 
                 def _heartbeat() -> None:
                     # Own connection: sqlite3 forbids sharing the main
                     # thread's connection across threads.
-                    conn = sqlite3.connect(self.db_path, timeout=10.0)
-                    conn.execute("PRAGMA busy_timeout=5000")
+                    conn: sqlite3.Connection | None = None
                     while not stop_heartbeat.wait(self.heartbeat_interval_seconds):
-                        with conn:
-                            conn.execute(
-                                "UPDATE runs SET heartbeat_at_utc = ? WHERE run_id = ?",
-                                (datetime.now(UTC).isoformat(), run_id),
-                            )
-                    conn.close()
+                        try:
+                            if conn is None:
+                                conn = sqlite3.connect(self.db_path, timeout=10.0)
+                                conn.execute("PRAGMA busy_timeout=5000")
+                            with conn:
+                                conn.execute(
+                                    "UPDATE runs SET heartbeat_at_utc = ? WHERE run_id = ?",
+                                    (datetime.now(UTC).isoformat(), run_id),
+                                )
+                        except sqlite3.Error as exc:
+                            # One failed beat used to end the heartbeat for the rest of the run.
+                            self._log_error(f"heartbeat failed for {run_id}: {exc}")
+                            if conn is not None:
+                                conn.close()
+                                conn = None
+                    if conn is not None:
+                        conn.close()
 
                 heartbeat_thread = threading.Thread(target=_heartbeat, daemon=True)
                 heartbeat_thread.start()
@@ -380,14 +528,20 @@ class RunSupervisor:
                     counters = json.loads(metrics_path.read_text(encoding="utf-8"))
                 except (OSError, json.JSONDecodeError):
                     counters = None
-            self._update_run(
-                run_id,
-                status="completed" if exit_code == 0 else "failed",
+            status = "completed" if exit_code == 0 else "failed"
+            if exit_code == _LOCK_BUSY_EXIT and note is None:
+                # daily_lock.py exits 75 after waiting on a held lock: a coalesced skip, never a
+                # failure (a timeout-killed run keeps its note and stays failed).
+                status = "skipped"
+                note = f"worker exited {_LOCK_BUSY_EXIT} (lock busy; coalesced skip)"
+            row.update(
+                status=status,
                 finished_at_utc=datetime.now(UTC).isoformat(),
                 exit_code=exit_code,
                 note=note,
                 counters=json.dumps(counters) if counters else None,
             )
+            self._record_final_or_save(row, log_path)
             return exit_code
         finally:
             unlock(lease)
@@ -395,14 +549,29 @@ class RunSupervisor:
 
     # -------------------------------------------------------------- helpers
 
-    def _worker_env(self, run_id: str, log_path: Path) -> dict[str, str]:
+    def _worker_env(self, run_id: str, log_path: Path, worker: str | None = None) -> dict[str, str]:
         env = os.environ.copy()
-        env["PYTHONPATH"] = "src" + (f":{env['PYTHONPATH']}" if env.get("PYTHONPATH") else "")
+        env["PYTHONPATH"] = "src" + (f"{os.pathsep}{env['PYTHONPATH']}" if env.get("PYTHONPATH") else "")
         # Workers publish structured counters to a sidecar; the supervisor
         # stores them on the run row (observability item 18: source
         # latency, events seen, predictions, NO_BET, duration...).
         env["RUN_SUPERVISOR_RUN_ID"] = run_id
         env["RUN_SUPERVISOR_METRICS_PATH"] = str(log_path.with_suffix(log_path.suffix + ".metrics.json"))
+        # numpy and scipy each bundle an OpenBLAS whose per-thread buffer pool is
+        # sized to the core count at import (~740 MB private per process on this
+        # 12-core host). The 00:30 ET runs have died on "OpenBLAS error: Memory
+        # allocation still failed" and MemoryError; scripts/run_daily.ps1 capped
+        # it for its ingest jobs only. Applied to every supervised worker (daily,
+        # production, rebuild-shadow); setdefault so an operator value still wins.
+        # OMP threads are deliberately NOT capped: xgboost/sklearn use OpenMP for
+        # training and the daily worker has a 60-minute timeout.
+        env.setdefault("OPENBLAS_NUM_THREADS", "1")
+        # The 15-minute auto-buyer worker owns purchase evaluation. The macOS plist set this flag for the
+        # daily job; the Windows scheduled task never did, so every daily run (11 a day) ran a second
+        # step-12 buy cycle that can place live orders (OD-4). Daily only: the auto-buyer worker must
+        # never be flagged, and setdefault keeps an explicit operator value (including "0") in force.
+        if worker == "daily":
+            env.setdefault("MODEL_PREDICTION_AUTO_BUYER_DECOUPLED", "1")
         return env
 
     @staticmethod
@@ -411,6 +580,8 @@ class RunSupervisor:
         return f"{worker}-{stamp}-{uuid.uuid4().hex[:6]}"
 
     def _git_sha(self) -> str:
+        # Bounded: a hung git (a lock held by an indexer, a stalled network drive) must not keep a
+        # worker from starting; the run row just records "unknown".
         try:
             creationflags = subprocess.CREATE_NO_WINDOW if sys.platform == "win32" else 0
             out = subprocess.run(
@@ -420,9 +591,10 @@ class RunSupervisor:
                 check=True,
                 cwd=self.repo_root,
                 creationflags=creationflags,
+                timeout=GIT_SHA_TIMEOUT_SECONDS,
             )
             return out.stdout.strip() or "unknown"
-        except (OSError, subprocess.CalledProcessError):
+        except (OSError, subprocess.CalledProcessError, subprocess.TimeoutExpired):
             return "unknown"
 
 
@@ -445,6 +617,12 @@ def main(argv: list[str] | None = None) -> int:
             if len(args) < 2:
                 print("usage: run <worker>", file=sys.stderr)
                 return 2
+            # Demote before the worker launches so the whole tree (run_daily.ps1's powershell and
+            # python steps included) inherits BELOW_NORMAL and low memory priority from birth; Windows
+            # then trims worker standby pages before a foreground app's. The operator approved it
+            # 2026-11-23 knowing a daily run may slow under memory pressure. Lives in main(), not
+            # run_worker, so in-process callers (tests, burn-in) are never demoted.
+            enable_background_priority()
             return supervisor.run_worker(args[1])
         if cmd == "status":
             worker = args[1] if len(args) > 1 else None

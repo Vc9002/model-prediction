@@ -33,7 +33,7 @@ _logger = logging.getLogger(__name__)
 EASTERN = ZoneInfo("America/New_York")
 DEFAULT_WINDOW_MINUTES = 25.0  # one 15-minute cycle plus slack, so every game is seen once
 MIN_LEAD_SECONDS = 60.0  # a game tipping inside a minute would be captured after tip
-DEFAULT_MAX_CAPTURE_SECONDS = 120.0  # the worker holds daily.lock; keep inside its 300 s budget
+DEFAULT_MAX_CAPTURE_SECONDS = 120.0  # runs inside the buyer worker's auto_buyer.lock hold; keep it short
 MIN_USEFUL_CAPTURE_SECONDS = 5.0
 # Tighter than the Daily's client (30 s x 6 attempts), so one in-flight request can overrun the
 # deadline by at most about timeout x attempts plus a short backoff.
@@ -45,7 +45,7 @@ CAPTURE_WORKERS = 2  # a few dozen contracts at most; the capture's pacer spaces
 # an explicit market_slug, the decision snapshot's research_quote_join slug, then rationale text.
 # Each JSON level is guarded with json_valid inside nested CASEs (CASE is evaluated lazily), so
 # one malformed payload cannot abort the whole query.
-_OPEN_ROWS_SQL = """
+_OPEN_ROW_COLUMNS = """
 SELECT event_start_utc,
        CASE WHEN json_valid(decision_payload_json)
             THEN json_extract(decision_payload_json, '$.market_slug') END AS explicit_slug,
@@ -57,10 +57,27 @@ SELECT event_start_utc,
                  END
        END AS snapshot_slug,
        CASE WHEN json_valid(decision_payload_json)
-            THEN json_extract(decision_payload_json, '$.rationale') END AS rationale
-FROM ledger_records
-WHERE lower(sport) = ? AND status = 'open'
-"""
+            THEN json_extract(decision_payload_json, '$.rationale') END AS rationale"""
+ALL_LEDGER_TIERS = ("main", "flat", "research", "gated_research")
+
+
+def _open_rows_sql(tiers: tuple[str, ...]) -> str:
+    """Open rows of one sport (bind the sport twice), read through the indexes.
+
+    The tier list and the plain ``sport = ?`` match the partial index on open contracts; filtering on
+    ``lower(sport)`` scanned the whole 2 GB table, which took minutes whenever the disk was busy.
+    Sports are stored lower-case. Rows without an event id are outside that index: second arm.
+    """
+    listed = ", ".join(f"'{tier}'" for tier in tiers)
+    return (
+        f"{_OPEN_ROW_COLUMNS}\nFROM ledger_records\n"
+        f"WHERE ledger_tier IN ({listed}) AND sport = ? AND status = 'open' AND event_id IS NOT NULL\n"
+        f"UNION ALL\n{_OPEN_ROW_COLUMNS}\nFROM ledger_records\n"
+        f"WHERE event_id IS NULL AND sport = ? AND status = 'open' AND ledger_tier IN ({listed})\n"
+    )
+
+
+_OPEN_ROWS_SQL = _open_rows_sql(ALL_LEDGER_TIERS)
 
 
 def _row_slug(explicit: Any, snapshot: Any, rationale: Any) -> str | None:
@@ -82,6 +99,18 @@ def _row_slug(explicit: Any, snapshot: Any, rationale: Any) -> str | None:
     return None
 
 
+def open_pick_slugs(ledgers_db: Path, sport: str, tiers: tuple[str, ...]) -> frozenset[str]:
+    """Market slugs of the sport's open rows in these ledger tiers. Read-only; open rows only."""
+    key = sport.lower()
+    conn = sqlite3.connect(f"{Path(ledgers_db).resolve().as_uri()}?mode=ro", uri=True, timeout=5.0)
+    try:
+        rows = conn.execute(_open_rows_sql(tiers), (key, key)).fetchall()
+    finally:
+        conn.close()
+    slugs = (_row_slug(explicit, snapshot, rationale) for _, explicit, snapshot, rationale in rows)
+    return frozenset(slug for slug in slugs if slug)
+
+
 def _wanted_slugs_by_date(
     ledgers_db: Path, sport: str, now: datetime, window_minutes: float
 ) -> tuple[dict[str, dict[str, str]], dict[str, int]]:
@@ -94,7 +123,7 @@ def _wanted_slugs_by_date(
     latest = now + timedelta(minutes=window_minutes)
     conn = sqlite3.connect(f"{ledgers_db.resolve().as_uri()}?mode=ro", uri=True, timeout=5.0)
     try:
-        rows = conn.execute(_OPEN_ROWS_SQL, (sport.lower(),)).fetchall()
+        rows = conn.execute(_OPEN_ROWS_SQL, (sport.lower(), sport.lower())).fetchall()
     finally:
         conn.close()
     by_date: dict[str, dict[str, str]] = {}

@@ -14,12 +14,28 @@ from ..domain import (
     EASTERN,
     parse_utc,
 )
-from ..pricing import implied_probability
+from ..pricing import MAIN_LINE_ASK_BAND, implied_probability
 
 logger = logging.getLogger("model_prediction.cli")
 
 
 STANDARD_LAY_ASK = round(implied_probability(-110), 6)
+
+# The v7.1 ids are the v7 engines plus a probability_logit_slope in the artifact: same
+# class, same replay method, same margin and total; only the served cover/over price moves.
+NFL_SPREAD_V7_FAMILY = (
+    "nfl-spread-structural-v7",
+    "nfl-spread-structural-v7.1",
+    "nfl-spread-structural-v7.2",
+)
+NFL_TOTAL_V7_FAMILY = ("nfl-total-structural-v7", "nfl-total-structural-v7.1")
+# Every id the NFL slates have an engine branch for. The slate serves the champion when
+# it is one of these and NFL_DEFAULT_SERVING_VERSION otherwise.
+NFL_SERVABLE_MODEL_VERSIONS: dict[str, tuple[str, ...]] = {
+    "spread": (*NFL_SPREAD_V7_FAMILY, "nfl-spread-structural-v6", "nfl-spread-structural-v5"),
+    "total": (*NFL_TOTAL_V7_FAMILY, "nfl-total-structural-v6", "nfl-total-structural-v5"),
+}
+NFL_DEFAULT_SERVING_VERSION = {"spread": "nfl-spread-structural-v7", "total": "nfl-total-structural-v7"}
 
 
 def _main_call_eligible(eligibility: Any, *, edge: float, min_edge: float, max_edge: float) -> bool:
@@ -39,7 +55,7 @@ def _main_call_eligible(eligibility: Any, *, edge: float, min_edge: float, max_e
 _NFL_PARTIAL_MARKET_TOKENS = ("-1h-", "-2h-", "-1q-", "-2q-", "-3q-", "-4q-", "-tt-", "-tt1h-", "-tt2h-")
 # A main line's long ask sits near 50% by construction; outside this band the row is
 # an alternate rung or a placeholder, never the game's spread/total.
-NFL_MAIN_LINE_ASK_BAND = (0.20, 0.80)
+NFL_MAIN_LINE_ASK_BAND = MAIN_LINE_ASK_BAND
 # Largest tolerated distance between a Polymarket line and the sportsbook consensus
 # before the contract is treated as an alternate rather than the main line.
 NFL_SPREAD_MAX_LINE_GAP = 6.0
@@ -164,7 +180,13 @@ def _select_latest_balanced_market(
     if not latest_by_contract:
         return None
     low, high = ask_band
-    plausible = [row for row in latest_by_contract.values() if low <= float(row["long"]["ask"]) <= high]
+    # Both sides: a rung quoted 2c bid / 49c ask passes a long-only band but has no
+    # market behind it (NBA BKN@MEM 2026-11-14 priced its under at 98c that way).
+    plausible = [
+        row
+        for row in latest_by_contract.values()
+        if low <= float(row["long"]["ask"]) <= high and low <= float(row["short"]["ask"]) <= high
+    ]
     if not plausible:
         return None
 

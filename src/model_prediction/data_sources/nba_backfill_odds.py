@@ -9,14 +9,18 @@ What the lines are: ESPN archives one item per provider with no per-quote observ
 ``close``/``current`` values are a closing-line benchmark only. Opening values come from
 (a) per-book ``open`` blocks (2023-24 onward), (b) the ``Opening`` pseudo-provider and the
 ``initialSpread``/``initialOverUnder`` fields (2016-17 era), and (c) the teamrankings
-(provider 1002) movement history, the only source with timestamps (``lineDate``).
+(provider 1002) movement history, the only source with timestamps (``lineDate``). For games
+from 2018-05-10 the provider ``lineDate`` runs late by the America/Los_Angeles UTC offset; it is
+corrected here, at import, into ``line_date_utc`` and kept verbatim as ``line_date_raw``.
 """
 
 from __future__ import annotations
 
 import re
 import statistics
+from datetime import UTC, datetime
 from typing import Any
+from zoneinfo import ZoneInfo
 
 from .nba_backfill_common import american_to_implied, devig_pair
 
@@ -26,6 +30,19 @@ CLOSE_VS_CURRENT_TOL = 3.0
 # Not sportsbooks: the pseudo-provider for openers, ESPN's own consensus, and model/pick sites.
 NON_BOOK_NAMES = {"opening", "consensus", "numberfire", "teamrankings", "accuscore"}
 TEAMRANKINGS_ID = "1002"
+# Why a shift at all: from this tip instant the provider's "UTC" lineDate is late by the Pacific offset
+# (7 or 8 h), so series that closed before tip appear to run hours past it. The key is the UTC instant,
+# not an Eastern date: 401031675 (tip 2018-05-10T00:00Z, May 9 ET) is late (last stamp 06:34Z), while
+# 401031648 (tip 2018-05-09T02:30Z, last stamp 02:34Z) is already true UTC. Earlier games must not be
+# touched: 2016-17 holds real in-game entries past tip. Applied inclusively to the event start.
+TR_CLOCK_SHIFT_FROM_UTC = datetime(2018, 5, 10, tzinfo=UTC)
+# Exclusive end of the window the offset was checked on (the 2022-23 Finals ended 2023-06-12 and no
+# movement exists after that season). A later game's clock is unverified, so its stamp is withheld.
+TR_CLOCK_VERIFIED_BEFORE_UTC = datetime(2023, 7, 1, tzinfo=UTC)
+_PACIFIC = ZoneInfo("America/Los_Angeles")
+_TR_STAMP_FORMAT = "%Y-%m-%dT%H:%MZ"
+# strptime alone accepts unpadded fields, which would let an unknown provider format through.
+_TR_STAMP = re.compile(r"\d{4}-\d{2}-\d{2}T\d{2}:\d{2}Z")
 
 _NUM = re.compile(r"[-+]?\d+(?:\.\d+)?")
 _DETAILS_MAG = re.compile(r"([-+]?\d+(?:\.\d+)?)\s*$")
@@ -195,25 +212,74 @@ def select_lines(providers: list[dict[str, Any]]) -> dict[str, Any]:
     }
 
 
-def trim_movement(payload: dict[str, Any] | None) -> list[dict[str, Any]]:
-    """teamrankings movement items -> [{line_date_utc, line, home/away/over/under implied}]."""
+def _event_start(value: str | None) -> datetime | None:
+    try:
+        start = datetime.fromisoformat(str(value))
+    except ValueError:
+        return None
+    return start if start.tzinfo is not None else None
+
+
+def correct_tr_line_date(raw: str | None, event_start_utc: str | None) -> str | None:
+    """True UTC for a provider ``lineDate``, or None when the clock cannot be established."""
+    start = _event_start(event_start_utc)
+    if start is None or start >= TR_CLOCK_VERIFIED_BEFORE_UTC:
+        return None
+    # Checked before the pass-through too: movement_summary compares stamps as strings.
+    if not isinstance(raw, str) or not _TR_STAMP.fullmatch(raw):
+        return None
+    try:
+        stamp = datetime.strptime(raw, _TR_STAMP_FORMAT).replace(tzinfo=UTC)
+    except ValueError:
+        return None
+    if start < TR_CLOCK_SHIFT_FROM_UTC:
+        return raw
+    offset = stamp.astimezone(_PACIFIC).utcoffset()
+    if offset is None:
+        return None
+    # The offset is negative (-8 h or -7 h), so adding it moves the stamp earlier.
+    return (stamp + offset).strftime(_TR_STAMP_FORMAT)
+
+
+def restamp_movement(items: list[dict[str, Any]], event_start_utc: str | None) -> list[dict[str, Any]]:
+    """New items with ``line_date_raw`` and the corrected ``line_date_utc``, in corrected order.
+
+    Always derived from the raw value, so applying it twice changes nothing. An item without
+    ``line_date_raw`` is a pre-fix archive row whose ``line_date_utc`` is still the provider value.
+    """
     out: list[dict[str, Any]] = []
-    for it in (payload or {}).get("items") or []:
+    for item in items:
+        raw = item["line_date_raw"] if "line_date_raw" in item else item.get("line_date_utc")
         out.append(
-            {
-                "line_date_utc": it.get("lineDate"),
-                "line": parse_num(it.get("line")),
-                "home_implied": american_to_implied(it.get("homeOdds")),
-                "away_implied": american_to_implied(it.get("awayOdds")),
-                "over_implied": american_to_implied(it.get("overOdds")),
-                "under_implied": american_to_implied(it.get("underOdds")),
-            }
+            {**item, "line_date_raw": raw, "line_date_utc": correct_tr_line_date(raw, event_start_utc)}
         )
-    return sorted(out, key=lambda r: r["line_date_utc"] or "")
+    return sorted(out, key=lambda r: (r["line_date_utc"] or "", r["line_date_raw"] or ""))
+
+
+def trim_movement(payload: dict[str, Any] | None, event_start_utc: str | None) -> list[dict[str, Any]]:
+    """teamrankings movement items -> [{line_date_utc, line_date_raw, line, home/away/over/under implied}].
+
+    The only place the clock is corrected on import; consumers read ``line_date_utc`` as is.
+    """
+    items = [
+        {
+            "line_date_raw": it.get("lineDate"),
+            "line": parse_num(it.get("line")),
+            "home_implied": american_to_implied(it.get("homeOdds")),
+            "away_implied": american_to_implied(it.get("awayOdds")),
+            "over_implied": american_to_implied(it.get("overOdds")),
+            "under_implied": american_to_implied(it.get("underOdds")),
+        }
+        for it in (payload or {}).get("items") or []
+    ]
+    return restamp_movement(items, event_start_utc)
 
 
 def movement_summary(items: list[dict[str, Any]], tip_utc: str | None) -> dict[str, Any]:
-    """First/last movement point strictly before tip. ESPN dates are ``YYYY-MM-DDTHH:MMZ``."""
+    """First/last movement point strictly before tip, on corrected UTC stamps (``YYYY-MM-DDTHH:MMZ``).
+
+    A None stamp marks an unverified clock and is never counted as before tip.
+    """
     tip = (tip_utc or "")[:16]
     pre = [r for r in items if r["line_date_utc"] and tip and r["line_date_utc"][:16] < tip]
     return {

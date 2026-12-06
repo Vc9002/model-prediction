@@ -27,7 +27,8 @@ from .domain import EASTERN
 from .features.base import FeatureStore, GameRecord
 from .features.baselines import TeamRecordAccumulator, log5_matchup_probability
 from .features.bullpen import FATIGUE_WINDOW_DAYS, bullpen_profile
-from .features.elo_ratings import build_elo
+from .features.elo_ratings import build_elo, elo_logit
+from .features.nfl_pregame_line import closing_home_favouritism
 from .features.park_factors import park_factor
 from .features.park_factors_pit import park_factor_at
 from .features.schedule_load import matchup_schedule_load
@@ -106,6 +107,12 @@ class ValidationRow:
     pythagorean_probability: float = 0.5
     log5_probability: float = 0.5
     outcome_3way: int = 0  # 2=home, 1=draw, 0=away — used for soccer 3-way
+    # Log-odds of elo_probability (nba-elo-logit-v11). Last field and defaulted so every existing
+    # positional construction is unchanged; learned_forward emits the same number via elo_logit.
+    elo_logit_probability: float = 0.0
+    # NFL closing spread as home favouritism (features/nfl_pregame_line). None when the game has no line:
+    # a fit on it must drop those rows, and _matrix raising on None is what keeps one from reading it as 0.
+    home_favouritism_points: float | None = None
 
 
 FEATURE_VARIANTS: dict[str, tuple[str, ...]] = {
@@ -367,6 +374,9 @@ def build_walk_forward_rows(
     *,
     minimum_history_games: int = 50,
     end_date: str | None = None,
+    elo_k: float | None = None,
+    elo_home_advantage: float | None = None,
+    elo_offseason_regression: float | None = None,
 ) -> list[ValidationRow]:
     """Construct pregame features using only prior completed dates.
 
@@ -376,11 +386,17 @@ def build_walk_forward_rows(
     describes, instead of picking up games ``games.jsonl`` accumulated
     afterward (it keeps growing daily). Default ``None`` preserves current
     behavior exactly (all available history).
+
+    ``elo_k``, ``elo_home_advantage`` and ``elo_offseason_regression`` override the Elo settings for
+    this build only (a challenger that carries its own settings, see learned_forward); the defaults
+    ``None`` keep the sport's configured values, so every existing caller is unchanged.
     """
     games = store.load_games(sport)
     by_date: dict[str, list[GameRecord]] = defaultdict(list)
     for game in games:
         by_date[game.start.astimezone(EASTERN).date().isoformat()].append(game)
+    # NFL only: other callers hand in stores that carry games and nothing else.
+    closing_lines = closing_home_favouritism(store.data_root) if sport.lower() == "nfl" else {}
 
     history: list[GameRecord] = []
     rows: list[ValidationRow] = []
@@ -390,7 +406,13 @@ def build_walk_forward_rows(
             break
         day_games = sorted(by_date[day], key=lambda item: (item.start, item.event_id))
         if len(history) >= minimum_history_games:
-            elo = build_elo(history, sport)
+            elo = build_elo(
+                history,
+                sport,
+                offseason_regression=elo_offseason_regression,
+                home_advantage=elo_home_advantage,
+                k=elo_k,
+            )
             trends = TrendEngine(history)
             for game in day_games:
                 is_soccer = sport.lower() == "soccer"
@@ -549,6 +571,8 @@ def build_walk_forward_rows(
                         pythagorean_probability=pyth_p,
                         log5_probability=log5_p,
                         outcome_3way=outcome_3way,
+                        elo_logit_probability=elo_logit(elo_prob),
+                        home_favouritism_points=closing_lines.get(str(game.event_id)),
                     )
                 )
         for g in day_games:

@@ -1,0 +1,17 @@
+{
+  "amends": {
+    "path": "scripts/ncaaf_research/forward_261127/rule_forward_261127.json",
+    "sha256": "3df67b188bb87e02d6557e76a1087e3e430811897329ff325590ecfbfa024044"
+  },
+  "change": {
+    "shuffled_plumbing.definition": "derange each arm's P(home cover) within ESPN week (a random cyclic derangement: no row keeps its own value), apply that arm's calibrator, and score against a constant equal to the trial's own mean calibrated probability over the scored rows (outcome-free); ARM B's trials use their own seeds (201-205; ARM A keeps 101-105) so the 10 trials are independent; the stop rule (more than 10% of the 10 trials with a plain 95% lower bound above 0 -> LEAK_SUSPECT) is unchanged"
+  },
+  "dry_runs_behind_the_change": "synthetic outcomes only (v7.1 plus noise, so v7.1 IS informative there); no 2026 outcome was joined for any of them",
+  "everything_else": "unchanged (family, K, alphas, other verdict rules, frozen fits, cohort, descriptive items)",
+  "id": "ncaaf-forward-addendum-rule-1-amendment-A1",
+  "pinned_before_any_2026_outcome_join": true,
+  "reason": "the synthetic-outcome dry run (no leak possible: outcomes drawn from v7.1 plus noise, then the probabilities permuted within date) passed 6 of 10 trials against the frozen train base rate (0.4926): when the scored cover share differs from the train base rate, any near-50% calibrated forecast beats that constant without any outcome information. Against the trial's own mean the statistic is 2 cov(c, y) - var(c), which is negative in expectation when c carries no outcome information. With one shared permutation per seed the A and B trials are near-duplicates (their calibrators are similar monotone maps), so one chance pass counts twice (false-stop risk about 12% instead of about 3% for 2 of 10 independent trials at 2.5% each); the second dry run showed exactly that (seed 101 passed in both arms, every other trial failed). A within-date permutation also leaves the 8 single-game dates and chance fixed points (about 53 of 764 rows) unshuffled, and those rows carry the real signal into the null (third set of dry runs: synthetic seeds 7, 8, 9 gave 1, 1 and 4 passes of 10); a within-week cyclic derangement has no fixed point",
+  "verdict_clarification": {
+    "F1": "NOT-CONFIRMED (not INSUFFICIENT-N) when n >= 100 and the plain 95% CI upper bound is below 0: a frozen V6 that significantly worsens the cover Brier is a read, not a lack of power"
+  }
+}

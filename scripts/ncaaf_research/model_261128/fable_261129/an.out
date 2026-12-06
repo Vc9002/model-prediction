@@ -1,0 +1,93 @@
+rows 5952 no team ids 0 no v5 0
+
+A1 margin: model vs close by bucket (lined games, 2019-2024)
+FBS-FCS    n=  596 model  13.63 close  11.88 diff +1.75 [+1.30,+2.19] sd(model-close)=7.39 rmse 17.19/15.03 excess-sq-err share 30.8% corr(res_m,res_c)=0.903
+FBS gp0    n=  306 model  14.03 close  12.24 diff +1.79 [+1.06,+2.54] sd(model-close)=9.07 rmse 17.73/15.54 excess-sq-err share 16.4% corr(res_m,res_c)=0.857
+FBS gp1-2  n=  662 model  13.53 close  12.51 diff +1.02 [+0.66,+1.36] sd(model-close)=6.24 rmse 16.90/15.58 excess-sq-err share 21.0% corr(res_m,res_c)=0.929
+FBS gp3-5  n= 1144 model  12.55 close  12.07 diff +0.48 [+0.27,+0.68] sd(model-close)=4.31 rmse 15.78/15.26 excess-sq-err share 13.9% corr(res_m,res_c)=0.962
+FBS gp6+   n= 2304 model  12.58 close  12.26 diff +0.32 [+0.21,+0.43] sd(model-close)=3.40 rmse 15.82/15.49 excess-sq-err share 17.9% corr(res_m,res_c)=0.977
+ALL        n= 5012 model  12.91 close  12.20 diff +0.71 [+0.60,+0.81] sd(model-close)=5.16 rmse 16.25/15.40 excess-sq-err share 100.0% corr(res_m,res_c)=0.948
+A1 total:
+FBS-FCS    n=  596 model  13.28 close  12.54 diff +0.74 [+0.43,+1.07] sd(model-close)=4.79
+FBS gp0    n=  306 model  12.77 close  12.48 diff +0.29 [-0.11,+0.70] sd(model-close)=4.45
+FBS gp1-2  n=  662 model  12.75 close  12.48 diff +0.27 [-0.00,+0.55] sd(model-close)=4.75
+FBS gp3-5  n= 1145 model  13.08 close  12.93 diff +0.15 [-0.07,+0.38] sd(model-close)=4.58
+FBS gp6+   n= 2305 model  13.13 close  12.72 diff +0.41 [+0.27,+0.55] sd(model-close)=4.29
+ALL        n= 5014 model  13.07 close  12.70 diff +0.36 [+0.27,+0.47] sd(model-close)=4.58
+
+A2 slope of residual on own lagged residual term (prior same-season mean, shrunk n/(n+3)); games with both teams n>=2
+2018: n=673 margin slope -0.155 (se 0.111) sd(x)=5.79 | total slope +0.271 (se 0.099)
+2019: n=675 margin slope +0.117 (se 0.107) sd(x)=5.79 | total slope -0.083 (se 0.112)
+2020: n=406 margin slope -0.203 (se 0.140) sd(x)=5.89 | total slope +0.003 (se 0.139)
+2021: n=676 margin slope -0.029 (se 0.108) sd(x)=5.78 | total slope -0.068 (se 0.109)
+2022: n=678 margin slope -0.122 (se 0.114) sd(x)=5.39 | total slope +0.245 (se 0.092)
+2023: n=692 margin slope -0.136 (se 0.111) sd(x)=5.46 | total slope +0.017 (se 0.101)
+2024: n=705 margin slope +0.053 (se 0.093) sd(x)=6.19 | total slope -0.208 (se 0.111)
+2019-24: n=3832 margin slope -0.037 (se 0.045) sd(x)=5.75 | total slope +0.001 (se 0.044)
+
+A4 slope of residual on LAGGED market gap (prior-games mean of close-minus-model, shrunk n/(n+2)); this game's line NOT used
+2018: n=742 margin slope +0.501 (se 0.151) sd(x)=4.03 | total slope +1.000 (se 0.190) sd(x)=2.93
+2019: n=754 margin slope +0.974 (se 0.177) sd(x)=3.24 | total slope +0.563 (se 0.216) sd(x)=2.61
+2020: n=477 margin slope +0.408 (se 0.215) sd(x)=3.51 | total slope +0.904 (se 0.282) sd(x)=2.79
+2021: n=737 margin slope +0.559 (se 0.169) sd(x)=3.50 | total slope +0.638 (se 0.171) sd(x)=2.96
+2022: n=747 margin slope +0.819 (se 0.161) sd(x)=3.51 | total slope +0.919 (se 0.157) sd(x)=3.50
+2023: n=762 margin slope +0.567 (se 0.155) sd(x)=3.66 | total slope +0.707 (se 0.169) sd(x)=3.41
+2024: n=760 margin slope +0.492 (se 0.171) sd(x)=3.30 | total slope +0.357 (se 0.197) sd(x)=2.67
+2019-24: n=4237 margin slope +0.645 (se 0.070) sd(x)=3.45 | total slope +0.687 (se 0.077) sd(x)=3.21
+
+A4m lagged market-gap term, margin: coefficients fitted on seasons 2018..s-1, scored on s; paired |err| gain (before - after)
+  2021: n=887 beta=[0.662] MAE 13.534 -> 13.468 gain +0.0660 (min_gp>=3: +0.1311, n=636)
+  2022: n=896 beta=[0.599] MAE 12.911 -> 12.765 gain +0.1460 (min_gp>=3: +0.1119, n=641)
+  2023: n=910 beta=[0.634] MAE 12.760 -> 12.714 gain +0.0461 (min_gp>=3: +0.0194, n=651)
+  2024: n=919 beta=[0.624] MAE 12.576 -> 12.477 gain +0.0992 (min_gp>=3: +0.1402, n=657)
+  pooled n=3612 gain +0.0893 90% CI [+0.0317,+0.1436] seasons>0 4/4
+
+A4t lagged market-gap term, total: coefficients fitted on seasons 2018..s-1, scored on s; paired |err| gain (before - after)
+  2021: n=887 beta=[0.881] MAE 12.893 -> 12.807 gain +0.0858 (min_gp>=3: +0.0538, n=636)
+  2022: n=896 beta=[0.807] MAE 12.956 -> 12.638 gain +0.3188 (min_gp>=3: +0.3267, n=641)
+  2023: n=910 beta=[0.831] MAE 13.013 -> 12.866 gain +0.1474 (min_gp>=3: +0.1868, n=651)
+  2024: n=919 beta=[0.813] MAE 12.666 -> 12.633 gain +0.0333 (min_gp>=3: +0.0608, n=657)
+  pooled n=3612 gain +0.1458 90% CI [+0.0758,+0.2166] seasons>0 4/4
+
+A2m own lagged residual term, margin: coefficients fitted on seasons 2018..s-1, scored on s; paired |err| gain (before - after)
+  2021: n=887 beta=[-0.083] MAE 13.534 -> 13.539 gain -0.0057 (min_gp>=3: -0.0143, n=636)
+  2022: n=896 beta=[-0.074] MAE 12.911 -> 12.906 gain +0.0044 (min_gp>=3: +0.0116, n=641)
+  2023: n=910 beta=[-0.084] MAE 12.760 -> 12.728 gain +0.0327 (min_gp>=3: +0.0347, n=651)
+  2024: n=919 beta=[-0.089] MAE 12.576 -> 12.594 gain -0.0179 (min_gp>=3: -0.0057, n=657)
+  pooled n=3612 gain +0.0034 90% CI [-0.0086,+0.0161] seasons>0 2/4
+
+A2t own lagged residual term, total: coefficients fitted on seasons 2018..s-1, scored on s; paired |err| gain (before - after)
+  2021: n=887 beta=[0.044] MAE 12.893 -> 12.902 gain -0.0086 (min_gp>=3: -0.0119, n=636)
+  2022: n=896 beta=[0.009] MAE 12.956 -> 12.952 gain +0.0047 (min_gp>=3: +0.0054, n=641)
+  2023: n=910 beta=[0.07] MAE 13.013 -> 13.006 gain +0.0071 (min_gp>=3: +0.0129, n=651)
+  2024: n=919 beta=[0.063] MAE 12.666 -> 12.684 gain -0.0177 (min_gp>=3: -0.0185, n=657)
+  pooled n=3612 gain -0.0036 90% CI [-0.0116,+0.0043] seasons>0 2/4
+
+A4m + A2m both, margin: coefficients fitted on seasons 2018..s-1, scored on s; paired |err| gain (before - after)
+  2021: n=887 beta=[ 0.769 -0.224] MAE 13.534 -> 13.458 gain +0.0753 (min_gp>=3: +0.1159, n=636)
+  2022: n=896 beta=[ 0.708 -0.214] MAE 12.911 -> 12.706 gain +0.2044 (min_gp>=3: +0.1886, n=641)
+  2023: n=910 beta=[ 0.77  -0.248] MAE 12.760 -> 12.614 gain +0.1469 (min_gp>=3: +0.1160, n=651)
+  2024: n=919 beta=[ 0.774 -0.264] MAE 12.576 -> 12.547 gain +0.0287 (min_gp>=3: +0.1029, n=657)
+  pooled n=3612 gain +0.1135 90% CI [+0.0528,+0.1754] seasons>0 4/4
+
+A3m stack margin: const + mu_new + v5 raw margin: coefficients fitted on seasons 2018..s-1, scored on s; paired |err| gain (before - after)
+  2021: n=887 beta=[-0.531 -0.326  0.467] MAE 13.534 -> 13.379 gain +0.1545 (min_gp>=3: +0.0626, n=636)
+  2022: n=896 beta=[-0.61  -0.353  0.5  ] MAE 12.911 -> 12.764 gain +0.1464 (min_gp>=3: +0.1196, n=641)
+  2023: n=910 beta=[-0.55  -0.35   0.501] MAE 12.760 -> 12.662 gain +0.0982 (min_gp>=3: -0.0150, n=651)
+  2024: n=919 beta=[-0.507 -0.35   0.503] MAE 12.576 -> 12.514 gain +0.0615 (min_gp>=3: +0.0831, n=657)
+  pooled n=3612 gain +0.1146 90% CI [+0.0544,+0.1755] seasons>0 4/4
+
+A3t stack total: const + mu_t + v5 raw total: coefficients fitted on seasons 2018..s-1, scored on s; paired |err| gain (before - after)
+  2021: n=887 beta=[-9.86  -0.129  0.321] MAE 12.893 -> 12.882 gain +0.0111 (min_gp>=3: -0.0508, n=636)
+  2022: n=896 beta=[-7.208 -0.254  0.395] MAE 12.956 -> 12.903 gain +0.0534 (min_gp>=3: +0.0435, n=641)
+  2023: n=910 beta=[-10.345  -0.271   0.466] MAE 13.013 -> 12.951 gain +0.0615 (min_gp>=3: +0.0440, n=651)
+  2024: n=919 beta=[-9.6   -0.289  0.47 ] MAE 12.666 -> 12.705 gain -0.0395 (min_gp>=3: -0.0861, n=657)
+  pooled n=3612 gain +0.0214 90% CI [-0.0186,+0.0590] seasons>0 3/4
+
+A4 on lined games: model / model + lagged gap term / close, margin MAE
+  2021: n=882 model 13.500 +lag 13.441 close 12.584 | min_gp>=3 n=636: 13.015 / 12.884 / 12.445
+  2022: n=894 model 12.911 +lag 12.760 close 12.179 | min_gp>=3 n=640: 12.382 / 12.268 / 11.981
+  2023: n=910 model 12.760 +lag 12.714 close 12.062 | min_gp>=3 n=651: 12.517 / 12.498 / 12.227
+  2024: n=875 model 12.504 +lag 12.412 close 11.912 | min_gp>=3 n=649: 12.233 / 12.102 / 11.733
+
+shape: standardized margin residual sd 0.988 excess kurtosis +0.068 skew -0.091 P(|z|>2) 0.040 (normal 0.046)

@@ -1,0 +1,69 @@
+"""Re-bootstrap the headline walk-forward gains by ET date and by team-season cluster. 2018-2024 OOS table only."""
+import json
+import sys
+from collections import defaultdict
+from pathlib import Path
+
+import numpy as np
+
+S = Path(sys.argv[1])
+INP = Path("E:/MP/data/research/ncaaf_lab_261127/inputs")
+rows = []
+for t in range(2018, 2025):
+    rows += json.loads((S / "ncaaf_v2" / "oos" / f"{t}.json").read_text())["rows"]
+hist = {json.loads(x)["event_id"]: json.loads(x) for x in open(INP / "history_snapshot.jsonl")}
+v5 = {json.loads(x)["event_id"]: json.loads(x) for x in open(INP / "v5_replay_rows.jsonl")}
+for r in rows:
+    h = hist[r["event_id"]]
+    r["hid"], r["aid"], r["start"] = h["home_id"], h["away_id"], h["start_utc"]
+    r["res"] = r["margin"] - r["mu_m"]
+    r["rest"] = r["total"] - r["mu_t"]
+    r["cm"] = -r["close_spread"] if r["close_spread"] is not None else None
+    r["v5raw"] = v5[r["event_id"]]["raw_margin"]
+rows.sort(key=lambda r: (r["season"], r["start"]))
+cur = defaultdict(list)
+curt = defaultdict(list)
+for r in rows:
+    kh, ka = (r["season"], r["hid"]), (r["season"], r["aid"])
+    r["x"] = (np.mean(cur[kh]) * len(cur[kh]) / (len(cur[kh]) + 2) if cur[kh] else 0.0) - (np.mean(cur[ka]) * len(cur[ka]) / (len(cur[ka]) + 2) if cur[ka] else 0.0)
+    r["xt"] = (np.mean(curt[kh]) * len(curt[kh]) / (len(curt[kh]) + 2) if curt[kh] else 0.0) + (np.mean(curt[ka]) * len(curt[ka]) / (len(curt[ka]) + 2) if curt[ka] else 0.0)
+    if r["cm"] is not None:
+        cur[kh].append(r["cm"] - r["mu_m"])
+        cur[ka].append(-(r["cm"] - r["mu_m"]))
+    if r["close_total"] is not None:
+        curt[kh].append(r["close_total"] - r["mu_t"])
+        curt[ka].append(r["close_total"] - r["mu_t"])
+rng = np.random.default_rng(0)
+
+
+def cboot(gain, keys, n=2000):
+    groups = defaultdict(list)
+    for g, k in zip(gain, keys):
+        groups[k].append(g)
+    sums = np.array([sum(v) for v in groups.values()])
+    cnts = np.array([len(v) for v in groups.values()])
+    idx = rng.integers(0, len(sums), (n, len(sums)))
+    m = sums[idx].sum(1) / cnts[idx].sum(1)
+    return np.percentile(m, 5), np.percentile(m, 95), len(sums)
+
+
+def run(name, feats, target, base):
+    gain, te_all = [], []
+    for s in range(2021, 2025):
+        tr = [r for r in rows if r["season"] < s]
+        te = [r for r in rows if r["season"] == s]
+        beta = np.linalg.lstsq(np.array([[f(r) for f in feats] for r in tr]), np.array([r[target] - r[base] for r in tr]), rcond=None)[0]
+        yt = np.array([r[target] - r[base] for r in te])
+        gain += list(np.abs(yt) - np.abs(yt - np.array([[f(r) for f in feats] for r in te]) @ beta))
+        te_all += te
+    d = cboot(gain, [r["et"] for r in te_all])
+    h = cboot(gain, [(r["season"], r["hid"]) for r in te_all])
+    a = cboot(gain, [(r["season"], r["aid"]) for r in te_all])
+    print(f"{name}: gain {np.mean(gain):+.4f} | by ET date [{d[0]:+.4f},{d[1]:+.4f}] (n={d[2]}) | by home team-season [{h[0]:+.4f},{h[1]:+.4f}] (n={h[2]}) | by away team-season [{a[0]:+.4f},{a[1]:+.4f}] (n={a[2]})")
+
+
+one = lambda r: 1.0
+run("lagged gap, margin", [lambda r: r["x"]], "margin", "mu_m")
+run("lagged gap, total", [lambda r: r["xt"]], "total", "mu_t")
+run("v5 stack, margin", [one, lambda r: r["mu_m"], lambda r: r["v5raw"]], "margin", "mu_m")
+run("v5 stack + lagged gap, margin", [one, lambda r: r["mu_m"], lambda r: r["v5raw"], lambda r: r["x"]], "margin", "mu_m")

@@ -1,0 +1,26 @@
+event_id,matchup,weakened,players,report_utc,p0_minutes_before_R,q_minutes_after_R,mean_p0,mean_q,move_toward_opp,signal
+401909872,Indiana Pacers @ Milwaukee Bucks,Indiana Pacers,Andrew Nembhard (32.0) Questionable->Out,2026-10-26T23:00:00+00:00,5.9,21.0,-3.73,-3.73,-0.01,True
+401909873,Phoenix Suns @ Oklahoma City Thunder,Oklahoma City Thunder,Chet Holmgren (30.0) None->Out; Jalen Williams (31.7) None->Out,2026-10-26T18:15:00+00:00,18.5,8.0,10.09,10.09,0.0,True
+401909884,Philadelphia 76ers @ Indiana Pacers,Indiana Pacers,Tyrese Haliburton (33.0) Questionable->Out,2026-10-28T22:00:00+00:00,13.6,44.0,-7.29,-7.3,0.02,True
+401909894,Sacramento Kings @ New Orleans Pelicans,New Orleans Pelicans,Dejounte Murray (32.2) None->Out,2026-10-29T22:15:00+00:00,0.2,29.0,6.03,5.96,0.07,True
+401909897,Philadelphia 76ers @ Charlotte Hornets,Philadelphia 76ers,LeBron James (33.4) None->Out; Joel Embiid (35.0) None->Out,2026-10-31T17:00:00+00:00,4.2,214.0,-1.16,-0.99,0.17,True
+401909288,Boston Celtics @ Charlotte Hornets,Charlotte Hornets,Moussa Diabate (28.8) Questionable->Out; Dennis Schroder (30.0) Questionable->Out,2026-11-06T18:00:00+00:00,50.8,184.0,-8.75,-9.93,1.19,False
+401909295,San Antonio Spurs @ Sacramento Kings,Sacramento Kings,De'Andre Hunter (31.2) Questionable->Out,2026-11-07T00:30:00+00:00,55.2,64.0,-17.51,-17.47,-0.04,True
+401909946,Los Angeles Lakers @ Detroit Pistons,Los Angeles Lakers,Luka Doncic (35.9) Questionable->Out,2026-11-08T18:15:00+00:00,71.5,167.0,4.96,6.62,1.66,False
+401909947,Utah Jazz @ Minnesota Timberwolves,Utah Jazz,Lauri Markkanen (30.9) Questionable->Out,2026-11-08T23:15:00+00:00,132.1,16.0,12.04,12.35,0.31,True
+401909951,Miami Heat @ Sacramento Kings,Sacramento Kings,Domantas Sabonis (35.6) Questionable->Out,2026-11-09T01:00:00+00:00,475.4,32.0,-10.11,-11.08,0.96,True
+401909952,Los Angeles Lakers @ Atlanta Hawks,Los Angeles Lakers,Austin Reaves (36.2) Questionable->Out; Quentin Grimes (26.1) None->Out,2026-11-09T18:00:00+00:00,56.7,183.0,-0.33,-0.22,0.1,True
+401909954,Washington Wizards @ Detroit Pistons,Washington Wizards,Bilal Coulibaly (25.8) Questionable->Out,2026-11-09T23:00:00+00:00,115.9,32.0,10.58,10.36,-0.23,True
+401909959,New Orleans Pelicans @ Golden State Warriors,New Orleans Pelicans,Zion Williamson (33.1) None->Out,2026-11-09T21:45:00+00:00,39.7,228.0,9.96,10.72,0.75,True
+401909964,Orlando Magic @ Sacramento Kings,Orlando Magic,Tristan da Silva (30.4) Questionable->Out,2026-11-11T01:30:00+00:00,18.0,11.0,-5.55,-5.55,0.0,True
+401909968,Boston Celtics @ Toronto Raptors,Boston Celtics,Paul George (30.1) None->Out,2026-11-11T18:00:00+00:00,18.7,10.0,-6.22,-6.09,0.13,True
+401909303,Portland Trail Blazers @ Sacramento Kings,Sacramento Kings,Precious Achiuwa (26.4) Questionable->Out,2026-11-13T21:15:00+00:00,56.8,258.0,-10.44,-10.27,-0.17,True
+401909981,Dallas Mavericks @ Cleveland Cavaliers,Cleveland Cavaliers,Jarrett Allen (25.8) Questionable->Out; James Harden (32.8) Questionable->Out; Donovan Mitchell (32.8) Questionable->Out; Peyton Watson (28.0) Questionable->Out,2026-11-14T22:45:00+00:00,93.3,51.0,-4.38,-8.44,4.06,False
+401909988,San Antonio Spurs @ Utah Jazz,San Antonio Spurs,De'Aaron Fox (28.6) Questionable->Out,2026-11-15T20:30:00+00:00,86.7,30.0,-15.89,-15.16,0.73,True
+401909993,Oklahoma City Thunder @ Sacramento Kings,Sacramento Kings,Precious Achiuwa (26.4) Questionable->Out; Zach LaVine (33.0) None->Out; De'Andre Hunter (32.5) Questionable->Out,2026-11-16T00:30:00+00:00,55.6,61.0,-11.39,-12.92,1.54,False
+401910007,Memphis Grizzlies @ Cleveland Cavaliers,Cleveland Cavaliers,Peyton Watson (27.5) Questionable->Doubtful,2026-11-18T18:15:00+00:00,69.2,46.0,4.54,4.29,0.25,True
+401910008,Houston Rockets @ Indiana Pacers,Indiana Pacers,Andrew Nembhard (33.4) Questionable->Out,2026-11-18T22:30:00+00:00,85.1,60.0,-7.61,-8.57,0.97,True
+401910010,Philadelphia 76ers @ Orlando Magic,Philadelphia 76ers,Tyrese Maxey (36.1) Questionable->Out; Dean Wade (26.7) Questionable->Out,2026-11-18T23:15:00+00:00,128.6,16.0,-0.0,1.62,1.63,False
+401910012,Washington Wizards @ Toronto Raptors,Toronto Raptors,RJ Barrett (34.1) Questionable->Out,2026-11-18T23:00:00+00:00,112.3,31.0,4.39,3.88,0.51,True
+401910013,Detroit Pistons @ New Orleans Pelicans,Detroit Pistons,Duncan Robinson (30.6) None->Out; Cade Cunningham (35.0) Questionable->Out,2026-11-18T19:00:00+00:00,111.0,1.0,-6.5,-5.47,1.03,False
+401910019,Golden State Warriors @ Memphis Grizzlies,Memphis Grizzlies,Ty Jerome (30.6) None->Out,2026-11-19T19:00:00+00:00,114.1,62.0,6.33,5.67,0.66,True

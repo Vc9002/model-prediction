@@ -1,0 +1,357 @@
+{
+ "data_gaps": [
+  {
+   "data_exists_locally": false,
+   "id": "injury_report",
+   "name": "Real injury report / confirmed starting lineup / late scratch",
+   "pit_knowable": true,
+   "why": "no timestamped pre-tip availability source is stored; 'player_out' is only last-game absence"
+  },
+  {
+   "data_exists_locally": false,
+   "id": "referee",
+   "name": "Referee crew",
+   "pit_knowable": true,
+   "why": "no assignment source with a verifiable timestamp"
+  },
+  {
+   "data_exists_locally": false,
+   "id": "coach_change",
+   "name": "Coaching change or lineup/style change announced pre-game",
+   "pit_knowable": true,
+   "why": "no source"
+  },
+  {
+   "data_exists_locally": false,
+   "id": "recent_shooting",
+   "name": "Shooting luck regression (3P%/FT% far from norm)",
+   "pit_knowable": true,
+   "why": "the phase-1 library has a version (v7r_3p/ft) but it is a model-input regression, not a stored flag; not tested here"
+  },
+  {
+   "data_exists_locally": false,
+   "id": "external_ratings",
+   "name": "Outside power ratings (Torvik, KenPom) and AP poll for 2026-27",
+   "pit_knowable": true,
+   "why": "not cached for 2026-27; fetching is new scraping"
+  },
+  {
+   "data_exists_locally": false,
+   "id": "roster_height_experience",
+   "name": "Roster height / class experience",
+   "pit_knowable": true,
+   "why": "needs the 2027 CBBD roster, not cached"
+  }
+ ],
+ "factors": [
+  {
+   "big_misses_flagged": {
+    "spread": [
+     0,
+     45
+    ],
+    "total": [
+     40,
+     92
+    ]
+   },
+   "data_exists_locally": true,
+   "data_status": "EXISTS",
+   "definition": "the less-experienced team has played 2 or fewer games this season",
+   "fixability": "DATA EXISTS NOW (library n_min and the ratings are in the serving path; a faster early-season update is a model change)",
+   "id": "early_rating",
+   "name": "Early-season rating not yet settled",
+   "pit_knowable": true,
+   "pit_source": "phase-1 library n_min (box scores of earlier games, cut at the decision day)",
+   "verdict": {
+    "spread": "INSUFFICIENT-N",
+    "total": "NOT DISTINGUISHABLE"
+   }
+  },
+  {
+   "big_misses_flagged": {
+    "spread": [
+     15,
+     45
+    ],
+    "total": [
+     20,
+     91
+    ]
+   },
+   "data_exists_locally": true,
+   "data_status": "EXISTS",
+   "definition": "a team on 0-1 days of rest, or the two teams' rest differs by 4 or more days",
+   "fixability": "DATA EXISTS NOW (schedule)",
+   "id": "rest",
+   "name": "Short rest or a big rest gap",
+   "pit_knowable": true,
+   "pit_source": "schedule days since each team's previous game (rest_days_h / rest_days_a)",
+   "verdict": {
+    "spread": "INSUFFICIENT-N",
+    "total": "NOT DISTINGUISHABLE"
+   }
+  },
+  {
+   "big_misses_flagged": {
+    "spread": [
+     4,
+     26
+    ],
+    "total": [
+     9,
+     69
+    ]
+   },
+   "data_exists_locally": true,
+   "data_status": "EXISTS",
+   "definition": "away team travelled 1500 km or more, or crossed 2 or more time zones",
+   "fixability": "DATA EXISTS NOW (arena coordinates; home-team travel is always 0)",
+   "id": "travel",
+   "name": "Long trip or time-zone change for the visitor",
+   "pit_knowable": true,
+   "pit_source": "n11_travel_km_a / n11_tz_change_a from today's arena coordinates applied to past venues",
+   "verdict": {
+    "spread": "INSUFFICIENT-N",
+    "total": "INSUFFICIENT-N"
+   }
+  },
+  {
+   "big_misses_flagged": {
+    "spread": [
+     2,
+     26
+    ],
+    "total": [
+     5,
+     69
+    ]
+   },
+   "data_exists_locally": true,
+   "data_status": "EXISTS",
+   "definition": "arena elevations differ by 3000 ft or more",
+   "fixability": "DATA EXISTS NOW (arena elevation)",
+   "id": "altitude",
+   "name": "Altitude swing",
+   "pit_knowable": true,
+   "pit_source": "n11_elev_diff_a",
+   "verdict": {
+    "spread": "INSUFFICIENT-N",
+    "total": "INSUFFICIENT-N"
+   }
+  },
+  {
+   "big_misses_flagged": {
+    "spread": [
+     12,
+     45
+    ],
+    "total": [
+     16,
+     66
+    ]
+   },
+   "data_exists_locally": true,
+   "data_status": "PROXY ONLY",
+   "definition": "a top-7 player (by minutes) of either team did not play the team's previous game",
+   "fixability": "PROXY ONLY (last-game absence). A real pre-tip injury / lineup source is NOT stored: NEEDS NEW DATA",
+   "id": "player_out",
+   "name": "A rotation player was missing (proxy for injury or suspension)",
+   "pit_knowable": true,
+   "pit_source": "n7_top7_n_out_prev1_h/_a from the earlier games' player boxes; a real injury report or late scratch list is NOT stored (DATA GAP)",
+   "verdict": {
+    "spread": "INSUFFICIENT-N",
+    "total": "NOT DISTINGUISHABLE"
+   }
+  },
+  {
+   "big_misses_flagged": {
+    "spread": [
+     6,
+     45
+    ],
+    "total": [
+     9,
+     91
+    ]
+   },
+   "data_exists_locally": true,
+   "data_status": "EXISTS",
+   "definition": "a team's recent-game margin (EWMA) differs from its season average by 3 or more points",
+   "fixability": "DATA EXISTS NOW (earlier box scores)",
+   "id": "form",
+   "name": "Team playing above or below its rating (hot or cold)",
+   "pit_knowable": true,
+   "pit_source": "n9_ewma_minus_mean_h/_a from earlier games",
+   "verdict": {
+    "spread": "INSUFFICIENT-N",
+    "total": "INSUFFICIENT-N"
+   }
+  },
+  {
+   "big_misses_flagged": {
+    "spread": [
+     13,
+     45
+    ],
+    "total": [
+     26,
+     92
+    ]
+   },
+   "data_exists_locally": true,
+   "data_status": "EXISTS",
+   "definition": "10% or less of a team's minutes so far come from players who played for it last season",
+   "fixability": "DATA EXISTS NOW (earlier box scores + last season's player boxes)",
+   "id": "turnover",
+   "name": "Roster turnover: mostly new faces",
+   "pit_knowable": true,
+   "pit_source": "n8_continuity_same_team_h/_a from earlier games plus last season's player boxes",
+   "verdict": {
+    "spread": "INSUFFICIENT-N",
+    "total": "NOT DISTINGUISHABLE"
+   }
+  },
+  {
+   "big_misses_flagged": {
+    "spread": [
+     7,
+     45
+    ],
+    "total": [
+     13,
+     91
+    ]
+   },
+   "data_exists_locally": true,
+   "data_status": "EXISTS",
+   "definition": "the two teams' possessions per game differ by 4 or more",
+   "fixability": "DATA EXISTS NOW (earlier box scores)",
+   "id": "tempo",
+   "name": "Pace clash",
+   "pit_knowable": true,
+   "pit_source": "n5_tempo_absdiff from earlier games' box scores",
+   "verdict": {
+    "spread": "INSUFFICIENT-N",
+    "total": "NOT DISTINGUISHABLE"
+   }
+  },
+  {
+   "big_misses_flagged": {
+    "spread": [
+     18,
+     45
+    ],
+    "total": [
+     21,
+     92
+    ]
+   },
+   "data_exists_locally": true,
+   "data_status": "EXISTS",
+   "definition": "game played at a neutral venue (tournament or showcase)",
+   "fixability": "DATA EXISTS NOW (ESPN schedule flag)",
+   "id": "neutral",
+   "name": "Neutral-site game",
+   "pit_knowable": true,
+   "pit_source": "ESPN schedule neutral flag (known before tip)",
+   "verdict": {
+    "spread": "INSUFFICIENT-N",
+    "total": "NOT DISTINGUISHABLE"
+   }
+  },
+  {
+   "big_misses_flagged": {
+    "spread": [
+     5,
+     45
+    ],
+    "total": [
+     5,
+     92
+    ]
+   },
+   "data_exists_locally": true,
+   "data_status": "EXISTS",
+   "definition": "either team has played 3 or more games in the last 7 days",
+   "fixability": "DATA EXISTS NOW (schedule)",
+   "id": "density",
+   "name": "Congested schedule",
+   "pit_knowable": true,
+   "pit_source": "n11_games_last7_h/_a",
+   "verdict": {
+    "spread": "INSUFFICIENT-N",
+    "total": "INSUFFICIENT-N"
+   }
+  },
+  {
+   "big_misses_flagged": {
+    "spread": [
+     8,
+     45
+    ],
+    "total": [
+     13,
+     92
+    ]
+   },
+   "data_exists_locally": true,
+   "data_status": "EXISTS",
+   "definition": "spread: predicted margin of 15 or more; total: predicted total below 130 or above 160",
+   "fixability": "DATA EXISTS NOW (the served mean itself; a model-range issue, not outside information)",
+   "id": "extreme",
+   "name": "Extreme prediction (model in its tails)",
+   "pit_knowable": true,
+   "pit_source": "the served mean itself (a model-range property, not outside information)",
+   "verdict": {
+    "spread": "INSUFFICIENT-N",
+    "total": "NOT DISTINGUISHABLE"
+   }
+  },
+  {
+   "big_misses_flagged": {
+    "spread": [
+     12,
+     45
+    ],
+    "total": [
+     31,
+     92
+    ]
+   },
+   "data_exists_locally": true,
+   "data_status": "EXISTS",
+   "definition": "a high-tier conference team against a low-tier one",
+   "fixability": "DATA EXISTS NOW (conference tier map)",
+   "id": "tier",
+   "name": "Conference-tier mismatch",
+   "pit_knowable": true,
+   "pit_source": "conference tier map (tier_pair = HL)",
+   "verdict": {
+    "spread": "INSUFFICIENT-N",
+    "total": "NOT DISTINGUISHABLE"
+   }
+  }
+ ],
+ "id": "ncaab-missing-factors-261128",
+ "known_defects": [
+  "Three 2026-11-27 rows (Northeastern at Northwestern: spread and total; Penn State at Mississippi State: spread) were scored against a 0-0 'final': the local player-box files say Final but their point totals are empty. That is a data defect, not a result. It was found AFTER the one read, so the numbers below were not re-run; it moves at most one total big miss (the -147-point one, which is not a real miss) and no spread big miss, and every factor verdict is the same either way. The ledger's own grading of those games should be checked."
+ ],
+ "note": "all pinned factors are PIT-knowable (existed before the decision time); NONE reached 'EXPLAINS MORE THAN CHANCE'; treat as candidates, not findings. Spread verdicts are INSUFFICIENT-N (7 game dates).",
+ "pinned_addendum_sha256_lf": "04e99524be98e6baadfaf24c9f9f6571c06aa51c3fc0dc1d434d8e82d49576e2",
+ "post_hoc_leads": [
+  {
+   "data_exists_locally": true,
+   "id": "team_level_residuals",
+   "note": "same teams repeat among big misses on one side (Siena, Tennessee Tech, Michigan, Tennessee); untested",
+   "pit_knowable": true
+  },
+  {
+   "data_exists_locally": true,
+   "id": "altitude_home_courts",
+   "note": "Utah State and Air Force home totals far over; flag not enriched overall; untested",
+   "pit_knowable": true
+  }
+ ],
+ "unknowable": "in-game randomness (shooting, pace, garbage time) once the above are controlled"
+}

@@ -1,0 +1,383 @@
+{
+ "K": 24,
+ "any_accepted": true,
+ "not_used": {
+  "extreme": "the served mean itself (served-model input)"
+ },
+ "places": [
+  {
+   "K": 6,
+   "accepted": [],
+   "gate": "validation MAE gain",
+   "market": "spread",
+   "place": "location",
+   "steps": [
+    {
+     "accepted": false,
+     "factor": "f:alt",
+     "gain": {
+      "ci95": [
+       -0.000924213469398024,
+       0.005244758807816424
+      ],
+      "n_days": 187,
+      "p_two_sided": 0.183,
+      "point": 0.0021948464600583585
+     },
+     "n_validation": 7287,
+     "tested_with": []
+    },
+    {
+     "accepted": false,
+     "factor": "f:turnover",
+     "gain": {
+      "ci95": [
+       -0.011049320793159727,
+       0.0015781750352933952
+      ],
+      "n_days": 199,
+      "p_two_sided": 0.153,
+      "point": -0.00453954545215768
+     },
+     "n_validation": 7040,
+     "tested_with": []
+    },
+    {
+     "accepted": false,
+     "factor": "f:tier_hl",
+     "gain": {
+      "ci95": [
+       -0.003057051993408247,
+       0.004933784127494554
+      ],
+      "n_days": 201,
+      "p_two_sided": 0.635,
+      "point": 0.0009872148749244041
+     },
+     "n_validation": 8091,
+     "tested_with": []
+    },
+    {
+     "accepted": false,
+     "factor": "f:early2",
+     "gain": {
+      "ci95": [
+       -0.002623062185766262,
+       0.004031750806793388
+      ],
+      "n_days": 201,
+      "p_two_sided": 0.891,
+      "point": 0.0004321337211516138
+     },
+     "n_validation": 8091,
+     "tested_with": []
+    },
+    {
+     "accepted": false,
+     "factor": "f:top7_out",
+     "gain": {
+      "ci95": [
+       -2.1157455064132226e-07,
+       2.879134443452034e-07
+      ],
+      "n_days": 192,
+      "p_two_sided": 0.82,
+      "point": 3.2340666995527595e-08
+     },
+     "n_validation": 7337,
+     "tested_with": []
+    },
+    {
+     "accepted": false,
+     "factor": "f:team_venue",
+     "gain": {
+      "ci95": [
+       -6.335359415068106e-06,
+       9.891627337853212e-06
+      ],
+      "n_days": 201,
+      "p_two_sided": 0.639,
+      "point": 1.8212564539559694e-06
+     },
+     "n_validation": 8091,
+     "tested_with": []
+    }
+   ]
+  },
+  {
+   "K": 6,
+   "accepted": [
+    "f:alt"
+   ],
+   "market": "spread",
+   "place": "improved_engine",
+   "steps": [
+    {
+     "accepted": true,
+     "factor": "f:alt",
+     "gain": {
+      "ci95": [
+       0.00047361070196981297,
+       0.010338864398056582
+      ],
+      "n_days": 187,
+      "point": 0.0054450260892694195
+     },
+     "n_validation": 7287
+    },
+    {
+     "accepted": false,
+     "factor": "f:turnover",
+     "gain": {
+      "ci95": [
+       -0.0011789654064151911,
+       0.0007949635394741536
+      ],
+      "n_days": 199,
+      "point": -0.00022725639068244837
+     },
+     "n_validation": 7040
+    },
+    {
+     "accepted": false,
+     "factor": "f:tier_hl",
+     "gain": {
+      "ci95": [
+       -0.003125996476468578,
+       0.002741152956903095
+      ],
+      "n_days": 201,
+      "point": -2.158236291336395e-05
+     },
+     "n_validation": 8091
+    },
+    {
+     "accepted": false,
+     "factor": "f:early2",
+     "gain": {
+      "ci95": [
+       -0.0022248762406886194,
+       0.0034612332039243962
+      ],
+      "n_days": 201,
+      "point": 0.0006204802849238219
+     },
+     "n_validation": 8091
+    },
+    {
+     "accepted": false,
+     "factor": "f:top7_out",
+     "gain": {
+      "ci95": [
+       -0.0006176683765629435,
+       0.00035450707589532675
+      ],
+      "n_days": 192,
+      "point": -0.00013632906492570102
+     },
+     "n_validation": 7337
+    },
+    {
+     "accepted": false,
+     "factor": "f:team_venue",
+     "gain": {
+      "ci95": [
+       -0.0010314931517198885,
+       0.002036408692342163
+      ],
+      "n_days": 201,
+      "point": 0.0004966510806630827
+     },
+     "n_validation": 8091
+    }
+   ]
+  },
+  {
+   "K": 6,
+   "accepted": [],
+   "gate": "validation MAE gain",
+   "market": "total",
+   "place": "location",
+   "steps": [
+    {
+     "accepted": false,
+     "factor": "f:alt",
+     "gain": {
+      "ci95": [
+       -0.0022270763724682127,
+       0.0006497899322598357
+      ],
+      "n_days": 187,
+      "p_two_sided": 0.292,
+      "point": -0.0007541174817937282
+     },
+     "n_validation": 7286,
+     "tested_with": []
+    },
+    {
+     "accepted": false,
+     "factor": "f:turnover",
+     "gain": {
+      "ci95": [
+       -0.0024163026942258556,
+       0.01113572645304751
+      ],
+      "n_days": 199,
+      "p_two_sided": 0.196,
+      "point": 0.004546875000419268
+     },
+     "n_validation": 7040,
+     "tested_with": []
+    },
+    {
+     "accepted": false,
+     "factor": "f:tier_hl",
+     "gain": {
+      "ci95": [
+       -0.015058227679558469,
+       0.001647856519414814
+      ],
+      "n_days": 201,
+      "p_two_sided": 0.135,
+      "point": -0.006176280239268535
+     },
+     "n_validation": 8090,
+     "tested_with": []
+    },
+    {
+     "accepted": false,
+     "factor": "f:early2",
+     "gain": {
+      "ci95": [
+       -0.008153146910383203,
+       0.0027638062884801544
+      ],
+      "n_days": 201,
+      "p_two_sided": 0.573,
+      "point": -0.0018581344559877883
+     },
+     "n_validation": 8090,
+     "tested_with": []
+    },
+    {
+     "accepted": false,
+     "factor": "f:top7_out",
+     "gain": {
+      "ci95": [
+       -0.006798795591143773,
+       0.007164941455701107
+      ],
+      "n_days": 192,
+      "p_two_sided": 0.985,
+      "point": 0.0
+     },
+     "n_validation": 7337,
+     "tested_with": []
+    },
+    {
+     "accepted": false,
+     "factor": "f:team_venue",
+     "gain": {
+      "ci95": [
+       -3.0872656598530593e-06,
+       7.402506842846996e-06
+      ],
+      "n_days": 201,
+      "p_two_sided": 0.409,
+      "point": 2.254400867031338e-06
+     },
+     "n_validation": 8090,
+     "tested_with": []
+    }
+   ]
+  },
+  {
+   "K": 6,
+   "accepted": [],
+   "market": "total",
+   "place": "improved_engine",
+   "steps": [
+    {
+     "accepted": false,
+     "factor": "f:alt",
+     "gain": {
+      "ci95": [
+       -0.005881817092071277,
+       0.0004869434953132132
+      ],
+      "n_days": 187,
+      "point": -0.002643755275805529
+     },
+     "n_validation": 7286
+    },
+    {
+     "accepted": false,
+     "factor": "f:turnover",
+     "gain": {
+      "ci95": [
+       -0.00011036478587991082,
+       0.00038447488972139724
+      ],
+      "n_days": 199,
+      "point": 0.00014158119346887598
+     },
+     "n_validation": 7040
+    },
+    {
+     "accepted": false,
+     "factor": "f:tier_hl",
+     "gain": {
+      "ci95": [
+       -0.002327451533678487,
+       0.00148715672798393
+      ],
+      "n_days": 201,
+      "point": -0.0004647636268813417
+     },
+     "n_validation": 8090
+    },
+    {
+     "accepted": false,
+     "factor": "f:early2",
+     "gain": {
+      "ci95": [
+       -0.002097053888584295,
+       -0.00014680272704731024
+      ],
+      "n_days": 201,
+      "point": -0.0011312957206361446
+     },
+     "n_validation": 8090
+    },
+    {
+     "accepted": false,
+     "factor": "f:top7_out",
+     "gain": {
+      "ci95": [
+       -0.005701059452460053,
+       0.005451437775844239
+      ],
+      "n_days": 192,
+      "point": -0.0001773473994103192
+     },
+     "n_validation": 7337
+    },
+    {
+     "accepted": false,
+     "factor": "f:team_venue",
+     "gain": {
+      "ci95": [
+       -0.0008119470520897547,
+       0.0028999766847562203
+      ],
+      "n_days": 201,
+      "point": 0.0010386949025026119
+     },
+     "n_validation": 8090
+    }
+   ]
+  }
+ ],
+ "source": "outputs\\ncaab\\missing_factors_261128.json",
+ "source_sha256": "99cb03d30e7b334ccc609ac3d87e08e152d8875f4f08646bdc924729dd285dde"
+}

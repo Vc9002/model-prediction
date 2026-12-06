@@ -1,0 +1,64 @@
+{
+  "artifact_hash": "7e8672f63ce48137e542a68f78c6bc987a43ffc17a51209acc7475bfa2bd13a7",
+  "engine": "model_prediction.models.nba_anchor_v10",
+  "fee_coefficient": 0.06,
+  "fee_source": "research_incumbent_evaluation.POLICY (Polymarket US taker fee c * p * (1 - p))",
+  "fit": {
+    "note": "lambda fit on train and clipped at 0; G1 failed, so lambda ships at 0. Serving lambda must be refit on decision-time anchors (captured consensus / Polymarket mid).",
+    "rows": "harness replay of the v9.1 artifacts vs 2024-26 closing lines",
+    "train": "< 2025-11-03",
+    "validation": "2025-11-03 .. < 2026-02-23"
+  },
+  "markets": {
+    "spread": {
+      "corr_val": -0.0155,
+      "corr_val_ci": [
+        -0.0849,
+        0.0525
+      ],
+      "g1": "FAIL",
+      "lambda": 0.0,
+      "lambda_train_ci": [
+        -0.1799,
+        0.0918
+      ],
+      "lambda_train_raw": -0.0478,
+      "main_min_edge": -1.0,
+      "sigma": 13.792
+    },
+    "total": {
+      "corr_val": -0.0297,
+      "corr_val_ci": [
+        -0.1073,
+        0.0415
+      ],
+      "g1": "FAIL",
+      "lambda": 0.0,
+      "lambda_train_ci": [
+        -0.0885,
+        0.2051
+      ],
+      "lambda_train_raw": 0.0631,
+      "main_min_edge": -1.0,
+      "sigma": 17.615
+    }
+  },
+  "model_version": "nba-anchor-v10",
+  "operator_override": {
+    "basis": "operator_override",
+    "decided_on": "2026-11-28",
+    "g1": "FAIL in both markets (lambda 0): the served price is the anchor (devigged consensus, else Polymarket mid)",
+    "main_threshold": "none (main_min_edge -1.0)",
+    "note": "Explicit operator override, shown the model weight 0 and the failed G1 gate before deciding."
+  },
+  "serving": "NBA spread and total champion by operator override 2026-11-28 (promotion_basis operator_override, evidence historical_only); served by cli/forecast_nba_anchor_v10.py. Derived from config/models/research/nba-anchor-v10.json: only status, serving, the Main threshold and the underlying-artifact pins differ.",
+  "status": "production_operator_override",
+  "underlying_artifact_hash": {
+    "spread": "f2fa79e9644e08e0ca1d6357ab132ffcc8626da1fb1cb58f98a821cf73345018",
+    "total": "7364a664cca253d1666a0b2fb15a64515d015af7f8ecb5d1f01d821f6c22a8cd"
+  },
+  "underlying_model": {
+    "spread": "nba-spread-margin-v9-1",
+    "total": "nba-total-margin-v9-1"
+  }
+}

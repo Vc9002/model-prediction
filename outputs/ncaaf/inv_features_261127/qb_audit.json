@@ -1,0 +1,138 @@
+{
+  "files": {
+    "raw_pbp_2016": {
+      "max_kickoff_kept": "2017-01-07T17:00:00Z",
+      "max_season_kept": 2016,
+      "parse_failed": 0,
+      "path": "E:\\MP\\data\\research\\ncaaf_v7\\raw\\2016",
+      "rows_dropped_current_season": 0,
+      "rows_kept": 1550,
+      "rows_read": 1550,
+      "rows_refused_unverifiable": 0,
+      "season_source": "field",
+      "sha256": "per-file sha256 verified by load_raw"
+    },
+    "raw_pbp_2017": {
+      "max_kickoff_kept": "2018-01-06T17:00:00Z",
+      "max_season_kept": 2017,
+      "parse_failed": 0,
+      "path": "E:\\MP\\data\\research\\ncaaf_v7\\raw\\2017",
+      "rows_dropped_current_season": 0,
+      "rows_kept": 1552,
+      "rows_read": 1552,
+      "rows_refused_unverifiable": 0,
+      "season_source": "field",
+      "sha256": "per-file sha256 verified by load_raw"
+    },
+    "raw_pbp_2018": {
+      "max_kickoff_kept": "2019-01-05T17:00:00Z",
+      "max_season_kept": 2018,
+      "parse_failed": 0,
+      "path": "E:\\MP\\data\\research\\ncaaf_v7\\raw\\2018",
+      "rows_dropped_current_season": 0,
+      "rows_kept": 1559,
+      "rows_read": 1559,
+      "rows_refused_unverifiable": 0,
+      "season_source": "field",
+      "sha256": "per-file sha256 verified by load_raw"
+    },
+    "raw_pbp_2019": {
+      "max_kickoff_kept": "2020-01-11T17:00:00Z",
+      "max_season_kept": 2019,
+      "parse_failed": 0,
+      "path": "E:\\MP\\data\\research\\ncaaf_v7\\raw\\2019",
+      "rows_dropped_current_season": 0,
+      "rows_kept": 1622,
+      "rows_read": 1622,
+      "rows_refused_unverifiable": 0,
+      "season_source": "field",
+      "sha256": "per-file sha256 verified by load_raw"
+    },
+    "raw_pbp_2020": {
+      "max_kickoff_kept": "2021-05-08T18:30:00Z",
+      "max_season_kept": 2020,
+      "parse_failed": 0,
+      "path": "E:\\MP\\data\\research\\ncaaf_v7\\raw\\2020",
+      "rows_dropped_current_season": 0,
+      "rows_kept": 592,
+      "rows_read": 592,
+      "rows_refused_unverifiable": 0,
+      "season_source": "field",
+      "sha256": "per-file sha256 verified by load_raw"
+    },
+    "raw_pbp_2021": {
+      "max_kickoff_kept": "2021-12-18T19:00:00Z",
+      "max_season_kept": 2021,
+      "parse_failed": 0,
+      "path": "E:\\MP\\data\\research\\ncaaf_v7\\raw\\2021",
+      "rows_dropped_current_season": 0,
+      "rows_kept": 1568,
+      "rows_read": 1568,
+      "rows_refused_unverifiable": 0,
+      "season_source": "field",
+      "sha256": "per-file sha256 verified by load_raw"
+    },
+    "raw_pbp_2022": {
+      "max_kickoff_kept": "2022-12-17T21:00:00Z",
+      "max_season_kept": 2022,
+      "parse_failed": 0,
+      "path": "E:\\MP\\data\\research\\ncaaf_v7\\raw\\2022",
+      "rows_dropped_current_season": 0,
+      "rows_kept": 1597,
+      "rows_read": 1597,
+      "rows_refused_unverifiable": 0,
+      "season_source": "field",
+      "sha256": "per-file sha256 verified by load_raw"
+    },
+    "raw_pbp_2023": {
+      "max_kickoff_kept": "2023-12-16T00:00:00Z",
+      "max_season_kept": 2023,
+      "parse_failed": 0,
+      "path": "E:\\MP\\data\\research\\ncaaf_v7\\raw\\2023",
+      "rows_dropped_current_season": 0,
+      "rows_kept": 1597,
+      "rows_read": 1597,
+      "rows_refused_unverifiable": 0,
+      "season_source": "field",
+      "sha256": "per-file sha256 verified by load_raw"
+    },
+    "raw_pbp_2024": {
+      "max_kickoff_kept": "2024-12-28T01:00:00Z",
+      "max_season_kept": 2024,
+      "parse_failed": 0,
+      "path": "E:\\MP\\data\\research\\ncaaf_v7\\raw\\2024",
+      "rows_dropped_current_season": 0,
+      "rows_kept": 1665,
+      "rows_read": 1665,
+      "rows_refused_unverifiable": 0,
+      "season_source": "field",
+      "sha256": "per-file sha256 verified by load_raw"
+    },
+    "raw_pbp_2025": {
+      "max_kickoff_kept": "2025-12-19T02:00:00Z",
+      "max_season_kept": 2025,
+      "parse_failed": 0,
+      "path": "E:\\MP\\data\\research\\ncaaf_v7\\raw\\2025",
+      "rows_dropped_current_season": 0,
+      "rows_kept": 1686,
+      "rows_read": 1686,
+      "rows_refused_unverifiable": 0,
+      "season_source": "field",
+      "sha256": "per-file sha256 verified by load_raw"
+    }
+  },
+  "rows_per_season": {
+    "2016": 3089,
+    "2017": 3099,
+    "2018": 3098,
+    "2019": 3226,
+    "2020": 1184,
+    "2021": 3103,
+    "2022": 3184,
+    "2023": 3190,
+    "2024": 3323,
+    "2025": 3368,
+    "2026": 3083
+  },
+  "sha256": "fcab207199574ff18207d754bd24f80004cdd31fb31188301be0e8d9436713e2"
+}

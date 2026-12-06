@@ -1,0 +1,189 @@
+{
+ "artifact_sha256": "2948eaf467a8c8875fc31fae1c1ffd63b280b12151096d0d08b8dce43a106fd8",
+ "discovery_sha256": "3550c32e0c37e8d8ffef94b6f523a2f06507ec34bdbcbbbca15bf79d5eb1eb55",
+ "engine_grid": {
+  "constants": {
+   "H_INIT": 3.0,
+   "KALMAN_H_GAIN": 0.003,
+   "LAM_H": 20.0,
+   "LAM_MU": 20.0,
+   "LOW_PRIOR_QUANTILE": 0.2,
+   "MU_INIT": 70.0,
+   "SIGMA_OBS": 10.5
+  },
+  "kalman": [
+   {
+    "cap": null,
+    "p0": 16.0,
+    "q": 0.02,
+    "rho": 0.7
+   },
+   {
+    "cap": null,
+    "p0": 16.0,
+    "q": 0.15,
+    "rho": 0.7
+   },
+   {
+    "cap": null,
+    "p0": 49.0,
+    "q": 0.02,
+    "rho": 0.7
+   },
+   {
+    "cap": null,
+    "p0": 49.0,
+    "q": 0.15,
+    "rho": 0.7
+   }
+  ],
+  "points": [
+   {
+    "half_life": null,
+    "lam0": 2.0,
+    "lam_mu": 20.0,
+    "rhos": [
+     0.5,
+     0.8
+    ]
+   },
+   {
+    "half_life": 30.0,
+    "lam0": 2.0,
+    "lam_mu": 20.0,
+    "rhos": [
+     0.5,
+     0.8
+    ]
+   },
+   {
+    "half_life": null,
+    "lam0": 5.0,
+    "lam_mu": 20.0,
+    "rhos": [
+     0.5,
+     0.8
+    ]
+   },
+   {
+    "half_life": 30.0,
+    "lam0": 5.0,
+    "lam_mu": 20.0,
+    "rhos": [
+     0.5,
+     0.8
+    ]
+   },
+   {
+    "half_life": 30.0,
+    "lam0": 5.0,
+    "lam_mu": 1000000000.0,
+    "rhos": [
+     0.5,
+     0.8
+    ]
+   }
+  ],
+  "ridge": [
+   {
+    "cap": null,
+    "half_life": null,
+    "lam0": 2.0,
+    "rhos": [
+     0.5,
+     0.8
+    ]
+   },
+   {
+    "cap": 20.0,
+    "half_life": null,
+    "lam0": 2.0,
+    "rhos": [
+     0.5,
+     0.8
+    ]
+   },
+   {
+    "cap": null,
+    "half_life": 30.0,
+    "lam0": 2.0,
+    "rhos": [
+     0.5,
+     0.8
+    ]
+   },
+   {
+    "cap": 20.0,
+    "half_life": 30.0,
+    "lam0": 2.0,
+    "rhos": [
+     0.5,
+     0.8
+    ]
+   },
+   {
+    "cap": null,
+    "half_life": null,
+    "lam0": 5.0,
+    "rhos": [
+     0.5,
+     0.8
+    ]
+   },
+   {
+    "cap": 20.0,
+    "half_life": null,
+    "lam0": 5.0,
+    "rhos": [
+     0.5,
+     0.8
+    ]
+   },
+   {
+    "cap": null,
+    "half_life": 30.0,
+    "lam0": 5.0,
+    "rhos": [
+     0.5,
+     0.8
+    ]
+   },
+   {
+    "cap": 20.0,
+    "half_life": 30.0,
+    "lam0": 5.0,
+    "rhos": [
+     0.5,
+     0.8
+    ]
+   }
+  ]
+ },
+ "engine_py_sha256": "709825491b2c2a4c29b8fdb3c63da277d44f12b1fa2f38e2874c35095d81e96d",
+ "id": "inv-ratings-261127-candidate",
+ "not_served": true,
+ "spread": {
+  "base_model": "ncaab-spread-v7",
+  "betas": [
+   0.5207311862001293,
+   0.2295710353867127,
+   -0.2616385994363939,
+   0.012872467526846884
+  ],
+  "buckets": "min games played 0-3 | 4-7 | 8-15 | 16+ (betas, served + beta * (engine - served))",
+  "gate_passed_on_validation": false,
+  "id": "hca:venue"
+ },
+ "total": {
+  "base_model": "ncaab-total-v6",
+  "betas": [
+   0.6801753677838203,
+   0.5813039923049556,
+   0.8144172466508547,
+   0.5605061916093927
+  ],
+  "buckets": "min games played 0-3 | 4-7 | 8-15 | 16+ (betas, served + beta * (engine - served))",
+  "gate_passed_on_validation": true,
+  "id": "blend:t_pt_l5_r0.8_h30_mufix"
+ }
+}

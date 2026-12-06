@@ -1,0 +1,605 @@
+{
+  "code_sha256": {
+    "scripts/nba_research/lab_261127/build_base.py": "bb303492273cce9153c3497bd2f3d89704d204c4fe0dd2da05bf119a595b24f0",
+    "scripts/nba_research/lab_261127/lab_common.py": "21df54aa46d1768ae477e83a7f584c4ab60f9b5d7ad528f84e41dc53669e2c59"
+  },
+  "cohort": {
+    "definition": "regular-season, season_year 2018-2026, both team ids <= 30, archive closing line present",
+    "ml_close_source": {
+      "archive": 6490,
+      "espn_book_median": 4259
+    },
+    "n": 10749,
+    "per_season": {
+      "2018": 1230,
+      "2019": 1230,
+      "2020": 1058,
+      "2021": 1080,
+      "2022": 1228,
+      "2023": 1230,
+      "2024": 1231,
+      "2025": 1231,
+      "2026": 1231
+    }
+  },
+  "cohort_coverage_team_games": {
+    "2018": {
+      "cohort_games": 1230,
+      "share_with_pbp": 1.0,
+      "share_with_team_rows": 1.0
+    },
+    "2019": {
+      "cohort_games": 1230,
+      "share_with_pbp": 1.0,
+      "share_with_team_rows": 1.0
+    },
+    "2020": {
+      "cohort_games": 1058,
+      "share_with_pbp": 1.0,
+      "share_with_team_rows": 1.0
+    },
+    "2021": {
+      "cohort_games": 1080,
+      "share_with_pbp": 1.0,
+      "share_with_team_rows": 1.0
+    },
+    "2022": {
+      "cohort_games": 1228,
+      "share_with_pbp": 1.0,
+      "share_with_team_rows": 1.0
+    },
+    "2023": {
+      "cohort_games": 1230,
+      "share_with_pbp": 1.0,
+      "share_with_team_rows": 1.0
+    },
+    "2024": {
+      "cohort_games": 1231,
+      "share_with_pbp": 1.0,
+      "share_with_team_rows": 1.0
+    },
+    "2025": {
+      "cohort_games": 1231,
+      "share_with_pbp": 1.0,
+      "share_with_team_rows": 1.0
+    },
+    "2026": {
+      "cohort_games": 1231,
+      "share_with_pbp": 1.0,
+      "share_with_team_rows": 1.0
+    }
+  },
+  "current_season_rule": {
+    "banned_season_year_min": 2027,
+    "outcome_date_cutoff_et": "2026-07-01",
+    "replay_end_date": "2026-07-01",
+    "replay_root_max_season": 2026,
+    "source": "operator hard rule 2026-11-27"
+  },
+  "generated_at_et": "2026-11-27T04:00:23-05:00",
+  "input_sha256": {
+    "config/models/nba-elo-trend-lr-v5.json": "26f65301c9c50a631d962712540a288fb6af9f81c9ba156762887292198ee6ab",
+    "config/models/nba-spread-margin-v9.json": "8dcbe372b64da531f17709d5e15cbbe475da59ffab5552a197abe0b9a73641e5",
+    "config/models/nba-total-margin-v9.2.json": "6fa586b12427c808c20ac361ffb9e00d6ec09ca97447147f31b1f0b16cdd5e84",
+    "data/research/nba_lab_261127/external/probes/probe_bref_preseason_odds_2025.bin": "b122e8cdd30a503163dbdcdf11c0ade191047f3666d81eea09280ea126cb969e",
+    "data/research/nba_lab_261127/external/probes/probe_cleaning_the_glass.bin": "b7453988a0c70bcf413279fbe3bac270ae2c0a68f79997289aaaff2b26239c52",
+    "data/research/nba_lab_261127/external/probes/probe_espn_core_odds.bin": "ab2aa7c01aaab590143d33026150998aa49a8216001fd7521152d7cfd21f5bb4",
+    "data/research/nba_lab_261127/external/probes/probe_espn_injuries.bin": "e04131f4a0201b8e61ceb4752a87b5bf66eeef3b6e4e951662886800f4e0ce95",
+    "data/research/nba_lab_261127/external/probes/probe_espn_scoreboard.bin": "8aaba60e7c7fc74d077c94333d8a537b345d830cfdd06d21c38c2c7c815d77a1",
+    "data/research/nba_lab_261127/external/probes/probe_espn_summary.bin": "fa837b394c2aced5f5cfebc2a6d0a3ae3129752ad26884488a096225b7bba10a",
+    "data/research/nba_lab_261127/external/probes/probe_espn_terms.bin": "c28ed63b1efad44b9a6eb88933e3d77b28854075f99cefa828c90a27918cba70",
+    "data/research/nba_lab_261127/external/probes/probe_log.json": "92cdf073fd4d69f1a8acdea32761f23462a323fa71797f7e8db7b3ba079bbf13",
+    "data/research/nba_lab_261127/external/probes/probe_nba_injury_report_page.bin": "3eaf69f8b04f881e9e759559709984362594a5893ef5103d71308d83053e45b5",
+    "data/research/nba_lab_261127/external/probes/probe_nba_referee_assignments.bin": "98a47ab876d0417bc5929063130ecd3c3889001004279cd522a00c2a2c9af0be",
+    "data/research/nba_lab_261127/external/probes/probe_nba_terms.bin": "a07c67183c0350a5f1fc17a2373c82b5ee485af7c8eb607fb72f626172aa38d2",
+    "data/research/nba_lab_261127/external/probes/probe_odds_api_historical_docs.bin": "b4af51ac7a8e28e1eec41edbcfd028b73d11cd5fa9783228e24616a002266c05",
+    "data/research/nba_lab_261127/external/probes/probe_odds_api_pricing.bin": "8ee97e8a96f2991e36307e33611ee21920717d9b07b4c298aceaea6699a21e52",
+    "data/research/nba_lab_261127/external/probes/probe_pbpstats_api.bin": "57242fe67f0c77ef1851af223ae303f06ea03f36c1280356c3efa81274419dc8",
+    "data/research/nba_lab_261127/external/probes/probe_pbpstats_home.bin": "fa3dc442266291b5132d192beec93820e966cfcb4a671796c0d2dd54683f1a02",
+    "data/research/nba_lab_261127/external/probes/probe_polymarket_terms.bin": "51da1e82cebdbbf21a9157ec28d8eb062c218969dea42505d4bbf0d67e409c77",
+    "data/research/nba_lab_261127/external/probes/probe_second_spectrum.bin": "3471033bb8ce70f81a6a96c9ac0f523220b8dec4ff81f0429a5ffcbc2f03726a",
+    "data/research/nba_lab_261127/external/probes/probe_sportsref_bot_policy.bin": "012d82aa5bf16923aa69c7cc59896e3d06d19178b98d5790dd5560bb026d0159",
+    "data/research/nba_lab_261127/external/probes/probe_sportsref_terms.bin": "7ab9467383eddd426f469077452cfb63d37026f3fd955f45fad9fc4f3c2a88b9",
+    "data/research/nba_lab_261127/external/probes/probe_wikipedia_arenas.bin": "5acd94d243dd7f528c9d94bf959426aec35285cfc605553743cc3251acbc5212",
+    "data/research/nba_lab_261127/external/probes/probe_wikipedia_arenas_page.bin": "5acd94d243dd7f528c9d94bf959426aec35285cfc605553743cc3251acbc5212",
+    "data/research/nba_lab_261127/prod_root/processed/nba/games.jsonl": "b666a60cf45b79ce0019be3c79956dbb5d466042e6dc78a608aa6f90716c2761",
+    "data/research/nba_lab_261127/replay_root/processed/nba/games.jsonl": "634c8a580978f7c88e96a60ea8f99983ce1b1e75eb4debed3d8a49b934d5473a",
+    "data/research/nba_v10/closing_lines/nba_closing_lines_2007_2026.jsonl": "d183855f5a8af88c141a881df571c0eccd368edc094dbd232dc005567f5d6e1d",
+    "data/research/nba_v10/espn_odds/espn_lines.jsonl": "bacc1ed435e8948e42ca6f07bb304a6c253cb81526c20085df07153a5b5893d8",
+    "data/research/nba_v10/games/scoreboard_index.jsonl": "d1f6852254a5b9e908d3abb1f1f94ba67b9b36f92a0a56a9695c75d97c1351fc",
+    "data/research/nba_v10/harness/v9.jsonl": "6019a89b64427d51bc3a07f8d208a42822d01c50f65859b4864f67a06cb67141",
+    "data/research/nba_v10/harness/v91_total_final.jsonl": "27d97435ce7410ff9f70a336e1b222c350602603a0ccc4ee30e680666ea30134",
+    "outputs/nba/v10_harness/v91_configs.json": "1fc911bee4e1dbe0ced703983354492878b9687af92b1bc8c8b91f143d7b8ea9"
+  },
+  "lr5_parity": {
+    "abs_dp": {
+      "max": 0.20770020451930526,
+      "median": 0.0034262700745022467,
+      "n": 2811,
+      "p95": 0.03683023387916362
+    },
+    "overlap": [
+      "2024-01-29",
+      "2026-02-22"
+    ],
+    "pass": true,
+    "tolerance_median": 0.01
+  },
+  "parity": {
+    "deep": {
+      "line_margin_mismatch_ids": [
+        "401585489",
+        "401703377",
+        "401703400",
+        "401704682",
+        "401705332",
+        "401705343",
+        "401705414",
+        "401705693",
+        "401810284",
+        "401810600",
+        "401810627",
+        "401810650"
+      ],
+      "line_total_mismatch_ids": [
+        "401585489",
+        "401704682",
+        "401705343",
+        "401705414",
+        "401705693",
+        "401810284",
+        "401810547",
+        "401810600",
+        "401810627",
+        "401810650"
+      ],
+      "metrics": {
+        "model_margin": {
+          "max": 6.370779389943596,
+          "median": 0.0563753924421464,
+          "n": 2811,
+          "p95": 1.3138762507016082
+        },
+        "model_total": {
+          "max": 6.219768185585309,
+          "median": 0.5531483171925231,
+          "n": 2811,
+          "p95": 2.4247893891603383
+        },
+        "p_away_cover": {
+          "max": 0.17713599999999996,
+          "median": 0.0015399999999999858,
+          "n": 2799,
+          "p95": 0.03656199999999998
+        },
+        "p_over": {
+          "max": 0.12882100000000002,
+          "median": 0.01180200000000009,
+          "n": 2801,
+          "p95": 0.05105599999999999
+        }
+      },
+      "n_cache": 2811,
+      "n_compared": 2811,
+      "pass": false,
+      "tolerances": {
+        "model_margin": {
+          "median": 0.25,
+          "p95": 1.0
+        },
+        "model_total": {
+          "median": 0.5,
+          "p95": 2.0
+        },
+        "p_away_cover": {
+          "median": 0.01,
+          "p95": 0.04
+        },
+        "p_over": {
+          "median": 0.01,
+          "p95": 0.04
+        }
+      },
+      "variant": "deep",
+      "verdicts": {
+        "model_margin": false,
+        "model_total": false,
+        "p_away_cover": true,
+        "p_over": false
+      }
+    },
+    "window": {
+      "line_margin_mismatch_ids": [
+        "401585489",
+        "401703377",
+        "401703400",
+        "401704682",
+        "401705332",
+        "401705343",
+        "401705414",
+        "401705693",
+        "401810284",
+        "401810600",
+        "401810627",
+        "401810650"
+      ],
+      "line_total_mismatch_ids": [
+        "401585489",
+        "401704682",
+        "401705343",
+        "401705414",
+        "401705693",
+        "401810284",
+        "401810547",
+        "401810600",
+        "401810627",
+        "401810650"
+      ],
+      "metrics": {
+        "model_margin": {
+          "max": 6.365156281462848,
+          "median": 0.04664295698548937,
+          "n": 2811,
+          "p95": 1.3411632247011696
+        },
+        "model_total": {
+          "max": 5.176934429361722,
+          "median": 0.17767773716289526,
+          "n": 2811,
+          "p95": 1.7142198957036499
+        },
+        "p_away_cover": {
+          "max": 0.17697600000000002,
+          "median": 0.0012889999999999846,
+          "n": 2799,
+          "p95": 0.03707100000000002
+        },
+        "p_over": {
+          "max": 0.10595700000000002,
+          "median": 0.003811000000000009,
+          "n": 2801,
+          "p95": 0.036217
+        }
+      },
+      "n_cache": 2811,
+      "n_compared": 2811,
+      "pass": false,
+      "tolerances": {
+        "model_margin": {
+          "median": 0.25,
+          "p95": 1.0
+        },
+        "model_total": {
+          "median": 0.5,
+          "p95": 2.0
+        },
+        "p_away_cover": {
+          "median": 0.01,
+          "p95": 0.04
+        },
+        "p_over": {
+          "median": 0.01,
+          "p95": 0.04
+        }
+      },
+      "variant": "window",
+      "verdicts": {
+        "model_margin": false,
+        "model_total": true,
+        "p_away_cover": true,
+        "p_over": true
+      }
+    }
+  },
+  "parity_tried": {
+    "deep": false,
+    "window": false
+  },
+  "planning_vs_measured": {
+    "measured": {
+      "cohort_games": 10749,
+      "holdout_start": "2024-12-03",
+      "validation_start": "2023-01-05"
+    },
+    "mismatches": [
+      "cohort_games",
+      "validation_start"
+    ],
+    "planning": {
+      "cohort_games": 10752,
+      "holdout_start": "2024-12-03",
+      "validation_start": "2023-01-11"
+    }
+  },
+  "player_games": {
+    "n": 327737,
+    "per_season": {
+      "2017": 33632,
+      "2018": 33120,
+      "2019": 32983,
+      "2020": 28739,
+      "2021": 31571,
+      "2022": 33857,
+      "2023": 34033,
+      "2024": 35004,
+      "2025": 32610,
+      "2026": 32188
+    }
+  },
+  "replay_variant": "deep",
+  "served_prod_rows": {
+    "n": 3186,
+    "note": "fallback-branch table for target (a): cached production-root rows keep their own lines (probabilities priced at them); archive lines alongside",
+    "per_season": {
+      "2024": 634,
+      "2025": 1321,
+      "2026": 1231
+    },
+    "sources": {
+      "cached_harness": 2811,
+      "prod_root_replay_2026_tail": 375
+    }
+  },
+  "served_rows": {
+    "lr5_joined": 10749,
+    "n": 10749,
+    "per_season": {
+      "2018": 1230,
+      "2019": 1230,
+      "2020": 1058,
+      "2021": 1080,
+      "2022": 1228,
+      "2023": 1230,
+      "2024": 1231,
+      "2025": 1231,
+      "2026": 1231
+    }
+  },
+  "split": {
+    "first_date": "2017-10-17",
+    "holdout_start": "2024-12-03",
+    "last_date": "2026-04-12",
+    "method": "validation.chronological_split semantics on complete ET dates (0.60 / 0.20 / 0.20)",
+    "n_dates": 1445,
+    "validation_start": "2023-01-05"
+  },
+  "stints": {
+    "note": "not attempted: Task 1 capacity (context and time budget) went to the replays, parity and parsing; N13 stint-level RAPM fails its gate closed and is dropped before the Task 2 pin",
+    "verdict": "NOT-BUILT"
+  },
+  "table_sha256": {
+    "cohort.parquet": "f9b044ce9d3f541376b6c62c194beac873f63bce40bdbe77a610e744da8142a0",
+    "player_games.parquet": "33b0a6d27f3d9df196706b6cd3d01b0a45caad1939e21af729a4314155e53747",
+    "served_prod_rows.parquet": "d4de9ddb65372c3388f50f79bda1bbbaca938f21c65e103ddf9cb153a847f794",
+    "served_rows.parquet": "717eb878611857c4303721965d3bcc141d1750c4549d3efa45784aad4235bdfb",
+    "team_games.parquet": "f7d52c3e6632ae1ca00fc1823cd2eefb2c04d7b35acf208e2b47e8581c7720de"
+  },
+  "target_a_branch": "fallback",
+  "task": "quick-261127-3kr T1",
+  "team_games": {
+    "n": 25348,
+    "parse": {
+      "2017": {
+        "events": 1309,
+        "season": 2017,
+        "shot_zone_methods": {
+          "coordinate": 29743.0,
+          "keyword": 40313.0,
+          "text": 71000.0,
+          "text_distance": 81219.0,
+          "unknown": 1005.0
+        },
+        "sources": {
+          "research": 1309
+        }
+      },
+      "2018": {
+        "events": 1313,
+        "season": 2018,
+        "shot_zone_methods": {
+          "coordinate": 24676.0,
+          "keyword": 46661.0,
+          "text": 76295.0,
+          "text_distance": 77835.0,
+          "unknown": 84.0
+        },
+        "sources": {
+          "research": 1313
+        }
+      },
+      "2019": {
+        "events": 1313,
+        "season": 2019,
+        "shot_zone_methods": {
+          "coordinate": 27235.0,
+          "keyword": 48434.0,
+          "text": 84259.0,
+          "text_distance": 73874.0,
+          "unknown": 151.0
+        },
+        "sources": {
+          "research": 1313
+        }
+      },
+      "2020": {
+        "events": 1144,
+        "season": 2020,
+        "shot_zone_methods": {
+          "coordinate": 24993.0,
+          "keyword": 39953.0,
+          "text": 78440.0,
+          "text_distance": 59104.0,
+          "unknown": 139.0
+        },
+        "sources": {
+          "research": 1144
+        }
+      },
+      "2021": {
+        "events": 1171,
+        "season": 2021,
+        "shot_zone_methods": {
+          "coordinate": 25680.0,
+          "keyword": 39060.0,
+          "text": 81033.0,
+          "text_distance": 60889.0,
+          "unknown": 210.0
+        },
+        "sources": {
+          "research": 1171
+        }
+      },
+      "2022": {
+        "events": 1323,
+        "season": 2022,
+        "shot_zone_methods": {
+          "coordinate": 30533.0,
+          "keyword": 42109.0,
+          "text": 84442.0,
+          "text_distance": 75066.0,
+          "unknown": 164.0
+        },
+        "sources": {
+          "research": 1323
+        }
+      },
+      "2023": {
+        "events": 1320,
+        "season": 2023,
+        "shot_zone_methods": {
+          "coordinate": 32822.0,
+          "keyword": 41194.0,
+          "text": 90310.0,
+          "text_distance": 68385.0,
+          "unknown": 147.0
+        },
+        "sources": {
+          "research": 1320
+        }
+      },
+      "2024": {
+        "events": 1319,
+        "season": 2024,
+        "shot_zone_methods": {
+          "coordinate": 26100.0,
+          "keyword": 36072.0,
+          "text": 92292.0,
+          "text_distance": 79090.0,
+          "unknown": 220.0
+        },
+        "sources": {
+          "research": 1319
+        }
+      },
+      "2025": {
+        "events": 1321,
+        "season": 2025,
+        "shot_zone_methods": {
+          "coordinate": 25240.0,
+          "keyword": 31343.0,
+          "text": 92537.0,
+          "text_distance": 70339.0,
+          "unknown": 235.0
+        },
+        "sources": {
+          "live_capture": 1231,
+          "missing": 90
+        }
+      },
+      "2026": {
+        "events": 1322,
+        "season": 2026,
+        "shot_zone_methods": {
+          "coordinate": 20079.0,
+          "keyword": 36343.0,
+          "text": 92150.0,
+          "text_distance": 71694.0,
+          "unknown": 207.0
+        },
+        "sources": {
+          "live_capture": 1231,
+          "missing": 91
+        }
+      }
+    },
+    "per_season": {
+      "2017": 2618,
+      "2018": 2626,
+      "2019": 2626,
+      "2020": 2288,
+      "2021": 2342,
+      "2022": 2646,
+      "2023": 2640,
+      "2024": 2638,
+      "2025": 2462,
+      "2026": 2462
+    }
+  },
+  "wiring": {
+    "days": [
+      "2024-02-05",
+      "2025-01-15",
+      "2026-02-10"
+    ],
+    "line_margin_mismatch_ids": [
+      "401810627"
+    ],
+    "line_total_mismatch_ids": [
+      "401810627"
+    ],
+    "metrics": {
+      "model_margin": {
+        "max": 0.0,
+        "median": 0.0,
+        "n": 21,
+        "p95": 0.0
+      },
+      "model_total": {
+        "max": 0.0,
+        "median": 0.0,
+        "n": 21,
+        "p95": 0.0
+      },
+      "p_away_cover": {
+        "max": 0.0,
+        "median": 0.0,
+        "n": 20,
+        "p95": 0.0
+      },
+      "p_over": {
+        "max": 0.0,
+        "median": 0.0,
+        "n": 20,
+        "p95": 0.0
+      }
+    },
+    "n_cache": 2811,
+    "n_compared": 21,
+    "pass": true,
+    "tolerances": {
+      "model_margin": {
+        "median": 0.25,
+        "p95": 1.0
+      },
+      "model_total": {
+        "median": 0.5,
+        "p95": 2.0
+      },
+      "p_away_cover": {
+        "median": 0.01,
+        "p95": 0.04
+      },
+      "p_over": {
+        "median": 0.01,
+        "p95": 0.04
+      }
+    },
+    "v92_engine_vs_manual_shrink_max_abs": 1.0000000000287557e-06,
+    "verdicts": {
+      "model_margin": true,
+      "model_total": true,
+      "p_away_cover": true,
+      "p_over": true
+    }
+  }
+}

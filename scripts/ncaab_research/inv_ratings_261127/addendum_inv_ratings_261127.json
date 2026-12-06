@@ -1,0 +1,79 @@
+{
+ "angle": "team ratings, early-season priors and recency",
+ "artifact": {
+  "artifact_sha256": "2948eaf467a8c8875fc31fae1c1ffd63b280b12151096d0d08b8dce43a106fd8",
+  "file_sha256": "1537cf037ae7fcf5a7bd564eb7b205687ef9e87c0e265e364b2b3bcd224492ab",
+  "path": "outputs/ncaab/inv_ratings_261127/inv_ratings_candidate.json",
+  "spread": {
+   "base_model": "ncaab-spread-v7",
+   "betas": [
+    0.5207311862001293,
+    0.2295710353867127,
+    -0.2616385994363939,
+    0.012872467526846884
+   ],
+   "buckets": "min games played 0-3 | 4-7 | 8-15 | 16+ (betas, served + beta * (engine - served))",
+   "gate_passed_on_validation": false,
+   "id": "hca:venue"
+  },
+  "total": {
+   "base_model": "ncaab-total-v6",
+   "betas": [
+    0.6801753677838203,
+    0.5813039923049556,
+    0.8144172466508547,
+    0.5605061916093927
+   ],
+   "buckets": "min games played 0-3 | 4-7 | 8-15 | 16+ (betas, served + beta * (engine - served))",
+   "gate_passed_on_validation": true,
+   "id": "blend:t_pt_l5_r0.8_h30_mufix"
+  }
+ },
+ "date": "2026-11-27",
+ "discovery": {
+  "K_ideas": {
+   "spread": 65,
+   "total": 23
+  },
+  "choice": "lowest VALIDATION MAE on games with min games played < 8 among every pre-declared candidate; gate = date-clustered 95% LB of the gain vs served > 0 (recorded, read either way)",
+  "fit": "blend betas on the phase-1 TRAIN window (< 2023-12-18)",
+  "seasons": "2017-18 .. 2025-26 events (D1 vs D1); evaluation on the phase-1 library rows"
+ },
+ "features": {
+  "key_features_sha256": "7f000a0ba6c3856576beeb2b60c761bdb301a8c6543117b5f37d8af2e7f6fff8",
+  "manifest_sha256": "0b0b5e7f5a00ab8f974b096b1f168296fb3b0eba0d5434569687a6497805278d",
+  "served_features_sha256": "7bd8f923f9bf2c02015a7225e162165aff6ba401c369b8563218366f006057e3"
+ },
+ "id": "ncaab-inv-ratings-261127-addendum",
+ "not_a_promotion": "research only; not served, not wired, no src/config/calibrator/ledger/state edit",
+ "price_format": "percent or cents only",
+ "read": {
+  "accuracy_cohort": "addendum-3 served cohort, one row per game: spread v7 from 2026-11-21, total v6",
+  "breakdown": "min games played <8 | 8-15 | 16+ (this engine's D1-vs-D1 counts)",
+  "family": {
+   "K": 2,
+   "correction": "Holm, two-sided 5%",
+   "insufficient_n": "fewer than 10 date clusters",
+   "members": [
+    "spread_margin_mae",
+    "total_mae"
+   ],
+   "metric": "paired served AE - candidate AE, date-clustered bootstrap (4000, seed 17)"
+  },
+  "labels": "IMPROVES-ACCURACY / NO-DIFFERENCE / WORSE / INSUFFICIENT-N; PnL descriptive only",
+  "plumbing": "shuffled outcomes within date, seeds 1-5; stop if > 10% of family tests pass",
+  "pnl_keys": "addendum-1 first-sighting keys at the archived two-sided ask, 1U flat, fee 0.07 p (1 - p)",
+  "pnl_rules": [
+   "served as served",
+   "CONTROL: served prob - ask - fee >= 0",
+   "CANDIDATE: candidate prob - ask - fee >= 0",
+   "paired candidate - control"
+  ],
+  "probability": "served scale and distribution around the candidate mean at the row's own line",
+  "window": "settled 2026-27 games, Eastern game days through 2026-11-26 (local finals)"
+ },
+ "relation": {
+  "addendum_1": "e2a2258e6c7aa9dc094fd4a3a2e6a970e634259a092ddd1a2324c8db2776b26a",
+  "phase1_rule": "58833750c854d0de6f119c406e231c2bcf945ec1479431bfa9d1469cc4a3c615"
+ }
+}

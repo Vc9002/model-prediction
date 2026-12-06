@@ -1,0 +1,102 @@
+{
+  "K": 2,
+  "arm_b": {
+    "calibrator": "the refit's own P(home cover) at the ESPN close on every fit row with a close, pushes excluded",
+    "confound": "ARM A's fits stop in 2022 (stage 2) / 2022-09-17 (V6). B - A mixes three extra prior seasons with the in-season refit; B0 (ARM B's pre-season refit on <= 2025 only, held fixed all season) is reported descriptively to split the two",
+    "cutoff_assertion": "forward_core.assert_settled_before raises ForwardLeakError when any fit game is not settled before the decision or a scored game is in the fit set",
+    "definition": "same v7.1 code (cfb_v71_fit.fit_stage2, cfb_v7_fit margin pmf objective and fit_total_sds), same combo cfbd_portal_m0.5_hl45, same walk features, same V6 beta calibrator code; refit once per 2026 ESPN week before that week's games on every called walk row of seasons <= 2025 PLUS every 2026 called game whose kickoff + 5.0 h <= the week's decision time (the earliest decision_utc of the week); never on a game being scored",
+    "margin_pmf": "held at ARM A's fitted SD model and key multipliers (deviation, pinned before the read): a warm-started L-BFGS-B refit (maxiter 40) of the 33-parameter MLE took 318 s on <= 2024 and ended at its start point (nit 0) in the timing run; ARM B therefore refits stage 2 (the margin and total means), the total bucket SDs and the V6 calibrator, not the pmf shape",
+    "no_tuning": "no hyperparameter, threshold or grid choice on 2026 in either arm"
+  },
+  "cohort": {
+    "close": "ESPN core-odds espn-lines-rule-1 'selected' line (phase-1 source) from espn_lines.jsonl, else espn_lines_20261114.jsonl, and only when fetched at or after kickoff + 5.0 h (a close, game final); no other line is substituted",
+    "games": "2026 v5 replay rows (the v7.1 walk's cohort) in the kickoff window; v7.1 no-calls never scored",
+    "kickoff_from_utc": "2026-08-01T00:00:00Z",
+    "kickoff_to_utc_exclusive": "2026-11-22T00:00:00Z",
+    "outcome_source": "v5 replay rows (data/research/ncaaf_v7_work/v5_replay_rows.jsonl, sha256 prefix 68caa21f0fc0f4e3); cross-check and ledger grading from data/processed/ncaaf/games.jsonl (status completed, both scores present; a missing score is never 0)",
+    "season": 2026
+  },
+  "descriptive": {
+    "D1_mae": "v7.1 ARM A, ARM B, B0 and v5.2 (v5 engine mean; v5.2 changes only total probabilities) margin and total MAE vs the ESPN close on identical 2026 rows; paired differences, date-clustered 95% CI; A-vs-B MAE week-clustered with the F2 label rule at smallest effect 0.25 points (descriptive)",
+    "D2_structural": "the 16 phase-1 structural rules with the card's frozen sides, c1_pmf_fit and the 0.5 dispersion cut; 52.75 cents all-in (C1: no-vig + 1 cent + fee); g5_vs_g5 is DATA-GAP (no 2026 CFBD games file, no conference proxy); postseason n is 0; n and iid MDE at alpha 0.05/16 reported",
+    "D3_maker_taker": "phase-1 note carried unchanged",
+    "D4_served_baseline": "first-sighting ledger rows (earliest per tier, model, event, market, selection) with a verified decision_time_executable_quote (polymarket_us, timestamp_valid 'True', reconstructed not 'True'); ask recovered from the snapshot record (digest match, within 0.6 cents of the stored price); full-game family only; graded from local scores; fee-netted ROI at ask + 0.07 p (1 - p); reported per tier and model_id, never pooled; clv_exclusions is NCAAB-only (a no-op here) and no CLV is used",
+    "D5_arm_roi": "on first-sighting verified-quote spread and total keys in the cohort (earliest per event, market, selection over every model and tier): each arm's v7.1 probability for the selection at the row's line; bet when it exceeds ask + fee (raw), and for spreads also its V6 calibration (V6); paired per-opportunity return difference, week-clustered"
+  },
+  "extends": {
+    "baseline": {
+      "path": "scripts/ncaaf_research/baseline_261127/rule_baseline_261127.json",
+      "sha256": "b7b84bb9a994bb742b354273f0ee657e55e19ad12c3a635fa372cc709652e101"
+    },
+    "feature_lab": {
+      "path": "scripts/ncaaf_research/feature_lab_261127/rule_feature_lab_261127.json",
+      "sha256": "ab1c496a81b95c50a8174b9f418f85bf3db12e296ad3db6cb56d25a35a01f39c"
+    },
+    "structural": {
+      "path": "scripts/ncaaf_research/structural_261127/rule_structural_261127.json",
+      "sha256": "cded4f8ec9c950cd01a5479dc6db90155844d77b3ef1f16db34837bba60c5e27"
+    }
+  },
+  "family": {
+    "F1_v6_confirm": {
+      "label": "PROVISIONAL in every case (phase-1 holdout and the v7.1 holdout read already looked at these windows; the v7.1 holdout read of 2026-11-22 scored the same 2026 games' v7.1 margins)",
+      "metric": "mean per-game cover Brier improvement of the frozen V6 beta calibration over raw v7.1 (ARM A) P(home cover) at the ESPN close; pushes excluded",
+      "test": "one-sided, date-clustered bootstrap (4000, seed 17); p = (1 + #(boot <= 0)) / 4001",
+      "verdict": "CONFIRMED-FORWARD if n >= 100 and Holm-adjusted p < 0.05; else INSUFFICIENT-N if n < 100 or the realised outcome-free MDE exceeds the phase-1 holdout estimate 0.0086375; else NOT-CONFIRMED"
+    },
+    "F2_arm_b_vs_a": {
+      "metric": "paired difference Brier(V6_A(p_A)) - Brier(V6_B(p_B)) at the ESPN close on the F1 rows (positive = ARM B better)",
+      "test": "two-sided, week-clustered bootstrap (4000, seed 17) as the operator asked; a date-clustered interval is reported alongside",
+      "verdict": "B-BETTER / A-BETTER if Holm-adjusted p < 0.05 (sign of the estimate); else INSUFFICIENT-N if n < 100 or the outcome-free MDE exceeds 0.0043 (half the phase-1 V6 effect, the smallest effect of interest); else NO-DIFFERENCE"
+    },
+    "holm": "Holm over the K = 2 p-values at alpha 0.05; a pre-pinned m = 4 sensitivity column adds the A-vs-B margin-MAE and total-MAE p-values (descriptive in the primary family)"
+  },
+  "frozen_fits": {
+    "arm_a_v71": {
+      "note": "stage 2 fit <= 2022-11-11, grid selected 2022-11-12..2024-11-14; not refit",
+      "spec": "outputs/ncaaf/cfb_v71_spec.json",
+      "spec_sha256": "061e32d02542fe16439e897ab79c58be4e9aace148b782330172008c00bf5da7"
+    },
+    "frozen_fit_json_sha256": "0c12e3c802b64a8946b8d4db2df2e42d3e3d7b625cbad2e4497bd1e9ee35ccfa",
+    "v6_beta_calibrator": {
+      "coef_log_p": 0.004529501407458502,
+      "coef_neg_log_1mp": 0.052946526600301594,
+      "fit_hash": "bc0bf860c641accd4fded68037f63d965bfa2051420e17d783b14d633f1a79a4",
+      "intercept": -0.0644423674280758,
+      "method": "beta: logistic on [log p, -log(1-p)] (evaluate.fit_calibrator 'beta', LogisticRegression C=1e6 max_iter 500) of v7.1's push-excluded P(home cover) at the ESPN close; fit on the phase-1 train window (<= 2022-09-17) only",
+      "n_train": 4976,
+      "train_base_rate": 0.492564308681672
+    },
+    "v6_reproduction": {
+      "abs_diff": 6.938893903907228e-18,
+      "max_abs_dev_vs_evaluate_fit_calibrator": 1.1102230246251565e-16,
+      "phase1_holdout_estimate": 0.008637484367749726,
+      "phase1_holdout_n": 1642,
+      "reproduced_estimate": 0.008637484367749719,
+      "reproduced_n": 1642
+    }
+  },
+  "id": "ncaaf-forward-addendum-rule-1",
+  "min_n": 100,
+  "operator": "verbatim 2026-11-27: 'NO IM TELLING U TO TEST ON 26-27 SETTLED GAMES' (the settled 2026 games are the intended forward test); ARM B added by the operator before any 2026 outcome join",
+  "phase1_guard": "unchanged: ncaaf_common_261127 CURRENT_SEASON / KICKOFF_CUTOFF / join_outcomes / guard_path still refuse 2026; 2026 outcomes are read only by forward_core.forward_outcomes / forward_scores, which raise ForwardOptInError without the token 'I-ACCEPT-NCAAF-2026-FORWARD-READ'",
+  "plan": "quick-261127-fwd-ncaaf-forward-read (brief .planning/quick/261127-fwd-forward-read-2026-27/BRIEF.md)",
+  "power": 0.8,
+  "price": "taker fee 0.07 x p x (1 - p); 51 cents + fee = 52.75 cents all-in break-even for spreads and totals (phase-1 verdict price); no rebate assumed; prices in percent or cents only",
+  "read": "one logged read of 2026 outcomes (outputs/ncaaf/forward_261127/read_log.jsonl) per rule sha; a second read is refused",
+  "shuffled_plumbing": {
+    "definition": "phase-1 V6 shuffle: permute each arm's P(home cover) within Eastern date, apply that arm's calibrator, score against the frozen train base rate",
+    "seeds": [
+      101,
+      102,
+      103,
+      104,
+      105
+    ],
+    "stop": "LEAK_SUSPECT (no family verdict) if more than 10% of the 10 (arm, seed) trials show a plain 95% lower bound above 0"
+  },
+  "smallest_effects": {
+    "mae_points": 0.25,
+    "v6_brier": 0.0043
+  }
+}

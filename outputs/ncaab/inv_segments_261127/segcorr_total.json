@@ -1,0 +1,68 @@
+{
+ "artifact_sha256": "5f611bf0392b283e3d7793c00fe08a4a0b7650fd4ab950f1b4b503dd3f18b849",
+ "base_model": "ncaab-total-v6",
+ "candidate": {
+  "alpha": 1000.0,
+  "coefficients": {
+   "games_played:8_15": -0.8143688458362945,
+   "month:dec": -0.5726929214294515,
+   "total_line:130_140": -1.9936750618256773,
+   "total_line:150_160": 1.812465426432072,
+   "total_line:160plus": 2.441426307081992,
+   "total_line:lt130": -2.0038775643925444
+  },
+  "fit": {
+   "beta": [
+    -1.9936750618256773,
+    1.812465426432072,
+    2.441426307081992,
+    -2.0038775643925444,
+    -0.5726929214294515,
+    -0.8143688458362945
+   ],
+   "intercept": -0.6458389118880471,
+   "x_mean": [
+    0.26765718269356453,
+    0.22168968672389003,
+    0.05925667726896432,
+    0.054594571042656095,
+    0.1740664894775827,
+    0.2183347130843972
+   ],
+   "y_mean": -1.0198771295368394
+  },
+  "kind": "seg",
+  "levels": [
+   "total_line:130_140",
+   "total_line:150_160",
+   "total_line:160plus",
+   "total_line:lt130",
+   "month:dec",
+   "games_played:8_15"
+  ],
+  "name": "seg+shift_a1000",
+  "with_shift": true
+ },
+ "counterpart": "shift_only",
+ "fit_rows": 22951,
+ "fit_seasons": [
+  2023,
+  2024,
+  2025,
+  2026
+ ],
+ "id": "ncaab-total-segcorr-261127",
+ "market": "total",
+ "not_served": true,
+ "pace_cuts": [
+  67.83066258430611,
+  70.57488578589235,
+  2.9538514968652754
+ ],
+ "reference_on_validation": "shift",
+ "segment_gate_passed_on_validation": true,
+ "shift_only": {
+  "kind": "shift",
+  "shift": -1.0198771295368394
+ }
+}

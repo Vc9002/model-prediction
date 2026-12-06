@@ -1,0 +1,122 @@
+{
+  "spec_id": "nba-moneyline-challengers-261129-mfu",
+  "written_utc_date": "2026-11-29",
+  "status": "PINNED before any fit of either challenger; challengers.py refuses to run if this file's sha256 does not match challengers_spec_261129.sha256",
+  "objective": "Two shadow challengers for NBA moneyline judged on accuracy only (winner-correct, Brier, log loss, calibration). No market input in any metric or fit.",
+  "ids": {
+    "A": "nba-elo-logit-v11",
+    "B": "nba-elo-topband-v5.1",
+    "champion_reference": "nba-elo-trend-lr-v5"
+  },
+  "inputs": {
+    "rows_serving_jsonl": {
+      "sha256": "0d1ca62149d130f17470535f197e0bc01cd43ba4422959f526f77593d95cb3a4",
+      "rows": 3712
+    },
+    "v5_artifact_file": {
+      "path": "config/models/nba-elo-trend-lr-v5.json",
+      "sha256": "26f65301c9c50a631d962712540a288fb6af9f81c9ba156762887292198ee6ab",
+      "artifact_hash": "4f4ad2d7dce2b4413a6956432457139a0c9ee122e361d45badb0549ab2723340"
+    },
+    "frozen_json": {
+      "sha256": "50ae1d00bcd803b6c4646d69c94c55fae78b3297264e9b5026c47b5a05c1822e",
+      "note": "records the earlier C-family settings, chosen on validation"
+    },
+    "holdout_results_json": {
+      "sha256": "2474238230c65744d6070e54286fd8cda4222ff4d1547c75cd7cedb93e41ef1c",
+      "note": "records the earlier C-family holdout read (C0_ELO, C1_TUNED, A1_PLATT rows)"
+    }
+  },
+  "windows": {
+    "train_end": "2025-06-22",
+    "validation_end": "2026-02-22",
+    "holdout": "after 2026-02-22",
+    "source": "v5's own recorded windows, applied through study.split_rows (validation.chronological_split)"
+  },
+  "A": {
+    "form": "logistic regression on logit(elo_probability) alone, fit on train only (study.Fitted, standardised, then folded to raw-space coefficients)",
+    "grid": {
+      "k": [
+        4,
+        6,
+        8,
+        10,
+        12,
+        16,
+        20,
+        24,
+        28
+      ],
+      "home_advantage": [
+        30,
+        50,
+        70,
+        90,
+        110,
+        130
+      ],
+      "offseason_regression": [
+        0.2,
+        0.35,
+        0.5,
+        0.65,
+        0.8,
+        1.0
+      ],
+      "offseason_gap_days": 90,
+      "points": 324,
+      "note": "strict superset of study.ELO_GRID (K 12-28, home advantage 50-110, regression 0.2-0.5)"
+    },
+    "score": "validation Brier of the train-fit regression on logit(elo) (study.elo_score procedure, common.logit with EPS 1e-6). Ties go to the lower K, then the lower home advantage, then the lower regression.",
+    "reproduction_gate": "At the original 60 study points the scores must equal frozen.json elo_params_validation_brier to 6 decimals; abort otherwise.",
+    "edge_rule": "Freeze the widened grid's validation optimum as A. Edge means K = 4 or 28, home advantage = 30 or 130, or regression = 0.2; regression 1.0 is the natural maximum and is not an edge. If on an edge, flag it in every table and the addendum and report C0_ELO (K 20, home advantage 70, regression 0.35) beside it. No second widening. Also report the validation-Brier gap between the optimum and its nearest interior neighbour.",
+    "confidence_threshold": "learned on validation through learned_market.learn_confidence_threshold with target_hit_rate and minimum_calls taken from v5's own artifact training block; if that block lacks them use v5's threshold (0.52544094) and record it.",
+    "holdout_read_rule": "If A's frozen settings equal (12, 90, 0.5) reuse the recorded C1_TUNED holdout row; if (20, 70, 0.35) reuse the recorded C0_ELO row; either way read no new holdout outcome. Otherwise one guarded read labelled 'second read of this holdout for the C family, non-blind'."
+  },
+  "B": {
+    "form": "Fold v5's probability to the favoured side q = max(p, 1-p). When q >= t, logit(q') = logit(t) + s*(logit(q) - logit(t)). Below t the map is the identity. Symmetric: f(1-p) = 1 - f(p). s = 1 is the identity.",
+    "threshold_grid": [
+      0.7,
+      0.72,
+      0.74,
+      0.76,
+      0.78,
+      0.8
+    ],
+    "skip_rule": "Skip any t whose train band (v5 favoured-side probability >= t) holds fewer than 50 rows.",
+    "fit": "s is fit on train band rows only, minimising log loss of the stretched favoured-side probability against the favourite-won outcome, bounded to [0.25, 4.0].",
+    "selection": "t is chosen by validation Brier over all validation games, ties to the higher t. If no t lowers validation Brier against v5, B is still frozen at the best t and labelled 'no validation gain', because the operator asked for both.",
+    "artifact": "v5's moneyline block unchanged plus a calibration block {method: top_band_logit_stretch, threshold, stretch}; parent_artifact_hash bound to v5's artifact_hash.",
+    "holdout_read_rule": "First holdout read for B; one guarded read."
+  },
+  "comparison": {
+    "reference": "nba-elo-trend-lr-v5 served probabilities (p_v5 in rows_serving.jsonl, reproduced from its artifact)",
+    "bootstrap": {
+      "function": "common.paired_block_bootstrap",
+      "draws": 4000,
+      "seed": 261129,
+      "resample_unit": "game date"
+    },
+    "intervals": "95% intervals; Holm adjustment over the challengers newly read on the holdout",
+    "metrics": [
+      "winner_correct",
+      "brier",
+      "log_loss",
+      "calibration slope",
+      "ECE",
+      "favourite-band reliability"
+    ],
+    "reporting": "every grid point and every t is reported, losers included; no market input in any metric"
+  },
+  "validation_guard": "challengers.py validate asserts the latest outcome date read is no later than 2026-02-22; scrambling holdout outcomes must leave every frozen value unchanged.",
+  "disclosures": [
+    "The holdout is not blind for A or B: v5's qualification block showed its top band (see docs/research/nba-moneyline-accuracy-2026-11-29.md section 2).",
+    "If A's settings are new, the holdout read is a second read of this holdout for the C family."
+  ],
+  "forward_rule_descriptive_only": {
+    "window": "NBA games after 2026-11-28, scored by point-in-time replay over all settled games and cross-checked against the Flat rows' served probabilities",
+    "when": "once 400 or more such games have settled",
+    "criterion": "the 95% interval of the Brier difference against v5 excludes zero in the good direction and log loss has the same sign",
+    "effect": "informs a future operator decision only; never triggers a promotion"
+  }
+}

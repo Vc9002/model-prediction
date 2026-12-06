@@ -10,33 +10,110 @@ from __future__ import annotations
 
 import json
 import logging
+import math  # noqa: F401 -- re-export for compat
 import os
-import re
+import re  # noqa: F401 -- re-export for compat
+from collections import Counter
 from collections.abc import Callable
-from contextlib import suppress
-from datetime import timedelta
+from contextlib import suppress  # noqa: F401 -- re-export for compat
+from datetime import datetime, timedelta
 from pathlib import Path
 from typing import Any
 
 import httpx
 
 from ..data_sources.espn import ESPNClient
-from ..data_sources.polymarket_execute import ExecutionGateError
+from ..data_sources.polymarket_execute import CancelDeferredError, ExecutionGateError
 from ..domain import PickTag, iso_utc, parse_utc, pick_tag_for, utc_now
-from ..esports import TITLE_SPECS as _ESPORTS_TITLE_SPECS
-from ..esports import Bo3EsportsClient, _fuzzy_match_team, _load_manual_aliases, _team_alias_index
+from ..esports import TITLE_SPECS as _ESPORTS_TITLE_SPECS  # noqa: F401 -- re-export for compat
+from ..esports import (  # noqa: F401 -- re-export for compat
+    Bo3EsportsClient,
+    _fuzzy_match_team,
+    _load_manual_aliases,
+    _team_alias_index,
+)
 from ..ledger import FIELDNAMES
 from ..pricing import american_to_decimal
-from ..research_io import identity_key as _identity_key
+from ..research_io import identity_key as _identity_key  # noqa: F401 -- re-export for compat
 from ..runtime_paths import RuntimePaths
 from ..xlsx_ledger import _replace_with_retry, read_xlsx_rows, write_xlsx_rows_atomic
-
-# Reverse of esports.TITLE_SPECS[title]["polymarket_league"] -- the Auto-Buyer
-# ledger's own `sport` field is written as that league string (e.g. "CS2",
-# "LOL"), not the BO3 title key `finished_matches`/`teams` expect ("cs2", "lol").
-ESPORTS_TITLE_BY_SPORT: dict[str, str] = {
-    str(spec["polymarket_league"]): title for title, spec in _ESPORTS_TITLE_SPECS.items()
-}
+from .auto_buyer_ledger_exchange import (  # noqa: F401 -- re-export for compat
+    _ENTRY_INTENT,
+    _OFFSET_INTENT,
+    _SPREAD_SIDE_SUFFIX,
+    _TOTAL_LINE_SLUG,
+    SALE_CLOCK_TOLERANCE,
+    _exchange_offset_fills,
+    _exchange_open_position_costs,
+    _exchange_order_fills,
+    _exchange_position_resolutions,
+    _exchange_resolution_result,
+    _exchange_row_sales,
+    _exchange_sell_trades,
+    _exchange_settlement_cost,
+    _finite_amount,
+    _manual_position_rows,
+    _own_fill,
+    _position_fully_exited,
+    _row_order_ids,
+    _traded_at_or_after,
+    _true_up_fee_from_commission,
+    _with_offset_exits,
+    event_key_from_slug,
+)
+from .auto_buyer_ledger_fees import (  # noqa: F401 -- re-export for compat
+    _MAX_PLAUSIBLE_FEE_PER_SHARE,
+    CLV_CLOSE_MIN_SECONDS_AFTER_SEND,
+    TAKER_FEE_COEFFICIENT,
+    _fee_inclusive_cost,
+    _refresh_fee_fields,
+    _true_up_fee_from_position_cost,
+    _win_pnl,
+    modeled_taker_fee_usd,
+    row_fee_usd,
+    taker_fee_per_share,
+)
+from .auto_buyer_ledger_resting import (
+    _LEDGER_ALARM_FLAGS,
+    _TERMINAL_ORDER_STATES,
+    _cancel_by_id,
+    _is_resting_fallback_leg,
+    _resting_edge_window,
+    _snapshot_cum_quantity,
+)
+from .auto_buyer_ledger_results import (  # noqa: F401 -- re-export for compat
+    _ESPN_REVERSED_MATCH_WINDOW,
+    ESPORTS_TITLE_BY_SPORT,
+    SOLD_PICK_GRADE_WINDOW,
+    SOLD_PICK_RECHECK,
+    _clv_close_bound_utc,
+    _espn_event_near_start,
+    _espn_event_start,
+    _normalized_team_name,
+    _resolve_esports_team,
+    _resolved_market_result,
+    _sold_pick_due,
+    record_result,
+)
+from .auto_buyer_ledger_rows import (  # noqa: F401 -- re-export for compat
+    _EXECUTION_PASSTHROUGH_FIELDS,
+    _TOPUP_EARLIEST_FIELDS,
+    AUTO_BUYER_TERMINAL_RESULTS,
+    AUTO_BUYER_UNIT_VALUE_USD,
+    ORDER_STATE_SUBMIT_UNKNOWN,
+    AutoBuyerLedgerWriteError,
+    _earliest_utc,
+    _ends_mid_line,
+    _extract_line_from_record,
+    _is_ledger_row_line,
+    _is_settled_auto_buyer_record,
+    _probability_to_american,
+    _scan_ledger_lines,
+    _usd_to_auto_buyer_units,
+    is_fallback_submit_unknown,
+    is_manual_auto_buyer_record,
+)
+from .polymarket_rebates import record_snapshot_fee_rebates
 
 _paths = RuntimePaths.resolve()
 DATA = _paths.runtime_root
@@ -84,61 +161,94 @@ def resolve_auto_buyer_paths(
 
 logger = logging.getLogger("model_prediction.auto_buyer")
 
-AUTO_BUYER_UNIT_VALUE_USD = 0.50  # 1U = 50 cents
-AUTO_BUYER_TERMINAL_RESULTS = frozenset({"win", "loss", "push"})
+# The real-money switch, independent of the master ``enabled`` (which stops live AND paper).
+LIVE_ENABLED_STATE_KEY = "live_enabled"
+# Whether settlement imports exchange positions the buyer never opened as MANUAL-<slug> rows.
+# Off since 2026-11-28 (operator: hand-placed positions do not belong in the auto buyer's ledger
+# or dashboard). They were already outside buyer spend and P&L; the live-position check in
+# auto_executor's bought-index (section 4) still stops the buyer re-entering a held game. Rows
+# already in a ledger stay recognised by is_manual_auto_buyer_record and stay excluded.
+IMPORT_MANUAL_POSITIONS: bool = False
+
+
+def live_switch_on(state: dict[str, Any]) -> bool:
+    """Whether the saved state lets real-money orders stand: the master ``enabled`` is the boolean
+    true and, when the file carries ``live_enabled``, that is the boolean true too. A file without the
+    key keeps the old behaviour (live follows ``enabled``). Strict ``is True`` throughout, so a
+    string, a number or a typo reads as off. Callers that cancel live orders treat False as the
+    kill switch."""
+    if state.get("enabled") is not True:
+        return False
+    if LIVE_ENABLED_STATE_KEY in state:
+        return state[LIVE_ENABLED_STATE_KEY] is True
+    return True
+
+
+def count_unreadable_ledger_lines(jsonl_path: Path | str | None = None) -> int:
+    """Non-blank ledger lines that are not a JSON object; 0 when the file is absent.
+
+    ``read_auto_buyer_ledger`` leaves such a line out, so whatever order it recorded is missing from
+    dedup, the caps and settlement. A file that exists but cannot be read raises ``OSError``.
+    """
+    j_path = Path(jsonl_path) if jsonl_path else resolve_auto_buyer_paths()[0]
+    return sum(not is_row for _line, is_row in _scan_ledger_lines(j_path))
+
+
+def _unreadable_lines_summary(j_path: Path) -> dict[str, int]:
+    """The pass summary's ``unreadable_ledger_lines`` entry, only when non-zero. This re-read follows
+    the pass's own write, so a failure here is logged and never raised out of the pass."""
+    try:
+        unreadable = count_unreadable_ledger_lines(j_path)
+    except OSError:
+        logger.warning("Could not recount unreadable lines in %s", j_path, exc_info=True)
+        return {}
+    return {"unreadable_ledger_lines": unreadable} if unreadable else {}
 
 
 def _write_jsonl_atomic(j_path: Path, records: list[dict[str, Any]], *, allow_shrink: bool = False) -> None:
     """Safely rewrite JSONL file via temporary file + atomic rename to prevent 0-byte truncation.
 
-    Refuses to shrink the record count unless allow_shrink is set. Every caller in this module
+    Lines on disk that are not rows are carried over byte for byte, each after the same number of
+    rows as before, so one corrupt line neither disappears nor stops the good rows from being
+    persisted.
+
+    Refuses to shrink the row count unless allow_shrink is set. Every caller in this module
     only appends or mutates existing records, so a write with fewer rows than are currently on
-    disk means the read that produced `records` silently dropped data (e.g. a corrupted line
-    swallowed by read_auto_buyer_ledger's bare `except json.JSONDecodeError: continue`) -- not a
-    legitimate removal. This guards against repeating the 2026-11-10 incident where exactly this
-    path silently truncated the live ledger to 0 bytes.
+    disk means the read that produced `records` dropped data -- not a legitimate removal. This
+    guards against repeating the 2026-11-10 incident where exactly this path silently truncated
+    the live ledger to 0 bytes.
     """
-    if not allow_shrink and j_path.exists():
-        with j_path.open(encoding="utf-8") as f:
-            existing_count = sum(1 for line in f if line.strip())
-        if len(records) < existing_count:
-            raise ValueError(
-                f"refusing to overwrite {j_path} ({existing_count} records on disk) with only "
-                f"{len(records)} records -- likely a parse failure dropped data; pass allow_shrink=True "
-                "if this is a deliberate removal"
-            )
+    on_disk = _scan_ledger_lines(j_path)
+    existing_count = sum(is_row for _line, is_row in on_disk)
+    if not allow_shrink and len(records) < existing_count:
+        raise ValueError(
+            f"refusing to overwrite {j_path} ({existing_count} records on disk) with only "
+            f"{len(records)} records -- likely a parse failure dropped data; pass allow_shrink=True "
+            "if this is a deliberate removal"
+        )
+    rows = iter([json.dumps(r, sort_keys=True).encode("utf-8") for r in records])
+    lines: list[bytes] = []
+    for line, is_row in on_disk:
+        if not is_row:
+            lines.append(line)
+        elif (row := next(rows, None)) is not None:
+            lines.append(row)
+    lines.extend(rows)
+    unreadable = len(on_disk) - existing_count
+    if unreadable:
+        logger.error(
+            "%s holds %d unreadable line(s), kept as they are; whatever they recorded is not settled or "
+            "counted. Repair the ledger by hand.",
+            j_path,
+            unreadable,
+        )
+    newline = os.linesep.encode("ascii")
     tmp_path = j_path.with_name(f"{j_path.name}.{os.getpid()}.tmp")
-    with tmp_path.open("w", encoding="utf-8") as f:
-        for r in records:
-            f.write(json.dumps(r, sort_keys=True) + "\n")
+    with tmp_path.open("wb") as f:
+        f.write(b"".join(line + newline for line in lines))
         f.flush()
         os.fsync(f.fileno())
     _replace_with_retry(str(tmp_path), j_path)
-
-
-def _usd_to_auto_buyer_units(value_usd: float, unit_value_usd: float = AUTO_BUYER_UNIT_VALUE_USD) -> float:
-    return round(float(value_usd) / float(unit_value_usd), 4)
-
-
-def _resolve_esports_team(
-    name: str,
-    teams: dict[str, dict[str, Any]],
-    team_index: dict[str, set[str]],
-    manual_aliases: dict[str, str],
-) -> str | None:
-    key = _identity_key(name)
-    if key in manual_aliases:
-        alias_candidates = team_index.get(_identity_key(manual_aliases[key]))
-        if alias_candidates and len(alias_candidates) == 1:
-            return next(iter(alias_candidates))
-    exact_candidates = team_index.get(key)
-    if exact_candidates and len(exact_candidates) == 1:
-        return next(iter(exact_candidates))
-    return _fuzzy_match_team(name, teams, team_index)
-
-
-def _normalized_team_name(name: str) -> str:
-    return re.sub(r"[^a-z0-9]+", "", name.casefold())
 
 
 def _scoreboard_team_key(name: str, league: str) -> str:
@@ -158,31 +268,6 @@ def _scoreboard_team_key(name: str, league: str) -> str:
         if normalized in {_normalized_team_name(str(value)) for value in names if value}:
             candidates.add(str(team["canonical_team_id"]))
     return next(iter(candidates)) if len(candidates) == 1 else normalized
-
-
-def _is_settled_auto_buyer_record(record: dict[str, Any]) -> bool:
-    return (
-        str(record.get("status") or "").lower() == "settled"
-        or str(record.get("result") or "").lower() in AUTO_BUYER_TERMINAL_RESULTS
-    )
-
-
-def is_manual_auto_buyer_record(record: dict[str, Any]) -> bool:
-    """True for a hand-placed exchange position imported by ``_manual_position_rows``.
-
-    Those rows carry no model edge (no ``edge`` key, no real line/units), so they must
-    never be scored as a buyer or model win/loss. The prefix and model_id checks catch a
-    row that is missing the boolean ``manual`` flag; this must NOT look at
-    ``settlement_source`` or ``manual_exit_shares`` -- an operator-exited MODEL row
-    (settlement_source "manual_sell") carries real model edge and is a separate class.
-    """
-    if record.get("manual") is True:
-        return True
-    if str(record.get("pick_id") or "").startswith("MANUAL-"):
-        return True
-    if str(record.get("order_id") or "").startswith("MANUAL-"):
-        return True
-    return str(record.get("model_id") or "").strip().lower() == "manual"
 
 
 def _uses_live_auto_buyer_ledger(path: Path) -> bool:
@@ -224,46 +309,6 @@ def _get_logger() -> logging.Logger:
     return log
 
 
-def _probability_to_american(prob: float) -> int:
-    p = max(0.01, min(0.99, float(prob)))
-    if p >= 0.50:
-        return round(-100.0 * p / (1.0 - p))
-    return round(100.0 * (1.0 - p) / p)
-
-
-def _extract_line_from_record(r: dict[str, Any]) -> float | None:
-    """Extract over/under or spread line from record or market slug."""
-    raw_line = r.get("line")
-    if raw_line not in (None, ""):
-        with suppress(ValueError, TypeError):
-            return float(str(raw_line))
-    slug = str(r.get("market_slug") or "")
-    if not slug:
-        return None
-    m_pt = re.search(r"(neg-|pos-)?(\d+)pt(\d+)", slug)
-    if m_pt:
-        val = float(f"{m_pt.group(2)}.{m_pt.group(3)}")
-        if m_pt.group(1) == "neg-":
-            val = -val
-        return val
-    m_dot = re.search(r"(neg-|pos-)?(\d+)\.(\d+)", slug)
-    if m_dot:
-        val = float(f"{m_dot.group(2)}.{m_dot.group(3)}")
-        if m_dot.group(1) == "neg-":
-            val = -val
-        return val
-    parts = slug.split("-")
-    if len(parts) >= 8:
-        last = parts[-1]
-        if last.isdigit():
-            if parts[-2] == "neg":
-                return -float(last)
-            if parts[-2] == "pos":
-                return float(last)
-            return float(last)
-    return None
-
-
 def log_auto_buyer_event(message: str, level: str = "INFO") -> None:
     """Append a human-readable operational message to data/logs/auto_buyer.log."""
     log = _get_logger()
@@ -282,12 +327,22 @@ def record_auto_buy_execution(
     pick_row: dict[str, Any] | None = None,
     jsonl_path: Path | str | None = None,
     xlsx_path: Path | str | None = None,
+    *,
+    raise_on_write_failure: bool = False,
 ) -> dict[str, Any]:
-    """Record an auto-bought trade to both the JSONL and Excel auto-buyer ledgers."""
+    """Record an auto-bought trade to both the JSONL and Excel auto-buyer ledgers.
+
+    The JSONL write is the record of a real order on the live ledger (or whenever the caller passes
+    ``raise_on_write_failure``, as the live submission path does): a failure there raises
+    ``AutoBuyerLedgerWriteError`` instead of only logging (B3). The paper ledger keeps warning, and
+    the xlsx export stays best effort everywhere.
+    """
     j_path = Path(jsonl_path) if jsonl_path else AUTO_BUYER_JSONL_PATH
     x_path = Path(xlsx_path) if xlsx_path else AUTO_BUYER_XLSX_PATH
     j_path.parent.mkdir(parents=True, exist_ok=True)
     x_path.parent.mkdir(parents=True, exist_ok=True)
+    strict_write = raise_on_write_failure or _uses_live_auto_buyer_ledger(j_path)
+    submit_unknown = order_payload.get("submit_unknown") is True
 
     pick = pick_row or {}
     oid = str(order_id or order_payload.get("order_id") or "")
@@ -314,6 +369,10 @@ def record_auto_buy_execution(
     model_units = float(pick.get("units") or pick.get("display_units") or 1.0)
     unit_value_usd = float(order_payload.get("unit_value_usd") or AUTO_BUYER_UNIT_VALUE_USD)
     units = _usd_to_auto_buyer_units(cost, unit_value_usd)
+    # The fee of this leg's filled shares, as the buyer modeled it (live and paper alike). A caller
+    # that passes none (a legacy or manual path) records no fee and keeps fee-exclusive P&L.
+    _fee_raw = order_payload.get("fee_usd")
+    fee_usd: float | None = round(float(_fee_raw), 4) if _fee_raw is not None else None
     model_id = str(order_payload.get("model_id") or pick.get("model_id") or pick.get("model_version") or "")
     model_p = float(pick.get("model_probability") or 0.0)
     market_p = float(pick.get("market_probability") or pick.get("market_implied_probability") or price)
@@ -333,22 +392,38 @@ def record_auto_buy_execution(
     # of, so repeated reconciliation runs stay idempotent.
     fallback_order_id = order_payload.get("fallback_order_id") or None
     fallback_resting_shares = round(float(order_payload.get("fallback_resting_shares") or 0.0), 4)
+    # The remainder POST went out but its outcome is unknown: it may rest or fill with no id to track.
+    fallback_unknown = not fallback_order_id and order_payload.get("fallback_status") == "submit_unknown"
+    fallback_reconciled = not fallback_order_id and not fallback_unknown
 
-    # Top-up remainder handling: update existing position row instead of appending duplicate pick row
-    if order_payload.get("is_topup") and j_path.exists():
-        records = read_auto_buyer_ledger(jsonl_path=j_path)
+    # Top-up remainder handling: update existing position row instead of appending duplicate pick row.
+    # An unknown submission is never merged: it gets its own row, so the filled row stays truthful and
+    # the unknown one stays visible to dedup and the operator.
+    if order_payload.get("is_topup") and not submit_unknown and j_path.exists():
+        records = _read_ledger_rows(j_path)
         matching_idx = None
-        for idx, rec in enumerate(records):
-            if pid and str(rec.get("pick_id")) == pid:
-                matching_idx = idx
-                break
-            if (
-                slug
-                and str(rec.get("market_slug")) == slug
-                and str(rec.get("token_side") or "").lower() == side
-            ):
-                matching_idx = idx
-                break
+        topup_of = str(order_payload.get("topup_of_order_id") or "")
+        if topup_of:
+            # The buyer names the partial row it sized the top-up against. The first row with the
+            # same pick id or contract can be another one (a dead zero-fill leg); with no match the
+            # top-up gets its own row below rather than a guessed merge.
+            matching_idx = next(
+                (idx for idx, rec in enumerate(records) if str(rec.get("order_id") or "") == topup_of), None
+            )
+            if matching_idx is None:
+                logger.warning("Top-up %s: partial row %s not found; recording its own row", oid, topup_of)
+        else:
+            for idx, rec in enumerate(records):
+                if pid and str(rec.get("pick_id")) == pid:
+                    matching_idx = idx
+                    break
+                if (
+                    slug
+                    and str(rec.get("market_slug")) == slug
+                    and str(rec.get("token_side") or "").lower() == side
+                ):
+                    matching_idx = idx
+                    break
 
         if matching_idx is not None:
             rec = records[matching_idx]
@@ -372,17 +447,59 @@ def record_auto_buy_execution(
             rec["entry_price"] = avg_price
             rec["primary_filled_shares"] = total_shares
             rec["primary_filled_cost_usd"] = total_cost
+            if fee_usd is not None:
+                rec["fee_usd"] = round(row_fee_usd(rec) + fee_usd, 4)
+                rec["primary_fee_usd"] = rec["fee_usd"]
+                rec["fee_source"] = "modeled_taker_fee"
+            elif rec.get("fee_source") == "exchange_commission":
+                # The commission covered the earlier legs only; the label must not claim this one.
+                rec["fee_source"] = "modeled_taker_fee"
+            rec.pop("exchange_commission_usd", None)  # it no longer covers every leg
+            _refresh_fee_fields(rec)
+            # The earlier leg's fallback fills are now in the primary baseline above; the new leg has
+            # none yet. A stale count would be subtracted from the new remainder (C6) and under-count
+            # the daily and per-game caps.
+            rec["fallback_filled_shares"] = 0.0
+            rec["fallback_filled_cost_usd"] = 0.0
             rec["fallback_order_id"] = fallback_order_id
             rec["fallback_resting_shares"] = fallback_resting_shares
-            rec["fallback_reconciled"] = not bool(fallback_order_id)
+            rec["fallback_reconciled"] = fallback_reconciled
+            # rec["order_id"] stays the first leg's: reconcile's "fallback id == order id" test means
+            # "replace shares with this order's fill", which would wipe the earlier legs. A top-up
+            # whose own IOC fill is unknown is marked instead, so reconcile restates it on top of
+            # the merged baseline and never cancels it as a resting remainder.
+            if fallback_order_id and str(fallback_order_id) == oid:
+                rec["fallback_is_topup_ioc"] = True
+            else:
+                rec.pop("fallback_is_topup_ioc", None)
             rec["fill_known"] = bool(order_payload.get("fill_known", True))
+            # The report anchors the close on when the first leg was sent; a later leg's send time
+            # would move the anchor past the first fill. The earliest time wins, and the row says its
+            # anchor now spans several legs.
+            earliest = {
+                name: _earliest_utc(rec.get(name), order_payload.get(name)) for name in _TOPUP_EARLIEST_FIELDS
+            }
+            # The fallback fields now describe the top-up's own legs.
+            for field_name in _EXECUTION_PASSTHROUGH_FIELDS:
+                if order_payload.get(field_name) is not None:
+                    rec[field_name] = order_payload[field_name]
+            for field_name, value in earliest.items():
+                if value is not None:
+                    rec[field_name] = value
+            rec["anchor_topped_up"] = True
+            # Always written, never popped: a stale True from an earlier, operator-resolved leg would
+            # re-hold a row whose new top-up has no fallback (fallback_order_id None) -- silently,
+            # since a fully filled top-up raises no alarm. An explicit False must also win over
+            # is_fallback_submit_unknown()'s legacy fallback_status check, because the passthrough
+            # above keeps a stale "submit_unknown" status when the top-up payload carries none.
+            rec["fallback_submit_unknown"] = fallback_unknown
 
             target_spend = float(
                 order_payload.get("target_spend") or (float(rec.get("model_units") or 1.0) * unit_val)
             )
             if (
                 total_cost >= target_spend - 0.10 or order_state == "ORDER_STATE_FILLED"
-            ) and not fallback_order_id:
+            ) and fallback_reconciled:
                 rec["order_state"] = "ORDER_STATE_FILLED"
             elif total_shares > 0:
                 rec["order_state"] = "ORDER_STATE_PARTIALLY_FILLED"
@@ -393,6 +510,10 @@ def record_auto_buy_execution(
                 _write_jsonl_atomic(j_path, records)
             except (OSError, ValueError) as err:
                 logger.error(f"Failed to update auto_buyer_ledger.jsonl on topup: {err}")
+                if strict_write:
+                    raise AutoBuyerLedgerWriteError(
+                        f"live ledger top-up rewrite failed for order {oid} ({slug}): {err}"
+                    ) from err
 
             try:
                 if x_path.exists():
@@ -462,17 +583,59 @@ def record_auto_buy_execution(
         "rationale": f"Auto-Buyer order {oid} on {slug} ({side})",
         "fallback_order_id": fallback_order_id,
         "fallback_resting_shares": fallback_resting_shares,
-        "fallback_reconciled": not bool(fallback_order_id),
+        "fallback_reconciled": fallback_reconciled,
         "fill_known": bool(order_payload.get("fill_known", True)),
         "primary_filled_shares": round(shares, 4),
         "primary_filled_cost_usd": round(cost, 4),
     }
+    for field_name in _EXECUTION_PASSTHROUGH_FIELDS:
+        if order_payload.get(field_name) is not None:
+            jsonl_record[field_name] = order_payload[field_name]
+    if fee_usd is not None:
+        jsonl_record.update(
+            {"fee_usd": fee_usd, "primary_fee_usd": fee_usd, "fee_source": "modeled_taker_fee"}
+        )
+    if fallback_unknown:
+        jsonl_record["fallback_submit_unknown"] = True
+    if submit_unknown:
+        # The exchange may or may not hold this order: no id, nothing known filled, and the
+        # requested cost kept so dedup and the caps still count it. Only the operator resolves it.
+        jsonl_record.update(
+            {
+                "submit_unknown": True,
+                "order_id": "",
+                "order_ids": [],
+                "shares": 0.0,
+                "cost_usd": 0.0,
+                "units": 0.0,
+                "primary_filled_shares": 0.0,
+                "primary_filled_cost_usd": 0.0,
+                "fee_usd": 0.0,
+                "primary_fee_usd": 0.0,
+                "fill_known": False,
+                "order_state": ORDER_STATE_SUBMIT_UNKNOWN,
+                "fallback_order_id": None,
+                "fallback_reconciled": True,
+                "status": "open",
+            }
+        )
+
+    _refresh_fee_fields(jsonl_record)
 
     # 1. Append to JSONL log
     try:
+        # A torn earlier append has no newline, and this order would be glued onto it and lost with it.
+        lead = "\n" if _ends_mid_line(j_path) else ""
         with j_path.open("a", encoding="utf-8") as f:
-            f.write(json.dumps(jsonl_record, sort_keys=True) + "\n")
+            f.write(lead + json.dumps(jsonl_record, sort_keys=True) + "\n")
+            f.flush()
+            os.fsync(f.fileno())
     except OSError as err:
+        if strict_write:
+            logger.error(f"Failed to append to the live auto_buyer_ledger.jsonl (order {oid}, {slug}): {err}")
+            raise AutoBuyerLedgerWriteError(
+                f"live ledger append failed for order {oid} ({slug}): {err}"
+            ) from err
         logger.warning(f"Failed to append to auto_buyer_ledger.jsonl: {err}")
 
     # 2. Update Excel ledger
@@ -545,10 +708,20 @@ def record_auto_buy_execution(
     return jsonl_record
 
 
+def _default_live_executor(root: Path) -> Any:
+    """The executor reconcile and the cancel-only paths build when the caller passes none."""
+    from ..audit import AuditLog
+    from ..data_sources.polymarket_execute import PolymarketExecutor
+
+    return PolymarketExecutor(audit=AuditLog(root / "audit.jsonl"))
+
+
 def reconcile_pending_auto_buyer_fallbacks(
     data_root: Path | str | None = None,
     executor: Any | None = None,
     quote_fn: Callable[[str], dict[str, Any]] | None = None,
+    *,
+    cancel_all_resting: bool = False,
 ) -> dict[str, Any]:
     """Resolve resting IOC-fallback orders left open by record_auto_buy_execution.
 
@@ -559,20 +732,26 @@ def reconcile_pending_auto_buyer_fallbacks(
     authoritative order state via ``order_snapshots``, and:
 
     - adds whatever the resting order has filled (at its own recorded price,
-      since a GTC fallback never chases -- it only ever rests at the
-      original ticket price) on top of the immutable
+      since a fallback never chases -- it only ever rests at the original
+      ticket price) on top of the immutable
       ``primary_filled_shares``/``primary_filled_cost_usd`` baseline, so
       repeated runs stay idempotent rather than double-counting;
     - marks the row reconciled once the exchange reports a terminal state
       (filled/canceled/expired/rejected);
-    - cancels the resting order once its event has started and it is still
-      open -- a stale resting limit has no business filling after pregame
-      information is void, and a game that already started only becomes
-      more so as it progresses;
+    - cancels the resting order by id once its event has started, or for every
+      unreconciled fallback when ``cancel_all_resting`` (the kill switch, D-02) --
+      also when the order snapshots fail or the order is missing from them (B6),
+      since cancelling a resting order only ever reduces exposure;
     - checks resting order freshness and market movement: if the market has
       closed, or if the market moved away such that the edge has degraded
       below the minimum threshold or turned negative, the resting order is
       cancelled to prevent adverse fills.
+
+    After every cancel the order is read again (C5): the fill count read before
+    the cancel can be stale (a fill can land between the read and the cancel), so
+    shares are restated and the row is closed, or voided, only from a terminal
+    post-cancel read. Otherwise it stays pending with ``cancel_requested_at_utc``.
+    The summary carries ``cancel_failed`` and ``snapshot_error`` only when non-empty.
     """
     j_path, x_path = resolve_auto_buyer_paths(data_root=data_root)
     root = j_path.parent
@@ -580,7 +759,7 @@ def reconcile_pending_auto_buyer_fallbacks(
     if not j_path.exists():
         return empty
 
-    records = read_auto_buyer_ledger(jsonl_path=j_path)
+    records = _read_ledger_rows(j_path)
     pending = [
         r
         for r in records
@@ -593,10 +772,7 @@ def reconcile_pending_auto_buyer_fallbacks(
     live_executor = executor
     if live_executor is None:
         try:
-            from ..audit import AuditLog
-            from ..data_sources.polymarket_execute import PolymarketExecutor
-
-            live_executor = PolymarketExecutor(audit=AuditLog(root / "audit.jsonl"))
+            live_executor = _default_live_executor(root)
         except (OSError, ValueError, KeyError, TypeError, RuntimeError):
             return empty
 
@@ -614,22 +790,32 @@ def reconcile_pending_auto_buyer_fallbacks(
             and r.get("order_id")
         }
     )
+    # B6: a failed read no longer returns before any cancel. Fills stay unknown (nothing is
+    # restated or voided), but a started or kill-switched fallback is still cancelled by id.
+    snapshot_error = ""
+    by_id: dict[str, dict[str, Any]] = {}
+    # Ids the exchange could not return this read (a per-id lookup failed): see the abandon rule below.
+    unavailable_ids: set[str] = set()
+    # The subset it answered with a genuine not-found. Only these may be abandoned: a 429 or a
+    # timeout makes an id unavailable too, and an outage must not stop the cancels of a live order.
+    not_found_ids: set[str] = set()
     try:
         snapshot = live_executor.order_snapshots(order_ids)
-    except (OSError, ValueError, KeyError, TypeError, RuntimeError, ExecutionGateError):
-        return {**empty, "still_pending": len(pending), "errors": len(pending)}
-    if snapshot.get("status") != "live":
-        return {**empty, "still_pending": len(pending)}
-    by_id = {str(item.get("order_id")): item for item in snapshot.get("orders", [])}
+    except (OSError, ValueError, KeyError, TypeError, RuntimeError, ExecutionGateError) as exc:
+        snapshot_error = f"{type(exc).__name__}: {exc}"[:300]
+    else:
+        if snapshot.get("status") != "live":
+            snapshot_error = f"order snapshots status {snapshot.get('status')!r}"
+        else:
+            by_id = {str(item.get("order_id")): item for item in snapshot.get("orders", [])}
+            unavailable_ids = {str(o) for o in snapshot.get("unavailable_order_ids") or []}
+            not_found_ids = {str(o) for o in snapshot.get("not_found_order_ids") or []}
 
     now = utc_now()
-    terminal_states = {
-        "ORDER_STATE_FILLED",
-        "ORDER_STATE_CANCELED",
-        "ORDER_STATE_EXPIRED",
-        "ORDER_STATE_REJECTED",
-    }
     reconciled_filled = cancelled_expired = still_pending = errors = 0
+    cancel_failed: list[str] = []
+    cancel_abandoned: list[str] = []
+    fill_unreadable: list[str] = []
     changed = False
 
     def _cancel_order(
@@ -641,10 +827,7 @@ def reconcile_pending_auto_buyer_fallbacks(
         if not hasattr(live_executor, "cancel"):
             return False
         try:
-            try:
-                live_executor.cancel(order_id, user_command=True, market_slug=market_slug)
-            except TypeError:
-                live_executor.cancel(order_id, user_command=True)
+            _cancel_by_id(live_executor, order_id, market_slug)
             if reason:
                 row["cancellation_reason"] = reason
             return True
@@ -652,33 +835,43 @@ def reconcile_pending_auto_buyer_fallbacks(
             logger.warning("Failed to cancel resting order %s: %s", order_id, exc)
             return False
 
-    for r in records:
-        fid = r.get("fallback_order_id") or (r.get("order_id") if r.get("fill_known") is False else None)
-        if not fid:
-            continue
-        if r.get("fallback_reconciled") and r.get("fill_known") is not False:
-            continue
-        fid = str(fid)
-        order = by_id.get(fid)
-        if order is None:
-            still_pending += 1
-            continue
-
-        state = str(order.get("order_state") or "").upper()
+    def _reread(order_id: str) -> dict[str, Any] | None:
         try:
-            fallback_filled = max(0.0, float(order.get("cum_quantity") or 0.0))
-        except (TypeError, ValueError):
-            fallback_filled = 0.0
+            after = live_executor.order_snapshots([order_id])
+        except (OSError, ValueError, KeyError, TypeError, RuntimeError, ExecutionGateError) as exc:
+            logger.warning("Re-read after cancelling %s failed: %s", order_id, exc)
+            return None
+        if after.get("status") != "live":
+            return None
+        return next((o for o in after.get("orders", []) if str(o.get("order_id")) == order_id), None)
 
+    def _flag_unreadable_fill(row: dict[str, Any], order_id: str) -> None:
+        """Stamp the first sight of a TERMINAL order whose fill count cannot be read, and list its id once.
+
+        The row stays unreconciled (its shares are unknown), so without this nothing would ever say so:
+        the cycle alarms from ``fill_unreadable`` exactly as it does from ``cancel_abandoned``, once per row.
+        """
+        nonlocal changed
+        if row.get("fill_unreadable_at_utc"):
+            return
+        row["fill_unreadable_at_utc"] = iso_utc(now)
+        fill_unreadable.append(order_id)
+        changed = True
+
+    def _restate(row: dict[str, Any], fallback_filled: float) -> tuple[float, float, float]:
+        """Fold a readable fill count into the row; returns (fallback_filled, new_shares, primary)."""
+        nonlocal changed
         # If resting fallback was placed with capped resting shares
-        if r.get("fallback_resting_shares") is not None and r.get("fallback_order_id") != r.get("order_id"):
-            fallback_filled = min(fallback_filled, float(r.get("fallback_resting_shares") or 0.0))
+        if row.get("fallback_resting_shares") is not None and row.get("fallback_order_id") != row.get(
+            "order_id"
+        ):
+            fallback_filled = min(fallback_filled, float(row.get("fallback_resting_shares") or 0.0))
 
-        primary_shares = float(r.get("primary_filled_shares") or 0.0)
-        primary_cost = float(r.get("primary_filled_cost_usd") or 0.0)
-        entry_price = float(r.get("entry_price") or 0.0)
+        primary_shares = float(row.get("primary_filled_shares") or 0.0)
+        primary_cost = float(row.get("primary_filled_cost_usd") or 0.0)
+        entry_price = float(row.get("entry_price") or 0.0)
 
-        if r.get("fill_known") is False and r.get("fallback_order_id") == r.get("order_id"):
+        if row.get("fill_known") is False and row.get("fallback_order_id") == row.get("order_id"):
             new_shares = round(fallback_filled, 4)
             new_cost = round(fallback_filled * entry_price, 4)
             update_primary = True
@@ -687,44 +880,124 @@ def reconcile_pending_auto_buyer_fallbacks(
             new_cost = round(primary_cost + fallback_filled * entry_price, 4)
             update_primary = False
 
-        if new_shares != r.get("shares") or new_cost != r.get("cost_usd"):
-            r["shares"] = new_shares
-            r["cost_usd"] = new_cost
+        if new_shares != row.get("shares") or new_cost != row.get("cost_usd"):
+            row["shares"] = new_shares
+            row["cost_usd"] = new_cost
             if update_primary:
-                r["primary_filled_shares"] = new_shares
-                r["primary_filled_cost_usd"] = new_cost
+                row["primary_filled_shares"] = new_shares
+                row["primary_filled_cost_usd"] = new_cost
             else:
-                r["fallback_filled_shares"] = round(fallback_filled, 4)
-                r["fallback_filled_cost_usd"] = round(fallback_filled * entry_price, 4)
+                row["fallback_filled_shares"] = round(fallback_filled, 4)
+                row["fallback_filled_cost_usd"] = round(fallback_filled * entry_price, 4)
+            if row.get("fee_usd") is not None and row.get("fee_source") != "exchange_position_cost":
+                # IOC fills (an unknown-fill primary or top-up) are taker fills and pay the modeled
+                # fee; a post-only resting remainder is a maker fill and adds none.
+                if update_primary:
+                    row["primary_fee_usd"] = modeled_taker_fee_usd(new_shares, entry_price)
+                    row["fee_usd"] = row["primary_fee_usd"]
+                else:
+                    leg_fee = (
+                        modeled_taker_fee_usd(fallback_filled, entry_price)
+                        if row.get("fallback_is_topup_ioc") is True
+                        else 0.0
+                    )
+                    row["fee_usd"] = round(float(row.get("primary_fee_usd") or 0.0) + leg_fee, 4)
+            _refresh_fee_fields(row)
             try:
-                unit_value = float(r.get("unit_value_usd") or AUTO_BUYER_UNIT_VALUE_USD)
+                unit_value = float(row.get("unit_value_usd") or AUTO_BUYER_UNIT_VALUE_USD)
             except (TypeError, ValueError):
                 unit_value = AUTO_BUYER_UNIT_VALUE_USD
             if unit_value > 0:
-                r["units"] = _usd_to_auto_buyer_units(new_cost, unit_value)
+                row["units"] = _usd_to_auto_buyer_units(new_cost, unit_value)
             changed = True
+        return fallback_filled, new_shares, primary_shares
 
-        is_terminal = state in terminal_states
+    def _close(row: dict[str, Any], state: str, new_shares: float, primary_shares: float) -> None:
+        """Terminal on the exchange's own read: reconciled, filled, partial, or a zero-fill void."""
+        nonlocal changed
+        row["fallback_reconciled"] = True
+        row["fill_known"] = True
+        row.pop("cancel_requested_at_utc", None)
+        # Readable now: a later unreadable read alarms afresh (stamp and the cycle's marker go together).
+        row.pop("fill_unreadable_at_utc", None)
+        row.pop("fill_unreadable_alarmed_at_utc", None)
+        if row.get("fallback_order_id") == row.get("order_id"):
+            requested_total = float(row.get("fallback_resting_shares") or 0.0)
+        else:
+            requested_total = round(primary_shares + float(row.get("fallback_resting_shares") or 0.0), 4)
+        if state == "ORDER_STATE_FILLED" or (new_shares + 1e-9 >= requested_total and new_shares > 0):
+            row["order_state"] = "ORDER_STATE_FILLED"
+        elif new_shares > 0:
+            row["order_state"] = "ORDER_STATE_PARTIALLY_FILLED"
+        else:
+            row["order_state"] = state
+            row["status"] = "settled"
+            row["result"] = "void"
+            row["pnl_usd"] = 0.0
+            row["pnl_units"] = 0.0
+            row["settled_at_utc"] = iso_utc(now)
+        changed = True
+
+    for r in records:
+        fid = r.get("fallback_order_id") or (r.get("order_id") if r.get("fill_known") is False else None)
+        if not fid:
+            continue
+        if r.get("fallback_reconciled") and r.get("fill_known") is not False:
+            continue
+        fid = str(fid)
+        true_fallback = _is_resting_fallback_leg(r)
+        market_slug = r.get("market_slug")
         try:
             started = parse_utc(str(r.get("event_start_utc") or "")) <= now
-        except ValueError:
-            started = False
+        except (TypeError, ValueError, OverflowError):
+            # As in cancel_resting_live_fallbacks: an unreadable start is the worst case, so the
+            # resting remainder is cancelled by its own id rather than left to rest past a tip-off.
+            started = True
 
-        market_slug = r.get("market_slug")
-
-        if not is_terminal and started and r.get("fallback_order_id") != r.get("order_id"):
-            if _cancel_order(fid, market_slug, r, reason="game_started"):
-                is_terminal = True
-                state = state or "ORDER_STATE_CANCELED"
-            else:
+        order = by_id.get(fid)
+        state = ""
+        fallback_filled = new_shares = primary_shares = 0.0
+        if order is not None:
+            state = str(order.get("order_state") or "").upper()
+            live_filled = _snapshot_cum_quantity(order)
+            if live_filled is None:
+                # Present but unreadable cumQuantity: the fill is UNKNOWN, never a known zero. Nothing is
+                # restated and the row is never closed or voided on it. A terminal order has nothing left
+                # to cancel, so the row waits for a readable read: stamped and alarmed once by the cycle
+                # (``fill_unreadable``), logged and counted in ``errors`` every pass. A live one still falls
+                # through, because a cancel does not need the fill count.
+                logger.warning(
+                    "Order %s (%s) reports an unreadable cumQuantity %r; its fill is unknown, so the row "
+                    "is left unreconciled.",
+                    fid,
+                    r.get("pick_id"),
+                    order.get("cum_quantity"),
+                )
                 errors += 1
-        elif (
-            not is_terminal
-            and not started
-            and r.get("fallback_order_id") != r.get("order_id")
-            and market_slug
-        ):
+                if state in _TERMINAL_ORDER_STATES:
+                    _flag_unreadable_fill(r, fid)
+                    still_pending += 1
+                    continue
+            else:
+                # A fill count from a live read only ever grows, so restating it is safe; closing the
+                # row is not (see the post-cancel re-read below).
+                fallback_filled, new_shares, primary_shares = _restate(r, live_filled)
+            if live_filled is not None and state in _TERMINAL_ORDER_STATES:
+                _close(r, state, new_shares, primary_shares)
+                if fallback_filled > 0:
+                    reconciled_filled += 1
+                else:
+                    cancelled_expired += 1
+                continue
+
+        cancel_reason = ""
+        if true_fallback and started:
+            cancel_reason = "game_started"
+        elif true_fallback and cancel_all_resting:
+            cancel_reason = "kill_switch"
+        elif true_fallback and order is not None and market_slug:
             # Check resting order freshness and adverse market movement
+            entry_price = float(r.get("entry_price") or 0.0)
             snap = None
             if quote_fn is not None:
                 try:
@@ -747,82 +1020,95 @@ def reconcile_pending_auto_buyer_fallbacks(
                 current_bid = side_data.get("bid")
                 model_prob = float(r.get("model_probability") or 0.0)
 
-                min_edge = 0.035
-                max_edge = 0.20
-                try:
-                    from .auto_executor import load_auto_buyer_state
+                min_edge, max_edge, max_exclusive = _resting_edge_window(r)
 
-                    st = load_auto_buyer_state()
-                    min_edge = float(st.get("min_edge", 0.035))
-                    max_edge = float(st.get("max_edge", 0.20))
-                except (OSError, ValueError, KeyError, TypeError, RuntimeError):
-                    min_edge = 0.035
-                    max_edge = 0.20
-
-                should_cancel = False
-                stale_reason = ""
                 if m_state != "MARKET_STATE_OPEN":
-                    should_cancel = True
-                    stale_reason = f"market_state_{m_state}"
+                    cancel_reason = f"market_state_{m_state}"
                 elif current_ask is not None:
                     try:
                         ask_flt = float(current_ask)
                         current_edge = model_prob - ask_flt
                         if current_edge < min_edge:
                             # Edge lost or turned negative (adverse selection risk)
-                            should_cancel = True
-                            stale_reason = f"edge_degraded_to_{current_edge:.4f}_below_min_{min_edge:.4f}"
-                        elif max_edge is not None and current_edge > max_edge:
+                            cancel_reason = f"edge_degraded_to_{current_edge:.4f}_below_min_{min_edge:.4f}"
+                        elif max_edge is not None and (
+                            current_edge >= max_edge if max_exclusive else current_edge > max_edge
+                        ):
                             # Edge became anomalous/uncalibrated
-                            should_cancel = True
-                            stale_reason = f"edge_anomalous_to_{current_edge:.4f}_above_max_{max_edge:.4f}"
+                            cancel_reason = f"edge_anomalous_to_{current_edge:.4f}_above_max_{max_edge:.4f}"
                         elif (
                             current_bid is not None
                             and float(current_bid) > entry_price
                             and (ask_flt - entry_price) > 0.015
                         ):
                             # Market moved up away from resting limit price
-                            should_cancel = True
-                            stale_reason = f"market_moved_up_ask_{ask_flt:.2f}_vs_limit_{entry_price:.2f}"
+                            cancel_reason = f"market_moved_up_ask_{ask_flt:.2f}_vs_limit_{entry_price:.2f}"
                     except (ValueError, TypeError):
                         pass
 
-                if should_cancel:
-                    if _cancel_order(fid, market_slug, r, reason=stale_reason):
-                        is_terminal = True
-                        state = state or "ORDER_STATE_CANCELED"
-                    else:
-                        errors += 1
-
-        if is_terminal:
-            r["fallback_reconciled"] = True
-            r["fill_known"] = True
-            is_unknown_primary = r.get("fallback_order_id") == r.get("order_id")
-            if is_unknown_primary:
-                requested_total = float(r.get("fallback_resting_shares") or 0.0)
-            else:
-                requested_total = round(
-                    primary_shares + float(r.get("fallback_resting_shares") or 0.0),
-                    4,
-                )
-            if state == "ORDER_STATE_FILLED" or (new_shares + 1e-9 >= requested_total and new_shares > 0):
-                r["order_state"] = "ORDER_STATE_FILLED"
-            elif new_shares > 0:
-                r["order_state"] = "ORDER_STATE_PARTIALLY_FILLED"
-            else:
-                r["order_state"] = state
-                r["status"] = "settled"
-                r["result"] = "void"
-                r["pnl_usd"] = 0.0
-                r["pnl_units"] = 0.0
-                r["settled_at_utc"] = iso_utc(now)
-            changed = True
-            if fallback_filled > 0:
-                reconciled_filled += 1
-            else:
-                cancelled_expired += 1
-        else:
+        if not cancel_reason:
             still_pending += 1
+            continue
+        if r.get("cancel_abandoned_at_utc"):
+            if fid in unavailable_ids or order is None:
+                # Flagged and alarmed once already; re-sending a cancel the exchange keeps refusing
+                # every 15 minutes changes nothing. The operator resolves the row.
+                still_pending += 1
+                continue
+            # The order is readable again: cancel it normally.
+            r.pop("cancel_abandoned_at_utc", None)
+            r.pop("cancel_abandoned_alarmed_at_utc", None)
+            changed = True
+        if not _cancel_order(fid, market_slug, r, reason=cancel_reason):
+            errors += 1
+            cancel_failed.append(fid)
+            still_pending += 1
+            if fid in not_found_ids and (r.get("cancel_requested_at_utc") or r.get("cancel_failed_at_utc")):
+                # A second failed cancel of an id the exchange says does not exist: stop re-sending.
+                r["cancel_abandoned_at_utc"] = iso_utc(now)
+                cancel_abandoned.append(fid)
+                logger.error(
+                    "Resting order %s (%s) is missing from the exchange and its cancel keeps failing; "
+                    "no further cancels are sent. Resolve the ledger row by hand.",
+                    fid,
+                    market_slug,
+                )
+            else:
+                r["cancel_failed_at_utc"] = iso_utc(now)
+            changed = True
+            continue
+        r.pop("cancel_failed_at_utc", None)
+        changed = True
+        after = _reread(fid)
+        after_state = str((after or {}).get("order_state") or "").upper()
+        if after is None or after_state not in _TERMINAL_ORDER_STATES:
+            # C5: the cancel went out but the exchange has not confirmed a terminal state, so the
+            # fill count is not final. Keep it pending; the next reconcile reads it again.
+            r["cancel_requested_at_utc"] = iso_utc(now)
+            still_pending += 1
+            continue
+        after_filled = _snapshot_cum_quantity(after)
+        if after_filled is None:
+            # Terminal, but the fill count cannot be read: closing would void a row that may hold
+            # shares. Same as an unconfirmed cancel: pending, read again next pass.
+            logger.warning(
+                "Order %s (%s) is terminal after its cancel but reports an unreadable cumQuantity %r; "
+                "the row stays pending.",
+                fid,
+                r.get("pick_id"),
+                after.get("cum_quantity") if after else None,
+            )
+            r["cancel_requested_at_utc"] = iso_utc(now)
+            _flag_unreadable_fill(r, fid)
+            errors += 1
+            still_pending += 1
+            continue
+        fallback_filled, new_shares, primary_shares = _restate(r, after_filled)
+        _close(r, after_state, new_shares, primary_shares)
+        if fallback_filled > 0:
+            reconciled_filled += 1
+        else:
+            cancelled_expired += 1
 
     if changed:
         try:
@@ -841,12 +1127,212 @@ def reconcile_pending_auto_buyer_fallbacks(
         except (OSError, ValueError, KeyError, TypeError, RuntimeError) as err:
             logger.warning(f"Failed to update auto_buyer_picks.xlsx during fallback reconciliation: {err}")
 
-    return {
+    summary: dict[str, Any] = {
         "reconciled_filled": reconciled_filled,
         "cancelled_expired": cancelled_expired,
         "still_pending": still_pending,
         "errors": errors,
     }
+    # Only when non-empty: callers and tests pin the four-key dict of an uneventful run.
+    if cancel_failed:
+        summary["cancel_failed"] = cancel_failed
+    if cancel_abandoned:
+        # Newly flagged this run only, so the cycle raises its alarm once per row.
+        summary["cancel_abandoned"] = cancel_abandoned
+    if fill_unreadable:
+        # Newly stamped this run only, so the cycle raises its alarm once per row.
+        summary["fill_unreadable"] = fill_unreadable
+    if snapshot_error:
+        summary["snapshot_error"] = snapshot_error
+    summary.update(_unreadable_lines_summary(j_path))
+    return summary
+
+
+def claim_unalarmed_ledger_flags(
+    data_root: Path | str | None = None, *, now: datetime | None = None
+) -> dict[str, list[str]]:
+    """Order ids of live-ledger rows that carry a reconcile flag the cycle has not alarmed yet.
+
+    Reconcile runs from several callers (the buyer cycle, the daily job's steps 11b and 12b, ``cli
+    settle``) and stamps ``fill_unreadable_at_utc`` / ``cancel_abandoned_at_utc`` on whichever reads the
+    row first; only the cycle can raise an alarm, so the flag cannot decide "alarm once" (a daily run
+    would stamp the row and swallow the alarm). The ONCE belongs to this cycle-owned marker: every flagged
+    row without ``*_alarmed_at_utc`` is returned and marked, and the marker is persisted before the caller
+    raises, so a crash after this call cannot re-alarm forever. A failed write returns the ids anyway (an
+    alarm is never dropped for a write error; the row re-alarms next run). Reconcile clears flag and
+    marker together when the row resolves.
+    """
+    j_path, _ = resolve_auto_buyer_paths(data_root=data_root)
+    claimed: dict[str, list[str]] = {key: [] for _flag, _marker, key in _LEDGER_ALARM_FLAGS}
+    if not j_path.exists():
+        return claimed
+    records = _read_ledger_rows(j_path)
+    stamp = iso_utc(now or utc_now())
+    changed = False
+    for r in records:
+        for flag, marker, key in _LEDGER_ALARM_FLAGS:
+            if r.get(flag) and not r.get(marker):
+                order_id = str(r.get("fallback_order_id") or r.get("order_id") or "")
+                if order_id and order_id not in claimed[key]:
+                    claimed[key].append(order_id)
+                r[marker] = stamp
+                changed = True
+    if changed:
+        try:
+            _write_jsonl_atomic(j_path, records)
+        except (OSError, ValueError) as err:
+            logger.error(
+                "Failed to persist the alarmed markers in %s (the alarms still fire, and repeat next run): %s",
+                j_path,
+                err,
+            )
+    return {key: ids for key, ids in claimed.items() if ids}
+
+
+def cancel_resting_live_fallbacks(
+    *,
+    data_root: Path | str | None = None,
+    executor: Any | None = None,
+    now: datetime | None = None,
+    cancel_all: bool,
+    start_lead_seconds: float = 30.0,
+    skip_order_ids: frozenset[str] = frozenset(),
+    reason: str,
+    stop_before: Callable[[], bool] | None = None,
+) -> dict[str, Any]:
+    """Cancel, by order id, the live book's resting fallbacks that are due (D-02, D-01 backstop).
+
+    ``stop_before`` (the backstop's run deadline) is checked before the order read and before each
+    cancel; ids not reached are listed in ``deadline_skipped`` and left for the next run, and those
+    whose game has already started also in ``deadline_skipped_started``.
+
+    Due means every unreconciled true fallback when ``cancel_all`` (the kill switch), otherwise
+    those whose event starts within ``start_lead_seconds`` (an unparseable start counts as due).
+    A row reconcile marked ``cancel_abandoned_at_utc`` (the exchange has no such order and refused
+    the cancel twice) is never due in either mode; it is listed in ``abandoned_skipped``. Without
+    that, the kill-switch backstop would POST a failing cancel for it every run, forever.
+    Cancel-only: it reads the ledger and never writes it. There is no ledger lock, and its callers
+    (the dashboard toggle, the backstop worker) do not hold auto_buyer.lock, so restating fills stays
+    with ``reconcile_pending_auto_buyer_fallbacks`` under that lock. With nothing due it builds no
+    executor and makes no network call. It never calls a cancel-all or batch endpoint, only per-id
+    calls, each preceded by a ``stop_before`` check: a tip-off run reads each id's state then
+    cancels it; under ``cancel_all`` it cancels first (cancelling a terminal order is harmless) and
+    reads that one id only if the cancel failed, so a terminal or missing order is not a failure.
+    """
+    j_path, _ = resolve_auto_buyer_paths(data_root=data_root)
+    summary: dict[str, Any] = {
+        "reason": reason,
+        "candidates": 0,
+        "cancelled": [],
+        "already_terminal": [],
+        "failed": [],
+    }
+    if not j_path.exists():
+        return summary
+    moment = now or utc_now()
+    horizon = moment + timedelta(seconds=float(start_lead_seconds))
+    due: dict[str, str | None] = {}
+    started: set[str] = set()
+    abandoned: list[str] = []
+    for r in _read_ledger_rows(j_path):
+        fid = str(r.get("fallback_order_id") or "")
+        if not fid or r.get("fallback_reconciled") or not _is_resting_fallback_leg(r):
+            continue
+        if r.get("cancel_abandoned_at_utc"):
+            # The exchange cannot find it and refused the cancel twice (reconcile alarmed). Reconcile
+            # un-abandons it and cancels normally if the order ever reads again.
+            if fid not in abandoned:
+                abandoned.append(fid)
+            continue
+        if fid in skip_order_ids or _is_settled_auto_buyer_record(r):
+            continue
+        if not cancel_all:
+            try:
+                if parse_utc(str(r.get("event_start_utc") or "")) > horizon:
+                    continue
+            except (TypeError, ValueError, OverflowError):
+                pass
+        due.setdefault(fid, r.get("market_slug") or None)
+        try:
+            game_started = parse_utc(str(r.get("event_start_utc") or "")) <= moment
+        except (TypeError, ValueError, OverflowError):
+            game_started = True  # an unreadable start is treated as the worst case
+        if game_started:
+            started.add(fid)
+    summary["candidates"] = len(due)
+    if abandoned:
+        summary["abandoned_skipped"] = abandoned
+    if not due:
+        return summary
+    if stop_before is not None and stop_before():
+        summary["deadline_skipped"] = list(due)
+        summary["deadline_skipped_started"] = [fid for fid in due if fid in started]
+        return summary
+
+    live_executor = executor if executor is not None else _default_live_executor(j_path.parent)
+
+    def _read_state(order_id: str) -> tuple[str, bool]:
+        """(upper-cased order state or "", whether the exchange said the order does not exist)."""
+        try:
+            snapshot = live_executor.order_snapshots([order_id])
+        except (OSError, ValueError, KeyError, TypeError, RuntimeError, ExecutionGateError) as exc:
+            logger.warning("Order read failed for resting fallback %s: %s", order_id, exc)
+            return "", False
+        if snapshot.get("status") != "live":
+            return "", False
+        for o in snapshot.get("orders", []):
+            if str(o.get("order_id")) == order_id:
+                return str(o.get("order_state") or "").upper(), False
+        return "", order_id in {str(x) for x in snapshot.get("not_found_order_ids") or []}
+
+    def _skip(order_id: str) -> None:
+        summary.setdefault("deadline_skipped", []).append(order_id)
+        if order_id in started:
+            summary.setdefault("deadline_skipped_started", []).append(order_id)
+
+    for fid, slug in due.items():
+        # Every exchange call is preceded by a deadline check: the real order read GETs one id at a
+        # time and a batch of them can outlast the run before a single cancel is tried.
+        if stop_before is not None and stop_before():
+            _skip(fid)
+            continue
+        if not cancel_all:
+            state, _gone = _read_state(fid)
+            if state in _TERMINAL_ORDER_STATES:
+                summary["already_terminal"].append(fid)
+                continue
+            if stop_before is not None and stop_before():
+                _skip(fid)
+                continue
+        try:
+            _cancel_by_id(live_executor, fid, slug, stop_before)
+        except CancelDeferredError:
+            _skip(fid)  # the slug lookup ate the run's time; the POST was never sent
+            continue
+        except (OSError, ValueError, KeyError, TypeError, RuntimeError, ExecutionGateError) as exc:
+            # A failed cancel is read once: a terminal order needs no cancel and an order the exchange
+            # does not know holds nothing, so neither is a failed run. Anything else is.
+            state, gone = ("", False)
+            if stop_before is None or not stop_before():
+                state, gone = _read_state(fid)
+            if state in _TERMINAL_ORDER_STATES:
+                summary["already_terminal"].append(fid)
+                continue
+            if gone:
+                summary.setdefault("not_found", []).append(fid)
+                continue
+            logger.error("Failed to cancel resting live fallback %s (%s): %s", fid, reason, exc)
+            summary["failed"].append({"order_id": fid, "error": f"{type(exc).__name__}: {exc}"[:300]})
+            continue
+        summary["cancelled"].append(fid)
+    if summary["cancelled"] or summary["failed"]:
+        logger.warning(
+            "Cancelled resting live fallbacks (%s): cancelled=%s failed=%s",
+            reason,
+            summary["cancelled"],
+            [f["order_id"] for f in summary["failed"]],
+        )
+    return summary
 
 
 def read_auto_buyer_ledger(
@@ -874,391 +1360,10 @@ def read_auto_buyer_ledger(
     return records
 
 
-def _exchange_position_resolutions(snapshot: dict[str, Any]) -> dict[str, dict[str, Any]]:
-    """Index exchange position resolutions by slug with authoritative winner.
-
-    Polymarket supplies the winning LONG/SHORT side in ``positionResolution.side``.
-    Its before/after ``realized`` values can both be zero even for a full loss,
-    so zero realized delta is not evidence of a push.
-    """
-    resolutions: dict[str, dict[str, Any]] = {}
-    for activity in snapshot.get("activities", []):
-        if activity.get("type") != "ACTIVITY_TYPE_POSITION_RESOLUTION":
-            continue
-        details = activity.get("positionResolution") or {}
-        before = details.get("beforePosition") or {}
-        after = details.get("afterPosition") or {}
-        metadata = before.get("marketMetadata") or after.get("marketMetadata") or {}
-        slug = metadata.get("slug") or details.get("marketSlug")
-        if not slug:
-            continue
-
-        def amount(value: Any) -> float | None:
-            if isinstance(value, dict):
-                value = value.get("value")
-            try:
-                return float(value)
-            except (TypeError, ValueError):
-                return None
-
-        before_realized = amount(before.get("realized"))
-        after_realized = amount(after.get("realized"))
-        realized_delta = after_realized
-        if before_realized is not None and after_realized is not None:
-            realized_delta = round(after_realized - before_realized, 6)
-        resolution_side = str(details.get("side") or "").removeprefix("POSITION_RESOLUTION_SIDE_").lower()
-        resolutions[str(slug)] = {
-            "realized_usd": realized_delta,
-            "winning_side": resolution_side if resolution_side in {"long", "short"} else None,
-            "position_cost_usd": amount(before.get("cost")),
-            "position_quantity": amount(before.get("netPositionDecimal") or before.get("netPosition")),
-            "update_time": details.get("updateTime"),
-            "winning_outcome": metadata.get("outcome"),
-        }
-    return resolutions
-
-
-def _exchange_sell_trades(snapshot: dict[str, Any]) -> dict[str, dict[str, Any]]:
-    """Index exchange position-closing trades by slug, totalled across fills.
-
-    A position closed by selling out of it (manually, before the market resolves)
-    never produces an ACTIVITY_TYPE_POSITION_RESOLUTION -- it just stops existing
-    as an open position. Without this, such a row stays "pending" forever, no
-    matter how many settlement passes run, because nothing else in the activity
-    feed ever tells us what happened to it. Polymarket's own trade record already
-    carries an authoritative ``realizedPnl`` for the sell, so that's used directly
-    rather than re-deriving P&L from buy/sell prices ourselves.
-    """
-
-    def amount(value: Any) -> float | None:
-        if isinstance(value, dict):
-            value = value.get("value")
-        try:
-            return float(value)
-        except (TypeError, ValueError):
-            return None
-
-    sells: dict[str, dict[str, Any]] = {}
-    notional: dict[str, float] = {}
-    for activity in snapshot.get("activities", []):
-        if activity.get("type") != "ACTIVITY_TYPE_TRADE":
-            continue
-        trade = activity.get("trade") or {}
-        # A trade record carries both counterparties' orders; ``isAggressor`` says which
-        # one is ours. A resting limit sell is filled as the PASSIVE side, with someone
-        # else's BUY as the aggressor -- reading only the aggressor order missed every
-        # such exit and left the row pending (order DMKMWVEG14ET, 2026-11-10).
-        own_key = "passiveExecution" if trade.get("isAggressor") is False else "aggressorExecution"
-        own_order = (trade.get(own_key) or {}).get("order") or {}
-        # Order SIDE is quoted in the long token, so it cannot tell an exit from an
-        # entry: opening a short is ORDER_SIDE_SELL and closing one is ORDER_SIDE_BUY.
-        # Only the intent says which. Side-only matching left both 2026-11-11 short
-        # exits (orders DNAJQQWG13YB, DNAHTZXG13ZK) pending after they were sold.
-        intent = str(own_order.get("intent") or "")
-        if intent:
-            if intent not in {"ORDER_INTENT_SELL_LONG", "ORDER_INTENT_SELL_SHORT"}:
-                continue
-        elif str(own_order.get("side") or "") != "ORDER_SIDE_SELL":
-            continue
-        slug = trade.get("marketSlug") or (own_order.get("marketMetadata") or {}).get("slug")
-        if not slug:
-            continue
-        realized = amount(trade.get("realizedPnl"))
-        if realized is None:
-            continue
-        price = amount(trade.get("price"))
-        if price is None:
-            price = amount(own_order.get("price"))
-        if price is not None and intent == "ORDER_INTENT_SELL_SHORT":
-            price = 1.0 - price
-        shares = amount(trade.get("qtyDecimal")) or amount(trade.get("qty")) or 0.0
-        update_time = str(trade.get("updateTime") or trade.get("createTime") or "")
-        # One exit order routinely fills in several trades; keeping only the latest
-        # reported a fraction of the realized P&L as if it were the whole exit.
-        key = str(slug)
-        entry = sells.setdefault(
-            key, {"realized_pnl_usd": 0.0, "sell_price": None, "shares_sold": 0.0, "update_time": ""}
-        )
-        entry["realized_pnl_usd"] = round(entry["realized_pnl_usd"] + realized, 6)
-        entry["shares_sold"] = round(entry["shares_sold"] + shares, 6)
-        if price is not None:
-            notional[key] = notional.get(key, 0.0) + price * shares
-            entry["sell_price"] = (
-                round(notional[key] / entry["shares_sold"], 6) if entry["shares_sold"] else price
-            )
-        entry["update_time"] = max(entry["update_time"], update_time)
-    return sells
-
-
-_OFFSET_INTENT = {"short": "ORDER_INTENT_BUY_LONG", "long": "ORDER_INTENT_BUY_SHORT"}
-_SPREAD_SIDE_SUFFIX = re.compile(r"-(?:pos|neg)-\d+pt\d+$")
-
-
-def event_key_from_slug(slug: str) -> str:
-    """Slug shared by both sides of one spread market, so the two lines of a game match.
-
-    Positions report ``nba-den-mem-2026-11-11`` while market slugs carry an ``asc-``
-    prefix and a ``-pos-4pt5`` suffix; both normalise to the former.
-    """
-    key = _SPREAD_SIDE_SUFFIX.sub("", str(slug or ""))
-    return key.removeprefix("asc-")
-
-
-def _exchange_offset_fills(snapshot: dict[str, Any]) -> dict[str, list[dict[str, Any]]]:
-    """Own entry-direction fills per slug, oldest first.
-
-    Buying the opposite token on a contract you already hold closes it by
-    netting out, with no sell order and no ``realizedPnl`` on the fill. Only a
-    row's own side and entry time say whether such a fill was an exit.
-    """
-
-    def amount(value: Any) -> float | None:
-        if isinstance(value, dict):
-            value = value.get("value")
-        try:
-            return float(value)
-        except (TypeError, ValueError):
-            return None
-
-    fills: dict[str, list[dict[str, Any]]] = {}
-    for activity in snapshot.get("activities", []):
-        if activity.get("type") != "ACTIVITY_TYPE_TRADE":
-            continue
-        trade = activity.get("trade") or {}
-        own_key = "passiveExecution" if trade.get("isAggressor") is False else "aggressorExecution"
-        own_order = (trade.get(own_key) or {}).get("order") or {}
-        intent = str(own_order.get("intent") or "")
-        slug = trade.get("marketSlug") or (own_order.get("marketMetadata") or {}).get("slug")
-        shares = amount(trade.get("qtyDecimal")) or amount(trade.get("qty"))
-        price = amount(trade.get("price"))
-        if not slug or intent not in _OFFSET_INTENT.values() or not shares or price is None:
-            continue
-        fills.setdefault(str(slug), []).append(
-            {
-                "intent": intent,
-                "shares": shares,
-                "price": price,
-                "time": str(trade.get("updateTime") or trade.get("createTime") or ""),
-            }
-        )
-    for items in fills.values():
-        items.sort(key=lambda f: f["time"])
-    return fills
-
-
-def _with_offset_exits(
-    sell_trade: dict[str, Any] | None,
-    fills: list[dict[str, Any]] | None,
-    row: dict[str, Any],
-) -> dict[str, Any] | None:
-    """Fold netting fills after the row's entry into its exit total.
-
-    The exchange reports no P&L for a netting fill, so it is derived from the row's
-    entry price and flagged ``derived_pnl_shares`` rather than passed off as exchange-reported.
-    """
-    side = str(row.get("token_side") or "").lower()
-    intent = _OFFSET_INTENT.get(side)
-    if not fills or intent is None:
-        return sell_trade
-    try:
-        held = float(row.get("shares"))
-        entry = float(row.get("entry_price"))
-        entered = parse_utc(str(row.get("executed_at_utc")))
-    except (TypeError, ValueError):
-        return sell_trade
-    merged = (
-        dict(sell_trade)
-        if sell_trade
-        else {
-            "realized_pnl_usd": 0.0,
-            "sell_price": None,
-            "shares_sold": 0.0,
-            "update_time": "",
-        }
-    )
-    derived = 0.0
-    for fill in fills:
-        if fill["intent"] != intent:
-            continue
-        try:
-            if parse_utc(fill["time"]) <= entered:
-                continue
-        except (TypeError, ValueError):
-            continue
-        take = min(fill["shares"], held - merged["shares_sold"])
-        if take <= 0:
-            break
-        # Price is quoted in the long token: a short is worth 1 - price when netted out.
-        exit_value = 1.0 - fill["price"] if side == "short" else fill["price"]
-        merged["realized_pnl_usd"] = round(merged["realized_pnl_usd"] + (exit_value - entry) * take, 6)
-        merged["shares_sold"] = round(merged["shares_sold"] + take, 6)
-        merged["update_time"] = max(merged["update_time"], fill["time"])
-        derived += take
-    if not derived:
-        return sell_trade
-    merged["derived_pnl_shares"] = round(derived, 6)
-    return merged
-
-
-def _manual_position_rows(
-    snapshot: dict[str, Any],
-    records: list[dict[str, Any]],
-    odds_root: Path,
-    now_iso: str,
-) -> list[dict[str, Any]]:
-    """Ledger rows for exchange positions the buyer never opened.
-
-    Without them a hand-placed position is invisible to settlement, to the dashboard,
-    and to the buyer's own dedup, which is how it re-entered a game the operator
-    had already traded by hand. Tagged ``manual`` so model audits can exclude them.
-    """
-    known = {(str(r.get("market_slug")), str(r.get("token_side")).lower()) for r in records}
-    new_rows: list[dict[str, Any]] = []
-    for slug, pos in (snapshot.get("positions") or {}).items():
-        if not isinstance(pos, dict):
-            continue
-        try:
-            net = float(pos.get("netPositionDecimal") or pos.get("netPosition") or 0.0)
-            cost = abs(float((pos.get("cost") or {}).get("value")))
-        except (TypeError, ValueError):
-            continue
-        if abs(net) < 0.01 or pos.get("expired"):
-            continue
-        side = "long" if net > 0 else "short"
-        if (str(slug), side) in known:
-            continue
-        shares = abs(net)
-        meta = pos.get("marketMetadata") or {}
-        title = str(meta.get("title") or "")
-        away, _, home = title.partition(" vs. ")
-        start = ""
-        line = None
-        match = re.search(r"(\d{4}-\d{2}-\d{2})", str(slug))
-        for path in (
-            sorted(odds_root.glob(f"odds/*/{match.group(1)}/polymarket_snapshots.jsonl")) if match else []
-        ):
-            with suppress(OSError, ValueError):
-                for text in path.read_text(encoding="utf-8").splitlines():
-                    if slug in text:
-                        rec = json.loads(text)
-                        if rec.get("market_slug") == slug:
-                            start = str(rec.get("event_start_utc") or start)
-                            line = rec.get("line", line)
-        # The other line of the same game is usually already in the ledger and carries
-        # the real start time and team names; without a start time the row never settles.
-        sibling = next(
-            (
-                r
-                for r in records
-                if event_key_from_slug(str(r.get("market_slug"))) == event_key_from_slug(slug)
-            ),
-            {},
-        )
-        start = start or str(sibling.get("event_start_utc") or "")
-        away = str(sibling.get("away_team") or away).strip()
-        home = str(sibling.get("home_team") or home).strip()
-        sport = str(sibling.get("sport") or str(meta.get("eventSlug") or slug).split("-")[0]).upper()
-        new_rows.append(
-            {
-                "order_id": f"MANUAL-{slug}",
-                "pick_id": f"MANUAL-{slug}",
-                "manual": True,
-                "model_id": "manual",
-                "sport": sport,
-                "event_id": str(sibling.get("event_id") or ""),
-                "market_slug": str(slug),
-                "market_type": "spread" if _SPREAD_SIDE_SUFFIX.search(str(slug)) else "",
-                "selection": "manual",
-                "token_side": side,
-                "away_team": away,
-                "home_team": home,
-                "line": line,
-                "event_start_utc": start,
-                "shares": round(shares, 4),
-                "cost_usd": round(cost, 4),
-                "entry_price": round(cost / shares, 4),
-                "executed_at_utc": str(pos.get("updateTime") or now_iso),
-                "status": "open",
-                "result": "open",
-                "order_state": "ORDER_STATE_FILLED",
-                "fill_known": True,
-                "fallback_reconciled": True,
-                "rationale": "Manually placed position imported from the exchange",
-            }
-        )
-    return new_rows
-
-
-def _position_fully_exited(sell_trade: dict[str, Any] | None, held_shares: Any) -> bool:
-    """Whether closing fills cover the whole recorded position.
-
-    Selling part of a position must not settle the row: the remainder is still
-    live and will be graded by the market's outcome.
-    """
-    if sell_trade is None:
-        return False
-    try:
-        held = float(held_shares)
-    except (TypeError, ValueError):
-        return True
-    # Both quantities are share-decimal; the slack only absorbs rounding, not a
-    # real residual holding.
-    return float(sell_trade.get("shares_sold") or 0.0) >= held - 0.05
-
-
-def _exchange_resolution_result(
-    resolution: dict[str, Any] | None,
-    token_side: str,
-    *,
-    home_team: str | None = None,
-    away_team: str | None = None,
-    selection: str | None = None,
-) -> str | None:
-    """Grade a purchased side from an authenticated exchange resolution."""
-    if resolution is None:
-        return None
-    winning_side = str(resolution.get("winning_side") or "").lower()
-    if winning_side in {"long", "short"} and token_side in {"long", "short"}:
-        return "win" if token_side == winning_side else "loss"
-    realized_delta = resolution.get("realized_usd")
-    if realized_delta is not None and abs(float(realized_delta)) > 1e-9:
-        return "win" if float(realized_delta) > 0 else "loss"
-
-    # Some exchange resolutions (observed on single-team esports "tile"
-    # markets) report side POSITION_RESOLUTION_SIDE_NEUTRAL with a zero
-    # realized delta rather than LONG/SHORT, so neither check above can grade
-    # them -- these positions would otherwise stay pending forever, no matter
-    # how many settlement passes run. The resolution still names the winning
-    # team directly (``winning_outcome``); fall back to comparing it against
-    # our own row's team names when available.
-    winning_outcome = str(resolution.get("winning_outcome") or "").strip().casefold()
-    if winning_outcome and selection in {"home", "away"}:
-        picked_team = str((home_team if selection == "home" else away_team) or "").strip().casefold()
-        if picked_team and winning_outcome == picked_team:
-            return "win"
-        other_team = str((away_team if selection == "home" else home_team) or "").strip().casefold()
-        if other_team and winning_outcome == other_team:
-            return "loss"
-    return None
-
-
-def _exchange_settlement_cost(
-    resolution: dict[str, Any] | None,
-    shares: float,
-    recorded_cost: float,
-) -> float:
-    """Use fee-inclusive exchange cost when it exactly matches this order."""
-    if resolution is None:
-        return recorded_cost
-    position_cost = resolution.get("position_cost_usd")
-    position_quantity = resolution.get("position_quantity")
-    if position_cost is None or position_quantity is None:
-        return recorded_cost
-    if abs(abs(float(position_quantity)) - shares) > 1e-9:
-        # The resolution aggregates more than this one order; do not assign
-        # the full position cost to every ledger row.
-        return recorded_cost
-    return float(position_cost)
+def _read_ledger_rows(j_path: Path) -> list[dict[str, Any]]:
+    """The ledger's rows for this module's own passes: a line of other valid JSON is left out like an
+    unparseable one, so it cannot break a cancel or a rewrite (which keeps it as it is)."""
+    return [r for r in read_auto_buyer_ledger(jsonl_path=j_path) if isinstance(r, dict)]
 
 
 def manually_settle_auto_buyer_order(
@@ -1301,7 +1406,7 @@ def manually_settle_auto_buyer_order(
 
     j_path, _ = resolve_auto_buyer_paths(data_root=data_root)
     root = j_path.parent
-    records = read_auto_buyer_ledger(jsonl_path=j_path)
+    records = _read_ledger_rows(j_path)
     target = None
     for r in records:
         if (order_id and r.get("order_id") == order_id) or (pick_id and r.get("pick_id") == pick_id):
@@ -1316,13 +1421,15 @@ def manually_settle_auto_buyer_order(
         )
 
     shares = float(target.get("shares") or 0.0)
-    cost = float(target.get("cost_usd") or 0.0)
+    cost = _fee_inclusive_cost(target, float(target.get("cost_usd") or 0.0))
     unit_value_usd = float(target.get("unit_value_usd") or AUTO_BUYER_UNIT_VALUE_USD)
     if settlement_type == "fair_value":
         if result != "push":
             raise ValueError("fair_value settlement must use result='push'")
         pnl_usd = round(
-            (float(settlement_price or 0.0) - float(target.get("entry_price") or 0.0)) * shares, 4
+            (float(settlement_price or 0.0) - float(target.get("entry_price") or 0.0)) * shares
+            - (row_fee_usd(target) if target.get("fee_usd") is not None else 0.0),
+            4,
         )
     elif result == "win":
         pnl_usd = round(shares - cost, 4)
@@ -1381,9 +1488,11 @@ def _resolve_closing_probability_for_auto_buyer(
     """Resolve pregame closing ask probability for an auto-buyer order.
 
     For ``CLOSE_AFTER_DECISION_SPORTS`` the close must be observed strictly after
-    ``decided_at_utc`` (the row's ``executed_at_utc``, the fill the entry price came from), the
-    same bound settlement applies, so the buy's own price never comes back as its close. Such a
-    row with no usable decision time, or no quote after it, gets no close, never an earlier one.
+    ``decided_at_utc``, which settlement passes as ``_clv_close_bound_utc`` (the order's send time
+    plus ``CLV_CLOSE_MIN_SECONDS_AFTER_SEND``), so the buy's own price never comes back as its
+    close. The row's ``executed_at_utc`` is the pass start, and the pass captures fresh snapshots
+    before it posts, so bounding by it let pre-fill quotes through. Such a row with no usable
+    decision time, or no quote after it, gets no close, never an earlier one.
     """
     if not slug or not event_start_utc:
         return None
@@ -1465,7 +1574,7 @@ def _resolve_closing_probability_for_auto_buyer(
             ask = float(side_obj["ask"])
             if 0 < ask < 1:
                 return round(ask, 6)
-    except (KeyError, ValueError, OSError, TypeError):
+    except (KeyError, ValueError, OSError, TypeError, OverflowError):
         logger.debug("Failed closing lookup for %s", slug, exc_info=True)
     return None
 
@@ -1497,6 +1606,25 @@ def settle_auto_buyer_ledger(
                 _espn_scoreboard_cache[k] = {}
         return _espn_scoreboard_cache[k]
 
+    def _backfill_settled_clv(
+        row: dict[str, Any], sport: str, slug: str, sel: str, home: str, away: str, price: float
+    ) -> None:
+        if not row.get("probability_clv") or row.get("probability_clv") == "0.0":
+            c_prob = _resolve_closing_probability_for_auto_buyer(
+                odds_root,
+                sport,
+                slug,
+                str(row.get("event_start_utc") or ""),
+                row.get("token_side") or "",
+                selection=sel,
+                home_team=home,
+                away_team=away,
+                decided_at_utc=_clv_close_bound_utc(row),
+            )
+            if c_prob is not None:
+                row["closing_price"] = f"{c_prob:.6f}"
+                row["probability_clv"] = f"{c_prob - price:+.6f}"
+
     if not j_path.exists():
         return {
             "settled": 0,
@@ -1511,7 +1639,7 @@ def settle_auto_buyer_ledger(
 
     espn_client = espn or ESPNClient()
     now = utc_now()
-    records = read_auto_buyer_ledger(jsonl_path=j_path)
+    records = _read_ledger_rows(j_path)
     before_states = [dict(record) for record in records]
     settled_count = 0
     pending_count = 0
@@ -1522,6 +1650,8 @@ def settle_auto_buyer_ledger(
     sell_trades: dict[str, dict[str, Any]] = {}
     offset_fills: dict[str, list[dict[str, Any]]] = {}
     exchange_snapshot: dict[str, Any] | None = None
+    snapshot_failed = False
+    rewrite_failed = False
     if polymarket_executor is not None:
         try:
             snapshot = polymarket_executor.portfolio_snapshot()
@@ -1530,7 +1660,10 @@ def settle_auto_buyer_ledger(
             sell_trades.update(_exchange_sell_trades(snapshot))
             offset_fills.update(_exchange_offset_fills(snapshot))
         except (OSError, ValueError, KeyError, TypeError, RuntimeError):
-            pass
+            snapshot_failed = True
+            logger.warning(
+                "settlement runs without the exchange snapshot: it could not be read", exc_info=True
+            )
     elif data_root is None:
         try:
             from ..audit import AuditLog
@@ -1543,7 +1676,17 @@ def settle_auto_buyer_ledger(
             sell_trades.update(_exchange_sell_trades(snapshot))
             offset_fills.update(_exchange_offset_fills(snapshot))
         except (OSError, ValueError, KeyError, TypeError, RuntimeError):
-            pass
+            snapshot_failed = True
+            logger.warning(
+                "settlement runs without the exchange snapshot: it could not be read", exc_info=True
+            )
+    if exchange_snapshot is not None:
+        # Account-level credits go to their own file; nothing below reads them.
+        record_snapshot_fee_rebates(exchange_snapshot, root)
+    open_position_costs = _exchange_open_position_costs(exchange_snapshot) if exchange_snapshot else {}
+    order_fills = _exchange_order_fills(exchange_snapshot) if exchange_snapshot else {}
+    claims = Counter(order_id for record in records for order_id in _row_order_ids(record))
+    shared_order_ids = {order_id for order_id, count in claims.items() if count > 1}
 
     for r in records:
         sport = str(r.get("sport") or "").upper()
@@ -1580,6 +1723,39 @@ def settle_auto_buyer_ledger(
         if str(r.get("status") or "").lower() == "settled":
             r["pnl_units"] = _usd_to_auto_buyer_units(float(r.get("pnl_usd") or 0.0), unit_value_usd)
 
+        # The exchange's own commission on this row's orders is the exact fee. Open rows only, so a
+        # settled row is never restated by it; a row settling in this pass is still open here.
+        if (
+            str(r.get("status") or "").lower() == "open"
+            and r.get("fill_known") is not False
+            and not (r.get("fallback_order_id") and not r.get("fallback_reconciled"))
+            and not (r.get("submit_unknown") is True or is_fallback_submit_unknown(r))
+            and not is_manual_auto_buyer_record(r)
+        ):
+            _true_up_fee_from_commission(r, order_fills, shared_order_ids)
+
+        # Replace the modeled fee with the exchange's once the open position is this row's alone,
+        # share for share (a pending fill would make the comparison premature).
+        open_position = open_position_costs.get(slug) if slug else None
+        if (
+            open_position is not None
+            and str(r.get("status") or "").lower() == "open"
+            and r.get("fill_known") is not False
+            and not (r.get("fallback_order_id") and not r.get("fallback_reconciled"))
+            and abs(open_position[0] - shares) <= 1e-6
+        ):
+            _true_up_fee_from_position_cost(r, open_position[1])
+
+        # An unknown submission is never settled or voided here: whether the order exists is
+        # unknown, so it stays open (and counted pending) until the operator resolves it. The same
+        # holds for an unknown fallback leg: settling on the IOC shares alone would miss a GTD fill.
+        if str(r.get("status") or "").lower() == "open" and (
+            r.get("submit_unknown") is True or is_fallback_submit_unknown(r)
+        ):
+            pending_count += 1
+            updated_records.append(r)
+            continue
+
         # 0. Void / Zero-share guard: A voided row or a settled row with 0 shares has 0 PnL
         if r.get("result") == "void" or (
             _raw_shares is not None and shares <= 0.0 and str(r.get("status", "")).lower() == "settled"
@@ -1603,7 +1779,7 @@ def settle_auto_buyer_ledger(
                     selection=sel,
                     home_team=home,
                     away_team=away,
-                    decided_at_utc=r.get("executed_at_utc"),
+                    decided_at_utc=_clv_close_bound_utc(r),
                 )
                 if c_prob is not None:
                     r["closing_price"] = f"{c_prob:.6f}"
@@ -1614,6 +1790,34 @@ def settle_auto_buyer_ledger(
 
         # 1. Re-verify already settled records against reality
         if r.get("status") == "settled":
+            # A hand sale is final: its P&L is the exchange's realizedPnl. The rechecks below
+            # (exchange resolution, tennis, scores) would replace it with a held-to-settlement
+            # result, and scores reach sold rows because the ESPN block fills them whenever the
+            # game is final. Latent until 2026-12-03 (quick-261203-0th). Only the pick's own
+            # outcome is still looked up, for the win-loss record.
+            if r.get("settlement_source") == "manual_sell":
+                if _sold_pick_due(r, now):
+                    # Stamped before the ask, so a failing gateway is not retried every pass.
+                    r["pick_result_checked_at_utc"] = iso_utc(now)
+                    try:
+                        from ..data_sources.polymarket_us import PolymarketUSClient
+
+                        if _polymarket_market_client is None:
+                            _polymarket_market_client = PolymarketUSClient()
+                        m_info = _polymarket_market_cache.get(slug)
+                        if m_info is None:
+                            m_info = _polymarket_market_client.market(slug)
+                            _polymarket_market_cache[slug] = m_info
+                        pick = _resolved_market_result(m_info, str(r.get("token_side") or "").lower())
+                        if pick is not None:
+                            r["pick_result"] = pick
+                    except (httpx.HTTPError, OSError, ValueError, KeyError, TypeError, RuntimeError):
+                        pass
+                _backfill_settled_clv(r, sport, slug, sel, home, away, price)
+                settled_count += 1
+                updated_records.append(r)
+                continue
+
             # Exchange resolution is authoritative for positions that have
             # already left the account. Recheck these first so a prior
             # zero-realized parsing error can repair a false push.
@@ -1628,7 +1832,7 @@ def settle_auto_buyer_ledger(
             )
             if corrected_res is not None:
                 assert exchange_resolution is not None
-                settlement_cost = _exchange_settlement_cost(exchange_resolution, shares, cost)
+                settlement_cost = _exchange_settlement_cost(exchange_resolution, shares, cost, r)
                 expected_pnl_usd = round(
                     shares - settlement_cost if corrected_res == "win" else -settlement_cost,
                     4,
@@ -1655,8 +1859,12 @@ def settle_auto_buyer_ledger(
             # Tennis re-verification
             if sport in ("TENNIS", "WTA", "ATP"):
                 start_str = str(r.get("event_start_utc") or "")
-                s_dt = parse_utc(start_str) if start_str else now
-                if abs((now - s_dt).total_seconds()) > 3 * 86400:
+                try:
+                    s_dt = parse_utc(start_str) if start_str else now
+                except (TypeError, ValueError, OverflowError):
+                    # No readable start: the row keeps its settlement, as one past the window does.
+                    s_dt = None
+                if s_dt is None or abs((now - s_dt).total_seconds()) > 3 * 86400:
                     settled_count += 1
                     updated_records.append(r)
                     continue
@@ -1721,10 +1929,10 @@ def settle_auto_buyer_ledger(
 
                                         if corrected_res != r.get("result"):
                                             if corrected_res == "win":
-                                                pnl_usd = round(shares * (1.0 - price), 4)
+                                                pnl_usd = round(_win_pnl(r, shares, price, cost), 4)
                                                 pnl_units = _usd_to_auto_buyer_units(pnl_usd, unit_value_usd)
                                             elif corrected_res == "loss":
-                                                pnl_usd = round(-cost, 4)
+                                                pnl_usd = round(-_fee_inclusive_cost(r, cost), 4)
                                                 pnl_units = _usd_to_auto_buyer_units(pnl_usd, unit_value_usd)
                                             else:
                                                 pnl_usd = 0.0
@@ -1785,10 +1993,10 @@ def settle_auto_buyer_ledger(
 
                     if corrected_res and corrected_res != r.get("result"):
                         if corrected_res == "win":
-                            pnl_usd = round(shares * (1.0 - price), 4)
+                            pnl_usd = round(_win_pnl(r, shares, price, cost), 4)
                             pnl_units = _usd_to_auto_buyer_units(pnl_usd, unit_value_usd)
                         elif corrected_res == "loss":
-                            pnl_usd = round(-cost, 4)
+                            pnl_usd = round(-_fee_inclusive_cost(r, cost), 4)
                             pnl_units = _usd_to_auto_buyer_units(pnl_usd, unit_value_usd)
                         else:
                             pnl_usd = 0.0
@@ -1805,21 +2013,7 @@ def settle_auto_buyer_ledger(
                             h_sc,
                             line,
                         )
-            if not r.get("probability_clv") or r.get("probability_clv") == "0.0":
-                c_prob = _resolve_closing_probability_for_auto_buyer(
-                    odds_root,
-                    sport,
-                    slug,
-                    str(r.get("event_start_utc") or ""),
-                    r.get("token_side") or "",
-                    selection=sel,
-                    home_team=home,
-                    away_team=away,
-                    decided_at_utc=r.get("executed_at_utc"),
-                )
-                if c_prob is not None:
-                    r["closing_price"] = f"{c_prob:.6f}"
-                    r["probability_clv"] = f"{c_prob - price:+.6f}"
+            _backfill_settled_clv(r, sport, slug, sel, home, away, price)
             settled_count += 1
             updated_records.append(r)
             continue
@@ -1827,12 +2021,14 @@ def settle_auto_buyer_ledger(
         start_str = str(r.get("event_start_utc") or "")
         try:
             start_dt = parse_utc(start_str)
-        except (ValueError, TypeError):
+        except (ValueError, TypeError, OverflowError):
             updated_records.append(r)
             continue
 
         exchange_resolution = pm_resolutions.get(slug)
-        sell_trade = sell_trades.get(slug) if slug else None
+        sell_trade = None
+        if exchange_snapshot is not None and slug in sell_trades:
+            sell_trade = _exchange_row_sales(exchange_snapshot, r)
         if slug:
             sell_trade = _with_offset_exits(sell_trade, offset_fills.get(slug), r)
         if sell_trade is not None:
@@ -1915,6 +2111,9 @@ def settle_auto_buyer_ledger(
                         result = "push"
             except (httpx.HTTPError, OSError, ValueError, KeyError, TypeError, RuntimeError):
                 pass
+
+        # What the market block above says about the pick itself, before a sale replaces ``result``.
+        market_result = result
 
         # A sell trade means the position no longer exists to be graded by the
         # market's eventual outcome -- it must take priority over any later
@@ -2060,6 +2259,8 @@ def settle_auto_buyer_ledger(
                 away_key = _scoreboard_team_key(away, espn_lg.upper())
                 home_key = _scoreboard_team_key(home, espn_lg.upper())
                 candidates: dict[str, tuple[float, float]] = {}
+                undated_candidates: dict[str, tuple[float, float]] = {}
+                reversed_candidates: dict[str, tuple[float, float]] = {}
                 for d_check in (game_day, prev_day, next_day):
                     sb = _get_scoreboard(espn_lg, d_check)
                     for ev in sb.get("events", []):
@@ -2077,12 +2278,36 @@ def settle_auto_buyer_ledger(
                         h_team = str((h_c.get("team") or {}).get("displayName", ""))
                         if not a_team or not h_team or not home_key or not away_key:
                             continue
-                        if (
-                            _scoreboard_team_key(a_team, espn_lg.upper()) == away_key
-                            and _scoreboard_team_key(h_team, espn_lg.upper()) == home_key
+                        espn_away = _scoreboard_team_key(a_team, espn_lg.upper())
+                        espn_home = _scoreboard_team_key(h_team, espn_lg.upper())
+                        event_key = str(ev.get("id") or f"{a_team}:{h_team}")
+                        if espn_away == away_key and espn_home == home_key:
+                            # A series meets in the same orientation on consecutive days, so an
+                            # exact pairing must also be at this row's own tip time: yesterday's
+                            # final must never settle today's game. An undated event keeps the old
+                            # behaviour, but only when no dated match exists.
+                            scores = (float(a_c["score"]), float(h_c["score"]))
+                            if _espn_event_start(ev) is None:
+                                undated_candidates[event_key] = scores
+                            elif _espn_event_near_start(ev, start_dt):
+                                candidates[event_key] = scores
+                        elif (
+                            espn_away == home_key
+                            and espn_home == away_key
+                            and _espn_event_near_start(ev, start_dt)
                         ):
-                            event_key = str(ev.get("id") or f"{a_team}:{h_team}")
-                            candidates[event_key] = (float(a_c["score"]), float(h_c["score"]))
+                            # Neutral-site games often carry the opposite designation on ESPN
+                            # (2026-11-25: ledger Liberty @ Princeton, ESPN Princeton @ Liberty),
+                            # which left them unsettled. Scores are swapped back into the
+                            # ledger's own orientation so spread sides grade against the right team.
+                            # Only the event at this row's own tip time counts: in a home-and-home
+                            # on consecutive days the other meeting is also a reversed pairing, and
+                            # a final from yesterday must never settle today's game.
+                            reversed_candidates[event_key] = (float(h_c["score"]), float(a_c["score"]))
+                if not candidates:
+                    candidates = undated_candidates
+                if not candidates:
+                    candidates = reversed_candidates
                 if len(candidates) == 1:
                     a_sc, h_sc = next(iter(candidates.values()))
                     away_score = int(a_sc)
@@ -2193,9 +2418,12 @@ def settle_auto_buyer_ledger(
                 r["settlement_source"] = "manual_sell"
                 if sell_trade is not None and sell_trade.get("derived_pnl_shares"):
                     r["settlement_pnl_derived_shares"] = sell_trade["derived_pnl_shares"]
+                if market_result in AUTO_BUYER_TERMINAL_RESULTS:
+                    r["pick_result"] = market_result
+                    r["pick_result_checked_at_utc"] = iso_utc(now)
             else:
                 exchange_resolution = pm_resolutions.get(slug)
-                settlement_cost = _exchange_settlement_cost(exchange_resolution, shares, cost)
+                settlement_cost = _exchange_settlement_cost(exchange_resolution, shares, cost, r)
                 if result == "win":
                     pnl_usd = round(shares - settlement_cost, 4)
                     pnl_units = _usd_to_auto_buyer_units(pnl_usd, unit_value_usd)
@@ -2204,7 +2432,7 @@ def settle_auto_buyer_ledger(
                     pnl_units = _usd_to_auto_buyer_units(pnl_usd, unit_value_usd)
                 elif result == "push" and r.get("settlement_type") == "fair_value":
                     settlement_price = float(r.get("settlement_price") or 0.0)
-                    pnl_usd = round((settlement_price - price) * shares, 4)
+                    pnl_usd = round((settlement_price - price) * shares - _fee_inclusive_cost(r, 0.0), 4)
                     pnl_units = _usd_to_auto_buyer_units(pnl_usd, unit_value_usd)
                 else:
                     pnl_usd = 0.0
@@ -2227,7 +2455,7 @@ def settle_auto_buyer_ledger(
                 selection=sel,
                 home_team=home,
                 away_team=away,
-                decided_at_utc=r.get("executed_at_utc"),
+                decided_at_utc=_clv_close_bound_utc(r),
             )
             if c_prob is not None:
                 r["closing_price"] = f"{c_prob:.6f}"
@@ -2244,7 +2472,7 @@ def settle_auto_buyer_ledger(
 
         updated_records.append(r)
 
-    if exchange_snapshot is not None and root.name != "paper_auto_buyer":
+    if IMPORT_MANUAL_POSITIONS and exchange_snapshot is not None and root.name != "paper_auto_buyer":
         updated_records.extend(
             _manual_position_rows(exchange_snapshot, updated_records, odds_root, iso_utc(now))
         )
@@ -2253,6 +2481,7 @@ def settle_auto_buyer_ledger(
     try:
         _write_jsonl_atomic(j_path, updated_records)
     except (OSError, ValueError) as err:
+        rewrite_failed = True
         logger.error(f"Failed to rewrite auto_buyer_ledger.jsonl: {err}")
 
     # Rewrite Excel atomically
@@ -2348,6 +2577,19 @@ def settle_auto_buyer_ledger(
         )
 
     return {
+        # Only when non-zero: callers and tests pin the keys of a clean pass.
+        **_unreadable_lines_summary(j_path),
+        # Names what did not happen, so a caller never treats a pass that saved nothing as a settlement.
+        **(
+            {
+                "settle_incomplete": [
+                    *(["ledger_not_rewritten"] if rewrite_failed else []),
+                    *(["exchange_snapshot_unavailable"] if snapshot_failed else []),
+                ]
+            }
+            if rewrite_failed or snapshot_failed
+            else {}
+        ),
         "settled": settled_count,
         "pending": remaining_pending,
         "remaining_pending": remaining_pending,
@@ -2367,7 +2609,8 @@ def summarize_auto_buyer_performance(
     MANUAL rows (hand-placed exchange positions, see ``is_manual_auto_buyer_record``) carry
     no model edge and are excluded from every metric below; they are reported separately
     under ``manual_orders``/``manual_settled_orders``/``manual_realized_pnl_usd`` so they
-    stay visible instead of silently disappearing from the ledger total.
+    stay visible instead of silently disappearing from the ledger total. W, L and pushes count
+    a hand-sold row by its pick's own outcome (``record_result``); every dollar figure is the sale's.
     """
     rows_all = records if records is not None else read_auto_buyer_ledger()
     manual_rows = [r for r in rows_all if is_manual_auto_buyer_record(r)]
@@ -2375,12 +2618,17 @@ def summarize_auto_buyer_performance(
     settled_rows = [r for r in rows if _is_settled_auto_buyer_record(r)]
     open_rows = [r for r in rows if r not in settled_rows]
 
-    wins = sum(1 for r in settled_rows if r.get("result") == "win")
-    losses = sum(1 for r in settled_rows if r.get("result") == "loss")
-    pushes = sum(1 for r in settled_rows if r.get("result") == "push")
+    counted = [record_result(r) for r in settled_rows]
+    wins = counted.count("win")
+    losses = counted.count("loss")
+    pushes = counted.count("push")
 
     total_cost_usd = sum(float(r.get("cost_usd") or 0.0) for r in rows)
     settled_cost_usd = sum(float(r.get("cost_usd") or 0.0) for r in settled_rows)
+    # pnl_usd is settled against cost plus fee, so ROI divides by that cost (legacy rows: unchanged).
+    settled_cost_incl_fee_usd = sum(
+        _fee_inclusive_cost(r, float(r.get("cost_usd") or 0.0)) for r in settled_rows
+    )
     realized_pnl_usd = sum(float(r.get("pnl_usd") or 0.0) for r in settled_rows)
     realized_pnl_units = sum(
         _usd_to_auto_buyer_units(
@@ -2390,7 +2638,7 @@ def summarize_auto_buyer_performance(
         for r in settled_rows
     )
 
-    roi_pct = (realized_pnl_usd / settled_cost_usd * 100.0) if settled_cost_usd > 0 else 0.0
+    roi_pct = (realized_pnl_usd / settled_cost_incl_fee_usd * 100.0) if settled_cost_incl_fee_usd > 0 else 0.0
     win_rate_pct = (wins / (wins + losses) * 100.0) if (wins + losses) > 0 else 0.0
     avg_edge_pct = (
         sum(float(r.get("edge") or 0.0) for r in settled_rows) / len(settled_rows) * 100.0
@@ -2414,6 +2662,7 @@ def summarize_auto_buyer_performance(
         "realized_pnl_units": round(realized_pnl_units, 2),
         "realized_roi_pct": round(roi_pct, 1),
         "settled_cost_usd": round(settled_cost_usd, 2),
+        "settled_cost_incl_fee_usd": round(settled_cost_incl_fee_usd, 2),
         "total_cost_usd": round(total_cost_usd, 2),
         "avg_edge_pct": round(avg_edge_pct, 1),
         "manual_orders": len(manual_rows),

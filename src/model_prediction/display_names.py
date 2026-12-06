@@ -50,6 +50,15 @@ _MARKET_NAMES = {
     "over_under": "Total",
     "nrfi": "NRFI",
 }
+# Operator choice 2026-11-24: the NBA moneyline lineage is shown as one sequence. The production
+# model (Elo-trend LR id v5) stays v5 and its successor (the "v9" moneyline id) is v6. Spread and total
+# keep their id versions. Display only: ids, ledger rows and buyer whitelists are unchanged. Any other
+# NBA moneyline id shows its raw id so an old "v7" cannot read as newer than the new v6.
+NBA_DISPLAY_VERSIONS: dict[str, str] = {
+    "nba-elo-trend-lr-v5": "v5",
+    "nba-moneyline-v9": "v6",
+}
+
 # Last version token in an id: v7, v7m, v6.2, v10.
 _VERSION = re.compile(r"(?<![a-z0-9])v\d+(?:\.\d+)?[a-z]?(?![a-z0-9])", re.IGNORECASE)
 
@@ -110,4 +119,10 @@ def model_display_name(
     # Only a different engine NUMBER renames: v7m (moneyline variant on the v7 engine) stays v7m.
     if engine and sport == "NCAAB" and _VERSION.fullmatch(engine) and _number(engine) != _number(version):
         version = engine
+    if sport == "NBA" and mid:
+        override = NBA_DISPLAY_VERSIONS.get(mid.lower())
+        if override:
+            version = override
+        elif market == "Moneyline":
+            version = f"({mid.lower()})"
     return " ".join(x for x in (sport, market, version) if x)

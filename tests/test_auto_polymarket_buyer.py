@@ -29,9 +29,8 @@ from model_prediction.portfolio.auto_executor import (
     BoughtIndexUnavailableError,
     _capture_missing_active_snapshot_slates,
     _get_quarantined_underperforming_models,
-    _is_live_ncaab_spread_v6_bucket,
+    _is_disabled_auto_buyer_sport_market,
     _merge_auto_buyer_pick_sources,
-    _ncaab_spread_v6_live_bucket_from_state,
     _today_auto_buyer_totals,
     load_auto_buyer_state,
     run_auto_buyer_cycle,
@@ -57,153 +56,10 @@ def test_live_cycle_stops_when_precycle_reconciliation_fails(monkeypatch):
     )
     monkeypatch.setattr(
         "model_prediction.portfolio.auto_buyer_ledger.reconcile_pending_auto_buyer_fallbacks",
-        lambda: (_ for _ in ()).throw(OSError("exchange unavailable")),
+        lambda **_kwargs: (_ for _ in ()).throw(OSError("exchange unavailable")),
     )
     with pytest.raises(RuntimeError, match="pre-cycle reconciliation failed"):
         run_auto_buyer_cycle()
-
-
-def test_ncaab_live_bucket_exact_scope_and_quote_evidence():
-    bucket = _ncaab_spread_v6_live_bucket_from_state(
-        {
-            "ncaab_spread_v6_live_bucket": {
-                "enabled": True,
-                "min_saved_edge": 0.05,
-                "max_saved_edge_exclusive": 0.08,
-            }
-        }
-    )
-    assert bucket == (0.05, 0.08)
-    config = AutoExecutionConfig(mode="live", execute_live=True, ncaab_spread_v6_live_bucket=bucket)
-    row = {
-        "model_id": "ncaab-spread-v6",
-        "sport": "ncaab",
-        "market_type": "spread",
-        "status": "open",
-        "edge": "0.06",
-        "line": -3.5,
-        "market_quote_provenance": "archived_two_sided_bbo",
-        "market_quote_timestamp_valid": "True",
-        "market_quote_observed_at_utc": iso_utc(utc_now()),
-        "market_snapshot_hash": "abc",
-        "market_snapshot_archive_path": "archive.jsonl",
-    }
-    assert _is_live_ncaab_spread_v6_bucket(row, config)
-    for change in (
-        {"model_id": "ncaab-total-v6"},
-        {"market_type": "moneyline"},
-        {"edge": "0.0499"},
-        {"edge": "0.08"},
-        {"status": "superseded"},
-        {"market_quote_timestamp_valid": "False"},
-        {"market_snapshot_hash": None},
-    ):
-        assert not _is_live_ncaab_spread_v6_bucket({**row, **change}, config)
-    assert _is_live_ncaab_spread_v6_bucket(
-        {
-            **row,
-            "market_quote_provenance": "indicative_slate",
-            "market_quote_timestamp_valid": "False",
-            "market_quote_observed_at_utc": None,
-            "market_snapshot_hash": None,
-            "market_snapshot_archive_path": None,
-        },
-        config,
-    )
-    assert not _is_live_ncaab_spread_v6_bucket(
-        row, AutoExecutionConfig(mode="paper", ncaab_spread_v6_live_bucket=bucket)
-    )
-    assert (
-        _ncaab_spread_v6_live_bucket_from_state(
-            {
-                "ncaab_spread_v6_live_bucket": {
-                    "enabled": True,
-                    "min_saved_edge": 0.04,
-                    "max_saved_edge_exclusive": 0.08,
-                }
-            }
-        )
-        is None
-    )
-
-
-def test_ncaab_live_bucket_uses_normal_stake_sizing(tmp_path, monkeypatch):
-    tickets = []
-
-    class FakeExecutor:
-        def __init__(self, **_kwargs):
-            pass
-
-        def execute(self, ticket, **_kwargs):
-            tickets.append(ticket)
-            return {
-                "status": "submitted",
-                "order_id": "simulated-only",
-                "order_ids": ["simulated-only"],
-                "order_state": "ORDER_STATE_FILLED",
-                "filled_size_shares": ticket.size_shares,
-                "estimated_filled_cost_usd": ticket.estimated_cost_usd,
-            }
-
-    monkeypatch.setattr("model_prediction.portfolio.auto_executor.PolymarketExecutor", FakeExecutor)
-    monkeypatch.setattr(
-        "model_prediction.portfolio.auto_buyer_ledger.record_auto_buy_execution",
-        lambda **_kwargs: None,
-    )
-    now = utc_now()
-    config = AutoExecutionConfig(
-        mode="live",
-        execute_live=True,
-        unit_value_usd=15.0,
-        max_game_stake_usd=75.0,
-        max_daily_spend_usd=750.0,
-        whitelisted_models=(),
-        blacklisted_models=("ncaab-spread-v6",),
-        disabled_sport_markets=(("ncaab", "spread"),),
-        ncaab_spread_v6_live_bucket=(0.05, 0.08),
-        edge_scaled_sizing_enabled=False,
-        require_model_timestamp=True,
-        capture_missing_slates=False,
-    )
-    base = {
-        "pick_id": "approved",
-        "event_id": "game-1",
-        "model_id": "ncaab-spread-v6",
-        "sport": "ncaab",
-        "market_type": "spread",
-        "selection": "home",
-        "status": "open",
-        "decision": "CALL",
-        "reason_code": "FLAT_CALL",
-        "edge": "0.06",
-        "line": -3.5,
-        "model_probability": 0.56,
-        "market_probability": 0.50,
-        "units": 2.0,
-        "home_team": "Home",
-        "away_team": "Away",
-        "market_slug": "game-1-spread",
-        "token_side": "long",
-        "created_at_utc": iso_utc(now),
-        "event_start_utc": iso_utc(now + timedelta(hours=2)),
-        "market_quote_provenance": "archived_two_sided_bbo",
-        "market_quote_timestamp_valid": "True",
-        "market_quote_observed_at_utc": iso_utc(now),
-        "market_snapshot_hash": "abc",
-        "market_snapshot_archive_path": "archive.jsonl",
-    }
-    buyer = AutoPolymarketBuyer(
-        config=config,
-        audit=AuditLog(tmp_path / "audit.jsonl"),
-        live_quote_fn=lambda slug: {"market_slug": slug, "ask": 0.50, "side": "long"},
-        data_root=tmp_path,
-    )
-    result = buyer.evaluate_and_execute(
-        [base, {**base, "pick_id": "unverified", "event_id": "game-2", "market_quote_provenance": None}]
-    )
-    assert len(tickets) == 1
-    assert tickets[0].estimated_cost_usd == 30.0
-    assert result.rejected_blacklist == 1
 
 
 @pytest.fixture(autouse=True)
@@ -1032,6 +888,7 @@ def test_live_buyer_sets_resting_fallback_and_records_actual_fill(monkeypatch, t
             "ask": 0.51,
             "market_slug": "aec-lol-lds-dv1-2026-09-03",
             "side": "long",
+            "event_start_utc": iso_utc(now + timedelta(hours=12)),
         },
         data_root=tmp_path,
     )
@@ -1131,6 +988,7 @@ def test_live_buyer_records_zero_fill_primary_with_resting_fallback(monkeypatch,
             "ask": 0.51,
             "market_slug": "aec-lol-lds-dv1-2026-09-03",
             "side": "long",
+            "event_start_utc": iso_utc(now + timedelta(hours=12)),
         },
         data_root=tmp_path,
     )
@@ -2265,14 +2123,14 @@ def test_reconcile_cancels_resting_order_once_event_has_started(tmp_path):
 
     class FakeExecutor:
         def order_snapshots(self, order_ids):
+            # Stateful (C5): once cancelled, the order reads back CANCELED, as the exchange reports it.
+            state = "ORDER_STATE_CANCELED" if "resting-remainder" in cancelled else "ORDER_STATE_NEW"
             return {
                 "status": "live",
-                "orders": [
-                    {"order_id": "resting-remainder", "order_state": "ORDER_STATE_NEW", "cum_quantity": 0.0}
-                ],
+                "orders": [{"order_id": "resting-remainder", "order_state": state, "cum_quantity": 0.0}],
             }
 
-        def cancel(self, order_id, user_command):
+        def cancel(self, order_id, user_command, market_slug=None, stop_before=None):
             assert user_command is True
             cancelled.append(order_id)
             return {"status": "cancelled", "order_id": order_id}
@@ -2360,14 +2218,14 @@ def test_reconcile_cancels_resting_order_when_edge_drops_below_min(tmp_path):
 
     class FakeExecutor:
         def order_snapshots(self, order_ids):
+            # Stateful (C5): once cancelled, the order reads back CANCELED, as the exchange reports it.
+            state = "ORDER_STATE_CANCELED" if "resting-remainder" in cancelled else "ORDER_STATE_NEW"
             return {
                 "status": "live",
-                "orders": [
-                    {"order_id": "resting-remainder", "order_state": "ORDER_STATE_NEW", "cum_quantity": 0.0}
-                ],
+                "orders": [{"order_id": "resting-remainder", "order_state": state, "cum_quantity": 0.0}],
             }
 
-        def cancel(self, order_id, user_command, market_slug=None):
+        def cancel(self, order_id, user_command, market_slug=None, stop_before=None):
             assert user_command is True
             assert market_slug == "aec-lol-lds-dv1-2026-09-03"
             cancelled.append(order_id)
@@ -2405,14 +2263,14 @@ def test_reconcile_preserves_resting_order_when_edge_remains_strong(tmp_path):
 
     class FakeExecutor:
         def order_snapshots(self, order_ids):
+            # Stateful (C5): once cancelled, the order reads back CANCELED, as the exchange reports it.
+            state = "ORDER_STATE_CANCELED" if "resting-remainder" in cancelled else "ORDER_STATE_NEW"
             return {
                 "status": "live",
-                "orders": [
-                    {"order_id": "resting-remainder", "order_state": "ORDER_STATE_NEW", "cum_quantity": 0.0}
-                ],
+                "orders": [{"order_id": "resting-remainder", "order_state": state, "cum_quantity": 0.0}],
             }
 
-        def cancel(self, order_id, user_command, market_slug=None):
+        def cancel(self, order_id, user_command, market_slug=None, stop_before=None):
             cancelled.append(order_id)
             return {"status": "cancelled", "order_id": order_id}
 
@@ -2448,14 +2306,14 @@ def test_reconcile_cancels_resting_order_when_market_moves_up_significantly(tmp_
 
     class FakeExecutor:
         def order_snapshots(self, order_ids):
+            # Stateful (C5): once cancelled, the order reads back CANCELED, as the exchange reports it.
+            state = "ORDER_STATE_CANCELED" if "resting-remainder" in cancelled else "ORDER_STATE_NEW"
             return {
                 "status": "live",
-                "orders": [
-                    {"order_id": "resting-remainder", "order_state": "ORDER_STATE_NEW", "cum_quantity": 0.0}
-                ],
+                "orders": [{"order_id": "resting-remainder", "order_state": state, "cum_quantity": 0.0}],
             }
 
-        def cancel(self, order_id, user_command, market_slug=None):
+        def cancel(self, order_id, user_command, market_slug=None, stop_before=None):
             cancelled.append(order_id)
             return {"status": "cancelled", "order_id": order_id}
 
@@ -2485,14 +2343,14 @@ def test_reconcile_cancels_resting_order_when_market_closed(tmp_path):
 
     class FakeExecutor:
         def order_snapshots(self, order_ids):
+            # Stateful (C5): once cancelled, the order reads back CANCELED, as the exchange reports it.
+            state = "ORDER_STATE_CANCELED" if "resting-remainder" in cancelled else "ORDER_STATE_NEW"
             return {
                 "status": "live",
-                "orders": [
-                    {"order_id": "resting-remainder", "order_state": "ORDER_STATE_NEW", "cum_quantity": 0.0}
-                ],
+                "orders": [{"order_id": "resting-remainder", "order_state": state, "cum_quantity": 0.0}],
             }
 
-        def cancel(self, order_id, user_command, market_slug=None):
+        def cancel(self, order_id, user_command, market_slug=None, stop_before=None):
             cancelled.append(order_id)
             return {"status": "cancelled", "order_id": order_id}
 
@@ -3096,3 +2954,58 @@ def test_reforecast_total_on_moved_line_is_blocked_on_both_ledger_roots(tmp_path
         event_start_utc="2026-11-08T01:30Z",
         bought_index=index,
     )
+
+
+@pytest.mark.parametrize("sport", ["ncaaf", "cfb", "college_football", "NCAAF"])
+@pytest.mark.parametrize("market_type", ["moneyline", "spread", "total"])
+def test_ncaaf_is_disabled_for_every_market_and_league_spelling(sport: str, market_type: str):
+    # Operator directive 2026-11-24: NCAAF is pulled from every auto-buyer path, whatever
+    # spelling the row's sport/league carries and without needing the state file's list.
+    row = {"sport": sport, "market_type": market_type, "model_id": "cfb-structural-v5.2"}
+    assert _is_disabled_auto_buyer_sport_market(row) is True
+    # Sibling sport stays buyable, so the block is not a blanket one.
+    assert _is_disabled_auto_buyer_sport_market({**row, "sport": "nba", "market_type": "spread"}) is False
+
+
+def _nba_spread_pick(now, model_probability: float) -> dict:
+    return {
+        "pick_id": "nba_spread_1",
+        "model_id": "nba-spread-margin-v9",
+        "sport": "nba",
+        "market_type": "spread",
+        "selection": "home",
+        "line": -4.5,
+        "event_id": "401",
+        "away_team": "Dallas Mavericks",
+        "home_team": "Denver Nuggets",
+        "status": "open",
+        "decision": "CALL",
+        "event_start_utc": iso_utc(now + timedelta(minutes=20)),
+        "created_at_utc": iso_utc(now),
+        "model_probability": model_probability,
+    }
+
+
+def test_nba_spread_edge_floor_is_3_5_percent_not_5(tmp_path: Path):
+    """Operator directive 2026-11-24: the NBA spread hurdle is 3.5% (it was a hard-coded 5%)."""
+    now = utc_now()
+
+    def run(model_probability: float, root: Path):
+        buyer = AutoPolymarketBuyer(
+            config=AutoExecutionConfig(
+                whitelisted_models=("nba-spread-margin-v9",),
+                min_edge=0.035,
+                max_edge=0.12,
+                unit_value_usd=5.0,
+            ),
+            live_quote_fn=lambda slug: {"ask": 0.50, "market_slug": slug, "side": "long"},
+            data_root=root,
+        )
+        return buyer.evaluate_and_execute([_nba_spread_pick(now, model_probability)])
+
+    bought = run(0.54, tmp_path / "in_band")  # 4.0% edge: above 3.5%, below the old 5% floor
+    assert len(bought.dry_run_orders) == 1
+    low = run(0.53, tmp_path / "low")  # 3.0%
+    assert not low.dry_run_orders and low.rejected_low_edge == 1
+    high = run(0.63, tmp_path / "high")  # 13%
+    assert not high.dry_run_orders and high.rejected_unrealistic_edge == 1

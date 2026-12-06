@@ -1,0 +1,63 @@
+{
+ "alpha": 1.0,
+ "artifact_sha256": "136cd3c4877ef535392d4ff8aeb62b2b4fb599727ac7bb320c8eb566c7b5d74a",
+ "base_model": "ncaab-spread-v7",
+ "chosen_on": "phase-1 validation 2023-12-18 .. 2025-02-09, MAE of the served residual",
+ "columns": [
+  "v7r_3p_m500_margin",
+  "v7r_ft_m300_margin",
+  "miss_V7",
+  "n1_efg_o_h",
+  "n1_efg_o_a",
+  "n1_tov_o_h",
+  "n1_tov_o_a",
+  "n1_orb_o_h",
+  "n1_orb_o_a",
+  "n1_ftr_o_h",
+  "n1_ftr_o_a",
+  "miss_N1"
+ ],
+ "fit_window": "phase-1 train: game_date < 2023-12-18 (rule 58833750, A1)",
+ "groups": [
+  "V7",
+  "N1"
+ ],
+ "id": "spread-v7-bc-exploratory",
+ "k0_shift_points": 0.06584532974006566,
+ "market": "spread",
+ "not_served": true,
+ "probability": "served scale and dist (total normal, spread t8) around the corrected mean at the line",
+ "ridge": {
+  "beta": [
+   0.8078174247812354,
+   0.17811629046199348,
+   0.06271852824431469,
+   0.002333470382894182,
+   -0.2054716418141617,
+   0.30073362765023337,
+   0.02705485739763866,
+   0.06271852824428648
+  ],
+  "mu": [
+   -0.3354271488455631,
+   -0.025911504909550312,
+   0.045338254414293504,
+   0.002912717525459311,
+   -0.0011530202906345215,
+   0.0028001696459374506,
+   0.0018419663721891027,
+   0.045338254414293504
+  ],
+  "sd": [
+   4.294522082616739,
+   1.3266744533110069,
+   0.20804494009942304,
+   0.035097649879515795,
+   0.023806343328001484,
+   0.045611525370252634,
+   0.0594388252320862,
+   0.20804494009942304
+  ],
+  "ymean": 0.06584532974006566
+ }
+}

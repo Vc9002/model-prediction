@@ -1,7 +1,9 @@
 from __future__ import annotations
 
+import faulthandler
 import json
 import logging
+import os
 import sys
 from pathlib import Path
 from typing import Any
@@ -42,6 +44,7 @@ from .commands import (
     cmd_international_baseball_forecast,
     cmd_live_portfolio,
     cmd_models,
+    cmd_ncaab_player_box_backfill,
     cmd_order_status,
     cmd_polymarket_clv,
     cmd_polymarket_ledger_prices,
@@ -126,7 +129,19 @@ from .state import (  # noqa: F401 -- re-export for compat (DD-6 split)
 )
 
 
+def _arm_hang_dump() -> None:
+    """Print every thread's stack if the command is still running after the configured time, and
+    again at each such interval: a daily run killed at its limit otherwise leaves no trace of where."""
+    try:
+        seconds = float(os.environ.get("MODEL_PREDICTION_HANG_DUMP_SECONDS") or 0)
+    except ValueError:
+        return
+    if seconds > 0:
+        faulthandler.dump_traceback_later(seconds, repeat=True)
+
+
 def main(argv: list[str] | None = None) -> None:
+    _arm_hang_dump()
     args = parser().parse_args(argv)
     config = load_config()
     audit = AuditLog(audit_path(config))
@@ -196,6 +211,8 @@ def main(argv: list[str] | None = None) -> None:
             output = cmd_international_baseball_backfill(
                 args, config, registry, bans, ledger, audit, data_root
             )
+        elif args.command == "ncaab-player-box-backfill":
+            output = cmd_ncaab_player_box_backfill(args, config, registry, bans, ledger, audit, data_root)
         elif args.command == "validate-international-baseball":
             output = cmd_validate_international_baseball(
                 args, config, registry, bans, ledger, audit, data_root
@@ -250,6 +267,10 @@ def main(argv: list[str] | None = None) -> None:
             output = cmd_freeze_production(args, config, registry, bans, ledger, audit, data_root)
         elif args.command == "compare-champion":
             output = cmd_compare_champion(args, config, registry, bans, ledger, audit, data_root)
+        elif args.command == "auto-buyer-report":
+            from ..portfolio.auto_buyer_report import cmd_auto_buyer_report
+
+            output = cmd_auto_buyer_report(args)
         else:
             raise ValueError(f"unknown command: {args.command}")
         print(json.dumps(output, indent=2, sort_keys=True, default=str))

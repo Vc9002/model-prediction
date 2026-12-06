@@ -10,8 +10,10 @@ from __future__ import annotations
 import gzip
 import json
 import secrets
+from collections.abc import Callable
 from datetime import UTC, datetime
 from pathlib import Path
+from typing import Any
 from urllib.parse import parse_qs, urlparse
 
 import yaml
@@ -24,7 +26,13 @@ except ImportError:  # pragma: no cover
 
 from http.server import BaseHTTPRequestHandler
 
+from model_prediction.auto_buyer_lock import (
+    AUTO_BUYER_LIVE_LOCK_SETTLE_WAIT_SECONDS,
+    auto_buyer_lock_path,
+    hold_live_book_lock,
+)
 from model_prediction.config import load_config, polymarket_edge_enabled
+from model_prediction.daily_lock import acquire_lock
 from model_prediction.dashboard.backtests import (
     backtests,
     market_snapshots,
@@ -102,11 +110,14 @@ from model_prediction.portfolio.auto_buyer_ledger import (
 )
 from model_prediction.portfolio.auto_executor import (
     PAPER_AUTO_BUYER_DATA_ROOT,
+    LiveAutoBuyerAlarm,
+    auto_buyer_status,
     load_auto_buyer_state,
     run_auto_buyer_cycle,
     set_auto_buyer_mode,
     set_auto_buyer_unit_value,
     toggle_auto_buyer,
+    toggle_live_trading,
 )
 from model_prediction.portfolio.manual_bet_ledger import (
     get_manual_bankroll,
@@ -118,7 +129,7 @@ from model_prediction.portfolio.manual_bet_ledger import (
     sync_manual_bets_from_polymarket,
 )
 from model_prediction.portfolio.polymarket_scanner import PolymarketSlateScanner
-from model_prediction.runtime_paths import rerouted_data_root
+from model_prediction.runtime_paths import RuntimePaths, rerouted_data_root
 
 
 def _edge_feature_enabled(component: str) -> bool:
@@ -142,6 +153,43 @@ def _read_paper_auto_buyer_ledger() -> list[dict]:
     if not path.exists():
         return []
     return read_auto_buyer_ledger(jsonl_path=path)
+
+
+def _auto_buyer_run_lock_path() -> Path:
+    """auto_buyer.lock: held by the buyer worker's cycle and the daily job's buyer steps."""
+    return auto_buyer_lock_path(RuntimePaths.resolve(require_external_runtime=False))
+
+
+def _settle_under_live_lock(root: Path | None) -> Any:
+    """Settle a book from the dashboard. The live book (``root`` None) is also written by the live
+    worker (live_pass_split), so it takes auto_buyer_live.lock after auto_buyer.lock; paper never does."""
+    if root is not None:
+        return settle_auto_buyer_ledger(data_root=root)
+    with hold_live_book_lock(AUTO_BUYER_LIVE_LOCK_SETTLE_WAIT_SECONDS) as held:
+        if held is None:
+            return {
+                "status": "refused",
+                "error": "the live auto-buyer worker holds the live ledger; retry shortly",
+            }
+        return settle_auto_buyer_ledger(data_root=None)
+
+
+def _run_under_auto_buyer_lock(action: Callable[[], Any]) -> tuple[int, Any]:
+    """Run a dashboard write to the Auto-Buyer ledgers under auto_buyer.lock, non-blocking.
+
+    A settle or paper-trial run rewrites the same ledger a buyer cycle reads and appends to; racing
+    one loses rows or double-counts the caps. A held lock answers 409 instead of waiting.
+    """
+    lock = acquire_lock(_auto_buyer_run_lock_path())
+    if lock is None:
+        return 409, {
+            "status": "refused",
+            "error": "a scheduled auto-buyer or daily run holds the Auto-Buyer lock; retry shortly",
+        }
+    try:
+        return 200, action()
+    finally:
+        lock.close()
 
 
 class Handler(BaseHTTPRequestHandler):
@@ -492,7 +540,7 @@ class Handler(BaseHTTPRequestHandler):
             elif route == "/api/health":
                 self._send({"ok": True, "at": datetime.now(UTC).isoformat()[:19]})
             elif route == "/api/auto-buyer/status":
-                self._send(load_auto_buyer_state())
+                self._send(auto_buyer_status())
             elif route == "/api/auto-buyer/ncaab-paper/status":
                 from model_prediction.portfolio.ncaab_paper_trial import paper_trial_status
 
@@ -511,6 +559,27 @@ class Handler(BaseHTTPRequestHandler):
                         lambda: summarize_auto_buyer_performance(_read_paper_auto_buyer_ledger()),
                     )
                 )
+            elif route == "/api/auto-buyer/daily-report":
+                # Read-only: built from the ledgers, snapshots and tracking logs; writes no file.
+                from datetime import date
+
+                from model_prediction.portfolio import auto_executor
+                from model_prediction.portfolio.auto_buyer_report import build_auto_buyer_report
+
+                try:
+                    report_day = date.fromisoformat(query.get("date") or _today()).isoformat()
+                except ValueError:
+                    self._send({"error": "date must be YYYY-MM-DD"}, code=400)
+                else:
+                    self._send(
+                        _cached(
+                            f"auto-buyer-daily-report:{report_day}",
+                            30,
+                            lambda: build_auto_buyer_report(
+                                auto_executor.DATA, report_day, day_rows_only=True
+                            ),
+                        )
+                    )
             elif route == "/api/auto-buyer/log":
                 log_path = resolve_auto_buyer_log_path()
                 if log_path.exists():
@@ -702,6 +771,20 @@ class Handler(BaseHTTPRequestHandler):
                 self._send(toggle_auto_buyer(enabled))
             except (OSError, RuntimeError, TypeError, ValueError) as error:
                 self._send({"status": "refused", "error": str(error)}, code=400)
+        elif parsed.path == "/api/auto-buyer/live-toggle":
+            # Only the real-money book; the master toggle above still stops paper and live alike.
+            # An explicit boolean is required: a bare call must never be able to turn real money ON.
+            live_value = payload.get("enabled")
+            if not isinstance(live_value, bool):
+                self._send(
+                    {"status": "refused", "error": "live-toggle needs an explicit enabled: true or false"},
+                    code=400,
+                )
+            else:
+                try:
+                    self._send(toggle_live_trading(live_value))
+                except (OSError, RuntimeError, TypeError, ValueError) as error:
+                    self._send({"status": "refused", "error": str(error)}, code=400)
         elif parsed.path == "/api/auto-buyer/unit-value":
             try:
                 self._send(set_auto_buyer_unit_value(payload.get("unit_value_usd")))
@@ -713,7 +796,25 @@ class Handler(BaseHTTPRequestHandler):
             except (OSError, RuntimeError, TypeError, ValueError) as error:
                 self._send({"status": "refused", "error": str(error)}, code=400)
         elif parsed.path == "/api/auto-buyer/run":
-            self._send(run_auto_buyer_cycle(force=True))
+            # Same writer lock as the scheduled worker and the daily run, non-blocking: a manual
+            # cycle racing a scheduled one could read the same daily totals and pass the caps twice.
+            lock = acquire_lock(_auto_buyer_run_lock_path())
+            if lock is None:
+                self._send(
+                    {
+                        "status": "refused",
+                        "error": "a scheduled auto-buyer or daily run holds the writer lock; retry shortly",
+                    },
+                    code=409,
+                )
+            else:
+                try:
+                    self._send(run_auto_buyer_cycle())
+                except LiveAutoBuyerAlarm as alarm:
+                    # The cycle saved its state and history before raising; show the operator why.
+                    self._send({"status": "alarm", "alarms": alarm.alarms, "run": alarm.run_summary})
+                finally:
+                    lock.close()
         elif parsed.path == "/api/auto-buyer/ncaab-paper/toggle":
             from model_prediction.portfolio.ncaab_paper_trial import set_paper_trial_enabled
 
@@ -725,7 +826,8 @@ class Handler(BaseHTTPRequestHandler):
             from model_prediction.portfolio.ncaab_paper_trial import run_ncaab_spread_paper_trial
 
             try:
-                self._send(run_ncaab_spread_paper_trial())
+                code, body = _run_under_auto_buyer_lock(run_ncaab_spread_paper_trial)
+                self._send(body, code=code)
             except (OSError, TypeError, ValueError, RuntimeError) as error:
                 self._send({"status": "error", "error": str(error)}, code=500)
         elif parsed.path == "/api/auto-buyer/settle":
@@ -738,7 +840,8 @@ class Handler(BaseHTTPRequestHandler):
                 req_mode = str(state.get("mode", "paper"))
             req_mode = str(req_mode).lower()
             root = PAPER_AUTO_BUYER_DATA_ROOT if req_mode == "paper" else None
-            self._send(settle_auto_buyer_ledger(data_root=root))
+            code, body = _run_under_auto_buyer_lock(lambda: _settle_under_live_lock(root))
+            self._send(body, code=code)
         else:
             self._send({"error": "unknown route"}, code=404)
 

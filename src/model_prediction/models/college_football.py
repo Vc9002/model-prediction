@@ -27,7 +27,7 @@ from ..config import PROJECT_ROOT
 from ..domain import EASTERN, parse_utc, utc_now
 from ..features.base import GameRecord
 from ..features.cfb_features import CFBGameRecord
-from ..pricing import implied_probability
+from ..pricing import implied_probability, is_two_sided_main_rung
 from ..production_registry import ProductionModelRegistry, compute_artifact_hash
 from .base import GamePrediction
 from .cfb_distribution import CFBDistributionType
@@ -41,7 +41,14 @@ from .cfb_structural_v4 import (
     CFB_V4_N_SIMULATIONS,
     CFBStructuralV4Model,
 )
-from .cfb_structural_v5 import CFB_V5_MODEL_VERSION, CFBStructuralV5Model
+from .cfb_structural_v5 import (
+    CFB_V5_MODEL_VERSION,
+    CFB_V52_MODEL_VERSION,
+    CFBStructuralV5Model,
+    CFBStructuralV52Model,
+)
+from .cfb_structural_v7 import CHAMPION_VERSIONS as V7_CHAMPION_VERSIONS
+from .cfb_structural_v7 import CFBStructuralV7Model
 
 MODEL_VERSION = "cfb-structural-v4"
 CFB_SPREAD_MODEL_VERSION = "cfb-structural-v4"
@@ -134,19 +141,25 @@ class CollegeFootballModel(CFBStructuralV4Model):
 _SERVING_CLASSES: dict[str, type[CFBStructuralV4Model]] = {
     MODEL_VERSION: CollegeFootballModel,
     CFB_V5_MODEL_VERSION: CFBStructuralV5Model,
+    CFB_V52_MODEL_VERSION: CFBStructuralV52Model,
 }
 
 
-def cfb_model_for_artifact(artifact: Mapping[str, Any]) -> CFBStructuralV4Model:
-    """The serving class for an NCAAF artifact, parameterised from that artifact (fail-closed)."""
+def cfb_model_for_artifact(artifact: Mapping[str, Any]) -> CFBStructuralV4Model | CFBStructuralV7Model:
+    """The serving class for an NCAAF artifact, parameterised from that artifact (fail-closed).
+
+    quick-261123-6q5: a v7-family champion (v7.2 only) is served by ``CFBStructuralV7Model``, which verifies the
+    artifact hash itself; v7 and v7.1 stay research challengers and are refused like any unknown version."""
     version = str(artifact.get("model_version") or "")
+    if version in V7_CHAMPION_VERSIONS:
+        return CFBStructuralV7Model(artifact)
     cls = _SERVING_CLASSES.get(version)
     if cls is None:
         raise ValueError(f"no NCAAF serving class for artifact model_version {version!r}")
     return cls.from_artifact(artifact)
 
 
-def cfb_model() -> CFBStructuralV4Model:
+def cfb_model() -> CFBStructuralV4Model | CFBStructuralV7Model:
     """The NCAAF champion named by config/production.yaml, built from its own artifact.
 
     Serving follows the champion map rather than a class default so a promotion cannot
@@ -194,6 +207,8 @@ def cfb_serving_code_hash() -> str:
     digest.update((here.parent / "features" / "cfb_team_identity.py").read_bytes())
     digest.update((here.parent / "features" / "cfb_features_v6.py").read_bytes())  # TeamResolver
     digest.update((here.parent / "features" / "cfb_qb_availability.py").read_bytes())
+    # v5.2's total shrink is computed by cfb_replay.shrink_total_probabilities on the serving path.
+    digest.update((here.parent / "cfb_replay.py").read_bytes())
     return digest.hexdigest()[:16]
 
 
@@ -454,6 +469,32 @@ def _freshest_capture(cands: list[Any], row_of: Callable[[Any], dict[str, Any]])
     return [c for c, t in zip(cands, seen, strict=True) if t is None or t >= floor]
 
 
+def _fresh_two_sided(cands: list[Any], row_of: Callable[[Any], dict[str, Any]]) -> list[Any]:
+    """Newest capture per rung, then the capture-freshness window, then the main-line band.
+
+    The band (both asks in 20-80%) rejects placeholders (2c bid / 49c ask, other side 98c) that
+    the long-ask ranking would otherwise prefer over a real market (quick 261122-ltz). Order
+    matters: latest-per-rung first so an older two-sided capture cannot stand in for a rung that
+    is now a placeholder, and the freshness floor before the band so a fresh placeholder still
+    marks older rungs as stale (otherwise the 2026-11-21 stale-rung bug returns).
+    """
+    fresh = _freshest_capture(_latest_per_rung(cands, row_of), row_of)
+    return [cand for cand in fresh if is_two_sided_main_rung(row_of(cand))]
+
+
+def _latest_per_rung(cands: list[Any], row_of: Callable[[Any], dict[str, Any]]) -> list[Any]:
+    latest: dict[str, Any] = {}
+    for cand in cands:
+        row = row_of(cand)
+        key = str(row.get("market_slug") or row.get("market_id") or row.get("line"))
+        seen = _observed(row)
+        prev = latest.get(key)
+        prev_seen = _observed(row_of(prev)) if prev is not None else None
+        if prev is None or (seen is not None and (prev_seen is None or seen >= prev_seen)):
+            latest[key] = cand
+    return list(latest.values())
+
+
 def _balance_then_newest(row: dict[str, Any]) -> tuple[float, float]:
     """Most balanced ask first; an exact tie (49c vs 51c) goes to the newer quote, not file order."""
     seen = _observed(row)
@@ -528,10 +569,10 @@ def _match_cfb_spread(
             continue
         cands.append((r, p1_side))
 
+    cands = _fresh_two_sided(cands, lambda item: item[0])
     if not cands:
         return None, None
 
-    cands = _freshest_capture(cands, lambda item: item[0])
     best, anchor_side = min(cands, key=lambda item: _balance_then_newest(item[0]))
     return best, anchor_side
 
@@ -593,10 +634,11 @@ def _match_cfb_total(
         if match_normal or match_reverse:
             cands.append(r)
 
+    cands = _fresh_two_sided(cands, lambda row: row)
     if not cands:
         return None
 
-    return min(_freshest_capture(cands, lambda row: row), key=_balance_then_newest)
+    return min(cands, key=_balance_then_newest)
 
 
 # A live event list fetched this long after the decision time postdates it and
@@ -753,7 +795,7 @@ def build_cfb_slate(
     game_date: str,
     client: Any | None = None,
     observed_at: datetime | None = None,
-    model: CFBStructuralV4Model | None = None,
+    model: CFBStructuralV4Model | CFBStructuralV7Model | None = None,
     polymarket_events: list[dict[str, Any]] | None = None,
     price_challenger: bool | None = None,
 ) -> dict[str, Any]:
@@ -769,6 +811,11 @@ def build_cfb_slate(
 
     ``price_challenger`` (default: production only, i.e. ``client`` is None) also prices the routed NCAAF
     challenger (cfb-structural-v6.2) and appends its contracts after the champion's.
+
+    A v7-family champion (cfb-structural-v7.2, quick-261123-6q5) makes no NB-engine prediction: every event goes
+    to the v7 seam (``cfb_structural_v7_challenger.price_challenger_slate``, ``role="champion"``) against the
+    captured Polymarket books only, quote time at or before ``observed_at``. A game the seam no-calls gets no
+    contract at all (no v5.2 fallback); ``champion_pricing`` counts every no-call by reason.
     """
     from ..data_sources.espn import ESPNClient
     from ..features.cfb_qb_availability import (
@@ -1115,6 +1162,9 @@ def build_cfb_slate(
         )
 
         challenger_games[event_id] = upcoming
+        if isinstance(model, CFBStructuralV7Model):
+            # The v7 champion prices the whole slate through its seam after this loop; no NB contracts.
+            continue
         preds = model.predict_matchup(history, upcoming, project_missing_lines=True)
         schedule_context = {
             "espn_season_type": ev_season_type,
@@ -1346,9 +1396,43 @@ def build_cfb_slate(
             )
 
     code_hash = cfb_serving_code_hash()
+    served_version = MODEL_VERSION
+    champion_pricing: dict[str, Any] | None = None
+    if isinstance(model, CFBStructuralV7Model):
+        import logging
+
+        from .cfb_structural_v7_challenger import price_challenger_slate as price_v7_champion
+        from .cfb_structural_v7_challenger import v7_serving_code_hash
+
+        code_hash = v7_serving_code_hash()
+        served_version = model.version
+        # Fail closed (operator OD-3, 2026-11-23): a seam error prices no champion contract and never falls back
+        # to v5.2; the Flat challengers below still run.
+        try:
+            champion_contracts, champion_pricing = price_v7_champion(
+                root,
+                obs,
+                challenger_events,
+                markets=("moneyline", "spread", "total"),
+                model=model,
+                model_id=model.version,
+                role="champion",
+            )
+        except Exception as exc:
+            logging.getLogger(__name__).warning("NCAAF v7 champion pricing failed", exc_info=True)
+            champion_contracts = []
+            champion_pricing = {
+                "status": "error",
+                "model_version": model.version,
+                "reason": f"{type(exc).__name__}: {exc}",
+            }
+        priced_contracts.extend(champion_contracts)
 
     candidate_capture: dict[str, Any] = {"status": "not_requested"}
-    if client is None:
+    if client is None and isinstance(model, CFBStructuralV7Model):
+        # The candidate packet replays NB-engine inference inputs, which a v7 champion does not produce.
+        candidate_capture = {"status": "not_supported_v7_family"}
+    elif client is None and not isinstance(model, CFBStructuralV7Model):
         try:
             from ..cfb_replay import replay_inputs
             from ..college_contract_evidence import build_candidate_evidence, save_candidate_evidence
@@ -1482,7 +1566,9 @@ def build_cfb_slate(
     # Challengers (quick-261121-v62; several per market since quick-261121-v7r): each model routed in
     # challengers.NCAAF appends its own contracts AFTER the champion's and after the candidate evidence, in
     # route order (v6.2, v7, then v5.1), so v5's contracts and evidence are untouched; _forecast_cfb_sport sends any
-    # version outside v2-v5 to the research and Flat tiers only. Each challenger runs in its own try/except:
+    # version outside v2-v5 and v5.2 to the research and Flat tiers only. v5.2 is a champion (it prices through
+    # ``model`` above, never through a challenger route); routed as a challenger it would price nothing (no_pricer).
+    # Each challenger runs in its own try/except:
     # one failing blocks neither the champion nor the other challengers. ``challenger_pricing`` stays v6.2's
     # summary; ``challenger_pricing_by_model`` has every routed challenger's.
     challenger_pricing: dict[str, Any] = {"status": "not_requested"}
@@ -1538,12 +1624,12 @@ def build_cfb_slate(
             if challenger_id == "cfb-structural-v6.2":
                 challenger_pricing = summary
 
-    return {
+    slate: dict[str, Any] = {
         "game_date": iso_date,
         "sport": "ncaaf",
         "league": "NCAAF",
         "status": "research",
-        "model_version": MODEL_VERSION,
+        "model_version": served_version,
         "model_code_hash": code_hash,
         "challenger_pricing": challenger_pricing,
         "challenger_pricing_by_model": challenger_pricing_by_model,
@@ -1553,3 +1639,6 @@ def build_cfb_slate(
         "history_games": len(history),
         "candidate_quote_coverage": candidate_capture,
     }
+    if champion_pricing is not None:
+        slate["champion_pricing"] = champion_pricing
+    return slate

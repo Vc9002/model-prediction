@@ -1,59 +1,83 @@
-# Central Documentation Directory (docs/INDEX.md)
+# Documentation map
 
-Welcome to the unified documentation directory for the `model-prediction` platform. All project documentation, architecture specifications, research dives, operational manuals, and audit histories are centrally cataloged here.
+**Start at [PROJECT_STATUS.md](PROJECT_STATUS.md): it is the one statement of the current state.** This
+page only says where everything else is.
 
----
+## Current
 
-## 1. Core Operating Truth & Verification
+| Document | Holds |
+|---|---|
+| [PROJECT_STATUS.md](PROJECT_STATUS.md) | What serves, what buys, what runs, tests collecting, known weaknesses |
+| [handoffs/HANDOFF.md](handoffs/HANDOFF.md) | Next actions and operating notes for open work; deleted when done |
+| [ROADMAP.md](ROADMAP.md) | Open decisions (section 2), dated waits, engineering still open |
+| [research/sealed_tests.md](research/sealed_tests.md) | Every forward or pre-registered test not yet read |
 
-| Document | Purpose | Audience / When to Use |
-| :--- | :--- | :--- |
-| [`MASTER.md`](MASTER.md) | **Comprehensive Source of Truth**: Deep running log of all real bugs, fixes, session notes, and system state. | Primary reference for codebase state & history |
-| [`PROJECT_STATUS.md`](PROJECT_STATUS.md) | **Operational Status Entry Point**: High-level verdict, verified test metrics, and active champions. | First document to read for current health |
-| [`DEBUG.md`](DEBUG.md) | **Exact Reproduction & Audit Ledger**: Repro commands, incident logs, line refs, and defect triage. | When diagnosing issues or reproducing bug states |
-| [`SYSTEM_DEFECTS_AND_GAPS_AUDIT.md`](SYSTEM_DEFECTS_AND_GAPS_AUDIT.md) | **Comprehensive Defect & Risk Audit**: Detailed catalog of serving landmines, data gaps, PIT integrity, and technical debt. | High-priority audit of system gaps & risks |
-| [`ROADMAP.md`](ROADMAP.md) | **Active Task Queue**: consolidated engineering, dashboard, portfolio, and research roadmap. | Planning next development & research tasks |
-| [`CHECKLIST.md`](CHECKLIST.md) | **Operational Verification Protocols**: Step-by-step checklists for daily runs, audits, and promotion. | Executing release and verification gates |
-| [`CHANGELOG.md`](CHANGELOG.md) | **Release History**: Chronological log of major updates, new sports, and architectural changes. | Reviewing version evolution over time |
+## Rules
 
----
+| Document | Holds |
+|---|---|
+| [../CLAUDE.md](../CLAUDE.md) | Working rules and operator directives |
+| [AGENTS.md](AGENTS.md) | Short execution rules (parts predate later directives) |
+| [ARCHITECTURE.md](ARCHITECTURE.md) | Data flow, validation contract, invariants |
+| [PROMOTION_POLICY.md](PROMOTION_POLICY.md) | How a model comes to serve |
 
-## 2. System Architecture & Production Operations
+## Reference
 
-| Document | Purpose |
-| :--- | :--- |
-| [`ARCHITECTURE.md`](ARCHITECTURE.md) | System design, data ingestion, feature stores, model registry, and order pipelines. |
-| [`PROMOTION_POLICY.md`](PROMOTION_POLICY.md) | **Direct Model Wiring Policy**: 100% paper trading ("fugazi") invariant, realistic Kelly execution mechanics, and elimination of shadow-qualified holdouts. |
-| [`CFB_PREDICTION_SYSTEM.md`](CFB_PREDICTION_SYSTEM.md) | College Football (NCAAF) Prediction System: joint scoring, priors, weather, ablations, backtest (§5, not replicated live), live ledger results (§7), and model registry. |
-| [`handoffs/HANDOFF.md`](handoffs/HANDOFF.md) | The single open-work handoff. Deleted once its items are done. |
-| [`LEDGER_ROUTING.md`](LEDGER_ROUTING.md) | Multi-tier ledger topology (Main, Flat, Research, Gated Research) and workbook separation. |
-| [`PRODUCTION.md`](PRODUCTION.md) | Production canary, run supervisor, launchd scheduling, and fail-closed safety gates. |
-| [`POLYMARKET_US_API.md`](POLYMARKET_US_API.md) | Verified Polymarket US API surface, credential guidance, and the current combo/RFQ boundary. |
-| [`FEATURE_REGISTRY.md`](FEATURE_REGISTRY.md) | Canonical registry of engineered features and their strict Point-in-Time (PIT) contracts. |
-| [`CHAMPION_CHALLENGER.md`](CHAMPION_CHALLENGER.md) | Promotion gating, bootstrap confidence intervals, and shadow evaluation framework. |
-| [`CONSOLIDATION.md`](CONSOLIDATION.md) | Record of the runtime consolidation and external runtime root migration. |
-| [`BURN_IN.md`](BURN_IN.md) | Verification and health checklist during multi-day operational burn-in periods. |
+| Document | Holds |
+|---|---|
+| [../README.md](../README.md) | Overview and command list |
+| [LEDGER_ROUTING.md](LEDGER_ROUTING.md) | Which sport and market goes to which ledger |
+| [PRODUCTION.md](PRODUCTION.md) | Production canary and run supervisor |
+| [CHAMPION_CHALLENGER.md](CHAMPION_CHALLENGER.md) | Champion and challenger lifecycle |
+| [FEATURE_REGISTRY.md](FEATURE_REGISTRY.md) | Features tested and their point-in-time contracts |
+| [CFB_PREDICTION_SYSTEM.md](CFB_PREDICTION_SYSTEM.md) | NCAAF system |
+| [CFB_V7_2027_GATE.md](CFB_V7_2027_GATE.md) | Pre-registered NCAAF 2027 gate |
+| [MLB_OFFSEASON_ROADMAP_2027.md](MLB_OFFSEASON_ROADMAP_2027.md) | MLB offseason plan |
+| [POLYMARKET_US_API.md](POLYMARKET_US_API.md) | Exchange API surface |
+| [operations/cfbd_snapshots.md](operations/cfbd_snapshots.md) | CFBD snapshot runbook |
+| [TESTING_AND_PERFORMANCE.md](TESTING_AND_PERFORMANCE.md) | Test layout and speed |
+| [FORECAST_RUNTIME_INTEGRITY.md](FORECAST_RUNTIME_INTEGRITY.md) | Forecast runtime and existing picks |
+| [BURN_IN.md](BURN_IN.md), [CHECKLIST.md](CHECKLIST.md) | Older verification checklists |
+| [rebuild/](rebuild/) | Shadow rebuild contract (frozen tree) |
 
----
+## Research (dated; findings of their day)
 
-## 3. Research, Quantitative Literature & Modeling Plans
+- [research/](research/): NBA moneyline, shooting swings, star news (2026-11-29); NCAAB afternoon-tip
+  pre-registration; [roadmap brainstorm 2026-12-03](research/roadmap_brainstorm_261203.md).
+- 12-03 evening: [calibration audit](../outputs/calibration_audit/261203.md),
+  [NFL moneyline replay](../outputs/nfl_research/ml_accuracy_261203/REPORT.md),
+  [accuracy scorecard](../outputs/accuracy_scorecard/261203.md).
+- 12-04 accuracy plan studies (results summarised in [ROADMAP](ROADMAP.md) section 4A; each folder holds its
+  pin, numbers and, where a review corrected how to quote it, a `NOTE.md`). NBA:
+  [line moneyline](../outputs/nba/ml_line_261204/), [distributions](../outputs/nba/dist_261204/),
+  [playoffs and injuries](../outputs/nba/playoffs_261204/), [shadow scorer](../outputs/nba/ml_rule85/),
+  [line moneyline forward draft](../outputs/nba/ml_line_fwd/). NCAAB:
+  [total level and moneyline](../outputs/ncaab/level_ml_261204/),
+  [set-aside candidates and J1 draft](../outputs/ncaab/candidates_261204/),
+  [early season](../outputs/ncaab/early_261204/),
+  [spread re-read registration](research/ncaab_spread_v7_clean_reread_261204.md). NCAAF:
+  [cover chance and margins](../outputs/ncaaf/spread_261204/),
+  [total term and ceilings](../outputs/ncaaf/total_261204/),
+  [champion comparison and 2027 gate draft](../outputs/ncaaf/champions_261204/).
+- Reviews: [NBA and others 11-11](MODEL_REVIEW_2026-11-11.md), [NBA v10 plan](NBA_REVIEW_AND_V10_PLAN_2026-11-20.md),
+  [NBA v5 refit](NBA_LR_V5_REFIT_2026-11-12.md), [NFL losses](NFL_LOSS_INVESTIGATION_2026-11-12.md),
+  [NCAAB losses](NCAAB_LOSS_AUDIT_2026-11-10.md), [NCAAB v6 fixes](NCAAB_V6_REVIEW_FIXES_2026-11-12.md),
+  [NCAAB 11-20 review](archive/reports/ncaab_review_2026-11-20/).
 
-| Document | Purpose |
-| :--- | :--- |
-| [`PHASE_F_EXECUTION_PROTOCOL.md`](PHASE_F_EXECUTION_PROTOCOL.md) | **Phase F Execution Protocol**: Market-relative edge discovery, preregistered gates, empirical distribution shifting, and F1–F8 stage gates. |
-| [`RESEARCH_LITERATURE_DIVE_2026-08.md`](RESEARCH_LITERATURE_DIVE_2026-08.md) | **Literature Dives #1–4** (consolidated): baseline quantitative sports betting research, quantitative/statistical modeling surveys, prior modeling and sport-specific feature research, and Plate-Appearance Monte Carlo / Catcher Framing / 15–30m Lineup Alpha Window. |
-| [`V8_REPRODUCTION.md`](V8_REPRODUCTION.md) | Forensic reproduction report and holdout cohort definitions for MLB v8. |
-| [`FEATURE_MODEL_AUDIT.md`](FEATURE_MODEL_AUDIT.md) | Comprehensive model and feature audit across all active sport models. |
-| [`PRODUCTION_MODEL_AUDIT.md`](PRODUCTION_MODEL_AUDIT.md) | Multi-sport production artifact and calibration verification audit. |
-| [`NCAAB_LOSS_AUDIT_2026-11-10.md`](NCAAB_LOSS_AUDIT_2026-11-10.md) | Read-only audit of NCAAB Main losses (v2/v3/v6) and the quote/sample gates added after it. |
-| [`BEST_PICKS_AUDIT_FRAMEWORK.md`](BEST_PICKS_AUDIT_FRAMEWORK.md) | 5-pillar audit protocol for operator "best picks" requests. Script labels need ledger re-verification (see ROADMAP 2026-11-11). |
-| [`V8_PARITY_BASELINE_2026-08-17.md`](V8_PARITY_BASELINE_2026-08-17.md) | MLB v8 parity baseline and feature parity verification sample. |
-| [`DISTRIBUTION_MIGRATION_PLAN.md`](DISTRIBUTION_MIGRATION_PLAN.md) | Migration from decoupled GLMs to unified joint score distributions (Poisson / Negative Binomial). |
+## History (not current; kept because code or other documents cite them)
 
----
-
-## 4. Historical & League Archives (`docs/archive/`)
-
-Historical briefs, decommissioned feature backlogs, and previous research iterations are preserved in [`docs/archive/`](archive/):
-- **League Briefs**: [`docs/archive/leagues/`](archive/leagues/) (MLB, NBA, WNBA, NFL, Soccer, Tennis, Esports, KBO, NPB, World Cup)
-- **Settlement & Audit Archives**: [`SETTLEMENT_GAP.md`](archive/SETTLEMENT_GAP.md), [`WORKING_TREE_CLASSIFICATION.md`](archive/WORKING_TREE_CLASSIFICATION.md)
+[DEBUG.md](DEBUG.md) (the audit trail, newest first; trust it over older documents),
+[MASTER.md](MASTER.md), [HISTORY.md](HISTORY.md), [CHANGELOG.md](CHANGELOG.md),
+[CONSOLIDATION.md](CONSOLIDATION.md), [REBUILD_SPRINT_2026-09.md](REBUILD_SPRINT_2026-09.md),
+[ESPORTS_OVERHAUL_2026-10.md](ESPORTS_OVERHAUL_2026-10.md),
+[PROJECT_OPTIMIZATION_2026-09-08.md](PROJECT_OPTIMIZATION_2026-09-08.md),
+[SYSTEM_DEFECTS_AND_GAPS_AUDIT.md](SYSTEM_DEFECTS_AND_GAPS_AUDIT.md),
+[FEATURE_MODEL_AUDIT.md](FEATURE_MODEL_AUDIT.md), [PRODUCTION_MODEL_AUDIT.md](PRODUCTION_MODEL_AUDIT.md),
+[DISTRIBUTION_MIGRATION_PLAN.md](DISTRIBUTION_MIGRATION_PLAN.md),
+[PHASE_F_EXECUTION_PROTOCOL.md](PHASE_F_EXECUTION_PROTOCOL.md),
+[BEST_PICKS_AUDIT_FRAMEWORK.md](BEST_PICKS_AUDIT_FRAMEWORK.md),
+[RESEARCH_LITERATURE_DIVE_2026-08.md](RESEARCH_LITERATURE_DIVE_2026-08.md),
+[PREDICTION_PLAYBOOKS.md](PREDICTION_PLAYBOOKS.md), [V8_REPRODUCTION.md](V8_REPRODUCTION.md),
+[V8_PARITY_BASELINE_2026-08-17.md](V8_PARITY_BASELINE_2026-08-17.md), [PROMPT.md](PROMPT.md),
+[POST_BURNIN_PROMPT.md](POST_BURNIN_PROMPT.md), [PURGE_REQUEST_TEMPLATE.md](PURGE_REQUEST_TEMPLATE.md),
+[superpowers/](superpowers/), [archive/](archive/).

@@ -1,0 +1,16 @@
+{
+  "C_SHUF": {
+    "checks": {
+      "margin": false,
+      "total": true,
+      "win": false
+    },
+    "hco_margin_mse": 215.91039853155186,
+    "hco_total_mse": 399.21379946956426,
+    "hco_win_logloss": 0.6884396403583013,
+    "margin_mse": 213.70013080497444,
+    "ok": false,
+    "total_mse": 401.4525998426436,
+    "win_logloss": 0.6848584531709233
+  }
+}

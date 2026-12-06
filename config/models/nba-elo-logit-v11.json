@@ -1,0 +1,90 @@
+{
+  "artifact_hash": "2d571d12d83d40e6e568922cd507dec0b7dac8b5232a795d2e2d5f17ade32dd1",
+  "elo_k": 10.0,
+  "home_advantage": 90.0,
+  "market_models": {
+    "moneyline": {
+      "coefficients": [
+        1.115580233328524
+      ],
+      "confidence_threshold": 0.52544094,
+      "feature_names": [
+        "elo_logit_probability"
+      ],
+      "intercept": -0.41098218013921634,
+      "positive_class": "home"
+    }
+  },
+  "method": "logistic_regression",
+  "model_version": "nba-elo-logit-v11",
+  "offseason_regression": 0.65,
+  "qualification": {
+    "brier_score": 0.1915115935688169,
+    "calibration": {
+      "intercept": 0.02197108537363688,
+      "slope": 1.2693424561196636
+    },
+    "expected_calibration_error": 0.04365567134255046,
+    "failures": [
+      "shadow challenger: no prospective evidence yet",
+      "holdout was not blind"
+    ],
+    "framework": "locked_complete_date_60_20_20",
+    "hit_rate": 0.7061170212765957,
+    "holdout_brier_vs_v5": {
+      "ci95": [
+        -0.004918162935440466,
+        0.0001520911347857438
+      ],
+      "delta": -0.002392574499865857
+    },
+    "holdout_log_loss_vs_v5": {
+      "ci95": [
+        -0.014435152217140871,
+        -0.0011538198253856638
+      ],
+      "delta": -0.0079446580806042
+    },
+    "holdout_read": "second read of this holdout for the C family, non-blind",
+    "locked_holdout": true,
+    "log_loss": 0.5649711404397755,
+    "market_type": "moneyline",
+    "note": "Flat-only shadow challenger; promotion is a separate governed decision.",
+    "qualified": false,
+    "total_predictions": 752,
+    "validation_brier_vs_v5": -0.0023144908715358866,
+    "verdict": "INCONCLUSIVE"
+  },
+  "schema_version": "1",
+  "sport": "nba",
+  "training": {
+    "coefficient_fit": {
+      "end": "2025-06-22",
+      "observations": 2104,
+      "start": "2024-01-08"
+    },
+    "elo_settings_selection": {
+      "end": "2026-02-22",
+      "grid_points": 324,
+      "observations": 856,
+      "on_edge": false,
+      "start": "2025-10-21",
+      "validation_brier": 0.2208899878151889
+    },
+    "locked_holdout": {
+      "end": "2026-11-28",
+      "observations": 752,
+      "start": "2026-02-23"
+    },
+    "market_inputs_used": false,
+    "research_doc": "docs/research/nba-moneyline-accuracy-2026-11-29.md",
+    "spec_sha256": "6a9bbdfb5a36858d44776943fc81fcc5e94725a80e30e3c5f4fc24546355baa9",
+    "threshold_selection": {
+      "end": "2026-02-22",
+      "note": "v5 artifact threshold (its training block carries no target_hit_rate or minimum_calls)",
+      "observations": 856,
+      "start": "2025-10-21"
+    },
+    "walk_forward_features": true
+  }
+}

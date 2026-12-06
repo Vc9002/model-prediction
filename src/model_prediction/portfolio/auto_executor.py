@@ -16,11 +16,13 @@ import json
 import logging
 import math
 import os
+import re  # noqa: F401 -- re-export for compat
 import sqlite3
 import time
 from collections.abc import Callable
-from dataclasses import dataclass, field
-from datetime import date, datetime
+from dataclasses import dataclass, field, replace  # noqa: F401 -- re-export for compat
+from dataclasses import fields as dataclass_fields  # noqa: F401 -- re-export for compat
+from datetime import date, datetime, timedelta
 from pathlib import Path
 from typing import Any
 from zoneinfo import ZoneInfo
@@ -30,14 +32,169 @@ import httpx
 logger = logging.getLogger("model_prediction.auto_executor")
 
 from model_prediction.audit import AuditLog
+from model_prediction.auto_buyer_chores import (
+    CHORE_TAKEOVER_SECONDS,
+    LIVE_SETTLE_CHORE,
+    chore_done_within,
+    mark_chore_done,
+    settle_paper_if_due,
+)
+from model_prediction.auto_buyer_lock import (
+    AUTO_BUYER_LIVE_LOCK_NAME,
+    AUTO_BUYER_LIVE_LOCK_SETTLE_WAIT_SECONDS,
+    hold_live_book_lock,
+)
+from model_prediction.auto_buyer_split import (
+    LIVE_PASS_SPLIT_STATE_KEY,
+    live_pass_split_active,
+    live_pass_split_problem,
+    live_pass_split_requested,
+)
 from model_prediction.calibration_pipeline import calibrate_for_serving
+from model_prediction.daily_lock import acquire_lock, release_lock
 from model_prediction.data_sources.polymarket_execute import (
     ExecutionGateError,
+    OrderSubmitUnknownError,
     OrderTicket,
     PolymarketExecutor,
+    classify_gate_refusal,
 )
 from model_prediction.domain import iso_utc, parse_utc, utc_now
-from model_prediction.portfolio.auto_buyer_ledger import event_key_from_slug
+from model_prediction.polymarket_matching import (
+    TIP_TIME_TOLERANCE_SECONDS,  # noqa: F401 -- re-export for compat
+)
+from model_prediction.portfolio import buyer_capture
+from model_prediction.portfolio.auto_buyer_ledger import (
+    LIVE_ENABLED_STATE_KEY,
+    event_key_from_slug,
+    is_fallback_submit_unknown,
+    live_switch_on,
+    modeled_taker_fee_usd,
+    row_fee_usd,
+    taker_fee_per_share,
+)
+from model_prediction.portfolio.auto_buyer_tracking import (
+    LIVE_FILL_LOG_NAME,
+    CohortSkipRecorder,
+    append_skip_records,
+    execute_with_fill_log,
+    tracking_log_path,
+)
+from model_prediction.portfolio.auto_executor_cohorts import (  # noqa: F401 -- re-export for compat
+    COHORT_BLOCKED_SPORT_MARKETS,
+    COHORT_BUY_WINDOW_MAX_MINUTES,
+    COHORT_BUY_WINDOW_MIN_MINUTES,
+    COHORT_EXECUTION_EDGE_CEILING,
+    COHORT_LIVE_BLOCKED_SPORT_MARKETS,
+    COHORT_MARKETS,
+    COHORT_MODES,
+    COHORT_OPTIONAL_KEYS,
+    COHORT_REQUIRED_KEYS,
+    COHORT_SPORTS,
+    COHORTS_STATE_KEY,
+    BuyCohort,
+    CohortParse,
+    LedgerScope,
+    _auto_buyer_sport_market,
+    _cohort_edge,
+    _cohort_market_blocked,
+    _parse_cohorts,
+    _parse_one_cohort,
+    _row_in_cohort,
+)
+from model_prediction.portfolio.auto_executor_config import (  # noqa: F401 -- re-export for compat
+    _SWITCH_OFF_TEXT,
+    AutoExecutionConfig,
+    AutoExecutionResult,
+    _base_auto_execution_kwargs_from_state,
+    _cohort_pass_config,
+    _cycle_gate_kwargs,
+    _is_paper_ncaab_spread_v6_trial,
+    _match_cohort,
+    _merge_results,
+    _parse_disabled_sport_markets,
+    _preview_pass_overrides,
+    _skipped_cohort_pass,
+    parse_state_switch,
+)
+from model_prediction.portfolio.auto_executor_constants import (  # noqa: F401 -- re-export for compat
+    _DAILY_RUN_HISTORY_LIMIT,
+    _FALLBACK_ALARM_STATUSES,
+    _PENDING_EXPOSURE_KEY_SUFFIX,
+    _RECORDED_SLUG_RE,
+    AUTO_BUYER_MODES,
+    CYCLE_ROLE_FULL,
+    CYCLE_ROLE_LIVE,
+    CYCLE_ROLE_PAPER,
+    DEFAULT_AUTO_BUYER_MAX_EDGE,
+    DEFAULT_AUTO_BUYER_MODE,
+    DEFAULT_AUTO_BUYER_UNIT_VALUE_USD,
+    DEFAULT_MAX_DAILY_SPEND_UNITS,
+    DEFAULT_MAX_EVENT_LOOKAHEAD_HOURS,
+    DEFAULT_MAX_GAME_STAKE_UNITS,
+    DEFAULT_MAX_MODEL_AGE_MINUTES,
+    DEFAULT_WHITELIST_MODELS,
+    ESPORTS_LEAGUES,
+    EXECUTABLE_AUTO_BUYER_MARKET_TYPES,
+    EXPLICIT_BLACKLIST_MODELS,
+    INPUT_FLAG_FIELDS,
+    ISOLATED_TRIAL_ORDER_PREFIXES,
+    LIVE_CASH_CHECK_RETRY_DELAYS,
+    LIVE_COHORT_MAX_MODEL_AGE_MINUTES,
+    LIVE_COHORT_OVERNIGHT_MAX_MODEL_AGE_MINUTES,
+    LIVE_FALLBACK_EXPIRY_LEAD_SECONDS,
+    LIVE_MAX_PRICE_DEVIATION,
+    LIVE_ROLE_CAPTURE_MAX_SECONDS,
+    LIVE_SERVED_IS_RAW_METHODS,
+    LIVE_SETTLE_OK_MARK,
+    LIVE_SETTLE_STALE_SECONDS,
+    MAX_AUTO_BUYER_QUOTE_AGE_SECONDS,
+    MAX_SOURCE_QUOTE_AGE_SECONDS,
+    MIN_SLATE_CAPTURE_SECONDS,
+    NBA_ML_V6_PAPER_ORDER_PREFIX,
+    NCAAB_SPREAD_TRIAL_MODEL_IDS,
+    OLDER_ROW_MIN_GAP_SECONDS,
+    PAPER_ROLE_CAPTURE_MAX_SECONDS,
+    PAPER_ROLE_RUN_BUDGET_SECONDS,
+)
+from model_prediction.portfolio.auto_executor_guards import (
+    BoughtIndexUnavailableError,
+    LiveAutoBuyerAlarm,
+    _auto_buyer_start_order,
+    _cap_or_inf,
+    _has_unqualified_inputs,
+    _is_explicit_zero,
+    _is_isolated_trial_row,
+    _live_calibration_refusal,
+    _merge_auto_buyer_pick_sources,
+    _money_or_none,
+    _older_open_duplicate_ids,
+    _parse_input_flag,
+    _pending_exposure,
+    _pending_exposure_cost,
+    _readable_money,
+    _row_filled_cost,
+    _tip_time_refusal,
+    _unreadable_game_detail,
+    _warn_unreadable_row_counted,
+)
+from model_prediction.portfolio.auto_executor_state_io import (  # noqa: F401 -- re-export for compat
+    DERIVED_DOLLAR_CAPS_KEY,
+    LIVE_DOLLAR_CAP_KEYS,
+    STATE_FILE_LOCK_WAIT_SECONDS,
+    STATE_VERSION_KEY,
+    AutoBuyerStateUnreadableError,
+    StateVersionConflictError,
+    _coerce_state_version,
+    _live_cap_problem,
+)
+from model_prediction.portfolio.cohort_engine_guard import (
+    ENGINE_TAGGED_COHORT_MODELS,
+    margin_engine_refusal,
+)
+from model_prediction.portfolio.cohort_engine_guard import (
+    load_pick_margin_engines as _load_pick_margin_engines,
+)
 from model_prediction.runtime_paths import RuntimePaths, load_dotenv_into_environ
 
 _paths = RuntimePaths.resolve()
@@ -47,152 +204,12 @@ EASTERN = ZoneInfo("America/New_York")
 # Auto-load .env credentials if present
 load_dotenv_into_environ(_paths.repo_root / ".env")
 
-DEFAULT_WHITELIST_MODELS: tuple[str, ...] = (
-    # NBA: spread + moneyline. nba-moneyline-v9 was removed 2026-11-12 (placeholder
-    # coefficients, rolled back from serving 2026-11-10, 4d5624ed). The serving
-    # moneyline champion nba-elo-trend-lr-v5 (promoted 2026-11-13) is listed by
-    # operator directive 2026-11-13 ("nba ml can stay in auto buyer"). Note: while
-    # its registry evidence_status is historical_only, every NBA moneyline Main row
-    # is a PAPER_CALL_MODEL_EVIDENCE_UNVERIFIED paper call, which the decision gate
-    # below rejects -- so this entry buys nothing until that flag changes.
-    # nba-total-margin-v9 was removed 2026-11-13 (NBA totals must not reach the
-    # paper ledger; ("nba", "total") is also blocked in DISABLED_AUTO_BUYER_SPORT_MARKETS).
-    # nba-spread-margin-v9 stays by operator directive 2026-11-13 ("keep nba
-    # spread"), overriding the same-day loss-review pull (2W-7L in its 8-12% edge
-    # bucket, calibration slope 0.19, under-dispersed vs the market line). That
-    # evidence is still open; a market-relative replay is the next step.
-    "nba-spread-margin-v9",
-    "nba-elo-trend-lr-v5",
-    # NFL (Latest Generation v7 Champions; NFL moneyline currently has no
-    # active whitelisted champion -- nfl-elo-trend-lr-v4 is blacklisted below)
-    "nfl-spread-structural-v7",
-    "nfl-total-structural-v7",
-    # NCAAF: cfb-structural-v5 promoted 2026-11-13 (operator directive, Direct Model
-    # Wiring policy). v4 no longer produces rows; it is not blacklisted.
-    "cfb-structural-v5",
-    # WNBA (Dormant off-season)
-    "wnba-elo-trend-lr-v4",
-    "wnba-total-margin-v2",
-    "wnba-spread-margin-v2",
-    # MLB (Dormant off-season). mlb-structural-v10-frozen is blacklisted below
-    # (pulled 2026-09-02 pending qualification review) -- not whitelisted here.
-    "mlb-structural-runline-v4",
-    "mlb-nrfi-v4",
-    "mlb-nrfi-v3",
-    "mlb-moneyline-v9-residual",
-)
-
-EXPLICIT_BLACKLIST_MODELS: tuple[str, ...] = (
-    # CS / CS2 pulled per operator directive 2026-10-24 & 2026-11-08 audit (50 pushes, -0.1% ROI)
-    "cs2-tiered-elo-v6",
-    "cs2-spread-tiered-elo-v6",
-    "cs2-total-tiered-elo-v6",
-    # Esports decommissioned per operator audit 2026-11-08 (net -$24.23 across all esports, wide spreads, high push rate)
-    "lol-tiered-elo-v6",
-    "lol-spread-tiered-elo-v6",
-    "lol-total-tiered-elo-v6",
-    "lol-contextual-v7",
-    "dota2-tiered-elo-v6",
-    "dota2-spread-tiered-elo-v6",
-    "dota2-total-tiered-elo-v6",
-    "dota2-contextual-v7",
-    "valorant-tiered-elo-v6",
-    "valorant-spread-tiered-elo-v6",
-    "valorant-total-tiered-elo-v6",
-    "valorant-contextual-v7",
-    "r6-contextual-v7",
-    "rainbow_six-spread-tiered-elo-v6",
-    "rainbow_six-total-tiered-elo-v6",
-    # International Baseball decommissioned per operator audit 2026-11-08 (season ended, negative ROI, ESPN settlement friction)
-    "kbo-baseball-v3",
-    "npb-baseball-v3",
-    # Prior model decommissions
-    "measured-edge-totals-v3",  # MLB totals (degraded, negative CLV vs market close)
-    "measured-edge-margin-v3",  # MLB run line (negative EV)
-    "wnba-spread-margin-v1",  # Legacy WNBA spread (severe miscalibration)
-    "wnba-total-margin-v1",  # Legacy WNBA totals (uncalibrated static SD)
-    "nba-spread-margin-v1",  # Legacy NBA spread replaced by calibrated v2
-    "nba-total-margin-v1",  # Legacy NBA totals replaced by calibrated v2
-    "nba-spread-margin-v2",
-    "nba-spread-margin-v3",
-    "nba-spread-margin-v4",
-    "nba-spread-margin-v5",
-    "nba-total-margin-v2",
-    "nba-total-margin-v3",
-    "nba-total-margin-v4",
-    "nba-total-margin-v5",
-    "nba-elo-trend-lr-v4",
-    "nfl-elo-trend-lr-v4",
-    "nfl-spread-structural-v5",
-    "nfl-total-structural-v5",
-    "mlb-nrfi-v1",  # Legacy MLB NRFI
-    "cfb-spread-v1",  # Legacy CFB spread (severe drift / degraded)
-    "cfb-total-v1",  # CFB total (uncalibrated / degraded)
-    "college-football-v1",  # Legacy CFB moneyline (uncalibrated favorite bias, -37.46U)
-    # All MLB pulled 2026-09-02: mlb-elo-trend-lr-v8 shipped via operator
-    # override despite qualified:false and a documented validation-Brier
-    # regression vs its own incumbent (holdout number that promoted it was
-    # exactly the "peeking at holdout" pattern docs/AGENTS.md warns against).
-    # Live Auto-Buyer record confirmed it: 43% win rate / -$1.00 vs a claimed
-    # 60.8% holdout hit rate. v7 also never cleared the qualification gate.
-    # mlb-structural-v10-frozen and mlb-nrfi-v2 pulled alongside it pending
-    # the same qualification review, not because they were shown bad live.
-    "mlb-elo-trend-lr-v8",
-    "mlb-structural-v10-frozen",
-    "mlb-nrfi-v2",
-    # Pulled 2026-09-07: same miscalibration signature as the MLB pull above.
-    # Live Auto-Buyer record: 19 settled bets, 6W-13L (31.6% actual) against
-    # a claimed average 60.3% win probability -- a 29-point overconfidence
-    # gap. Realized P&L -$49.23.
-    "soccer-poisson-dc-v1",
-    # Esports underperformer pulled:
-    "rainbow_six-tiered-elo-v6",  # 2W-8L (-68.1% ROI) in production ledgers
-    # NCAAB decommissioned per operator directive 2026-11-09:
-    "ncaab-spread-v6",
-    "ncaab-spread-v7",
-    "ncaab-moneyline-v7m",
-    "ncaab-spread-v5",
-    "ncaab-total-v6",
-    "ncaab-total-v5",
-    "ncaab-tempo-v4",
-    "ncaab-tempo-v3",
-    "ncaab-tempo-v2",
-    "ncaab-tempo-v1",
-    # Hockey / NHL decommissioned per operator directive 2026-11-09:
-    "hockey-poisson-dc-v2",
-    "hockey-poisson-dc-v1",
-    # Darts decommissioned per operator directive 2026-11-09:
-    "darts-markov-v2",
-    "darts-markov-v1",
-    # International Basketball decommissioned per operator directive 2026-11-09:
-    "eurolg-tempo-v2",
-    "eurolg-tempo-v1",
-    "nbl-tempo-v2",
-    "nbl-tempo-v1",
-    # Legacy deprecated versions decommissioned in favor of latest champions:
-    "nba-moneyline-v7",
-    "nba-spread-margin-v7",
-    "nba-total-margin-v7",
-    "nba-spread-margin-v6",
-    "nba-total-margin-v6",
-    "nba-moneyline-v8",
-    "nba-spread-margin-v8",
-    "nba-total-margin-v8",
-    "nfl-spread-structural-v6",
-    "nfl-total-structural-v6",
-    "cfb-structural-v3",
-    "cfb-structural-v2",
-)
 
 AUTO_BUYER_STATE_FILE = DATA / "auto_buyer_state.json"
 # Paper-mode picks are recorded through the same record/read/settle functions
 # as live trades, just rooted at this separate directory -- never mixed into
 # the real-money ledger, so paper and live P&L can never contaminate each other.
 PAPER_AUTO_BUYER_DATA_ROOT = DATA / "paper_auto_buyer"
-AUTO_BUYER_MODES = frozenset({"paper", "live"})
-DEFAULT_AUTO_BUYER_MODE = "paper"
-EXECUTABLE_AUTO_BUYER_MARKET_TYPES = frozenset({"moneyline", "spread", "total", "nrfi"})
-ESPORTS_LEAGUES = frozenset({"cs2", "lol", "dota2", "valorant", "r6", "rainbow_six", "cod", "ow", "rl"})
 DISABLED_AUTO_BUYER_SPORT_MARKETS = frozenset(
     {
         ("mlb", "moneyline"),
@@ -230,105 +247,6 @@ DISABLED_AUTO_BUYER_SPORT_MARKETS = frozenset(
         ("nbl", "total"),
     }
 )
-DEFAULT_AUTO_BUYER_UNIT_VALUE_USD = 0.50
-DEFAULT_AUTO_BUYER_MAX_EDGE = 0.12
-DEFAULT_MAX_DAILY_SPEND_UNITS = 50.0
-DEFAULT_MAX_GAME_STAKE_UNITS = 5.0
-DEFAULT_MAX_EVENT_LOOKAHEAD_HOURS = 24.0
-DEFAULT_MAX_MODEL_AGE_MINUTES = 24 * 60
-MAX_AUTO_BUYER_QUOTE_AGE_SECONDS = 300
-MAX_SOURCE_QUOTE_AGE_SECONDS = 6 * 3600
-
-
-@dataclass(frozen=True)
-class AutoExecutionConfig:
-    unit_value_usd: float = DEFAULT_AUTO_BUYER_UNIT_VALUE_USD
-    min_model_probability: float = 0.50  # Must be favored outcome (>= 50% win probability)
-    min_edge: float = 0.035  # Minimum edge over market ask
-    max_edge: float = DEFAULT_AUTO_BUYER_MAX_EDGE  # Maximum edge (capped at 12% to prevent phantom edges)
-    max_daily_spend_usd: float = 25.0  # Daily budget cap
-    max_game_stake_usd: float = 2.50  # Max dollars per game/pick
-    min_shares: float = 1.0  # Polymarket minimum share size
-    whitelisted_models: tuple[str, ...] = DEFAULT_WHITELIST_MODELS
-    blacklisted_models: tuple[str, ...] = EXPLICIT_BLACKLIST_MODELS
-    disabled_sport_markets: tuple[tuple[str, str], ...] = ()
-    execute_live: bool = False  # Dry-run by default unless enabled/requested
-    mode: str = DEFAULT_AUTO_BUYER_MODE  # "paper" (simulated fills, recorded) or "live" (real orders)
-    max_event_lookahead_hours: float = DEFAULT_MAX_EVENT_LOOKAHEAD_HOURS
-    max_model_age_minutes: float = DEFAULT_MAX_MODEL_AGE_MINUTES
-    require_model_timestamp: bool = False
-    max_daily_loss_usd: float | None = None  # Drawdown circuit breaker; None = disabled
-    edge_scaled_sizing_enabled: bool = True  # Optimized: scales stake by edge within the per-game cap
-    edge_scaling_min_fraction: float = (
-        0.5  # Stake fraction of the per-game cap used at min_edge, when enabled
-    )
-    min_tennis_edge: float | None = 0.05  # Sport-specific tightened edge for Tennis (5.0%)
-    max_tennis_price: float | None = 0.68  # Sport-specific ceiling on market price for Tennis (68¢)
-    min_ncaaf_edge: float | None = 0.02  # Sport-specific calibrated edge for NCAAF (2.0%)
-    max_ncaaf_edge: float | None = 0.12  # Sport-specific blowout edge cap for NCAAF (12.0%)
-    max_moneyline_price: float | None = 0.65  # Ceiling on moneyline buy price (odds <= -185 / implied > 65%)
-    auto_quarantine_underperforming: bool = True  # Dynamic circuit breaker against underperforming models
-    auto_quarantine_min_picks: int = 15  # Minimum sample before evaluating rolling drawdown
-    auto_quarantine_max_loss_roi: float = (
-        -0.10
-    )  # Auto-quarantine models worse than -10% ROI on rolling window
-    max_quote_age_seconds: float = MAX_AUTO_BUYER_QUOTE_AGE_SECONDS
-    refresh_stale_quotes: bool = True
-    capture_missing_slates: bool = True
-    paper_ncaab_spread_v6_trial: bool = False
-    ncaab_spread_v6_live_bucket: tuple[float, float] | None = None
-
-    def __post_init__(self) -> None:
-        if self.execute_live and self.mode != "live":
-            object.__setattr__(self, "mode", "live")
-
-
-@dataclass
-class AutoExecutionResult:
-    total_evaluated: int = 0
-    rejected_not_open: int = 0
-    whitelisted_count: int = 0
-    rejected_not_whitelisted: int = 0
-    rejected_not_qualified_decision: int = 0
-    rejected_blacklist: int = 0
-    rejected_future_slate: int = 0
-    rejected_started: int = 0
-    rejected_stale_open: int = 0
-    rejected_stale_model: int = 0
-    rejected_stale_quote: int = 0
-    rejected_unmapped_market: int = 0
-    rejected_unsupported_market: int = 0
-    rejected_disabled_sport_market: int = 0
-    rejected_input_unqualified: int = 0
-    rejected_closed_market: int = 0
-    rejected_below_win_probability: int = 0
-    rejected_low_edge: int = 0
-    rejected_unrealistic_edge: int = 0
-    rejected_budget: int = 0
-    rejected_dedup: int = 0
-    rejected_min_topup: int = 0
-    rejected_daily_loss_breaker: int = 0
-    rejected_quarantined_model: int = 0
-    quarantined_models: list[str] = field(default_factory=list)
-    submitted_orders: list[dict[str, Any]] = field(default_factory=list)
-    dry_run_orders: list[dict[str, Any]] = field(default_factory=list)
-    total_spend_usd: float = 0.0
-    snapshot_captures: list[dict[str, Any]] = field(default_factory=list)
-
-
-INPUT_FLAG_FIELDS = ("input_qualified", "weather_inputs_verified")
-
-
-def _parse_input_flag(value: Any) -> bool | None:
-    """Tri-state parse: the ledger stores these flags as the strings "True"/"False"."""
-    if isinstance(value, bool):
-        return value
-    text = str(value).strip().lower() if value is not None else ""
-    if text in ("true", "1"):
-        return True
-    if text in ("false", "0"):
-        return False
-    return None
 
 
 def _load_pick_input_flags(
@@ -376,119 +294,64 @@ def _load_pick_input_flags(
     return flags
 
 
-def _has_unqualified_inputs(row: dict[str, Any], ledger_flags: dict[str, dict[str, bool]] | None) -> bool:
-    """True when the forecast itself flagged this pick's inputs as not qualified.
+def _load_pick_calibration_fields(
+    pick_ids: list[str], ledgers_db: Path | None = None
+) -> dict[str, list[dict[str, Any]]] | None:
+    """Each pick's stored raw probability and calibration method, one entry per ledger copy.
 
-    Explicit flags only: a pick whose model publishes no such flag is not
-    blocked. Totals additionally need verified pregame weather, matching the
-    Main ledger's ``pregame_weather_unverified`` rejection. When the ledger is
-    unreadable, NFL spread/total picks fail closed because every one of them
-    carries the flag.
+    The dashboard rows the buyer reads carry the served ``model_probability`` only: the
+    payload's ``model_probability_raw`` and ``calibration_method`` are not dashboard columns.
+    The SQLite ``model_probability`` column holds the raw value. Returns None when the ledger
+    cannot be read, so a live row fails closed.
     """
-    sport, market = _auto_buyer_sport_market(row)
-    stored = (ledger_flags or {}).get(str(row.get("pick_id") or ""), {})
-
-    def flag(name: str) -> bool | None:
-        own = _parse_input_flag(row.get(name))
-        return own if own is not None else stored.get(name)
-
-    if flag("input_qualified") is False:
-        return True
-    if market == "total" and flag("weather_inputs_verified") is False:
-        return True
-    return (
-        ledger_flags is None
-        and sport == "nfl"
-        and market in ("spread", "total")
-        and flag("input_qualified") is None
-    )
-
-
-def _auto_buyer_sport_market(row: dict[str, Any]) -> tuple[str, str]:
-    """Return a normalized sport/market pair for categorical execution gates."""
-    model_id = str(row.get("model_id") or row.get("model_version") or "").lower()
-    sport = str(row.get("league") or row.get("sport") or "").strip().lower()
-    if not sport and model_id.startswith("mlb-"):
-        sport = "mlb"
-    elif not sport and model_id.startswith("nfl-"):
-        sport = "nfl"
-    elif not sport and model_id.startswith("tennis-"):
-        sport = "tennis"
-
-    market_type = str(row.get("market_type") or "").strip().lower().replace("_", "")
-    if market_type == "ml":
-        market_type = "moneyline"
-    return sport, market_type
-
-
-# Ids the isolated NCAAB spread paper trial may name. ncaab-spread-v7 (2026-11-21) is the v6 artifact
-# with the v7 margin engine; the trial's config file picks exactly one, and the buyer's whitelist
-# (set to that one id by run_ncaab_spread_paper_trial) keeps the other out.
-NCAAB_SPREAD_TRIAL_MODEL_IDS: tuple[str, ...] = ("ncaab-spread-v6", "ncaab-spread-v7")
-
-
-def _is_paper_ncaab_spread_v6_trial(row: dict[str, Any], config: AutoExecutionConfig) -> bool:
-    """Allow one quarantined model through only in the isolated paper run."""
-    model_id = str(row.get("model_id") or row.get("model_version") or "")
-    return (
-        config.paper_ncaab_spread_v6_trial
-        and config.mode == "paper"
-        and not config.execute_live
-        and model_id in NCAAB_SPREAD_TRIAL_MODEL_IDS
-        and _auto_buyer_sport_market(row) == ("ncaab", "spread")
-    )
-
-
-def _is_live_ncaab_spread_v6_bucket(row: dict[str, Any], config: AutoExecutionConfig) -> bool:
-    """Exact operator-approved live cohort, with decision-time quote evidence."""
-    bucket = config.ncaab_spread_v6_live_bucket
-    if not (bucket and config.execute_live and config.mode == "live"):
-        return False
-    if str(row.get("model_id") or row.get("model_version") or "") != "ncaab-spread-v6":
-        return False
-    if _auto_buyer_sport_market(row) != ("ncaab", "spread"):
-        return False
-    if str(row.get("status") or "").lower() != "open":
-        return False
-    provenance = str(row.get("market_quote_provenance") or "")
-    if provenance not in {"archived_two_sided_bbo", "indicative_slate"}:
-        return False
-    if provenance == "archived_two_sided_bbo":
-        if str(row.get("market_quote_timestamp_valid") or "").lower() not in {"true", "1"}:
-            return False
-        if not all(
-            row.get(key)
-            for key in (
-                "market_quote_observed_at_utc",
-                "market_snapshot_hash",
-                "market_snapshot_archive_path",
-            )
-        ):
-            return False
-    elif str(row.get("market_quote_timestamp_valid") or "").lower() not in {"false", "0"}:
-        return False
-    try:
-        edge = float(row["edge"])
-        line = float(row["line"])
-    except (KeyError, TypeError, ValueError):
-        return False
-    return math.isfinite(edge) and math.isfinite(line) and bucket[0] <= edge < bucket[1]
-
-
-def _ncaab_spread_v6_live_bucket_from_state(state: dict[str, Any]) -> tuple[float, float] | None:
-    raw = state.get("ncaab_spread_v6_live_bucket")
-    if not isinstance(raw, dict) or raw.get("enabled") is not True:
+    db_path = Path(ledgers_db) if ledgers_db is not None else _paths.ledgers_db
+    wanted = sorted({pid for pid in pick_ids if pid})
+    fields: dict[str, list[dict[str, Any]]] = {}
+    if not wanted:
+        return fields
+    if not db_path.is_file():
         return None
     try:
-        minimum = float(raw["min_saved_edge"])
-        maximum = float(raw["max_saved_edge_exclusive"])
-    except (KeyError, TypeError, ValueError):
+        conn = sqlite3.connect(f"file:{db_path.as_posix()}?mode=ro", uri=True)
+        try:
+            for start in range(0, len(wanted), 500):
+                chunk = wanted[start : start + 500]
+                marks = ",".join("?" for _ in chunk)
+                query = (
+                    "SELECT pick_id, model_probability, decision_payload_json FROM ledger_records "
+                    f"WHERE pick_id IN ({marks})"
+                )
+                for pick_id, column_raw, payload_json in conn.execute(query, chunk):
+                    try:
+                        payload = json.loads(payload_json or "{}")
+                    except (TypeError, ValueError):
+                        payload = None
+                    if not isinstance(payload, dict):
+                        payload = {}
+                    fields.setdefault(str(pick_id), []).append(
+                        {
+                            "model_probability_raw": payload.get("model_probability_raw"),
+                            "calibration_method": payload.get("calibration_method"),
+                            "column_model_probability": column_raw,
+                        }
+                    )
+        finally:
+            conn.close()
+    except sqlite3.Error:
+        logger.warning("auto-buyer could not read pick calibration from %s", db_path, exc_info=True)
         return None
-    if not all(math.isfinite(value) for value in (minimum, maximum)):
-        return None
-    if not (minimum == 0.05 and maximum == 0.08):
-        return None
-    return minimum, maximum
+    return fields
+
+
+def _game_key(row: dict[str, Any]) -> str:
+    """One key per game across markets: event id, else the away/home/date matchup."""
+    event_id = str(row.get("event_id") or "").strip()
+    if event_id:
+        return f"event:{event_id}"
+    away = str(row.get("away_team") or "").strip().lower()
+    home = str(row.get("home_team") or "").strip().lower()
+    start = str(row.get("event_start_utc") or "")[:10]
+    return f"matchup:{away}|{home}|{start}" if away and home and start else ""
 
 
 def _is_disabled_auto_buyer_sport_market(
@@ -506,11 +369,22 @@ def _is_disabled_auto_buyer_sport_market(
         "intl_basketball",
         "tennis",
         "soccer",
+        # NCAAF pulled from every auto-buyer path 2026-11-24 (operator directive). Forecasting and
+        # settlement of open picks continue; only execution is blocked. "cfb" and
+        # "college_football" are the league spellings some rows carry.
+        "ncaaf",
+        "cfb",
+        "college_football",
     ):
         return True
     if target in DISABLED_AUTO_BUYER_SPORT_MARKETS:
         return True
     return bool(disabled_markets and target in disabled_markets)
+
+
+def _run_budget_left(config: AutoExecutionConfig) -> float:
+    """Seconds left before the pass's ``run_deadline``; infinite when it has none."""
+    return float("inf") if config.run_deadline is None else config.run_deadline - time.monotonic()
 
 
 def _capture_missing_active_snapshot_slates(
@@ -541,14 +415,12 @@ def _capture_missing_active_snapshot_slates(
     missing: set[tuple[str, str]] = set()
     for row in picks:
         model_id = str(row.get("model_id") or row.get("model_version") or "")
-        approved_ncaab_bucket = _is_live_ncaab_spread_v6_bucket(row, config)
-        if not approved_ncaab_bucket and (
+        in_cohort = _match_cohort(row, config) is not None
+        if not in_cohort and (
             model_id in config.blacklisted_models or model_id not in config.whitelisted_models
         ):
             continue
-        if not approved_ncaab_bucket and _is_disabled_auto_buyer_sport_market(
-            row, config.disabled_sport_markets
-        ):
+        if not in_cohort and _is_disabled_auto_buyer_sport_market(row, config.disabled_sport_markets):
             continue
         if row.get("status") != "open":
             continue
@@ -557,7 +429,7 @@ def _capture_missing_active_snapshot_slates(
             continue
         try:
             event_start = parse_utc(str(row.get("event_start_utc") or ""))
-        except (TypeError, ValueError):
+        except (TypeError, ValueError, OverflowError):
             continue
         seconds_until_start = (event_start - now).total_seconds()
         if seconds_until_start <= 0 or seconds_until_start > config.max_event_lookahead_hours * 3600:
@@ -581,15 +453,17 @@ def _capture_missing_active_snapshot_slates(
                 snapshot_path = runtime_snap
         is_missing = not snapshot_path.exists()
         is_stale = False
-        max_quote_age = (
-            config.max_quote_age_seconds
-            if hasattr(config, "max_quote_age_seconds")
-            else MAX_AUTO_BUYER_QUOTE_AGE_SECONDS
-        )
+        max_quote_age = config.max_quote_age_seconds
         if not is_missing:
+            from model_prediction.data_sources.polymarket_us import INCOMPLETE_CAPTURE_MTIME_NS
+
             try:
-                age_seconds = now.timestamp() - snapshot_path.stat().st_mtime
-                if age_seconds > max_quote_age and seconds_until_start <= 12 * 3600:
+                stat = snapshot_path.stat()
+                if stat.st_mtime_ns <= INCOMPLETE_CAPTURE_MTIME_NS:
+                    # Created by a capture that has not completed. The 12 h stale limit below would
+                    # leave such a partial file in place for a later game; with no file it recaptured.
+                    is_missing = True
+                elif now.timestamp() - stat.st_mtime > max_quote_age and seconds_until_start <= 12 * 3600:
                     is_stale = True
             except OSError:
                 pass
@@ -611,21 +485,47 @@ def _capture_missing_active_snapshot_slates(
     capture = capture_fn or capture_slate_snapshots
     results: list[dict[str, Any]] = []
     for sport, game_date in sorted(missing):
+        skipped = {"sport": sport, "game_date": game_date, "status": "skipped_run_budget", "captured": 0}
+        if config.attempted_slates is not None:
+            if (sport, game_date) in config.attempted_slates:
+                results.append({**skipped, "status": "skipped_already_attempted"})
+                continue
+            config.attempted_slates.add((sport, game_date))
+        if _run_budget_left(config) < MIN_SLATE_CAPTURE_SECONDS:
+            results.append(skipped)
+            continue
+        capture_seconds = config.capture_max_seconds
         try:
             slate = market_client.sport_slate(
                 sport,
                 date.fromisoformat(game_date),
                 "America/New_York",
             )
+            # Measured after the slate fetch, which makes a request per game on hydrated leagues.
+            remaining = _run_budget_left(config)
+            if remaining < MIN_SLATE_CAPTURE_SECONDS:
+                results.append(skipped)
+                continue
+            if config.run_deadline is not None:
+                capture_seconds = remaining if capture_seconds is None else min(capture_seconds, remaining)
             capture_kwargs: dict[str, Any] = {
                 "horizon_hours": config.max_event_lookahead_hours,
                 "ladder_keep": 2,
                 "ladder_leagues": frozenset({"NBA", "NCAAF", "NCAAB", "NFL", "NHL", "AHL"}),
                 "ladder_keep_slugs": frozenset(open_slugs),
+                # A game under way cannot be bought. Its order books were most of the paced requests on
+                # a busy slate (2026-12-05: up to 90% in a 12-minute buyer capture).
+                "secondary_max_seconds": 0.0,
             }
+            if capture_seconds is not None:
+                capture_kwargs["max_capture_seconds"] = float(capture_seconds)
+            if config.run_deadline is not None:
+                capture_kwargs["incomplete_if_cut"] = True
             try:
                 capture_result = capture(market_client, slate.events, root, game_date, **capture_kwargs)
             except TypeError:
+                if capture_seconds is not None:
+                    raise
                 capture_result = capture(market_client, slate.events, root, game_date)
             results.append(
                 {
@@ -652,6 +552,125 @@ def _capture_missing_active_snapshot_slates(
 AUTO_BUYER_CYCLE_HISTORY_PATH = DATA / "logs" / "auto_buyer_cycle_history.jsonl"
 
 
+def _read_daily_run_history(paths: RuntimePaths | None = None) -> list[dict[str, Any]] | None:
+    """Recent daily runs from runs.db, newest first; None when runs.db cannot be read."""
+    from model_prediction.run_supervisor import RunSupervisor
+
+    paths = paths or _paths
+    # RunSupervisor.conn creates a missing runs.db, and an empty history would read as "no run
+    # started after the pick".
+    if not paths.runs_db.is_file():
+        return None
+    supervisor = RunSupervisor(paths=paths)
+    try:
+        return supervisor.latest_runs(worker="daily", limit=_DAILY_RUN_HISTORY_LIMIT)
+    except (sqlite3.Error, OSError):
+        logger.warning("daily run history unreadable; live picks keep the 180-minute limit", exc_info=True)
+        return None
+    finally:
+        supervisor.close()
+
+
+def _daily_clear_retires(run_date: str, created_at_utc: str, event_start_utc: str) -> bool:
+    """Whether a daily run for ``run_date`` (ET) supersedes, and so re-prices, this open row.
+
+    Mirrors ``cli.commands._clear_today_open(by_event_date=True)``: the row matches when the ET
+    calendar date of its created or event timestamp equals the run date; a missing or naive timestamp
+    never matches. Since 2026-11-25 that clear compares parsed ET dates rather than raw UTC prefixes,
+    so every later run on the date a row was written re-prices it, including the 21:00 ET run for a
+    19:44 ET pick. ``test_overnight_rule_mirrors_the_daily_clear`` pins the two together.
+    """
+
+    def _et_date(value: str) -> str | None:
+        try:
+            return parse_utc(value).astimezone(EASTERN).date().isoformat()
+        except (TypeError, ValueError, OverflowError):
+            return None
+
+    return run_date in (_et_date(created_at_utc), _et_date(event_start_utc))
+
+
+class _OvernightAgeExtension:
+    """D-03 overnight extension for live rows aged 180-360 minutes, evaluated once per pass.
+
+    A row qualifies only when it is the freshest pick the scheduler could have produced: it is the
+    newest open row of its (model, event, market) and no daily run that would re-price it has
+    started after it was written. Every later run on the row's ET creation date re-prices it, so in
+    practice only a row written by the last run of its date (21:00 ET) qualifies. Such a run counts
+    whether it finished, failed or is still running; a lock skip never forecast and does not count.
+    Neither does a run on a later ET date than the row's slate: the 00:30 run forecasts the next
+    date, and when its clear matches a post-midnight tip by event date without re-forecasting it,
+    restore reopens the same row. runs.db and the slot index are read lazily on the first row that
+    needs them, after the pass captured ``now``.
+    """
+
+    def __init__(self, picks: list[dict[str, Any]]) -> None:
+        self._picks = picks
+        self._loaded = False
+        self._runs: list[tuple[datetime, str]] | None = None
+        self._newest_by_slot: dict[tuple[str, str, str], datetime] = {}
+        # Slots holding an open row whose created_at_utc is present but cannot be read. Such a row may be
+        # the newest of its slot, so no sibling of it may take the extension (the extension is a relaxation).
+        self._unreadable_slots: set[tuple[str, str, str]] = set()
+
+    @staticmethod
+    def _slot(row: dict[str, Any]) -> tuple[str, str, str]:
+        model_id = str(row.get("model_id") or row.get("model_version") or "")
+        return (model_id, str(row.get("event_id") or ""), str(row.get("market_type") or "").lower())
+
+    def _load(self) -> None:
+        self._loaded = True
+        history = _read_daily_run_history()
+        if history is not None:
+            try:
+                self._runs = [
+                    (parse_utc(str(run["started_at_utc"])), str(run.get("status") or "")) for run in history
+                ]
+            except (KeyError, TypeError, ValueError, OverflowError):
+                self._runs = None
+        for pick in self._picks:
+            if pick.get("status") != "open":
+                continue
+            try:
+                created = parse_utc(str(pick.get("created_at_utc") or ""))
+            except (TypeError, ValueError, OverflowError):
+                # Only a PRESENT stamp that will not parse is unknown; a blank or missing one is the
+                # absent it always was and does not take the slot's extension away.
+                if str(pick.get("created_at_utc") or "").strip():
+                    self._unreadable_slots.add(self._slot(pick))
+                continue
+            slot = self._slot(pick)
+            if slot not in self._newest_by_slot or created > self._newest_by_slot[slot]:
+                self._newest_by_slot[slot] = created
+
+    def allows(self, row: dict[str, Any]) -> bool:
+        if not self._loaded:
+            self._load()
+        created_raw = str(row.get("created_at_utc") or "")
+        try:
+            created = parse_utc(created_raw)
+        except (TypeError, ValueError, OverflowError):
+            return False
+        # An empty or truncated history cannot show what ran after the pick.
+        if not self._runs or not any(started <= created for started, _status in self._runs):
+            return False
+        if self._slot(row) in self._unreadable_slots:
+            return False
+        if self._newest_by_slot.get(self._slot(row), created) > created:
+            return False
+        slate_date = created.astimezone(EASTERN).date()
+        event_raw = str(row.get("event_start_utc") or "")
+        for started, status in self._runs:
+            if started <= created or status == "skipped":
+                continue
+            run_date = started.astimezone(EASTERN).date()
+            if run_date > slate_date:
+                continue
+            if _daily_clear_retires(run_date.isoformat(), created_raw, event_raw):
+                return False
+        return True
+
+
 def _append_auto_buyer_cycle_history(
     run_summary: dict[str, Any],
     history_path: Path | str = AUTO_BUYER_CYCLE_HISTORY_PATH,
@@ -673,78 +692,299 @@ def _append_auto_buyer_cycle_history(
         logger.warning("Failed to append auto_buyer_cycle_history.jsonl: %s", exc)
 
 
-def _today_auto_buyer_totals(data_root: Path | str = DATA) -> tuple[float, float]:
-    """Sum today's (ET calendar day) already-executed spend and realized P&L.
+def _live_buying_still_enabled() -> bool:
+    """C9: the kill switch and the live switch as saved right now; an unreadable state fails toward
+    stopping."""
+    try:
+        return live_switch_on(load_auto_buyer_state())
+    except Exception:
+        logger.exception("Auto-buyer state unreadable before a live submission; stopping live buying")
+        return False
 
-    Computed fresh from the ledger rather than reset per call, so the daily-spend
-    cap and the drawdown circuit breaker both apply across a full calendar day's
-    worth of cycles -- not just whichever cycle happens to be running right now.
+
+def _alarm(
+    kind: str, *, pick_id: str, market_slug: str, detail: str, order_ids: Any = None
+) -> dict[str, Any]:
+    return {
+        "alarm": kind,
+        "pick_id": pick_id,
+        "market_slug": market_slug,
+        "order_ids": [str(o) for o in (order_ids or []) if o],
+        "detail": str(detail)[:500],
+        "at_utc": iso_utc(utc_now()),
+    }
+
+
+def _live_cash_check() -> dict[str, Any]:
+    """Read the account's buying power once for this cycle (read-only GET, no order).
+
+    ``status``: ``ok`` with ``available_cash_usd``; ``auth_error`` (401/403 or missing credentials);
+    ``unavailable`` (network, 5xx, or no parseable USD buying power -- unknown, never zero). Anything
+    but ``ok`` stops live buying for the cycle: a live pass never trades on an unknown balance.
     """
+    outcome: dict[str, Any] = {"status": "unavailable", "detail": "balance not read"}
+    for attempt, delay in enumerate(LIVE_CASH_CHECK_RETRY_DELAYS):
+        if delay:
+            time.sleep(delay)
+        try:
+            executor = PolymarketExecutor(audit=AuditLog(DATA / "audit.jsonl"), confirm=lambda _prompt: "N")
+            balance = executor.account_balance()
+        except ExecutionGateError as exc:
+            if classify_gate_refusal(exc) == "auth":
+                # Credentials do not heal between retries; fail at once.
+                return {"status": "auth_error", "detail": str(exc)[:300], "attempts": attempt + 1}
+            outcome = {"status": "unavailable", "detail": str(exc)[:300], "attempts": attempt + 1}
+            continue
+        except (
+            httpx.HTTPError,
+            OSError,
+            ValueError,
+            KeyError,
+            TypeError,
+            RuntimeError,
+            AttributeError,
+        ) as exc:
+            detail = f"{type(exc).__name__}: {exc}"[:300]
+            outcome = {"status": "unavailable", "detail": detail, "attempts": attempt + 1}
+            continue
+        if balance.get("available_cash_usd") is None:
+            # A well-formed answer without buying power will not change on a retry.
+            return {
+                "status": "unavailable",
+                "detail": "balance response carried no USD buying power",
+                **balance,
+            }
+        return {"status": "ok", **balance}
+    return outcome
+
+
+def _auth_or_balance_refusal_alarm(orders: list[dict[str, Any]]) -> dict[str, Any] | None:
+    """An alarm when a live pass sent orders and every one the exchange answered was refused for
+    auth, credentials or balance (and none was placed). Refusals by our own gates before any request
+    (stale quote, side check, started game) are not exchange answers and are left out of the count."""
+    exchange_answers = [
+        o
+        for o in orders
+        if o.get("status") != "refused" or o.get("refusal_kind") or o.get("http_status") is not None
+    ]
+    if not exchange_answers or any(
+        o.get("refusal_kind") not in ("auth", "balance") for o in exchange_answers
+    ):
+        return None
+    kinds = sorted({str(o["refusal_kind"]) for o in exchange_answers})
+    return _alarm(
+        "live_orders_refused_" + "_and_".join(kinds),
+        pick_id=",".join(str(o.get("pick_id") or "") for o in exchange_answers)[:200],
+        market_slug=",".join(str(o.get("market_slug") or "") for o in exchange_answers)[:200],
+        detail=str(exchange_answers[0].get("error") or ""),
+    )
+
+
+def _live_book_has_pending_orders(ledger_path: Path) -> bool:
+    """An unreconciled resting fallback, an open row whose fill is unknown (the selection
+    ``reconcile_pending_auto_buyer_fallbacks`` works on), or an open fallback leg whose outcome is
+    unknown. An unreadable ledger counts as pending (manage the book)."""
     from model_prediction.portfolio.auto_buyer_ledger import read_auto_buyer_ledger
+
+    try:
+        rows = read_auto_buyer_ledger(jsonl_path=ledger_path)
+    except (OSError, ValueError):
+        return True
+    return any(
+        (row.get("fallback_order_id") and not row.get("fallback_reconciled"))
+        or (str(row.get("status", "")).lower() == "open" and row.get("fill_known") is False)
+        or is_fallback_submit_unknown(row)
+        or _pending_exposure_cost(row) > 0
+        for row in rows
+    )
+
+
+def _today_auto_buyer_totals(
+    data_root: Path | str = DATA,
+    *,
+    live_book: bool = True,
+    row_scope: Callable[[dict[str, Any]], bool] | None = None,
+    unreadable_spend_usd: float | None = None,
+    unreadable_loss_usd: float | None = None,
+    unreadable_rows: list[str] | None = None,
+) -> tuple[float, float]:
+    """Today's (ET calendar day) executed spend and the P&L the daily loss stop compares.
+
+    Computed fresh from the ledger rather than reset per call, so the daily-spend cap and the loss
+    stop both apply across a full calendar day's worth of cycles. Hand-placed (manual) rows count
+    in neither half. A settled row belongs to the ET date of its game's start (its settlement time
+    only when the start is missing), so a late tip settled after midnight still counts against the
+    day it was bought for. For the live book (``live_book``) spend includes each row's recorded fee
+    and the second value is net realized P&L, wins minus losses (operator-approved 2026-12-03;
+    before that it was the losses alone). Rows the operator sold by hand (``settlement_source``
+    "manual_sell") count in neither direction there, though their cost still counts in spend. A
+    row whose P&L cannot be read counts as a loss at the cap, and wins cannot offset it. The paper
+    book keeps fee-exclusive spend and net P&L over every settled row.
+
+    On the live book a row whose timestamp is present but unreadable counts toward today (spend: its
+    ``executed_at_utc``; loss: a settled row whose start and settlement are both unreadable), so a
+    corrupt value tightens the cap and the stop instead of hiding real spend. A settled row with no
+    readable start counts toward the loss when its settlement stamp is present but unreadable, whether
+    the start is blank or corrupt. On the live book such a row, and any row whose start is corrupt, can
+    only add a loss: its win never offsets one. A blank or missing spend stamp still counts for nothing,
+    and the paper book never counts either, so a legacy row can't pin it. Each counted row is named in a
+    warning.
+
+    A dollar amount that is present but not a finite number (garbage text, NaN, inf, an overflowing
+    int) fails closed in the direction that can only trip a stop EARLIER, on either book: a counted
+    row's ``cost_usd`` adds ``unreadable_spend_usd`` to spend (callers pass the daily cap, so the cap
+    reads as used up and no buy fits) and a settled row's ``pnl_usd`` adds a loss of
+    ``unreadable_loss_usd`` (callers pass the per-game cap, the most one game can lose). NaN used to
+    poison the sum so ``nan <= -limit`` and ``nan + cost > cap`` were both False and the stop or cap
+    silently switched off; garbage text used to skip the row (loss) or raise out of the totals (spend).
+    A missing or invalid cap means infinity (refuse outright). The display callers (dashboard alert,
+    Telegram /status) pass the state's own caps so the figure they show is the one the buyer acts on.
+    ``unreadable_rows``, when given, collects ``pick_id (field)`` for every row counted for an unreadable
+    field.
+    """
+    spend_if_unreadable = _cap_or_inf(unreadable_spend_usd)
+    loss_if_unreadable = _cap_or_inf(unreadable_loss_usd)
+    from model_prediction.portfolio.auto_buyer_ledger import (
+        is_manual_auto_buyer_record,
+        read_auto_buyer_ledger,
+    )
+
+    def _et_date(raw: Any) -> date | None:
+        if not raw:
+            return None
+        try:
+            return parse_utc(str(raw)).astimezone(EASTERN).date()
+        except (TypeError, ValueError, OverflowError):
+            return None
+
+    def _unreadable(raw: Any) -> bool:
+        return raw is not None and bool(str(raw).strip()) and _et_date(raw) is None
 
     today = utc_now().astimezone(EASTERN).date()
     spend = 0.0
-    realized_pnl = 0.0
+    net_pnl = 0.0
+    unreadable_loss = 0.0
     j_path = Path(data_root) / "auto_buyer_ledger.jsonl"
     for row in read_auto_buyer_ledger(jsonl_path=j_path):
-        executed_raw = row.get("executed_at_utc")
-        # Hand-placed positions are imported for visibility, not buyer spend.
-        if executed_raw and not row.get("manual"):
-            try:
-                if parse_utc(str(executed_raw)).astimezone(EASTERN).date() == today:
-                    spend += float(row.get("cost_usd") or 0.0)
-            except (TypeError, ValueError):
-                pass
+        # Hand-placed positions are imported for visibility: neither buyer spend nor buyer P&L.
+        if is_manual_auto_buyer_record(row):
+            continue
+        if row_scope is not None and not row_scope(row):
+            continue
+        executed_on = _et_date(row.get("executed_at_utc"))
+        spend_unreadable = live_book and _unreadable(row.get("executed_at_utc"))
+        if executed_on == today or spend_unreadable:
+            if spend_unreadable:
+                _warn_unreadable_row_counted(row, "executed_at_utc", "daily spend", unreadable_rows)
+            cost = _readable_money(row.get("cost_usd"))
+            if cost is None:
+                _warn_unreadable_row_counted(row, "cost_usd", "daily spend", unreadable_rows)
+                spend += spend_if_unreadable
+            else:
+                fee = row_fee_usd(row) if live_book else 0.0
+                pending, pending_unreadable = _pending_exposure(
+                    row, with_fee=live_book, unreadable_usd=spend_if_unreadable
+                )
+                if pending_unreadable:
+                    _warn_unreadable_row_counted(row, "pending_exposure", "daily spend", unreadable_rows)
+                spend += cost + fee + pending
 
-        settled_raw = row.get("settled_at_utc")
         result = str(row.get("result") or "").lower()
-        if settled_raw and result in ("win", "loss", "push"):
-            try:
-                if parse_utc(str(settled_raw)).astimezone(EASTERN).date() == today:
-                    realized_pnl += float(row.get("pnl_usd") or 0.0)
-            except (TypeError, ValueError):
-                pass
+        if not row.get("settled_at_utc") or result not in ("win", "loss", "push"):
+            continue
+        settled_on = _et_date(row.get("event_start_utc")) or _et_date(row.get("settled_at_utc"))
+        # No readable date for the row at all, and its settlement stamp is present: a corrupt stamp
+        # must tighten the loss stop, whether the start is blank or itself corrupt.
+        undatable = live_book and settled_on is None and _unreadable(row.get("settled_at_utc"))
+        if settled_on != today and not undatable:
+            continue
+        if undatable:
+            _warn_unreadable_row_counted(row, "settled_at_utc", "daily loss stop", unreadable_rows)
+        pnl = _readable_money(row.get("pnl_usd"))
+        if pnl is None:
+            _warn_unreadable_row_counted(row, "pnl_usd", "daily loss stop", unreadable_rows)
+            unreadable_loss += loss_if_unreadable
+            continue
+        # A hand sale is the operator's exit, not the buyer's result. Checked after the unreadable
+        # penalty on purpose: a corrupt sold row still tightens the stop.
+        if live_book and row.get("settlement_source") == "manual_sell":
+            continue
+        # A row dated only by or despite a corrupt stamp may not be today's: its loss counts, its win
+        # never does, or an old winner would offset today's real losses.
+        if live_book and (undatable or _unreadable(row.get("event_start_utc"))):
+            pnl = min(pnl, 0.0)
+        # Signed, whatever the result label says: a fair-value push can lose money too.
+        net_pnl += pnl
 
-    return round(spend, 2), round(realized_pnl, 2)
-
-
-def _parse_disabled_sport_markets(state: dict[str, Any]) -> tuple[tuple[str, str], ...]:
-    """Parse the persisted ``disabled_sport_markets`` state entry into sport/market pairs.
-
-    Single source of truth for both production config-builders (``run_auto_buyer_cycle``
-    and ``AutoPolymarketBuyer.__init__``'s fallback) so a categorical block like the
-    soccer/MLB disable can't silently apply on one path and not the other.
-    """
-    disabled_parsed: list[tuple[str, str]] = []
-    for entry in state.get("disabled_sport_markets") or []:
-        if isinstance(entry, str) and ":" in entry:
-            sp, mk = entry.split(":", 1)
-            disabled_parsed.append((sp.strip().lower(), mk.strip().lower()))
-        elif isinstance(entry, (list, tuple)) and len(entry) == 2:
-            disabled_parsed.append((str(entry[0]).strip().lower(), str(entry[1]).strip().lower()))
-    return tuple(disabled_parsed)
-
-
-STATE_VERSION_KEY = "_state_version"  # monotonic save counter for read-modify-write conflict detection
-
-
-class StateVersionConflictError(RuntimeError):
-    """Raised when a state file's on-disk ``_state_version`` advanced past the
-    version this process read, meaning another writer (dashboard, scheduled
-    worker, operator hand-edit) saved in between this process's load and save.
-    The caller must reload fresh state and retry rather than blindly overwrite it.
-    """
+    if live_book and unreadable_loss:
+        # Wins must never buy back a row whose loss cannot be read.
+        net_pnl = min(net_pnl, 0.0)
+    return round(spend, 2), round(net_pnl - unreadable_loss, 2)
 
 
-def _coerce_state_version(value: Any) -> int:
-    """Legacy files have no ``_state_version`` key; a hand-edited or corrupt
-    value (string, bool, negative, float) is not a trustworthy version either --
-    both cases fall back to 0, the backward-compatible default."""
-    if isinstance(value, bool):
-        return 0
-    if isinstance(value, int) and value >= 0:
-        return value
-    return 0
+def _live_open_exposure(data_root: Path | str, *, unreadable_usd: float) -> float:
+    """Dollars the unsettled live bets can still lose: filled cost, fee and anything still resting. A row
+    whose cost cannot be read counts ``unreadable_usd``, so corruption only ever tightens the stop."""
+    from .auto_buyer_ledger import is_manual_auto_buyer_record, read_auto_buyer_ledger, row_fee_usd
+
+    total = 0.0
+    for row in read_auto_buyer_ledger(jsonl_path=Path(data_root) / "auto_buyer_ledger.jsonl"):
+        if is_manual_auto_buyer_record(row) or str(row.get("status") or "").lower() != "open":
+            continue
+        cost = _readable_money(row.get("cost_usd"))
+        if cost is None:
+            total += unreadable_usd
+            continue
+        pending, _ = _pending_exposure(row, with_fee=True, unreadable_usd=unreadable_usd)
+        total += cost + row_fee_usd(row) + pending
+    return round(total, 2)
+
+
+def _live_buy_block(data_root: Path | str) -> tuple[str, str] | None:
+    """(alarm, detail) when the live book cannot be trusted enough to buy against, else None. Blocks
+    buying only: reconcile, cancel and settlement still run."""
+    from .auto_buyer_ledger import (
+        count_unreadable_ledger_lines,
+        is_manual_auto_buyer_record,
+        read_auto_buyer_ledger,
+    )
+
+    path = Path(data_root) / "auto_buyer_ledger.jsonl"
+    try:
+        unreadable = count_unreadable_ledger_lines(path)
+        rows = read_auto_buyer_ledger(jsonl_path=path)
+    except (OSError, ValueError) as exc:
+        return "live_ledger_unreadable", f"the live ledger could not be read ({type(exc).__name__})"
+    if unreadable:
+        return (
+            "live_ledger_corrupt",
+            (
+                f"{unreadable} unreadable line(s) in the live ledger; spend, loss and duplicate checks "
+                "cannot see them. Live buying is blocked until the line is repaired by hand."
+            ),
+        )
+    waiting = any(
+        str(row.get("status") or "").lower() == "open" and not is_manual_auto_buyer_record(row)
+        for row in rows
+    )
+    # The chores task opens its window at 08:01:10 ET; its first settle should not be pre-empted by the
+    # overnight gap (nothing settles between 02:00 and 08:00).
+    now_et = utc_now().astimezone(EASTERN)
+    if waiting and now_et.hour == 8 and now_et.minute < 15:
+        return None
+    if waiting and not any(
+        chore_done_within(data_root, name, LIVE_SETTLE_STALE_SECONDS)
+        for name in (LIVE_SETTLE_OK_MARK, LIVE_SETTLE_CHORE)
+    ):
+        return (
+            "live_settle_stale",
+            (
+                f"open live bets and no successful live settlement in {LIVE_SETTLE_STALE_SECONDS / 60:.0f} "
+                "minutes, so the daily loss stop may be missing losses. Live buying is blocked until one "
+                "succeeds."
+            ),
+        )
+    return None
 
 
 def read_state_file_version(path: Path) -> int:
@@ -765,6 +1005,26 @@ def read_state_file_version(path: Path) -> int:
     return _coerce_state_version(data.get(STATE_VERSION_KEY))
 
 
+# On Windows a scanner, the indexer or a reader that has the state file open at that instant makes
+# os.replace fail (WinError 5 or 32) although it succeeds moments later; without a retry the dashboard
+# kill switch answered with an error and the buyer stayed on. Five tries, 50 to 200 ms apart, is under
+# half a second while the leaf lock is held.
+STATE_REPLACE_ATTEMPTS = 5
+STATE_REPLACE_RETRY_SECONDS = 0.05
+
+
+def _replace_state_file(temp_path: Path, path: Path) -> None:
+    """``temp_path.replace(path)`` with a short bounded retry; the last error is raised, never hidden."""
+    for attempt in range(STATE_REPLACE_ATTEMPTS):
+        try:
+            temp_path.replace(path)
+            return
+        except OSError:  # PermissionError is a subclass
+            if attempt == STATE_REPLACE_ATTEMPTS - 1:
+                raise
+            time.sleep(STATE_REPLACE_RETRY_SECONDS * (attempt + 1))
+
+
 def write_versioned_state_file(path: Path, state: dict[str, Any], *, temp_path: Path) -> int:
     """Atomically save ``state`` to ``path``, bumping its ``_state_version``.
 
@@ -772,22 +1032,34 @@ def write_versioned_state_file(path: Path, state: dict[str, Any], *, temp_path: 
     strictly greater than the version this ``state`` dict was read at -- not
     ``!=``, because ``load_auto_buyer_state`` can seed from the repo copy when
     the runtime file is missing, so a missing or older live file must never
-    raise. The re-read/compare/replace sequence here is not lock-protected; it
-    closes the read-modify-write window that spans a whole multi-minute cycle,
-    not a sub-millisecond race between two near-simultaneous writers.
+    raise. The version check closes the read-modify-write window that spans a
+    whole multi-minute cycle; the re-read/compare/replace itself runs under
+    ``<name>.lock``, so two near-simultaneous writers (a cycle ending while the
+    dashboard kill switch saves) can never both pass the compare at one version
+    or interleave on the shared temp file. That lock is a leaf (see
+    auto_buyer_lock.py): nothing else is acquired while it is held, and it is
+    held for one small file write, so the kill switch never waits on a cycle.
     """
     expected = _coerce_state_version(state.get(STATE_VERSION_KEY))
-    live = read_state_file_version(path)
-    if live > expected:
-        raise StateVersionConflictError(
-            f"{path} advanced to version {live} (read at {expected}); reload and retry"
-        )
-    new_version = expected + 1
     path.parent.mkdir(parents=True, exist_ok=True)
-    temp_path.write_text(
-        json.dumps({**state, STATE_VERSION_KEY: new_version}, indent=2) + "\n", encoding="utf-8"
-    )
-    temp_path.replace(path)
+    lock = acquire_lock(path.with_name(path.name + ".lock"), wait_seconds=STATE_FILE_LOCK_WAIT_SECONDS)
+    if lock is None:
+        raise TimeoutError(
+            f"{path} is held by another writer past {STATE_FILE_LOCK_WAIT_SECONDS:.0f}s; not saved"
+        )
+    try:
+        live = read_state_file_version(path)
+        if live > expected:
+            raise StateVersionConflictError(
+                f"{path} advanced to version {live} (read at {expected}); reload and retry"
+            )
+        new_version = expected + 1
+        temp_path.write_text(
+            json.dumps({**state, STATE_VERSION_KEY: new_version}, indent=2) + "\n", encoding="utf-8"
+        )
+        _replace_state_file(temp_path, path)
+    finally:
+        release_lock(lock)
     # Reflect the bumped version back onto the caller's dict so a second save
     # of the same object (e.g. two sequential set_* calls) does not self-conflict.
     state[STATE_VERSION_KEY] = new_version
@@ -832,6 +1104,8 @@ def load_auto_buyer_state() -> dict[str, Any]:
             data = json.loads(state_file.read_text(encoding="utf-8"))
         except (json.JSONDecodeError, OSError):
             data = {}
+        if not isinstance(data, dict):
+            data = {}
     state = {**default_state, **data}
     normalized_mode = str(state.get("mode") or DEFAULT_AUTO_BUYER_MODE).lower()
     state["mode"] = normalized_mode if normalized_mode in AUTO_BUYER_MODES else DEFAULT_AUTO_BUYER_MODE
@@ -851,34 +1125,48 @@ def load_auto_buyer_state() -> dict[str, Any]:
         max_edge = DEFAULT_AUTO_BUYER_MAX_EDGE
     state["max_edge"] = max_edge
 
-    def _unit_limit(unit_key: str, legacy_usd_key: str, default_units: float) -> float:
-        raw_units = data.get(unit_key)
-        if raw_units is None and data.get(legacy_usd_key) is not None:
-            try:
-                raw_units = float(data[legacy_usd_key]) / unit_value
-            except (TypeError, ValueError, ZeroDivisionError):
-                raw_units = None
+    def _positive(value: Any) -> float | None:
+        if isinstance(value, bool):
+            return None
         try:
-            parsed = float(raw_units if raw_units is not None else default_units)
+            parsed = float(value)
         except (TypeError, ValueError):
-            parsed = default_units
-        return parsed if math.isfinite(parsed) and parsed > 0 else default_units
+            return None
+        return parsed if math.isfinite(parsed) and parsed > 0 else None
 
-    daily_units = _unit_limit(
-        "max_daily_spend_units",
-        "max_daily_spend_usd",
-        DEFAULT_MAX_DAILY_SPEND_UNITS,
+    derived_caps: list[str] = []
+
+    def _cap(usd_key: str, unit_key: str, default_units: float) -> tuple[float, float]:
+        """(dollars, units). A dollar cap in the file is authoritative: until 2026-11-25 the units
+        won and the dollars were recomputed from them, so changing 1U from $5 to $50 multiplied the
+        live caps by ten and a hand edit of a dollar cap was silently ignored."""
+        file_usd = _positive(data.get(usd_key))
+        file_units = _positive(data.get(unit_key))
+        if file_usd is not None:
+            if file_units is not None and abs(file_units * unit_value - file_usd) > 0.005:
+                logger.warning(
+                    "auto-buyer state: %s=%s disagrees with %s=%s x 1U $%s; the dollar cap applies",
+                    usd_key,
+                    file_usd,
+                    unit_key,
+                    file_units,
+                    unit_value,
+                )
+            return file_usd, round(file_usd / unit_value, 4)
+        derived_caps.append(usd_key)
+        units = file_units if file_units is not None else default_units
+        return round(units * unit_value, 2), units
+
+    daily_usd, daily_units = _cap(
+        "max_daily_spend_usd", "max_daily_spend_units", DEFAULT_MAX_DAILY_SPEND_UNITS
     )
-    game_units = _unit_limit(
-        "max_game_stake_units",
-        "max_game_stake_usd",
-        DEFAULT_MAX_GAME_STAKE_UNITS,
-    )
+    game_usd, game_units = _cap("max_game_stake_usd", "max_game_stake_units", DEFAULT_MAX_GAME_STAKE_UNITS)
     state["unit_value_usd"] = unit_value
     state["max_daily_spend_units"] = daily_units
     state["max_game_stake_units"] = game_units
-    state["max_daily_spend_usd"] = round(daily_units * unit_value, 2)
-    state["max_game_stake_usd"] = round(game_units * unit_value, 2)
+    state["max_daily_spend_usd"] = daily_usd
+    state["max_game_stake_usd"] = game_usd
+    state[DERIVED_DOLLAR_CAPS_KEY] = derived_caps
     try:
         lookahead = float(state.get("max_event_lookahead_hours") or DEFAULT_MAX_EVENT_LOOKAHEAD_HOURS)
     except (TypeError, ValueError):
@@ -918,27 +1206,163 @@ def load_auto_buyer_state() -> dict[str, Any]:
     return state
 
 
+def _read_raw_auto_buyer_state() -> dict[str, Any] | None:
+    """The state file exactly as written, None when it does not exist.
+
+    Raises ``AutoBuyerStateUnreadableError`` when it exists but is not a JSON object.
+    """
+    path = AUTO_BUYER_STATE_FILE
+    if not path.exists():
+        return None
+    try:
+        data = json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, UnicodeDecodeError, json.JSONDecodeError) as exc:
+        raise AutoBuyerStateUnreadableError(f"{path} is unreadable ({type(exc).__name__}: {exc})") from exc
+    if not isinstance(data, dict):
+        raise AutoBuyerStateUnreadableError(f"{path} holds a {type(data).__name__}, not a JSON object")
+    return data
+
+
 def save_auto_buyer_state(state: dict[str, Any]) -> None:
     """Save auto-buyer toggle state and settings atomically.
 
     Raises ``StateVersionConflictError`` if another writer advanced the file
-    on disk since ``state`` was loaded -- see ``write_versioned_state_file``.
+    on disk since ``state`` was loaded -- see ``write_versioned_state_file`` --
+    and ``AutoBuyerStateUnreadableError`` rather than overwrite a file that
+    exists but does not parse.
     """
+    _read_raw_auto_buyer_state()
+    to_write = {k: v for k, v in state.items() if k != DERIVED_DOLLAR_CAPS_KEY}
     write_versioned_state_file(
-        AUTO_BUYER_STATE_FILE, state, temp_path=AUTO_BUYER_STATE_FILE.with_suffix(".json.tmp")
+        AUTO_BUYER_STATE_FILE, to_write, temp_path=AUTO_BUYER_STATE_FILE.with_suffix(".json.tmp")
     )
+    state[STATE_VERSION_KEY] = to_write[STATE_VERSION_KEY]
+
+
+def _update_auto_buyer_state(updates: dict[str, Any]) -> None:
+    """Write only ``updates`` onto a fresh read of the state file.
+
+    Every other key stays exactly as written, so an operator's hand edit (a kill switch, a cap)
+    made while a cycle or a dashboard request was running survives. A hand edit does not bump
+    ``_state_version``, which is why saving a whole snapshot loaded minutes earlier switched a
+    hand-set ``enabled: false`` back on. A missing file is seeded from the loader's defaults.
+    """
+    for attempt in range(2):
+        raw = _read_raw_auto_buyer_state()
+        base = dict(raw) if raw is not None else load_auto_buyer_state()
+        base.update(updates)
+        try:
+            save_auto_buyer_state(base)
+            return
+        except StateVersionConflictError:
+            if attempt:
+                raise
 
 
 def toggle_auto_buyer(enabled: bool | None = None) -> dict[str, Any]:
-    """Toggle Auto-Buyer ON or OFF from the dashboard or API."""
+    """Turn the master Auto-Buyer switch ON or OFF from the dashboard or API.
+
+    The value must be an explicit boolean, like ``toggle_live_trading``: bool("false") is True, and a
+    bare call used to flip the saved state, which could turn the buyer (and real money) ON unconfirmed.
+    """
+    if not isinstance(enabled, bool):
+        # ValueError, not TypeError: the dashboard route and its tests treat this as a refused value.
+        raise ValueError(f"Auto-Buyer enabled must be true or false, got {enabled!r}")  # noqa: TRY004
+    _update_auto_buyer_state({"enabled": enabled, "updated_at_utc": iso_utc(utc_now())})
     state = load_auto_buyer_state()
-    if enabled is None:
-        state["enabled"] = not state.get("enabled", False)
-    else:
-        state["enabled"] = bool(enabled)
-    state["updated_at_utc"] = iso_utc(utc_now())
-    save_auto_buyer_state(state)
+    if not live_switch_on(state):
+        _cancel_resting_after_switch_off(state, reason="kill_switch")
     return state
+
+
+def _cancel_resting_after_switch_off(state: dict[str, Any], *, reason: str) -> None:
+    """D-02: switching the buyer (or only its live book) off also cancels the live book's resting
+    fallbacks by order id, right now and best effort, after the save so a failed cancel never blocks
+    or undoes the switch. Cancel-only (no ledger write): this runs in the dashboard process without
+    auto_buyer.lock; every cycle with live off, daily reconcile and the backstop cancel again."""
+    try:
+        from .auto_buyer_ledger import cancel_resting_live_fallbacks
+
+        state["kill_switch_cancel"] = cancel_resting_live_fallbacks(
+            data_root=DATA, cancel_all=True, reason=reason
+        )
+    except Exception as exc:  # reported to the operator, never raised
+        logger.exception("Switch saved, but cancelling resting live fallbacks failed")
+        state["kill_switch_cancel"] = {"status": "error", "error": f"{type(exc).__name__}: {exc}"[:300]}
+
+
+def toggle_live_trading(enabled: bool | None = None, *, source: str = "dashboard") -> dict[str, Any]:
+    """Turn only the real-money book ON or OFF (``live_enabled``); the paper books are untouched.
+
+    The master ``enabled`` still stops everything. Turning live off saves first and then cancels the
+    live book's resting orders by id, like the master kill switch. The value must be an explicit
+    boolean: a bare call used to flip the saved state, which could turn real money ON without the
+    operator's confirmation (the dashboard asks for it only when it sends ``enabled: true``).
+    """
+    if not isinstance(enabled, bool):
+        # ValueError, not TypeError: the dashboard route and its tests treat this as a refused value.
+        raise ValueError(f"Auto-Buyer live_enabled must be true or false, got {enabled!r}")  # noqa: TRY004
+    _update_auto_buyer_state({LIVE_ENABLED_STATE_KEY: enabled, "updated_at_utc": iso_utc(utc_now())})
+    state = load_auto_buyer_state()
+    try:
+        AuditLog(DATA / "audit.jsonl").append(
+            "auto_buyer_live_switch_updated",
+            "auto_buyer.live_enabled",
+            {"live_enabled": enabled, "source": source},
+        )
+    except (OSError, RuntimeError, TypeError, ValueError):
+        pass
+    if not live_switch_on(state):
+        _cancel_resting_after_switch_off(state, reason="live_off")
+    return state
+
+
+def _live_drawdown(state: dict[str, Any]) -> dict[str, Any]:
+    """The advisory live-cohort drawdown report (D-06). Never raises."""
+    try:
+        from .auto_buyer_drawdown import live_cohort_drawdown_report
+
+        # DATA is read at call time: tests and the dashboard's own process point it elsewhere.
+        return live_cohort_drawdown_report(state, data_root=DATA)
+    except Exception as exc:  # advisory only; must never break the status page or a buy cycle
+        logger.warning("Live cohort drawdown report failed", exc_info=True)
+        return {
+            "status": "error",
+            "error": f"{type(exc).__name__}: {exc}"[:300],
+            "cohorts": [],
+            "warnings": [],
+        }
+
+
+def auto_buyer_status() -> dict[str, Any]:
+    """Saved state plus what the dashboard needs to show real-money trading truthfully (C1, C2, DD).
+
+    ``live_trading_active`` holds only when ``enabled`` and ``live_enabled`` (absent: follows
+    ``enabled``) are the boolean true and a live book trades: an active live cohort, or the legacy
+    ungoverned ``mode: live`` (no ``cohorts`` key at all).
+    """
+    state = load_auto_buyer_state()
+    try:
+        live_cohorts = [c.label for c in _parse_cohorts(state).active if c.mode == "live"]
+    except Exception:  # a malformed state must still render the kill switch
+        logger.warning("Could not parse auto-buyer cohorts for the status page", exc_info=True)
+        live_cohorts = []
+    legacy_live = COHORTS_STATE_KEY not in state and str(state.get("mode") or "").lower() == "live"
+    return {
+        **state,
+        # The live switch as the buyer reads it: a file without the key follows `enabled`, so it
+        # reports true there. `live_enabled_set` says whether the key is actually in the file.
+        LIVE_ENABLED_STATE_KEY: state.get(LIVE_ENABLED_STATE_KEY, True) is True,
+        "live_enabled_set": LIVE_ENABLED_STATE_KEY in state,
+        "live_cohorts": live_cohorts,
+        "live_trading_active": live_switch_on(state) and (bool(live_cohorts) or legacy_live),
+        "live_drawdown": _live_drawdown(state),
+        # Whether the live cohort pass runs in its own worker (auto_buyer_split.py). The saved key is
+        # normalised here (only the boolean true reads as on); `_active` also needs cohorts.
+        LIVE_PASS_SPLIT_STATE_KEY: live_pass_split_requested(state),
+        "live_pass_split_active": live_pass_split_active(state),
+        "live_pass_split_problem": live_pass_split_problem(state),
+    }
 
 
 def set_auto_buyer_mode(raw_mode: Any) -> dict[str, Any]:
@@ -949,11 +1373,9 @@ def set_auto_buyer_mode(raw_mode: Any) -> dict[str, Any]:
     if mode not in AUTO_BUYER_MODES:
         raise ValueError(f"Auto-Buyer mode must be one of {sorted(AUTO_BUYER_MODES)}")
 
+    previous = load_auto_buyer_state().get("mode", DEFAULT_AUTO_BUYER_MODE)
+    _update_auto_buyer_state({"mode": mode, "updated_at_utc": iso_utc(utc_now())})
     state = load_auto_buyer_state()
-    previous = state.get("mode", DEFAULT_AUTO_BUYER_MODE)
-    state["mode"] = mode
-    state["updated_at_utc"] = iso_utc(utc_now())
-    save_auto_buyer_state(state)
     try:
         AuditLog(DATA / "audit.jsonl").append(
             "auto_buyer_mode_updated",
@@ -975,6 +1397,14 @@ def set_auto_buyer_unit_value(raw_value: Any) -> dict[str, Any]:
         raise ValueError("Auto-Buyer 1U must be between $0.01 and $100,000.00")
 
     state = load_auto_buyer_state()
+    live = [c.label for c in _parse_cohorts(state).active if c.mode == "live"]
+    if live:
+        # The unit-based caps scale with 1U (paper semantics). Live caps are hard dollars, so the 1U
+        # value may not move while real money is on: turn the live cohorts off first.
+        raise ValueError(
+            "Auto-Buyer 1U cannot change while a live cohort is on "
+            f"({', '.join(live)}); live caps are fixed dollar amounts"
+        )
     previous = float(state.get("unit_value_usd") or DEFAULT_AUTO_BUYER_UNIT_VALUE_USD)
     state["unit_value_usd"] = round(value, 2)
     daily_units = float(state.get("max_daily_spend_units") or DEFAULT_MAX_DAILY_SPEND_UNITS)
@@ -982,7 +1412,19 @@ def set_auto_buyer_unit_value(raw_value: Any) -> dict[str, Any]:
     state["max_daily_spend_usd"] = round(daily_units * state["unit_value_usd"], 2)
     state["max_game_stake_usd"] = round(game_units * state["unit_value_usd"], 2)
     state["updated_at_utc"] = iso_utc(utc_now())
-    save_auto_buyer_state(state)
+    _update_auto_buyer_state(
+        {
+            key: state[key]
+            for key in (
+                "unit_value_usd",
+                "max_daily_spend_units",
+                "max_game_stake_units",
+                "max_daily_spend_usd",
+                "max_game_stake_usd",
+                "updated_at_utc",
+            )
+        }
+    )
     try:
         AuditLog(DATA / "audit.jsonl").append(
             "auto_buyer_unit_value_updated",
@@ -1011,98 +1453,622 @@ def set_auto_buyer_unit_value(raw_value: Any) -> dict[str, Any]:
     }
 
 
-def _base_auto_execution_kwargs_from_state(state: dict[str, Any]) -> dict[str, Any]:
-    """Build the `AutoExecutionConfig` fields shared by every call site that
-    derives config from saved state (`run_auto_buyer_cycle`'s cycle config and
-    `AutoPolymarketBuyer.__init__`'s no-config fallback). Keeping this in one
-    place is what the 2026-11-10 settlement-immutability bug in
-    `auto_buyer_ledger.py` was a reminder of: two independently-maintained
-    copies of load-bearing logic drift apart silently. Callers still set their
-    own execute_live/mode/require_model_timestamp/max_quote_age_seconds/
-    refresh_stale_quotes -- those differ by call site on purpose.
+def _read_cohort_candidate_picks() -> list[dict[str, Any]]:
+    """Flat-ledger rows only. The cohorts were measured on ``ledger_tier='flat'`` rows, and a Main
+    copy would otherwise win the merge with its own units and reason code; gated research rows are
+    never cohort candidates.
+
+    Read straight from the canonical SQLite ledger, never the dashboard cache or an xlsx projection:
+    the cache falls back to parsing workbooks on any error (and defaults to xlsx authority when the
+    env var is unset), and the workbooks lag the ledger until the daily job's deferred export. Raises
+    on any read failure; the live pass then buys nothing (``run_auto_buyer_cycle``)."""
+    from model_prediction.dashboard_cache import read_sqlite_authority_picks
+
+    return _merge_auto_buyer_pick_sources(read_sqlite_authority_picks("flat"))
+
+
+def _refresh_open_cohort_picks(snapshot: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    """The snapshot with its open rows replaced by a current read of the open rows.
+
+    The full read is one SELECT over every non-retired flat row: 15-60 s, longer while the daily job
+    writes, and its snapshot is taken when the statement starts. A pick the daily forecast appends
+    during that read is invisible to the cycle, and the next scheduled look can be 15 minutes later
+    (2026-11-28: PHI@HOU v10 appended 01:15:53Z, tip 01:30Z, the cycle's live pass began 01:15:55Z on
+    a snapshot that did not hold it). The open rows are a few hundred, so this read takes well under
+    a second, right before the live pass evaluates.
+
+    A snapshot row still marked open that is no longer open now (superseded or settled mid-read) is
+    dropped, never bought from stale state. Non-open snapshot rows stay as they were, so the cycle's
+    counters keep their meaning. Raises on any read failure, like the full read.
     """
-    whitelisted = state.get("whitelist_models")
-    blacklisted = state.get("blacklist_models")
+    from model_prediction.dashboard_cache import read_sqlite_authority_picks
+
+    fresh = read_sqlite_authority_picks("flat", status="open")
+    fresh_ids = {str(row.get("pick_id") or "") for row in fresh}
+    kept = [
+        row
+        for row in snapshot
+        if row.get("status") != "open" and str(row.get("pick_id") or "") not in fresh_ids
+    ]
+    return _merge_auto_buyer_pick_sources(kept, fresh)
+
+
+def _read_paper_cohort_fallback_picks() -> list[dict[str, Any]]:
+    """The paper book's fallback when the SQLite read fails: the dashboard reader, xlsx included."""
+    from model_prediction.dashboard.picks import read_flat_picks
+
+    return _merge_auto_buyer_pick_sources(read_flat_picks())
+
+
+def _evaluate_paper_cohorts(
+    state: dict[str, Any],
+    paper_cohorts: tuple[BuyCohort, ...],
+    twin_labels: frozenset[str],
+    picks: list[dict[str, Any]],
+    pass_overrides: dict[str, Any],
+) -> AutoExecutionResult:
+    """The paper cohort pass. Without twins it is one buyer over every paper cohort, as before.
+
+    With twins, the twin cohorts run as their own buyer whose totals, per-game exposure and dedup
+    read only the twin group's rows, so the paper copy of a live cohort meets the caps the live book
+    meets and not those the other paper cohorts have used. The other paper cohorts keep the shared
+    paper book. The rows split by cohort, so the counters of the two results add up.
+    """
+
+    def run(cohorts: tuple[BuyCohort, ...], rows: list[dict[str, Any]], **extra: Any) -> AutoExecutionResult:
+        config = _cohort_pass_config(
+            state,
+            cohorts=cohorts,
+            mode="paper",
+            execute_live=False,
+            **{**pass_overrides, "auto_quarantine_underperforming": False, **extra},
+        )
+        return AutoPolymarketBuyer(config=config).evaluate_and_execute(rows)
+
+    twins = tuple(c for c in paper_cohorts if c.label in twin_labels)
+    if not twins:
+        return run(paper_cohorts, [dict(r) for r in picks])
+    plain = tuple(c for c in paper_cohorts if c.label not in twin_labels)
+    scope = LedgerScope(
+        labels=frozenset(c.label for c in twins),
+        model_markets=frozenset((c.model_id, c.market) for c in twins),
+        plain_labels=frozenset(c.label for c in plain),
+        twin_windows=tuple(
+            (c.model_id, c.market, c.min_saved_edge, c.max_saved_edge_exclusive) for c in twins
+        ),
+    )
+    plain_rows = [dict(r) for r in picks if any(_row_in_cohort(r, c) for c in plain)]
+    twin_rows = [dict(r) for r in picks if not any(_row_in_cohort(r, c) for c in plain)]
+    # The plain buyer reads the complement, so twin spend or losses never stop it (and its fills
+    # never stop the twin): isolation runs both ways, and neither depends on which buyer runs first.
+    # Twins first: both share the run budget, and the paper copy of a live cohort must not be the one
+    # left without quote refreshes.
+    parts = [run(twins, twin_rows, ledger_scope=scope)]
+    if plain:
+        parts.append(run(plain, plain_rows, ledger_scope=scope.others()))
+    return _merge_results(parts)
+
+
+def _skipped_pass_records(
+    book: str,
+    cohorts: tuple[BuyCohort, ...],
+    picks: list[dict[str, Any]],
+    kind: str,
+    detail: str,
+    *,
+    preview: bool,
+) -> list[dict[str, Any]]:
+    """Skip records for the cohort rows of a pass that never ran, so the report names the cause
+    instead of showing each row's last reason from an earlier cycle. A preview records nothing."""
+    if preview:
+        return []
+    recorder = CohortSkipRecorder(book=book, enabled=True, now=utc_now())
+    recorder.reject_all(
+        picks,
+        lambda row: next((c for c in cohorts if _row_in_cohort(row, c)), None),
+        f"pass_skipped:{kind}",
+        detail=detail,
+        upcoming_only=True,
+    )
+    return recorder.records
+
+
+def _cycle_manages_live_book(*, governed: bool, buying_live: bool, preview: bool) -> bool:
+    """Whether a cycle reconciles and settles the live book before evaluating picks."""
+    if preview:
+        return False
+    if buying_live:
+        return True
+    return governed and _live_book_has_pending_orders(DATA / "auto_buyer_ledger.jsonl")
+
+
+def auto_buyer_cycle_manages_live_book(state: dict[str, Any]) -> bool:
+    """Whether ``run_auto_buyer_cycle()`` (no override, no preview) on ``state`` reconciles the live
+    book itself. The daily job defers its own reconcile only when this is true."""
+    if live_pass_split_active(state):
+        # The live worker reconciles and the full worker only settles (under the live lock), so a
+        # daily job must run its own 11b reconcile + settle instead of deferring to a cycle.
+        return False
+    mode = str(state.get("mode") or DEFAULT_AUTO_BUYER_MODE).lower()
+    live_on = live_switch_on(state)
+    governed = COHORTS_STATE_KEY in state
+    live_cohorts = [c for c in _parse_cohorts(state).active if c.mode == "live"]
+    buying_live = live_on and ((not governed and mode == "live") or bool(live_cohorts))
+    return _cycle_manages_live_book(governed=governed, buying_live=buying_live, preview=False)
+
+
+def _cohort_pass_summary(
+    label: str,
+    cohorts: tuple[BuyCohort, ...],
+    res: AutoExecutionResult,
+    *,
+    executing: bool,
+) -> dict[str, Any]:
+    orders = res.submitted_orders if executing else res.dry_run_orders
     return {
-        # `.get(key, default)`, not `.get(key) or default` -- a user-set 0.0
-        # (e.g. disabling the min-edge filter) must survive, not get silently
-        # replaced by the default.
-        "unit_value_usd": float(state.get("unit_value_usd", DEFAULT_AUTO_BUYER_UNIT_VALUE_USD)),
-        "min_edge": float(state.get("min_edge", 0.035)),
-        "max_edge": float(state.get("max_edge", DEFAULT_AUTO_BUYER_MAX_EDGE)),
-        "max_daily_spend_usd": float(state.get("max_daily_spend_usd", 250.0)),
-        "max_game_stake_usd": float(state.get("max_game_stake_usd", 25.0)),
-        "max_event_lookahead_hours": float(
-            state.get("max_event_lookahead_hours", DEFAULT_MAX_EVENT_LOOKAHEAD_HOURS)
-        ),
-        "max_model_age_minutes": float(state.get("max_model_age_minutes", DEFAULT_MAX_MODEL_AGE_MINUTES)),
-        "whitelisted_models": tuple(whitelisted) if whitelisted is not None else DEFAULT_WHITELIST_MODELS,
-        "blacklisted_models": tuple(blacklisted) if blacklisted is not None else EXPLICIT_BLACKLIST_MODELS,
-        "disabled_sport_markets": _parse_disabled_sport_markets(state),
-        "ncaab_spread_v6_live_bucket": _ncaab_spread_v6_live_bucket_from_state(state),
-        "max_daily_loss_usd": (
-            float(state["max_daily_loss_usd"])
-            if state.get("max_daily_loss_usd") is not None
-            else round(float(state.get("max_daily_spend_usd") or 250.0) * 0.5, 2)
-        ),
-        "edge_scaled_sizing_enabled": bool(state.get("edge_scaled_sizing_enabled", False)),
-        "edge_scaling_min_fraction": float(state.get("edge_scaling_min_fraction", 0.5)),
-        "min_tennis_edge": state.get("min_tennis_edge"),
-        "max_tennis_price": state.get("max_tennis_price"),
+        "mode": label,
+        "cohorts": [c.label for c in cohorts],
+        "total_evaluated": res.total_evaluated,
+        "cohort_matched": res.cohort_matched,
+        **{name: value for name, value in vars(res).items() if name.startswith("rejected_")},
+        "live_overnight_age_extended": res.live_overnight_age_extended,
+        "quarantined_models": res.quarantined_models,
+        "total_spend_usd": res.total_spend_usd,
+        "orders_count": len(orders),
+        "orders": orders,
+        "alarms": res.alarms,
+        "live_halt_reason": res.live_halt_reason,
+        **({"snapshot_captures": res.snapshot_captures} if res.snapshot_captures else {}),
+        # Popped before the history append and the state save; written to the skip log instead.
+        "skip_records": res.cohort_skips,
     }
+
+
+def _record_paper_fills(orders: list[dict[str, Any]]) -> None:
+    """Record dry-run orders as paper fills in the shared paper ledger.
+
+    Paper fills are recorded as immediately, fully filled at the requested
+    limit price -- there's no real order book to rest on, so "what would
+    have happened" is the simulated fact here. Persisted at the cycle layer
+    (not inside AutoPolymarketBuyer) so direct/unit-test construction of
+    the buyer never has a filesystem side effect.
+    """
+    from .auto_buyer_ledger import record_auto_buy_execution
+
+    PAPER_AUTO_BUYER_DATA_ROOT.mkdir(parents=True, exist_ok=True)
+    for preview in orders:
+        pick_id = str(preview.get("pick_id") or "")
+        paper_order_id = f"PAPER-{pick_id}" if pick_id else f"PAPER-{preview.get('market_slug', '')}"
+        paper_payload = {
+            **preview,
+            "order_id": paper_order_id,
+            "order_ids": [paper_order_id],
+            "fill_known": True,
+        }
+        try:
+            record_auto_buy_execution(
+                paper_payload,
+                order_id=paper_order_id,
+                order_state="ORDER_STATE_FILLED",
+                pick_row=paper_payload,
+                jsonl_path=PAPER_AUTO_BUYER_DATA_ROOT / "auto_buyer_ledger.jsonl",
+                xlsx_path=PAPER_AUTO_BUYER_DATA_ROOT / "auto_buyer_picks.xlsx",
+            )
+        except (OSError, ValueError, KeyError, TypeError, RuntimeError) as exc:
+            logger.warning("Failed to record paper trade for %s: %s", pick_id, exc)
+
+
+def _settle_live_book_under_lock() -> dict[str, Any]:
+    """The paper role's live-book settle: take the live lock (bounded), settle, release.
+
+    A busy lock skips the settle: the live worker is mid-pass, and the next full run repeats it. The
+    daily loss stop reads settled P&L, so a skipped or slow settle only delays it by one full-worker
+    run; the live worker never settles itself (see CYCLE_ROLE_*)."""
+    from .auto_buyer_ledger import settle_auto_buyer_ledger
+
+    with hold_live_book_lock(AUTO_BUYER_LIVE_LOCK_SETTLE_WAIT_SECONDS, path=_live_book_lock_path()) as held:
+        if held is None:
+            return {"status": "skipped", "reason": "live_book_lock_busy"}
+        try:
+            settled = settle_auto_buyer_ledger()
+        except (
+            OSError,
+            ValueError,
+            KeyError,
+            TypeError,
+            RuntimeError,
+            OverflowError,
+            ExecutionGateError,
+        ) as exc:
+            logger.warning("Live-book settlement failed (paper role): %s", exc)
+            return {"status": "error", "error": str(exc)[:200]}
+    if isinstance(settled, dict) and settled.get("settle_incomplete"):
+        # Nothing was saved or the exchange was not consulted: not a settlement, so no mark and no chore done.
+        reason = ", ".join(map(str, settled["settle_incomplete"]))
+        logger.warning("Live-book settlement incomplete: %s", reason)
+        return {"status": "error", "error": f"settlement incomplete: {reason}"[:200]}
+    mark_chore_done(DATA, LIVE_SETTLE_OK_MARK)
+    return {"status": "settled_live_book_only"}
+
+
+def _settle_paper_ledger() -> bool:
+    """Settle the paper book. True when it ran to the end; a failure only warns."""
+    try:
+        from .auto_buyer_ledger import settle_auto_buyer_ledger
+
+        settle_auto_buyer_ledger(data_root=PAPER_AUTO_BUYER_DATA_ROOT)
+    except (
+        OSError,
+        ValueError,
+        KeyError,
+        TypeError,
+        RuntimeError,
+        OverflowError,
+        ExecutionGateError,
+    ) as exc:
+        logger.warning("Paper-ledger settlement failed: %s", exc)
+        return False
+    return True
+
+
+def live_book_settle_wanted(state: dict[str, Any]) -> bool:
+    """Whether the chores worker should settle the live book: only with the live pass split out (a full
+    cycle settles it itself) and under the paper role's own condition."""
+    if not live_pass_split_active(state):
+        return False
+    live_on = state.get("enabled") is True and live_switch_on(state)
+    has_live_cohorts = any(c.mode == "live" for c in _parse_cohorts(state).active)
+    return (has_live_cohorts and live_on) or _live_book_has_pending_orders(DATA / "auto_buyer_ledger.jsonl")
+
+
+def _live_book_lock_path() -> Path:
+    """``<runtime root>/locks/auto_buyer_live.lock``, from this module's DATA like every state path
+    here (tests and the dashboard process point DATA elsewhere)."""
+    return Path(DATA) / "locks" / AUTO_BUYER_LIVE_LOCK_NAME
 
 
 def run_auto_buyer_cycle(
     execute_override: bool | None = None,
     forecast_date: str | None = None,
-    force: bool = False,
+    *,
+    preview: bool = False,
+    preview_lookahead_hours: float | None = None,
+    role: str | None = None,
+) -> dict[str, Any]:
+    """Run one cycle of the Auto-Buyer, in the role the saved state assigns (see CYCLE_ROLE_*).
+
+    ``role=None`` (every caller but the live worker) is decided HERE, once, from one state read: the
+    split in force gives ``paper``, otherwise ``full``. The live worker passes ``role="live"`` and holds
+    auto_buyer_live.lock itself, so this function never takes the lock for it (it is not re-entrant).
+    """
+    if role is None:
+        role = CYCLE_ROLE_PAPER if live_pass_split_active(load_auto_buyer_state()) else CYCLE_ROLE_FULL
+    if role not in (CYCLE_ROLE_FULL, CYCLE_ROLE_PAPER, CYCLE_ROLE_LIVE):
+        raise ValueError(f"unknown auto-buyer cycle role {role!r}")
+    kwargs: dict[str, Any] = {
+        "execute_override": execute_override,
+        "forecast_date": forecast_date,
+        "preview": preview,
+        "preview_lookahead_hours": preview_lookahead_hours,
+        "role": role,
+    }
+    if role != CYCLE_ROLE_FULL or preview:
+        return _run_auto_buyer_cycle(**kwargs)
+    # Held in every mode, flag on or off: a cycle that began before the flag was flipped must still
+    # exclude the first live worker run, or both could buy the same pick.
+    with hold_live_book_lock(AUTO_BUYER_LIVE_LOCK_SETTLE_WAIT_SECONDS, path=_live_book_lock_path()) as held:
+        if held is None:
+            logger.warning("Auto-buyer cycle skipped: auto_buyer_live.lock is held by the live worker")
+            return {
+                "status": "skipped",
+                "reason": "live_book_lock_busy",
+                "mode": "SKIPPED_LIVE_BOOK_LOCK_BUSY",
+                "cycle_role": role,
+            }
+        return _run_auto_buyer_cycle(**kwargs)
+
+
+def _run_auto_buyer_cycle(
+    execute_override: bool | None = None,
+    forecast_date: str | None = None,
+    *,
+    preview: bool = False,
+    preview_lookahead_hours: float | None = None,
+    role: str = CYCLE_ROLE_FULL,
 ) -> dict[str, Any]:
     """Run one cycle of the Auto-Buyer based on saved configuration.
 
     Evaluates all open forecast picks and executes qualifying whitelisted orders,
     with fail-closed deduplication ensuring already-bought events are never re-purchased
     across multiple daily runs (e.g. 12:30 AM and 12:00 PM schedules).
+
+    With cohorts in the state file one cycle runs up to three passes, each its own book with its
+    own caps: the live cohort pass, the legacy whitelist pass (paper whenever a ``cohorts`` key
+    exists), and the paper cohort pass. ``preview=True`` places no order, records no paper fill,
+    runs no reconcile or settle, saves no state and appends no history.
     """
+    cycle_started = time.monotonic()
     state = load_auto_buyer_state()
+    # A state file that exists but does not parse loads as defaults (buyer off, no cohorts). Treat it
+    # as the kill switch for the live book too, and refuse to save over it at the end of the cycle.
+    try:
+        _read_raw_auto_buyer_state()
+        state_unreadable: str | None = None
+    except AutoBuyerStateUnreadableError as exc:
+        state_unreadable = str(exc)
+        logger.error("Auto-buyer state file unreadable; nothing buys this cycle: %s", exc)
     mode = str(state.get("mode") or DEFAULT_AUTO_BUYER_MODE).lower()
     if mode not in AUTO_BUYER_MODES:
         mode = DEFAULT_AUTO_BUYER_MODE
     state["mode"] = mode
-    cycle_enabled = bool(state.get("enabled", False))
+    # Strict: only the boolean true enables (bool("false") is True).
+    cycle_enabled = state.get("enabled") is True and state_unreadable is None
+    # The real-money switch: `enabled` stays the master (false stops live AND paper); `live_enabled`
+    # false stops only the live book and cancels its resting orders like the kill switch does, while
+    # the paper books keep buying. A file without the key follows `enabled` (the old behaviour).
+    live_on = cycle_enabled and live_switch_on(state)
+    # Cohort governance (quick-261125-31d): any `cohorts` key, even an empty or malformed one, puts
+    # the legacy whitelist pass on paper, so only an operator-set live cohort can trade real money
+    # from the scheduler. A separate local keeps the saved `mode` untouched in the state written back.
+    governed = COHORTS_STATE_KEY in state
+    parsed_cohorts = _parse_cohorts(state)
+    live_cohorts = tuple(c for c in parsed_cohorts.active if c.mode == "live")
+    paper_cohorts = tuple(c for c in parsed_cohorts.active if c.mode == "paper")
+    live_role = role == CYCLE_ROLE_LIVE
+    paper_role = role == CYCLE_ROLE_PAPER
+    if live_role and not preview and not live_pass_split_active(state):
+        # The worker checked before taking the lock; the flag may have been switched off since. The full
+        # worker owns the live pass again, so this run must not touch it.
+        return {
+            "status": "skipped",
+            "reason": "live_pass_split_off",
+            "mode": "SKIPPED_SPLIT_OFF",
+            "cycle_role": role,
+        }
+    # Whether the live book has cohorts, from the saved state; the live pass itself belongs to the other
+    # worker in the paper role, and the paper cohorts to the paper worker in the live role.
+    live_book_has_cohorts = bool(live_cohorts)
+    if paper_role:
+        live_cohorts = ()
+    if live_role:
+        paper_cohorts = ()
+    global_mode = "paper" if governed else mode
+    # The override can only withhold execution (False). ``True`` used to make this true with the
+    # master or live switch off, a real-money path past both switches.
+    wants_execution = live_on and execute_override is not False
     # Explicit execution can request a one-off live cycle, but can never
     # override PAPER mode. Changing the saved mode is a separate action.
-    should_execute = mode == "live" and (
-        cycle_enabled if execute_override is None else bool(execute_override)
+    should_execute = global_mode == "live" and wants_execution and not preview
+    # `enabled: false` in the state file is the cohorts' kill switch: execute_override=True never
+    # bypasses it (the legacy ungoverned pass keeps its override semantics above).
+    cohort_live_execute = bool(live_cohorts) and live_on and execute_override is not False and not preview
+    record_paper = cycle_enabled and not preview
+    # A disabled cycle runs no cohort buy pass at all (no candidate read, no quote refresh, no slate
+    # capture); the live book below is still managed.
+    run_cohort_passes = cycle_enabled or preview
+    pass_overrides = _preview_pass_overrides(preview, preview_lookahead_hours)
+    if live_role:
+        pass_overrides = {**pass_overrides, "capture_max_seconds": LIVE_ROLE_CAPTURE_MAX_SECONDS}
+    elif paper_role and not preview:
+        pass_overrides = {
+            **pass_overrides,
+            "capture_max_seconds": PAPER_ROLE_CAPTURE_MAX_SECONDS,
+            "run_deadline": cycle_started + PAPER_ROLE_RUN_BUDGET_SECONDS,
+            "attempted_slates": set(),
+        }
+    # Live caps are hard dollars (fix 2026-11-25): a live pass with a missing or unit-derived cap
+    # does not run at all, and the cycle alarms.
+    live_pass_runs = run_cohort_passes and (live_on or preview)
+    live_cap_problem = _live_cap_problem(state) if live_cohorts and live_pass_runs else None
+    if live_cap_problem is not None:
+        cohort_live_execute = False
+    buying_live = should_execute or cohort_live_execute
+    manage_live_book = _cycle_manages_live_book(
+        governed=governed or state_unreadable is not None, buying_live=buying_live, preview=preview
     )
 
-    # Reconcile resting orders, update fills, and cancel stale/moved orders before evaluating new picks
+    # Reconcile resting orders, update fills, and cancel stale/moved orders before evaluating new picks.
+    # Under cohorts this also runs while nothing buys live (kill switch on, no live cohort parsed):
+    # cancelling a resting fallback at game start or on an adverse move only ever reduces risk.
     reconciliation_summary: dict[str, Any] = {}
-    if should_execute:
-        try:
-            from .auto_buyer_ledger import (
-                reconcile_pending_auto_buyer_fallbacks,
-                settle_auto_buyer_ledger,
-            )
+    if manage_live_book and not paper_role:
+        from .auto_buyer_ledger import (
+            reconcile_pending_auto_buyer_fallbacks,
+            settle_auto_buyer_ledger,
+        )
 
-            reconciliation_summary = reconcile_pending_auto_buyer_fallbacks()
-            settle_auto_buyer_ledger()
-        except (OSError, ValueError, KeyError, TypeError, RuntimeError, ExecutionGateError) as exc:
+        _precycle_errors = (
+            OSError,
+            ValueError,
+            KeyError,
+            TypeError,
+            RuntimeError,
+            OverflowError,
+            ExecutionGateError,
+        )
+        try:
+            # D-02: while disabled, every cycle cancels the live book's resting fallbacks by id.
+            reconciliation_summary = reconcile_pending_auto_buyer_fallbacks(cancel_all_resting=not live_on)
+        except _precycle_errors as exc:
             logger.warning("Pre-cycle resting order reconciliation or settlement failed: %s", exc)
-            raise RuntimeError("Live auto-buyer stopped: pre-cycle reconciliation failed") from exc
-    elif cycle_enabled and mode == "paper":
+            if buying_live:
+                raise RuntimeError("Live auto-buyer stopped: pre-cycle reconciliation failed") from exc
+            reconciliation_summary = {"status": "error", "error": str(exc)[:200]}
+        else:
+            # A separate try, so a settlement failure keeps what reconcile just reported (the unreadable-fill
+            # and abandoned-cancel lists stay in the summary; their alarms read the ledger regardless).
+            try:
+                # The live role never settles: about 30 s of exchange and ESPN calls that the full
+                # worker (every 5 minutes or so) does under the live lock.
+                if not live_role:
+                    settled_now = settle_auto_buyer_ledger()
+                    if not (isinstance(settled_now, dict) and settled_now.get("settle_incomplete")):
+                        mark_chore_done(DATA, LIVE_SETTLE_OK_MARK)
+            except _precycle_errors as exc:
+                logger.warning("Pre-cycle resting order reconciliation or settlement failed: %s", exc)
+                if buying_live:
+                    raise RuntimeError(
+                        "Live auto-buyer stopped: pre-cycle reconciliation failed (settlement step)"
+                    ) from exc
+                reconciliation_summary = {
+                    **reconciliation_summary,
+                    "status": "error",
+                    "error": str(exc)[:200],
+                }
+    # The paper worker's share of the live book: settle it, but only while holding the live lock, and
+    # skip (the next run repeats it) rather than queue behind a live pass.
+    if (
+        paper_role
+        and not preview
+        and (
+            (live_book_has_cohorts and live_on)
+            or _live_book_has_pending_orders(DATA / "auto_buyer_ledger.jsonl")
+        )
+    ):
+        # The chores task settles the live book on its own 5-minute clock; without a recent completion
+        # from it the settle stays here, so the daily loss stop never loses its settled P&L.
+        if chore_done_within(DATA, LIVE_SETTLE_CHORE, CHORE_TAKEOVER_SECONDS):
+            reconciliation_summary = {"status": "delegated_to_chores_worker"}
+        else:
+            reconciliation_summary = _settle_live_book_under_lock()
+    # Not an elif of the live branch: a live cohort and paper books can run in one cycle.
+    settle_paper = record_paper and not live_role and (global_mode == "paper" or bool(paper_cohorts))
+    # The paper role settles the paper book after its buys, every 30 minutes; the full role settles first.
+    if settle_paper and not paper_role:
+        _settle_paper_ledger()
+
+    cohort_passes: dict[str, Any] = {}
+    # Live-buying alarms raised outside a pass (unreadable picks, balance); raised with the pass alarms.
+    cycle_alarms: list[dict[str, Any]] = []
+    cohort_picks: list[dict[str, Any]] = []
+    live_blocked: str | None = None
+    snapshot_from_ledger = False
+    phase_started = time.monotonic()
+    phase_seconds: dict[str, float] = {"pre_picks": round(phase_started - cycle_started, 1)}
+    if run_cohort_passes and (live_cohorts or paper_cohorts):
         try:
-            from .auto_buyer_ledger import settle_auto_buyer_ledger
+            # The live role reads only the open rows (the refresh below): the full read is 16k rows and
+            # 10-60 s, and the live pass never looks at a row that is not open.
+            # Neither split worker looks at a row that is not open, so both skip the full read.
+            cohort_picks = [] if live_role or (paper_role and not preview) else _read_cohort_candidate_picks()
+            snapshot_from_ledger = True
+        except Exception as exc:  # noqa: BLE001 -- any read failure fails the live pass closed
+            detail = f"{type(exc).__name__}: {exc}"[:300]
+            logger.error("Cohort picks unreadable from the SQLite ledger authority: %s", detail)
+            live_blocked = f"cohort picks unreadable from the SQLite ledger authority ({detail})"
+            if cohort_live_execute:
+                cycle_alarms.append(
+                    _alarm("live_picks_unreadable", pick_id="", market_slug="", detail=detail)
+                )
+            cohort_picks = _read_paper_cohort_fallback_picks() if paper_cohorts else []
+    phase_seconds["picks_read"] = round(time.monotonic() - phase_started, 1)
+    cash_check: dict[str, Any] | None = None
+    if should_execute or (cohort_live_execute and live_blocked is None):
+        cash_check = _live_cash_check()
+        if cash_check["status"] != "ok":
+            logger.error("Live buying skipped this cycle: account balance %s", cash_check)
+            cycle_alarms.append(
+                _alarm(
+                    f"live_balance_{cash_check['status']}",
+                    pick_id="",
+                    market_slug="",
+                    detail=str(cash_check.get("detail") or ""),
+                )
+            )
+            live_blocked = live_blocked or f"account balance {cash_check['status']}"
+            should_execute = False
+    available_cash = cash_check.get("available_cash_usd") if cash_check else None
+    if (should_execute or cohort_live_execute) and live_blocked is None:
+        block = _live_buy_block(DATA)
+        if block is not None:
+            logger.error("Live buying blocked: %s", block[1])
+            cycle_alarms.append(_alarm(block[0], pick_id="", market_slug="", detail=block[1]))
+            live_blocked = block[1]
+            should_execute = False
+    if snapshot_from_ledger:
+        # Last step before any pass reads `cohort_picks`: live evaluates first, paper twins after, on the
+        # same fresh rows. A failure blocks the live pass the way an unreadable full read does (never a
+        # buy on a stale snapshot); the paper book keeps the snapshot it has.
+        refresh_started = time.monotonic()
+        try:
+            cohort_picks = _refresh_open_cohort_picks(cohort_picks)
+        except Exception as exc:  # noqa: BLE001 -- any read failure fails the live pass closed
+            detail = f"{type(exc).__name__}: {exc}"[:300]
+            logger.error("Open cohort picks could not be refreshed before the live pass: %s", detail)
+            if paper_role and not cohort_picks and paper_cohorts:
+                cohort_picks = _read_paper_cohort_fallback_picks()
+            if cohort_live_execute and live_blocked is None:
+                live_blocked = f"open cohort picks unreadable before the live pass ({detail})"
+                cycle_alarms.append(
+                    _alarm("live_picks_unreadable", pick_id="", market_slug="", detail=detail)
+                )
+        phase_seconds["open_refresh"] = round(time.monotonic() - refresh_started, 1)
+    pass_started = time.monotonic()
+    if live_cohorts and not live_pass_runs:
+        live_skip_detail = (
+            "enabled is not true" if not run_cohort_passes else f"{LIVE_ENABLED_STATE_KEY} is not true"
+        )
+        cohort_passes["live"] = {
+            **_skipped_cohort_pass("LIVE_DISABLED", live_cohorts, live_skip_detail),
+            "skip_records": _skipped_pass_records(
+                "live", live_cohorts, cohort_picks, "live_disabled", live_skip_detail, preview=preview
+            ),
+        }
+    elif live_cohorts and live_cap_problem is not None:
+        cohort_passes["live"] = {
+            "mode": "LIVE_REFUSED",
+            "cohorts": [c.label for c in live_cohorts],
+            "skipped": live_cap_problem,
+            "alarms": (
+                []
+                if preview
+                else [_alarm("live_caps_invalid", pick_id="", market_slug="", detail=live_cap_problem)]
+            ),
+            "skip_records": _skipped_pass_records(
+                "live", live_cohorts, cohort_picks, "live_refused", live_cap_problem, preview=preview
+            ),
+        }
+    elif live_cohorts and live_blocked is not None:
+        cohort_passes["live"] = {
+            **_skipped_cohort_pass("LIVE_BLOCKED", live_cohorts),
+            "skipped": live_blocked,
+            "skip_records": _skipped_pass_records(
+                "live", live_cohorts, cohort_picks, "live_blocked", live_blocked, preview=preview
+            ),
+        }
+    elif live_cohorts:
+        # First, so the live book is evaluated before any paper fill of this cycle exists.
+        live_config = _cohort_pass_config(
+            state,
+            cohorts=live_cohorts,
+            mode="live",
+            execute_live=cohort_live_execute,
+            **{**pass_overrides, "available_cash_usd": available_cash if cohort_live_execute else None},
+        )
+        live_res = AutoPolymarketBuyer(config=live_config).evaluate_and_execute(
+            [dict(r) for r in cohort_picks]
+        )
+        refusal_alarm = (
+            _auth_or_balance_refusal_alarm(live_res.submitted_orders) if cohort_live_execute else None
+        )
+        if refusal_alarm is not None:
+            live_res.alarms.append(refusal_alarm)
+        if preview:
+            live_label = "LIVE_PREVIEW"
+        else:
+            live_label = "LIVE_EXECUTION" if cohort_live_execute else "LIVE_DRY_RUN"
+        cohort_passes["live"] = _cohort_pass_summary(
+            live_label, live_cohorts, live_res, executing=cohort_live_execute
+        )
 
-            settle_auto_buyer_ledger(data_root=PAPER_AUTO_BUYER_DATA_ROOT)
-        except (OSError, ValueError, KeyError, TypeError, RuntimeError, ExecutionGateError) as exc:
-            logger.warning("Pre-cycle paper-ledger settlement failed: %s", exc)
-
+    phase_seconds["live_pass"] = round(time.monotonic() - pass_started, 1)
+    global_started = time.monotonic()
     config = AutoExecutionConfig(
-        **_base_auto_execution_kwargs_from_state(state),
-        min_model_probability=float(state.get("min_model_probability", 0.50)),
+        **{**_base_auto_execution_kwargs_from_state(state), **pass_overrides},
+        **_cycle_gate_kwargs(state),
         require_model_timestamp=True,
         execute_live=should_execute,
-        mode=mode,
+        mode=global_mode,
         max_quote_age_seconds=(
             MAX_AUTO_BUYER_QUOTE_AGE_SECONDS
             if should_execute
@@ -1114,49 +2080,62 @@ def run_auto_buyer_cycle(
             )
         ),
         refresh_stale_quotes=should_execute,
-        min_ncaaf_edge=(float(state["min_ncaaf_edge"]) if state.get("min_ncaaf_edge") is not None else 0.02),
-        max_ncaaf_edge=(float(state["max_ncaaf_edge"]) if state.get("max_ncaaf_edge") is not None else 0.08),
-        max_moneyline_price=(
-            float(state["max_moneyline_price"]) if state.get("max_moneyline_price") is not None else 0.72
-        ),
+        recheck_enabled_before_submit=should_execute,
+        available_cash_usd=available_cash if should_execute else None,
     )
 
     buyer = AutoPolymarketBuyer(config=config)
-    res = buyer.evaluate_and_execute()
+    # The live role runs no global pass (a governed one is paper-only, and it reads every pick source).
+    # In the paper role a governed one with an empty whitelist can buy nothing, yet reading every pick source took
+    # minutes on a loaded disk.
+    nothing_to_buy = paper_role and governed and not config.whitelisted_models and not config.cohorts
+    res = AutoExecutionResult() if (live_role or nothing_to_buy) else buyer.evaluate_and_execute()
+    global_refusal_alarm = _auth_or_balance_refusal_alarm(res.submitted_orders) if should_execute else None
+    if global_refusal_alarm is not None:
+        res.alarms.append(global_refusal_alarm)
 
-    if not should_execute and cycle_enabled and mode == "paper":
-        # Paper fills are recorded as immediately, fully filled at the requested
-        # limit price -- there's no real order book to rest on, so "what would
-        # have happened" is the simulated fact here. Persisted at this layer
-        # (not inside AutoPolymarketBuyer) so direct/unit-test construction of
-        # the buyer never has a filesystem side effect.
-        from .auto_buyer_ledger import record_auto_buy_execution
+    if not should_execute and record_paper and global_mode == "paper" and not live_role:
+        _record_paper_fills(res.dry_run_orders)
 
-        PAPER_AUTO_BUYER_DATA_ROOT.mkdir(parents=True, exist_ok=True)
-        for preview in res.dry_run_orders:
-            pick_id = str(preview.get("pick_id") or "")
-            paper_order_id = f"PAPER-{pick_id}" if pick_id else f"PAPER-{preview.get('market_slug', '')}"
-            paper_payload = {
-                **preview,
-                "order_id": paper_order_id,
-                "order_ids": [paper_order_id],
-                "fill_known": True,
-            }
-            try:
-                record_auto_buy_execution(
-                    paper_payload,
-                    order_id=paper_order_id,
-                    order_state="ORDER_STATE_FILLED",
-                    pick_row=paper_payload,
-                    jsonl_path=PAPER_AUTO_BUYER_DATA_ROOT / "auto_buyer_ledger.jsonl",
-                    xlsx_path=PAPER_AUTO_BUYER_DATA_ROOT / "auto_buyer_picks.xlsx",
-                )
-            except (OSError, ValueError, KeyError, TypeError, RuntimeError) as exc:
-                logger.warning("Failed to record paper trade for %s: %s", pick_id, exc)
+    phase_seconds["global_pass"] = round(time.monotonic() - global_started, 1)
+    paper_started = time.monotonic()
+    if paper_cohorts and not run_cohort_passes:
+        cohort_passes["paper"] = _skipped_cohort_pass("PAPER_DISABLED", paper_cohorts)
+    elif paper_cohorts:
+        # After the global pass recorded its paper fills, so this book's dedup sees them. The paper
+        # book never quarantines: it exists to measure the cohort, and the rolling-ROI breaker would
+        # silently stop that measurement after the first losing stretch.
+        paper_res = _evaluate_paper_cohorts(
+            state, paper_cohorts, parsed_cohorts.twin_labels, cohort_picks, pass_overrides
+        )
+        if record_paper:
+            _record_paper_fills(paper_res.dry_run_orders)
+        if preview:
+            paper_label = "PAPER_PREVIEW"
+        else:
+            paper_label = "PAPER_TRADING" if record_paper else "PAPER_DRY_RUN"
+        cohort_passes["paper"] = _cohort_pass_summary(paper_label, paper_cohorts, paper_res, executing=False)
 
-    if should_execute:
+    phase_seconds["paper_pass"] = round(time.monotonic() - paper_started, 1)
+    buyer_capture.record_skipped_passes(
+        DATA,
+        cohort_passes=cohort_passes,
+        state=state,
+        cash_check=cash_check,
+        live_blocked=live_blocked,
+        role=role,
+        preview=preview,
+        now_fn=utc_now,
+    )
+    if settle_paper and paper_role:
+        settle_started = time.monotonic()
+        if settle_paper_if_due(PAPER_AUTO_BUYER_DATA_ROOT, _settle_paper_ledger):
+            phase_seconds["paper_settle"] = round(time.monotonic() - settle_started, 1)
+    if preview:
+        run_mode_label = "PREVIEW"
+    elif should_execute:
         run_mode_label = "LIVE_EXECUTION"
-    elif cycle_enabled and mode == "paper":
+    elif cycle_enabled and global_mode == "paper":
         run_mode_label = "PAPER_TRADING"
     else:
         run_mode_label = "DISABLED_OR_DRY_RUN"
@@ -1190,39 +2169,145 @@ def run_auto_buyer_cycle(
         "rejected_min_topup": res.rejected_min_topup,
         "rejected_daily_loss_breaker": res.rejected_daily_loss_breaker,
         "rejected_quarantined_model": res.rejected_quarantined_model,
+        "rejected_live_calibration": res.rejected_live_calibration,
         "quarantined_models": res.quarantined_models,
         "total_spend_usd": res.total_spend_usd,
         "orders_count": len(res.submitted_orders) if should_execute else len(res.dry_run_orders),
         "orders": res.submitted_orders if should_execute else res.dry_run_orders,
         "snapshot_captures": res.snapshot_captures,
         "reconciliation": reconciliation_summary,
+        "global_pass_mode": global_mode,
+        "cycle_role": role,
+        "live_pass_split_active": live_pass_split_active(state),
+        "preview": preview,
+        "cohorts_governed": governed,
+        "cohort_config_errors": list(parsed_cohorts.errors),
+        "cohorts_active": [c.label for c in parsed_cohorts.active],
+        "cohort_passes": cohort_passes,
+        "alarms": res.alarms,
+        "live_halt_reason": res.live_halt_reason,
+        "live_cash_check": cash_check,
+        "cycle_alarms": cycle_alarms,
+        # Where the cycle's seconds went (the worker's own tail work is not in here), so a slow run
+        # can be attributed from its supervisor log instead of guessed at.
+        "phase_seconds": phase_seconds,
     }
 
-    history_path = (
-        PAPER_AUTO_BUYER_DATA_ROOT / "logs" / "auto_buyer_cycle_history.jsonl"
-        if mode == "paper"
-        else AUTO_BUYER_CYCLE_HISTORY_PATH
-    )
-    _append_auto_buyer_cycle_history(run_summary, history_path=history_path)
+    if preview:
+        return run_summary
 
-    state["last_run"] = run_summary
-    if forecast_date:
-        state["last_daily_date"] = forecast_date
+    if governed:
+        # Advisory only (D-06): the warnings get their own key and never join `alarms`, which would
+        # raise LiveAutoBuyerAlarm and fail the worker run.
+        live_drawdown = _live_drawdown(state)
+        run_summary["live_drawdown"] = live_drawdown
+        if "live" in cohort_passes:
+            cohort_passes["live"]["drawdown_warnings"] = list(live_drawdown.get("warnings") or [])
+
+    paper_history_path = PAPER_AUTO_BUYER_DATA_ROOT / "logs" / "auto_buyer_cycle_history.jsonl"
+    if not live_role:
+        _append_auto_buyer_cycle_history(
+            {**{k: v for k, v in run_summary.items() if k != "cohort_passes"}, "pass": "global"},
+            history_path=paper_history_path if global_mode == "paper" else AUTO_BUYER_CYCLE_HISTORY_PATH,
+        )
+    for book, pass_summary in cohort_passes.items():
+        append_skip_records(DATA, pass_summary.pop("skip_records", None) or [])
+        _append_auto_buyer_cycle_history(
+            {
+                "executed_at_utc": run_summary["executed_at_utc"],
+                "forecast_date": forecast_date,
+                "pass": f"cohort_{book}",
+                **pass_summary,
+            },
+            history_path=AUTO_BUYER_CYCLE_HISTORY_PATH if book == "live" else paper_history_path,
+        )
+
+    live_alarms = [
+        *cycle_alarms,
+        *(res.alarms if should_execute else []),
+        *cohort_passes.get("live", {}).get("alarms", []),
+    ]
+    # The cycle held its state snapshot for minutes; only the keys it owns are written, onto a
+    # fresh read, so an operator's change in that window (a hand-set `enabled: false`) wins.
+    # The live worker owns its own key: both workers write onto a fresh read, and the later writer would
+    # replace the other's `last_run` (and `last_daily_date` is the full worker's alone).
+    owned: dict[str, Any] = {"last_live_run" if live_role else "last_run": run_summary}
+    if forecast_date and not live_role:
+        owned["last_daily_date"] = forecast_date
     try:
-        save_auto_buyer_state(state)
-    except StateVersionConflictError as exc:
-        # The cycle holds its state snapshot for the whole run (minutes for a
-        # live cycle), so an operator toggle in that window is expected, not a
-        # rare race. Re-apply only the keys THIS cycle owns onto a fresh load --
-        # the operator's concurrent change (e.g. disabling the live buyer)
-        # wins, and the cycle's own telemetry is still recorded rather than
-        # silently dropped. A second consecutive conflict propagates.
-        logger.warning("Auto-buyer state conflict at end of cycle, re-applying onto fresh state: %s", exc)
-        fresh = load_auto_buyer_state()
-        fresh["last_run"] = run_summary
-        if forecast_date:
-            fresh["last_daily_date"] = forecast_date
-        save_auto_buyer_state(fresh)
+        _update_auto_buyer_state(owned)
+    except AutoBuyerStateUnreadableError as exc:
+        logger.error("Auto-buyer state file not saved (left as found): %s", exc)
+        live_alarms.append(_alarm("state_file_unreadable", pick_id="", market_slug="", detail=str(exc)))
+    # The ONCE is this cycle's own marker on the ledger row, never the reconcile summary: the daily job
+    # and cli settle run the same reconcile, stamp the row first and discard the list, and a settlement
+    # failure used to overwrite the summary. The summary keys stay in the run summary for visibility.
+    # After the state save: markers are persisted only once nothing between here and the raise can fail
+    # for another reason, so a crash earlier (a state write error other than an unreadable file) leaves
+    # the rows unmarked and the next cycle alarms them. Never before the other live alarms are collected.
+    from .auto_buyer_ledger import claim_unalarmed_ledger_flags
+
+    try:
+        # Writes the live ledger, so only a role holding the live lock may claim: never the paper role.
+        ledger_alarms = {} if paper_role else claim_unalarmed_ledger_flags(DATA)
+    except (OSError, ValueError, OverflowError) as exc:  # ValueError covers UnicodeDecodeError
+        # A sharing violation during another process's replace, say. No marker was written, so nothing is
+        # lost and the next run retries; this run says so loudly instead of dying before its other alarms.
+        logger.error("Ledger alarm flags could not be read: %s", exc)
+        ledger_alarms = {}
+        live_alarms.append(
+            _alarm(
+                "ledger_alarm_flags_unreadable",
+                pick_id="",
+                market_slug="",
+                detail=f"the live ledger could not be read for stuck-order flags ({type(exc).__name__}: "
+                f"{str(exc)[:200]}); unreadable-fill and abandoned-cancel alarms are retried next run",
+            )
+        )
+    for order_id in ledger_alarms.get("cancel_abandoned") or []:
+        live_alarms.append(
+            _alarm(
+                "fallback_cancel_abandoned",
+                pick_id="",
+                market_slug="",
+                detail="resting order missing from the exchange and its cancel keeps failing; "
+                "no further cancels are sent; resolve the ledger row by hand",
+                order_ids=[order_id],
+            )
+        )
+    for order_id in ledger_alarms.get("fill_unreadable") or []:
+        # Raised after the cycle's buying, state and history are done, so a row that is merely unreadable
+        # never stops a cycle; it fails the worker run so the operator is told (once, via the marker).
+        live_alarms.append(
+            _alarm(
+                "fallback_fill_unreadable",
+                pick_id="",
+                market_slug="",
+                detail=f"order {order_id} is terminal on the exchange but its cumQuantity cannot be read; "
+                "its fill is unknown, so the row stays unreconciled and unsettled until it is resolved by hand",
+                order_ids=[order_id],
+            )
+        )
+    # Raised only after state and history are saved, so the alarm is on record whichever caller
+    # catches it (the worker marks the run failed; daily step 12 logs it and still reconciles).
+    if live_alarms:
+        # Cycle-level and ledger-flag alarms are raised after the pass rows were written.
+        recorded = cohort_passes.get("live", {}).get("alarms", [])
+        unrecorded = [a for a in live_alarms if a not in recorded]
+        if unrecorded:
+            _append_auto_buyer_cycle_history(
+                {
+                    "executed_at_utc": run_summary["executed_at_utc"],
+                    "pass": "cohort_live_alarms",
+                    "alarms": unrecorded,
+                },
+                history_path=AUTO_BUYER_CYCLE_HISTORY_PATH,
+            )
+        kinds = ", ".join(sorted({str(a.get("alarm")) for a in live_alarms}))
+        logger.error("Live auto-buyer alarm(s): %s -- %s", kinds, live_alarms)
+        raise LiveAutoBuyerAlarm(
+            f"live auto-buyer alarm: {kinds}", run_summary=run_summary, alarms=live_alarms
+        )
     return run_summary
 
 
@@ -1230,6 +2315,7 @@ def _get_quarantined_underperforming_models(
     data_root: Path | str = DATA,
     min_picks: int = 15,
     max_loss_roi: float = -0.10,
+    row_scope: Callable[[dict[str, Any]], bool] | None = None,
 ) -> dict[str, dict[str, Any]]:
     """Identify whitelisted models currently in steep rolling drawdown (>=15 picks and ROI < -10%).
 
@@ -1253,7 +2339,16 @@ def _get_quarantined_underperforming_models(
     for r in all_rows:
         # MANUAL rows are hand-placed and carry no model edge; grouping them made a
         # fake "manual" model that could show up in quarantined_models.
-        if is_manual_auto_buyer_record(r):
+        if is_manual_auto_buyer_record(r) or (row_scope is not None and not row_scope(r)):
+            continue
+        # C4: a void zero-fill row (an order that never filled) or an unknown submission is not a
+        # bet; counting it diluted the ROI sample. Only an explicit zero excludes: a row with no
+        # shares key is a recorded bet.
+        if (
+            str(r.get("result") or "").lower() == "void"
+            or r.get("submit_unknown") is True
+            or _is_explicit_zero(r.get("shares"))
+        ):
             continue
         if _is_settled_auto_buyer_record(r):
             m = str(r.get("model_id") or r.get("model_version") or "")
@@ -1265,14 +2360,27 @@ def _get_quarantined_underperforming_models(
         def settled_at_timestamp(row: dict[str, Any]) -> float:
             try:
                 return parse_utc(str(row.get("settled_at_utc") or "")).timestamp()
-            except (TypeError, ValueError):
-                return float("-inf")
+            except (TypeError, ValueError, OverflowError):
+                # An unreadable stamp sorts NEWEST, so the row stays in the recent-30 sample instead of
+                # being the first dropped: a corrupt stamp must not hide a bad (or good) result from the
+                # ROI the quarantine reads. Same fail-toward-counting rule as the loss stop's totals.
+                return float("inf")
 
         rows.sort(key=settled_at_timestamp)
         recent = rows[-30:] if len(rows) > 30 else rows
         if len(recent) >= min_picks:
-            cost = sum(float(x.get("cost_usd") or 0.0) for x in recent)
-            pnl = sum(float(x.get("pnl_usd") or 0.0) for x in recent)
+            # A row with unreadable money still counts toward the sample (it is a settled bet, and dropping
+            # it could hold a losing model under min_picks); only its dollars are left out of the ROI.
+            money = [(_money_or_none(x.get("cost_usd")), _money_or_none(x.get("pnl_usd"))) for x in recent]
+            readable = [(c, p) for c, p in money if c is not None and p is not None]
+            if len(readable) < len(money):
+                logger.warning(
+                    "quarantine ROI for %s leaves out %d row(s) with unreadable money fields",
+                    model_id,
+                    len(money) - len(readable),
+                )
+            cost = sum(c for c, _ in readable)
+            pnl = sum(p for _, p in readable)
             roi = (pnl / cost) if cost > 0 else 0.0
             if roi < max_loss_roi:
                 quarantined[model_id] = {
@@ -1285,47 +2393,20 @@ def _get_quarantined_underperforming_models(
     return quarantined
 
 
-def _merge_auto_buyer_pick_sources(*sources: list[dict[str, Any]]) -> list[dict[str, Any]]:
-    """Deduplicate tier copies without collapsing distinct event contracts."""
-    seen: set[Any] = set()
-    merged: list[dict[str, Any]] = []
-    for source in sources:
-        for pick in source:
-            pick_id = str(pick.get("pick_id") or "")
-            event_id = str(pick.get("event_id") or f"{pick.get('away_team')}@{pick.get('home_team')}")
-            selection = str(pick.get("selection") or "").lower()
-            model = str(pick.get("model_id") or pick.get("model_version") or "")
-            market = str(pick.get("market_type") or "").lower()
-            line = "" if pick.get("line") is None else str(pick["line"])
-            key = (event_id, market, line, selection, model) if event_id and selection else pick_id
-            if key in seen:
-                continue
-            seen.add(key)
-            merged.append(pick)
-    return merged
-
-
-def _auto_buyer_start_order(row: dict[str, Any]) -> tuple[float, str]:
-    """Spend the cycle's budget on earlier games before later ones."""
-    try:
-        start = parse_utc(str(row.get("event_start_utc") or ""))
-        timestamp = start.timestamp()
-    except (TypeError, ValueError, OverflowError):
-        timestamp = float("inf")
-    return timestamp, str(row.get("pick_id") or "")
-
-
-class BoughtIndexUnavailableError(RuntimeError):
-    """Raised when one or more of ``_build_bought_index``'s dedup sources
-    could not be read this cycle. A partial index would make an already-
-    bought position look unbought to ``_is_already_bought``, so the caller
-    must treat the whole cycle as blocked (fail-closed, across every sport)
-    rather than trust an incomplete result.
-    """
-
-
 class AutoPolymarketBuyer:
     """Automated buyer executing qualified model picks with risk gates."""
+
+    def _owns_ledger_row(self, row: dict[str, Any]) -> bool:
+        """Whether this pass counts an Auto-Buyer ledger row (dedup, game exposure, daily totals).
+
+        An isolated trial's rows belong to that trial's pass and to no other paper pass. A pass that
+        can send real orders still sees them, so it never buys more than it did before the trial."""
+        scope = self.config.ledger_scope
+        paper_only = self.config.mode == "paper" and not self.config.execute_live
+        trial_pass = scope is not None and bool(scope.order_prefix)
+        if paper_only and not trial_pass and _is_isolated_trial_row(row):
+            return False
+        return scope is None or scope.owns(row)
 
     def __init__(
         self,
@@ -1341,7 +2422,11 @@ class AutoPolymarketBuyer:
             state_mode = str(state.get("mode") or DEFAULT_AUTO_BUYER_MODE).lower()
             if state_mode not in AUTO_BUYER_MODES:
                 state_mode = DEFAULT_AUTO_BUYER_MODE
-            state_should_execute = bool(state.get("enabled", False)) and state_mode == "live"
+            if COHORTS_STATE_KEY in state:
+                # The fallback never runs cohort passes, and the legacy whitelist never trades
+                # live while cohorts exist.
+                state_mode = "paper"
+            state_should_execute = live_switch_on(state) and state_mode == "live"
             self.config = AutoExecutionConfig(
                 **_base_auto_execution_kwargs_from_state(state),
                 execute_live=state_should_execute,
@@ -1362,6 +2447,10 @@ class AutoPolymarketBuyer:
         bought_matchup_selections: set[tuple[str, str, str, str, str]] = set()
         held_slugs: set[str] = set()
         held_events: set[str] = set()
+        # The picks in this book's own ledger (live-or-paper per `auto_ledger_files`), kept apart from
+        # `bought_pick_ids`, which the audit logs feed and the pass itself extends: the skip log
+        # leaves out a dedup rejection of a pick the book already holds.
+        ledger_pick_ids: set[str] = set()
 
         partially_filled: dict[str, dict[str, Any]] = {}
         partially_filled_pick_ids: set[str] = set()
@@ -1370,17 +2459,43 @@ class AutoPolymarketBuyer:
         partially_filled_event_markets: set[tuple[str, str]] = set()
         partially_filled_matchup_markets: set[tuple[str, str, str, str]] = set()
         partially_filled_slugs: set[str] = set()
+        # A partial row is left out of the hard lockouts so its own contract can be topped up, which
+        # also left its game market open to a moved line or the other side. This keeps only the
+        # partial's own (slug, side) buyable in that game market (B4c).
+        partial_contracts: dict[str, set[tuple[str, str]]] = {}
 
         failures: list[tuple[str, str]] = []
+        # Orders that may exist on the exchange with no known fill (an unknown submission, or an
+        # intent with no recorded outcome). Their keys are re-added after the partial-fill
+        # exclusion below, so a top-up whose POST went unanswered can never be retried.
+        unknown_pick_ids: set[str] = set()
+        unknown_market_sides: set[tuple[str, str]] = set()
+        unknown_event_selections: set[tuple[str, str]] = set()
+        unknown_event_markets: set[tuple[str, str]] = set()
+        unknown_matchup_markets: set[tuple[str, str, str, str]] = set()
+        # Audit payloads now carry event_id/selection/market_type (B4b). Those event-level keys
+        # block a whole game, so they apply only to the live book (or the legacy shared index): a
+        # live fill must never block a paper cohort's row (the 31d per-book dedup design).
+        audit_event_keys = self.config.mode == "live" or not self.config.dedup_own_ledger_only
+        # A paper cohort book indexes its own paper ledger only. The audit log, the dashboard orders
+        # file and polymarket_picks.xlsx record real-money orders alone; their pick ids and market
+        # sides would stop a paper twin from copying the live book's buys.
+        paper_book_only = self.config.mode == "paper" and self.config.dedup_own_ledger_only
 
         # 1. Audit logs (self.audit, data_root / audit.jsonl, data_root / audit_log.jsonl)
-        audit_paths = [self.audit.path, self.data_root / "audit.jsonl", self.data_root / "audit_log.jsonl"]
+        audit_paths = (
+            []
+            if paper_book_only
+            else [self.audit.path, self.data_root / "audit.jsonl", self.data_root / "audit_log.jsonl"]
+        )
         seen_paths: set[Path] = set()
         for log_path in audit_paths:
             resolved = log_path.resolve()
             if resolved in seen_paths or not log_path.exists():
                 continue
             seen_paths.add(resolved)
+            buy_events: list[tuple[str, dict[str, Any]]] = []
+            settled_intents: set[str] = set()
             try:
                 with log_path.open(encoding="utf-8") as handle:
                     for line in handle:
@@ -1391,31 +2506,59 @@ class AutoPolymarketBuyer:
                             event = json.loads(line)
                         except json.JSONDecodeError:
                             continue
-                        ev_type = event.get("event_type")
-                        if ev_type in {"order_executed", "order_submitted"}:
-                            subj = str(event.get("subject_id") or "")
-                            payload = event.get("payload") or {}
-                            action = str(payload.get("action") or "buy").lower()
-                            if action == "buy":
-                                if subj:
-                                    bought_pick_ids.add(subj)
-                                if payload.get("pick_id"):
-                                    bought_pick_ids.add(str(payload["pick_id"]))
-                                slug = str(payload.get("market_slug") or "")
-                                side = str(payload.get("token_side") or payload.get("side") or "").lower()
-                                if slug and side:
-                                    bought_market_sides.add((slug, side))
-                                ev_id = str(payload.get("event_id") or "")
-                                sel = str(payload.get("selection") or "").lower()
-                                if ev_id and sel:
-                                    bought_event_selections.add((ev_id, sel))
+                        ev_type = str(event.get("event_type") or "")
+                        payload = event.get("payload") or {}
+                        if ev_type in {"order_executed", "order_rejected"} and payload.get("intent_id"):
+                            # The intent has an outcome; only an executed one indexes (below).
+                            settled_intents.add(str(payload["intent_id"]))
+                        if ev_type in {
+                            "order_executed",
+                            "order_submit_unknown",
+                            "order_intent",
+                        }:
+                            buy_events.append((ev_type, event))
             except OSError as exc:
                 logger.warning("Failed to read audit log %s for bought-index build: %s", log_path, exc)
                 failures.append((f"audit_log:{log_path}", str(exc)))
+                continue
+            # A forward read sees an intent before its own rejection, so outcomes are collected
+            # first and the events indexed second.
+            for ev_type, event in buy_events:
+                payload = event.get("payload") or {}
+                if str(payload.get("action") or "buy").lower() != "buy":
+                    continue
+                unknown = ev_type == "order_submit_unknown"
+                if ev_type == "order_intent":
+                    if str(payload.get("intent_id") or "") in settled_intents:
+                        continue
+                    unknown = True
+                subj = str(event.get("subject_id") or "")
+                slug = str(payload.get("market_slug") or "")
+                side = str(payload.get("token_side") or payload.get("side") or "").lower()
+                pick_keys = {k for k in (subj, str(payload.get("pick_id") or "")) if k}
+                bought_pick_ids.update(pick_keys)
+                if slug and side:
+                    bought_market_sides.add((slug, side))
+                if unknown:
+                    unknown_pick_ids.update(pick_keys)
+                    if slug and side:
+                        unknown_market_sides.add((slug, side))
+                if audit_event_keys:
+                    ev_id = str(payload.get("event_id") or "")
+                    sel = str(payload.get("selection") or "").lower()
+                    if ev_id and sel:
+                        bought_event_selections.add((ev_id, sel))
+                        if unknown:
+                            unknown_event_selections.add((ev_id, sel))
+                    mtype = str(payload.get("market_type") or "").lower()
+                    if ev_id and mtype:
+                        bought_event_markets.add((ev_id, mtype))
+                        if unknown:
+                            unknown_event_markets.add((ev_id, mtype))
 
         # 2. Dashboard orders file (dashboard/orders.json)
         dashboard_orders_file = _paths.repo_root / "dashboard" / "orders.json"
-        if dashboard_orders_file.exists():
+        if dashboard_orders_file.exists() and not paper_book_only:
             try:
                 orders_data = json.loads(dashboard_orders_file.read_text(encoding="utf-8"))
                 for ord_entry in orders_data.get("orders") or []:
@@ -1447,7 +2590,7 @@ class AutoPolymarketBuyer:
 
         # 3. Polymarket edge ledger (data/polymarket_picks.xlsx)
         poly_ledger_file = self.data_root / "polymarket_picks.xlsx"
-        if poly_ledger_file.exists():
+        if poly_ledger_file.exists() and not paper_book_only:
             try:
                 from ..xlsx_ledger import read_xlsx_rows
 
@@ -1475,6 +2618,16 @@ class AutoPolymarketBuyer:
             (self.data_root / "auto_buyer_ledger.jsonl", "live_auto_buyer_ledger"),
             (self.paper_data_root / "auto_buyer_ledger.jsonl", "paper_auto_buyer_ledger"),
         ]
+        if self.config.dedup_own_ledger_only:
+            # Cohort books are separate (a model sits in one window per market; overlaps are
+            # rejected at parse), while `event_selections` keys home/away across markets, so one
+            # book's fills would block the other book's cohort on the same game and side.
+            auto_ledger_files = [auto_ledger_files[0] if self.config.mode == "live" else auto_ledger_files[1]]
+        game_exposure: dict[str, dict[str, float]] = {}
+        # Rows counted at the per-game cap for an unreadable amount, by game, to name in a refusal.
+        unreadable_game_rows: dict[str, list[str]] = {}
+        # The live book's caps are fee-inclusive (2026-11-25); paper sizing is unchanged.
+        fee_in_caps = self.config.mode == "live"
         for auto_ledger_file, source_label in auto_ledger_files:
             if not auto_ledger_file.exists():
                 continue
@@ -1482,11 +2635,63 @@ class AutoPolymarketBuyer:
                 from .auto_buyer_ledger import read_auto_buyer_ledger
 
                 for r in read_auto_buyer_ledger(auto_ledger_file):
+                    if not self._owns_ledger_row(r):
+                        continue
+                    # An unknown primary submission, or an unknown fallback leg (the remainder may
+                    # rest or fill with no id to track): never a top-up candidate, always blocked.
+                    fallback_unknown = is_fallback_submit_unknown(r)
+                    if fallback_unknown or (
+                        r.get("submit_unknown") is True and str(r.get("status") or "").lower() == "open"
+                    ):
+                        unknown_pid = str(r.get("pick_id") or "")
+                        if unknown_pid:
+                            unknown_pick_ids.add(unknown_pid)
+                        if r.get("market_slug") and r.get("token_side"):
+                            unknown_market_sides.add((str(r["market_slug"]), str(r["token_side"]).lower()))
+                        unknown_ev = str(r.get("event_id") or "")
+                        unknown_sel = str(r.get("selection") or "").lower()
+                        unknown_mtype = str(r.get("market_type") or "").lower()
+                        if unknown_ev and unknown_sel:
+                            unknown_event_selections.add((unknown_ev, unknown_sel))
+                        if unknown_ev and unknown_mtype:
+                            unknown_event_markets.add((unknown_ev, unknown_mtype))
+                        unknown_away = str(r.get("away_team") or "").strip().lower()
+                        unknown_home = str(r.get("home_team") or "").strip().lower()
+                        unknown_start = str(r.get("event_start_utc") or "")[:10]
+                        if unknown_away and unknown_home and unknown_start and unknown_mtype:
+                            unknown_matchup_markets.add(
+                                (unknown_away, unknown_home, unknown_start, unknown_mtype.strip())
+                            )
+                    # Per-game exposure before the dead-row filter below: a zero-fill primary whose
+                    # IOC was cancelled can still have its fallback resting on the book.
+                    game = _game_key(r)
+                    pending_cost, pending_unreadable = _pending_exposure(
+                        r, with_fee=fee_in_caps, unreadable_usd=self.config.max_game_stake_usd
+                    )
+                    filled_cost_r = _row_filled_cost(r, fee_in_caps, self.config.max_game_stake_usd)
+                    if game and (pending_unreadable or _readable_money(r.get("cost_usd")) is None):
+                        # Named in the per-game refusal's skip detail (see the buy loop).
+                        unreadable_game_rows.setdefault(game, []).append(
+                            f"{r.get('pick_id')} ({'pending_exposure' if pending_unreadable else 'cost_usd'})"
+                        )
+                    if game and filled_cost_r + pending_cost > 0:
+                        by_pick = game_exposure.setdefault(game, {})
+                        pick_key = str(r.get("pick_id") or r.get("order_id") or "")
+                        by_pick[pick_key] = by_pick.get(pick_key, 0.0) + filled_cost_r
+                        if pending_cost > 0:
+                            # C7: kept under its own key so the game-room check excludes only the
+                            # pick's own FILLED cost (the top-up math subtracts that); its unfilled
+                            # resting or unknown exposure still counts against the game cap.
+                            pending_key = f"{pick_key}{_PENDING_EXPOSURE_KEY_SUFFIX}"
+                            by_pick[pending_key] = by_pick.get(pending_key, 0.0) + pending_cost
                     status = str(r.get("status") or "").lower()
                     order_st = str(r.get("order_state") or "").upper()
                     result_st = str(r.get("result") or "").lower()
-                    shares_cnt = float(r.get("shares") or 0.0)
-                    if (
+                    readable_shares = _readable_money(r.get("shares"))
+                    # NaN for an unreadable count: not zero (never a dead row) and not above zero (never
+                    # a partial fill to top up), so the row falls through to the lockout.
+                    shares_cnt = math.nan if readable_shares is None else readable_shares
+                    if pending_cost <= 0 and (
                         status in {"expired", "cancelled", "rejected"}
                         or (
                             order_st
@@ -1495,6 +2700,7 @@ class AutoPolymarketBuyer:
                         )
                         or (result_st == "void" and shares_cnt == 0)
                     ):
+                        # A dead row; one that may still fill (C7) falls through to the lockout.
                         continue
 
                     pid = str(r.get("pick_id") or "")
@@ -1510,9 +2716,12 @@ class AutoPolymarketBuyer:
                     # The operator selling out of a position overrides the model: the
                     # row must fall through to the hard lockout below and never count
                     # as a partial fill, or the next cycle "tops up" the shares just sold.
+                    exit_shares = _readable_money(r.get("manual_exit_shares"))
+                    # An unreadable exit count may mean a sale: the hard lockout, never a top-up.
                     operator_sold = (
                         str(r.get("settlement_source") or "") == "manual_sell"
-                        or float(r.get("manual_exit_shares") or 0.0) > 0
+                        or exit_shares is None
+                        or exit_shares > 0
                     )
 
                     # Detect partially filled orders whose resting fallbacks are not active
@@ -1521,9 +2730,10 @@ class AutoPolymarketBuyer:
                         and not operator_sold
                         and order_st == "ORDER_STATE_PARTIALLY_FILLED"
                         and is_reconciled
+                        and not fallback_unknown
                         and shares_cnt > 0
                     ):
-                        filled_cost = float(r.get("cost_usd") or 0.0)
+                        filled_cost = _row_filled_cost(r, fee_in_caps, self.config.max_game_stake_usd)
                         p_info = {
                             "pick_id": pid,
                             "market_slug": slug,
@@ -1531,11 +2741,7 @@ class AutoPolymarketBuyer:
                             "event_id": ev_id,
                             "selection": sel,
                             "filled_cost_usd": filled_cost,
-                            "filled_shares": shares_cnt,
-                            "model_units": float(r.get("model_units") or r.get("units") or 1.0),
-                            "unit_value_usd": float(r.get("unit_value_usd") or self.config.unit_value_usd),
                             "existing_order_ids": list(r.get("order_ids") or [r.get("order_id")]),
-                            "entry_price": float(r.get("entry_price") or 0.0),
                             "ledger_row": r,
                         }
                         if pid:
@@ -1558,12 +2764,17 @@ class AutoPolymarketBuyer:
                             )
                         if slug:
                             partially_filled_slugs.add(slug)
+                            if side:
+                                partial_contracts.setdefault(event_key_from_slug(slug), set()).add(
+                                    (slug, side)
+                                )
                         continue
 
                     if slug:
                         held_events.add(event_key_from_slug(slug))
                     if pid:
                         bought_pick_ids.add(pid)
+                        ledger_pick_ids.add(pid)
                     if r.get("order_id"):
                         bought_pick_ids.add(str(r["order_id"]))
                     if slug and side:
@@ -1582,7 +2793,7 @@ class AutoPolymarketBuyer:
                         bought_matchup_markets.add(m_key)
                         if sel:
                             bought_matchup_selections.add((*m_key, sel.strip().lower()))
-            except (OSError, ValueError, KeyError, TypeError, RuntimeError) as exc:
+            except (OSError, ValueError, KeyError, TypeError, OverflowError, RuntimeError) as exc:
                 logger.warning(
                     "Failed to read auto-buyer ledger %s (%s) for bought-index build: %s",
                     auto_ledger_file,
@@ -1595,15 +2806,22 @@ class AutoPolymarketBuyer:
         if self.config.execute_live and os.environ.get("POLYMARKET_KEY_ID") and self._live_quote_fn is None:
             try:
                 executor = PolymarketExecutor(audit=self.audit, live_quote=self._live_quote_fn)
-                snap = executor.portfolio_snapshot()
-                for pos_slug, pos_data in (snap.get("positions") or {}).items():
+                for pos_slug, pos_data in (executor.account_positions() or {}).items():
                     if isinstance(pos_data, dict):
                         qty = float(pos_data.get("netPositionDecimal") or pos_data.get("netPosition") or 0.0)
                         if abs(qty) > 0:
                             held_events.add(event_key_from_slug(str(pos_slug)))
                         if qty > 0:
                             held_slugs.add(str(pos_slug))
-            except (OSError, ValueError, KeyError, TypeError, ExecutionGateError, RuntimeError) as exc:
+            except (
+                OSError,
+                ValueError,
+                KeyError,
+                TypeError,
+                OverflowError,
+                ExecutionGateError,
+                RuntimeError,
+            ) as exc:
                 logger.warning(
                     "Failed to read live Polymarket account positions for bought-index build: %s", exc
                 )
@@ -1616,6 +2834,21 @@ class AutoPolymarketBuyer:
         bought_event_markets.difference_update(partially_filled_event_markets)
         bought_matchup_markets.difference_update(partially_filled_matchup_markets)
         held_slugs.difference_update(partially_filled_slugs)
+        bought_pick_ids.update(unknown_pick_ids)
+        bought_market_sides.update(unknown_market_sides)
+        bought_event_selections.update(unknown_event_selections)
+        bought_event_markets.update(unknown_event_markets)
+        bought_matchup_markets.update(unknown_matchup_markets)
+        # No top-up on anything an unknown order may already cover: same pick, market side or game side.
+        for pf_pid, info in list(partially_filled.items()):
+            if (
+                pf_pid in unknown_pick_ids
+                or (str(info.get("market_slug") or ""), str(info.get("token_side") or "").lower())
+                in unknown_market_sides
+                or (str(info.get("event_id") or ""), str(info.get("selection") or "").lower())
+                in unknown_event_selections
+            ):
+                del partially_filled[pf_pid]
 
         if failures:
             detail = "; ".join(f"{name}: {msg}" for name, msg in failures)
@@ -1635,9 +2868,10 @@ class AutoPolymarketBuyer:
             "held_slugs": held_slugs,
             "held_events": held_events,
             "partially_filled": partially_filled,
-            "partially_filled_market_sides": partially_filled_market_sides,
-            "partially_filled_event_selections": partially_filled_event_selections,
-            "partially_filled_slugs": partially_filled_slugs,
+            "partial_contracts": partial_contracts,
+            "game_exposure": game_exposure,
+            "unreadable_game_rows": unreadable_game_rows,
+            "ledger_pick_ids": ledger_pick_ids,
         }
 
     def _get_partial_fill_info(
@@ -1699,6 +2933,10 @@ class AutoPolymarketBuyer:
         # block the other, or a refreshed pick on the opposite line re-enters the game.
         if market_slug and event_key_from_slug(market_slug) in index.get("held_events", set()):
             return True
+        if market_slug and token_side:
+            partial_held = index.get("partial_contracts", {}).get(event_key_from_slug(market_slug))
+            if partial_held and (market_slug, token_side.lower()) not in partial_held:
+                return True
         if event_id and selection and (str(event_id), str(selection).lower()) in index["event_selections"]:
             return True
         if (
@@ -1746,6 +2984,13 @@ class AutoPolymarketBuyer:
                 pass
             return base
 
+        # NBA spread: 3.5% (operator directive 2026-11-24). On the v9 spread's 45 settled picks the
+        # 3.5-12% band returned +14.0% (26-19) against +9.3% at the old 5% floor. One month of games,
+        # intervals roughly -13% to +41%, so this is a measurement choice, not a proven edge. NBA totals
+        # keep 5% (and stay disabled).
+        if s == "nba" and m == "spread":
+            return 0.035
+
         # 2. Major pro sports (NBA, WNBA, MLB): 5.0% for spreads/totals
         if s in ("nba", "wnba", "mlb"):
             return 0.05
@@ -1768,6 +3013,7 @@ class AutoPolymarketBuyer:
 
         return float(self.config.min_edge)
 
+    @buyer_capture.capture_pass
     def evaluate_and_execute(
         self,
         picks: list[dict[str, Any]] | None = None,
@@ -1796,25 +3042,57 @@ class AutoPolymarketBuyer:
 
             picks = _merge_auto_buyer_pick_sources(main_picks, gated_picks, flat_picks)
 
+        buyer_capture.observe_picks(self, picks)
         now = utc_now()
         result = AutoExecutionResult()
+        skip_log = CohortSkipRecorder(book=self.config.mode, enabled=bool(self.config.cohorts), now=now)
 
         totals_root = (
             self.paper_data_root
             if self.config.mode == "paper" and not self.config.execute_live
             else self.data_root
         )
-        today_spend_usd, today_realized_pnl_usd = _today_auto_buyer_totals(totals_root)
+        # Rows counted for an unreadable field are named in the breaker's skip detail and the budget
+        # rejection's note, so a tightened cap is traceable to its row, not a bare rejected_* reason.
+        unreadable_rows: list[str] = []
+        today_spend_usd, today_realized_pnl_usd = _today_auto_buyer_totals(
+            totals_root,
+            live_book=totals_root != self.paper_data_root,
+            unreadable_spend_usd=self.config.max_daily_spend_usd,
+            unreadable_loss_usd=self.config.max_game_stake_usd,
+            unreadable_rows=unreadable_rows,
+            **({"row_scope": self._owns_ledger_row} if self.config.mode == "paper" else {}),
+        )
 
-        # Drawdown circuit breaker: once today's realized loss crosses the configured
-        # threshold, stop considering new buys for the rest of the calendar day.
+        def _named_detail(fields: tuple[str, ...]) -> str | None:
+            named = [n for n in unreadable_rows if n.rsplit("(", 1)[-1].rstrip(")") in fields]
+            return f"ledger rows counted for an unreadable field: {', '.join(named[:10])}" if named else None
+
+        # Only the rows that moved the figure being refused: spend fields for the budget, loss fields for
+        # the breaker.
+        unreadable_detail = _named_detail(("settled_at_utc", "pnl_usd"))
+        unreadable_spend_detail = _named_detail(("executed_at_utc", "cost_usd", "pending_exposure"))
+
+        # Drawdown circuit breaker: once today's realized loss (live book: net of wins, hand sales
+        # excluded, since 2026-12-03) crosses the configured threshold, stop considering new buys
+        # for the rest of the calendar day.
         # Reconciliation/settlement of already-open positions happens separately in
         # run_auto_buyer_cycle, before this method is called, so it is unaffected.
-        if self.config.max_daily_loss_usd is not None and today_realized_pnl_usd <= -abs(
-            self.config.max_daily_loss_usd
+        # A non-finite total can never prove the day is within its stop (NaN <= -limit is False), so it
+        # trips the breaker like a breached one; the totals no longer produce one, this keeps it that way.
+        if self.config.max_daily_loss_usd is not None and (
+            not math.isfinite(today_realized_pnl_usd)
+            or today_realized_pnl_usd <= -abs(self.config.max_daily_loss_usd)
         ):
             result.total_evaluated = len(picks)
             result.rejected_daily_loss_breaker = len(picks)
+            skip_log.reject_all(
+                picks,
+                lambda row: _match_cohort(row, self.config),
+                "rejected_daily_loss_breaker",
+                detail=unreadable_detail,
+            )
+            skip_log.finish(result)
             return result
 
         if (
@@ -1833,6 +3111,7 @@ class AutoPolymarketBuyer:
                 totals_root,
                 min_picks=self.config.auto_quarantine_min_picks,
                 max_loss_roi=self.config.auto_quarantine_max_loss_roi,
+                **({"row_scope": self._owns_ledger_row} if self.config.mode == "paper" else {}),
             )
             if self.config.auto_quarantine_underperforming
             else {}
@@ -1848,20 +3127,49 @@ class AutoPolymarketBuyer:
                 )
 
         # Seeded from today's already-executed spend so the "daily" cap enforces a
-        # real per-calendar-day ceiling across every cycle, not just this one.
+        # real per-calendar-day ceiling across every cycle, not just this one. The cap reads
+        # committed_spend (fills plus resting fallbacks); total_spend_usd keeps reporting fills.
         current_spend = today_spend_usd
+        committed_spend = today_spend_usd
+        open_at_risk: float | None = None
+        if (
+            self.config.loss_stop_counts_open_bets
+            and self.config.mode == "live"
+            and self.config.max_daily_loss_usd is not None
+        ):
+            open_at_risk = _live_open_exposure(totals_root, unreadable_usd=self.config.max_game_stake_usd)
+        # The part of committed_spend that is a fallback the exchange has since cancelled: still
+        # inside the daily cap (a fill before the cancel is only known at the next reconcile), but
+        # not buying power in use, so it must not trip the insufficient_cash halt.
+        cancelled_fallback_cost = 0.0
         bought_index = self._build_bought_index()
-        input_flags = _load_pick_input_flags(
-            [str(row.get("pick_id") or "") for row in picks if row.get("status") == "open"]
+        skip_log.settled_pick_ids = bought_index.get("ledger_pick_ids", frozenset())
+        ordered_picks = sorted(picks, key=_auto_buyer_start_order)
+        skip_log.expect(ordered_picks, lambda candidate: _match_cohort(candidate, self.config))
+        live_calibration_alarmed: set[str] = set()
+        older_open_pick_ids = _older_open_duplicate_ids(picks)
+        overnight_age = _OvernightAgeExtension(picks)
+        open_pick_ids = [str(row.get("pick_id") or "") for row in picks if row.get("status") == "open"]
+        input_flags = _load_pick_input_flags(open_pick_ids)
+        # Only passes holding an engine-tagged cohort read the engine tags, so others stay off SQLite.
+        margin_engines = (
+            _load_pick_margin_engines(open_pick_ids, _paths.ledgers_db)
+            if any(c.model_id in ENGINE_TAGGED_COHORT_MODELS for c in self.config.cohorts)
+            else {}
+        )
+        # Any live pass may hold a live cohort.
+        live_calibration_fields = (
+            _load_pick_calibration_fields(open_pick_ids) if self.config.mode == "live" else {}
         )
 
-        for row in sorted(picks, key=_auto_buyer_start_order):
+        for row in ordered_picks:
             result.total_evaluated += 1
             pick_id = str(row.get("pick_id") or "")
             model_id = str(row.get("model_id") or row.get("model_version") or "")
             event_id = str(row.get("event_id") or "")
             selection = str(row.get("selection") or "").lower()
-            approved_ncaab_bucket = _is_live_ncaab_spread_v6_bucket(row, self.config)
+            cohort = _match_cohort(row, self.config)
+            skip_log.observe(row, cohort, result)
 
             # 1. Status filter (must be open). Checked first, ahead of every other
             # gate: the pick-source files (main/flat/gated/research) are append-only
@@ -1873,6 +3181,16 @@ class AutoPolymarketBuyer:
             if row.get("status") != "open":
                 result.rejected_not_open += 1
                 continue
+            if cohort is not None:
+                result.cohort_matched += 1
+                # Here, not in _row_in_cohort: a row dropped from membership would reach the legacy
+                # gates unnamed, while a counted refusal names rejected_margin_engine in cohort_skips.
+                engine_refusal = margin_engine_refusal(cohort.model_id, pick_id, margin_engines)
+                if engine_refusal is not None:
+                    result.rejected_margin_engine += 1
+                    skip_log.note(detail=engine_refusal)
+                    logger.warning("auto-buyer cohort refused %s: %s", pick_id, engine_refusal)
+                    continue
 
             # Tags name destinations (operator directive 2026-11-11), so a row's legacy
             # record_type no longer blocks it; the whitelist/blacklist/quarantine/caps
@@ -1884,7 +3202,7 @@ class AutoPolymarketBuyer:
             decision = str(row.get("decision") or "").upper()
             reason_code = str(row.get("reason_code") or "").upper()
             if (decision and decision != "CALL") or (
-                not approved_ncaab_bucket and reason_code.startswith("PAPER_CALL_")
+                cohort is None and reason_code.startswith("PAPER_CALL_")
             ):
                 result.rejected_not_qualified_decision += 1
                 continue
@@ -1898,7 +3216,7 @@ class AutoPolymarketBuyer:
             # not consume the same evaluation path as actionable candidates.
             try:
                 row_event_start = parse_utc(str(row.get("event_start_utc") or ""))
-            except (TypeError, ValueError):
+            except (TypeError, ValueError, OverflowError):
                 row_event_start = None
             if row_event_start is not None and now >= row_event_start:
                 result.rejected_stale_open += 1
@@ -1906,12 +3224,12 @@ class AutoPolymarketBuyer:
                 continue
 
             # 2. Blacklist filter
-            if model_id in self.config.blacklisted_models and not approved_ncaab_bucket:
+            if model_id in self.config.blacklisted_models and cohort is None:
                 result.rejected_blacklist += 1
                 continue
 
             # 3. Whitelist filter
-            if model_id not in self.config.whitelisted_models and not approved_ncaab_bucket:
+            if model_id not in self.config.whitelisted_models and cohort is None:
                 result.rejected_not_whitelisted += 1
                 continue
 
@@ -1921,7 +3239,7 @@ class AutoPolymarketBuyer:
             paper_ncaab_trial = _is_paper_ncaab_spread_v6_trial(row, self.config)
             if (
                 not paper_ncaab_trial
-                and not approved_ncaab_bucket
+                and cohort is None
                 and _is_disabled_auto_buyer_sport_market(row, self.config.disabled_sport_markets)
             ):
                 result.rejected_disabled_sport_market += 1
@@ -1957,12 +3275,7 @@ class AutoPolymarketBuyer:
             event_start_str = str(row.get("event_start_utc") or "")
             try:
                 event_start = parse_utc(event_start_str)
-            except (ValueError, TypeError):
-                result.rejected_started += 1
-                continue
-
-            # Block games that already started
-            if now >= event_start:
+            except (ValueError, TypeError, OverflowError):
                 result.rejected_started += 1
                 continue
 
@@ -1971,7 +3284,11 @@ class AutoPolymarketBuyer:
             # an event isn't bought hours before it can be re-evaluated against a
             # fresher quote/model run, and isn't left unbought because it was out of
             # range on every cycle before it started.
-            if (event_start - now).total_seconds() > self.config.max_event_lookahead_hours * 3600:
+            # A cohort's own buy window can only narrow the global one (see COHORT_OPTIONAL_KEYS).
+            lookahead_seconds = self.config.max_event_lookahead_hours * 3600
+            if cohort is not None and cohort.buy_window_minutes is not None:
+                lookahead_seconds = min(lookahead_seconds, cohort.buy_window_minutes * 60)
+            if (event_start - now).total_seconds() > lookahead_seconds:
                 result.rejected_future_slate += 1
                 continue
 
@@ -1980,10 +3297,21 @@ class AutoPolymarketBuyer:
             model_timestamp = row.get("created_at_utc") or row.get("observed_at_utc")
             try:
                 model_age_seconds = (now - parse_utc(str(model_timestamp))).total_seconds()
-            except (TypeError, ValueError):
+            except (TypeError, ValueError, OverflowError):
                 model_age_seconds = float("inf")
-            if self.config.require_model_timestamp and (
-                model_age_seconds < 0 or model_age_seconds > self.config.max_model_age_minutes * 60
+            live_cohort = cohort is not None and cohort.mode == "live"
+            max_model_age_minutes = self.config.max_model_age_minutes
+            if live_cohort:
+                # D-03: real money buys only a recent model call, whatever the global (paper) limit.
+                overnight_limit = min(max_model_age_minutes, LIVE_COHORT_OVERNIGHT_MAX_MODEL_AGE_MINUTES)
+                max_model_age_minutes = min(max_model_age_minutes, LIVE_COHORT_MAX_MODEL_AGE_MINUTES)
+                if max_model_age_minutes * 60 < model_age_seconds <= overnight_limit * 60 and (
+                    overnight_age.allows(row)
+                ):
+                    max_model_age_minutes = overnight_limit
+                    result.live_overnight_age_extended += 1
+            if (self.config.require_model_timestamp or live_cohort) and (
+                model_age_seconds < 0 or model_age_seconds > max_model_age_minutes * 60
             ):
                 result.rejected_stale_model += 1
                 continue
@@ -1997,11 +3325,16 @@ class AutoPolymarketBuyer:
                     source_quote_age = (
                         parse_utc(str(model_timestamp)) - parse_utc(str(source_quote_at))
                     ).total_seconds()
-                except (TypeError, ValueError):
+                except (TypeError, ValueError, OverflowError):
                     source_quote_age = float("inf")
                 if not 0 <= source_quote_age <= MAX_SOURCE_QUOTE_AGE_SECONDS:
                     result.rejected_stale_quote += 1
                     continue
+
+            if cohort is not None and pick_id in older_open_pick_ids:
+                result.rejected_superseded_open_row += 1
+                skip_log.note(detail="a newer open row of this model, event and market exists")
+                continue
 
             # 5. Fast Deduplication check (pick_id, event_id, or matchup + market)
             if self._is_already_bought(
@@ -2020,6 +3353,7 @@ class AutoPolymarketBuyer:
             # 6. Resolve Verified Polymarket Market & Quote
             # Decorates with verified Polymarket mapping, team resolution, and snapshot
             # If a simulated live_quote_fn is provided (e.g. in test suite), use it
+            quote_refusal: str | None = None
             if self._live_quote_fn is not None:
                 try:
                     mock_quote = self._live_quote_fn(str(row.get("market_slug") or f"slug-{pick_id}"))
@@ -2032,20 +3366,29 @@ class AutoPolymarketBuyer:
                         "ask": mock_quote.get("ask") or float(row.get("market_implied_probability") or 0.50),
                         "fresh": True,
                         "market_state": "MARKET_STATE_OPEN",
+                        "event_start_utc": mock_quote.get("event_start_utc"),
                     }
                 except (RuntimeError, ValueError, KeyError, TypeError, OSError):
                     quote = None
             else:
                 decorated = _decorate_pick(row)
                 quote = decorated.get("quote")
+                quote_refusal = decorated.get("quote_refusal_reason")
 
             if quote is None:
                 result.rejected_unmapped_market += 1
+                if quote_refusal:
+                    # A recorded market that does not qualify is refused, never name-matched; the
+                    # skip log names it instead of leaving a bare "unmapped".
+                    skip_log.mark("pinned_market_refused", detail=str(quote_refusal)[:300])
                 continue
 
             # 7. Quote Staleness & Market State Check (with live refresh fallback)
             age_sec = float(quote.get("age_seconds") or 999999)
             max_quote_age = self.config.max_quote_age_seconds
+            # Of the quote that prices the order (the live refresh's own snapshot when one replaces
+            # it, since the rebuilt quote below keeps the old snapshot's time); read by the report.
+            quote_observed_at_utc = quote.get("observed_at_utc")
             fallback_requires_live_refresh = source_quote_age > max_quote_age
             if (
                 self.config.refresh_stale_quotes
@@ -2053,6 +3396,7 @@ class AutoPolymarketBuyer:
                 and (age_sec > max_quote_age or fallback_requires_live_refresh)
                 and self._live_quote_fn is None
                 and not gateway_rate_limited
+                and (self.config.run_deadline is None or time.monotonic() < self.config.run_deadline)
             ):
                 try:
                     from model_prediction.data_sources.polymarket_us import PolymarketUSClient
@@ -2085,9 +3429,12 @@ class AutoPolymarketBuyer:
                             "fresh": True,
                             "age_seconds": 0,
                             "market_state": live_snap.get("market_state", "MARKET_STATE_OPEN"),
+                            "event_start_utc": live_snap.get("event_start_utc")
+                            or quote.get("event_start_utc"),
                         }
                         age_sec = 0.0
                         fallback_requires_live_refresh = False
+                        quote_observed_at_utc = live_snap.get("observed_at_utc")
                 except httpx.HTTPStatusError as throttled_again:
                     if throttled_again.response.status_code == 429:
                         gateway_rate_limited = True
@@ -2103,6 +3450,7 @@ class AutoPolymarketBuyer:
                     ValueError,
                     KeyError,
                     TypeError,
+                    OverflowError,
                     RuntimeError,
                     ExecutionGateError,
                 ) as refresh_error:
@@ -2123,9 +3471,28 @@ class AutoPolymarketBuyer:
                 result.rejected_closed_market += 1
                 continue
 
+            if self.config.execute_live:
+                tip_refusal = _tip_time_refusal(event_start, quote.get("event_start_utc"), utc_now())
+                if tip_refusal is not None:
+                    logger.warning("Live buy refused for pick %s: %s", pick_id, tip_refusal)
+                    result.rejected_tip_time_mismatch += 1
+                    continue
+            else:
+                # `now` was read before the slow quote step; a paper fill must not land on a game that
+                # tipped during it. Fidelity only: a missing or unreadable exchange start is not a
+                # refusal here, only a game that has started.
+                try:
+                    exchange_start = parse_utc(str(quote.get("event_start_utc") or ""))
+                except (TypeError, ValueError, OverflowError):
+                    exchange_start = None
+                if utc_now() >= min(event_start, exchange_start or event_start):
+                    result.rejected_started += 1
+                    continue
+
             market_slug = str(quote["market_slug"])
             token_side = str(quote["side"]).lower()
             clob_ask = float(quote.get("ask") or 0.0)
+            skip_log.note(ask=clob_ask, market_slug=market_slug)
 
             # 8. Precise Deduplication check on resolved market_slug and token_side
             if self._is_already_bought(
@@ -2154,9 +3521,11 @@ class AutoPolymarketBuyer:
                 result.rejected_unrealistic_edge += 1
                 continue
 
-            # Heavy favorite moneyline gate: cap moneyline buying price to prevent negative vig traps (odds <= -260)
+            # Heavy favorite moneyline gate: cap the moneyline buy price (max_moneyline_price, 65% by
+            # default) to prevent negative vig traps.
             if (
-                market_type == "moneyline"
+                cohort is None
+                and market_type == "moneyline"
                 and self.config.max_moneyline_price is not None
                 and clob_ask > self.config.max_moneyline_price
             ):
@@ -2174,41 +3543,87 @@ class AutoPolymarketBuyer:
                 model_id, market_type, raw_model_prob, data_root=self.data_root
             )
             model_prob = calibration.probability
+            calibration_refusal: str | None = None
+            if live_cohort:
+                # B7: a live cohort's edge window was approved on raw probabilities. A calibrator the
+                # calibrate job writes (4x a day) must never silently move it: fail closed, loudly.
+                # The forecast may already have calibrated the saved value, so check the pick's
+                # own record first; the buyer-side calibrator is checked as well.
+                calibration_refusal = _live_calibration_refusal(
+                    row,
+                    None if live_calibration_fields is None else live_calibration_fields.get(pick_id, []),
+                )
+                if calibration_refusal is None and (
+                    calibration.applied
+                    or calibration.method != "identity"
+                    or calibration.probability != calibration.raw_probability
+                ):
+                    calibration_refusal = f"served calibration {calibration.method} ({calibration.reason})"
+            if calibration_refusal is not None:
+                result.rejected_live_calibration += 1
+                logger.error(
+                    "Live cohort pick %s (%s %s) refused, not identity calibration: %s",
+                    pick_id,
+                    model_id,
+                    market_type,
+                    calibration_refusal,
+                )
+                if model_id not in live_calibration_alarmed:
+                    live_calibration_alarmed.add(model_id)
+                    result.alarms.append(
+                        _alarm(
+                            "live_calibration_not_identity",
+                            pick_id=pick_id,
+                            market_slug=market_slug,
+                            detail=f"{model_id} {market_type}: {calibration_refusal}",
+                        )
+                    )
+                continue
             row = {
                 **row,
                 "model_probability": model_prob,
                 "model_probability_raw": raw_model_prob,
                 "calibration_method": calibration.method,
             }
-            if model_prob < self.config.min_model_probability:
+            if cohort is None and model_prob < self.config.min_model_probability:
                 result.rejected_below_win_probability += 1
                 continue
 
             # 10. Sizing & Edge check against real Polymarket CLOB ask (mirrors Main Ledger sport hurdles)
-            edge = model_prob - clob_ask
-            if approved_ncaab_bucket and not (
-                self.config.ncaab_spread_v6_live_bucket[0]
-                <= edge
-                < self.config.ncaab_spread_v6_live_bucket[1]
-            ):
-                result.rejected_low_edge += 1
-                continue
-            effective_min_edge = self._effective_min_edge(
-                sport_norm,
-                market_type,
-                row.get("line"),
-            )
-            if edge < effective_min_edge:
-                result.rejected_low_edge += 1
-                continue
-            effective_max_edge = (
-                self.config.max_ncaaf_edge
-                if sport_norm in ("ncaaf", "cfb") and self.config.max_ncaaf_edge is not None
-                else self.config.max_edge
-            )
-            if effective_max_edge is not None and edge > effective_max_edge:
-                result.rejected_unrealistic_edge += 1
-                continue
+            # The order goes out at the ask rounded to a cent, up to half a cent above the quote, so
+            # the edge is measured at that sent price, not the unrounded ask.
+            limit_price = max(0.01, min(0.99, round(clob_ask, 2)))
+            edge = model_prob - limit_price
+            skip_log.note(live_edge=edge)
+            if cohort is not None:
+                # A cohort is bounded by its own window on the live-ask edge, not by the sport
+                # floors or the global max edge (both would drop the measured cohort rows).
+                if not 0 < clob_ask < 1:
+                    result.rejected_unrealistic_edge += 1
+                    continue
+                if not math.isfinite(edge) or edge < cohort.min_saved_edge:
+                    result.rejected_low_edge += 1
+                    continue
+                if not cohort.contains(edge) or edge > COHORT_EXECUTION_EDGE_CEILING:
+                    result.rejected_unrealistic_edge += 1
+                    continue
+            else:
+                effective_min_edge = self._effective_min_edge(
+                    sport_norm,
+                    market_type,
+                    row.get("line"),
+                )
+                if edge < effective_min_edge:
+                    result.rejected_low_edge += 1
+                    continue
+                effective_max_edge = (
+                    self.config.max_ncaaf_edge
+                    if sport_norm in ("ncaaf", "cfb") and self.config.max_ncaaf_edge is not None
+                    else self.config.max_edge
+                )
+                if effective_max_edge is not None and edge > effective_max_edge:
+                    result.rejected_unrealistic_edge += 1
+                    continue
 
             if sport_norm in ("ncaaf", "cfb") and market_type == "spread" and row.get("line") is not None:
                 try:
@@ -2218,17 +3633,42 @@ class AutoPolymarketBuyer:
                 except (ValueError, TypeError):
                     pass
 
-            # Sizing: units * unit_value_usd
-            raw_units = float(row.get("units") or row.get("display_units") or 1.0)
+            # Sizing: units * unit_value_usd. A flat cohort ignores the row's units and the edge scaling.
+            flat_units = cohort.flat_units if cohort is not None else None
+            raw_units = (
+                flat_units
+                if flat_units is not None
+                else float(row.get("units") or row.get("display_units") or 1.0)
+            )
             target_spend = raw_units * self.config.unit_value_usd
             target_spend = min(target_spend, self.config.max_game_stake_usd)
+            # Cohort books cap a game, not an order (operator directive 2026-11-25): the live spread
+            # and total cohorts on one game share max_game_stake_usd with this book's earlier fills.
+            game = _game_key(row) if self.config.cohorts else ""
+            game_other_spend = 0.0
+            if game:
+                # Everything on the game except this pick's own filled cost, which the top-up math
+                # subtracts below; its own pending (resting or unknown) exposure still counts (C7).
+                game_other_spend = sum(
+                    cost
+                    for key, cost in bought_index.get("game_exposure", {}).get(game, {}).items()
+                    if key != pick_id
+                )
+                game_room = round(self.config.max_game_stake_usd - game_other_spend, 2)
+                game_unreadable = bought_index.get("unreadable_game_rows", {}).get(game)
+                if game_room < 0.50:
+                    result.rejected_budget += 1
+                    if game_unreadable:
+                        skip_log.note(detail=_unreadable_game_detail(game_unreadable))
+                    continue
+                target_spend = min(target_spend, game_room)
 
             # Optional edge-scaled sizing (on by default since f9d077e0; see
             # edge_scaled_sizing_enabled).
             # Scales the already-capped stake linearly between edge_scaling_min_fraction
             # (at min_edge) and 1.0 (at max_edge), so a bare-minimum-edge pick risks less
             # than a near-max-edge one. Never increases stake above the per-game cap above.
-            if self.config.edge_scaled_sizing_enabled:
+            if self.config.edge_scaled_sizing_enabled and flat_units is None:
                 edge_ceiling = (
                     self.config.max_edge if self.config.max_edge is not None else self.config.min_edge + 0.20
                 )
@@ -2247,6 +3687,12 @@ class AutoPolymarketBuyer:
                 bought_index=bought_index,
             )
 
+            if partial_info is not None and str(partial_info.get("market_slug") or "") != market_slug:
+                # B4c: a top-up only ever adds to the contract already held. A partial found through
+                # event + selection on another line (a moved spread or total) is a held game market.
+                result.rejected_dedup += 1
+                continue
+
             is_topup = False
             filled_cost = 0.0
             if partial_info is not None:
@@ -2259,8 +3705,6 @@ class AutoPolymarketBuyer:
                 is_topup = True
             else:
                 spend_for_order = target_spend
-
-            limit_price = max(0.01, min(0.99, round(clob_ask, 2)))
 
             # Compute shares: spend_for_order / limit_price, minimum min_shares
             shares = max(self.config.min_shares, round(spend_for_order / limit_price, 2))
@@ -2275,9 +3719,48 @@ class AutoPolymarketBuyer:
                     result.rejected_min_topup += 1
                     continue
 
-            # Daily budget check
-            if current_spend + actual_cost > self.config.max_daily_spend_usd:
+            # The live book's caps are fee-inclusive (2026-11-25): $25 a game is $25 paid, taker fee
+            # included. When the fee alone would carry an order past the game or daily cap, the order
+            # shrinks to fit. Paper records the same fee for P&L but keeps fee-exclusive caps. The
+            # ticket itself stays shares x limit (the executor recomputes and checks exactly that).
+            fee_usd = modeled_taker_fee_usd(shares, limit_price)
+            fee_in_caps = self.config.mode == "live"
+            # A top-up's own filled cost is outside game_other_spend (the top-up math subtracts it
+            # from the target) but is on the game all the same.
+            own_filled = filled_cost if is_topup else 0.0
+            room = self.config.max_daily_spend_usd - committed_spend
+            if game:
+                room = min(room, self.config.max_game_stake_usd - game_other_spend - own_filled)
+            # (The 10-cent slack is the game check's own rounding tolerance below.)
+            if fee_in_caps and actual_cost + fee_usd > room and actual_cost <= room + 0.10:
+                shares = math.floor(room / (limit_price + taker_fee_per_share(limit_price)) * 100) / 100
+                if shares < self.config.min_shares:
+                    result.rejected_budget += 1
+                    continue
+                actual_cost = round(shares * limit_price, 2)
+                fee_usd = modeled_taker_fee_usd(shares, limit_price)
+            all_in_cost = round(actual_cost + fee_usd, 4) if fee_in_caps else actual_cost
+
+            # Daily budget check. A non-finite sum cannot prove the order fits (NaN > cap is False, which
+            # would switch the cap off), so it refuses like an over-cap one.
+            if not math.isfinite(committed_spend + all_in_cost) or (
+                committed_spend + all_in_cost > self.config.max_daily_spend_usd
+            ):
                 result.rejected_budget += 1
+                if unreadable_spend_detail:
+                    skip_log.note(detail=unreadable_spend_detail)
+                continue
+            if open_at_risk is not None:
+                # Worst case for the day: settled result, every unsettled bet lost, and this one lost.
+                at_risk = open_at_risk + (committed_spend - today_spend_usd) + all_in_cost
+                if at_risk - today_realized_pnl_usd > abs(self.config.max_daily_loss_usd or 0.0) + 1e-9:
+                    result.rejected_daily_loss_breaker += 1
+                    skip_log.note(detail=f"open bets ${at_risk:.2f} could breach the daily loss stop")
+                    continue
+            if game and game_other_spend + own_filled + all_in_cost > self.config.max_game_stake_usd + 0.10:
+                result.rejected_budget += 1
+                if bought_index.get("unreadable_game_rows", {}).get(game):
+                    skip_log.note(detail=_unreadable_game_detail(bought_index["unreadable_game_rows"][game]))
                 continue
 
             ticket_pick_id = pick_id
@@ -2298,6 +3781,11 @@ class AutoPolymarketBuyer:
                 maximum_cost_usd=actual_cost + 0.10,
                 authorization_type="auto_whitelisted_model",
                 ioc_fallback_resting=True,
+                # D-01: the remainder expires before tip-off; B5: re-checked against the live ask.
+                resting_expires_at_utc=iso_utc(
+                    event_start - timedelta(seconds=LIVE_FALLBACK_EXPIRY_LEAD_SECONDS)
+                ),
+                max_live_price_deviation=LIVE_MAX_PRICE_DEVIATION,
             )
 
             order_payload = {
@@ -2313,6 +3801,8 @@ class AutoPolymarketBuyer:
                 "limit_price": limit_price,
                 "shares": shares,
                 "cost_usd": actual_cost,
+                # Modeled taker fee of a full fill; the live path restates it for the filled shares.
+                "fee_usd": fee_usd,
                 "unit_value_usd": self.config.unit_value_usd,
                 "edge": round(edge, 4),
                 "event_start_utc": event_start_str,
@@ -2329,6 +3819,19 @@ class AutoPolymarketBuyer:
                 "market_probability": row.get("market_probability") or row.get("market_implied_probability"),
                 "event_id": row.get("event_id"),
                 "line": row.get("line"),
+                "cohort": cohort.label if cohort is not None else None,
+                # Reconcile cancels a resting remainder once the live ask leaves this window; the
+                # global min/max edge would let a live-cohort remainder rest below the cohort floor.
+                "cohort_min_edge": cohort.min_saved_edge if cohort is not None else None,
+                "cohort_max_edge": cohort.max_saved_edge_exclusive if cohort is not None else None,
+                # The ledger merges a top-up into exactly this row, not the first one sharing its
+                # pick id or contract.
+                "topup_of_order_id": (
+                    str((partial_info.get("ledger_row") or {}).get("order_id") or "")
+                    if is_topup and partial_info is not None
+                    else None
+                ),
+                "quote_observed_at_utc": quote_observed_at_utc,
             }
 
             # Update bought_index to prevent intra-batch double buys
@@ -2351,6 +3854,10 @@ class AutoPolymarketBuyer:
                     bought_index.setdefault("matchup_selections", set()).add((*m_key, selection.lower()))
             bought_index["held_slugs"].add(market_slug)
             bought_index.setdefault("held_events", set()).add(event_key_from_slug(market_slug))
+            if game:
+                # Requested cost, not filled: an IOC remainder can still rest and fill.
+                game_picks = bought_index.setdefault("game_exposure", {}).setdefault(game, {})
+                game_picks[pick_id] = game_picks.get(pick_id, 0.0) + all_in_cost
             if "partially_filled" in bought_index and pick_id in bought_index["partially_filled"]:
                 del bought_index["partially_filled"][pick_id]
 
@@ -2363,30 +3870,93 @@ class AutoPolymarketBuyer:
                     {
                         "status": "paper_filled" if self.config.mode == "paper" else "dry_run_preview",
                         **order_payload,
+                        # The paper fill's moment, after the quote resolved (see the report's buy anchor).
+                        "submitted_at_utc": iso_utc(utc_now()),
                     }
                 )
                 current_spend += actual_cost
+                committed_spend += all_in_cost
                 result.total_spend_usd = round(current_spend, 2)
                 continue
 
             # Live Execution
-            assert self.config.mode == "live" and self.config.execute_live is True, (
-                f"FATAL: Live order execution reached under invalid configuration! "
-                f"mode={self.config.mode!r}, execute_live={self.config.execute_live!r}"
-            )
+            # Explicit guard that survives `python -O`, outside the submission try/except so it
+            # can never be downgraded to a "refused" row. In a cohort-carrying config only a row
+            # matched to a live cohort may reach the exchange.
+            if not (self.config.mode == "live" and self.config.execute_live is True):
+                raise RuntimeError(
+                    f"Refusing live submission for {model_id} pick {pick_id}: config is not live-executing"
+                )
+            if (self.config.cohorts or cohort is not None) and not (
+                cohort is not None and cohort.mode == "live"
+            ):
+                raise RuntimeError(
+                    f"Refusing live submission for {model_id} pick {pick_id}: "
+                    "not matched to a live cohort in a cohort-governed config"
+                )
+            if self.config.recheck_enabled_before_submit and not _live_buying_still_enabled():
+                # C9: the operator turned the buyer off while this pass was running.
+                logger.warning("Auto-buyer disabled mid-pass; no further live submissions (pick %s)", pick_id)
+                result.live_halt_reason = "kill_switch"
+                break
+            available_cash = self.config.available_cash_usd
+            pass_committed = committed_spend - today_spend_usd - cancelled_fallback_cost
+            if available_cash is not None and pass_committed + actual_cost > available_cash + 1e-9:
+                logger.error(
+                    "Live buying stopped: pick %s needs $%.2f with $%.2f already committed this pass, "
+                    "but the account's buying power was $%.2f",
+                    pick_id,
+                    actual_cost,
+                    pass_committed,
+                    available_cash,
+                )
+                result.alarms.append(
+                    _alarm(
+                        "insufficient_cash",
+                        pick_id=pick_id,
+                        market_slug=market_slug,
+                        detail=(
+                            f"order ${actual_cost:.2f} + committed ${pass_committed:.2f} "
+                            f"> buying power ${available_cash:.2f}"
+                        ),
+                    )
+                )
+                result.live_halt_reason = "insufficient_cash"
+                break
             executor = PolymarketExecutor(
                 audit=self.audit,
                 confirm=lambda _prompt: "Y",
                 live_quote=self._live_quote_fn,
+                # Asked again right before a resting fallback leg: /liveoff during the first leg wins.
+                fallback_switch_check=(
+                    _live_buying_still_enabled if self.config.recheck_enabled_before_submit else None
+                ),
             )
 
             exec_row = dict(row)
             exec_row["pick_id"] = ticket_pick_id
             exec_row["market_slug"] = market_slug
-            exec_row["rationale"] = f"auto_buy market_slug:{market_slug}"
+            # Bind the ticket to the market the row itself recorded, so a buy-time quote on any other
+            # slug is a gate refusal. A row that recorded none stays unbound, as before.
+            recorded_slug = _RECORDED_SLUG_RE.search(str(row.get("rationale") or ""))
+            exec_row["rationale"] = (
+                f"auto_buy market_slug={recorded_slug.group(1)}"
+                if recorded_slug
+                else "auto_buy; the row recorded no market_slug= token"
+            )
 
+            # `timestamp_utc` is the pass start, before the slate capture and every quote refresh; this
+            # is the send time the CLV report anchors on. It reaches only the fill log and the ledger
+            # row, never the executor.
+            order_payload["submitted_at_utc"] = iso_utc(utc_now())
+            # Only a gate refusal raised before anything was sent is "refused". An unknown outcome
+            # and anything after the order exists are alarms that stop live buying for this pass.
             try:
-                sub = executor.execute(
+                sub = execute_with_fill_log(
+                    executor.execute,
+                    log_path=tracking_log_path(self.data_root, LIVE_FILL_LOG_NAME),
+                    order_payload=order_payload,
+                    source_row=row,
                     ticket=ticket,
                     pick_row=exec_row,
                     execute_flag=True,
@@ -2394,69 +3964,225 @@ class AutoPolymarketBuyer:
                     manual_research_order=False,
                     artifact_qualified=True,
                 )
-                oid = sub.get("order_id")
-                filled_shares = float(sub.get("filled_size_shares") or 0.0)
-                filled_cost = float(sub.get("estimated_filled_cost_usd") or 0.0)
-                fill_known = bool(sub.get("fill_known", True))
-                executed_payload = {
+            except OrderSubmitUnknownError as exc:
+                unknown_payload: dict[str, Any] = {
                     **order_payload,
+                    # Its own row, never merged into a partial row as a top-up.
+                    "is_topup": False,
+                    "submit_unknown": True,
                     "requested_shares": shares,
                     "requested_cost_usd": actual_cost,
-                    "shares": filled_shares,
-                    "cost_usd": filled_cost,
-                    "order_ids": sub.get("order_ids") or [oid],
-                    "fallback_order_id": sub.get("fallback_order_id"),
-                    "fallback_status": sub.get("fallback_status"),
-                    "fallback_resting_shares": sub.get("fallback_resting_shares"),
-                    "fill_known": fill_known,
+                    "shares": 0.0,
+                    "cost_usd": 0.0,
+                    "fee_usd": 0.0,
+                    "order_ids": [],
+                    "fill_known": False,
+                    "intent_id": exc.intent_id,
+                    "idempotency_key": exc.idempotency_key,
                 }
                 result.submitted_orders.append(
-                    {
-                        "status": sub.get("status", "submitted"),
-                        "order_id": oid,
-                        "order_state": sub.get("order_state"),
-                        **executed_payload,
-                    }
+                    {"status": "submit_unknown", "error": str(exc), **unknown_payload}
                 )
-                current_spend += filled_cost
-                result.total_spend_usd = round(current_spend, 2)
-
-                # Record directly to dedicated Auto-Buyer Ledger and Logger
-                # -- the confirmed *filled* quantity/cost, not the requested
-                # ones: an IOC can partially or never fill, and any
-                # unfilled remainder is now resting separately (see
-                # ioc_fallback_resting) rather than assumed complete here.
-                # Record a zero-fill primary when a fallback order is resting,
-                # or when the primary fill is unknown, so a later
-                # reconcile_pending_auto_buyer_fallbacks() pass can restate it
-                # from the exchange instead of leaving a fully untracked live
-                # position.
+                # The order may exist: its requested cost counts against this pass's caps.
+                committed_spend += all_in_cost
+                logger.error(
+                    "Live order outcome UNKNOWN for pick %s on %s (key %s): %s -- check the exchange, "
+                    "never resubmit",
+                    pick_id,
+                    market_slug,
+                    exc.idempotency_key,
+                    exc,
+                )
+                result.alarms.append(
+                    _alarm("submit_unknown", pick_id=pick_id, market_slug=market_slug, detail=str(exc))
+                )
+                result.live_halt_reason = "submit_unknown"
                 try:
-                    from model_prediction.portfolio.auto_buyer_ledger import (
-                        record_auto_buy_execution,
+                    from model_prediction.portfolio.auto_buyer_ledger import record_auto_buy_execution
+
+                    record_auto_buy_execution(
+                        order_payload=unknown_payload,
+                        order_id="",
+                        order_state="ORDER_STATE_SUBMIT_UNKNOWN",
+                        pick_row=row,
+                        jsonl_path=self.data_root / "auto_buyer_ledger.jsonl",
+                        xlsx_path=self.data_root / "auto_buyer_picks.xlsx",
+                        raise_on_write_failure=True,
                     )
-
-                    if filled_shares > 0 or executed_payload.get("fallback_order_id") or not fill_known:
-                        record_auto_buy_execution(
-                            order_payload=executed_payload,
-                            order_id=oid,
-                            order_state=str(sub.get("order_state") or "FILLED").upper(),
-                            pick_row=row,
-                            jsonl_path=self.data_root / "auto_buyer_ledger.jsonl",
-                            xlsx_path=self.data_root / "auto_buyer_picks.xlsx",
+                except Exception as record_exc:  # noqa: BLE001 -- recorded as an alarm, never swallowed
+                    logger.error(
+                        "Failed to record the UNKNOWN live order for pick %s on %s: %s",
+                        pick_id,
+                        market_slug,
+                        record_exc,
+                    )
+                    result.alarms.append(
+                        _alarm(
+                            "ledger_write_failed",
+                            pick_id=pick_id,
+                            market_slug=market_slug,
+                            detail=str(record_exc),
                         )
-                except (OSError, ValueError, KeyError, TypeError, RuntimeError):
-                    pass
-
-                # Polite pacing to respect exchange rate limits
-                time.sleep(0.25)
-            except (ExecutionGateError, RuntimeError, OSError) as exc:
+                    )
+                break
+            except ExecutionGateError as exc:
+                refusal_kind = classify_gate_refusal(exc)
                 result.submitted_orders.append(
                     {
                         "status": "refused",
                         "error": str(exc),
+                        # Lets the cycle tell "every order refused for auth or balance" (an alarm and a
+                        # failed run) from ordinary gate refusals.
+                        "http_status": exc.status_code,
+                        "refusal_kind": refusal_kind,
                         **order_payload,
                     }
                 )
+                # No rejected_* counter moves here, so name it: without this the pick keeps an earlier
+                # cycle's reason as its terminal one.
+                skip_log.mark("gate_refused", detail=f"{refusal_kind or 'gate'}: {exc}"[:300])
+                continue
+            except (RuntimeError, OSError) as exc:
+                # Not a gate refusal: the intent may already be audited and the POST may have gone
+                # out. The pick stays blocked by its dangling intent; stop and alarm.
+                logger.error(
+                    "Live submission for pick %s on %s failed unexpectedly: %s", pick_id, market_slug, exc
+                )
+                result.submitted_orders.append({"status": "error", "error": str(exc), **order_payload})
+                result.alarms.append(
+                    _alarm("execution_error", pick_id=pick_id, market_slug=market_slug, detail=str(exc))
+                )
+                result.live_halt_reason = "execution_error"
+                break
 
+            oid = sub.get("order_id")
+            order_ids = sub.get("order_ids") or [oid]
+            filled_shares = float(sub.get("filled_size_shares") or 0.0)
+            filled_cost = float(sub.get("estimated_filled_cost_usd") or 0.0)
+            # The IOC fill is a taker fill; the order read-back carries no fee (see TAKER_FEE_COEFFICIENT).
+            filled_fee = modeled_taker_fee_usd(filled_shares, limit_price)
+            fill_known = bool(sub.get("fill_known", True))
+            fallback_status = sub.get("fallback_status")
+            executed_payload = {
+                **order_payload,
+                "requested_shares": shares,
+                "requested_cost_usd": actual_cost,
+                "shares": filled_shares,
+                "cost_usd": filled_cost,
+                "fee_usd": filled_fee,
+                "order_ids": order_ids,
+                "fallback_order_id": sub.get("fallback_order_id"),
+                "fallback_status": fallback_status,
+                "fallback_resting_shares": sub.get("fallback_resting_shares"),
+                "fallback_error": sub.get("fallback_error"),
+                "fallback_verified_via": sub.get("fallback_verified_via"),
+                "good_till_time": sub.get("good_till_time"),
+                "fill_known": fill_known,
+                "intent_id": sub.get("intent_id"),
+                "idempotency_key": sub.get("idempotency_key"),
+                "fallback_idempotency_key": sub.get("fallback_idempotency_key"),
+            }
+            result.submitted_orders.append(
+                {
+                    "status": sub.get("status", "submitted"),
+                    "order_id": oid,
+                    "order_state": sub.get("order_state"),
+                    **executed_payload,
+                }
+            )
+            # The daily cap counts committed money: a fallback resting on the book can still
+            # fill after this cycle, so 30 zero-fill IOCs resting $25 each must not read as $0.
+            resting_cost = float(sub.get("fallback_resting_shares") or 0.0) * (
+                limit_price + taker_fee_per_share(limit_price)
+            )
+            committed = round(filled_cost + filled_fee + resting_cost, 2)
+            if not fill_known:
+                committed = max(committed, all_in_cost)
+            committed_spend += committed
+            if fallback_status == "cancelled_unverified_gtd":
+                # Only a cancel that succeeded: "unverified_gtd_cancel_failed" may still be resting.
+                cancelled_fallback_cost += resting_cost
+            current_spend += filled_cost
+            result.total_spend_usd = round(current_spend, 2)
+
+            halt_reason: str | None = None
+            if sub.get("audit_error"):
+                result.alarms.append(
+                    _alarm(
+                        "audit_failed_after_submit",
+                        pick_id=pick_id,
+                        market_slug=market_slug,
+                        detail=str(sub["audit_error"]),
+                        order_ids=order_ids,
+                    )
+                )
+                halt_reason = "audit_failed_after_submit"
+            if fallback_status in _FALLBACK_ALARM_STATUSES:
+                # The IOC result stands; the remainder did not rest as intended. Alarm, keep buying.
+                result.alarms.append(
+                    _alarm(
+                        f"fallback_{fallback_status}",
+                        pick_id=pick_id,
+                        market_slug=market_slug,
+                        detail=str(sub.get("fallback_error") or fallback_status),
+                        order_ids=order_ids,
+                    )
+                )
+
+            # Record directly to dedicated Auto-Buyer Ledger and Logger
+            # -- the confirmed *filled* quantity/cost, not the requested
+            # ones: an IOC can partially or never fill, and any
+            # unfilled remainder is now resting separately (see
+            # ioc_fallback_resting) rather than assumed complete here.
+            # Record a zero-fill primary when a fallback order is resting,
+            # or when the primary fill is unknown, so a later
+            # reconcile_pending_auto_buyer_fallbacks() pass can restate it
+            # from the exchange instead of leaving a fully untracked live
+            # position. A failure here is an alarm (B3): the order exists.
+            needs_row = (
+                filled_shares > 0
+                or executed_payload.get("fallback_order_id")
+                or not fill_known
+                or fallback_status == "submit_unknown"
+            )
+            if needs_row:
+                try:
+                    from model_prediction.portfolio.auto_buyer_ledger import record_auto_buy_execution
+
+                    record_auto_buy_execution(
+                        order_payload=executed_payload,
+                        order_id=oid,
+                        order_state=str(sub.get("order_state") or "FILLED").upper(),
+                        pick_row=row,
+                        jsonl_path=self.data_root / "auto_buyer_ledger.jsonl",
+                        xlsx_path=self.data_root / "auto_buyer_picks.xlsx",
+                        raise_on_write_failure=True,
+                    )
+                except Exception as record_exc:  # noqa: BLE001 -- recorded as an alarm, never swallowed
+                    logger.error(
+                        "Live order(s) %s for pick %s on %s were placed but NOT recorded in the ledger: %s",
+                        order_ids,
+                        pick_id,
+                        market_slug,
+                        record_exc,
+                    )
+                    result.alarms.append(
+                        _alarm(
+                            "ledger_write_failed",
+                            pick_id=pick_id,
+                            market_slug=market_slug,
+                            detail=str(record_exc),
+                            order_ids=order_ids,
+                        )
+                    )
+                    halt_reason = halt_reason or "ledger_write_failed"
+
+            if halt_reason is not None:
+                result.live_halt_reason = halt_reason
+                break
+
+            # Polite pacing to respect exchange rate limits
+            time.sleep(0.25)
+
+        skip_log.finish(result)
         return result

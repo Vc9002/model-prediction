@@ -1,0 +1,101 @@
+{
+ "atlas_frame_content_sha": "0d166248b0464496cc0774227f01438a1ed04020df94ca0c2ea03fc14fcc354d",
+ "atlas_spec_sha256": "f8e672e28ce18f513a2d92f860eb5c5f685f1bd1c827ae86d4287f4080a12bb4",
+ "cohort": "earliest pre-tip flat served row per game (total v6; spread v7 from 2026-11-21; moneyline v7m), any quote provenance, game = completed D1-vs-D1 2026-27 box game, scored where BOTH models predicted",
+ "coverage": {
+  "moneyline": {
+   "atlas_no_call": {},
+   "atlas_predicted": 123,
+   "both": 123,
+   "dates": 7,
+   "day_range": [
+    "2026-11-21",
+    "2026-11-27"
+   ],
+   "in_cohort_games": 123,
+   "served_predicted": 123,
+   "served_rows": 123,
+   "served_skipped": 0,
+   "unmatched_or_not_settled_d1": 0
+  },
+  "spread": {
+   "atlas_no_call": {},
+   "atlas_predicted": 301,
+   "both": 301,
+   "dates": 7,
+   "day_range": [
+    "2026-11-21",
+    "2026-11-27"
+   ],
+   "in_cohort_games": 301,
+   "mde_80pct_mae_points": 0.64795962101228,
+   "served_predicted": 301,
+   "served_rows": 303,
+   "served_skipped": 0,
+   "unmatched_or_not_settled_d1": 2
+  },
+  "total": {
+   "atlas_no_call": {},
+   "atlas_predicted": 609,
+   "both": 609,
+   "dates": 20,
+   "day_range": [
+    "2026-11-08",
+    "2026-11-27"
+   ],
+   "in_cohort_games": 609,
+   "mde_80pct_mae_points": 0.5914395585023596,
+   "served_predicted": 609,
+   "served_rows": 613,
+   "served_skipped": 0,
+   "unmatched_or_not_settled_d1": 4
+  }
+ },
+ "coverage_sha256": "9457eca102e99f1cbf31f4fa9d1fea3b4083f0cb4a070516d73614e57176f754",
+ "days": "all game days through the frame's last day; every one was read by an earlier phase for the served models (PROVISIONAL); atlas itself has never been scored",
+ "descriptive": [
+  "RMSE",
+  "bias (actual - prediction)",
+  "winner-correct (spread margin sign; moneyline p > 50%)",
+  "Brier / log-loss of P(over the posted total) and P(home covers the posted line)",
+  "moneyline Brier and calibration bins",
+  "SD calibration: share inside the model's own central 68% / 95% interval and mean predictive negative log density",
+  "by day",
+  "3-5 example games per market (largest absolute-error differences either way)"
+ ],
+ "factor_search": "no pre-game factor adopted (factors_confirmation.json): atlas with and without the new factors is the same model, so arm (c) equals arm (b)",
+ "id": "ncaab-atlas-vs-production-261128",
+ "models": {
+  "atlas": "served row's line at the decision (total / spread), PIT spread line (moneyline); history cut at the decision",
+  "served": {
+   "moneyline": "ncaab-moneyline-v7m",
+   "spread": "ncaab-spread-v7",
+   "total": "ncaab-total-v6"
+  }
+ },
+ "null_check": {
+  "alignment": "outcomes shuffled within game date (seeds 1-5): served and atlas MAE must both rise",
+  "amended_before_read": "the first pin (5d9783b82210) used the within-date shuffle as the false-positive check; a synthetic-outcome dry run showed it flags 53% because the two models' predictions differ in spread; replaced before any 2026-27 outcome was read",
+  "false_positive": "per game, the two models' predictions swapped with probability 1/2 (seeds 1-20), same scoring and Holm; under this null the models are equally accurate",
+  "stop_if": "MAE does not rise under shuffle, or > 10% of swap seed x member Holm p < 0.05"
+ },
+ "objective": "accuracy of result prediction only: no PnL, no bet results, no market-relative framing",
+ "primary_family": {
+  "K": 3,
+  "ci": "game-date clustered bootstrap, 2000 resamples, seed 17",
+  "correction": "Holm, two-sided",
+  "labels": {
+   "IMPROVES-ACCURACY": "Holm p < 0.05 and atlas better",
+   "INSUFFICIENT-N": "fewer than 10 game dates",
+   "NO-DIFFERENCE": "otherwise",
+   "WORSE": "Holm p < 0.05 and atlas worse"
+  },
+  "members": {
+   "moneyline": "win log-loss (served - atlas)",
+   "spread": "margin MAE (served - atlas)",
+   "total": "total MAE (served - atlas)"
+  }
+ },
+ "read_log": "outputs/ncaab/total_261128/compare_read_log.jsonl (one line per addendum sha)",
+ "source_frame_content_sha": "ac3e47ecf8798853ce37a75d900d71bbd87567f990872bf5824cc21847c835f2"
+}

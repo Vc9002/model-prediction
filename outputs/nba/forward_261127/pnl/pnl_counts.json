@@ -1,0 +1,131 @@
+{
+ "addendum2_sha256": "f2246e23f14910c68f83547d657e882f7d392e64d8c6ff2f79d507398a588f4b",
+ "anchor_first_causes": {
+  "ok_one_side": 68
+ },
+ "anchor_last_causes": {
+  "ok_one_side": 68
+ },
+ "arm_b_note": "ARM B bets depend on 2026-27 outcomes used for training, so they exist only at the read",
+ "generated_utc": "2026-11-27T20:25:35.067417+00:00",
+ "label": "OUTCOME-FREE: bet counts and single-test ROI MDE before the addendum-2 read",
+ "rules": {
+  "S2 stale total": {
+   "games": 31,
+   "mean_cost_cents": 54.579180645161294,
+   "n": 31,
+   "n_dates": 5,
+   "roi_mde": 0.4598992055437059
+  },
+  "V10 cover shrink ARM A (frozen)": {
+   "games": 97,
+   "mean_cost_cents": 50.889429824561404,
+   "n": 114,
+   "n_dates": 18,
+   "roi_mde": 0.25782512674340585
+  },
+  "V10 cover shrink ARM B (weekly walk-forward)": {
+   "n": 0,
+   "note": "NO BETS pre-read (reported as NO BETS, ROI undefined)"
+  },
+  "anchor-v10 spread (first sighting per game)": {
+   "games": 34,
+   "mean_cost_cents": 53.42414411764707,
+   "n": 34,
+   "n_dates": 5,
+   "roi_mde": 0.44870277253877605
+  },
+  "anchor-v10 spread (last sighting per game)": {
+   "games": 34,
+   "mean_cost_cents": 53.33592941176472,
+   "n": 34,
+   "n_dates": 5,
+   "roi_mde": 0.449544809240167
+  },
+  "anchor-v10 total (first sighting per game)": {
+   "games": 34,
+   "mean_cost_cents": 53.101376470588235,
+   "n": 34,
+   "n_dates": 5,
+   "roi_mde": 0.4516026081831507
+  },
+  "anchor-v10 total (last sighting per game)": {
+   "games": 34,
+   "mean_cost_cents": 52.8076705882353,
+   "n": 34,
+   "n_dates": 5,
+   "roi_mde": 0.4542959372135518
+  },
+  "line baseline ARM A (frozen)": {
+   "games": 99,
+   "mean_cost_cents": 51.06434414414414,
+   "n": 111,
+   "n_dates": 17,
+   "roi_mde": 0.2604075004150222
+  },
+  "line baseline ARM B (weekly walk-forward)": {
+   "n": 0,
+   "note": "NO BETS pre-read (reported as NO BETS, ROI undefined)"
+  },
+  "served lr-v5 moneyline|all keys": {
+   "games": 96,
+   "mean_cost_cents": 70.578046875,
+   "n": 96,
+   "n_dates": 13,
+   "roi_mde": 0.19534012214476093
+  },
+  "served lr-v5 moneyline|real edge >= 0": {
+   "games": 50,
+   "mean_cost_cents": 63.787454,
+   "n": 50,
+   "n_dates": 12,
+   "roi_mde": 0.31082100748349495
+  },
+  "served v9 spread|all keys": {
+   "games": 129,
+   "mean_cost_cents": 52.73770705128206,
+   "n": 156,
+   "n_dates": 18,
+   "roi_mde": 0.2128006162607928
+  },
+  "served v9 spread|real edge >= 0": {
+   "games": 126,
+   "mean_cost_cents": 52.50351386861314,
+   "n": 137,
+   "n_dates": 18,
+   "roi_mde": 0.2281319031068701
+  },
+  "served v9 total (pre-11-24 total champion, descriptive)|all keys": {
+   "games": 117,
+   "mean_cost_cents": 53.65129154929578,
+   "n": 142,
+   "n_dates": 16,
+   "roi_mde": 0.22022445831164927
+  },
+  "served v9 total (pre-11-24 total champion, descriptive)|real edge >= 0": {
+   "games": 88,
+   "mean_cost_cents": 52.59633535353535,
+   "n": 99,
+   "n_dates": 15,
+   "roi_mde": 0.26753536512406084
+  },
+  "served v9.2 total|all keys": {
+   "games": 22,
+   "mean_cost_cents": 52.109244,
+   "n": 25,
+   "n_dates": 3,
+   "roi_mde": 0.5373555621021638
+  },
+  "served v9.2 total|real edge >= 0": {
+   "games": 14,
+   "mean_cost_cents": 51.392507142857134,
+   "n": 14,
+   "n_dates": 3,
+   "roi_mde": 0.7282924766821406
+  }
+ },
+ "v9_spread_key_causes": {
+  "no_qualifying_row_or_unsettled": 14,
+  "ok": 156
+ }
+}

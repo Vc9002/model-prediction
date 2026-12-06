@@ -39,6 +39,8 @@ from ..domain import parse_utc
 from ..research_incumbent_evaluation import POLICY
 
 NBA_ANCHOR_V10_VERSION = "nba-anchor-v10"
+NBA_ANCHOR_V12_SPREAD_VERSION = "nba-anchor-v12-spread"
+SERVED_ANCHOR_MODEL_VERSIONS = (NBA_ANCHOR_V10_VERSION, NBA_ANCHOR_V12_SPREAD_VERSION)
 MARKETS = ("spread", "total")
 
 REASON_NO_ANCHOR = "NO_ANCHOR_MODEL_ONLY"
@@ -136,15 +138,21 @@ class AnchorParams:
 
     @classmethod
     def from_artifact(cls, artifact: Mapping[str, Any]) -> AnchorParams:
+        markets_block = artifact["markets"]
+        declared_market = artifact.get("market")
         markets = {}
         for market in MARKETS:
-            block = artifact["markets"][market]
+            if market not in markets_block:
+                continue
+            block = markets_block[market]
             raw = block.get("main_min_edge")
             markets[market] = AnchorMarketParams(
                 lambda_=max(0.0, float(block["lambda"])),
                 sigma=float(block["sigma"]),
                 main_min_edge=None if raw is None else float(raw),
             )
+        if not markets or (declared_market and str(declared_market) not in markets):
+            raise KeyError(declared_market or MARKETS[0])
         return cls(
             markets=markets,
             fee_coefficient=float(artifact.get("fee_coefficient", POLICY["fee_rate"])),

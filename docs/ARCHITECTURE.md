@@ -39,7 +39,7 @@ show exposure/disagreement as enforced eligibility gates are stale.
 
 ## Invariants
 
-- **100% Paper ("Fugazi") Invariant**: The entire platform operates in paper simulation mode. Under no circumstances can real capital be traded, authorized, or lost.
+- **Money boundary**: Paper is the operating mode. Real orders also exist and are gated: on an explicit per-request operator instruction, or from the scheduled auto-buyer for cohorts the operator set to `mode: live` in the runtime `auto_buyer_state.json`. Root `CLAUDE.md` ("What this project is") is the single statement of that boundary; `docs/ROADMAP.md` section 1 records what is live now.
 - **Realistic Execution Mechanics**: Sizing (1.0U–2.0U Kelly/edge-scaled), live Polymarket CLOB executable quote evaluation, bankroll tracking, drawdown circuit breakers, and mark-to-market PnL behave with institutional realism *as if* real money were at stake.
 - **Direct Model Wiring**: When an updated model exists for any sport, league, or market, it is directly wired up to the production serving pipeline without bureaucratic "shadow-qualified" holdout quotas or quarantine gates.
 - Market price never enters the independent outcome model.

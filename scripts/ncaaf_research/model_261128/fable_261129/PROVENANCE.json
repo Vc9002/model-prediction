@@ -1,0 +1,78 @@
+{
+ "files": [
+  {
+   "archived_path": "scripts/ncaaf_research/model_261128/fable_261129/an.py.txt",
+   "copied_at_utc": "2026-11-29T20:33:20+00:00",
+   "original_path": "C:/Users/Vince/AppData/Local/Temp/claude/3c4e37e4a6ec2934/415fc9dc-34ac-45dd-bc69-b85e0f967b43/scratchpad/fable/an.py",
+   "sha256_archived": "687a5f665233bb728ca2858d2ccccc1322abf00deb83c4ba51915cf5b9f2976f",
+   "sha256_lf_normalised": "687a5f665233bb728ca2858d2ccccc1322abf00deb83c4ba51915cf5b9f2976f",
+   "sha256_original": "687a5f665233bb728ca2858d2ccccc1322abf00deb83c4ba51915cf5b9f2976f",
+   "size": 9392
+  },
+  {
+   "archived_path": "scripts/ncaaf_research/model_261128/fable_261129/an2.py.txt",
+   "copied_at_utc": "2026-11-29T20:33:20+00:00",
+   "original_path": "C:/Users/Vince/AppData/Local/Temp/claude/3c4e37e4a6ec2934/415fc9dc-34ac-45dd-bc69-b85e0f967b43/scratchpad/fable/an2.py",
+   "sha256_archived": "c0adfb7192930671e41e5e9ad062f63873585e4dc9a3cc640502584d1992d960",
+   "sha256_lf_normalised": "c0adfb7192930671e41e5e9ad062f63873585e4dc9a3cc640502584d1992d960",
+   "sha256_original": "c0adfb7192930671e41e5e9ad062f63873585e4dc9a3cc640502584d1992d960",
+   "size": 5817
+  },
+  {
+   "archived_path": "scripts/ncaaf_research/model_261128/fable_261129/an3.py.txt",
+   "copied_at_utc": "2026-11-29T20:33:20+00:00",
+   "original_path": "C:/Users/Vince/AppData/Local/Temp/claude/3c4e37e4a6ec2934/415fc9dc-34ac-45dd-bc69-b85e0f967b43/scratchpad/fable/an3.py",
+   "sha256_archived": "10912ffa080f15fd9398f5ae7feae387983059da73ba146f513e39f9c26a94cc",
+   "sha256_lf_normalised": "10912ffa080f15fd9398f5ae7feae387983059da73ba146f513e39f9c26a94cc",
+   "sha256_original": "10912ffa080f15fd9398f5ae7feae387983059da73ba146f513e39f9c26a94cc",
+   "size": 3410
+  },
+  {
+   "archived_path": "scripts/ncaaf_research/model_261128/fable_261129/oos_table.py.txt",
+   "copied_at_utc": "2026-11-29T20:33:20+00:00",
+   "original_path": "C:/Users/Vince/AppData/Local/Temp/claude/3c4e37e4a6ec2934/415fc9dc-34ac-45dd-bc69-b85e0f967b43/scratchpad/ncaaf_v2/oos_table.py",
+   "sha256_archived": "b1ee7d60f6ea7e89fa33ce9d5d1ff09156508cd44bf2b51516a62e37a82dc295",
+   "sha256_lf_normalised": "b1ee7d60f6ea7e89fa33ce9d5d1ff09156508cd44bf2b51516a62e37a82dc295",
+   "sha256_original": "b1ee7d60f6ea7e89fa33ce9d5d1ff09156508cd44bf2b51516a62e37a82dc295",
+   "size": 3787
+  },
+  {
+   "archived_path": "scripts/ncaaf_research/model_261128/fable_261129/an.out",
+   "copied_at_utc": "2026-11-29T20:33:20+00:00",
+   "original_path": "C:/Users/Vince/AppData/Local/Temp/claude/3c4e37e4a6ec2934/415fc9dc-34ac-45dd-bc69-b85e0f967b43/scratchpad/fable/an.out",
+   "sha256_archived": "2821238870bb71fc85e16312725ea026a0506f67e548e8f34e8683670e0933b3",
+   "sha256_lf_normalised": "a4eb81eeed58e11f9c9df0522b61b5eee9bc5568acbdfe03ab3d2695f98f3051",
+   "sha256_original": "2821238870bb71fc85e16312725ea026a0506f67e548e8f34e8683670e0933b3",
+   "size": 8005
+  },
+  {
+   "archived_path": "scripts/ncaaf_research/model_261128/fable_261129/an2.out",
+   "copied_at_utc": "2026-11-29T20:33:20+00:00",
+   "original_path": "C:/Users/Vince/AppData/Local/Temp/claude/3c4e37e4a6ec2934/415fc9dc-34ac-45dd-bc69-b85e0f967b43/scratchpad/fable/an2.out",
+   "sha256_archived": "edfb2074de7de75b4cdf180cc0a602b2d51f20b44415c35ccfd1e7570d820d27",
+   "sha256_lf_normalised": "6f41dea73380a1c876d41ebf30588a5e3babc10fec9c1265a674c32d3e9e8649",
+   "sha256_original": "edfb2074de7de75b4cdf180cc0a602b2d51f20b44415c35ccfd1e7570d820d27",
+   "size": 1659
+  },
+  {
+   "archived_path": "scripts/ncaaf_research/model_261128/fable_261129/an3.out",
+   "copied_at_utc": "2026-11-29T20:33:20+00:00",
+   "original_path": "C:/Users/Vince/AppData/Local/Temp/claude/3c4e37e4a6ec2934/415fc9dc-34ac-45dd-bc69-b85e0f967b43/scratchpad/fable/an3.out",
+   "sha256_archived": "ab248645aad12d1cfee81199644270fa23f0d44d73d22b28ab6688a855e155a5",
+   "sha256_lf_normalised": "1e6dc7d315d8093fa0adae794a085759c08bab70e1dcd14a3ca8b79cf21e5af1",
+   "sha256_original": "ab248645aad12d1cfee81199644270fa23f0d44d73d22b28ab6688a855e155a5",
+   "size": 684
+  },
+  {
+   "archived_path": "scripts/ncaaf_research/model_261128/fable_261129/fable_ideas.md",
+   "copied_at_utc": "2026-11-29T20:33:20+00:00",
+   "original_path": "C:/Users/Vince/AppData/Local/Temp/claude/3c4e37e4a6ec2934/415fc9dc-34ac-45dd-bc69-b85e0f967b43/scratchpad/fable_ideas.md",
+   "sha256_archived": "b09b540600bf88e0d8a7fc5fed9ef50d1547e61f121c4cd916b5d1624aca4575",
+   "sha256_lf_normalised": "b09b540600bf88e0d8a7fc5fed9ef50d1547e61f121c4cd916b5d1624aca4575",
+   "sha256_original": "b09b540600bf88e0d8a7fc5fed9ef50d1547e61f121c4cd916b5d1624aca4575",
+   "size": 22651
+  }
+ ],
+ "note": "The .py.txt suffix keeps lint and format from rewriting evidence (the verbatim scripts fail ruff). an.py reads its table from scratchpad ncaaf_v2/oos, which nf_fable.py table regenerates in-repo at outputs/ncaaf/model_261128/fable_261129/oos_2018_2024.jsonl. Git autocrlf can rewrite bytes on checkout; sha256_lf_normalised is the comparison value then.",
+ "quick": "261129-l0u"
+}

@@ -1,0 +1,281 @@
+{
+  "applicability": "The auto-buyer submits signed API orders (portfolio/, data_sources/polymarket_execute.py), so the API row applies to it. Whether this account received the 70% rebate, and its maker/taker tiers, needs an authenticated read (GET account tiers / incentive earnings) and is UNVERIFIED here. The 'Effective exchange-wide from 09:45 PM ET, Wednesday, November 25, 2026' note is ambiguous in scope and all 25 live fills (2026-11-25 15:53 to 2026-11-26 00:52 UTC) predate it: UNVERIFIED.",
+  "as_of_utc": "2026-11-27T23:06:09Z",
+  "break_even_pct_by_price": [
+    {
+      "maker_at_ask_minus_1c_pct": 29.0,
+      "maker_at_price_pct": 30.0,
+      "price_cents": 30.0,
+      "taker_P0_legacy_0.07_pct": 31.47,
+      "taker_P1_api_0.0695_rebate70_pct": 30.438,
+      "taker_P2_api_0.0695_no_rebate_pct": 31.46,
+      "taker_P3_app_tier1_0.11_pct": 32.31
+    },
+    {
+      "maker_at_ask_minus_1c_pct": 39.0,
+      "maker_at_price_pct": 40.0,
+      "price_cents": 40.0,
+      "taker_P0_legacy_0.07_pct": 41.68,
+      "taker_P1_api_0.0695_rebate70_pct": 40.5,
+      "taker_P2_api_0.0695_no_rebate_pct": 41.668,
+      "taker_P3_app_tier1_0.11_pct": 42.64
+    },
+    {
+      "maker_at_ask_minus_1c_pct": 44.0,
+      "maker_at_price_pct": 45.0,
+      "price_cents": 45.0,
+      "taker_P0_legacy_0.07_pct": 46.733,
+      "taker_P1_api_0.0695_rebate70_pct": 45.516,
+      "taker_P2_api_0.0695_no_rebate_pct": 46.72,
+      "taker_P3_app_tier1_0.11_pct": 47.723
+    },
+    {
+      "maker_at_ask_minus_1c_pct": 47.0,
+      "maker_at_price_pct": 48.0,
+      "price_cents": 48.0,
+      "taker_P0_legacy_0.07_pct": 49.747,
+      "taker_P1_api_0.0695_rebate70_pct": 48.52,
+      "taker_P2_api_0.0695_no_rebate_pct": 49.735,
+      "taker_P3_app_tier1_0.11_pct": 50.746
+    },
+    {
+      "maker_at_ask_minus_1c_pct": 49.0,
+      "maker_at_price_pct": 50.0,
+      "price_cents": 50.0,
+      "taker_P0_legacy_0.07_pct": 51.75,
+      "taker_P1_api_0.0695_rebate70_pct": 50.521,
+      "taker_P2_api_0.0695_no_rebate_pct": 51.738,
+      "taker_P3_app_tier1_0.11_pct": 52.75
+    },
+    {
+      "maker_at_ask_minus_1c_pct": 51.0,
+      "maker_at_price_pct": 52.0,
+      "price_cents": 52.0,
+      "taker_P0_legacy_0.07_pct": 53.747,
+      "taker_P1_api_0.0695_rebate70_pct": 52.52,
+      "taker_P2_api_0.0695_no_rebate_pct": 53.735,
+      "taker_P3_app_tier1_0.11_pct": 54.746
+    },
+    {
+      "maker_at_ask_minus_1c_pct": 54.0,
+      "maker_at_price_pct": 55.0,
+      "price_cents": 55.0,
+      "taker_P0_legacy_0.07_pct": 56.733,
+      "taker_P1_api_0.0695_rebate70_pct": 55.516,
+      "taker_P2_api_0.0695_no_rebate_pct": 56.72,
+      "taker_P3_app_tier1_0.11_pct": 57.723
+    },
+    {
+      "maker_at_ask_minus_1c_pct": 59.0,
+      "maker_at_price_pct": 60.0,
+      "price_cents": 60.0,
+      "taker_P0_legacy_0.07_pct": 61.68,
+      "taker_P1_api_0.0695_rebate70_pct": 60.5,
+      "taker_P2_api_0.0695_no_rebate_pct": 61.668,
+      "taker_P3_app_tier1_0.11_pct": 62.64
+    },
+    {
+      "maker_at_ask_minus_1c_pct": 69.0,
+      "maker_at_price_pct": 70.0,
+      "price_cents": 70.0,
+      "taker_P0_legacy_0.07_pct": 71.47,
+      "taker_P1_api_0.0695_rebate70_pct": 70.438,
+      "taker_P2_api_0.0695_no_rebate_pct": 71.459,
+      "taker_P3_app_tier1_0.11_pct": 72.31
+    }
+  ],
+  "fetch_method": "unauthenticated HTTPS GET, generic User-Agent, >= 1 s between requests; cache is gitignored",
+  "fetched_at_utc": "2026-11-27T22:43:06Z to 2026-11-27T22:46:51Z",
+  "id": "ncaaf-inv-maker-fee-premises-261127",
+  "liquidity_rewards": "a resting-order liquidity reward program exists (incentives/liquidity); its pools are per market and unpublished in the archive, so it is EXCLUDED (unquantified upside for a maker)",
+  "maker_fee_statement": "The standard-trade schedule lists a taker fee and a maker REBATE only; tier 1 makers (below $10,000,000 maker volume) get no rebate. No standard maker fee is named, so maker fee 0 is IMPLIED, not stated verbatim. Combo trades carry a 0.03 x p x (1 - p) maker fee (not used here).",
+  "pages": {
+    "concepts_orders.md": {
+      "bytes": 3373,
+      "cached": "data/research/ncaaf_inv_261127/polymarket_docs/concepts_orders.md",
+      "present": true,
+      "sha256": "5b14ddc46f49241d2aee6c5e4fec14f8b7c26ebcf5449970706754c841008bad",
+      "url": "https://docs.polymarket.us/concepts/orders.md"
+    },
+    "fees.html": {
+      "bytes": 328414,
+      "cached": "data/research/ncaaf_inv_261127/polymarket_docs/fees.html",
+      "present": true,
+      "sha256": "352fb6108a0c7bfe3cf75921c345608f3ae0a366508a4c300a651ca9135e2fe8",
+      "url": "https://docs.polymarket.us/fees"
+    },
+    "fees.md": {
+      "bytes": 20871,
+      "cached": "data/research/ncaaf_inv_261127/polymarket_docs/fees.md",
+      "present": true,
+      "sha256": "2bfa973b9d6b2896abc181f25fe6935d3a160f0b38e7fcc573dc2cff0ecf5438",
+      "url": "https://docs.polymarket.us/fees.md"
+    },
+    "getting-started_quickstart.md": {
+      "bytes": 6395,
+      "cached": "data/research/ncaaf_inv_261127/polymarket_docs/getting-started_quickstart.md",
+      "present": true,
+      "sha256": "85965e33a6d55fc60bd38a4c1fd62641906641aa07b3e9a0d988b0c62db1de80",
+      "url": "https://docs.polymarket.us/getting-started/quickstart.md"
+    },
+    "incentives_liquidity.md": {
+      "bytes": 8925,
+      "cached": "data/research/ncaaf_inv_261127/polymarket_docs/incentives_liquidity.md",
+      "present": true,
+      "sha256": "0b240e5379d281931267a4201b5751a8cac9814e65cb6f0f2aaca9d52953a6b1",
+      "url": "https://docs.polymarket.us/incentives/liquidity.md"
+    },
+    "learn_trading_basics_order-types.md": {
+      "bytes": 2978,
+      "cached": "data/research/ncaaf_inv_261127/polymarket_docs/learn_trading_basics_order-types.md",
+      "present": true,
+      "sha256": "05d4e17c6ce2f29a6cbf61066f258bbd36ba66e4e50e046f1f13ed7991936bb4",
+      "url": "https://docs.polymarket.us/learn/trading/basics/order-types.md"
+    },
+    "llms.txt": {
+      "bytes": 53521,
+      "cached": "data/research/ncaaf_inv_261127/polymarket_docs/llms.txt",
+      "present": true,
+      "sha256": "052457dcf08357dbc82c800b831ed33cd56b5e9614b63f8bf3fddfccdce77963",
+      "url": "https://docs.polymarket.us/llms.txt"
+    }
+  },
+  "phase1_reference": {
+    "maker_fair_minus_1c_pct": 49.0,
+    "taker_verdict_pct": 52.749
+  },
+  "premises": {
+    "P0_legacy_0.07": {
+      "applies": "the coefficient this repo models (portfolio.auto_buyer_ledger.TAKER_FEE_COEFFICIENT, calibrated on 2026-11-25 NCAAB position costs); the period-correct premise for the settled cohort (2026-10-20 to 2026-11-21), whose API coefficient before 2026-11-21 is UNVERIFIED",
+      "maker_theta": 0.0,
+      "taker_theta": 0.07
+    },
+    "P1_api_0.0695_rebate70": {
+      "applies": "docs.polymarket.us/fees (fetched 2026-11-27): API taker 0.0695 gross with a 70% rebate, 2026-11-21 through 2026-12-31; rebate paid weekly, so it is invisible in the fill-time position cost. A forward-looking counterfactual for the settled cohort, which almost entirely predates 2026-11-21",
+      "maker_theta": 0.0,
+      "taker_theta": 0.02085
+    },
+    "P2_api_0.0695_no_rebate": {
+      "applies": "API taker 0.0695 with taker rebate tier 1 (below $250,000: no rebate) once the program ends after 2026-12-31 unless extended",
+      "maker_theta": 0.0,
+      "taker_theta": 0.0695
+    },
+    "P3_app_tier1_0.11": {
+      "applies": "app/web tier 1 (trailing 30-day taker volume below $10,000); reference only, the auto-buyer trades through the API",
+      "maker_theta": 0.0,
+      "taker_theta": 0.11
+    }
+  },
+  "repo_fee_calibration_check": {
+    "fills": [
+      {
+        "cents_differ_after_rounding": false,
+        "fee_0.0695": 0.2899,
+        "fee_0.07": 0.292,
+        "price": 0.49,
+        "shares": 16.69
+      },
+      {
+        "cents_differ_after_rounding": false,
+        "fee_0.0695": 0.3477,
+        "fee_0.07": 0.3502,
+        "price": 0.49,
+        "shares": 20.02
+      },
+      {
+        "cents_differ_after_rounding": false,
+        "fee_0.0695": 0.199,
+        "fee_0.07": 0.2004,
+        "price": 0.56,
+        "shares": 11.62
+      },
+      {
+        "cents_differ_after_rounding": true,
+        "fee_0.0695": 0.1945,
+        "fee_0.07": 0.1959,
+        "price": 0.51,
+        "shares": 11.2
+      },
+      {
+        "cents_differ_after_rounding": true,
+        "fee_0.0695": 0.3435,
+        "fee_0.07": 0.346,
+        "price": 0.49,
+        "shares": 19.78
+      }
+    ],
+    "note": "auto_buyer_ledger.py calibrated 0.07 on three 2026-11-25 position costs ($0.29, $0.35, $0.20); each rounds to the same cent under 0.0695, so the calibration does not discriminate 0.07 from 0.0695. Two of the 25 live fills (11.2 sh at 51c, 19.78 sh at 49c) WOULD differ at the cent; checking their exchange position cost needs an authenticated read (operator check)."
+  },
+  "verbatim_quotes": [
+    {
+      "found_verbatim": true,
+      "page": "https://docs.polymarket.us/fees.md",
+      "quote": "Starting at 12:01 AM ET on Saturday, November 21, 2026, all taker trades placed through the Polymarket US API will be charged a standard taker fee coefficient of **0.0695** and receive a **70% rebate on those fees**. The program will run through December 31, 2026."
+    },
+    {
+      "found_verbatim": true,
+      "page": "https://docs.polymarket.us/fees.md",
+      "quote": "**Tiered maker rebates will continue to be based on gross fee paid, not as a percentage of the post-rebate fee.**"
+    },
+    {
+      "found_verbatim": true,
+      "page": "https://docs.polymarket.us/fees.md",
+      "quote": "**API traders:** A flat taker fee coefficient of 0.0695 applies to all API taker trades, with no minimum volume requirement."
+    },
+    {
+      "found_verbatim": true,
+      "page": "https://docs.polymarket.us/fees.md",
+      "quote": "Effective exchange-wide from 09:45 PM ET, Wednesday, November 25, 2026."
+    },
+    {
+      "found_verbatim": true,
+      "page": "https://docs.polymarket.us/fees.md",
+      "quote": "| Tier 1 | Below \\$10,000 | 0.11 |"
+    },
+    {
+      "found_verbatim": true,
+      "page": "https://docs.polymarket.us/fees.md",
+      "quote": "| Tier 1 | Below \\$10,000,000 | No maker rebate | 0% |"
+    },
+    {
+      "found_verbatim": true,
+      "page": "https://docs.polymarket.us/fees.md",
+      "quote": "| Tier 1 | Below \\$250,000 | No taker rebate |"
+    },
+    {
+      "found_verbatim": true,
+      "page": "https://docs.polymarket.us/fees.md",
+      "quote": "Standard taker fees and maker rebates are computed using a symmetric formula that scales with price uncertainty:"
+    },
+    {
+      "found_verbatim": true,
+      "page": "https://docs.polymarket.us/fees.md",
+      "quote": "Taker rebates are a percentage of the taker fees you paid, including combo taker fees, and are paid weekly."
+    },
+    {
+      "found_verbatim": true,
+      "page": "https://docs.polymarket.us/fees.md",
+      "quote": "All fees and rebates are rounded to the nearest \\$0.01 using banker's rounding (round half to even)."
+    },
+    {
+      "found_verbatim": true,
+      "page": "https://docs.polymarket.us/fees.md",
+      "quote": "No. Fees are only charged when a trade executes. If your order is canceled, expires, or is rejected, no fee is charged."
+    },
+    {
+      "found_verbatim": true,
+      "page": "https://docs.polymarket.us/learn/trading/basics/order-types.md",
+      "quote": "You choose the expiry when you place the order: Good 'til canceled, 12am PT, Start of game (for games that haven't started), or Immediate or cancel"
+    },
+    {
+      "found_verbatim": true,
+      "page": "https://docs.polymarket.us/learn/trading/basics/order-types.md",
+      "quote": "Execution is always based on available liquidity and standard time-and-price priority within the central limit order book (CLOB)."
+    },
+    {
+      "found_verbatim": true,
+      "page": "https://docs.polymarket.us/incentives/liquidity.md",
+      "quote": "This program rewards traders for placing resting limit orders. The closer your orders are to the best price and the larger they are, the more you earn."
+    }
+  ]
+}

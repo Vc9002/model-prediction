@@ -18,6 +18,21 @@ The current public US SDK documentation does **not** expose a Combo, bundle,
 RFQ, or atomic multi-leg order method. The absence of a documented US endpoint
 means the bot must treat native US combo trading as unsupported.
 
+## Public gateway reads
+
+Observed on `gateway.polymarket.us` on 2026-12-02.
+
+- **Bulk top-of-book:** `GET /v1/markets` with a repeated `slug=` parameter and `limit=N`
+  (400 markets in 0.7 s). Without `limit` it silently returns 20 rows. `slugs=` (plural) is ignored
+  and returns 20 unrelated rows. Rows carry `bestBidQuote`/`bestAskQuote` (`{value, currency}`),
+  `feeCoefficient`, `active`, `closed`, `ep3Status` and `status`, but no sizes and no
+  `transactTime`, and the response is `cache-control: max-age=30`.
+  `PolymarketUSClient.top_of_book` reads it in chunks of 100. It is display and paper top-of-book
+  only: never an executable capture row or an order gate.
+- **Throttling:** Cloudflare was observed sending `Retry-After: 5` on 429. The client waits that long
+  (capped at 10 s) before retrying, and a 429 that survives the retries hands the value to the
+  capture pacer.
+
 ## Combo boundary
 
 The international product documents Combos for supported sports markets and

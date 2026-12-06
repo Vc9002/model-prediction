@@ -1,0 +1,37 @@
+{
+  "artifact_hash": "6b5d51e579e2be0c6d1f1b5494f58acb497a15e2048c488f59190440a8cfc605",
+  "engine": "model_prediction.models.nba_anchor_v10",
+  "fee_coefficient": 0.06,
+  "fee_source": "research_incumbent_evaluation.POLICY (Polymarket US taker fee c * p * (1 - p))",
+  "fit": {
+    "lambda_source": "pinned at 0.0 per operator directive 2026-12-05 (anchor_line L with nba-player-v10 avail exact 50/50 tie-breaker)",
+    "note": "Separated spread-only research model (renamed from L + v10_tb / anchor_line with lambda = 0.0). Predicted mean equals anchor_line (L); nba-player-v10 (avail) breaks exact 50.0% coin-flip ties when L == contract.line.",
+    "sigma_source": "nba-anchor-v10 spread sigma (13.792)"
+  },
+  "market": "spread",
+  "markets": {
+    "spread": {
+      "lambda": 0.0,
+      "main_min_edge": -1.0,
+      "sigma": 13.792,
+      "tie_breaker_rule": "exact_50pct_coin_flip_only"
+    }
+  },
+  "model_version": "nba-anchor-v12-spread",
+  "operator_override": {
+    "basis": "operator_override",
+    "decided_on": "2026-12-05",
+    "g1": "FAIL in spread (lambda 0): served price is the anchor (devigged consensus, else Polymarket mid) with nba-player-v10 (avail) breaking exact 50.0% coin-flip ties",
+    "main_threshold": "none (main_min_edge -1.0)",
+    "note": "Explicit operator override 2026-12-05: promotes nba-anchor-v12-spread for NBA spread while keeping nba-anchor-v10 for NBA total."
+  },
+  "serving": "NBA spread champion by operator override 2026-12-05 (promotion_basis operator_override, evidence historical_only); served by cli/forecast_nba_anchor_v10.py. Derived from config/models/research/nba-anchor-v12-spread.json: only status, serving, the Main threshold and the operator_override block differ.",
+  "status": "production_operator_override",
+  "underlying_artifact_hash": {
+    "spread": "945d35a72f2f861bd720edc039df480c30ca0574a39120e46743aa1731a246d0"
+  },
+  "underlying_model": {
+    "spread": "nba-player-v10"
+  },
+  "underlying_variant": "avail"
+}

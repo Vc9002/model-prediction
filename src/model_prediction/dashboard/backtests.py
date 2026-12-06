@@ -9,9 +9,7 @@ from __future__ import annotations
 
 import json
 import re
-import unicodedata
-from datetime import UTC, datetime
-from functools import lru_cache
+from datetime import UTC, datetime, timedelta
 from pathlib import Path
 
 try:
@@ -29,6 +27,10 @@ from model_prediction.dashboard.common import (
     _read_json,
     _today,
 )
+from model_prediction.polymarket_matching import TIP_TIME_TOLERANCE_SECONDS, match_spread_side
+from model_prediction.polymarket_matching import lines_match as _lines_match
+from model_prediction.polymarket_matching import participant_matches as _participant_matches
+from model_prediction.polymarket_matching import team_matches as _team_matches  # noqa: F401 -- re-export
 
 # ── SECTION: Backtests & Odds ───────────────────────────────────────
 
@@ -183,131 +185,7 @@ def market_snapshots(sport: str, day: str) -> dict:
     return {"sport": sport, "date": day, "markets": rows, "count": len(rows)}
 
 
-_RE_NAME_PUNCT = re.compile(r"[(),.\-_]")
 _RE_VS_SPLIT = re.compile(r"\s+(?:vs\.?|@)\s+", re.IGNORECASE)
-
-
-# ESPN-style full names -> Polymarket US names (normalized). The loose
-# containment match below cannot bridge these (no shared word), which left
-# every game involving them with no executable quote ("no exact executable
-# Polymarket US market mapping"). Found 2026-10-23 on NCAAF spreads: 35 of 273
-# games failed to match. Keys/values are post-normalization; a copy lives in
-# polymarket_execute.py (the dashboard deliberately imports nothing from it).
-_TEAM_NAME_ALIASES = {
-    "app state mountaineers": "appalachian state",
-    "app state": "appalachian state",
-    "central connecticut blue devils": "central connecticut state",
-    "central connecticut": "central connecticut state",
-    "grambling tigers": "grambling state",
-    "long island university sharks": "liu",
-    "long island university": "liu",
-    "massachusetts minutemen": "umass",
-    "massachusetts": "umass",
-    "miami hurricanes": "miami fl",
-    "se louisiana lions": "southeastern louisiana",
-    "san jose state spartans": "san jose state",
-    "san jos� state spartans": "san jose state",
-    "ul monroe warhawks": "louisiana monroe",
-    "ul monroe": "louisiana monroe",
-    "nm state": "new mexico state",
-    "nm state aggies": "new mexico state",
-    "k-state": "kansas state",
-    "k state": "kansas state",
-    "k state wildcats": "kansas state",
-    "ole miss": "mississippi",
-    "ole miss rebels": "mississippi",
-    "sam houston": "sam houston state",
-    "sam houston bearkats": "sam houston state",
-    "jax state": "jacksonville state",
-    "jax state gamecocks": "jacksonville state",
-    "fiu": "florida international",
-    "fiu panthers": "florida international",
-    "fau": "florida atlantic",
-    "fau owls": "florida atlantic",
-    "usf": "south florida",
-    "usf bulls": "south florida",
-    "ucf": "central florida",
-    "ucf knights": "central florida",
-    "pitt": "pittsburgh",
-    "pitt panthers": "pittsburgh",
-    "la tech": "louisiana tech",
-    "la tech bulldogs": "louisiana tech",
-    "nc state": "north carolina state",
-    "nc state wolfpack": "north carolina state",
-    "uconn": "connecticut",
-    "uconn huskies": "connecticut",
-}
-
-_DISQUALIFYING_TEAM_PREFIXES = frozenset(
-    {"western", "eastern", "northern", "southern", "central", "middle", "north", "south", "east", "west"}
-)
-_DISQUALIFYING_TEAM_SUFFIXES = frozenset(
-    {"state", "tech", "a&m", "am", "christian", "baptist", "methodist", "valley"}
-)
-
-
-@lru_cache(maxsize=4096)
-def _normalize_name_tokens(name: str) -> str:
-    folded = unicodedata.normalize("NFKD", name)
-    folded = "".join(ch for ch in folded if not unicodedata.combining(ch))
-    normalized = " ".join(_RE_NAME_PUNCT.sub(" ", folded).casefold().split())
-    return _TEAM_NAME_ALIASES.get(normalized, normalized)
-
-
-def _team_matches(team_name: str, side_description: str) -> bool:
-    team = _normalize_name_tokens(team_name)
-    description = _normalize_name_tokens(side_description)
-    if not team or not description:
-        return False
-    if team == description:
-        return True
-    shorter, longer = (description, team) if len(description) <= len(team) else (team, description)
-    l_tokens = longer.split()
-    s_tokens = shorter.split()
-    s_len = len(s_tokens)
-    for i in range(len(l_tokens) - s_len + 1):
-        if l_tokens[i : i + s_len] == s_tokens:
-            if i > 0 and l_tokens[i - 1] in _DISQUALIFYING_TEAM_PREFIXES:
-                continue
-            if i + s_len < len(l_tokens) and l_tokens[i + s_len] in _DISQUALIFYING_TEAM_SUFFIXES:
-                continue
-            return True
-    # Franchise mascot / distinctive token match (e.g. "DEN Nuggets" vs "Denver Nuggets", "GS Warriors" vs "Golden State Warriors")
-    t_tokens = [tok for tok in _RE_NAME_PUNCT.sub(" ", team).split() if tok]
-    d_tokens = set(_RE_NAME_PUNCT.sub(" ", description).split())
-    if t_tokens and d_tokens:
-        mascot = t_tokens[-1]
-        if (
-            len(mascot) > 3
-            and mascot not in {"club", "city", "team", "state", "united"}
-            and mascot in d_tokens
-        ):
-            return True
-    return False
-
-
-_RE_WORD = re.compile(r"\w+")
-
-
-def _tennis_player_matches(player_name: str, exchange_name: str) -> bool:
-    """Match a tennis player when one source includes an omitted middle name or inverted names."""
-    player_tokens = _RE_WORD.findall(player_name.casefold())
-    exchange_tokens = _RE_WORD.findall(exchange_name.casefold())
-    return (
-        len(player_tokens) >= 2
-        and len(exchange_tokens) >= 2
-        and (
-            (player_tokens[0] == exchange_tokens[0] and player_tokens[-1] == exchange_tokens[-1])
-            or set(player_tokens) == set(exchange_tokens)
-        )
-    )
-
-
-def _participant_matches(row: dict, participant: str, exchange_name: str) -> bool:
-    if _team_matches(participant, exchange_name):
-        return True
-    sport = str(row.get("league") or row.get("sport") or "").casefold()
-    return sport == "tennis" and _tennis_player_matches(participant, exchange_name)
 
 
 def _event_participant_indexes(row: dict, participant: str, title: str) -> set[int]:
@@ -315,10 +193,6 @@ def _event_participant_indexes(row: dict, participant: str, title: str) -> set[i
     if len(sides) < 2:
         sides = [title]
     return {index for index, side in enumerate(sides) if _participant_matches(row, participant, side)}
-
-
-def _lines_match(a: float | None, b: float | None) -> bool:
-    return a is not None and b is not None and abs(a - b) < 1e-6
 
 
 def _row_selected_team(row: dict) -> str | None:
@@ -362,18 +236,25 @@ def _row_matches_snapshot_event(row: dict, snapshot: dict) -> bool:
     return any(away_index != home_index for away_index in away_indexes for home_index in home_indexes)
 
 
+def _snapshot_line(snapshot: dict) -> float | None:
+    """The snapshot's line as a float, or None when it is missing or unreadable ("n/a").
+
+    The name loop calls the side matchers on every snapshot of the day before any pin is consulted,
+    so one unparseable line must refuse that market, never raise out of the quote."""
+    try:
+        return float(snapshot.get("line"))  # type: ignore[arg-type]
+    except (TypeError, ValueError):
+        return None
+
+
 def _spread_side_for_row(row: dict, snapshot: dict) -> str | None:
     """Which side ("long"/"short") of a spread snapshot this row's team+line
     picks, or None if it doesn't match at all (including belonging to a
     different game -- see _row_matches_snapshot_event).
 
-    Duplicated from polymarket_execute.py's _resolve_spread_side (same "zero
-    imports from that package" rule _team_matches's docstring already
-    follows) -- a spread market's own line/team always describe its LONG
-    side; SHORT is always the exact negation. A row's line is selection-
-    relative, so it only matches the market's long side when the picked
-    team IS the market's own team; for the opponent, the row's line must
-    equal the negation instead. Found 2026-08-04: this matching never
+    The long/short decision is polymarket_matching.match_spread_side, the
+    same code the execution gate's _resolve_spread_side runs. Found
+    2026-08-04: this matching never
     existed in dashboard_server.py at all -- _pick_quote returned None for
     every spread row unconditionally, so a real, sized MLB spread pick could
     never be previewed or ordered even when the exact market genuinely
@@ -383,15 +264,10 @@ def _spread_side_for_row(row: dict, snapshot: dict) -> str | None:
     selected_team = _row_selected_team(row)
     row_line = _row_line(row)
     market_team = snapshot.get("team")
-    market_line = snapshot.get("line")
+    market_line = _snapshot_line(snapshot)
     if not selected_team or row_line is None or market_team is None or market_line is None:
         return None
-    is_market_team = _participant_matches(row, selected_team, str(market_team))
-    if is_market_team and _lines_match(row_line, float(market_line)):
-        return "long"
-    if not is_market_team and _lines_match(row_line, -float(market_line)):
-        return "short"
-    return None
+    return match_spread_side(row, row_line, market_team, market_line).side
 
 
 def _total_side_for_row(row: dict, snapshot: dict) -> str | None:
@@ -408,8 +284,8 @@ def _total_side_for_row(row: dict, snapshot: dict) -> str | None:
     if selection not in ("over", "under"):
         return None
     row_line = _row_line(row)
-    market_line = snapshot.get("line")
-    if row_line is None or market_line is None or not _lines_match(row_line, float(market_line)):
+    market_line = _snapshot_line(snapshot)
+    if row_line is None or market_line is None or not _lines_match(row_line, market_line):
         return None
     long_desc = str((snapshot.get("long") or {}).get("description") or "").casefold().strip()
     short_desc = str((snapshot.get("short") or {}).get("description") or "").casefold().strip()
@@ -455,16 +331,33 @@ def _snapshot_cache_put(path: Path, mtime: float, size: int, records: list[dict]
 _MISSING_PATHS: set[Path] = set()
 
 
-def _load_snapshot_file(path: Path) -> list[dict]:
+def _parse_aware(value: object) -> datetime | None:
+    """An ISO timestamp as a timezone-aware datetime, or None when it is unreadable or naive.
+
+    A naive time cannot be ordered against the aware start times (TypeError), and it cannot be shown
+    to be pregame, so it is treated as unreadable."""
+    try:
+        parsed = datetime.fromisoformat(str(value or ""))
+    except ValueError:
+        return None
+    return parsed if parsed.tzinfo is not None else None
+
+
+def _load_snapshot_file(path: Path, *, remember_missing: bool = True) -> list[dict]:
     """Read and parse a polymarket_snapshots.jsonl file with mtime caching.
 
     Avoids re-opening and parsing large JSON Lines files thousands of times
     during bulk ledger decoration.
+
+    ``remember_missing=False`` is for probes of a day that may simply not exist yet (the day after a
+    row's, where a midnight-straddling capture is filed): such a file can appear later, so its
+    absence is neither read from nor written to the permanent negative cache.
     """
-    if path in _MISSING_PATHS:
+    if remember_missing and path in _MISSING_PATHS:
         return []
     if not path.exists():
-        _MISSING_PATHS.add(path)
+        if remember_missing:
+            _MISSING_PATHS.add(path)
         return []
     try:
         stat = path.stat()
@@ -474,7 +367,8 @@ def _load_snapshot_file(path: Path) -> list[dict]:
 
     with _SNAPSHOT_FILE_CACHE_LOCK:
         cached = _SNAPSHOT_FILE_CACHE.get(path)
-        if cached is not None and cached[0] == mtime:
+        # Size too: a capture in progress appends rows while it holds the mtime still.
+        if cached is not None and cached[0] == mtime and cached[1] == size:
             _SNAPSHOT_FILE_CACHE.move_to_end(path)
             return cached[2]
 
@@ -486,14 +380,7 @@ def _load_snapshot_file(path: Path) -> list[dict]:
                     continue
                 try:
                     snapshot = json.loads(line)
-                    obs = snapshot.get("observed_at_utc")
-                    if obs:
-                        try:
-                            snapshot["_observed_dt"] = datetime.fromisoformat(str(obs))
-                        except ValueError:
-                            snapshot["_observed_dt"] = None
-                    else:
-                        snapshot["_observed_dt"] = None
+                    snapshot["_observed_dt"] = _parse_aware(snapshot.get("observed_at_utc"))
                     records.append(snapshot)
                 except json.JSONDecodeError:
                     continue
@@ -504,7 +391,216 @@ def _load_snapshot_file(path: Path) -> list[dict]:
     return records
 
 
-def _pick_quote(row: dict) -> dict | None:
+_RE_RECORDED_SLUG = re.compile(r"\bmarket_slug=([a-z0-9_\-]+)")
+_RE_RECORDED_SIDE = re.compile(r"\btoken_side=(long|short)\b")
+
+
+def _recorded_market(row: dict) -> tuple[str, str] | None:
+    """The Polymarket market slug and side the forecast priced this row against, or None.
+
+    Both must be recorded: other sports already write ``market_slug=`` alone, and those rows keep
+    the name-matching path unchanged."""
+    rationale = str(row.get("rationale") or "")
+    slug = _RE_RECORDED_SLUG.search(rationale)
+    side = _RE_RECORDED_SIDE.search(rationale)
+    if slug is None or side is None:
+        return None
+    return slug.group(1), side.group(1)
+
+
+def _pinned_snapshot(
+    snapshots: list[dict], slug: str, event_start: datetime, market_type: str
+) -> dict | None:
+    """Newest valid pregame snapshot of the recorded market (a max-scan: the file is ingest-ordered).
+
+    Pregame is judged against the earlier of the row's start and the exchange's own start for the
+    contract: the buy gates only look at the row's start, so a game the exchange moved earlier must
+    not pass as pregame on a quote taken after its real tip. Fail closed: an unreadable observation
+    time or exchange start cannot be shown to precede the start."""
+    newest: dict | None = None
+    for snapshot in snapshots:
+        if snapshot.get("market_slug") != slug or snapshot.get("timestamp_valid") is False:
+            continue
+        observed = snapshot.get("_observed_dt")
+        exchange_start = _parse_aware(snapshot.get("event_start_utc"))
+        if observed is None or exchange_start is None or observed >= min(event_start, exchange_start):
+            continue
+        if snapshot.get("market_type") != market_type:
+            continue
+        if newest is None or str(snapshot.get("observed_at_utc") or "") >= str(
+            newest.get("observed_at_utc") or ""
+        ):
+            newest = snapshot
+    return newest
+
+
+def _moneyline_side_by_name(row: dict, snapshot: dict) -> str | None:
+    selected_team = _row_selected_team(row) or ""
+    matches_long = _participant_matches(
+        row, selected_team, str((snapshot.get("long") or {}).get("description") or "")
+    )
+    matches_short = _participant_matches(
+        row, selected_team, str((snapshot.get("short") or {}).get("description") or "")
+    )
+    if matches_long == matches_short:
+        return None
+    return "long" if matches_long else "short"
+
+
+# Contracts on part of a game share its teams and event id with the full-game markets.
+_PARTIAL_GAME_SLUG_MARKERS = ("-f5-", "-f3-", "-f7-", "-1st-", "-h1-", "-h2-", "-fh-", "-sh-")
+
+
+def _is_partial_game_slug(slug: str) -> bool:
+    return any(marker in slug.casefold() for marker in _PARTIAL_GAME_SLUG_MARKERS)
+
+
+def _pinned_side(row: dict, snapshot: dict, side: str, market_type: str) -> str:
+    """``side`` when the captured recorded market agrees with the row, else "refuse".
+
+    There is no third answer: once the recorded market is in the snapshots, anything that does
+    not line up (a missing or different event id, another game's title, a half-game contract, a
+    line the row does not carry) is a wrong pin or a wrong row, not a reason to match by name.
+
+    Name matching is only a cross-check here: a decisive name answer that disagrees with the
+    recorded side refuses the row; an indecisive one (an abbreviation no alias knows) does not."""
+    row_event = str(row.get("event_id") or "")
+    snapshot_event = str(snapshot.get("event_id") or "")
+    # Both ids must exist: an empty one used to skip this check, leaving the slug unchecked
+    # against the row's game.
+    if not row_event or not snapshot_event or row_event != snapshot_event:
+        return "refuse"
+    if _is_partial_game_slug(str(snapshot.get("market_slug") or "")):
+        return "refuse"
+    # The same game check the name path makes (event_title carries both teams).
+    if snapshot.get("event_title") and not _row_matches_snapshot_event(row, snapshot):
+        return "refuse"
+    if market_type == "spread":
+        row_line = _row_line(row)
+        try:
+            market_line = float(snapshot.get("line"))  # type: ignore[arg-type]
+        except (TypeError, ValueError):
+            return "refuse"
+        if row_line is None or not _lines_match(row_line, market_line if side == "long" else -market_line):
+            return "refuse"
+        role = match_spread_side(row, row_line, snapshot.get("team"), market_line).market_team
+        selection = str(row.get("selection") or "").casefold()
+        if role in ("away", "home") and (role == selection) != (side == "long"):
+            return "refuse"
+        return side
+    if market_type == "total":
+        row_line = _row_line(row)
+        try:
+            market_line = float(snapshot.get("line"))  # type: ignore[arg-type]
+        except (TypeError, ValueError):
+            return "refuse"
+        if not _lines_match(row_line, market_line):
+            return "refuse"
+        description = str((snapshot.get(side) or {}).get("description") or "").casefold().strip()
+        if description != str(row.get("selection") or "").casefold().strip():
+            return "refuse"
+        return side
+    name_side = _moneyline_side_by_name(row, snapshot)
+    return "refuse" if name_side is not None and name_side != side else side
+
+
+def _quote_from_snapshot(snapshot: dict, side_name: str, event_start: datetime) -> dict | None:
+    side = snapshot.get(side_name) or {}
+    ask = _number(side.get("ask"), -1)
+    if not 0 < ask < 1:
+        return None
+    observed = str(snapshot.get("observed_at_utc") or "")
+    observed_at = _parse_aware(observed)
+    if observed_at is None:
+        return None  # callers already skip these; never quote a price whose age is unknown
+    age_seconds = max(0, int((datetime.now(UTC) - observed_at).total_seconds()))
+    exchange_start = _parse_aware(snapshot.get("event_start_utc"))
+    start = event_start if exchange_start is None else min(event_start, exchange_start)
+    return {
+        "market_slug": snapshot.get("market_slug"),
+        "side": side_name,
+        "description": side.get("description"),
+        "bid": side.get("bid"),
+        "ask": ask,
+        "ask_size": side.get("ask_size"),
+        "observed_at_utc": observed,
+        "age_seconds": age_seconds,
+        "fresh": age_seconds <= 300,
+        "market_state": snapshot.get("market_state"),
+        # The exchange's own start, which the live buyer cross-checks against the row's tip time.
+        "event_start_utc": snapshot.get("event_start_utc"),
+        "price_role": "pregame_close",
+        "seconds_before_start": max(0, int((start - observed_at).total_seconds())),
+    }
+
+
+def _pick_quote(row: dict, refusals: list[str] | None = None) -> dict | None:
+    """Last valid pregame executable side quote, or None; see _resolve_pick_quote.
+
+    Pass ``refusals`` to also receive why a recorded market was refused, from the same single pass."""
+    return _resolve_pick_quote(row, [] if refusals is None else refusals)
+
+
+def _day_snapshots(odds_sport: str, sport: str, day: str, *, probe: bool = False) -> list[dict]:
+    """The stored snapshots for one ET day, under the odds sport's folder then the league's.
+
+    ``probe`` reads a neighbouring day without touching the permanent negative cache (see
+    _load_snapshot_file), so a file created after the probe is seen by the next call."""
+    path = _resolve_snapshot_path(odds_sport, day)
+    if probe:
+        if not path.exists():
+            path = _resolve_snapshot_path(sport, day)
+        return _load_snapshot_file(path, remember_missing=False)
+    if path in _MISSING_PATHS or not path.exists():
+        _MISSING_PATHS.add(path)
+        path = _resolve_snapshot_path(sport, day)
+    return _load_snapshot_file(path)
+
+
+def _has_slug(snapshots: list[dict], slug: str) -> bool:
+    return any(snapshot.get("market_slug") == slug for snapshot in snapshots)
+
+
+def _odds_sport(sport: str) -> str:
+    """The odds folder a league's snapshots are stored under."""
+    if sport in ("cs2", "lol", "dota2", "valorant", "r6", "rainbow_six", "cod", "ow", "rl"):
+        return "esports"
+    return "ncaaf" if sport in ("cfb", "college_football") else sport
+
+
+def _neighbour_day_with_slug(odds_sport: str, sport: str, event_start: datetime, slug: str):
+    """(ET day, snapshots) of the day before or after the row's day that holds ``slug``, or None.
+
+    Captures are filed under the exchange start's ET date, which differs from the row's across
+    midnight."""
+    row_day = event_start.astimezone(EASTERN).date()
+    for offset in (-1, 1):
+        day = (row_day + timedelta(days=offset)).isoformat()
+        neighbour = _day_snapshots(odds_sport, sport, day, probe=True)
+        if _has_slug(neighbour, slug):
+            return day, neighbour
+    return None
+
+
+def _recorded_market_day(row: dict) -> str | None:
+    """The ET day whose snapshot file actually holds the row's recorded slug, or None.
+
+    This is the day a re-capture of that slug must name: the refresh only extends contracts already
+    in that day's file."""
+    recorded = _recorded_market(row)
+    sport = str(row.get("league") or row.get("sport") or "").lower()
+    event_start = _parse_aware(row.get("event_start_utc"))
+    if recorded is None or event_start is None or (sport not in SPORTS and sport != "esports"):
+        return None
+    odds_sport = _odds_sport(sport)
+    row_day = event_start.astimezone(EASTERN).date().isoformat()
+    if _has_slug(_day_snapshots(odds_sport, sport, row_day), recorded[0]):
+        return row_day
+    found = _neighbour_day_with_slug(odds_sport, sport, event_start, recorded[0])
+    return found[0] if found else None
+
+
+def _resolve_pick_quote(row: dict, refusals: list[str]) -> dict | None:
     """Last valid pregame executable side quote for a moneyline, spread, or
     total pick.
 
@@ -520,6 +616,20 @@ def _pick_quote(row: dict) -> dict | None:
     2026-08-03) already supported spread/total/btts -- it was simply
     unreachable from the dashboard order flow because this earlier,
     ticket-building stage always refused first.
+
+    A row that recorded the market and side it was priced against (the NCAAB forecast writes
+    ``market_slug=... token_side=...``, 2026-11-25) is quoted on exactly that market and side, or
+    refused when the captured market does not line up with the row (_pinned_side). Once the
+    recorded slug has any stored snapshot (operator decision 2026-11-26) the row is also refused when
+    none of them qualifies (all post-tip, timestamp-invalid, unreadable-time or of another market
+    type), and so is a recorded slug that was never captured: the slug is absent from the day file by
+    definition, so name matching could only quote a different contract than the one the forecast
+    priced. Captures are filed under the exchange start's ET date, which can differ from the row's
+    across midnight, so the adjacent day files are searched for the exact slug before refusing.
+    Only rows without a pin name-match.
+
+    A refusal of a recorded market appends its reason to ``refusals``; callers that only need the
+    quote ignore it.
     """
     market_type = row.get("market_type")
     if market_type not in ("moneyline", "spread", "total", "nrfi"):
@@ -527,30 +637,53 @@ def _pick_quote(row: dict) -> dict | None:
     sport = str(row.get("league") or row.get("sport") or "").lower()
     if sport not in SPORTS and sport != "esports":
         return None
-    try:
-        event_start = datetime.fromisoformat(str(row.get("event_start_utc") or ""))
-    except ValueError:
+    recorded = _recorded_market(row) if market_type in ("moneyline", "spread", "total") else None
+    # A naive or unreadable start cannot be ordered against the snapshots' aware times.
+    event_start = _parse_aware(row.get("event_start_utc"))
+    if event_start is None:
+        if recorded is not None:
+            refusals.append(f"recorded market {recorded[0]}: row has no timezone-aware event start")
         return None
-    day = event_start.astimezone(EASTERN).date().isoformat()
-    odds_sport = (
-        "esports"
-        if sport in ("cs2", "lol", "dota2", "valorant", "r6", "rainbow_six", "cod", "ow", "rl")
-        else ("ncaaf" if sport in ("cfb", "college_football") else sport)
-    )
-    path = _resolve_snapshot_path(odds_sport, day)
-    if path in _MISSING_PATHS or not path.exists():
-        if path not in _MISSING_PATHS:
-            _MISSING_PATHS.add(path)
-        path = _resolve_snapshot_path(sport, day)
-    snapshots = _load_snapshot_file(path)
+    odds_sport = _odds_sport(sport)
+    snapshots = _day_snapshots(odds_sport, sport, event_start.astimezone(EASTERN).date().isoformat())
+    from_neighbour = False
+    if recorded is not None and not _has_slug(snapshots, recorded[0]):
+        found = _neighbour_day_with_slug(odds_sport, sport, event_start, recorded[0])
+        if found is None:
+            refusals.append(f"recorded market {recorded[0]}: never captured for this day; not name-matched")
+            return None
+        snapshots, from_neighbour = found[1], True
     if not snapshots:
         return None
+    pinned = _pinned_snapshot(snapshots, recorded[0], event_start, market_type) if recorded else None
+    if recorded is not None and pinned is None:
+        refusals.append(
+            f"recorded market {recorded[0]}: stored snapshots but no qualifying pregame snapshot "
+            f"(post-tip, timestamp-invalid, unreadable time or another market type); not name-matched"
+        )
+        return None
+    if from_neighbour and pinned is not None:
+        # The capture sits under another ET day than the row, so the exchange's start is not where the
+        # row says: only a gap within the live buyer's own tolerance is the same game.
+        exchange_start = _parse_aware(pinned.get("event_start_utc"))
+        gap = abs((exchange_start - event_start).total_seconds()) if exchange_start else None
+        if gap is None or gap > TIP_TIME_TOLERANCE_SECONDS:
+            refusals.append(
+                f"recorded market {recorded[0]}: captured under another ET day and its exchange start "
+                f"is not the row's start (gap {'unknown' if gap is None else f'{gap / 60:.1f} min'}); "
+                f"not quoted"
+            )
+            return None
     latest: dict[str, dict] = {}
     for snapshot in snapshots:
         if snapshot.get("timestamp_valid") is False:
             continue
         snapshot_observed = snapshot.get("_observed_dt")
-        if snapshot_observed is not None and snapshot_observed >= event_start:
+        if snapshot_observed is None:
+            continue  # unreadable observation time: cannot be shown to be pregame
+        # Same rule as the pin: the exchange's own start, when it carries one, can only tighten it.
+        exchange_start = _parse_aware(snapshot.get("event_start_utc"))
+        if snapshot_observed >= (event_start if exchange_start is None else min(event_start, exchange_start)):
             continue
         snapshot_market_type = snapshot.get("market_type")
         if market_type == "moneyline":
@@ -559,10 +692,7 @@ def _pick_quote(row: dict) -> dict | None:
         elif snapshot_market_type != market_type:
             continue
         slug = str(snapshot.get("market_slug") or "")
-        if not slug or any(
-            marker in slug.casefold()
-            for marker in ("-f5-", "-f3-", "-f7-", "-1st-", "-h1-", "-h2-", "-fh-", "-sh-")
-        ):
+        if not slug or _is_partial_game_slug(slug):
             continue
         if market_type == "moneyline":
             away = str(row.get("away_team") or "")
@@ -614,6 +744,27 @@ def _pick_quote(row: dict) -> dict | None:
             if (long_desc == expected_description) == (short_desc == expected_description):
                 continue
         latest[slug] = snapshot
+    if recorded is not None and pinned is not None:
+        # The recorded market was captured, so name matching is not a fallback: it is the
+        # doubleheader guard. Another contract matching this row by name means the same teams play
+        # twice, and the name path would refuse; so does the pin.
+        pinned_side = _pinned_side(row, pinned, recorded[1], market_type)
+        if pinned_side == "refuse":
+            refusals.append(
+                f"recorded market {recorded[0]} does not line up with the row (event, game, line or "
+                f"side); not name-matched"
+            )
+            return None
+        if any(slug != recorded[0] for slug in latest):
+            refusals.append(
+                f"recorded market {recorded[0]}: another contract also matches the row by name "
+                f"(same teams twice); not guessed"
+            )
+            return None
+        quote = _quote_from_snapshot(pinned, pinned_side, event_start)
+        if quote is None:
+            refusals.append(f"recorded market {recorded[0]}: no executable ask on {pinned_side}")
+        return quote
     if not latest:
         return None
     if len(latest) > 1:
@@ -658,27 +809,4 @@ def _pick_quote(row: dict) -> dict | None:
         side_name = "long" if long_desc == expected_description else "short"
     if side_name is None:
         return None
-    side = snapshot.get(side_name) or {}
-    ask = _number(side.get("ask"), -1)
-    if not 0 < ask < 1:
-        return None
-    observed = str(snapshot.get("observed_at_utc") or "")
-    try:
-        observed_at = datetime.fromisoformat(observed)
-        age_seconds = max(0, int((datetime.now(UTC) - observed_at).total_seconds()))
-    except ValueError:
-        age_seconds = 10**9
-    return {
-        "market_slug": snapshot.get("market_slug"),
-        "side": side_name,
-        "description": side.get("description"),
-        "bid": side.get("bid"),
-        "ask": ask,
-        "ask_size": side.get("ask_size"),
-        "observed_at_utc": observed,
-        "age_seconds": age_seconds,
-        "fresh": age_seconds <= 300,
-        "market_state": snapshot.get("market_state"),
-        "price_role": "pregame_close",
-        "seconds_before_start": max(0, int((event_start - observed_at).total_seconds())),
-    }
+    return _quote_from_snapshot(snapshot, side_name, event_start)

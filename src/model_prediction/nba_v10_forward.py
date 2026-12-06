@@ -703,6 +703,13 @@ def live_injury_index(
             content[ckey] = None
         elif content[ckey] is not None:
             content[ckey].append([str(r["player_name"]), str(r["status"])])
+    for gd, by_obs in dates.items():
+        for obs, matchups in by_obs.items():
+            for away, home in matchups:
+                # A team in a listed game with zero rows submitted a clean roster (not NOT YET SUBMITTED);
+                # record [] so any earlier NOT YET SUBMITTED entry is superseded cleanly.
+                for team in (away, home):
+                    content.setdefault((gd, obs, team), [])
     teams: dict[str, dict[str, list[Any]]] = defaultdict(lambda: defaultdict(list))
     for (gd, obs, team), players in sorted(
         content.items(), key=lambda kv: (kv[0][0], parse_utc(kv[0][1]), kv[0][2])

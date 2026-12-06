@@ -16,11 +16,18 @@ import logging
 import os
 import time
 from concurrent.futures import ThreadPoolExecutor, as_completed
+from contextlib import nullcontext
 from datetime import datetime, timedelta
 from functools import wraps
 from pathlib import Path
 from typing import Any
 
+from ..auto_buyer_lock import (
+    AUTO_BUYER_LIVE_LOCK_SETTLE_WAIT_SECONDS,
+    AUTO_BUYER_LOCK_DAILY_STEPS_WAIT_SECONDS,
+    hold_auto_buyer_lock,
+    hold_live_book_lock,
+)
 from ..college_basketball_forward import forecast_ncaab_sport
 from ..config import PROJECT_ROOT, is_sport_daily_enabled, ledger_path, polymarket_edge_enabled
 from ..daily_lock import acquire_lock, release_lock
@@ -39,6 +46,7 @@ from ..euroleague_forward import forecast_euroleague_sport
 from ..ledger import defer_sqlite_xlsx_exports
 from ..main_ledgers import MultiSportPickLedger
 from ..mlb_baseline_refresh import refresh_if_due
+from ..model_ledger import flush_pending_model_ledgers
 from ..nbl_forward import forecast_nbl_sport
 from ..research_ledgers import existing_research_ledgers
 from ..runtime_paths import RuntimePaths, rerouted_data_root
@@ -52,6 +60,7 @@ from .commands import (
     _restore_unreplaced,
     _summary,
 )
+from .event_horizon import horizon_skip_result, probe_event_horizon
 from .forecast import (
     _forecast_cfb_sport,
     _forecast_darts_sport,
@@ -82,6 +91,43 @@ from .state import (
 )
 
 logger = logging.getLogger("model_prediction.cli")
+
+
+def _snapshot_archive_summary(snap_path: Path) -> dict[str, int]:
+    """Row counts of one quote archive for the Daily report.
+
+    A capture killed mid-write leaves an unreadable line in the archive for good. It is
+    skipped, counted and logged: a summary must never fail the Daily.
+    """
+    snaps: list[dict[str, Any]] = []
+    unreadable = 0
+    with snap_path.open(encoding="utf-8", errors="replace") as handle:
+        for line in handle:
+            if not line.strip():
+                continue
+            try:
+                row = json.loads(line)
+            except ValueError:
+                row = None
+            if isinstance(row, dict):
+                snaps.append(row)
+            else:
+                unreadable += 1
+    summary = {
+        "snapshots": len(snaps),
+        "moneyline_snapshots": sum(1 for s in snaps if s.get("market_type") == "moneyline"),
+        "spread_snapshots": sum(1 for s in snaps if s.get("market_type") == "spread"),
+        "total_snapshots": sum(1 for s in snaps if s.get("market_type") == "total"),
+        "with_executable_bbo": sum(
+            1
+            for s in snaps
+            if s.get("long", {}).get("ask") is not None and s.get("short", {}).get("ask") is not None
+        ),
+    }
+    if unreadable:
+        logger.warning("skipped %d unreadable line(s) in %s", unreadable, snap_path)
+        summary["unreadable_lines"] = unreadable
+    return summary
 
 
 class DailyIntegrityError(RuntimeError):
@@ -200,6 +246,58 @@ def _run_ncaaf_day_ahead_capture(config, game_date: str) -> dict[str, Any]:
         return {"status": "error"}
 
 
+def _ncaab_all_games_inputs(
+    config, data_root, forecast_result: dict[str, Any]
+) -> tuple[list[dict[str, Any]] | None, dict[str, Any] | None]:
+    """The lines the NCAAB forecast priced and the calibrators it used, for the all-games store.
+
+    Taken right after the forecast: the daily calibration step refits the calibrator files later in the same
+    run. Lines are None when the forecast never got that far, which is not Polymarket listing nothing. Pops
+    the lines so they stay out of the run report. Never raises.
+    """
+    result = forecast_result.get("ncaab")
+    lines: list[dict[str, Any]] | None = None
+    if isinstance(result, dict):
+        lines = result.pop("served_main_lines", None)
+        if lines is None and result.get("status") == "ok":
+            lines = []  # ran through with nothing listed
+    calibrators = None
+    try:
+        if is_sport_daily_enabled(config, "NCAAB"):
+            from ..ncaab_all_games import serving_calibrators
+
+            calibrators = serving_calibrators(data_root)
+    except Exception:
+        logger.warning("NCAAB all-games calibrators unavailable", exc_info=True)
+    return lines, calibrators
+
+
+def _run_ncaab_all_games(
+    config,
+    data_root,
+    game_date: str,
+    served_lines: list[dict[str, Any]] | None,
+    calibrators: dict[str, Any] | None = None,
+) -> dict[str, Any]:
+    """Store a prediction for every NCAAB game on the board, picked or not (ROADMAP NCAAB-1).
+
+    A measurement record that changes no pick, so any failure is returned as a status dict.
+    ``step3c_ncaab_all_games`` is deliberately not in ``_material_daily_errors``, so this can never turn the
+    daily run red; ``scripts/ncaab_all_games_coverage.py`` is where a gap shows.
+    """
+    try:
+        if not is_sport_daily_enabled(config, "NCAAB"):
+            return {"status": "skipped", "reason": "ncaab_daily_forecast_disabled"}
+        from ..ncaab_all_games import capture_ncaab_all_games
+
+        return capture_ncaab_all_games(
+            data_root=data_root, game_date=game_date, served_lines=served_lines, calibrators=calibrators
+        )
+    except Exception:
+        logger.warning("NCAAB all-games store failed for %s", game_date, exc_info=True)
+        return {"status": "error"}
+
+
 def _run_cfb_pregame_capture(config, data_root, game_date: str) -> dict[str, Any]:
     """Forward capture of timestamped NCAAF pregame lines and injuries (quick 261115-w7k).
 
@@ -257,6 +355,208 @@ def _skip_auto_buyer_for_verification() -> bool:
 def _auto_buyer_is_decoupled() -> bool:
     """Whether the independent short-cycle worker owns purchase evaluation."""
     return os.environ.get("MODEL_PREDICTION_AUTO_BUYER_DECOUPLED") == "1"
+
+
+def _auto_buyer_cycle_owns_live_reconcile() -> bool:
+    """True only when a buyer cycle that will actually run reconciles the live book itself.
+
+    The cycle runs in step 12 when the state is enabled, or every 15 minutes in the decoupled
+    worker. Under cohorts it reconciles resting live orders even while disabled, and without
+    cohorts only when it buys live; in every other case the daily job must reconcile, or resting
+    fallbacks would never be cancelled at game start.
+    """
+    if _skip_auto_buyer_for_verification():
+        return False
+    from ..portfolio.auto_executor import auto_buyer_cycle_manages_live_book, load_auto_buyer_state
+
+    state = load_auto_buyer_state()
+    cycle_runs = _auto_buyer_is_decoupled() or state.get("enabled") is True
+    return cycle_runs and auto_buyer_cycle_manages_live_book(state)
+
+
+def _auto_buyer_enabled(state: dict[str, Any]) -> bool:
+    """Strict: only the boolean true enables (bool("false") is True; "true" and 1 do not)."""
+    return state.get("enabled") is True
+
+
+def _daily_cancels_all_resting() -> bool:
+    """D-02: while the buyer is not enabled, or its live switch (``live_enabled``) is off, daily's own
+    reconcile cancels every resting live fallback by id. An unreadable state loads as defaults
+    (disabled), so it fails toward cancelling."""
+    from ..portfolio.auto_buyer_ledger import live_switch_on
+    from ..portfolio.auto_executor import load_auto_buyer_state
+
+    return not live_switch_on(load_auto_buyer_state())
+
+
+def _run_auto_buyer_step12(forecast_date: str | None) -> dict[str, Any]:
+    """Step 12: run one buyer cycle when the saved state enables it (C8: tested directly)."""
+    auto_buyer_result: dict[str, Any] = {"status": "skipped"}
+    try:
+        from ..portfolio.auto_executor import load_auto_buyer_state, run_auto_buyer_cycle
+
+        auto_state = load_auto_buyer_state()
+        if _auto_buyer_enabled(auto_state):
+            logger.info(
+                "Auto-Buyer is ENABLED (mode=%s). Executing automated purchase cycle...",
+                auto_state.get("mode", "paper"),
+            )
+            # No execute_override here -- real order placement must be
+            # gated by the persisted enabled+mode state, never forced,
+            # so a scheduled run can never place real orders while the
+            # dashboard is set to paper mode.
+            buyer_run = run_auto_buyer_cycle(forecast_date=forecast_date)
+            # Surface the full rejection breakdown, not just the headline
+            # counts -- without this, `whitelisted_evaluated` looks like
+            # "candidates the buyer had a real shot at" when it actually
+            # includes every already-settled historical row still sitting
+            # in the picks files for a whitelisted model. Investigating
+            # "why did the buyer skip so much" is impossible after the
+            # fact without these per-reason counts on record.
+            auto_buyer_result = {
+                "status": buyer_run.get("status", "executed"),
+                "mode": buyer_run.get("mode"),
+                "orders_count": buyer_run.get("orders_count", 0),
+                "total_spend_usd": buyer_run.get("total_spend_usd", 0.0),
+                "total_evaluated": buyer_run.get("total_evaluated", 0),
+                "rejected_not_open": buyer_run.get("rejected_not_open", 0),
+                "whitelisted_evaluated": buyer_run.get("whitelisted_count", 0),
+                "rejected_not_whitelisted": buyer_run.get("rejected_not_whitelisted", 0),
+                "rejected_not_qualified_decision": buyer_run.get("rejected_not_qualified_decision", 0),
+                "rejected_blacklist": buyer_run.get("rejected_blacklist", 0),
+                "rejected_disabled_sport_market": buyer_run.get("rejected_disabled_sport_market", 0),
+                "rejected_unsupported_market": buyer_run.get("rejected_unsupported_market", 0),
+                "rejected_started": buyer_run.get("rejected_started", 0),
+                "rejected_future_slate": buyer_run.get("rejected_future_slate", 0),
+                "rejected_dedup": buyer_run.get("rejected_dedup", 0),
+                "rejected_min_topup": buyer_run.get("rejected_min_topup", 0),
+                "rejected_unmapped_market": buyer_run.get("rejected_unmapped_market", 0),
+                "rejected_stale_quote": buyer_run.get("rejected_stale_quote", 0),
+                "rejected_closed_market": buyer_run.get("rejected_closed_market", 0),
+                "rejected_low_edge": buyer_run.get("rejected_low_edge", 0),
+                "rejected_unrealistic_edge": buyer_run.get("rejected_unrealistic_edge", 0),
+                "rejected_budget": buyer_run.get("rejected_budget", 0),
+                "reason": buyer_run.get("reason"),
+            }
+        else:
+            auto_buyer_result = {"status": "disabled", "reason": "auto_buyer_disabled"}
+    except Exception:
+        logger.warning("Automated Polymarket buyer cycle failed", exc_info=True)
+        auto_buyer_result = {"status": "error"}
+    return auto_buyer_result
+
+
+def _run_auto_buyer_steps(
+    args: Any, data_directory: Path, lap: Any
+) -> tuple[dict[str, Any], dict[str, Any], dict[str, Any]]:
+    """Steps 11b, 12 and 12b under auto_buyer.lock; all three skip when it stays held.
+
+    The buyer worker no longer waits on daily.lock, so these steps (the only ones here that touch
+    the Auto-Buyer ledgers or run a buy pass) must exclude a concurrent worker cycle themselves.
+    A skip is safe: the worker's own cycle reconciles and settles the live book.
+    """
+    # A verification run touches no Auto-Buyer file. With settlement already done and the buy cycle
+    # owned by the independent worker, only 12b is left and it takes auto_buyer_live.lock itself, so
+    # waiting here only spent the daily's time budget (up to 300 s; the 2026-12-03 02:00Z run ran out)
+    # and a timeout then skipped the 12b reconcile too.
+    only_live_reconcile = args.skip_settlement and _auto_buyer_is_decoupled()
+    guard = (
+        nullcontext(True)
+        if _skip_auto_buyer_for_verification() or only_live_reconcile
+        else hold_auto_buyer_lock(AUTO_BUYER_LOCK_DAILY_STEPS_WAIT_SECONDS)
+    )
+    with guard as auto_buyer_lock:
+        if auto_buyer_lock is None:
+            logger.warning(
+                "Auto-Buyer lock still held after %.0fs; steps 11b/12/12b skipped",
+                AUTO_BUYER_LOCK_DAILY_STEPS_WAIT_SECONDS,
+            )
+            busy = {"status": "skipped", "reason": "auto_buyer_lock_busy"}
+            lap("auto_buyer_settle_11b")  # otherwise the wait is booked as report building
+            return dict(busy), dict(busy), dict(busy)
+        # Step 11b: Automated Auto-Buyer Settlement & Pre-Cycle Fallback Reconciliation
+        #
+        # run_auto_buyer_cycle() (step 12) performs its own pre-cycle reconcile +
+        # settle pass immediately before evaluating picks, whenever the buyer is
+        # actually going to run. Doing that same live-order reconciliation here
+        # too -- with no state change in between -- doubles the live exchange
+        # calls (order-status lookups, cancel-eligibility checks) for zero
+        # benefit. So this step is the *only* reconciliation pass when the buyer
+        # cycle won't run this invocation (disabled, or verification override),
+        # and defers to step 12's internal pass otherwise.
+        _auto_buyer_will_run = _auto_buyer_cycle_owns_live_reconcile()
+
+        auto_buyer_settle_result: dict[str, Any] = (
+            {"status": "deferred_to_cycle", "reason": "auto_buyer_cycle_runs_own_reconcile_and_settle"}
+            if _auto_buyer_will_run
+            else {"status": "skipped"}
+        )
+        if not args.skip_settlement and not _auto_buyer_will_run and not _skip_auto_buyer_for_verification():
+            try:
+                from ..portfolio.auto_buyer_ledger import (
+                    reconcile_pending_auto_buyer_fallbacks,
+                    settle_auto_buyer_ledger,
+                )
+
+                # The live ledger has no file lock: the live worker (live_pass_split) writes it too, so
+                # every live-ledger writer takes auto_buyer_live.lock (auto_buyer_lock.py).
+                with hold_live_book_lock(AUTO_BUYER_LIVE_LOCK_SETTLE_WAIT_SECONDS) as live_lock:
+                    if live_lock is None:
+                        auto_buyer_settle_result = {"status": "skipped", "reason": "live_book_lock_busy"}
+                    else:
+                        reconcile_pending_auto_buyer_fallbacks(
+                            data_directory, cancel_all_resting=_daily_cancels_all_resting()
+                        )
+                        auto_buyer_settle_result = settle_auto_buyer_ledger(data_directory)
+            except Exception:
+                logger.warning("Automated Auto-Buyer settlement failed", exc_info=True)
+                auto_buyer_settle_result = {"status": "error"}
+
+        lap("auto_buyer_settle_11b")
+
+        # Step 12: Automated Polymarket Buyer (if enabled in dashboard state)
+        auto_buyer_result: dict[str, Any]
+        if _auto_buyer_is_decoupled():
+            logger.info("Auto-Buyer purchase cycle delegated to independent worker")
+            auto_buyer_result = {
+                "status": "skipped",
+                "reason": "independent_auto_buyer_worker",
+            }
+        elif _skip_auto_buyer_for_verification():
+            logger.info("Auto-Buyer skipped by explicit verification override")
+            auto_buyer_result = {
+                "status": "skipped",
+                "reason": "verification_override",
+            }
+        else:
+            auto_buyer_result = _run_auto_buyer_step12(args.date)
+
+        lap("auto_buyer_cycle_12")
+
+        # Step 12b: reconcile any resting Auto-Buyer fallback orders (IOC
+        # partial/zero fills left resting at the same price -- see DEBUG.md's
+        # 2026-09-03 entry) against live exchange state, and cancel any that
+        # are still open once their event has started.
+        fallback_reconcile_result: dict[str, Any] = {"status": "skipped"}
+        if not _skip_auto_buyer_for_verification():
+            try:
+                from ..portfolio.auto_buyer_ledger import reconcile_pending_auto_buyer_fallbacks
+
+                with hold_live_book_lock(AUTO_BUYER_LIVE_LOCK_SETTLE_WAIT_SECONDS) as live_lock:
+                    if live_lock is None:
+                        fallback_reconcile_result = {"status": "skipped", "reason": "live_book_lock_busy"}
+                    else:
+                        fallback_reconcile_result = {
+                            "status": "ok",
+                            **reconcile_pending_auto_buyer_fallbacks(
+                                data_directory, cancel_all_resting=_daily_cancels_all_resting()
+                            ),
+                        }
+            except Exception:
+                logger.warning("Auto-Buyer fallback reconciliation failed", exc_info=True)
+                fallback_reconcile_result = {"status": "error"}
+        lap("fallback_reconcile_12b")
+    return auto_buyer_settle_result, auto_buyer_result, fallback_reconcile_result
 
 
 def _with_timed_exports(function):
@@ -325,6 +625,15 @@ def run_daily(args, config, registry, bans, ledger, audit, data_root) -> dict:
     _t_pool_end = _t_start
     _t_forecast_end = _t_start
     _t_settle_end = _t_start
+    # A run killed mid-deferral leaves per-model ledger rows in a spool (model_ledger.defer_model_ledger_writes);
+    # readers already merge them, this just folds them into the workbooks the dashboard reads directly.
+    # Both roots the ledgers can write under (the flat ledger below uses data_root, the learned tasks use
+    # ledger_path(config).parent); a root with no spool is a cheap no-op.
+    for _spool_root in dict.fromkeys((Path(data_root), Path(ledger_path(config)).parent)):
+        try:
+            flush_pending_model_ledgers(_spool_root / "model_ledgers")
+        except Exception:
+            logger.warning("model-ledger spool recovery failed", exc_info=True)
     # Self-throttled to weekly (see mlb_baseline_refresh's module
     # docstring) -- safe to call every daily cron cycle since it's a
     # cheap no-op most of the time, but keeps park factors and league
@@ -838,6 +1147,16 @@ def run_daily(args, config, registry, bans, ledger, audit, data_root) -> dict:
     # and repeated upstream reads for no decision-quality benefit.
     forecast_observed_at = utc_now()
     data_directory = Path(ledger_path(config)).parent
+    # One scoreboard per league, at a time no later than any task's own decision time, so a task is skipped
+    # only when it would have found no game left to price (see event_horizon). A failed probe never skips.
+    _horizon_started = time.monotonic()
+    from ..data_sources.espn import ESPNClient as _HorizonESPNClient
+
+    event_horizons = probe_event_horizon(
+        config, args.date, forecast_observed_at, _HorizonESPNClient().scoreboard
+    )
+    _horizon_seconds = round(time.monotonic() - _horizon_started, 1)
+    skipped_no_event_tasks: list[str] = []
     # Esports/KBO/NPB write to Main and Flat since the 2026-10-22 ledger merge, so the
     # Main/Flat clears above already cover them; the legacy research/gated ledgers
     # are no longer written and are not cleared.
@@ -854,6 +1173,14 @@ def run_daily(args, config, registry, bans, ledger, audit, data_root) -> dict:
             if not is_sport_daily_enabled(config, sport):
                 logger.info("Sport %s is off-season; skipping daily forecast.", sport.upper())
                 forecast_result[sport] = _skipped_sport_result(sport, "off_season", "season_concluded")
+                continue
+            _no_event_result = horizon_skip_result(event_horizons, sport.upper(), sport)
+            if _no_event_result is not None:
+                logger.info(
+                    "Sport %s has no event left to forecast on %s; skipping.", sport.upper(), args.date
+                )
+                forecast_result[sport] = _no_event_result
+                skipped_no_event_tasks.append(sport)
                 continue
             futures[
                 pool.submit(
@@ -1045,6 +1372,8 @@ def run_daily(args, config, registry, bans, ledger, audit, data_root) -> dict:
                 "reason": "season_concluded",
             }
             return
+        if _skip_for_horizon("wnba_spread", "WNBA"):
+            return
         # WNBA spread: Main+Flat, same routing as MLB spread/total
         # (operator directive 2026-08-03). Independent of WNBA
         # moneyline (already logged by the learned-sports pool above).
@@ -1083,6 +1412,8 @@ def run_daily(args, config, registry, bans, ledger, audit, data_root) -> dict:
                 "reason": "season_concluded",
             }
             return
+        if _skip_for_horizon("wnba_total", "WNBA"):
+            return
         try:
             forecast_result["wnba_total"] = _forecast_wnba_total_sport(
                 data_root=data_directory,
@@ -1108,7 +1439,18 @@ def run_daily(args, config, registry, bans, ledger, audit, data_root) -> dict:
                 "logged": 0,
             }
 
+    def _skip_for_horizon(result_key: str, league: str) -> bool:
+        no_event_result = horizon_skip_result(event_horizons, league, result_key)
+        if no_event_result is None:
+            return False
+        logger.info("%s has no event left to forecast on %s; skipping %s.", league, args.date, result_key)
+        forecast_result[result_key] = no_event_result
+        skipped_no_event_tasks.append(result_key)
+        return True
+
     def _nba_spread_task() -> None:
+        if _skip_for_horizon("nba_spread", "NBA"):
+            return
         try:
             forecast_result["nba_spread"] = _forecast_nba_spread_sport(
                 data_root=data_directory,
@@ -1135,6 +1477,8 @@ def run_daily(args, config, registry, bans, ledger, audit, data_root) -> dict:
             }
 
     def _nba_total_task() -> None:
+        if _skip_for_horizon("nba_total", "NBA"):
+            return
         try:
             forecast_result["nba_total"] = _forecast_nba_total_sport(
                 data_root=data_directory,
@@ -1161,6 +1505,8 @@ def run_daily(args, config, registry, bans, ledger, audit, data_root) -> dict:
             }
 
     def _nfl_spread_task() -> None:
+        if _skip_for_horizon("nfl_spread", "NFL"):
+            return
         try:
             forecast_result["nfl_spread"] = _forecast_nfl_spread_sport(
                 data_root=data_directory,
@@ -1189,6 +1535,8 @@ def run_daily(args, config, registry, bans, ledger, audit, data_root) -> dict:
             }
 
     def _nfl_total_task() -> None:
+        if _skip_for_horizon("nfl_total", "NFL"):
+            return
         try:
             forecast_result["nfl_total"] = _forecast_nfl_total_sport(
                 data_root=data_directory,
@@ -1500,6 +1848,7 @@ def run_daily(args, config, registry, bans, ledger, audit, data_root) -> dict:
     for result in forecast_result.values():
         if isinstance(result, dict):
             result.pop("declined_slots", None)
+    ncaab_served_lines, ncaab_calibrators = _ncaab_all_games_inputs(config, data_directory, forecast_result)
     flat_result = {
         sport: forecast_result.get(f"_flat_{sport}", forecast_result.get(sport, {}))
         for sport in DAILY_LEARNED_SPORTS
@@ -1523,22 +1872,7 @@ def run_daily(args, config, registry, bans, ledger, audit, data_root) -> dict:
             / "polymarket_snapshots.jsonl"
         )
         if snap_path.exists():
-            snaps = [
-                json.loads(line)
-                for line in snap_path.read_text(encoding="utf-8").strip().split("\n")
-                if line.strip()
-            ]
-            odds_by_sport[sport] = {
-                "snapshots": len(snaps),
-                "moneyline_snapshots": sum(1 for s in snaps if s.get("market_type") == "moneyline"),
-                "spread_snapshots": sum(1 for s in snaps if s.get("market_type") == "spread"),
-                "total_snapshots": sum(1 for s in snaps if s.get("market_type") == "total"),
-                "with_executable_bbo": sum(
-                    1
-                    for s in snaps
-                    if s.get("long", {}).get("ask") is not None and s.get("short", {}).get("ask") is not None
-                ),
-            }
+            odds_by_sport[sport] = _snapshot_archive_summary(snap_path)
     for result in flat_result.values():
         result.pop("candidates", None)
     _research_settlement: dict[str, Any]
@@ -1674,129 +2008,27 @@ def run_daily(args, config, registry, bans, ledger, audit, data_root) -> dict:
 
     _lap("polymarket_edge_scan_settle")
 
-    # Step 11b: Automated Auto-Buyer Settlement & Pre-Cycle Fallback Reconciliation
-    #
-    # run_auto_buyer_cycle() (step 12) performs its own pre-cycle reconcile +
-    # settle pass immediately before evaluating picks, whenever the buyer is
-    # actually going to run. Doing that same live-order reconciliation here
-    # too -- with no state change in between -- doubles the live exchange
-    # calls (order-status lookups, cancel-eligibility checks) for zero
-    # benefit. So this step is the *only* reconciliation pass when the buyer
-    # cycle won't run this invocation (disabled, or verification override),
-    # and defers to step 12's internal pass otherwise.
-    from ..portfolio.auto_executor import load_auto_buyer_state
-
-    _auto_buyer_will_run = not _skip_auto_buyer_for_verification() and load_auto_buyer_state().get(
-        "enabled", False
+    # Steps 11b, 12 and 12b share the buyer's own lock with the 15-minute worker, not daily.lock
+    # (auto_buyer_lock.py: lock order and why).
+    auto_buyer_settle_result, auto_buyer_result, fallback_reconcile_result = _run_auto_buyer_steps(
+        args, data_directory, _lap
     )
 
-    auto_buyer_settle_result: dict[str, Any] = (
-        {"status": "deferred_to_cycle", "reason": "auto_buyer_cycle_runs_own_reconcile_and_settle"}
-        if _auto_buyer_will_run
-        else {"status": "skipped"}
+    # Last: it changes no pick, so nothing above waits on it.
+    ncaab_all_games_result = _run_ncaab_all_games(
+        config, data_directory, args.date, ncaab_served_lines, ncaab_calibrators
     )
-    if not args.skip_settlement and not _auto_buyer_will_run and not _skip_auto_buyer_for_verification():
+    _lap("ncaab_all_games")
+    ncaab_rosters_result = {"status": "skipped", "date": args.date}
+    if is_sport_daily_enabled(config, "NCAAB"):
         try:
-            from ..portfolio.auto_buyer_ledger import (
-                reconcile_pending_auto_buyer_fallbacks,
-                settle_auto_buyer_ledger,
-            )
+            from ..data_sources.ncaab_pregame_rosters import capture_pregame_rosters
 
-            reconcile_pending_auto_buyer_fallbacks(data_directory)
-            auto_buyer_settle_result = settle_auto_buyer_ledger(data_directory)
+            ncaab_rosters_result = capture_pregame_rosters(data_directory, args.date)
         except Exception:
-            logger.warning("Automated Auto-Buyer settlement failed", exc_info=True)
-            auto_buyer_settle_result = {"status": "error"}
-
-    _lap("auto_buyer_settle_11b")
-
-    # Step 12: Automated Polymarket Buyer (if enabled in dashboard state)
-    auto_buyer_result: dict[str, Any]
-    if _auto_buyer_is_decoupled():
-        logger.info("Auto-Buyer purchase cycle delegated to independent worker")
-        auto_buyer_result = {
-            "status": "skipped",
-            "reason": "independent_auto_buyer_worker",
-        }
-    elif _skip_auto_buyer_for_verification():
-        logger.info("Auto-Buyer skipped by explicit verification override")
-        auto_buyer_result = {
-            "status": "skipped",
-            "reason": "verification_override",
-        }
-    else:
-        auto_buyer_result = {"status": "skipped"}
-        try:
-            from ..portfolio.auto_executor import run_auto_buyer_cycle
-
-            auto_state = load_auto_buyer_state()
-            if auto_state.get("enabled", False):
-                logger.info(
-                    "Auto-Buyer is ENABLED (mode=%s). Executing automated purchase cycle...",
-                    auto_state.get("mode", "paper"),
-                )
-                # No execute_override here -- real order placement must be
-                # gated by the persisted enabled+mode state, never forced,
-                # so a scheduled run can never place real orders while the
-                # dashboard is set to paper mode.
-                buyer_run = run_auto_buyer_cycle(forecast_date=args.date)
-                # Surface the full rejection breakdown, not just the headline
-                # counts -- without this, `whitelisted_evaluated` looks like
-                # "candidates the buyer had a real shot at" when it actually
-                # includes every already-settled historical row still sitting
-                # in the picks files for a whitelisted model. Investigating
-                # "why did the buyer skip so much" is impossible after the
-                # fact without these per-reason counts on record.
-                auto_buyer_result = {
-                    "status": buyer_run.get("status", "executed"),
-                    "mode": buyer_run.get("mode"),
-                    "orders_count": buyer_run.get("orders_count", 0),
-                    "total_spend_usd": buyer_run.get("total_spend_usd", 0.0),
-                    "total_evaluated": buyer_run.get("total_evaluated", 0),
-                    "rejected_not_open": buyer_run.get("rejected_not_open", 0),
-                    "whitelisted_evaluated": buyer_run.get("whitelisted_count", 0),
-                    "rejected_not_whitelisted": buyer_run.get("rejected_not_whitelisted", 0),
-                    "rejected_not_qualified_decision": buyer_run.get("rejected_not_qualified_decision", 0),
-                    "rejected_blacklist": buyer_run.get("rejected_blacklist", 0),
-                    "rejected_disabled_sport_market": buyer_run.get("rejected_disabled_sport_market", 0),
-                    "rejected_unsupported_market": buyer_run.get("rejected_unsupported_market", 0),
-                    "rejected_started": buyer_run.get("rejected_started", 0),
-                    "rejected_future_slate": buyer_run.get("rejected_future_slate", 0),
-                    "rejected_dedup": buyer_run.get("rejected_dedup", 0),
-                    "rejected_min_topup": buyer_run.get("rejected_min_topup", 0),
-                    "rejected_unmapped_market": buyer_run.get("rejected_unmapped_market", 0),
-                    "rejected_stale_quote": buyer_run.get("rejected_stale_quote", 0),
-                    "rejected_closed_market": buyer_run.get("rejected_closed_market", 0),
-                    "rejected_low_edge": buyer_run.get("rejected_low_edge", 0),
-                    "rejected_unrealistic_edge": buyer_run.get("rejected_unrealistic_edge", 0),
-                    "rejected_budget": buyer_run.get("rejected_budget", 0),
-                    "reason": buyer_run.get("reason"),
-                }
-            else:
-                auto_buyer_result = {"status": "disabled", "reason": "auto_buyer_disabled"}
-        except Exception:
-            logger.warning("Automated Polymarket buyer cycle failed", exc_info=True)
-            auto_buyer_result = {"status": "error"}
-
-    _lap("auto_buyer_cycle_12")
-
-    # Step 12b: reconcile any resting Auto-Buyer fallback orders (IOC
-    # partial/zero fills left resting at the same price -- see DEBUG.md's
-    # 2026-09-03 entry) against live exchange state, and cancel any that
-    # are still open once their event has started.
-    fallback_reconcile_result: dict[str, Any] = {"status": "skipped"}
-    if not _skip_auto_buyer_for_verification():
-        try:
-            from ..portfolio.auto_buyer_ledger import reconcile_pending_auto_buyer_fallbacks
-
-            fallback_reconcile_result = {
-                "status": "ok",
-                **reconcile_pending_auto_buyer_fallbacks(data_directory),
-            }
-        except Exception:
-            logger.warning("Auto-Buyer fallback reconciliation failed", exc_info=True)
-            fallback_reconcile_result = {"status": "error"}
-    _lap("fallback_reconcile_12b")
+            logger.warning("NCAAB pregame roster capture failed for %s", args.date, exc_info=True)
+            ncaab_rosters_result = {"status": "error", "date": args.date}
+    _lap("ncaab_rosters")
 
     report = {
         "ncaab_boxscores_capture": ncaab_boxscores_result,
@@ -1807,6 +2039,8 @@ def run_daily(args, config, registry, bans, ledger, audit, data_root) -> dict:
             "capture_task_seconds": capture_task_seconds,
             "forecast_sport_done_seconds": forecast_sport_done_seconds,
             "forecast_seconds": round(_t_forecast_end - _t_pool_end, 1),
+            "event_horizon_probe_seconds": _horizon_seconds,
+            "forecast_tasks_skipped_no_event": sorted(skipped_no_event_tasks),
             "settlement_seconds": round(_t_settle_end - _t_forecast_end, 1),
             "post_settlement_seconds": round(time.monotonic() - _t_settle_end, 1),
         },
@@ -1817,9 +2051,12 @@ def run_daily(args, config, registry, bans, ledger, audit, data_root) -> dict:
             "event_count": slate["event_count"],
             "leagues_with_events": [league for league, items in slate["events_by_league"].items() if items],
             "bbo_capture": slate.get("prospective_bbo_capture", {}),
+            **{key: slate[key] for key in ("reason", "dropped_markets") if key in slate},
         },
         "step2_3_forecast_and_log": forecast_result,
         "step2_3_unreplaced_restored": unreplaced_restored,
+        "step3c_ncaab_all_games": ncaab_all_games_result,
+        "step3d_ncaab_pregame_rosters": ncaab_rosters_result,
         "step3b_polymarket_odds_snapshots": odds_by_sport,
         "step4_settlement": settlement,
         "step4b_calibration": calibration_result,

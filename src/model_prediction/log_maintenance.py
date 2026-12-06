@@ -16,6 +16,7 @@ from .runtime_paths import RuntimePaths
 
 logger = logging.getLogger("model_prediction.maintenance")
 EASTERN = ZoneInfo("America/New_York")
+VACUUM_MIN_FREE_SHARE = 0.2
 
 
 def prune_stale_logs(
@@ -48,8 +49,11 @@ def prune_stale_logs(
                 deleted_count += 1
                 continue
 
-            # If oversized, truncate keeping last 5,000 lines
-            if stat.st_size > max_bytes:
+            # If oversized, truncate keeping last 5,000 lines. Daily logs are already pruned by age
+            # and are the only record of a day's runs (truncation wiped 11-27 and 11-28), so only a
+            # runaway one is cut.
+            limit = max_bytes * 10 if file_path.name.startswith("daily_") else max_bytes
+            if stat.st_size > limit:
                 lines = file_path.read_text(encoding="utf-8", errors="ignore").splitlines()
                 if len(lines) > 5000:
                     trimmed = lines[-5000:]
@@ -74,7 +78,12 @@ def compact_sqlite_databases(data_dir: Path | str | None = None) -> list[str]:
         try:
             conn = sqlite3.connect(str(db_path), timeout=5.0)
             conn.execute("PRAGMA wal_checkpoint(TRUNCATE);")
-            conn.execute("VACUUM;")
+            # VACUUM rewrites the whole file; on a database with little to reclaim that is minutes of
+            # disk traffic beside the live jobs for nothing.
+            pages = conn.execute("PRAGMA page_count;").fetchone()[0]
+            free = conn.execute("PRAGMA freelist_count;").fetchone()[0]
+            if pages and free / pages >= VACUUM_MIN_FREE_SHARE:
+                conn.execute("VACUUM;")
             compacted.append(db_path.name)
         except (sqlite3.Error, OSError) as exc:
             logger.debug("Compaction skipped for %s: %s", db_path.name, exc)

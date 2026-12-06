@@ -1,0 +1,148 @@
+{
+ "addendum_sha256": "ec6d2107e156de06c650c56aef7ce36449c8aa80f21f02f53b5da49b42ee9c13",
+ "descriptive_priced_first_sightings": {
+  "settled_keys_by_model_market": {
+   "nba-anchor-v10|spread": 64,
+   "nba-anchor-v10|total": 64,
+   "nba-elo-trend-lr-v4|moneyline": 48,
+   "nba-elo-trend-lr-v5|moneyline": 96,
+   "nba-moneyline-v9|moneyline": 21,
+   "nba-spread-margin-v5|spread": 16,
+   "nba-spread-margin-v7|spread": 26,
+   "nba-spread-margin-v9|spread": 156,
+   "nba-total-margin-v2|total": 25,
+   "nba-total-margin-v3|total": 3,
+   "nba-total-margin-v4|total": 8,
+   "nba-total-margin-v5|total": 28,
+   "nba-total-margin-v7|total": 26,
+   "nba-total-margin-v9.2|total": 25,
+   "nba-total-margin-v9|total": 142
+  },
+  "unpriced_causes": {
+   "nba-elo-trend-lr-v4|hash_not_found": 5,
+   "nba-elo-trend-lr-v4|no_qualifying_row": 17,
+   "nba-elo-trend-lr-v4|orientation_unresolved": 42,
+   "nba-moneyline-v7|no_qualifying_row": 29,
+   "nba-spread-margin-v2|orientation_unresolved": 28,
+   "nba-spread-margin-v3|orientation_unresolved": 3,
+   "nba-spread-margin-v4|orientation_unresolved": 8,
+   "nba-spread-margin-v5|hash_not_found": 7,
+   "nba-spread-margin-v5|orientation_unresolved": 9,
+   "nba-total-margin-v5|hash_not_found": 7
+  },
+  "unsettled_keys": 78
+ },
+ "fit_hash": "22b23cd58c41642b5d1a86564c9d8bd845326ce4e75bd80d25b8634bc236d50a",
+ "generated_utc": "2026-11-27T19:36:49.524330+00:00",
+ "history_completed_regular_2026_27_events": 270,
+ "history_file": "data/historical/nba_games_all.jsonl",
+ "history_last_et_date": "2026-11-25",
+ "insufficient_n_pre_read": {
+  "arm_b_vs_a": true,
+  "s2": true,
+  "v10": true
+ },
+ "label": "OUTCOME-FREE: coverage, minimum detectable effect, fabricated-null plumbing",
+ "mde": {
+  "arm_b_vs_a": {
+   "label": "ARM B vs ARM A (paired Brier)",
+   "mde": 0.000875209768915423,
+   "median_se": 0.00029471652066577285,
+   "n_games_fabricated_run": 129,
+   "n_rows_fabricated_run": 156
+  },
+  "s2": {
+   "label": "S2 stale total (ROI at real ask)",
+   "mde": 0.4538855282267467,
+   "median_se": 0.15284057423776312,
+   "n_games_fabricated_run": 31,
+   "n_rows_fabricated_run": 31
+  },
+  "v10": {
+   "label": "V10 cover vs served (Brier)",
+   "mde": 0.02527116362113843,
+   "median_se": 0.008509764950209442,
+   "n_games_fabricated_run": 129,
+   "n_rows_fabricated_run": 156
+  }
+ },
+ "mde_method": "median over 100 fabricated null scoreboards of the date-clustered bootstrap SE (1000 draws), times z(1-0.05/3) + z(0.80)",
+ "plumbing": {
+  "arm_b_vs_a": {
+   "passes": 7,
+   "seeds": 100,
+   "share": 0.07
+  },
+  "s2": {
+   "passes": 1,
+   "seeds": 100,
+   "share": 0.01
+  },
+  "v10": {
+   "passes": 6,
+   "seeds": 100,
+   "share": 0.06
+  }
+ },
+ "plumbing_verdict": "OK",
+ "s2": {
+  "coverage": {
+   "causes": {
+    "NO_CALL_NO_RUNG_AT_PRE_LINE_BEFORE_TIP": 3,
+    "no_qualifying_move": 5,
+    "priced": 38
+   },
+   "dk_capture_dates": [
+    "2026-11-20",
+    "2026-11-21",
+    "2026-11-22",
+    "2026-11-23",
+    "2026-11-24",
+    "2026-11-25",
+    "2026-11-27"
+   ],
+   "dk_events": 46,
+   "left_truncation": "the DK capture starts some hours before tip, so the 'first' move is the first one inside the capture window, not the first since the market opened",
+   "priced_not_yet_settled": 7,
+   "priced_settled": 31
+  },
+  "game_dates": [
+   "2026-11-21",
+   "2026-11-25"
+  ],
+  "median_minutes_before_tip": 379.79650956666666,
+  "median_pm_delay_min": 33.82870186666666,
+  "settled_priced_moves": 31
+ },
+ "seconds": 16.7,
+ "v10": {
+  "coverage": {
+   "every_row_input_check": {
+    "ok": 986
+   },
+   "key_causes": {
+    "ok_not_yet_settled": 14,
+    "ok_settled": 156
+   },
+   "keys": 170,
+   "orientation_of_ok_first_sightings": {
+    "away_favoured_away": 33,
+    "away_favoured_home": 42,
+    "home_favoured_away": 52,
+    "home_favoured_home": 43
+   },
+   "v9_spread_rows": 986
+  },
+  "decision_dates": [
+   "2026-11-08",
+   "2026-11-25"
+  ],
+  "et_dates": 18,
+  "game_dates": [
+   "2026-11-08",
+   "2026-11-25"
+  ],
+  "settled_games": 129,
+  "settled_keys": 156
+ }
+}

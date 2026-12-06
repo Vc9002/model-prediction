@@ -1,0 +1,61 @@
+{
+ "engine_parity_max_abs_diff": 1.7053025658242404e-13,
+ "frame": "data\\research\\ncaab_market\\focus_261127\\full\\full_frame.parquet",
+ "markets": {
+  "moneyline": {
+   "called": 123,
+   "engine_minus_line_mean_sd": [
+    0.24062895214935218,
+    3.030091855252341
+   ],
+   "n_min_lt8_share": 1.0,
+   "no_call": {},
+   "p_quantiles_1_5_50_95_99": [
+    0.17657479275811605,
+    0.2760625955282577,
+    0.5912609580548843,
+    0.874797070766725,
+    0.995930398006092
+   ],
+   "points": 123,
+   "share_p_above_half": 0.6666666666666666
+  },
+  "spread": {
+   "called": 301,
+   "engine_minus_line_mean_sd": [
+    -0.30438853903759844,
+    2.8102862682661343
+   ],
+   "n_min_lt8_share": 1.0,
+   "no_call": {},
+   "p_quantiles_1_5_50_95_99": [
+    0.5,
+    0.5,
+    0.5,
+    0.5,
+    0.5
+   ],
+   "points": 301,
+   "share_p_above_half": 0.0
+  },
+  "total": {
+   "called": 610,
+   "engine_minus_line_mean_sd": [
+    0.6954614535398471,
+    4.620305154646293
+   ],
+   "n_min_lt8_share": 1.0,
+   "no_call": {},
+   "p_quantiles_1_5_50_95_99": [
+    0.5,
+    0.5,
+    0.5,
+    0.5,
+    0.5
+   ],
+   "points": 610,
+   "share_p_above_half": 0.0
+  }
+ },
+ "outcome_free": true
+}

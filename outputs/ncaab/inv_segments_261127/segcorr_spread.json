@@ -1,0 +1,63 @@
+{
+ "artifact_sha256": "ba62541ffc857ea2db151054cb413ae272d1386a58180e2e2897f7bfc7bfd98c",
+ "base_model": "ncaab-spread-v7",
+ "candidate": {
+  "alpha": 1000.0,
+  "coefficients": {
+   "spread_line:home_dog_3_7": -0.539993050204644,
+   "spread_line:home_dog_7plus": -0.9315436232189689,
+   "spread_line:home_fav_18plus": 0.9348276075025631,
+   "tier:HL": 0.36464365312797964
+  },
+  "fit": {
+   "beta": [
+    0.9348276075025631,
+    -0.9315436232189689,
+    0.36464365312797964,
+    -0.539993050204644
+   ],
+   "intercept": 0.06059985434429794,
+   "x_mean": [
+    0.08017081416334104,
+    0.075468340916601,
+    0.13205053252332172,
+    0.11034289926539742
+   ],
+   "y_mean": 0.05381068283842518
+  },
+  "kind": "seg",
+  "levels": [
+   "spread_line:home_fav_18plus",
+   "spread_line:home_dog_7plus",
+   "tier:HL",
+   "spread_line:home_dog_3_7"
+  ],
+  "name": "seg_only_a1000",
+  "with_shift": false
+ },
+ "counterpart": "raw",
+ "fit_rows": 39341,
+ "fit_seasons": [
+  2019,
+  2020,
+  2022,
+  2023,
+  2024,
+  2025,
+  2026
+ ],
+ "id": "ncaab-spread-segcorr-261127",
+ "market": "spread",
+ "not_served": true,
+ "pace_cuts": [
+  67.83066258430611,
+  70.57488578589235,
+  2.9538514968652754
+ ],
+ "reference_on_validation": "raw",
+ "segment_gate_passed_on_validation": false,
+ "shift_only": {
+  "kind": "shift",
+  "shift": 0.05381068283842518
+ }
+}

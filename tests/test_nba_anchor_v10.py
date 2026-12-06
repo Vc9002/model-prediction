@@ -134,7 +134,11 @@ def test_research_artifact_ships_lambda_zero_after_g1_fail() -> None:
     }
     assert params.markets["spread"].lambda_ == 0.0 and params.markets["total"].lambda_ == 0.0
     assert params.markets["spread"].main_min_edge is None
-    assert "nba-anchor-v10" not in (ROOT / "config/production.yaml").read_text(encoding="utf-8")
+    # Registered since the 2026-11-28 operator override, but through the derived production artifact: the
+    # research artifact itself (Main threshold unset) is never what the registry serves.
+    production = (ROOT / "config/production.yaml").read_text(encoding="utf-8")
+    assert "artifact: config/models/nba-anchor-v10.json" in production
+    assert "research/nba-anchor-v10.json" not in production
 
 
 def test_fallback_source_prefers_consensus_then_polymarket_mid() -> None:

@@ -1,0 +1,26 @@
+{
+ "counts_by_season": {
+  "2018": 884,
+  "2019": 888,
+  "2020": 568,
+  "2021": 887,
+  "2022": 896,
+  "2023": 910,
+  "2024": 919
+ },
+ "facts": {
+  "lines_sha_from_load_closes": "3ce51c61c272d2f392cdd4d96d11690924b512354e8b4003d650a0eab4a2e6f7",
+  "rc_mc_equal": true,
+  "v5_skipped": 0
+ },
+ "generator": "nf_fable.build_table",
+ "id_disagreements": 0,
+ "lines_sha256": "3ce51c61c272d2f392cdd4d96d11690924b512354e8b4003d650a0eab4a2e6f7",
+ "n_rows": 5952,
+ "rc_mc_equal": true,
+ "replay_sha256": "5cab58027f83e1a61c101c01aadf48bc4a4a28ef3173c66cef225f7db596c05e",
+ "scratchpad_equal": true,
+ "scratchpad_mismatch_detail": [],
+ "scratchpad_mismatches": 0,
+ "table_content_sha256": "b5f0ad1e54a74cc2f18bf327b745f38c7a9bfe91f91a123c98c3ca41174155d5"
+}

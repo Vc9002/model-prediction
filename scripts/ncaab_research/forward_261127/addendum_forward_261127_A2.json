@@ -1,0 +1,14 @@
+{
+ "amends": {
+  "commit": "b25719ae",
+  "id": "ncaab-forward-261127-addendum-1",
+  "sha256": "e2a2258e6c7aa9dc094fd4a3a2e6a970e634259a092ddd1a2324c8db2776b26a"
+ },
+ "change": "plumbing.candidates = a:spread:V10, a:total:V10, a:total:N3 (the ARM A members); the leak share and the > 10% stop rule count these 15 candidate-seeds only. B:a:total:V10's shuffled result is still computed and reported, but not counted",
+ "date": "2026-11-27",
+ "id": "ncaab-forward-261127-addendum-A2",
+ "one_shot": "the read log stays keyed on addendum-1's sha; the read line records both shas",
+ "pre_join": "made BEFORE any 2026-27 target outcome was joined: no read_log.jsonl line exists; the trigger is a dry run of the read pipeline on SYNTHETIC outcomes (served mean + scale x t8 noise), not real data",
+ "reason": "ARM B is a paired contrast of two calibration maps (A and walk-forward B). Under any within-date residual permutation its expected Brier difference is (pA - pB)(pA + pB - 2 E[o]), not 0, so its 'pass' tracks the realized base rate, not leakage: on 4 synthetic outcome sets it passed 5/5, 0/5, 5/5, 0/5 seeds, which alone would stop the read at LEAK_SUSPECT half the time. ARM B leakage is guarded instead by the walk-forward cutoff (unit test: flipping outcomes of games not ended by the anchor never changes an ARM B prediction)",
+ "unchanged": "everything else in addendum-1: K = 5 family, verdict rules, MDE rule, rows, fits, metrics"
+}

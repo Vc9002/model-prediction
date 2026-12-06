@@ -222,6 +222,7 @@ def _ncaab_spread_champion_id() -> str:
 ```python
 NCAAB_SPREAD_TRIAL_MODEL_IDS: tuple[str, ...] = ("ncaab-spread-v6", "ncaab-spread-v7")
 
+
 def _is_paper_ncaab_spread_v6_trial(row: dict[str, Any], config: AutoExecutionConfig) -> bool:
     """Allow one quarantined model through only in the isolated paper run."""
     model_id = str(row.get("model_id") or row.get("model_version") or "")
@@ -230,7 +231,7 @@ def _is_paper_ncaab_spread_v6_trial(row: dict[str, Any], config: AutoExecutionCo
         and config.mode == "paper"
         and not config.execute_live
         and model_id in NCAAB_SPREAD_TRIAL_MODEL_IDS
-        and model_id in config.whitelisted_models   # the trial whitelists exactly its configured id
+        and model_id in config.whitelisted_models  # the trial whitelists exactly its configured id
         and _auto_buyer_sport_market(row) == ("ncaab", "spread")
     )
 ```
@@ -241,6 +242,7 @@ def _is_paper_ncaab_spread_v6_trial(row: dict[str, Any], config: AutoExecutionCo
 
 ```python
 _DEFAULT_TRIAL_MODEL_ID = "ncaab-spread-v7"
+
 
 def _trial_model_id(settings: dict[str, Any]) -> str:
     model_id = settings.get("model_id")
@@ -393,27 +395,35 @@ def _v6_spread_champion(monkeypatch):
 ```python
 def test_v7_id_is_the_v6_artifact_with_the_v7_engine() -> None:
     from model_prediction.models.ncaab_spread_v6 import NCAAB_SPREAD_V7_VERSION, ncaab_spread_v7_model
+
     v6, v7 = ncaab_spread_v6_model(), ncaab_spread_v7_model()
     assert (v7.version, v7.margin_engine, v6.margin_engine) == (NCAAB_SPREAD_V7_VERSION, "v7", "v6")
     skip = {"version", "margin_engine", "model_artifact_hash", "_stats", "v7_serving"}
     assert {k: v for k, v in vars(v7).items() if k not in skip} == {
         k: v for k, v in vars(v6).items() if k not in skip
     }
-    v6.margin_engine = "v7"                       # exactly what served under the v6 id since 11-16
+    v6.margin_engine = "v7"  # exactly what served under the v6 id since 11-16
     v6.v7_serving = v7.v7_serving = _FakeServing()
     a, b = v6.predict_games(_history(), _upcoming()), v7.predict_games(_history(), _upcoming())
-    assert _summ(a) == _summ(b)                   # served probabilities bit-identical
+    assert _summ(a) == _summ(b)  # served probabilities bit-identical
     assert {getattr(p, "model_version", None) for p in b} == {NCAAB_SPREAD_V7_VERSION}
+
 
 def test_model_artifact_hashes() -> None:
     from model_prediction.models.ncaab_spread_v6 import ncaab_spread_v7_artifact_hash, ncaab_spread_v7_model
     from model_prediction.models.ncaab_total_v6 import ncaab_total_v6_model
+
     art = json.loads((PROJECT_ROOT / "config/models/ncaab-spread-v6.json").read_text(encoding="utf-8"))
     tot = json.loads((PROJECT_ROOT / "config/models/ncaab-total-v6.json").read_text(encoding="utf-8"))
     assert ncaab_spread_v6_model().model_artifact_hash == art["artifact_hash"]
     assert ncaab_total_v6_model().model_artifact_hash == tot["artifact_hash"]
     h7 = ncaab_spread_v7_model().model_artifact_hash
-    assert len(h7) == 64 and h7 != art["artifact_hash"] and h7 == ncaab_spread_v7_artifact_hash(art["artifact_hash"])
+    assert (
+        len(h7) == 64
+        and h7 != art["artifact_hash"]
+        and h7 == ncaab_spread_v7_artifact_hash(art["artifact_hash"])
+    )
+
 
 def test_v7_config_hash_tracks_the_archive(tmp_path) -> None:
     assert serving.v7_config_hash() == serving.v7_config_hash()
@@ -516,9 +526,16 @@ def test_v7_config_hash_tracks_the_archive(tmp_path) -> None:
 - New module `src/model_prediction/pretip_close_capture.py`:
 
 ```python
-def capture_pretip_closes(*, now=None, window_minutes: float = 25.0, sport: str = "ncaab",
-                          ledgers_db: Path | None = None, runtime_root: Path | None = None,
-                          client=None, capture_fn=None) -> dict[str, Any]:
+def capture_pretip_closes(
+    *,
+    now=None,
+    window_minutes: float = 25.0,
+    sport: str = "ncaab",
+    ledgers_db: Path | None = None,
+    runtime_root: Path | None = None,
+    client=None,
+    capture_fn=None,
+) -> dict[str, Any]:
     """Snapshot, shortly before tip, every market an open ledger row of `sport` was priced on.
 
     Settlement's closing_snapshot takes the last snapshot strictly before tip, and NCAAB snapshots

@@ -1,0 +1,83 @@
+{
+  "W2": {
+    "dates": [
+      "2026-08-29",
+      "2026-11-14"
+    ],
+    "n": 747,
+    "weeks": 12
+  },
+  "W3": {
+    "line": "last pre-kickoff ESPN capture (not a close); descriptive only",
+    "n": 62
+  },
+  "cohort_rows_without_close_or_call": 76,
+  "family": {
+    "L:N2": {
+      "group_covered_share_W2": 1.0,
+      "insufficient_n_if_not_confirmed": false,
+      "mde_points": 0.04912224468879268,
+      "n_W2": 747,
+      "smallest_effect_points": 0.25
+    },
+    "V:V2": {
+      "group_covered_share_W2": 1.0,
+      "insufficient_n_if_not_confirmed": false,
+      "mde_points": 0.03459165724503047,
+      "n_W2": 747,
+      "smallest_effect_points": 0.25
+    }
+  },
+  "group_covered_share_W2": {
+    "L:J1": 1.0,
+    "L:N1": 1.0,
+    "L:N10": 1.0,
+    "L:N11": 1.0,
+    "L:N12": 1.0,
+    "L:N2": 1.0,
+    "L:N3": 1.0,
+    "L:N4": 1.0,
+    "L:N5": 1.0,
+    "L:N6": 1.0,
+    "L:N7": 1.0,
+    "L:N9": 1.0,
+    "L:P": 0.9799,
+    "L:Q": 1.0,
+    "L:V1": 1.0,
+    "L:V2": 1.0,
+    "L:V3": 1.0,
+    "L:V4": 1.0,
+    "L:V5": 1.0,
+    "V:J1": 1.0,
+    "V:N1": 1.0,
+    "V:N10": 1.0,
+    "V:N11": 1.0,
+    "V:N12": 1.0,
+    "V:N2": 1.0,
+    "V:N3": 1.0,
+    "V:N4": 1.0,
+    "V:N5": 1.0,
+    "V:N6": 1.0,
+    "V:N7": 1.0,
+    "V:N9": 1.0,
+    "V:P": 0.9799,
+    "V:Q": 1.0,
+    "V:V1": 1.0,
+    "V:V2": 1.0,
+    "V:V3": 1.0,
+    "V:V4": 1.0,
+    "V:V5": 1.0
+  },
+  "id": "ncaaf-inv-features-coverage-261127",
+  "outcome_free": true,
+  "pnl_keys": {
+    "cohort_keys_by_market": {
+      "moneyline": 101,
+      "spread": 95,
+      "total": 90
+    },
+    "events": "every W2 event with a v7.1 call (the PnL needs no close)",
+    "spread_keys": 95
+  },
+  "rule_sha256": "705de79982b193787f1f47a8820888a6f4c33fe1ec254f0fb0c10644eca58e53"
+}

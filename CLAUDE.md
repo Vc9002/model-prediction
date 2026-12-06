@@ -6,23 +6,54 @@ session history in `docs/DEBUG.md`, open items in `docs/ROADMAP.md`, and the
 documentation index in `docs/INDEX.md`. When a dated note stops being a rule,
 move it to `docs/DEBUG.md` instead of leaving it here.
 
+## Research objective (operator directive 2026-11-28)
+
+**The goal of model work is to predict results more accurately. It is not to
+beat the market.** Polymarket has many market makers and quant desks, so
+"beat the line / the close / the market" is not a goal, a success test, or a
+framing for research here.
+
+- Judge models on their own prediction accuracy: margin and total error (MAE,
+  bias), winner-correct rate, Brier / log loss, and calibration, on all
+  settled games (no cherry-picked slices).
+- Do not frame, justify, gate, or report model work as "beating the market",
+  closing-line value, edge versus the market, or market-skill tests. Do not
+  propose research whose success criterion is out-predicting the line.
+  Do not build market-relative loss-accounting studies (ask, fee, slippage
+  decompositions) unless the operator asks for one.
+- The market line and quotes remain legitimate inputs and settlement or
+  execution data. Paper trading and the gated real-money path keep running as
+  described below; this rule changes what research is trying to prove, not the
+  trading machinery.
+- Profit is tracked only as a plain record of what the paper ledger did. A
+  profit figure is never the reason to promote, tune, or reject a prediction
+  model; accuracy is.
+
 ## What this project is
 
 A multi-sport quantitative prediction, research, ledger, and local-dashboard
 system with Polymarket US CLOB integration. It is **both** of these, by
-operator decision (2026-11-13), and this paragraph is the single place that
-decision is recorded:
+operator decision (2026-11-13, amended 2026-11-25 for live auto-buyer
+cohorts), and this paragraph is the single place that decision is recorded:
 
 - **Paper trading is the operating mode.** Every scheduled run writes to
   simulated ledgers with full market fidelity: real Polymarket executable asks,
   Kelly/edge-scaled unit sizing (1.0U–2.0U), daily bankroll loss caps,
-  mark-to-market settlement, and closing-line-value PnL accounting. The paper
-  auto-buyer is the only thing that ever buys unattended.
+  mark-to-market settlement, and closing-line-value PnL accounting. The
+  scheduled auto-buyer buys paper for everything except cohorts the operator
+  explicitly sets to `mode: live` in the runtime `auto_buyer_state.json`
+  `cohorts` list (2026-11-25: `ncaab-spread-v7` saved and live-ask edge 5-12%,
+  `ncaab-total-v6` 5-12%; $5 per unit, $25 per game across both, $500 spend and
+  $250 loss per day). Whenever that list exists the legacy whitelist buys
+  paper only; code defaults are never live.
 - **A real-money execution path exists and stays gated.** Order submission to
   Polymarket (`portfolio/`, `polymarket_execute.py`, the dashboard BUY/SELL
-  endpoint) runs only on an explicit per-request operator instruction with
-  confirmation, never from the scheduler, and is held to real-money care:
-  quote freshness, market state, game-not-started, idempotent audit.
+  endpoint) runs on an explicit per-request operator instruction with
+  confirmation, or from the scheduled auto-buyer for an operator-set live
+  cohort only, and is held to real-money care: quote freshness, market state,
+  game-not-started, idempotent audit, per-book daily caps, a per-game cap
+  shared across a game's markets, and the drawdown breaker. `enabled: false`
+  in the state file is the kill switch.
 
 All models are wired directly to the current champion per sport and market
 (moneyline, spread, total, NRFI). There are no shadow-qualification hurdles
@@ -48,8 +79,9 @@ are switched off, not deleted:
 - In `config/production.yaml` their 40 registry entries carry
   `enabled: false` and their `champions:` / `challengers:` routes are
   removed; `model_lifecycle.SUPPORTED_MARKETS` lists only the six sports.
-  `tests/test_production_registry.py` pins 92 entries, 52 available, 40
-  disabled-by-scope with a contract that still resolves.
+  `tests/test_production_registry.py` pins the entry counts (99 entries, 59
+  available, 40 disabled-by-scope with a contract that still resolves, as of
+  2026-11-23).
 - **Re-enabling esports, KBO, or NPB needs a backfill first.** Their Elo
   ratings refresh only inside the daily forecast block (14-day incremental
   merge), so while they are off the ratings and match history go stale. Run

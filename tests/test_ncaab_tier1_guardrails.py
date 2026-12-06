@@ -81,6 +81,7 @@ def run(
     sample: int = 9,
     main: bool = False,
     d1_teams: dict[str, float] | None = None,
+    board: dict[str, Any] | None = None,
 ):
     """Run forecast_ncaab_sport against a fixture slate.
 
@@ -95,7 +96,7 @@ def run(
     ]
     monkeypatch.setattr(
         "model_prediction.college_basketball_forward.ESPNClient.scoreboard",
-        lambda *a: {"events": [{"id": "fixture"}]},
+        lambda *a: board or {"events": [{"id": "fixture"}]},
     )
     monkeypatch.setattr(
         "model_prediction.college_basketball_forward.FeatureStore.games_before", lambda *a: games
@@ -555,3 +556,138 @@ def test_declined_non_d1_slot_is_not_resurrected_by_restore(tmp_path, monkeypatc
     assert ledger.rows() == []
     # Control: without the reported slots the same restore reopens all three old rows.
     assert _restore_unreplaced_ncaab({"flat": ledger}, prior, []) == {"flat": 3}
+
+
+# ---------------------------------------------------------------- home/away conflict (261205)
+
+
+def _espn_board(*listings):
+    """ESPN scoreboard payload; each listing is (away, home, neutral)."""
+    return {
+        "events": [
+            {
+                "id": f"espn-{i}",
+                "competitions": [
+                    {
+                        "neutralSite": neutral,
+                        "competitors": [
+                            {"homeAway": "home", "team": {"displayName": home}},
+                            {"homeAway": "away", "team": {"displayName": away}},
+                        ],
+                    }
+                ],
+            }
+            for i, (away, home, neutral) in enumerate(listings)
+        ]
+    }
+
+
+_SLOTS = [["NCAAB", "n1", "moneyline"], ["NCAAB", "n1", "spread"], ["NCAAB", "n1", "total"]]
+
+
+def test_a_game_espn_lists_the_other_way_round_gets_no_pick(tmp_path, monkeypatch):
+    from model_prediction import ncaab_all_games as store
+
+    report = _run_full(tmp_path, monkeypatch, board=_espn_board(("Home", "Away", False)))
+    assert report["_flat_rows"] == [] and report["_main_rows"] == []
+    assert sorted(report["declined_slots"]) == _SLOTS
+    assert {(s["market_type"], s["reason"]) for s in report["skipped"]} == {
+        (kind, "NO_CALL_HOME_AWAY_CONFLICT") for kind in ("moneyline", "spread", "total")
+    }
+    # The all-games store still learns the game is listed, the other way round: total line only.
+    espn_game = {"away": "Home", "home": "Away", "start": report["served_main_lines"][0]["event_start_utc"]}
+    line = store.line_for(espn_game, report["served_main_lines"])
+    assert (line["line_status"], line["spread_away_line"], line["total_line"]) == (
+        store.LINE_FLIPPED,
+        None,
+        145.5,
+    )
+
+
+def test_a_conflicted_game_does_not_get_its_earlier_rows_back(tmp_path, monkeypatch):
+    from model_prediction.cli.commands import _restore_unreplaced_ncaab
+
+    monkeypatch.setenv("MODEL_PREDICTION_LEDGER_MIRROR", "0")
+    kept = _run_full(tmp_path / "before", monkeypatch)
+    prior = {"flat": kept["_flat_rows"]}
+    assert len(prior["flat"]) == 3
+    report = _run_full(tmp_path / "after", monkeypatch, board=_espn_board(("Home", "Away", False)))
+    ledger = MultiSportPickLedger(tmp_path / "after", flat=True)
+    declined = [tuple(item) for item in report["declined_slots"]]
+    assert _restore_unreplaced_ncaab({"flat": ledger}, prior, declined) == {"flat": 0}
+    assert ledger.rows() == []
+
+
+@pytest.mark.parametrize(
+    "board",
+    [
+        _espn_board(("Away", "Home", False)),  # same way round
+        _espn_board(("Home", "Away", True)),  # neutral floor: no home court to misplace
+        _espn_board(("Away", "Home", False), ("Home", "Away", False)),  # listed both ways: no verdict
+        _espn_board(("Elsewhere", "Nowhere", False)),  # not this pairing
+    ],
+    ids=["same-order", "neutral", "both-ways", "other-teams"],
+)
+def test_without_a_conflict_the_picks_are_unchanged(tmp_path, monkeypatch, board):
+    def numbers(report):
+        return sorted(
+            (r["market_type"], r["selection"], r["line"], r["model_probability"], r["units"])
+            for r in report["_flat_rows"]
+        )
+
+    baseline = _run_full(tmp_path / "plain", monkeypatch)
+    report = _run_full(tmp_path / "listed", monkeypatch, board=board)
+    assert len(numbers(report)) == 3
+    assert numbers(report) == numbers(baseline)
+    assert report["declined_slots"] == []
+
+
+def _major_event():
+    """A second event between other teams, with every market type."""
+    event = _full_event("m1")
+    for market in event["markets"]:
+        for side in market["sides"]:
+            if side["selection"] in ("away", "home"):
+                side.update(team=f"Major{side['selection'].title()}", description="")
+    return event
+
+
+def test_a_conflicted_game_leaves_the_rest_of_the_slate_alone(tmp_path, monkeypatch):
+    def serve(path, events, board=None):
+        return run(
+            path,
+            monkeypatch,
+            events,
+            spread_predict=_all_markets_predict,
+            total_predict=_all_markets_predict,
+            policy={"min_team_games": 0},
+            board=board,
+        )
+
+    def numbers(report):
+        return sorted(
+            (r["event_id"], r["market_type"], r["selection"], r["line"], r["model_probability"], r["units"])
+            for r in report["_flat_rows"]
+        )
+
+    alone = serve(tmp_path / "alone", [_major_event()])
+    board = _espn_board(("Home", "Away", False), ("MajorAway", "MajorHome", False))
+    report = serve(tmp_path / "slate", [_full_event(), _major_event()], board=board)
+    assert len(numbers(alone)) == 3
+    assert numbers(report) == numbers(alone)
+    assert sorted(report["declined_slots"]) == _SLOTS
+    pairs = sorted((e["away"], e["home"]) for e in report["served_main_lines"])
+    assert pairs == [("Away", "Home")] * 2 + [("MajorAway", "MajorHome")] * 2
+
+
+def test_a_slate_that_calls_the_floor_neutral_is_not_a_conflict(tmp_path, monkeypatch):
+    event = {**_full_event(), "neutral_site": True}
+    report = run(
+        tmp_path,
+        monkeypatch,
+        [event],
+        spread_predict=_all_markets_predict,
+        total_predict=_all_markets_predict,
+        board=_espn_board(("Home", "Away", False)),
+    )
+    assert len(report["_flat_rows"]) == 3 and report["declined_slots"] == []

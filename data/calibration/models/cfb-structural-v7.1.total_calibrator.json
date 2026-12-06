@@ -1,0 +1,15 @@
+{
+  "baseline_brier": 0.247708,
+  "calibrated_at_utc": "2026-12-06T05:55:44.291786+00:00",
+  "calibrated_oof_brier": 0.24770830527975,
+  "champion_method": "identity",
+  "fit_model_versions": [
+    "cfb-structural-v7.1"
+  ],
+  "fit_source": "settled_live_rows",
+  "market": "total",
+  "model_version": "cfb-structural-v7.1",
+  "parameters": {},
+  "sample_size": 72,
+  "sport": "ncaaf"
+}

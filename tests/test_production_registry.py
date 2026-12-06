@@ -105,11 +105,20 @@ def test_real_production_yaml_resolves_every_model() -> None:
     # 2026-11-21 (quick-261121-v7): +1 enabled entry, cfb-structural-v7, registered but not routed.
     # 2026-11-22 (quick-261122-v71): +1 enabled entry, the cfb-structural-v7.1 refit (routed in v7's place).
     # 2026-11-22 (quick-261122-v51): +1 enabled entry, cfb-structural-v5.1, the third NCAAF challenger.
-    assert len(registry.entries) == 95
+    # 2026-11-23 (quick-261123-2w2): +1 enabled entry, cfb-structural-v5.2, promoted NCAAF champion.
+    # 2026-11-23 (quick-261123-2w2): +1 enabled entry, nfl-total-structural-v7.1, promoted NFL total champion.
+    # 2026-11-23 (quick-261123-6q6): +1 enabled entry, nfl-spread-structural-v7.2, promoted NFL spread champion.
+    # 2026-11-23 (quick-261123-h40): +1 enabled entry, nba-total-margin-v9.2, promoted NBA total champion.
+    # 2026-11-28: +1 enabled entry, nba-anchor-v10 (spread,total), registered for the operator-override promotion.
+    # 2026-11-29 (quick-261129-mfu): +2 enabled entries, the NBA moneyline shadow challengers
+    # nba-elo-logit-v11 and nba-elo-topband-v5.1 (routed under challengers.NBA.moneyline; never champions).
+    # 2026-12-03: +1 enabled entry, nfl-moneyline-line-lr-v5 (point spread only), registered as a candidate.
+    # 2026-12-05: +1 enabled entry, nba-anchor-v12-spread (spread champion, L + nba-player-v10 avail 50/50 tie-breaker).
+    assert len(registry.entries) == 104
     # Scope 2026-11-13: the 40 entries for switched-off sports are enabled: false and
     # therefore unavailable by decision, not by a failed contract. Every in-scope entry
     # must still resolve, so a healthy registry has zero *failed* entries.
-    assert len(registry.available_entries()) == 55
+    assert len(registry.available_entries()) == 64
     problems = registry.problem_entries()
     assert len(problems) == 40
     assert all(not e.enabled and e.load_error is None for e in problems)
@@ -132,18 +141,27 @@ def test_real_production_yaml_resolves_every_model() -> None:
     assert registry.primary.artifact_hash
     assert registry.champion("NBA", "moneyline").model_id == "nba-elo-trend-lr-v5"
     assert registry.champion("NBA", "moneyline").rollback_model == "nba-elo-trend-lr-v4"
-    assert registry.champion("NBA", "spread").model_id == "nba-spread-margin-v9"
-    assert registry.champion("NBA", "spread").rollback_model == "nba-spread-margin-v7"
-    assert registry.champion("NBA", "total").model_id == "nba-total-margin-v9"
-    assert registry.champion("NBA", "total").rollback_model == "nba-total-margin-v7"
-    assert registry.champion("NFL", "spread").model_id == "nfl-spread-structural-v7"
-    assert registry.champion("NFL", "spread").rollback_model == "nfl-spread-structural-v6"
-    assert registry.champion("NFL", "total").model_id == "nfl-total-structural-v7"
-    assert registry.champion("NFL", "total").rollback_model == "nfl-total-structural-v6"
-    assert registry.champion("NCAAF", "moneyline").model_id == "cfb-structural-v5"
-    assert registry.champion("NCAAF", "spread").model_id == "cfb-structural-v5"
-    assert registry.lifecycle_contract("NCAAF", "spread").rollback_model_id == "cfb-structural-v4"
-    assert registry.champion("NCAAF", "total").model_id == "cfb-structural-v5"
+    # 2026-11-28: nba-anchor-v10 is registered for the operator-override promotion of both NBA markets. Until
+    # model_promotion routes it, v9 / v9.2 serve; after it, v10 serves and the old champion is its rollback.
+    spread = registry.champion("NBA", "spread")
+    assert spread.model_id in {"nba-spread-margin-v9", "nba-anchor-v10", "nba-anchor-v12-spread"}
+    if spread.model_id == "nba-spread-margin-v9":
+        assert spread.rollback_model == "nba-spread-margin-v7"
+    # 2026-11-23 (quick-261123-h40): v9.2 = v9.1 bias-fixed total engine with an honest shrink.
+    total = registry.champion("NBA", "total")
+    assert total.model_id in {"nba-total-margin-v9.2", "nba-anchor-v10"}
+    if total.model_id == "nba-total-margin-v9.2":
+        assert total.rollback_model == "nba-total-margin-v9"
+    assert registry.champion("NFL", "spread").model_id == "nfl-spread-structural-v7.2"
+    assert registry.champion("NFL", "spread").rollback_model == "nfl-spread-structural-v7"
+    # 2026-11-23 (quick-261123-2w2): v7.1 = v7 with the over probability shrunk (slope 0.522).
+    assert registry.champion("NFL", "total").model_id == "nfl-total-structural-v7.1"
+    assert registry.champion("NFL", "total").rollback_model == "nfl-total-structural-v7"
+    # 2026-11-23 (quick-261123-2w2): v5.2 = v5 with totals shrunk to ~50%; v5 is its rollback.
+    assert registry.champion("NCAAF", "moneyline").model_id == "cfb-structural-v5.2"
+    assert registry.champion("NCAAF", "spread").model_id == "cfb-structural-v5.2"
+    assert registry.lifecycle_contract("NCAAF", "spread").rollback_model_id == "cfb-structural-v5"
+    assert registry.champion("NCAAF", "total").model_id == "cfb-structural-v5.2"
     # The v6.2 challenger is routed for all three NCAAF markets; the champion is untouched (quick-261121-v62).
     for market in ("moneyline", "spread", "total"):
         assert registry.challenger("NCAAF", market).model_id == "cfb-structural-v6.2"
@@ -161,7 +179,7 @@ def test_real_production_yaml_resolves_every_model() -> None:
             "cfb-structural-v7.1",
             "cfb-structural-v5.1",
         ]
-    assert registry.lifecycle_contract("NCAAF", "total").rollback_model_id == "cfb-structural-v4"
+    assert registry.lifecycle_contract("NCAAF", "total").rollback_model_id == "cfb-structural-v5"
     assert registry.champion("MLB", "spread").model_id == "mlb-structural-runline-v4"
     assert registry.champion("MLB", "spread").rollback_model == "measured-edge-margin-v3"
     assert registry.champion("MLB", "nrfi").model_id == "mlb-nrfi-v4"
@@ -518,6 +536,7 @@ def test_ncaab_moneyline_v7m_entry_is_moneyline_only() -> None:
     assert entry.implementation == IMPLEMENTATION_CODE_BACKED
     assert entry.entry == "model_prediction.models.ncaab_spread_v6:ncaab_moneyline_v7m_model"
     assert (entry.sport, entry.market) == ("NCAAB", "moneyline")
+    assert entry.serving_status == "production"
     assert entry.enabled and entry.load_error is None
     assert entry.rollback_model == "ncaab-spread-v7"
     assert CODE_BACKED_ENTRYPOINTS["ncaab-moneyline-v7m"] == entry.entry
@@ -531,3 +550,59 @@ def test_ncaab_v7_spread_and_v7m_moneyline_champions() -> None:
     assert registry.rollback("NCAAB", "moneyline").model_id == "ncaab-spread-v7"
     assert registry.champion("NCAAB", "spread").model_id == "ncaab-spread-v7"
     assert registry.rollback("NCAAB", "spread").model_id == "ncaab-spread-v6"
+
+
+def test_nfl_serving_follows_the_real_champion_map() -> None:
+    """The NFL slate prices whatever production.yaml names, through the real registry (no patching)."""
+    from model_prediction.cli.forecast import _nfl_serving_model_version
+
+    assert _nfl_serving_model_version("total") == "nfl-total-structural-v7.1"
+    # The train-window spread fit clipped at 1.0, so v7.1 spread is unregistered; v7.2 (slope fitted on
+    # validation by operator exception, quick-261123-6q6) serves instead.
+    assert _nfl_serving_model_version("spread") == "nfl-spread-structural-v7.2"
+
+
+def test_ncaaf_model_yaml_serving_version_matches_the_champion_map() -> None:
+    """_forecast_cfb_sport prices models.NCAAF.active_production_version, not the champion map, and
+    model_promotion never edits model.yaml: pin the two together so a promote or rollback that
+    forgets model.yaml fails here instead of silently labelling rows with the wrong model."""
+    import yaml
+
+    registry = ProductionModelRegistry.load(REPO)
+    champions = {registry.champion("NCAAF", m).model_id for m in ("moneyline", "spread", "total")}
+    assert len(champions) == 1
+    ncaaf = yaml.safe_load((REPO / "config" / "model.yaml").read_text(encoding="utf-8"))["models"]["NCAAF"]
+    (champion,) = champions
+    assert ncaaf["active_production_version"] == champion
+    assert ncaaf["production_artifact"] == registry.entries[champion].artifact
+
+
+def test_promoted_champions_are_on_the_paper_buyer_whitelist() -> None:
+    """A champion missing from the whitelist has every row rejected_not_whitelisted, silently."""
+    from model_prediction.portfolio.auto_executor import DEFAULT_WHITELIST_MODELS
+
+    registry = ProductionModelRegistry.load(REPO)
+    for sport, market in (
+        ("NCAAF", "moneyline"),
+        ("NCAAF", "spread"),
+        ("NCAAF", "total"),
+        ("NFL", "spread"),
+        ("NFL", "total"),
+    ):
+        assert registry.champion(sport, market).model_id in DEFAULT_WHITELIST_MODELS, (sport, market)
+
+
+def test_nba_moneyline_shadow_challengers_are_routed_and_the_champion_is_unchanged() -> None:
+    """quick-261129-mfu: two Flat-only shadow challengers behind the unchanged v5 champion."""
+    registry = ProductionModelRegistry.load(REPO)
+    routed = [entry.model_id for entry in registry.challengers_for("NBA", "moneyline")]
+    assert routed == ["nba-elo-logit-v11", "nba-elo-topband-v5.1"]
+    assert registry.champion("NBA", "moneyline").model_id == "nba-elo-trend-lr-v5"
+    assert not [problem for problem in registry.challenger_problems if problem.startswith("challengers[NBA]")]
+    for model_id in routed:
+        entry = registry.entries[model_id]
+        assert entry.available and entry.serving_status == "shadow" and entry.evidence_status == "unverified"
+        assert entry.rollback_model is None
+        assert model_id not in {
+            champion for markets in registry.champions.values() for champion in markets.values()
+        }

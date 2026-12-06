@@ -1,0 +1,53 @@
+{
+  "cover": {
+    "coefs": [
+      0.004529501407458502,
+      0.052946526600301594,
+      -0.0644423674280758
+    ],
+    "fit_hash": "bc0bf860c641accd4fded68037f63d965bfa2051420e17d783b14d633f1a79a4",
+    "rule": "beta calibration of v7.1 P(home cover | line)"
+  },
+  "frozen": "every fit <= 2025 (v7.1 stage 2 <= 2022-11-11; V6 and V7 on the phase-1 train window); no 2026 fit",
+  "id": "ncaaf-research-v71-v6-v7-candidate-261127",
+  "margin": "v7.1 mu (unchanged)",
+  "moneyline": "v7.1 P(home win) (unchanged)",
+  "over": "Phi(Phi^-1(v7.1 P(over | line)) + V7 adjustment / v7.1 total SD)",
+  "prose_name": "v7.2-candidate (research; NOT cfb-structural-v7.2)",
+  "status": "research only: not served, not promoted, not wired",
+  "total": {
+    "head": {
+      "beta": [
+        0.4897783750713706,
+        -0.455992350375612,
+        0.024734444578424174
+      ],
+      "cols": [
+        "V7__ppd_h_x_plays__t",
+        "V7__ppd_a_x_plays__t",
+        "V7__ppd_sum_x_plays__t"
+      ],
+      "icpt": 0.1317373091608055,
+      "ind": [],
+      "kind": "ridge",
+      "mean": [
+        355.10948669841844,
+        248.62905919066245,
+        603.7385458890826
+      ],
+      "sd": [
+        106.42258894093547,
+        108.76772847130721,
+        102.13411195994281
+      ]
+    },
+    "rule": "v7.1 total + V7 head adjustment",
+    "source": "outputs/ncaaf/forward_261127/frozen_heads.json a_total:V7 (phase-1 train window, ridge alpha 1.0, reproduces validation_screen exactly)"
+  },
+  "v71": {
+    "artifact": "config/models/cfb-structural-v7.1.json",
+    "artifact_sha256": "b567a25e50ddae97d67ce8d5628863f82911b9fbc66111e5cdbae3b4f6dc8aa1",
+    "sha256": "061e32d02542fe16439e897ab79c58be4e9aace148b782330172008c00bf5da7",
+    "spec": "outputs/ncaaf/cfb_v71_spec.json"
+  }
+}

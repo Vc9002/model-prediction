@@ -1,0 +1,1849 @@
+{
+  "added_subset": {
+    "spread": {
+      "n_dates": 432,
+      "n_first_moves": 683,
+      "n_graded": 673,
+      "plain95": [
+        0.5116609600650891,
+        0.5927035709602693
+      ],
+      "point": 0.5527488855869243,
+      "pushes": 10,
+      "unjoinable": 0
+    },
+    "total": {
+      "n_dates": 332,
+      "n_first_moves": 550,
+      "n_graded": 548,
+      "plain95": [
+        0.5090900856389986,
+        0.5916835246358678
+      ],
+      "point": 0.5492700729927007,
+      "pushes": 2,
+      "unjoinable": 0
+    }
+  },
+  "comparison": {
+    "counts": {
+      "spread": {
+        "added": 683,
+        "both_none": 2943,
+        "identical": 1517,
+        "removed": 0,
+        "replaced": 0,
+        "shift_as_expected": 3146,
+        "shift_unexpected": 0,
+        "time_shifted": 3146
+      },
+      "total": {
+        "added": 550,
+        "both_none": 288,
+        "identical": 2389,
+        "removed": 0,
+        "replaced": 0,
+        "shift_as_expected": 5062,
+        "shift_unexpected": 0,
+        "time_shifted": 5062
+      }
+    },
+    "exceptions": [],
+    "shift_delta_minutes": {
+      "spread": {
+        "420": 1026,
+        "480": 2120
+      },
+      "total": {
+        "420": 1584,
+        "480": 3478
+      }
+    }
+  },
+  "corrected": {
+    "S2_spread": {
+      "break_even": 0.5225,
+      "descriptive": {
+        "later_move": {
+          "k_adjusted": [
+            0.5164345822772328,
+            0.558109663576977
+          ],
+          "k_adjusted_lower_one_sided": 0.5164345822772328,
+          "mde": 0.028755643531907675,
+          "n": 2615,
+          "n_dates": 971,
+          "plain95": [
+            0.5181556650997631,
+            0.5561128069449637
+          ],
+          "point": 0.5376673040152964,
+          "se_clustered": 0.00968312227790962
+        },
+        "median_minutes_before_tip": 1402.0,
+        "move_down": {
+          "k_adjusted": [
+            0.5186568031245331,
+            0.5599452946928403
+          ],
+          "k_adjusted_lower_one_sided": 0.5186568031245331,
+          "mde": 0.02899713289856557,
+          "n": 2636,
+          "n_dates": 992,
+          "plain95": [
+            0.5200739195149345,
+            0.5583498247407623
+          ],
+          "point": 0.539453717754173,
+          "se_clustered": 0.009764440961095015
+        },
+        "move_up": {
+          "k_adjusted": [
+            0.5109422336926591,
+            0.5517810009677054
+          ],
+          "k_adjusted_lower_one_sided": 0.5109422336926591,
+          "mde": 0.028539412909712975,
+          "n": 2627,
+          "n_dates": 1001,
+          "plain95": [
+            0.5123668304389078,
+            0.5500385501759643
+          ],
+          "point": 0.5314046440807004,
+          "se_clustered": 0.009610309177670133
+        },
+        "opening_jump": {
+          "k_adjusted": [
+            0.5116969115392178,
+            0.5533794162826421
+          ],
+          "k_adjusted_lower_one_sided": 0.5116969115392178,
+          "mde": 0.028978976201491608,
+          "n": 2648,
+          "n_dates": 970,
+          "plain95": [
+            0.5138723796158232,
+            0.5521243181957468
+          ],
+          "point": 0.5332326283987915,
+          "se_clustered": 0.009758326908466178
+        },
+        "per_season_hit_rate": {
+          "2017": {
+            "hit": 0.504,
+            "n": 746
+          },
+          "2018": {
+            "hit": 0.5113,
+            "n": 751
+          },
+          "2019": {
+            "hit": 0.5508,
+            "n": 659
+          },
+          "2020": {
+            "hit": 0.5349,
+            "n": 630
+          },
+          "2021": {
+            "hit": 0.5415,
+            "n": 698
+          },
+          "2022": {
+            "hit": 0.5583,
+            "n": 849
+          },
+          "2023": {
+            "hit": 0.5441,
+            "n": 930
+          }
+        }
+      },
+      "k_adjusted": [
+        0.5205093525234631,
+        0.5500644681417244
+      ],
+      "k_adjusted_lower_one_sided": 0.5205093525234631,
+      "mde": 0.020552921787997103,
+      "median_abs_move_pts": 1.0,
+      "n": 5263,
+      "n_dates": 1102,
+      "n_moves": 5346,
+      "p_one_sided_normal_approx": 0.030803346178961254,
+      "plain95": [
+        0.5216627906178668,
+        0.5487924275106971
+      ],
+      "point": 0.5354360630818925,
+      "pushes": 83,
+      "se_clustered": 0.0069209529121007935
+    },
+    "S2_total": {
+      "break_even": 0.5225,
+      "descriptive": {
+        "later_move": {
+          "k_adjusted": [
+            0.5311525558459421,
+            0.5660127253446448
+          ],
+          "k_adjusted_lower_one_sided": 0.5311525558459421,
+          "mde": 0.02419648531849657,
+          "n": 3790,
+          "n_dates": 1056,
+          "plain95": [
+            0.532646818515566,
+            0.5645859202912012
+          ],
+          "point": 0.5488126649076517,
+          "se_clustered": 0.008147879764007621
+        },
+        "median_minutes_before_tip": 887.0,
+        "move_down": {
+          "k_adjusted": [
+            0.5257081052084144,
+            0.5588449405484106
+          ],
+          "k_adjusted_lower_one_sided": 0.5257081052084144,
+          "mde": 0.02330548086874224,
+          "n": 4154,
+          "n_dates": 1081,
+          "plain95": [
+            0.5267979593272134,
+            0.5575609447607991
+          ],
+          "point": 0.5421280693307655,
+          "se_clustered": 0.007847844571696265
+        },
+        "move_up": {
+          "k_adjusted": [
+            0.529217271493507,
+            0.564510991828065
+          ],
+          "k_adjusted_lower_one_sided": 0.529217271493507,
+          "mde": 0.023856229676674476,
+          "n": 3765,
+          "n_dates": 1068,
+          "plain95": [
+            0.5311759906083839,
+            0.5626659585767393
+          ],
+          "point": 0.5468791500664011,
+          "se_clustered": 0.008033302707790601
+        },
+        "opening_jump": {
+          "k_adjusted": [
+            0.5242779060147232,
+            0.5561249389946316
+          ],
+          "k_adjusted_lower_one_sided": 0.5242779060147232,
+          "mde": 0.022334637349794,
+          "n": 4129,
+          "n_dates": 1061,
+          "plain95": [
+            0.5256150480737029,
+            0.5550965304479909
+          ],
+          "point": 0.5403245337854202,
+          "se_clustered": 0.00752092451872438
+        },
+        "per_season_hit_rate": {
+          "2017": {
+            "hit": 0.5429,
+            "n": 1177
+          },
+          "2018": {
+            "hit": 0.5258,
+            "n": 1183
+          },
+          "2019": {
+            "hit": 0.5383,
+            "n": 1174
+          },
+          "2020": {
+            "hit": 0.5361,
+            "n": 1024
+          },
+          "2021": {
+            "hit": 0.5668,
+            "n": 1025
+          },
+          "2022": {
+            "hit": 0.541,
+            "n": 1159
+          },
+          "2023": {
+            "hit": 0.5616,
+            "n": 1177
+          }
+        }
+      },
+      "k_adjusted": [
+        0.5327213013513944,
+        0.5560037950814224
+      ],
+      "k_adjusted_lower_one_sided": 0.5327213013513944,
+      "mde": 0.016408970184877414,
+      "median_abs_move_pts": 1.0,
+      "n": 7919,
+      "n_dates": 1117,
+      "n_moves": 8001,
+      "p_one_sided_normal_approx": 3.730955904792617e-05,
+      "plain95": [
+        0.5335341509664532,
+        0.5551938160735808
+      ],
+      "point": 0.5443869175400935,
+      "pushes": 82,
+      "se_clustered": 0.005525526305068934
+    },
+    "s2_universe": 8289
+  },
+  "documents_citing_prefix_s2": [
+    {
+      "cites": "pre-fix S2 figures",
+      "lines": [
+        12,
+        13,
+        18,
+        32
+      ],
+      "path": "outputs/nba/lab_261127/structure_card.md"
+    },
+    {
+      "cites": "pre-fix S2 figures",
+      "lines": [
+        726,
+        845
+      ],
+      "path": "outputs/nba/lab_261127/structure_card.json"
+    },
+    {
+      "cites": "pre-fix S2 figures",
+      "lines": [
+        133,
+        134,
+        215,
+        216,
+        307
+      ],
+      "path": "outputs/nba/nba_improvement_phase1_261127.md"
+    },
+    {
+      "cites": "pre-fix S2 figures",
+      "lines": [
+        40,
+        64,
+        84,
+        85
+      ],
+      "path": ".planning/quick/261127-3kr-nba-model-improvement-phase-1-new-and-im/261127-3kr-SUMMARY.md"
+    },
+    {
+      "cites": "pre-fix S2 figures",
+      "lines": [
+        54
+      ],
+      "path": ".planning/quick/261127-3kr-nba-model-improvement-phase-1-new-and-im/T3-NOTES.md"
+    },
+    {
+      "cites": "pre-fix S2 figures",
+      "lines": [
+        67
+      ],
+      "path": "docs/handoffs/HANDOFF.md"
+    },
+    {
+      "cites": "the pre-fix archive sha256 (now stale)",
+      "lines": [
+        108
+      ],
+      "path": "outputs/nba/lab_261127/base_manifest.json"
+    }
+  ],
+  "generated_at_et": "2026-12-02T21:36:52-05:00",
+  "identity_checks": [
+    {
+      "check": "seasons 2017 and 2018 give identical per-season n and hit rate",
+      "market": "spread",
+      "offending_event_ids": [],
+      "passed": true
+    },
+    {
+      "check": "every event graded in old with a persisting move has an identical grade in new",
+      "market": "spread",
+      "offending_event_ids": [],
+      "passed": true
+    },
+    {
+      "check": "new graded set equals old graded set plus added events, apart from removed or replaced events",
+      "market": "spread",
+      "offending_event_ids": [],
+      "passed": true
+    },
+    {
+      "check": "seasons 2017 and 2018 give identical per-season n and hit rate",
+      "market": "total",
+      "offending_event_ids": [],
+      "passed": true
+    },
+    {
+      "check": "every event graded in old with a persisting move has an identical grade in new",
+      "market": "total",
+      "offending_event_ids": [],
+      "passed": true
+    },
+    {
+      "check": "new graded set equals old graded set plus added events, apart from removed or replaced events",
+      "market": "total",
+      "offending_event_ids": [],
+      "passed": true
+    }
+  ],
+  "inputs": {
+    "corrected_archive_sha256": "962ea0824cd323b617608490f22364185663afdd8508c3a475afe4f3979eb193",
+    "pre_clockfix_archive_sha256": "bacc1ed435e8948e42ca6f07bb304a6c253cb81526c20085df07153a5b5893d8",
+    "scoreboard_index_sha256": "d1f6852254a5b9e908d3abb1f1f94ba67b9b36f92a0a56a9695c75d97c1351fc",
+    "structure_card_sha256": "4b12e3943d235140bfea81d1802913f2a371d3dc42e38169ab913819b719b38a"
+  },
+  "label": "CORRECTED RERUN",
+  "lead_times": {
+    "spread": {
+      "added": {
+        "overall": {
+          "median": 319.0,
+          "n": 683,
+          "p25": 107.5,
+          "p75": 407.0
+        },
+        "per_season": {
+          "2019": {
+            "median": 346.0,
+            "n": 124,
+            "p25": 110.75,
+            "p75": 427.25
+          },
+          "2020": {
+            "median": 333.5,
+            "n": 138,
+            "p25": 117.0,
+            "p75": 418.0
+          },
+          "2021": {
+            "median": 273.5,
+            "n": 148,
+            "p25": 106.75,
+            "p75": 380.0
+          },
+          "2022": {
+            "median": 325.0,
+            "n": 147,
+            "p25": 120.5,
+            "p75": 407.0
+          },
+          "2023": {
+            "median": 319.0,
+            "n": 126,
+            "p25": 92.0,
+            "p75": 382.0
+          }
+        }
+      },
+      "time_shifted": {
+        "overall": {
+          "median": 1501.0,
+          "n": 3146,
+          "p25": 722.0,
+          "p75": 1735.0
+        },
+        "per_season": {
+          "2019": {
+            "median": 1692.0,
+            "n": 548,
+            "p25": 1370.5,
+            "p75": 1754.75
+          },
+          "2020": {
+            "median": 1576.5,
+            "n": 498,
+            "p25": 665.75,
+            "p75": 1742.0
+          },
+          "2021": {
+            "median": 732.0,
+            "n": 554,
+            "p25": 619.25,
+            "p75": 1382.75
+          },
+          "2022": {
+            "median": 1299.0,
+            "n": 723,
+            "p25": 742.0,
+            "p75": 1640.5
+          },
+          "2023": {
+            "median": 1602.0,
+            "n": 823,
+            "p25": 1146.0,
+            "p75": 1802.0
+          }
+        }
+      }
+    },
+    "total": {
+      "added": {
+        "overall": {
+          "median": 352.0,
+          "n": 550,
+          "p25": 226.0,
+          "p75": 440.0
+        },
+        "per_season": {
+          "2019": {
+            "median": 375.0,
+            "n": 122,
+            "p25": 258.25,
+            "p75": 454.5
+          },
+          "2020": {
+            "median": 346.0,
+            "n": 157,
+            "p25": 233.0,
+            "p75": 442.0
+          },
+          "2021": {
+            "median": 341.0,
+            "n": 124,
+            "p25": 190.75,
+            "p75": 433.75
+          },
+          "2022": {
+            "median": 368.0,
+            "n": 82,
+            "p25": 275.25,
+            "p75": 443.25
+          },
+          "2023": {
+            "median": 352.0,
+            "n": 65,
+            "p25": 200.0,
+            "p75": 422.0
+          }
+        }
+      },
+      "time_shifted": {
+        "overall": {
+          "median": 882.0,
+          "n": 5062,
+          "p25": 662.0,
+          "p75": 1662.0
+        },
+        "per_season": {
+          "2019": {
+            "median": 1611.0,
+            "n": 1058,
+            "p25": 663.0,
+            "p75": 1731.0
+          },
+          "2020": {
+            "median": 1022.0,
+            "n": 875,
+            "p25": 643.5,
+            "p75": 1692.0
+          },
+          "2021": {
+            "median": 700.0,
+            "n": 911,
+            "p25": 605.0,
+            "p75": 1257.5
+          },
+          "2022": {
+            "median": 828.0,
+            "n": 1090,
+            "p25": 668.75,
+            "p75": 1402.5
+          },
+          "2023": {
+            "median": 970.0,
+            "n": 1128,
+            "p25": 742.0,
+            "p75": 1612.0
+          }
+        }
+      }
+    }
+  },
+  "migration": {
+    "dst_reorders": [],
+    "last_pre_tip_spread_vs_close": {
+      "definition": "report only: games starting at or after the shift instant with a non-null selected.close_home_spread and a non-null tr_spread_summary.last_pre_tip_line (old summary for before, new for after); match = negated last pre-tip line equals close_home_spread exactly",
+      "n_after": 6287,
+      "n_before": 6246,
+      "n_match_after": 3601,
+      "n_match_before": 1796,
+      "share_after": 0.5727692062987116,
+      "share_before": 0.28754402817803393
+    },
+    "late_era_post_tip": {
+      "definition": "movement items (both markets) of games starting at or after the shift instant; late = stamp more than 15 minutes after the event start",
+      "limit_after": 0.0005,
+      "n_items": 228853,
+      "n_late_after": 23,
+      "n_late_before": 91080,
+      "share_after": 0.00010050119509029814,
+      "share_before": 0.39798473255758066
+    },
+    "n_byte_identical": 4192,
+    "n_fail_closed_items": 0,
+    "n_records": 13081,
+    "n_with_movement": 8889,
+    "per_season_year": {
+      "2017": {
+        "spread_stamps_shifted": 0,
+        "stamps_shifted": 0,
+        "total_stamps_shifted": 0,
+        "tr_spread_pre_tip_games_after": 1309,
+        "tr_spread_pre_tip_games_before": 1309,
+        "tr_spread_pre_tip_items_after": 24822,
+        "tr_spread_pre_tip_items_before": 24822,
+        "tr_total_pre_tip_games_after": 1309,
+        "tr_total_pre_tip_games_before": 1309,
+        "tr_total_pre_tip_items_after": 22291,
+        "tr_total_pre_tip_items_before": 22291
+      },
+      "2018": {
+        "games_shifted": 19,
+        "spread_stamps_shifted": 642,
+        "stamps_shifted": 1153,
+        "total_stamps_shifted": 511,
+        "tr_spread_pre_tip_games_after": 1312,
+        "tr_spread_pre_tip_games_before": 1312,
+        "tr_spread_pre_tip_items_after": 24319,
+        "tr_spread_pre_tip_items_before": 24123,
+        "tr_total_pre_tip_games_after": 1312,
+        "tr_total_pre_tip_games_before": 1312,
+        "tr_total_pre_tip_items_after": 22353,
+        "tr_total_pre_tip_items_before": 22149
+      },
+      "2019": {
+        "games_shifted": 1312,
+        "spread_stamps_shifted": 23818,
+        "stamps_shifted": 52163,
+        "total_stamps_shifted": 28345,
+        "tr_spread_pre_tip_games_after": 1312,
+        "tr_spread_pre_tip_games_before": 1310,
+        "tr_spread_pre_tip_items_after": 23542,
+        "tr_spread_pre_tip_items_before": 13098,
+        "tr_total_pre_tip_games_after": 1312,
+        "tr_total_pre_tip_games_before": 1309,
+        "tr_total_pre_tip_items_after": 28040,
+        "tr_total_pre_tip_items_before": 16282
+      },
+      "2020": {
+        "games_shifted": 1143,
+        "spread_stamps_shifted": 26205,
+        "stamps_shifted": 53453,
+        "total_stamps_shifted": 27248,
+        "tr_spread_pre_tip_games_after": 1143,
+        "tr_spread_pre_tip_games_before": 1117,
+        "tr_spread_pre_tip_items_after": 25909,
+        "tr_spread_pre_tip_items_before": 13830,
+        "tr_total_pre_tip_games_after": 1143,
+        "tr_total_pre_tip_games_before": 1114,
+        "tr_total_pre_tip_items_after": 26941,
+        "tr_total_pre_tip_items_before": 14271
+      },
+      "2021": {
+        "games_shifted": 1170,
+        "spread_stamps_shifted": 23946,
+        "stamps_shifted": 47027,
+        "total_stamps_shifted": 23081,
+        "tr_spread_pre_tip_games_after": 1170,
+        "tr_spread_pre_tip_games_before": 1157,
+        "tr_spread_pre_tip_items_after": 23735,
+        "tr_spread_pre_tip_items_before": 13173,
+        "tr_total_pre_tip_games_after": 1169,
+        "tr_total_pre_tip_games_before": 1142,
+        "tr_total_pre_tip_items_after": 22854,
+        "tr_total_pre_tip_items_before": 12510
+      },
+      "2022": {
+        "games_shifted": 1323,
+        "spread_stamps_shifted": 15409,
+        "stamps_shifted": 31501,
+        "total_stamps_shifted": 16092,
+        "tr_spread_pre_tip_games_after": 1323,
+        "tr_spread_pre_tip_games_before": 1323,
+        "tr_spread_pre_tip_items_after": 15325,
+        "tr_spread_pre_tip_items_before": 10670,
+        "tr_total_pre_tip_games_after": 1323,
+        "tr_total_pre_tip_games_before": 1323,
+        "tr_total_pre_tip_items_after": 16028,
+        "tr_total_pre_tip_items_before": 11397
+      },
+      "2023": {
+        "games_shifted": 1320,
+        "spread_stamps_shifted": 22833,
+        "stamps_shifted": 43556,
+        "total_stamps_shifted": 20723,
+        "tr_spread_pre_tip_games_after": 1320,
+        "tr_spread_pre_tip_games_before": 1320,
+        "tr_spread_pre_tip_items_after": 22833,
+        "tr_spread_pre_tip_items_before": 14667,
+        "tr_total_pre_tip_games_after": 1320,
+        "tr_total_pre_tip_games_before": 1320,
+        "tr_total_pre_tip_items_after": 20723,
+        "tr_total_pre_tip_items_before": 13401
+      },
+      "2024": {},
+      "2025": {},
+      "2026": {},
+      "2027": {}
+    },
+    "sha_after": "962ea0824cd323b617608490f22364185663afdd8508c3a475afe4f3979eb193",
+    "sha_before": "bacc1ed435e8948e42ca6f07bb304a6c253cb81526c20085df07153a5b5893d8"
+  },
+  "old": {
+    "S2_spread": {
+      "break_even": 0.5225,
+      "descriptive": {
+        "later_move": {
+          "k_adjusted": [
+            0.5103171691079343,
+            0.5580038646241178
+          ],
+          "k_adjusted_lower_one_sided": 0.5103171691079343,
+          "mde": 0.033407486555059956,
+          "n": 1963,
+          "n_dates": 880,
+          "plain95": [
+            0.5118431557344048,
+            0.5559406806065222
+          ],
+          "point": 0.5333672949566989,
+          "se_clustered": 0.011249575303411986
+        },
+        "median_minutes_before_tip": 1135.0,
+        "move_down": {
+          "k_adjusted": [
+            0.5171262690838171,
+            0.5641553574109793
+          ],
+          "k_adjusted_lower_one_sided": 0.5171262690838171,
+          "mde": 0.03246028676423474,
+          "n": 2280,
+          "n_dates": 950,
+          "plain95": [
+            0.5195198435105267,
+            0.5623670747915374
+          ],
+          "point": 0.5403508771929825,
+          "se_clustered": 0.010930616995767304
+        },
+        "move_up": {
+          "k_adjusted": [
+            0.5032150374454235,
+            0.5472804687429412
+          ],
+          "k_adjusted_lower_one_sided": 0.5032150374454235,
+          "mde": 0.03095058397782735,
+          "n": 2310,
+          "n_dates": 953,
+          "plain95": [
+            0.5047968407392491,
+            0.5456512804924272
+          ],
+          "point": 0.5255411255411255,
+          "se_clustered": 0.010422242468594488
+        },
+        "opening_jump": {
+          "k_adjusted": [
+            0.5112373461744248,
+            0.5545514714354074
+          ],
+          "k_adjusted_lower_one_sided": 0.5112373461744248,
+          "mde": 0.030012912798619455,
+          "n": 2627,
+          "n_dates": 967,
+          "plain95": [
+            0.5129255834749199,
+            0.5525423073023925
+          ],
+          "point": 0.5325466311381805,
+          "se_clustered": 0.010106492808022054
+        },
+        "per_season_hit_rate": {
+          "2017": {
+            "hit": 0.504,
+            "n": 746
+          },
+          "2018": {
+            "hit": 0.5113,
+            "n": 751
+          },
+          "2019": {
+            "hit": 0.5653,
+            "n": 536
+          },
+          "2020": {
+            "hit": 0.5233,
+            "n": 493
+          },
+          "2021": {
+            "hit": 0.5471,
+            "n": 552
+          },
+          "2022": {
+            "hit": 0.5475,
+            "n": 705
+          },
+          "2023": {
+            "hit": 0.5415,
+            "n": 807
+          }
+        }
+      },
+      "k_adjusted": [
+        0.5167110442866987,
+        0.5485917404689205
+      ],
+      "k_adjusted_lower_one_sided": 0.5167110442866987,
+      "mde": 0.02224989235578763,
+      "median_abs_move_pts": 1.0,
+      "n": 4590,
+      "n_dates": 1088,
+      "n_moves": 4663,
+      "p_one_sided_normal_approx": 0.08260572790163234,
+      "plain95": [
+        0.5178864776722063,
+        0.5472560975609756
+      ],
+      "point": 0.5328976034858388,
+      "pushes": 73,
+      "se_clustered": 0.007492387646006026
+    },
+    "S2_total": {
+      "break_even": 0.5225,
+      "descriptive": {
+        "later_move": {
+          "k_adjusted": [
+            0.5314376808226507,
+            0.5675002873138616
+          ],
+          "k_adjusted_lower_one_sided": 0.5314376808226507,
+          "mde": 0.025486448088958863,
+          "n": 3305,
+          "n_dates": 1032,
+          "plain95": [
+            0.532608446121292,
+            0.5662502849544073
+          ],
+          "point": 0.5497730711043873,
+          "se_clustered": 0.00858225944417292
+        },
+        "median_minutes_before_tip": 702.0,
+        "move_down": {
+          "k_adjusted": [
+            0.526232960008111,
+            0.5605354281237006
+          ],
+          "k_adjusted_lower_one_sided": 0.526232960008111,
+          "mde": 0.02390700598432252,
+          "n": 3889,
+          "n_dates": 1069,
+          "plain95": [
+            0.527342722737687,
+            0.5588997148889522
+          ],
+          "point": 0.543327333504757,
+          "se_clustered": 0.008050401027820588
+        },
+        "move_up": {
+          "k_adjusted": [
+            0.5268809269024886,
+            0.5624167872073378
+          ],
+          "k_adjusted_lower_one_sided": 0.5268809269024886,
+          "mde": 0.02479582254923445,
+          "n": 3482,
+          "n_dates": 1055,
+          "plain95": [
+            0.5283655589464359,
+            0.5610957794551639
+          ],
+          "point": 0.5448018380241241,
+          "se_clustered": 0.008349699475832155
+        },
+        "opening_jump": {
+          "k_adjusted": [
+            0.5238170092704555,
+            0.5549921204816697
+          ],
+          "k_adjusted_lower_one_sided": 0.5238170092704555,
+          "mde": 0.021959341612039784,
+          "n": 4066,
+          "n_dates": 1059,
+          "plain95": [
+            0.5248383257124697,
+            0.553824421727693
+          ],
+          "point": 0.5393507132316773,
+          "se_clustered": 0.007394548125338504
+        },
+        "per_season_hit_rate": {
+          "2017": {
+            "hit": 0.5429,
+            "n": 1177
+          },
+          "2018": {
+            "hit": 0.5258,
+            "n": 1183
+          },
+          "2019": {
+            "hit": 0.5295,
+            "n": 1052
+          },
+          "2020": {
+            "hit": 0.5426,
+            "n": 868
+          },
+          "2021": {
+            "hit": 0.5738,
+            "n": 901
+          },
+          "2022": {
+            "hit": 0.5408,
+            "n": 1078
+          },
+          "2023": {
+            "hit": 0.5585,
+            "n": 1112
+          }
+        }
+      },
+      "k_adjusted": [
+        0.5322995173183898,
+        0.5560064344199704
+      ],
+      "k_adjusted_lower_one_sided": 0.5322995173183898,
+      "mde": 0.016307505932980273,
+      "median_abs_move_pts": 1.0,
+      "n": 7371,
+      "n_dates": 1115,
+      "n_moves": 7451,
+      "p_one_sided_normal_approx": 4.43498707868303e-05,
+      "plain95": [
+        0.5333967359250459,
+        0.5549224693050951
+      ],
+      "point": 0.5440238773572107,
+      "pushes": 80,
+      "se_clustered": 0.005491359420336675
+    },
+    "s2_universe": 8289
+  },
+  "original_verdicts_on_record": {
+    "S2_spread": "NO-GO",
+    "S2_total": "VALUE-CONFIRMED"
+  },
+  "outcome_join_audit": {
+    "banned_season_year_min": 2027,
+    "guard": "lab_common.assert_prior_season + prior-season-only scoreboard lookup",
+    "max_et_date": "2023-04-09",
+    "min_et_date": "2016-10-25",
+    "n_input": 25461,
+    "n_joined": 25461,
+    "n_joins": 4,
+    "n_unjoinable": 0,
+    "outcome_date_cutoff_et": "2026-07-01",
+    "rule_source": "operator hard rule 2026-11-27",
+    "seasons": [
+      2017,
+      2018,
+      2019,
+      2020,
+      2021,
+      2022,
+      2023
+    ]
+  },
+  "pin": {
+    "head_commit": "f9fe803a31385861e6f0bf0e7936363e3456a236",
+    "rule_commit": "349939c15a8bea38d9a98f52aa1a20183e74bf6b",
+    "rule_id": "nba-structure-rule-1",
+    "rule_sha256": "a46f84a644abbc02fc1797be9b0132330acc608d45195a6b41b44f7c63d53599",
+    "script_sha256": "54385799a6bbc298f549586f177450d712a71635c2cb25c36c269c4325163f92"
+  },
+  "postseason_2018_moved": [
+    {
+      "away_team": "Golden State Warriors",
+      "event_id": "401034616",
+      "event_start_utc": "2018-06-09T01:00Z",
+      "home_team": "Cleveland Cavaliers",
+      "season_type": "post-season",
+      "spread": {
+        "first": {
+          "corrected": "2018-06-07T03:45Z",
+          "raw": "2018-06-07T10:45Z"
+        },
+        "last": {
+          "corrected": "2018-06-08T23:43Z",
+          "raw": "2018-06-09T06:43Z"
+        },
+        "n_pre_tip_after": 43,
+        "n_pre_tip_before": 33,
+        "stamps_shifted": 43
+      },
+      "total": {
+        "first": {
+          "corrected": "2018-06-07T03:38Z",
+          "raw": "2018-06-07T10:38Z"
+        },
+        "last": {
+          "corrected": "2018-06-08T23:23Z",
+          "raw": "2018-06-09T06:23Z"
+        },
+        "n_pre_tip_after": 32,
+        "n_pre_tip_before": 14,
+        "stamps_shifted": 32
+      }
+    },
+    {
+      "away_team": "Golden State Warriors",
+      "event_id": "401034615",
+      "event_start_utc": "2018-06-07T01:00Z",
+      "home_team": "Cleveland Cavaliers",
+      "season_type": "post-season",
+      "spread": {
+        "first": {
+          "corrected": "2018-06-04T04:46Z",
+          "raw": "2018-06-04T11:46Z"
+        },
+        "last": {
+          "corrected": "2018-06-06T23:43Z",
+          "raw": "2018-06-07T06:43Z"
+        },
+        "n_pre_tip_after": 40,
+        "n_pre_tip_before": 31,
+        "stamps_shifted": 40
+      },
+      "total": {
+        "first": {
+          "corrected": "2018-06-04T02:53Z",
+          "raw": "2018-06-04T09:53Z"
+        },
+        "last": {
+          "corrected": "2018-06-06T23:43Z",
+          "raw": "2018-06-07T06:43Z"
+        },
+        "n_pre_tip_after": 17,
+        "n_pre_tip_before": 9,
+        "stamps_shifted": 17
+      }
+    },
+    {
+      "away_team": "Cleveland Cavaliers",
+      "event_id": "401034614",
+      "event_start_utc": "2018-06-04T00:00Z",
+      "home_team": "Golden State Warriors",
+      "season_type": "post-season",
+      "spread": {
+        "first": {
+          "corrected": "2018-06-01T05:13Z",
+          "raw": "2018-06-01T12:13Z"
+        },
+        "last": {
+          "corrected": "2018-06-03T23:43Z",
+          "raw": "2018-06-04T06:43Z"
+        },
+        "n_pre_tip_after": 32,
+        "n_pre_tip_before": 20,
+        "stamps_shifted": 32
+      },
+      "total": {
+        "first": {
+          "corrected": "2018-06-01T05:13Z",
+          "raw": "2018-06-01T12:13Z"
+        },
+        "last": {
+          "corrected": "2018-06-03T23:43Z",
+          "raw": "2018-06-04T06:43Z"
+        },
+        "n_pre_tip_after": 40,
+        "n_pre_tip_before": 28,
+        "stamps_shifted": 40
+      }
+    },
+    {
+      "away_team": "Cleveland Cavaliers",
+      "event_id": "401034613",
+      "event_start_utc": "2018-06-01T01:00Z",
+      "home_team": "Golden State Warriors",
+      "season_type": "post-season",
+      "spread": {
+        "first": {
+          "corrected": "2018-05-29T04:12Z",
+          "raw": "2018-05-29T11:12Z"
+        },
+        "last": {
+          "corrected": "2018-05-31T23:13Z",
+          "raw": "2018-06-01T06:13Z"
+        },
+        "n_pre_tip_after": 46,
+        "n_pre_tip_before": 37,
+        "stamps_shifted": 46
+      },
+      "total": {
+        "first": {
+          "corrected": "2018-05-29T04:12Z",
+          "raw": "2018-05-29T11:12Z"
+        },
+        "last": {
+          "corrected": "2018-05-31T23:43Z",
+          "raw": "2018-06-01T06:43Z"
+        },
+        "n_pre_tip_after": 31,
+        "n_pre_tip_before": 21,
+        "stamps_shifted": 31
+      }
+    },
+    {
+      "away_team": "Golden State Warriors",
+      "event_id": "401032767",
+      "event_start_utc": "2018-05-29T01:00Z",
+      "home_team": "Houston Rockets",
+      "season_type": "post-season",
+      "spread": {
+        "first": {
+          "corrected": "2018-05-27T04:08Z",
+          "raw": "2018-05-27T11:08Z"
+        },
+        "last": {
+          "corrected": "2018-05-28T23:42Z",
+          "raw": "2018-05-29T06:42Z"
+        },
+        "n_pre_tip_after": 48,
+        "n_pre_tip_before": 26,
+        "stamps_shifted": 48
+      },
+      "total": {
+        "first": {
+          "corrected": "2018-05-27T04:08Z",
+          "raw": "2018-05-27T11:08Z"
+        },
+        "last": {
+          "corrected": "2018-05-28T23:42Z",
+          "raw": "2018-05-29T06:42Z"
+        },
+        "n_pre_tip_after": 26,
+        "n_pre_tip_before": 13,
+        "stamps_shifted": 26
+      }
+    },
+    {
+      "away_team": "Cleveland Cavaliers",
+      "event_id": "401032846",
+      "event_start_utc": "2018-05-28T00:30Z",
+      "home_team": "Boston Celtics",
+      "season_type": "post-season",
+      "spread": {
+        "first": {
+          "corrected": "2018-05-26T03:15Z",
+          "raw": "2018-05-26T10:15Z"
+        },
+        "last": {
+          "corrected": "2018-05-27T23:23Z",
+          "raw": "2018-05-28T06:23Z"
+        },
+        "n_pre_tip_after": 33,
+        "n_pre_tip_before": 22,
+        "stamps_shifted": 33
+      },
+      "total": {
+        "first": {
+          "corrected": "2018-05-26T03:45Z",
+          "raw": "2018-05-26T10:45Z"
+        },
+        "last": {
+          "corrected": "2018-05-27T23:23Z",
+          "raw": "2018-05-28T06:23Z"
+        },
+        "n_pre_tip_after": 21,
+        "n_pre_tip_before": 10,
+        "stamps_shifted": 21
+      }
+    },
+    {
+      "away_team": "Houston Rockets",
+      "event_id": "401032766",
+      "event_start_utc": "2018-05-27T01:00Z",
+      "home_team": "Golden State Warriors",
+      "season_type": "post-season",
+      "spread": {
+        "first": {
+          "corrected": "2018-05-25T04:08Z",
+          "raw": "2018-05-25T11:08Z"
+        },
+        "last": {
+          "corrected": "2018-05-26T23:23Z",
+          "raw": "2018-05-27T06:23Z"
+        },
+        "n_pre_tip_after": 34,
+        "n_pre_tip_before": 21,
+        "stamps_shifted": 34
+      },
+      "total": {
+        "first": {
+          "corrected": "2018-05-25T03:45Z",
+          "raw": "2018-05-25T10:45Z"
+        },
+        "last": {
+          "corrected": "2018-05-26T23:23Z",
+          "raw": "2018-05-27T06:23Z"
+        },
+        "n_pre_tip_after": 20,
+        "n_pre_tip_before": 11,
+        "stamps_shifted": 20
+      }
+    },
+    {
+      "away_team": "Boston Celtics",
+      "event_id": "401032845",
+      "event_start_utc": "2018-05-26T00:30Z",
+      "home_team": "Cleveland Cavaliers",
+      "season_type": "post-season",
+      "spread": {
+        "first": {
+          "corrected": "2018-05-24T03:15Z",
+          "raw": "2018-05-24T10:15Z"
+        },
+        "last": {
+          "corrected": "2018-05-25T22:53Z",
+          "raw": "2018-05-26T05:53Z"
+        },
+        "n_pre_tip_after": 13,
+        "n_pre_tip_before": 7,
+        "stamps_shifted": 13
+      },
+      "total": {
+        "first": {
+          "corrected": "2018-05-24T03:08Z",
+          "raw": "2018-05-24T10:08Z"
+        },
+        "last": {
+          "corrected": "2018-05-25T23:33Z",
+          "raw": "2018-05-26T06:33Z"
+        },
+        "n_pre_tip_after": 21,
+        "n_pre_tip_before": 11,
+        "stamps_shifted": 21
+      }
+    },
+    {
+      "away_team": "Golden State Warriors",
+      "event_id": "401032765",
+      "event_start_utc": "2018-05-25T01:00Z",
+      "home_team": "Houston Rockets",
+      "season_type": "post-season",
+      "spread": {
+        "first": {
+          "corrected": "2018-05-23T03:38Z",
+          "raw": "2018-05-23T10:38Z"
+        },
+        "last": {
+          "corrected": "2018-05-24T23:43Z",
+          "raw": "2018-05-25T06:43Z"
+        },
+        "n_pre_tip_after": 45,
+        "n_pre_tip_before": 35,
+        "stamps_shifted": 45
+      },
+      "total": {
+        "first": {
+          "corrected": "2018-05-23T03:43Z",
+          "raw": "2018-05-23T10:43Z"
+        },
+        "last": {
+          "corrected": "2018-05-24T23:43Z",
+          "raw": "2018-05-25T06:43Z"
+        },
+        "n_pre_tip_after": 35,
+        "n_pre_tip_before": 24,
+        "stamps_shifted": 35
+      }
+    },
+    {
+      "away_team": "Cleveland Cavaliers",
+      "event_id": "401032844",
+      "event_start_utc": "2018-05-24T00:30Z",
+      "home_team": "Boston Celtics",
+      "season_type": "post-season",
+      "spread": {
+        "first": {
+          "corrected": "2018-05-22T03:23Z",
+          "raw": "2018-05-22T10:23Z"
+        },
+        "last": {
+          "corrected": "2018-05-23T23:43Z",
+          "raw": "2018-05-24T06:43Z"
+        },
+        "n_pre_tip_after": 25,
+        "n_pre_tip_before": 17,
+        "stamps_shifted": 25
+      },
+      "total": {
+        "first": {
+          "corrected": "2018-05-22T03:18Z",
+          "raw": "2018-05-22T10:18Z"
+        },
+        "last": {
+          "corrected": "2018-05-23T23:43Z",
+          "raw": "2018-05-24T06:43Z"
+        },
+        "n_pre_tip_after": 12,
+        "n_pre_tip_before": 5,
+        "stamps_shifted": 12
+      }
+    },
+    {
+      "away_team": "Houston Rockets",
+      "event_id": "401032764",
+      "event_start_utc": "2018-05-23T01:00Z",
+      "home_team": "Golden State Warriors",
+      "season_type": "post-season",
+      "spread": {
+        "first": {
+          "corrected": "2018-05-21T02:15Z",
+          "raw": "2018-05-21T09:15Z"
+        },
+        "last": {
+          "corrected": "2018-05-22T23:33Z",
+          "raw": "2018-05-23T06:33Z"
+        },
+        "n_pre_tip_after": 35,
+        "n_pre_tip_before": 23,
+        "stamps_shifted": 35
+      },
+      "total": {
+        "first": {
+          "corrected": "2018-05-21T02:28Z",
+          "raw": "2018-05-21T09:28Z"
+        },
+        "last": {
+          "corrected": "2018-05-22T23:33Z",
+          "raw": "2018-05-23T06:33Z"
+        },
+        "n_pre_tip_after": 30,
+        "n_pre_tip_before": 14,
+        "stamps_shifted": 30
+      }
+    },
+    {
+      "away_team": "Boston Celtics",
+      "event_id": "401032843",
+      "event_start_utc": "2018-05-22T00:30Z",
+      "home_team": "Cleveland Cavaliers",
+      "season_type": "post-season",
+      "spread": {
+        "first": {
+          "corrected": "2018-05-20T02:58Z",
+          "raw": "2018-05-20T09:58Z"
+        },
+        "last": {
+          "corrected": "2018-05-21T23:22Z",
+          "raw": "2018-05-22T06:22Z"
+        },
+        "n_pre_tip_after": 19,
+        "n_pre_tip_before": 13,
+        "stamps_shifted": 19
+      },
+      "total": {
+        "first": {
+          "corrected": "2018-05-20T02:58Z",
+          "raw": "2018-05-20T09:58Z"
+        },
+        "last": {
+          "corrected": "2018-05-21T23:22Z",
+          "raw": "2018-05-22T06:22Z"
+        },
+        "n_pre_tip_after": 24,
+        "n_pre_tip_before": 11,
+        "stamps_shifted": 24
+      }
+    },
+    {
+      "away_team": "Houston Rockets",
+      "event_id": "401032763",
+      "event_start_utc": "2018-05-21T00:00Z",
+      "home_team": "Golden State Warriors",
+      "season_type": "post-season",
+      "spread": {
+        "first": {
+          "corrected": "2018-05-17T03:28Z",
+          "raw": "2018-05-17T10:28Z"
+        },
+        "last": {
+          "corrected": "2018-05-20T23:13Z",
+          "raw": "2018-05-21T06:13Z"
+        },
+        "n_pre_tip_after": 21,
+        "n_pre_tip_before": 17,
+        "stamps_shifted": 21
+      },
+      "total": {
+        "first": {
+          "corrected": "2018-05-17T03:32Z",
+          "raw": "2018-05-17T10:32Z"
+        },
+        "last": {
+          "corrected": "2018-05-20T22:43Z",
+          "raw": "2018-05-21T05:43Z"
+        },
+        "n_pre_tip_after": 18,
+        "n_pre_tip_before": 9,
+        "stamps_shifted": 18
+      }
+    },
+    {
+      "away_team": "Boston Celtics",
+      "event_id": "401032842",
+      "event_start_utc": "2018-05-20T00:30Z",
+      "home_team": "Cleveland Cavaliers",
+      "season_type": "post-season",
+      "spread": {
+        "first": {
+          "corrected": "2018-05-16T04:05Z",
+          "raw": "2018-05-16T11:05Z"
+        },
+        "last": {
+          "corrected": "2018-05-19T23:13Z",
+          "raw": "2018-05-20T06:13Z"
+        },
+        "n_pre_tip_after": 19,
+        "n_pre_tip_before": 10,
+        "stamps_shifted": 19
+      },
+      "total": {
+        "first": {
+          "corrected": "2018-05-16T03:13Z",
+          "raw": "2018-05-16T10:13Z"
+        },
+        "last": {
+          "corrected": "2018-05-19T23:13Z",
+          "raw": "2018-05-20T06:13Z"
+        },
+        "n_pre_tip_after": 23,
+        "n_pre_tip_before": 17,
+        "stamps_shifted": 23
+      }
+    },
+    {
+      "away_team": "Golden State Warriors",
+      "event_id": "401032762",
+      "event_start_utc": "2018-05-17T01:00Z",
+      "home_team": "Houston Rockets",
+      "season_type": "post-season",
+      "spread": {
+        "first": {
+          "corrected": "2018-05-09T14:46Z",
+          "raw": "2018-05-09T21:46Z"
+        },
+        "last": {
+          "corrected": "2018-05-16T23:43Z",
+          "raw": "2018-05-17T06:43Z"
+        },
+        "n_pre_tip_after": 27,
+        "n_pre_tip_before": 16,
+        "stamps_shifted": 27
+      },
+      "total": {
+        "first": {
+          "corrected": "2018-05-09T14:46Z",
+          "raw": "2018-05-09T21:46Z"
+        },
+        "last": {
+          "corrected": "2018-05-16T23:23Z",
+          "raw": "2018-05-17T06:23Z"
+        },
+        "n_pre_tip_after": 25,
+        "n_pre_tip_before": 14,
+        "stamps_shifted": 25
+      }
+    },
+    {
+      "away_team": "Cleveland Cavaliers",
+      "event_id": "401032841",
+      "event_start_utc": "2018-05-16T00:30Z",
+      "home_team": "Boston Celtics",
+      "season_type": "post-season",
+      "spread": {
+        "first": {
+          "corrected": "2018-05-10T04:05Z",
+          "raw": "2018-05-10T11:05Z"
+        },
+        "last": {
+          "corrected": "2018-05-15T23:03Z",
+          "raw": "2018-05-16T06:03Z"
+        },
+        "n_pre_tip_after": 24,
+        "n_pre_tip_before": 19,
+        "stamps_shifted": 24
+      },
+      "total": {
+        "first": {
+          "corrected": "2018-05-10T04:05Z",
+          "raw": "2018-05-10T11:05Z"
+        },
+        "last": {
+          "corrected": "2018-05-15T23:44Z",
+          "raw": "2018-05-16T06:44Z"
+        },
+        "n_pre_tip_after": 24,
+        "n_pre_tip_before": 17,
+        "stamps_shifted": 24
+      }
+    },
+    {
+      "away_team": "Golden State Warriors",
+      "event_id": "401032761",
+      "event_start_utc": "2018-05-15T01:00Z",
+      "home_team": "Houston Rockets",
+      "season_type": "post-season",
+      "spread": {
+        "first": {
+          "corrected": "2018-05-09T04:43Z",
+          "raw": "2018-05-09T11:43Z"
+        },
+        "last": {
+          "corrected": "2018-05-14T23:33Z",
+          "raw": "2018-05-15T06:33Z"
+        },
+        "n_pre_tip_after": 38,
+        "n_pre_tip_before": 24,
+        "stamps_shifted": 38
+      },
+      "total": {
+        "first": {
+          "corrected": "2018-05-09T06:12Z",
+          "raw": "2018-05-09T13:12Z"
+        },
+        "last": {
+          "corrected": "2018-05-14T23:23Z",
+          "raw": "2018-05-15T06:23Z"
+        },
+        "n_pre_tip_after": 33,
+        "n_pre_tip_before": 23,
+        "stamps_shifted": 33
+      }
+    },
+    {
+      "away_team": "Cleveland Cavaliers",
+      "event_id": "401032840",
+      "event_start_utc": "2018-05-13T19:30Z",
+      "home_team": "Boston Celtics",
+      "season_type": "post-season",
+      "spread": {
+        "first": {
+          "corrected": "2018-05-06T19:30Z",
+          "raw": "2018-05-07T02:30Z"
+        },
+        "last": {
+          "corrected": "2018-05-13T19:33Z",
+          "raw": "2018-05-14T02:33Z"
+        },
+        "n_pre_tip_after": 29,
+        "n_pre_tip_before": 14,
+        "stamps_shifted": 31
+      },
+      "total": {
+        "first": {
+          "corrected": "2018-05-06T19:30Z",
+          "raw": "2018-05-07T02:30Z"
+        },
+        "last": {
+          "corrected": "2018-05-13T19:33Z",
+          "raw": "2018-05-14T02:33Z"
+        },
+        "n_pre_tip_after": 37,
+        "n_pre_tip_before": 22,
+        "stamps_shifted": 39
+      }
+    },
+    {
+      "away_team": "Philadelphia 76ers",
+      "event_id": "401031675",
+      "event_start_utc": "2018-05-10T00:00Z",
+      "home_team": "Boston Celtics",
+      "season_type": "post-season",
+      "spread": {
+        "first": {
+          "corrected": "2018-05-07T17:38Z",
+          "raw": "2018-05-08T00:38Z"
+        },
+        "last": {
+          "corrected": "2018-05-09T23:34Z",
+          "raw": "2018-05-10T06:34Z"
+        },
+        "n_pre_tip_after": 69,
+        "n_pre_tip_before": 59,
+        "stamps_shifted": 69
+      },
+      "total": {
+        "first": {
+          "corrected": "2018-05-07T17:38Z",
+          "raw": "2018-05-08T00:38Z"
+        },
+        "last": {
+          "corrected": "2018-05-09T23:34Z",
+          "raw": "2018-05-10T06:34Z"
+        },
+        "n_pre_tip_after": 40,
+        "n_pre_tip_before": 32,
+        "stamps_shifted": 40
+      }
+    }
+  ],
+  "reproduction": {
+    "S2_spread": {
+      "break_even": 0.5225,
+      "descriptive": {
+        "later_move": {
+          "k_adjusted": [
+            0.5103171691079343,
+            0.5580038646241178
+          ],
+          "k_adjusted_lower_one_sided": 0.5103171691079343,
+          "mde": 0.033407486555059956,
+          "n": 1963,
+          "n_dates": 880,
+          "plain95": [
+            0.5118431557344048,
+            0.5559406806065222
+          ],
+          "point": 0.5333672949566989,
+          "se_clustered": 0.011249575303411986
+        },
+        "median_minutes_before_tip": 1135.0,
+        "move_down": {
+          "k_adjusted": [
+            0.5171262690838171,
+            0.5641553574109793
+          ],
+          "k_adjusted_lower_one_sided": 0.5171262690838171,
+          "mde": 0.03246028676423474,
+          "n": 2280,
+          "n_dates": 950,
+          "plain95": [
+            0.5195198435105267,
+            0.5623670747915374
+          ],
+          "point": 0.5403508771929825,
+          "se_clustered": 0.010930616995767304
+        },
+        "move_up": {
+          "k_adjusted": [
+            0.5032150374454235,
+            0.5472804687429412
+          ],
+          "k_adjusted_lower_one_sided": 0.5032150374454235,
+          "mde": 0.03095058397782735,
+          "n": 2310,
+          "n_dates": 953,
+          "plain95": [
+            0.5047968407392491,
+            0.5456512804924272
+          ],
+          "point": 0.5255411255411255,
+          "se_clustered": 0.010422242468594488
+        },
+        "opening_jump": {
+          "k_adjusted": [
+            0.5112373461744248,
+            0.5545514714354074
+          ],
+          "k_adjusted_lower_one_sided": 0.5112373461744248,
+          "mde": 0.030012912798619455,
+          "n": 2627,
+          "n_dates": 967,
+          "plain95": [
+            0.5129255834749199,
+            0.5525423073023925
+          ],
+          "point": 0.5325466311381805,
+          "se_clustered": 0.010106492808022054
+        },
+        "per_season_hit_rate": {
+          "2017": {
+            "hit": 0.504,
+            "n": 746
+          },
+          "2018": {
+            "hit": 0.5113,
+            "n": 751
+          },
+          "2019": {
+            "hit": 0.5653,
+            "n": 536
+          },
+          "2020": {
+            "hit": 0.5233,
+            "n": 493
+          },
+          "2021": {
+            "hit": 0.5471,
+            "n": 552
+          },
+          "2022": {
+            "hit": 0.5475,
+            "n": 705
+          },
+          "2023": {
+            "hit": 0.5415,
+            "n": 807
+          }
+        }
+      },
+      "k_adjusted": [
+        0.5167110442866987,
+        0.5485917404689205
+      ],
+      "k_adjusted_lower_one_sided": 0.5167110442866987,
+      "mde": 0.02224989235578763,
+      "median_abs_move_pts": 1.0,
+      "n": 4590,
+      "n_dates": 1088,
+      "n_moves": 4663,
+      "p_one_sided_normal_approx": 0.08260572790163234,
+      "plain95": [
+        0.5178864776722063,
+        0.5472560975609756
+      ],
+      "point": 0.5328976034858388,
+      "pushes": 73,
+      "se_clustered": 0.007492387646006026,
+      "verdict": "NO-GO"
+    },
+    "S2_total": {
+      "break_even": 0.5225,
+      "descriptive": {
+        "later_move": {
+          "k_adjusted": [
+            0.5314376808226507,
+            0.5675002873138616
+          ],
+          "k_adjusted_lower_one_sided": 0.5314376808226507,
+          "mde": 0.025486448088958863,
+          "n": 3305,
+          "n_dates": 1032,
+          "plain95": [
+            0.532608446121292,
+            0.5662502849544073
+          ],
+          "point": 0.5497730711043873,
+          "se_clustered": 0.00858225944417292
+        },
+        "median_minutes_before_tip": 702.0,
+        "move_down": {
+          "k_adjusted": [
+            0.526232960008111,
+            0.5605354281237006
+          ],
+          "k_adjusted_lower_one_sided": 0.526232960008111,
+          "mde": 0.02390700598432252,
+          "n": 3889,
+          "n_dates": 1069,
+          "plain95": [
+            0.527342722737687,
+            0.5588997148889522
+          ],
+          "point": 0.543327333504757,
+          "se_clustered": 0.008050401027820588
+        },
+        "move_up": {
+          "k_adjusted": [
+            0.5268809269024886,
+            0.5624167872073378
+          ],
+          "k_adjusted_lower_one_sided": 0.5268809269024886,
+          "mde": 0.02479582254923445,
+          "n": 3482,
+          "n_dates": 1055,
+          "plain95": [
+            0.5283655589464359,
+            0.5610957794551639
+          ],
+          "point": 0.5448018380241241,
+          "se_clustered": 0.008349699475832155
+        },
+        "opening_jump": {
+          "k_adjusted": [
+            0.5238170092704555,
+            0.5549921204816697
+          ],
+          "k_adjusted_lower_one_sided": 0.5238170092704555,
+          "mde": 0.021959341612039784,
+          "n": 4066,
+          "n_dates": 1059,
+          "plain95": [
+            0.5248383257124697,
+            0.553824421727693
+          ],
+          "point": 0.5393507132316773,
+          "se_clustered": 0.007394548125338504
+        },
+        "per_season_hit_rate": {
+          "2017": {
+            "hit": 0.5429,
+            "n": 1177
+          },
+          "2018": {
+            "hit": 0.5258,
+            "n": 1183
+          },
+          "2019": {
+            "hit": 0.5295,
+            "n": 1052
+          },
+          "2020": {
+            "hit": 0.5426,
+            "n": 868
+          },
+          "2021": {
+            "hit": 0.5738,
+            "n": 901
+          },
+          "2022": {
+            "hit": 0.5408,
+            "n": 1078
+          },
+          "2023": {
+            "hit": 0.5585,
+            "n": 1112
+          }
+        }
+      },
+      "k_adjusted": [
+        0.5322995173183898,
+        0.5560064344199704
+      ],
+      "k_adjusted_lower_one_sided": 0.5322995173183898,
+      "mde": 0.016307505932980273,
+      "median_abs_move_pts": 1.0,
+      "n": 7371,
+      "n_dates": 1115,
+      "n_moves": 7451,
+      "p_one_sided_normal_approx": 4.43498707868303e-05,
+      "plain95": [
+        0.5333967359250459,
+        0.5549224693050951
+      ],
+      "point": 0.5440238773572107,
+      "pushes": 80,
+      "se_clustered": 0.005491359420336675,
+      "verdict": "VALUE-CONFIRMED"
+    },
+    "mismatches": [],
+    "passed": true,
+    "s2_universe": 8289
+  }
+}

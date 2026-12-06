@@ -1,0 +1,407 @@
+{
+ "candidates": {
+  "a:spread:N1": {
+   "arm_A_bets": 139,
+   "arm_A_full_bets": 135,
+   "complete_rows": 204,
+   "roi_mde_pct_at_A_bets": 23.03681133010801
+  },
+  "a:spread:N10": {
+   "arm_A_bets": 145,
+   "arm_A_full_bets": 145,
+   "complete_rows": 204,
+   "roi_mde_pct_at_A_bets": 22.55515232827577
+  },
+  "a:spread:N11": {
+   "arm_A_bets": 144,
+   "arm_A_full_bets": 145,
+   "complete_rows": 204,
+   "roi_mde_pct_at_A_bets": 22.63333333333333
+  },
+  "a:spread:N2": {
+   "arm_A_bets": 142,
+   "arm_A_full_bets": 145,
+   "complete_rows": 204,
+   "roi_mde_pct_at_A_bets": 22.792165691338074
+  },
+  "a:spread:N3": {
+   "arm_A_bets": 146,
+   "arm_A_full_bets": 145,
+   "complete_rows": 204,
+   "roi_mde_pct_at_A_bets": 22.47777593444031
+  },
+  "a:spread:N4": {
+   "arm_A_bets": 143,
+   "arm_A_full_bets": 144,
+   "complete_rows": 204,
+   "roi_mde_pct_at_A_bets": 22.712332991792582
+  },
+  "a:spread:N5": {
+   "arm_A_bets": 140,
+   "arm_A_full_bets": 140,
+   "complete_rows": 204,
+   "roi_mde_pct_at_A_bets": 22.954389558426506
+  },
+  "a:spread:N9": {
+   "arm_A_bets": 138,
+   "arm_A_full_bets": 140,
+   "complete_rows": 204,
+   "roi_mde_pct_at_A_bets": 23.12012737540761
+  },
+  "a:spread:V1": {
+   "arm_A_bets": 142,
+   "arm_A_full_bets": 142,
+   "complete_rows": 204,
+   "roi_mde_pct_at_A_bets": 22.792165691338074
+  },
+  "a:spread:V10": {
+   "arm_A_bets": 10,
+   "arm_A_full_bets": 8,
+   "complete_rows": 204,
+   "roi_mde_pct_at_A_bets": 85.88746125017316
+  },
+  "a:spread:V2": {
+   "arm_A_bets": 141,
+   "arm_A_full_bets": 142,
+   "complete_rows": 204,
+   "roi_mde_pct_at_A_bets": 22.872846176166654
+  },
+  "a:spread:V3": {
+   "arm_A_bets": 142,
+   "arm_A_full_bets": 142,
+   "complete_rows": 204,
+   "roi_mde_pct_at_A_bets": 22.792165691338074
+  },
+  "a:spread:V4": {
+   "arm_A_bets": 140,
+   "arm_A_full_bets": 141,
+   "complete_rows": 204,
+   "roi_mde_pct_at_A_bets": 22.954389558426506
+  },
+  "a:spread:V5": {
+   "arm_A_bets": 137,
+   "arm_A_full_bets": 137,
+   "complete_rows": 204,
+   "roi_mde_pct_at_A_bets": 23.204353983587225
+  },
+  "a:spread:V7": {
+   "arm_A_bets": 125,
+   "arm_A_full_bets": 125,
+   "complete_rows": 204,
+   "roi_mde_pct_at_A_bets": 24.292642507557712
+  },
+  "a:spread:V8": {
+   "arm_A_bets": 145,
+   "arm_A_full_bets": 145,
+   "complete_rows": 204,
+   "roi_mde_pct_at_A_bets": 22.55515232827577
+  },
+  "a:total:N1": {
+   "arm_A_bets": 138,
+   "arm_A_full_bets": 146,
+   "complete_rows": 203,
+   "roi_mde_pct_at_A_bets": 23.12012737540761
+  },
+  "a:total:N10": {
+   "arm_A_bets": 138,
+   "arm_A_full_bets": 161,
+   "complete_rows": 203,
+   "roi_mde_pct_at_A_bets": 23.12012737540761
+  },
+  "a:total:N11": {
+   "arm_A_bets": 136,
+   "arm_A_full_bets": 156,
+   "complete_rows": 203,
+   "roi_mde_pct_at_A_bets": 23.289507862352696
+  },
+  "a:total:N2": {
+   "arm_A_bets": 137,
+   "arm_A_full_bets": 149,
+   "complete_rows": 203,
+   "roi_mde_pct_at_A_bets": 23.204353983587225
+  },
+  "a:total:N3": {
+   "arm_A_bets": 142,
+   "arm_A_full_bets": 149,
+   "complete_rows": 203,
+   "roi_mde_pct_at_A_bets": 22.792165691338074
+  },
+  "a:total:N4": {
+   "arm_A_bets": 136,
+   "arm_A_full_bets": 139,
+   "complete_rows": 203,
+   "roi_mde_pct_at_A_bets": 23.289507862352696
+  },
+  "a:total:N5": {
+   "arm_A_bets": 151,
+   "arm_A_full_bets": 162,
+   "complete_rows": 203,
+   "roi_mde_pct_at_A_bets": 22.102494540224686
+  },
+  "a:total:N9": {
+   "arm_A_bets": 154,
+   "arm_A_full_bets": 156,
+   "complete_rows": 203,
+   "roi_mde_pct_at_A_bets": 21.886151702929325
+  },
+  "a:total:V1": {
+   "arm_A_bets": 154,
+   "arm_A_full_bets": 159,
+   "complete_rows": 203,
+   "roi_mde_pct_at_A_bets": 21.886151702929325
+  },
+  "a:total:V10": {
+   "arm_A_bets": 31,
+   "arm_A_full_bets": 12,
+   "complete_rows": 203,
+   "roi_mde_pct_at_A_bets": 48.78080003047206
+  },
+  "a:total:V2": {
+   "arm_A_bets": 158,
+   "arm_A_full_bets": 156,
+   "complete_rows": 203,
+   "roi_mde_pct_at_A_bets": 21.607335838212823
+  },
+  "a:total:V4": {
+   "arm_A_bets": 160,
+   "arm_A_full_bets": 174,
+   "complete_rows": 203,
+   "roi_mde_pct_at_A_bets": 21.47186531254329
+  },
+  "a:total:V6": {
+   "arm_A_bets": 159,
+   "arm_A_full_bets": 166,
+   "complete_rows": 203,
+   "roi_mde_pct_at_A_bets": 21.539281068104792
+  },
+  "a:total:V7": {
+   "arm_A_bets": 142,
+   "arm_A_full_bets": 140,
+   "complete_rows": 203,
+   "roi_mde_pct_at_A_bets": 22.792165691338074
+  },
+  "a:total:V8": {
+   "arm_A_bets": 149,
+   "arm_A_full_bets": 155,
+   "complete_rows": 203,
+   "roi_mde_pct_at_A_bets": 22.25033896129714
+  },
+  "b:spread:N1": {
+   "arm_A_bets": 20,
+   "arm_A_full_bets": 25,
+   "complete_rows": 204,
+   "roi_mde_pct_at_A_bets": 60.731606268894275
+  },
+  "b:spread:N10": {
+   "arm_A_bets": 0,
+   "arm_A_full_bets": 0,
+   "complete_rows": 204,
+   "roi_mde_pct_at_A_bets": null
+  },
+  "b:spread:N11": {
+   "arm_A_bets": 10,
+   "arm_A_full_bets": 8,
+   "complete_rows": 204,
+   "roi_mde_pct_at_A_bets": 85.88746125017316
+  },
+  "b:spread:N2": {
+   "arm_A_bets": 39,
+   "arm_A_full_bets": 37,
+   "complete_rows": 204,
+   "roi_mde_pct_at_A_bets": 43.49080657346166
+  },
+  "b:spread:N3": {
+   "arm_A_bets": 31,
+   "arm_A_full_bets": 7,
+   "complete_rows": 204,
+   "roi_mde_pct_at_A_bets": 48.78080003047206
+  },
+  "b:spread:N4": {
+   "arm_A_bets": 16,
+   "arm_A_full_bets": 2,
+   "complete_rows": 204,
+   "roi_mde_pct_at_A_bets": 67.89999999999999
+  },
+  "b:spread:N5": {
+   "arm_A_bets": 0,
+   "arm_A_full_bets": 1,
+   "complete_rows": 204,
+   "roi_mde_pct_at_A_bets": null
+  },
+  "b:spread:N9": {
+   "arm_A_bets": 2,
+   "arm_A_full_bets": 0,
+   "complete_rows": 204,
+   "roi_mde_pct_at_A_bets": 192.05020177026628
+  },
+  "b:spread:V1": {
+   "arm_A_bets": 19,
+   "arm_A_full_bets": 0,
+   "complete_rows": 204,
+   "roi_mde_pct_at_A_bets": 62.30931331924456
+  },
+  "b:spread:V2": {
+   "arm_A_bets": 8,
+   "arm_A_full_bets": 0,
+   "complete_rows": 204,
+   "roi_mde_pct_at_A_bets": 96.02510088513314
+  },
+  "b:spread:V3": {
+   "arm_A_bets": 0,
+   "arm_A_full_bets": 0,
+   "complete_rows": 204,
+   "roi_mde_pct_at_A_bets": null
+  },
+  "b:spread:V4": {
+   "arm_A_bets": 0,
+   "arm_A_full_bets": 0,
+   "complete_rows": 204,
+   "roi_mde_pct_at_A_bets": null
+  },
+  "b:spread:V5": {
+   "arm_A_bets": 13,
+   "arm_A_full_bets": 2,
+   "complete_rows": 204,
+   "roi_mde_pct_at_A_bets": 75.32828664738611
+  },
+  "b:spread:V7": {
+   "arm_A_bets": 44,
+   "arm_A_full_bets": 54,
+   "complete_rows": 204,
+   "roi_mde_pct_at_A_bets": 40.945240593660294
+  },
+  "b:spread:V8": {
+   "arm_A_bets": 13,
+   "arm_A_full_bets": 5,
+   "complete_rows": 204,
+   "roi_mde_pct_at_A_bets": 75.32828664738611
+  },
+  "b:total:N1": {
+   "arm_A_bets": 9,
+   "arm_A_full_bets": 3,
+   "complete_rows": 203,
+   "roi_mde_pct_at_A_bets": 90.53333333333332
+  },
+  "b:total:N10": {
+   "arm_A_bets": 83,
+   "arm_A_full_bets": 82,
+   "complete_rows": 203,
+   "roi_mde_pct_at_A_bets": 29.811973013199893
+  },
+  "b:total:N11": {
+   "arm_A_bets": 17,
+   "arm_A_full_bets": 19,
+   "complete_rows": 203,
+   "roi_mde_pct_at_A_bets": 65.87267575986803
+  },
+  "b:total:N2": {
+   "arm_A_bets": 22,
+   "arm_A_full_bets": 8,
+   "complete_rows": 203,
+   "roi_mde_pct_at_A_bets": 57.90531456218378
+  },
+  "b:total:N3": {
+   "arm_A_bets": 148,
+   "arm_A_full_bets": 133,
+   "complete_rows": 203,
+   "roi_mde_pct_at_A_bets": 22.325382476067517
+  },
+  "b:total:N4": {
+   "arm_A_bets": 139,
+   "arm_A_full_bets": 132,
+   "complete_rows": 203,
+   "roi_mde_pct_at_A_bets": 23.03681133010801
+  },
+  "b:total:N5": {
+   "arm_A_bets": 181,
+   "arm_A_full_bets": 172,
+   "complete_rows": 203,
+   "roi_mde_pct_at_A_bets": 20.187869012073037
+  },
+  "b:total:N9": {
+   "arm_A_bets": 0,
+   "arm_A_full_bets": 0,
+   "complete_rows": 203,
+   "roi_mde_pct_at_A_bets": null
+  },
+  "b:total:V1": {
+   "arm_A_bets": 135,
+   "arm_A_full_bets": 126,
+   "complete_rows": 203,
+   "roi_mde_pct_at_A_bets": 23.375606151776317
+  },
+  "b:total:V2": {
+   "arm_A_bets": 25,
+   "arm_A_full_bets": 24,
+   "complete_rows": 203,
+   "roi_mde_pct_at_A_bets": 54.31999999999999
+  },
+  "b:total:V4": {
+   "arm_A_bets": 171,
+   "arm_A_full_bets": 158,
+   "complete_rows": 203,
+   "roi_mde_pct_at_A_bets": 20.769771106414854
+  },
+  "b:total:V6": {
+   "arm_A_bets": 160,
+   "arm_A_full_bets": 150,
+   "complete_rows": 203,
+   "roi_mde_pct_at_A_bets": 21.47186531254329
+  },
+  "b:total:V7": {
+   "arm_A_bets": 148,
+   "arm_A_full_bets": 133,
+   "complete_rows": 203,
+   "roi_mde_pct_at_A_bets": 22.325382476067517
+  },
+  "b:total:V8": {
+   "arm_A_bets": 19,
+   "arm_A_full_bets": 17,
+   "complete_rows": 203,
+   "roi_mde_pct_at_A_bets": 62.30931331924456
+  }
+ },
+ "decision_points": {
+  "spread": 204,
+  "total": 203
+ },
+ "not_buildable": {
+  "a:spread:J1": "design includes N7/N8/N12/N13/N15",
+  "a:spread:J2": "design includes N7/N8/N12/N13/N15",
+  "a:spread:N12": "needs 2026-27 P2 returning-share rows (pit_player_features: none for 2027)",
+  "a:spread:N13": "needs CBBD 2027 roster (not cached; fetching is new scraping)",
+  "a:spread:N15": "needs CBBD 2027 AP poll (not cached; fetching is new scraping)",
+  "a:spread:N6": "n6_star_dep needs the 2026-27 P1 top1_out_prev1 field (pit_player_features: none for 2027)",
+  "a:spread:N7": "needs 2026-27 P1 availability rows (pit_player_features: none for 2027)",
+  "a:spread:N8": "needs 2026-27 P2 continuity rows (pit_player_features: none for 2027)",
+  "a:spread:V9": "needs 2026-27 P2 returning-share rows (pit_player_features: none for 2027)",
+  "a:total:J1": "design includes N7/N8/N12/N13/N15",
+  "a:total:J2": "design includes N7/N8/N12/N13/N15",
+  "a:total:N12": "needs 2026-27 P2 returning-share rows (pit_player_features: none for 2027)",
+  "a:total:N13": "needs CBBD 2027 roster (not cached; fetching is new scraping)",
+  "a:total:N15": "needs CBBD 2027 AP poll (not cached; fetching is new scraping)",
+  "a:total:N6": "n6_star_dep needs the 2026-27 P1 top1_out_prev1 field (pit_player_features: none for 2027)",
+  "a:total:N7": "needs 2026-27 P1 availability rows (pit_player_features: none for 2027)",
+  "a:total:N8": "needs 2026-27 P2 continuity rows (pit_player_features: none for 2027)",
+  "a:total:V9": "needs 2026-27 P2 returning-share rows (pit_player_features: none for 2027)",
+  "b:spread:J1": "design includes N7/N8/N12/N13/N15",
+  "b:spread:J2": "design includes N7/N8/N12/N13/N15",
+  "b:spread:N12": "needs 2026-27 P2 returning-share rows (pit_player_features: none for 2027)",
+  "b:spread:N13": "needs CBBD 2027 roster (not cached; fetching is new scraping)",
+  "b:spread:N15": "needs CBBD 2027 AP poll (not cached; fetching is new scraping)",
+  "b:spread:N6": "n6_star_dep needs the 2026-27 P1 top1_out_prev1 field (pit_player_features: none for 2027)",
+  "b:spread:N7": "needs 2026-27 P1 availability rows (pit_player_features: none for 2027)",
+  "b:spread:N8": "needs 2026-27 P2 continuity rows (pit_player_features: none for 2027)",
+  "b:spread:V9": "needs 2026-27 P2 returning-share rows (pit_player_features: none for 2027)",
+  "b:total:J1": "design includes N7/N8/N12/N13/N15",
+  "b:total:J2": "design includes N7/N8/N12/N13/N15",
+  "b:total:N12": "needs 2026-27 P2 returning-share rows (pit_player_features: none for 2027)",
+  "b:total:N13": "needs CBBD 2027 roster (not cached; fetching is new scraping)",
+  "b:total:N15": "needs CBBD 2027 AP poll (not cached; fetching is new scraping)",
+  "b:total:N6": "n6_star_dep needs the 2026-27 P1 top1_out_prev1 field (pit_player_features: none for 2027)",
+  "b:total:N7": "needs 2026-27 P1 availability rows (pit_player_features: none for 2027)",
+  "b:total:N8": "needs 2026-27 P2 continuity rows (pit_player_features: none for 2027)",
+  "b:total:V9": "needs 2026-27 P2 returning-share rows (pit_player_features: none for 2027)"
+ },
+ "two_sided_quotes": 402
+}

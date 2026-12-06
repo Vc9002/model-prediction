@@ -1,0 +1,1625 @@
+{
+  "captured": 0,
+  "days": [
+    {
+      "captured": 0,
+      "completed": 44,
+      "date": "2025-11-06",
+      "existing": 44,
+      "missing": [],
+      "player_boxes_captured": 44,
+      "player_boxes_existing": 0,
+      "player_boxes_missing": []
+    },
+    {
+      "captured": 0,
+      "completed": 76,
+      "date": "2025-11-07",
+      "existing": 76,
+      "missing": [],
+      "player_boxes_captured": 76,
+      "player_boxes_existing": 0,
+      "player_boxes_missing": []
+    },
+    {
+      "captured": 0,
+      "completed": 68,
+      "date": "2025-11-08",
+      "existing": 68,
+      "missing": [],
+      "player_boxes_captured": 68,
+      "player_boxes_existing": 0,
+      "player_boxes_missing": []
+    },
+    {
+      "captured": 0,
+      "completed": 34,
+      "date": "2025-11-09",
+      "existing": 34,
+      "missing": [],
+      "player_boxes_captured": 34,
+      "player_boxes_existing": 0,
+      "player_boxes_missing": []
+    },
+    {
+      "captured": 0,
+      "completed": 40,
+      "date": "2025-11-10",
+      "existing": 39,
+      "missing": [
+        {
+          "event_id": "401823003",
+          "reason": "ncaab_home_possession_components_missing"
+        }
+      ],
+      "player_boxes_captured": 40,
+      "player_boxes_existing": 0,
+      "player_boxes_missing": []
+    },
+    {
+      "captured": 0,
+      "completed": 82,
+      "date": "2025-11-11",
+      "existing": 82,
+      "missing": [],
+      "player_boxes_captured": 82,
+      "player_boxes_existing": 0,
+      "player_boxes_missing": []
+    },
+    {
+      "captured": 0,
+      "completed": 54,
+      "date": "2025-11-12",
+      "existing": 54,
+      "missing": [],
+      "player_boxes_captured": 54,
+      "player_boxes_existing": 0,
+      "player_boxes_missing": []
+    },
+    {
+      "captured": 0,
+      "completed": 26,
+      "date": "2025-11-13",
+      "existing": 26,
+      "missing": [],
+      "player_boxes_captured": 26,
+      "player_boxes_existing": 0,
+      "player_boxes_missing": []
+    },
+    {
+      "captured": 0,
+      "completed": 50,
+      "date": "2025-11-14",
+      "existing": 50,
+      "missing": [],
+      "player_boxes_captured": 50,
+      "player_boxes_existing": 0,
+      "player_boxes_missing": []
+    },
+    {
+      "captured": 0,
+      "completed": 82,
+      "date": "2025-11-15",
+      "existing": 82,
+      "missing": [],
+      "player_boxes_captured": 82,
+      "player_boxes_existing": 0,
+      "player_boxes_missing": []
+    },
+    {
+      "captured": 0,
+      "completed": 34,
+      "date": "2025-11-16",
+      "existing": 34,
+      "missing": [],
+      "player_boxes_captured": 34,
+      "player_boxes_existing": 0,
+      "player_boxes_missing": []
+    },
+    {
+      "captured": 0,
+      "completed": 34,
+      "date": "2025-11-17",
+      "existing": 34,
+      "missing": [],
+      "player_boxes_captured": 34,
+      "player_boxes_existing": 0,
+      "player_boxes_missing": []
+    },
+    {
+      "captured": 0,
+      "completed": 68,
+      "date": "2025-11-18",
+      "existing": 68,
+      "missing": [],
+      "player_boxes_captured": 68,
+      "player_boxes_existing": 0,
+      "player_boxes_missing": []
+    },
+    {
+      "captured": 0,
+      "completed": 50,
+      "date": "2025-11-19",
+      "existing": 50,
+      "missing": [],
+      "player_boxes_captured": 50,
+      "player_boxes_existing": 0,
+      "player_boxes_missing": []
+    },
+    {
+      "captured": 0,
+      "completed": 38,
+      "date": "2025-11-20",
+      "existing": 38,
+      "missing": [],
+      "player_boxes_captured": 38,
+      "player_boxes_existing": 0,
+      "player_boxes_missing": []
+    },
+    {
+      "captured": 0,
+      "completed": 73,
+      "date": "2025-11-21",
+      "existing": 73,
+      "missing": [],
+      "player_boxes_captured": 73,
+      "player_boxes_existing": 0,
+      "player_boxes_missing": []
+    },
+    {
+      "captured": 0,
+      "completed": 45,
+      "date": "2025-11-22",
+      "existing": 45,
+      "missing": [],
+      "player_boxes_captured": 45,
+      "player_boxes_existing": 0,
+      "player_boxes_missing": []
+    },
+    {
+      "captured": 0,
+      "completed": 43,
+      "date": "2025-11-23",
+      "existing": 43,
+      "missing": [],
+      "player_boxes_captured": 43,
+      "player_boxes_existing": 0,
+      "player_boxes_missing": []
+    },
+    {
+      "captured": 0,
+      "completed": 62,
+      "date": "2025-11-24",
+      "existing": 62,
+      "missing": [],
+      "player_boxes_captured": 62,
+      "player_boxes_existing": 0,
+      "player_boxes_missing": []
+    },
+    {
+      "captured": 0,
+      "completed": 78,
+      "date": "2025-11-25",
+      "existing": 78,
+      "missing": [],
+      "player_boxes_captured": 78,
+      "player_boxes_existing": 0,
+      "player_boxes_missing": []
+    },
+    {
+      "captured": 0,
+      "completed": 72,
+      "date": "2025-11-26",
+      "existing": 72,
+      "missing": [],
+      "player_boxes_captured": 72,
+      "player_boxes_existing": 0,
+      "player_boxes_missing": []
+    },
+    {
+      "captured": 0,
+      "completed": 20,
+      "date": "2025-11-27",
+      "existing": 20,
+      "missing": [],
+      "player_boxes_captured": 20,
+      "player_boxes_existing": 0,
+      "player_boxes_missing": []
+    },
+    {
+      "captured": 0,
+      "completed": 58,
+      "date": "2025-11-28",
+      "existing": 58,
+      "missing": [],
+      "player_boxes_captured": 58,
+      "player_boxes_existing": 0,
+      "player_boxes_missing": []
+    },
+    {
+      "captured": 0,
+      "completed": 67,
+      "date": "2025-11-29",
+      "existing": 67,
+      "missing": [],
+      "player_boxes_captured": 67,
+      "player_boxes_existing": 0,
+      "player_boxes_missing": []
+    },
+    {
+      "captured": 0,
+      "completed": 33,
+      "date": "2025-11-30",
+      "existing": 33,
+      "missing": [],
+      "player_boxes_captured": 33,
+      "player_boxes_existing": 0,
+      "player_boxes_missing": []
+    },
+    {
+      "captured": 0,
+      "completed": 18,
+      "date": "2025-12-01",
+      "existing": 18,
+      "missing": [],
+      "player_boxes_captured": 18,
+      "player_boxes_existing": 0,
+      "player_boxes_missing": []
+    },
+    {
+      "captured": 0,
+      "completed": 58,
+      "date": "2025-12-02",
+      "existing": 58,
+      "missing": [],
+      "player_boxes_captured": 58,
+      "player_boxes_existing": 0,
+      "player_boxes_missing": []
+    },
+    {
+      "captured": 0,
+      "completed": 78,
+      "date": "2025-12-03",
+      "existing": 78,
+      "missing": [],
+      "player_boxes_captured": 78,
+      "player_boxes_existing": 0,
+      "player_boxes_missing": []
+    },
+    {
+      "captured": 0,
+      "completed": 11,
+      "date": "2025-12-04",
+      "existing": 11,
+      "missing": [],
+      "player_boxes_captured": 11,
+      "player_boxes_existing": 0,
+      "player_boxes_missing": []
+    },
+    {
+      "captured": 0,
+      "completed": 21,
+      "date": "2025-12-05",
+      "existing": 21,
+      "missing": [],
+      "player_boxes_captured": 21,
+      "player_boxes_existing": 0,
+      "player_boxes_missing": []
+    },
+    {
+      "captured": 0,
+      "completed": 116,
+      "date": "2025-12-06",
+      "existing": 116,
+      "missing": [],
+      "player_boxes_captured": 116,
+      "player_boxes_existing": 0,
+      "player_boxes_missing": []
+    },
+    {
+      "captured": 0,
+      "completed": 48,
+      "date": "2025-12-07",
+      "existing": 48,
+      "missing": [],
+      "player_boxes_captured": 48,
+      "player_boxes_existing": 0,
+      "player_boxes_missing": []
+    },
+    {
+      "captured": 0,
+      "completed": 7,
+      "date": "2025-12-08",
+      "existing": 7,
+      "missing": [],
+      "player_boxes_captured": 7,
+      "player_boxes_existing": 0,
+      "player_boxes_missing": []
+    },
+    {
+      "captured": 0,
+      "completed": 35,
+      "date": "2025-12-09",
+      "existing": 35,
+      "missing": [],
+      "player_boxes_captured": 35,
+      "player_boxes_existing": 0,
+      "player_boxes_missing": []
+    },
+    {
+      "captured": 0,
+      "completed": 38,
+      "date": "2025-12-10",
+      "existing": 38,
+      "missing": [],
+      "player_boxes_captured": 38,
+      "player_boxes_existing": 0,
+      "player_boxes_missing": []
+    },
+    {
+      "captured": 0,
+      "completed": 13,
+      "date": "2025-12-11",
+      "existing": 13,
+      "missing": [],
+      "player_boxes_captured": 13,
+      "player_boxes_existing": 0,
+      "player_boxes_missing": []
+    },
+    {
+      "captured": 0,
+      "completed": 13,
+      "date": "2025-12-12",
+      "existing": 13,
+      "missing": [],
+      "player_boxes_captured": 13,
+      "player_boxes_existing": 0,
+      "player_boxes_missing": []
+    },
+    {
+      "captured": 0,
+      "completed": 102,
+      "date": "2025-12-13",
+      "existing": 102,
+      "missing": [],
+      "player_boxes_captured": 102,
+      "player_boxes_existing": 0,
+      "player_boxes_missing": []
+    },
+    {
+      "captured": 0,
+      "completed": 32,
+      "date": "2025-12-14",
+      "existing": 32,
+      "missing": [],
+      "player_boxes_captured": 32,
+      "player_boxes_existing": 0,
+      "player_boxes_missing": []
+    },
+    {
+      "captured": 0,
+      "completed": 13,
+      "date": "2025-12-15",
+      "existing": 13,
+      "missing": [],
+      "player_boxes_captured": 13,
+      "player_boxes_existing": 0,
+      "player_boxes_missing": []
+    },
+    {
+      "captured": 0,
+      "completed": 45,
+      "date": "2025-12-16",
+      "existing": 45,
+      "missing": [],
+      "player_boxes_captured": 45,
+      "player_boxes_existing": 0,
+      "player_boxes_missing": []
+    },
+    {
+      "captured": 0,
+      "completed": 59,
+      "date": "2025-12-17",
+      "existing": 59,
+      "missing": [],
+      "player_boxes_captured": 59,
+      "player_boxes_existing": 0,
+      "player_boxes_missing": []
+    },
+    {
+      "captured": 0,
+      "completed": 32,
+      "date": "2025-12-18",
+      "existing": 32,
+      "missing": [],
+      "player_boxes_captured": 32,
+      "player_boxes_existing": 0,
+      "player_boxes_missing": []
+    },
+    {
+      "captured": 0,
+      "completed": 28,
+      "date": "2025-12-19",
+      "existing": 28,
+      "missing": [],
+      "player_boxes_captured": 28,
+      "player_boxes_existing": 0,
+      "player_boxes_missing": []
+    },
+    {
+      "captured": 0,
+      "completed": 75,
+      "date": "2025-12-20",
+      "existing": 75,
+      "missing": [],
+      "player_boxes_captured": 75,
+      "player_boxes_existing": 0,
+      "player_boxes_missing": []
+    },
+    {
+      "captured": 0,
+      "completed": 60,
+      "date": "2025-12-21",
+      "existing": 60,
+      "missing": [],
+      "player_boxes_captured": 60,
+      "player_boxes_existing": 0,
+      "player_boxes_missing": []
+    },
+    {
+      "captured": 0,
+      "completed": 61,
+      "date": "2025-12-22",
+      "existing": 61,
+      "missing": [],
+      "player_boxes_captured": 61,
+      "player_boxes_existing": 0,
+      "player_boxes_missing": []
+    },
+    {
+      "captured": 0,
+      "completed": 12,
+      "date": "2025-12-23",
+      "existing": 12,
+      "missing": [],
+      "player_boxes_captured": 12,
+      "player_boxes_existing": 0,
+      "player_boxes_missing": []
+    },
+    {
+      "captured": 0,
+      "completed": 0,
+      "date": "2025-12-24",
+      "existing": 0,
+      "missing": [],
+      "player_boxes_captured": 0,
+      "player_boxes_existing": 0,
+      "player_boxes_missing": []
+    },
+    {
+      "captured": 0,
+      "completed": 0,
+      "date": "2025-12-25",
+      "existing": 0,
+      "missing": [],
+      "player_boxes_captured": 0,
+      "player_boxes_existing": 0,
+      "player_boxes_missing": []
+    },
+    {
+      "captured": 0,
+      "completed": 0,
+      "date": "2025-12-26",
+      "existing": 0,
+      "missing": [],
+      "player_boxes_captured": 0,
+      "player_boxes_existing": 0,
+      "player_boxes_missing": []
+    },
+    {
+      "captured": 0,
+      "completed": 3,
+      "date": "2025-12-27",
+      "existing": 3,
+      "missing": [],
+      "player_boxes_captured": 3,
+      "player_boxes_existing": 0,
+      "player_boxes_missing": []
+    },
+    {
+      "captured": 0,
+      "completed": 41,
+      "date": "2025-12-28",
+      "existing": 41,
+      "missing": [],
+      "player_boxes_captured": 41,
+      "player_boxes_existing": 0,
+      "player_boxes_missing": []
+    },
+    {
+      "captured": 0,
+      "completed": 68,
+      "date": "2025-12-29",
+      "existing": 68,
+      "missing": [],
+      "player_boxes_captured": 68,
+      "player_boxes_existing": 0,
+      "player_boxes_missing": []
+    },
+    {
+      "captured": 0,
+      "completed": 39,
+      "date": "2025-12-30",
+      "existing": 39,
+      "missing": [],
+      "player_boxes_captured": 39,
+      "player_boxes_existing": 0,
+      "player_boxes_missing": []
+    },
+    {
+      "captured": 0,
+      "completed": 49,
+      "date": "2025-12-31",
+      "existing": 49,
+      "missing": [],
+      "player_boxes_captured": 49,
+      "player_boxes_existing": 0,
+      "player_boxes_missing": []
+    },
+    {
+      "captured": 0,
+      "completed": 39,
+      "date": "2026-01-01",
+      "existing": 39,
+      "missing": [],
+      "player_boxes_captured": 39,
+      "player_boxes_existing": 0,
+      "player_boxes_missing": []
+    },
+    {
+      "captured": 0,
+      "completed": 33,
+      "date": "2026-01-02",
+      "existing": 33,
+      "missing": [],
+      "player_boxes_captured": 33,
+      "player_boxes_existing": 0,
+      "player_boxes_missing": []
+    },
+    {
+      "captured": 0,
+      "completed": 120,
+      "date": "2026-01-03",
+      "existing": 120,
+      "missing": [],
+      "player_boxes_captured": 120,
+      "player_boxes_existing": 0,
+      "player_boxes_missing": []
+    },
+    {
+      "captured": 0,
+      "completed": 40,
+      "date": "2026-01-04",
+      "existing": 40,
+      "missing": [],
+      "player_boxes_captured": 40,
+      "player_boxes_existing": 0,
+      "player_boxes_missing": []
+    },
+    {
+      "captured": 0,
+      "completed": 19,
+      "date": "2026-01-05",
+      "existing": 19,
+      "missing": [],
+      "player_boxes_captured": 19,
+      "player_boxes_existing": 0,
+      "player_boxes_missing": []
+    },
+    {
+      "captured": 0,
+      "completed": 29,
+      "date": "2026-01-06",
+      "existing": 29,
+      "missing": [],
+      "player_boxes_captured": 29,
+      "player_boxes_existing": 0,
+      "player_boxes_missing": []
+    },
+    {
+      "captured": 0,
+      "completed": 54,
+      "date": "2026-01-07",
+      "existing": 54,
+      "missing": [],
+      "player_boxes_captured": 54,
+      "player_boxes_existing": 0,
+      "player_boxes_missing": []
+    },
+    {
+      "captured": 0,
+      "completed": 57,
+      "date": "2026-01-08",
+      "existing": 57,
+      "missing": [],
+      "player_boxes_captured": 57,
+      "player_boxes_existing": 0,
+      "player_boxes_missing": []
+    },
+    {
+      "captured": 0,
+      "completed": 15,
+      "date": "2026-01-09",
+      "existing": 15,
+      "missing": [],
+      "player_boxes_captured": 15,
+      "player_boxes_existing": 0,
+      "player_boxes_missing": []
+    },
+    {
+      "captured": 0,
+      "completed": 149,
+      "date": "2026-01-10",
+      "existing": 149,
+      "missing": [],
+      "player_boxes_captured": 149,
+      "player_boxes_existing": 0,
+      "player_boxes_missing": []
+    },
+    {
+      "captured": 0,
+      "completed": 20,
+      "date": "2026-01-11",
+      "existing": 20,
+      "missing": [],
+      "player_boxes_captured": 20,
+      "player_boxes_existing": 0,
+      "player_boxes_missing": []
+    },
+    {
+      "captured": 0,
+      "completed": 17,
+      "date": "2026-01-12",
+      "existing": 17,
+      "missing": [],
+      "player_boxes_captured": 17,
+      "player_boxes_existing": 0,
+      "player_boxes_missing": []
+    },
+    {
+      "captured": 0,
+      "completed": 35,
+      "date": "2026-01-13",
+      "existing": 35,
+      "missing": [],
+      "player_boxes_captured": 35,
+      "player_boxes_existing": 0,
+      "player_boxes_missing": []
+    },
+    {
+      "captured": 0,
+      "completed": 61,
+      "date": "2026-01-14",
+      "existing": 61,
+      "missing": [],
+      "player_boxes_captured": 61,
+      "player_boxes_existing": 0,
+      "player_boxes_missing": []
+    },
+    {
+      "captured": 0,
+      "completed": 49,
+      "date": "2026-01-15",
+      "existing": 49,
+      "missing": [],
+      "player_boxes_captured": 49,
+      "player_boxes_existing": 0,
+      "player_boxes_missing": []
+    },
+    {
+      "captured": 0,
+      "completed": 7,
+      "date": "2026-01-16",
+      "existing": 7,
+      "missing": [],
+      "player_boxes_captured": 7,
+      "player_boxes_existing": 0,
+      "player_boxes_missing": []
+    },
+    {
+      "captured": 0,
+      "completed": 145,
+      "date": "2026-01-17",
+      "existing": 145,
+      "missing": [],
+      "player_boxes_captured": 145,
+      "player_boxes_existing": 0,
+      "player_boxes_missing": []
+    },
+    {
+      "captured": 0,
+      "completed": 13,
+      "date": "2026-01-18",
+      "existing": 13,
+      "missing": [],
+      "player_boxes_captured": 13,
+      "player_boxes_existing": 0,
+      "player_boxes_missing": []
+    },
+    {
+      "captured": 0,
+      "completed": 41,
+      "date": "2026-01-19",
+      "existing": 41,
+      "missing": [],
+      "player_boxes_captured": 41,
+      "player_boxes_existing": 0,
+      "player_boxes_missing": []
+    },
+    {
+      "captured": 0,
+      "completed": 36,
+      "date": "2026-01-20",
+      "existing": 36,
+      "missing": [],
+      "player_boxes_captured": 36,
+      "player_boxes_existing": 0,
+      "player_boxes_missing": []
+    },
+    {
+      "captured": 0,
+      "completed": 54,
+      "date": "2026-01-21",
+      "existing": 54,
+      "missing": [],
+      "player_boxes_captured": 54,
+      "player_boxes_existing": 0,
+      "player_boxes_missing": []
+    },
+    {
+      "captured": 0,
+      "completed": 49,
+      "date": "2026-01-22",
+      "existing": 49,
+      "missing": [],
+      "player_boxes_captured": 49,
+      "player_boxes_existing": 0,
+      "player_boxes_missing": []
+    },
+    {
+      "captured": 0,
+      "completed": 25,
+      "date": "2026-01-23",
+      "existing": 25,
+      "missing": [],
+      "player_boxes_captured": 25,
+      "player_boxes_existing": 0,
+      "player_boxes_missing": []
+    },
+    {
+      "captured": 0,
+      "completed": 134,
+      "date": "2026-01-24",
+      "existing": 134,
+      "missing": [],
+      "player_boxes_captured": 134,
+      "player_boxes_existing": 0,
+      "player_boxes_missing": []
+    },
+    {
+      "captured": 0,
+      "completed": 4,
+      "date": "2026-01-25",
+      "existing": 4,
+      "missing": [],
+      "player_boxes_captured": 4,
+      "player_boxes_existing": 0,
+      "player_boxes_missing": []
+    },
+    {
+      "captured": 0,
+      "completed": 10,
+      "date": "2026-01-26",
+      "existing": 10,
+      "missing": [],
+      "player_boxes_captured": 10,
+      "player_boxes_existing": 0,
+      "player_boxes_missing": []
+    },
+    {
+      "captured": 0,
+      "completed": 35,
+      "date": "2026-01-27",
+      "existing": 35,
+      "missing": [],
+      "player_boxes_captured": 35,
+      "player_boxes_existing": 0,
+      "player_boxes_missing": []
+    },
+    {
+      "captured": 0,
+      "completed": 53,
+      "date": "2026-01-28",
+      "existing": 53,
+      "missing": [],
+      "player_boxes_captured": 53,
+      "player_boxes_existing": 0,
+      "player_boxes_missing": []
+    },
+    {
+      "captured": 0,
+      "completed": 54,
+      "date": "2026-01-29",
+      "existing": 54,
+      "missing": [],
+      "player_boxes_captured": 54,
+      "player_boxes_existing": 0,
+      "player_boxes_missing": []
+    },
+    {
+      "captured": 0,
+      "completed": 23,
+      "date": "2026-01-30",
+      "existing": 23,
+      "missing": [],
+      "player_boxes_captured": 23,
+      "player_boxes_existing": 0,
+      "player_boxes_missing": []
+    },
+    {
+      "captured": 0,
+      "completed": 138,
+      "date": "2026-01-31",
+      "existing": 138,
+      "missing": [],
+      "player_boxes_captured": 138,
+      "player_boxes_existing": 0,
+      "player_boxes_missing": []
+    },
+    {
+      "captured": 0,
+      "completed": 25,
+      "date": "2026-02-01",
+      "existing": 25,
+      "missing": [],
+      "player_boxes_captured": 25,
+      "player_boxes_existing": 0,
+      "player_boxes_missing": []
+    },
+    {
+      "captured": 0,
+      "completed": 18,
+      "date": "2026-02-02",
+      "existing": 18,
+      "missing": [],
+      "player_boxes_captured": 18,
+      "player_boxes_existing": 0,
+      "player_boxes_missing": []
+    },
+    {
+      "captured": 0,
+      "completed": 31,
+      "date": "2026-02-03",
+      "existing": 31,
+      "missing": [],
+      "player_boxes_captured": 31,
+      "player_boxes_existing": 0,
+      "player_boxes_missing": []
+    },
+    {
+      "captured": 0,
+      "completed": 62,
+      "date": "2026-02-04",
+      "existing": 62,
+      "missing": [],
+      "player_boxes_captured": 62,
+      "player_boxes_existing": 0,
+      "player_boxes_missing": []
+    },
+    {
+      "captured": 0,
+      "completed": 51,
+      "date": "2026-02-05",
+      "existing": 51,
+      "missing": [],
+      "player_boxes_captured": 51,
+      "player_boxes_existing": 0,
+      "player_boxes_missing": []
+    },
+    {
+      "captured": 0,
+      "completed": 9,
+      "date": "2026-02-06",
+      "existing": 9,
+      "missing": [],
+      "player_boxes_captured": 9,
+      "player_boxes_existing": 0,
+      "player_boxes_missing": []
+    },
+    {
+      "captured": 0,
+      "completed": 155,
+      "date": "2026-02-07",
+      "existing": 155,
+      "missing": [],
+      "player_boxes_captured": 155,
+      "player_boxes_existing": 0,
+      "player_boxes_missing": []
+    },
+    {
+      "captured": 0,
+      "completed": 11,
+      "date": "2026-02-08",
+      "existing": 11,
+      "missing": [],
+      "player_boxes_captured": 11,
+      "player_boxes_existing": 0,
+      "player_boxes_missing": []
+    },
+    {
+      "captured": 0,
+      "completed": 28,
+      "date": "2026-02-09",
+      "existing": 28,
+      "missing": [],
+      "player_boxes_captured": 28,
+      "player_boxes_existing": 0,
+      "player_boxes_missing": []
+    },
+    {
+      "captured": 0,
+      "completed": 22,
+      "date": "2026-02-10",
+      "existing": 22,
+      "missing": [],
+      "player_boxes_captured": 22,
+      "player_boxes_existing": 0,
+      "player_boxes_missing": []
+    },
+    {
+      "captured": 0,
+      "completed": 54,
+      "date": "2026-02-11",
+      "existing": 54,
+      "missing": [],
+      "player_boxes_captured": 54,
+      "player_boxes_existing": 0,
+      "player_boxes_missing": []
+    },
+    {
+      "captured": 0,
+      "completed": 57,
+      "date": "2026-02-12",
+      "existing": 57,
+      "missing": [],
+      "player_boxes_captured": 57,
+      "player_boxes_existing": 0,
+      "player_boxes_missing": []
+    },
+    {
+      "captured": 0,
+      "completed": 16,
+      "date": "2026-02-13",
+      "existing": 16,
+      "missing": [],
+      "player_boxes_captured": 16,
+      "player_boxes_existing": 0,
+      "player_boxes_missing": []
+    },
+    {
+      "captured": 0,
+      "completed": 131,
+      "date": "2026-02-14",
+      "existing": 131,
+      "missing": [],
+      "player_boxes_captured": 131,
+      "player_boxes_existing": 0,
+      "player_boxes_missing": []
+    },
+    {
+      "captured": 0,
+      "completed": 32,
+      "date": "2026-02-15",
+      "existing": 32,
+      "missing": [],
+      "player_boxes_captured": 32,
+      "player_boxes_existing": 0,
+      "player_boxes_missing": []
+    },
+    {
+      "captured": 0,
+      "completed": 24,
+      "date": "2026-02-16",
+      "existing": 24,
+      "missing": [],
+      "player_boxes_captured": 24,
+      "player_boxes_existing": 0,
+      "player_boxes_missing": []
+    },
+    {
+      "captured": 0,
+      "completed": 30,
+      "date": "2026-02-17",
+      "existing": 30,
+      "missing": [],
+      "player_boxes_captured": 30,
+      "player_boxes_existing": 0,
+      "player_boxes_missing": []
+    },
+    {
+      "captured": 0,
+      "completed": 59,
+      "date": "2026-02-18",
+      "existing": 59,
+      "missing": [],
+      "player_boxes_captured": 59,
+      "player_boxes_existing": 0,
+      "player_boxes_missing": []
+    },
+    {
+      "captured": 0,
+      "completed": 53,
+      "date": "2026-02-19",
+      "existing": 53,
+      "missing": [],
+      "player_boxes_captured": 53,
+      "player_boxes_existing": 0,
+      "player_boxes_missing": []
+    },
+    {
+      "captured": 0,
+      "completed": 13,
+      "date": "2026-02-20",
+      "existing": 13,
+      "missing": [],
+      "player_boxes_captured": 13,
+      "player_boxes_existing": 0,
+      "player_boxes_missing": []
+    },
+    {
+      "captured": 0,
+      "completed": 148,
+      "date": "2026-02-21",
+      "existing": 148,
+      "missing": [],
+      "player_boxes_captured": 148,
+      "player_boxes_existing": 0,
+      "player_boxes_missing": []
+    },
+    {
+      "captured": 0,
+      "completed": 21,
+      "date": "2026-02-22",
+      "existing": 21,
+      "missing": [],
+      "player_boxes_captured": 21,
+      "player_boxes_existing": 0,
+      "player_boxes_missing": []
+    },
+    {
+      "captured": 0,
+      "completed": 9,
+      "date": "2026-02-23",
+      "existing": 9,
+      "missing": [],
+      "player_boxes_captured": 9,
+      "player_boxes_existing": 0,
+      "player_boxes_missing": []
+    },
+    {
+      "captured": 0,
+      "completed": 36,
+      "date": "2026-02-24",
+      "existing": 36,
+      "missing": [],
+      "player_boxes_captured": 36,
+      "player_boxes_existing": 0,
+      "player_boxes_missing": []
+    },
+    {
+      "captured": 0,
+      "completed": 54,
+      "date": "2026-02-25",
+      "existing": 54,
+      "missing": [],
+      "player_boxes_captured": 54,
+      "player_boxes_existing": 0,
+      "player_boxes_missing": []
+    },
+    {
+      "captured": 0,
+      "completed": 57,
+      "date": "2026-02-26",
+      "existing": 57,
+      "missing": [],
+      "player_boxes_captured": 57,
+      "player_boxes_existing": 0,
+      "player_boxes_missing": []
+    },
+    {
+      "captured": 0,
+      "completed": 21,
+      "date": "2026-02-27",
+      "existing": 21,
+      "missing": [],
+      "player_boxes_captured": 21,
+      "player_boxes_existing": 0,
+      "player_boxes_missing": []
+    },
+    {
+      "captured": 0,
+      "completed": 143,
+      "date": "2026-02-28",
+      "existing": 143,
+      "missing": [],
+      "player_boxes_captured": 143,
+      "player_boxes_existing": 0,
+      "player_boxes_missing": []
+    },
+    {
+      "captured": 0,
+      "completed": 23,
+      "date": "2026-03-01",
+      "existing": 23,
+      "missing": [],
+      "player_boxes_captured": 23,
+      "player_boxes_existing": 0,
+      "player_boxes_missing": []
+    },
+    {
+      "captured": 0,
+      "completed": 18,
+      "date": "2026-03-02",
+      "existing": 18,
+      "missing": [],
+      "player_boxes_captured": 18,
+      "player_boxes_existing": 0,
+      "player_boxes_missing": []
+    },
+    {
+      "captured": 0,
+      "completed": 53,
+      "date": "2026-03-03",
+      "existing": 53,
+      "missing": [],
+      "player_boxes_captured": 53,
+      "player_boxes_existing": 0,
+      "player_boxes_missing": []
+    },
+    {
+      "captured": 0,
+      "completed": 40,
+      "date": "2026-03-04",
+      "existing": 40,
+      "missing": [],
+      "player_boxes_captured": 40,
+      "player_boxes_existing": 0,
+      "player_boxes_missing": []
+    },
+    {
+      "captured": 0,
+      "completed": 46,
+      "date": "2026-03-05",
+      "existing": 46,
+      "missing": [],
+      "player_boxes_captured": 46,
+      "player_boxes_existing": 0,
+      "player_boxes_missing": []
+    },
+    {
+      "captured": 0,
+      "completed": 37,
+      "date": "2026-03-06",
+      "existing": 37,
+      "missing": [],
+      "player_boxes_captured": 37,
+      "player_boxes_existing": 0,
+      "player_boxes_missing": []
+    },
+    {
+      "captured": 0,
+      "completed": 92,
+      "date": "2026-03-07",
+      "existing": 92,
+      "missing": [],
+      "player_boxes_captured": 92,
+      "player_boxes_existing": 0,
+      "player_boxes_missing": []
+    },
+    {
+      "captured": 0,
+      "completed": 32,
+      "date": "2026-03-08",
+      "existing": 32,
+      "missing": [],
+      "player_boxes_captured": 32,
+      "player_boxes_existing": 0,
+      "player_boxes_missing": []
+    },
+    {
+      "captured": 0,
+      "completed": 14,
+      "date": "2026-03-09",
+      "existing": 14,
+      "missing": [],
+      "player_boxes_captured": 14,
+      "player_boxes_existing": 0,
+      "player_boxes_missing": []
+    },
+    {
+      "captured": 0,
+      "completed": 24,
+      "date": "2026-03-10",
+      "existing": 24,
+      "missing": [],
+      "player_boxes_captured": 24,
+      "player_boxes_existing": 0,
+      "player_boxes_missing": []
+    },
+    {
+      "captured": 0,
+      "completed": 38,
+      "date": "2026-03-11",
+      "existing": 38,
+      "missing": [],
+      "player_boxes_captured": 38,
+      "player_boxes_existing": 0,
+      "player_boxes_missing": []
+    },
+    {
+      "captured": 0,
+      "completed": 44,
+      "date": "2026-03-12",
+      "existing": 44,
+      "missing": [],
+      "player_boxes_captured": 44,
+      "player_boxes_existing": 0,
+      "player_boxes_missing": []
+    },
+    {
+      "captured": 0,
+      "completed": 34,
+      "date": "2026-03-13",
+      "existing": 34,
+      "missing": [],
+      "player_boxes_captured": 34,
+      "player_boxes_existing": 0,
+      "player_boxes_missing": []
+    },
+    {
+      "captured": 0,
+      "completed": 21,
+      "date": "2026-03-14",
+      "existing": 21,
+      "missing": [],
+      "player_boxes_captured": 21,
+      "player_boxes_existing": 0,
+      "player_boxes_missing": []
+    },
+    {
+      "captured": 0,
+      "completed": 5,
+      "date": "2026-03-15",
+      "existing": 5,
+      "missing": [],
+      "player_boxes_captured": 5,
+      "player_boxes_existing": 0,
+      "player_boxes_missing": []
+    },
+    {
+      "captured": 0,
+      "completed": 0,
+      "date": "2026-03-16",
+      "existing": 0,
+      "missing": [],
+      "player_boxes_captured": 0,
+      "player_boxes_existing": 0,
+      "player_boxes_missing": []
+    },
+    {
+      "captured": 0,
+      "completed": 10,
+      "date": "2026-03-17",
+      "existing": 10,
+      "missing": [],
+      "player_boxes_captured": 10,
+      "player_boxes_existing": 0,
+      "player_boxes_missing": []
+    },
+    {
+      "captured": 0,
+      "completed": 10,
+      "date": "2026-03-18",
+      "existing": 10,
+      "missing": [],
+      "player_boxes_captured": 10,
+      "player_boxes_existing": 0,
+      "player_boxes_missing": []
+    },
+    {
+      "captured": 0,
+      "completed": 16,
+      "date": "2026-03-19",
+      "existing": 16,
+      "missing": [],
+      "player_boxes_captured": 16,
+      "player_boxes_existing": 0,
+      "player_boxes_missing": []
+    },
+    {
+      "captured": 0,
+      "completed": 16,
+      "date": "2026-03-20",
+      "existing": 16,
+      "missing": [],
+      "player_boxes_captured": 16,
+      "player_boxes_existing": 0,
+      "player_boxes_missing": []
+    },
+    {
+      "captured": 0,
+      "completed": 10,
+      "date": "2026-03-21",
+      "existing": 10,
+      "missing": [],
+      "player_boxes_captured": 10,
+      "player_boxes_existing": 0,
+      "player_boxes_missing": []
+    },
+    {
+      "captured": 0,
+      "completed": 14,
+      "date": "2026-03-22",
+      "existing": 14,
+      "missing": [],
+      "player_boxes_captured": 14,
+      "player_boxes_existing": 0,
+      "player_boxes_missing": []
+    },
+    {
+      "captured": 0,
+      "completed": 0,
+      "date": "2026-03-23",
+      "existing": 0,
+      "missing": [],
+      "player_boxes_captured": 0,
+      "player_boxes_existing": 0,
+      "player_boxes_missing": []
+    },
+    {
+      "captured": 0,
+      "completed": 2,
+      "date": "2026-03-24",
+      "existing": 2,
+      "missing": [],
+      "player_boxes_captured": 2,
+      "player_boxes_existing": 0,
+      "player_boxes_missing": []
+    },
+    {
+      "captured": 0,
+      "completed": 2,
+      "date": "2026-03-25",
+      "existing": 2,
+      "missing": [],
+      "player_boxes_captured": 2,
+      "player_boxes_existing": 0,
+      "player_boxes_missing": []
+    },
+    {
+      "captured": 0,
+      "completed": 4,
+      "date": "2026-03-26",
+      "existing": 4,
+      "missing": [],
+      "player_boxes_captured": 4,
+      "player_boxes_existing": 0,
+      "player_boxes_missing": []
+    },
+    {
+      "captured": 0,
+      "completed": 4,
+      "date": "2026-03-27",
+      "existing": 4,
+      "missing": [],
+      "player_boxes_captured": 4,
+      "player_boxes_existing": 0,
+      "player_boxes_missing": []
+    },
+    {
+      "captured": 0,
+      "completed": 2,
+      "date": "2026-03-28",
+      "existing": 2,
+      "missing": [],
+      "player_boxes_captured": 2,
+      "player_boxes_existing": 0,
+      "player_boxes_missing": []
+    },
+    {
+      "captured": 0,
+      "completed": 2,
+      "date": "2026-03-29",
+      "existing": 2,
+      "missing": [],
+      "player_boxes_captured": 2,
+      "player_boxes_existing": 0,
+      "player_boxes_missing": []
+    },
+    {
+      "captured": 0,
+      "completed": 0,
+      "date": "2026-03-30",
+      "existing": 0,
+      "missing": [],
+      "player_boxes_captured": 0,
+      "player_boxes_existing": 0,
+      "player_boxes_missing": []
+    },
+    {
+      "captured": 0,
+      "completed": 0,
+      "date": "2026-03-31",
+      "existing": 0,
+      "missing": [],
+      "player_boxes_captured": 0,
+      "player_boxes_existing": 0,
+      "player_boxes_missing": []
+    },
+    {
+      "captured": 0,
+      "completed": 2,
+      "date": "2026-04-01",
+      "existing": 2,
+      "missing": [],
+      "player_boxes_captured": 2,
+      "player_boxes_existing": 0,
+      "player_boxes_missing": []
+    },
+    {
+      "captured": 0,
+      "completed": 4,
+      "date": "2026-04-02",
+      "existing": 4,
+      "missing": [],
+      "player_boxes_captured": 4,
+      "player_boxes_existing": 0,
+      "player_boxes_missing": []
+    },
+    {
+      "captured": 0,
+      "completed": 0,
+      "date": "2026-04-03",
+      "existing": 0,
+      "missing": [],
+      "player_boxes_captured": 0,
+      "player_boxes_existing": 0,
+      "player_boxes_missing": []
+    },
+    {
+      "captured": 0,
+      "completed": 4,
+      "date": "2026-04-04",
+      "existing": 4,
+      "missing": [],
+      "player_boxes_captured": 4,
+      "player_boxes_existing": 0,
+      "player_boxes_missing": []
+    },
+    {
+      "captured": 0,
+      "completed": 2,
+      "date": "2026-04-05",
+      "existing": 2,
+      "missing": [],
+      "player_boxes_captured": 2,
+      "player_boxes_existing": 0,
+      "player_boxes_missing": []
+    },
+    {
+      "captured": 0,
+      "completed": 1,
+      "date": "2026-04-06",
+      "existing": 1,
+      "missing": [],
+      "player_boxes_captured": 1,
+      "player_boxes_existing": 0,
+      "player_boxes_missing": []
+    },
+    {
+      "captured": 0,
+      "completed": 0,
+      "date": "2026-04-07",
+      "existing": 0,
+      "missing": [],
+      "player_boxes_captured": 0,
+      "player_boxes_existing": 0,
+      "player_boxes_missing": []
+    },
+    {
+      "captured": 0,
+      "completed": 0,
+      "date": "2026-04-08",
+      "existing": 0,
+      "missing": [],
+      "player_boxes_captured": 0,
+      "player_boxes_existing": 0,
+      "player_boxes_missing": []
+    },
+    {
+      "captured": 0,
+      "completed": 0,
+      "date": "2026-04-09",
+      "existing": 0,
+      "missing": [],
+      "player_boxes_captured": 0,
+      "player_boxes_existing": 0,
+      "player_boxes_missing": []
+    },
+    {
+      "captured": 0,
+      "completed": 0,
+      "date": "2026-04-10",
+      "existing": 0,
+      "missing": [],
+      "player_boxes_captured": 0,
+      "player_boxes_existing": 0,
+      "player_boxes_missing": []
+    },
+    {
+      "captured": 0,
+      "completed": 0,
+      "date": "2026-04-11",
+      "existing": 0,
+      "missing": [],
+      "player_boxes_captured": 0,
+      "player_boxes_existing": 0,
+      "player_boxes_missing": []
+    },
+    {
+      "captured": 0,
+      "completed": 0,
+      "date": "2026-04-12",
+      "existing": 0,
+      "missing": [],
+      "player_boxes_captured": 0,
+      "player_boxes_existing": 0,
+      "player_boxes_missing": []
+    },
+    {
+      "captured": 0,
+      "completed": 0,
+      "date": "2026-04-13",
+      "existing": 0,
+      "missing": [],
+      "player_boxes_captured": 0,
+      "player_boxes_existing": 0,
+      "player_boxes_missing": []
+    },
+    {
+      "captured": 0,
+      "completed": 0,
+      "date": "2026-04-14",
+      "existing": 0,
+      "missing": [],
+      "player_boxes_captured": 0,
+      "player_boxes_existing": 0,
+      "player_boxes_missing": []
+    },
+    {
+      "captured": 0,
+      "completed": 0,
+      "date": "2026-04-15",
+      "existing": 0,
+      "missing": [],
+      "player_boxes_captured": 0,
+      "player_boxes_existing": 0,
+      "player_boxes_missing": []
+    }
+  ],
+  "errors": [],
+  "player_boxes_captured": 6060,
+  "player_boxes_missing": 0,
+  "since": "2025-11-06",
+  "until": "2026-04-15"
+}

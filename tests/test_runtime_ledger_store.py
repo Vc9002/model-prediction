@@ -399,6 +399,45 @@ def test_supersede_keeps_the_old_pick_in_the_store_but_hides_it_from_live_reads(
     store.close()
 
 
+def test_sqlite_authority_reads_never_decode_retired_rows(tmp_path, monkeypatch) -> None:
+    """Settlement reads the ledger once per pick; retired rows must be dropped by the query, and the live
+    rows returned must be the same as filtering in Python."""
+    from model_prediction.domain import RETIRED_STATUSES
+    from model_prediction.ledger import PickLedger
+    from model_prediction.runtime_ledger_store import RuntimeLedgerStore
+    from tests.test_ledger import request as make_request
+
+    paths = RuntimePaths.for_test(tmp_path)
+    store = RuntimeLedgerStore(paths)
+    ledger = PickLedger(tmp_path / "picks.xlsx", tier="flat", mirror=store, authority="sqlite", sport="mlb")
+    old = ledger.append_call(make_request(), 0.25, 70)
+    ledger.supersede_open_rows(
+        [old["pick_id"]], "re-forecast replacement for test", allow_staked_removal=True
+    )
+    new = ledger.append_call(make_request(), 0.25, 70)
+    expected = [
+        row["pick_id"]
+        for row in store.pick_rows(tier="flat", sport="mlb")
+        if row["status"] not in RETIRED_STATUSES
+    ]
+
+    decoded: list[str] = []
+    records = store.records
+
+    def spy(**kwargs):
+        found = records(**kwargs)
+        decoded.extend(record["status"] for record in found)
+        return found
+
+    monkeypatch.setattr(store, "records", spy)
+
+    assert [row["pick_id"] for row in ledger.rows()] == expected == [new["pick_id"]]
+    assert ledger.settle(new["pick_id"], away_score=2, home_score=3)["status"] == "settled"
+    assert decoded and not set(decoded) & RETIRED_STATUSES
+    assert [r["status"] for r in records(tier="flat")] == ["superseded", "settled"]
+    store.close()
+
+
 def test_backfill_replays_historical_rows_deterministically(tmp_path) -> None:
     """H-prep: rows written before the mirror existed are replayed with
     fixed op-backfill-<pick_id> ids; re-running is a no-op."""
@@ -793,3 +832,30 @@ def test_records_does_not_retry_non_transient_operational_errors(tmp_path, monke
             store.records(tier="main")
         assert calls["n"] == 1
         store._local.conn = real_conn
+
+
+def test_open_rows_are_read_through_the_open_contract_index(tmp_path) -> None:
+    paths = RuntimePaths.for_test(tmp_path)
+    with RuntimeLedgerStore(paths) as store:
+        wanted = [
+            _mutation(ledger_tier="flat", event_id="1", created_at_utc="2026-12-01T00:00:00+00:00"),
+            _mutation(ledger_tier="flat", event_id=None, created_at_utc="2026-12-02T00:00:00+00:00"),
+            _mutation(ledger_tier="flat", event_id="3", created_at_utc="2026-12-03T00:00:00+00:00"),
+        ]
+        for mutation in [
+            *reversed(wanted),
+            _mutation(ledger_tier="flat", event_id="4", status="settled"),
+            _mutation(ledger_tier="main", event_id="5"),
+        ]:
+            assert store.apply(mutation) is True
+        seen: list[str] = []
+        store._conn.set_trace_callback(seen.append)
+        rows = store.records(tier="flat", status="open", exclude_statuses={"removed"})
+        store._conn.set_trace_callback(None)
+        assert [row["pick_id"] for row in rows] == [mutation.pick_id for mutation in wanted]
+        plan = " ".join(row[-1] for row in store._conn.execute("EXPLAIN QUERY PLAN " + seen[-1]))
+        assert "ux_ledger_active_contract_model" in plan
+        assert "idx_ledger_records_tier_sport" not in plan
+        assert [row["pick_id"] for row in store.records(sport="mlb", event_id="3", status="open")] == [
+            wanted[2].pick_id
+        ]

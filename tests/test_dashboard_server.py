@@ -1,7 +1,10 @@
 from __future__ import annotations
 
 import json
+import os
 import subprocess
+import sys
+import textwrap
 import threading
 from pathlib import Path
 from unittest.mock import Mock
@@ -109,11 +112,49 @@ def test_main_stops_cleanly_on_keyboard_interrupt(monkeypatch, capsys, tmp_path:
     # main() writes/unlinks the pidfile; never touch the live dashboard's
     # ownership evidence (P0-3: launchctl/lsof/server.pid must agree).
     patch_dash("PID_FILE", tmp_path / "server.pid")
+    # main() is the real server entry point: before these stubs it left a forever
+    # warmer thread and server-mode state behind, wrote the live server.log and
+    # cache_snapshot.pkl, loaded the live jobs.json, lowered the pytest process
+    # priority, and hung pytest at exit.
+    patch_dash("LOG_FILE", tmp_path / "server.log")
+    patch_dash("_SNAPSHOT_FILE", tmp_path / "cache_snapshot.pkl")
+    patch_dash("_cache_snapshot_load", lambda: 0)
+    hydrate_jobs = Mock()
+    patch_dash("_hydrate_jobs", hydrate_jobs)
+    background_priority = Mock(return_value=True)
+    patch_dash("enable_background_priority", background_priority)
+    warm_calls: list[bool] = []
+    warm_started = threading.Event()
+
+    def _recording_warm(forever: bool = False) -> None:
+        warm_calls.append(forever)
+        warm_started.set()
+
+    monkeypatch.setattr(dashboard_server, "_warm_caches", _recording_warm)
+    monkeypatch.setitem(dashboard_server._SWR, "on", False)
+    monkeypatch.setitem(dashboard_server._WARMING, "on", False)
+    patch_dash("_CACHE", {})
+    patch_dash("_TTL_OVERRIDE", {})
 
     dashboard_server.main()
 
     assert "dashboard stopped" in capsys.readouterr().out
     server.server_close.assert_called_once_with()
+    assert warm_started.wait(5)
+    assert warm_calls == [True]
+    hydrate_jobs.assert_called_once_with()
+    background_priority.assert_called_once_with()
+    assert "cache snapshot: loaded 0 entries" in (tmp_path / "server.log").read_text(encoding="utf-8")
+    assert dashboard_server._SWR["on"] is True
+
+
+def test_dashboard_live_files_never_resolve_to_the_repo_dashboard_dir() -> None:
+    from model_prediction.dashboard import common
+
+    # Pins the autouse conftest guard: a test that reaches _log or the snapshot
+    # helpers must not write the live dashboard's files.
+    assert common.LOG_FILE.resolve().parent != common.DASH_DIR.resolve()
+    assert common._SNAPSHOT_FILE.resolve().parent != common.DASH_DIR.resolve()
 
 
 def test_live_model_link_carries_dashboard_execution_context(monkeypatch, patch_dash) -> None:
@@ -480,6 +521,7 @@ def test_resting_order_preview_and_submit_persist_exchange_id(
         "record_type": "QUALIFIED_SHADOW_CALL",
         "pick_tag": "qualified",
         "units": 1.0,
+        "event_start_utc": "2099-01-01T00:00:00Z",
     }
     quote = {
         "market_slug": "nfl-example",
@@ -490,7 +532,7 @@ def test_resting_order_preview_and_submit_persist_exchange_id(
     }
     patch_dash("ORDERS_FILE", tmp_path / "orders.json")
     patch_dash("read_picks", lambda: [pick])
-    patch_dash("_pick_quote", lambda row: quote)
+    patch_dash("_pick_quote", lambda row, refusals=None: quote)
     patch_dash("_unit_value_usd", lambda: 7.5)
     monkeypatch.setenv("POLYMARKET_KEY_ID", "test-key")
     monkeypatch.setenv("POLYMARKET_SECRET_KEY", "test-secret")
@@ -532,6 +574,7 @@ def test_submit_parses_success_after_interactive_prompt(monkeypatch, tmp_path: P
         "record_type": "QUALIFIED_SHADOW_CALL",
         "pick_tag": "qualified",
         "units": 1.0,
+        "event_start_utc": "2099-01-01T00:00:00Z",
     }
     quote = {
         "market_slug": "wnba-prompt",
@@ -542,7 +585,7 @@ def test_submit_parses_success_after_interactive_prompt(monkeypatch, tmp_path: P
     }
     patch_dash("ORDERS_FILE", tmp_path / "orders.json")
     patch_dash("read_picks", lambda: [pick])
-    patch_dash("_pick_quote", lambda row: quote)
+    patch_dash("_pick_quote", lambda row, refusals=None: quote)
     patch_dash("_unit_value_usd", lambda: 7.5)
     monkeypatch.setenv("POLYMARKET_KEY_ID", "test-key")
     monkeypatch.setenv("POLYMARKET_SECRET_KEY", "test-secret")
@@ -773,11 +816,12 @@ def test_buy_at_current_ask_submits_marketable_ioc_limit(monkeypatch, tmp_path: 
         "record_type": "QUALIFIED_SHADOW_CALL",
         "pick_tag": "qualified",
         "units": 1.0,
+        "event_start_utc": "2099-01-01T00:00:00Z",
     }
     patch_dash("read_picks", lambda: [pick])
     patch_dash(
         "_pick_quote",
-        lambda row: {
+        lambda row, refusals=None: {
             "market_slug": "nfl-example",
             "side": "long",
             "ask": 0.60,
@@ -825,11 +869,12 @@ def test_resting_order_enforces_seven_fifty_per_unit_cost_cap(monkeypatch, patch
         "record_type": "QUALIFIED_SHADOW_CALL",
         "pick_tag": "qualified",
         "units": 1.0,
+        "event_start_utc": "2099-01-01T00:00:00Z",
     }
     patch_dash("read_picks", lambda: [pick])
     patch_dash(
         "_pick_quote",
-        lambda row: {
+        lambda row, refusals=None: {
             "market_slug": "nfl-example",
             "side": "long",
             "ask": 0.60,
@@ -855,6 +900,7 @@ def test_active_model_positive_edge_research_pick_is_manually_buyable(monkeypatc
         "model_version": "wnba-elo-trend-lr-v3",
         "model_probability": 0.58,
         "market_implied_probability": 0.48,
+        "event_start_utc": "2099-01-01T00:00:00Z",
     }
     patch_dash(
         "_config_payload",
@@ -1021,7 +1067,7 @@ def test_scan_prices_targets_all_unique_open_visible_ledger_contracts(
         "settled": {"market_slug": "mlb-finished"},
         "archived": {"market_slug": "nfl-hidden"},
     }
-    patch_dash("_pick_quote", lambda row: quotes[row["pick_id"]])
+    patch_dash("_pick_quote", lambda row, refusals=None: quotes[row["pick_id"]])
 
     command = dashboard_server._action_command("refresh_prices", {"date": "2026-07-17"})
 
@@ -1924,6 +1970,76 @@ def test_sell_refuses_once_the_game_has_already_started(monkeypatch, patch_dash)
     assert "already started" in result["error"]
 
 
+@pytest.mark.parametrize("bad_start", [None, "not-a-time", "2099-01-01T00:00:00"])
+def test_sell_refuses_when_the_row_start_is_unreadable(monkeypatch, patch_dash, bad_start) -> None:
+    """A resting sell is validated against a quote that is only meaningful pregame, so a row whose
+    start cannot be read is treated as started, with a reason that names the real problem."""
+    pick = {
+        "pick_id": "held-no-start",
+        "status": "open",
+        "record_type": "QUALIFIED_SHADOW_CALL",
+        "units": 1.0,
+        "event_start_utc": bad_start,
+    }
+    patch_dash("read_picks", lambda: [pick])
+    patch_dash(
+        "_decorate_pick",
+        lambda row: {
+            **row,
+            "buy_ready": True,
+            "buy_block_reason": "ready",
+            "quote": {"market_slug": "mlb-example", "side": "long", "bid": 0.30, "ask": 0.33},
+        },
+    )
+
+    result = dashboard_server.preview_order(
+        {"pick_id": "held-no-start", "action": "sell", "price": 0.50, "size_shares": 10}
+    )
+
+    assert result["status"] == "refused"
+    assert "start time unreadable" in result["error"]
+    assert "already started" not in result["error"]
+
+
+def test_submit_sell_refuses_when_the_start_became_unreadable(
+    monkeypatch, tmp_path: Path, patch_dash
+) -> None:
+    pick = {
+        "pick_id": "held-race-unreadable",
+        "status": "open",
+        "record_type": "QUALIFIED_SHADOW_CALL",
+        "units": 1.0,
+        "event_start_utc": "2099-01-01T00:00:00Z",
+    }
+    patch_dash("read_picks", lambda: [pick])
+    patch_dash(
+        "_decorate_pick",
+        lambda row: {
+            **row,
+            "buy_ready": True,
+            "buy_block_reason": "ready",
+            "quote": {"market_slug": "mlb-example", "side": "long", "bid": 0.30, "ask": 0.33},
+        },
+    )
+    patch_dash("ORDERS_FILE", tmp_path / "orders.json")
+
+    preview = dashboard_server.preview_order(
+        {"pick_id": "held-race-unreadable", "action": "sell", "price": 0.50, "size_shares": 10}
+    )
+    assert preview["status"] == "preview"
+
+    pick["event_start_utc"] = "garbage"
+    patch_dash(
+        "_pick_quote",
+        lambda row, refusals=None: {"market_slug": "mlb-example", "side": "long", "bid": 0.30, "ask": 0.33},
+    )
+
+    result = dashboard_server.submit_order({"nonce": preview["nonce"]})
+
+    assert result["status"] == "refused"
+    assert "start time unreadable" in result["error"]
+
+
 def test_sell_still_allowed_before_the_game_starts(monkeypatch, patch_dash) -> None:
     pick = {
         "pick_id": "held-pregame",
@@ -1983,7 +2099,8 @@ def test_submit_sell_also_refuses_once_the_game_has_already_started(
     # Game has since started -- flip the row and the quote lookup used by submit_order.
     pick["event_start_utc"] = "2020-01-01T00:00:00Z"
     patch_dash(
-        "_pick_quote", lambda row: {"market_slug": "mlb-example", "side": "long", "bid": 0.30, "ask": 0.33}
+        "_pick_quote",
+        lambda row, refusals=None: {"market_slug": "mlb-example", "side": "long", "bid": 0.30, "ask": 0.33},
     )
 
     result = dashboard_server.submit_order({"nonce": preview["nonce"]})
@@ -2029,7 +2146,7 @@ def test_pnl_fallback_formula_matches_pricing_profit_units() -> None:
 
 
 def test_decorated_pick_preserves_recorded_zero_pnl_and_zero_units(patch_dash) -> None:
-    patch_dash("_pick_quote", lambda _: {"ask": 0.20})
+    patch_dash("_pick_quote", lambda _row, _refusals=None: {"ask": 0.20})
     patch_dash("_order_readiness", lambda *_: (False, "not executable"))
     patch_dash("_latest_order_for_pick", lambda *_: None)
     patch_dash("_manual_research_eligibility", lambda _: (False, "no"))
@@ -2052,7 +2169,7 @@ def test_decorated_pick_preserves_recorded_zero_pnl_and_zero_units(patch_dash) -
 
 
 def test_decorated_pick_does_not_invent_size_or_zero_pnl_for_unscored_result(patch_dash) -> None:
-    patch_dash("_pick_quote", lambda _: {"ask": 0.20})
+    patch_dash("_pick_quote", lambda _row, _refusals=None: {"ask": 0.20})
     patch_dash("_order_readiness", lambda *_: (False, "not executable"))
     patch_dash("_latest_order_for_pick", lambda *_: None)
     patch_dash("_manual_research_eligibility", lambda _: (False, "no"))
@@ -2087,7 +2204,7 @@ def test_decorated_pick_does_not_invent_size_or_zero_pnl_for_unscored_result(pat
 def test_decorated_pick_fallback_uses_decision_price_not_current_quote(
     sportsbook, decision_price, decimal_odds, expected, patch_dash
 ) -> None:
-    patch_dash("_pick_quote", lambda _: {"ask": 0.20})
+    patch_dash("_pick_quote", lambda _row, _refusals=None: {"ask": 0.20})
     patch_dash("_order_readiness", lambda *_: (False, "not executable"))
     patch_dash("_latest_order_for_pick", lambda *_: None)
     patch_dash("_manual_research_eligibility", lambda _: (False, "no"))
@@ -2363,3 +2480,209 @@ def test_cache_warmer_builds_every_entry_without_failures(monkeypatch):
     assert messages == []
     assert "performance:all" in dashboard_server._CACHE
     dashboard_server._CACHE.clear()
+
+
+def test_warm_builds_never_overlap(monkeypatch):
+    import time
+
+    messages: list[str] = []
+    monkeypatch.setattr(dashboard_server, "_log", messages.append)
+    dashboard_server._CACHE.clear()
+
+    guard = threading.Lock()
+    state = {"active": 0, "peak": 0}
+
+    def _tracking_builder(*args, **kwargs):
+        with guard:
+            state["active"] += 1
+            state["peak"] = max(state["peak"], state["active"])
+        time.sleep(0.05)
+        with guard:
+            state["active"] -= 1
+        return {}
+
+    for name in (
+        "status",
+        "matrix",
+        "production_evidence",
+        "model_ledger_comparison",
+        "dashboard_picks",
+        "read_flat_picks",
+        "performance_for_sport",
+    ):
+        monkeypatch.setattr(dashboard_server, name, _tracking_builder)
+    monkeypatch.setattr(dashboard_server, "read_picks", list)
+    monkeypatch.setattr(dashboard_server, "_load_archive", lambda: {"pick_ids": []})
+
+    dashboard_server._warm_caches()
+
+    assert state["peak"] == 1
+    assert messages == []
+    for key in (
+        "status",
+        "matrix",
+        "production-evidence",
+        "model-ledgers",
+        "picks",
+        "flat-picks",
+        "performance:all",
+    ):
+        assert key in dashboard_server._CACHE
+    dashboard_server._CACHE.clear()
+
+
+def _remove_mutation(pick_id: str, operation_id: str):
+    from model_prediction.runtime_ledger_store import LedgerMutation
+
+    return LedgerMutation(
+        pick_id=pick_id,
+        operation_id=operation_id,
+        ledger_tier="main",
+        sport="tennis",
+        event_type="remove",
+        created_at_utc="2026-11-22T00:00:00Z",
+        status="removed",
+    )
+
+
+def test_fingerprint_signal_tracks_canonical_ledger_events(monkeypatch, tmp_path):
+    from model_prediction.runtime_ledger_store import RuntimeLedgerStore
+    from model_prediction.runtime_paths import RuntimePaths
+
+    paths = RuntimePaths.for_test(tmp_path)
+    monkeypatch.setenv("MODEL_PREDICTION_RUNTIME_ROOT", str(paths.runtime_root))
+    store = RuntimeLedgerStore(paths)
+    try:
+        store.apply(_remove_mutation("pick-a", "op-a"))
+        first = dashboard_server._canonical_ledger_signal()
+        assert first >= 1
+
+        store.apply(_remove_mutation("pick-b", "op-b"))
+        second = dashboard_server._canonical_ledger_signal()
+        assert second > first
+    finally:
+        store.close()
+
+
+def test_fingerprint_signal_fails_soft_without_ledger(monkeypatch, tmp_path):
+    root = tmp_path / "empty-runtime"
+    root.mkdir()
+    monkeypatch.setenv("MODEL_PREDICTION_RUNTIME_ROOT", str(root))
+    assert dashboard_server._canonical_ledger_signal() == -1
+    # A read-only open must never create the database file.
+    assert not (root / "ledgers" / "ledgers.db").exists()
+
+    monkeypatch.delenv("MODEL_PREDICTION_RUNTIME_ROOT")
+    assert dashboard_server._canonical_ledger_signal() == -1
+
+
+_FOREVER_WARMER_CHILD = textwrap.dedent(
+    """
+    import sys
+    import threading
+    import time
+    from pathlib import Path
+
+    tmp = Path(sys.argv[1])
+    import dashboard_server as d
+    from model_prediction.dashboard import common
+
+    common.LOG_FILE = tmp / "server.log"
+    common._SNAPSHOT_FILE = tmp / "cache_snapshot.pkl"
+    d.LOG_FILE = common.LOG_FILE
+    for name in (
+        "status",
+        "matrix",
+        "production_evidence",
+        "model_ledger_comparison",
+        "dashboard_picks",
+        "read_flat_picks",
+        "performance_for_sport",
+    ):
+        setattr(d, name, lambda *args, **kwargs: {})
+    d.read_picks = list
+    d._load_archive = lambda: {"pick_ids": []}
+    d._warm_fingerprint = lambda: ("w6z-fixed",)
+
+    threading.Thread(
+        target=d._warm_caches, kwargs={"forever": True}, daemon=True, name="cache-warmer"
+    ).start()
+
+    keys = (
+        "status",
+        "matrix",
+        "production-evidence",
+        "model-ledgers",
+        "picks",
+        "flat-picks",
+        "performance:all",
+    )
+    deadline = time.monotonic() + 20
+    while not all(key in d._CACHE for key in keys):
+        if time.monotonic() > deadline:
+            sys.stderr.write("warmer never filled the cache\\n")
+            sys.exit(3)
+        time.sleep(0.05)
+    print("WARMED", flush=True)
+    """
+)
+
+
+def test_forever_warmer_does_not_block_interpreter_exit(tmp_path: Path) -> None:
+    # The hang only shows at interpreter shutdown (concurrent.futures joins its
+    # executor workers in an atexit hook), so this must be a subprocess with a
+    # timeout. A hung pytest run is never an acceptable red.
+    root = Path(dashboard_server.__file__).resolve().parent
+    env = {key: value for key, value in os.environ.items() if not key.startswith("MODEL_PREDICTION_")}
+    # Keep RuntimePaths off the repo .env (live runtime root and credentials), as
+    # conftest does for this process.
+    env["MODEL_PREDICTION_SKIP_DOTENV"] = "1"
+    # pytest's pythonpath setting does not reach a child process.
+    env["PYTHONPATH"] = os.pathsep.join([str(root), str(root / "src")])
+    try:
+        result = subprocess.run(
+            [sys.executable, "-c", _FOREVER_WARMER_CHILD, str(tmp_path)],
+            cwd=root,
+            env=env,
+            capture_output=True,
+            text=True,
+            timeout=30,
+            check=False,
+        )
+    except subprocess.TimeoutExpired as exc:
+        pytest.fail(
+            "child hung at interpreter exit (a forever warm loop was joined at shutdown)\n"
+            f"stdout: {exc.stdout!r}\nstderr: {exc.stderr!r}"
+        )
+
+    assert result.returncode == 0, f"stdout: {result.stdout!r}\nstderr: {result.stderr!r}"
+    assert "WARMED" in result.stdout
+    log = tmp_path / "server.log"
+    if log.exists():
+        assert "failed" not in log.read_text(encoding="utf-8")
+
+
+def test_warm_fingerprint_changes_when_canonical_ledger_appends(monkeypatch, tmp_path):
+    from model_prediction.runtime_ledger_store import RuntimeLedgerStore
+    from model_prediction.runtime_paths import RuntimePaths
+
+    paths = RuntimePaths.for_test(tmp_path)
+    monkeypatch.setenv("MODEL_PREDICTION_RUNTIME_ROOT", str(paths.runtime_root))
+    store = RuntimeLedgerStore(paths)
+    try:
+        store.apply(_remove_mutation("pick-a", "op-a"))
+        before = dashboard_server._warm_fingerprint()
+        assert before == dashboard_server._warm_fingerprint()
+        store.apply(_remove_mutation("pick-b", "op-b"))
+        assert dashboard_server._warm_fingerprint() != before
+    finally:
+        store.close()
+
+
+def test_warm_max_age_keeps_live_quote_views_on_five_minutes():
+    # picks/flat-picks carry build-time quote freshness, buy_ready and order
+    # reconciliation from inputs the fingerprint cannot see.
+    for key in ("picks", "flat-picks", "status"):
+        assert dashboard_server._warm_max_age(key) == 300.0
+    for key in ("production-evidence", "matrix", "model-ledgers", "performance:all"):
+        assert dashboard_server._warm_max_age(key) == 1800.0

@@ -529,6 +529,29 @@ def test_slate_capture_resumes_after_a_single_rate_limit(tmp_path, monkeypatch) 
     assert sum(clock.sleeps) >= 5.0
 
 
+def test_slate_capture_pacer_waits_out_the_gateway_retry_after(tmp_path, monkeypatch) -> None:
+    # 7, not the 5 Cloudflare sends: 5 is also the pacer's own base pause.
+    clock = _FakeClock(monkeypatch)
+
+    class ThrottledOnce:
+        calls = 0
+
+        def snapshot(self, slug: str) -> dict:
+            self.calls += 1
+            if self.calls > 1:
+                return _stub_snapshot(slug)
+            request = httpx.Request("GET", f"https://example.test/{slug}")
+            response = httpx.Response(429, headers={"Retry-After": "7"}, request=request)
+            raise httpx.HTTPStatusError("rate limited", request=request, response=response)
+
+    result = capture_slate_snapshots(
+        ThrottledOnce(), _moneyline_events(1), tmp_path, "2026-07-18", max_workers=1
+    )
+
+    assert result["captured"] == 1
+    assert sum(clock.sleeps) == pytest.approx(7.0)
+
+
 def test_slate_capture_spaces_requests_by_the_minimum_interval(tmp_path, monkeypatch) -> None:
     clock = _FakeClock(monkeypatch)
     monkeypatch.setattr(polymarket_us, "CAPTURE_MIN_REQUEST_INTERVAL_SECONDS", 0.5, raising=False)
@@ -1435,7 +1458,12 @@ def test_open_pick_slugs_reads_main_and_flat_and_survives_a_ledger_error(monkeyp
     rows = [{"rationale": "Over 55.5 (tsc-cfb-aaa-bbb-2026-10-24-total-55pt5)"}, {"rationale": ""}]
     monkeypatch.setattr(main_ledgers, "main_ledger", lambda root, sport: _Ledger(rows))
     monkeypatch.setattr(main_ledgers, "flat_ledger", lambda root, sport: _Ledger(RuntimeError("boom")))
-    assert commands._open_pick_slugs(tmp_path) == frozenset({"tsc-cfb-aaa-bbb-2026-10-24-total-55pt5"})
+    expected = frozenset({"tsc-cfb-aaa-bbb-2026-10-24-total-55pt5"})
+    assert commands._open_pick_slugs(tmp_path, "ncaaf") == expected
+    # With no sport, only ledgers that already exist are read.
+    monkeypatch.setattr(main_ledgers, "existing_main_ledgers", lambda root: [_Ledger(rows)])
+    monkeypatch.setattr(main_ledgers, "existing_flat_ledgers", lambda root: [_Ledger(RuntimeError("boom"))])
+    assert commands._open_pick_slugs(tmp_path) == expected
 
 
 def test_ladder_keep_never_prunes_moneylines_or_other_market_types(tmp_path) -> None:

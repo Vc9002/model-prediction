@@ -13,7 +13,7 @@ import json
 import logging
 import os
 import time
-from collections.abc import Collection, Sequence
+from collections.abc import Callable, Collection, Iterable, Sequence
 from concurrent.futures import ThreadPoolExecutor
 from contextlib import contextmanager
 from dataclasses import asdict
@@ -42,7 +42,12 @@ from ..config import (
 from ..data_sources.espn import ESPNClient
 from ..data_sources.espn_wnba_injuries import capture_espn_event_injuries
 from ..data_sources.kalshi import DEFERRED_MESSAGE as KALSHI_DEFERRED_MESSAGE
-from ..data_sources.polymarket_execute import ExecutionGateError, OrderTicket, PolymarketExecutor
+from ..data_sources.polymarket_execute import (
+    ExecutionGateError,
+    OrderSubmitUnknownError,
+    OrderTicket,
+    PolymarketExecutor,
+)
 from ..data_sources.polymarket_us import (
     POLYMARKET_SPORT_LEAGUES,
     PolymarketSnapshotStore,
@@ -51,9 +56,11 @@ from ..data_sources.polymarket_us import (
     probability_to_american,
     refresh_contract_snapshots,
 )
+from ..data_sources.polymarket_us_ws import fetch_ws_books
 from ..data_sources.wnba_injuries import capture_latest_report
 from ..domain import (
     EASTERN,
+    EVENT_STARTED_ERROR,
     League,
     MarketType,
     ModelOrigin,
@@ -89,6 +96,15 @@ from ..validation import run_validation_audit, write_production_artifacts
 from .state import ESPN_SPORTS, SPORTS
 
 logger = logging.getLogger("model_prediction.cli")
+
+
+def _ahead_keep_slugs(config: dict, league: str) -> frozenset[str]:
+    """Lines of open picks on a later date, which the ahead captures would otherwise prune. Fail-soft."""
+    try:
+        return _capture_keep_slugs(Path(ledger_path(config)).parent, [league])
+    except Exception:  # losing the safeguard must not stop the capture
+        logger.warning("open-pick slug lookup failed for the %s ahead capture", league, exc_info=True)
+        return frozenset()
 
 
 def capture_nfl_polymarket_week_ahead(
@@ -135,6 +151,7 @@ def capture_nfl_polymarket_week_ahead(
                 horizon_hours=None,
                 ladder_keep=2,
                 ladder_leagues=frozenset({"NFL"}),
+                ladder_keep_slugs=_ahead_keep_slugs(config, "NFL"),
             )
         except Exception as exc:  # noqa: BLE001 -- one date must not stop the rest of the week
             errors[game_date] = f"{type(exc).__name__}: {exc}"[:200]
@@ -222,6 +239,7 @@ def capture_ncaaf_polymarket_day_ahead(
                 ladder_leagues=frozenset({"NCAAF"}),
                 priority_leagues=frozenset({"NCAAF"}),
                 max_capture_seconds=remaining,
+                ladder_keep_slugs=_ahead_keep_slugs(config, "NCAAF"),
             )
         except Exception as exc:  # noqa: BLE001 -- one date must not stop the next
             errors[game_date] = f"{type(exc).__name__}: {exc}"[:200]
@@ -303,6 +321,14 @@ def _capture_seconds(name: str, default: float) -> float | None:
     return seconds if seconds > 0 else None
 
 
+def _capture_ws_fetcher() -> Callable[..., Any] | None:
+    """The WebSocket book source of the slate capture. On by default, with REST /book as the
+    fallback; POLYMARKET_CAPTURE_WS=off, 0 or false returns None (REST only)."""
+    if os.environ.get("POLYMARKET_CAPTURE_WS", "").strip().lower() in {"off", "0", "false"}:
+        return None
+    return fetch_ws_books
+
+
 def _capture_priority_leagues(config: dict, leagues: Sequence[str]) -> frozenset[str]:
     """Leagues whose sport is in daily production scope, so their contracts are captured first.
 
@@ -343,6 +369,31 @@ def _open_pick_slugs(data_root: Path, sport: str | None = None) -> frozenset[str
             logger.warning(
                 "open-pick slug lookup failed for %s", getattr(open_ledger, "sport", "ledger"), exc_info=True
             )
+    return frozenset(slugs)
+
+
+def _capture_keep_slugs(ledger_root: Path, leagues: Iterable[str]) -> frozenset[str]:
+    """Open Main/Flat pick slugs of the leagues whose ladders get pruned.
+
+    ``ledger_root`` is the checkout's data root, where the ledgers live: captured quotes go to the runtime
+    root, and looking for ledger workbooks there found only NBA's, so NFL and college picks lost this
+    safeguard. Under sqlite authority only the open rows are read, through the index.
+    """
+    from ..main_ledgers import ledger_authority
+    from ..ncaaf_prekickoff_capture import ncaaf_contract_slug
+    from ..pretip_close_capture import open_pick_slugs
+
+    if ledger_authority() != "sqlite":
+        return _open_pick_slugs(ledger_root, None)
+    slugs: set[str] = set()
+    for league in leagues:
+        try:
+            ledgers_db = RuntimePaths.resolve(repo_root=ledger_root.parent).ledgers_db
+            found = open_pick_slugs(ledgers_db, league.lower(), ("main", "flat"))
+            # an NCAAF moneyline row records the contract slug with the side on the end
+            slugs |= {ncaaf_contract_slug(slug) for slug in found} if league == "NCAAF" else found
+        except Exception:  # losing the safeguard must not stop the capture
+            logger.warning("open-pick slug lookup failed for %s", league, exc_info=True)
     return frozenset(slugs)
 
 
@@ -414,21 +465,42 @@ def _polymarket_slate(args, config) -> dict:
             horizon_hours=_capture_horizon_hours(),
             ladder_keep=ladder_keep,
             ladder_leagues=frozenset(ladder_keep),
-            ladder_keep_slugs=_open_pick_slugs(snapshot_root, None),
+            ladder_keep_slugs=_capture_keep_slugs(Path(ledger_path(config)).parent, ladder_keep),
             priority_leagues=_capture_priority_leagues(config, list(events)),
             max_capture_seconds=_capture_seconds("POLYMARKET_CAPTURE_MAX_SECONDS", 600.0),
-            secondary_max_seconds=_capture_seconds("POLYMARKET_CAPTURE_SECONDARY_SECONDS", 120.0),
+            # Kept to about a second: these quotes drive no forecast, and every extra REST second
+            # spends the IP rate limit the 2-minute live buyer shares.
+            secondary_max_seconds=_capture_seconds("POLYMARKET_CAPTURE_SECONDARY_SECONDS", 1.0),
+            ws_book_fetcher=_capture_ws_fetcher(),
         )
     )
     missing_nba = bbo_capture.get("nba_missing_quote_event_ids", {})
     if missing_nba and any(missing_nba.values()):
         logger.warning("NBA pregame executable quote coverage incomplete: %s", missing_nba)
+    event_count = sum(len(items) for items in events.values())
+    listed = {league: items for league, items in events.items() if items}
+    bare = [league for league, items in listed.items() if not any(event.get("markets") for event in items)]
+    unusable: dict[str, Any] = {}
+    if bare:
+        drops = {league: getattr(client, "slate_drops", {}).get(league, {}) for league in bare}
+        logger.warning(
+            "Polymarket slate: no usable market in %d of %d leagues with events "
+            "(dropped by league: %s; fetch errors: %s)",
+            len(bare),
+            len(listed),
+            drops,
+            league_errors,
+        )
+        if len(bare) == len(listed):
+            # Listed games with nothing to quote is a failed capture, not a quiet day: it once reported ok.
+            unusable = {"status": "error", "reason": "no_usable_market", "dropped_markets": drops}
     return {
+        **unusable,
         "provider": "polymarket_us",
         "game_date": args.date,
         "timezone": args.timezone,
         "events_by_league": events,
-        "event_count": sum(len(items) for items in events.values()),
+        "event_count": event_count,
         "league_fetch_errors": league_errors,
         "prospective_bbo_capture": bbo_capture,
         "note": (
@@ -467,13 +539,31 @@ def _rolling_models_write_dir() -> Path:
     return rolling
 
 
+def _eastern_date(value: str) -> str | None:
+    """US-Eastern calendar date of a timezone-aware timestamp; None when it is missing or naive."""
+    try:
+        return parse_utc(value).astimezone(EASTERN).date().isoformat()
+    except ValueError:
+        return None
+
+
 def _clear_today_open(
     ledger, date_str: str, by_event_date: bool = False, leagues: set[str] | None = None
 ) -> list[str]:
     """Supersede open picks for a date before re-forecasting, via the audited path.
 
-    When by_event_date is True, also removes open picks whose event_start_utc
-    matches date_str — used for flat ledger to prevent duplicate forecast runs.
+    ``date_str`` is the run's US-Eastern date (run_daily.ps1 Get-NewYorkDate). A row
+    matches when the ET calendar date of its created_at_utc equals it or, with
+    by_event_date, the ET date of its event_start_utc does. Both are parsed
+    timestamps, never raw UTC string prefixes: a pick written after 19:00/20:00 ET
+    carries the next UTC date, so prefix matching never retired it and every later
+    same-day run hit the ledger's duplicate key instead of re-pricing it (found
+    2026-11-25: a 19:44 ET pick for a 23:30 ET tip kept its price through the
+    21:00 ET run). A post-midnight-ET tip that an ESPN slate lists on the previous
+    date is matched through its creation date by that slate's later runs; the next
+    date's 00:30 run matches it by event date without re-forecasting it, and
+    ``_restore_unreplaced`` reopens it. A missing or naive timestamp never matches.
+    ``portfolio.auto_executor._daily_clear_retires`` mirrors this predicate.
     All retirements go through ``PickLedger.supersede_open_rows`` so they hold
     the ledger lock and append ``pick_superseded`` audit events. The replaced
     rows stay in the canonical store with status ``superseded`` (hidden from
@@ -514,7 +604,7 @@ def _clear_today_open(
             continue
         created = str(row.get("created_at_utc", "") or "")
         event = str(row.get("event_start_utc", "") or "")
-        if not (created.startswith(date_str) or (by_event_date and event.startswith(date_str))):
+        if not (_eastern_date(created) == date_str or (by_event_date and _eastern_date(event) == date_str)):
             continue
         try:
             started = parse_utc(event) <= now
@@ -576,9 +666,29 @@ def _restorable_open_rows(ledger: Any, config: dict[str, Any]) -> list[dict[str,
     return _open_rows(ledger, enabled | {"ncaab"})
 
 
-def _declined_slots(result: dict[str, Any] | None) -> list[tuple[str, str, str]]:
-    """(league, event_id, market_type) slots a forecast result says a gate declined."""
+def _declined_slots(result: dict[str, Any] | None) -> list[tuple[str, ...]]:
+    """(league, event_id, market_type[, model version to keep]) slots a result says a gate declined."""
     return [tuple(item) for item in (result or {}).get("declined_slots", ())]  # type: ignore[misc]
+
+
+def _result_dicts(result: dict[str, Any], key: str) -> list[dict[str, Any]]:
+    """The dict entries listed under ``key``; some tasks (darts) put a plain count there instead."""
+    items = result.get(key)
+    return [item for item in items if isinstance(item, dict)] if isinstance(items, (list, tuple)) else []
+
+
+def _started_event_ids(result: dict[str, Any]) -> set[str]:
+    """Events a task priced but rejected only because they had started by the time it logged them."""
+    started: set[str] = set()
+    for key in ("skipped", "errors"):
+        for item in _result_dicts(result, key):
+            if not item.get("event_id"):
+                continue
+            reason = str(item.get("reason", ""))
+            # College football (and hockey, darts) name it; the rest carry PickRequest.validate's text.
+            if reason == "event_started" or EVENT_STARTED_ERROR in reason:
+                started.add(str(item["event_id"]))
+    return started
 
 
 def _evaluated_slots(
@@ -592,14 +702,21 @@ def _evaluated_slots(
     the previous run's version would resurrect exactly what that decision removed. Only slots
     the run never evaluated (an errored task, a failed slate fetch, a vanished market) are left
     for restore. The league comes from the prior row, so no result-key-to-league table is needed.
+
+    A priced event the same task then rejected as started was not decided either: the game
+    kicked off between the pre-forecast clear and the log (three NCAAF games lost 2026-11-27),
+    so its pregame pick has to come back.
     """
     evaluated: set[tuple[str, str]] = set()
     for result in results.values():
         if not isinstance(result, dict):
             continue
+        started = _started_event_ids(result)
         for key in ("candidates", "priced_contracts"):
-            for item in result.get(key) or ():
-                if isinstance(item, dict) and item.get("event_id") and item.get("market_type"):
+            for item in _result_dicts(result, key):
+                if not (item.get("event_id") and item.get("market_type")):
+                    continue
+                if str(item["event_id"]) not in started:
                     evaluated.add((str(item["event_id"]), str(item["market_type"])))
     return [
         (row["league"], row["event_id"], row["market_type"])
@@ -952,7 +1069,7 @@ def cmd_polymarket_snapshot(args, config, registry, bans, ledger, audit, data_ro
     snapshot = PolymarketUSClient().snapshot(args.slug)
     if args.sport:
         event_day = utc_now().astimezone(EASTERN).date().isoformat()
-        store = PolymarketSnapshotStore.for_sport_date(data_root, args.sport, event_day)
+        store = PolymarketSnapshotStore.for_sport_date(_capture_snapshot_root(config), args.sport, event_day)
     else:
         store = PolymarketSnapshotStore(polymarket_snapshot_path(config))
     store.append(snapshot)
@@ -989,7 +1106,7 @@ def cmd_polymarket_clv(args, config, registry, bans, ledger, audit, data_root) -
     if utc_now() < parse_utc(market["gameStartTime"]):
         raise ValueError("event has not started; a final pregame closing snapshot does not exist yet")
     if args.sport and args.date:
-        store = PolymarketSnapshotStore.for_sport_date(data_root, args.sport, args.date)
+        store = PolymarketSnapshotStore.for_sport_date(_capture_snapshot_root(config), args.sport, args.date)
     else:
         store = PolymarketSnapshotStore(polymarket_snapshot_path(config))
     closing = store.closing_snapshot(args.slug, market["gameStartTime"])
@@ -1040,9 +1157,12 @@ def cmd_wnba_availability_capture(args, config, registry, bans, ledger, audit, d
 def cmd_bootstrap(args, config, registry, bans, ledger, audit, data_root) -> dict:
     ingestor = Ingestor(data_root, audit=audit)
     if args.all:
-        output = {sport: ingestor.bootstrap(sport, args.from_date, args.to_date) for sport in ESPN_SPORTS}
+        output = {
+            sport: ingestor.bootstrap(sport, args.from_date, args.to_date, args.max_seconds)
+            for sport in ESPN_SPORTS
+        }
     elif args.sport:
-        output = ingestor.bootstrap(args.sport, args.from_date, args.to_date)
+        output = ingestor.bootstrap(args.sport, args.from_date, args.to_date, args.max_seconds)
     else:
         raise ValueError("provide --sport or --all")
     return output
@@ -1117,6 +1237,14 @@ def cmd_international_baseball_backfill(args, config, registry, bans, ledger, au
         for league in leagues
     }
     return output
+
+
+def cmd_ncaab_player_box_backfill(args, config, registry, bans, ledger, audit, data_root) -> dict:
+    # data_root is the one main() derives for the daily job, so the records land where the forecast's
+    # PlayerBoxIndex.load looks (<data_root>/features/ncaab/player_boxes).
+    from ..data_sources.ncaab_boxscores import backfill_player_boxes
+
+    return backfill_player_boxes(data_root, args.since, args.until)
 
 
 def cmd_validate_international_baseball(args, config, registry, bans, ledger, audit, data_root) -> dict:
@@ -1221,7 +1349,7 @@ def cmd_calibrate(args, config, registry, bans, ledger, audit, data_root) -> dic
 
     out_file = Path(args.output) if args.output else None
     out_dir = out_file.parent if out_file else None
-    return run_full_calibration_pipeline(
+    report = run_full_calibration_pipeline(
         data_root=data_root,
         output_dir=out_dir,
         sport_filter=getattr(args, "sport", None),
@@ -1229,6 +1357,8 @@ def cmd_calibrate(args, config, registry, bans, ledger, audit, data_root) -> dic
         min_sample=getattr(args, "min_sample", 20),
         update_artifacts=getattr(args, "update_artifacts", False),
     )
+    # The per-model list is written to the report files; printed it was over half of every daily log.
+    return {key: value for key, value in report.items() if key != "models"}
 
 
 def cmd_reconstruct_mlb_markets(args, config, registry, bans, ledger, audit, data_root) -> dict:
@@ -1273,6 +1403,24 @@ def cmd_train_residual(args, config, registry, bans, ledger, audit, data_root) -
         "artifact": str(destination),
     }
     return output
+
+
+def _execute_or_report_unknown(
+    executor: PolymarketExecutor, ticket: OrderTicket, row: dict, **kwargs: Any
+) -> dict:
+    """Run ``executor.execute``; an unknown order outcome is reported, never shown as REFUSED."""
+    try:
+        return executor.execute(ticket, row, **kwargs)
+    except OrderSubmitUnknownError as error:
+        return {
+            "status": "submit_unknown",
+            "error": str(error),
+            "market_slug": error.market_slug,
+            "idempotency_key": error.idempotency_key,
+            "intent_id": error.intent_id,
+            "note": "Order outcome unknown: check the exchange (open orders, fills) before any retry. "
+            "Do not resubmit.",
+        }
 
 
 def cmd_execute(args, config, registry, bans, ledger, audit, data_root) -> dict:
@@ -1339,7 +1487,8 @@ def cmd_execute(args, config, registry, bans, ledger, audit, data_root) -> dict:
         authorization_type=("manual_research_override" if manual else "qualified_model"),
     )
     executor = PolymarketExecutor(audit)
-    output = executor.execute(
+    output = _execute_or_report_unknown(
+        executor,
         ticket,
         row,
         execute_flag=args.execute_flag,
@@ -1371,7 +1520,8 @@ def cmd_sell_position(args, config, registry, bans, ledger, audit, data_root) ->
         "status": "open",
         "reason_code": "LIVE_POSITION_EXIT",
     }
-    output = PolymarketExecutor(audit).execute(
+    output = _execute_or_report_unknown(
+        PolymarketExecutor(audit),
         ticket,
         synthetic_row,
         execute_flag=args.execute_flag,

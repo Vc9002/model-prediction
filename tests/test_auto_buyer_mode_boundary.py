@@ -17,7 +17,9 @@ def test_paper_mode_cannot_be_overridden_into_live_execution(tmp_path, monkeypat
     reconciled = []
     settled = []
     monkeypatch.setattr(
-        auto_buyer_ledger, "reconcile_pending_auto_buyer_fallbacks", lambda: reconciled.append(True) or {}
+        auto_buyer_ledger,
+        "reconcile_pending_auto_buyer_fallbacks",
+        lambda **kwargs: reconciled.append(kwargs) or {},
     )
     monkeypatch.setattr(
         auto_buyer_ledger,
@@ -32,8 +34,11 @@ def test_paper_mode_cannot_be_overridden_into_live_execution(tmp_path, monkeypat
 
     monkeypatch.setattr(auto_executor.AutoPolymarketBuyer, "evaluate_and_execute", evaluate)
     auto_executor.run_auto_buyer_cycle(execute_override=override)
-    expected_live = mode == "live" and (enabled if override is None else bool(override))
+    # An override can only withhold execution (False); it never adds a path past the master switch.
+    expected_live = mode == "live" and enabled and override is not False
     assert configs[0].execute_live is expected_live
     assert bool(reconciled) is expected_live
+    # D-02: a cycle that is not enabled cancels every resting live fallback while it reconciles.
+    assert all(kwargs == {"cancel_all_resting": enabled is not True} for kwargs in reconciled)
     if mode == "paper":
         assert all(path == tmp_path / "paper" for path in settled)

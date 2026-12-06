@@ -1,0 +1,135 @@
+"""Exploratory A5/A6. 2018-2024 OOS table only."""
+import json
+import sys
+from collections import defaultdict
+from pathlib import Path
+
+import numpy as np
+
+S = Path(sys.argv[1])
+INP = Path("E:/MP/data/research/ncaaf_lab_261127/inputs")
+rows = []
+for t in range(2018, 2025):
+    rows += json.loads((S / "ncaaf_v2" / "oos" / f"{t}.json").read_text())["rows"]
+hist = {json.loads(x)["event_id"]: json.loads(x) for x in open(INP / "history_snapshot.jsonl")}
+v5 = {json.loads(x)["event_id"]: json.loads(x) for x in open(INP / "v5_replay_rows.jsonl")}
+for r in rows:
+    h = hist[r["event_id"]]
+    r["hid"], r["aid"], r["start"] = h["home_id"], h["away_id"], h["start_utc"]
+    r["res"] = r["margin"] - r["mu_m"]
+    r["rest"] = r["total"] - r["mu_t"]
+    r["cm"] = -r["close_spread"] if r["close_spread"] is not None else None
+    r["v5raw"] = v5[r["event_id"]]["raw_margin"]
+rows.sort(key=lambda r: (r["season"], r["start"]))
+rng = np.random.default_rng(0)
+
+
+def boot(d, n=2000):
+    d = np.asarray(d)
+    m = d[rng.integers(0, len(d), (n, len(d)))].mean(1)
+    return np.percentile(m, 5), np.percentile(m, 95)
+
+
+# season-final team mean market gap (team view), late games only (min_gp>=3) to avoid the early prior error
+fin = defaultdict(list)
+fint = defaultdict(list)
+cur = defaultdict(list)
+curt = defaultdict(list)
+for r in rows:
+    kh, ka = (r["season"], r["hid"]), (r["season"], r["aid"])
+    r["nlh"], r["nla"] = len(cur[kh]), len(cur[ka])
+    r["pg_h"] = float(np.mean(cur[kh])) if cur[kh] else None
+    r["pg_a"] = float(np.mean(cur[ka])) if cur[ka] else None
+    r["nth"], r["nta"] = len(curt[kh]), len(curt[ka])
+    r["pgt_h"] = float(np.mean(curt[kh])) if curt[kh] else None
+    r["pgt_a"] = float(np.mean(curt[ka])) if curt[ka] else None
+    if r["cm"] is not None:
+        g = r["cm"] - r["mu_m"]
+        cur[kh].append(g)
+        cur[ka].append(-g)
+        if r["min_gp"] >= 3:
+            fin[kh].append(g)
+            fin[ka].append(-g)
+    if r["close_total"] is not None:
+        curt[kh].append(r["close_total"] - r["mu_t"])
+        curt[ka].append(r["close_total"] - r["mu_t"])
+
+
+def shr(v, n, k):
+    return 0.0 if v is None else v * n / (n + k)
+
+
+def prev(season, tid, k=4):
+    x = fin.get((season - 1, tid), [])
+    return float(np.mean(x)) * len(x) / (len(x) + k) if x else 0.0
+
+
+def ols(x, y):
+    x, y = np.asarray(x), np.asarray(y)
+    b = (x * y).sum() / (x * x).sum()
+    e = y - b * x
+    return b, np.sqrt((e * e).sum() / (len(x) - 1) / (x * x).sum())
+
+
+print("A5 cross-season carry: slope of margin residual on (home - away) prior-SEASON mean market gap, by min_gp of the game, 2019-2024")
+for lab, cond in [("gp0", lambda r: r["min_gp"] == 0), ("gp1-2", lambda r: 1 <= r["min_gp"] <= 2), ("gp3+", lambda r: r["min_gp"] >= 3)]:
+    g = [r for r in rows if r["season"] >= 2019 and cond(r)]
+    x = [prev(r["season"], r["hid"]) - prev(r["season"], r["aid"]) for r in g]
+    b, se = ols(x, [r["res"] for r in g])
+    print(f"  {lab}: n={len(g)} slope {b:+.3f} (se {se:.3f}) sd(x)={np.std(x):.2f}")
+
+
+def fx(r):
+    return shr(r["pg_h"], r["nlh"], 2) - shr(r["pg_a"], r["nla"], 2)
+
+
+def fxt(r):
+    return shr(r["pgt_h"], r["nth"], 2) + shr(r["pgt_a"], r["nta"], 2)
+
+
+def wf(name, feats, target, base, sub=lambda r: True):
+    allg = []
+    pos = 0
+    per = []
+    for s in range(2021, 2025):
+        tr = [r for r in rows if r["season"] < s]
+        te = [r for r in rows if r["season"] == s and sub(r)]
+        X = np.array([[f(r) for f in feats] for r in tr])
+        beta = np.linalg.lstsq(X, np.array([r[target] - r[base] for r in tr]), rcond=None)[0]
+        yt = np.array([r[target] - r[base] for r in te])
+        gain = np.abs(yt) - np.abs(yt - np.array([[f(r) for f in feats] for r in te]) @ beta)
+        allg += list(gain)
+        pos += gain.mean() > 0
+        per.append(f"{gain.mean():+.3f}")
+    lo, hi = boot(allg)
+    print(f"  {name}: n={len(allg)} pooled gain {np.mean(allg):+.4f} [{lo:+.4f},{hi:+.4f}] per season {per} {pos}/4")
+
+
+print("A6 joint walk-forward (fit seasons < s, score 2021-2024), margin MAE gain over the research model")
+one = lambda r: 1.0
+mu = lambda r: r["mu_m"]
+v = lambda r: r["v5raw"]
+wf("lagged market gap only", [fx], "margin", "mu_m")
+wf("v5 stack only", [one, mu, v], "margin", "mu_m")
+wf("v5 stack + lagged market gap", [one, mu, v, fx], "margin", "mu_m")
+wf("v5 stack + lagged gap, min_gp>=3 games", [one, mu, v, fx], "margin", "mu_m", lambda r: r["min_gp"] >= 3)
+wf("v5 stack + lagged gap, min_gp<3 or FBS-FCS", [one, mu, v, fx], "margin", "mu_m", lambda r: r["min_gp"] < 3 or r["game_class"] == "FBS-FCS")
+wf("lagged gap, shrink k=1", [lambda r: shr(r["pg_h"], r["nlh"], 1) - shr(r["pg_a"], r["nla"], 1)], "margin", "mu_m")
+wf("lagged gap, shrink k=4", [lambda r: shr(r["pg_h"], r["nlh"], 4) - shr(r["pg_a"], r["nla"], 4)], "margin", "mu_m")
+wf("total: lagged gap k=1", [lambda r: shr(r["pgt_h"], r["nth"], 1) + shr(r["pgt_a"], r["nta"], 1)], "total", "mu_t")
+wf("total: lagged gap k=4", [lambda r: shr(r["pgt_h"], r["nth"], 4) + shr(r["pgt_a"], r["nta"], 4)], "total", "mu_t")
+# remaining gap to close on lined games after stack + lag
+print("lined games 2021-2024 margin MAE: model / +stack+lag / close")
+tot = [[], [], []]
+for s in range(2021, 2025):
+    tr = [r for r in rows if r["season"] < s]
+    feats = [one, mu, v, fx]
+    beta = np.linalg.lstsq(np.array([[f(r) for f in feats] for r in tr]), np.array([r["res"] for r in tr]), rcond=None)[0]
+    te = [r for r in rows if r["season"] == s and r["cm"] is not None]
+    a = [abs(r["res"]) for r in te]
+    b = [abs(r["res"] - float(np.array([f(r) for f in feats]) @ beta)) for r in te]
+    c = [abs(r["margin"] - r["cm"]) for r in te]
+    tot[0] += a
+    tot[1] += b
+    tot[2] += c
+print(f"  n={len(tot[0])} {np.mean(tot[0]):.3f} / {np.mean(tot[1]):.3f} / {np.mean(tot[2]):.3f}")

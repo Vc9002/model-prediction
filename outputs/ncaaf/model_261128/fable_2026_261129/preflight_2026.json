@@ -1,0 +1,132 @@
+{
+ "availability": {
+  "all_2026_final_games": {
+   "FULL": 762,
+   "LAG_GAP_BASE": 25,
+   "NO_BASE_PREDICTION": 0,
+   "NO_V5_MARGIN_BASE": 50
+  },
+  "base_rows_2026": 837,
+  "closes_presence": {
+   "close": 747
+  },
+  "cohort_rows": {
+   "FULL": 712,
+   "LAG_GAP_BASE": 65,
+   "NO_BASE_PREDICTION": 3,
+   "NO_V5_MARGIN_BASE": 149
+  },
+  "final_games_2026": 837,
+  "games_with_no_close_row": 90,
+  "v5_ids_2026": 765
+ },
+ "close_parity_le_2024": {
+  "events_forward": 5884,
+  "events_reference": 5884,
+  "extra": 0,
+  "mismatches": 0,
+  "missing_or_different": 0
+ },
+ "cohort": {
+  "by_market": {
+   "moneyline": 343,
+   "spread": 292,
+   "total": 294
+  },
+  "by_provenance": {
+   "archived_two_sided_bbo": 439,
+   "espn_consensus": 3,
+   "executable_quote_not_checked": 3,
+   "executable_quote_snapshot_unrecovered": 6,
+   "indicative_slate": 478
+  },
+  "date_range": [
+   "2026-10-06",
+   "2026-11-27"
+  ],
+  "dedup_rows": 929,
+  "flat_rows": 1229,
+  "opp_eligible": 437,
+  "opp_missing": 492,
+  "pinned_rows_all_tiers": 2372
+ },
+ "decision_counts_by_thr": {
+  "0.000": {
+   "no_prediction": 3,
+   "opp": 115,
+   "opp_no_price": 145,
+   "pass": 228,
+   "same": 438
+  },
+  "0.035": {
+   "no_prediction": 3,
+   "opp": 63,
+   "opp_no_price": 145,
+   "pass": 419,
+   "same": 299
+  },
+  "0.050": {
+   "no_prediction": 3,
+   "opp": 50,
+   "opp_no_price": 145,
+   "pass": 489,
+   "same": 242
+  }
+ },
+ "decision_counts_reproduce_261128": true,
+ "errors": {},
+ "input_file_shas": {
+  "pick_predictions_2026_content_sha256": "6bbcc051d05fdfb8c95ff3e74a906b6defd9f92901a3b53029e8fcc51d2397f6",
+  "predictions_2025_2026_content_sha256": "14a038fa87c5b6c60e0ebf0289e9829493702d9305e2257ab17502320e552860",
+  "production_projections_content_sha256": "de70ec57951fdee45b0978ae1cac7604b23b9e9410cb1847521d3085580f8047"
+ },
+ "ledger_snapshot": {
+  "as_of_utc": "2026-11-30T03:22:19+00:00",
+  "label": "timestamped snapshot of a live ledger, not recounted",
+  "ledger_key_presence": {
+   "found": 1229,
+   "found_settled": 1229,
+   "pinned_flat_keys": 1229
+  },
+  "settled_since_pin": 585
+ },
+ "probability_parity": {
+  "max_abs_diff": 0.0,
+  "n": 2360
+ },
+ "projections": {
+  "by_source": {
+   "calibrated": 38,
+   "inference_inputs": 2069,
+   "none": 228,
+   "projected": 37
+  },
+  "flat_games_mapped": 365,
+  "flat_games_mapped_with_projection": 365,
+  "flat_plus_main_games_mapped": 676,
+  "flat_plus_main_games_mapped_with_projection": 675,
+  "keys": 2372
+ },
+ "replay_vs_live_v5": {
+  "margin": {
+   "max": 7.199999999999999,
+   "mean": 1.516901408450704,
+   "median": 1.2000000000000002,
+   "n": 71,
+   "share_within_0_05": 0.014084507042253521
+  },
+  "total": {
+   "max": 8.300000000000004,
+   "mean": 1.442253521126761,
+   "median": 1.0,
+   "n": 71,
+   "share_within_0_05": 0.16901408450704225
+  }
+ },
+ "t_row_admission_differences": 0,
+ "v5_parity_le_2024": {
+  "events": 6029,
+  "events_mine": 6029,
+  "mismatches": 0
+ }
+}

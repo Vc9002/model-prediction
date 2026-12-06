@@ -109,9 +109,41 @@ def test_forecast_nfl_spread_sport_end_to_end(tmp_path, monkeypatch):
         def exposure(self, *args, **kwargs):
             return SimpleNamespace(exposure=0.0)
 
+        def rows(self, filters=None):
+            return []
+
     class MockRegistry:
         def resolve(self, league, team, date):
             return SimpleNamespace(canonical_team_id=team)
+
+    # The v7 champions price only with real efficiency inputs (nflverse frames are not test data):
+    # a fixed matchup with known, fresh quarterbacks stands in for them.
+    from model_prediction.cli import forecast as cli_forecast
+    from model_prediction.features.nfl_efficiency import NFLEfficiencyMatchup
+
+    matchup = NFLEfficiencyMatchup(
+        home_team="Buffalo Bills",
+        away_team="Kansas City Chiefs",
+        home_off_epa=0.1,
+        home_def_epa=0.05,
+        away_off_epa=0.1,
+        away_def_epa=0.05,
+        home_qb_tier_adj=0.0,
+        away_qb_tier_adj=0.0,
+        home_prior_games=6,
+        away_prior_games=6,
+        home_pass_epa=0.25,
+        away_pass_epa=0.20,
+        home_def_pass_epa=0.10,
+        away_def_pass_epa=0.10,
+    )
+    store = SimpleNamespace(
+        source_manifest={"projected_qbs": {"BUF": "home qb", "KC": "away qb"}},
+        get_matchup_efficiency=lambda **kwargs: matchup,
+        covers_last_game=lambda team, last: True,
+    )
+    monkeypatch.setattr(cli_forecast.NFLEfficiencyStore, "get_default", lambda *a, **k: store)
+    monkeypatch.setattr(cli_forecast, "_nfl_inputs_fresh", lambda **kwargs: True)
 
     cfg = load_config()
     bans = SimpleNamespace(check=lambda *a: (None, False))
@@ -129,13 +161,13 @@ def test_forecast_nfl_spread_sport_end_to_end(tmp_path, monkeypatch):
         observed_at=observed_at,
     )
 
-    assert result["model_version"] == "nfl-spread-structural-v5"
+    assert result["model_version"] == "nfl-spread-structural-v7.2"
     assert result["model_qualified"] is True
     assert result["market_candidates"] == 1
     assert len(flat_ledger.appended) == 1
     req, _el = flat_ledger.appended[0]
     assert req.league == League.NFL
     assert req.market_type == MarketType.SPREAD
-    assert req.model_version == "nfl-spread-structural-v5"
+    assert req.model_version == "nfl-spread-structural-v7.2"
     assert req.selection in ("home", "away")
     assert req.event_id == "99901"

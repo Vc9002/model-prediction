@@ -1,0 +1,197 @@
+{
+ "feature_candidates": {
+  "a:spread:N1": {
+   "alpha": 1.0,
+   "complete_rows": 204,
+   "grid": "single",
+   "market": "spread"
+  },
+  "a:spread:N10": {
+   "alpha": 1.0,
+   "complete_rows": 204,
+   "grid": "single",
+   "market": "spread"
+  },
+  "a:spread:N11": {
+   "alpha": 1.0,
+   "complete_rows": 204,
+   "grid": "single",
+   "market": "spread"
+  },
+  "a:spread:N2": {
+   "alpha": 100.0,
+   "complete_rows": 204,
+   "grid": "single",
+   "market": "spread"
+  },
+  "a:spread:N3": {
+   "alpha": 1000.0,
+   "complete_rows": 204,
+   "grid": "single",
+   "market": "spread"
+  },
+  "a:spread:N4": {
+   "alpha": 1.0,
+   "complete_rows": 204,
+   "grid": "single",
+   "market": "spread"
+  },
+  "a:spread:N5": {
+   "alpha": 10.0,
+   "complete_rows": 204,
+   "grid": "single",
+   "market": "spread"
+  },
+  "a:spread:N9": {
+   "alpha": 1000.0,
+   "complete_rows": 204,
+   "grid": "single",
+   "market": "spread"
+  },
+  "a:spread:V1": {
+   "alpha": 1.0,
+   "complete_rows": 204,
+   "grid": "lam1",
+   "market": "spread"
+  },
+  "a:spread:V2": {
+   "alpha": 1.0,
+   "complete_rows": 204,
+   "grid": "flat",
+   "market": "spread"
+  },
+  "a:spread:V3": {
+   "alpha": 1.0,
+   "complete_rows": 204,
+   "grid": "raw",
+   "market": "spread"
+  },
+  "a:spread:V4": {
+   "alpha": 1000.0,
+   "complete_rows": 204,
+   "grid": "k3",
+   "market": "spread"
+  },
+  "a:spread:V5": {
+   "alpha": 1.0,
+   "complete_rows": 204,
+   "grid": "k50",
+   "market": "spread"
+  },
+  "a:spread:V7": {
+   "alpha": 1.0,
+   "complete_rows": 204,
+   "grid": "m3_500_mft_300",
+   "market": "spread"
+  },
+  "a:spread:V8": {
+   "alpha": 1.0,
+   "complete_rows": 204,
+   "grid": "single",
+   "market": "spread"
+  },
+  "a:total:N1": {
+   "alpha": 1000.0,
+   "complete_rows": 203,
+   "grid": "single",
+   "market": "total"
+  },
+  "a:total:N10": {
+   "alpha": 1000.0,
+   "complete_rows": 203,
+   "grid": "single",
+   "market": "total"
+  },
+  "a:total:N11": {
+   "alpha": 1000.0,
+   "complete_rows": 203,
+   "grid": "single",
+   "market": "total"
+  },
+  "a:total:N2": {
+   "alpha": 1.0,
+   "complete_rows": 203,
+   "grid": "single",
+   "market": "total"
+  },
+  "a:total:N3": {
+   "alpha": 1.0,
+   "complete_rows": 203,
+   "grid": "single",
+   "market": "total"
+  },
+  "a:total:N4": {
+   "alpha": 1000.0,
+   "complete_rows": 203,
+   "grid": "single",
+   "market": "total"
+  },
+  "a:total:N5": {
+   "alpha": 100.0,
+   "complete_rows": 203,
+   "grid": "single",
+   "market": "total"
+  },
+  "a:total:N9": {
+   "alpha": 1000.0,
+   "complete_rows": 203,
+   "grid": "single",
+   "market": "total"
+  },
+  "a:total:V1": {
+   "alpha": 1000.0,
+   "complete_rows": 203,
+   "grid": "lam3",
+   "market": "total"
+  },
+  "a:total:V2": {
+   "alpha": 1000.0,
+   "complete_rows": 203,
+   "grid": "hl4",
+   "market": "total"
+  },
+  "a:total:V4": {
+   "alpha": 1000.0,
+   "complete_rows": 203,
+   "grid": "k6",
+   "market": "total"
+  },
+  "a:total:V6": {
+   "alpha": 1000.0,
+   "complete_rows": 203,
+   "grid": "mean",
+   "market": "total"
+  },
+  "a:total:V7": {
+   "alpha": 1.0,
+   "complete_rows": 203,
+   "grid": "m3_100_mft_300",
+   "market": "total"
+  },
+  "a:total:V8": {
+   "alpha": 1000.0,
+   "complete_rows": 203,
+   "grid": "single",
+   "market": "total"
+  }
+ },
+ "inputs_content_sha256": "9c9c11d353722f2a90d37464f47d71a7f7b7d4639064c0db6eeba3a1dbe2451f",
+ "outcome_free": true,
+ "rows": 956,
+ "rows_by_role_market": {
+  "key:spread": 229,
+  "key:total": 205,
+  "point:moneyline": 115,
+  "point:spread": 204,
+  "point:total": 203
+ },
+ "sources": {
+  "calib_cohort_sha256": "8eeaf1edeae928535e40855d1a8291ff11a17f14692995945d80a21759e83067",
+  "decision_quotes_sha256": "5f93c10c38e18ae6a2afa09e51bb658e8ad6d7e290b89b11bd194605b28ce394",
+  "forward_rows_sha256": "5878d1d5bee3e1f22f66a31ea3f69a89e766c350abd42a02fda755572388da88",
+  "frozen_fits_sha256": "b470bae7a7a881f3ba77b882ce78d3c96efd2d811369597649af9f550c8b8d13",
+  "pnl_features_sha256": "a17d6b57296418daedba0873ffc16e9a9bca1991b9ceddccd1ec0a42a4fba430",
+  "spread_bc_artifact_sha256": "136cd3c4877ef535392d4ff8aeb62b2b4fb599727ac7bb320c8eb566c7b5d74a",
+  "total_bc_artifact_sha256": "2f33a234919ed383b2c2b4b0b51ca69fc68dab97abc519a6f2a81eedf9b5982e"
+ }
+}

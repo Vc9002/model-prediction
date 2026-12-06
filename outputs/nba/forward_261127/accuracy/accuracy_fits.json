@@ -1,0 +1,48 @@
+{
+ "audit": {
+  "banned_season_year_min": 2027,
+  "guard": "lab_common.assert_prior_season + prior-season-only scoreboard lookup",
+  "max_et_date": "2026-04-12",
+  "min_et_date": "2024-01-29",
+  "n_input": 3008,
+  "n_joined": 3008,
+  "n_unjoinable": 0,
+  "outcome_date_cutoff_et": "2026-07-01",
+  "rule_source": "operator hard rule 2026-11-27",
+  "seasons": [
+   2024,
+   2025,
+   2026
+  ]
+ },
+ "fit_hash": "f5e64a3f9e8cd0c1185bd15d16863f1800b345f1f18b452373ad1ac343e932c2",
+ "generated_utc": "2026-11-27T21:38:23.845747+00:00",
+ "source": "data/research/nba_lab_261127/base/served_prod_rows.parquet",
+ "v92_total": {
+  "intercept": 0.7678553706745251,
+  "n": 3008,
+  "resid_sd": 18.6645304781893,
+  "window": [
+   "2024-01-29",
+   "2026-04-12"
+  ]
+ },
+ "v9_margin": {
+  "intercept": 0.1281310069892179,
+  "n": 3008,
+  "resid_sd": 14.431320085006687,
+  "window": [
+   "2024-01-29",
+   "2026-04-12"
+  ]
+ },
+ "v9_total": {
+  "intercept": 2.4757297006327184,
+  "n": 3008,
+  "resid_sd": 18.7892719815398,
+  "window": [
+   "2024-01-29",
+   "2026-04-12"
+  ]
+ }
+}

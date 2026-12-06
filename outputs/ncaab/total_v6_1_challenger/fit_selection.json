@@ -1,0 +1,345 @@
+{
+  "artifact_hash": "e61f1114f4919ace38e0e22cc71c553c9872f1e57efaca5659a702acfde69261",
+  "artifact_sha256": "a57db82260548afb5cdc12cc32af7a7bce16550c8140cd58036f9c0ae40c521b",
+  "bootstrap": {
+    "B": 10000,
+    "seed": 20261202
+  },
+  "bucket_edges": [
+    5,
+    10,
+    20
+  ],
+  "bucket_merges": [],
+  "code_commit_at_fit": "a1cc1233bc2b916034712028beec2830c5d24abd",
+  "counts": {
+    "holdout": 4816,
+    "holdout_by_bucket": {
+      "b0": 601,
+      "b1": 174,
+      "b2": 1720,
+      "b3": 2321
+    },
+    "train": 15727,
+    "train_by_bucket": {
+      "b0": 4065,
+      "b1": 2619,
+      "b2": 4449,
+      "b3": 4594
+    },
+    "train_with_close": 14394,
+    "validation": 4957,
+    "validation_by_bucket": {
+      "b0": 1222,
+      "b1": 702,
+      "b2": 692,
+      "b3": 2341
+    },
+    "validation_with_close": 4573
+  },
+  "diagnostic": null,
+  "frozen_params": {
+    "a": [
+      0.6014883148831491,
+      -3.37463153875525,
+      -2.3599797707349963,
+      -0.5677078798432741
+    ],
+    "bucket_edges": [
+      5,
+      10,
+      20
+    ],
+    "credibility_constant": 4.0,
+    "k": [
+      0.9958445206726902,
+      0.9958445206726902,
+      0.9958445206726902,
+      0.9958445206726902
+    ],
+    "k_ou": 8.681222426612894,
+    "v6_widening": 0.4,
+    "w": [
+      0.04161980818545289,
+      0.04161980818545289,
+      0.04161980818545289,
+      0.04161980818545289
+    ]
+  },
+  "frozen_selected": {
+    "density": "D2B",
+    "level": "L2",
+    "ou": "P1"
+  },
+  "frozen_status": "research_shadow",
+  "holdout_outcomes_read": 0,
+  "options": {
+    "D0": {
+      "fit": {
+        "at_bound": [],
+        "k": 1.0,
+        "n": 15727,
+        "w": 0.4
+      },
+      "given_level": "L2",
+      "label_note": null,
+      "paired_vs_D0_density_log_score": null,
+      "step": "density",
+      "val": {
+        "bias": -0.3172155490103965,
+        "density_log_score": -4.241519824325414,
+        "mae": 13.047558042668335,
+        "mse": 277.3184073621642,
+        "n": 4573,
+        "n_ou": 4570,
+        "ou_log_loss": 0.700724089429141
+      }
+    },
+    "D1B": {
+      "fit": {
+        "at_bound": [],
+        "k": 0.9021818444669492,
+        "k_unbounded": 0.9021818444669492,
+        "n": 14394,
+        "w": 0.4
+      },
+      "given_level": "L2",
+      "label_note": "the close is post-decision information, so a B-arm SD runs narrow",
+      "paired_vs_D0_density_log_score": {
+        "hi": 0.012980727972800352,
+        "lo": 0.002301074586457185,
+        "mean": 0.007710014646753152
+      },
+      "step": "density",
+      "val": {
+        "bias": -0.3172155490103965,
+        "density_log_score": -4.233809809678661,
+        "mae": 13.047558042668335,
+        "mse": 277.3184073621642,
+        "n": 4573,
+        "n_ou": 4570,
+        "ou_log_loss": 0.7027234441373663
+      }
+    },
+    "D1F": {
+      "fit": {
+        "at_bound": [],
+        "k": 0.9215353492602849,
+        "k_unbounded": 0.9215353492602849,
+        "n": 15727,
+        "w": 0.4
+      },
+      "given_level": "L2",
+      "label_note": null,
+      "paired_vs_D0_density_log_score": {
+        "hi": 0.01184956182312236,
+        "lo": 0.0035554048885789707,
+        "mean": 0.007756158984868489
+      },
+      "step": "density",
+      "val": {
+        "bias": -0.3172155490103965,
+        "density_log_score": -4.233763665340545,
+        "mae": 13.047558042668335,
+        "mse": 277.3184073621642,
+        "n": 4573,
+        "n_ou": 4570,
+        "ou_log_loss": 0.7022748733567149
+      }
+    },
+    "D2B": {
+      "fit": {
+        "at_bound": [],
+        "converged": true,
+        "k": 0.9958445206726902,
+        "n": 14394,
+        "w": 0.04161980818545289
+      },
+      "given_level": "L2",
+      "label_note": "the close is post-decision information, so a B-arm SD runs narrow",
+      "paired_vs_D0_density_log_score": {
+        "hi": 0.017101838291564694,
+        "lo": 0.005455800164123297,
+        "mean": 0.01106031299352793
+      },
+      "step": "density",
+      "val": {
+        "bias": -0.3172155490103965,
+        "density_log_score": -4.230459511331886,
+        "mae": 13.047558042668335,
+        "mse": 277.3184073621642,
+        "n": 4573,
+        "n_ou": 4570,
+        "ou_log_loss": 0.7019996258592557
+      }
+    },
+    "D2F": {
+      "fit": {
+        "at_bound": [],
+        "converged": true,
+        "k": 1.0163673530754291,
+        "n": 15727,
+        "w": 0.08348085639548289
+      },
+      "given_level": "L2",
+      "label_note": null,
+      "paired_vs_D0_density_log_score": {
+        "hi": 0.015268613461519046,
+        "lo": 0.005957139484199328,
+        "mean": 0.010309307903771455
+      },
+      "step": "density",
+      "val": {
+        "bias": -0.3172155490103965,
+        "density_log_score": -4.231210516421642,
+        "mae": 13.047558042668335,
+        "mse": 277.3184073621642,
+        "n": 4573,
+        "n_ou": 4570,
+        "ou_log_loss": 0.7014433178721341
+      }
+    },
+    "L0": {
+      "a": [
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "paired_vs_L0_mse": null,
+      "step": "level",
+      "val": {
+        "bias": 0.5056702383555653,
+        "density_log_score": -4.243026696126303,
+        "mae": 13.104135141045266,
+        "mse": 278.3553920621036,
+        "n": 4573,
+        "n_ou": 4570,
+        "ou_log_loss": 0.7026693235712753
+      }
+    },
+    "L1": {
+      "a": [
+        -1.2399510396134037,
+        -1.2399510396134037,
+        -1.2399510396134037,
+        -1.2399510396134037
+      ],
+      "paired_vs_L0_mse": {
+        "hi": 0.6547500417152036,
+        "lo": -1.279641320335537,
+        "mean": -0.3282270334770686
+      },
+      "step": "level",
+      "val": {
+        "bias": -0.38099037025682403,
+        "density_log_score": -4.242587761813952,
+        "mae": 13.062227052093851,
+        "mse": 278.0271650286266,
+        "n": 4573,
+        "n_ou": 4570,
+        "ou_log_loss": 0.7012658786978441
+      }
+    },
+    "L2": {
+      "a": [
+        0.6014883148831491,
+        -3.37463153875525,
+        -2.3599797707349963,
+        -0.5677078798432741
+      ],
+      "paired_vs_L0_mse": {
+        "hi": 0.13618628708438574,
+        "lo": -2.2501319795918806,
+        "mean": -1.0369846999394476
+      },
+      "step": "level",
+      "val": {
+        "bias": -0.3172155490103965,
+        "density_log_score": -4.241519824325414,
+        "mae": 13.047558042668335,
+        "mse": 277.3184073621642,
+        "n": 4573,
+        "n_ou": 4570,
+        "ou_log_loss": 0.700724089429141
+      }
+    },
+    "P0": {
+      "fit": {
+        "at_bound": [],
+        "k_ou": null
+      },
+      "given_density": "D2B",
+      "given_level": "L2",
+      "paired_vs_P0_ou_log_loss": null,
+      "step": "ou_scale",
+      "val": {
+        "bias": -0.3172155490103965,
+        "density_log_score": -4.230459511331886,
+        "mae": 13.047558042668335,
+        "mse": 277.3184073621642,
+        "n": 4573,
+        "n_ou": 4570,
+        "ou_log_loss": 0.7019996258592557
+      }
+    },
+    "P1": {
+      "fit": {
+        "at_bound": [],
+        "k_ou": 8.681222426612894,
+        "n": 14394
+      },
+      "given_density": "D2B",
+      "given_level": "L2",
+      "paired_vs_P0_ou_log_loss": {
+        "hi": -0.004648163733036598,
+        "lo": -0.013037033406578035,
+        "mean": -0.008982357576446269
+      },
+      "step": "ou_scale",
+      "val": {
+        "bias": -0.3172155490103965,
+        "density_log_score": -4.230459511331886,
+        "mae": 13.047558042668335,
+        "mse": 277.3184073621642,
+        "n": 4573,
+        "n_ou": 4570,
+        "ou_log_loss": 0.6930172682828095
+      }
+    }
+  },
+  "params_at_bound": [],
+  "replay_rows_sha256": "466cbca93c7331be91a936376ce9f0483572adf84ec1608e73be9031e1f084a8",
+  "selected": {
+    "density": "D2B",
+    "level": "L2",
+    "ou": "P1"
+  },
+  "split_meta": {
+    "locked_holdout": {
+      "end": "2026-11-07",
+      "observations": 4816,
+      "start": "2025-12-08"
+    },
+    "method": "complete_date_60_20_20",
+    "train": {
+      "end": "2025-01-11",
+      "observations": 15727,
+      "start": "2022-11-07"
+    },
+    "validation": {
+      "end": "2025-12-07",
+      "observations": 4957,
+      "start": "2025-01-12"
+    }
+  },
+  "verdict": "SELECTED",
+  "windows": {
+    "holdout_end": "2026-11-07",
+    "holdout_start": "2025-12-08",
+    "train_end": "2025-01-11",
+    "train_start": "2022-11-07",
+    "validation_end": "2025-12-07",
+    "validation_start": "2025-01-12"
+  }
+}

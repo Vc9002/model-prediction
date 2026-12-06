@@ -104,6 +104,7 @@ def test_cmd_calibrate_cli(capsys):
     captured = capsys.readouterr()
     assert "system_status" in captured.out
     assert "total_evaluated_models" in captured.out
+    assert '"models": [' not in captured.out  # the per-model list goes to the report files only
 
 
 def _ncaab_row(
@@ -206,7 +207,7 @@ def test_ncaab_calibrators_fit_on_raw_not_served_probability(monkeypatch, tmp_pa
 
 
 def test_pooled_v7_artifact_declares_its_pool_and_passes_the_guard(monkeypatch, tmp_path: Path):
-    from model_prediction.calibration_pipeline import serving_guard_reason
+    from model_prediction.calibration_pipeline import SHADOW_ONLY_REASON, serving_guard_reason
 
     rng = np.random.default_rng(7)
     rows = []
@@ -228,13 +229,14 @@ def test_pooled_v7_artifact_declares_its_pool_and_passes_the_guard(monkeypatch, 
     assert "engine-pure" in payload["fit_pool"]
     assert payload["sample_size"] == 300
     assert payload["champion_method"] != "identity"
-    assert serving_guard_reason(payload, "ncaab-spread-v7", "spread") is None
+    # Every provenance check passes; this id's spread transform is then held to shadow use (2026-12-04).
+    assert serving_guard_reason(payload, "ncaab-spread-v7", "spread") == SHADOW_ONLY_REASON
     # Only all v7-engine rows were given, so no v6 artifact is written.
     assert not (path.parent / "ncaab-spread-v6.spread_calibrator.json").exists()
 
 
 def test_serving_guard_accepts_only_the_declared_pool():
-    from model_prediction.calibration_pipeline import serving_guard_reason
+    from model_prediction.calibration_pipeline import SHADOW_ONLY_REASON, serving_guard_reason
 
     base = {
         "market": "spread",
@@ -250,8 +252,9 @@ def test_serving_guard_accepts_only_the_declared_pool():
             {**base, "model_version": model, "fit_model_versions": fit}, model, "spread"
         )
 
-    assert reason("ncaab-spread-v7", ["ncaab-spread-v7", "ncaab-spread-v6"]) is None
-    assert reason("ncaab-spread-v7", ["ncaab-spread-v7"]) is None
+    # SHADOW_ONLY_REASON is returned only after the pool and every other check has passed.
+    assert reason("ncaab-spread-v7", ["ncaab-spread-v7", "ncaab-spread-v6"]) == SHADOW_ONLY_REASON
+    assert reason("ncaab-spread-v7", ["ncaab-spread-v7"]) == SHADOW_ONLY_REASON
     assert reason("ncaab-spread-v7", ["ncaab-spread-v6"]) == "foreign_fit_provenance"
     assert reason("ncaab-spread-v7", ["ncaab-spread-v7", "ncaab-spread-v5"]) == "foreign_fit_provenance"
     assert reason("ncaab-spread-v6", ["ncaab-spread-v6", "ncaab-spread-v7"]) == "foreign_fit_provenance"

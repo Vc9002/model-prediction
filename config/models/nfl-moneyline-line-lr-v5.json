@@ -1,0 +1,219 @@
+{
+  "artifact_hash": "fa534aa1d977dc9ab0de85f6bc236f07d0a1ccf3045571a10b4c55cd19557998",
+  "market_models": {
+    "moneyline": {
+      "coefficients": [
+        0.1446227972
+      ],
+      "confidence_threshold": 0.52491285,
+      "feature_names": [
+        "home_favouritism_points"
+      ],
+      "intercept": -0.0448888187,
+      "positive_class": "home"
+    }
+  },
+  "method": "logistic_regression",
+  "model_version": "nfl-moneyline-line-lr-v5",
+  "qualification": {
+    "blind": false,
+    "brier_score": 0.206369,
+    "calibration": {
+      "brier_reliability": 0.0016413321395962325,
+      "brier_resolution": 0.043811647089846036,
+      "brier_score": 0.2063688471948922,
+      "brier_uncertainty": 0.24862825788751713,
+      "calibration_intercept": -0.018142311502830036,
+      "calibration_slope": 1.1248517507716471,
+      "expected_calibration_error": 0.02820878129541428,
+      "log_loss": 0.5982918971417734,
+      "reliability_buckets": [
+        {
+          "count": 1,
+          "hit_rate": 0.0,
+          "lower": 0.0,
+          "mean_p": 0.08082687454535772,
+          "upper": 0.1
+        },
+        {
+          "count": 12,
+          "hit_rate": 0.08333333333333333,
+          "lower": 0.1,
+          "mean_p": 0.16864092989115775,
+          "upper": 0.2
+        },
+        {
+          "count": 49,
+          "hit_rate": 0.20408163265306123,
+          "lower": 0.2,
+          "mean_p": 0.2576485489626623,
+          "upper": 0.3
+        },
+        {
+          "count": 131,
+          "hit_rate": 0.3511450381679389,
+          "lower": 0.3,
+          "mean_p": 0.3663553565730556,
+          "upper": 0.4
+        },
+        {
+          "count": 31,
+          "hit_rate": 0.5483870967741935,
+          "lower": 0.4,
+          "mean_p": 0.43492640672959937,
+          "upper": 0.5
+        },
+        {
+          "count": 102,
+          "hit_rate": 0.5686274509803921,
+          "lower": 0.5,
+          "mean_p": 0.574396652990652,
+          "upper": 0.6
+        },
+        {
+          "count": 87,
+          "hit_rate": 0.6551724137931034,
+          "lower": 0.6,
+          "mean_p": 0.643879320670057,
+          "upper": 0.7
+        },
+        {
+          "count": 79,
+          "hit_rate": 0.7215189873417721,
+          "lower": 0.7,
+          "mean_p": 0.740319124670254,
+          "upper": 0.8
+        },
+        {
+          "count": 46,
+          "hit_rate": 0.9130434782608695,
+          "lower": 0.8,
+          "mean_p": 0.8523692506899698,
+          "upper": 0.9
+        },
+        {
+          "count": 2,
+          "hit_rate": 1.0,
+          "lower": 0.9,
+          "mean_p": 0.9267855796508492,
+          "upper": 1.0
+        }
+      ],
+      "sample_size": 540,
+      "status": "ok"
+    },
+    "calls": 540,
+    "caveats": [
+      "inputs are closing lines; serving reads earlier lines, so live accuracy is likely worse than this",
+      "the holdout overlaps the champion's own fit and threshold windows (2024-08 to 2025-11), so the champion is not out of sample on all of it",
+      "the games include early-season weeks serving does not price (10 games per team first)",
+      "calls counts nearly every game: only a pick'em falls below the reference threshold"
+    ],
+    "champion_on_the_same_games": {
+      "brier_score": 0.219762,
+      "calibration": {
+        "brier_reliability": 0.004865651666966489,
+        "brier_resolution": 0.03494931728526737,
+        "brier_score": 0.21976241366596894,
+        "brier_uncertainty": 0.24862825788751713,
+        "calibration_intercept": -0.0785123280599096,
+        "calibration_slope": 1.450194976003216,
+        "expected_calibration_error": 0.05457704207695725,
+        "log_loss": 0.6294723485018099,
+        "reliability_buckets": [
+          {
+            "count": 16,
+            "hit_rate": 0.1875,
+            "lower": 0.2,
+            "mean_p": 0.25644289830499417,
+            "upper": 0.3
+          },
+          {
+            "count": 66,
+            "hit_rate": 0.2727272727272727,
+            "lower": 0.3,
+            "mean_p": 0.35687928844956146,
+            "upper": 0.4
+          },
+          {
+            "count": 126,
+            "hit_rate": 0.40476190476190477,
+            "lower": 0.4,
+            "mean_p": 0.4524340059898281,
+            "upper": 0.5
+          },
+          {
+            "count": 144,
+            "hit_rate": 0.5694444444444444,
+            "lower": 0.5,
+            "mean_p": 0.548647806630187,
+            "upper": 0.6
+          },
+          {
+            "count": 115,
+            "hit_rate": 0.6173913043478261,
+            "lower": 0.6,
+            "mean_p": 0.6418980640512889,
+            "upper": 0.7
+          },
+          {
+            "count": 66,
+            "hit_rate": 0.8787878787878788,
+            "lower": 0.7,
+            "mean_p": 0.7320522098820144,
+            "upper": 0.8
+          },
+          {
+            "count": 7,
+            "hit_rate": 1.0,
+            "lower": 0.8,
+            "mean_p": 0.8128212575215341,
+            "upper": 0.9
+          }
+        ],
+        "sample_size": 540,
+        "status": "ok"
+      },
+      "games": 540,
+      "log_loss": 0.629472,
+      "model_version": "nfl-elo-trend-lr-v4",
+      "winner_rate": 0.655556
+    },
+    "failures": [],
+    "framework": "locked_complete_date_60_20_20_accuracy",
+    "games": 540,
+    "hit_rate": 0.677778,
+    "hits": 366,
+    "locked_holdout": true,
+    "log_loss": 0.598292,
+    "market_type": "moneyline",
+    "qualified": true,
+    "total_predictions": 540,
+    "winner_rate": 0.677778
+  },
+  "schema_version": "1",
+  "sport": "nfl",
+  "training": {
+    "coefficient_fit": {
+      "end": "2022-12-12",
+      "observations": 1759,
+      "start": "2016-10-03"
+    },
+    "games_without_a_line_dropped": 0,
+    "line_in_fit": "closing, nflverse schedule snapshot 20261204T020341250327Z",
+    "line_in_serving": "stored ESPN consensus observed at or before the decision",
+    "locked_holdout": {
+      "end": "2026-11-30",
+      "observations": 540,
+      "start": "2024-12-09"
+    },
+    "market_inputs_used": true,
+    "threshold_selection": {
+      "end": "2024-12-08",
+      "observations": 568,
+      "start": "2022-12-15"
+    },
+    "threshold_source": "later validation cohort; never locked holdout",
+    "walk_forward_features": true
+  }
+}

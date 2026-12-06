@@ -1,0 +1,142 @@
+{
+  "brief": ".planning/quick/261127-fwd-forward-read-2026-27/BRIEF-DAILY-PROFIT.md",
+  "comparators": {
+    "buyer_gate": "the live buyer's NCAAF gate on S: p >= 50%, p - ask(cent) in [2%, 12%], ML ask <= 65c, |spread| <= 21.5, stake = min(ledger units, game room) x (0.5..1.0 by edge)",
+    "served_as_served": "champion's own first-sighting rows per tier, earliest per (tier, model, event, market); flat 1U and stored ledger units"
+  },
+  "day": "Eastern game day of the event start (nc.eastern_date)",
+  "extends": {
+    "challenger_rule_sha256": "335149fc624c58a52cee0c0de2dd5850968d39b4ab6cf846a5786349a4787de6",
+    "cmp_rule_sha256": "006e9610368b47e80130e4321ce50755c478eec845e3f3917cf84697abf2fc15",
+    "forward_pnl_rule_sha256": "6e63618464f1f1e6e1f354b748a8c2b7078798561475a11674622cb75ad321a5"
+  },
+  "features": {
+    "accuracy": "per member, MAE improvement vs its control (anchor + train mean residual) on settled 2026 games: W2 at the ESPN close, W3 at the last pre-kickoff capture line; Holm over K_c; bar: lower 95% bound (date bootstrap) > 0",
+    "family_K_c": 4,
+    "frozen": [
+      {
+        "alpha": 1000.0,
+        "arm": "V",
+        "coef_sha256": "26cdcf0a271e0dcd73c881ab80a37178a796c1e28c6290ba934331dac8e68477",
+        "group": "E",
+        "label": "BEST-OF-SCREEN (FAILED SCREEN)",
+        "target": "margin",
+        "variant": "k2"
+      },
+      {
+        "alpha": 10.0,
+        "arm": "L",
+        "coef_sha256": "1740a0e213bcf238ea52e3c0fc859a214faba5d1542beee4e85f2435e04f231a",
+        "group": "E",
+        "label": "BEST-OF-SCREEN (FAILED SCREEN)",
+        "target": "margin",
+        "variant": "k2"
+      },
+      {
+        "alpha": 1000.0,
+        "arm": "V",
+        "coef_sha256": "a4c5f43ed43cfdd7472a0ff295cb49cba8facecf10ff87e066017867e6826ac7",
+        "group": "N9",
+        "label": "BEST-OF-SCREEN (FAILED SCREEN)",
+        "target": "total",
+        "variant": null
+      },
+      {
+        "alpha": 1.0,
+        "arm": "L",
+        "coef_sha256": "7085315cddd756158a58eae2b68adbb51c448a927bb28fdfa144acbb82005d39",
+        "group": "N6",
+        "label": "BEST-OF-SCREEN (FAILED SCREEN)",
+        "target": "total",
+        "variant": null
+      }
+    ],
+    "pnl": "fixed rule, never tuned: p - ask - fee >= 0, earliest per (event, market), both sizings, all key days; L arms priced at the contract's own line (line + correction); DESCRIPTIVE",
+    "screen": "features_screen.json (prior seasons only), K_total 74 (38 cited + 36 new), nothing passes"
+  },
+  "fee_sensitivity": "rebated 0.0695 x 30% x p (1 - p), reported for the pinned rules only",
+  "grid": {
+    "K_per_sizing": 600,
+    "K_total": 1200,
+    "bet_rule": "p - ask - fee >= min_net_edge; earliest qualifying key per (event, market); 'game' keeps the highest-edge one per event",
+    "dedupe": [
+      "game-market",
+      "game"
+    ],
+    "markets": [
+      "all",
+      "moneyline",
+      "spread",
+      "total",
+      "ml+spread"
+    ],
+    "min_net_edge": [
+      0.0,
+      0.02,
+      0.04,
+      0.06
+    ],
+    "models": {
+      "AGREE": "S and R both clear the hurdle on the contract; S's probability",
+      "C": "research candidate: v7.1 ML, V6 beta spread, V7 total head (frozen through 2025)",
+      "ENS": "mean of S and C",
+      "R": "v7.1 raw (frozen through 2025)",
+      "S": "served champion as served (v5 before 2026-11-23, v5.2 after), PIT row"
+    },
+    "price_bands": [
+      "any",
+      "20-80",
+      "35-65"
+    ]
+  },
+  "id": "ncaaf-daily-profit-rule-261127",
+  "inputs": {
+    "feature_family_sha256": "7fe6bc1f6b6aed7071be81b1afdc95ae2c164a651ad658d45cd9fbdf9754425d",
+    "features_screen_sha256": "dd24283e2f5fcddf01e3f7451cbe30f1f1943d0b2fd7748d982091966f889a3c",
+    "games_sha256": "38b7ea9d9b7099118fded532489a7a6c4268c57146aa7d5f5dad0543da81f3f9",
+    "keys_sha256": "9c807c54f118f3d041a1bc135794c8b2b145b792ffccc030747342e1cfb66368",
+    "served_sha256": "12009018b5607168365df2c50f50c9e207c8a2fe7732d9beae936615b80c821d"
+  },
+  "opt_in_token": "I-ACCEPT-NCAAF-DAILY-2026-READ",
+  "pnl": "stake x (1 / (ask + 0.07 ask (1 - ask)) - 1) on a win, -stake on a loss, 0 on a push",
+  "provisional": "all 2026 settled games were read by earlier phases (forward, challenger W2/W3, cmp, inv-*); the test days (mostly 2026-11-21) are not fresh to this analyst; only the forward scoreboard is confirmatory",
+  "reads": "dev-read once (dev-day events only), then pinned rules committed, then test-read once; read_log.jsonl in outputs/ncaaf/daily_261127",
+  "selection": {
+    "criterion": "on DEV days only: max mean daily PnL over the dev calendar (zero-bet days count 0), eligible only with >= 20 bets on >= 4 active days; ties: % positive active days, then fewer bets",
+    "if_dev_best_not_positive": "pinned anyway and labelled NO PROFITABLE RULE ON DEV; the test read reports it; the verdict cannot be profitable",
+    "per_sizing": true,
+    "test_family": "K_test = 2 (one pinned rule per sizing), Holm on the one-sided day-bootstrap p of mean daily PnL <= 0"
+  },
+  "sizing": {
+    "edge": "ledger units (ledger._edge_sized_units), 5U per game shared across markets, 100U per day",
+    "flat": "1U per bet"
+  },
+  "split": {
+    "dev_days": [
+      "2026-10-20",
+      "2026-10-21",
+      "2026-10-22",
+      "2026-10-23",
+      "2026-10-24",
+      "2026-10-27",
+      "2026-11-05",
+      "2026-11-06",
+      "2026-11-10",
+      "2026-11-12",
+      "2026-11-13",
+      "2026-11-14"
+    ],
+    "rule": "earliest ceil(0.6 x n) of the days with a final key, chronological",
+    "test_days": [
+      "2026-11-15",
+      "2026-11-17",
+      "2026-11-18",
+      "2026-11-19",
+      "2026-11-20",
+      "2026-11-21",
+      "2026-11-24",
+      "2026-11-26"
+    ]
+  },
+  "walk_forward": "for each day d from the 5th key day on, the rule chosen by the same criterion on days < d (none eligible: no bet), applied to day d; same grid; both sizings"
+}

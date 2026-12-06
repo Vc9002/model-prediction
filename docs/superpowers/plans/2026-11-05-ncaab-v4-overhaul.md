@@ -33,6 +33,7 @@
 
 ```python
 """Walk-forward and unit tests for NCAAB v4 (dedicated spread/total models)."""
+
 from __future__ import annotations
 
 from model_prediction.features.base import GameRecord
@@ -42,8 +43,13 @@ from model_prediction.models.ncaab_spread_v4 import NCAABSpreadModelV4
 
 def _game(event_id, start, away, home, away_score, home_score):
     return GameRecord(
-        event_id=event_id, event_start_utc=start, league="NCAAB",
-        away_team=away, home_team=home, away_score=away_score, home_score=home_score,
+        event_id=event_id,
+        event_start_utc=start,
+        league="NCAAB",
+        away_team=away,
+        home_team=home,
+        away_score=away_score,
+        home_score=home_score,
     )
 
 
@@ -59,15 +65,24 @@ def test_ncaab_spread_v4_uses_current_season_sample_not_lifetime():
     # thin current-season count.
     history = []
     for i in range(30):
-        history.append(_game(
-            f"last_season_{i}", f"2026-01-{(i % 28) + 1:02d}T00:00:00Z",
-            "Team A", "Team B", 65 + i % 5, 70 + i % 5,
-        ))
+        history.append(
+            _game(
+                f"last_season_{i}",
+                f"2026-01-{(i % 28) + 1:02d}T00:00:00Z",
+                "Team A",
+                "Team B",
+                65 + i % 5,
+                70 + i % 5,
+            )
+        )
     history.append(_game("this_season_1", "2026-11-03T00:00:00Z", "Team A", "Team B", 68, 72))
 
     upcoming = UpcomingGame(
-        event_id="test_game", event_start_utc="2026-11-05T00:00:00Z",
-        away_team="Team A", home_team="Team B", spread_away_line=5.5,
+        event_id="test_game",
+        event_start_utc="2026-11-05T00:00:00Z",
+        away_team="Team A",
+        home_team="Team B",
+        spread_away_line=5.5,
     )
     preds = model.predict_spreads(history, [upcoming])
     spread_pred = next(p for p in preds if p.market_type == "spread")
@@ -85,8 +100,11 @@ def test_ncaab_spread_v4_uses_current_season_sample_not_lifetime():
 def test_ncaab_spread_v4_standalone():
     model = NCAABSpreadModelV4()
     game = UpcomingGame(
-        event_id="test_standalone_spread", event_start_utc="2026-11-05T20:00:00Z",
-        away_team="Duke", home_team="Kansas", spread_away_line=-3.5,
+        event_id="test_standalone_spread",
+        event_start_utc="2026-11-05T20:00:00Z",
+        away_team="Duke",
+        home_team="Kansas",
+        spread_away_line=-3.5,
     )
     preds = model.predict_spreads([], [game])
     assert len(preds) == 2
@@ -426,15 +444,24 @@ def test_ncaab_total_v4_uses_current_season_sample_not_lifetime():
     model = NCAABTotalModelV4()
     history = []
     for i in range(30):
-        history.append(_game(
-            f"last_season_total_{i}", f"2026-01-{(i % 28) + 1:02d}T00:00:00Z",
-            "Team C", "Team D", 65 + i % 5, 70 + i % 5,
-        ))
+        history.append(
+            _game(
+                f"last_season_total_{i}",
+                f"2026-01-{(i % 28) + 1:02d}T00:00:00Z",
+                "Team C",
+                "Team D",
+                65 + i % 5,
+                70 + i % 5,
+            )
+        )
     history.append(_game("this_season_total_1", "2026-11-03T00:00:00Z", "Team C", "Team D", 68, 72))
 
     upcoming = UpcomingGame(
-        event_id="test_total_game", event_start_utc="2026-11-05T00:00:00Z",
-        away_team="Team C", home_team="Team D", total_line=145.5,
+        event_id="test_total_game",
+        event_start_utc="2026-11-05T00:00:00Z",
+        away_team="Team C",
+        home_team="Team D",
+        total_line=145.5,
     )
     preds = model.predict_totals(history, [upcoming])
     total_pred = next(p for p in preds if p.market_type == "total")
@@ -444,8 +471,11 @@ def test_ncaab_total_v4_uses_current_season_sample_not_lifetime():
 def test_ncaab_total_v4_standalone():
     model = NCAABTotalModelV4()
     game = UpcomingGame(
-        event_id="test_standalone_total", event_start_utc="2026-11-05T20:00:00Z",
-        away_team="Duke", home_team="Kansas", total_line=148.5,
+        event_id="test_standalone_total",
+        event_start_utc="2026-11-05T20:00:00Z",
+        away_team="Duke",
+        home_team="Kansas",
+        total_line=148.5,
     )
     preds = model.predict_totals([], [game])
     assert len(preds) == 1
@@ -651,7 +681,9 @@ class NCAABTotalModelV4:
             effective_total_sd = max(
                 self.total_sd, min(self.total_sd * 1.6, self.total_sd * (1.0 + 0.5 * sample_factor))
             )
-            effective_total_sd = max(10.0, min(22.0, effective_total_sd * sqrt(est_possessions / self.league_pace)))
+            effective_total_sd = max(
+                10.0, min(22.0, effective_total_sd * sqrt(est_possessions / self.league_pace))
+            )
 
             uncertainty = max(0.03, min(0.20, 0.20 - 0.025 * sample))
 
@@ -740,6 +772,7 @@ vs. ncaab-spread-v4/ncaab-total-v4 (dedicated classes) on real NCAAB history.
 Research-only: no ledger writes, no orders. Batches by calendar day to keep
 the TrendEngine rebuild cost linear rather than quadratic in game count.
 """
+
 from __future__ import annotations
 
 import json
@@ -762,7 +795,9 @@ GRADE_FROM = "2026-09-01"  # covers both in-season control and the 2026-27 seaso
 
 
 def _load_games() -> list[dict]:
-    rows = [json.loads(line) for line in open(ROOT / "data/historical/ncaab_games_all.jsonl", encoding="utf-8")]
+    rows = [
+        json.loads(line) for line in open(ROOT / "data/historical/ncaab_games_all.jsonl", encoding="utf-8")
+    ]
     rows.sort(key=lambda r: r["event_start_utc"])
     return [r for r in rows if r.get("status") == "completed" and r.get("home_score") is not None]
 
@@ -792,8 +827,11 @@ def main() -> None:
                 home_won = 1.0 if g["home_score"] > g["away_score"] else 0.0
 
                 upcoming = UpcomingGame(
-                    event_id=g["event_id"], event_start_utc=g["event_start_utc"],
-                    away_team=g["away_team"], home_team=g["home_team"], total_line=150.0,
+                    event_id=g["event_id"],
+                    event_start_utc=g["event_start_utc"],
+                    away_team=g["away_team"],
+                    home_team=g["home_team"],
+                    total_line=150.0,
                 )
 
                 preds_v3 = v3.predict_games(history_so_far, [upcoming])
@@ -813,11 +851,17 @@ def main() -> None:
                 moneyline_briers["v4"].append((p_home_v4 - home_won) ** 2)
 
         for g in day_games:
-            history_so_far.append(GameRecord(
-                event_id=g["event_id"], event_start_utc=g["event_start_utc"], league=g["league"],
-                away_team=g["away_team"], home_team=g["home_team"],
-                away_score=g["away_score"], home_score=g["home_score"],
-            ))
+            history_so_far.append(
+                GameRecord(
+                    event_id=g["event_id"],
+                    event_start_utc=g["event_start_utc"],
+                    league=g["league"],
+                    away_team=g["away_team"],
+                    home_team=g["home_team"],
+                    away_score=g["away_score"],
+                    home_score=g["home_score"],
+                )
+            )
 
     print(f"\ngraded games: {len(total_errs['v3'])}")
     for label in ("v3", "v4"):

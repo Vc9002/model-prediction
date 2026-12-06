@@ -1,0 +1,240 @@
+{
+ "K_rule": 84,
+ "brief": ".planning/quick/261127-fwd-forward-read-2026-27/BRIEF-DAILY-PROFIT.md",
+ "confirm_family": {
+  "members": [
+   "prior_pick:total",
+   "prior_pick:moneyline",
+   "dev_pick:total",
+   "portfolio:prior_picks",
+   "walk_forward:portfolio"
+  ],
+  "test": "mean daily net PnL > 0 on TEST days, flat, one-sided day bootstrap; Holm over the family",
+  "verdict_rule": "INSUFFICIENT-N when < 10 test days"
+ },
+ "conventions": {
+  "no_outcome": "0 PnL, not graded",
+  "pushes": "0 PnL, not graded",
+  "risk_controls_descriptive": [
+   "max 10 bets/day",
+   "15U/day exposure",
+   "skip wide quotes (ask sum > 1.04)",
+   "one bet per game across markets"
+  ],
+  "walk_forward": "per market, day d uses the rule with the best cumulative flat PnL on that market's days < d with >= 5 graded bets, abstaining when that cumulative PnL is <= 0; no qualifying history -> the pinned pick (dev pick, else prior pick, else abstain)",
+  "zero_bet_days": "% positive reported over bet-days and over all days"
+ },
+ "extends": {
+  "addendum2_pnl_sha256": "a658aa1295b086df62a3259e39aa7c46c5e8b93083ff4bdaf0d8da33067c5a3e",
+  "challenger_addendum4_sha256": "f0d010e6b1705396ae9665da17b6caa22009fc12531a0be116a610e89de2b72b"
+ },
+ "features": {
+  "K_feat": 29,
+  "fits": "arm A = phase-1 train-window ridge (pinned grid/alpha)",
+  "fixed_rule": "p - ask - fee >= 0, one bet per game-market, flat, paired vs the same rule on the served probability (adjustment 0)",
+  "members": [
+   "a:spread:V1",
+   "a:total:V1",
+   "a:spread:V2",
+   "a:total:V2",
+   "a:spread:V3",
+   "a:spread:V4",
+   "a:total:V4",
+   "a:spread:V5",
+   "a:total:V6",
+   "a:spread:V7",
+   "a:total:V7",
+   "a:spread:V8",
+   "a:total:V8",
+   "a:spread:N1",
+   "a:total:N1",
+   "a:spread:N2",
+   "a:total:N2",
+   "a:spread:N3",
+   "a:total:N3",
+   "a:spread:N4",
+   "a:total:N4",
+   "a:spread:N5",
+   "a:total:N5",
+   "a:spread:N9",
+   "a:total:N9",
+   "a:spread:N10",
+   "a:total:N10",
+   "a:spread:N11",
+   "a:total:N11"
+  ],
+  "test": "test-day dMAE (served - candidate) two-sided day bootstrap, Holm over K_feat; PnL difference descriptive"
+ },
+ "fees": {
+  "primary": 0.07,
+  "rebated_sensitivity": 0.02085
+ },
+ "grid": {
+  "cap": [
+   null,
+   0.12
+  ],
+  "price": {
+   "moneyline": [
+    "all",
+    "35_65"
+   ],
+   "spread": [
+    "all"
+   ],
+   "total": [
+    "all"
+   ]
+  },
+  "price_band": [
+   0.35,
+   0.65
+  ],
+  "sources": {
+   "moneyline": [
+    "served",
+    "m6"
+   ],
+   "spread": [
+    "served",
+    "a1",
+    "c4",
+    "v10",
+    "bc"
+   ],
+   "total": [
+    "served",
+    "a1",
+    "c4",
+    "v10",
+    "bc"
+   ]
+  },
+  "t": [
+   0.0,
+   0.02,
+   0.04
+  ]
+ },
+ "inputs": {
+  "coverage_sha256": "33b2886a7d5b13afe4f7103a97ac365da7a59884620e396358a9a2faf6d01d1e",
+  "dev_selection_sha256": "17d8acab3c4f15853aeb33cc564519c739702793e27a1ff2ef90a613e78a4d6c",
+  "inputs_content_sha256": "9c9c11d353722f2a90d37464f47d71a7f7b7d4639064c0db6eeba3a1dbe2451f",
+  "prior_proxy_sha256": "1ed3868ce3ce289bafefc26baae00490aecccd3db0739996073d01a6c74aee1f"
+ },
+ "one_read": "read_log.jsonl in outputs/ncaab/daily_261127; exactly one read under this sha",
+ "pinned_picks": {
+  "dev_pick:total": "total|a1|t0|capnone|all",
+  "prior_pick:moneyline": "moneyline|m6|t0|capnone|all",
+  "prior_pick:total": "total|v10|t0|capnone|all"
+ },
+ "provisional": "test days were read by earlier phases (addenda 1-4, inv reads); the live total 5-8% cohort window was narrowed by the operator on these same days, so its test PnL is in-sample; only scoreboard days >= 2026-11-27 are clean",
+ "quick": "261127-daily-ncaab",
+ "rule_ids": [
+  "spread|served|t0|capnone|all",
+  "spread|served|t0|cap0.12|all",
+  "spread|served|t0.02|capnone|all",
+  "spread|served|t0.02|cap0.12|all",
+  "spread|served|t0.04|capnone|all",
+  "spread|served|t0.04|cap0.12|all",
+  "spread|a1|t0|capnone|all",
+  "spread|a1|t0|cap0.12|all",
+  "spread|a1|t0.02|capnone|all",
+  "spread|a1|t0.02|cap0.12|all",
+  "spread|a1|t0.04|capnone|all",
+  "spread|a1|t0.04|cap0.12|all",
+  "spread|c4|t0|capnone|all",
+  "spread|c4|t0|cap0.12|all",
+  "spread|c4|t0.02|capnone|all",
+  "spread|c4|t0.02|cap0.12|all",
+  "spread|c4|t0.04|capnone|all",
+  "spread|c4|t0.04|cap0.12|all",
+  "spread|v10|t0|capnone|all",
+  "spread|v10|t0|cap0.12|all",
+  "spread|v10|t0.02|capnone|all",
+  "spread|v10|t0.02|cap0.12|all",
+  "spread|v10|t0.04|capnone|all",
+  "spread|v10|t0.04|cap0.12|all",
+  "spread|bc|t0|capnone|all",
+  "spread|bc|t0|cap0.12|all",
+  "spread|bc|t0.02|capnone|all",
+  "spread|bc|t0.02|cap0.12|all",
+  "spread|bc|t0.04|capnone|all",
+  "spread|bc|t0.04|cap0.12|all",
+  "total|served|t0|capnone|all",
+  "total|served|t0|cap0.12|all",
+  "total|served|t0.02|capnone|all",
+  "total|served|t0.02|cap0.12|all",
+  "total|served|t0.04|capnone|all",
+  "total|served|t0.04|cap0.12|all",
+  "total|a1|t0|capnone|all",
+  "total|a1|t0|cap0.12|all",
+  "total|a1|t0.02|capnone|all",
+  "total|a1|t0.02|cap0.12|all",
+  "total|a1|t0.04|capnone|all",
+  "total|a1|t0.04|cap0.12|all",
+  "total|c4|t0|capnone|all",
+  "total|c4|t0|cap0.12|all",
+  "total|c4|t0.02|capnone|all",
+  "total|c4|t0.02|cap0.12|all",
+  "total|c4|t0.04|capnone|all",
+  "total|c4|t0.04|cap0.12|all",
+  "total|v10|t0|capnone|all",
+  "total|v10|t0|cap0.12|all",
+  "total|v10|t0.02|capnone|all",
+  "total|v10|t0.02|cap0.12|all",
+  "total|v10|t0.04|capnone|all",
+  "total|v10|t0.04|cap0.12|all",
+  "total|bc|t0|capnone|all",
+  "total|bc|t0|cap0.12|all",
+  "total|bc|t0.02|capnone|all",
+  "total|bc|t0.02|cap0.12|all",
+  "total|bc|t0.04|capnone|all",
+  "total|bc|t0.04|cap0.12|all",
+  "moneyline|served|t0|capnone|all",
+  "moneyline|served|t0|capnone|35_65",
+  "moneyline|served|t0|cap0.12|all",
+  "moneyline|served|t0|cap0.12|35_65",
+  "moneyline|served|t0.02|capnone|all",
+  "moneyline|served|t0.02|capnone|35_65",
+  "moneyline|served|t0.02|cap0.12|all",
+  "moneyline|served|t0.02|cap0.12|35_65",
+  "moneyline|served|t0.04|capnone|all",
+  "moneyline|served|t0.04|capnone|35_65",
+  "moneyline|served|t0.04|cap0.12|all",
+  "moneyline|served|t0.04|cap0.12|35_65",
+  "moneyline|m6|t0|capnone|all",
+  "moneyline|m6|t0|capnone|35_65",
+  "moneyline|m6|t0|cap0.12|all",
+  "moneyline|m6|t0|cap0.12|35_65",
+  "moneyline|m6|t0.02|capnone|all",
+  "moneyline|m6|t0.02|capnone|35_65",
+  "moneyline|m6|t0.02|cap0.12|all",
+  "moneyline|m6|t0.02|cap0.12|35_65",
+  "moneyline|m6|t0.04|capnone|all",
+  "moneyline|m6|t0.04|capnone|35_65",
+  "moneyline|m6|t0.04|cap0.12|all",
+  "moneyline|m6|t0.04|cap0.12|35_65"
+ ],
+ "selection_rule": "max mean daily flat PnL over the window's days (zero-bet days count 0), bets >= {'prior': 100, 'dev': 15}; ties -> higher % positive bet-days, then grid order; ABSTAIN (no pick, the market is not bet) when the best rule's mean daily PnL on the selection window is <= 0",
+ "sizing": {
+  "buyer_cfg": {
+   "daily_loss_stop_u": 10.0,
+   "daily_spend_cap_u": 100.0,
+   "game_cap_u": 5.0,
+   "max_edge": 0.12,
+   "min_edge": 0.035,
+   "min_fraction": 0.5,
+   "min_room_u": 0.1,
+   "unit_usd": 5.0
+  },
+  "edge": "ledger units (model 1 + (edge - 0.035)/0.045 in [1, 2]; 1.0U at p >= 0.80; else edge_scaled_units + bump) -> buyer: min(units, game room 5U shared across markets) x (0.5 + 0.5 x clip((edge - 0.035)/0.085)), daily spend 100U, daily loss stop 10U (games ended tip + 3 h before the decision)",
+  "flat": "1U cost per bet at the ask + fee",
+  "served_as_served_units": "stored ledger units"
+ },
+ "split": {
+  "dev_days": "<= 2026-11-20 (totals only)",
+  "rationale": "one calendar cut fixed outcome-free from forward_rows game-day counts: 7 totals-only days then 5 days with all three markets; spread/moneyline have no dev day, so their pick is the prior-season proxy pick",
+  "test_days": "2026-11-22..2026-11-26"
+ }
+}

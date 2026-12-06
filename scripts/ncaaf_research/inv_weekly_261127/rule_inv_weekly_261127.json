@@ -1,0 +1,81 @@
+{
+  "code": {
+    "scripts/ncaaf_research/inv_weekly_261127/read.py": "1694ebd30c69cb0ef01ec16eb12e0e39e5b87c3c327b38c62ac86c5c8b962e51",
+    "scripts/ncaaf_research/inv_weekly_261127/weekly.py": "7c7e8eb4c2f83560e0ff152a51f84d099077167941b7177eeefc243827eed6c2"
+  },
+  "constraints": "no src / config / calibrator / ledger / buyer-state change; runtime DBs read-only; prices in percent or cents",
+  "definitions": {
+    "W3": "fresh games 2026-11-21..11-26 (challenger w3_rows, sha pinned in addendum-4), v7.1 = production serving path, served = champion as served, line = last ESPN pre-kickoff capture; Eastern dates <= 2026-11-25 are week 13, later week 14; conference flag from the 2026 cohort's conference-game components (team ids); PROVISIONAL (outcomes already read under addendum-4)",
+    "candidate": "ncaaf-research-v71-v6-v7-candidate-261127: margin = v7.1 margin, cover = V6 beta of v7.1",
+    "excess": "gap - expected_gap (pinned form and beta)",
+    "gap": "|y - v7.1 margin| - |y - close home margin|, lined games",
+    "gpmin": "min(home_games, away_games) of the v7.1 walk row (W3: the production serving row)",
+    "served": "W2: v5.2 = the v5 engine replay (mean, cover at the close); W3: champion as served",
+    "subsets": "regular season ESPN weeks 1..12; early gpmin < N; late gpmin >= N; FBS-FBS variants"
+  },
+  "descriptive": [
+    "weekly table (weeks 1..12 W2, 13..14 W3) with prior same-week raw gap range and 2026 rank",
+    "trend: OLS slope of per-game gap on week, date-cluster bootstrap 2000, vs prior per-season slopes",
+    "games-played and class tables; v5 engine analogues",
+    "late vs early accuracy (margin MAE / RMSE / bias, cover Brier, ML Brier) for served / v7.1 / candidate",
+    "excess decomposition: sum of per-game excess over early (gpmin < N) vs late games, weeks 1-12",
+    "week cells with fewer than 30 lined games are flagged not comparable with the week-cell PI",
+    "spread PnL: 1 unit per first-sighting verified-quote key, recovered ask, fee 0.07 p (1 - p), bet when prob - ask - fee >= 0 for served (same rule), v7.1 raw (CONTROL: correction neutral) and candidate"
+  ],
+  "discovery": {
+    "file": "outputs/ncaaf/inv_weekly_261127/discovery.json",
+    "sha256": "ccdb15419fb62badcbb9828f32905160054f37c88f745b2a7d02e9d1214202a4"
+  },
+  "extends": {
+    "addendum_3_sha256": "a2ca79ffcf7c986a61e78d96baa64acd72f2aac3efdfcf490fb713c90db9cb8c",
+    "addendum_4_sha256": "01669542b355320ca8d904e99059b0cbf93fc1e2813f2580cf70cf1fba84352e"
+  },
+  "family": {
+    "K": 3,
+    "members": [
+      "Q1_all_w1_12",
+      "Q2_late_gp_ge_N",
+      "Q3_early_gp_lt_N"
+    ],
+    "test": "2026 subset excess vs the prior-season LOSO residual distribution: Student-t prediction interval mean +/- t(1 - alpha / (2K), k - 1) * sd * sqrt(1 + 1 / k), k = 9 seasons; verdict WITHIN-PRIOR / ABOVE-PRIOR / BELOW-PRIOR (Bonferroni K = 3); the 95% PI shown alongside"
+  },
+  "gates": {
+    "reproduction": "W2 v7.1 MAE 12.93, v5 engine 13.74, close 11.87 (747 lined), n 764, within 0.006",
+    "shuffle": "within-week derangement of v7.1 margins, 10 seeds; STOP if more than 10% show a one-sided 97.5% lower bound above 0 for served-minus-deranged margin MAE"
+  },
+  "id": "ncaaf-inv-weekly-addendum-1",
+  "operator": "2026-11-27 (A): 'check whether the 2026 gap to the close is an early-season problem (weekly breakdown)'",
+  "pinned_from_prior_seasons": {
+    "N_games_of_history": 3,
+    "N_rule": "validation window: smallest g in [1, 2, 3, 4, 5, 6, 7, 8] with mean gap over gpmin >= g within 0.1 points of the gpmin >= 8 plateau",
+    "beta_v5_engine": [
+      0.7946393809346518,
+      0.005956821692256364,
+      1.1939700729746414,
+      0.2576786707743217
+    ],
+    "beta_v71": [
+      0.29645807587858425,
+      0.10958777064372197,
+      0.027596661938274612,
+      0.26523376325097164
+    ],
+    "expected_gap_description": "constant + max(0, 4 - gpmin) + fcs + nonconf",
+    "expected_gap_form": "E5",
+    "reference_seasons": [
+      2017,
+      2018,
+      2019,
+      2020,
+      2021,
+      2022,
+      2023,
+      2024,
+      2025
+    ],
+    "yardstick": "leave-one-season-out residual SD of each pinned subset (discovery loso_v71 / loso_v5)"
+  },
+  "read": "ONE logged read for this sha in outputs/ncaaf/inv_weekly_261127/read_log.jsonl; opt-in token required",
+  "revision": "r2 (before any 2026 outcome read; supersedes r1 sha 3e519d55, never read): strictly additive descriptive items (ML Brier, excess decomposition, week-cell comparability flag); family, expected-gap form, beta, N, PI levels and gates unchanged",
+  "w_star": "the smallest week w such that the 2026 tail excess over weeks [w', 12] is inside its 95% prior PI for every w' >= w; null = does not become indistinguishable through week 12"
+}

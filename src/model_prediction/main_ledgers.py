@@ -393,7 +393,7 @@ class MultiSportPickLedger:
     def restore_unreplaced_picks(
         self,
         prior_rows: list[dict[str, str]],
-        exclude_slots: Iterable[tuple[str, str, str]] = (),
+        exclude_slots: Iterable[tuple[str, ...]] = (),
     ) -> list[str]:
         """Reconcile refresh gaps within each sport's canonical ledger."""
         exclude_slots = tuple(exclude_slots)

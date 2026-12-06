@@ -195,13 +195,14 @@ def _ledger(path: Path, rows: list[tuple[str, datetime, str]]) -> Path:
     conn.executescript(_SCHEMA)
     for i, (market_type, start, rationale) in enumerate(rows):
         conn.execute(
-            "INSERT INTO ledger_records (pick_id, operation_id, ledger_tier, sport, event_start_utc, "
-            "market_type, status, created_at_utc, decision_payload_json) VALUES (?,?,?,?,?,?,?,?,?)",
+            "INSERT INTO ledger_records (pick_id, operation_id, ledger_tier, sport, event_id, event_start_utc, "
+            "market_type, status, created_at_utc, decision_payload_json) VALUES (?,?,?,?,?,?,?,?,?,?)",
             (
                 f"p{i}",
                 f"op{i}",
                 "flat",
                 "ncaaf",
+                f"e{i}",
                 iso_utc(start),
                 market_type,
                 "open",

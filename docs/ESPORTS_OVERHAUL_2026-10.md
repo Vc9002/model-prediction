@@ -200,14 +200,19 @@ no serving registration, trained artifact, champion activation or market lookup.
 
 ```python
 from model_prediction.models.esports_series import (
-    MapScenario, mixture_series_distribution, series_distribution,
+    MapScenario,
+    mixture_series_distribution,
+    series_distribution,
 )
 
 post_veto = series_distribution(3, [0.8, 0.3, 0.6])
-pre_veto = mixture_series_distribution(3, [
-    MapScenario(weight=0.25, map_win_probabilities=[0.8, 0.3, 0.6]),
-    MapScenario(weight=0.75, map_win_probabilities=[0.2, 0.7, 0.4]),
-])
+pre_veto = mixture_series_distribution(
+    3,
+    [
+        MapScenario(weight=0.25, map_win_probabilities=[0.8, 0.3, 0.6]),
+        MapScenario(weight=0.75, map_win_probabilities=[0.2, 0.7, 0.4]),
+    ],
+)
 assert abs(post_veto.moneyline_a - 0.612) < 1e-12
 handicap = post_veto.map_handicap(-1, team="a")
 total = post_veto.total_maps(2, side="over")

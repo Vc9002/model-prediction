@@ -1,0 +1,46 @@
+{
+  "artifact_hash": "da12a75521fc40c7e2689d266b9609dac7fcdd429c210d810768348e4bdda02a",
+  "engine": "model_prediction.models.nba_anchor_v10",
+  "fee_coefficient": 0.06,
+  "fee_source": "research_incumbent_evaluation.POLICY (Polymarket US taker fee c * p * (1 - p))",
+  "fit": {
+    "lambda_source": "nba-player-v10 avail/total train fit (< 2025-11-03), clipped at 0.0",
+    "note": "Separated total-only research challenger. Train lambda_raw=-0.0344 clipped to 0.0; Gate G1 failed on validation.",
+    "train": "< 2025-11-03",
+    "validation": "2025-11-03 .. < 2026-02-23"
+  },
+  "market": "total",
+  "markets": {
+    "total": {
+      "corr_val": -0.0355,
+      "corr_val_ci": [
+        -0.1162,
+        0.0452
+      ],
+      "g1": "FAIL",
+      "lambda": 0.0,
+      "lambda_train_ci": [
+        -0.1446,
+        0.0821
+      ],
+      "lambda_train_raw": -0.0344,
+      "lambda_val": -0.1583,
+      "lambda_val_ci": [
+        -0.4808,
+        0.1635
+      ],
+      "main_min_edge": null,
+      "sigma": 17.844
+    }
+  },
+  "model_version": "nba-anchor-v11-total",
+  "serving": "not registered, not whitelisted, not serving; research challenger only",
+  "status": "research",
+  "underlying_artifact_hash": {
+    "total": "945d35a72f2f861bd720edc039df480c30ca0574a39120e46743aa1731a246d0"
+  },
+  "underlying_model": {
+    "total": "nba-player-v10"
+  },
+  "underlying_variant": "avail"
+}

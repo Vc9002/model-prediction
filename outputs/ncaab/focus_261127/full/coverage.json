@@ -1,0 +1,197 @@
+{
+ "cohorts": {
+  "moneyline": {
+   "days": [
+    "2026-11-21",
+    "2026-11-22",
+    "2026-11-23",
+    "2026-11-24",
+    "2026-11-25",
+    "2026-11-26",
+    "2026-11-27"
+   ],
+   "matched_not_settled_d1": 0,
+   "provenance": {
+    "archived_two_sided_bbo": 118,
+    "indicative_slate": 5
+   },
+   "proxy_basis": {
+    "espn_close": 118,
+    "spread_implied_fair": 5
+   },
+   "real_ask_age_gt_30min": 0,
+   "real_two_sided_ask": 121,
+   "research_called": 120,
+   "research_no_call": {
+    "NO_CALL_NO_PIT_SPREAD_LINE": 3
+   },
+   "served_earliest_rows": 123,
+   "served_mean_available": 123,
+   "settled_d1_games_with_served_row": 123,
+   "unmatched_espn": 0
+  },
+  "spread": {
+   "days": [
+    "2026-11-21",
+    "2026-11-22",
+    "2026-11-23",
+    "2026-11-24",
+    "2026-11-25",
+    "2026-11-26",
+    "2026-11-27"
+   ],
+   "matched_not_settled_d1": 0,
+   "provenance": {
+    "archived_two_sided_bbo": 247,
+    "indicative_slate": 54
+   },
+   "proxy_basis": {
+    "espn_close": 255,
+    "row_line_51c": 46
+   },
+   "real_ask_age_gt_30min": 0,
+   "real_two_sided_ask": 286,
+   "research_called": 301,
+   "research_no_call": {},
+   "served_earliest_rows": 303,
+   "served_mean_available": 301,
+   "settled_d1_games_with_served_row": 301,
+   "unmatched_espn": 2
+  },
+  "spread_all_models_SENSITIVITY": {
+   "days": [
+    "2026-11-07",
+    "2026-11-08",
+    "2026-11-09",
+    "2026-11-10",
+    "2026-11-11",
+    "2026-11-12",
+    "2026-11-13",
+    "2026-11-14",
+    "2026-11-15",
+    "2026-11-16",
+    "2026-11-17",
+    "2026-11-18",
+    "2026-11-19",
+    "2026-11-20",
+    "2026-11-21",
+    "2026-11-22",
+    "2026-11-23",
+    "2026-11-24",
+    "2026-11-25",
+    "2026-11-26",
+    "2026-11-27"
+   ],
+   "matched_not_settled_d1": 1,
+   "provenance": {
+    "": 63,
+    "archived_two_sided_bbo": 257,
+    "indicative_slate": 420
+   },
+   "proxy_basis": {
+    "espn_close": 694,
+    "row_line_51c": 46
+   },
+   "real_ask_age_gt_30min": 2,
+   "real_two_sided_ask": 499,
+   "research_called": 740,
+   "research_no_call": {},
+   "served_earliest_rows": 744,
+   "served_mean_available": 740,
+   "settled_d1_games_with_served_row": 740,
+   "unmatched_espn": 3
+  },
+  "total": {
+   "days": [
+    "2026-11-08",
+    "2026-11-09",
+    "2026-11-10",
+    "2026-11-11",
+    "2026-11-12",
+    "2026-11-13",
+    "2026-11-14",
+    "2026-11-15",
+    "2026-11-16",
+    "2026-11-17",
+    "2026-11-18",
+    "2026-11-19",
+    "2026-11-20",
+    "2026-11-21",
+    "2026-11-22",
+    "2026-11-23",
+    "2026-11-24",
+    "2026-11-25",
+    "2026-11-26",
+    "2026-11-27"
+   ],
+   "matched_not_settled_d1": 1,
+   "provenance": {
+    "": 81,
+    "archived_two_sided_bbo": 202,
+    "indicative_slate": 326
+   },
+   "proxy_basis": {
+    "espn_close": 577,
+    "row_line_51c": 32
+   },
+   "real_ask_age_gt_30min": 3,
+   "real_two_sided_ask": 367,
+   "research_called": 609,
+   "research_no_call": {},
+   "served_earliest_rows": 613,
+   "served_mean_available": 609,
+   "settled_d1_games_with_served_row": 609,
+   "unmatched_espn": 3
+  }
+ },
+ "feature_ridges_error": null,
+ "frame_content_sha256": "0600dcda45a136f26cb83b4f586db88a39fb7e9c37332975c2e5ef1b77994fc6",
+ "last_complete_day": "2026-11-27",
+ "outcome_free": true,
+ "row_stats": {
+  "moneyline": {
+   "earliest_rows": 123
+  },
+  "spread": {
+   "earliest_rows": 303
+  },
+  "spread_all_models_SENSITIVITY": {
+   "archived_identity_collision": 1,
+   "earliest_rows": 744
+  },
+  "total": {
+   "archived_identity_collision": 2,
+   "earliest_rows": 613
+  }
+ },
+ "settled_d1_by_day": {
+  "2026-11-02": 120,
+  "2026-11-03": 19,
+  "2026-11-04": 11,
+  "2026-11-05": 45,
+  "2026-11-06": 58,
+  "2026-11-07": 48,
+  "2026-11-08": 29,
+  "2026-11-09": 35,
+  "2026-11-10": 58,
+  "2026-11-11": 49,
+  "2026-11-12": 24,
+  "2026-11-13": 55,
+  "2026-11-14": 57,
+  "2026-11-15": 35,
+  "2026-11-16": 23,
+  "2026-11-17": 54,
+  "2026-11-18": 62,
+  "2026-11-19": 29,
+  "2026-11-20": 51,
+  "2026-11-21": 52,
+  "2026-11-22": 37,
+  "2026-11-23": 34,
+  "2026-11-24": 78,
+  "2026-11-25": 57,
+  "2026-11-26": 21,
+  "2026-11-27": 47
+ },
+ "settled_games_all": 1500,
+ "settled_games_d1_vs_d1": 1188
+}

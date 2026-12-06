@@ -3,13 +3,16 @@ from __future__ import annotations
 import json
 import logging
 import math
+import os
 import random
 import time
-from collections.abc import Mapping
-from concurrent.futures import ThreadPoolExecutor
-from contextlib import suppress
-from dataclasses import dataclass
-from datetime import date, datetime, timedelta
+from collections import Counter
+from collections.abc import Callable, Iterable, Iterator, Mapping
+from concurrent.futures import Future, ThreadPoolExecutor, as_completed
+from contextlib import contextmanager, suppress
+from contextvars import ContextVar
+from dataclasses import dataclass, field
+from datetime import UTC, date, datetime, timedelta
 from itertools import zip_longest
 from pathlib import Path
 from threading import Event, Lock
@@ -19,6 +22,7 @@ from zoneinfo import ZoneInfo
 import httpx
 
 from ..domain import iso_utc, parse_utc, utc_now
+from ..filelock import lock_exclusive, unlock
 
 # Verified against GET /v2/leagues on the live gateway (2026-07-16;
 # South American/friendlies additions re-verified 2026-07-27 via
@@ -459,6 +463,33 @@ def _cache_age_seconds(response: httpx.Response) -> float | None:
     return float(age) if age.isascii() and age.isdigit() else None
 
 
+# 429 back-offs of the order being executed on this thread, set by polymarket_execute for the live fill
+# log. None (every other read) collects nothing.
+ORDER_RATE_LIMIT_WAITS: ContextVar[list[dict[str, Any]] | None] = ContextVar(
+    "polymarket_us_order_rate_limit_waits", default=None
+)
+
+
+def note_rate_limit_wait(request: str, seconds: float, *, warn: bool = True) -> None:
+    """Record one 429 back-off before it is slept. Diagnostics only: never raises.
+
+    It warns inside an order's execution (``warn=False`` where the caller already logged the 429).
+    Elsewhere it logs at debug: daily capture meets thousands of 429s in one run.
+    """
+    with suppress(Exception):
+        waits = ORDER_RATE_LIMIT_WAITS.get()
+        if waits is None:
+            logger.debug("Polymarket US 429: waiting %.2f s before retrying %s", seconds, request)
+            return
+        waits.append({"request": request, "seconds": round(float(seconds), 3)})
+        if warn:
+            logger.warning(
+                "Polymarket US 429 during order execution: waiting %.2f s before retrying %s",
+                seconds,
+                request,
+            )
+
+
 def _retry_delay_seconds(response: httpx.Response, attempt: int) -> float:
     """Seconds to wait before retrying a 429: Retry-After when numeric, else jittered exponential backoff."""
     retry_after = response.headers.get("Retry-After", "")
@@ -474,10 +505,15 @@ def _connect_retry_delay_seconds(attempt: int) -> float:
     return base + random.uniform(0.0, base / 4)
 
 
+# Slugs per ``GET /v1/markets`` request in ``top_of_book``.
+BULK_MARKETS_CHUNK_SIZE = 100
+
 # `_response_source` marks which endpoint a book-shaped dict came from; absent means /book.
 _RECONSTRUCTION_SOURCE_BY_RESPONSE = {
     "bbo": "live_gateway_market_and_bbo_response",
     "event_detail": "live_gateway_event_detail_quote",
+    # polymarket_us_ws.RESPONSE_SOURCE (a literal: that module imports this one).
+    "ws_market_data": "live_ws_market_data",
 }
 
 
@@ -498,14 +534,17 @@ class PolymarketUSClient:
         self.max_attempts = max_attempts
         self.prefer_bbo = prefer_bbo
         self._last_bbo_request = 0.0
+        # Why the last ``slate`` of each league left listed markets out. A run once listed 467 events and
+        # captured nothing, and which filter had dropped the markets could not be told afterwards.
+        self.slate_drops: dict[str, dict[str, int]] = {}
 
     def _get(self, path: str, params: dict[str, Any] | None = None) -> dict[str, Any]:
         return self._get_response(path, params).json()
 
     def _get_response(self, path: str, params: dict[str, Any] | None = None) -> httpx.Response:
         # The gateway throttles bursts from the 16-worker snapshot pool with
-        # plain 429s (no Retry-After header observed in practice); a short
-        # bounded backoff recovers most of these in place instead of losing
+        # 429s (Cloudflare was observed sending "Retry-After: 5" on 2026-12-02); a
+        # short bounded backoff recovers most of these in place instead of losing
         # the market's book snapshot for the day (2026-08-24, ~1,700/day
         # dropped book fetches -- concentrated in ITF tennis and esports,
         # the highest-market-count leagues).
@@ -526,7 +565,9 @@ class PolymarketUSClient:
                     continue
                 raise
             if response.status_code == 429 and attempt < self.max_attempts - 1:
-                time.sleep(_retry_delay_seconds(response, attempt))
+                delay = _retry_delay_seconds(response, attempt)
+                note_rate_limit_wait(f"GET {path}", delay)
+                time.sleep(delay)
                 continue
             response.raise_for_status()
             return response
@@ -608,7 +649,11 @@ class PolymarketUSClient:
             with ThreadPoolExecutor(max_workers=min(4, len(matching_events))) as pool:
                 matching_events = list(pool.map(_hydrate, matching_events))
 
-        slate = [self._normalize_event(event, league.upper(), timezone_name) for event in matching_events]
+        dropped: Counter = Counter()
+        slate = [
+            self._normalize_event(event, league.upper(), timezone_name, dropped) for event in matching_events
+        ]
+        self.slate_drops[league.upper()] = dict(dropped)
         return slate
 
     def sport_slate(
@@ -667,6 +712,46 @@ class PolymarketUSClient:
     def book(self, slug: str) -> dict[str, Any]:
         return self._get(f"/v1/markets/{slug}/book")["marketData"]
 
+    def top_of_book(self, slugs: Iterable[str]) -> dict[str, dict[str, Any]]:
+        """Display/paper top-of-book for many markets from ``GET /v1/markets``. Never executable.
+
+        The rows carry no sizes and no transactTime and the response is CDN-cached
+        (max-age 30), so this must not feed capture's executable rows or any order gate.
+        A market that is missing, not open, or without a finite 0 < bid < ask < 1 quote is
+        absent from the result. ``limit`` is required: without it the endpoint silently
+        returns 20 rows. The filter is the repeated ``slug`` parameter (``slugs`` is
+        ignored and returns unrelated markets), so a row nobody asked for means the filter
+        did not apply and the whole read raises ``ValueError``.
+        """
+        wanted = list(dict.fromkeys(slug for slug in slugs if slug))
+        quotes: dict[str, dict[str, Any]] = {}
+        for start in range(0, len(wanted), BULK_MARKETS_CHUNK_SIZE):
+            chunk = wanted[start : start + BULK_MARKETS_CHUNK_SIZE]
+            response = self._get_response("/v1/markets", {"slug": chunk, "limit": len(chunk)})
+            observed_at = iso_utc(utc_now())
+            cache_age = _cache_age_seconds(response)
+            rows = response.json()["markets"]
+            if not isinstance(rows, list):
+                raise TypeError("bulk_markets_payload_not_a_list")
+            requested = set(chunk)
+            for row in rows:
+                slug = row.get("slug") if isinstance(row, dict) else None
+                if slug not in requested:
+                    raise ValueError(f"bulk_markets_returned_unrequested_slug_{slug}")
+                book = _event_detail_quote_book(row, None)
+                if book is None:
+                    continue
+                bid, ask = float(_amount(book["bestBid"])), float(_amount(book["bestAsk"]))
+                quotes[slug] = {
+                    "market_slug": slug,
+                    "observed_at_utc": observed_at,
+                    "quote_cache_age_seconds": cache_age,
+                    "source": "live_gateway_bulk_markets_quote",
+                    "long": {"bid": bid, "ask": ask},
+                    "short": {"bid": round(1 - ask, 6), "ask": round(1 - bid, 6)},
+                }
+        return quotes
+
     def _book_with_bbo_fallback(self, slug: str) -> dict[str, Any]:
         """Recover an exact, two-sided top-of-book quote if full depth is throttled."""
         if not self.prefer_bbo:
@@ -677,7 +762,9 @@ class PolymarketUSClient:
                     raise
                 # The documented IP-wide 429 contract requires a pause before
                 # trying the lighter endpoint; an immediate request also 429s.
-                time.sleep(max(1.0, _retry_delay_seconds(exc.response, 0)))
+                delay = max(1.0, _retry_delay_seconds(exc.response, 0))
+                note_rate_limit_wait(f"GET /v1/markets/{slug}/bbo (book throttled)", delay)
+                time.sleep(delay)
         else:
             # One request per second from this client avoids a book+BBO burst
             # across the esports slate. The gateway limit is shared by IP.
@@ -801,15 +888,22 @@ class PolymarketUSClient:
         }
 
     @staticmethod
-    def _normalize_event(event: dict[str, Any], league: str, timezone_name: str) -> dict[str, Any]:
+    def _normalize_event(
+        event: dict[str, Any], league: str, timezone_name: str, dropped: Counter | None = None
+    ) -> dict[str, Any]:
+        """``dropped``, when given, counts the markets left out, by reason."""
         start = parse_utc(event["startTime"])
+        dropped = Counter() if dropped is None else dropped
         markets = []
+        if not event.get("markets"):
+            dropped["event_without_markets"] += 1
         for market in event.get("markets", []):
             raw_type_v2 = market.get("sportsMarketTypeV2")
             raw_type_legacy = market.get("sportsMarketType")
             market_type = MARKET_TYPES.get(raw_type_v2) or MARKET_TYPES.get(raw_type_legacy)
             if market_type is None:
                 _log_unknown_market_type(raw_type_v2 or raw_type_legacy, league)
+                dropped["unknown_market_type"] += 1
                 continue
             if (
                 league in FULL_GAME_LINE_LEAGUES
@@ -817,6 +911,7 @@ class PolymarketUSClient:
                 and raw_type_legacy is not None
                 and raw_type_legacy not in FULL_GAME_LINE_TYPES
             ):
+                dropped["not_a_full_game_line"] += 1
                 continue
             sides = []
             for side in market.get("marketSides", []):
@@ -855,6 +950,7 @@ class PolymarketUSClient:
                     }
                 )
             if len(sides) != 2:
+                dropped["not_two_priced_sides"] += 1
                 continue
             markets.append(
                 {
@@ -887,6 +983,76 @@ def _slug_prefilter(slug: str) -> bool:
     return bool(slug) and json.dumps(slug)[1:-1] == slug
 
 
+def _ends_mid_line(path: Path) -> bool:
+    """True when ``path`` holds data that does not end with a newline."""
+    try:
+        with path.open("rb") as handle:
+            handle.seek(-1, os.SEEK_END)
+            return handle.read(1) != b"\n"
+    except OSError:  # missing or empty file
+        return False
+
+
+# The auto-buyer reads a snapshot file's mtime as "when a capture last completed" and re-captures a
+# slate whose file is older than its quote-age limit. A file that an unfinished capture created gets
+# this mtime: older than any limit (the non-executing pass allows hours), and after 1980 so that
+# archive tools still accept it.
+INCOMPLETE_CAPTURE_MTIME_NS = int(datetime(1980, 1, 2, tzinfo=UTC).timestamp()) * 1_000_000_000
+# Holders only do one small write. Kept short because the wait is per row, outside any capture budget.
+_SNAPSHOT_LOCK_WAIT_SECONDS = 5.0
+
+
+@contextmanager
+def _snapshot_writer_lock(path: Path) -> Iterator[bool]:
+    """Exclude other writers of ``path``, in this process or another, while its mtime is in flux.
+
+    Yields False when the lock cannot be had. The caller still writes (a row is never dropped
+    for this) but must not put an older mtime back.
+    """
+    handle: int | None = None
+    locked = False
+    try:
+        try:
+            handle = os.open(path.with_name(f"{path.name}.lock"), os.O_RDWR | os.O_CREAT)
+            deadline = time.monotonic() + _SNAPSHOT_LOCK_WAIT_SECONDS
+            while not locked:
+                try:
+                    lock_exclusive(handle, blocking=False)
+                    locked = True
+                except BlockingIOError:
+                    if time.monotonic() >= deadline:
+                        raise
+                    time.sleep(0.01)
+        except OSError:
+            logger.warning("snapshot writer lock unavailable for %s", path, exc_info=True)
+        yield locked
+    finally:
+        if handle is not None:
+            if locked:
+                with suppress(OSError):
+                    unlock(handle)
+            os.close(handle)
+
+
+def _mtime_to_keep(path: Path) -> int | None:
+    """The mtime an unfinished capture's write must leave on ``path``; None when it cannot be read."""
+    try:
+        return path.stat().st_mtime_ns
+    except FileNotFoundError:
+        return INCOMPLETE_CAPTURE_MTIME_NS
+    except OSError:
+        logger.warning("cannot read the mtime of %s", path, exc_info=True)
+        return None
+
+
+def _set_mtime(path: Path, mtime_ns: int) -> None:
+    """Best effort: the rows are already saved, so a refused mtime change must not fail the capture."""
+    try:
+        os.utime(path, ns=(time.time_ns(), mtime_ns))
+    except OSError:
+        logger.warning("cannot set the mtime of %s", path, exc_info=True)
+
+
 # Sport directories whose close must be observed strictly after the decision quote
 # (``closing_snapshot(after_utc=...)``). NCAAB's decision quote was the last pre-tip snapshot and
 # NCAAF's day-ahead capture files books observed before the decision, so an unbounded close was the
@@ -909,10 +1075,32 @@ class PolymarketSnapshotStore:
     def for_sport_date(cls, data_root: str | Path, sport: str, game_date: str) -> PolymarketSnapshotStore:
         return cls(Path(data_root) / "odds" / sport.lower() / game_date / "polymarket_snapshots.jsonl")
 
-    def append(self, snapshot: dict[str, Any]) -> None:
+    def append(self, snapshot: dict[str, Any], *, capture_in_progress: bool = False) -> None:
+        """Append one row.
+
+        With ``capture_in_progress`` the file keeps the mtime it had just before this write
+        (``INCOMPLETE_CAPTURE_MTIME_NS`` when this write creates it); ``mark_captured`` moves it
+        once the capture completes. Any other append is complete in itself and advances it.
+        """
         self.path.parent.mkdir(parents=True, exist_ok=True)
-        with self.path.open("a", encoding="utf-8") as handle:
-            handle.write(json.dumps(snapshot, sort_keys=True, separators=(",", ":")) + "\n")
+        line = json.dumps(snapshot, sort_keys=True, separators=(",", ":")) + "\n"
+        with _snapshot_writer_lock(self.path) as locked:
+            # Read under the lock and just before the write, never once per run: another
+            # capture may have completed since, and its mtime must not be rewound.
+            keep = _mtime_to_keep(self.path) if capture_in_progress and locked else None
+            # A run killed mid-write leaves a partial last line. Start on a new line so that
+            # fragment stays the only unreadable one instead of swallowing this row as well.
+            if _ends_mid_line(self.path):
+                line = "\n" + line
+            with self.path.open("a", encoding="utf-8") as handle:
+                handle.write(line)
+            if keep is not None:  # after the close, which would otherwise stamp the write time
+                _set_mtime(self.path, keep)
+
+    def mark_captured(self) -> None:
+        """Advance the mtime to now: a capture that wrote to this file completed."""
+        with _snapshot_writer_lock(self.path):
+            _set_mtime(self.path, time.time_ns())
 
     def latest(self, slug: str) -> dict[str, Any] | None:
         """Return the newest stored snapshot for one exact contract."""
@@ -1036,10 +1224,16 @@ EVENT_DETAIL_MIN_REQUEST_INTERVAL_SECONDS = 0.25
 # Unthrottled responses needed before a widened spacing eases back by 20%.
 _CAPTURE_INTERVAL_RECOVERY_SUCCESSES = 20
 
+# Longest the WebSocket pass may take. It answers in about a second, but a closed or
+# unknown market sends nothing at all, so a request holding one runs to this deadline.
+CAPTURE_WS_DEADLINE_SECONDS = 10.0
+
 _SKIP_RATE_LIMITED = "source_rate_limited_after_http_429"
 _SKIP_TIME_BUDGET = "capture_time_budget_exhausted"
 
 _CaptureEntry = tuple[str, str, dict[str, Any], dict[str, Any]]
+# (league, sport, market slug, snapshot or None, error or None)
+_CaptureResult = tuple[str, str, str, dict[str, Any] | None, str | None]
 
 
 class _CapturePacer:
@@ -1349,7 +1543,7 @@ def _event_detail_quote_book(detail_market: dict[str, Any], slate_line: Any) -> 
 
 @dataclass
 class _EventDetailPass:
-    results: list[tuple[str, str, str, dict[str, Any] | None, str | None]]
+    results: list[_CaptureResult]
     events_requested: int = 0
     failures: int = 0
 
@@ -1362,6 +1556,7 @@ def _capture_event_detail_quotes(
     keep_slugs: frozenset[str],
     now: datetime,
     deadline: float | None,
+    on_row: Callable[[_CaptureResult], None] | None = None,
 ) -> _EventDetailPass:
     """Pass 1: one event-detail GET per upcoming event quotes all of its slate markets.
 
@@ -1370,7 +1565,8 @@ def _capture_event_detail_quotes(
     events of other leagues holding an open-pick slug (their CLV history);
     other events are not requested. Each event is fail-soft (an error leaves its
     markets to the /book pass); a 429 ends the pass because the gateway limit is
-    IP-wide and the /book pass needs what is left of it.
+    IP-wide and the /book pass needs what is left of it. ``on_row`` receives each
+    row as soon as it is built.
     """
     outcome = _EventDetailPass(results=[])
     fetch = getattr(client, "event_detail", None)
@@ -1446,6 +1642,99 @@ def _capture_event_detail_quotes(
             snapshot["quote_cache_age_seconds"] = detail.cache_age_seconds
             covered.add(slug)
             outcome.results.append((league, sport, slug, snapshot, None))
+            if on_row is not None:
+                on_row(outcome.results[-1])
+    return outcome
+
+
+def _buildable_from_slate(client: Any, market: dict[str, Any]) -> bool:
+    """True when a snapshot needs only the book: the slate market already holds the metadata."""
+    return hasattr(client, "snapshot_from_slate") and bool(market.get("sides") and market.get("market_id"))
+
+
+@dataclass
+class _WsPass:
+    results: list[_CaptureResult] = field(default_factory=list)
+    captured: set[tuple[str, str]] = field(default_factory=set)  # (league, slug) rows written
+    requested: int = 0
+    omitted: Counter[str] = field(default_factory=Counter)
+    failure: str | None = None
+    elapsed_seconds: float = 0.0
+
+    def result_keys(self) -> dict[str, Any]:
+        return {
+            "ws_requested": self.requested,
+            "ws_captured": len(self.results),
+            "ws_omitted": dict(sorted(self.omitted.items())),
+            "ws_failure": self.failure,
+            "ws_elapsed_seconds": round(self.elapsed_seconds, 2),
+        }
+
+
+def _capture_ws_books(
+    client: Any,
+    contracts: list[_CaptureEntry],
+    fetch: Callable[..., Any],
+    *,
+    deadline: float | None,
+    on_row: Callable[[_CaptureResult], None],
+) -> _WsPass:
+    """Quote ``contracts`` with full books from one WebSocket read (``polymarket_us_ws.fetch_ws_books``).
+
+    Fail-soft throughout: whatever is not written here stays in the /book queue, adds no failure
+    and never touches the REST pacer, so a broken socket costs only the time spent.
+    """
+    outcome = _WsPass()
+    eligible = [entry for entry in contracts if _buildable_from_slate(client, entry[3])]
+    slugs = list(dict.fromkeys(str(entry[3]["market_slug"]) for entry in eligible))
+    if not slugs:
+        return outcome
+    started = time.monotonic()
+    budget = CAPTURE_WS_DEADLINE_SECONDS
+    if deadline is not None:
+        budget = min(budget, deadline - started)
+    if budget <= 0:
+        outcome.failure = "no_time_budget"
+        return outcome
+    outcome.requested = len(slugs)
+    try:
+        response = fetch(slugs, deadline_seconds=budget)
+        books = dict(response.books)
+        outcome.omitted.update(response.omitted.get(slug, "no_book") for slug in slugs if slug not in books)
+        outcome.failure = response.failure
+    except Exception as exc:  # noqa: BLE001 - no socket failure may change what REST captures
+        books = {}
+        outcome.omitted = Counter({"fetch_failed": len(slugs)})
+        outcome.failure = f"fetch_failed:{type(exc).__name__}"
+    for league, sport, event, market in eligible:
+        slug = str(market["market_slug"])
+        if slug not in books:
+            continue
+        try:
+            received_at = books[slug].observed_at_utc
+            # _build_snapshot stamps "now" over a missing time and reads a naive one as local.
+            if received_at.utcoffset() is None:
+                raise ValueError("ws_receipt_time_without_timezone")
+            snapshot = client._build_snapshot(
+                client._slate_market_like(event, market), books[slug].book, slug, observed_at=received_at
+            )
+            _annotate_capture(snapshot, league, event, market)
+        except Exception:  # any failure leaves this contract to /book
+            outcome.omitted["row_build_failed"] += 1
+            logger.debug("Polymarket WebSocket row failed for %s", slug, exc_info=True)
+            continue
+        outcome.results.append((league, sport, slug, snapshot, None))
+        on_row(outcome.results[-1])
+        outcome.captured.add((league, slug))
+    outcome.elapsed_seconds = time.monotonic() - started
+    if outcome.failure is not None or outcome.omitted["row_build_failed"]:
+        logger.warning(
+            "Polymarket WebSocket capture: failure=%s, %d rows written, %d failed to build; "
+            "/book takes the rest",
+            outcome.failure,
+            len(outcome.results),
+            outcome.omitted["row_build_failed"],
+        )
     return outcome
 
 
@@ -1453,6 +1742,37 @@ def _uncovered_first(entries: list[_CaptureEntry], covered: set[str]) -> list[_C
     """Stable partition: contracts with no event-detail quote first, the rest after, each in order."""
     uncovered = [entry for entry in entries if entry[3].get("market_slug") not in covered]
     return uncovered + [entry for entry in entries if entry[3].get("market_slug") in covered]
+
+
+def _persist_as_completed(
+    futures: list[Future[_CaptureResult]], persist: Callable[[_CaptureResult], None]
+) -> list[_CaptureResult]:
+    """Persist each result as its request finishes; return them all in submission order.
+
+    ``pool.map`` yields in submission order, so one slow request kept every later finished
+    row in memory only. On an error the queued requests are cancelled (as ``pool.map``
+    did), the ones already running are still drained to disk, then the first error is raised.
+    """
+
+    def _cancel_queued() -> None:
+        for future in futures:
+            future.cancel()
+
+    errors: list[Exception] = []
+    try:
+        for future in as_completed(futures):
+            if future.cancelled():
+                continue
+            try:
+                persist(future.result())
+            except Exception as error:  # noqa: BLE001 - re-raised once the running requests are saved
+                errors.append(error)
+                _cancel_queued()
+    finally:
+        _cancel_queued()  # an interrupt must not leave the whole queue to run at pool exit
+    if errors:
+        raise errors[0]
+    return [future.result() for future in futures]
 
 
 def capture_slate_snapshots(
@@ -1472,8 +1792,13 @@ def capture_slate_snapshots(
     rate_limit_budget: int | None = None,
     max_capture_seconds: float | None = None,
     secondary_max_seconds: float | None = None,
+    ws_book_fetcher: Callable[..., Any] | None = None,
+    incomplete_if_cut: bool = False,
 ) -> dict[str, Any]:
     """Persist a prospective executable BBO for every discovered contract.
+
+    With ``incomplete_if_cut``, a capture that ran into ``max_capture_seconds`` keeps its rows but does
+    not mark its files captured, so the next buyer sees them as stale or missing and captures again.
 
     With ``horizon_hours`` set, contracts whose event starts later than that
     many hours from now are skipped (each run only prices games about to start;
@@ -1501,9 +1826,23 @@ def capture_slate_snapshots(
     first, then refreshes the rest for depth. A later /book row wins over an
     earlier event-detail row in the latest-per-market readers.
 
+    With ``ws_book_fetcher`` (``polymarket_us_ws.fetch_ws_books``; default None, REST
+    only) one WebSocket read between the passes asks for full books of the primary
+    tier, within ``CAPTURE_WS_DEADLINE_SECONDS`` and inside ``max_capture_seconds``.
+    Its rows are source ``live_ws_market_data``, stamped with each book's own receipt
+    time, and pass 2 skips those contracts. Every other contract, and the whole
+    secondary tier, goes to pass 2 as before. Only then does the result also carry
+    ``ws_requested``, ``ws_captured``, ``ws_omitted`` (count by reason),
+    ``ws_failure`` and ``ws_elapsed_seconds``.
+
+    Rows are appended as they arrive, so a killed or failed run keeps what it had
+    fetched: every pass 1 row before any pass 2 request, then pass 2 rows as their
+    requests finish (no fixed order between different markets). A written file's mtime
+    advances only when this function returns (see ``PolymarketSnapshotStore.append``).
+
     ``captured``, ``captured_by_league``, ``missing_executable_ask``,
     ``timestamp_invalid_count`` and ``nba_missing_quote_event_ids`` count rows
-    written by BOTH passes (consumers read ``captured`` as snapshots persisted);
+    written by EVERY pass (consumers read ``captured`` as snapshots persisted);
     ``captured_by_source`` gives the split. ``failures`` keeps meaning
     "contracts left with no snapshot from this run": a /book failure on a market
     pass 1 already quoted is counted in ``covered_book_failures`` instead, and
@@ -1598,6 +1937,17 @@ def capture_slate_snapshots(
             kept = pruned
         all_contracts.extend(kept)
 
+    stores: dict[str, PolymarketSnapshotStore] = {}
+
+    def _persist(result: _CaptureResult) -> None:
+        """Append one fetched row. Called from the main thread only."""
+        _league, sport, _slug, snapshot, _error = result
+        if snapshot is None:
+            return
+        if sport not in stores:
+            stores[sport] = PolymarketSnapshotStore.for_sport_date(data_root, sport, game_date)
+        stores[sport].append(snapshot, capture_in_progress=True)
+
     detail_pass = _capture_event_detail_quotes(
         client,
         detail_candidates,
@@ -1605,6 +1955,7 @@ def capture_slate_snapshots(
         keep_slugs=ladder_keep_slugs,
         now=capture_now,
         deadline=overall_deadline,
+        on_row=_persist,
     )
     covered_slugs = {slug for _league, _sport, slug, _snapshot, _error in detail_pass.results}
     primary_contracts, secondary_contracts = _capture_tiers(
@@ -1643,7 +1994,7 @@ def capture_slate_snapshots(
                 return league, sport, slug, None, str(exc)[:200]
 
     def _fetch_once(league, sport, event, market, slug):
-        if hasattr(client, "snapshot_from_slate") and market.get("sides") and market.get("market_id"):
+        if _buildable_from_slate(client, market):
             snapshot = client.snapshot_from_slate(event, market)
         else:
             snapshot = client.snapshot(slug)
@@ -1654,9 +2005,22 @@ def capture_slate_snapshots(
     # The secondary tier (out-of-scope leagues, started games) runs only after
     # the primary tier and on its own short clock, so research capture never
     # holds the daily run hostage; max_capture_seconds bounds both.
-    results: list[tuple[str, str, str, dict[str, Any] | None, str | None]] = list(detail_pass.results)
+    results: list[_CaptureResult] = list(detail_pass.results)
+    ws_pass = None
+    book_contracts = primary_contracts
+    if ws_book_fetcher is not None:
+        ws_pass = _capture_ws_books(
+            client, primary_contracts, ws_book_fetcher, deadline=overall_deadline, on_row=_persist
+        )
+        results.extend(ws_pass.results)
+        # Not covered_slugs, which only reorders: these contracts need no /book request at all.
+        book_contracts = [
+            entry
+            for entry in primary_contracts
+            if (entry[0], entry[3]["market_slug"]) not in ws_pass.captured
+        ]
     for tier_contracts, tier_seconds in (
-        (primary_contracts, None),
+        (book_contracts, None),
         (secondary_contracts, secondary_max_seconds),
     ):
         if not tier_contracts:
@@ -1666,11 +2030,9 @@ def capture_slate_snapshots(
             tier_deadline = time.monotonic() + tier_seconds
             deadline = tier_deadline if deadline is None else min(deadline, tier_deadline)
         with ThreadPoolExecutor(max_workers=min(max_workers, len(tier_contracts))) as pool:
-            results.extend(
-                pool.map(lambda entry, _deadline=deadline: _fetch(entry, _deadline), tier_contracts)
-            )
+            futures = [pool.submit(_fetch, entry, deadline) for entry in tier_contracts]
+            results.extend(_persist_as_completed(futures, _persist))
 
-    stores: dict[str, PolymarketSnapshotStore] = {}
     nba_captured: dict[str, set[str]] = {}
     captured_by_league: dict[str, int] = {}
     failures_by_league: dict[str, int] = {}
@@ -1693,11 +2055,6 @@ def capture_slate_snapshots(
                 }
             )
             continue
-        store = stores.get(sport)
-        if store is None:
-            store = PolymarketSnapshotStore.for_sport_date(data_root, sport, game_date)
-            stores[sport] = store
-        store.append(snapshot)
         if (
             league.upper() == "NBA"
             and snapshot.get("timestamp_valid")
@@ -1724,6 +2081,11 @@ def capture_slate_snapshots(
         market: sorted(event_id for event_id in nba_events if market not in nba_captured.get(event_id, set()))
         for market in ("moneyline", "spread", "total")
     }
+    # Only here, never in a ``finally``: a run that raised or was killed must look to the
+    # auto-buyer's file-age check as if it had written nothing.
+    cut = incomplete_if_cut and overall_deadline is not None and time.monotonic() >= overall_deadline
+    for store in () if cut else stores.values():
+        store.mark_captured()
     return {
         "status": ("ok" if failures == 0 and missing_bbo == 0 and timestamp_invalid == 0 else "partial"),
         "captured": captured,
@@ -1758,6 +2120,7 @@ def capture_slate_snapshots(
         "timestamp_invalid_count": timestamp_invalid,
         "sports_scope": sorted(qualification_sports),
         "storage": f"data/odds/<sport>/{game_date}/polymarket_snapshots.jsonl",
+        **({} if ws_pass is None else ws_pass.result_keys()),
     }
 
 

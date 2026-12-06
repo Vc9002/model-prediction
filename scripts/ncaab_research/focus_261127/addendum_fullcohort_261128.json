@@ -1,0 +1,745 @@
+{
+ "K_rules": 66,
+ "accuracy": "served on all its games; served vs research on the games the research model scores (paired, CIs by game day); MAE / RMSE / bias of the mean, Brier / log-loss / hit at the served row's own line",
+ "cohort": {
+  "moneyline": {
+   "market": "moneyline",
+   "models": [
+    "ncaab-moneyline-v7m"
+   ],
+   "since": null
+  },
+  "spread": {
+   "market": "spread",
+   "models": [
+    "ncaab-spread-v7"
+   ],
+   "since": "2026-11-21T00:00:00Z"
+  },
+  "spread_all_models_SENSITIVITY": {
+   "market": "spread",
+   "models": [
+    "ncaab-spread-v5",
+    "ncaab-spread-v6",
+    "ncaab-spread-v7"
+   ],
+   "since": null
+  },
+  "total": {
+   "market": "total",
+   "models": [
+    "ncaab-total-v6"
+   ],
+   "since": null
+  }
+ },
+ "cohort_rule": "earliest pre-tip flat-tier served row per game and market, any quote provenance; game = completed local box, both teams in the 2025-26 D1 set; no first-sighting, quote-age, overround or edge-band filter",
+ "coverage_sha256": "fa32f522cd93e0411f2f0bba48b328acc175b39f9f310c008900dd9311a115f4",
+ "family": {
+  "K": 12,
+  "N_min_dates": 10,
+  "correction": "Holm, two-sided day-clustered bootstrap",
+  "members": "per cohort: MAE, Brier, every-game daily PnL research - served"
+ },
+ "frame_content_sha256": "0600dcda45a136f26cb83b4f586db88a39fb7e9c37332975c2e5ef1b77994fc6",
+ "frozen": "no refit, no retune, no rule added or dropped on these results",
+ "id": "ncaab-focus-fullcohort-261128",
+ "model_spec_sha256": "a6335dc1bc74b5f7cfc5839387e65dd5cfb9040698581471727ed0b0b5eb889f",
+ "not_recomputed": {
+  "forward_261127 J1 joint / N3": "J1 is a phase-1 DATA-GAP (CBBD); N3 is in the 29 feature ridges above",
+  "inv_ensemble RS_a1 candidate": "needs the ensemble fit objects at the decision-time centre; the ANCHOR is included",
+  "players addendum-2 (N8, N7, V9, SC, moneyline N7@spread-fit)": "needs the players pipeline (players.py build) for every served row incl. indicative / model-opinion rows; not rebuilt here. Their earlier (BBO-only) results stand in ncaab_daily_profit_261127.md section 5A"
+ },
+ "operator_instruction": "you're cherry picking, run on all settled games",
+ "rules_inventory": [
+  {
+   "cap": null,
+   "edge_band": null,
+   "id": "focus_261127|research_every_game|spread",
+   "market": "spread",
+   "max_ask": null,
+   "source": "p_r",
+   "stage": "focus_261127",
+   "t": -1.0
+  },
+  {
+   "cap": null,
+   "edge_band": null,
+   "id": "focus_261127|research_every_game|total",
+   "market": "total",
+   "max_ask": null,
+   "source": "p_r",
+   "stage": "focus_261127",
+   "t": -1.0
+  },
+  {
+   "cap": null,
+   "edge_band": null,
+   "id": "focus_261127|research_every_game|moneyline",
+   "market": "moneyline",
+   "max_ask": null,
+   "source": "p_r",
+   "stage": "focus_261127",
+   "t": -1.0
+  },
+  {
+   "cap": null,
+   "edge_band": null,
+   "id": "focus_261127|served_every_game|spread",
+   "market": "spread",
+   "max_ask": null,
+   "source": "p_served",
+   "stage": "focus_261127",
+   "t": -1.0
+  },
+  {
+   "cap": null,
+   "edge_band": null,
+   "id": "focus_261127|served_every_game|total",
+   "market": "total",
+   "max_ask": null,
+   "source": "p_served",
+   "stage": "focus_261127",
+   "t": -1.0
+  },
+  {
+   "cap": null,
+   "edge_band": null,
+   "id": "focus_261127|served_every_game|moneyline",
+   "market": "moneyline",
+   "max_ask": null,
+   "source": "p_served",
+   "stage": "focus_261127",
+   "t": -1.0
+  },
+  {
+   "cap": null,
+   "edge_band": null,
+   "id": "focus_261127|research_fixed_t0|spread",
+   "market": "spread",
+   "max_ask": null,
+   "source": "p_r",
+   "stage": "focus_261127",
+   "t": 0.0
+  },
+  {
+   "cap": null,
+   "edge_band": null,
+   "id": "focus_261127|research_fixed_t0|total",
+   "market": "total",
+   "max_ask": null,
+   "source": "p_r",
+   "stage": "focus_261127",
+   "t": 0.0
+  },
+  {
+   "cap": null,
+   "edge_band": null,
+   "id": "focus_261127|research_fixed_t0|moneyline",
+   "market": "moneyline",
+   "max_ask": null,
+   "source": "p_r",
+   "stage": "focus_261127",
+   "t": 0.0
+  },
+  {
+   "cap": null,
+   "edge_band": null,
+   "id": "focus_261127|research_pinned_spread_t0|spread",
+   "market": "spread",
+   "max_ask": null,
+   "source": "p_r",
+   "stage": "focus_261127",
+   "t": 0.0
+  },
+  {
+   "cap": null,
+   "edge_band": null,
+   "id": "focus_261127|research_pinned_total_t0|total",
+   "market": "total",
+   "max_ask": null,
+   "source": "p_r",
+   "stage": "focus_261127",
+   "t": 0.0
+  },
+  {
+   "cap": 10,
+   "edge_band": null,
+   "id": "focus_261127|research_pinned_moneyline_t0_cap10|moneyline",
+   "market": "moneyline",
+   "max_ask": null,
+   "source": "p_r",
+   "stage": "focus_261127",
+   "t": 0.0
+  },
+  {
+   "cap": null,
+   "edge_band": null,
+   "id": "focus_261127|research_unshrunk_t0_SENSITIVITY|spread",
+   "market": "spread",
+   "max_ask": null,
+   "source": "p_r_unshrunk",
+   "stage": "focus_261127",
+   "t": 0.0
+  },
+  {
+   "cap": null,
+   "edge_band": null,
+   "id": "focus_261127|research_unshrunk_t0_SENSITIVITY|total",
+   "market": "total",
+   "max_ask": null,
+   "source": "p_r_unshrunk",
+   "stage": "focus_261127",
+   "t": 0.0
+  },
+  {
+   "cap": null,
+   "edge_band": null,
+   "id": "all_stages|CONTROL_served_p_t0|spread",
+   "market": "spread",
+   "max_ask": null,
+   "source": "p_served",
+   "stage": "all_stages",
+   "t": 0.0
+  },
+  {
+   "cap": null,
+   "edge_band": null,
+   "id": "all_stages|CONTROL_served_p_t0|total",
+   "market": "total",
+   "max_ask": null,
+   "source": "p_served",
+   "stage": "all_stages",
+   "t": 0.0
+  },
+  {
+   "cap": null,
+   "edge_band": null,
+   "id": "all_stages|CONTROL_served_p_t0|moneyline",
+   "market": "moneyline",
+   "max_ask": null,
+   "source": "p_served",
+   "stage": "all_stages",
+   "t": 0.0
+  },
+  {
+   "cap": null,
+   "edge_band": [
+    0.05,
+    0.12
+   ],
+   "id": "all_stages|served_band_5_12|spread",
+   "market": "spread",
+   "max_ask": null,
+   "source": "p_served",
+   "stage": "all_stages",
+   "t": 0.0
+  },
+  {
+   "cap": null,
+   "edge_band": [
+    0.05,
+    0.12
+   ],
+   "id": "all_stages|served_band_5_12|total",
+   "market": "total",
+   "max_ask": null,
+   "source": "p_served",
+   "stage": "all_stages",
+   "t": 0.0
+  },
+  {
+   "cap": null,
+   "edge_band": [
+    0.05,
+    0.08
+   ],
+   "id": "all_stages|served_band_5_8|total",
+   "market": "total",
+   "max_ask": null,
+   "source": "p_served",
+   "stage": "all_stages",
+   "t": 0.0
+  },
+  {
+   "cap": null,
+   "edge_band": [
+    0.12,
+    9.9
+   ],
+   "id": "all_stages|served_band_ge_12|moneyline",
+   "market": "moneyline",
+   "max_ask": null,
+   "source": "p_served",
+   "stage": "all_stages",
+   "t": 0.0
+  },
+  {
+   "cap": null,
+   "edge_band": null,
+   "id": "inv_calibration|PRICE_ONLY_50pct_t0|spread",
+   "market": "spread",
+   "max_ask": null,
+   "source": "p_price_only",
+   "stage": "inv_calibration",
+   "t": 0.0
+  },
+  {
+   "cap": null,
+   "edge_band": null,
+   "id": "inv_calibration|PRICE_ONLY_50pct_t0|total",
+   "market": "total",
+   "max_ask": null,
+   "source": "p_price_only",
+   "stage": "inv_calibration",
+   "t": 0.0
+  },
+  {
+   "cap": null,
+   "edge_band": null,
+   "id": "inv_calibration|C4_shrink_t0|spread",
+   "market": "spread",
+   "max_ask": null,
+   "source": "p_c4",
+   "stage": "inv_calibration",
+   "t": 0.0
+  },
+  {
+   "cap": null,
+   "edge_band": null,
+   "id": "inv_calibration|C4_shrink_t0|total",
+   "market": "total",
+   "max_ask": null,
+   "source": "p_c4",
+   "stage": "inv_calibration",
+   "t": 0.0
+  },
+  {
+   "cap": null,
+   "edge_band": null,
+   "id": "inv_calibration|M6_t0_favourite_cap_75c|moneyline",
+   "market": "moneyline",
+   "max_ask": 0.75,
+   "source": "p_m6",
+   "stage": "inv_calibration",
+   "t": 0.0
+  },
+  {
+   "cap": null,
+   "edge_band": null,
+   "id": "daily_261127|dev_pick_total_A1_t0|total",
+   "market": "total",
+   "max_ask": null,
+   "source": "p_a1",
+   "stage": "daily_261127",
+   "t": 0.0
+  },
+  {
+   "cap": null,
+   "edge_band": null,
+   "id": "daily_261127|prior_pick_total_V10_t0|total",
+   "market": "total",
+   "max_ask": null,
+   "source": "p_v10",
+   "stage": "daily_261127",
+   "t": 0.0
+  },
+  {
+   "cap": null,
+   "edge_band": null,
+   "id": "daily_261127|prior_pick_moneyline_M6_t0|moneyline",
+   "market": "moneyline",
+   "max_ask": null,
+   "source": "p_m6",
+   "stage": "daily_261127",
+   "t": 0.0
+  },
+  {
+   "cap": null,
+   "edge_band": null,
+   "id": "forward_261127|V10_t0|spread",
+   "market": "spread",
+   "max_ask": null,
+   "source": "p_v10",
+   "stage": "forward_261127",
+   "t": 0.0
+  },
+  {
+   "cap": null,
+   "edge_band": null,
+   "id": "challenger_261127|S0_shift_only_t0|spread",
+   "market": "spread",
+   "max_ask": null,
+   "source": "p_s0",
+   "stage": "challenger_261127",
+   "t": 0.0
+  },
+  {
+   "cap": null,
+   "edge_band": null,
+   "id": "challenger_261127|bc_candidate_t0|spread",
+   "market": "spread",
+   "max_ask": null,
+   "source": "p_bc_served_scale",
+   "stage": "challenger_261127",
+   "t": 0.0
+  },
+  {
+   "cap": null,
+   "edge_band": null,
+   "id": "challenger_261127|bc_candidate_t0|total",
+   "market": "total",
+   "max_ask": null,
+   "source": "p_bc_served_scale",
+   "stage": "challenger_261127",
+   "t": 0.0
+  },
+  {
+   "cap": null,
+   "edge_band": [
+    0.05,
+    0.12
+   ],
+   "id": "challenger_261127|bc_candidate_band_5_12|spread",
+   "market": "spread",
+   "max_ask": null,
+   "source": "p_bc_served_scale",
+   "stage": "challenger_261127",
+   "t": 0.0
+  },
+  {
+   "cap": null,
+   "edge_band": [
+    0.05,
+    0.12
+   ],
+   "id": "challenger_261127|bc_candidate_band_5_12|total",
+   "market": "total",
+   "max_ask": null,
+   "source": "p_bc_served_scale",
+   "stage": "challenger_261127",
+   "t": 0.0
+  },
+  {
+   "cap": null,
+   "edge_band": null,
+   "id": "inv_ensemble_261127|ANCHOR_pm_centre_k_t0|spread",
+   "market": "spread",
+   "max_ask": null,
+   "source": "p_centre_k",
+   "stage": "inv_ensemble_261127",
+   "t": 0.0
+  },
+  {
+   "cap": null,
+   "edge_band": null,
+   "id": "inv_ensemble_261127|ANCHOR_pm_centre_k_t0|total",
+   "market": "total",
+   "max_ask": null,
+   "source": "p_centre_k",
+   "stage": "inv_ensemble_261127",
+   "t": 0.0
+  },
+  {
+   "cap": null,
+   "edge_band": null,
+   "id": "daily_261127_features|a:spread:V1|spread",
+   "market": "spread",
+   "max_ask": null,
+   "source": "p_f_a_spread_V1",
+   "stage": "daily_261127_features",
+   "t": 0.0
+  },
+  {
+   "cap": null,
+   "edge_band": null,
+   "id": "daily_261127_features|a:total:V1|total",
+   "market": "total",
+   "max_ask": null,
+   "source": "p_f_a_total_V1",
+   "stage": "daily_261127_features",
+   "t": 0.0
+  },
+  {
+   "cap": null,
+   "edge_band": null,
+   "id": "daily_261127_features|a:spread:V2|spread",
+   "market": "spread",
+   "max_ask": null,
+   "source": "p_f_a_spread_V2",
+   "stage": "daily_261127_features",
+   "t": 0.0
+  },
+  {
+   "cap": null,
+   "edge_band": null,
+   "id": "daily_261127_features|a:total:V2|total",
+   "market": "total",
+   "max_ask": null,
+   "source": "p_f_a_total_V2",
+   "stage": "daily_261127_features",
+   "t": 0.0
+  },
+  {
+   "cap": null,
+   "edge_band": null,
+   "id": "daily_261127_features|a:spread:V3|spread",
+   "market": "spread",
+   "max_ask": null,
+   "source": "p_f_a_spread_V3",
+   "stage": "daily_261127_features",
+   "t": 0.0
+  },
+  {
+   "cap": null,
+   "edge_band": null,
+   "id": "daily_261127_features|a:spread:V4|spread",
+   "market": "spread",
+   "max_ask": null,
+   "source": "p_f_a_spread_V4",
+   "stage": "daily_261127_features",
+   "t": 0.0
+  },
+  {
+   "cap": null,
+   "edge_band": null,
+   "id": "daily_261127_features|a:total:V4|total",
+   "market": "total",
+   "max_ask": null,
+   "source": "p_f_a_total_V4",
+   "stage": "daily_261127_features",
+   "t": 0.0
+  },
+  {
+   "cap": null,
+   "edge_band": null,
+   "id": "daily_261127_features|a:spread:V5|spread",
+   "market": "spread",
+   "max_ask": null,
+   "source": "p_f_a_spread_V5",
+   "stage": "daily_261127_features",
+   "t": 0.0
+  },
+  {
+   "cap": null,
+   "edge_band": null,
+   "id": "daily_261127_features|a:total:V6|total",
+   "market": "total",
+   "max_ask": null,
+   "source": "p_f_a_total_V6",
+   "stage": "daily_261127_features",
+   "t": 0.0
+  },
+  {
+   "cap": null,
+   "edge_band": null,
+   "id": "daily_261127_features|a:spread:V7|spread",
+   "market": "spread",
+   "max_ask": null,
+   "source": "p_f_a_spread_V7",
+   "stage": "daily_261127_features",
+   "t": 0.0
+  },
+  {
+   "cap": null,
+   "edge_band": null,
+   "id": "daily_261127_features|a:total:V7|total",
+   "market": "total",
+   "max_ask": null,
+   "source": "p_f_a_total_V7",
+   "stage": "daily_261127_features",
+   "t": 0.0
+  },
+  {
+   "cap": null,
+   "edge_band": null,
+   "id": "daily_261127_features|a:spread:V8|spread",
+   "market": "spread",
+   "max_ask": null,
+   "source": "p_f_a_spread_V8",
+   "stage": "daily_261127_features",
+   "t": 0.0
+  },
+  {
+   "cap": null,
+   "edge_band": null,
+   "id": "daily_261127_features|a:total:V8|total",
+   "market": "total",
+   "max_ask": null,
+   "source": "p_f_a_total_V8",
+   "stage": "daily_261127_features",
+   "t": 0.0
+  },
+  {
+   "cap": null,
+   "edge_band": null,
+   "id": "daily_261127_features|a:spread:N1|spread",
+   "market": "spread",
+   "max_ask": null,
+   "source": "p_f_a_spread_N1",
+   "stage": "daily_261127_features",
+   "t": 0.0
+  },
+  {
+   "cap": null,
+   "edge_band": null,
+   "id": "daily_261127_features|a:total:N1|total",
+   "market": "total",
+   "max_ask": null,
+   "source": "p_f_a_total_N1",
+   "stage": "daily_261127_features",
+   "t": 0.0
+  },
+  {
+   "cap": null,
+   "edge_band": null,
+   "id": "daily_261127_features|a:spread:N2|spread",
+   "market": "spread",
+   "max_ask": null,
+   "source": "p_f_a_spread_N2",
+   "stage": "daily_261127_features",
+   "t": 0.0
+  },
+  {
+   "cap": null,
+   "edge_band": null,
+   "id": "daily_261127_features|a:total:N2|total",
+   "market": "total",
+   "max_ask": null,
+   "source": "p_f_a_total_N2",
+   "stage": "daily_261127_features",
+   "t": 0.0
+  },
+  {
+   "cap": null,
+   "edge_band": null,
+   "id": "daily_261127_features|a:spread:N3|spread",
+   "market": "spread",
+   "max_ask": null,
+   "source": "p_f_a_spread_N3",
+   "stage": "daily_261127_features",
+   "t": 0.0
+  },
+  {
+   "cap": null,
+   "edge_band": null,
+   "id": "daily_261127_features|a:total:N3|total",
+   "market": "total",
+   "max_ask": null,
+   "source": "p_f_a_total_N3",
+   "stage": "daily_261127_features",
+   "t": 0.0
+  },
+  {
+   "cap": null,
+   "edge_band": null,
+   "id": "daily_261127_features|a:spread:N4|spread",
+   "market": "spread",
+   "max_ask": null,
+   "source": "p_f_a_spread_N4",
+   "stage": "daily_261127_features",
+   "t": 0.0
+  },
+  {
+   "cap": null,
+   "edge_band": null,
+   "id": "daily_261127_features|a:total:N4|total",
+   "market": "total",
+   "max_ask": null,
+   "source": "p_f_a_total_N4",
+   "stage": "daily_261127_features",
+   "t": 0.0
+  },
+  {
+   "cap": null,
+   "edge_band": null,
+   "id": "daily_261127_features|a:spread:N5|spread",
+   "market": "spread",
+   "max_ask": null,
+   "source": "p_f_a_spread_N5",
+   "stage": "daily_261127_features",
+   "t": 0.0
+  },
+  {
+   "cap": null,
+   "edge_band": null,
+   "id": "daily_261127_features|a:total:N5|total",
+   "market": "total",
+   "max_ask": null,
+   "source": "p_f_a_total_N5",
+   "stage": "daily_261127_features",
+   "t": 0.0
+  },
+  {
+   "cap": null,
+   "edge_band": null,
+   "id": "daily_261127_features|a:spread:N9|spread",
+   "market": "spread",
+   "max_ask": null,
+   "source": "p_f_a_spread_N9",
+   "stage": "daily_261127_features",
+   "t": 0.0
+  },
+  {
+   "cap": null,
+   "edge_band": null,
+   "id": "daily_261127_features|a:total:N9|total",
+   "market": "total",
+   "max_ask": null,
+   "source": "p_f_a_total_N9",
+   "stage": "daily_261127_features",
+   "t": 0.0
+  },
+  {
+   "cap": null,
+   "edge_band": null,
+   "id": "daily_261127_features|a:spread:N10|spread",
+   "market": "spread",
+   "max_ask": null,
+   "source": "p_f_a_spread_N10",
+   "stage": "daily_261127_features",
+   "t": 0.0
+  },
+  {
+   "cap": null,
+   "edge_band": null,
+   "id": "daily_261127_features|a:total:N10|total",
+   "market": "total",
+   "max_ask": null,
+   "source": "p_f_a_total_N10",
+   "stage": "daily_261127_features",
+   "t": 0.0
+  },
+  {
+   "cap": null,
+   "edge_band": null,
+   "id": "daily_261127_features|a:spread:N11|spread",
+   "market": "spread",
+   "max_ask": null,
+   "source": "p_f_a_spread_N11",
+   "stage": "daily_261127_features",
+   "t": 0.0
+  },
+  {
+   "cap": null,
+   "edge_band": null,
+   "id": "daily_261127_features|a:total:N11|total",
+   "market": "total",
+   "max_ask": null,
+   "source": "p_f_a_total_N11",
+   "stage": "daily_261127_features",
+   "t": 0.0
+  }
+ ],
+ "views": {
+  "A": "every settled NCAAB SQLite ledger row as stored, by tier / model / market / price basis (sportsbook field), flat 1U at the stored decimal price and stored ledger units",
+  "B": "real two-sided Polymarket ask at the served row's created_at (latest snapshot <= it, any age, age reported); bet-every-game and every rule in rules_inventory; flat + edge-scaled; fee 0.07 p (1 - p)",
+  "C": "B's ask where it exists, else the pinned proxy (ESPN close fair + 1c each side at the ESPN close line; fallbacks row-line 51c / spread-implied moneyline fair + 1c); real-ask subset shown inside"
+ },
+ "w3_note": "the operator asked for clean days in every market: reading 2026-11-27 totals spends that day of the addendum-4 W3 window (its research-total vs served MAE); W3 is NOT read here and its gate is unchanged",
+ "windows": {
+  "all": "every day (reported first)",
+  "clean": ">= 2026-11-27",
+  "provisional": "<= 2026-11-26"
+ }
+}

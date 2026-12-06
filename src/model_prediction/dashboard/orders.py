@@ -30,6 +30,8 @@ except ImportError:  # pragma: no cover
 
 from model_prediction.dashboard.backtests import (
     _pick_quote,
+    _recorded_market,
+    _recorded_market_day,
 )
 from model_prediction.dashboard.common import (
     _CACHE,
@@ -287,19 +289,59 @@ def _reconcile_orders_locked() -> None:
         _save_orders(payload)
 
 
-def _event_already_started(row: dict) -> bool:
-    event_start = str(row.get("event_start_utc") or "")
-    try:
-        game_time = datetime.fromisoformat(event_start)
-    except (ValueError, TypeError):
-        return False
-    return game_time < datetime.now(UTC)
+_START_UNREADABLE_REASON = "event start time unreadable"
+
+
+def _event_start_problem(row: dict, quote: dict | None = None) -> str | None:
+    """``"started"``, ``"unreadable"`` or None (pregame on every start we can read).
+
+    A game has started by the earlier of the row's start and the quote's exchange start: the quote
+    carries the exchange's own start for the contract, and a game the exchange moved earlier than the
+    row's ESPN time has started when the exchange says so. Fail closed on what cannot be read: a row
+    with no aware start, or a quote that carries a start (a null or blank one carries none) that is
+    unparseable or naive, is "unreadable" and blocks like a started game. A start that is plainly in
+    the past still reports "started", so the specific reason is never hidden behind the vaguer one."""
+    now = datetime.now(UTC)
+    unreadable = False
+    for raw, required in ((row.get("event_start_utc"), True), ((quote or {}).get("event_start_utc"), False)):
+        if not required and (raw is None or raw == ""):
+            continue
+        try:
+            start = datetime.fromisoformat(str(raw or ""))
+        except (ValueError, TypeError):
+            start = None
+        if start is None or start.tzinfo is None:
+            unreadable = True
+        elif start < now:
+            return "started"
+    return "unreadable" if unreadable else None
+
+
+def _event_already_started(row: dict, quote: dict | None = None) -> bool:
+    """True when the game has started or its start cannot be read (see ``_event_start_problem``)."""
+    return _event_start_problem(row, quote) is not None
+
+
+def _sell_start_refusal(row: dict, quote: dict | None) -> dict | None:
+    """The refusal for a resting sell whose game started or whose start is unreadable, else None."""
+    problem = _event_start_problem(row, quote)
+    if problem == "started":
+        return {"status": "refused", "error": "game has already started; quote can no longer update"}
+    if problem == "unreadable":
+        return {
+            "status": "refused",
+            "error": f"{_START_UNREADABLE_REASON}; cannot confirm the game has not started",
+        }
+    return None
 
 
 def _is_manual_order(row: dict) -> bool:
     """Ledger rows are tagged ``research``; only a ``qualified`` pick skips manual authorization."""
     tag = str(row.get("pick_tag") or PickTag.RESEARCH.value)
     return tag != PickTag.QUALIFIED.value
+
+
+_NO_MARKET_MAPPING_REASON = "no exact executable Polymarket US market mapping"
 
 
 def _order_readiness(row: dict, quote: dict | None) -> tuple[bool, str]:
@@ -314,14 +356,17 @@ def _order_readiness(row: dict, quote: dict | None) -> tuple[bool, str]:
     elif float(row.get("units") or 0) <= 0:
         return False, "qualified pick has no authorized units"
     if quote is None:
-        return False, "no exact executable Polymarket US market mapping"
+        return False, _NO_MARKET_MAPPING_REASON
     if not quote.get("fresh"):
         return False, "market quote is older than 5 minutes; scan prices first"
     if quote.get("market_state") != "MARKET_STATE_OPEN":
         return False, "market is not open"
     # Block orders on past games
-    if _event_already_started(row):
+    problem = _event_start_problem(row, quote)
+    if problem == "started":
         return False, "game has already started"
+    if problem:
+        return False, _START_UNREADABLE_REASON
     missing = [name for name in ("POLYMARKET_KEY_ID", "POLYMARKET_SECRET_KEY") if not os.environ.get(name)]
     if missing:
         return False, f"missing {' and '.join(missing)}"
@@ -371,8 +416,15 @@ def _decorate_pick(
 ) -> dict:
     # Settled picks can never be executed — skip the expensive snapshot scan.
     settled = str(row.get("status") or "").lower() == "settled"
-    quote = None if settled else _pick_quote(row)
+    # A row that recorded its market is refused, never name-matched, when that market does not
+    # qualify; say so instead of the generic "no mapping" so the buyer's skip log can name it. The
+    # reason comes from the same resolver pass as the quote.
+    refusals: list[str] = []
+    quote = None if settled else _pick_quote(row, refusals)
+    refusal = refusals[0] if quote is None and refusals else None
     ready, reason = _order_readiness(row, quote)
+    if refusal and reason == _NO_MARKET_MAPPING_REASON:
+        reason = refusal
     order = _latest_order_for_pick(row, quote, orders)
     manual, _ = _manual_research_eligibility(row)
     filled_entry = _filled_entry_for_pick(row, orders, portfolio_history)
@@ -472,6 +524,7 @@ def _decorate_pick(
         "performance_scored": performance_scored,
         "economics_status": economics_status,
         "quote": quote,
+        "quote_refusal_reason": refusal,
         "order": order,
         "filled_entry": filled_entry,
         "position_closed": position_closed,
@@ -578,8 +631,8 @@ def preview_order(payload: dict) -> dict:
         # update again. Validating a resting sell's "don't cross the bid"
         # check against that frozen number would be actively misleading,
         # not just imprecise, so this one case is still blocked.
-        if _event_already_started(row):
-            return {"status": "refused", "error": "game has already started; quote can no longer update"}
+        if refusal := _sell_start_refusal(row, quote):
+            return refusal
         bid = quote.get("bid")
         if bid is not None and price <= float(bid):
             return {
@@ -664,8 +717,8 @@ def submit_order(payload: dict) -> dict:
         # progress has no live quote to validate against (_pick_quote only
         # ever returns pregame snapshots), so re-check here too rather than
         # trust that preview-time state still holds at submission time.
-        if _event_already_started(row):
-            return {"status": "refused", "error": "game has already started; quote can no longer update"}
+        if refusal := _sell_start_refusal(row, quote):
+            return refusal
         bid = quote.get("bid")
         if bid is not None and ticket["price"] <= float(bid):
             return {"status": "refused", "error": "bid moved above your limit; preview the sell again"}
@@ -769,6 +822,26 @@ def _live_position_bbos(market_slugs: list[str]) -> dict[str, dict]:
             if quote is not None:
                 quotes[slug] = quote
     return quotes
+
+
+def _position_display_quotes(market_slugs: list[str]) -> dict[str, dict]:
+    """Bid/ask shown beside held positions: one bulk read, per-market fetches for the rest.
+
+    Display only. A bulk quote has no sizes and may be 30 s old, so the sell preview and
+    submit paths do not use this: they keep fetching their own book through ``_live_bbo``.
+    """
+    if not market_slugs:
+        return {}
+    from model_prediction.data_sources.polymarket_us import PolymarketUSClient
+
+    try:
+        # Two attempts: there is a full fallback below, so a long backoff here buys nothing.
+        quotes = PolymarketUSClient(max_attempts=2).top_of_book(market_slugs)
+    except Exception as error:  # noqa: BLE001 - any failure => quote every market individually, as before
+        # Logged because the fallback hides it: a changed response shape would look like it worked.
+        _log(f"bulk position quotes failed ({type(error).__name__}); quoting each market")
+        quotes = {}
+    return {**quotes, **_live_position_bbos([slug for slug in market_slugs if slug not in quotes])}
 
 
 def preview_position_sell(payload: dict) -> dict:
@@ -1034,8 +1107,18 @@ def _action_command(name: str, payload: dict) -> list[str]:
             elif sport == "cfb":
                 sport = "ncaaf"
             slug = str(quote.get("market_slug") or "").strip()
+            pinned_day = None
+            recorded = _recorded_market(row)
+            if recorded:
+                # A pinned row is re-captured on its recorded market, under the day whose file holds it
+                # (the refresh only extends contracts already stored there), even when its quote came
+                # from the day after the row's. No file holding it means there is nothing to refresh.
+                pinned_day = _recorded_market_day(row)
+                if pinned_day is None:
+                    continue
+                slug = recorded[0]
             try:
-                game_day = (
+                game_day = pinned_day or (
                     datetime.fromisoformat(str(row.get("event_start_utc") or ""))
                     .astimezone(EASTERN)
                     .date()
@@ -1663,8 +1746,12 @@ def _portfolio_history_summary(
     }
 
 
-def live_portfolio_view() -> dict:
-    """Exchange-confirmed positions and activity; model picks never count as exposure."""
+def live_portfolio_view(*, display_only: bool = False) -> dict:
+    """Exchange-confirmed positions and activity; model picks never count as exposure.
+
+    ``display_only`` lets the position bid/ask come from the bulk top-of-book read; every
+    other caller (the sell preview and submit among them) keeps the per-market fetch.
+    """
     cached = _load_portfolio_history()
     empty_open = {
         "positions": [],
@@ -1715,7 +1802,8 @@ def live_portfolio_view() -> dict:
             continue
         active_positions.append((str(slug), item, net))
 
-    live_quotes = _live_position_bbos([slug for slug, _, _ in active_positions])
+    fetch_quotes = _position_display_quotes if display_only else _live_position_bbos
+    live_quotes = fetch_quotes([slug for slug, _, _ in active_positions])
     positions = []
     for slug, item, net in active_positions:
         side = "long" if net > 0 else "short"
@@ -1803,7 +1891,7 @@ def live_portfolio_view() -> dict:
 
 def bets_view() -> dict:
     """Backward-compatible route name for the authenticated live portfolio."""
-    return live_portfolio_view()
+    return live_portfolio_view(display_only=True)
 
 
 def _model_version_rank(row: dict) -> tuple:

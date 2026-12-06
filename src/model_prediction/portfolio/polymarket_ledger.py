@@ -10,12 +10,12 @@ import hashlib
 import json
 import logging
 import re
-from datetime import datetime
+from datetime import UTC, datetime, timedelta
 from pathlib import Path
 from typing import Any
 
 from ..config import PROJECT_ROOT
-from ..domain import utc_now
+from ..domain import EASTERN, utc_now
 from ..ledger import FIELDNAMES
 from ..pricing import american_to_decimal
 from ..xlsx_ledger import read_xlsx_rows, write_xlsx_rows_atomic
@@ -31,6 +31,81 @@ def _probability_to_american(prob: float) -> int:
     if p >= 0.50:
         return round(-100.0 * p / (1.0 - p))
     return round(100.0 * (1.0 - p) / p)
+
+
+# Fields for the exact-membership test only. location / shortDisplayName are school-only names
+# ("Kansas" for Kansas Jayhawks): they make a school-only row an exact match, but must never feed the
+# substring test, where "kansas" would sit inside "kansas state" and pick the wrong orientation.
+_ESPN_TEAM_EXACT_FIELDS = ("displayName", "name", "abbreviation", "location", "shortDisplayName")
+_ESPN_TEAM_SUBSTRING_FIELDS = ("displayName", "name", "abbreviation")
+
+# Polymarket US contract slugs; manual-sync rows carry one in event_id.
+_CONTRACT_SLUG_RE = re.compile(r"^(aec|asc|tsc|atc|mkt)-")
+
+
+# A doubleheader game is attributed to a row by start time only when it begins within this window of
+# the row's start and is at least the gap closer than the next game; anything looser is a guess.
+_NEAREST_GAME_WINDOW_SECONDS = timedelta(minutes=90).total_seconds()
+_NEAREST_GAME_MIN_GAP_SECONDS = timedelta(minutes=30).total_seconds()
+
+# Sentinel: the nearest exact game by start time is the one still being played.
+_PENDING_EXACT = "pending"
+
+
+def _espn_event_start(event: dict[str, Any]) -> datetime | None:
+    """Scheduled start of a scoreboard event, or None when ESPN omits or garbles it."""
+    raw = event.get("date") or (event.get("competitions") or [{}])[0].get("date")
+    try:
+        parsed = datetime.fromisoformat(str(raw))
+    except (TypeError, ValueError):
+        return None
+    return parsed if parsed.tzinfo else parsed.replace(tzinfo=UTC)
+
+
+def _row_start_is_genuine(row: dict[str, Any], start_dt: datetime) -> bool:
+    """False for the synced noon-UTC placeholder and the position-update-time fallback: neither
+    says which game of a doubleheader the bet was on."""
+    utc_start = start_dt.astimezone(UTC)
+    if (utc_start.hour, utc_start.minute, utc_start.second) == (12, 0, 0):
+        return False
+    # record_manual_bet stores the bet's note under ``rationale``; a ledger row has no ``note``
+    # column, but a dict handed in directly may.
+    notes = f"{row.get('rationale') or ''} {row.get('note') or ''}"
+    return "event_start_utc defaulted" not in notes
+
+
+def _nearest_exact_game(
+    start_dt: datetime,
+    finished: list[tuple[str, int, int, bool, bool, datetime | None]],
+    pending_starts: list[datetime | None],
+) -> Any:
+    """Pick between several exact games (doubleheader) by the start closest to the row's real
+    start. Returns the finished candidate, ``_PENDING_EXACT`` when an unfinished game is the
+    nearer one, or None when a start is missing, the nearest game is outside the window, or it is
+    not clearly closer than the next one (grading would be a guess).
+    """
+    contenders: list[tuple[float, Any]] = []
+    for candidate in finished:
+        if candidate[5] is None:
+            return None
+        contenders.append((abs((candidate[5] - start_dt).total_seconds()), candidate))
+    for pending_start in pending_starts:
+        if pending_start is None:
+            return None
+        contenders.append((abs((pending_start - start_dt).total_seconds()), _PENDING_EXACT))
+    if len(contenders) < 2:
+        return None
+    contenders.sort(key=lambda item: item[0])
+    if contenders[0][0] > _NEAREST_GAME_WINDOW_SECONDS:
+        return None
+    if contenders[1][0] - contenders[0][0] < _NEAREST_GAME_MIN_GAP_SECONDS:
+        return None
+    return contenders[0][1]
+
+
+def _espn_team_names(team: dict[str, Any], fields: tuple[str, ...]) -> set[str]:
+    names = {str(team.get(field) or "").casefold().strip() for field in fields}
+    return names - {"", "none", "tbd", "unknown"}
 
 
 def _get_ledger_path(data_root: Path | str | None = None) -> Path:
@@ -284,19 +359,27 @@ def settle_ledger_rows_against_espn(
             espn_leagues = league_map.get(lg, (lg.lower(),))
             check_tennis = lg in ("TENNIS", "WTA", "ATP")
 
-        game_day = start_dt.date().isoformat()
+        # Eastern like settle.py: a night game's 00:30Z start belongs to the previous evening's slate.
+        # The synced noon-UTC placeholder is 7-8am Eastern, the same calendar day as before.
+        game_day = start_dt.astimezone(EASTERN).date().isoformat()
         away_name = str(row.get("away_team") or "").casefold().strip()
         home_name = str(row.get("home_team") or "").casefold().strip()
         slug = str(row.get("market_slug") or "")
+        if not slug:
+            # Manual-sync rows keep the contract slug in event_id (market_slug stays empty).
+            event_ref = str(row.get("event_id") or "")
+            if _CONTRACT_SLUG_RE.match(event_ref):
+                slug = event_ref
 
         match_found = None
+        match_ambiguous = False
 
         if check_tennis:
             try:
                 from ..tennis_forward import TENNIS_TOURS
 
                 for tour in TENNIS_TOURS:
-                    sb = espn.scoreboard(tour, start_dt.strftime("%Y%m%d"))
+                    sb = espn.scoreboard(tour, start_dt.astimezone(EASTERN).strftime("%Y%m%d"))
                     for event in sb.get("events", []):
                         for grp in event.get("groupings", []):
                             for comp in grp.get("competitions", []):
@@ -342,71 +425,172 @@ def settle_ledger_rows_against_espn(
                 logger.warning("polymarket tennis scoreboard lookup failed", exc_info=True)
 
         if match_found is None:
+            # (event id, away score, home score, exact, secondary, scheduled start): every scoreboard
+            # event the row's two names match, across all leagues. Taking the first substring hit graded "Michigan"
+            # against "Michigan State @ Ohio State" whenever that game was listed first.
+            # ``secondary`` marks an event from a league other than the row's own (an NBA row also
+            # searches NCAAB/WNCAAB).
+            candidates: list[tuple[str, int, int, bool, bool, datetime | None]] = []
+            ambiguous: list[tuple[str, bool]] = []  # (event id, secondary)
+            primary_lg = espn_leagues[0] if lg and lg != "POLYMARKET" else None
+            primary_unfinished = False
+            pending_exact_starts: list[datetime | None] = []
             for espn_lg in espn_leagues:
+                secondary = primary_lg is not None and espn_lg != primary_lg
                 try:
                     sb = espn.scoreboard(espn_lg, game_day)
                     for event in sb.get("events", []):
-                        status_type = event.get("status", {}).get("type", {})
-                        if not status_type.get("completed", False):
-                            continue
+                        completed = event.get("status", {}).get("type", {}).get("completed", False)
                         comps = event.get("competitions", [{}])[0].get("competitors", [])
                         if len(comps) != 2:
                             continue
                         c_away = next((c for c in comps if c.get("homeAway") == "away"), comps[1])
                         c_home = next((c for c in comps if c.get("homeAway") == "home"), comps[0])
+                        event_id = str(event.get("id") or "")
 
-                        h_names = {
-                            str(c_home.get("team", {}).get("displayName") or "").casefold().strip(),
-                            str(c_home.get("team", {}).get("name") or "").casefold().strip(),
-                            str(c_home.get("team", {}).get("abbreviation") or "").casefold().strip(),
-                        }
-                        a_names = {
-                            str(c_away.get("team", {}).get("displayName") or "").casefold().strip(),
-                            str(c_away.get("team", {}).get("name") or "").casefold().strip(),
-                            str(c_away.get("team", {}).get("abbreviation") or "").casefold().strip(),
-                        }
-                        for bad in ("", "none", "tbd", "unknown"):
-                            h_names.discard(bad)
-                            a_names.discard(bad)
-                        if not h_names or not a_names or not home_name or not away_name:
+                        h_team = c_home.get("team") or {}
+                        a_team = c_away.get("team") or {}
+                        h_exact = _espn_team_names(h_team, _ESPN_TEAM_EXACT_FIELDS)
+                        a_exact = _espn_team_names(a_team, _ESPN_TEAM_EXACT_FIELDS)
+                        if not h_exact or not a_exact or not home_name or not away_name:
                             continue
 
-                        h_match_normal = home_name in h_names or any(
-                            (hn in home_name or home_name in hn) for hn in h_names if len(hn) > 3
-                        )
-                        a_match_normal = away_name in a_names or any(
-                            (an in away_name or away_name in an) for an in a_names if len(an) > 3
-                        )
-
-                        h_match_inverted = home_name in a_names or any(
-                            (an in home_name or home_name in an) for an in a_names if len(an) > 3
-                        )
-                        a_match_inverted = away_name in h_names or any(
-                            (hn in away_name or away_name in hn) for hn in h_names if len(hn) > 3
-                        )
-
-                        if h_match_normal and a_match_normal:
-                            try:
-                                h_score = int(c_home.get("score", 0))
-                                a_score = int(c_away.get("score", 0))
-                                match_found = (a_score, h_score)
-                                break
-                            except (ValueError, TypeError):
+                        # Both orientations are judged on every event. The normal one used to be tried
+                        # first and win on any substring hit even when the inverted one was the exact
+                        # match (Kansas away at Kansas State against a Kansas State @ Kansas row).
+                        exact_normal = home_name in h_exact and away_name in a_exact
+                        exact_inverted = home_name in a_exact and away_name in h_exact
+                        if secondary and not (exact_normal or exact_inverted):
+                            # Another league's event needs an exact name match: college abbreviations
+                            # ("MINN", "WASH") are substrings of full NBA/MLB names.
+                            continue
+                        is_ambiguous = False
+                        if exact_normal and exact_inverted:
+                            is_ambiguous = True
+                        elif exact_normal or exact_inverted:
+                            inverted = exact_inverted
+                            exact = True
+                        else:
+                            h_names = _espn_team_names(h_team, _ESPN_TEAM_SUBSTRING_FIELDS)
+                            a_names = _espn_team_names(a_team, _ESPN_TEAM_SUBSTRING_FIELDS)
+                            h_match_normal = any(
+                                (hn in home_name or home_name in hn) for hn in h_names if len(hn) > 3
+                            )
+                            a_match_normal = any(
+                                (an in away_name or away_name in an) for an in a_names if len(an) > 3
+                            )
+                            h_match_inverted = any(
+                                (an in home_name or home_name in an) for an in a_names if len(an) > 3
+                            )
+                            a_match_inverted = any(
+                                (hn in away_name or away_name in hn) for hn in h_names if len(hn) > 3
+                            )
+                            normal = h_match_normal and a_match_normal
+                            flipped = h_match_inverted and a_match_inverted
+                            if not normal and not flipped:
                                 continue
-                        elif h_match_inverted and a_match_inverted:
-                            try:
-                                # When inverted: c_away is the row's home team, c_home is the row's away team
+                            if normal and flipped:
+                                is_ambiguous = True
+                            else:
+                                inverted = flipped
+                                exact = False
+                        if not completed:
+                            # The row's own league has a matching game that is not final yet: no other
+                            # league's result may stand in for it.
+                            if not secondary:
+                                primary_unfinished = True
+                                if exact_normal or exact_inverted:
+                                    pending_exact_starts.append(_espn_event_start(event))
+                            continue
+                        if is_ambiguous:
+                            ambiguous.append((event_id or "?", secondary))
+                            continue
+                        try:
+                            if inverted:
+                                # c_away is the row's home team, c_home is the row's away team
                                 h_score = int(c_away.get("score", 0))
                                 a_score = int(c_home.get("score", 0))
-                                match_found = (a_score, h_score)
-                                break
-                            except (ValueError, TypeError):
-                                continue
-                    if match_found is not None:
-                        break
+                            else:
+                                h_score = int(c_home.get("score", 0))
+                                a_score = int(c_away.get("score", 0))
+                        except (ValueError, TypeError):
+                            continue
+                        candidate = (event_id, a_score, h_score, exact, secondary, _espn_event_start(event))
+                        if candidate not in candidates:
+                            candidates.append(candidate)
                 except (KeyError, TypeError, ValueError, OSError):
                     logger.debug("Scoreboard lookup failed for %s on %s", espn_lg, game_day, exc_info=True)
                     continue
+
+            primary_hits = [c for c in candidates if not c[4]]
+            primary_ambiguous = [event_id for event_id, secondary in ambiguous if not secondary]
+            if primary_hits or primary_ambiguous or primary_unfinished:
+                # Never grade off another league while the row's own league has a matching event,
+                # final or not.
+                candidates = primary_hits
+                ambiguous_ids = primary_ambiguous
+            else:
+                ambiguous_ids = [event_id for event_id, _ in ambiguous]
+
+            exact_hits = [c for c in candidates if c[3]]
+            guess = False
+            if pending_exact_starts and not exact_hits:
+                # The row's own exact game is still being played. A final game of the same names that
+                # is not exact (Michigan State for a Michigan row) never stands in for it; the row
+                # waits on the normal open / 48h path.
+                logger.info(
+                    "row %s waits for its unfinished exact game (%s @ %s on %s)",
+                    row.get("pick_id"),
+                    away_name,
+                    home_name,
+                    game_day,
+                )
+            elif pending_exact_starts or (len(exact_hits) > 1 and not any(c[4] for c in exact_hits)):
+                # Several exact games of the row's own league on one day (doubleheader): only a real
+                # row start can say which one the bet was on. A placeholder or fallback start, a start
+                # far from or not clearly nearer one game, or a game without a scheduled start leaves
+                # the row ambiguous. Exact games of another league (men's and women's college for an
+                # NBA row) are never told apart by start time. Known and accepted: a placeholder start
+                # with one exact game final and the other postponed (never final) stays ambiguous
+                # with no 48h void; settle it with the manual override.
+                picked = (
+                    _nearest_exact_game(start_dt, exact_hits, pending_exact_starts)
+                    if _row_start_is_genuine(row, start_dt)
+                    else None
+                )
+                if picked is None:
+                    guess = True
+                elif picked is _PENDING_EXACT:
+                    logger.info(
+                        "row %s waits for the unfinished exact game nearest its start (%s @ %s on %s)",
+                        row.get("pick_id"),
+                        away_name,
+                        home_name,
+                        game_day,
+                    )
+                else:
+                    match_found = (picked[1], picked[2])
+            elif len(exact_hits) == 1:
+                match_found = (exact_hits[0][1], exact_hits[0][2])
+            elif not exact_hits and len(candidates) == 1 and not ambiguous_ids:
+                match_found = (candidates[0][1], candidates[0][2])
+            else:
+                guess = bool(candidates or ambiguous_ids)
+            if guess:
+                # Several different games match the row's names, or one event matches in both
+                # orientations, and none is the only exact one: grading any of them is a guess,
+                # so the row stays open.
+                match_ambiguous = True
+                logger.warning(
+                    "ambiguous scoreboard match for %s @ %s on %s: events %s; leaving row %s open",
+                    away_name,
+                    home_name,
+                    game_day,
+                    [c[0] or "?" for c in candidates]
+                    + ambiguous_ids
+                    + ["(unfinished exact game)"] * len(pending_exact_starts),
+                    row.get("pick_id"),
+                )
 
         if match_found is None and slug:
             try:
@@ -421,23 +605,28 @@ def settle_ledger_rows_against_espn(
                     prices = json.loads(raw_pxs) if isinstance(raw_pxs, str) else (raw_pxs or [])
                     for out_name, out_px in zip(outcomes, prices):
                         if str(out_px).strip() in ("1", "1.0", "1.00", "1.0000"):
-                            h_win = (
-                                1
-                                if (
-                                    home_name
-                                    and (home_name in out_name.casefold() or out_name.casefold() in home_name)
+                            out_key = str(out_name).casefold().strip()
+                            if out_key and out_key == home_name and out_key != away_name:
+                                h_win, a_win = 1, 0
+                            elif out_key and out_key == away_name and out_key != home_name:
+                                h_win, a_win = 0, 1
+                            else:
+                                h_win = int(
+                                    bool(home_name and (home_name in out_key or out_key in home_name))
                                 )
-                                else 0
-                            )
-                            a_win = (
-                                1
-                                if (
-                                    away_name
-                                    and (away_name in out_name.casefold() or out_name.casefold() in away_name)
+                                a_win = int(
+                                    bool(away_name and (away_name in out_key or out_key in away_name))
                                 )
-                                else 0
-                            )
-                            if h_win or a_win:
+                            if h_win and a_win:
+                                # Substring hit on both row names (Kansas / Kansas State): the winning
+                                # outcome cannot be attributed to one side.
+                                logger.warning(
+                                    "resolution outcome %r matches both row teams for %s; leaving row open",
+                                    out_name,
+                                    slug,
+                                )
+                                match_ambiguous = True
+                            elif h_win or a_win:
                                 match_found = (a_win, h_win)
                             break
             except (KeyError, TypeError, ValueError, OSError):
@@ -454,9 +643,13 @@ def settle_ledger_rows_against_espn(
             sel_raw = str(row.get("selection") or "").casefold().strip()
             if sel_raw in ("home", "long", "over", "yes", "nrfi", "away", "short", "under", "no", "yrfi"):
                 sel = sel_raw
-            elif sel_raw == home_name or (home_name and (sel_raw in home_name or home_name in sel_raw)):
+            elif sel_raw == home_name:
                 sel = "home"
-            elif sel_raw == away_name or (away_name and (sel_raw in away_name or away_name in sel_raw)):
+            elif sel_raw == away_name:
+                sel = "away"
+            elif home_name and (sel_raw in home_name or home_name in sel_raw):
+                sel = "home"
+            elif away_name and (sel_raw in away_name or away_name in sel_raw):
                 sel = "away"
             else:
                 sel = sel_raw
@@ -508,6 +701,13 @@ def settle_ledger_rows_against_espn(
             open_count -= 1
             settled_picks.append({"pick_id": row.get("pick_id"), "result": row["result"], "pnl": pnl})
 
+        elif match_ambiguous:
+            # A decided game must not be voided because our own name matching cannot pick its
+            # event; the warning above names the candidates and the row is retried every run.
+            if status != "open":
+                # resettle_all: a settled row stays settled, so it is not an open row.
+                open_count -= 1
+            continue
         elif (now - start_dt).total_seconds() > 48 * 3600:
             row["status"] = "voided"
             row["result"] = "push"

@@ -1,0 +1,221 @@
+{
+  "K_3": 16,
+  "alpha_one_sided": 0.003125,
+  "baseline_rule_sha256": "b7b84bb9a994bb742b354273f0ee657e55e19ad12c3a635fa372cc709652e101",
+  "bootstrap": {
+    "clustering": "eastern date",
+    "resamples": 4000,
+    "seed": 17
+  },
+  "caveats": [
+    "no v7.1 number in the train or validation windows is out-of-sample (stage 2 fit <= 2022-11-11, grid selected 2022-11-12..2024-11-14); the holdout through 2024-11-14 is inside v7.1's selection window (R2)",
+    "CFBD values are current-revised; ESPN closes carry no timestamp; 2024 on the ESPN close is a single book",
+    "the dispersion provider mix shifts (2016-19 aggregators, 2021-22 Bovada/William Hill, 2024-25 Bovada/DK/ESPN Bet), so the train-fixed cut selects different shares by season",
+    "every lined window 2016-2025 has been read before"
+  ],
+  "current_season_part": {
+    "counts": [
+      "two-sided share and bid-ask width per market type",
+      "observation cadence (pooled gaps between consecutive pre-start observations per contract)",
+      "resting-bid trade-through counts (first pre-start best bid; filled iff a later pre-start ask <= it)",
+      "ladder coherence violations (spread, total, ML vs the 1.5-point spread rungs) where the covering pair's asks plus fees are below 100 cents, and their persistence across consecutive observation snapshots of the event (snapshots are hours apart: cadence median about 5.5 h)",
+      "low-liquidity counts (width 2 cents or less vs wider)",
+      "every count by market family parsed from market_slug (full game, half, quarter, team total); the snapshot market_type alone mixes them"
+    ],
+    "fields_whitelist": [
+      "event_id",
+      "event_start_utc",
+      "line",
+      "market_id",
+      "market_slug",
+      "market_state",
+      "market_type",
+      "observed_at_utc",
+      "reconstructed",
+      "team",
+      "timestamp_valid",
+      "long.ask",
+      "long.bid",
+      "short.ask",
+      "short.bid"
+    ],
+    "never": "no game result, ledger result, CLV, close-minus-entry or settled-status statistic",
+    "source": "<runtime root>/odds/ncaaf/<date>/polymarket_snapshots.jsonl, read-only",
+    "use": "outcome_free_counts_only"
+  },
+  "holdout_read": "one read per rule sha, logged in read_log.jsonl before scoring; a second read is refused",
+  "id": "ncaaf-structural-rule-1",
+  "inputs": {
+    "baseline_parquet_sha256": "3f7aec7d43e579f3aba95adc4c36c3a95bbfab59c385bf10d15b0abf4e521f93",
+    "cfbd_games_meta_sha256": "f66df9ba78d3d34f93b3b850082fe54e71e24ec3baa2374880d5486d881eaedc",
+    "cfbd_lines_copy_sha256": "bf0fa02d1d6f7d5d9250e7b63ac37eedd41f77d15f3f18996de4559de37490f4",
+    "outcome_source": "join_outcomes (pinned v5 replay rows, sha prefix 68caa21f0fc0f4e3)"
+  },
+  "lopsided_prereg_note": "outputs/ncaaf/cfb_lopsided_prereg.json (forward FBS-vs-FCS / lopsided pre-registration) is separate, untouched and not substituted by R1",
+  "no_go": [
+    "a rule is NO-GO unless its K_3-adjusted lower bound of fee-netted ROI at the verdict price is above 0 with at least 100 holdout bets",
+    "fewer than 100 holdout bets is INSUFFICIENT-N, never a pass",
+    "a positive result only in a descriptive table or only at premium 0 is never a pass",
+    "every GO is PROVISIONAL: every lined window 2016-2025 was read before",
+    "current-season counts carry no verdict"
+  ],
+  "plan": "quick-261127-3kq Task 3",
+  "prior_season_rule": "OPERATOR HARD RULE (2026-11-27): no fit, screen, holdout or outcome-based statistic touches a game of the current NCAAF season. Prior seasons means season <= 2025 AND kickoff before 2026-08-01T00:00:00Z, both required. Season is the football season (a 2025-season bowl dated January 2026 is prior-season). A source with no season field gets season_of(kickoff) (kickoff year when the month is July or later, else year - 1) or the season cross-walked from the v5 replay rows by event id. A missing or unparseable season or kickoff is refused, never assumed. Every input is read through load_prior_season_jsonl, which drops current-season rows at parse time; every target-game outcome comes from join_outcomes, which raises CurrentSeasonOutcomeError on a current-season event; every result JSON carries a prior_season_audit block.",
+  "rules": {
+    "C1": "coherence: CFBD 2021+ games with a no-vig ML close, a CFBD multi-book close spread and total; P(home win) implied by the close spread from a consensus keyed pmf (cfb_v7_fit.fit_margin_pmf balanced, KEY_RIDGE 10) refit on the train window (early = min v7.1 games < EARLY_GAMES, no history -> early); when |no-vig - spread-implied| >= 3 points, buy the ML side the spread says is underpriced at its no-vig + 1 cent + fee; bought-side fair + 1 cent >= 99 cents is not bettable. 1 test",
+    "C1_eligible_by_window": {
+      "holdout": 1591,
+      "train": 844,
+      "validation": 1424
+    },
+    "R1": "model-free segment bias: side chosen on train + validation by the sign of the mean residual (actual - ESPN close; spreads toward the closing favourite, pick'em closes excluded; totals over/under); mean > 0 -> favourite/over, else underdog/under (tie default); bet every holdout segment game on that side; pushes excluded. 5 segments x (spread, total) = 10 tests",
+    "R2": "v7.1 disagreement: bet the v7.1 side when |v7.1 mu - ESPN close| >= 3.0 points; spreads; pushes excluded; v7.1 no-calls never bet. 5 tests"
+  },
+  "segments": {
+    "counts_by_window": {
+      "fbs_vs_fcs": {
+        "holdout": {
+          "spread_lined_non_pickem": 147,
+          "total_lined": 156,
+          "v71_called_spread_lined": 147
+        },
+        "train": {
+          "spread_lined_non_pickem": 670,
+          "total_lined": 560,
+          "v71_called_spread_lined": 588
+        },
+        "validation": {
+          "spread_lined_non_pickem": 225,
+          "total_lined": 225,
+          "v71_called_spread_lined": 225
+        }
+      },
+      "g5_vs_g5": {
+        "holdout": {
+          "spread_lined_non_pickem": 599,
+          "total_lined": 599,
+          "v71_called_spread_lined": 599
+        },
+        "train": {
+          "spread_lined_non_pickem": 1686,
+          "total_lined": 1694,
+          "v71_called_spread_lined": 1677
+        },
+        "validation": {
+          "spread_lined_non_pickem": 577,
+          "total_lined": 578,
+          "v71_called_spread_lined": 577
+        }
+      },
+      "low_liquidity": {
+        "holdout": {
+          "spread_lined_non_pickem": 517,
+          "total_lined": 517,
+          "v71_called_spread_lined": 517
+        },
+        "train": {
+          "spread_lined_non_pickem": 1083,
+          "total_lined": 1091,
+          "v71_called_spread_lined": 1073
+        },
+        "validation": {
+          "spread_lined_non_pickem": 515,
+          "total_lined": 520,
+          "v71_called_spread_lined": 515
+        }
+      },
+      "postseason": {
+        "holdout": {
+          "spread_lined_non_pickem": 92,
+          "total_lined": 92,
+          "v71_called_spread_lined": 92
+        },
+        "train": {
+          "spread_lined_non_pickem": 224,
+          "total_lined": 224,
+          "v71_called_spread_lined": 224
+        },
+        "validation": {
+          "spread_lined_non_pickem": 84,
+          "total_lined": 84,
+          "v71_called_spread_lined": 84
+        }
+      },
+      "weeks_0_4": {
+        "holdout": {
+          "spread_lined_non_pickem": 407,
+          "total_lined": 415,
+          "v71_called_spread_lined": 407
+        },
+        "train": {
+          "spread_lined_non_pickem": 1763,
+          "total_lined": 1669,
+          "v71_called_spread_lined": 1638
+        },
+        "validation": {
+          "spread_lined_non_pickem": 544,
+          "total_lined": 544,
+          "v71_called_spread_lined": 544
+        }
+      }
+    },
+    "fbs_vs_fcs": "is_fcs (one team FCS)",
+    "g5_vs_g5": "both teams' as-of-season CFBD conference (the game's own season payload) in American Athletic, Conference USA, Mid-American, Mountain West, Sun Belt",
+    "low_liquidity": "CFBD close-spread dispersion (max - min over distinct non-consensus providers of each provider's median spread_home_close; 2+ providers) strictly above the train 66.7th percentile",
+    "low_liquidity_cut_points": 0.5,
+    "low_liquidity_train_share_pct": 23.51,
+    "postseason": "CFBD seasonType == postseason (holdout has 92 lined games: INSUFFICIENT-N by construction)",
+    "weeks_0_4": "week <= 4 and not postseason"
+  },
+  "split": {
+    "chronological_split_check": {
+      "agrees_with_split_boundaries": true,
+      "holdout": 1691,
+      "train": 5292,
+      "validation": 1763
+    },
+    "first_date": "2016-08-26",
+    "helper": "validation.chronological_split(train_end_date, validation_end_date) semantics",
+    "holdout_start_after": "2024-09-07",
+    "last_date": "2026-01-19",
+    "method": "game_weighted_complete_eastern_dates_60_20_20",
+    "n_games": 8746,
+    "n_holdout": 1691,
+    "n_train": 5292,
+    "n_validation": 1763,
+    "train_end_date": "2022-09-17",
+    "validation_end_date": "2024-09-07"
+  },
+  "statistics": {
+    "mde_hit_rate_iid": "(z(1 - 0.05/16) + z(0.80)) x sqrt(a(1-a)/n), a = mean all-in; iid, optimistic, label only",
+    "mde_roi": "(z(1 - 0.05/16) + z(0.80)) x the date-clustered bootstrap SE of the mean return, in ROI percent",
+    "min_holdout_bets": 100,
+    "p_one_sided": "max(share of bootstrap means <= 0, 1/(B+1)), B = 4000",
+    "verdict_lower_bound": "date-clustered bootstrap quantile alpha = 0.05/16 of the mean fee-netted return"
+  },
+  "verdict_names": [
+    "R1_spread_fbs_vs_fcs",
+    "R1_total_fbs_vs_fcs",
+    "R1_spread_g5_vs_g5",
+    "R1_total_g5_vs_g5",
+    "R1_spread_weeks_0_4",
+    "R1_total_weeks_0_4",
+    "R1_spread_postseason",
+    "R1_total_postseason",
+    "R1_spread_low_liquidity",
+    "R1_total_low_liquidity",
+    "R2_spread_fbs_vs_fcs",
+    "R2_spread_g5_vs_g5",
+    "R2_spread_weeks_0_4",
+    "R2_spread_postseason",
+    "R2_spread_low_liquidity",
+    "C1_ml_vs_spread"
+  ],
+  "verdict_price": {
+    "C1": "per bet: the bought side's CFBD no-vig close + 1 cent + taker fee 0.07 x p x (1 - p); mean all-in reported",
+    "fee_formula": "0.07 x p x (1 - p) (portfolio/auto_buyer_ledger.taker_fee_per_share); no rebate assumed",
+    "grid": "premium 0, 1, 2 cents over fair (sensitivity rows only)",
+    "maker_reference": "maker reference: fill at fair - 1 cent, zero fee (fill not assured)",
+    "spread_total": "fair 50 cents at the ESPN close + 1 cent + taker fee = 52.75 cents all-in (52.75% break-even)"
+  }
+}

@@ -160,16 +160,19 @@ class DashboardCache:
         try:
             event_count = store.event_count()
             counts: dict[str, int] = {}
+            column_key = hashlib.sha256("\0".join(DASHBOARD_COLUMNS).encode()).hexdigest()[:12]
             for tier in ("main", "flat", "research", "gated_research"):
+                state_key = f"sqlite-events:{event_count}:tier:{tier}:columns:{column_key}"
+                # Check freshness before materialising: building all four tiers'
+                # rows on every no-op refresh cost ~11 s CPU in the profile, and
+                # _read_split_picks refreshes once per tier read.
+                if not force and self._is_fresh(conn, tier, state_key):
+                    continue
                 rows = [
                     self._dashboard_row(row)
                     for row in store.pick_rows(tier=tier)
                     if row.get("status") not in RETIRED_STATUSES
                 ]
-                column_key = hashlib.sha256("\0".join(DASHBOARD_COLUMNS).encode()).hexdigest()[:12]
-                state_key = f"sqlite-events:{event_count}:tier:{tier}:columns:{column_key}"
-                if not force and self._is_fresh(conn, tier, state_key):
-                    continue
                 self._replace_tier(conn, tier, rows, state_key)
                 counts[tier] = len(rows)
             return counts
@@ -383,6 +386,33 @@ class DashboardCache:
             return rows
         finally:
             wb.close()
+
+
+def read_sqlite_authority_picks(
+    tier: str, *, paths: RuntimePaths | None = None, status: str | None = None
+) -> list[dict[str, Any]]:
+    """One tier's rows straight from the canonical SQLite ledger, in the cache's row shape.
+
+    For the live buyer, which must never act on an xlsx projection: unlike ``DashboardCache`` this
+    ignores MODEL_PREDICTION_LEDGER_AUTHORITY, shares no table another process can rewrite between a
+    refresh and a read, and raises on any failure instead of returning [] or falling back. The JSON
+    round trip gives exactly the values a cache read returns.
+
+    ``status`` reads one lifecycle state only (the buyer's fresh look at open rows: tens of rows in
+    well under a second, against the full read's 15-60 s). Retired rows are filtered in SQL.
+    """
+    resolved = paths if paths is not None else RuntimePaths.resolve()
+    if not resolved.ledgers_db.is_file():
+        raise FileNotFoundError(f"canonical ledger database is missing: {resolved.ledgers_db}")
+    store = RuntimeLedgerStore(resolved)
+    try:
+        return [
+            json.loads(json.dumps(DashboardCache._dashboard_row(row)))
+            for row in store.pick_rows(tier=tier, status=status, exclude_statuses=RETIRED_STATUSES)
+            if row.get("status") not in RETIRED_STATUSES
+        ]
+    finally:
+        store.close()
 
 
 def _row_to_dict(row: sqlite3.Row) -> dict[str, Any]:

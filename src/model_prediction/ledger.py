@@ -46,6 +46,7 @@ from model_prediction.filelock import lock_exclusive, unlock
 
 from .audit import AuditLog
 from .calibration import calibration_metrics
+from .clv_exclusions import is_pre_fix_ncaab_close
 from .domain import (
     EASTERN,
     LOSS_CLASSIFICATIONS,
@@ -63,7 +64,7 @@ from .domain import (
     utc_now,
 )
 from .eligibility import EligibilityResult
-from .model_ledger import record_from_pick_request, settle_from_pick_row
+from .model_ledger import defer_model_ledger_writes, record_from_pick_request, settle_from_pick_row
 from .pricing import (
     american_to_decimal,
     grade_pick,
@@ -111,7 +112,10 @@ def defer_sqlite_xlsx_exports() -> Iterator[None]:
     with _DEFERRED_XLSX_EXPORTS_LOCK:
         _DEFERRED_XLSX_EXPORTS_DEPTH += 1
     try:
-        yield
+        # The per-model workbooks are rewritten whole on every append (~90% of one append's cost,
+        # measured 2026-11-22); they are spooled and folded once when this context exits.
+        with defer_model_ledger_writes():
+            yield
     finally:
         ledgers: list[PickLedger] = []
         with _DEFERRED_XLSX_EXPORTS_LOCK:
@@ -534,6 +538,33 @@ def _parity_alarm(mirror: RuntimeLedgerStore, message: str) -> None:
         logging.getLogger(__name__).debug("parity alarm write failed", exc_info=True)
 
 
+def _edge_sized_units(request: PickRequest, eligibility: EligibilityResult) -> float:
+    """The one stake rule for Flat, qualified Main and downgraded Main, so a decision sizes the
+    same on every tier. Every market (moneyline and NCAAF Over included) scales 1.0U-2.0U by
+    edge; the 1.0U caps were removed by operator directive 2026-11-25.
+
+    A model's own size (anything but 1.0) is kept; otherwise edge_scaled_units re-sizes it, and
+    a result still at 1.0U or less gets the raw-edge bump. ``units_cap`` always binds last.
+    """
+    market_p = implied_probability(request.american_odds) if request.american_odds else 0.5
+    calc_edge = max(0.0, request.model_probability - market_p)
+    units = (
+        eligibility.units
+        if (eligibility.units > 0 and eligibility.units != 1.0)
+        else edge_scaled_units(
+            request.model_probability,
+            request.model_uncertainty or 0.02,
+            request.american_odds,
+            market_type=request.market_type,
+        )
+    )
+    if units <= 1.0 and calc_edge > 0.01:
+        units = round(1.0 + min(1.0, calc_edge / 0.08), 2)
+    if eligibility.units_cap is not None:
+        units = min(units, max(0.0, float(eligibility.units_cap)))
+    return units
+
+
 class PickLedger:
     def __init__(
         self,
@@ -764,38 +795,12 @@ class PickLedger:
 
         if self.tier == "flat":
             # Operator Directive: Flat ledger calls everything (full coverage, zero shadow picks).
-            # Hybrid edge-scaling: spreads and totals scale dynamically (1.0U-2.0U); moneyline capped at 1.0U.
-            is_moneyline = str(getattr(request, "market_type", "")).strip().lower() in ("moneyline", "ml")
-            is_cfb_over = (
-                str(getattr(request, "league", "")).upper() in ("NCAAF", "CFB")
-                and str(getattr(request, "market_type", "")).lower() == "total"
-                and str(getattr(request, "selection", "")).lower() == "over"
-            )
-            market_p = implied_probability(request.american_odds) if request.american_odds else 0.5
-            calc_edge = max(0.0, request.model_probability - market_p)
-            if is_moneyline or is_cfb_over:
-                dyn_units = 1.0
-            else:
-                dyn_units = (
-                    eligibility.units
-                    if (eligibility.units > 0 and eligibility.units != 1.0)
-                    else edge_scaled_units(
-                        request.model_probability,
-                        request.model_uncertainty or 0.02,
-                        request.american_odds,
-                        market_type=request.market_type,
-                    )
-                )
-                if dyn_units <= 1.0 and calc_edge > 0.01:
-                    dyn_units = round(1.0 + min(1.0, calc_edge / 0.08), 2)
-            if eligibility.units_cap is not None:
-                dyn_units = min(dyn_units, max(0.0, float(eligibility.units_cap)))
             eligibility = replace(
                 eligibility,
                 qualified=True,
                 decision="CALL",
                 reason_code="QUALIFIED" if eligibility.reason_code == "QUALIFIED" else "FLAT_CALL",
-                units=dyn_units,
+                units=_edge_sized_units(request, eligibility),
             )
         elif self.tier == "main" and not eligibility.qualified:
             # A CALL the forecast path downgraded (PAPER_CALL_MODEL_EVIDENCE_UNVERIFIED,
@@ -806,41 +811,18 @@ class PickLedger:
             # nba-elo-trend-lr-v4 research observation into QUALIFIED /
             # QUALIFIED_SHADOW_CALL on Main on 2026-11-11 while the champion was
             # historical_only (MODEL_REVIEW_2026-11-11 #3, NBA moneyline path).
-            eligibility = enforce_universal_paper_call(request, eligibility)
+            # Sized exactly like Flat and qualified Main (operator, 2026-11-25: nothing flat 1U);
+            # enforce_universal_paper_call keeps only the reason code and record type.
+            units = _edge_sized_units(request, eligibility)
+            eligibility = replace(enforce_universal_paper_call(request, eligibility), units=units)
         elif self.tier == "main":
             # Main ledger is the gated ledger. Calls reaching Main as qualified stay qualified.
-            # Hybrid edge-scaling: spreads and totals scale dynamically (1.0U-2.0U); moneyline capped at 1.0U.
-            is_moneyline = str(getattr(request, "market_type", "")).strip().lower() in ("moneyline", "ml")
-            is_cfb_over = (
-                str(getattr(request, "league", "")).upper() in ("NCAAF", "CFB")
-                and str(getattr(request, "market_type", "")).lower() == "total"
-                and str(getattr(request, "selection", "")).lower() == "over"
-            )
-            market_p = implied_probability(request.american_odds) if request.american_odds else 0.5
-            calc_edge = max(0.0, request.model_probability - market_p)
-            if is_moneyline or is_cfb_over:
-                dyn_units = 1.0
-            else:
-                dyn_units = (
-                    eligibility.units
-                    if (eligibility.units > 0 and eligibility.units != 1.0)
-                    else edge_scaled_units(
-                        request.model_probability,
-                        request.model_uncertainty or 0.02,
-                        request.american_odds,
-                        market_type=request.market_type,
-                    )
-                )
-                if dyn_units <= 1.0 and calc_edge > 0.01:
-                    dyn_units = round(1.0 + min(1.0, calc_edge / 0.08), 2)
-            if eligibility.units_cap is not None:
-                dyn_units = min(dyn_units, max(0.0, float(eligibility.units_cap)))
             eligibility = replace(
                 eligibility,
                 qualified=True,
                 decision="CALL",
                 reason_code="QUALIFIED",
-                units=dyn_units,
+                units=_edge_sized_units(request, eligibility),
             )
         else:
             eligibility = enforce_universal_paper_call(request, eligibility)
@@ -1584,16 +1566,23 @@ class PickLedger:
     def restore_unreplaced_picks(
         self,
         prior_rows: list[dict[str, str]],
-        exclude_slots: Iterable[tuple[str, str, str]] = (),
+        exclude_slots: Iterable[tuple[str, ...]] = (),
     ) -> list[str]:
         """Reopen pre-refresh calls only where no new event/market call landed.
 
         ``exclude_slots`` are (league, event_id, market_type) slots the refresh
         deliberately declined (a serving gate said no). Those must stay retired:
         reopening the previous run's version would resurrect exactly the pick the
-        gate exists to stop.
+        gate exists to stop. A slot may carry a fourth element, a model version: the decline
+        is then about earlier models only, and that version's own row still reopens unless
+        that version itself logged a new one (another model's row in the slot, such as a
+        Flat-only challenger from the same run, does not replace it).
         """
-        declined = {(str(a).casefold(), str(b), str(c)) for a, b, c in exclude_slots}
+        declined: dict[tuple[str, str, str], str | None] = {}
+        for league, event_id, market_type, *keep in exclude_slots:
+            key = (str(league).casefold(), str(event_id), str(market_type))
+            version = str(keep[0]) if keep else None
+            declined[key] = version if declined.get(key, version) == version else None
         restored: list[str] = []
         with self._lock():
             current = self._read_unlocked()
@@ -1606,14 +1595,23 @@ class PickLedger:
                 if self.mirror is not None and self.tier
                 else None
             )
-            active_slots = {
-                (row["league"].casefold(), row["event_id"], row["market_type"])
-                for row in current
-                if row["status"] in ("open", "settled")
+            active = [row for row in current if row["status"] in ("open", "settled")]
+            active_slots = {(row["league"].casefold(), row["event_id"], row["market_type"]) for row in active}
+            active_versions = {
+                (row["league"].casefold(), row["event_id"], row["market_type"], row.get("model_version"))
+                for row in active
             }
             for row in prior_rows:
                 slot = (row["league"].casefold(), row["event_id"], row["market_type"])
-                if slot in active_slots or slot in declined:
+                # The slot test uses the rows that were active BEFORE this restore, so every
+                # superseded row of an unevaluated slot (two models share one slot) reopens.
+                if row["pick_id"] in restored:
+                    continue
+                if slot in declined:
+                    keep = declined[slot]
+                    if keep is None or row.get("model_version") != keep or (*slot, keep) in active_versions:
+                        continue
+                elif slot in active_slots:
                     continue
                 # Only the rows this refresh actually retired are eligible.
                 if retired_ids is not None and row["pick_id"] not in retired_ids:
@@ -1626,7 +1624,6 @@ class PickLedger:
                 )
                 self.audit.append("pick_restored_unreplaced", row["pick_id"], {"slot": slot})
                 restored.append(row["pick_id"])
-                active_slots.add(slot)
                 if self.authority != "sqlite":
                     current.append({**row, "status": "open"})
             if restored:
@@ -2074,8 +2071,16 @@ class PickLedger:
         settled_qualified = [row for row in qualified if row["status"] == PickStatus.SETTLED.value]
         wagered = sum(float(row["units"] or 0) for row in settled_qualified)
         pnl = sum(float(row["pnl_units"] or 0) for row in settled_qualified)
-        clv = [float(row["probability_clv"]) for row in settled_qualified if row["probability_clv"]]
-        research_clv = [float(row["probability_clv"]) for row in research if row["probability_clv"]]
+        clv = [
+            float(row["probability_clv"])
+            for row in settled_qualified
+            if row["probability_clv"] and not is_pre_fix_ncaab_close(row)
+        ]
+        research_clv = [
+            float(row["probability_clv"])
+            for row in research
+            if row["probability_clv"] and not is_pre_fix_ncaab_close(row)
+        ]
         scored_research = [row for row in research if row["research_score_units"]]
         research_staked = sum(float(row["research_score_units"]) for row in scored_research)
         research_pnl = sum(float(row["research_pnl_units"] or 0) for row in scored_research)
@@ -2248,9 +2253,11 @@ class PickLedger:
             if self.mirror is None or not self.tier:
                 raise RuntimeError("sqlite ledger authority requires a RuntimeLedgerStore and ledger tier")
             canonical_rows: list[dict[str, str]] = []
-            for projected in self.mirror.pick_rows(tier=self.tier, sport=self.sport, event_id=event_id):
-                if projected.get("status") in RETIRED_STATUSES:
-                    continue
+            # Retired rows are dropped in SQL: settlement reads once per pick, and most stored rows of a
+            # busy sport are superseded ones that were decoded only to be thrown away (about 1 s a read).
+            for projected in self.mirror.pick_rows(
+                tier=self.tier, sport=self.sport, event_id=event_id, exclude_statuses=RETIRED_STATUSES
+            ):
                 row = dict.fromkeys(FIELDNAMES, "")
                 row.update(
                     {
@@ -2317,7 +2324,11 @@ class PickLedger:
             float(row["decision_decimal_odds"] or row["decimal_odds"]) - 1 if row["result"] == "win" else -1.0
             for row in binary
         )
-        clv = [float(row["probability_clv"]) for row in binary if row["probability_clv"]]
+        clv = [
+            float(row["probability_clv"])
+            for row in binary
+            if row["probability_clv"] and not is_pre_fix_ncaab_close(row)
+        ]
         return {
             "count": len(binary),
             "win_rate": sum(outcomes) / len(outcomes),

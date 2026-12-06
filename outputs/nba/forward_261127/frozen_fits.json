@@ -1,0 +1,67 @@
+{
+ "fit_hash": "22b23cd58c41642b5d1a86564c9d8bd845326ce4e75bd80d25b8634bc236d50a",
+ "generated_utc": "2026-11-27T19:34:42.854223+00:00",
+ "margin_on_line_a": {
+  "a": -0.06108204686693085,
+  "b": 0.9631336126646731,
+  "n": 6279,
+  "role": "descriptive",
+  "sigma": 13.088241349600104,
+  "train_window": "phase-1 train split, close line"
+ },
+ "margin_on_line_b0": {
+  "a": -0.15413392853279376,
+  "b": 1.00151378803939,
+  "n": 10616,
+  "role": "descriptive",
+  "sigma": 13.258780998855462,
+  "train_window": "all prior seasons, close line"
+ },
+ "prior_outcome_join_audit": {
+  "banned_season_year_min": 2027,
+  "guard": "lab_common.assert_prior_season + prior-season-only scoreboard lookup",
+  "max_et_date": "2026-04-12",
+  "min_et_date": "2017-10-17",
+  "n_input": 19343,
+  "n_joined": 19343,
+  "n_joins": 2,
+  "n_unjoinable": 0,
+  "outcome_date_cutoff_et": "2026-07-01",
+  "rule_source": "operator hard rule 2026-11-27",
+  "seasons": [
+   2018,
+   2019,
+   2020,
+   2021,
+   2022,
+   2023,
+   2024,
+   2025,
+   2026
+  ]
+ },
+ "source": "phase-1 code (evaluate.load_frames, Evaluator._prob_rows, calibrator logit_slope), prior seasons only",
+ "v10_arm_a": {
+  "intercept": -0.023117956153240436,
+  "n": 6279,
+  "slope": 0.0013192686726054164,
+  "train_base_rate": 0.494186972447842,
+  "train_sha": "499272fd619518e65d876243aba9365fb06b5076a57a17aac84a4c976ffb5ca9",
+  "train_window": "et_date < 2023-01-05 (phase-1 train split)",
+  "validation_reproduction": {
+   "match": true,
+   "max_abs_dev_vs_phase1_calibrator": 0.0,
+   "n": 853,
+   "phase1_point": 0.015259785072568715,
+   "point": 0.015259785072568713
+  }
+ },
+ "v10_b0_all_prior": {
+  "intercept": -0.017885725362162125,
+  "n": 10616,
+  "role": "descriptive decomposition (ARM B prior part without in-season rows)",
+  "slope": -0.02899411509114459,
+  "train_sha": "27b0b50d987c758113331bfaa4eeec1a5a90b364d83d07de86b29a0a725b7dfd",
+  "train_window": "every prior-season library row (2017-18 .. 2025-26), deep replay"
+ }
+}

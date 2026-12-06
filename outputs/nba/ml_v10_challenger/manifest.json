@@ -1,0 +1,159 @@
+{
+  "availability_census": {
+    "conclusion": "availability features fail closed on every live-era game and before 2021-10; the headline model is team-level",
+    "injury_index_first_game_date": "2021-10-03",
+    "injury_index_last_game_date": "2026-02-22",
+    "live_era_games": 76,
+    "live_era_games_inside_injury_index_span": 0,
+    "live_era_games_with_box_score": 0,
+    "share_of_live_era_games_an_availability_feature_would_serve": 0.0,
+    "share_of_training_rows_inside_span": 0.29946341463414633,
+    "team_box_events": 10212,
+    "training_rows": 20500,
+    "training_rows_inside_injury_index_span": 6139
+  },
+  "feature_names": [
+    "elo_diff",
+    "home_off_hl10",
+    "home_def_hl10",
+    "away_off_hl10",
+    "away_def_hl10",
+    "home_off_hl25",
+    "home_def_hl25",
+    "away_off_hl25",
+    "away_def_hl25",
+    "home_off_momentum",
+    "home_def_momentum",
+    "away_off_momentum",
+    "away_def_momentum",
+    "home_win_rate_hl10",
+    "away_win_rate_hl10",
+    "home_cs_games",
+    "away_cs_games",
+    "home_season_margin_pg",
+    "away_season_margin_pg",
+    "home_prev_margin_pg",
+    "away_prev_margin_pg",
+    "home_rest_days",
+    "away_rest_days",
+    "home_b2b",
+    "away_b2b",
+    "home_games_last_7",
+    "away_games_last_7",
+    "league_total_baseline",
+    "league_home_margin_trailing",
+    "postseason",
+    "days_into_season"
+  ],
+  "live_end": "2026-12-01",
+  "live_rows": 76,
+  "max_date": "2026-06-13",
+  "min_date": "2010-10-26",
+  "no_call_by_reason": {
+    "NO_CALL_TEAM_UNSEEN": 1
+  },
+  "plan_base": "807aa0b91f69a8a05b08710e415730d1a74be2dc",
+  "renames": {
+    "17": {
+      "canonical": "Brooklyn Nets",
+      "names": [
+        "Brooklyn Nets",
+        "New Jersey Nets"
+      ]
+    },
+    "25": {
+      "canonical": "Oklahoma City Thunder",
+      "names": [
+        "Oklahoma City Thunder",
+        "Seattle SuperSonics"
+      ]
+    },
+    "3": {
+      "canonical": "New Orleans Pelicans",
+      "names": [
+        "New Orleans Hornets",
+        "New Orleans Pelicans"
+      ]
+    },
+    "30": {
+      "canonical": "Charlotte Hornets",
+      "names": [
+        "Charlotte Bobcats",
+        "Charlotte Hornets"
+      ]
+    }
+  },
+  "rows": 20500,
+  "rows_by_split": {
+    "holdout": 3989,
+    "train": 12539,
+    "validation": 3972
+  },
+  "rows_no_call": 1,
+  "rows_with_close_by_split": {
+    "holdout": 3989,
+    "train": 12535,
+    "validation": 3970
+  },
+  "sha256": {
+    "closing_lines": "d183855f5a8af88c141a881df571c0eccd368edc094dbd232dc005567f5d6e1d",
+    "feature_rows": "eb543ce35572450c44ae00902b3d45fbfed42b111862d80365ef929b4f0a8190",
+    "history_store": "145f946b0f02fe73decf67a91830dcee83122c614f80b1f4fb9a2afdbbec32e9",
+    "live_feature_rows": "890344546f5430ab61dc69ee9e8e725d8eecf1cccc96da4c95ea616e60296e34",
+    "live_store_at_build": "4edd3b928f1b9907ad79833cc57c2bfbd04eb0d08d348ca0bf6a5fcb78be4f84",
+    "nba_ml_v10_py": "fc656127541a2190440ad1bc496029a4d24eee7cb021f56bb766d7c30d3c877e",
+    "scoreboard_index": "d1f6852254a5b9e908d3abb1f1f94ba67b9b36f92a0a56a9695c75d97c1351fc",
+    "v91_rows": "0ea99cdf07f44f9b62dbc3e5a2680b5471246d1807c1fb66d8374c6ce6226e45"
+  },
+  "split": {
+    "dates_holdout": 656,
+    "dates_train": 1966,
+    "dates_validation": 655,
+    "holdout_start": "2023-05-08",
+    "last_date": "2026-06-13",
+    "method": "complete_date_60_20_20",
+    "n_holdout": 3989,
+    "n_train": 12539,
+    "n_validation": 3972,
+    "train_end": "2020-03-09",
+    "train_start": "2010-10-26",
+    "validation_end": "2023-05-07",
+    "validation_start": "2020-03-10"
+  },
+  "union": {
+    "deep_only": 22546,
+    "deep_rows": 26461,
+    "differing_fields": [
+      {
+        "deep": 116,
+        "event_id": "401901822",
+        "field": "home_score",
+        "live": 117
+      }
+    ],
+    "history_store_sha256": "145f946b0f02fe73decf67a91830dcee83122c614f80b1f4fb9a2afdbbec32e9",
+    "live_only": 85,
+    "live_only_event_ids_tail": [
+      "401910071",
+      "401910072",
+      "401910073",
+      "401910074",
+      "401910075"
+    ],
+    "live_rows": 4000,
+    "live_store_sha256_at_build": "4edd3b928f1b9907ad79833cc57c2bfbd04eb0d08d348ca0bf6a5fcb78be4f84",
+    "overlap": 3915,
+    "scoreboard_sha256": "d1f6852254a5b9e908d3abb1f1f94ba67b9b36f92a0a56a9695c75d97c1351fc",
+    "status_counts": {
+      "completed": 26546
+    },
+    "union_rows": 26546
+  },
+  "v91_artifact_hashes": {
+    "spread": "f2fa79e9644e08e0ca1d6357ab132ffcc8626da1fb1cb58f98a821cf73345018",
+    "total": "7364a664cca253d1666a0b2fb15a64515d015af7f8ecb5d1f01d821f6c22a8cd"
+  },
+  "v91_dryrun_first_date": "2023-04-06",
+  "v91_dryrun_rows": 97,
+  "v91_holdout_rows": 3989
+}

@@ -1,0 +1,403 @@
+event_id,tip_utc,week,matchup,market,translated,side,ask,fair,gap,dk_source,pit,quote_minutes_to_tip,result,stake,pnl_gross,pnl_net
+401909834,2026-10-21T23:00:00+00:00,2026-10-19,Atlanta Hawks @ Orlando Magic,total,False,under 233.5,0.5,0.5,0.0,dk_close_backfill,False,53.7,loss,1.0,-1.0,-1.0
+401909835,2026-10-21T23:00:00+00:00,2026-10-19,Milwaukee Bucks @ Washington Wizards,total,False,over 239.5,0.47,0.5,0.03,dk_close_backfill,False,54.0,win,1.0,1.1276595744680853,1.0620852631014588
+401909091,2026-10-21T23:30:00+00:00,2026-10-19,Minnesota Timberwolves @ Miami Heat,total,False,over 240.5,0.5,0.5,0.0,dk_close_backfill,False,81.4,loss,1.0,-1.0,-1.0
+401909836,2026-10-21T23:30:00+00:00,2026-10-19,Charlotte Hornets @ Brooklyn Nets,total,False,over 220.5,0.49,0.5,0.01,dk_close_backfill,False,82.7,loss,1.0,-1.0,-1.0
+401909837,2026-10-21T23:30:00+00:00,2026-10-19,Chicago Bulls @ Toronto Raptors,total,False,under 237.5,0.5,0.5,0.0,dk_close_backfill,False,81.9,win,1.0,1.0,0.9417475728155339
+401909838,2026-10-22T00:00:00+00:00,2026-10-19,Utah Jazz @ Memphis Grizzlies,total,False,under 240.5,0.47,0.5,0.03,dk_close_backfill,False,109.9,win,1.0,1.1276595744680853,1.0620852631014588
+401909839,2026-10-22T00:00:00+00:00,2026-10-19,Indiana Pacers @ New Orleans Pelicans,total,True,under 239.5,0.52,0.5226,0.0026,dk_close_backfill,False,110.4,loss,1.0,-1.0,-1.0
+401909853,2026-10-24T22:00:00+00:00,2026-10-19,Miami Heat @ Charlotte Hornets,total,True,under 228.5,0.52,0.5226,0.0026,dk_close_backfill,False,78.4,win,1.0,0.923076923076923,0.8692427323842564
+401909868,2026-10-26T23:00:00+00:00,2026-10-26,Washington Wizards @ Charlotte Hornets,moneyline,False,Washington Wizards,0.41,0.4359,0.0259,dk_close_backfill,False,18.7,loss,1.0,-1.0,-1.0
+401909868,2026-10-26T23:00:00+00:00,2026-10-26,Washington Wizards @ Charlotte Hornets,spread,False,Washington Wizards +2.5,0.48,0.5,0.02,dk_close_backfill,False,18.9,loss,1.0,-1.0,-1.0
+401909868,2026-10-26T23:00:00+00:00,2026-10-26,Washington Wizards @ Charlotte Hornets,total,False,under 225.5,0.49,0.5,0.01,dk_close_backfill,False,18.9,win,1.0,1.0408163265306123,0.9802215471866995
+401909869,2026-10-26T23:00:00+00:00,2026-10-26,Minnesota Timberwolves @ Cleveland Cavaliers,moneyline,False,Cleveland Cavaliers,0.58,0.5838,0.0038,dk_close_backfill,False,16.0,win,1.0,0.7241379310344829,0.6817576385431945
+401909869,2026-10-26T23:00:00+00:00,2026-10-26,Minnesota Timberwolves @ Cleveland Cavaliers,spread,False,Minnesota Timberwolves +3.5,0.5,0.5,0.0,dk_close_backfill,False,16.0,win,1.0,1.0,0.9417475728155339
+401909869,2026-10-26T23:00:00+00:00,2026-10-26,Minnesota Timberwolves @ Cleveland Cavaliers,total,False,over 234.5,0.49,0.5,0.01,dk_close_backfill,False,16.0,win,1.0,1.0408163265306123,0.9802215471866995
+401909870,2026-10-26T23:30:00+00:00,2026-10-26,Chicago Bulls @ Boston Celtics,moneyline,False,Chicago Bulls,0.14,0.1531,0.0131,dk_close_backfill,False,9.6,loss,1.0,-1.0,-1.0
+401909870,2026-10-26T23:30:00+00:00,2026-10-26,Chicago Bulls @ Boston Celtics,spread,False,Boston Celtics -14.5,0.5,0.5,0.0,dk_close_backfill,False,11.0,win,1.0,1.0,0.9417475728155339
+401909870,2026-10-26T23:30:00+00:00,2026-10-26,Chicago Bulls @ Boston Celtics,total,False,over 233.5,0.5,0.5,0.0,dk_close_backfill,False,11.0,loss,1.0,-1.0,-1.0
+401909871,2026-10-26T23:30:00+00:00,2026-10-26,Dallas Mavericks @ Miami Heat,moneyline,False,Dallas Mavericks,0.29,0.2998,0.0098,dk_close_backfill,False,13.7,win,1.0,2.4482758620689657,2.307381413839407
+401909871,2026-10-26T23:30:00+00:00,2026-10-26,Dallas Mavericks @ Miami Heat,spread,False,Dallas Mavericks +7.5,0.5,0.5,0.0,dk_close_backfill,False,14.3,win,1.0,1.0,0.9417475728155339
+401909871,2026-10-26T23:30:00+00:00,2026-10-26,Dallas Mavericks @ Miami Heat,total,False,over 240.5,0.5,0.5,0.0,dk_close_backfill,False,14.3,loss,1.0,-1.0,-1.0
+401909872,2026-10-27T00:00:00+00:00,2026-10-26,Indiana Pacers @ Milwaukee Bucks,moneyline,False,Milwaukee Bucks,0.4,0.4162,0.0162,dk_close_backfill,False,9.7,win,1.0,1.4999999999999998,1.4131274131274127
+401909872,2026-10-27T00:00:00+00:00,2026-10-26,Indiana Pacers @ Milwaukee Bucks,spread,False,Milwaukee Bucks +3.5,0.5,0.5,0.0,dk_close_backfill,False,9.7,win,1.0,1.0,0.9417475728155339
+401909872,2026-10-27T00:00:00+00:00,2026-10-26,Indiana Pacers @ Milwaukee Bucks,total,False,over 239.5,0.49,0.5,0.01,dk_close_backfill,False,9.7,loss,1.0,-1.0,-1.0
+401909873,2026-10-27T00:00:00+00:00,2026-10-26,Phoenix Suns @ Oklahoma City Thunder,moneyline,False,Phoenix Suns,0.25,0.2653,0.0153,dk_close_backfill,False,7.3,loss,1.0,-1.0,-1.0
+401909873,2026-10-27T00:00:00+00:00,2026-10-26,Phoenix Suns @ Oklahoma City Thunder,spread,False,Oklahoma City Thunder -8.5,0.49,0.5,0.01,dk_close_backfill,False,8.7,win,1.0,1.0408163265306123,0.9802215471866995
+401909873,2026-10-27T00:00:00+00:00,2026-10-26,Phoenix Suns @ Oklahoma City Thunder,total,False,over 221.5,0.5,0.5,0.0,dk_close_backfill,False,7.3,win,1.0,1.0,0.9417475728155339
+401909874,2026-10-27T00:30:00+00:00,2026-10-26,Atlanta Hawks @ Houston Rockets,moneyline,False,Atlanta Hawks,0.37,0.3689,-0.0011,dk_close_backfill,False,34.5,loss,1.0,-1.0,-1.0
+401909874,2026-10-27T00:30:00+00:00,2026-10-26,Atlanta Hawks @ Houston Rockets,spread,False,Atlanta Hawks +4.5,0.5,0.5,0.0,dk_close_backfill,False,34.8,loss,1.0,-1.0,-1.0
+401909874,2026-10-27T00:30:00+00:00,2026-10-26,Atlanta Hawks @ Houston Rockets,total,False,under 228.5,0.5,0.5,0.0,dk_close_backfill,False,34.8,loss,1.0,-1.0,-1.0
+401909875,2026-10-27T01:00:00+00:00,2026-10-26,Memphis Grizzlies @ Utah Jazz,moneyline,False,Utah Jazz,0.5,0.4961,-0.0039,dk_close_backfill,False,61.9,loss,1.0,-1.0,-1.0
+401909875,2026-10-27T01:00:00+00:00,2026-10-26,Memphis Grizzlies @ Utah Jazz,spread,False,Memphis Grizzlies -1.5,0.48,0.5,0.02,dk_close_backfill,False,61.8,win,1.0,1.0833333333333335,1.0202999741401604
+401909875,2026-10-27T01:00:00+00:00,2026-10-26,Memphis Grizzlies @ Utah Jazz,total,False,over 237.5,0.5,0.5,0.0,dk_close_backfill,False,61.8,loss,1.0,-1.0,-1.0
+401909876,2026-10-27T02:00:00+00:00,2026-10-26,Golden State Warriors @ Denver Nuggets,moneyline,False,Golden State Warriors,0.29,0.2998,0.0098,dk_close_backfill,False,31.6,win,1.0,2.4482758620689657,2.307381413839407
+401909876,2026-10-27T02:00:00+00:00,2026-10-26,Golden State Warriors @ Denver Nuggets,spread,False,Golden State Warriors +6.5,0.48,0.5,0.02,dk_close_backfill,False,31.9,win,1.0,1.0833333333333335,1.0202999741401604
+401909876,2026-10-27T02:00:00+00:00,2026-10-26,Golden State Warriors @ Denver Nuggets,total,False,over 236.5,0.5,0.5,0.0,dk_close_backfill,False,32.1,win,1.0,1.0,0.9417475728155339
+401909877,2026-10-27T23:30:00+00:00,2026-10-26,Brooklyn Nets @ Boston Celtics,moneyline,False,Boston Celtics,0.85,0.8469,-0.0031,dk_close_backfill,False,18.2,win,1.0,0.17647058823529416,0.16597679706173843
+401909877,2026-10-27T23:30:00+00:00,2026-10-26,Brooklyn Nets @ Boston Celtics,spread,False,Boston Celtics -13.5,0.47,0.5,0.03,dk_close_backfill,False,18.5,loss,1.0,-1.0,-1.0
+401909877,2026-10-27T23:30:00+00:00,2026-10-26,Brooklyn Nets @ Boston Celtics,total,False,over 223.5,0.5,0.5,0.0,dk_close_backfill,False,18.5,win,1.0,1.0,0.9417475728155339
+401909878,2026-10-28T00:00:00+00:00,2026-10-26,Detroit Pistons @ New York Knicks,moneyline,False,New York Knicks,0.61,0.6095,-0.0005,dk_close_backfill,False,13.9,win,1.0,0.639344262295082,0.6018607214139945
+401909878,2026-10-28T00:00:00+00:00,2026-10-26,Detroit Pistons @ New York Knicks,spread,False,New York Knicks -4.5,0.48,0.5,0.02,dk_close_backfill,False,14.4,win,1.0,1.0833333333333335,1.0202999741401604
+401909878,2026-10-28T00:00:00+00:00,2026-10-26,Detroit Pistons @ New York Knicks,total,False,over 220.5,0.5,0.5,0.0,dk_close_backfill,False,14.3,loss,1.0,-1.0,-1.0
+401909879,2026-10-28T00:00:00+00:00,2026-10-26,Sacramento Kings @ San Antonio Spurs,moneyline,False,Sacramento Kings,0.08,0.0871,0.0071,dk_close_backfill,False,10.6,loss,1.0,-1.0,-1.0
+401909879,2026-10-28T00:00:00+00:00,2026-10-26,Sacramento Kings @ San Antonio Spurs,spread,False,San Antonio Spurs -19.5,0.48,0.5,0.02,dk_close_backfill,False,11.6,win,1.0,1.0833333333333335,1.0202999741401604
+401909879,2026-10-28T00:00:00+00:00,2026-10-26,Sacramento Kings @ San Antonio Spurs,total,False,over 232.5,0.5,0.5,0.0,dk_close_backfill,False,11.6,win,1.0,1.0,0.9417475728155339
+401909880,2026-10-28T03:00:00+00:00,2026-10-26,Portland Trail Blazers @ Los Angeles Lakers,moneyline,False,Portland Trail Blazers,0.48,0.4817,0.0017,dk_close_backfill,False,17.3,win,1.0,1.0833333333333335,1.0202999741401604
+401909880,2026-10-28T03:00:00+00:00,2026-10-26,Portland Trail Blazers @ Los Angeles Lakers,spread,False,Portland Trail Blazers +1.5,0.49,0.5,0.01,dk_close_backfill,False,17.3,win,1.0,1.0408163265306123,0.9802215471866995
+401909880,2026-10-28T03:00:00+00:00,2026-10-26,Portland Trail Blazers @ Los Angeles Lakers,total,False,over 234.5,0.47,0.5,0.03,dk_close_backfill,False,17.3,win,1.0,1.1276595744680853,1.0620852631014588
+401909881,2026-10-28T23:00:00+00:00,2026-10-26,Miami Heat @ Atlanta Hawks,moneyline,False,Miami Heat,0.44,0.4359,-0.0041,dk_close_backfill,False,10.6,win,1.0,1.272727272727273,1.1988460455952714
+401909881,2026-10-28T23:00:00+00:00,2026-10-26,Miami Heat @ Atlanta Hawks,spread,False,Miami Heat +2.5,0.5,0.5,0.0,dk_close_backfill,False,10.8,win,1.0,1.0,0.9417475728155339
+401909881,2026-10-28T23:00:00+00:00,2026-10-26,Miami Heat @ Atlanta Hawks,total,False,over 243.5,0.5,0.5,0.0,dk_close_backfill,False,10.6,win,1.0,1.0,0.9417475728155339
+401909882,2026-10-28T23:00:00+00:00,2026-10-26,Washington Wizards @ Cleveland Cavaliers,moneyline,False,Washington Wizards,0.23,0.2336,0.0036,dk_close_backfill,False,7.6,loss,1.0,-1.0,-1.0
+401909882,2026-10-28T23:00:00+00:00,2026-10-26,Washington Wizards @ Cleveland Cavaliers,spread,False,Washington Wizards +9.5,0.49,0.5,0.01,dk_close_backfill,False,8.1,loss,1.0,-1.0,-1.0
+401909882,2026-10-28T23:00:00+00:00,2026-10-26,Washington Wizards @ Cleveland Cavaliers,total,False,over 240.5,0.49,0.5,0.01,dk_close_backfill,False,8.1,loss,1.0,-1.0,-1.0
+401909883,2026-10-28T23:00:00+00:00,2026-10-26,Charlotte Hornets @ Detroit Pistons,moneyline,False,Charlotte Hornets,0.29,0.2857,-0.0043,dk_close_backfill,False,17.2,loss,1.0,-1.0,-1.0
+401909883,2026-10-28T23:00:00+00:00,2026-10-26,Charlotte Hornets @ Detroit Pistons,spread,False,Detroit Pistons -7.5,0.5,0.5,0.0,dk_close_backfill,False,17.8,win,1.0,1.0,0.9417475728155339
+401909883,2026-10-28T23:00:00+00:00,2026-10-26,Charlotte Hornets @ Detroit Pistons,total,False,under 212.5,0.5,0.5,0.0,dk_close_backfill,False,17.8,win,1.0,1.0,0.9417475728155339
+401909884,2026-10-28T23:00:00+00:00,2026-10-26,Philadelphia 76ers @ Indiana Pacers,moneyline,False,Philadelphia 76ers,0.71,0.7065,-0.0035,dk_close_backfill,False,14.8,win,1.0,0.4084507042253522,0.38436279165063125
+401909884,2026-10-28T23:00:00+00:00,2026-10-26,Philadelphia 76ers @ Indiana Pacers,spread,False,Philadelphia 76ers -7.5,0.5,0.5,0.0,dk_close_backfill,False,14.1,loss,1.0,-1.0,-1.0
+401909884,2026-10-28T23:00:00+00:00,2026-10-26,Philadelphia 76ers @ Indiana Pacers,total,False,over 234.5,0.49,0.5,0.01,dk_close_backfill,False,14.1,loss,1.0,-1.0,-1.0
+401909885,2026-10-28T23:30:00+00:00,2026-10-26,Orlando Magic @ Toronto Raptors,moneyline,False,Orlando Magic,0.37,0.3689,-0.0011,dk_close_backfill,False,35.7,loss,1.0,-1.0,-1.0
+401909885,2026-10-28T23:30:00+00:00,2026-10-26,Orlando Magic @ Toronto Raptors,spread,False,Toronto Raptors -5.5,0.47,0.5,0.03,dk_close_backfill,False,36.1,win,1.0,1.1276595744680853,1.0620852631014588
+401909885,2026-10-28T23:30:00+00:00,2026-10-26,Orlando Magic @ Toronto Raptors,total,False,under 224.5,0.5,0.5,0.0,dk_close_backfill,False,36.1,loss,1.0,-1.0,-1.0
+401909886,2026-10-29T00:00:00+00:00,2026-10-26,New York Knicks @ Chicago Bulls,moneyline,False,Chicago Bulls,0.29,0.2935,0.0035,dk_close_backfill,False,60.2,loss,1.0,-1.0,-1.0
+401909886,2026-10-29T00:00:00+00:00,2026-10-26,New York Knicks @ Chicago Bulls,spread,False,New York Knicks -7.5,0.5,0.5,0.0,dk_close_backfill,False,59.5,loss,1.0,-1.0,-1.0
+401909886,2026-10-29T00:00:00+00:00,2026-10-26,New York Knicks @ Chicago Bulls,total,False,over 233.5,0.46,0.5,0.04,dk_close_backfill,False,59.3,win,1.0,1.173913043478261,1.1056887286693733
+401909887,2026-10-29T00:00:00+00:00,2026-10-26,Houston Rockets @ Milwaukee Bucks,moneyline,False,Milwaukee Bucks,0.25,0.2585,0.0085,dk_close_backfill,False,57.0,loss,1.0,-1.0,-1.0
+401909887,2026-10-29T00:00:00+00:00,2026-10-26,Houston Rockets @ Milwaukee Bucks,spread,False,Houston Rockets -8.5,0.5,0.5,0.0,dk_close_backfill,False,56.1,win,1.0,1.0,0.9417475728155339
+401909887,2026-10-29T00:00:00+00:00,2026-10-26,Houston Rockets @ Milwaukee Bucks,total,False,over 226.5,0.5,0.5,0.0,dk_close_backfill,False,56.3,win,1.0,1.0,0.9417475728155339
+401909888,2026-10-29T00:00:00+00:00,2026-10-26,Golden State Warriors @ Minnesota Timberwolves,moneyline,False,Golden State Warriors,0.4,0.4162,0.0162,dk_close_backfill,False,61.3,win,1.0,1.4999999999999998,1.4131274131274127
+401909888,2026-10-29T00:00:00+00:00,2026-10-26,Golden State Warriors @ Minnesota Timberwolves,spread,False,Golden State Warriors +3.5,0.49,0.5,0.01,dk_close_backfill,False,61.5,win,1.0,1.0408163265306123,0.9802215471866995
+401909888,2026-10-29T00:00:00+00:00,2026-10-26,Golden State Warriors @ Minnesota Timberwolves,total,False,over 227.5,0.5,0.5,0.0,dk_close_backfill,False,61.5,win,1.0,1.0,0.9417475728155339
+401909889,2026-10-29T00:00:00+00:00,2026-10-26,Denver Nuggets @ New Orleans Pelicans,moneyline,False,Denver Nuggets,0.62,0.6173,-0.0027,dk_close_backfill,False,6.2,win,1.0,0.6129032258064516,0.5769487933187832
+401909889,2026-10-29T00:00:00+00:00,2026-10-26,Denver Nuggets @ New Orleans Pelicans,spread,False,Denver Nuggets -4.5,0.5,0.5,0.0,dk_close_backfill,False,5.7,win,1.0,1.0,0.9417475728155339
+401909889,2026-10-29T00:00:00+00:00,2026-10-26,Denver Nuggets @ New Orleans Pelicans,total,False,over 241.5,0.49,0.5,0.01,dk_close_backfill,False,5.7,loss,1.0,-1.0,-1.0
+401909890,2026-10-29T01:00:00+00:00,2026-10-26,San Antonio Spurs @ Utah Jazz,moneyline,False,Utah Jazz,0.15,0.1531,0.0031,dk_close_backfill,False,58.0,loss,1.0,-1.0,-1.0
+401909890,2026-10-29T01:00:00+00:00,2026-10-26,San Antonio Spurs @ Utah Jazz,spread,False,Utah Jazz +13.5,0.48,0.5,0.02,dk_close_backfill,False,56.7,win,1.0,1.0833333333333335,1.0202999741401604
+401909890,2026-10-29T01:00:00+00:00,2026-10-26,San Antonio Spurs @ Utah Jazz,total,False,under 232.5,0.47,0.5,0.03,dk_close_backfill,False,56.7,win,1.0,1.1276595744680853,1.0620852631014588
+401909891,2026-10-29T01:30:00+00:00,2026-10-26,Oklahoma City Thunder @ Dallas Mavericks,moneyline,False,Dallas Mavericks,0.37,0.3689,-0.0011,dk_close_backfill,False,25.5,win,1.0,1.7027027027027026,1.6042616137046666
+401909891,2026-10-29T01:30:00+00:00,2026-10-26,Oklahoma City Thunder @ Dallas Mavericks,spread,False,Dallas Mavericks +4.5,0.48,0.5,0.02,dk_close_backfill,False,25.2,win,1.0,1.0833333333333335,1.0202999741401604
+401909891,2026-10-29T01:30:00+00:00,2026-10-26,Oklahoma City Thunder @ Dallas Mavericks,total,False,under 227.5,0.49,0.5,0.01,dk_close_backfill,False,25.4,win,1.0,1.0408163265306123,0.9802215471866995
+401909892,2026-10-29T02:30:00+00:00,2026-10-26,Los Angeles Lakers @ Los Angeles Clippers,moneyline,False,Los Angeles Lakers,0.5,0.4961,-0.0039,dk_close_backfill,False,7.4,win,1.0,1.0,0.9417475728155339
+401909892,2026-10-29T02:30:00+00:00,2026-10-26,Los Angeles Lakers @ Los Angeles Clippers,spread,False,Los Angeles Clippers -1.5,0.48,0.5,0.02,dk_close_backfill,False,7.6,loss,1.0,-1.0,-1.0
+401909892,2026-10-29T02:30:00+00:00,2026-10-26,Los Angeles Lakers @ Los Angeles Clippers,total,False,over 224.5,0.49,0.5,0.01,dk_close_backfill,False,7.4,loss,1.0,-1.0,-1.0
+401909893,2026-10-30T00:00:00+00:00,2026-10-26,Cleveland Cavaliers @ Atlanta Hawks,moneyline,False,Atlanta Hawks,0.52,0.5183,-0.0017,dk_close_backfill,False,17.1,win,1.0,0.923076923076923,0.8692427323842564
+401909893,2026-10-30T00:00:00+00:00,2026-10-26,Cleveland Cavaliers @ Atlanta Hawks,spread,False,Atlanta Hawks -1.5,0.5,0.5,0.0,dk_close_backfill,False,17.3,win,1.0,1.0,0.9417475728155339
+401909893,2026-10-30T00:00:00+00:00,2026-10-26,Cleveland Cavaliers @ Atlanta Hawks,total,False,under 237.5,0.5,0.5,0.0,dk_close_backfill,False,17.1,win,1.0,1.0,0.9417475728155339
+401909894,2026-10-30T00:00:00+00:00,2026-10-26,Sacramento Kings @ New Orleans Pelicans,moneyline,False,Sacramento Kings,0.32,0.3249,0.0049,dk_close_backfill,False,13.4,loss,1.0,-1.0,-1.0
+401909894,2026-10-30T00:00:00+00:00,2026-10-26,Sacramento Kings @ New Orleans Pelicans,spread,False,New Orleans Pelicans -6.5,0.5,0.5,0.0,dk_close_backfill,False,14.1,win,1.0,1.0,0.9417475728155339
+401909894,2026-10-30T00:00:00+00:00,2026-10-26,Sacramento Kings @ New Orleans Pelicans,total,False,under 234.5,0.49,0.5,0.01,dk_close_backfill,False,14.1,loss,1.0,-1.0,-1.0
+401909895,2026-10-30T02:00:00+00:00,2026-10-26,Memphis Grizzlies @ Portland Trail Blazers,moneyline,False,Memphis Grizzlies,0.27,0.2903,0.0203,dk_close_backfill,False,12.9,win,1.0,2.7037037037037033,2.548288660379099
+401909895,2026-10-30T02:00:00+00:00,2026-10-26,Memphis Grizzlies @ Portland Trail Blazers,spread,False,Memphis Grizzlies +7.5,0.49,0.5,0.01,dk_close_backfill,False,13.5,win,1.0,1.0408163265306123,0.9802215471866995
+401909895,2026-10-30T02:00:00+00:00,2026-10-26,Memphis Grizzlies @ Portland Trail Blazers,total,False,over 233.5,0.5,0.5,0.0,dk_close_backfill,False,13.5,loss,1.0,-1.0,-1.0
+401909897,2026-10-31T22:00:00+00:00,2026-10-26,Philadelphia 76ers @ Charlotte Hornets,moneyline,False,Philadelphia 76ers,0.51,0.5183,0.0083,dk_close_backfill,False,84.6,win,1.0,0.9607843137254901,0.9047836737181759
+401909897,2026-10-31T22:00:00+00:00,2026-10-26,Philadelphia 76ers @ Charlotte Hornets,spread,False,Philadelphia 76ers -1.5,0.49,0.5,0.01,dk_close_backfill,False,84.6,win,1.0,1.0408163265306123,0.9802215471866995
+401909897,2026-10-31T22:00:00+00:00,2026-10-26,Philadelphia 76ers @ Charlotte Hornets,total,False,under 211.5,0.48,0.5,0.02,dk_close_backfill,False,85.0,loss,1.0,-1.0,-1.0
+401909907,2026-11-03T00:00:00+00:00,2026-11-02,Oklahoma City Thunder @ Cleveland Cavaliers,moneyline,False,Oklahoma City Thunder,0.39,0.3896,-0.0004,dk_close_backfill,False,16.5,win,1.0,1.564102564102564,1.473569905559101
+401909907,2026-11-03T00:00:00+00:00,2026-11-02,Oklahoma City Thunder @ Cleveland Cavaliers,spread,False,Cleveland Cavaliers -4.5,0.49,0.5,0.01,dk_close_backfill,False,16.9,loss,1.0,-1.0,-1.0
+401909907,2026-11-03T00:00:00+00:00,2026-11-02,Oklahoma City Thunder @ Cleveland Cavaliers,total,False,over 229.5,0.5,0.5,0.0,dk_close_backfill,False,16.7,loss,1.0,-1.0,-1.0
+401909912,2026-11-03T00:30:00+00:00,2026-11-02,Chicago Bulls @ Philadelphia 76ers,spread,True,Philadelphia 76ers -12.5,0.41,0.4424,0.0324,dk_close_backfill,False,44.8,win,1.0,1.4390243902439028,1.3556349142784454
+401909912,2026-11-03T00:30:00+00:00,2026-11-02,Chicago Bulls @ Philadelphia 76ers,total,True,over 231.5,0.66,0.6953,0.0353,dk_close_backfill,False,44.8,win,1.0,0.515151515151515,0.4848603637313946
+401909931,2026-11-05T02:00:00+00:00,2026-11-02,Toronto Raptors @ Denver Nuggets,moneyline,False,Toronto Raptors,0.36,0.3689,0.0089,dk_close_backfill,False,34.4,loss,1.0,-1.0,-1.0
+401909931,2026-11-05T02:00:00+00:00,2026-11-02,Toronto Raptors @ Denver Nuggets,spread,False,Toronto Raptors +4.5,0.49,0.5,0.01,dk_close_backfill,False,34.7,loss,1.0,-1.0,-1.0
+401909931,2026-11-05T02:00:00+00:00,2026-11-02,Toronto Raptors @ Denver Nuggets,total,False,under 230.5,0.49,0.5,0.01,dk_close_backfill,False,34.7,loss,1.0,-1.0,-1.0
+401909932,2026-11-05T02:00:00+00:00,2026-11-02,Portland Trail Blazers @ Phoenix Suns,moneyline,False,Portland Trail Blazers,0.57,0.5729,0.0029,dk_close_backfill,False,35.1,win,1.0,0.7543859649122808,0.7102612252995524
+401909932,2026-11-05T02:00:00+00:00,2026-11-02,Portland Trail Blazers @ Phoenix Suns,spread,False,Phoenix Suns +2.5,0.49,0.5,0.01,dk_close_backfill,False,35.1,loss,1.0,-1.0,-1.0
+401909932,2026-11-05T02:00:00+00:00,2026-11-02,Portland Trail Blazers @ Phoenix Suns,total,False,under 227.5,0.49,0.5,0.01,dk_close_backfill,False,35.1,loss,1.0,-1.0,-1.0
+401909933,2026-11-05T02:30:00+00:00,2026-11-02,Dallas Mavericks @ San Antonio Spurs,moneyline,False,Dallas Mavericks,0.17,0.1721,0.0021,dk_close_backfill,False,64.1,loss,1.0,-1.0,-1.0
+401909933,2026-11-05T02:30:00+00:00,2026-11-02,Dallas Mavericks @ San Antonio Spurs,spread,False,San Antonio Spurs -12.5,0.5,0.5,0.0,dk_close_backfill,False,64.6,loss,1.0,-1.0,-1.0
+401909933,2026-11-05T02:30:00+00:00,2026-11-02,Dallas Mavericks @ San Antonio Spurs,total,False,under 226.5,0.5,0.5,0.0,dk_close_backfill,False,64.6,win,1.0,1.0,0.9417475728155339
+401909934,2026-11-05T03:00:00+00:00,2026-11-02,Los Angeles Lakers @ Sacramento Kings,moneyline,False,Sacramento Kings,0.17,0.1679,-0.0021,dk_close_backfill,False,94.4,loss,1.0,-1.0,-1.0
+401909934,2026-11-05T03:00:00+00:00,2026-11-02,Los Angeles Lakers @ Sacramento Kings,spread,False,Los Angeles Lakers -12.5,0.5,0.5,0.0,dk_close_backfill,False,94.2,win,1.0,1.0,0.9417475728155339
+401909934,2026-11-05T03:00:00+00:00,2026-11-02,Los Angeles Lakers @ Sacramento Kings,total,False,over 233.5,0.5,0.5,0.0,dk_close_backfill,False,94.2,loss,1.0,-1.0,-1.0
+401909936,2026-11-06T02:00:00+00:00,2026-11-02,Orlando Magic @ Phoenix Suns,moneyline,False,Phoenix Suns,0.53,0.526,-0.004,dk_close_backfill,False,28.0,win,1.0,0.8867924528301886,0.8350442062149276
+401909936,2026-11-06T02:00:00+00:00,2026-11-02,Orlando Magic @ Phoenix Suns,spread,False,Phoenix Suns -1.5,0.5,0.5,0.0,dk_close_backfill,False,28.0,win,1.0,1.0,0.9417475728155339
+401909936,2026-11-06T02:00:00+00:00,2026-11-02,Orlando Magic @ Phoenix Suns,total,False,under 222.5,0.5,0.5,0.0,dk_close_backfill,False,28.0,win,1.0,1.0,0.9417475728155339
+401909937,2026-11-06T03:00:00+00:00,2026-11-02,Miami Heat @ Golden State Warriors,moneyline,False,Miami Heat,0.4,0.3985,-0.0015,dk_close_backfill,False,87.3,loss,1.0,-1.0,-1.0
+401909937,2026-11-06T03:00:00+00:00,2026-11-02,Miami Heat @ Golden State Warriors,spread,False,Miami Heat +3.5,0.49,0.5,0.01,dk_close_backfill,False,87.6,loss,1.0,-1.0,-1.0
+401909937,2026-11-06T03:00:00+00:00,2026-11-02,Miami Heat @ Golden State Warriors,total,False,over 236.5,0.48,0.5,0.02,dk_close_backfill,False,87.5,loss,1.0,-1.0,-1.0
+401909287,2026-11-07T00:00:00+00:00,2026-11-02,Washington Wizards @ Atlanta Hawks,moneyline,False,Atlanta Hawks,0.74,0.7352,-0.0048,dk_close_backfill,False,27.0,win,1.0,0.35135135135135137,0.3305940836464665
+401909287,2026-11-07T00:00:00+00:00,2026-11-02,Washington Wizards @ Atlanta Hawks,spread,False,Atlanta Hawks -8.5,0.48,0.5,0.02,dk_close_backfill,False,27.4,loss,1.0,-1.0,-1.0
+401909287,2026-11-07T00:00:00+00:00,2026-11-02,Washington Wizards @ Atlanta Hawks,total,False,over 228.5,0.5,0.5,0.0,dk_close_backfill,False,27.4,win,1.0,1.0,0.9417475728155339
+401909288,2026-11-07T00:00:00+00:00,2026-11-02,Boston Celtics @ Charlotte Hornets,moneyline,False,Charlotte Hornets,0.22,0.222,0.002,dk_close_backfill,False,27.7,loss,1.0,-1.0,-1.0
+401909288,2026-11-07T00:00:00+00:00,2026-11-02,Boston Celtics @ Charlotte Hornets,spread,False,Boston Celtics -10.5,0.5,0.5,0.0,dk_close_backfill,False,27.7,win,1.0,1.0,0.9417475728155339
+401909288,2026-11-07T00:00:00+00:00,2026-11-02,Boston Celtics @ Charlotte Hornets,total,False,over 209.5,0.48,0.5,0.02,dk_close_backfill,False,27.6,loss,1.0,-1.0,-1.0
+401909289,2026-11-07T00:30:00+00:00,2026-11-02,Philadelphia 76ers @ Cleveland Cavaliers,moneyline,False,Cleveland Cavaliers,0.42,0.4198,-0.0002,dk_close_backfill,False,57.0,win,1.0,1.3809523809523812,1.3008816978666224
+401909289,2026-11-07T00:30:00+00:00,2026-11-02,Philadelphia 76ers @ Cleveland Cavaliers,spread,False,Cleveland Cavaliers +2.5,0.5,0.5,0.0,dk_close_backfill,False,56.9,win,1.0,1.0,0.9417475728155339
+401909289,2026-11-07T00:30:00+00:00,2026-11-02,Philadelphia 76ers @ Cleveland Cavaliers,total,True,over 231.5,0.51,0.5226,0.0126,dk_close_backfill,False,56.7,loss,1.0,-1.0,-1.0
+401909290,2026-11-07T01:00:00+00:00,2026-11-02,Utah Jazz @ Dallas Mavericks,moneyline,False,Utah Jazz,0.3,0.3073,0.0073,dk_close_backfill,False,86.4,loss,1.0,-1.0,-1.0
+401909290,2026-11-07T01:00:00+00:00,2026-11-02,Utah Jazz @ Dallas Mavericks,spread,False,Utah Jazz +6.5,0.5,0.5,0.0,dk_close_backfill,False,86.5,loss,1.0,-1.0,-1.0
+401909290,2026-11-07T01:00:00+00:00,2026-11-02,Utah Jazz @ Dallas Mavericks,total,False,over 226.5,0.5,0.5,0.0,dk_close_backfill,False,86.5,loss,1.0,-1.0,-1.0
+401909291,2026-11-07T01:00:00+00:00,2026-11-02,Oklahoma City Thunder @ Memphis Grizzlies,moneyline,False,Memphis Grizzlies,0.39,0.3896,-0.0004,dk_close_backfill,False,85.9,loss,1.0,-1.0,-1.0
+401909291,2026-11-07T01:00:00+00:00,2026-11-02,Oklahoma City Thunder @ Memphis Grizzlies,spread,False,Oklahoma City Thunder -4.5,0.5,0.5,0.0,dk_close_backfill,False,85.7,win,1.0,1.0,0.9417475728155339
+401909291,2026-11-07T01:00:00+00:00,2026-11-02,Oklahoma City Thunder @ Memphis Grizzlies,total,False,over 224.5,0.49,0.5,0.01,dk_close_backfill,False,85.5,win,1.0,1.0408163265306123,0.9802215471866995
+401909292,2026-11-07T01:00:00+00:00,2026-11-02,Toronto Raptors @ Milwaukee Bucks,moneyline,False,Milwaukee Bucks,0.37,0.4055,0.0355,dk_close_backfill,False,86.4,loss,1.0,-1.0,-1.0
+401909292,2026-11-07T01:00:00+00:00,2026-11-02,Toronto Raptors @ Milwaukee Bucks,spread,False,Milwaukee Bucks +3.5,0.46,0.5,0.04,dk_close_backfill,False,86.4,loss,1.0,-1.0,-1.0
+401909292,2026-11-07T01:00:00+00:00,2026-11-02,Toronto Raptors @ Milwaukee Bucks,total,False,under 228.5,0.49,0.5,0.01,dk_close_backfill,False,86.2,win,1.0,1.0408163265306123,0.9802215471866995
+401909293,2026-11-07T01:00:00+00:00,2026-11-02,Minnesota Timberwolves @ New Orleans Pelicans,moneyline,False,Minnesota Timberwolves,0.6,0.6,-0.0,dk_close_backfill,False,86.0,win,1.0,0.6666666666666667,0.6276041666666669
+401909293,2026-11-07T01:00:00+00:00,2026-11-02,Minnesota Timberwolves @ New Orleans Pelicans,spread,False,New Orleans Pelicans +3.5,0.5,0.5,0.0,dk_close_backfill,False,85.9,loss,1.0,-1.0,-1.0
+401909293,2026-11-07T01:00:00+00:00,2026-11-02,Minnesota Timberwolves @ New Orleans Pelicans,total,False,over 230.5,0.5,0.5,0.0,dk_close_backfill,False,85.9,loss,1.0,-1.0,-1.0
+401909294,2026-11-07T03:00:00+00:00,2026-11-02,Portland Trail Blazers @ Los Angeles Lakers,moneyline,False,Portland Trail Blazers,0.42,0.4162,-0.0038,dk_close_backfill,False,84.6,loss,1.0,-1.0,-1.0
+401909294,2026-11-07T03:00:00+00:00,2026-11-02,Portland Trail Blazers @ Los Angeles Lakers,spread,False,Los Angeles Lakers -3.5,0.49,0.5,0.01,dk_close_backfill,False,84.7,win,1.0,1.0408163265306123,0.9802215471866995
+401909294,2026-11-07T03:00:00+00:00,2026-11-02,Portland Trail Blazers @ Los Angeles Lakers,total,False,under 231.5,0.5,0.5,0.0,dk_close_backfill,False,84.7,loss,1.0,-1.0,-1.0
+401909295,2026-11-07T03:00:00+00:00,2026-11-02,San Antonio Spurs @ Sacramento Kings,moneyline,False,Sacramento Kings,0.11,0.1052,-0.0048,dk_close_backfill,False,85.2,loss,1.0,-1.0,-1.0
+401909295,2026-11-07T03:00:00+00:00,2026-11-02,San Antonio Spurs @ Sacramento Kings,spread,True,San Antonio Spurs -18.5,0.47,0.4711,0.0011,dk_close_backfill,False,85.1,loss,1.0,-1.0,-1.0
+401909295,2026-11-07T03:00:00+00:00,2026-11-02,San Antonio Spurs @ Sacramento Kings,total,False,over 231.5,0.49,0.5,0.01,dk_close_backfill,False,85.1,win,1.0,1.0408163265306123,0.9802215471866995
+401909938,2026-11-07T22:00:00+00:00,2026-11-02,Denver Nuggets @ Indiana Pacers,moneyline,False,Denver Nuggets,0.74,0.7352,-0.0048,dk_close_backfill,False,56.2,win,1.0,0.35135135135135137,0.3305940836464665
+401909938,2026-11-07T22:00:00+00:00,2026-11-02,Denver Nuggets @ Indiana Pacers,spread,False,Denver Nuggets -8.5,0.48,0.5,0.02,dk_close_backfill,False,56.1,win,1.0,1.0833333333333335,1.0202999741401604
+401909938,2026-11-07T22:00:00+00:00,2026-11-02,Denver Nuggets @ Indiana Pacers,total,False,over 229.5,0.5,0.5,0.0,dk_close_backfill,False,56.2,loss,1.0,-1.0,-1.0
+401909939,2026-11-08T00:30:00+00:00,2026-11-02,Brooklyn Nets @ Atlanta Hawks,moneyline,False,Brooklyn Nets,0.29,0.3018,0.0118,dk_close_backfill,False,54.0,loss,1.0,-1.0,-1.0
+401909939,2026-11-08T00:30:00+00:00,2026-11-02,Brooklyn Nets @ Atlanta Hawks,spread,False,Brooklyn Nets +6.5,0.49,0.5,0.01,dk_close_backfill,False,54.2,win,1.0,1.0408163265306123,0.9802215471866995
+401909939,2026-11-08T00:30:00+00:00,2026-11-02,Brooklyn Nets @ Atlanta Hawks,total,False,over 227.5,0.49,0.5,0.01,dk_close_backfill,False,54.0,win,1.0,1.0408163265306123,0.9802215471866995
+401909940,2026-11-08T01:00:00+00:00,2026-11-02,New York Knicks @ Cleveland Cavaliers,moneyline,False,Cleveland Cavaliers,0.36,0.3623,0.0023,dk_close_backfill,False,84.0,loss,1.0,-1.0,-1.0
+401909940,2026-11-08T01:00:00+00:00,2026-11-02,New York Knicks @ Cleveland Cavaliers,spread,False,Cleveland Cavaliers +4.5,0.49,0.5,0.01,dk_close_backfill,False,83.9,loss,1.0,-1.0,-1.0
+401909940,2026-11-08T01:00:00+00:00,2026-11-02,New York Knicks @ Cleveland Cavaliers,total,False,under 222.5,0.5,0.5,0.0,dk_close_backfill,False,83.9,win,1.0,1.0,0.9417475728155339
+401909941,2026-11-08T01:00:00+00:00,2026-11-02,Washington Wizards @ Oklahoma City Thunder,moneyline,False,Washington Wizards,0.17,0.1721,0.0021,dk_close_backfill,False,83.4,loss,1.0,-1.0,-1.0
+401909941,2026-11-08T01:00:00+00:00,2026-11-02,Washington Wizards @ Oklahoma City Thunder,spread,False,Oklahoma City Thunder -12.5,0.5,0.5,0.0,dk_close_backfill,False,83.7,win,1.0,1.0,0.9417475728155339
+401909941,2026-11-08T01:00:00+00:00,2026-11-02,Washington Wizards @ Oklahoma City Thunder,total,False,over 224.5,0.48,0.5,0.02,dk_close_backfill,False,83.5,loss,1.0,-1.0,-1.0
+401909942,2026-11-08T01:30:00+00:00,2026-11-02,Orlando Magic @ Golden State Warriors,moneyline,False,Golden State Warriors,0.72,0.7261,0.0061,dk_close_backfill,False,113.2,win,1.0,0.38888888888888895,0.3659410787656264
+401909942,2026-11-08T01:30:00+00:00,2026-11-02,Orlando Magic @ Golden State Warriors,spread,False,Golden State Warriors -7.5,0.5,0.5,0.0,dk_close_backfill,False,113.4,loss,1.0,-1.0,-1.0
+401909942,2026-11-08T01:30:00+00:00,2026-11-02,Orlando Magic @ Golden State Warriors,total,False,over 220.5,0.49,0.5,0.01,dk_close_backfill,False,113.2,win,1.0,1.0408163265306123,0.9802215471866995
+401909943,2026-11-08T02:00:00+00:00,2026-11-02,Houston Rockets @ Phoenix Suns,moneyline,False,Phoenix Suns,0.3,0.3018,0.0018,dk_close_backfill,False,26.1,win,1.0,2.3333333333333335,2.198976327575176
+401909943,2026-11-08T02:00:00+00:00,2026-11-02,Houston Rockets @ Phoenix Suns,spread,False,Houston Rockets -6.5,0.5,0.5,0.0,dk_close_backfill,False,25.8,loss,1.0,-1.0,-1.0
+401909943,2026-11-08T02:00:00+00:00,2026-11-02,Houston Rockets @ Phoenix Suns,total,False,under 223.5,0.49,0.5,0.01,dk_close_backfill,False,25.8,win,1.0,1.0408163265306123,0.9802215471866995
+401909944,2026-11-08T03:00:00+00:00,2026-11-02,San Antonio Spurs @ Portland Trail Blazers,moneyline,False,San Antonio Spurs,0.66,0.6573,-0.0027,dk_close_backfill,False,85.5,win,1.0,0.515151515151515,0.4848603637313946
+401909944,2026-11-08T03:00:00+00:00,2026-11-02,San Antonio Spurs @ Portland Trail Blazers,spread,False,San Antonio Spurs -5.5,0.5,0.5,0.0,dk_close_backfill,False,85.5,win,1.0,1.0,0.9417475728155339
+401909944,2026-11-08T03:00:00+00:00,2026-11-02,San Antonio Spurs @ Portland Trail Blazers,total,False,under 228.5,0.5,0.5,0.0,dk_close_backfill,False,85.5,win,1.0,1.0,0.9417475728155339
+401909946,2026-11-08T23:00:00+00:00,2026-11-02,Los Angeles Lakers @ Detroit Pistons,moneyline,False,Detroit Pistons,0.7,0.7056,0.0056,dk_close_backfill,False,117.3,loss,1.0,-1.0,-1.0
+401909946,2026-11-08T23:00:00+00:00,2026-11-02,Los Angeles Lakers @ Detroit Pistons,spread,True,Detroit Pistons -7.5,0.49,0.5289,0.0389,dk_close_backfill,False,117.8,loss,1.0,-1.0,-1.0
+401909946,2026-11-08T23:00:00+00:00,2026-11-02,Los Angeles Lakers @ Detroit Pistons,total,False,under 216.5,0.5,0.5,0.0,dk_close_backfill,False,117.8,loss,1.0,-1.0,-1.0
+401909947,2026-11-09T00:00:00+00:00,2026-11-02,Utah Jazz @ Minnesota Timberwolves,moneyline,False,Utah Jazz,0.16,0.1588,-0.0012,dk_close_backfill,False,28.0,loss,1.0,-1.0,-1.0
+401909947,2026-11-09T00:00:00+00:00,2026-11-02,Utah Jazz @ Minnesota Timberwolves,spread,True,Utah Jazz +11.5,0.47,0.4711,0.0011,dk_close_backfill,False,28.3,loss,1.0,-1.0,-1.0
+401909947,2026-11-09T00:00:00+00:00,2026-11-02,Utah Jazz @ Minnesota Timberwolves,total,False,under 222.5,0.5,0.5,0.0,dk_close_backfill,False,28.3,win,1.0,1.0,0.9417475728155339
+401909948,2026-11-09T00:30:00+00:00,2026-11-02,Brooklyn Nets @ Dallas Mavericks,spread,True,Dallas Mavericks -8.5,0.46,0.4711,0.0111,dk_close_backfill,False,58.0,win,1.0,1.173913043478261,1.1056887286693733
+401909948,2026-11-09T00:30:00+00:00,2026-11-02,Brooklyn Nets @ Dallas Mavericks,total,True,under 222.5,0.47,0.4774,0.0074,dk_close_backfill,False,58.0,loss,1.0,-1.0,-1.0
+401909950,2026-11-09T02:00:00+00:00,2026-11-02,New Orleans Pelicans @ Los Angeles Clippers,moneyline,False,New Orleans Pelicans,0.53,0.5415,0.0115,dk_close_backfill,False,27.5,loss,1.0,-1.0,-1.0
+401909950,2026-11-09T02:00:00+00:00,2026-11-02,New Orleans Pelicans @ Los Angeles Clippers,spread,False,Los Angeles Clippers +1.5,0.5,0.5,0.0,dk_close_backfill,False,27.3,win,1.0,1.0,0.9417475728155339
+401909950,2026-11-09T02:00:00+00:00,2026-11-02,New Orleans Pelicans @ Los Angeles Clippers,total,False,over 226.5,0.5,0.5,0.0,dk_close_backfill,False,27.5,win,1.0,1.0,0.9417475728155339
+401909951,2026-11-09T02:00:00+00:00,2026-11-02,Miami Heat @ Sacramento Kings,moneyline,False,Sacramento Kings,0.17,0.1811,0.0111,dk_close_backfill,False,27.8,loss,1.0,-1.0,-1.0
+401909951,2026-11-09T02:00:00+00:00,2026-11-02,Miami Heat @ Sacramento Kings,spread,False,Sacramento Kings +11.5,0.5,0.5,0.0,dk_close_backfill,False,27.7,win,1.0,1.0,0.9417475728155339
+401909951,2026-11-09T02:00:00+00:00,2026-11-02,Miami Heat @ Sacramento Kings,total,False,under 235.5,0.49,0.5,0.01,dk_close_backfill,False,27.7,win,1.0,1.0408163265306123,0.9802215471866995
+401909952,2026-11-10T00:00:00+00:00,2026-11-09,Los Angeles Lakers @ Atlanta Hawks,moneyline,False,Atlanta Hawks,0.56,0.5667,0.0067,dk_close_backfill,False,28.3,loss,1.0,-1.0,-1.0
+401909952,2026-11-10T00:00:00+00:00,2026-11-09,Los Angeles Lakers @ Atlanta Hawks,spread,False,Los Angeles Lakers +2.5,0.5,0.5,0.0,dk_close_backfill,False,28.3,win,1.0,1.0,0.9417475728155339
+401909952,2026-11-10T00:00:00+00:00,2026-11-09,Los Angeles Lakers @ Atlanta Hawks,total,False,under 233.5,0.5,0.5,0.0,dk_close_backfill,False,28.3,loss,1.0,-1.0,-1.0
+401909953,2026-11-10T00:00:00+00:00,2026-11-09,Cleveland Cavaliers @ Charlotte Hornets,moneyline,False,Charlotte Hornets,0.25,0.2648,0.0148,dk_close_backfill,False,28.0,win,1.0,3.0,2.8277511961722492
+401909953,2026-11-10T00:00:00+00:00,2026-11-09,Cleveland Cavaliers @ Charlotte Hornets,spread,False,Charlotte Hornets +8.5,0.5,0.5,0.0,dk_close_backfill,False,28.0,win,1.0,1.0,0.9417475728155339
+401909953,2026-11-10T00:00:00+00:00,2026-11-09,Cleveland Cavaliers @ Charlotte Hornets,total,False,under 215.5,0.5,0.5,0.0,dk_close_backfill,False,28.0,loss,1.0,-1.0,-1.0
+401909954,2026-11-10T00:00:00+00:00,2026-11-09,Washington Wizards @ Detroit Pistons,spread,False,Detroit Pistons -9.5,0.5,0.5,0.0,dk_close_backfill,False,27.7,win,1.0,1.0,0.9417475728155339
+401909954,2026-11-10T00:00:00+00:00,2026-11-09,Washington Wizards @ Detroit Pistons,total,False,under 218.5,0.49,0.5,0.01,dk_close_backfill,False,27.7,loss,1.0,-1.0,-1.0
+401909958,2026-11-10T02:00:00+00:00,2026-11-09,San Antonio Spurs @ Phoenix Suns,moneyline,False,San Antonio Spurs,0.77,0.7672,-0.0028,dk_close_backfill,False,26.9,win,1.0,0.2987012987012987,0.2810231788333977
+401909958,2026-11-10T02:00:00+00:00,2026-11-09,San Antonio Spurs @ Phoenix Suns,spread,False,San Antonio Spurs -9.5,0.48,0.5,0.02,dk_close_backfill,False,26.8,win,1.0,1.0833333333333335,1.0202999741401604
+401909958,2026-11-10T02:00:00+00:00,2026-11-09,San Antonio Spurs @ Phoenix Suns,total,False,over 225.5,0.5,0.5,0.0,dk_close_backfill,False,26.8,loss,1.0,-1.0,-1.0
+401909959,2026-11-10T03:00:00+00:00,2026-11-09,New Orleans Pelicans @ Golden State Warriors,moneyline,False,New Orleans Pelicans,0.18,0.1882,0.0082,dk_close_backfill,False,86.6,loss,1.0,-1.0,-1.0
+401909959,2026-11-10T03:00:00+00:00,2026-11-09,New Orleans Pelicans @ Golden State Warriors,spread,False,New Orleans Pelicans +10.5,0.47,0.5,0.03,dk_close_backfill,False,86.6,loss,1.0,-1.0,-1.0
+401909959,2026-11-10T03:00:00+00:00,2026-11-09,New Orleans Pelicans @ Golden State Warriors,total,False,under 228.5,0.5,0.5,0.0,dk_close_backfill,False,86.6,win,1.0,1.0,0.9417475728155339
+401909960,2026-11-11T00:30:00+00:00,2026-11-09,Milwaukee Bucks @ New York Knicks,moneyline,False,Milwaukee Bucks,0.11,0.124,0.014,dk_close_backfill,False,10.0,loss,1.0,-1.0,-1.0
+401909960,2026-11-11T00:30:00+00:00,2026-11-09,Milwaukee Bucks @ New York Knicks,spread,False,Milwaukee Bucks +14.5,0.46,0.5,0.04,dk_close_backfill,False,9.8,loss,1.0,-1.0,-1.0
+401909960,2026-11-11T00:30:00+00:00,2026-11-09,Milwaukee Bucks @ New York Knicks,total,False,over 221.5,0.5,0.5,0.0,dk_close_backfill,False,10.0,loss,1.0,-1.0,-1.0
+401909961,2026-11-11T01:00:00+00:00,2026-11-09,Boston Celtics @ Philadelphia 76ers,moneyline,False,Boston Celtics,0.53,0.5325,0.0025,dk_close_backfill,False,19.1,win,1.0,0.8867924528301886,0.8350442062149276
+401909961,2026-11-11T01:00:00+00:00,2026-11-09,Boston Celtics @ Philadelphia 76ers,spread,False,Philadelphia 76ers +1.5,0.49,0.5,0.01,dk_close_backfill,False,19.1,loss,1.0,-1.0,-1.0
+401909961,2026-11-11T01:00:00+00:00,2026-11-09,Boston Celtics @ Philadelphia 76ers,total,False,under 216.5,0.47,0.5,0.03,dk_close_backfill,False,87.7,loss,1.0,-1.0,-1.0
+401909962,2026-11-11T02:00:00+00:00,2026-11-09,Los Angeles Clippers @ Phoenix Suns,moneyline,False,Phoenix Suns,0.62,0.6173,-0.0027,dk_close_backfill,False,10.4,win,1.0,0.6129032258064516,0.5769487933187832
+401909962,2026-11-11T02:00:00+00:00,2026-11-09,Los Angeles Clippers @ Phoenix Suns,spread,False,Phoenix Suns -3.5,0.5,0.5,0.0,dk_close_backfill,False,10.6,win,1.0,1.0,0.9417475728155339
+401909962,2026-11-11T02:00:00+00:00,2026-11-09,Los Angeles Clippers @ Phoenix Suns,total,False,over 224.5,0.5,0.5,0.0,dk_close_backfill,False,10.4,win,1.0,1.0,0.9417475728155339
+401909963,2026-11-11T02:00:00+00:00,2026-11-09,Miami Heat @ Utah Jazz,moneyline,False,Utah Jazz,0.24,0.2554,0.0154,dk_close_backfill,False,10.8,loss,1.0,-1.0,-1.0
+401909963,2026-11-11T02:00:00+00:00,2026-11-09,Miami Heat @ Utah Jazz,spread,False,Utah Jazz +8.5,0.49,0.5,0.01,dk_close_backfill,False,10.4,win,1.0,1.0408163265306123,0.9802215471866995
+401909963,2026-11-11T02:00:00+00:00,2026-11-09,Miami Heat @ Utah Jazz,total,False,under 227.5,0.5,0.5,0.0,dk_close_backfill,False,10.6,win,1.0,1.0,0.9417475728155339
+401909964,2026-11-11T03:00:00+00:00,2026-11-09,Orlando Magic @ Sacramento Kings,moneyline,False,Orlando Magic,0.66,0.6573,-0.0027,dk_close_backfill,False,18.3,win,1.0,0.515151515151515,0.4848603637313946
+401909964,2026-11-11T03:00:00+00:00,2026-11-09,Orlando Magic @ Sacramento Kings,spread,False,Sacramento Kings +5.5,0.5,0.5,0.0,dk_close_backfill,False,18.1,loss,1.0,-1.0,-1.0
+401909964,2026-11-11T03:00:00+00:00,2026-11-09,Orlando Magic @ Sacramento Kings,total,False,over 222.5,0.5,0.5,0.0,dk_close_backfill,False,17.9,loss,1.0,-1.0,-1.0
+401909965,2026-11-11T04:00:00+00:00,2026-11-09,Oklahoma City Thunder @ Portland Trail Blazers,moneyline,False,Portland Trail Blazers,0.48,0.4818,0.0018,dk_close_backfill,False,18.4,win,1.0,1.0833333333333335,1.0202999741401604
+401909965,2026-11-11T04:00:00+00:00,2026-11-09,Oklahoma City Thunder @ Portland Trail Blazers,spread,False,Portland Trail Blazers +1.5,0.5,0.5,0.0,dk_close_backfill,False,18.4,win,1.0,1.0,0.9417475728155339
+401909965,2026-11-11T04:00:00+00:00,2026-11-09,Oklahoma City Thunder @ Portland Trail Blazers,total,False,over 226.5,0.49,0.5,0.01,dk_close_backfill,False,18.2,loss,1.0,-1.0,-1.0
+401909966,2026-11-12T00:00:00+00:00,2026-11-09,Washington Wizards @ Indiana Pacers,moneyline,False,Washington Wizards,0.42,0.4162,-0.0038,dk_close_backfill,False,15.7,loss,1.0,-1.0,-1.0
+401909966,2026-11-12T00:00:00+00:00,2026-11-09,Washington Wizards @ Indiana Pacers,spread,False,Indiana Pacers -3.5,0.49,0.5,0.01,dk_close_backfill,False,15.9,win,1.0,1.0408163265306123,0.9802215471866995
+401909966,2026-11-12T00:00:00+00:00,2026-11-09,Washington Wizards @ Indiana Pacers,total,False,under 227.5,0.48,0.5,0.02,dk_close_backfill,False,29.0,win,1.0,1.0833333333333335,1.0202999741401604
+401909967,2026-11-12T00:00:00+00:00,2026-11-09,Cleveland Cavaliers @ New York Knicks,moneyline,False,New York Knicks,0.66,0.6573,-0.0027,dk_close_backfill,False,15.2,loss,1.0,-1.0,-1.0
+401909967,2026-11-12T00:00:00+00:00,2026-11-09,Cleveland Cavaliers @ New York Knicks,spread,False,Cleveland Cavaliers +4.5,0.49,0.5,0.01,dk_close_backfill,False,15.4,win,1.0,1.0408163265306123,0.9802215471866995
+401909967,2026-11-12T00:00:00+00:00,2026-11-09,Cleveland Cavaliers @ New York Knicks,total,False,under 220.5,0.48,0.5,0.02,dk_close_backfill,False,15.4,loss,1.0,-1.0,-1.0
+401909968,2026-11-12T00:00:00+00:00,2026-11-09,Boston Celtics @ Toronto Raptors,moneyline,False,Toronto Raptors,0.34,0.3614,0.0214,dk_close_backfill,False,15.7,loss,1.0,-1.0,-1.0
+401909968,2026-11-12T00:00:00+00:00,2026-11-09,Boston Celtics @ Toronto Raptors,spread,False,Toronto Raptors +4.5,0.48,0.5,0.02,dk_close_backfill,False,15.6,loss,1.0,-1.0,-1.0
+401909968,2026-11-12T00:00:00+00:00,2026-11-09,Boston Celtics @ Toronto Raptors,total,False,over 215.5,0.5,0.5,0.0,dk_close_backfill,False,15.6,loss,1.0,-1.0,-1.0
+401909969,2026-11-12T01:00:00+00:00,2026-11-09,San Antonio Spurs @ Chicago Bulls,moneyline,False,Chicago Bulls,0.1,0.1139,0.0139,dk_close_backfill,False,17.9,loss,1.0,-1.0,-1.0
+401909969,2026-11-12T01:00:00+00:00,2026-11-09,San Antonio Spurs @ Chicago Bulls,spread,False,San Antonio Spurs -15.5,0.5,0.5,0.0,dk_close_backfill,False,17.9,loss,1.0,-1.0,-1.0
+401909969,2026-11-12T01:00:00+00:00,2026-11-09,San Antonio Spurs @ Chicago Bulls,total,False,over 237.5,0.46,0.5,0.04,dk_close_backfill,False,17.9,win,1.0,1.173913043478261,1.1056887286693733
+401909970,2026-11-12T01:00:00+00:00,2026-11-09,Denver Nuggets @ Memphis Grizzlies,moneyline,False,Memphis Grizzlies,0.4,0.407,0.007,dk_close_backfill,False,17.4,loss,1.0,-1.0,-1.0
+401909970,2026-11-12T01:00:00+00:00,2026-11-09,Denver Nuggets @ Memphis Grizzlies,spread,False,Memphis Grizzlies +3.5,0.49,0.5,0.01,dk_close_backfill,False,17.3,loss,1.0,-1.0,-1.0
+401909970,2026-11-12T01:00:00+00:00,2026-11-09,Denver Nuggets @ Memphis Grizzlies,total,False,under 230.5,0.5,0.5,0.0,dk_close_backfill,False,17.3,loss,1.0,-1.0,-1.0
+401909971,2026-11-12T01:00:00+00:00,2026-11-09,Los Angeles Lakers @ Milwaukee Bucks,moneyline,False,Milwaukee Bucks,0.12,0.1325,0.0125,dk_close_backfill,False,17.8,loss,1.0,-1.0,-1.0
+401909971,2026-11-12T01:00:00+00:00,2026-11-09,Los Angeles Lakers @ Milwaukee Bucks,spread,False,Los Angeles Lakers -14.5,0.5,0.5,0.0,dk_close_backfill,False,17.6,loss,1.0,-1.0,-1.0
+401909971,2026-11-12T01:00:00+00:00,2026-11-09,Los Angeles Lakers @ Milwaukee Bucks,total,False,over 230.5,0.5,0.5,0.0,dk_close_backfill,False,17.6,win,1.0,1.0,0.9417475728155339
+401909972,2026-11-12T01:00:00+00:00,2026-11-09,Brooklyn Nets @ New Orleans Pelicans,moneyline,False,Brooklyn Nets,0.44,0.4359,-0.0041,dk_close_backfill,False,18.1,win,1.0,1.272727272727273,1.1988460455952714
+401909972,2026-11-12T01:00:00+00:00,2026-11-09,Brooklyn Nets @ New Orleans Pelicans,spread,False,Brooklyn Nets +2.5,0.5,0.5,0.0,dk_close_backfill,False,18.3,win,1.0,1.0,0.9417475728155339
+401909972,2026-11-12T01:00:00+00:00,2026-11-09,Brooklyn Nets @ New Orleans Pelicans,total,False,over 228.5,0.48,0.5,0.02,dk_close_backfill,False,18.3,win,1.0,1.0833333333333335,1.0202999741401604
+401909973,2026-11-12T02:00:00+00:00,2026-11-09,Orlando Magic @ Utah Jazz,moneyline,False,Utah Jazz,0.38,0.3827,0.0027,dk_close_backfill,False,12.7,loss,1.0,-1.0,-1.0
+401909973,2026-11-12T02:00:00+00:00,2026-11-09,Orlando Magic @ Utah Jazz,spread,False,Orlando Magic -4.5,0.49,0.5,0.01,dk_close_backfill,False,12.7,win,1.0,1.0408163265306123,0.9802215471866995
+401909973,2026-11-12T02:00:00+00:00,2026-11-09,Orlando Magic @ Utah Jazz,total,False,under 215.5,0.49,0.5,0.01,dk_close_backfill,False,12.5,loss,1.0,-1.0,-1.0
+401909974,2026-11-12T02:30:00+00:00,2026-11-09,Golden State Warriors @ Houston Rockets,moneyline,False,Houston Rockets,0.69,0.6854,-0.0046,dk_close_backfill,False,17.1,win,1.0,0.4492753623188407,0.42281107629966685
+401909974,2026-11-12T02:30:00+00:00,2026-11-09,Golden State Warriors @ Houston Rockets,spread,False,Golden State Warriors +6.5,0.5,0.5,0.0,dk_close_backfill,False,17.2,loss,1.0,-1.0,-1.0
+401909974,2026-11-12T02:30:00+00:00,2026-11-09,Golden State Warriors @ Houston Rockets,total,False,under 219.5,0.5,0.5,0.0,dk_close_backfill,False,17.2,loss,1.0,-1.0,-1.0
+401909975,2026-11-12T03:00:00+00:00,2026-11-09,Oklahoma City Thunder @ Portland Trail Blazers,moneyline,False,Oklahoma City Thunder,0.42,0.4286,0.0086,dk_close_backfill,False,17.4,loss,1.0,-1.0,-1.0
+401909975,2026-11-12T03:00:00+00:00,2026-11-09,Oklahoma City Thunder @ Portland Trail Blazers,spread,False,Oklahoma City Thunder +2.5,0.49,0.5,0.01,dk_close_backfill,False,17.6,loss,1.0,-1.0,-1.0
+401909975,2026-11-12T03:00:00+00:00,2026-11-09,Oklahoma City Thunder @ Portland Trail Blazers,total,False,under 224.5,0.5,0.5,0.0,dk_close_backfill,False,17.6,loss,1.0,-1.0,-1.0
+401909976,2026-11-13T00:00:00+00:00,2026-11-09,Toronto Raptors @ Philadelphia 76ers,moneyline,False,Toronto Raptors,0.28,0.2944,0.0144,dk_close_backfill,False,27.2,loss,1.0,-1.0,-1.0
+401909976,2026-11-13T00:00:00+00:00,2026-11-09,Toronto Raptors @ Philadelphia 76ers,spread,False,Toronto Raptors +7.5,0.5,0.5,0.0,dk_close_backfill,False,27.2,loss,1.0,-1.0,-1.0
+401909976,2026-11-13T00:00:00+00:00,2026-11-09,Toronto Raptors @ Philadelphia 76ers,total,True,under 223.5,0.49,0.5226,0.0326,dk_close_backfill,False,27.4,loss,1.0,-1.0,-1.0
+401909977,2026-11-13T00:00:00+00:00,2026-11-09,Detroit Pistons @ Washington Wizards,moneyline,False,Washington Wizards,0.21,0.2167,0.0067,dk_close_backfill,False,27.5,loss,1.0,-1.0,-1.0
+401909977,2026-11-13T00:00:00+00:00,2026-11-09,Detroit Pistons @ Washington Wizards,spread,False,Detroit Pistons -10.5,0.49,0.5,0.01,dk_close_backfill,False,27.4,loss,1.0,-1.0,-1.0
+401909977,2026-11-13T00:00:00+00:00,2026-11-09,Detroit Pistons @ Washington Wizards,total,False,over 223.5,0.48,0.5,0.02,dk_close_backfill,False,27.4,win,1.0,1.0833333333333335,1.0202999741401604
+401909978,2026-11-13T01:00:00+00:00,2026-11-09,Dallas Mavericks @ Minnesota Timberwolves,moneyline,False,Dallas Mavericks,0.34,0.3357,-0.0043,dk_close_backfill,False,86.5,loss,1.0,-1.0,-1.0
+401909978,2026-11-13T01:00:00+00:00,2026-11-09,Dallas Mavericks @ Minnesota Timberwolves,spread,False,Dallas Mavericks +5.5,0.48,0.5,0.02,dk_close_backfill,False,86.9,loss,1.0,-1.0,-1.0
+401909978,2026-11-13T01:00:00+00:00,2026-11-09,Dallas Mavericks @ Minnesota Timberwolves,total,False,over 226.5,0.49,0.5,0.01,dk_close_backfill,False,86.9,win,1.0,1.0408163265306123,0.9802215471866995
+401909979,2026-11-13T02:00:00+00:00,2026-11-09,Charlotte Hornets @ Phoenix Suns,moneyline,False,Charlotte Hornets,0.34,0.3427,0.0027,dk_close_backfill,False,27.7,loss,1.0,-1.0,-1.0
+401909979,2026-11-13T02:00:00+00:00,2026-11-09,Charlotte Hornets @ Phoenix Suns,spread,False,Charlotte Hornets +6.5,0.5,0.5,0.0,dk_close_backfill,False,27.7,win,1.0,1.0,0.9417475728155339
+401909979,2026-11-13T02:00:00+00:00,2026-11-09,Charlotte Hornets @ Phoenix Suns,total,False,over 214.5,0.5,0.5,0.0,dk_close_backfill,False,27.7,loss,1.0,-1.0,-1.0
+401909296,2026-11-14T00:00:00+00:00,2026-11-09,New York Knicks @ Indiana Pacers,total,False,under 218.5,0.48,0.5,0.02,dk_close_backfill,False,27.5,win,1.0,1.0833333333333335,1.0202999741401604
+401909302,2026-11-14T02:30:00+00:00,2026-11-09,Golden State Warriors @ San Antonio Spurs,moneyline,False,Golden State Warriors,0.16,0.1594,-0.0006,dk_close_backfill,False,56.7,loss,1.0,-1.0,-1.0
+401909302,2026-11-14T02:30:00+00:00,2026-11-09,Golden State Warriors @ San Antonio Spurs,spread,False,San Antonio Spurs -12.5,0.5,0.5,0.0,dk_close_backfill,False,56.9,win,1.0,1.0,0.9417475728155339
+401909302,2026-11-14T02:30:00+00:00,2026-11-09,Golden State Warriors @ San Antonio Spurs,total,False,over 217.5,0.47,0.5,0.03,dk_close_backfill,False,56.9,loss,1.0,-1.0,-1.0
+401909303,2026-11-14T03:00:00+00:00,2026-11-09,Portland Trail Blazers @ Sacramento Kings,moneyline,False,Sacramento Kings,0.2,0.2079,0.0079,dk_close_backfill,False,86.7,loss,1.0,-1.0,-1.0
+401909303,2026-11-14T03:00:00+00:00,2026-11-09,Portland Trail Blazers @ Sacramento Kings,spread,False,Portland Trail Blazers -10.5,0.48,0.5,0.02,dk_close_backfill,False,86.6,win,1.0,1.0833333333333335,1.0202999741401604
+401909303,2026-11-14T03:00:00+00:00,2026-11-09,Portland Trail Blazers @ Sacramento Kings,total,False,under 229.5,0.5,0.5,0.0,dk_close_backfill,False,86.6,win,1.0,1.0,0.9417475728155339
+401909304,2026-11-14T03:30:00+00:00,2026-11-09,Oklahoma City Thunder @ Los Angeles Clippers,moneyline,False,Los Angeles Clippers,0.3,0.3242,0.0242,dk_close_backfill,False,116.6,win,1.0,2.3333333333333335,2.198976327575176
+401909304,2026-11-14T03:30:00+00:00,2026-11-09,Oklahoma City Thunder @ Los Angeles Clippers,spread,False,Los Angeles Clippers +6.5,0.47,0.5,0.03,dk_close_backfill,False,116.6,win,1.0,1.1276595744680853,1.0620852631014588
+401909304,2026-11-14T03:30:00+00:00,2026-11-09,Oklahoma City Thunder @ Los Angeles Clippers,total,False,under 221.5,0.49,0.5,0.01,dk_close_backfill,False,116.4,loss,1.0,-1.0,-1.0
+401909980,2026-11-15T00:00:00+00:00,2026-11-09,Denver Nuggets @ New Orleans Pelicans,moneyline,False,New Orleans Pelicans,0.17,0.1679,-0.0021,dk_close_backfill,False,23.3,loss,1.0,-1.0,-1.0
+401909980,2026-11-15T00:00:00+00:00,2026-11-09,Denver Nuggets @ New Orleans Pelicans,spread,False,Denver Nuggets -12.5,0.5,0.5,0.0,dk_close_backfill,False,23.1,loss,1.0,-1.0,-1.0
+401909980,2026-11-15T00:00:00+00:00,2026-11-09,Denver Nuggets @ New Orleans Pelicans,total,False,under 235.5,0.49,0.5,0.01,dk_close_backfill,False,23.0,win,1.0,1.0408163265306123,0.9802215471866995
+401909981,2026-11-15T00:30:00+00:00,2026-11-09,Dallas Mavericks @ Cleveland Cavaliers,moneyline,False,Cleveland Cavaliers,0.25,0.2554,0.0054,dk_close_backfill,False,52.5,win,1.0,3.0,2.8277511961722492
+401909981,2026-11-15T00:30:00+00:00,2026-11-09,Dallas Mavericks @ Cleveland Cavaliers,spread,False,Dallas Mavericks -8.5,0.49,0.5,0.01,dk_close_backfill,False,51.9,loss,1.0,-1.0,-1.0
+401909981,2026-11-15T00:30:00+00:00,2026-11-09,Dallas Mavericks @ Cleveland Cavaliers,total,False,over 228.5,0.47,0.5,0.03,dk_close_backfill,False,51.7,win,1.0,1.1276595744680853,1.0620852631014588
+401909982,2026-11-15T01:00:00+00:00,2026-11-09,Detroit Pistons @ Miami Heat,moneyline,False,Detroit Pistons,0.61,0.6104,0.0004,dk_close_backfill,False,78.9,loss,1.0,-1.0,-1.0
+401909982,2026-11-15T01:00:00+00:00,2026-11-09,Detroit Pistons @ Miami Heat,spread,False,Detroit Pistons -4.5,0.49,0.5,0.01,dk_close_backfill,False,78.8,loss,1.0,-1.0,-1.0
+401909982,2026-11-15T01:00:00+00:00,2026-11-09,Detroit Pistons @ Miami Heat,total,False,over 228.5,0.49,0.5,0.01,dk_close_backfill,False,78.7,win,1.0,1.0408163265306123,0.9802215471866995
+401909983,2026-11-15T01:00:00+00:00,2026-11-09,Brooklyn Nets @ Memphis Grizzlies,moneyline,False,Memphis Grizzlies,0.63,0.6311,0.0011,dk_close_backfill,False,80.7,win,1.0,0.5873015873015873,0.5528287882034701
+401909983,2026-11-15T01:00:00+00:00,2026-11-09,Brooklyn Nets @ Memphis Grizzlies,spread,False,Memphis Grizzlies -4.5,0.47,0.5,0.03,dk_close_backfill,False,81.4,win,1.0,1.1276595744680853,1.0620852631014588
+401909983,2026-11-15T01:00:00+00:00,2026-11-09,Brooklyn Nets @ Memphis Grizzlies,total,False,under 223.5,0.45,0.5,0.05,dk_close_backfill,False,83.5,loss,1.0,-1.0,-1.0
+401909984,2026-11-15T01:00:00+00:00,2026-11-09,Chicago Bulls @ Minnesota Timberwolves,moneyline,False,Chicago Bulls,0.12,0.1212,0.0012,dk_close_backfill,False,79.4,win,1.0,7.333333333333334,6.915400202634245
+401909984,2026-11-15T01:00:00+00:00,2026-11-09,Chicago Bulls @ Minnesota Timberwolves,spread,False,Minnesota Timberwolves -16.5,0.48,0.5,0.02,dk_close_backfill,False,80.3,loss,1.0,-1.0,-1.0
+401909984,2026-11-15T01:00:00+00:00,2026-11-09,Chicago Bulls @ Minnesota Timberwolves,total,True,over 236.5,0.48,0.5226,0.0426,dk_close_backfill,False,79.6,loss,1.0,-1.0,-1.0
+401909985,2026-11-15T18:00:00+00:00,2026-11-09,Indiana Pacers @ Philadelphia 76ers,moneyline,False,Indiana Pacers,0.28,0.2857,0.0057,dk_close_backfill,False,57.6,loss,1.0,-1.0,-1.0
+401909985,2026-11-15T18:00:00+00:00,2026-11-09,Indiana Pacers @ Philadelphia 76ers,spread,False,Indiana Pacers +7.5,0.47,0.5,0.03,dk_close_backfill,False,57.8,win,1.0,1.1276595744680853,1.0620852631014588
+401909985,2026-11-15T18:00:00+00:00,2026-11-09,Indiana Pacers @ Philadelphia 76ers,total,False,over 226.5,0.48,0.5,0.02,dk_close_backfill,False,57.8,win,1.0,1.0833333333333335,1.0202999741401604
+401909986,2026-11-15T21:00:00+00:00,2026-11-09,Los Angeles Lakers @ Phoenix Suns,moneyline,False,Phoenix Suns,0.41,0.407,-0.003,dk_close_backfill,False,118.9,loss,1.0,-1.0,-1.0
+401909986,2026-11-15T21:00:00+00:00,2026-11-09,Los Angeles Lakers @ Phoenix Suns,spread,False,Los Angeles Lakers -3.5,0.49,0.5,0.01,dk_close_backfill,False,118.0,win,1.0,1.0408163265306123,0.9802215471866995
+401909986,2026-11-15T21:00:00+00:00,2026-11-09,Los Angeles Lakers @ Phoenix Suns,total,False,over 226.5,0.48,0.5,0.02,dk_close_backfill,False,118.4,win,1.0,1.0833333333333335,1.0202999741401604
+401909987,2026-11-15T21:30:00+00:00,2026-11-09,Charlotte Hornets @ Los Angeles Clippers,moneyline,False,Los Angeles Clippers,0.51,0.5208,0.0108,dk_close_backfill,False,28.9,win,1.0,0.9607843137254901,0.9047836737181759
+401909987,2026-11-15T21:30:00+00:00,2026-11-09,Charlotte Hornets @ Los Angeles Clippers,spread,False,Los Angeles Clippers -1.5,0.48,0.5,0.02,dk_close_backfill,False,29.0,win,1.0,1.0833333333333335,1.0202999741401604
+401909987,2026-11-15T21:30:00+00:00,2026-11-09,Charlotte Hornets @ Los Angeles Clippers,total,False,over 214.5,0.48,0.5,0.02,dk_close_backfill,False,28.4,win,1.0,1.0833333333333335,1.0202999741401604
+401909988,2026-11-15T22:00:00+00:00,2026-11-09,San Antonio Spurs @ Utah Jazz,moneyline,False,Utah Jazz,0.11,0.1212,0.0112,dk_close_backfill,False,58.1,loss,1.0,-1.0,-1.0
+401909988,2026-11-15T22:00:00+00:00,2026-11-09,San Antonio Spurs @ Utah Jazz,spread,False,Utah Jazz +14.5,0.5,0.5,0.0,dk_close_backfill,False,57.4,win,1.0,1.0,0.9417475728155339
+401909988,2026-11-15T22:00:00+00:00,2026-11-09,San Antonio Spurs @ Utah Jazz,total,True,under 223.5,0.52,0.5226,0.0026,dk_close_backfill,False,57.4,win,1.0,0.923076923076923,0.8692427323842564
+401909989,2026-11-15T23:00:00+00:00,2026-11-09,Dallas Mavericks @ Boston Celtics,moneyline,False,Boston Celtics,0.88,0.8706,-0.0094,dk_close_backfill,False,116.4,win,1.0,0.13636363636363635,0.12824030615928947
+401909989,2026-11-15T23:00:00+00:00,2026-11-09,Dallas Mavericks @ Boston Celtics,spread,False,Boston Celtics -14.5,0.5,0.5,0.0,dk_close_backfill,False,116.9,win,1.0,1.0,0.9417475728155339
+401909989,2026-11-15T23:00:00+00:00,2026-11-09,Dallas Mavericks @ Boston Celtics,total,False,under 217.5,0.47,0.5,0.03,dk_close_backfill,False,117.1,loss,1.0,-1.0,-1.0
+401909990,2026-11-15T23:00:00+00:00,2026-11-09,New York Knicks @ Toronto Raptors,moneyline,False,Toronto Raptors,0.34,0.3896,0.0496,dk_close_backfill,False,116.4,loss,1.0,-1.0,-1.0
+401909990,2026-11-15T23:00:00+00:00,2026-11-09,New York Knicks @ Toronto Raptors,spread,False,Toronto Raptors +4.5,0.45,0.5,0.05,dk_close_backfill,False,119.0,win,1.0,1.2222222222222223,1.1512315800795956
+401909990,2026-11-15T23:00:00+00:00,2026-11-09,New York Knicks @ Toronto Raptors,total,False,over 218.5,0.48,0.5,0.02,dk_close_backfill,False,116.0,win,1.0,1.0833333333333335,1.0202999741401604
+401909991,2026-11-16T00:00:00+00:00,2026-11-09,Houston Rockets @ Washington Wizards,moneyline,False,Houston Rockets,0.75,0.7524,0.0024,dk_close_backfill,False,27.4,win,1.0,0.3333333333333333,0.3136288998357964
+401909991,2026-11-16T00:00:00+00:00,2026-11-09,Houston Rockets @ Washington Wizards,spread,False,Houston Rockets -8.5,0.5,0.5,0.0,dk_close_backfill,False,27.1,win,1.0,1.0,0.9417475728155339
+401909991,2026-11-16T00:00:00+00:00,2026-11-09,Houston Rockets @ Washington Wizards,total,False,over 224.5,0.5,0.5,0.0,dk_close_backfill,False,26.9,win,1.0,1.0,0.9417475728155339
+401909992,2026-11-16T01:00:00+00:00,2026-11-09,Atlanta Hawks @ Milwaukee Bucks,moneyline,False,Atlanta Hawks,0.75,0.7485,-0.0015,dk_close_backfill,False,86.7,win,1.0,0.3333333333333333,0.3136288998357964
+401909992,2026-11-16T01:00:00+00:00,2026-11-09,Atlanta Hawks @ Milwaukee Bucks,spread,False,Milwaukee Bucks +8.5,0.5,0.5,0.0,dk_close_backfill,False,86.3,win,1.0,1.0,0.9417475728155339
+401909992,2026-11-16T01:00:00+00:00,2026-11-09,Atlanta Hawks @ Milwaukee Bucks,total,False,over 233.5,0.5,0.5,0.0,dk_close_backfill,False,86.3,loss,1.0,-1.0,-1.0
+401909993,2026-11-16T02:00:00+00:00,2026-11-09,Oklahoma City Thunder @ Sacramento Kings,moneyline,False,Sacramento Kings,0.17,0.1721,0.0021,dk_close_backfill,False,28.6,loss,1.0,-1.0,-1.0
+401909993,2026-11-16T02:00:00+00:00,2026-11-09,Oklahoma City Thunder @ Sacramento Kings,spread,False,Sacramento Kings +12.5,0.5,0.5,0.0,dk_close_backfill,False,28.4,loss,1.0,-1.0,-1.0
+401909993,2026-11-16T02:00:00+00:00,2026-11-09,Oklahoma City Thunder @ Sacramento Kings,total,False,under 221.5,0.5,0.5,0.0,dk_close_backfill,False,28.2,loss,1.0,-1.0,-1.0
+401909994,2026-11-17T00:00:00+00:00,2026-11-16,Orlando Magic @ Boston Celtics,moneyline,False,Orlando Magic,0.24,0.2476,0.0076,dk_close_backfill,False,27.5,win,1.0,3.166666666666667,2.9849528181586327
+401909994,2026-11-17T00:00:00+00:00,2026-11-16,Orlando Magic @ Boston Celtics,spread,False,Orlando Magic +8.5,0.49,0.5,0.01,dk_close_backfill,False,27.9,win,1.0,1.0408163265306123,0.9802215471866995
+401909994,2026-11-17T00:00:00+00:00,2026-11-16,Orlando Magic @ Boston Celtics,total,False,under 212.5,0.46,0.5,0.04,dk_close_backfill,False,28.1,loss,1.0,-1.0,-1.0
+401909995,2026-11-17T00:00:00+00:00,2026-11-16,Chicago Bulls @ Cleveland Cavaliers,moneyline,False,Chicago Bulls,0.26,0.2637,0.0037,dk_close_backfill,False,28.2,loss,1.0,-1.0,-1.0
+401909995,2026-11-17T00:00:00+00:00,2026-11-16,Chicago Bulls @ Cleveland Cavaliers,spread,False,Cleveland Cavaliers -8.5,0.5,0.5,0.0,dk_close_backfill,False,28.6,win,1.0,1.0,0.9417475728155339
+401909995,2026-11-17T00:00:00+00:00,2026-11-16,Chicago Bulls @ Cleveland Cavaliers,total,False,under 241.5,0.5,0.5,0.0,dk_close_backfill,False,28.4,win,1.0,1.0,0.9417475728155339
+401909996,2026-11-17T00:00:00+00:00,2026-11-16,Memphis Grizzlies @ Washington Wizards,moneyline,False,Memphis Grizzlies,0.6,0.606,0.006,dk_close_backfill,False,27.5,win,1.0,0.6666666666666667,0.6276041666666669
+401909996,2026-11-17T00:00:00+00:00,2026-11-16,Memphis Grizzlies @ Washington Wizards,spread,False,Washington Wizards +3.5,0.48,0.5,0.02,dk_close_backfill,False,27.3,loss,1.0,-1.0,-1.0
+401909996,2026-11-17T00:00:00+00:00,2026-11-16,Memphis Grizzlies @ Washington Wizards,total,False,under 231.5,0.5,0.5,0.0,dk_close_backfill,False,27.2,loss,1.0,-1.0,-1.0
+401909997,2026-11-17T00:30:00+00:00,2026-11-16,Philadelphia 76ers @ Brooklyn Nets,moneyline,False,Philadelphia 76ers,0.67,0.6705,0.0005,dk_close_backfill,False,56.1,win,1.0,0.49253731343283574,0.4635588482377287
+401909997,2026-11-17T00:30:00+00:00,2026-11-16,Philadelphia 76ers @ Brooklyn Nets,spread,False,Philadelphia 76ers -5.5,0.47,0.5,0.03,dk_close_backfill,False,55.5,win,1.0,1.1276595744680853,1.0620852631014588
+401909997,2026-11-17T00:30:00+00:00,2026-11-16,Philadelphia 76ers @ Brooklyn Nets,total,False,over 227.5,0.47,0.5,0.03,dk_close_backfill,False,55.4,win,1.0,1.1276595744680853,1.0620852631014588
+401909998,2026-11-17T00:30:00+00:00,2026-11-16,Houston Rockets @ Miami Heat,moneyline,False,Miami Heat,0.44,0.4753,0.0353,dk_close_backfill,False,56.8,win,1.0,1.272727272727273,1.1988460455952714
+401909998,2026-11-17T00:30:00+00:00,2026-11-16,Houston Rockets @ Miami Heat,spread,False,Miami Heat +1.5,0.47,0.5,0.03,dk_close_backfill,False,56.5,win,1.0,1.1276595744680853,1.0620852631014588
+401909998,2026-11-17T00:30:00+00:00,2026-11-16,Houston Rockets @ Miami Heat,total,False,over 233.5,0.48,0.5,0.02,dk_close_backfill,False,56.1,win,1.0,1.0833333333333335,1.0202999741401604
+401910000,2026-11-17T01:00:00+00:00,2026-11-16,Golden State Warriors @ New Orleans Pelicans,moneyline,False,Golden State Warriors,0.59,0.605,0.015,dk_close_backfill,False,84.5,loss,1.0,-1.0,-1.0
+401910000,2026-11-17T01:00:00+00:00,2026-11-16,Golden State Warriors @ New Orleans Pelicans,spread,False,Golden State Warriors -3.5,0.5,0.5,0.0,dk_close_backfill,False,84.2,loss,1.0,-1.0,-1.0
+401910000,2026-11-17T01:00:00+00:00,2026-11-16,Golden State Warriors @ New Orleans Pelicans,total,False,under 223.5,0.5,0.5,0.0,dk_close_backfill,False,84.3,win,1.0,1.0,0.9417475728155339
+401909999,2026-11-17T01:00:00+00:00,2026-11-16,Portland Trail Blazers @ Minnesota Timberwolves,moneyline,False,Portland Trail Blazers,0.45,0.456,0.006,dk_close_backfill,False,84.6,loss,1.0,-1.0,-1.0
+401909999,2026-11-17T01:00:00+00:00,2026-11-16,Portland Trail Blazers @ Minnesota Timberwolves,spread,False,Minnesota Timberwolves -2.5,0.49,0.5,0.01,dk_close_backfill,False,85.0,win,1.0,1.0408163265306123,0.9802215471866995
+401909999,2026-11-17T01:00:00+00:00,2026-11-16,Portland Trail Blazers @ Minnesota Timberwolves,total,False,under 227.5,0.49,0.5,0.01,dk_close_backfill,False,84.9,win,1.0,1.0408163265306123,0.9802215471866995
+401910001,2026-11-17T02:00:00+00:00,2026-11-16,Phoenix Suns @ Denver Nuggets,moneyline,False,Phoenix Suns,0.22,0.2212,0.0012,dk_close_backfill,False,28.5,win,1.0,3.5454545454545454,3.342237815680689
+401910001,2026-11-17T02:00:00+00:00,2026-11-16,Phoenix Suns @ Denver Nuggets,spread,False,Phoenix Suns +9.5,0.48,0.5,0.02,dk_close_backfill,False,28.7,win,1.0,1.0833333333333335,1.0202999741401604
+401910001,2026-11-17T02:00:00+00:00,2026-11-16,Phoenix Suns @ Denver Nuggets,total,False,under 229.5,0.48,0.5,0.02,dk_close_backfill,False,28.9,win,1.0,1.0833333333333335,1.0202999741401604
+401910002,2026-11-18T00:30:00+00:00,2026-11-16,New York Knicks @ Toronto Raptors,moneyline,False,Toronto Raptors,0.44,0.4485,0.0085,dk_close_backfill,False,55.7,loss,1.0,-1.0,-1.0
+401910002,2026-11-18T00:30:00+00:00,2026-11-16,New York Knicks @ Toronto Raptors,spread,False,New York Knicks -2.5,0.5,0.5,0.0,dk_close_backfill,False,55.6,win,1.0,1.0,0.9417475728155339
+401910002,2026-11-18T00:30:00+00:00,2026-11-16,New York Knicks @ Toronto Raptors,total,False,under 215.5,0.5,0.5,0.0,dk_close_backfill,False,55.4,win,1.0,1.0,0.9417475728155339
+401910003,2026-11-18T01:00:00+00:00,2026-11-16,Portland Trail Blazers @ Minnesota Timberwolves,moneyline,False,Minnesota Timberwolves,0.55,0.6173,0.0673,dk_close_backfill,False,84.6,win,1.0,0.818181818181818,0.77038151721696
+401910003,2026-11-18T01:00:00+00:00,2026-11-16,Portland Trail Blazers @ Minnesota Timberwolves,spread,False,Minnesota Timberwolves -4.5,0.46,0.5,0.04,dk_close_backfill,False,89.1,loss,1.0,-1.0,-1.0
+401910003,2026-11-18T01:00:00+00:00,2026-11-16,Portland Trail Blazers @ Minnesota Timberwolves,total,False,under 225.5,0.49,0.5,0.01,dk_close_backfill,False,84.7,win,1.0,1.0408163265306123,0.9802215471866995
+401910004,2026-11-18T01:00:00+00:00,2026-11-16,Detroit Pistons @ San Antonio Spurs,moneyline,False,Detroit Pistons,0.22,0.2171,-0.0029,dk_close_backfill,False,83.9,win,1.0,3.5454545454545454,3.342237815680689
+401910004,2026-11-18T01:00:00+00:00,2026-11-16,Detroit Pistons @ San Antonio Spurs,spread,False,Detroit Pistons +9.5,0.5,0.5,0.0,dk_close_backfill,False,84.2,win,1.0,1.0,0.9417475728155339
+401910004,2026-11-18T01:00:00+00:00,2026-11-16,Detroit Pistons @ San Antonio Spurs,total,False,under 221.5,0.5,0.5,0.0,dk_close_backfill,False,84.2,win,1.0,1.0,0.9417475728155339
+401910006,2026-11-18T03:30:00+00:00,2026-11-16,Utah Jazz @ Los Angeles Clippers,moneyline,False,Utah Jazz,0.33,0.3303,0.0003,dk_close_backfill,False,118.5,win,1.0,2.03030303030303,1.9131926843905307
+401910006,2026-11-18T03:30:00+00:00,2026-11-16,Utah Jazz @ Los Angeles Clippers,spread,False,Utah Jazz +5.5,0.48,0.5,0.02,dk_close_backfill,False,118.5,win,1.0,1.0833333333333335,1.0202999741401604
+401910006,2026-11-18T03:30:00+00:00,2026-11-16,Utah Jazz @ Los Angeles Clippers,total,True,over 226.5,0.52,0.5226,0.0026,dk_close_backfill,False,118.7,win,1.0,0.923076923076923,0.8692427323842564
+401910007,2026-11-19T00:00:00+00:00,2026-11-16,Memphis Grizzlies @ Cleveland Cavaliers,moneyline,False,Memphis Grizzlies,0.38,0.3765,-0.0035,dk_close_backfill,False,24.4,win,1.0,1.631578947368421,1.53719528284653
+401910007,2026-11-19T00:00:00+00:00,2026-11-16,Memphis Grizzlies @ Cleveland Cavaliers,spread,False,Memphis Grizzlies +4.5,0.5,0.5,0.0,dk_close_backfill,False,25.1,win,1.0,1.0,0.9417475728155339
+401910007,2026-11-19T00:00:00+00:00,2026-11-16,Memphis Grizzlies @ Cleveland Cavaliers,total,False,over 239.5,0.49,0.5,0.01,dk_close_backfill,False,24.5,win,1.0,1.0408163265306123,0.9802215471866995
+401910008,2026-11-19T00:00:00+00:00,2026-11-16,Houston Rockets @ Indiana Pacers,moneyline,False,Indiana Pacers,0.25,0.2642,0.0142,dk_close_backfill,False,26.1,loss,1.0,-1.0,-1.0
+401910008,2026-11-19T00:00:00+00:00,2026-11-16,Houston Rockets @ Indiana Pacers,spread,False,Indiana Pacers +7.5,0.47,0.5,0.03,dk_close_backfill,False,26.0,loss,1.0,-1.0,-1.0
+401910008,2026-11-19T00:00:00+00:00,2026-11-16,Houston Rockets @ Indiana Pacers,total,False,under 224.5,0.48,0.5,0.02,dk_close_backfill,False,26.0,win,1.0,1.0833333333333335,1.0202999741401604
+401910009,2026-11-19T00:00:00+00:00,2026-11-16,Milwaukee Bucks @ Miami Heat,moneyline,False,Milwaukee Bucks,0.16,0.1588,-0.0012,dk_close_backfill,False,26.3,loss,1.0,-1.0,-1.0
+401910009,2026-11-19T00:00:00+00:00,2026-11-16,Milwaukee Bucks @ Miami Heat,spread,False,Milwaukee Bucks +11.5,0.48,0.5,0.02,dk_close_backfill,False,26.7,win,1.0,1.0833333333333335,1.0202999741401604
+401910009,2026-11-19T00:00:00+00:00,2026-11-16,Milwaukee Bucks @ Miami Heat,total,True,under 236.5,0.51,0.5226,0.0126,dk_close_backfill,False,26.7,loss,1.0,-1.0,-1.0
+401910010,2026-11-19T00:00:00+00:00,2026-11-16,Philadelphia 76ers @ Orlando Magic,moneyline,False,Philadelphia 76ers,0.39,0.3896,-0.0004,dk_close_backfill,False,24.1,win,1.0,1.564102564102564,1.473569905559101
+401910010,2026-11-19T00:00:00+00:00,2026-11-16,Philadelphia 76ers @ Orlando Magic,spread,True,Orlando Magic -3.5,0.52,0.5289,0.0089,dk_close_backfill,False,24.8,loss,1.0,-1.0,-1.0
+401910010,2026-11-19T00:00:00+00:00,2026-11-16,Philadelphia 76ers @ Orlando Magic,total,True,over 219.5,0.48,0.4774,-0.0026,dk_close_backfill,False,24.3,win,1.0,1.0833333333333335,1.0202999741401604
+401910011,2026-11-19T00:30:00+00:00,2026-11-16,Chicago Bulls @ Brooklyn Nets,moneyline,False,Chicago Bulls,0.47,0.4675,-0.0025,dk_close_backfill,False,53.7,win,1.0,1.1276595744680853,1.0620852631014588
+401910011,2026-11-19T00:30:00+00:00,2026-11-16,Chicago Bulls @ Brooklyn Nets,spread,False,Chicago Bulls +1.5,0.5,0.5,0.0,dk_close_backfill,False,53.5,win,1.0,1.0,0.9417475728155339
+401910011,2026-11-19T00:30:00+00:00,2026-11-16,Chicago Bulls @ Brooklyn Nets,total,False,over 239.5,0.5,0.5,0.0,dk_close_backfill,False,53.7,win,1.0,1.0,0.9417475728155339
+401910012,2026-11-19T00:30:00+00:00,2026-11-16,Washington Wizards @ Toronto Raptors,moneyline,False,Washington Wizards,0.39,0.3871,-0.0029,dk_close_backfill,False,53.0,win,1.0,1.564102564102564,1.473569905559101
+401910012,2026-11-19T00:30:00+00:00,2026-11-16,Washington Wizards @ Toronto Raptors,spread,False,Toronto Raptors -4.5,0.49,0.5,0.01,dk_close_backfill,False,53.4,loss,1.0,-1.0,-1.0
+401910012,2026-11-19T00:30:00+00:00,2026-11-16,Washington Wizards @ Toronto Raptors,total,False,over 223.5,0.5,0.5,0.0,dk_close_backfill,False,53.3,loss,1.0,-1.0,-1.0
+401910013,2026-11-19T01:00:00+00:00,2026-11-16,Detroit Pistons @ New Orleans Pelicans,moneyline,False,New Orleans Pelicans,0.37,0.3689,-0.0011,dk_close_backfill,False,82.5,loss,1.0,-1.0,-1.0
+401910013,2026-11-19T01:00:00+00:00,2026-11-16,Detroit Pistons @ New Orleans Pelicans,spread,False,Detroit Pistons -4.5,0.5,0.5,0.0,dk_close_backfill,False,81.6,win,1.0,1.0,0.9417475728155339
+401910013,2026-11-19T01:00:00+00:00,2026-11-16,Detroit Pistons @ New Orleans Pelicans,total,False,under 224.5,0.45,0.5,0.05,dk_close_backfill,False,89.0,loss,1.0,-1.0,-1.0
+401910014,2026-11-19T01:00:00+00:00,2026-11-16,Atlanta Hawks @ Oklahoma City Thunder,moneyline,False,Oklahoma City Thunder,0.7,0.6982,-0.0018,dk_close_backfill,False,82.5,loss,1.0,-1.0,-1.0
+401910014,2026-11-19T01:00:00+00:00,2026-11-16,Atlanta Hawks @ Oklahoma City Thunder,spread,False,Oklahoma City Thunder -6.5,0.5,0.5,0.0,dk_close_backfill,False,82.7,loss,1.0,-1.0,-1.0
+401910014,2026-11-19T01:00:00+00:00,2026-11-16,Atlanta Hawks @ Oklahoma City Thunder,total,False,under 228.5,0.5,0.5,0.0,dk_close_backfill,False,82.7,loss,1.0,-1.0,-1.0
+401910016,2026-11-19T01:00:00+00:00,2026-11-16,Golden State Warriors @ Dallas Mavericks,moneyline,False,Dallas Mavericks,0.64,0.6377,-0.0023,dk_close_backfill,False,81.1,win,1.0,0.5625,0.529463586530932
+401910016,2026-11-19T01:00:00+00:00,2026-11-16,Golden State Warriors @ Dallas Mavericks,spread,False,Dallas Mavericks -5.5,0.47,0.5,0.03,dk_close_backfill,False,81.8,win,1.0,1.1276595744680853,1.0620852631014588
+401910016,2026-11-19T01:00:00+00:00,2026-11-16,Golden State Warriors @ Dallas Mavericks,total,False,under 223.5,0.46,0.5,0.04,dk_close_backfill,False,89.0,win,1.0,1.173913043478261,1.1056887286693733
+401910015,2026-11-19T02:30:00+00:00,2026-11-16,Boston Celtics @ Denver Nuggets,moneyline,False,Denver Nuggets,0.45,0.4459,-0.0041,dk_close_backfill,False,59.0,win,1.0,1.2222222222222223,1.1512315800795956
+401910015,2026-11-19T02:30:00+00:00,2026-11-16,Boston Celtics @ Denver Nuggets,spread,False,Boston Celtics -2.5,0.5,0.5,0.0,dk_close_backfill,False,58.6,loss,1.0,-1.0,-1.0
+401910015,2026-11-19T02:30:00+00:00,2026-11-16,Boston Celtics @ Denver Nuggets,total,False,under 218.5,0.46,0.5,0.04,dk_close_backfill,False,59.1,win,1.0,1.173913043478261,1.1056887286693733
+401910017,2026-11-19T03:00:00+00:00,2026-11-16,Utah Jazz @ Los Angeles Lakers,moneyline,False,Utah Jazz,0.18,0.1876,0.0076,dk_close_backfill,False,87.8,win,1.0,4.555555555555556,4.2950396068962595
+401910017,2026-11-19T03:00:00+00:00,2026-11-16,Utah Jazz @ Los Angeles Lakers,spread,False,Utah Jazz +11.5,0.5,0.5,0.0,dk_close_backfill,False,88.3,win,1.0,1.0,0.9417475728155339
+401910017,2026-11-19T03:00:00+00:00,2026-11-16,Utah Jazz @ Los Angeles Lakers,total,False,under 229.5,0.5,0.5,0.0,dk_close_backfill,False,88.4,win,1.0,1.0,0.9417475728155339
+401910018,2026-11-19T03:00:00+00:00,2026-11-16,Phoenix Suns @ Sacramento Kings,moneyline,False,Sacramento Kings,0.29,0.2897,-0.0003,dk_close_backfill,False,87.6,loss,1.0,-1.0,-1.0
+401910018,2026-11-19T03:00:00+00:00,2026-11-16,Phoenix Suns @ Sacramento Kings,spread,False,Phoenix Suns -7.5,0.5,0.5,0.0,dk_close_backfill,False,87.4,win,1.0,1.0,0.9417475728155339
+401910018,2026-11-19T03:00:00+00:00,2026-11-16,Phoenix Suns @ Sacramento Kings,total,False,under 226.5,0.5,0.5,0.0,dk_close_backfill,False,87.6,loss,1.0,-1.0,-1.0
+401910019,2026-11-20T01:00:00+00:00,2026-11-16,Golden State Warriors @ Memphis Grizzlies,moneyline,False,Golden State Warriors,0.34,0.3532,0.0132,dk_close_backfill,False,82.4,loss,1.0,-1.0,-1.0
+401910019,2026-11-20T01:00:00+00:00,2026-11-16,Golden State Warriors @ Memphis Grizzlies,spread,False,Golden State Warriors +5.5,0.5,0.5,0.0,dk_close_backfill,False,82.9,loss,1.0,-1.0,-1.0
+401910019,2026-11-20T01:00:00+00:00,2026-11-16,Golden State Warriors @ Memphis Grizzlies,total,False,over 225.5,0.48,0.5,0.02,dk_close_backfill,False,82.7,loss,1.0,-1.0,-1.0
+401910020,2026-11-20T01:00:00+00:00,2026-11-16,Portland Trail Blazers @ Milwaukee Bucks,moneyline,False,Milwaukee Bucks,0.19,0.2391,0.0491,dk_close_backfill,False,83.9,loss,1.0,-1.0,-1.0
+401910020,2026-11-20T01:00:00+00:00,2026-11-16,Portland Trail Blazers @ Milwaukee Bucks,spread,False,Milwaukee Bucks +9.5,0.42,0.5,0.08,dk_close_backfill,False,86.4,loss,1.0,-1.0,-1.0
+401910020,2026-11-20T01:00:00+00:00,2026-11-16,Portland Trail Blazers @ Milwaukee Bucks,total,False,under 230.5,0.49,0.5,0.01,dk_close_backfill,False,83.6,loss,1.0,-1.0,-1.0
+401910021,2026-11-20T01:00:00+00:00,2026-11-16,New York Knicks @ Minnesota Timberwolves,moneyline,False,New York Knicks,0.51,0.5104,0.0004,dk_close_backfill,False,81.7,win,1.0,0.9607843137254901,0.9047836737181759
+401910021,2026-11-20T01:00:00+00:00,2026-11-16,New York Knicks @ Minnesota Timberwolves,spread,False,New York Knicks -1.5,0.48,0.5,0.02,dk_close_backfill,False,81.4,win,1.0,1.0833333333333335,1.0202999741401604
+401910021,2026-11-20T01:00:00+00:00,2026-11-16,New York Knicks @ Minnesota Timberwolves,total,False,over 216.5,0.5,0.5,0.0,dk_close_backfill,False,81.5,loss,1.0,-1.0,-1.0
+401910022,2026-11-20T01:00:00+00:00,2026-11-16,Los Angeles Clippers @ San Antonio Spurs,moneyline,False,Los Angeles Clippers,0.13,0.1254,-0.0046,dk_close_backfill,False,82.0,loss,1.0,-1.0,-1.0
+401910022,2026-11-20T01:00:00+00:00,2026-11-16,Los Angeles Clippers @ San Antonio Spurs,spread,False,San Antonio Spurs -15.5,0.5,0.5,0.0,dk_close_backfill,False,82.4,loss,1.0,-1.0,-1.0
+401910022,2026-11-20T01:00:00+00:00,2026-11-16,Los Angeles Clippers @ San Antonio Spurs,total,True,over 225.5,0.48,0.4774,-0.0026,dk_close_backfill,False,82.2,win,1.0,1.0833333333333335,1.0202999741401604
+401910024,2026-11-22T00:30:00+00:00,2026-11-16,Portland Trail Blazers @ New York Knicks,moneyline,False,Portland Trail Blazers,0.53,0.5252,-0.0048,dk_live_capture,True,9.9,loss,1.0,-1.0,-1.0
+401910024,2026-11-22T00:30:00+00:00,2026-11-16,Portland Trail Blazers @ New York Knicks,spread,False,Portland Trail Blazers -1.5,0.5,0.5,0.0,dk_live_capture,True,9.9,loss,1.0,-1.0,-1.0
+401910024,2026-11-22T00:30:00+00:00,2026-11-16,Portland Trail Blazers @ New York Knicks,total,False,under 213.5,0.49,0.4903,0.0003,dk_live_capture,True,9.9,win,1.0,1.0408163265306123,0.9802215471866995
+401910025,2026-11-22T01:00:00+00:00,2026-11-16,Los Angeles Clippers @ Dallas Mavericks,moneyline,False,Los Angeles Clippers,0.36,0.3695,0.0095,dk_live_capture,True,9.9,loss,1.0,-1.0,-1.0
+401910025,2026-11-22T01:00:00+00:00,2026-11-16,Los Angeles Clippers @ Dallas Mavericks,spread,False,Los Angeles Clippers +4.5,0.48,0.4935,0.0135,dk_live_capture,True,9.9,loss,1.0,-1.0,-1.0
+401910025,2026-11-22T01:00:00+00:00,2026-11-16,Los Angeles Clippers @ Dallas Mavericks,total,False,over 230.5,0.5,0.4957,-0.0043,dk_live_capture,True,9.9,loss,1.0,-1.0,-1.0
+401910026,2026-11-22T01:00:00+00:00,2026-11-16,Memphis Grizzlies @ Minnesota Timberwolves,moneyline,False,Memphis Grizzlies,0.34,0.3417,0.0017,dk_live_capture,True,9.9,loss,1.0,-1.0,-1.0
+401910026,2026-11-22T01:00:00+00:00,2026-11-16,Memphis Grizzlies @ Minnesota Timberwolves,spread,False,Memphis Grizzlies +5.5,0.48,0.5043,0.0243,dk_live_capture,True,9.7,loss,1.0,-1.0,-1.0
+401910026,2026-11-22T01:00:00+00:00,2026-11-16,Memphis Grizzlies @ Minnesota Timberwolves,total,False,under 227.5,0.49,0.5,0.01,dk_live_capture,True,9.7,win,1.0,1.0408163265306123,0.9802215471866995
+401910027,2026-11-22T01:00:00+00:00,2026-11-16,New Orleans Pelicans @ San Antonio Spurs,moneyline,False,New Orleans Pelicans,0.08,0.0889,0.0089,dk_live_capture,True,9.9,loss,1.0,-1.0,-1.0
+401910027,2026-11-22T01:00:00+00:00,2026-11-16,New Orleans Pelicans @ San Antonio Spurs,spread,False,San Antonio Spurs -19.5,0.51,0.5087,-0.0013,dk_live_capture,True,9.7,win,1.0,0.9607843137254901,0.9047836737181759
+401910027,2026-11-22T01:00:00+00:00,2026-11-16,New Orleans Pelicans @ San Antonio Spurs,total,False,over 227.5,0.48,0.5,0.02,dk_live_capture,True,9.7,loss,1.0,-1.0,-1.0

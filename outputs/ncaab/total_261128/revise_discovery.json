@@ -1,0 +1,494 @@
+{
+ "K": 23,
+ "adopted": {},
+ "coverage": {
+  "spread": {
+   "f:alt_home": 0.9956788083678605,
+   "f:d2dev": 0.8117231387102514,
+   "f:d2dev_conf": 0.8117231387102514,
+   "f:d2dev_early": 0.8117231387102514,
+   "f:d2dev_neutral": 0.8117231387102514,
+   "f:elev_home_kft": 0.9956788083678605,
+   "f:team_resid_k10": 1.0,
+   "f:team_resid_k30": 1.0
+  },
+  "total": {
+   "f:alt_home": 0.9956792476807726,
+   "f:d2dev": 0.8116151988816876,
+   "f:d2dev_conf": 0.8116151988816876,
+   "f:d2dev_early": 0.8116151988816876,
+   "f:d2dev_neutral": 0.8116151988816876,
+   "f:elev_home_kft": 0.9956792476807726,
+   "f:team_resid_k10": 1.0,
+   "f:team_resid_k30": 1.0
+  }
+ },
+ "model_id": "ncaab-atlas",
+ "not_built": {
+  "faster_early_updates": "covered by the 39-engine blend (lam0 2 vs 5, Kalman q, half-lives) in fm_engine2",
+  "returning_minutes_2027": "n8 continuity columns are unbuilt on 2026-27 rows (DATA GAP)"
+ },
+ "outcome_window": "<= 2025-26 only",
+ "places": [
+  {
+   "K": 8,
+   "accepted": [],
+   "market": "spread",
+   "place": "location",
+   "steps": [
+    {
+     "accepted": false,
+     "n_validation": 8091,
+     "term": "f:d2dev",
+     "tested_with": [],
+     "validation_logloss_gain": 0.0002655146918492314,
+     "validation_mae_gain": {
+      "ci95": [
+       -0.0031052748375710536,
+       0.014259622929072312
+      ],
+      "n_days": 201,
+      "point": 0.005397240202009631
+     },
+     "validation_proxy_pnl": {
+      "bets": 8039,
+      "roi_pct": -3.3372405486611605,
+      "units": -268.2807677068707,
+      "win_rate_pct": 50.98892897126508
+     }
+    },
+    {
+     "accepted": false,
+     "n_validation": 8091,
+     "term": "f:d2dev_neutral",
+     "tested_with": [],
+     "validation_logloss_gain": 5.088732522640833e-05,
+     "validation_mae_gain": {
+      "ci95": [
+       -0.0036156894443206996,
+       0.008755401241223251
+      ],
+      "n_days": 201,
+      "point": 0.0024137524687171587
+     },
+     "validation_proxy_pnl": {
+      "bets": 755,
+      "roi_pct": -3.8309952526534956,
+      "units": -28.924014157533893,
+      "win_rate_pct": 50.72847682119205
+     }
+    },
+    {
+     "accepted": false,
+     "n_validation": 8091,
+     "term": "f:d2dev_early",
+     "tested_with": [],
+     "validation_logloss_gain": -0.0002470395218081199,
+     "validation_mae_gain": {
+      "ci95": [
+       -0.009123250152520255,
+       0.0029470975130804007
+      ],
+      "n_days": 201,
+      "point": -0.002999698333402042
+     },
+     "validation_proxy_pnl": {
+      "bets": 1573,
+      "roi_pct": -9.369908764989066,
+      "units": -147.38866487327803,
+      "win_rate_pct": 47.806738715829624
+     }
+    },
+    {
+     "accepted": false,
+     "n_validation": 8091,
+     "term": "f:d2dev_conf",
+     "tested_with": [],
+     "validation_logloss_gain": 0.0003041205748511861,
+     "validation_mae_gain": {
+      "ci95": [
+       -0.0012615118338573162,
+       0.011059899762525244
+      ],
+      "n_days": 201,
+      "point": 0.0048892482920859515
+     },
+     "validation_proxy_pnl": {
+      "bets": 5556,
+      "roi_pct": -1.561071080895082,
+      "units": -86.73310925453076,
+      "win_rate_pct": 51.92584593232541
+     }
+    },
+    {
+     "accepted": false,
+     "n_validation": 8091,
+     "term": "f:team_resid_k10",
+     "tested_with": [],
+     "validation_logloss_gain": 0.00019197950138762486,
+     "validation_mae_gain": {
+      "ci95": [
+       -0.004427160305914703,
+       0.012284876480232554
+      ],
+      "n_days": 201,
+      "point": 0.0037135188082618176
+     },
+     "validation_proxy_pnl": {
+      "bets": 7870,
+      "roi_pct": -1.9118968369648441,
+      "units": -150.46628106913323,
+      "win_rate_pct": 51.74078780177891
+     }
+    },
+    {
+     "accepted": false,
+     "n_validation": 8091,
+     "term": "f:team_resid_k30",
+     "tested_with": [],
+     "validation_logloss_gain": 0.0001788673539765434,
+     "validation_mae_gain": {
+      "ci95": [
+       -0.005561288255762256,
+       0.012973686777466294
+      ],
+      "n_days": 201,
+      "point": 0.003414236080720375
+     },
+     "validation_proxy_pnl": {
+      "bets": 7871,
+      "roi_pct": -1.9966149197256624,
+      "units": -157.15356033160688,
+      "win_rate_pct": 51.69609960614916
+     }
+    },
+    {
+     "accepted": false,
+     "n_validation": 8075,
+     "term": "f:alt_home",
+     "tested_with": [],
+     "validation_logloss_gain": 1.1276294664370888e-05,
+     "validation_mae_gain": {
+      "ci95": [
+       -3.2376410293145167e-06,
+       4.016792763681453e-06
+      ],
+      "n_days": 201,
+      "point": 3.852773372339776e-07
+     },
+     "validation_proxy_pnl": {
+      "bets": 370,
+      "roi_pct": -3.1625422876112514,
+      "units": -11.701406464161632,
+      "win_rate_pct": 51.08108108108108
+     }
+    },
+    {
+     "accepted": false,
+     "n_validation": 8075,
+     "term": "f:elev_home_kft",
+     "tested_with": [],
+     "validation_logloss_gain": -7.206083113034909e-07,
+     "validation_mae_gain": {
+      "ci95": [
+       -1.1178519487259656e-06,
+       6.515178079985836e-07
+      ],
+      "n_days": 201,
+      "point": -2.5184042910654296e-07
+     },
+     "validation_proxy_pnl": {
+      "bets": 7268,
+      "roi_pct": -6.724864049689587,
+      "units": -488.7631191314392,
+      "win_rate_pct": 49.20198128783709
+     }
+    }
+   ]
+  },
+  {
+   "K": 2,
+   "accepted": [],
+   "market": "spread",
+   "place": "sd",
+   "steps": [
+    {
+     "accepted": false,
+     "term": "f:unc",
+     "validation_nll_gain": {
+      "ci95": [
+       -4.2826299757219114e-05,
+       9.936279015395725e-05
+      ],
+      "n_days": 201,
+      "point": 1.7924803774708825e-05
+     }
+    },
+    {
+     "accepted": false,
+     "term": "f:absdev",
+     "validation_nll_gain": {
+      "ci95": [
+       -0.00019222180275258268,
+       0.0005309261880771489
+      ],
+      "n_days": 201,
+      "point": 0.00015707968740412095
+     }
+    }
+   ]
+  },
+  {
+   "K": 3,
+   "accepted": [],
+   "market": "moneyline",
+   "place": "moneyline",
+   "steps": [
+    {
+     "accepted": false,
+     "term": "f:d2dev",
+     "validation_logloss_gain": {
+      "ci95": [
+       -0.00018783398458100124,
+       0.001055169657093013
+      ],
+      "n_days": 201,
+      "point": 0.0004235445892597452
+     }
+    },
+    {
+     "accepted": false,
+     "term": "f:team_resid_k10",
+     "validation_logloss_gain": {
+      "ci95": [
+       -0.00034229081567856704,
+       0.0002102005572780776
+      ],
+      "n_days": 201,
+      "point": -7.350061140262402e-05
+     }
+    },
+    {
+     "accepted": false,
+     "term": "f:alt_home",
+     "validation_logloss_gain": {
+      "ci95": [
+       -2.0949613908672662e-05,
+       3.727439781519653e-05
+      ],
+      "n_days": 201,
+      "point": 8.03035619069648e-06
+     }
+    }
+   ]
+  },
+  {
+   "K": 8,
+   "accepted": [],
+   "market": "total",
+   "place": "location",
+   "steps": [
+    {
+     "accepted": false,
+     "n_validation": 8090,
+     "term": "f:d2dev",
+     "tested_with": [],
+     "validation_logloss_gain": -0.00040167611052649427,
+     "validation_mae_gain": {
+      "ci95": [
+       -0.018033915910715504,
+       0.00974526909172005
+      ],
+      "n_days": 201,
+      "point": -0.0037942574076221154
+     },
+     "validation_proxy_pnl": {
+      "bets": 8066,
+      "roi_pct": -4.08386366577873,
+      "units": -329.40444328171236,
+      "win_rate_pct": 50.595090503347386
+     }
+    },
+    {
+     "accepted": false,
+     "n_validation": 8090,
+     "term": "f:d2dev_neutral",
+     "tested_with": [],
+     "validation_logloss_gain": -0.0001959059806289464,
+     "validation_mae_gain": {
+      "ci95": [
+       -0.008229196690552493,
+       -0.0004002415122770175
+      ],
+      "n_days": 201,
+      "point": -0.004152694370066836
+     },
+     "validation_proxy_pnl": {
+      "bets": 757,
+      "roi_pct": -8.0919643624914,
+      "units": -61.25617022405989,
+      "win_rate_pct": 48.48084544253633
+     }
+    },
+    {
+     "accepted": false,
+     "n_validation": 8090,
+     "term": "f:d2dev_early",
+     "tested_with": [],
+     "validation_logloss_gain": -8.731299583048569e-05,
+     "validation_mae_gain": {
+      "ci95": [
+       -0.006050246504711952,
+       0.0031665645888674853
+      ],
+      "n_days": 201,
+      "point": -0.0013267240376696019
+     },
+     "validation_proxy_pnl": {
+      "bets": 1572,
+      "roi_pct": -4.126653654229607,
+      "units": -64.87099544448942,
+      "win_rate_pct": 50.57251908396947
+     }
+    },
+    {
+     "accepted": false,
+     "n_validation": 8090,
+     "term": "f:d2dev_conf",
+     "tested_with": [],
+     "validation_logloss_gain": -0.0005301213123310003,
+     "validation_mae_gain": {
+      "ci95": [
+       -0.021504464454747643,
+       0.008466360389112533
+      ],
+      "n_days": 201,
+      "point": -0.006429891354750732
+     },
+     "validation_proxy_pnl": {
+      "bets": 5581,
+      "roi_pct": -4.481698106218521,
+      "units": -250.12357130805566,
+      "win_rate_pct": 50.38523562085647
+     }
+    },
+    {
+     "accepted": false,
+     "n_validation": 8090,
+     "term": "f:team_resid_k10",
+     "tested_with": [],
+     "validation_logloss_gain": 9.647284002674793e-05,
+     "validation_mae_gain": {
+      "ci95": [
+       -0.003012068954389157,
+       0.008902741815387352
+      ],
+      "n_days": 201,
+      "point": 0.003049882764233601
+     },
+     "validation_proxy_pnl": {
+      "bets": 7906,
+      "roi_pct": -3.8931811957404165,
+      "units": -307.79490533523733,
+      "win_rate_pct": 50.69567417151531
+     }
+    },
+    {
+     "accepted": false,
+     "n_validation": 8090,
+     "term": "f:team_resid_k30",
+     "tested_with": [],
+     "validation_logloss_gain": 8.294365851932748e-05,
+     "validation_mae_gain": {
+      "ci95": [
+       -0.003795124913442801,
+       0.008477073432644418
+      ],
+      "n_days": 201,
+      "point": 0.0025185817059226135
+     },
+     "validation_proxy_pnl": {
+      "bets": 7907,
+      "roi_pct": -3.7135301290245892,
+      "units": -293.6288273019743,
+      "win_rate_pct": 50.790438851650435
+     }
+    },
+    {
+     "accepted": false,
+     "n_validation": 8074,
+     "term": "f:alt_home",
+     "tested_with": [],
+     "validation_logloss_gain": 0.0001821088784681076,
+     "validation_mae_gain": {
+      "ci95": [
+       -0.009312890085784347,
+       0.0142679229196082
+      ],
+      "n_days": 201,
+      "point": 0.0027250870626074996
+     },
+     "validation_proxy_pnl": {
+      "bets": 373,
+      "roi_pct": 3.174056325482203,
+      "units": 11.839230094048618,
+      "win_rate_pct": 54.42359249329759
+     }
+    },
+    {
+     "accepted": false,
+     "n_validation": 8074,
+     "term": "f:elev_home_kft",
+     "tested_with": [],
+     "validation_logloss_gain": 0.0004205992749485547,
+     "validation_mae_gain": {
+      "ci95": [
+       -0.0034352045990587205,
+       0.020329563381576574
+      ],
+      "n_days": 201,
+      "point": 0.008892020837191842
+     },
+     "validation_proxy_pnl": {
+      "bets": 7293,
+      "roi_pct": -4.0292744775692535,
+      "units": -293.8549876491257,
+      "win_rate_pct": 50.623885918003566
+     }
+    }
+   ]
+  },
+  {
+   "K": 2,
+   "accepted": [],
+   "market": "total",
+   "place": "sd",
+   "steps": [
+    {
+     "accepted": false,
+     "term": "f:unc",
+     "validation_nll_gain": {
+      "ci95": [
+       -8.743824928906748e-05,
+       6.057709339391787e-05
+      ],
+      "n_days": 201,
+      "point": -1.0295951391675887e-05
+     }
+    },
+    {
+     "accepted": false,
+     "term": "f:absdev",
+     "validation_nll_gain": {
+      "ci95": [
+       -2.9047195028208013e-06,
+       6.937560369630346e-05
+      ],
+      "n_days": 201,
+      "point": 3.2234705402403925e-05
+     }
+    }
+   ]
+  }
+ ]
+}

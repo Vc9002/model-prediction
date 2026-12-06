@@ -1,0 +1,36 @@
+{
+ "espn_injury_snapshots": "data/availability/nba/espn_injury_snapshots (live-only signal, no history)",
+ "gaps": [
+  "the research archive ends with reports observed 2026-11-20T04:45Z; runtime PDF capture starts 2026-11-21 (38 PDFs that day), so 2026-11-20 games only see the previous night's report",
+  "runtime PDFs are unparsed: this module parses them read-only with the existing parser (model_prediction.data_sources.nba_injury_report.parse_report) into outputs/nba/challenger_261127/",
+  "no historical decision-time sportsbook / Polymarket lines for 2021-22 .. 2025-26: the candidate is trained against the CLOSE line, which already prices late injury news"
+ ],
+ "injury_latency_events": "outputs/nba/injury_latency_events.csv (another session's untracked file; not used)",
+ "label": "OUTCOME-FREE data inventory",
+ "live_box_scores_2026_27": {
+  "completed_2026_27_games": 270,
+  "path": "data/availability/nba/espn_boxscores/<event_id>.json",
+  "with_box": 270
+ },
+ "official_injury_report_pdfs_runtime": {
+  "path": "<runtime>/injury_reports/nba/<date>/*.pdf (unparsed live capture)",
+  "pdfs_per_day": {
+   "2026-11-21": 36,
+   "2026-11-22": 68,
+   "2026-11-23": 69,
+   "2026-11-24": 69,
+   "2026-11-25": 69,
+   "2026-11-26": 69,
+   "2026-11-27": 42
+  }
+ },
+ "official_injury_reports_research_archive": {
+  "first_day": "2021-10-01",
+  "last_day": "2026-11-19",
+  "observed_at": "filename slot (ET) -> UTC, raised to the report header time when later (e.g. the 11PM file is headed 11:30 PM); rows carry observed_at_utc",
+  "path": "data/research/nba_v10/injury_reports/rows/<YYYY-MM>.jsonl.gz"
+ },
+ "phase1_N11_library": "library.parquet N11__{h,a}_{starters_out,min_share_lost}, 2021-22 .. 2025-26, 99% coverage",
+ "prior_player_minutes": "data/research/nba_lab_261127/base/player_games.parquet (2016-17 .. 2025-26)",
+ "served_v9_availability_term": "payload features availability_points_gap_input / availability_margin_component / availability_total_loss_input (live ESPN injuries at decision time); 2026-27 ledger rows only, no history -> cannot train on <= 2025-26"
+}

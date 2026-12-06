@@ -890,6 +890,7 @@ def test_auto_buyer_metrics_exclude_manual_rows() -> None:
             "result": "loss",
             "model_id": "ncaab-spread-v6",
             "settlement_source": "manual_sell",
+            "pick_result": "loss",
             "cost_usd": 0.5,
             "pnl_usd": -0.2,
         },
@@ -964,3 +965,583 @@ def test_unguarded_filter_bar_mounts_target_elements_that_exist() -> None:
     assert unguarded, "expected unguarded filter bar mounts"
     for container in unguarded:
         assert f'id="{container}"' in html, f"mountFilterBars writes to missing #{container}"
+
+
+# ---------------------------------------------------------------- auto-buyer kill switch and LIVE label
+# quick-261125-hih Task 3 (C1, C2, DD): the controls block runs in Node against a stub DOM and a
+# scripted fetch. Every scenario prints one JSON result.
+
+_AUTO_BUYER_HARNESS = r"""
+const els = {};
+const mk = () => ({
+  textContent: '', className: '', title: '', innerHTML: '', value: '', hidden: false,
+  dataset: {}, style: {}, attrs: {},
+  setAttribute(k, v) { this.attrs[k] = v; },
+  classList: { _s: new Set(), toggle(c, on) { on ? this._s.add(c) : this._s.delete(c); },
+               contains(c) { return this._s.has(c); } },
+});
+const $ = q => { const k = q.replace(/^#/, ''); return els[k] || (els[k] = mk()); };
+const document = { activeElement: null };
+const window = { _DASHBOARD_TOKEN: 'tok' };
+const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const alerts = [], confirms = [], fetchLog = [];
+async function customConfirm(message, opts) { confirms.push({ message, opts: opts || {} }); return true; }
+function customAlert(message) { alerts.push(String(message)); }
+function showModal(html) { alerts.push(String(html)); }
+function renderOverview() {}
+const routes = {};
+const reply = (status, body) => ({
+  ok: status >= 200 && status < 300, status,
+  json: async () => { if (typeof body === 'string') throw new SyntaxError('Unexpected token'); return body; },
+});
+async function fetch(url, opts) {
+  fetchLog.push({ url, method: (opts && opts.method) || 'GET', body: opts && opts.body });
+  const handler = routes[url];
+  if (!handler) return reply(404, { error: 'no route' });
+  return handler(opts);
+}
+"""
+
+
+def _run_auto_buyer_ui(scenario: str) -> dict:
+    node = shutil.which("node")
+    if node is None:
+        pytest.skip("Node.js is unavailable")
+    html = (ROOT / "dashboard.html").read_text(encoding="utf-8")
+    match = re.search(
+        r"/\* ---------- Auto-Buyer Controls ---------- \*/([\s\S]*?)/\* ---------- manual bets ---------- \*/",
+        html,
+    )
+    assert match, "auto-buyer controls block is missing"
+    extra = ""
+    if "runAutoBuyerNow" in scenario:
+        start = html.index("async function runAutoBuyerNow(")
+        extra = html[start : html.index("\n}\n", start) + 3] + (
+            "\nconst getAutoBuyerMode = m => (m === 'live' || m === 'paper') ? m : 'paper';"
+            "\nfunction refreshAll() {}\nasync function renderAutoBuyerSection() {}\n"
+        )
+    script = (
+        _AUTO_BUYER_HARNESS
+        + match.group(1)
+        + extra
+        + "\n(async () => {\n"
+        + scenario
+        + "\n})().catch(e => { process.stderr.write(String(e && e.stack || e)); process.exit(1); });\n"
+    )
+    result = subprocess.run(
+        [node, "-e", script], text=True, encoding="utf-8", check=True, capture_output=True
+    )
+    return json.loads(result.stdout)
+
+
+_LIVE_STATUS = {
+    "enabled": True,
+    "mode": "paper",
+    "unit_value_usd": 5.0,
+    "max_game_stake_units": 5.0,
+    "max_daily_spend_units": 100.0,
+    "cohorts": [],
+    "live_cohorts": ["ncaab-spread-v7:spread:[0.05,0.12):live", "ncaab-total-v6:total:[0.05,0.12):live"],
+    "live_trading_active": True,
+}
+
+_REPORT = """
+process.stdout.write(JSON.stringify({
+  btn: $('#autoBuyerToggleBtn').textContent, btnClass: $('#autoBuyerToggleBtn').className,
+  pill: $('#autoBuyerPillTxt').textContent, pillState: $('#autoBuyerTopControl').dataset.state,
+  dot: $('#autoBuyerDot').className, alerts, confirms, fetchLog,
+  drawdown: $('#autoBuyerLiveDrawdown').innerHTML,
+}));
+"""
+
+
+@pytest.mark.parametrize(
+    "toggle_reply",
+    ["reply(401, '<html>Unauthorized</html>')", "reply(200, {status: 'refused', error: 'state conflict'})"],
+)
+def test_refused_toggle_shows_the_error_and_renders_server_state(toggle_reply: str) -> None:
+    status = json.dumps(_LIVE_STATUS)
+    out = _run_auto_buyer_ui(
+        f"""
+        routes['/api/auto-buyer/status'] = () => reply(200, {status});
+        routes['/api/auto-buyer/ncaab-paper/status'] = () => reply(200, {{enabled: false}});
+        routes['/api/auto-buyer/toggle'] = () => {toggle_reply};
+        await loadAutoBuyerStatus();
+        fetchLog.length = 0;
+        await toggleAutoBuyer();
+        """
+        + _REPORT
+    )
+    toggle_body = next(f["body"] for f in out["fetchLog"] if f["url"] == "/api/auto-buyer/toggle")
+    assert json.loads(toggle_body)["enabled"] is False
+    urls = [f["url"] for f in out["fetchLog"]]
+    # Re-rendered from a status read taken after the POST, never from the failed body.
+    last_status = len(urls) - 1 - urls[::-1].index("/api/auto-buyer/status")
+    assert last_status > urls.index("/api/auto-buyer/toggle")
+    assert len(out["alerts"]) == 1 and "refused" in out["alerts"][0].lower()
+    assert out["btn"] == "ON (LIVE)"
+    assert out["pillState"] == "live"
+
+
+def test_string_true_is_not_on() -> None:
+    status = json.dumps({**_LIVE_STATUS, "enabled": "true", "live_trading_active": False})
+    out = _run_auto_buyer_ui(f"updateAutoBuyerUI({status});" + _REPORT)
+    assert "ON" not in out["btn"]
+    assert out["pillState"] != "live" and "LIVE: real orders" not in out["pill"]
+
+
+def test_live_cohorts_render_live_even_with_the_paper_trial_on() -> None:
+    status = json.dumps(_LIVE_STATUS)
+    out = _run_auto_buyer_ui(f"updateNcaabPaperUI({{enabled: true}}); updateAutoBuyerUI({status});" + _REPORT)
+    assert out["btn"] == "ON (LIVE)" and "live" in out["btnClass"].split()
+    assert out["pillState"] == "live" and out["dot"] == "dot r"
+    assert out["pill"].startswith("LIVE: real orders ON")
+
+
+def test_disabled_buyer_with_live_cohorts_is_armed_not_off() -> None:
+    status = json.dumps({**_LIVE_STATUS, "enabled": False, "live_trading_active": False})
+    out = _run_auto_buyer_ui(f"updateAutoBuyerUI({status});" + _REPORT)
+    assert out["btn"] == "OFF" and out["pillState"] == "armed"
+
+
+def test_enable_confirm_lists_live_cohorts_and_real_money() -> None:
+    status = json.dumps({**_LIVE_STATUS, "enabled": False, "live_trading_active": False})
+    after = json.dumps(_LIVE_STATUS)
+    out = _run_auto_buyer_ui(
+        f"""
+        let served = {status};
+        routes['/api/auto-buyer/status'] = () => reply(200, served);
+        routes['/api/auto-buyer/ncaab-paper/status'] = () => reply(200, {{enabled: false}});
+        routes['/api/auto-buyer/toggle'] = () => {{ served = {after}; return reply(200, {{enabled: true}}); }};
+        await loadAutoBuyerStatus();
+        await toggleAutoBuyer();
+        """
+        + _REPORT
+    )
+    confirm = out["confirms"][0]
+    assert "REAL MONEY" in confirm["message"]
+    for label in _LIVE_STATUS["live_cohorts"]:
+        assert label in confirm["message"]
+    assert confirm["opts"].get("danger") is True
+    assert out["btn"] == "ON (LIVE)"
+
+
+def test_successful_disable_renders_a_fresh_status_and_reports_cancels() -> None:
+    status = json.dumps(_LIVE_STATUS)
+    off = json.dumps({**_LIVE_STATUS, "enabled": False, "live_trading_active": False})
+    out = _run_auto_buyer_ui(
+        f"""
+        let served = {status};
+        routes['/api/auto-buyer/status'] = () => reply(200, served);
+        routes['/api/auto-buyer/ncaab-paper/status'] = () => reply(200, {{enabled: false}});
+        routes['/api/auto-buyer/toggle'] = () => {{
+          served = {off};
+          // The toggle body itself claims ON: the UI must not render from it.
+          return reply(200, {{enabled: true, kill_switch_cancel:
+            {{candidates: 2, cancelled: ['gtd-1'], already_terminal: [], failed: [{{order_id: 'gtd-2', error: 'x'}}]}}}});
+        }};
+        await loadAutoBuyerStatus();
+        await toggleAutoBuyer();
+        """
+        + _REPORT
+    )
+    assert out["btn"] == "OFF" and out["pillState"] == "armed"
+    assert any("1 cancelled" in a and "1 failed" in a for a in out["alerts"])
+
+
+@pytest.mark.parametrize("paper_trial_on", [False, True])
+def test_status_failure_marks_the_pill_unavailable(paper_trial_on: bool) -> None:
+    status = json.dumps(_LIVE_STATUS)
+    paper = "true" if paper_trial_on else "false"
+    out = _run_auto_buyer_ui(
+        f"""
+        routes['/api/auto-buyer/status'] = () => reply(200, {status});
+        routes['/api/auto-buyer/ncaab-paper/status'] = () => reply(200, {{enabled: {paper}}});
+        await loadAutoBuyerStatus();
+        routes['/api/auto-buyer/status'] = () => reply(500, 'boom');
+        await loadAutoBuyerStatus();
+        """
+        + _REPORT
+    )
+    assert "unavailable" in out["pill"].lower()
+    assert out["pillState"] == "unknown"
+
+
+def test_live_drawdown_block_lists_each_cohort_and_flags_warnings() -> None:
+    drawdown = {
+        "status": "ok",
+        "cohorts": [
+            {
+                "label": "ncaab-spread-v7:spread:[0.05,0.12):live",
+                "wins": 3,
+                "losses": 5,
+                "pushes": 1,
+                "settled": 9,
+                "cost_usd": 90.0,
+                "pnl_usd": -104.5,
+                "pnl_units": -20.9,
+                "roi": -0.1161,
+                "current_drawdown_usd": 104.5,
+                "current_drawdown_units": 20.9,
+                "max_drawdown_usd": 110.0,
+                "max_drawdown_units": 22.0,
+                "warnings": ["current drawdown $104.50 / 20.9U from peak"],
+            },
+            {
+                "label": "ncaab-total-v6:total:[0.05,0.12):live",
+                "wins": 2,
+                "losses": 0,
+                "pushes": 0,
+                "settled": 2,
+                "cost_usd": 20.0,
+                "pnl_usd": 18.0,
+                "pnl_units": 3.6,
+                "roi": 0.9,
+                "current_drawdown_usd": 0.0,
+                "current_drawdown_units": 0.0,
+                "max_drawdown_usd": 0.0,
+                "max_drawdown_units": 0.0,
+                "warnings": [],
+            },
+        ],
+        "warnings": ["ncaab-spread-v7:spread:[0.05,0.12):live: current drawdown $104.50 / 20.9U from peak"],
+    }
+    status = json.dumps({**_LIVE_STATUS, "live_drawdown": drawdown})
+    out = _run_auto_buyer_ui(f"updateAutoBuyerUI({status});" + _REPORT)
+    block = out["drawdown"]
+    assert "ncaab-spread-v7:spread:[0.05,0.12):live" in block
+    assert "ncaab-total-v6:total:[0.05,0.12):live" in block
+    assert "3-5-1" in block and "2-0-0" in block
+    assert "-$104.50" in block and "-20.9U" in block and "-11.6%" in block
+    assert 'class="red"' in block and "current drawdown $104.50" in block
+
+
+# Review of Task 3 (MAJOR): both real-money buttons decide from a FRESH status read, and do nothing
+# when it cannot be read. A stale or empty cache once offered "Enable ... PAPER ... no real orders"
+# and POSTed enabled:true while live cohorts traded.
+_PAPER_STALE = {
+    "enabled": False,
+    "mode": "paper",
+    "cohorts": [],
+    "live_cohorts": [],
+    "live_trading_active": False,
+}
+
+
+def test_toggle_with_unreadable_status_sends_nothing() -> None:
+    out = _run_auto_buyer_ui(
+        """
+        routes['/api/auto-buyer/status'] = () => reply(500, 'boom');
+        routes['/api/auto-buyer/ncaab-paper/status'] = () => reply(200, {enabled: false});
+        routes['/api/auto-buyer/toggle'] = () => reply(200, {enabled: true});
+        await toggleAutoBuyer();
+        """
+        + _REPORT
+    )
+    assert [f for f in out["fetchLog"] if f["url"] == "/api/auto-buyer/toggle"] == []
+    assert out["confirms"] == []
+    assert any("unavailable" in a.lower() for a in out["alerts"])
+
+
+def test_toggle_confirms_from_a_fresh_status_not_the_stale_cache() -> None:
+    stale = json.dumps(_PAPER_STALE)
+    fresh = json.dumps({**_LIVE_STATUS, "enabled": False, "live_trading_active": False})
+    out = _run_auto_buyer_ui(
+        f"""
+        updateAutoBuyerUI({stale});
+        routes['/api/auto-buyer/status'] = () => reply(200, {fresh});
+        routes['/api/auto-buyer/ncaab-paper/status'] = () => reply(200, {{enabled: false}});
+        routes['/api/auto-buyer/toggle'] = () => reply(200, {{enabled: true}});
+        await toggleAutoBuyer();
+        """
+        + _REPORT
+    )
+    confirm = out["confirms"][0]
+    assert "REAL MONEY" in confirm["message"] and confirm["opts"].get("danger") is True
+    for label in _LIVE_STATUS["live_cohorts"]:
+        assert label in confirm["message"]
+
+
+def test_run_now_with_unreadable_status_sends_nothing() -> None:
+    out = _run_auto_buyer_ui(
+        """
+        routes['/api/auto-buyer/status'] = () => reply(500, 'boom');
+        routes['/api/auto-buyer/run'] = () => reply(200, {status: 'ok'});
+        await runAutoBuyerNow('live');
+        """
+        + _REPORT
+    )
+    assert [f for f in out["fetchLog"] if f["url"] == "/api/auto-buyer/run"] == []
+    assert out["confirms"] == []
+    assert any("unavailable" in a.lower() for a in out["alerts"])
+
+
+def test_run_now_confirms_live_from_a_fresh_status() -> None:
+    stale = json.dumps({**_PAPER_STALE, "enabled": True})
+    fresh = json.dumps(_LIVE_STATUS)
+    out = _run_auto_buyer_ui(
+        f"""
+        updateAutoBuyerUI({stale});
+        routes['/api/auto-buyer/status'] = () => reply(200, {fresh});
+        routes['/api/auto-buyer/ncaab-paper/status'] = () => reply(200, {{enabled: false}});
+        await runAutoBuyerNow('live');
+        """
+        + _REPORT
+    )
+    confirm = out["confirms"][0]
+    assert "REAL" in confirm["message"] and confirm["opts"].get("danger") is True
+
+
+# ---------------------------------------------------------------- the separate Live (real money) switch
+# `live_enabled` stops only the real-money book; the master toggle still stops everything.
+
+
+def test_live_switch_off_with_the_master_on_renders_paper_not_live() -> None:
+    status = json.dumps({**_LIVE_STATUS, "live_enabled": False, "live_trading_active": False})
+    out = _run_auto_buyer_ui(
+        f"updateAutoBuyerUI({status});"
+        + _REPORT.replace(
+            "alerts, confirms", "live: $('#autoBuyerLiveSwitchBtn').textContent, alerts, confirms"
+        )
+    )
+    assert out["btn"] == "ON (PAPER)" and out["pillState"] == "paper"
+    assert "live OFF" in out["pill"] and "LIVE: real orders" not in out["pill"]
+    assert out["live"] == "OFF"
+
+
+def test_live_switch_on_renders_real_money_and_a_status_without_the_field_follows_the_master() -> None:
+    for extra in ({"live_enabled": True}, {}):
+        status = json.dumps({**_LIVE_STATUS, **extra})
+        out = _run_auto_buyer_ui(
+            f"updateAutoBuyerUI({status});"
+            + _REPORT.replace(
+                "alerts, confirms", "live: $('#autoBuyerLiveSwitchBtn').textContent, alerts, confirms"
+            )
+        )
+        assert out["btn"] == "ON (LIVE)" and out["pillState"] == "live"
+        assert out["live"] == "ON (REAL MONEY)"
+
+
+def test_live_toggle_with_unreadable_status_sends_nothing() -> None:
+    out = _run_auto_buyer_ui(
+        """
+        routes['/api/auto-buyer/status'] = () => reply(500, 'boom');
+        routes['/api/auto-buyer/ncaab-paper/status'] = () => reply(200, {enabled: false});
+        routes['/api/auto-buyer/live-toggle'] = () => reply(200, {live_enabled: true});
+        await toggleLiveTrading();
+        """
+        + _REPORT
+    )
+    assert [f for f in out["fetchLog"] if f["url"] == "/api/auto-buyer/live-toggle"] == []
+    assert out["confirms"] == []
+    assert any("unavailable" in a.lower() for a in out["alerts"])
+
+
+def test_turning_live_on_confirms_real_money_from_a_fresh_status_and_posts_true() -> None:
+    stale = json.dumps({**_LIVE_STATUS, "live_enabled": True})
+    fresh = json.dumps(
+        {**_LIVE_STATUS, "live_enabled": False, "live_trading_active": False, "max_game_stake_usd": 25.0}
+    )
+    out = _run_auto_buyer_ui(
+        f"""
+        updateAutoBuyerUI({stale});
+        routes['/api/auto-buyer/status'] = () => reply(200, {fresh});
+        routes['/api/auto-buyer/ncaab-paper/status'] = () => reply(200, {{enabled: false}});
+        routes['/api/auto-buyer/live-toggle'] = () => reply(200, {{live_enabled: true}});
+        await toggleLiveTrading();
+        """
+        + _REPORT
+    )
+    confirm = out["confirms"][0]
+    assert "REAL MONEY" in confirm["message"] and confirm["opts"].get("danger") is True
+    assert "$25.00" in confirm["message"]
+    for label in _LIVE_STATUS["live_cohorts"]:
+        assert label in confirm["message"]
+    body = next(f["body"] for f in out["fetchLog"] if f["url"] == "/api/auto-buyer/live-toggle")
+    assert json.loads(body) == {"confirm": True, "enabled": True}
+
+
+def test_turning_live_off_needs_no_confirm_posts_false_and_reports_the_cancels() -> None:
+    status = json.dumps({**_LIVE_STATUS, "live_enabled": True})
+    off = json.dumps({**_LIVE_STATUS, "live_enabled": False, "live_trading_active": False})
+    out = _run_auto_buyer_ui(
+        f"""
+        let served = {status};
+        routes['/api/auto-buyer/status'] = () => reply(200, served);
+        routes['/api/auto-buyer/ncaab-paper/status'] = () => reply(200, {{enabled: false}});
+        routes['/api/auto-buyer/live-toggle'] = () => {{
+          served = {off};
+          return reply(200, {{live_enabled: false, kill_switch_cancel:
+            {{candidates: 1, cancelled: ['gtd-1'], already_terminal: [], failed: []}}}});
+        }};
+        await loadAutoBuyerStatus();
+        await toggleLiveTrading();
+        """
+        + _REPORT
+    )
+    assert out["confirms"] == []
+    body = next(f["body"] for f in out["fetchLog"] if f["url"] == "/api/auto-buyer/live-toggle")
+    assert json.loads(body) == {"confirm": True, "enabled": False}
+    assert out["pillState"] == "paper" and out["btn"] == "ON (PAPER)"
+    assert any("1 cancelled" in a for a in out["alerts"])
+
+
+def test_refused_live_toggle_shows_the_error_and_rereads_the_server_state() -> None:
+    status = json.dumps(_LIVE_STATUS)
+    out = _run_auto_buyer_ui(
+        f"""
+        routes['/api/auto-buyer/status'] = () => reply(200, {status});
+        routes['/api/auto-buyer/ncaab-paper/status'] = () => reply(200, {{enabled: false}});
+        routes['/api/auto-buyer/live-toggle'] = () => reply(200, {{status: 'refused', error: 'state conflict'}});
+        await loadAutoBuyerStatus();
+        fetchLog.length = 0;
+        await toggleLiveTrading();
+        """
+        + _REPORT
+    )
+    urls = [f["url"] for f in out["fetchLog"]]
+    assert urls.index("/api/auto-buyer/live-toggle") < len(urls) - 1 - urls[::-1].index(
+        "/api/auto-buyer/status"
+    )
+    assert len(out["alerts"]) == 1 and "refused" in out["alerts"][0].lower()
+    assert out["pillState"] == "live"
+
+
+def test_enabling_the_master_with_live_off_is_a_paper_confirm_not_real_money() -> None:
+    status = json.dumps(
+        {**_LIVE_STATUS, "enabled": False, "live_enabled": False, "live_trading_active": False}
+    )
+    out = _run_auto_buyer_ui(
+        f"""
+        routes['/api/auto-buyer/status'] = () => reply(200, {status});
+        routes['/api/auto-buyer/ncaab-paper/status'] = () => reply(200, {{enabled: false}});
+        routes['/api/auto-buyer/toggle'] = () => reply(200, {{enabled: true}});
+        await toggleAutoBuyer();
+        """
+        + _REPORT
+    )
+    confirm = out["confirms"][0]
+    assert "REAL MONEY" not in confirm["message"] and "PAPER" in confirm["message"]
+    assert not confirm["opts"].get("danger")
+
+
+def _auto_buyer_js(script: str, payload: object, *, with_kpis: bool = False) -> object:
+    node = shutil.which("node")
+    if node is None:
+        pytest.skip("Node.js is unavailable")
+    html = (ROOT / "dashboard.html").read_text(encoding="utf-8")
+    helpers = re.search(r"function isSettledAutoBuyerRow[\s\S]*?(?=function populateAbsSportDropdown)", html)
+    assert helpers, "Auto-Buyer performance helpers are missing"
+    source = helpers.group(0)
+    if with_kpis:
+        kpis = re.search(r"function renderAutoBuyerKpisFor[\s\S]*?(?=function formatAutoBuyerPickText)", html)
+        assert kpis, "renderAutoBuyerKpisFor is missing"
+        source += kpis.group(0)
+    result = subprocess.run(
+        [node, "-e", source + "\nconst input=JSON.parse(process.argv[1]);" + script, json.dumps(payload)],
+        text=True,
+        encoding="utf-8",
+        check=True,
+        capture_output=True,
+    )
+    return json.loads(result.stdout)
+
+
+def _sold_record_rows() -> list[dict]:
+    """A win, a loss, a hand sale at a loss whose pick won (latest game) and an ungraded sale."""
+    base = {"status": "settled", "cost_usd": 5, "model_id": "nba-anchor-v10"}
+    return [
+        {**base, "result": "win", "pnl_usd": 5, "event_start_utc": "2026-11-30T20:00:00Z"},
+        {**base, "result": "loss", "pnl_usd": -5, "event_start_utc": "2026-11-29T20:00:00Z"},
+        {
+            **base,
+            "result": "loss",
+            "pnl_usd": -2.33,
+            "settlement_source": "manual_sell",
+            "pick_result": "win",
+            "event_start_utc": "2026-12-02T20:00:00Z",
+        },
+        {
+            **base,
+            "result": "loss",
+            "pnl_usd": -1,
+            "settlement_source": "manual_sell",
+            "event_start_utc": "2026-11-28T20:00:00Z",
+        },
+    ]
+
+
+def test_auto_buyer_metrics_count_a_hand_sold_row_by_its_pick() -> None:
+    metrics = _auto_buyer_js(
+        "process.stdout.write(JSON.stringify(autoBuyerCohortMetrics(input)));", _sold_record_rows()
+    )
+    assert (metrics["wins"], metrics["losses"], metrics["pushes"]) == (2, 1, 0)
+    assert metrics["pnlUsd"] == pytest.approx(-3.33)
+    assert round(metrics["winRatePct"], 1) == 66.7
+    # Dollar averages and profit factor stay on what the money did: one result win, three losses.
+    assert metrics["avgWinUsd"] == pytest.approx(5.0)
+    assert metrics["avgLossUsd"] == pytest.approx(-8.33 / 3)
+    assert metrics["profitFactor"] == pytest.approx(5 / 8.33)
+
+
+def test_auto_buyer_streak_follows_the_pick_of_a_hand_sold_row() -> None:
+    streak = _auto_buyer_js(
+        "process.stdout.write(JSON.stringify(autoBuyerCurrentStreak(input)));", _sold_record_rows()
+    )
+    assert streak == {"result": "win", "streak": 2}
+
+
+@pytest.mark.parametrize("day", ["2026-12-09", "2026-12-01"])
+def test_auto_buyer_streak_ignores_an_ungraded_sale_wherever_it_sorts(day: str) -> None:
+    # Newest it blanked the streak; between two wins it cut the streak short.
+    ungraded = {
+        "status": "settled",
+        "result": "loss",
+        "pnl_usd": -1,
+        "settlement_source": "manual_sell",
+        "event_start_utc": f"{day}T20:00:00Z",
+    }
+    streak = _auto_buyer_js(
+        "process.stdout.write(JSON.stringify(autoBuyerCurrentStreak(input)));",
+        [*_sold_record_rows(), ungraded],
+    )
+    assert streak == {"result": "win", "streak": 2}
+
+
+def test_auto_buyer_kpis_show_the_pick_record_and_keep_the_money_average_stake() -> None:
+    html = _auto_buyer_js(
+        "const elements={};"
+        "const $=sel=>(elements[sel]=elements[sel]||{textContent:'',innerHTML:''});"
+        "const esc=s=>String(s);"
+        "function getAutoBuyerMode(m){return m;}"
+        "const _autoBuyerStore={live:{cache:input,filterMode:'settled'}};"
+        "renderAutoBuyerKpisFor('live');"
+        "process.stdout.write(JSON.stringify(elements['#liveAutoBuyerKpis'].innerHTML));",
+        _sold_record_rows(),
+        with_kpis=True,
+    )
+    assert "2W - 1L</b><span>Settled Record (66.7%)" in html
+    assert "$5.00</b><span>Avg Stake / Bet" in html
+    assert "$-3.33" in html
+
+
+def test_auto_buyer_record_result_mirrors_the_ledger_rule() -> None:
+    rows = [
+        {"settlement_source": "manual_sell", "result": "loss", "pick_result": "win"},
+        {"settlement_source": "manual_sell", "result": "loss", "pick_result": "WIN"},
+        {"settlement_source": "manual_sell", "result": "loss"},
+        {"settlement_source": "manual_sell", "result": "loss", "pick_result": ""},
+        {"settlement_source": "manual_sell", "result": "loss", "pick_result": "garbage"},
+        {"result": "Loss"},
+        {"result": "loss", "pick_result": "win"},
+    ]
+    counted = _auto_buyer_js("process.stdout.write(JSON.stringify(input.map(autoBuyerRecordResult)));", rows)
+    assert counted == ["win", "win", "", "", "", "loss", "loss"]
+
+
+def test_auto_buyer_ledger_table_marks_a_hand_sold_row() -> None:
+    html = (ROOT / "dashboard.html").read_text(encoding="utf-8")
+    table = re.search(r"function renderAutoBuyerTablesFor[\s\S]*?(?=function renderAbsPendingTableFor)", html)
+    assert table, "renderAutoBuyerTablesFor is missing"
+    assert "autoBuyerRecordResult" in table.group(0)
+    assert "SOLD" in table.group(0)

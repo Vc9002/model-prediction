@@ -1,5 +1,1882 @@
 # DEBUG.md — Current Project Audit and Reproduction Guide
 
+## 2026-12-05 — Small guards from ROADMAP section 4 (fixed; reviewed)
+
+- `_manual_position_rows`: one torn quote line hid every later line of that file.
+- Paper quarantine: unreadable `cost_usd`/`pnl_usd` raised, and a NaN gave ROI 0 (silent escape). Such a row now
+  counts toward the sample, is left out of the ROI dollars, and is logged.
+- Dashboard `_number`: NaN or infinity passed through (and an oversized integer raised).
+- Settlement: a tennis row whose ESPN shape or fields raised stopped every later row.
+- Markets WebSocket: no book and no failure is now a warning.
+- `polymarket-snapshot --sport` and `polymarket-clv --sport --date` used the checkout's `data/odds`, not the
+  runtime archive the capture writes.
+
+Tests: `tests/test_roadmap_small_guards.py` (the first version failed 10 of 12 on HEAD sources, 2 controls). The
+`polymarket-clv` change has no test of its own. The two unused NBA keys in `config/model.yaml` were left: removing
+them changes the config hash stamped on new picks, so they wait for the next config edit.
+
+## 2026-12-05 — A game that kicks off during a refresh lost its pregame picks (found and fixed)
+
+The refresh retires every not-yet-started open row, re-forecasts, then reopens what it did not replace
+(`_restore_unreplaced`), leaving retired whatever it "evaluated" (`cli/commands.py::_evaluated_slots`). A game that
+kicked off between the retirement and the logging step was priced, rejected as started, and still counted as
+evaluated, so nothing reopened its pick. It never settled and the run exited 0.
+
+Seen: run `daily-20261127T200002Z` (15:00 ET 11-27) retired the 18:55Z NCAAF rows, observed its quotes 20:05-20:06Z
+and wrote at 20:34:48Z, after the 20:30Z kickoffs of `401856759`, `401862838` and `401864549`. All four logging
+NCAAF versions lost those games. The link from "rejected as started" to "not reopened" was established by
+reproducing it in tests through the NCAAF and NBA spread loggers; that run's own report was not kept.
+
+Which paths could hit it: the ones that compare the start with a clock read at logging time (NCAAF, NBA and WNBA
+spread and total, NBA anchor-v10 serving). Moneyline, NFL, MLB totals and NCAAB validate against an earlier frozen
+time or never mark the slot evaluated.
+
+Fix: a priced event the same task reports as a start rejection (`event_started`, or `PickRequest.validate`'s text,
+now `domain.EVENT_STARTED_ERROR`) is not counted as evaluated. Deliberately declined slots are unchanged. Found by
+the reviewer in the same function and fixed with it: a task that reports `priced_contracts` as a count (darts) made
+the restore raise after the clear. Tests: `tests/test_ncaab_restore_wiring.py`.
+
+Ledger repair, 12-05 about 17:12-17:16 ET: the 18:55:06Z rows of the three games (3 Main, 32 Flat) were reopened
+with `restore_unreplaced_picks` and graded by the normal settlement path (35 settled, 0 failures), rehearsed first
+on a copy. Main 1-2, Flat 12-20; v5.2 Flat 5-4. Three older v6.2 rows, retired before the 18:55Z run, stay retired.
+No buyer-ledger line names these games. NCAAF counts through 11-27 taken before this repair are short by these rows.
+Backup taken before it: `C:\Users\Vince\mp-backups\ledgers.pre-kickoff-restore-20261205.db`.
+
+First live run on the change (`daily-20261205T230002Z`, 18:00 ET) exited 0 with no traceback; it reopened 3 Main
+NCAAB rows through the existing restore, and neither the NBA (00:30Z) nor NCAAF (01:00Z) kickoffs fell inside it, so
+the new path was not exercised. The 19:30 ET run (`daily-20261206T003002Z`) also exited 0 with no traceback and
+reopened 2 Main rows; no game kicked off between its start (00:30:02Z) and finish (00:46:22Z), so the new path is
+still not exercised live. The repair used the scheduled job's data root, the 35 rows have audit entries and
+closing prices. Seen in the same scans, not classified and not repaired: four single NCAAB total slots and
+challenger-only NCAAF slots on 11-21 and 11-28.
+
+Not covered: a run killed between the clear and the restore still leaves its rows retired (no case was
+established in a scan of runs since 11-15). A pregame spread or total restored this way can sit beside a Main
+moneyline the same run changed; not traced.
+
+## 2026-12-05 — NCAAB forecast takes home and away from Polymarket (found and fixed, `7cc5c3da`)
+
+Found by the first live run of the all-games store (00:30 ET, exit 0; 121 games stored in 9.7 s; 187 of the
+run's 189 NCAAB rows for the date matched it exactly). The two others are Saint Joseph's at Villanova (ESPN
+`401929280`, tip 19:30 ET 12-05): ESPN's board lists Villanova as home and not neutral; the served Flat and
+Main spread rows have Saint Joseph's as home (Saint Joseph's +10.5, saved edge 21.2%, Villanova expected by
+4.1 against 10.3 under ESPN's ordering). The venue is a Philadelphia arena shared in the Big 5 Classic, so
+what home advantage the game deserves is a separate question.
+
+Path: `data_sources/polymarket_us.py:903` takes each side's `team.ordering`; `college_basketball_forward.py`
+reads the schools from it (`_event_team_names`, line 236) and uses ESPN's board only for the neutral flag
+(lines 775-833). Nothing compares ESPN's home and away with it.
+
+How often, 11-01 to 12-04 (team names, dates and the site flag only; no score or result read): 1,256 served
+games, 1,211 matched to a local final.
+- Home and away reversed on a non-neutral site: 1 (11-08, served as Evansville at Southern Indiana).
+- Neutral on ESPN's final board but served as a home game: 10, all 11-07 to 11-11 (Polymarket ordering opposite
+  to ESPN's on 4 of them). Why the flag was missed is not established.
+- Neutral and served neutral with the ordering opposite to ESPN's: 110 (no home advantage applied).
+- Site flag unknown (no local box), ordering the same: 5.
+
+Fix (operator "yes fix", merged 03:36 ET): when ESPN's board has a non-neutral game the other way round from
+the slate, and the slate does not itself call the floor neutral, the game declines every market
+(`NO_CALL_HOME_AWAY_CONFLICT`), its earlier rows are not restored, and its main lines still reach the all-games
+store (status `orientation_flipped`; its total line there is the slate-price choice). Sides are not swapped. A
+declined total also frees its slot under the same-direction totals cap. A school the two sources resolve to
+different names is not detected.
+
+Checks: 95 tests in the three NCAAB files; the new tests fail with the condition disabled or the store line
+dropped; review passed with three minor notes (a mixed-slate test added, the other two documented). The new
+helper on real data, read-only: today's board against the 00:30 pairings declines exactly this game (the 8
+served games it has no non-neutral listing for are all listed neutral); against 1,267 games served earlier with
+archived boards it would have declined one (the 11-07 Eastern date of the case above).
+
+Still open: the 10 neutral games served as home games.
+
+First live run with the fix (12-05 07:00 ET, exit 0, checked about 07:18): both open rows for ledger event
+`339806` read `superseded` with no new row; `NO_CALL_HOME_AWAY_CONFLICT` appears in the log for that event's
+three markets only (one warning line). The run wrote 157 spread, 28 total and 2 moneyline NCAAB rows, the same
+counts as the 00:30 rows that matched the store, which excluded the two reversed ones. The all-games step was
+`ok`: 121 stored, 107 priced, 13 unlisted, 1 `orientation_flipped`. Neither buyer ledger mentions the event.
+
+Later runs apply the check afresh. Restore cannot reopen the retired rows (only rows open at that run's own
+clear are eligible), but a run whose ESPN board came back without the game, or calling it neutral, would price
+it again from Polymarket's ordering. To turn the check off, revert `7cc5c3da`.
+
+**ESPN changed the listing the same afternoon (seen 12-05 about 15:25 ET).** The five daily runs from 07:00 to
+13:30 declined the game. The 15:00 run wrote new Flat and Main spread rows (15:17 ET): Saint Joseph's +9.5,
+saved edge 9.0%, `neutral_site` true, no home advantage, expecting Villanova by 7.15. A public ESPN scoreboard
+read about 15:25 showed event `401929280` as neutral with Saint Joseph's listed home, where it had shown
+non-neutral with Villanova home overnight. The two sources now agree, so these rows do not carry the defect.
+Neither buyer ledger mentions the event. A possible lead for the 10 early-November neutral games, not checked:
+ESPN's site flag can change on game day.
+
+## 2026-12-04 (evening) — A stored prediction for every college basketball game (quick 261204-allg)
+
+Operator approved ROADMAP NCAAB-1. No served number, ledger, buyer, config or scheduled-task change. Every
+NCAAB accuracy figure described logged picks only, because the forecast prices Polymarket-listed games and logs
+what passes its gates. Detail and trial figures: `.planning/quick/261204-ncaab-all-games/`.
+
+Two things found while building that matter to anyone adding a similar record:
+- `production.db` is not a free store: the canary's freshness check reads the latest prediction time and its
+  normalisation check reads the last 20 probability sets there.
+- The NCAAB total is shrunk toward the line it is priced against (`ncaab_total_v6.py`, credibility step), so a
+  game with no line gets a different total from the served one. The store keeps the line-free figure as well.
+
+## 2026-12-04 — Morning work block: capture status, ledger reads, sealed-test read paths, accuracy studies (05:45-11:05 ET)
+
+No promotion, buyer, config or scheduled-task change. Code changes were independently reviewed, with one
+exception: the NCAAB spread re-read's last fix (empty player boxes kept out of the research history) came
+after its third and last review. Study branches were reviewed before merge; the NBA-3 and NCAAF-7/8 merges
+closed "changes required" reviews with the author's own notes and a guard fix, and were re-reviewed after
+merge (pass with notes, applied). Open decisions: `docs/ROADMAP.md` section 2, rows 22-30.
+
+- **A quote capture that listed games and captured nothing reported ok** (07:00 ET 12-03: 467 events, no
+  quote; cause still unknown). Since `c325c818` the slate reports `status: error`, `no_usable_market`, with
+  markets dropped by reason; bare leagues are logged. The 07:00 and 09:00 runs on 12-04 captured normally.
+- **Ledger reads decoded retired rows and threw them away**, once per settled pick (Flat NCAAB: 17,970 rows
+  fetched for 2,916 live). `461fbc40` filters in SQL; on a restored backup the rows were identical for all 49
+  tier/sport groups, 3 to 13 times faster. The 09:00 daily ran on it with every step exit 0.
+- **A stale test pin** failed on the NCAAB champions (`tests/test_ncaab_v5.py`); re-pinned.
+- **Pinned tests with no read path** got read-once commands: NCAAB afternoon cut, W3, v6.1, a spread re-read
+  (waits for the operator) and the NBA moneyline shadows. Reviews found real ways to spend or waste a read
+  (overrides that accepted any amount of missing data, a report that printed the sealed window, empty player
+  boxes read as 0-0, a re-approval dated from the wrong commit); all fixed before merge.
+- **After 09:35:** `scripts/pending_tests_status.py` (`d20a851e`) runs the waiting tests' counts modes in one
+  go. Settlement on the new ledger read was rehearsed on two copies of the nightly backup, old code against
+  new (18 open picks, made-up scores): identical apart from random event ids and clock columns. The W3 total
+  read has one called game with no local final (ESPN `401928625`: empty player box, no team stats;
+  `docs/ROADMAP.md` section 4).
+- **Found, recorded, not changed:** the NCAAB moneyline gives the away side the whole tie band (row 25); the
+  NBA forward logger marks upcoming playoff games as regular season (row 27); `cli forecast --force` stamps
+  rows one second before tip (`sealed_tests.md`); ESPN's empty NCAAB player summaries are stored as final
+  boxes.
+- **Slips, caught:** Windows paths patched through a Bash heredoc put control characters into the handoff
+  (repaired, `e533a062`, `373c0ba6`); several research helpers broke the same rule, searched past their data
+  limit and saw 2026-27 summaries (logged in `sealed_tests.md`; none used).
+
+## 2026-12-04 — Switch-ons: NFL line moneyline and recorded NCAAB spread calibration (about 01:00-01:10 ET)
+
+- **NFL moneyline** promoted to `nfl-moneyline-line-lr-v5` (`promo-20261204T060238Z-0dd170`, `15d48d17`),
+  paper only. The first `promote` attempt failed with `database is locked` while frequent jobs were writing
+  `runs.db`; it left no record and no file change, and the retry in a quiet moment succeeded. 160 registry,
+  promotion, NFL and CLI tests passed on the switched config. Read-only check afterwards: champion and
+  `config/model.yaml` artifact both v5.
+- **NCAAB spread calibration** switched on as a recorded figure only (operator choice B, to `284c1530`).
+  `serving_guard_reason` refuses (`ncaab-spread-v7`, spread) as `shadow_only_decisions_use_raw`, so forecast
+  and buyer decisions use the engine's probability. Independent review passed (two passes). 1,542 tests
+  passed, 2 skipped, 1 failed: `test_ncaab_v5_production_registry_and_champions`, which fails the same way
+  without the change (stale champion pin). Read-only check afterwards: the live calibrator file is still
+  identity until the morning fit, and the buyer path returns the raw probability.
+- The dashboard held the old buyer import, so it was restarted (01:07 ET, HTTP 200). The Telegram bot starts a
+  new process for each action.
+- Another session committed two docs-only changes to the branch during the window; each branch was rebased
+  onto them before its fast-forward.
+
+## 2026-12-04 — WebSocket capture and positions-only read checked through a game evening (quick-261202-pma)
+
+Read-only, from `runs.db`, job logs and daily logs, 12-03 05:30Z to 12-04 06:00Z.
+
+- **WebSocket capture:** 12 daily captures; the 11 that had contracts to price got every quote they asked for
+  over the socket (42 to 191), `ws_failure` null, nothing omitted, 0 rate-limit pauses. In the 18:00, 19:30
+  and 21:00 ET runs, 7, 38 and 80 NBA, NCAAB and NFL contracts were left as `capture_time_budget_exhausted`;
+  the 124 with a stored start were all scheduled at or before their run began (one NCAAB slug has none), so
+  they are games under way in the lower tier under the 1 s cap. The 00:30 ET run on 12-04 took 1,786 s,
+  exit 0 on every step. A socket dropping mid-capture has not happened in production.
+- **One empty capture, 07:00 ET 12-03 (found, not fixed):** 467 events discovered across 28 leagues,
+  including NBA, NFL and NCAAB (league fetch errors are not written to this log), no contract in either tier,
+  status `ok`; the three evening NBA games were listed as missing quotes. What the rest of that run wrote to
+  the ledgers was not checked. The same
+  commit (`e58aec9a`) captured 1,543 at 09:00 ET, and it is the only empty one among the 73 capture records
+  still in the daily logs from 11-20 (older logs are partly truncated). The parser drops a market without two
+  sides priced between 0 and 1, or of unknown type; which applied was not logged. A web search found no
+  announced maintenance window. Cause unconfirmed.
+- **Positions-only dedup read:** all 535 live passes from 12-03 06:00Z completed; none ended on the loss stop,
+  and none failed on a rate limit or the positions read (a rate limit that a retry got through is not ruled
+  out). Six live buys landed on six market sides across three games, and later passes
+  rejected held picks as duplicates (the result does not say which source matched). Positions paging has not
+  been exercised.
+- **Slow live passes (found, not explained):** the live phase had a median of 0.3 s (p90 0.7), but ten passes
+  between 00:16Z and 02:56Z on 12-04 took 23-118 s in it, each while the paper worker or the daily was also
+  running. The tail predates the positions-only read (00:30-02:00Z on 12-03: p90 103 s). Pass results carry no
+  per-step times and the buyer audit log has no event inside the slowest pass (02:34:07Z, no order). In the
+  two slow passes that bought (00:26Z, 02:26Z) the orders are stamped within 2 s of the start.
+
+## 2026-12-03 (evening) — A calibration fit with no defined slope passes the acceptance check (found, not fixed)
+
+`calibration._logistic_calibration` returns `(None, None)` when its own regression is singular, and
+`run_calibration_tournament` substitutes slope 1 and intercept 0, so that method passes the slope,
+intercept and calibration-error check while better-measured methods fail it. Seen on the 12-03 backup:
+`ncaab-total-v6` isotonic (640 rows) crowned that way; the nightly run on 641 rows had a defined slope of
+-0.31 and kept identity. On that backup the serving guard refused the file (`no_oof_improvement`), so no
+served number was affected. Reproduce:
+`pytest tests/test_calibration_tournament_audit.py -k undefined_slope -o addopts='' -q`. Left in place:
+`calibration.py` changes wait for the operator's decision on ROADMAP section 2 item 0.
+
+## 2026-12-03 — Autonomous run: scheduled-job reliability, slow ledger reads, paper trial isolation, cleanup
+
+Operator-approved scope: fix real bugs without changing stakes, limits, cohorts or live switches; no
+promotion; delete only safe junk; review, test and commit the other session's uncommitted edits. Work was
+built in a checkout on C: and fast-forwarded into the live tree at 21:08:43Z (16:08 ET) with no run in
+progress. Nothing pushed.
+
+| Symptom | Cause | Fix |
+|---|---|---|
+| Daily runs near or at the 60-minute limit | With `--skip-settlement` and the buyer decoupled, the daily still took `auto_buyer.lock` for a live-only reconcile it does not need that lock for | takes only the live lock on that path (`0cc19e62`) |
+| Daily log lost its start; every run rewrote databases | log maintenance truncated `daily_*.log` at the common limit and vacuumed unconditionally | 10x limit for daily logs; vacuum only with at least 20% free pages |
+| A day of failed runs lost that slate's finals | ingestion only covers yesterday and today | newest-first backfill of D-7..D-2 per sport, no new date after 45 s; a half-written cache file skips only its date |
+| A hung daily step left no trace | no stack dump, and job output was collected before writing | repeating dump every 1200 s; job output written as it arrives |
+| A run ran 21 minutes against a 5-minute limit; finished runs shown as killed | a locked `runs.db` made the supervisor abandon the run it had started | run-state writes never end a run; unrecorded outcomes are saved beside the log and replayed (`3ac7282c`, follow-ups) |
+| Captures spent their whole limit reading 21 open NBA rows; the live pass's open-row refresh took up to 401 s | `lower(sport)` and a bound `status = ?` cannot use the partial index on open contracts | two-arm literal queries through the index; same rows on the live ledger, milliseconds (`6eeed4c5`, `0ad1726c`) |
+| A rate limit or a lost account snapshot left no record | 429s unlogged; settlement swallowed snapshot errors | warnings with method, path and `Retry-After` |
+| NBA ML v6 paper trial (uncommitted, running live) shared spend, loss stop and dedup with other paper books, ignored the master switch and priced on any history age | no ownership scope | own order prefix and ledger scope, honours `enabled`, 10-day history gate; passes that can send real orders still see its rows (`82ee7b58`, follow-ups) |
+| Restore script could overwrite an output created meanwhile | `replace` | rename on Windows, link elsewhere |
+| 11 buyer tests reached the public exchange gateway (one file took 197 s) | no client stub | stubbed (`f58d1e12`, `4e04e4a7`) |
+| Tests failing on the branch before this run | scope change and later promotions left old pins | re-pinned (NFL v7.x, tennis and hockey disabled, NBA anchor-v10, edge scanner on); four CFB challengers added to the name catalog |
+| 23 | The dashboard's model evidence showed no settled rows for MLB, WNBA, NFL and NCAAF (after the fix, Flat rows for each champion: 706, 142, 127, 198) | those ledgers live under `data/sports/<sport>/`; the evidence looked under `data/main`, `data/flat`, `data/research` | names come from the same path lists that are read (`8167b1f9`). The promotion flag was False before and after |
+| 24 | The dashboard's edge scanner kept the first picks it read until restarted; each lookup walked every logged pick | a process-lifetime cache | re-read after 300 s at the start of a scan (a failed re-read keeps the earlier copy); lookup indexed, same results on 504 market lines (`bc2131a6`) |
+| 25 | Dashboard capture health showed old dates | it counted the checkout's `data/odds`, frozen since 11-04 | reads the runtime root (`904d8995`) |
+| 26 | Open NFL and college picks were not protected from the daily capture's ladder pruning (only NBA was), so a held line could lose its later quotes | open picks were looked up as ledger workbooks under the runtime root, where only NBA placeholders exist | open rows read from the ledger database for the pruned leagues (48 slugs on the live ledger against 9 NBA). No affected closing quote was counted |
+
+A stack dump in a daily log is not a failure: the 21:30Z run on 12-03 dumped at 600 s during a
+healthy 11-minute unified step, which is why the timer is now 1200 s. That run exited 0 on every step.
+
+At 22:05Z on 12-03 `runs.db` was locked for about 35 s while scheduled jobs were also starting late. In
+the few minutes before there had been two dashboard restarts and a test run in the live folder; the cause is
+not established, and the Windows System log has no warning or storage event between 16:55 and 17:15 ET.
+`supervisor_errors.log` has five lines from that window and had not grown by 19:10 ET; no saved-outcome
+file remains and every run since the 16:08 landing that has finished shows completed.
+
+Removed (git history keeps them): the 18-sport adapter layer, `sports/base.py`, `sports/esports_base.py`,
+`cli/dispatcher.py`, `two_stage.py`, `polymarket_stream.py`, `portfolio/kalshi_client.py`,
+`portfolio/polymarket_combos.py`, `scripts/run_stealth_24_7.bat` and their tests. `sports/naming.py` and
+the bet-type modules stay. A merged clean worktree and a stray 59-byte file were removed.
+
+Review: each change went to the independent reviewer; the supervisor change took three rounds
+(second round: a disk error could escape the run; third: a damaged database would have set saved outcomes
+aside). All findings fixed and covered. Last run before landing: 1,615 buyer-related tests passed; the
+changed-file suites passed except three `tests/test_dashboard_server.py` cases that need the live data
+tree (they fail in a bare checkout, before and after, and pass in `E:\MP`). The full suite was not run.
+
+Not changed, found on the way: committed `config/production.yaml` had lagged the 11-28 NBA promotion
+(`9d3c352a`, parsed difference exactly that promotion). Open items are in `docs/ROADMAP.md`.
+
+## 2026-12-03 — Handoff archive
+
+The handoff as it stood before this date's rewrite.
+
+> # Handoff — open work (trimmed 2026-11-22)
+>
+> **Status: OPEN.** Delete this file when every item below is done or dropped. The previous 13-section
+> version (NCAAB, NFL 7-12, NCAAF, NBA v10 logs) is archived verbatim in `docs/DEBUG.md`, entry
+> "2026-11-22 — Handoff archive". Nothing is pushed. The scheduled tasks run the working tree, so check
+> `runs.db` for `started` rows before editing source in `E:\MP`.
+>
+> ## Polymarket US API work (2026-12-02), open items
+>
+> 1. **WebSocket daily capture: first run passed** (05:30Z 12-03: 96 of 96 in 1.19 s, no failure, no rate-limit
+>    pause). Still to check, a run with games under way (19:30 or 21:00 ET 12-03): `ws_failure`, `ws_captured`,
+>    `ws_omitted`, live-pass 429s. Off switch: `POLYMARKET_CAPTURE_WS=off`, `0` or `false` in `.env` (any other
+>    value leaves it on). Pre-tip, pre-kickoff and the buyer's capture stay REST. The lower-priority REST tier is
+>    capped at 1 s (`293b7aee`; `POLYMARKET_CAPTURE_SECONDARY_SECONDS` overrides, 0 removes the cap).
+> 2. **The buyer's duplicate-bet index reads positions only** (`4f3ed0e3`, live 03:30:41Z on 12-03). Overnight
+>    passes were clean and the live phase fell from about 27 s to under 2 s (`docs/DEBUG.md`, 12-03). Still to
+>    check on a busy pre-tip evening: `live_polymarket_positions` and "before its last page" in live logs.
+>    Rollback: put `portfolio_snapshot().get("positions")` back in `_build_bought_index` by hand
+>    (`auto_executor.py` carries another session's uncommitted edits, so `git revert` will refuse).
+> 3. **E: drive stall, 12-03 about 03:35-03:57Z:** no live pass completed between 03:34 and 03:58. A session's
+>    temporary checkouts on E: line up with the slow passes (details in `docs/DEBUG.md`). **Do not create
+>    checkouts or large file copies on E: beside live jobs; use C:.** E: is 96% full: free space. Consider whether
+>    the paper worker's live-book settle should hold the live lock under a shorter limit than its 25-minute timeout.
+> 4. **Connection reuse: declined** (rolled back `10525d5d`). With a page pause long enough to keep the old page
+>    rate it saves only about 0.16 s on unpaged reads, against one failed pass in eight pooled ones.
+> 5. Ledger writer gaps found in review, no affected row seen. **Fixed (`1e78f705`, quick-261203-0th):** the settle
+>    pass no longer re-grades a `manual_sell` row (`docs/DEBUG.md`, 12-03); the six sold rows were backfilled with
+>    `pick_result` by the scheduled live run at 06:20Z on 12-03. Still open: a netted (offset)
+>    exit's derived profit leaves the entry fee in (about line 1843); a plain push records 0 while keeping the fee
+>    (exchange refund behaviour not confirmed); a partial manual sale leaves the row open and is later graded on full
+>    shares, without the partial sale's realized P&L. Since hand sales no longer count toward the live loss stop
+>    (12-03), also open: sale detection matches by slug with no entry-time filter, and a settle pass without an
+>    account snapshot can book a sold row as held (`docs/DEBUG.md`, 12-03).
+> 6. **In season now:** `learned_forward.match_executable_quote` can lose a pregame NBA/NCAAB price when a newer
+>    `timestamp_valid: false` row shadows it (fails closed; train/serve parity file, change deliberately).
+>    Before MLB season: the NRFI selector (`cli/forecast_market_select.py`) must drop such rows. Minor: no
+>    warning when the socket returns nothing without a failure; WS rows are appended up to 10 s after receipt
+>    while the unpinned resolver in `dashboard/backtests.py` keeps the last line; `_paginate` treats a page with
+>    no `eof` flag as the last one; `tests/test_auto_buyer_clv.py` or `tests/test_polymarket_rebates.py` tries
+>    the public gateway (blocked in our runs; unblocked it would share the live buyer's rate limit).
+> 7. First full daily capture on the new code, before the WebSocket (00:30Z 12-03): 1,750 captured, 132 priority
+>    contracts, 143 NBA/NCAAB without a quote, 8 rate-limit pauses; the same slot on 12-01 gave 1,539, 105, 110
+>    and 13. Compare a few more days before judging.
+> 8. **Daily runs hit their 60-minute limit 6 times in 80 since 11-26** (latest 02:00Z 12-03, killed in the final
+>    log-cleanup step; 12-02 15:30Z stopped inside the unified daily). Cause not investigated; compare the
+>    per-step "took" lines in `data/logs/daily_<date>.log`.
+>
+> Record: `.planning/quick/261202-pma-polymarket-us-api/` (SUMMARY and FOLLOWUP).
+>
+> ## NBA injury side test (2026-12-03, collecting)
+>
+> Games from 2026-12-04; one read at 850 games, likely mid-April to 05-01. Nothing runs it: run
+> `scripts/nba_research/injury_side/report.py` now and then (counts only before the read; backfill any
+> `overdue_dates`). Spec `outputs/nba/v10_injury_side/PREREG.md`; do not change it or the scorer constants.
+>
+> ## Next action
+>
+> NCAAB. **Audit DONE (11-26); step-0 fixes DONE (11-27, quick-261126-uwm, commits 6a089478 5d99fd88 7dcb4d51 11c5fcbf).** Audit: no grading, identity,
+> quote or PIT defect explains the live 7-17 / -$74.90; no edge bucket beats break-even. Evidence: `.planning/quick/261126-uwm-ncaab-step-0-audit-fixes-resolver-mascot/`
+> (`audit-evidence/`, `261126-uwm-SUMMARY.md`, T1..T4-NOTES.md). Fixed: resolver mascot guard + six aliases; buyer CLV close bounded by send time and 415 stale
+> NCAAB closes filtered from CLV pools (no ledger mutation); buyer refuses v7/v7m cohort rows not tagged `margin_engine == v7`, v7->v6 fallback count on
+> `result["margin_engine"]`, season-rollover guard; first-sighting fee-netted report: `python -m model_prediction.ncaab_first_sighting_report --ledgers-db E:/model-prediction-runtime/ledgers/ledgers.db`.
+> First-sighting result: spread v7 98-93 (-3.9% net), total v6 95-88 (-1.3%), v7m 63-51 (-13.1%); nothing significant.
+> Open operator decisions: (a) v7m beta calibrator (item 4, recommend only; live since 11-26 ~20:16Z, n=102, maps raw 0.73 -> 0.59, silences 12%+ paper cohort; calibrators
+> live untracked under repo `data/calibration`, a git checkout could revert what is served); (b) keep the total 5-8% window?; (c) a buyer direction cap (correlated same-slate overs);
+> (d) blank the 12 live 11-25 closes observed before the fill (governed ledger edit) and whether to correct the 415 stale closes by mutation instead of the filter;
+> (e) any NCAAB cohort paper-only; (f) `ncaab-moneyline-v7m` `serving_status: candidate` label (`tests/test_model_lifecycle.py` asserts production/active);
+> (g) docs drift: CLAUDE.md/PROJECT_STATUS say 5-12% and $250/day, state says total 5-8% and $50. Not gated: `ncaab_paper_trial` (other session's file).
+> Other session's uncommitted edits remain in `auto_executor.py`, `auto_buyer_worker.py`, `ncaab_paper_trial.py`, display_names, nba_ml_v6_paper_trial: stage only own hunks.
+> Next phase: model improvement (line-anchored residual model, pregame availability capture, soft segments, tempo for totals), judged on (model - line) vs
+> (result - line) with a positive lower bound; promotion only via `model_promotion` with operator approval.
+>
+> NCAAB FULL-COHORT CORRECTION (11-28): the earlier side-by-side was a selective subset (quote-filtered, one row/key) and is SUPERSEDED. Full cohort (1,188 settled D1 games, 66 rules, addendum sha 61511b0caacb): research model more accurate by point estimate only (spread dMAE +0.085, total +0.150, ML +0.419; not distinguishable after Holm), but bet-every-game research TOTALS lose -31.3U vs served +8.8U (research worse, -2.00 U/day [-3.36,-0.68], Holm 0.03: its P(over) is 50.3-53.8% so it always takes the over); no rule's CI above zero (25 of 66 positive, 39 negative). Ledger as served: all 3,431 settled rows -203.8U (model-opinion rows -189U; real-ask rows -13.6U). Real money -$74.90 on 24 fills (11-25 only); paper +$5.58. 11-27 is the first clean day and was used by this read (W3 should count from 11-28).
+>
+> NCAAB FOCUS DONE (11-27/28, research only): standalone ncaab-research-model-261127 (scripts/ncaab_research/focus_261127/model.py, spec sha a6335dc1bc74, NOT registered) + side-by-side vs served on 522 decision points 11-10..11-26 (all PROVISIONAL): research more accurate by point estimate in every market, nothing distinguishable; PnL served -30.4U, served-prob control -5.3U, research -1.4U (research total +6.2U is all overs chosen by price, not skill). Real-money NCAAB fills: -$74.90 on 24 live fills 11-25 only. Daily commands: focus_261127/shadow_logger.py, daily_report.py, buyer_results.py (read-only, not scheduled). Found: PIT leak in phase-1 V4 columns when box history runs past decision (model does not use V4). Next: W3 read ~12-20 (>=700 games), spread needs ~10 clean dates ~12-06/07, NCAAB maker paper poller.
+>
+> DAILY-PROFIT RERUN DONE (11-27, research only): outputs/{ncaab,ncaaf,nba}/*_daily_profit_261127.md; no rule's daily PnL distinguishable from zero, served models lose; forward scoreboards scripts/{ncaab,ncaaf,nba}_research/daily_261127/scoreboard.py (read-only, not scheduled); NCAAB player features built (no gain); NCAAB/NCAAF daily test files collide when run together (shared module names). Open: CBBD key check blocked by secret guard; nothing served changed.
+>
+> NCAAB NEW PRE-GAME DATA CAPTURED (11-28, research only, quick 261128-ncaab-newdata): AP/Coaches polls 2017-18..2026-27 (323 usable, 37 fail-closed), head coach per team-season (noisy, 40/40 sampled match ESPN core), 2026-27 rosters (height/class), previous-game starters and referee crews (1,183 games) are in `data/research/ncaab_market/new_261128/` (code `scripts/ncaab_research/data_261128/`, doc `outputs/ncaab/ncaab_new_data_261128.md`). Injuries: ESPN publishes none for NCAAB (0 of 3,572 players), so there is nothing to accumulate; past-season rosters unusable (empty or latest-profile). Daily snapshot is not scheduled: `.venv/Scripts/python.exe scripts/ncaab_research/data_261128/capture.py injuries --days 3`.
+>
+> NCAAB OTHER DATA SOURCES DONE (11-28, research only, quick 261128-ncaab-data2): doc `outputs/ncaab/ncaab_data_sources_261128.md`. Barttorvik, KenPom, TeamRankings, ScoresAndOdds, Massey are FORBIDDEN (robots/terms) and were not scraped; no public NCAAB injury feed exists (ScoresAndOdds and CBS pages empty). Captured and tested on 2022-23..2025-26 only (pins `2f63750d1de6`, `47f9cec2790e`): ESPN BPI predictor (2 seasons, 12.1k rows), same-game starters at tip (local boxes), open-to-close movement: all 10 tests NO-GAIN vs the closing line (BPI corr 0.96 with the line, weight -0.004); 2026-27 outcomes never read.
+> Code `scripts/ncaab_research/data2_261128/`, data `data/research/ncaab_market/new2_261128/` (ignored), evidence `outputs/ncaab/data2_261128/`; nothing scheduled.
+> Open: BPI is PIT-probable not proven frozen (160/160 refetches equal); forward commands `d2_predictor.py forward --days 3` (daily) and `d2_starters.py forward` (every 10 min on game days); remaining gap is a real timestamped injury/lineup feed (paid: The Odds API USD 30/mo adds many books' lines, not injuries).
+>
+> CHALLENGERS + NCAAB/NCAAF INVESTIGATIONS DONE (11-27, research only, nothing served/promoted/changed; primary test set = settled 2026-27 games per operator): challengers outputs/{ncaab,ncaaf,nba}/*_challenger_261127.md (NCAAB total-v6-bc +0.164 MAE n.s., NCAAF v7.1+V6+V7 more accurate than v5.2 but -8.1% PnL at ask, NBA availability adds nothing beyond the line); NCAAB inv: ncaab_inv_{segments,ratings,calibration,ensemble}_261127.md (nothing beats served/close; ensemble plumbing stop re-pinned 10%->14.25% before read, disclosed); NCAAF spread inv: ncaaf_inv_{weekly,features,linecorr,maker}_261127.md + ncaaf_cmp_v71_v62_261127.md (gap to close is mostly weeks 1-4; V2 cap-35 +0.037 MAE provisional; no feature group helps; line+correction = no gain; maker ~0 gain under rebated fee, fee tier UNVERIFIED). Open operator decisions: maker paper poller (step 0, no money) and the proposed ncaaf-maker-exp live cohort; shadow-logs (NCAAB total-v6-bc, decision-time Polymarket-implied centre, line-implied moneyline); v7.1 promotion review; NBA line-anchored margin shadow; subagents could not write SUMMARY.md (content in hand-backs/docs).
+>
+> FORWARD ACCURACY READS DONE (11-27, accuracy-only, no PnL; operator goal is accuracy not beating the market): outputs/{ncaab,ncaaf,nba}/*_forward_accuracy_261127.md. NCAAF: v7.1 beats served v5.2 on margin MAE by 0.815 [0.244,1.461] (provisional), V6 cover Brier +0.0161, V7 total MAE +0.115 (first read); cohort ends 11-21. NBA: v9 margin 0.68 pts worse than a line baseline (Holm 0.034, labelled INSUFFICIENT-N by the pinned MDE rule); v9 cover prob flat 43-57%. NCAAB: no candidate improves after Holm; served total v6 biased -2.01 pts (leans over), A1 shift +0.185 MAE [0.031,0.328] Holm 0.117; NCAAB agent redefined INSUFFICIENT-N before the join (disclosed in its doc). Open decision: governed promotion review of NCAAF v7.1 (+V7 totals); NBA injuries/availability for v9; NCAAB total bias correction.
+>
+> FORWARD PNL READS DONE (11-27, descriptive, second logged read per sport): outputs/ncaab/ncaab_forward_pnl_261127.md, outputs/ncaaf/ncaaf_forward_pnl_261127.md, outputs/nba/nba_forward_pnl_261127.md. No ROI distinguishable from zero (MDE 17-100 pts); every served NBA model negative net of fee; NCAAF v7.1 rules negative at the real ask; in-season refit (ARM B) changes almost no bets. Open: NCAAB missing control (same edge rule with feature adjustment 0) needs an authorised third read; NCAAB no-ask bets counted as 0-PnL W/L in a few arm-A rules (units fine); NBA/NCAAF new-feature candidates not buildable for 2026-27 (need box scores/PBP/CFBD; new fetches = operator decision); NCAAB commit 1c24b7ab contains a mutation-test copy of forward_pnl.py (guard replaced by pass), restored in ad7a121b.
+>
+> FORWARD READ ON SETTLED 2026-27 GAMES DONE (11-27, research only): the phase-1 "no tests on 2026-27" rule was a misreading; operator said test on them. NCAAB/NBA all passers INSUFFICIENT-N (NBA 129 games; NCAAB 202-228 rows); NCAAF V6 calibration CONFIRMED-FORWARD (provisional, calibration not edge). In-season refit (ARM B) NO-DIFFERENCE in all three. Verdicts: outputs/ncaab/ncaab_forward_261127.md, outputs/ncaaf/ncaaf_forward_261127.md, outputs/nba/nba_forward_261127.md. Open: second reads need new addenda (NBA ~12-05, NCAAB spread ~late Dec); NCAAB J1 needs 2026-27 PIT player features (CBBD fetch = operator decision); NBA anchor-v10 one-row-per-game recount; PnL-basis tables (first sighting, real ask, fee) not yet built; pinned frozen_fits CRLF/LF sha mismatch in NCAAB.
+>
+> MODEL IMPROVEMENT PHASE 1 DONE (11-27, research only, nothing served/promoted/changed): quick-261127-2zu (NCAAB), -3kq (NCAAF), -3kr (NBA). Verdict documents:
+> `outputs/ncaab/ncaab_improvement_phase1_261127.md`, `outputs/ncaaf/ncaaf_improvement_phase1_261127.md`, `outputs/nba/nba_improvement_phase1_261127.md` (plus SUMMARY.md in each quick dir).
+> Result: no new or improved feature, price gap or structural rule beats the close net of the taker fee in any sport (0 GO). Provisional model-side gains only:
+> NCAAB V10 beta calibration of cover/over probabilities (cover Brier +0.0071, over +0.0072) and joint ridge J1 (spread MAE -0.066 pts); NBA a|cover|V10 (v9 cover prob is ~50% at the close);
+> NCAAF V6 (same). These show served probabilities are overconfident vs the close, not an edge; check first whether the live calibrators already apply an equivalent shrink.
+> NBA S2 stale total line: value confirmed on 2016-23 history (54.4%) but not actionable (Polymarket still offering the pre-move price is untested; live stale gap net of fee -0.7c).
+> Operator decisions open: (1) The Odds API vs ESPN capture for a synchronized pre-tip book+Polymarket ladder (ESPN/Disney and Polymarket terms flag automated extraction); (2) maker (resting) order fee premise: Polymarket fee page showed 0.0695 with a 70% API taker rebate through 2026-12-31, applicability unverified;
+> (3) whether to shadow-log V10 probabilities forward (proposed first action in the NCAAB doc); (4) 261120 sealed seasons were spent as training rows; the 2026-27 forward check stays sealed to 2027-04-15; (5) NCAAB rule A1 amendment was post-hoc for train/validation, holdout read once.
+> Disclosure: during probing, one executor's scratch commands printed 2026-27 winner flags of one played game and parsed auto-buyer rows; nothing outcome-bearing was stored or scored. Serving ingestion already drops half/quarter/team-total spread/total markets (polymarket_us.py FULL_GAME_LINE_*).
+>
+> NCAAB MISSING-FACTORS STUDY DONE (11-28, research only, accuracy scope): `outputs/ncaab/ncaab_missing_factors_261128.md` + machine list `outputs/ncaab/missing_factors_261128.json` (quick 261128-ncaab-missing-factors, pin sha 04e99524be98). Worst 15% by error (total v6 92 of 609, spread v7 45 of 300): none of 12 pre-game factors (rest, travel, altitude, early rating, roster turnover, form, tempo, tier, neutral, density, extreme, last-game absence proxy) is more common in big misses than elsewhere (Holm K=24; spread INSUFFICIENT-N, 7 dates); misses are about 1.2x (total) / 1.5x (spread) the model's own stated SD. Open: a real pre-tip injury/lineup feed (DATA GAP); POST-HOC leads (team-specific repeat misses, altitude home courts) untested. Data defect: 11-27 player-box 'Final' records with empty point totals scored as 0-0 finals (Northeastern at Northwestern, Penn State at Mississippi State); check the ledger's grading of them.
+>
+> 0. **Auto-buyer (LIVE OFF, PAPER ON since 11-26 ~12:55 ET; $50/day loss stop saved for live; open items), section 0 below.**
+> 1. **Operator, hardware (blocks trust in everything else):** run a real RAM test, see section 1.
+> 2. Check the first scheduled daily runs after the daily-speed merge, section 2.
+> 3. NCAAB P1 (player availability) confirmation read is DONE (11-26, CONFIRMED, small; behind the market line). Promotion into v7
+>    needs a walk-forward ablation and an operator decision, section 4.
+>
+> ## 0. Auto-buyer: LIVE OFF, PAPER ON (11-26 ~12:55 ET); $50/day loss stop saved
+>
+> **LIVE OFF AGAIN ~17:55Z at the operator's request** ("actually turn live off and keep paper on"; state v1329): `live_enabled: false`,
+> `enabled: true`; no live order was placed while it was on (0 ledger rows, 0 resting). The $50/day stop below stays saved.
+> **Briefly LIVE 2026-11-26 17:41Z at the operator's request:** `live_enabled: true`, `max_daily_loss_usd` 250 -> 50 for every day
+> (operator: "for everyday stop loss of 50"); state v1327, backup `auto_buyer_state.pre_loss50_live_on_20261126T174152Z.json`.
+> First run 17:42Z clean, 0 orders; live cash $95.95. Cohorts unchanged (decision (a) not taken); GTD read-back still unverified.
+> Earlier history: the operator turned live off
+> after the first live day (11-25, also the cumulative record: 24 settled buys) went 7-17, -$74.90 on $177 (`ncaab-spread-v7` 5-11 -$45.23, `ncaab-total-v6` 2-6
+> -$29.67). Live cohorts stay configured and skipped (`LIVE_DISABLED`). Paper cohorts: `ncaab-moneyline-v7m` 12%+; paper twins
+> (`paper_twin: true`, approved 11-26) of spread v7 and total v6 at saved edge [5%, 12%); `nba-anchor-v10` spread and total
+> [0, 25%), `nba-spread-margin-v9` spread 12%+ (restored 11-26 06:39Z alongside v10; backup
+> `auto_buyer_state.pre_v9_paper_back_20261126T063905Z.json`; one buy per game+market, so a v9/v10 collision goes to whichever buys
+> first, 3 of 34 recent games) and `nba-elo-trend-lr-v5` moneyline [5%, 25%) (NBA totals paper-only in code, 7f0e7517). Review each
+> NBA paper cohort at ~50 buys: keep if mean close-price movement after fee is positive. $5/unit, $25/game, $500/day spend,
+> $50/day loss stop (every day; was $250 until 11-26), 35-min buy window. Switches: `enabled` is the master (false stops both books); `live_enabled` stops only the live
+> book and cancels its resting orders by id; the dashboard has a separate "Live (real money)" button. Operator decisions: spread v7
+> is judged ONLY on `ncaab-spread-v7` rows from 11-21 on (memory `feedback_spread-v7-scope-v7-id-only.md`); the buy window stays on
+> GROSS edge (fees recorded and shown as `net_edge`, never gating). Telegram (buyer-only alerts, health alerts, edit-in-place
+> messages, `/open`, `/today`) lives outside the repo in the Rainmeter `@Resources` folder; backups `*.pre-telegram-buyer.bak`,
+> `*.pre-telegram-v2.bak`.
+>
+> **Next action first:**
+> 1. **Operator decision waiting:** (a) total v6 loss-limit options if live comes back (cap same-slate overs, narrow to 5-8%, flat 1U).
+>    Decided and done 11-26: (b) P1 one-shot read run: CONFIRMED (corr delta +0.0048, one-sided 95% lower +0.0021, n 20,826; margin
+>    RMSE 11.276 vs v7 11.286 vs line 11.132), card `outputs/ncaab/research_261120/P1_player_availability/confirmation_v5.md`;
+>    (c) removed the `manual-bet-sync` worker and the legacy v6 live bucket (3767c9ff), state key deleted (backup
+>    `auto_buyer_state.pre_drop_v6_bucket_20261126T065736Z.json`); the whitelist pass STAYS (paper trials incl. the other session's
+>    NBA ML v6 trial use it; the scheduled global pass is also the ungoverned live path when no `cohorts` key exists, removable only
+>    as a separate real-money change); tennis/NCAAF gates kept; (d) Telegram 142 unpinned by the operator; (e) refuse, see below.
+> 2. **Before any live re-enable:** the first live GTD fallback (11-26 00:01 UTC, total v6 over, 20 shares) was cancelled
+>    `cancelled_unverified_gtd` on a 404 read-back, before the retry fix. No fallback has been read back through the new path
+>    (`fallback_verified_via` is empty), so whether the exchange echoes `tif`/`goodTillTime` is unproven. The dashboard is on the current code (see item 4).
+> 3. **Telegram control (operator: "full + cancel orders").** Repo CLI `python -m model_prediction.telegram_control` (dd7b56d7,
+>    f2c429bb, 40f20d0b) + the Rainmeter `TelegramBot.py` (backups `*.pre-telegram-control*.bak`): `/status`, `/orders`, `/cancel N`
+>    (exact full id from the last `/orders` list <= 10 min, `--exact`, never cancel-all), `/liveoff`, `/pause` (live off then master
+>    off), `/resume` (paper only, live forced off), `/liveon` (6-digit code, 60 s, single use). Owner chat + user id only, forwarded
+>    messages refused. Audit `E:\model-prediction-runtime\auto_buyer_telegram_audit.jsonl`. Only read-only `status`/`orders` have run
+>    against the real runtime; the account-wide open-orders read is unproven with real resting orders (union with ledger markets and a
+>    `partial` flag cover it). PASS WITH NITS after 3 review cycles (DEBUG 2026-11-26). The `Telegram.py` temp file now carries the
+>    thread id (5b952a21 cleanup, deployed); `BestPicks.py:327` (Rainmeter widget, no threads) still uses a PID-only name.
+> 4. **Pinned-market refuse (operator (e)), ce7565f8 + 9c245f0f + 57701e0d, PASS WITH NITS after 3 cycles.** A pick with a recorded
+>    market is never name-matched: refused (with a reason in the dashboard and the buyer skip log) when its slug was never captured
+>    (day-1/day+1 files searched first, exchange start within 300 s), or no snapshot is pregame against min(row start, exchange start),
+>    or the pinned side has no ask. Naive/unreadable times fail closed. Dashboard restarted onto it (listener PID 21136, 11-26 ~02:30 ET;
+>    note `stop_dashboard.ps1` disables the task, re-enable with `Enable-ScheduledTask ModelPredictionDashboard`). Its follow-ups are DONE in item 7 (execution gate also uses the exchange start, unreadable start = started,
+>    `_pick_quote_refusal` removed, docstrings fixed).
+> 5. **Cleanup batches landed** (ac9a5b82 and 5b952a21, critical-reviewed PASS WITH NITS). The two P1 nits are fixed in 5b952a21
+>    (`_p1_in_progress` before `PlayerBoxIndex.load`; non-object `.parse_failed` marker counts as no failures).
+> 6. **Early December:** re-test spread v7 once teams have 8+ games (same v7-id-only rule); read the pre-registered afternoon test
+>    (`docs/research/ncaab_spread_v7_afternoon_test.md`, one cut 17:00 ET) forward only; review cohorts on the paper twins and Flat rows,
+>    since live is paused.
+>
+> 7. **Audit and hardening run, 2026-11-26 14:00-~19:00 ET (operator away; Opus planned and reviewed, Sonnet executed, every batch critical-reviewed, nothing pushed before the wrap-up).**
+>    Plan, verdicts and the park list: scratchpad `EXEC_PLAN_1126.md` / `PROJECT_AUDIT_1126.md` (summarised here and in `docs/DEBUG.md` "2026-11-26 autonomous audit"). Live stayed OFF throughout.
+>    - Landed, in order: a6e458a5 (execution gate also uses the exchange's own start; unreadable start = started in `_event_already_started`), 5b952a21 (cleanup: P1 nits, shared tip tolerance, stale wording), 835551d8 + 5e72a46d (executor: GTD echo read in s/ms/us/ns, overflowing starts refuse, inline rationale slug binds, overflow-safe post-POST paths), 8b17356e (reconcile treats an unreadable start as started, one-shot cancel, drawdown keeps undatable rows), e42d75ce (the auto-buyer ticket now binds the row's own `market_slug=`; spend/loss count unreadable rows; paper fills recheck the start), 9929f918 + d6927718 + b8062592 + 3a555061 + dee1a3e7 + 2965e55a (settlement: ambiguous resolution side stays OPEN instead of voiding after 7 days; manual ESPN match exact-first, both orientations, own league only, doubleheaders by start within 90 min and a 30 min lead, Eastern scoreboard day; `_run_scheduled_sync` renamed `_run_manual_sync`), 48fd2b0d (loss stop counts a blank-start settled row with a corrupt stamp; overflow on settle/reconcile/post-POST paths), 3d864533 + 6edbdaf1 + 126c9a7f + dfdf68fb + ad01fc42 (an unreadable `cumQuantity` is an UNKNOWN fill, never a known zero; non-finite pnl/cost fail closed toward the $50 stop and the $500 cap; stuck unreadable fills stamp `fill_unreadable_at_utc` and the buyer cycle alarms ONCE via a cycle-owned `*_alarmed_at_utc` marker (also for `cancel_abandoned`), guarded so a ledger read error or a failed state save cannot lose it; unreadable pending exposure counts at the cap).
+>    - Behaviour changes you should know: (i) an ambiguous settlement side now stays open and shows in the settle failures every run (system_health degrades on an open row >72 h past start until you settle or void it by hand: `settle --pick-id --away-score --home-score` or `void`); (ii) a row with a stuck unreadable fill needs a manual resolution and raises ONE `fallback_fill_unreadable` alarm; (iii) a manual row whose placeholder-start doubleheader has one game postponed stays ambiguous (no 48h void) until a manual Win/Loss/Push override; (iv) the dashboard/Telegram/status loss and spend figures now include unreadable rows at the caps.
+>    - NOT done (cut line, all optional hygiene): B5 SC-4 restricted pinning for slug-only writers (NBA v10, NCAAF v5.1 record `market_slug=` with no `token_side=`, so those paper rows still name-match; 0 mismatches in 9 paper rows), RO-3 display, Q-4; B6/B7 test hardening T-1..T-9; B8 RO-1 edge-scanner mascot join (research ledger gets wrong-game probabilities), HY-2/3; B9 docs D-5..D-7; B10 BestPicks.py temp-file name. Known unguarded: `_get_quarantined_underperforming_models` float() on garbage, dashboard `_number` (display only), tennis settle paths.
+> 8. **PARK: decisions for the operator** (recommendation first):
+>    - **OD-4 (before live returns): on Windows the daily job's step 12 also runs a full buyer cycle on every daily run (11 a day), because `MODEL_PREDICTION_AUTO_BUYER_DECOUPLED` is set only in the old macOS plist.** It runs under `auto_buyer.lock` and checks the same switches, so it is not a double-buy risk, but it is a second scheduled path that WILL trade live once live is on. Recommend setting `MODEL_PREDICTION_AUTO_BUYER_DECOUPLED=1` for the daily worker (`run_supervisor._worker_env` for `daily`), then re-checking `_auto_buyer_cycle_owns_live_reconcile`.
+>    - OD-1 manual CLI/dashboard BUY ignores `live_enabled`, the daily/game caps and the $50 stop (by design: explicit operator action). Recommend honouring the $50 stop and the per-game cap. OD-1b: when the quote has no exchange start the manual path falls back to the row start only; recommend refusing like the buyer. OD-2: a live cohort row with no `market_quote_observed_at_utc` skips the 6 h source-quote age check; recommend refusing for live.
+>    - OD-3 / RM-3: `sell-position` always refuses ("no live side resolver"); a live position cannot be exited through the system. Recommend a dedicated exit gate (held slug from the account, market open, fresh bid, pre-tip by default, post-tip only with an explicit flag).
+>    - OD-5: delete `polymarket_combos.py` (an ungated exchange write nothing calls), `kalshi_client.py`, `scripts/run_stealth_24_7.bat` and test-only helpers. OD-6: the repo `live-on --confirmed` needs no code; only the Telegram bot asks for one; recommend a one-time code or env token in the repo CLI too. OD-7: wording of root CLAUDE.md ("$50 stop", the `live_enabled` switch), the `.claude/CLAUDE.md` rewrite, and the "no real money can ever be executed" claims in README/ROADMAP/ARCHITECTURE.
+>    - SC-3: the manual sync grades every `asc-` spread as home; needs one real away-side synced spread payload to derive the side; until then consider refusing to grade synced spreads (read-only query Q-B in the plan lists the rows). SC-4b: refuse slug-only rows whose recorded slug was never captured (decide after counting how often NBA v10 slugs are missing from the day files). P-1/P-2 history checks: Q-A found no SC-1 damage in the six sports (52 collision rows, all graded from real ESPN scores); two disabled-sport dota2 LEGION rows could be spot-checked (`84b54259f19041da`, `dd2965a2aca54d68`). T-10: an autouse network/subprocess guard in conftest needs one full-suite run (your OK).
+>    - Pre-existing and unrelated: `tests/test_dashboard_polymarket.py::test_real_config_keeps_polymarket_edge_features_disabled` and `::test_dashboard_polymarket_scan_is_disabled_by_real_config` fail at base HEAD (the real config has the Polymarket edge features enabled).
+>    - Slug-only live rows: before ANY non-NCAAB live cohort, write `token_side=` in the NBA v10 / NCAAF v5.1 writers or expect gate refusals from the new RM-2 binding.
+>
+> **Landed 11-25/26 (refactor/cleanup-2026-11-11, not pushed; every change critical-reviewed; full traces in `docs/DEBUG.md` "2026-11-25/26"):**
+> - hih Tasks 1-3 (14bc409f, c2af49a8, 0db5d783, 327b8ccc, 34199a47, d0390627, 8d7bfd0d, eb82edd5) and Task 4 (coordinator: task
+>   `ModelPrediction-AutoBuyerCancel` registered 11-26 00:18 ET via UAC, S4U, every 2 min from 08:00 for 18 h; first run clean).
+> - Fixes: wrong-team spread refused in both copies (894f9542, 3c1dfd4a); late-tip age extension (7f77fb44) and the ET-date daily
+>   re-price clear (cb8493b3); B7 on the pick's own calibration (1e49d24c); ESPN reverse-listed settlement (8baae50b, d6152144).
+> - Ops batch 35eaade9..f252f5af and 6ffea002: own `auto_buyer.lock`, failure alarms and balance check, backups, dashboard stop script,
+>   IOC finality, tip cross-check, SQLite-only live picks, GTD read-back retry.
+> - Buyer fixes (d7cc13b7, 2f47ef30, 6c598b19, 40273c7d, 0f088043, e202406a) and the live/paper switch (76f0b63c, 3847e750, a7b4f9a5).
+> - Tracking (62848c71, 31200d50, db1a29e5, 415266fe, f34943e5): live fill log, skip log, close-CLV daily report, paper twins.
+> - Improvements: one spread-side resolver (7de8fdfe), edge on the sent price (f10bf007), recorded market pin and 13 aliases
+>   (9398ea7b), pin guards and the mascot-rule fix (3385dbd7, f7eaaa9a, a389afef, 0ad1e461).
+> - NCAAB P1 shadow feature, inert (9efb85af, 50ad838f, d445f435); the coordinator ran the backfill: 1,419 boxes, 0 missing.
+> - Research (nothing served changed): spread v7 no market-relative skill (model-minus-market coefficient about -0.2); v7 shrink-to-market
+>   lambda 0, no challenger built; total v6 no proven edge, about 78% overs; rest/back-to-back and Elo blend dropped; injury P1 a small real
+>   signal, not tradeable; afternoon gap probably noise.
+>
+>
+> ## 1. Suspected bad RAM (open, operator action)
+>
+> - Three unexplained bugchecks with no driver frame: `0x139` 11-07, `0x133` 11-19, and `0x1a` MEMORY_MANAGEMENT
+>   (param `0x404`) 11-21 12:44. Plus single-bit flips in `market_quotes.db` (11-18) and python.exe crashes.
+> - Windows Memory Diagnostic ran after the 11-21 reboot and was **canceled** (event 1103 at 12:44:45), so there is
+>   still no completed RAM test. `bcdedit` needs an elevated shell; re-arm with `bcdedit /bootsequence {memdiag}` or run
+>   `mdsched.exe`, or use MemTest86 overnight (multiple passes).
+> - DIMMs: G.Skill F4-3200C20-16GVK (16 GB, CL20) mixed with 2 x Corsair CMK16GX4M2B3200C16 (8 GB, CL16); Windows
+>   reports 3200 MT/s at a configured voltage of 1.2 V, which is below the 1.35 V these XMP kits normally need. Cheap
+>   first test: disable XMP/DOCP (JEDEC speed) for a week, then test DIMMs one at a time.
+> - Checked 2026-11-22 after the 11-21 crash: full `PRAGMA integrity_check` on `ledgers.db` (1.5 GB), `runs.db`,
+>   `production.db`, `market_quotes.db` and `dashboard_cache.db` all return `ok`. Re-run after every crash; `quick_check` does
+>   not compare indexes.
+>
+> ## 2. Daily speed and exit-1 runs (landed 2026-11-22, quick-261122-spd; watch the first runs)
+>
+> - **Exit-1 causes (runs.db 11-12 to 11-22, 3 of 91 daily runs): none is a code defect.** Low host memory (11-12, 11-13),
+>   native heap corruption in the ingest step (11-20), a host bugcheck (11-19): all section 1. "Zero exit-1 in a week" is not
+>   reachable in code while the RAM fault persists. No ingest retry was added: it would only turn a hardware fault green.
+> - **Timing (53 reports 11-15..11-22):** mean 1,086 s; capture pool 731 s (request-rate bound, not fixable here); forecast
+>   phase 284 s. The old 1,200 s figure was mostly sports now switched off.
+> - **Changed:** per-model xlsx appends spool to `<name>.xlsx.pending.jsonl` (fsync'd) and the workbook is rebuilt once when the
+>   daily deferral exits (estimated saving 100-150 s/run, not yet measured); `cli/event_horizon.py` skips NBA/NFL/WNBA/MLB-moneyline
+>   scoreboard tasks (and NBA/NFL/WNBA spread and total) when a well-formed scoreboard has no game left (saves about 15-20 s on
+>   non-game days). Fail-open: any fetch error or odd date means the task runs. NCAAF, MLB totals and NRFI stay ungated.
+> - **Verify after the first scheduled runs:** report keys `timing.event_horizon_probe_seconds` and `forecast_tasks_skipped_no_event`;
+>   `forecast_seconds` should drop versus the 284 s mean; no `*.pending.jsonl` left under `model_ledgers/` once a run ends.
+> - **Known limits:** the dashboard's direct xlsx read lags model-ledger rows until the run's flush; the startup fold covers
+>   `<data_root>/model_ledgers` and the ledger path's `model_ledgers` only; one empty-but-200 scoreboard would skip a league's
+>   tasks for that run (the 6-hourly cadence limits it). Batching `supersede_open_rows`/`restore_unreplaced_picks` was declined
+>   (about 7 ms/row; audit-first ordering).
+>
+> ## 3. Decisions recorded 2026-11-22 (operator said "go ahead"; every one is "leave as is", reversible)
+>
+> | Item | Decision | Why |
+> |---|---|---|
+> | Non-binary terminal markets stay open; no age-out void | Leave as is. A hand-void handles a real non-binary settle. `portfolio/auto_buyer_ledger.py` (~2173) still books a push; leave. | A silent age-out void is how 207 rows got a wrong outcome. Revisit only if open-row count grows. |
+> | v9 unread/defaulted artifact keys | Leave logged and pinned (`tests/test_nba_v9_artifact_keys.py`). | v9 is not whitelisted; a new version needs a `model_promotion` run with evidence. |
+> | Paper quote age unbounded (`max_quote_age_seconds`) | Leave. | Paper picks use decision-time executable quotes; real-money path has its own freshness gate. |
+> | Auto-buyer live-order path gated only by saved `mode` (`paper`) | Leave. | Real-money execution is a separate gated path by operator rule; do not add a second switch silently. |
+> | NBA moneyline evidence label (`nba-elo-trend-lr-v5` is `historical_only`) | Leave `historical_only`; the whitelist entry stays inert. | Flipping to `predictively_qualified` is a governed config change and the replays show no NBA edge. Needs an explicit yes. |
+> | Calibration pipeline can change a served transform without a promotion record | Leave. | Serving already requires own-model fit provenance and >= 100 outcomes (quick-261112-11j). |
+> | NFL v7 evidence label / NFL Main follows artifact not registry; NFL totals in buyer | Closed: leave serving (operator directive 11-15). | Nothing comes off production. |
+> | NCAAF: 243 Main v4 rows on 16.2 arithmetic; ESPN-consensus rows in Main; Main totals | Leave. Rows are labelled `espn_consensus_indicative`. | Same directive. |
+> | NFL `nfl-moneyline-margin-v1` promotion | Not promoted. | Accuracy gain is the line inside the margin, not edge; needs Vincent's yes and `model_promotion promote`. |
+> | 205 voided esports rows (CS2 197, Dota2 7, LoL 1) | **Closed: the voids are correct, do not re-grade.** No alias, window or script change. | Investigated 2026-11-22: 162 of the 205 are BO3 `defwin` (forfeit) or `canceled` at the event time; Polymarket settles those at the last fair price, not to the walkover winner. 0 of 205 have exactly one unambiguous finished series (12h/24h windows). All 117 markets are `RESOLVED` with non-binary `settlementPx`; 8 control win/loss rows settled binary. |
+> | Push books 0U on a market that really settles at the last price (e.g. 0.52) | Open, small: grading those at `settlementPx` would be more faithful than 0U, but it adds a new result type to the ledger. Not done. | Only matters if paper PnL is ever reconciled against real fills. |
+>
+> ## 4. NCAAB
+>
+> - Serving: moneyline `ncaab-moneyline-v7m`, spread `ncaab-spread-v7`, total `ncaab-total-v6` (buyer state blacklists v7 and v7m; the legacy global NCAAB buyer stays disabled by operator state; the cohorts in section 0 override it).
+> - **Addendum v4 scorecards read 2026-11-22** (22,947 D1 games with a closing spread, 2023-2026, leave-one-season-out; `outputs/ncaab/research_261120/`):
+>   **P1 player availability is DEV_ELIGIBLE** vs served v7: spread corr delta +0.0065 (K-adj CI +0.0013..+0.0121), margin RMSE -0.017 pt,
+>   moneyline log loss -0.00065 (K-adj CI -0.0011..-0.0002), cover log loss -0.0008 (K-adj CI includes zero). Still **no edge**: its
+>   corr with (result minus closing line) is +0.003 (CI -0.011..+0.018), closing-line RMSE 11.19 vs 11.44; the shuffled-outcome control
+>   degrades it (corr delta -0.019), as a clean control should. **P2 returning production is NOT_ELIGIBLE** (late-fold corr delta
+>   -0.0014; the RMSE and log-loss gains do not move corr vs the line). **P1 sealed confirmation read 2026-11-26: CONFIRMED**
+>   (2018-20 + 2022, pooled corr delta +0.0048, one-sided 95% lower +0.0021; 2022 alone -0.0008). Small accuracy gain, no edge: margin
+>   RMSE 11.276 vs v7 11.286 vs closing line 11.132. Next, only if wanted: walk-forward ablation of v7 + P1 and an operator promotion decision.
+> - Rollback: moneyline first (`model_promotion rollback --sport NCAAB --market moneyline`), then spread.
+> - Forward check: split on `COALESCE(json_extract(json_extract(decision_payload_json,'$.model_input_snapshot_json'),'$.features.margin_engine'),'v6')`; the v7 cohort includes `ncaab-moneyline-v7m` rows.
+> - Open: the ledger `model_probability` column is raw while the payload is served (readers fixed); check settled NCAAB rows carry close != decision price.
+>
+> ## 5. NBA v10 forward clocks (research only, nothing blocking)
+>
+> - Weekly: `python scripts/nba_v10/g2_report.py` (G2: n=150 picks) and `python scripts/nba_v10/forward_report.py` (test A: 400 games per market; test B: 100 events). Both stay PENDING until their pre-registered n.
+> - Task `ModelPrediction-NbaPretipCapture` runs every 10 min, 11:00-02:00 ET.
+> - Open before 400 games: `forward_report.py` lacks the test-A paired player-minus-v9 slope (PREREG_FORWARD.md section 5); v10 spread rows carry a null `model_artifact_hash`; upcoming games are treated as regular season (fix before April); 2026 playoff games are missing from `nba_games_all.jsonl`.
+>
+> ## 6. NFL / NCAAF watch items
+>
+> - NFL early-line log (`scripts/nfl_early_line_log.py`, run daily): score `data/research/nfl_early/early_lines.jsonl` against closing line and result once games settle (clean prospective test of the opener/line-move signal). CLV and opener tests become readable roughly 2026-12-07 to 2026-12-10.
+> - NCAAF: `cfb-structural-v5.2` champion since 2026-11-23 (v5 with totals shrunk to ~50%), v5 rollback. Owed (low): refresh the `calibration` block in `config/models/cfb-structural-v4.json`; `ELO_CONFIG["ncaaf"]` is dead code to remove when `elo_ratings.py` is next touched.
+> - **NEXT (operator-approved 2026-11-23): champion serving path for `cfb-structural-v7.1`** (NCAAF spread and moneyline; totals keep a shrink). The v7 family only prices Flat/research through `cfb_structural_v7_challenger.price_challenger_slate`, and `college_football.cfb_model` requires one artifact for all three markets, so this needs a v7.1-based champion artifact with a total shrink, Main gates, replay snapshots, `_SERVING_CLASSES`, the Main version list (`cli/forecast.py` ~5933), the buyer whitelist (both layers) and `model.yaml active_production_version`. Evidence: `outputs/ncaaf/cfb_v71_report.md` (vs v5 on the holdout: margin MAE -0.667, Brier -0.0079). Caveat: its CFBD inputs are current-revised, not as-published.
+> - NFL spread: `nfl-spread-structural-v7.2` champion since 2026-11-23 (slope 0.378 fitted on validation by operator exception, quick-261123-6q6); NFL spread Main picks effectively stop.
+> - **Watch (2026-11-23 promotions, quick-261123-2w2):** NCAAF total picks and NFL total Main picks should drop to near zero. A v5.2 total can still reach Main if the leaning side's ask is <= ~48c (lopsided book): 0 of 906 past v5 total decisions had such an ask. A nightly calibrator fitted on v5.2's ~50% totals could stretch them back out; check `data/calibration/models/cfb-structural-v5.2.total_calibrator.json` stays identity.
+>
+> ## Done when
+>
+> Sections 1, 2 and 4 are resolved and sections 5 and 6 have no open item, then delete this file.
+
+## 2026-12-03 — Hand-sold bets: re-grade bug, pick record and net loss stop (quick-261203-0th)
+
+- **Re-grade bug (latent, fixed `1e78f705`):** the settled branch of `settle_auto_buyer_ledger` had no
+  `manual_sell` guard. The ESPN block runs when a score is missing even though the result came from the sale, so a
+  sale settled after the final stores the scores, and the next pass's totals/spread recheck then replaces the
+  sale's realized P&L with a held-to-settlement win or loss. The exchange position-resolution recheck (keyed by
+  slug from the account snapshot) and the tennis recheck (which can reopen a row) could do the same. No damaged
+  row: only `a7c05c1fd532442e` carried scores, and sale and score both said loss. The settled branch now handles
+  hand-sold rows first; only pick grading and the closing-price backfill still apply to them.
+- **Pick outcome (A):** a sold row gains `pick_result` (win, loss or push) from the resolved Polymarket market
+  (index 0 long, 1 short; resolved without a terminal price, or fair value, is push). The pass that books the
+  sale uses the read it already made; later passes ask only from event start to start plus 7 days, at most once
+  per 15 minutes per row (`pick_result_checked_at_utc`). Unresolved leaves it unset. `record_result(row)` returns
+  `pick_result` for `manual_sell` rows (empty while ungraded) and `result` otherwise. It drives
+  `summarize_auto_buyer_performance`, the drawdown cohort W-L, the daily report book stats and twin
+  `same_result`, the dashboard auto-buyer counts, win rate and streak (plus a SOLD badge in the ledger table), and
+  the desktop widget's LIVE tab, recap, today and status tallies (`b3f38276`; the widget is outside git, backup
+  `BestPicks.py.pre-soldrec.bak`). Every dollar, ROI, drawdown, quarantine, dedupe, top-up, xlsx, void and open
+  figure still reads `result` / `pnl_usd`. Buying and the sold-row re-buy lockout are unchanged.
+- **Loss stop (B and C, operator decision of 2026-12-03, `43434321`; the operator was told that each change
+  loosens a real-money limit):** (B) the live $50 daily stop compares net realized P&L, wins minus losses, no
+  longer the losses alone. (C) hand-sold rows count in it in neither direction. Their cost still counts in the
+  spend cap, which is unchanged. An unreadable `pnl_usd`, sold or not, still adds a loss at the per-game cap, and
+  wins cannot offset it. The paper book is unchanged. ET 12-02 on the 20 rows settled at planning (about 05:50Z):
+  old rule -53.06, B alone -16.44, B with C **+5.56** (the six sales sum to -22.00). The operator was quoted B
+  alone. With the two Minnesota at LA Clippers rows settled at 06:05Z (22 rows), old and new code on one ledger
+  copy: -58.23 under the old rule, -16.78 for B alone, **+5.22** for B with C.
+- **The six sold rows** (sale money unchanged): `232b165476cb42cb` BKN-OKC spread -4.11 loss;
+  `3c7e858d5e38430e` TOR-SA under -3.62 loss; `4488a299f71242f5` LAL-NO under -4.71 loss; `a7c05c1fd532442e`
+  ORL-DAL over -5.08 loss; `37424b97a0514f42` SAC-PHO under -2.33 **win**; `fd94e76865f34403` SAC-PHO spread
+  -2.15 loss.
+- **Verification:** dry run on copies of the live ledger (previous code settled once, new code twice): the 67
+  other rows identical to the previous code's output, the six sold rows kept their money fields and gained the
+  outcomes above, the second pass changed nothing. Live backfill seen: the `auto-buyer-live` run of 06:20Z
+  stamped all six at 06:20:14Z, money equal to the 06:13Z backup. No settle was run by hand on the live ledger.
+- **Tests rewritten to the approved stop rule** (`tests/test_auto_buyer_live_fixes.py`):
+  `test_loss_stop_counts_gross_losses_so_morning_wins_never_offset_them` (live -250.0) is now
+  `test_loss_stop_nets_wins_against_losses_on_both_books` (-50.0);
+  `test_live_book_stops_on_gross_loss_while_the_paper_book_nets` (breaker trips at a 250 limit) is now
+  `test_live_breaker_trips_on_the_net_loss_not_the_gross` (clear at 250, trips at 50). One fixture edit:
+  `tests/test_dashboard_html.py::test_auto_buyer_metrics_exclude_manual_rows` gives its `manual_sell` row
+  `pick_result: loss`; its assertions are unchanged.
+- **Open notes, none changed here:** (1) a partial manual sale sets `manual_exit_shares` and leaves the row open
+  without `manual_sell`; at resolution it is graded on full shares and the partial sale's realized P&L is not in
+  it. (2) Netted exits (bought out through the opposite token) are tagged `manual_sell` too, so A and C cover
+  them. (3) A sale booked while the market is already resolved at fair value keeps `settlement_type: fair_value`
+  and `settlement_price` beside `settlement_source: manual_sell`. (4) A day recap or settled alert built while a
+  sold row is still ungraded (sold before the game ended) leaves it out of the W-L; the recap is not re-sent when
+  the grade arrives. (5) The dashboard server's Python-side summary changes only after its next restart (not
+  done here).
+- **Review fixes (same day).** (a) Netting let a winning row dated by a corrupt stamp offset real losses
+  (test input: -60 held loss plus a +300 undatable win read +240); on the live book such a row now only adds a
+  loss. (b) The widget's day recap now waits while a hand sale of that day has no `pick_result`, for up to 7
+  days, which closes the recap half of open note (4); backup `BestPicks.py.pre-recaphold.bak`. (c) An ungraded
+  sale blanked or cut the dashboard's current streak; it is now left out of it.
+- **Open, from review, not changed:** a settle pass without an account snapshot (`cli/daily.py` and
+  `cli/settle.py` pass a `data_root`) that grades a finished game before the live worker has booked the sale
+  would record it as held, and the settled branch never looks for the sale again; `_exchange_sell_trades`
+  matches by slug with no entry-time filter, so an earlier hand sale on the same slug could mark a later buyer
+  row `manual_sell` and now keep its loss out of the stop. Neither was seen in the ledger.
+
+## 2026-12-02 — NBA teamrankings movement clock late by the Pacific offset (quick-261202-t3h)
+
+- **Symptom:** in `data/research/nba_v10/espn_odds/espn_lines.jsonl`, 91,080 of 228,853 movement entries
+  (39.8%) of games starting from 2018-05-10 were stamped more than 15 min after tip. Research only; no
+  serving, ledger or buyer path reads these stamps.
+- **Trace and proof:** the provider `lineDate` (labelled UTC) is late by the America/Los_Angeles offset at the
+  stamp. Proof from the diagnosing session, no results used (the operator approved the fix, they did not
+  measure it): the placeholder opener (listed tip minus 7 days, same Eastern wall clock) is hit exactly in
+  43/43 winter and 35/35 summer games of **season 2018-19 only** (fixed 7 h: 3/43 winter; fixed 8 h: 4/35
+  summer). Later winters have no such openers and rest on the envelope: the 99th-percentile last stored entry
+  per season is 7.97-8.17 h after tip in winter against 6.97-7.42 h in summer (2018-19 to 2022-23). If a later
+  winter were really 7 h, its corrected stamps would be an hour early, which is the leaky direction. Scripts:
+  `.planning/quick/261202-t3h-nba-movement-clock-fix-and-s2-rerun/proof_*.py` (read the pre-fix backup).
+- **Boundary is a UTC instant, 2018-05-10T00:00Z inclusive, not an Eastern date:** 401031675 (tip
+  2018-05-10T00:00Z, May 9 ET) had its last spread stamp at 06:34Z (corrected 2018-05-09T23:34Z, 26 min before
+  tip); 401031648 (tip 2018-05-09T02:30Z, last stamp 02:34Z) is already true UTC. 2016-17 holds real in-game
+  entries past tip, so "no post-tip entries" is never a valid check across all seasons.
+- **Fix layer:** import only. `nba_backfill_odds.trim_movement(payload, event_start_utc)` keeps
+  `line_date_raw` and writes the corrected `line_date_utc` (`correct_tr_line_date`, `restamp_movement`).
+  Starts at or after 2023-07-01T00:00Z, or an unparseable start or stamp, fail closed (None). Consumers do not
+  shift again; `lab_261127/structure.py` is unedited.
+- **Migration** (`scripts/nba_v10_backfill/clockfix_261202.py`): sha256 before
+  `bacc1ed435e8948e42ca6f07bb304a6c253cb81526c20085df07153a5b5893d8` (kept byte for byte as
+  `espn_odds/espn_lines.pre_clockfix.jsonl`), after
+  `962ea0824cd323b617608490f22364185663afdd8508c3a475afe4f3979eb193`. 13,081 records, 4,192 byte-identical, 0
+  fail-closed items, 0 fall-back reorders; post-tip share 39.8% to 0.010% (23 entries); a second run changed
+  nothing. Only `espn_odds/PROVENANCE.json` was regenerated. Record:
+  `outputs/nba/lab_261127/clockfix_261202/migration.json`.
+- **Consumers:** `structure.load_tr_events` reads `line_date_utc` and `line`; `inventory.py` counts movement
+  presence; `build_base.load_espn_close` (also called by `daily_261127/features_fwd.py`),
+  `nba_v10/player_fit._opens` and `nba_v10/tb_settled_replay.load_dk_backfill` read `selected` / `providers`
+  only. `outputs/nba/lab_261127/base_manifest.json` line 108 still records the pre-fix sha; nothing asserts it
+  at run time and it was not edited.
+- **S2 CORRECTED RERUN** (not a new pre-registration; the 261127 verdicts stay on record as issued): the
+  pre-fix archive reproduced the card exactly (spread n 4,590, 53.3%; total n 7,371, 54.4%). Corrected: spread
+  n 5,263, 53.5% [52.2%, 54.9%]; total n 7,919, 54.4% [53.4%, 55.5%]. First moves: none removed or replaced;
+  spread 3,146 moved earlier and 683 added, total 5,062 and 550. No new verdict. Report:
+  `outputs/nba/lab_261127/clockfix_261202/REPORT.md`.
+- **Commits:** `86d3975a` (import), `1fe6ac29` (migration), `f9fe803a` (rerun script, before the run),
+  `4f634691` (report and this entry), `c77fd137` (type fix on the offset; rebuilt archive sha unchanged),
+  `66c56072` (review: an unusable stamp now fails closed before the shift too, and a rerun keeps the first
+  migration report; rebuilt archive sha unchanged).
+
+## 2026-12-03 (00:30 ET) — first WebSocket daily run, positions-only timing, daily timeouts (quick-261202-pma follow-up)
+
+- **First production WebSocket capture (daily 05:30Z, `8c0a0b78`, exit 0, 2,066 s; same slot a day earlier
+  2,061 s):** `ws_requested` 96, `ws_captured` 96 in 1.19 s, `ws_failure` null, `ws_omitted` empty, 0 rate-limit
+  pauses, 0 invalid timestamps (also 0 in the same slot a day earlier), no NBA quote missing and no NBA, NCAAB,
+  NCAAF or NFL failure. 1,520 captured: 1,422 from event detail, 96 from the socket, 2 from REST books. Status
+  `partial` is the 890 of 892 lower-priority contracts skipped under the 1 s cap (a day earlier all 899 were
+  skipped). Capture took 10.6 s against 609 s, not like for like: 96 priority contracts against 251, and the
+  socket and the cap landed together. One quiet-hour run: volume with games under way and reconnects are untested.
+- **Positions-only read measured:** the live pass's `live_pass` phase had a median of 27-28 s in every window
+  sampled before the change (12-02 05:00-06:10Z, 12:00-14:00Z, 19:00-21:00Z, 12-03 00:30-02:00Z), 1.0-1.5 s on
+  the first passes after it, and 0.3 s over 35 passes at 05:00-06:10Z on 12-03 (p90 0.6, max 1.5). Median whole
+  pass: 28-34 s before, 6.5 s in the last window. The 33 passes checked after the loss stop reset (05:00-06:05Z)
+  all completed with no 429 and no positions-read error. Eleven positions fit one page, so paging is unexercised
+  in production.
+- **The 21:00 ET daily (02:00Z 12-03, `02b31cf6`) was killed at its 3,600 s limit**, in the last step (log
+  rotation and WAL checkpoint); the 05:30Z run completed that step. Its settlement step took 1,259 s against
+  43-164 s in that day's 07:00-19:30 ET runs (the 00:30 ET runs took 554 s and 1,101 s). This session created a
+  worktree on E: at 02:06Z and ran agents and checks there until about 02:47Z, overlapping it, so it may have
+  contributed; not shown. Daily runs also hit the limit on 11-27 21:30Z, 11-29 21:38Z and 23:00Z, 11-30 02:00Z
+  and 12-02 15:30Z, all before this session started (12-02 21:29Z): 6 of 80 runs since 11-26. The 15:30Z run
+  stopped inside the unified daily step. Cause not investigated.
+
+## 2026-12-02 (late) — buyer reads positions only, report fee fix, live buyer blocked by a disk stall (quick-261202-pma follow-up)
+
+- **Positions-only dedup read (`4f3ed0e3`):** `_build_bought_index` called `portfolio_snapshot()` in every
+  2-minute live pass, walking the whole activity history and reading balances to use only the positions. Both
+  429-failed live passes failed inside that call; the logs do not say which request was refused.
+  `account_positions()` reads positions pages only and raises on a final page marked `eof: false`. One live
+  read: 11 open positions keyed by market, one page, `eof: true`, 0.41 s. 959 tests passed on the change and
+  1015 with the other session's uncommitted edits applied; review PASS WITH NITS. Only four production passes
+  (03:32-04:00Z) reached it before the loss stop began returning ahead of the index; success writes no log
+  line, so there had been no soak and no speed measurement at the time (both in the 12-03 entry above).
+- **Report double-counted fees (`a0717cd9`):** the ledger settles `pnl_usd` against the fee-inclusive cost and
+  `auto_buyer_report` subtracted `fee_usd` again from net profit, ROI and drawdown. 56 settled live rows
+  matched the fee-inclusive formula, none the fee-exclusive one. Reports generated before this are low by the
+  fees they show.
+- **Also merged:** the loose incomplete-capture re-capture hunk (`f207373b`), the 1 s lower-priority capture cap
+  (`293b7aee`). Dashboard restarted 04:05Z.
+- **Live buyer blocked about 03:35-03:57Z; this session's disk work probably caused or worsened it:** the
+  5-minute worker (03:35:12Z) took `auto_buyer_live.lock` for the live-book settle and sat with a thread in a
+  page-in wait; live passes skipped or were marked failed, two NCAAF pre-kickoff captures, one NBA pre-tip
+  capture and two cancel passes failed, and the worker finished on its own after 1,480 s of its 1,500 s limit.
+  Cancel passes that logged showed no candidates, and no resting or pending live order was left in the ledger.
+  Timing: temporary checkouts on E: (about 6,000 files each) were made at about 03:10, 03:20 and 03:28Z, and
+  the live passes starting at 03:08, 03:20, 03:24 and 03:28Z took 297, 127, 178 and 155 s against a usual
+  30-60 s (passes at 03:14-03:18, during test runs only, took 31-53 s). VS Code's mypy checker was also running
+  on the checkouts. Slow passes began before the 03:30:41Z merge. E: (Kingston SNVS1000GB, 96% full) showed
+  about 0.3 s per transfer with a queue of 10; Steam was moving about 30 MB/s at one sample and another
+  session's script started at 03:49Z. Correlation, not proof. Recovered: about 1 ms at 04:13Z, live passes 56 s
+  and 8 s. Passes before and after the gap placed no orders.
+- **A bad commit, undone (made 04:14:49Z, reset 04:15:19Z):** a docs checkout failed on a long path and the following lines ran in
+  `E:\MP`, where `git commit -a` committed 111 files of other sessions' uncommitted work (`dbd3b630`, never
+  pushed). `git reset --mixed 8c54c9b3` restored the branch and an empty index; no file on disk changed.
+  Lesson: script worktree commits with `set -e` and `git -C <worktree>`, and never `commit -a`.
+- **Daily loss stop** tripped at the 04:02Z pass (all 121 live cohort rows refused). Live rows settled on
+  12-02 ET show losses of $58.21 against the $50 limit.
+
+## 2026-12-02 — Polymarket US API work, two live-pass 429s and a client rollback (quick-261202-pma)
+
+- **Merged (c4193283..415bb6e8 plus one uncommitted `auto_executor.py` hunk):** capture rows saved as they
+  arrive (mtime only advances on completion), bulk top-of-book for the dashboard portfolio view, side-by-side
+  markets WebSocket module (not wired into any capture), rebate credits and exchange commission recorded,
+  international WebSocket module removed.
+- **429 one (22:34:02Z live pass, failed closed, `BoughtIndexUnavailableError`):** caused by a manual walk of
+  the whole account activity history at 0.25 s a page during validation.
+- **429 two (00:10:02Z on 12-03, same failure):** about 15 minutes after pooled authenticated GETs went
+  live. No 429-failed live pass on 11-29..12-01 (1,293 passes in `runs.db`). Suspected, not
+  proven: reuse cut each paginated read from about 0.18 s to 0.02 s, so `_paginate` (0.25 s sleep, up to 50
+  pages) ran about 60% faster. Rolled back at 00:12:39Z (`10525d5d`): `polymarket_execute.py` is the
+  pre-pooling version, so `Retry-After` handling is gone too.
+- **Later (02:45Z):** the markets WebSocket was wired into the daily capture's primary tier (`b134d2fa`,
+  `c2e3c206`; off switch `POLYMARKET_CAPTURE_WS=off`). Proven live only into a temp root (9 NBA contracts).
+- **Before re-applying:** lengthen the `_paginate` page pause so the page rate is no higher than before, and
+  count 429s across several hours of live passes.
+- **Testing lesson:** an extra caller beside the scheduled jobs shares their IP limit, read-only or not.
+
+## 2026-11-26 autonomous audit and hardening run (operator away 14:00-~20:00 ET; Opus planned and reviewed, Sonnet executed)
+
+Trigger: operator said "what about project wide" and then "carry on without me". Method: an Opus read-only audit of src/ for the bug classes that the day's reviews kept finding (fail-open time handling, ungated exchange writes, fuzzy-match fallbacks, dead code, hygiene, weak tests), an Opus plan with a verdict per finding, then ten Sonnet batches, each followed by an Opus critical review (max three cycles; none needed a fourth). Live stayed OFF (paper ON) the whole time; no state-file change, no scheduled-task change, no order or exchange write. Every finding below was verified against the code before work started; the plan marked several as PARK (see HANDOFF section 0 items 7-8).
+
+Audit verdict: 8 real-money findings (5 real, 3 latent or parked), 5 settlement-correctness findings, 3 research findings, plus doc and test gaps. All production-path changes below fail closed or are no-ops for readable values.
+
+- **Execution gate (a6e458a5, 835551d8, 5e72a46d, 48fd2b0d part, 3d864533 part).** The final check before an order also uses the exchange's own start (`min(row start, exchange start)`), refuses an unreadable exchange start, and treats an unreadable row start as started (dashboard `_event_already_started`, with a specific "event start time unreadable" reason). A GTD fallback read-back reads `goodTillTime` in s/ms/us/ns by magnitude and never raises (RM-1: the old code raised OSError on a nanosecond echo after both POSTs, so a filled order plus a resting fallback lost its audit and ledger row). An inline `(asc-...)` slug in a rationale now binds ticket-to-row. Out-of-range numbers and dates (OverflowError) now refuse or take the safe direction at every post-POST and gate site; an unreadable `cumQuantity` is an UNKNOWN fill (poll, `unknown_fill`, no fallback rested), never a known zero.
+- **Auto-buyer (8b17356e, e42d75ce, 48fd2b0d, 3d864533, 6edbdaf1, 126c9a7f, dfdf68fb, ad01fc42).** Reconcile treats an unreadable start as started (cancels only that row's own fallback by id); `_cancel_by_id` is one call (the TypeError retry cancelled twice, the second without the slug); the drawdown report keeps undatable rows and survives a bad `approved_at_utc`. RM-2: the ticket row carried `auto_buy market_slug:<slug>` (colon), which no executor regex matched, so the ticket-to-row slug binding never ran for auto-buyer orders; it now writes `market_slug=<slug>` taken from the row's own token. Daily spend and loss on the live book count present-but-unreadable rows at the caps; a settled live row with a blank start and a corrupt settled_at counts toward today's loss; NaN, garbage or overflowing `pnl_usd`/`cost_usd` can only trip the $50 stop and $500 cap earlier (a NaN used to switch both off for the day). Unreadable pending-order fields count at the cap (they used to read as zero and let the buyer buy more); the breaker and budget refusals name the counted pick ids. Paper fills re-read the clock and skip with `rejected_started` when the game started during the pass. Stuck unreadable fills stamp `fill_unreadable_at_utc`; the buyer cycle raises ONE `fallback_fill_unreadable` alarm, owned by the cycle through `claim_unalarmed_ledger_flags` (markers `fill_unreadable_alarmed_at_utc` and `cancel_abandoned_alarmed_at_utc`), because the daily job's and settle's reconcile passes also stamp rows and used to swallow the alarm; the claim is guarded and runs after the state save.
+- **Settlement (9929f918, d6927718, b8062592, 3a555061, dee1a3e7, 2965e55a; code only, no row rewritten).** SC-1: `_settle_by_resolution` took `name_hits[0]` for every sport but NCAAF, so a Kansas vs Kansas State moneyline could grade on the wrong side; it now matches exact first, then the strictly longest containing side, else the pick stays open as ambiguous (policy change: it used to void after 7 days). SC-2 (manual ESPN match): all scoreboard candidates are collected, both orientations judged, exact-name first (ESPN `location` and `shortDisplayName` count only as exact names, never in substring matching, after a first version let `location` swap the scores of Kansas State / Kansas and grade an NBA row on a finished college game), other leagues only on an exact match and never while the row's own league has the game; a finished non-exact game never grades a row whose exact game is unfinished; doubleheaders go by the row's genuine start (within 90 minutes and 30 minutes closer than the other game; the noon-UTC placeholder and the "event_start_utc defaulted" fallback are not genuine; the fallback marker is read from `rationale`, the real column); the scoreboard day is the Eastern day (same as settle.py), also for tennis. HY: settle.py:114 start parse safe; `_run_scheduled_sync` renamed `_run_manual_sync`.
+- **Cleanup (5b952a21).** P1 shadow feature: the live-lookup runs before `PlayerBoxIndex.load` and a non-object `.parse_failed` marker counts as no failures; `TIP_TIME_TOLERANCE_SECONDS` moved to `polymarket_matching.py` (no import cycle); `_pick_quote_refusal` removed; stale docstrings fixed; `Telegram.py` temp file names carry the thread id (deployed, backup `Telegram.py.pre-tempname.bak`).
+- **Read-only checks run:** 52 name-collision settled rows in the six production sports, 0 with synthetic resolution scores (no SC-1 damage); 9 paper buys, 0 mismatched recorded slugs (SC-4 has no history). OD-4 confirmed: buyer cycles ran inside the daily job at 15:49Z and 19:06Z while no buyer-worker run was open.
+- **Review notes worth keeping:** reviewers caught real defects in four of the ten batches (SC-2 `location` substring matching, the dead `note` column for the fallback start, the lost "alarm once", `_pending_exposure_cost` reading unreadable values as zero); each was fixed and re-reviewed. Tests ran micro-targeted and at low priority, once in the worktree and once in a scratch copy with the other session's uncommitted diff plus its untracked nba_ml_v6 files; the only failures were the two pre-existing `test_dashboard_polymarket` edge-config tests.
+- **Not done (cut line, optional):** B5 SC-4 restricted pinning, B6/B7 test hardening (T-1..T-9), B8 RO-1 edge-scanner mascot join, B9 docs D-5..D-7, B10 `BestPicks.py` temp name. See HANDOFF items 7-8 for the PARK list.
+
+## 2026-11-26 — Operator decisions b/c/e, Telegram control, pinned-market refuse
+
+Operator answers (2026-11-26): (b) run the P1 one-shot; (c) remove dead code as listed; (d) Telegram 142 unpinned by the
+operator; (e) a pinned market with no usable snapshot is refused, never name-matched; Telegram control "full + cancel orders".
+(a) total v6 loss limits stays open. Every code change below went through the critical-review loop.
+
+- **P1 injury confirmation** (`scripts/ncaab_research/confirmation/confirm_p1_261122.py read`, the single logged read):
+  CONFIRMED. Pooled spread corr delta vs v7 +0.0048 (one-sided 95% lower +0.0021, day-cluster bootstrap, n 20,826 games,
+  564 days); 2018 +0.010, 2019 +0.006, 2020 +0.003, 2022 -0.001. Margin RMSE 11.276 vs v7 11.286 vs closing line 11.132:
+  a small accuracy gain that still trails the market. Nothing promoted.
+- **Dead code (3767c9ff, PASS WITH NITS):** removed the `manual-bet-sync` supervisor worker (and its launchd plist; the
+  `manual_bet_ledger` module stays for the dashboard) and the legacy `ncaab_spread_v6_live_bucket` live gate. On the old code
+  that key, if enabled, could arm a live buy of an ncaab-spread-v6 row past the blacklist and the disabled-market gate (red
+  test). `AutoExecutionConfig.ncaab_spread_v6_live_bucket` stays as an inert field because another session's untracked
+  `nba_ml_v6_paper_trial.py` passes it. The whitelist pass stays: paper trials use it. Runtime key deleted with a backup
+  (`auto_buyer_state.pre_drop_v6_bucket_20261126T065736Z.json`, version 1300 -> 1301).
+- **Pinned-market refuse (ce7565f8, 9c245f0f, 57701e0d; three review cycles, PASS WITH NITS):** a pick that carries a recorded
+  market slug and token side is never name-matched. It is refused, with the reason in the dashboard `buy_block_reason` and the
+  buyer skip log (`pinned_market_refused`), when the slug was never captured (the day-1 and day+1 files are searched first; a
+  neighbour-day hit needs the exchange start within 300 s of the row start), when no snapshot was observed before the earlier of
+  the row start and the exchange start, or when the pinned side has no ask. Cycle 2 found that the neighbour-day search alone
+  would have quoted an in-play snapshot when the exchange moved the tip earlier; fixed by the earlier-start rule, which the
+  dashboard readiness check also uses. Timezone-naive or unreadable times fail closed instead of raising. "Scan prices" now
+  re-captures the blocking pinned slug on the day whose file holds it.
+- **Telegram control (dd7b56d7, f2c429bb, 40f20d0b, plus the poll interval; three review cycles, PASS WITH NITS):** repo CLI
+  `python -m model_prediction.telegram_control` and the Rainmeter `TelegramBot.py`. Cycle 1 found that `/cancel <prefix>`
+  could cancel an order the operator never saw (time-ordered ids share prefixes): the bot now sends only full ids from its last
+  `/orders` list (10 min) with `--exact`. Cycle 2 found that `/liveoff` checked `live_switch_on`, which is False whenever the
+  master is off, so it could report OFF with `live_enabled` still true: all switch commands now verify the flag itself, and the
+  switch save is never time-bounded (only the cancel sweep after it). `/pause` turns real money off before the master. Open nit:
+  `Telegram.py` names its temp file by PID only, so the heartbeat thread and the main thread share it (overlap needs a write
+  slower than 5 s).
+- Dashboard restarted onto 57701e0d (listener PID 21136). `scripts/stop_dashboard.ps1` disables the
+  `ModelPredictionDashboard` task; re-enable it after a stop, or the next logon will not start the dashboard.
+
+## 2026-11-25/26 — Live auto-buyer day one: fixes, ops batch, switches, tracking, research (quick-261125-hih Task 4 and follow-ups)
+
+State at 2026-11-26 ~05:00 UTC (runtime `auto_buyer_state.json`, read-only): `enabled: true`,
+`live_enabled: false`, `mode: paper`. **Live is OFF, paper is ON.** The two live cohorts stay
+configured and skipped (`LIVE_DISABLED`, `skipped: live_enabled is not true`). Paper twins of both
+were added (`paper_twin: true`, approved 2026-11-26): `ncaab-spread-v7` and `ncaab-total-v6`,
+saved edge [5%, 12%). Live trading began 2026-11-25 (enabled about 08:22Z), so the first live day and the cumulative record are
+the same: 24 settled buys, all with 11-25 ET tips, **7-17, -$74.90 on $177** (cost $177.01, ROI -42.3%; the
+cycle's own drawdown report, `last_run.live_drawdown`):
+`ncaab-spread-v7` 5-11, -$45.23 (ROI -40.7%, current drawdown $53.45); `ncaab-total-v6` 2-6,
+-$29.67 (ROI -45.0%). The 5-11 spread record fired the advisory last-30 ROI warning (-10% with at
+least 15 settled). The operator turned live OFF on those numbers; nothing was disabled in code.
+Turning live back on is the dashboard "Live (real money)" toggle, an operator decision.
+
+The commits listed here are on `refactor/cleanup-2026-11-11`, not pushed. The 11-25 entry below
+("Live auto-buyer safety") covers Tasks 1-3, 7f77fb44 and 1e49d24c in detail; this entry adds
+what landed after it and the operator state. Every behaviour change below went through the
+critical-reviewer loop; the per-task red/green output is in the quick-task SUMMARY and the commit
+messages, not repeated here.
+
+### Operator decisions (2026-11-25/26)
+
+- Spread v7 stays live at current stakes, **judged only on `ncaab-spread-v7` rows from 2026-11-21
+  on**. The `ncaab-spread-v6` id rows written 11-16 to 11-21 are never pooled (they flip the 5-12%
+  result).
+- The buy window stays on **gross** edge. Fees are recorded on every fill and shown as `net_edge`,
+  but never gate a buy.
+- After the first live day's 7-17 record (above): live OFF, paper ON, paper twins added.
+- Paper cohorts were swapped (23:40 ET 11-25): `nba-spread-margin-v9` paper replaced by paper
+  `nba-anchor-v10` spread and total, saved edge [0, 25%), plus paper `nba-elo-trend-lr-v5`
+  moneyline [5%, 25%). NBA totals were blocked in code for every cohort since 2026-11-13;
+  7f0e7517 re-opens them for **paper cohorts only** (live stays blocked). 4df5b515 pins that the
+  v10 spread/total and NBA ML paper cohorts buy near-zero-edge rows end to end. The paper cohort
+  list at the 05:00 UTC cycle: ML v7m 12%+, spread v7 and total v6 twins, v10 spread and total,
+  ML v5.
+
+### quick-261125-hih Task 4 (coordinator; done)
+
+- `ModelPrediction-AutoBuyerCancel` was registered 2026-11-26 00:18 ET through UAC (S4U, every
+  2 min from 08:00 for 18 h) with `scripts/register_auto_buyer_cancel_task.ps1`, not the whole
+  `register_windows_tasks.ps1`. Its first run was clean.
+- The drawdown thresholds run on the code defaults (`drawdown_warning_usd` 100, `_units` 20); the
+  state file carries no override keys.
+- **First live GTD fallback was not verified.** A live `ncaab-total-v6` over (20 shares, $9.80,
+  executed 2026-11-26 00:01 UTC, tip 00:30 UTC) rested its remainder as GTD at 00:28:30 UTC and the
+  read-back answered `404 Order not found`, so it was cancelled as `cancelled_unverified_gtd`
+  (fail-safe worked; no resting order was left). That is the exact failure the ops batch's item 8
+  (below) retries. **No fallback has been read back through the new retry path yet** (no
+  `fallback_verified_via` value in the live ledger), so whether the exchange echoes `tif` and
+  `goodTillTime` on `GET /v1/order/{id}` is still unproven.
+- **Dashboard restarts (confirmed).** The coordinator restarted the dashboard at 19:25 ET (after Task 3 landed at 19:22) and again after each later batch (22:51, 23:06, 23:08, 23:26, 23:51, 23:53, 00:06, 00:10); the current listener is PID 27384, started 2026-11-26 00:10:50 ET. The LIVE label, drawdown block and Live toggle are served.
+
+### Defects found and fixed, by group
+
+**Wrong-team spread mapping (real-money wrong side)**
+
+- **Trace.** `_spread_side_for_row` (894f9542, `dashboard/backtests.py`) and the executor's own
+  `_resolve_spread_side` (3c1dfd4a, `polymarket_execute.py`) treated any market team that did not
+  match the picked team as the opponent. Polymarket abbreviates schools ("UCA"), which matched
+  neither Central Arkansas nor Jacksonville, so "Central Arkansas -3.5" mapped to the short side of
+  `asc-cbb-cark-jax-2026-11-21-pos-3pt5` (Jacksonville -3.5), and the live re-check passed it. Both
+  now require the market team to match exactly one of the row's away/home teams, else refuse. This
+  was the second line of defence failing in the same way, which is why the fix landed in both
+  copies.
+- **Follow-ups (later commits).** 7de8fdfe replaced the two hand-kept copies and their 42-entry
+  alias table with one stdlib-only `polymarket_matching.match_spread_side` (parity test over real
+  team strings). 9398ea7b stopped re-matching by name at all for NCAAB: the forecast row's
+  rationale ends `market_slug=<slug> token_side=<long|short>` (the side is the slate side's own
+  `is_long`, fixed at pick time) and `_pick_quote` quotes that market and side; name matching is
+  the fallback only when the recorded market was never captured. 13 aliases were added (UCA, NAU,
+  EIU, UML, Tenn. State, Ore. State, UNCW, FDU, USC Upstate, St. Thomas (MN), ARK-Pine Bluff,
+  Mich. State, Penn), each checked against the same event's title, slug code and moneyline mascot.
+  Joined to the snapshot of its recorded slug, the NCAAB spread ledger went from 1120 agree / 45
+  refused to 1164 agree / 1 refused (an 11-13 row whose forecast took UConn for Central
+  Connecticut), zero wrong-side answers either way.
+- **Weak guards found while testing the pin (3385dbd7, f7eaaa9a).** The pin's guards were weaker
+  than the name path: the event-id check was skipped when either id was empty; half-game contracts
+  (`-1st-`, `-h1-`, `-f5-`) were not refused; a doubleheader's second contract was not refused. A
+  recorded market whose line disagrees with the row now refuses instead of falling back to a name
+  match that found a different market. Separately `team_matches`' mascot (last-token) rule skipped
+  the disqualifying-prefix guard, so bare "Arkansas" matched "UCA", "Illinois" matched "EIU",
+  "Michigan" matched "Mich. State" and so on. Over 650,324 real row-name x market-name pairs it lost
+  201 pairs and gained 0, all different schools. Proof on the real corpus (49,944 row x market
+  combinations): correct pins accepted 24,970 before and after; wrong pins accepted 2 before, 0
+  after. `tests/fixtures/ncaab_spread_side_triples.json` holds 602 real triples (150 random games
+  plus every aliased, UML/UMass, mislabelled and shared-place-name game); its expected sides come
+  from the market's own semantics (92,050 of 92,050 valid pre-start spread rows agree that the
+  long description is the line and the short is its negation), never from the code under test
+  (0ad1e461). a389afef fixed the same blind spot in settlement CLV: the close matcher had no alias
+  table (a "UCA" close stayed blank) and took the home side when both teams matched; it now uses
+  the shared alias table and gives no close for an ambiguous team. Accounting only.
+- **Edge on the price sent (f10bf007).** The order goes out at `round(clob_ask, 2)`, up to half a
+  cent above the ask, but the cohort window, floors, max edge, edge-scaled sizing and recorded edge
+  used the unrounded ask. A pick that cleared the 5% floor only against the unrounded ask (54.60%
+  vs 49.51%) was bought at 50 cents, where its edge is 4.60%. The limit price is computed first and
+  every edge check uses it, including the [5%, 12%) ceiling.
+
+**Late-tip pick age and the daily re-price (7f77fb44, cb8493b3)**
+
+- **Trace.** A live row older than 180 minutes is refused (D-03), the last daily run is 21:00 ET
+  and the buyer buys up to 35 minutes before tip, so a 23:30 ET tip (event 248488, 2026-11-23,
+  last priced 19:44 ET, 3 h 11 min old at its 22:55 ET window) was refused. The root cause was
+  upstream: `cli.commands._clear_today_open` compared the run's US-Eastern `--date` with the raw UTC
+  prefixes of `created_at_utc` and `event_start_utc`. A pick written after 19:00/20:00 ET carries the
+  next UTC date, so later same-day runs never retired it, and the ledger's duplicate key (event,
+  market, |line|, book, model) refused the same-line re-price. 23 rows from the 11-23 19:30 ET run
+  were never re-priced.
+- **Fix, in two steps.** 7f77fb44 (written before the root cause was fixed) extends the age limit
+  to 360 minutes for a row that is the freshest pick the scheduler could have produced: the newest
+  open row of its (model, event, market) and no daily run that would re-price it has started after
+  it was written (completed, failed and running runs count; lock skips and runs on a later ET date
+  do not; a missing runs.db keeps 180). cb8493b3 then fixed the clear itself: it matches the ET
+  calendar date of the parsed timestamps (`domain.EASTERN`, `parse_utc`), and a missing or naive
+  timestamp never matches. `_daily_clear_retires` (the extension's mirror) follows the same
+  predicate, so only rows from the last run of a date can use the extension. Post-midnight-ET tips
+  on an ESPN slate are matched by creation date by that slate's later runs; the 00:30 run still
+  matches them by event date without re-forecasting them.
+
+**B7 calibration guard reads the pick's own record (1e49d24c)**
+
+- The live gate checked the buyer's own `calibrate_for_serving` only. It now also refuses a pick
+  whose own record is not identity: `calibration_method` other than identity, a raw probability
+  that differs from the served one, or no raw probability. Alarm `live_calibration_not_identity`.
+
+**Settlement of reverse-listed games (8baae50b, d6152144)**
+
+- **Trace.** The ESPN fallback in `settle_auto_buyer_ledger` matched only the ledger's exact
+  away/home orientation, so a neutral-site game ESPN lists the other way round never settled from
+  scores (2026-11-25: ledger Liberty @ Princeton, ESPN Princeton @ Liberty). A reversed match is now
+  accepted and its scores swapped back into the ledger's orientation, so spread sides grade against
+  the right team.
+- **Review finding (d6152144).** In a home-and-home on consecutive days the first version let
+  yesterday's final settle today's in-progress game. A reversed candidate now needs the ESPN
+  event's own tip time within 12 hours of the row's start (missing date: no match) and is used only
+  when no exact-orientation candidate exists. d7cc13b7 closed the same hole for same-orientation
+  matches: they must be at the row's own tip time, and an undated exact match is used only when no
+  dated one exists.
+
+### Ops batch (35eaade9, 4e2433ed, 974bf2ec, 1cab7d57, b4be518d, f252f5af, 6ffea002)
+
+The worker's wait on `daily.lock` made the buyer miss windows and settle late (11-25: totals waited
+40 minutes behind a daily run that holds the lock for up to ~50). Eight changes:
+
+1. **Own lock.** New `auto_buyer_lock.py` (`auto_buyer.lock`). Holders: the worker (whole cycle),
+   daily steps 11b/12/12b (extracted into `_run_auto_buyer_steps`), `cli settle`'s Auto-Buyer block,
+   the dashboard run/settle/NCAAB-paper routes (non-blocking, 409). Lock order: supervisor lease,
+   `daily.lock`, `auto_buyer.lock`, state-file lock; nothing acquires leftward and every wait is
+   bounded. `write_versioned_state_file`'s compare-and-replace runs under a leaf `<state>.lock`. A
+   worker lock-wait timeout exits 75 (supervisor `skipped`, counted by system_health), not 0.
+   974bf2ec: the manual `--execute` script takes `auto_buyer.lock`, not `daily.lock`, because the
+   daily lock no longer excludes the scheduled worker. f252f5af: comments name the right lock. 6ffea002:
+   daily settle waits 90 s and daily buyer steps 300 s (were 600 s each) so they fit the supervisor
+   timeout. This also closes the ROADMAP "Auto-buyer lock wait" nit.
+2. **Failure alarms and a balance check.** Refusals carry the HTTP status
+   (`ExecutionGateError.status_code`, `classify_gate_refusal`). A live pass whose every exchange
+   answer is an auth/credential or balance refusal raises `LiveAutoBuyerAlarm` (worker exit 1). One
+   read-only `GET /v1/account/balances` per live cycle: an auth error or unknown balance skips live
+   buying with an alarm, and each live order must fit `buyingPower` minus this pass's committed
+   spend or the pass stops with `insufficient_cash`. 4e2433ed retries a 5xx or network failure of
+   that read twice (1 s, 3 s) before blocking; auth errors and a well-formed answer without buying
+   power are not retried.
+3. **Backups.** `backup_runtime_databases.py` copies the live and paper Auto-Buyer ledgers, the
+   state file and both cycle histories into `backups/auto_buyer/<stamp>/`, pruned by stamp after 30
+   days (copy only, under `auto_buyer.lock` when free).
+4. **One dashboard (b4be518d).** One dashboard is four processes (wscript `run_silent.vbs`,
+   powershell, venv python stub, python), all with `dashboard_server.py` in the command line; the
+   "3-4 processes" seen at each stop were that chain, not duplicates. The old stop script matched
+   any command line containing `dashboard_server`, which also killed agents' pytest runs of
+   `tests/test_dashboard_server.py`. It now stops the listener on 8765 and walks its parents up to
+   the wscript (`scripts/dashboard_process_chain.ps1`, tested over sample process tables); with no
+   listener it matches only command lines that launch `dashboard_server.py` as the script (6ffea002).
+   The first version's `SO_EXCLUSIVEADDRUSE` bind was reverted: with connections in TIME_WAIT it can
+   refuse a legitimate restart and the busy-port path exits 0, leaving the dashboard down.
+5. **IOC finality.** An IOC's `cumQuantity` is trusted only in a terminal state, or
+   `PARTIALLY_FILLED` with `leavesQuantity` 0 or absent (1cab7d57, 6ffea002); otherwise poll. A
+   synchronous "0" in NEW had rested a full-size fallback over a filling IOC. A polled partial that
+   still reports `leavesQuantity > 0` stays an unknown-fill primary.
+6. **Tip cross-check.** A live buy needs the row's tip time and the exchange snapshot's event
+   start within 5 minutes and neither passed (`rejected_tip_time_mismatch`).
+7. **SQLite-only live picks.** The cohort pass reads picks only from the canonical SQLite ledger
+   (`read_sqlite_authority_picks`); a read failure blocks the live pass with an alarm and paper
+   falls back to the dashboard reader. This removes the xlsx fallback for live.
+8. **GTD read-back retry.** A 404 "Order not found" is retried (0.5, 1, 2 s), then the market's open
+   orders are checked by id; the fallback is cancelled only when neither confirms GTD with the
+   requested expiry. The path that confirmed is recorded as `fallback_verified_via`. a7b4f9a5
+   restored the strict-versus-loose not-found tests after 3847e750 had accidentally shadowed the
+   original module-level `_is_order_not_found`; a test now pins no duplicate top-level defs
+   (ruff F811 skips underscore names). A fallback cancelled as `cancelled_unverified_gtd` stays in
+   the daily cap but no longer counts against buying power (6ffea002).
+
+### Buyer fixes (d7cc13b7, 2f47ef30, 6c598b19, 40273c7d, 0f088043, eaf34657, 0fd639c8, e202406a)
+
+- **Hand edits survive a running cycle (d7cc13b7 item 1).** The end-of-cycle save and the
+  toggle/mode/1U setters write only their own keys onto a fresh raw read, so a hand edit made
+  mid-cycle (which does not bump `_state_version`) survives. A state file that exists but does not
+  parse is never overwritten: the cycle treats it as the kill switch (cancels the live book's resting
+  orders) and raises `state_file_unreadable`. eaf34657 pins that a whole-state save refuses to
+  overwrite a malformed file.
+- **Dollar caps are authoritative (item 2).** Units are derived from `max_daily_spend_usd`,
+  `max_game_stake_usd`, `max_daily_loss_usd`. The 1U value cannot change while a live cohort is on,
+  and the live pass refuses (`live_caps_invalid`) unless all three dollar caps are written in the file.
+- **Loss stop (2f47ef30).** Manual rows (manual flag, `MANUAL-` ids, model `manual`) count in
+  neither spend nor P&L; a settled row belongs to the ET date of its `event_start_utc`; the live book
+  stops on gross realized loss (sum of negative rows) so morning wins no longer let afternoon losses
+  run past $250. The paper book keeps the net figure.
+- **Cohort cancel window (item 4).** A buy records `cohort_min_edge/max` on the row and the
+  resting-fallback adverse-move cancel uses it (the global window otherwise).
+- **Top-up merge (item 8).** A top-up names the partial it sized against (`topup_of_order_id`) and
+  merges into exactly that row; an unknown-fill top-up IOC is marked `fallback_is_topup_ioc` so
+  reconcile restates it on the merged baseline and never cancels it as a resting leg.
+- **Stuck cancels (item 9).** A cancel that fails twice for an order the exchange cannot read is
+  flagged `cancel_abandoned_at_utc`, alarmed once and not re-sent. 3847e750 narrowed this: only a
+  genuine not-found (404, or a 4xx other than 429 with gRPC code 5, reported as `not_found_order_ids`)
+  abandons a row, never a 429, 5xx or timeout; the backstop skips abandoned rows in cancel-all mode
+  too (`abandoned_skipped`), so the master-ON/live-OFF backstop does not exit 1 every 2 minutes.
+- **Settle takes the lock (6c598b19).** `POST /api/auto-buyer/settle` takes the writer lock
+  non-blocking (409 when held); `cli settle --all-unsettled` waits up to 300 s and then skips the
+  auto-buyer settle, reporting it; a parent holding the lock is honoured
+  (`MODEL_PREDICTION_DAILY_LOCK_HELD=1`).
+- **Fees (40273c7d, 0f088043).** The order read-back carries no fee, so every fill is recorded with
+  a modeled Polymarket US taker fee, `0.07 x p x (1 - p)` a share, which reproduces the 2026-11-25
+  live fills to the cent (exchange position cost minus shares x limit); live rows are trued up to the
+  exchange position cost (`fee_source: exchange_position_cost`) once the open position or its
+  resolution matches the row share for share. Rows record `fee_usd`, `primary_fee_usd`, `fee_source`,
+  `avg_fill_price`, `cost_incl_fee_usd` and `net_edge` (reporting only). The live daily spend cap,
+  per-game cap and bought index count recorded fees, pending exposure counts limit plus modeled fee,
+  and an order the fee alone would carry past a cap shrinks to fit. P&L is fee-inclusive for every row
+  that records a fee; older rows keep their old P&L (settled history is never restated). 0f088043: a
+  live top-up's fee must fit the game cap after its own filled cost (a $12.94 all-in partial topped
+  up to 5U had ended at $25.42 on a $25 game).
+- **Backstop deadline (e202406a, 3847e750).** The 90 s run deadline plus one 46 s exchange call
+  exceeded the supervisor's 115 s kill; it is 60 s now, a test pins deadline + one call below the
+  timeout, and the worker checks the deadline before every exchange call (`MAX_EXCHANGE_CALL_SECONDS`
+  47). A run that skips ids at the deadline exits non-zero when the buyer is off or a skipped id's
+  game has started (`deadline_skipped_started`). a7b4f9a5: `PolymarketExecutor.cancel` takes
+  `stop_before` so the slug lookup and the POST are not two calls behind one check (up to ~153 s vs the
+  115 s kill); a not-found id is memoised for three days only after a second not-found at least
+  10 minutes after the first (a just-placed order can 404 briefly).
+  `register_auto_buyer_cancel_task.ps1` now replaces the task with `Register-ScheduledTask -Force`
+  instead of unregistering first, so a failed registration cannot delete it. 0fd639c8: the live-fix
+  tests never write the repo `data/` tree.
+
+### Live and paper switches (76f0b63c, ca5fd59e, e06ef7a6, 3847e750)
+
+- `enabled` stays the master: false stops live and paper. `live_enabled` (strict `is True`; absent
+  follows `enabled`) stops only the live book: the live cohort pass and any legacy live mode do not
+  buy, the mid-pass recheck halts, and the live book's resting orders are cancelled by id exactly like
+  the kill switch (toggle, cycle reconcile with `cancel_all_resting`, daily step 12b, the backstop
+  worker; the manual buy script refuses). Paper cohorts, paper twins and paper ledgers keep running.
+- `POST /api/auto-buyer/live-toggle` flips only `live_enabled`. The dashboard has a separate "Live
+  (real money)" button that reads a fresh status first, refuses when it is unavailable, and names REAL
+  MONEY when turning live on (off needs no confirm); the confirm shows the hard dollar caps.
+  `auto_buyer_status()` exposes `live_enabled` and an effective `live_trading_active`.
+- 3847e750 review fixes: `toggle_live_trading` requires an explicit bool (`ValueError`, route 400), so
+  a bare call cannot turn live on; `wants_execution = live_on and execute_override is not False`, so
+  `execute_override` cannot bypass the switches; a pass-level test shows the real recheck halting a
+  pass when `live_enabled` flips off mid-pass.
+
+### Tracking (62848c71, 31200d50, db1a29e5, 415266fe, f34943e5)
+
+- **What exists.** `portfolio/auto_buyer_tracking.py`: one JSONL record per live order attempt
+  (`logs/auto_buyer_live_fills.jsonl`, written through a wrapper that re-raises unchanged and never
+  raises its own failure) and a per-pass cohort skip recorder that attributes each moved `rejected_*`
+  counter to its row. Every record carries tip time ET/UTC, the 5 PM ET window and the saved-edge
+  bucket. `portfolio/auto_buyer_report.py`, the `auto-buyer-report` CLI and the read-only
+  `/api/auto-buyer/daily-report` give per-cohort day and cumulative record, P&L net of fees, ROI, max
+  drawdown, close CLV, line moves, terminal skip reasons, loss-stop cycles, the tip-time split and the
+  twin comparison. The pre-registration is `docs/research/ncaab_spread_v7_afternoon_test.md`.
+- **Defects found in review.** (a) An open row keeps matching after tip, so every later cycle logged
+  it as started and the report counted `rejected_started` for nearly every pick: the terminal skip
+  reason is now the last skip before tip. (b) The fill-log wrapper built its record outside its
+  swallow, so a malformed executor result could raise after an order existed; the whole record is now
+  built inside it. (c) The report read whole logs; it now prefilters by date and scans only the report
+  date's snapshot files. (d) **CLV anchor (db1a29e5).** `executed_at_utc` is the pass's `now`, but the
+  same pass captured fresh snapshots (stamped at fetch time) before posting, so pre-order quotes read
+  as "after the buy" and the 300 s independence flag was wrong. The live path now stamps
+  `submitted_at_utc` immediately before the send (paper: after the quote resolves) and stores it with
+  the pricing quote's observed time; the report anchors on it, else the fill log's `sent_utc`, else the
+  pass start (flagged, never independent), floored at the pricing quote. A resting fallback fill is
+  anchored on submit and flagged; zero-fill and void rows get no CLV.
+- **Skip log (415266fe).** One file per tip date (`logs/auto_buyer_skip_reasons/<date>.jsonl`); a
+  dedup rejection of a pick already in the book's own ledger is no longer written every cycle;
+  `finish()` names the row a pass stopped on and every cohort row not reached as `halted:<reason>`; a
+  gate refusal records its detail; a live pass skipped by the master or live switch, the cap check or a
+  blocked pick read records `pass_skipped:<kind>`. f34943e5: the report also reads the legacy single
+  skip log for tip dates up to 2026-11-25.
+- **Paper twins.** A `paper_twin: true` cohort may overlap a live cohort of the same model (same-book
+  overlaps still drop both) and no longer indexes the real-money audit log, dashboard orders or
+  `polymarket_picks.xlsx`, so it can copy every live buy. 415266fe made the twins their own paper
+  buyer whose daily totals, per-game exposure and dedup read only the twin group's rows. f34943e5
+  made it isolated both ways: plain paper cohorts read the complement (`LedgerScope.others`), so twin
+  spend or losses no longer stop the plain NBA cohorts and the outcome does not depend on which buyer
+  runs first. A labelled row is the twin group's if its label is a current twin label, or if the label
+  is no current plain cohort's and its model and market are a twin's (a window edit changes the label,
+  which had orphaned the old rows and let the twin re-buy the same pick). A top-up merge keeps the
+  earliest `submitted_at_utc` and `quote_observed_at_utc` and sets `anchor_topped_up`, which the report
+  marks as an uncertain anchor.
+
+### NCAAB P1 player-availability shadow feature (9efb85af, 50ad838f, d445f435)
+
+- **Inert by construction.** `data_sources/ncaab_boxscores` now also writes the per-athlete box
+  (schema `ncaab-player-boxes-v1`, `observed_at` stamped after the fetch) from the same summary fetch;
+  `features/ncaab_player_availability` computes the P1 inputs (`avail_top7_prev1`,
+  `top7_minutes_share_out_3plus`) and the pinned `411f2a19` adjustment, PIT on full tip timestamps and
+  box `observed_at`, current season only, fail-closed (`INSUFFICIENT_HISTORY`,
+  `PREV_GAME_BOX_MISSING`, `BOX_QUALITY`, `STALE`). `learned_forward._compute_features` has a branch
+  gated by its own feature names that no artifact lists. `college_basketball_forward` attaches
+  `shadow_p1_status/_adjustment/_inputs` to v7 spread and moneyline snapshots only, after every served
+  number is fixed. Tests: parity with the research parser on real 2026-27 ESPN boxes; a served pick is
+  unchanged with no boxes, a +25 pt shadow, or a raising shadow.
+- **Review fixes.** 50ad838f: the index read a whole season of raw records into memory (hundreds of MB
+  by March on a host with low-memory crashes); each file is reduced to its two team sides as it is
+  read. d445f435: `NO_CALL_AVAILABILITY_BOX_COVERAGE` when more than one prior same-season game has
+  no usable box or under 80% do (coverage goes into `shadow_p1_inputs`); a game still in progress
+  after the last final makes the previous game STALE; first-seen box records are written to a temp
+  file, fsynced and hard-linked (an unparseable existing record is quarantined and re-captured); an
+  httpx error on one fetch no longer aborts the day; a player parse that keeps failing stops
+  refetching after two attempts; new `ncaab-player-box-backfill --since D [--until D]`.
+- **Backfill run by the coordinator:** 1,419 boxes, 0 missing.
+
+### Telegram (outside the repo)
+
+Telegram v1-v5 lives in the Rainmeter `@Resources` folder, not in this repository, so no commit
+here records it: buyer-only alerts, health alerts, edit-in-place result messages, and the `/open` and
+`/today` commands. Backups of the edited scripts are named
+`*.pre-telegram-buyer.bak` and `*.pre-telegram-v2.bak` (per HANDOFF). In-repo, the entry point for
+drawdown figures is `portfolio/auto_buyer_drawdown.py::live_cohort_drawdown_report`. Operator action
+still open: unpin Telegram message 142 (the old best-pick card).
+
+### Research results (read-only analysis; nothing here changed a serving model)
+
+- **Spread v7 has no market-relative skill.** The coefficient of (actual minus line) on (model minus
+  market) is about -0.2. Pooling the v6-id rows flips the live 5-12% result, which is why the
+  analysis scope is v7-id rows only.
+- **Shrink-to-market for v7: lambda fits to 0, so no challenger was built.**
+- **Total v6: no proven edge.** About 78% of its picks are overs.
+- **Rest and back-to-back: dropped.** **Elo blend: dropped.** (Both on evidence.)
+- **Injury P1: a small real signal, not tradeable.** It is built as the inert shadow feature above.
+  The sealed confirmation (`scripts/ncaab_research/confirmation/confirm_p1_261122.py read`) is a
+  one-shot and needs an operator yes.
+- **The afternoon gap is probably noise.** The cut is a single one at 17:00 ET, pre-registered in
+  `docs/research/ncaab_spread_v7_afternoon_test.md`; read it forward, after the registered sample.
+
+### Known limits and what stays open
+
+- Whether the exchange echoes `tif`/`goodTillTime` on `GET /v1/order/{id}` is still unproven (see
+  Task 4 above).
+- The live book is OFF, so the 30-settled-order reviews cannot accrue on live fills; the paper twins
+  carry the comparison (paper rows record the same modeled fee but are never trued up to an exchange
+  position cost).
+- The remaining open items are in ROADMAP "Live auto-buyer open items after 2026-11-25/26" and
+  `docs/handoffs/HANDOFF.md` section 0.
+
+## 2026-11-25 — Live auto-buyer safety (quick-261125-hih)
+
+State: Tasks 1-3 landed (14bc409f, c2af49a8, 3c1dfd4a, 0db5d783, 327b8ccc, 7f77fb44, 1e49d24c,
+plus the Task 3 commit). Task 4 (register the backstop task, restart the dashboard, read back the
+first GTD fallback) was the orchestrator's and is done (see the 2026-11-25/26 entry above). Plan and per-task evidence:
+`.planning/quick/261125-hih-live-auto-buyer-safety-no-duplicate-orde/`. Two NCAAB cohorts trade real
+money from the scheduler (`ncaab-spread-v7` and `ncaab-total-v6`, saved and live-ask edge 5-12%,
+$5/unit, $25/game, $500/day spend, $250/day settled-loss stop).
+
+**Defects, each with its trace and fix**
+
+- **B1, duplicate orders from an HTTP retry.** `_request` retried any `httpx.HTTPError` on
+  `POST /v1/orders`, so a timeout after the exchange accepted the order could place it twice. Fix:
+  every order POST carries `Idempotency-Key` (`mp-<intent>-p` for the IOC leg, `-f` for the
+  fallback). Connect-phase errors and 429 resend with the same key; if every attempt fails that way
+  the result is REFUSED. Anything ambiguous (read timeout, 5xx, 409/ABORTED, a 2xx without an id)
+  makes exactly one POST and raises `OrderSubmitUnknownError`. The buyer writes an
+  `ORDER_STATE_SUBMIT_UNKNOWN` row that blocks a re-buy and counts its requested cost toward the
+  caps, raises alarm `submit_unknown`, and halts the pass. A same-key retry exists behind
+  `ORDER_POST_RETRY_AMBIGUOUS_WITH_SAME_KEY = False`, pending an operator decision.
+- **B2, order placed but not recorded.** The `order_executed` audit ran after the POST, and an
+  `AuditLockTimeout` there was recorded as "refused". Fix: `order_intent` is audited before the
+  POST (if that append fails, nothing is sent), and the event start is re-checked after the append.
+  An audit failure after the POST returns `audit_error`; the row is still recorded, with alarm
+  `audit_failed_after_submit` and a halt.
+- **B3, swallowed ledger-write failure.** `record_auto_buy_execution` only logged a failed JSONL
+  append or top-up rewrite. Fix: on the live ledger it raises `AutoBuyerLedgerWriteError`. The buyer
+  logs the order ids, raises alarm `ledger_write_failed` and halts. The paper ledger still only
+  warns.
+- **B4, dedup gaps.**
+  - (a) Total-line slugs (`tsc-...-117pt5`) were not normalised. `event_key_from_slug` now maps every
+    line of a game's total to `tsc-<event>`, which never equals that game's spread or moneyline key.
+  - (b) The audit payload now carries event_id, selection and market_type.
+  - (c) A partial row tops up only on its own contract (same slug and side).
+- **B5, price drift.** `_verify_live_side_and_timing` never compared the live ask with the ticket.
+  Live tickets now carry `max_live_price_deviation = 0.02`. A missing ask, a non-finite ask, or an
+  ask more than 2 cents off the ticket in either direction is refused before any POST.
+- **B6 / C5, reconcile robustness.**
+  - A failed `order_snapshots` no longer returns early, and the summary gets `snapshot_error`.
+  - A started (or, under the kill switch, any) true fallback is cancelled by id even when it is
+    missing from the snapshot.
+  - After every cancel the id is re-read, and a row is restated or closed only from that re-read,
+    never from a pre-cancel read. A non-terminal re-read keeps the row pending with
+    `cancel_requested_at_utc` set.
+- **B7, calibration drift.** A live cohort row is refused (`rejected_live_calibration`, alarm
+  `live_calibration_not_identity`) when the served calibration is not identity. That covers both
+  the buyer's own `calibrate_for_serving` and the pick's own record (1e49d24c): a calibration_method
+  other than identity, a raw probability that differs from the served one, or no raw probability.
+- **C1, a refused toggle rendered as OFF.** The dashboard toggle rendered whatever body came back and
+  inferred the current state from the button text. It now derives the state from the last server
+  status (`enabled === true` only), checks `res.ok` and `status !== "refused"`, alerts on failure,
+  and always re-renders from a fresh `/api/auto-buyer/status`. When that status is unreadable, the
+  pill says "status unavailable, reload". `setAutoBuyerMode` had the same defect and got the same fix.
+  Review fix: the toggle and "Run main buyer check" first re-read `/api/auto-buyer/status` and build
+  their confirm from that fresh read; if it cannot be read they alert and send nothing. Before this, an
+  empty cache (a failed first status read) offered "Enable ... PAPER, no real orders" and posted
+  `enabled: true` while live cohorts traded.
+- **C2, "ON (PAPER)" while live cohorts trade.** `/api/auto-buyer/status` now returns
+  `auto_buyer_status()`: the state plus `live_cohorts`, `live_trading_active` (enabled is the
+  boolean true and a live cohort, or the legacy ungoverned `mode: live`, exists) and `live_drawdown`.
+  The button reads "ON (LIVE)" and the pill "LIVE: real orders ON". The enable confirm lists each
+  live cohort and says REAL MONEY. The same live/on derivation drives the paper-trial pill, the
+  overview strip and the "Run main buyer check" confirm.
+- **C3, an ungoverned manual path.** `scripts/auto_polymarket_buyer.py --execute` built a live
+  config with no governance. It now refuses (exit 2) when the state has a `cohorts` key or `enabled`
+  is not true, and runs under `daily.lock` (exit 3 when the lock is held). The dry run is unchanged.
+- **C4 / D-06, the live quarantine latch.** No cohort book auto-quarantines; the legacy global pass
+  keeps it. Void zero-fill, submit_unknown and explicit zero-share rows no longer count in the
+  quarantine sample. An advisory drawdown report replaces it (below).
+- **C6 / C7, pending exposure.** `_pending_exposure_cost` counts only the unfilled remainder, and a
+  row with resting or unknown exposure is never dropped from dedup or from its game's exposure.
+- **C8 / C9, the enabled checks.** Daily step 12 runs only for the boolean true (tested through
+  `_run_auto_buyer_step12`). A running cycle re-reads `enabled` before each live submission and
+  halts with `live_halt_reason="kill_switch"`.
+- **D-03, live pick age.** Live cohorts buy only picks whose model timestamp is at most 3 h old. A
+  late tip whose pick is the freshest the scheduler could produce may be up to 6 h old (7f77fb44).
+
+**Idempotency facts** (docs.polymarket.us `orders/overview.md`, "Idempotency and Ambiguous Retries")
+
+- The header is `Idempotency-Key`: non-empty, at most 255 bytes, one value per placement intent. The
+  old `idempotencyKey` spelling is ignored.
+- A successful response is retained for 24 h and returned on a same-key retry. A concurrent retry
+  can answer `ABORTED`.
+- After an ambiguous outcome, never resubmit with a new key; reconcile through
+  `GET /v1/orders/open?slugs=` and recent fills.
+- There is no client order id, so an ambiguous IOC cannot be found afterwards: an IOC never rests.
+  Only a resting leg can be adopted, by a heuristic match.
+
+**GTD fallback (D-01) and how to read one back**
+
+- **Placement.** An IOC that fills only in part rests the remainder as
+  `TIME_IN_FORCE_GOOD_TILL_DATE`, post-only, at the same price. `goodTillTime` is RFC 3339 UTC,
+  floored to the second, with a `Z` suffix. It is the earlier of the event start minus 90 s and the
+  exchange `gameStartTime` minus 90 s.
+- **When no fallback is placed.** No expiry gives `not_placed_no_expiry`; an expiry at or before
+  now + 60 s gives `not_placed_near_start`. No auto-buyer POST can carry GOOD_TILL_CANCEL.
+- **In-code read-back.** Every placed or adopted fallback is read back with `GET /v1/order/{id}`. It
+  must show tif GTD and a goodTillTime within 2 s, otherwise it is cancelled by id and marked
+  `cancelled_unverified_gtd`.
+- **A rejected leg.** If the exchange rejects the GTD leg (`fallback_status: rejected` plus
+  `fallback_error`), the IOC fill still stands and the alarm surfaces the error.
+- **Operator read-back, no test order (D-07).**
+  1. Read the ledger row: `fallback_status: resting`, `good_till_time` equal to start minus 90 s,
+     and both idempotency keys present.
+  2. Call `PolymarketExecutor.order_snapshots([fallback_order_id])`: `tif` GOOD_TILL_DATE and a
+     matching `good_till_time`.
+  3. After the expiry, the state is `ORDER_STATE_EXPIRED`, filled or cancelled.
+
+**No ledger lock (decision).** `_write_jsonl_atomic` is a read-modify-write with an atomic rename,
+and everything that rewrites the live ledger already runs under `daily.lock`: the worker, the daily
+job and the dashboard's manual run. The new paths that run outside that lock (the dashboard
+toggle's kill-switch cancel and the backstop worker) cancel by id and never write the ledger.
+Restating fills stays with reconcile under `daily.lock`. Adding a ledger lock would put a second
+lock order into the buyer for no gain.
+
+**Kill switch (D-02).** Turning the buyer off cancels resting live fallbacks by order id, never with
+an exchange-wide cancel. This happens in four places:
+- `toggle_auto_buyer(False)`, right after the save (`kill_switch_cancel` in the response);
+- every disabled cycle's reconcile (`cancel_all_resting`);
+- daily 11b/12b;
+- the backstop.
+
+**Backstop worker** (`auto_buyer_cancel_worker.py`, supervisor worker `auto-buyer-cancel`, task
+`ModelPrediction-AutoBuyerCancel`, every 2 min from 08:00 for 18 h)
+
+- **What it cancels.** Cancel-only: by order id, live fallbacks whose event starts within 30 s, and
+  every live fallback while the buyer is disabled. A state file that stays missing or unreadable
+  over 3 reads 0.3 s apart counts as disabled; one failed read (a sharing violation, a hand edit
+  caught mid-save) does not.
+- **Deadline.** It stops starting new cancels 90 s into a run (`deadline_skipped`, note `deadline`,
+  exit 0); those ids are retried on the next run. The supervisor timeout is 115 s.
+- **Lock and runtime root.** It takes its own lock, `locks/auto_buyer_cancel.lock`, never
+  `daily.lock`, which the daily job holds for up to ~50 min. It fails closed without
+  `MODEL_PREDICTION_RUNTIME_ROOT`.
+- **Network and writes.** With nothing due it builds no executor and makes no network call. It never
+  writes the ledger.
+- **Memo.** Ids it cancelled or found terminal go to `auto_buyer_cancel_worker_memo.json` in the
+  runtime root, pruned after 3 days, and are never re-sent. A failed cancel exits 1 and is retried on
+  the next run.
+- **Registration.** `scripts/register_auto_buyer_cancel_task.ps1` registers only this task, copying
+  the live auto-buyer task's principal, settings and action. `register_windows_tasks.ps1` now
+  defaults to `-LogonType S4U`: the old Interactive default would have switched every live S4U
+  worker task to run only while logged on. Both scripts refuse up front in a non-administrator
+  shell (S4U registration needs elevation, and `Register-WorkerTask` unregisters before it
+  registers, so a failed run used to delete the task). The single-task script forces the new task
+  enabled instead of copying the auto-buyer task's `Enabled` flag.
+
+**Drawdown warning (DD, D-06).** `portfolio/auto_buyer_drawdown.py::live_cohort_drawdown_report` is
+the single entry point (the later Telegram task calls it).
+
+- **Rows.** Per active live cohort: the live ledger's rows of its model, sport and market executed
+  on or after `approved_at_utc` (a date means midnight Eastern), without void zero-fill, manual or
+  submit_unknown rows.
+- **Figures.** W-L-P, cost, P&L in $ and U, ROI, last-30 ROI, and maximum and current peak-to-trough
+  drawdown in $ and U.
+- **Warnings.** A warning fires when the last-30 ROI is below -10% with at least 15 settled, or when
+  the CURRENT drawdown reaches `drawdown_warning_usd` (default 100) or `drawdown_warning_units`
+  (default 20), both optional state keys. Current drawdown is used so the warning clears on
+  recovery; the maximum is reported too.
+- **Where it shows.** `last_run.live_drawdown`, the live pass's `drawdown_warnings`,
+  `/api/auto-buyer/status` and the dashboard auto-buyer menu. Advisory only: it never enters
+  `alarms` and never stops buying.
+
+**Unknown-row operator procedure** (`ORDER_STATE_SUBMIT_UNKNOWN`, or `fallback_submit_unknown`)
+
+1. Check the exchange positions and activity for the row's `market_slug` around `executed_at_utc`.
+2. If nothing filled and nothing rests: for a primary unknown, mark the row void (`result` and
+   `status` void, `shares` 0). For an unknown fallback leg, set `fallback_submit_unknown` false and
+   `fallback_reconciled` true. `remove_open_rows` cannot do this (the plan named it, but it acts
+   only on `PickLedger` workbooks/SQLite, not on the auto-buyer JSONL), so this is a hand edit of
+   `auto_buyer_ledger.jsonl`. Take a named backup first.
+3. If it filled or rests, record the operator decision. For a fallback, set `fallback_order_id`
+   with `fallback_reconciled` false so reconcile takes over. For a primary that filled, set the real
+   `order_id`, `shares` and `cost_usd`, and clear `submit_unknown`; settlement then grades it, or
+   `manually_settle_auto_buyer_order` can grade it once the result is independently verified.
+4. Edit between buyer runs. Hand edits are safest while holding `daily.lock`; no other path
+   rewrites the live ledger without it. Settlement holds these rows open until then. Resolution
+   tooling is an open ROADMAP item.
+
+**Known limits**
+- **The total position key is unverified.** No exchange position snapshot is stored, so how a
+  `tsc-` total is keyed in positions will show on the first live total position. Dedup handles any
+  full total slug.
+- **Not proven without a real order (D-07).** The exchange may not echo `tif`/`goodTillTime` on
+  `GET /v1/order/{id}`. In that case every fallback is cancelled as `cancelled_unverified_gtd` and
+  buying continues IOC-only. Task 4 observes the first one.
+- **Backstop timing.** A cancel's audit append can wait on the audit lock for about 120 s, longer
+  than the backstop's 115 s supervisor timeout. The cancel itself is already sent by then, and the
+  next run reads the id back as terminal. A memoised "cancelled" id is never re-verified by the backstop;
+  reconcile under `daily.lock` re-reads it.
+- **Backstop cadence.** With a 2-minute cadence and a 30-second lead, the first run that sees a
+  fallback as due can come up to about 90 s after tip. The GTD expiry at start minus 90 s stays
+  the primary mechanism.
+- **Backstop window.** The task runs 08:00-02:00, the same window as the buyer. A fallback for a
+  game that starts after 02:00 relies on GTD expiry and the daily reconcile.
+
+## 2026-11-25 — Auto-buyer per-model cohorts, live enable pending operator go (quick-261125-31d)
+
+State: **live enable pending operator go.** Code is in 79250d80 (cohorts, live pass, submission
+guard), e425053d (paper pass, per-book caps and dedup, shared per-game cap, preview) and 35df1fe2
+(decision-time Polymarket quote provenance). Decisions
+D-01 to D-04 and the measured cohorts are in `PROJECT_STATUS.md` (same date).
+
+- **Replaces** the hard-coded `ncaab-spread-v6` live bucket with a general cohort list in
+  `auto_buyer_state.json` (`cohorts`). The v6 bucket is now a thin wrapper over the same row
+  predicate (`_row_in_cohort`), so its tests pass unchanged.
+- **Parse is fail-closed** (`_parse_cohorts`): required and allowed key sets (a missing
+  `max_saved_edge_exclusive` is an error, never "open-ended"), `enabled` must be the boolean true,
+  `mode` exactly `paper` or `live`, finite bounds with 0 <= min < max <= 1, a live cohort needs a
+  finite max, and two enabled cohorts of one model/sport/market with overlapping windows are both
+  dropped. Errors are logged and listed in `last_run.cohort_config_errors`. No default `cohorts` key
+  exists, so a wiped state file is paper with no cohorts.
+- **Three passes per cycle, one book each.** Live cohort pass first (whitelist empty, its own
+  ledger), the legacy whitelist pass (paper whenever a `cohorts` key exists, even empty or
+  malformed), then the paper cohort pass. `AutoExecutionConfig.__post_init__` refuses a cohort whose
+  mode differs from the config's, and an explicit if-raise before `PolymarketExecutor` (outside the
+  submission try/except, survives `python -O`) refuses any row in a cohort-carrying config that did
+  not match a live cohort.
+- **Bypassed for cohort rows only:** PAPER_CALL_ reason codes (decision must still be CALL), code and
+  state blacklist, whitelist, disabled sport/market (state list and the hard-coded sport list),
+  moneyline price ceiling, probability floor, sport edge floors (`_effective_min_edge`, including
+  the NBA spread floor) and the global/NCAAF max edge. In their place: 0 < ask < 1, live-ask edge
+  inside the cohort window (below min is `rejected_low_edge`, at or above max is
+  `rejected_unrealistic_edge`), and a 25% live-edge ceiling for open-ended windows.
+- **Kept for cohort rows:** status, quarantine breaker, started and stale-open, lookahead, model
+  age, source-quote age, input-flag gate, unsupported market, both dedup checks, quote mapping,
+  freshness and refresh, market state, sizing, per-game cap, daily cap, daily-loss breaker, and every
+  executor gate.
+- **Per-book dedup.** NCAAB slugs differ per market (`aec-cbb-...` moneyline, `asc-cbb-...-neg-11pt5`
+  spread, `tsc-cbb-...-117pt5` total) but `event_selections` keys on event and home/away across
+  markets; 5 of the 15 ML cohort rows share event and side with a spread cohort row. Cohort passes
+  (`dedup_own_ledger_only`) index only their own book's ledger plus the audit log, dashboard orders,
+  the xlsx ledger and, executing only, exchange positions. The legacy pass still indexes both
+  ledgers. The executor's `order_executed` audit payload carries pick id, slug and side, not event
+  and selection, so a live spread fill does not block the paper ML row on the same game.
+- **Per-game cap is per game in a cohort book** (operator 2026-11-25): live spread and total cohorts
+  on one game share the $25 cap with that book's earlier fills (cost plus resting fallback shares).
+- **Quote provenance.** A cohort row needs decision-time quote evidence: `archived_two_sided_bbo` or
+  `decision_time_executable_quote` with a true timestamp flag, observed-at, snapshot hash and archive
+  path, or `indicative_slate` with a false timestamp flag. A read-only check of the live Flat rows on
+  2026-11-25 matched 2 / 17 / 1 open NCAAB rows (ML, spread, total; as measured), but 0 of the 3 open
+  NBA spread v9 rows in the 12%+ window until `decision_time_executable_quote` (the forecast's own
+  Polymarket quote, `cli/forecast.py`, which NBA rows carry) was accepted (35df1fe2); now 3 of 3.
+  Sportsbook decision quotes stay refused.
+- **Candidates are Flat rows only** (`_read_cohort_candidate_picks`), the rows the cohorts were
+  measured on; a Main copy would otherwise win the merge with its own units and reason code.
+- **Mutation proofs** (each run in a detached worktree of the commit, restored after):
+  (a) cohort-mode check removed from `__post_init__`: `Failed: DID NOT RAISE <class 'ValueError'>`
+  (`test_executing_config_cannot_carry_a_paper_cohort`); (b) submission guard disabled:
+  `Failed: DID NOT RAISE <class 'RuntimeError'>` (`test_submission_guard_refuses_whitelisted_row_in_cohort_config`);
+  (c) global pass on the saved mode while governed: `assert ['ncaab-sprea...ad-margin-v9'] == ['ncaab-spread-v7']`
+  plus three more cycle tests red; (d) paper cohort pass built `mode="live", execute_live=cycle_enabled`:
+  `ValueError: cohort BuyCohort(... mode='paper') does not belong in a mode='live' config`, nine cycle
+  tests red; (e) preview allowed to record paper fills: `assert [1, 1] == []`
+  (`test_preview_has_no_side_effects[True]`); (f) `dedup_own_ledger_only=False` on cohort passes:
+  `assert [] == ['spread-g2']` (`test_dedup_is_per_book_for_cohort_passes`); (g) game-room trim
+  removed: `assert 1 == 2` (`test_live_per_game_cap_is_shared_across_spread_and_total`).
+- **Known limits.** The dashboard does not show cohorts; read `last_run.cohort_passes` in the state
+  file. Resting-order reconcile still cancels on the global 3.5-12% band, which contains the live
+  windows. A preview never reads exchange positions, and with a widened lookahead it captures no
+  slates (rows without snapshot contracts show unmapped). The live cohorts accept `indicative_slate`
+  decision quotes (27 of 79 settled spread rows) as the v6 bucket did, protected by the live-ask
+  window. The NCAAB paper trial selected on saved edge only; cohorts require both saved and live-ask
+  edge in window, so some price-drift members of the measured cohort are dropped. (Superseded by
+  review cycle 1: a disabled cycle no longer runs the cohort passes.)
+- **Review cycle 1 fixes.**
+  - The kill switch is strict. `enabled` counts only when it is the boolean true, in the cycle, the
+    fallback buyer and `cli/daily.py`; `bool("false")` is True, and that was live before this fix.
+    `toggle_auto_buyer` refuses non-bool payloads, and a bare toggle of a non-bool value goes to off.
+  - The daily cap counts committed money. In a cycle, each live order adds its fill plus its resting
+    fallback (the requested cost when the fill is unknown). Across cycles, `_today_auto_buyer_totals`
+    adds unreconciled resting fallback shares times the entry price. The per-game cap counts the
+    same resting exposure, including a cancelled zero-fill primary whose fallback still rests.
+    `total_spend_usd` still reports fills only.
+  - Under cohorts the live book is reconciled and settled whenever its ledger holds an unreconciled
+    fallback or an unknown-fill open row, regardless of `enabled` or which cohorts parsed, because
+    cancelling only reduces risk. A reconcile failure stops the cycle only when it buys live.
+    `cli/daily.py` defers its own reconcile only to a cycle that will run (enabled, or the decoupled
+    worker) and will reconcile (`auto_buyer_cycle_manages_live_book`). Before this fix an enabled
+    ungoverned paper state with resting live orders deferred to a cycle that never touched them.
+  - Cohort sports are restricted to nba, ncaab, nfl, mlb and wnba (NCAAF off since 2026-11-24). The
+    code-level MLB moneyline and NBA total blocks hold for cohorts, at parse and in the row predicate.
+    Every cohort window is at most 25%, and every cohort row is refused above a 25% live-ask edge.
+  - The paper cohort pass never quarantines. The live pass keeps the rolling breaker: a model with
+    15 or more settled live rows whose last 30 lost more than 10% ROI is skipped.
+  - A disabled, non-preview cycle runs no cohort buy pass: no candidate read, no quote refresh, no
+    slate capture. The legacy global pass still runs its dry run as before.
+  - The dashboard's manual run (`/api/auto-buyer/run`) takes the daily writer lock without waiting
+    and answers 409 while the scheduled worker or the daily run holds it.
+  - Nits. A default-lookahead preview still captures missing snapshot slates and refreshes stale
+    quotes (market data only), and never adds exchange positions to the dedup index. The legacy v6
+    bucket now routes through the cohort branch, but it is inert under governance: it needs a
+    live-executing config, and the governed global pass is always paper while the live cohort pass
+    sets `ncaab_spread_v6_live_bucket` to None.
+
+## 2026-11-25 — Moneylines and NCAAF Overs edge-scaled; 1.0U caps removed (quick-261125-1bw)
+
+Operator: "remove the 1U cap so moneylines and NCAAF Overs scale like everything else" / "no units should be 1u flat, everything should be edge scaled". Paper ledgers only; no real-money execution code changed.
+
+- **Evidence.** Rows created on or after 11-18 had every moneyline row at exactly 1.00U whatever its edge (NCAAB v7m 53 of 53 with edge above 3%, plus NCAAF, NBA and NFL, on Main as well as Flat), and NCAAF Overs at 1.00U.
+- **Removed (cc7f00d2).** The moneyline and NCAAF-Over branches in `ledger.append_evaluated` (Flat and qualified Main), from 109e7591 (2026-10-24) and 28143606 (2026-11-01), and the moneyline early return in `units.edge_scaled_units`. The context-aware baseline from 28143606 (`features/cfb_features.py`) is kept. Its asymmetric Over hurdle (edge 0.04 or more in `models/college_football.py`) no longer exists: 32528f57 (2026-11-08) removed it, so after this change nothing NCAAF-Over-specific remains in sizing or selection. The units.py change also reaches Research, Gated and unqualified-Main moneyline sizing through `eligibility.py`. `eligibility.units_cap` still binds.
+- **Still 1.00U by design.**
+  - Raw edge of 1% or less.
+  - NCAAB rows with model probability of 80% or more (`HIGH_PROBABILITY_UNIT_CAP`, every market).
+  - Research and Gated rows (and ledgers with no tier) at the default 0.05 uncertainty below roughly 6.9 points of raw edge over the implied price: that branch has no raw-edge bump.
+- **One stake rule for Flat, qualified Main and downgraded Main (review fixes).** `ledger._edge_sized_units` now sizes all three: keep a model's own non-1.0 size, otherwise re-size with `edge_scaled_units` at `model_uncertainty or 0.02`, bump a result still at 1.0U or less on raw edge, then apply `units_cap`. Before, downgraded Main rows (every unqualified Main row in every sport and market: all NCAAB Main rows, downgraded NFL/NCAAF spreads and totals, MLB/WNBA below-learned-confidence rows, and every NBA Main moneyline since 11-18, 57 rows at mean edge 6.6%) kept the size `enforce_universal_paper_call` gave them, so most read 1.00U. A first fix (9dddf0d3) bumped them directly and over-sized the learned NBA moneyline path, whose requests carry `model_uncertainty=None` (56% vs a 50.0% price: 1.75U on Main against 1.25U on Flat); the shared helper removes that split, and downgraded Main now always applies `units_cap` (a 0.0 placeholder cap never reaches Main in production: NCAAB placeholder rows have no executable quote, which Main requires). `tests/test_paper_units_edge_scaling.py::test_downgraded_main_sizes_like_flat_and_qualified_main` failed for the uncertainty-None cases against 9dddf0d3.
+- **Still pinned at 1.0U outside the ledger sizing path:** the NBA ML v6 paper trial (`portfolio/nba_ml_v6_paper_trial.py`, `"units": 1.0`) and the MLB v9 benchmark Flat track (`scripts/forecast_mlb_v9_benchmark.py`, pinned by `tests/test_v9_price_correction.py`). Both are separate trial/benchmark tracks, left as they are.
+- **Non-monotonic curve, not fixed here.** 56% vs a 50.0% implied price sizes 1.75U, but 62% vs 50.0% sizes 1.50U at uncertainty 0.05 (the raw-edge bump only fires at 1.0U or less). Moneylines now inherit that.
+- **Auto-buyer.** The stake reads ledger units (target spend = units x unit value, capped by the per-game cap, then x the edge fraction). Live state on 11-25: `enabled` false, mode live, whitelist `nba-spread-margin-v9` only, $5.00 per unit, $25 per game, NCAAB, NCAAF and MLB moneyline disabled, so moneyline stakes are unaffected today. The code-default layer differs: `DEFAULT_WHITELIST_MODELS` includes `cfb-structural-v5`/`v5.2`, `nba-elo-trend-lr-v5` and `wnba-elo-trend-lr-v4`, and the default disabled list does not cover NCAAF moneyline or total, so if the state file were reset (a wipe happened 2026-11-25, `backups/auto-buyer-wipe-20261125T032322Z` in the runtime root) and the buyer then re-enabled (the default state is `enabled` false), NCAAF moneylines and Overs could buy at up to 2.0U in the default paper mode; `nba-elo-trend-lr-v5` moneylines would still buy nothing while their Main rows carry PAPER_CALL_MODEL_EVIDENCE_UNVERIFIED, which the buyer's decision gate rejects. The live file also disables NCAAF spread and total. If a moneyline model is whitelisted and the buyer enabled, the moneyline stake can double (up to 2.0U). The NBA ML v6 paper trial hardcodes 1.0U and is unaffected.
+- **Real-money ceiling.** Dashboard BUY (`dashboard/orders.py`, `authorized_units` for a non-manual row) and `cli execute` (`cmd_execute`, `maximum_units`) use the ledger row's units as the per-order cost cap, so for moneyline rows that cap can now reach 2.0U. Both stay operator-initiated with confirmation; no code was changed there.
+- **Existing rows** were not rewritten and `recompute_research_sizing` was not called; open picks re-size when the next daily forecast replaces them.
+- **Tests.** `tests/test_paper_units_edge_scaling.py` (new) and `tests/test_units.py::test_edge_scaled_units_sizes_moneyline_like_spread` (replaces the old cap pin) were red against src at c784fba1 and green after cc7f00d2.
+
+## 2026-11-23 — Overconfident NCAAF totals and NFL v7 shrunk toward 50% (quick-261123-2w2)
+
+Operator: "find out whether it's a bias or general overconfidence ... go ahead", then chose: shrink NCAAF v5 totals, shrink both NFL v7 markets, promote NCAAF v7 (deferred, see HANDOFF), do not touch NCAAB.
+
+- **Diagnosis (read-only).**
+  - NCAAF v5 totals: no information plus compression. Holdout calibration slope +0.01 on 1,511 games. The model sits +1.56 [1.22, 1.88] points over the close: +3.6 at low lines, -1.0 at high lines, +3.2 in weeks 0-4. Slope of model on line 0.68.
+  - NFL v7: Brier 0.2496 (spread) / 0.2506 (total) over about 1,450 games. Holdout slope 0.24 / 0.13. No directional bias.
+  - Live NCAAF 129 / NFL 43 picks were consistent with that plus small-sample noise.
+  - Missing-information audit: NBA availability is already served and raised live margin MAE 11.78 to 12.51. NFL QB is already wired in and re-running with real starters changed nothing. NCAAF early-season gains live in the v7.1 challenger.
+- **cfb-structural-v5.2 (promoted, all three markets, 5ba35aad).**
+  - v5 plus `total_probability_logit_slope` 0.0095, fitted on train 2016-2022; validation/holdout report only (`outputs/ncaaf/cfb_v52_total_shrink.md`).
+  - Totals Brier: 0.2587 raw -> 0.2500 on holdout. Main total clears at a 50% ask: 382 -> 0.
+  - Spread and moneyline are bit-identical to v5, pinned against a golden fixture regenerated from untouched dab60a87 source.
+  - `model.yaml active_production_version` switched too, because `_forecast_cfb_sport` reads it, not the champion map.
+- **nfl-total-structural-v7.1 (promoted, 9e9e27e4).**
+  - v7 plus `probability_logit_slope` 0.522, fitted on train 2021-09 to 2024-09 (SE 0.36). Served over probabilities are now 42-58%. Main total clears per season: about 20 -> about 0.
+  - The NFL slate now serves the champion map (`_nfl_serving_model_version`), not a hardcoded v7.
+  - The spread fit clipped at 1.0, so `nfl-spread-structural-v7.1.json` is unregistered and spreads serve v7.
+- **Promotion mechanics.**
+  - `model_promotion promote` rewrites production.yaml with yaml.dump and drops comments. Restore the commented copy and hand-apply the champion lines.
+  - It refuses when `allowed_models` does not mirror the models-list order.
+  - Both buyer layers were updated (backups `auto_buyer_state.pre_cfb_v52_*.json`, `.pre_nfl_total_v71_*.json`). Old ids stay whitelisted for rows logged before the switch.
+- **NFL spread v7.2 (quick-261123-6q6, operator exception).** The spread slope is fitted on the validation window (s 0.378, SE 1.08, n 282) because the train fit clipped at 1.0. Holdout Brier 0.2502 -> 0.2499 and slope 0.38 -> 1.00 (design-informed). Main spread clears 1-4 -> 0 per season. Promoted; v7 is rollback.
+- **NBA total v9.2 (quick-261123-h40).** The v9.1 bias-fixed engine (B5/B6/B7, availability off) plus a shrink s 0.105 (train fit). Validation bias +3.34 -> -0.34, RMSE 19.42 -> 19.03, Brier 0.2689 -> 0.2506. Main clears 169 -> 0. Promoted with `historical_only` evidence. Side effects:
+  - The v10 forward/G2 v9-total comparator freezes at the promotion, because rows are read by the v9 id.
+  - The anchor-v10 total inputs lose availability under v9.2.
+- **Pre-existing failures (also fail at dab60a87, not touched):** `test_model_naming::test_catalog_covers_production_registry`, `test_cfb_structural_v6::test_no_module...v6...`, two `test_model_lifecycle` (NCAAB moneyline "candidate"), and two `tests/sports/nfl` end-to-end tests that expect v5.
+
+## 2026-11-22 — Background footprint; forever warmer hung exit and leaked out of tests (quick-261122-mjo, quick-261122-w6z)
+
+Operator: "optimize the entire project so it can run in the background and won't interfere with my normal process", then "check and investigate more, and clean up documentation".
+
+- **Dashboard memory (mjo, f4528438..5325a269).** The dashboard held 1.0-1.65 GB working set and 1.5-2.1 GB private. It logged snapshot-save `MemoryError` at 02:28 and 02:30 UTC. Causes:
+  - OpenBLAS per-thread pools sized to 12 cores, about 740 MB commit per numpy+scipy process. A probe measured 903 MB, and 160 MB with `OPENBLAS_NUM_THREADS=1`.
+  - `DashboardCache` built every tier before checking freshness, about 11 s CPU per no-op refresh.
+  - 7 warm builds ran concurrently and rebuilt every 300 s regardless of change. `status` took about 59 s and `production_evidence` about 43 s, with about 1 GB transient on an 8-thread openpyxl parse.
+
+  Fixes:
+  - `OPENBLAS_NUM_THREADS=1` via setdefault in `dashboard_server.py` and in `run_supervisor._worker_env` (OMP is not capped).
+  - Low memory priority in `stealth_runtime.enable_background_priority` (dashboard and auto-buyer only).
+  - Freshness is checked first.
+  - `_WARM_BUILD_LOCK` serialises warm builds.
+  - The fingerprint includes `MAX(rowid)` of `ledger_events` (read-only).
+  - Per-key age: 300 s for picks, flat-picks and status; 1800 s for the rest.
+  - The evidence pool has 2 threads.
+
+  Measured on PID 5340: 433-612 MB working set in the first 12 min; 698-728 MB working set and 768-783 MB private at 6-7 h; about 0.3 s/min CPU idle and about 4.3 s/min averaged.
+
+  The three daily runs after the cap took 961, 808 and 914 s. That shows no regression, but it is not evidence of a speed-up, because quick-261122-spd landed in the same commits.
+- **Exit hang (w6z, dec50ef6..3efd5d05).** `_warm_caches(forever=True)` ran its 7 never-returning `_warm` loops in a `ThreadPoolExecutor`. concurrent.futures' atexit hook (`threading._register_atexit`) joins executor workers, so any process whose `main()` returned (Ctrl-C, a `serve_forever` error, pytest) never exited.
+  - While hung, builders that submit to their own pools logged `RuntimeError('cannot schedule new futures after interpreter shutdown')` every 30 s. `dashboard/server.log` has 13,701 such lines since 2026-10-07.
+  - Repro: `pytest tests/test_dashboard_server.py -k test_main_stops_cleanly -o addopts='' -q` printed `1 passed in 2.63s`, then hung until a 150 s timeout killed it.
+  - Fix: the forever branch runs one daemon `threading.Thread` per loop (`cache-warmer:<key>`). The one-pass pool path is unchanged.
+  - Regression test: `test_forever_warmer_does_not_block_interpreter_exit` runs a subprocess with a 30 s timeout. It fails on ba1e1ff9 ("child hung at interpreter exit", 30.85 s) and passes in 1.4 s.
+- **Test leak into live files (w6z, same root).** `test_main_stops_cleanly_on_keyboard_interrupt` called the real `main()`. That loaded the live `cache_snapshot.pkl`, wrote the live `server.log` and set `_SWR`/`_WARMING`. It also started the forever warmer, which ran under later tests' monkeypatches and saved the live snapshot.
+  - Every odd `server.log` line has this one cause: `ValueError ... not in the subpath of ...test_promotion_allowed_reflect0` (a later test's patched ROOT), `TypeError ... test_sell_still_allowed_before_the_game_starts.<locals>.<lambda>()` (a later test's patched builder), and the shutdown spam.
+  - Fix: the test stubs the warmer, snapshot load, jobs hydrate and priority, and restores the shared dicts. A session-scoped autouse fixture in `tests/conftest.py` redirects `common.LOG_FILE` and `common._SNAPSHOT_FILE` to a temp dir for the whole session and never undoes it, so leaked threads also hit the sink.
+  - Pin test: `test_dashboard_live_files_never_resolve_to_the_repo_dashboard_dir` fails under `--noconftest`.
+- **Not bugs:**
+  - The auto-buyer run at 02:00 UTC took 926 s because it waits for the daily lock by design (`test_auto_buyer_worker_pair` pins a wait of 600-1500 s).
+  - Daily runs 11x/day (00:30, then every 90 min 07:00-21:00 ET).
+  - Scheduled workers run S4U at Task Scheduler priority 7 (BelowNormal CPU). Their command lines and handles are not readable from an interactive session, so check them through `runs.db`, not a process probe.
+- **Open (ROADMAP "Background footprint"):**
+  - ~~The daily, production, calibrate and capture workers do not lower their memory priority.~~ Resolved 2026-11-23 (quick-261123-oy5, 09cf9ceb).
+  - ~~The dashboard still runs pre-w6z code until its next restart.~~ Resolved 2026-11-23: restarted 17:57 ET, PID 27916, HTTP 200 on :8765.
+  - Dashboard memory grew about 150 MB over 7 h; whether it plateaus is unconfirmed.
+  - Evidence still reads xlsx.
+  - SWR request rebuilds run outside `_WARM_BUILD_LOCK`.
+- **2026-11-23 follow-up: worker memory priority (quick-261123-oy5, 09cf9ceb).**
+  - Operator approved it 2026-11-23, accepting that a daily run may slow under heavy memory pressure.
+  - Host probe: after SetProcessInformation(ProcessMemoryPriority=2) plus SetPriorityClass(BELOW_NORMAL) in a parent, a python child, a python grandchild, and a python grandchild launched through `powershell -Command` all report mem=2, class=0x4000, so the whole tree inherits both from birth.
+  - Fix: one `enable_background_priority()` call in `run_supervisor.main()`'s run branch. Not in `run_worker`, so in-process callers (tests, burn-in, system_health) stay undemoted.
+  - `test_main_run_worker_tree_inherits_low_priority` failed before the call (`AssertionError: stdout='PRIORITY mem=5 class=0x20\n' stderr=''`, `assert 5 == 2`) and passes after (mem=2 class=0x4000).
+  - The test skips with "already demoted" when pytest's own children are born demoted, e.g. after `tests/test_two_stage_and_stealth.py` has demoted the pytest process in the same session.
+
+## 2026-11-22 — Placeholder rungs priced as the main line; MLB single-inning totals (quick-261122-l17)
+
+- **Bug:** NBA/WNBA/NFL main-line selectors ranked rungs by |long ask − 0.5| only. A rung with no real bid (2¢ / 49¢) beat a real market and its other side was priced at 1 − bid = 98–99¢. Reproduced: BKN@MEM 2026-11-14 05:35Z (real 227.5 at 35¢/47¢ lost to 229.5 at 2¢/49¢, under at 98¢), UTA@LAL 11-18 (whole ladder 1¢/51¢), PHI@DET 11-04 (+19.5 at 94¢). The NFL 11-12 band checked the long side only. Size: NBA 26 of ~2,400 checkable spread/total rows (23 superseded, 3 settled, ~+0.01u), NFL 2 (before 11-12), WNBA 16.
+- **Fix:** `forecast_market_select._is_two_sided_rung` requires both asks in 20–80% (the NFL band), after latest-per-slug (WNBA now reduces to latest per slug too, and filters quotes to `observed_at` like NBA); NFL band covers the short ask. No qualifying rung → NBA/WNBA skip the game this run; NFL falls back to ESPN consensus as before. MLB `_is_full_game_market` rejects `-i<N>-` single-inning totals (captured 09-29..10-28 as `total` at ~47.5% mid; no pick ever priced on one). Tests: `tests/test_main_line_placeholder_rungs.py` (real ladders, each fails with its fix reverted).
+- **Not bugs (ralph NBA loop flags):** WNBA spread orientation is correct (snapshot team vs ML favourite 196/201, ledger home/away vs slug 131/131; clean-rung home cover 45/77); NFL period rungs exist only in pre-10-21 snapshots; MLB F5 excluded since v1.0.0; NCAAB name mismatch was the research loader only.
+- **NCAAF follow-up (quick-261122-ltz):** `_match_cfb_spread/_total` now take the newest capture per rung, apply the 30-min freshness window over all rows, then the band (`pricing.is_two_sided_main_rung`, now the single copy). Band-before-freshness would have revived the 2026-11-21 stale-rung bug (review finding, pinned by a test). The NCAAB "0.50 = untraded" indicative rule does not hold for NCAAF: live 11-28 slate had 0 rungs at 0.50/0.50 and 0.50 is as common as 0.49/0.51.
+- **Open:** ranking inside the band still uses the long ask; the NCAAF capture shortlist (keep=1) ranks by cached long price, so placeholder-only fresh captures push lines to indicative/consensus pricing.
+
+## 2026-11-22 — Daily-run speed: model-ledger spool and event-horizon skip (quick-261122-spd)
+
+Operator: "Skip per-sport tasks when a sport has no event in the horizon, and batch ledger writes. Goal: zero exit-1 runs over a week." Commits `1771e8f1`, `d5b1bdca`, `553c2380`, `b1c85e93` (docs `c0df9a09`), landed ff-only with `runs.db` idle.
+
+- **Exit-1 causes, 11-12 to 11-22 (3 of 91 daily runs): no code defect.** `daily-20261112T053001Z-2e5da5` and `daily-20261113T053001Z-8f176c` (00:30 ET, Event 2004 low virtual memory, sqlite disk I/O error); `daily-20261120T190001Z-44375a` (ingest exit 0xC0000374 heap corruption, access violation at the polars import); `daily-20261119T170001Z-82f30b` (bugcheck 0x133). Unexplained: `daily-20261113T210002Z-523953` (0x40010004 after 13 s) and `daily-20261115T063307Z-07c95d` (143, killed at 900.2 s, off-schedule start). Zero exit-1 is not reachable in code while the RAM fault persists; no ingest retry was added (it would only turn a hardware fault green).
+- **Timing (53 reports):** mean 1,086 s; capture pool 731 s (polymarket_slate 534 s, request-rate bound); forecast phase 284 s; NFL tasks already cost 7 s on no-game days, so the skip rule alone saves about 15-20 s.
+- **Spool (`model_ledger.py`):** each Main/Flat append rewrote a whole per-model xlsx (about 90% of an append). Under `defer_sqlite_xlsx_exports`, `ModelLedger.append_prediction` now writes an fsync'd `<name>.xlsx.pending.jsonl`; reads, the settle hook and every `_write_unlocked` merge it deduped by `prediction_id`; the workbook is rebuilt once at the outermost exit; crashed spools fold at the next daily start under `<data_root>/model_ledgers` and the ledger path's `model_ledgers`. PickLedger audit-first ordering and the SQLite authority are untouched. Benchmark on a temp ledger: 492 ms to 41 ms per append at 600 rows; the production saving (100-150 s) is an estimate from a forecast_seconds regression, not measured.
+- **Event horizon (`cli/event_horizon.py`, wired in `cli/daily.py`):** one ESPN scoreboard probe per daily-enabled league at `forecast_observed_at`; skips NBA/NFL/WNBA/MLB-moneyline and NBA/NFL/WNBA spread and total only when the scoreboard is well formed and no event starts after the decision time. Any fetch error, malformed payload or missing/unparseable/timezone-less date means the task runs. NCAAF (prices started games too), MLB totals and NRFI stay ungated. `_clear_today_open`/`_restore_unreplaced` are untouched.
+- **Review (critical-reviewer, read-only): pass with two minor findings.** (1) Fixed in `b1c85e93`: a torn spool tail followed by another append glued two lines and dropped an acknowledged row; `_append_spool` now writes a leading newline when the last byte is not one, with a test that fails without the fix. (2) Left, documented: an empty-but-200 scoreboard counts as "no games" and would skip that league's tasks for one run (about 10 runs a day, picks resume next run).
+- **Tests:** 302 passed across 22 targeted files in the rebased worktree, 129 in the live tree after the merge; ruff clean. Revert proofs: forcing deferral off failed 5 spool tests; making fetch error or bad date skip failed 4 horizon tests. Known: the dashboard's direct xlsx read lags model-ledger rows until the run's flush.
+- **Also 2026-11-22:** eight CS2 aliases added to `data/esports/team_aliases.json` (git-ignored; backup `team_aliases.json.pre-8-aliases-20261122.bak`): Permitta Esports, Wave Esports, Grêmio Esports, UNiTY esports, Diamant Esports, uust _esports, largadosypelados -> `largados_e_pelados`, LFO UKRAINE -> `LFO 7`; each verified against the live BO3 team list. Leo Team, BBL and MORROW stay unaliased. A stale locked agent worktree under `.claude/worktrees/` (made by a failed agent launch) and its branch were removed after checking it was clean and on `origin/main`. NCAAB addendum v4 scorecards read: P1 DEV_ELIGIBLE, P2 NOT_ELIGIBLE, no edge over the closing line (HANDOFF section 4).
+
+## 2026-11-22 — The 205 void esports rows are forfeits, not mis-voids (quick-261122-esv, read-only investigation)
+
+Operator: "go ahead" on finding another results source for the 205 rows still void after the BO3 re-grade. Nothing was edited or applied.
+
+- **Dry run** (`scripts/regrade_nonbinary_esports_voids.py`): 205 candidates, 0 re-grades (CS2 197, Dota2 7, LoL 1); skip reasons 167 "no finished BO3 series near the event start", 38 "team name does not resolve". The one earlier re-grade (`671c5cf4932049de`, Flat, loss -1.5U) is intact in `ledger_records`.
+- **Root cause of the 167:** `Bo3EsportsClient._match_page` asks BO3 only for `status=finished`, so forfeits never reach the script. Queried by team-id pair with all statuses: 74 of 117 distinct events have a BO3 `defwin` within 0 to 0.8 h of the event (128 rows, scores 1-0 or 0-1 as in a walkover), 1 more is `canceled`. Another 33 unresolved-name rows (18 events) show an event-time `defwin` on the opponent's side. In total 162 of 205 rows are an event-time forfeit or cancellation; 43 rows have no BO3 record at the event time (never played, or not listed; not verified). Range 2026-08-05 to 2026-10-05; tiers flat 117, main 86, research 1, gated_research 1.
+- **Polymarket agrees.** Its rules settle a forfeit at the last fair market price. All 117 markets are `MARKET_STATUS_RESOLVED` with non-binary `outcomePrices` and `settlementPx` (114 tier-1 pre-close mids 0.31 to 0.94; 3 tier-3/4 with `settlementPx` 0). The payload has no winner field. Control: 8 random settled CS2/Dota2 win/loss rows were all binary. This is consistent with the `cli/settle.py` comment (2026-09-14): cleanly decided matches that showed non-binary prices were the ~260 mis-voids, already re-graded against BO3; what remains is the forfeit set.
+- **Windows and aliases do not help.** With the pair resolved, 12 h and 24 h give 0 events with exactly one finished series; 48 h to 72 h give 4 events (7 rows), all of which also have an event-time `defwin` (the match is an adjacent-day rematch), so widening would assign wrong winners to forfeits. Alias additions would re-grade zero rows. Proposed aliases for the 11 unresolved names (not applied; `data/esports/team_aliases.json`, `cs2` key): Permitta Esports, Wave Esports, Grêmio Esports, UNiTY esports, Diamant Esports, uust _esports, largadosypelados (-> `largados_e_pelados`), LFO UKRAINE (-> `LFO 7`, medium confidence). "Leo Team" and "BBL" are ambiguous in the name table and need an ID-based alias (code); "MORROW" (10 rows) is not in BO3's team list and is probably a rebrand of "benched gods" (unverified).
+- **Other sources not tested.** The repo integrates only BO3; OpenDota is a stub; `source_policy.py` excludes Liquipedia and the Riot API. A probe of PandaScore/HLTV/lolesports was denied by the permission classifier and not retried.
+- **Decision:** leave all 205 as pushes. Open and small: a push books 0U while the real contract settles at the last price, so grading at `settlementPx` would be more faithful if paper PnL is ever reconciled with fills. One caveat on the single re-graded row: its market was non-binary like the others, so the -1.5U loss follows the BO3 winner, not the exchange's last-price settlement.
+
+## 2026-11-22 — Handoff archive: research logs moved out of HANDOFF.md (quick-261122-hnd)
+
+Verbatim copy of `docs/handoffs/HANDOFF.md` as it stood before the 2026-11-22 trim. The research logs (NCAAB, NFL 7-12, NCAAF, NBA v10, daily-speed notes) are history now; HANDOFF.md keeps only open decisions and live threads. Section 2 (best-picks audit overrides) was already done: the audit was hardened in quick-261120-gaq/w6i and the framework doc is committed.
+
+**Status: OPEN.** Delete this file when every item below is done or explicitly dropped.
+Finished and removed: the `refactor/cleanup-2026-11-11` triage (the branch is the live branch at
+`7a234da4`; the 12 failures it listed all pass now: `test_cli`, `test_five_blind_spot_guards`,
+`test_forecast_runtime_regressions`, `test_tennis_markov`, 111 passed on 2026-11-22), the 2026-11-22
+review fixes and the helper dedupe (merged, worktrees and branches removed). History is in git,
+`DEBUG.md` and `ROADMAP.md`. Nothing is pushed.
+
+### Next action
+
+Decide the items in section 0 (operator decisions left by the 2026-11-22 review fixes), then
+section 1. The scheduled tasks run the working tree, so do not edit source while a run is in
+progress (check `runs.db` for `started` rows first).
+
+### 0. Review-fix follow-ups (2026-11-22; decisions only, no code owed)
+
+Detail in the `ROADMAP.md` section "2026-11-22 — Project-review fixes and the decisions they leave".
+
+- **Non-binary terminal markets stay open.** `_settle_by_resolution` no longer voids them; a market
+  that legitimately settles non-binary needs a hand-void. Decide on an age-out void.
+  `portfolio/auto_buyer_ledger.py` (~2173) still books a push on non-binary outcomes.
+- **Esports non-binary pushes: re-graded where possible (2026-11-22).** BO3 confirmed 1 of 206; the other
+  205 (CS2 197, Dota2 7, LoL 1, across Main/Flat/research/gated) stay pushes because BO3 has no series for them or a
+  team name does not resolve. Closing them out needs another results source or alias additions; not owed.
+- **v9 unread/defaulted artifact keys** are logged and pinned by `tests/test_nba_v9_artifact_keys.py`
+  only. Making them take effect is a new version through `model_promotion`.
+- **From the review, not touched:** paper quote age is unbounded (`max_quote_age_seconds` unset),
+  and the live-order path in the auto-buyer worker is gated only by the saved `mode` (`paper`).
+
+### 1. NCAAB (updated 2026-11-21 evening, quick 261121-hmc)
+
+- **Serving verified:** the 18:30 ET Daily 2026-11-21 wrote NCAAB moneyline rows as
+  `ncaab-moneyline-v7m` (hash `5ea1cb06…`), spread `ncaab-spread-v7`, total `ncaab-total-v6`.
+- **Next action:** read the addendum v4 scorecards (`outputs/ncaab/research_261120/P1_player_availability/`, `P2_returning_production_early/`).
+- **Done 2026-11-21:** `ncaab-moneyline-v7m` (pure margin probability, A_ml_w0) promoted for the NCAAB
+  moneyline only (`e865f518`, operator-approved after an all-season check: better log loss on 856 D1
+  games, slightly worse on 178 priced games, market beats both). Rollback order: moneyline first
+  (`model_promotion rollback --sport NCAAB --market moneyline` returns `ncaab-spread-v7`), then spread.
+  Buyer state v979 blacklists v7m (backup `*.pre-ncaab-v7m-20261121-165215.bak`). The forward-check
+  cohort SQL must include v7m moneyline rows (model_id `ncaab-moneyline-v7m`).
+- **Spread/total research (261121-hmc):** totals grid T1-T3 not eligible; v6 stays. Player boxes
+  2022-2026 backfilled (`data/research/ncaab_external/espn_player_boxes/`, 31,039 events) and PIT
+  player features built; addendum v4 (`5d4a3da5`, K spread 25) pins P1 availability and P2 returning
+  production. Confirmation needs 2014-2021 boxes, fetched only if a candidate is DEV_ELIGIBLE.
+- **06:00 Daily 2026-11-21 verified:** 69/69 NCAAB v7 rows and 16/16 total rows carry
+  `model_artifact_hash`; all NCAAB calibrators served identity; trial evaluated v7 (8 candidates, 0
+  orders); pre-tip capture idle before tips (87 open rows, none in window).
+- **Done 2026-11-21:** `ncaab-spread-v7` promoted for moneyline + spread (`c3f97a4a`; rollback
+  `ncaab-spread-v6` via `model_promotion rollback`, both markets). The `models.NCAAB.margin_engine` yaml
+  key is retired and fails the slate closed. Slate replay: v7 id served probabilities identical to the
+  v6-id/v7-engine serving (46/46). Live state: buyer state v937 blacklists v7 (NCAAB stays disabled in
+  all three markets); paper trial trades v7 only (backups `*.pre-ncaab-v7-id-*.bak`).
+- **Calibration changed (operator-approved):** NCAAB fits on `model_probability_raw`, engine-pure pools
+  (v6-labelled rows priced by the v7 engine fit v7), serving through `load_serving_calibrator` (sample
+  floor + OOF Brier gain). At the change all NCAAB calibrators resolved to identity (raw). Watch the
+  Daily `result["calibration"]` decisions.
+- **CLV:** NCAAB closes must be observed strictly after the decision; the 15-min buyer worker captures
+  pre-tip snapshots (NCAAB, tips within 25 min). First real captures from ~10:40 ET 2026-11-21. Check
+  settled NCAAB rows from 11-21 carry a close != decision price. The resolution-settle and auto-buyer
+  ledger paths got the same rule on 2026-11-21 (`9adde04e`, NCAAB/NCAAF, forward only). Open: NBA paper
+  rows have the same zero-CLV close (33 of 48); a top-up buy can still take a close observed between
+  the first fill and the top-up.
+- **Forward check (re-pinned by engine):** split on
+  `COALESCE(json_extract(json_extract(decision_payload_json,'$.model_input_snapshot_json'),'$.features.margin_engine'),'v6')`;
+  v7 cohort = (v6 id AND engine v7) OR v7 id. Spread 5-8% edge since 11-12 was 13-16 (n=29) at review.
+- **Research verdicts (dev window, 22,947 games):** no candidate has edge over the closing line; only
+  A_ml_w0 is DEV_ELIGIBLE. B1/B3 (scale) help cover log loss slightly but worsen moneyline; B2 cap,
+  C1/C2 per-possession, D1 preseason prior not eligible. Evidence: `docs/archive/reports/ncaab_review_2026-11-20/`,
+  `outputs/ncaab/research_261120/`.
+- **Team matching fixed (`cb1b980f`):** mascot kept when a spread lists first; UCA/UNCW/NAU aliases.
+- **Data:** CBBD key in `.env` as `CBBD_API_KEY` (3,000 calls/month shared with CFBD; ~176 used);
+  cbbdata has no valid key (client inert); Kaggle Massey dropped. History boxes 2021-22+ in
+  `data/research/ncaab_external/espn_boxscores/`.
+- **Still open:** NCAAB auto-buyer stays disabled by operator state; ledger `model_probability` column is
+  raw while the payload is served (documented; readers fixed in best-pick audit and ledger API).
+
+### 2. Best-picks audit script (offered, not done)
+
+`scripts/audit_best_picks.py` `audit_candidate` hardcodes CONFIRMED_BEST for NBA spreads >=8% edge
+on double-digit dogs, NCAAB overs 8-12%, and NCAAB moneyline; none replicate from the ledger
+(NBA spread bucket recomputes to 4W-6L, n=10; `ncaab-total-v6` is 4W-10L at >=12%). Remove the
+overrides or make the verdict compute from the bucket and require
+`market_quote_provenance == decision_time_executable_quote`, then update
+`docs/BEST_PICKS_AUDIT_FRAMEWORK.md` (it has uncommitted edits in the tree).
+
+### 3. NBA moneyline whitelist — v4 eligibility decision
+
+`nba-moneyline-v9` was removed from `DEFAULT_WHITELIST_MODELS` and its artifact marked an unverified
+placeholder (`quick-261112-11j`, 2026-11-12). The serving champion `nba-elo-trend-lr-v4` is still NOT whitelisted,
+so NBA moneyline cannot be bought. That is left as-is deliberately: adding it is a trading-eligibility
+change and lr-v4's registry evidence is `historical_only`. Decide. The refit is done
+(`nba-elo-trend-lr-v5`, quick-261112-kj3, `docs/NBA_LR_V5_REFIT_2026-11-12.md`): registered as the
+NBA moneyline challenger (shadow, historical_only), not promoted -- on identical holdout rows it is
+indistinguishable from v4 (Brier 0.1889 vs 0.1892); it only refreshes the evidence window and lowers the
+threshold to 52.5%. **Promoted 2026-11-13** (`promo-20261113T184744Z-6b0b74`, quick-261113-j3m); v4 is the rollback. Whitelisted 2026-11-13 by operator directive ("nba ml can stay in auto buyer"): code
+constant (quick-261113-jqw) and the live `auto_buyer_state.json` whitelist. **Still open and now the only
+gate:** the buyer rejects every `PAPER_CALL_*` row, and all NBA moneyline Main rows are
+`PAPER_CALL_MODEL_EVIDENCE_UNVERIFIED` while v5's `evidence_status` is `historical_only` (7 of 7 Main rows
+on 2026-11-12..13). Flip v5 to `predictively_qualified` in `config/production.yaml` if NBA moneyline should
+actually be bought; until then the whitelist entry is inert.
+
+### 3b. Calibration pipeline vs serving transforms (new 2026-11-12)
+
+The nightly calibration pipeline rewrites `data/calibration/models/*_calibrator.json` and the NBA total
+slate / NFL slates / auto-buyer read them at serving time. Since `quick-261112-11j` an artifact is only applied with
+own-model fit provenance and >= 100 outcomes, but the pipeline can still change a served transform with no
+promotion record. Decide whether that is acceptable or whether serving must pin a hash.
+
+### 4. NFL v8 challenger (replayed 2026-11-15: not promotable; keep unqualified)
+
+`nfl-spread-structural-v8` projects the same margin as v7 in every game; only the distribution
+differs (discrete PMF with push mass), so it cannot repair a mean with no signal.
+
+- 1,489 completed games, flat 1u at a 52.4% ask: Brier 0.2494 vs v7 0.2496 (market 0.2500); favoured
+  side 51.4% vs 52.7%. At its own 3.5% gate: 75 bets 42-33 +5.18u, of which 2022 (inside the PMF fit
+  window) is +5.18u. Out of sample (2023+): 48 bets 26-22 +1.64u at 3.5%, 18 bets 9-9 -0.82u at 5%.
+  Fires cluster on 2.5/3.5/6.5/7.5 (46 bets 28-18), a post-hoc slice priced at an unshaded ask.
+- 60 settled Flat spread rows at their own line and ask (`scripts/replay_nfl_v8_settled.py`, repaired
+  2026-11-15 to re-price pre-11-11 four-column snapshots from the current store; output
+  `outputs/research/nfl_v8_settled_replay.json`): Brier ask 0.2447, fixed v7 0.2513, v8 0.2531.
+  `promotion_blocked: true` (v7 parity 7 of 24 rows within one point).
+- Possible use: valuing half points around 3 and 7 against real shaded two-sided asks, once a few weeks
+  of the week-ahead captures exist. Not a serving candidate.
+
+### 5. Daily forecast speed and reliability
+
+- 2026-11-11 daily log: cycle is bound by throttled network I/O (Polymarket BBO capture 540s with
+  4 workers and a 429 guard, auto-buyer cycle 272s, NCAAB settlement 73s). The gateway limits by
+  request rate, not concurrency; request volume is the only lever.
+- Done: one request per market (`snapshot_from_slate`), capture horizon `POLYMARKET_CAPTURE_HORIZON_HOURS`
+  (default 12), DNS retry, per-task timing under `timing.forecast_sport_done_seconds`.
+- Open: skip per-sport forecast tasks (research pool, about 1,200s in the 2026-10-22 profile) when a
+  sport has no event inside the horizon; batch ledger writes into one transaction; cache source
+  fetches per run. Target: zero exit-1 runs over a week. Verify with a single-sport run, not the full suite.
+
+### 6. NCAAF
+
+- `cfb-structural-v4` is champion; no challenger is configured (`challengers.NCAAF` all null).
+- 2026-11-12 (`quick-261112-0xd`): every NCAAF finding in `docs/MODEL_REVIEW_2026-11-11.md` is fixed —
+  production now serves the v4 class from the artifact (was a 16.2-SD duplicate under the v4 label),
+  newest-capture/both-asks quote matching, artifact gates (FCS, 21.5 spread cap, 33.3% dog floor) on
+  Main, total gates moved to `config/model.yaml`, venue-based neutral-site weather, postseason week,
+  QB channel from the injuries snapshot, 200k sims, source-hash `code_revision`. `DEBUG.md` entry.
+- Open decisions: supersede or keep the 243 Main `cfb-structural-v4` rows priced on the 16.2
+  arithmetic (identifiable from snapshot `parameters.margin_sd`); whether ESPN-consensus rows
+  (229 of 238 Main NCAAF) may reach Main at all — they are now labelled `espn_consensus_indicative`.
+- Replay 2026-11-12 (`scripts/replay_cfb_v4_all_settled.py`, `outputs/ncaaf/cfb_v4_replay.md`): on all
+  7,960 completed games the fixed model's moneyline Brier (0.1893) equals its own Elo channel (0.1894);
+  realized margin SD 16.8 vs served 14.8 on established FBS matchups; on 1,610 settled rows the recorded
+  ask beats both old and fixed model, fixed-model fires 98 Flat (51.0%, −6.14u), totals 40.9%.
+  Decisions owed: pause Main NCAAF totals; v5 margin_sd/HFA retune as a walk-forward challenger;
+  re-evidence the `predictively_qualified` label.
+- v5 challenger built 2026-11-12 (`d86876e7`, `models/cfb_structural_v5.py`, `config/models/cfb-structural-v5.json`,
+  research status): fitted margin/total mean calibration + residual SD table; holdout Brier 0.18933 vs 0.19056
+  (CI includes zero), margin/total log scores significantly better, slope 0.98 vs 1.19. Owed: register it as the
+  NCAAF challenger in `config/production.yaml` so it produces shadow rows; promotion only via the ROADMAP rule.
+- **Promoted 2026-11-13** (operator directive, `model_promotion` records for moneyline/spread/total; code `02f45736`):
+  `champions.NCAAF` = `cfb-structural-v5`, v4 = rollback; `cfb_model()` follows the champion map. Owed now: watch
+  the first v5 Main/Flat rows and their settlement replay; decide Main NCAAF totals (both models lose at consensus
+  asks); the buyer whitelist carries v5 (edge band 2%-12%).
+- Owed: refresh the `calibration` block in `config/models/cfb-structural-v4.json` (still holds
+  pre-`margin_sd`-retune numbers); replay v4's own point-in-time predictions against the 363-game
+  no-vig closing moneyline set (Kaggle `eddieglush/closing-odds-vs-results-14-sports-leagues`,
+  `ncaaf_2026_closing_prices_vs_results.csv`) to get the first real Brier vs market.
+- Blocked on data: market-anchor blend (zero quote-verified v4 picks), spread/total closing lines.
+- Do not use `scripts/cfb_research_pipeline.py` output as evidence (hardcoded ablation numbers,
+  constant 50% market default).
+- Cleanup when `elo_ratings.py` is next touched: `ELO_CONFIG["ncaaf"]` is dead code.
+
+### Done when
+
+Sections 0 through 6 are each resolved or explicitly dropped, and this file has been deleted.
+
+### 7. NFL fix batch 2026-11-11 (done; follow-ups open)
+
+Committed `03faf30d`..`78c83389` + evidence commit: fail-closed efficiency inputs (every v7 pick
+10-27 -> 11-12 was priced on league-average defaults -- rows left in place, window annotated in
+`docs/DEBUG.md`), Main gate on `record_type`, latest-two-sided total quote, ordering/age input
+freshness, effective-sd replay inputs, consensus labelling, artifact hygiene, Open-Meteo NFL
+weather, guarded serving calibrator, and `scripts/replay_nfl_v7_all_settled.py`.
+
+- **Next action**: watch the first daily run after this lands. Expect `step1k_nfl_weather` in the
+  report, a fresh efficiency snapshot with 16 team columns, and NFL forecasts to resume (they
+  decline, NO_CALL, while the only snapshot on disk is four-column).
+- **Evidence** (`outputs/nfl/nfl_v7_replay.md`): point-in-time over 1,489 games 2021->2026 the
+  fixed engines sit at the closing line (spread Brier 0.2496, total 0.2506 vs 0.2500); totals are
+  over-confident (slope 0.43). Calibration tournament -> identity for both markets.
+- **Open decision**: `config/production.yaml` still marks both v7 engines `predictively_qualified`;
+  the replay contradicts that. Either demote the evidence label (keeps them serving, blocks Main as
+  qualified) or accept that the 5% Main hurdle will rarely fire (16 of 1,451 games, hit 37.5%).
+- **Open**: NFL moneyline (`nfl-elo-trend-lr-v4`) was not re-priced; 85 Flat picks 55W/29L +5.55u.
+
+### 8. NFL fix batch 2026-11-15 (`quick-261115-21e`; done, follow-ups open)
+
+Loss review: at executable quotes moneyline is 29-22 -9.91u (edge >= 8%: 0-8), spread edge >= 5% is
+6-14, totals 21-10 +15.82u. Model Brier loses to the ask in all three markets.
+
+- **Done.** Paper buyer rejects picks whose forecast flagged `input_qualified` false or (totals)
+  `weather_inputs_verified` false, read from the canonical ledger (`rejected_input_unqualified`;
+  first live cycle 06:40Z rejected the NE at DET and SEA at LV totals). `(nfl, spread)` is disabled in
+  the buyer, code constant and live state; `nfl-elo-trend-lr-v4` left the live whitelist (it was on
+  both lists; state backup `auto_buyer_state.json.pre-nfl-spread-off-lrv4-whitelist-20261115-063137.bak`).
+  Registry `evidence_status` is `historical_only` for v7 spread, v7 total and lr-v4. Dashboard
+  `performance()` no longer scores `model_opinion_no_executable_quote` rows and reports them under
+  `placeholder_priced_excluded`; this applies to every sport (210 settled Main rows, +47u: MLB 144,
+  WNBA 25, NFL 25, NBA 16).
+- **Open decision: NFL Main still follows the artifact, not the registry.** NFL spread/total gating
+  reads `qualification.qualified` in the v7 artifacts, so the evidence demotion is a label only. Wiring
+  NFL to the registry (as NBA is) would turn every NFL Main row into a paper call.
+- **Open decision: NFL totals in the buyer.** A weather-only total model selected on validation scores
+  0.2502 on the locked holdout (from 2025-09-28) against 0.2511 for served v7, whose edge >= 5% fires
+  are 13-17 -5.18u there. Recorded wind >= 12 mph went 105 unders / 60 overs through 2025-09 and
+  20 / 21 since. No total edge is validated; the +15.82u ledger record is 31 picks.
+- **Not changed, on evidence:** spread sd. Flat 12.8 vs 13.8 with the 1.25x heavy-line factor is
+  Brier-neutral on validation (0.24946 vs 0.24949) and slightly worse on holdout (0.25064 vs 0.25044).
+- **New shadow tool:** `scripts/nfl_price_edge_report.py [date]` lists Polymarket asks below the
+  no-vig DraftKings consensus for the same line. Unvalidated; one week of capture history.
+- **Blocked on data, with dates:** closing-line value (3 settled rows have a closing consensus; about
+  36 more after 2026-11-16 settlement, readable from roughly 2026-12-07 with four slates); forecast
+  weather validation (Open-Meteo captures began 2026-11-11); opener and line-movement tests (captures
+  began 2026-11-12; four weeks by 2026-12-10).
+- **Reversed the same day (operator directive: nothing comes off production, paper needs picks).**
+  `(nfl, spread)` and `(nfl, total)` are live in the buyer again (code and state, `f451f802`,
+  `b6d3177a`) and `nfl-elo-trend-lr-v4` is back on the live whitelist. It is still on the blacklist
+  from before 2026-11-15, so the buyer buys no NFL moneyline. The input gate stays. Do not propose
+  disabling a market as a fix; the two open decisions above are closed as "leave serving".
+- **Moneyline challenger `nfl-moneyline-margin-v1` (`3c6c6aca`).** The home-win probability
+  `nfl-spread-structural-v7` already derives from its margin, logged to Flat under its own model id
+  from the spread slate (`cli/forecast_nfl_moneyline_shadow.py`). 594 out-of-sample games
+  (2024-09-22..2026-10-08): Brier 0.2071 vs 0.2198 for lr-v4, paired gain +0.0127 (95% +0.0038..
+  +0.0213), 67.3% vs 66.0% winners. The gain is the sportsbook line inside the margin (pure
+  structural margin 0.2277, line alone 0.2068), so it is accuracy, not edge. Not promoted; promotion
+  needs Vincent's yes and `model_promotion promote`. One row (`b112db1191754f20`, PIT at CIN) was
+  written to the live Flat ledger at 21:27Z by a dry run that resolved to the runtime root.
+  **Next:** confirm the 23:30Z run logged the row beside lr-v4's and compare the two on results.
+- **Evaluated 2026-11-15:** `nfl_market_anchor_v1` walk-forward on live quote-backed calls: moneyline
+  0.2330 -> 0.2138 (41 rows) and spread 0.2653 -> 0.2408 (26) at weight 1.0, i.e. the market; total
+  gets worse, 0.2328 -> 0.2482 (25). Loss mechanism: moneyline picks 5%+ above the ask are 1-11.
+- **Not evaluated:** `nfl_joint_market_v3`, `nfl_joint_score_v1`. The anchor
+  needs timestamp-valid two-sided quotes per settled game; 121 executable-quote picks exist.
+
+### 9. NFL spread/total improvement search (2026-11-15 evening: nothing beats the line)
+
+Season-forward (fit on seasons < S, score S, 2023..2026), pooled, pushes dropped; closing line = 0.2500 / 50.0%.
+
+- 10 fixed candidates on existing inputs (Elo/form vs line, engine terms refit, line/pace/EPA, boosted
+  trees): best spread 0.2500 vs v7 0.2504 (895 games), best total 0.2497 vs 0.2505 (912). All inside noise.
+- **The replay's quarterbacks were wrong.** `QBResolver` has depth charts for 65 of 1,469 games; the other
+  1,404 fell back to the team's all-time attempts leader. Re-dumped with each game's actual starter (most
+  attempts in that game): the starter differs in 598 home / 618 away team-games, `c_qb` changes in 859.
+- With real starters v7 is unchanged: spread 0.2501, 52.7% (896); total 0.2506, 51.7% (913). The QB term
+  alone has corr 0.027 with the spread residual (0.72 with the line itself) and its fitted sign flips by
+  fold. 6 more candidates, none beats v7. The line already prices the quarterback.
+- Only stable signal: the v7 total deviation refits to a slope of 0.13-0.23 in every fold (right direction,
+  roughly 4x overconfident); gain +0.0010 Brier, 95% -0.0012..+0.0033, same side picked.
+- Live path checked: anchor line and priced Polymarket rung are the same contract and snapshot.
+- Not replayable on history: `nfl_joint_market_v3`, `nfl_joint_score_v1` (need frozen pregame packets).
+- Scripts are in the session scratchpad only (`st_search.py`, `dump_starters.py`, `qb_test.py`); nothing in
+  the repo changed. Untested and still open: opener/line-movement inputs (data from 2026-11-11 only).
+
+### 10. NFL opener / line-movement data (fetched 2026-11-15 night)
+
+- `data/research/nfl_openers/espn_odds_raw.jsonl` (1,489 events, ESPN core odds endpoint, all providers,
+  raw items) and `openers_parsed.json` (median non-live open/close per event). Openers exist for 826 games:
+  2023-10 onward (2021-2022 and early 2023 have none). Parsed close vs replay line: corr 0.996.
+- No fit, 826 games. At the CLOSE nothing works: betting with the move 299-315 (spread), 317-338 (total).
+- v7 re-anchored on the opener (swap the 0.8 market term): its deviation matches the direction the spread
+  later moved 344-279 (55.2%), 202-143 (58.6%) when the deviation is >= 0.5 pt; side vs the opener covers
+  427-382 (52.8%, not separable from 50%). With real starters: 58.4% / 62.0% / 53.7%.
+- **Not clean yet:** opener timestamps are unknown and the replay inputs are as of 6h before kickoff, so
+  the model may know a week of results (and, in the real-starter run, the starter) the opener did not.
+  Next step is prospective: price each NFL game when its line opens, log to Flat under its own id, and
+  measure CLV against the close. Not built.
+
+### 11. NFL replay extended to 2016 (2026-11-16)
+
+- nflverse weekly player stats 2015-2020 cached in `data/research/nfl_history/`; replay now 2,826 games
+  (was 1,489), real starters in 2,818. Dump is scratchpad-only (`dump_2016.py`, `big_test.py`).
+- v7 as served on 2016-2020, which it was never tuned on: spread 666-639 (51.0%), Brier 0.2503; total
+  664-663 (50.0%), Brier 0.2517. All 2,826: spread 52.0% +/-1.9%, total 50.8% +/-1.9%.
+- corr(model lean, result vs closing line): spread +0.013, total -0.0001. Season-forward refits
+  (2018-2026, 2,235 / 2,270 games) do not beat v7. The total model has no signal against the close.
+
+### 12. NFL early-line log (started 2026-11-16)
+
+- `scripts/nfl_early_line_log.py <date> [<date> ...]` prices upcoming NFL spread and total slates with the
+  serving v7 engines days before kickoff and appends first-sight rows to
+  `data/research/nfl_early/early_lines.jsonl`. It builds no ledger object and writes nothing else.
+- First run 2026-11-16 ~05:00Z: 13 games x 2 markets (11-16 MNF, 11-19 TNF, 11-22 Sunday), all with
+  Polymarket asks. The daily job now runs it once a day for the next seven days (`_nfl_early_task`).
+- Purpose: clean prospective test of section 10 (model vs early line predicts the move). Score each row
+  against the closing line and the result once the games settle.
+
+### 13. NBA v10 overhaul (started 2026-11-20)
+
+- **Next action:** none blocking; let the forward clocks run. Weekly, run
+  `python scripts/nba_v10/g2_report.py` (gate G2, v10 vs Main) and
+  `python scripts/nba_v10/forward_report.py` (test A line movement, test B injury latency); both
+  stay PENDING until their pre-registered n (G2 150 picks; A 400 games per market; B 100 events).
+- **Running (scheduled, research only):** `ModelPrediction-NbaPretipCapture` (registered 2026-11-21,
+  every 10 min 11:00-02:00 ET) captures ESPN odds (12 h slate) and Polymarket near tip, then in a
+  budgeted thread: official injury reports, ESPN box-score catch-up, nba-player-v10 shadow log,
+  T-C2 events (`<runtime>/research/nba_v10_forward/`, `<runtime>/injury_reports/nba/`). Skipped
+  00:15-01:20 ET. First full run 16:50 ET 11-21: exit 0, 8 reports, 5 player records, 2 T-C2 events.
+- **Results so far:** G1 FAIL for v9, v9.1 and the Phase 3 player layer (all lambda 0); v10 prices at
+  the DraftKings devig (verified on the 16:00 run) and its only edge is T-B (>= 3.0 points). G2 rules
+  pinned and amended before any pick scored (plan section 9). v9 keeps Main with edge sizing; Flat
+  calls everything.
+- **Checked 11-21 evening:** in-window pre-tip runs 19:10-19:50 ET (1-3 games inside 25 min of tip)
+  took 15-40 s, all exit 0. Their 2-12 HTTP 429s are Polymarket `/book` calls that the capture
+  retried through: 0 failures, 0 missing asks, no missing-quote events, no rate-limit pauses.
+- **Open:** `forward_report.py` does not yet compute the
+  test-A paired player-minus-v9 slope that PREREG_FORWARD.md section 5 requires (needed before
+  400 games). v10 spread rows carry `model_artifact_hash` null for the v9 spread source (totals have
+  it); upcoming games are treated as regular season in the forward log (fix before April); 2026
+  playoff games are absent from `nba_games_all.jsonl`; a pre-existing 311 s capture run (19:50Z
+  11-21) brushed the 300 s supervisor timeout.
+
+## 2026-11-22 — Non-binary esports void re-grade and exit-75 skip escalation (quick-261122-skp)
+
+Operator: "regrade" and "escalation for repeated exit-75 skips". Follow-up to the 2026-11-22 review fixes below.
+
+- **Re-grade (`scripts/regrade_nonbinary_esports_voids.py`, tests in `tests/test_regrade_nonbinary_esports_voids.py`).** Candidates are the rows still carrying the stored void reason `esports market settled to a non-binary price` (identity-scoped, no time window): 206 esports moneyline rows (CS2 198, Dota2 7, LoL 1, across Main/Flat/research/gated). The one darts row (`market resolved terminal with non-binary prices [0.7, 0.3]`) is not esports and was left alone. Each row is matched to a BO3 series only when both team names resolve, exactly one finished series with a winner starts within 12 h of the event start, and it has a winner; otherwise it stays a push. Result: **1 of 206 confirmed and re-graded** (`671c5cf4932049de`, Flat CS2 EAC Rising vs Eternal Fire Academy, pick on home, push 0U to loss -1.5U, correction reason on the event chain). The other 205 stay void: 159 CS2 have no BO3 series near the start (BO3 covers Aug-Nov, 4,967 finished CS2 matches, but not these lower-tier fixtures), 38 CS2 team names do not resolve to a BO3 team, 7 Dota2 and 1 LoL have no series. They are not guessed from last-trade prices. Applied with `--apply --expect-count 1` under the daily lock; backup `E:\model-prediction-runtime\backups\ledgers.pre-esports-regrade.20261122T082343Z.db`; event chain intact. The 569 rows voided with `esports market terminal (...)` were already BO3-checked at void time and are out of scope. The xlsx `model_ledgers` mirror was not touched (SQLite is the authority).
+- **Exit-75 escalation (`system_health.py`, `43b3f796`, `93f8cf9c`).** A worker whose latest run is `skipped` goes DOWN only when the streak (every skipped row newer than the worker's last non-skipped row) has at least N rows spanning at least T hours: daily 3/3 h, production 3/6 h, auto-buyer 12/3 h (15-min cadence), pre-tip captures 6/1 h, default 3/6 h (`_SKIP_ESCALATION`, sized from `runs.db`: longest daily streak 2 rows, longest auto-buyer 7 rows / 3.0 h on 2026-10-31, the 12-skip rule at 3 h would have tripped it). Shorter streaks degrade as before; the recording of exit 75 is unchanged. `scripts/health_and_data_gap_monitor.py` is unchanged and still reports any non-completed latest daily row as WARNING.
+
+## 2026-11-22 — Project-review fixes: non-binary void, supervisor exit 75, NBA v7/v9 blend sign, v9 key drift (quick-261121-xaw, quick-261121-xbn)
+
+From the 2026-11-21 whole-project review. Operator: "fix this". Served numbers are unchanged by the NBA items; the settlement and supervisor items change recorded outcomes going forward only.
+
+- **Settlement (a97d5048)**: `_settle_by_resolution` voided (a 0U push) as soon as a terminal market showed non-binary prices, but Polymarket US returns pre-close trading prices on decided markets (the esports path mis-voided about 260 picks on this). It now logs and returns a `reason` dict and leaves the pick open; the no-ESPN branch routes it to `failures` so the 7-day "unrecorded" rule cannot void it either. Ledger evidence (read-only, 2026-11-22): 207 settled-push rows carry the non-binary reason: cs2 198 (Flat 113, Main 83, gated 1, research 1), dota2 7, lol 1, darts 1; none in the six in-scope sports. Past voids were NOT re-graded. One existing test pinned the old void and now asserts no-void/no-settle with a reason (`tests/test_resolution_settlement.py`); the fix reverted fails 4 tests.
+- **Supervisor (8a682d04)**: a supervised worker exiting 75 with no timeout kill is recorded `skipped` (note kept, exit_code 75) and `run_worker` still returns 75; `system_health` prints the row note, not a hard-coded "(lease held)". Exit 1 stays `failed`, a timeout kill stays `failed`. `health_and_data_gap_monitor` still flags any non-`completed` daily row. Repeated 75s now degrade instead of reading DOWN; no consecutive-skip escalation exists.
+- **NBA blend sign (1659f753)**: `nba_v7.py` and `nba_v9.py` used `market_home_margin = -spread_away_line` while the cover formula treats `spread_away_line` as the home-margin line (review item B4; v9.1 already had the corrected sign). Dormant: `market_blend_weight` is 0.0 in every artifact under `config/`, `data/calibration` and the runtime models root, and `nba_replay_harness` raises on a non-zero weight. A 48-prediction fixed-slate SHA-256 across the v7/v9 spread, total and moneyline wrappers was identical before and after. `tests/test_nba_v91.py::test_b4_blend_uses_spread_away_line_as_home_margin_line` asserted v9's old -6.5 and now asserts +6.5. Research scripts that run v7 with a blend weight above 0 give different numbers if re-run: `scripts/ablate_nba_v7.py`, `scripts/market_blend_kaggle_revalidation.py`, `scripts/test_combo_features_v7.py` (not edited).
+- **v9 artifact key drift (b7bfff2a, 75706abc)**: containment only. `NBA{Spread,Total,Moneyline}ModelV9.from_artifact` swallow unknown keys (`**_extra_kwargs`) and take code defaults for omitted ones. Each load now logs one INFO line listing both sets (`artifact_key_drift`), and `tests/test_nba_v9_artifact_keys.py` pins the shipped sets and default values. Counts (unread / defaulted): spread-v9 18 / 4, total-v9 18 / 15, moneyline-v9 7 / 27; the unread counts include metadata such as `artifact_hash` and `qualification`. Confirmed unread: spread `possession_model`, `dynamic_matchup_pace`, `coherent_moneyline`, `use_logistic_moneyline`; total `possession_model`, `dynamic_matchup_pace`, `team_total_weight`, `trend_total_weight`. Wrapper and engine default tables do not differ. Nothing was honoured, edited or made strict (each changes served numbers or the artifact hash).
+- **Verification**: 222 targeted tests pass on the merged tip; `ruff check src/ tests/` clean. In a worktree without `.venv`, `test_worker_registry_commands_exist_on_disk` fails; it passes in the live tree (`tests/test_run_supervisor.py` 16 of 16). `tests/test_dashboard_server.py` was not run to completion by the implementer (it hung for several minutes) and is unverified. `critical-reviewer`: no blockers.
+
 ## 2026-11-22 — NCAAF/NCAAB bug hunt fixes and bad-price archive (quick-261122-nbf)
 
 - **Selectors (7af9d47d)**: spread/total rungs last seen >30 min before the game's newest capture no longer win on balance (11-21: 33 rows, 4 Main, priced off hours-old rungs after the day-ahead capture b87d6452); exact balance ties go to the newer quote; HALTED/untimed books skipped; v6.2 no longer logs 1e-12 "0.0000-edge" picks.
@@ -6090,3 +7967,1062 @@ Both follow-ups from the v6 entry above are done. Neither changes its verdict. F
 ## 2026-11-15 FCS-vs-FCS append (quick 261115-x4q)
 
 - Pinned cfb-fcs-append-rule-1 ACCEPT: holdout Brier 0.19036 to 0.18974 (delta -0.00062, CI [-0.00231, +0.00076]); neutral within noise. Applied 6,894 groups=[81] rows to the processed history only (16,392 rows loaded). One-time snapshot, not maintained by the daily ingest. No refit, no promotion.
+
+## 2026-12-03 — PROJECT_STATUS archive
+
+Everything `docs/PROJECT_STATUS.md` held before it became a current-state page only. Moved verbatim,
+headings one level down. Newest section first; each is true only for its date.
+
+### 2026-12-03 — Current state
+
+Live is ON for `nba-anchor-v10` spread and total (flat 1U = $5, saved edge -25% to under 25%); every
+other cohort is paper. $25 a game, $500 spend and $50 net loss a day (hand sales not counted). The runtime
+`auto_buyer_state.json` is the authority. Open work: `docs/ROADMAP.md` and `docs/handoffs/HANDOFF.md`.
+Sections below are dated history; where they disagree with this one, this one is newer.
+
+### 2026-11-26 — Auto-buyer is paper-only; live is OFF
+
+**Status: `enabled: true`, `live_enabled: false`, `mode: paper`.** After the first live day (also the cumulative record, 2026-11-25: 7-17, -$74.90 on $177; spread v7 5-11 -$45.23, total v6 2-6 -$29.67) the operator turned the live book off and paper on. Nothing is disabled in code: the two live cohorts (`ncaab-spread-v7` and `ncaab-total-v6`, saved edge 5-12%) stay configured and are skipped as `LIVE_DISABLED`, and paper twins of both now buy the same picks. Paper cohorts: `ncaab-moneyline-v7m` 12%+, the two NCAAB twins, `nba-anchor-v10` spread and total [0, 25%) (the code block that kept NBA totals paper-only was lifted 2026-11-28), and `nba-elo-trend-lr-v5` moneyline [5%, 25%). Turning live back on is the dashboard "Live (real money)" toggle, an operator decision; `enabled` stays the master switch that stops both books.
+
+The auto-buyer now runs on its own `auto_buyer.lock` (it no longer waits behind the daily job), fails loudly on auth, balance and ledger-write problems, records a modeled fee on every fill (live caps and P&L are fee-inclusive; the buy window still gates on gross edge), buys the exact market and side the NCAAB forecast priced (a name match can no longer put an order on the wrong team), and writes a live fill log, per-date skip log and a daily close-CLV report. The backstop cancel task `ModelPrediction-AutoBuyerCancel` was registered 2026-11-26 00:18 ET and its first run was clean. A shadow-only NCAAB injury feature (P1) is capturing player boxes; no served number uses it. Research: spread v7 shows no market-relative skill, total v6 has no proven edge, and rest and Elo-blend ideas were dropped. Details and commit ids: `docs/DEBUG.md` "2026-11-25/26"; open items: `docs/ROADMAP.md` section 8 and `docs/handoffs/HANDOFF.md` section 0.
+
+### 2026-11-25 — Live auto-buyer safety layer (quick-261125-hih)
+
+Live cohort orders now carry an `Idempotency-Key` and are never resent after an ambiguous outcome. The intent is audited before the POST, and every placed order is either in the live ledger or raised as an alarm that halts the pass. A partly filled IOC rests its remainder as GTD at start minus 90 s, verified by read-back. Orders are refused on a live ask more than 2 cents off the ticket, a pick older than 3 h, or non-identity calibration. The kill switch cancels resting live orders by id from the toggle, every disabled cycle, the daily job and the cancel-only backstop task `ModelPrediction-AutoBuyerCancel` (every 2 min). The dashboard shows LIVE when live cohorts trade, and an advisory per-cohort drawdown report replaces the live quarantine. Details: `docs/DEBUG.md` (same date).
+
+### 2026-11-25 — Auto-buyer per-model cohorts; first scheduled live cohorts pending (quick-261125-31d)
+
+**Status: code shipped (79250d80, e425053d); live state change pending the operator's go (Task 4).**
+Until then the runtime `auto_buyer_state.json` has no `cohorts` key, `enabled` is false, and nothing
+about live or paper buying has changed.
+
+Operator decisions (Vincent, 2026-11-25), verbatim where quoted:
+
+- **D-01** "Moneyline v7m, 12%+ move to paper auto buy": `ncaab-moneyline-v7m`, saved edge 12% or
+  more, PAPER.
+- **D-02** "Spread v7 5-12%, move to live auto buy": `ncaab-spread-v7`, saved edge 5% to under 12%,
+  LIVE real-money orders from the scheduled auto-buyer. Risks the operator was shown and accepted:
+  4 days of data, negative closing-line value on executable quotes, $5 per unit real money with no
+  per-order confirmation, and that it contradicts the root CLAUDE.md rule that real orders never
+  come from the scheduler. He chose live twice.
+- **D-03** "Total v6 5-8% ... paper auto buy": `ncaab-total-v6`, saved edge 5% to under 8%. Later the
+  same day the operator changed this cohort to **LIVE** (relayed by the orchestrator).
+- **D-04** (later the same day, relayed by the orchestrator): `nba-spread-margin-v9`, saved edge 12% or
+  more, PAPER, and the legacy whitelist emptied so NBA spread v9 buys only through this cohort.
+- **Daily spend cap** (same relay): live daily spend $500 (100 units at $5), daily loss breaker stays
+  $250, per-game cap stays $25 (5 units). State values only; code defaults unchanged.
+
+Measured cohorts (read-only, Flat ledger, rows created since 2026-11-21, CALL / FLAT_CALL only):
+
+| Cohort | Settled (all) | Settled, units above 0 | Open at measurement |
+|---|---|---|---|
+| ML v7m, saved edge 12%+ | 13, 9-4, +5.26U | 13, 9-4 | 2 |
+| Spread v7, 5-12% | 79, 47-32, +21.78U | 70, 42-28 | 17 |
+| Total v6, 5-8% | 23, 18-5, +18.72U | 21, 16-5 | 1 |
+
+The global filters would have dropped the ML cohort entirely: the 12% `max_edge` drops 13 of 13
+settled and 2 of 2 open rows; the 65% moneyline price ceiling drops 1 settled row (a loss, on the
+saved price). Cohort rows therefore use their own window instead of `max_edge`, the sport edge
+floors, the probability floor and the moneyline price ceiling.
+
+**Design.** A cohort is a state-file entry (`model_id`, `sport`, `market`, `min_saved_edge`,
+`max_saved_edge_exclusive`, `mode` paper or live, `enabled`). One cycle runs up to three passes, each
+its own book with its own ledger, caps and dedup: the live cohort pass (first), the legacy whitelist
+pass (forced to paper whenever a `cohorts` key exists, so the old global `mode: live` cannot trade
+anything), and the paper cohort pass. A row must have saved edge AND live-ask edge inside its
+cohort's window, units above 0, and decision-time quote provenance. Every other buyer and executor
+guard stays in force: quote freshness 300 s with live refresh, market open, game not started, lookahead
+window, model age, per-game and daily caps, daily loss breaker on the live ledger, and the executor's
+own side/timing, single-order and cost checks. Live cohorts share one book: the $500 daily spend, the
+$250 loss breaker and the $25 per-game cap (spread and total on the same game counted together).
+
+**Kill switch:** `enabled: false` in the state file stops every cohort order, even when a cycle is
+called with an explicit execute override. `run_auto_buyer_cycle(preview=True)` evaluates without
+any side effect.
+
+The NCAAB spread v7 5-8% paper trial (`auto_buyer_ncaab_spread_paper_trial.json`, disabled since
+2026-11-25 03:24Z) is superseded by the live spread cohort and stays disabled: it dedups only against
+the paper ledger and would paper-buy the games the live cohort buys. The NBA ML v6 paper trial is
+untouched.
+
+### 2026-11-12 — NBA review fixes (`quick-261112-11j`)
+
+Still 100% paper; champions unchanged. The open NBA items of `MODEL_REVIEW_2026-11-11.md`
+are fixed and three new ones were found and fixed (NBA addendum there; `DEBUG.md`
+2026-11-12): a totals serving calibrator fitted on predecessor models' picks had been
+reshaping every served NBA total since 2026-11-11T01:32Z (Main totals dark); the
+`nba-moneyline-v9` artifact falsely claimed qualification; Main was relabelling downgraded
+learned calls as QUALIFIED. `nba-elo-trend-lr-v4` now serves on its fit
+construction. Open operator decisions: pipeline-driven serving transforms, lr-v4 whitelist /
+refit (HANDOFF items 3, 3b). The 2026-11-12T05:30Z daily run failed on an ingestion
+MemoryError and a `ledger_coverage` integrity error (unrelated to these fixes); supervisor log
+files on this host are empty.
+
+### 2026-11-11 — NCAAB guardrails, NBA moneyline rollback, buyer settlement fixes, refactor pass
+
+Everything remains 100% paper. Champions are unchanged except NBA moneyline,
+which serves `nba-elo-trend-lr-v4` again (`nba-moneyline-v9` ran on placeholder
+coefficients; `4d5624ed`). Detail and commit ids: `ROADMAP.md`, last section.
+
+- **NCAAB v6 has no prospective edge yet.** `NCAAB_LOSS_AUDIT_2026-11-10.md`:
+  Main spread 20 wins in 40 calls (+0.95 units), total 11 in 36 (-25.78 units),
+  most quote joins `not_archived`. The earlier +104.69 unit v6 figure is a
+  retrospective replay and must not be cited. Main now requires a fresh matched
+  executable quote and a current-season sample of at least 8 games; totals are
+  paused in Main. No settled post-gate NCAAB calls existed at the time of the audit.
+- **Pinned forward check:** `ncaab-spread-v6` spread, edge 5%-8%, picks created
+  from 2026-11-12. Baseline 11W-3L is post-hoc and not evidence.
+- **Auto-buyer:** decommissioned for tennis, soccer, hockey, darts, EuroLeague/NBL
+  and NCAAB (2026-11-09), with one guarded NCAAB spread live bucket and an isolated
+  paper trial. Settlement now needs exact identity, manual exits are recognised,
+  and hand-placed positions import as `MANUAL-*` rows (exclude them from model audits).
+- **Best-picks audit labels are unreliable** (hardcoded overrides in
+  `scripts/audit_best_picks.py`); recompute from `ledgers.db` first.
+- **Refactor branch** `refactor/cleanup-2026-11-11`: dead-code removal and
+  wrapper merges, behavior-preserving by intent. Failing before and after the
+  refactor start: 9 in `tests/test_cli.py`, 1 each in `test_five_blind_spot_guards.py`,
+  `test_forecast_runtime_regressions.py`, `test_tennis_markov.py`. Not re-run since the later merges.
+- Working tree carries uncommitted rolling artifacts (`config/models/*`,
+  `data/calibration/*`, `outputs/*`), `dash.ps1`, `dashboard.html`, `.claude/CLAUDE.md`
+  and a few scripts/tests; none were part of this doc update.
+
+### 2026-11-08 — routine rolling artifact sync
+
+Daily-cycle retrain output for esports/KBO/NPB ratings (`config/models/*.json`)
+and calibration health/audit snapshots (`data/calibration/`, `outputs/calibration/`,
+`outputs/health/`) refreshed and committed. No model logic, formula, or
+production routing changed.
+
+### 2026-10-26 — NBA v5 evidence and edge safeguards repaired
+
+NBA spread and total v5 remain the active champion identities. Their artifact
+hashes and formulas are unchanged. Audit found that v4/v5 qualification blocks
+reused predecessor holdout metrics after material formula changes, including
+dispersion, dynamic matchup pace, schedule density, altitude, volatility and
+overtime adjustments. Production registry evidence for both v5 derivative
+models is therefore `historical_only` with critical replacement priority until
+the exact artifact hashes reproduce in a point-in-time walk-forward evaluation.
+NBA moneyline already carried `historical_only` evidence and now receives the
+same fail-closed treatment. All three lanes remain visible in Flat as research
+observations; unsupported evidence can no longer create a qualified Main call.
+
+NBA spread admission now enforces the project's 10% maximum unreviewed market
+disagreement, matching totals. Oversized spread disagreements remain visible in
+Flat and are reported in `main_rejections`. No protected model artifact or
+settled decision was rewritten.
+
+### 2026-10-21 — NCAAF status corrected; open items moved to one handoff file
+
+- Live NCAAF ledger (`ledgers.db`, Main, settled) does not support the earlier backtest. `cfb-total-v1` is about -1% ROI over 293 picks, against +29% in the 2020–2024 backtest. `cfb-structural-v2`, which `config/production.yaml` serves for all NCAAF markets, is +9.5 units over 116 picks. That sample is too small to conclude anything.
+- Commit `b77a563d` (2026-10-21) changes re-forecasts to mark the old pick `superseded` instead of writing a duplicate. No duplicates were written after that commit. 18 legacy duplicate keys remain in the store.
+- Open items are in `docs/handoffs/HANDOFF.md`. It is the only handoff file, and it is deleted once its items are done. `CLAUDE.md` describes the rule.
+- Details: `docs/CFB_PREDICTION_SYSTEM.md` §7.
+
+### 2026-10-20 — NBA operational ledger wiring repaired
+
+NBA was already in the daily learned/derivative dispatch and production registry,
+but absent from `PRODUCTION_SPORTS`, `MAIN_LEDGER_SPORTS`, and the dashboard's
+reader list. Those exclusions are removed. NBA moneyline v4, spread v2, and total
+v2 now use the existing Main + Flat paper pipeline; immutable artifacts are unchanged.
+
+Verified using the Windows Daily task's runtime root and SQLite authority:
+two upcoming moneyline forecasts persisted in Main and two in Flat. Re-running
+Main wrote zero new rows and returned both duplicate IDs. Both tiers are visible
+to the settlement router. Main records explicitly flag missing executable quotes;
+spread/total had no matched markets. Boston/Detroit was already underway and was
+not retroactively logged. Canonical records are in the runtime `ledgers/ledgers.db`,
+not the separate WNBA production-canary database. See `LEDGER_ROUTING.md`.
+
+The XLSX dashboard cache also now merges legacy Main files with the newer
+sport-folder layout, preferring the newer file per sport. Previously any migrated
+sport folder caused legacy-only NBA exports to disappear from the cached Main view.
+
+Verification: scoped Ruff and diff whitespace checks passed; live forecast, ledger
+readback, duplicate handling, and dashboard reader checks passed. No full pytest
+suite was run, following the repository's fast-iteration policy for non-math changes.
+
+### 2026-10-18 — Multi-Sport Mathematical Hardening, Hockey Production Wiring & Fast Iteration Policy
+
+The platform operates nominal production serving in **100% paper trading ("fugazi") mode** (`automated_orders: false`, `mode: "paper"`). All prospective order flow strictly enforces the Hard Edge Gate ($0.02 \le \text{Edge} \le 0.08$) with 31 models actively qualified across 13 sport domains and 32 soccer leagues.
+
+#### 1. Active Production Champions & Model Registry
+- **Hockey Production Wiring**: Registered `hockey-poisson-dc-v1` as the active champion for `HOCKEY.moneyline` in `config/production.yaml`, mapped entrypoint in `production_registry.py`, added `HOCKEY` to `model_lifecycle.py`, and updated CI contracts (31 models total).
+- **Auto-Buyer Model Governance**: Whitelisted `cfb-structural-v2` based on empirical holdout validation; blacklisted legacy `college-football-v1` (-37.46U) and underperforming `rainbow_six-tiered-elo-v6` (-68.1% ROI) in `auto_executor.py`.
+
+#### 2. Multi-Sport Mathematical & Statistical Defect Fixes
+- **WNBA Structural v3**: Fixed defensive PPP inversion (stronger defenses now correctly decrease opponent expected points) and restored exact model-to-artifact parameter contract (`sd == artifact["margin_sd"]`) in `scalar_artifact_replay.py`.
+- **CFB Structural v2**: Eliminated negative-binomial variance blowout when $\text{total\_sd} \le \text{margin\_sd}$ by bounding noise inflation to $17.5$ points. Added calendar-year fallback for January CFP/Bowl games.
+- **NFL Structural v5**: Implemented exponential tilting for discrete key-number margin distributions ($3, 7, 10, 14$) and total distributions ($41, 44, 47, 51$), preserving exact expected value targets without artificial shrinkage.
+- **Soccer Dixon-Coles v2**: Added Platt calibration for BTTS market tail overconfidence and calibrated league-specific low-score profiles ($\rho < 0$, Argentina Primera vs. Bundesliga).
+- **Tennis Surface Elo v4**: Added Bayesian shrinkage toward global Elo for low-sample surfaces ($\le 2$ matches) and Best-of-5 Grand Slam variance scaling ($\sqrt{5/3}$).
+
+#### 3. Workflow Speed & Testing Architecture
+- **Fast Iteration Policy Codified**: Enforced zero-test overhead for refactors, dead code pruning, renames, and formatting. Monolithic 3,200-test runs are barred during active development.
+- **Single-File Micro-Testing**: Removed `-n auto` xdist process spawn overhead from default `pytest` configuration in `pyproject.toml`; individual test files execute in **<0.5s** (down from 5.05s, a 7.2x speedup).
+- **Test Monolith Volume Lowered**: Added `norecursedirs` in `pyproject.toml` for `rebuild`, `archive`, `data`, `dist`, `build` to eliminate 650+ unimported sandbox tests from default discovery. Marked 8 legacy research/joblib test files with `@pytest.mark.slow` (deselected by default via `-m "not slow"`), eliminating 53,000+ deprecation warnings.
+- **Code Hygiene**: 0 `ruff` linter findings and 100% formatted across all 989 files in the codebase. All 132 active contract and model tests pass green.
+
+#### 4. Two-Stage Decoupling, Online Bayesian Drift Correction & 24/7 Stealth Runtime
+- **Immediate (P0) — Two-Stage Architecture Decoupled**: Implemented `src/model_prediction/two_stage.py`. Cleanly separates Stage 1 (pure fundamental true probability simulation, run once per game/slate and cached in `Stage1CacheStore`) from Stage 2 (market microstructure and Hard Edge Gate valuation, evaluating in <0.01ms with zero model re-runs).
+- **Immediate (P0) — 24/7 Stealth Runtime & Low System Load**: Implemented `src/model_prediction/stealth_runtime.py`. Demotes 24/7 background prediction processes (`auto_buyer_worker.py`, `dashboard_server.py`) to the `BELOW_NORMAL` priority class plus Windows low memory priority (MemoryPriority 2, added 2026-11-22 in quick-261122-mjo). Since 2026-11-23 (quick-261123-oy5), `run_supervisor.main()` demotes itself the same way before `run <worker>`, so every supervised worker inherits BELOW_NORMAL and low memory priority from birth. `PROCESS_MODE_BACKGROUND_BEGIN` is deliberately not used: it forces Very Low I/O priority and starved the ledger reads. The dashboard cache warmer polls every 30 s. Since 2026-11-22 its builds are serialised, rebuild on ledger change or per-key age (300 s for picks/flat-picks/status, 1800 s for the rest), and `OPENBLAS_NUM_THREADS=1` is set in the dashboard and every supervised worker (about 740 MB less commit per numpy+scipy process). Dashboard measured at about 0.7 GB working set, against 1.0-1.65 GB before.
+- **Near-Term (P1) — Online Bayesian Drift Correction**: Implemented `src/model_prediction/online_bayesian.py`. Provides recursive 1D Kalman updating for high-velocity sports (Tennis, Esports CS2/LoL/Valorant) in $O(1)$ scalar math upon settlement, eliminating calibration drift without heavy re-training.
+- **Long-Term (P2) — WebSocket Order Book Streamer: not implemented** (corrected 2026-12-02). `src/model_prediction/polymarket_stream.py` only keeps an in-memory top-of-book and runs Stage 2 valuation when something calls `process_book_update`; it opens no socket, connects to no live feed, and only its own test imports it. The unused international-CLOB module `portfolio/polymarket_ws.py` was removed. A one-shot markets WebSocket book read (`data_sources/polymarket_us_ws.py`) feeds the daily quote capture since 2026-12-03Z; that is not a continuous streamer.
+
+### 2026-09-14 evening — Control-plane audit and initial consolidation fixes
+
+The current checkout is September 9 HEAD `8b713cd` plus uncommitted work.
+All 21 configured challenger lanes lack registered artifacts; the registry now
+reports that failure rather than claiming prospective capture from model names.
+Implementation, artifact freeze and validation are distinguished, evidence is
+filtered by exact artifact/market, and v10's operator predictive-only serving
+basis is retained in reports. The missing CI v4 artifact is packaged as a
+hash-checked regression fixture, with its statistics independently recomputed.
+
+Auto-Buyer is currently enabled in **paper mode**, but its code still does not
+consume the global production execution flags. Phase F capture still lacks a
+canonical supervised worker. Those gaps are not resolved by passing tests.
+See [verified findings and P0/P1/P2 implementation queue](REBUILD_SPRINT_2026-09.md).
+Test logs and exact source snapshots are under
+`outputs/research/control_plane_verification_20260914/`.
+Full suite: **2,990 passed, 3 skipped**. The affected 65-test suite passed after
+the final synthetic-evidence safeguard; Ruff passed on 102 Python files and
+scoped mypy passed on three modules. Lifecycle integrity remains FAIL because
+the configured challenger registrations are missing. Remote CI is unverified.
+
+### 2026-09-14 — All-model pricing support and newly settled evidence
+
+The 21-model research generation remains
+`outputs/research/generation_20260912_clean_update/`; all artifacts pass fresh
+inference checks. New later-price capture and scoring support NRFI, CFB, WNBA
+derivatives, soccer's three outcomes and KBO/NPB ties alongside the existing
+paired binary and MLB derivative adapters. Exact rules, fees, book times and
+source/model identities are verified; missing or inconsistent quotes stay null.
+
+Clean NRFI scored 7/15 on September 13. Its two simulated calls both lost,
+for -$9.75 including fees. Soccer scored 1/1 with one unavailable forecast;
+it has no bound price. Three September 17 CFB forecasts are archived, with one
+verified moneyline quote and no settled result. No rebuilt candidate establishes
+reliable accuracy and profit improvement; no replacement is qualified.
+At the earlier saved source snapshot: 2,964 passed, 3 skipped. The final pricing
+CLI check passed 139 focused tests and six scoped type checks. Additional local
+edits arrived afterward; the evening receipt above supersedes this snapshot for
+current-tree verification.
+See [complete per-model results and evidence](REBUILD_SPRINT_2026-09.md).
+
+### 2026-09-12 — Corrected NRFI generation and first scored paired returns
+
+The current 21-model research generation is
+`outputs/research/generation_20260912_clean_update/`. The new NRFI version fixes
+invalid labels, mixed opponent batter pools and train/serve history timing.
+Its probability scores do not improve; no promotion is supported. Fourteen
+new pregame forecasts rebuild from source.
+
+All 49 prior paired forecasts now have independent outcomes. Their canonical
+rows were removed, so the archived pregame decisions and choices are evaluated
+without restoring them. On 24 verified quote opportunities the candidate loses
+$13.925 versus the incumbent's $26.130; both are losing simulations on one game
+date. The observer is terminal: 49 captures, 19 unavailable, no pending work.
+Full suite: 2,897 passed, 3 skipped. All 21 candidate inference checks pass.
+See [NRFI corrections, results and remaining scope](REBUILD_SPRINT_2026-09.md).
+
+
+### 2026-09-11 midday — Recency iteration tested; captured quote economics ready
+
+A 17-market recency experiment is fitted and reproducible: ten select weighting,
+seven retain equivalent original fits, and none clears the required improvement
+threshold. WNBA spread becomes worse; LoL has a small gain below the minimum
+meaningful effect. The three MLB recency models have 39 new pregame forecasts.
+
+The existing observer has 49 exact candidate/incumbent pairs across 18 games.
+Twenty-four event-market opportunities across 14 MLB games have verified quotes
+for identical fee-aware policies. P&L remains null before settlement. The spread
+archive adapter and a late-arriving ledger-mirror pairing bug are fixed.
+118 focused tests, scoped Ruff and mypy pass. No champions or orders changed.
+See [recency and quote evidence](REBUILD_SPRINT_2026-09.md).
+
+
+### 2026-09-11 UTC — Three fitted CFB updates, shared inference, active observer
+
+The updated research generation contains three new joint-score CFB models and
+18 retained first-generation candidates. On the same 878 historical research
+evaluation games, CFB moneyline accuracy rises from 68.56% to 69.70%, but the
+Brier-gain interval crosses zero; margin/total errors are essentially unchanged.
+This does not establish production-incumbent superiority or profitability.
+Nine actual pregame forecasts rebuild exactly; six contracts lack participant
+history. Exact legacy-name/provider-ID mapping is now enforced.
+
+The old observer was stopped before any capture. The corrected 24-hour observer
+is `outputs/research/paired_observer_20260911_v2/report.json`, monitoring 68
+prepared MLB/NCAAF contracts. Its live counts are authoritative. See
+[CFB fitted iteration and verification](REBUILD_SPRINT_2026-09.md).
+
+### 2026-09-10 evening — Outcomes scored; paired capture implemented
+
+All 41 archived pregame forecasts now have outcomes: MLB moneyline 5/10,
+spread 8/10, total 3/10, NRFI 6/10, and NFL moneyline 1/1. These cover only
+11 events; no reliable accuracy or profitability improvement is established.
+The market-aware comparison has zero eligible same-context pairs. A new
+prepare/capture runner binds future candidate forecasts to an exact incumbent
+decision and refuses captures after event start. Today's later capture missed
+all 13 starts and was rejected; pregame automation remains necessary.
+The bounded observer now checks every 30 seconds for 68 prepared September 11
+contracts across 20 MLB/NCAAF games, with a 24-hour limit. Its live output is
+`outputs/research/paired_observer_20260911_v1/report.json`; captured counts must
+be checked there, not inferred from preparation.
+NRFI settlement now stays pending when first-inning scores are missing.
+Broad tests plus focused failure resolutions pass; full evidence and exact
+limitations: [paired rebuild checkpoint](REBUILD_SPRINT_2026-09.md).
+
+### 2026-09-10 — All 21 candidate and incumbent paths are replayable
+
+All 21 fitted candidates have target-free fixture inference and archived source
+rebuild support. All 21 incumbent market paths now capture the exact inputs or
+inference state needed for replay; MLB v10 uses its separate shadow runner.
+Historical missing state remains missing. The legacy comparison command now
+uses canonical SQLite and exact decision contexts with a reproduction gate.
+Market-aware paired economics beyond learned moneyline and sport-specific
+iterations remain open. No reliable accuracy/profit improvement is established.
+See [current rebuild evidence and limitations](REBUILD_SPRINT_2026-09.md).
+Final complete-suite verification: 2,821 passed, 3 skipped, no failures.
+All 57 changed/new Python files pass Ruff; 20 rebuild modules pass mypy.
+
+
+### 2026-09-09 — Replay recording repaired; MLB residual v2 evaluated
+
+New learned moneyline decisions now preserve full artifacts, dynamic model
+inputs, and any WNBA availability transform through logging and settlement.
+WNBA player priors retain immutable versions instead of losing earlier
+observations on daily-file refresh. These fixes do not restore the two
+historical mismatches or 22 missing legacy defensive-trend inputs.
+
+MLB residual v2 is fitted and reloadable: on 77 reused historical evaluation
+games, Brier/log loss improve slightly but accuracy falls to 57.14% vs 61.04%.
+The improvement interval crosses zero. On 68 archived quote opportunities,
+the common-policy simulation loses $16.065 vs the incumbent's $14.335.
+No reliable predictive or profitable upgrade is established. 203 focused tests
+pass; scoped Ruff/mypy pass. No new-model promotion or order submission.
+See [second iteration](REBUILD_SPRINT_2026-09.md).
+
+### 2026-09-09 — Incumbent comparison completed; no replacement supported
+
+The follow-up audited all 21 markets from the canonical runtime SQLite ledger.
+MLB has 378 exactly replayed current-artifact contexts and 371 paired games:
+candidate accuracy 52.56% vs incumbent 56.33%; Brier/log loss are also worse in
+point estimate, with no reliable improvement. On 194 archived quote
+opportunities, the same fee-aware hypothetical policy returns -9.56% ROI for
+the candidate and -14.27% for the incumbent; both lose and their difference is
+uncertain. These are simulated returns, not actual trading performance.
+
+WNBA fails replay (two mismatches, 22 incomplete contexts). Five incumbents
+have no settled current-model records; fourteen other markets need stored
+inputs/model state and replay adapters. Future moneyline quote hashes now bind
+the full archived record. 126 focused tests, scoped Ruff/mypy pass. Production
+artifacts and champion registration are unchanged; no orders or promotions.
+See [comparison report](REBUILD_SPRINT_2026-09.md).
+
+### 2026-09-09 — First all-market fitted research generation
+
+Vincent declared prior frozen research protocols obsolete and requested both
+greater predictive accuracy and profitability across every existing market.
+The isolated new runner has trained 21 candidate artifacts across 14 sports.
+These are historical research benchmarks, not qualified replacements:
+exact-incumbent superiority, source PIT provenance, and executable profitability
+remain unverified. No champions, existing model artifacts, or trading state
+were changed. All 21 repeated-run metrics match, serialization predictions
+match, 24 focused tests pass, and scoped Ruff/mypy pass. This is not a new
+full-suite verification.
+
+See [generation results and limitations](REBUILD_SPRINT_2026-09.md) and the
+current [rebuild queue](ROADMAP.md). Older freeze restrictions below are
+historical context; current operator authorization is recorded in `AGENTS.md`.
+
+**Last full-suite verification**: 2026-08-31 (Commit `3066d59`, Tag `lifecycle-v1`). Full test suite passed (2,547 passed, 0 failures, 3 skipped); ruff 100% clean; strict type checking clean across all modules. All 21 supported production markets maintain active champions under the permanent champion–challenger lifecycle framework. NCAAF status as of 2026-08-31 (superseded 2026-10-21): `cfb-structural-v2` is the serving model for all NCAAF markets per `config/production.yaml`. The earlier champions (`college-football-v1`, `cfb-spread-v1`, `cfb-total-v1`) were `degraded`. The NCAAF champion per market is an open operator decision (`docs/handoffs/HANDOFF.md`, item 3). MLB Totals champion is `mlb-structural-v10-frozen` (`promotion_basis: operator_predictive_promotion`) with `measured-edge-totals-v3` as rollback. Automated Polymarket Buyer uses $1\text{U} = \$0.50$.
+
+**Operating Architecture**: Permanent champion–challenger production lifecycle with strict Point-in-Time (PIT) feature extraction, fail-closed `EvidenceOrigin` provenance separation, Unified Model Qualification Registry research control plane, automated Polymarket execution engine, and multi-horizon pregame snapshot tracking ($T-6\text{h}, T-3\text{h}, T-1\text{h}, T-30\text{m}, T-10\text{m}$).
+
+This document is the operational status entry point. `MASTER.md` (repo root)
+is the running log of real bugs found/fixed with full evidence.
+
+Historical metrics in old reports, changelog entries, model cards, and
+rollback artifacts are not current operational truth.
+
+### 2026-09-08 — Shared performance and integrity improvements
+
+- Shared workbook export: 4.36x faster on the reproducible 1,000-row benchmark.
+- Dashboard: indexed ledger pagination with complete cursors; same-key cache
+  misses share one build; page sizes are bounded.
+- Pipeline: deferred exports included in timing, CFB backdating removed,
+  qualified WNBA spread state fixed, and PAPER mode cannot be overridden live.
+- Verification: full sandbox suite 2,660 passed / 9 socket failures / 3 skipped;
+  complete HTTP file 23 passed with localhost access; final execution regressions
+  171 passed. Ruff and mypy (344 files) clean. All failures resolved by reruns.
+- No new predictive accuracy or profitability claim; frozen artifacts unchanged.
+- Full detail: [optimization report](PROJECT_OPTIMIZATION_2026-09-08.md).
+
+### 2026-09-03 — Auto-Buyer IOC fill reconciliation + resting-order fallback
+
+- Auto-Buyer marketable orders now reconcile actual IOC fills via the
+  exchange's `cumQuantity`/order state instead of assuming the requested
+  quantity filled. A partially- or zero-filled buy gets its unfilled
+  remainder placed as a second, **resting GTC order at the same price** —
+  never a marketable/chased order at a higher price.
+- Filled quantity/cost — not requested quantity/cost — now drive the
+  dedicated ledger and daily-spend accounting. Fixes the failure exposed by
+  the LODIS order (`$6.25` requested, only `~$0.46` actually filled) and
+  three siblings from the same batch (two 0%-filled orders, one ~52%-filled
+  order) that were all recorded as fully filled.
+- See `docs/DEBUG.md`'s 2026-09-03 entry for the full trace, including why
+  an earlier same-day version (chase the ask up to 3 cents) was reverted in
+  favor of resting the remainder.
+
+### 2026-09-02 — Auto-Buyer MLB moneyline execution disabled
+
+- **Performance view added**: Auto-Buyer now has a settled-only Performance
+  sub-tab with daily ET grouping and side-by-side All, MLB, and Without MLB
+  cohorts. At the 15:40 ET snapshot, MLB was 6-8 / -$1.00 / -14.4% ROI versus
+  41-30 / +$5.82 / +15.2% without MLB. MLB moneyline specifically was 1-5 /
+  -$2.215 / -69.4%; MLB non-moneyline was 5-3 / +$1.21 / +32.0%. These samples
+  are descriptive, not qualification evidence.
+- **Auto-Buyer unit value is configurable independently**: the Auto-Buyer page
+  has a confirmed, persisted `1U = $` control for future automated order
+  sizing. Vincent changed it from $0.50 to $5.00 on 2026-09-02. Historical rows
+  retain their recorded unit value. Risk caps now follow the unit setting at
+  5U per game and 50U per day, currently $25 and $250 respectively; the
+  confirmation dialog previews both dollar equivalents before applying a
+  change. It remains deliberately independent from the general dashboard unit.
+- **Settlement resilience verified**: an isolated copied-ledger rehearsal
+  produced one new settlement and two cost-basis normalizations, then an
+  immediate second pass returned `changed: 0`. Transient ESPN HTTP failures in
+  settled-tennis re-verification are now contained per row rather than
+  aborting the entire workflow.
+- **Settlement reporting repaired**: the settlement response now derives
+  `remaining_pending` from the post-settlement ledger's authoritative
+  terminal/open predicate. The dialog rejects HTTP errors and malformed
+  responses instead of displaying a false zero. Live Dia verification showed
+  the KPI and Pending/Open tab agreeing; no settlement run was triggered for
+  verification.
+- MLB moneylines are blocked by the categorical sport/market policy
+  `mlb:moneyline`, independently of model whitelist entries. This prevents a
+  persisted override, renamed model, or replacement model from silently
+  restoring execution.
+- The block occurs before quote lookup and order construction and is visible in
+  status/run telemetry as `disabled_sport_markets` and
+  `rejected_disabled_sport_market`.
+- MLB NRFI and other sports' moneylines are outside this block. Forecast and
+  ledger visibility are unchanged; existing exchange orders/positions were not
+  canceled.
+- Deployment verification: `tests/test_auto_polymarket_buyer.py` passed
+  (`16 passed`), touched-file Ruff passed, dashboard health returned OK, and
+  the live read-only status reported `disabled_sport_markets:
+  ["mlb:moneyline"]`. No Auto-Buyer execution cycle was run for verification.
+
+### 2026-08-31 — Permanent Champion–Challenger Lifecycle, Structural Challengers & Provenance Framework
+
+- **Permanent Champion–Challenger Production Framework Operational**:
+  - Invariant: Every supported market always has exactly one production-serving model (`serving_status: production`).
+  - Evidence degradation increases replacement priority (`critical`, `high`, `medium`, `low`) without removing market coverage.
+  - Fail-closed provenance classification: A prediction is tagged `LIVE_PROSPECTIVE` only if candidate freeze timestamp, matching artifact hashes, and valid pre-event snapshot timestamps are present. Missing freeze/hash/snapshot provenance fails closed to `PIT_REPLAY` or `HISTORICAL_BACKTEST`.
+  - Qualification counts (`live_prospective_n`, `pit_replay_n`) are strictly challenger-specific.
+- **Structural Challenger Suite Implemented & Evaluation-Ready**:
+  - NCAAF Structural v2 (`cfb-structural-v2`): Decomposed independent points simulation deriving ML, spread, and total from joint Poisson/Negative Binomial distribution.
+  - MLB Runline v4 (`mlb-structural-runline-v4`): Bivariate Poisson $-1.5 / +1.5$ derivation directly from joint run distribution.
+  - WNBA Structural v3 (`wnba-structural-v3`): Unified possessions $\times$ PPP basketball simulation engine.
+  - MLB Market-Residual v10 (`mlb-moneyline-market-residual-v10`): Logistic information-delta architecture over market baseline.
+  - NBA & NFL Structural v5 (`nba-structural-v5`, `nfl-structural-v5`): Four Factors possession modeling and NFL EPA/play pressure and weather penalty simulation.
+  - Esports Contextual v7 & International Baseball v3 (`*-contextual-v7`, `*-baseball-v3`): Contextual Elo residuals and 12-inning tie distributions.
+- **Multi-Horizon Pre-Event Tracking Operational**: Continuous snapshot recording at $T-6\text{h}, T-3\text{h}, T-1\text{h}, T-30\text{m}, T-10\text{m}$ logging model probability, market prices, and point-in-time information deltas.
+
+### 2026-08-28 — MLB Structural v10 Freeze, Protocol Hashes & Phase F1C Prospective Confirmation Activation
+
+- **MLB Structural v10 Frozen for Prospective Confirmation (`F1C_V10_PROSPECTIVE_CONFIRMATION`)**:
+  - Model weights fit on the full $N=5,427$ 2024–2026 pre-freeze development dataset and frozen to [`config/models/research/mlb_structural_v10_frozen.json`](file:///Users/vincentc9002/model-prediction/config/models/research/mlb_structural_v10_frozen.json).
+  - Protocol & feature hashes computed and frozen:
+    - `v10_feature_schema_hash`: `107a42b6586e7be2`
+    - `v10_model_spec_hash`: `6b677efdf92de0cd`
+    - `v10_confirmation_protocol_hash`: `ca35b34f61917062`
+- **Calibration Slope Audit**: Audited the v9 reporting metric ($73.55$). Root cause: v9 heuristic predictions had near-zero variance ($8.60 \pm 0.3$, $\text{Var} \approx 0.03$), causing the empirical OLS calibration slope $\text{Cov}(Y, X)/\text{Var}(X)$ to blow up. In contrast, v10 has full match-level dispersion ($6.5$ to $11.5$ runs) and well-conditioned calibration ($b = 0.8308$).
+- **Mechanistic Regime-Delta Analysis (v9 vs v10 on Development Data)**:
+  - *Low Market Totals ($\le 7.5$)*: v9 had negative slope ($\beta_{within} = -0.1473$); v10 flipped it to **$\beta_{within} = +0.5347$** with positive MAE gain, confirming Empirical Bayes starter depth and bullpen demand resolved the low-total overprediction bug.
+  - *Domes / Indoor Climate-Controlled*: v9 had negative slope ($\beta_{within} = -0.1456$); v10 neutral physics flipped it to **$\beta_{within} = +0.8084$** with MAE gain increasing from $+0.0078$ to $+0.0326$.
+  - *High-K Starters*: $\beta_{within}$ amplified from $+0.2467$ to **$+0.7398$**.
+  - *Mid Totals ($8.0–9.0$)*: $\beta_{within}$ amplified from $+0.1793$ to **$+0.5315$**.
+- **Prospective Shadow Pipeline Operational** ([`scripts/mlb_v10_prospective_shadow.py`](file:///Users/vincentc9002/model-prediction/scripts/mlb_v10_prospective_shadow.py)): Captures immutable pregame predictions at decision timestamp $T-30\text{m}$ with SHA-256 prediction hashes to `data/point_in_time/mlb_v10_prospective_predictions.jsonl`.
+- **Preregistered Prospective Gates (C1/C2)**:
+  - Primary comparison: $M0b$ vs $M4-1(v10)$, requiring $G = MAE(M0b) - MAE(M4-1(v10)) > 0$ with date-clustered bootstrap $P(G > 0) \ge 0.90$.
+  - Sample requirements: Initial evidence $N \ge 300, D \ge 30$; full qualification $N \ge 500, D \ge 50$.
+  - F2–F8 and MLB-INT-001..005 remain strictly **LOCKED**.
+
+### 2026-08-28 — Mypy Zero-Error Initiative, Fast CI Smoke Test, Hypothesis Invariant Testing & MarketQuote Warehouse
+
+- **Mypy Static Type Hardening Complete (Zero-Error Milestone)**: Reduced errors from 220 across 59 files down to **0 errors across all 319 source files**. Hardened strict types across dashboard routes/components, production persistence, core ledgers, model implementations (Monte Carlo, Dixon-Coles, Tennis, MLB features), calibration, and ablation tooling.
+- **Fast Deterministic CI Daily Cycle Smoke Test Built & Verified** ([`tests/test_daily_cycle_smoke.py`](file:///Users/vincentc9002/model-prediction/tests/test_daily_cycle_smoke.py)): Validates the entire synthetic multi-sport daily pipeline (ingest $\rightarrow$ forecast $\rightarrow$ dual-write append $\rightarrow$ idempotency $\rightarrow$ settlement $\rightarrow$ hash-chain audit $\rightarrow$ XLSX projection parity) in **0.19s** (strictly meeting the $<3.0\text{s}$ CI budget).
+- **Hypothesis Stateful Property-Based Ledger Fuzzing Built & Verified** ([`tests/test_ledger_invariants_hypothesis.py`](file:///Users/vincentc9002/model-prediction/tests/test_ledger_invariants_hypothesis.py)): Continuously fuzzes state transitions and proves key mathematical/architectural invariants: P&L conservation ($\sum \text{P&L}_i \equiv \text{P&L}_{\text{total}}$), state machine irreversibility (settled/voided picks never revert), operation deduplication idempotency, and SHA-256 parent-link hash-chain integrity.
+- **Canonical MarketQuote Warehouse Schema Implemented** ([`src/model_prediction/data_sources/market_warehouse.py`](file:///Users/vincentc9002/model-prediction/src/model_prediction/data_sources/market_warehouse.py), [`domain.py`](file:///Users/vincentc9002/model-prediction/src/model_prediction/domain.py)): Added canonical immutable `MarketQuote` dataclass and high-performance SQLite warehouse with strict point-in-time (`observed_at_utc <= as_of_utc`) filtering and bulk ingest.
+- **Full Test Suite & Linter Verified**: **2,420 passed, 0 failures, 3 skipped**; **0 Ruff findings** across the entire repository.
+
+### 2026-08-27 — Full-System Defect Audit, Serving Landmine Identification, Weather/Travel Research & Documentation Sync
+
+- **Exhaustive System Defect Audit cataloged** in [`docs/SYSTEM_DEFECTS_AND_GAPS_AUDIT.md`](file:///Users/vincentc9002/model-prediction/docs/SYSTEM_DEFECTS_AND_GAPS_AUDIT.md) covering serving landmines, external data outages, PIT risks, and static type safety.
+- **MLB NRFI promotion landmine identified, fixed, and promoted** — holdout logloss `0.690572` reproduces `0.6910` baseline in `mlb-nrfi-v1.json`. The live path `_forecast_mlb_nrfi_flat` had been invoking the legacy unfitted `MLBNRFIModel()` under the same `mlb-nrfi-v1` model_version string; rewired to `MLBFirstInningModel.from_dict(artifact)` with a live PIT feature builder (`mlb_first_inning_live.py`, exact-match verified against the batch ledger on 7 real games). Champion `MLB.nrfi` set; `blocked_workflows` now empty.
+- **MLB Weather & Travel research ablation completed** (`scripts/mlb_weather_travel_ablation.py`): Control MAE 3.584296 vs Candidate 3.578813 (gain +0.005484, 95% CI `[-0.000215, +0.011088]`) $\rightarrow$ `NO_PROMOTION` verdict under strict reproduction gate.
+- **Static type audit**: Ruff 0 findings; Mypy 220 errors across 59 files documented.
+- **Full suite verified**: 2,414 tests pass, 3 skipped, 0 fail.
+
+### 2026-08-26 — Full-repo scan resolutions, ledger conflict repair, scheduler restoration
+
+- **13 dead v9 features root-caused and fixed** — four lookup bugs (nested snapshot schema, team-ID vs name keys, wrong feature name, missing starter-name crosswalk). All 19 previously-zero-variance columns now vary per game (66–185 distinct values on a 200-game sample). Prior v9 ablation results on those families remain void pending the rebuilt-table audit. New flag: platoon/projected collinearity (r≈0.9997) needs an operator decision.
+- **2 artifact hash "mismatches" confirmed deliberate non-issues** (never-re-signed archive/quarantine annotations); the verifier now documents them as `known_hash_mismatch` instead of gaps.
+- **3 orphaned model configs resolved** — two inert temperature-challenger configs removed; `mlb-v9-candidate-1.json` stays quarantined (fail-closed gate depends on it).
+- **Ledger settlement backlog cleared** — 22-row cs2 backlog applied, 6 identity conflicts resolved from canonical SQLite (latest-settlement + lineage evidence), 27 further settlements unlocked, audit economic signature stake-normalized, all tier projections rebuilt. Final audit: 0/0/0, integrity ok.
+- **Production scheduler restored** — `production` + `rebuild-shadow` launchd jobs were disabled (37h, undocumented); operator approved re-enable; both loaded and completed exit 0.
+- **launchd daily plist re-synced** to the checked-in form (byte-identical, reloaded, schedule verified).
+- **`docs/RESEARCH_BACKLOG.md` re-deleted**; unique content ported to `docs/ROADMAP.md`.
+- **Data-gap audit (new)** — soccer capture replaced with API-Football v3 (`data_sources/api_football.py` + daily wiring; dormant Odds path kept as fallback; awaiting `API_FOOTBALL_KEY` + live verification). Open follow-ups: WNBA availability snapshots 1.5d stale; Statcast aggregates manual-only; zero snapshot lineage for esports/soccer/KBO/NPB rows; NBA/NFL no odds source wired. Corrected: Polymarket has ATP/ITF tennis markets; soccer Odds-API outage is ≥31 days (not 11.7).
+- **NRFI model improved** — 2x league-constant bug fixed (0.52 per-team mean vs 1.036 per-game total); new fitted first-inning model (`models/mlb_first_inning.py`) beats the incumbent and the market proxy on the locked 1,337-game test window (logloss 0.6910 vs 0.6945 vs 0.6950). Next: capture real Polymarket NRFI quotes to measure true edge.
+
+### 2026-08-26 (night) — documented-bug triage + Bet Better capture + WNBA parser fix
+
+- **WNBA morning-report parse bug root-caused and fixed** — the entry pass
+  propagated date/team context only through player rows; the morning
+  layout prints the game date on a team-level "NOT YET SUBMITTED" row.
+  All 81 real 08-26 reports now parse; real-PDF regression fixtures added.
+  This closes the "WNBA availability snapshots stale" handoff item (the
+  feature's NO_CALL degradation was correct fail-closed behavior).
+- **Bet Better model-feed capture wired** (`step1e_bet_better_models`) —
+  keyless no-account cross-check source (mlb/wnba/nba/nfl/soccer/wta),
+  research-only reference evidence, CC BY attribution recorded.
+- **Statcast aggregates wired into the daily** (was manual-only, 3 days
+  behind) — live rebuild covers 57k pitcher / 135k batter rows through
+  08-26.
+- **Registry-free ban enforcement** wired into `evaluate_esports_eligibility`
+  (the bans.py mechanism already existed; the eligibility check never
+  consulted it). Forecast call sites still need to thread `bans` through.
+- **mlb-v9-candidate-1 identity collision** — benchmark rows now record
+  `mlb-v9-benchmark`; workbook/history untouched.
+- **Postponed-game handling (drain-minimal)**: Polymarket keeps postponed
+  markets OPEN (resolves to makeup result within two weeks, else last-fair
+  price / 50-50); the daily already auto-voids STATUS_POSTPONED rows. New
+  `stale_open_rows` health check (pure read, zero new I/O) surfaces the
+  stuck-open class continuously — first run: 22 rows >72h past start.
+- **Daily-run timing instrumentation** added (wrapper per-step seconds +
+  `timing` block in the daily report) — today's runs ranged 6.7–22.9 min;
+  optimization targets come from tomorrow's log.
+- **Soccer capture data_root split-brain** fixed before it ever fired
+  (explicit `data_root` at the daily call site).
+- Triaged as already-fixed by later sessions: KBO phantom ties, tennis
+  surface inference, DD items (pre-commit hook, dashboard split, TODO
+  tracking), WORLD_CUP conftest fixture. Remaining open research gap:
+  MLB totals absolute-run-environment signal.
+
+### 2026-08-24 — Canonical ledger and tennis integrity repair
+
+- Corrected 221 tennis spread/total settlements using exact ESPN identities
+  and per-set game totals: 205 regraded, 16 retirement derivatives voided,
+  corruption signature zero, P&L corrected by `+187.0556U`.
+- Removed unsupported tennis derivative pricing; the forward path is now
+  moneyline-only and rejects subperiod markets. A second boundary permits at
+  most one spread and one total per match if validated derivative pricing is
+  introduced later.
+- Archived 457 settled duplicate/correlated-exposure rows and removed 9 open
+  rows with exact-ID audited mutations. The post-repair planner reports zero
+  remaining refresh groups and zero tennis ladders; SQLite now enforces active
+  contract/model uniqueness across writers.
+- Made SQLite authoritative for all ledger and dashboard reads; rebuilt and
+  verified all 22 XLSX projections with no canonical tombstones.
+- Backfilled explicit feature-availability payloads on all 12,335 canonical
+  records without synthesizing missing values.
+- Removed unqualified MLB totals from production serving, blocked WNBA total
+  without its exact artifact, and made all active non-serving workflows
+  degrade health instead of passing green.
+- Rebuilt the dashboard cache from canonical rows: Main 494, Flat 1,682,
+  Research 996, Gated Research 356.
+- Remaining historical gaps are fail-closed: 3,240 active rows lack market
+  snapshot lineage, 40 active MLB rows lack artifact hashes, and 24 open rows
+  are more than 24 hours past start. These values cannot be reconstructed as
+  decision-time evidence after the fact.
+
+### 2026-08-23 — Comprehensive Platform Optimization, Quantitative Upgrades & Parallel Test Harness
+
+- **Storage & Dashboard I/O Optimization** (`runtime_ledger_store.py`, `dashboard/data_service.py`):
+  - Configured SQLite WAL mode connections with `PRAGMA synchronous=NORMAL`, `PRAGMA temp_store=MEMORY`, 256MB memory-mapped I/O (`mmap_size`), and 64MB cache for $3\times\text{--}5\times$ faster throughput without lock contention.
+  - Configured zero-contention read-only handles with `PRAGMA query_only = ON` in `dashboard/data_service.py` for sub-millisecond API response latency.
+- **Analytical Poisson Scoring Engine** (`src/model_prediction/total_score.py`, `tests/test_optimizations.py`):
+  - Replaced noisy Monte Carlo simulation with exact 2D Poisson joint matrix solvers: `analytical_totals_probabilities` and `analytical_spread_probabilities`.
+- **Cross-Market Consistency & Dutching Arbitrage** (`src/model_prediction/cross_market_consistency.py`):
+  - Implemented full bidirectional Spread vs. Moneyline monotonicity bounds and multi-book `calculate_dutching_arbitrage` with optimal stake distribution.
+- **Adaptive Meta-Calibration** (`src/model_prediction/meta_calibrator.py`):
+  - Added exponential recency weighting (`sample_weights`) to Platt/Isotonic fitting and high-speed `calibrate_batch` array transforms.
+- **Soccer Dixon-Coles Derivative Market Decomposition** (`src/model_prediction/models/soccer_dixon_coles.py`):
+  - Implemented `prob_draw_no_bet`, `prob_clean_sheet`, `prob_win_to_nil`, and `prob_exact_goals_table` directly on `BivariateScoreGrid`.
+- **Execution Ticket Safety & Test Harness** (`src/model_prediction/execution_ticket.py`, `pyproject.toml`):
+  - Added `is_ticket_valid` and `extract_order` non-raising inspection helpers.
+  - Pinned `pytest-xdist>=3.5,<4` in dev dependencies for parallel test execution.
+
+### 2026-08-23 — Two-Track MLB Architecture Locked, Step 26 Player Models Deployed & Research Backlog Synchronized
+
+- **Roadmap Tier 2 & Tier 4 Deliveries (Items 1–5)**:
+  - **MLB Totals v2 Component Rebuild** (`src/model_prediction/total_score.py`, `tests/test_total_score.py`):
+    - Innings-weighted expected runs allowed: $(\text{Starter Expected IP} \times \text{Starter RA}) + (\text{Bullpen Expected IP} \times \text{Bullpen RA})$ via `mlb_pitching_runs_allowed`.
+    - Short-rest starter fatigue penalty ($+0.50$ ERA penalty on $<4$ days rest).
+    - Stadium wind direction $\times$ compass orientation vector multiplier (`stadium_wind_orientation_multiplier`) with dome override.
+    - Composite game total projections via `mlb_totals_v2_projected_runs`.
+  - **Statcast Pitch-Level Data Acquisition** (`rebuild/providers/statcast.py`, `tests/rebuild/test_statcast_provider.py`):
+    - Implemented `StatcastProvider.aggregate_pitcher_metrics` computing fastball velocity levels, CSW% (called strikes + whiffs), K-BB%, and xwOBA allowed.
+  - **Market-Blend Serving Layer** (`src/model_prediction/market_blend.py`, `tests/test_market_blend.py`):
+    - Out-of-fold learned weights $p_{\text{blend}} = w \cdot p_{\text{model}} + (1-w) \cdot p_{\text{market}}$ verified with SHA-256 cryptographic experiment specs and OOF gate enforcement.
+  - **Soccer Draw Calibration & Double Chance Pricing** (`models/soccer_dixon_coles.py`, `tests/test_soccer_dixon_coles.py`):
+    - Implemented `prob_double_chance`, `soccer_double_chance_probabilities` (1X, X2, 12), and `draw_calibrated_probabilities` with low-scoring draw inflation.
+  - **Feature Registry Hygiene & Tier 4 Test Coverage** (`tests/test_features_tier4_modules.py`):
+    - Verified and added 100% test coverage for `features/tennis_surface.py`, `features/head_to_head.py`, `features/lineup_strength.py`, and `data_sources/mlb_statsapi.py`.
+- **Flat vs. Gated Ledger Invariants & Quality Gating** (`tests/test_ledger_invariants.py`, `rebuild/decision.py`, `polymarket_kelly.py`, `units.py`):
+  - Hardcoded and pinned governing invariant: **Flat Ledgers** (`Flat Forecast` and `Flat Research`) evaluate and record *every* candidate game with **no edge gate, no spread price caps, and no minimum edge hurdle**.
+  - **Gated Ledgers** (`Production Ledger`, `Gated Research`, `Polymarket Edge Ledger`) strictly enforce quality gates, including a $+3.5\text{pp}$ minimum edge hurdle and a $60.0¢$ price ceiling on spread/runline contracts to prevent negative-ROI spread drag.
+  - Sizing refactored to **Real-Edge Quarter-Kelly** ($\text{adjusted\_prob} - \text{market\_prob}$), preventing over-allocation on heavy favorites with thin edges.
+- **Polymarket Edge Pipeline Automation** (`portfolio/polymarket_ledger.py`, `portfolio/polymarket_scanner.py`, `cli/settle.py`, `run_supervisor.py`):
+  - Automated slate scanning, edge pricing, auto-logging to `polymarket_picks.xlsx`, and multi-sport ESPN scoreboard settlement.
+  - Added correlation-aware exposure caps (`apply_correlation_exposure_caps`) preventing stacked tail risk on same-game derivatives.
+- **Statistical Validation & SPRT Infrastructure** (`rebuild/sprt.py`, `rebuild/ablation.py`, `rebuild/validation.py`):
+  - Implemented `BernoulliSPRT` and `GaussianSPRT` sequential testing with $(\alpha, \beta)$ stopping boundaries for promotion candidates.
+  - Implemented `PreRegisteredExperiment` enforcing pre-declared decision thresholds before running ablations.
+  - Implemented `minimum_detectable_effect` pre-check (detectability < 2.0% delta) and hierarchical `season_block_bootstrap` preserving within-season temporal autocorrelation and year-over-year shifts.
+- **Dashboard & UI Optimizations** (`dashboard.html`, `tests/test_dashboard_html.py`):
+  - Unified, case-insensitive filter system for all 5 ledgers (`L`, `F`, `R`, `G`, `PL`).
+  - Dynamic option population on lazy cache load without wiping selections.
+  - 120ms debounced search inputs, instant 0ms tab switching from warm memory cache, and fully concurrent network pipeline.
+
+### 2026-08-20 — MLB YRFI/NRFI, WNBA Four Factors, Cross-Market Consistency, Meta-Calibrator & Root Wake Daemon
+
+- **MLB YRFI / NRFI Model & Walk-Forward Research**:
+  - Implemented point-in-time feature pipeline (`features/yrfi_nrfi.py`), hybrid decomposed Poisson/logistic model (`models/mlb_nrfi.py`), and test suite (`test_mlb_nrfi.py`).
+  - Evaluated on 6,610 historical games in `scripts/mlb_nrfi_research.py`: Holdout Brier improved by $\mathbf{-0.00268}$ and Log Loss by $\mathbf{-0.00534}$.
+- **WNBA Pace & Four Factors Modeling**:
+  - Implemented Dean Oliver's Four Factors normalized for WNBA 40m regulation in `features/wnba_pace_four_factors.py` with Empirical Bayes shrinkage. Tested via `tests/test_wnba_four_factors.py`.
+- **Portfolio Integrity & Cross-Market Consistency**:
+  - Built `cross_market_consistency.py` validating monotonicity ($P(\text{Cover } -1.5) \le P(\text{Moneyline Win})$) and complementarity ($P(\text{Over}) + P(\text{Under}) = 1.0$).
+  - Built `meta_calibrator.py` providing multi-sport pooled Platt scaling and Isotonic Regression.
+- **Dashboard & Observability Endpoints**:
+  - Added `/api/clv` (rolling 30-day CLV and closing beat rate) and `/api/capture_health` (7-day BBO snapshot freshness) in `dashboard/status.py` and `routes.py`.
+  - Added push notification dispatcher (`notify_operator`) in `run_supervisor.py`.
+- **Lineup Wake Root LaunchDaemon Plist**:
+  - Created `ops/launchd/com.vc.mlb-lineup-wake-planner.plist` with full instructions for root installation to automate slate-following `pmset` wakes.
+- **Hygiene & Type Safety**:
+  - Purged 11 dead worktree directories from `$HOME`.
+  - Added `src/model_prediction/py.typed` and mypy overrides in `pyproject.toml`.
+  - **1,938 tests pass / 3 skipped / 0 failed; ruff clean.**
+
+### 2026-08-19 — v9 ladder measured null; lineup capture live; wake planner pending operator install
+
+- **The v9 isolating ladder is a measured null.** Seven single-variable
+  changes against the v8 control, proper paired date-cluster bootstrap:
+  best is residual_trend at ΔLL −0.00017 (P=0.658); the PIT park fix does
+  not help; starter_fip is significantly worse. All six v8 features are
+  worth 0.0046 nats over the constant base rate (0.6912 → 0.6866, AUC
+  0.567). Stop optimizing the six existing abstractions — the corrected
+  plan acquires materially different information instead. NB challenger
+  REJECTED (the 203-game win excluded gamma_poisson; the 3,513-game
+  head-to-head shows NB losing). `rest_disparity`, `probable_starter_era_gap`,
+  `starter_fip`, `starter_kbb` are closed experimental branches.
+- **Prospective lineup capture is LIVE.** Hourly job
+  `com.vc.mlb-lineup-capture` verified by its own log output (exit 0,
+  clean stderr). Archive `data/point_in_time/mlb_lineups.jsonl` — 16
+  rows, 5 decision-grade, content-hash dedupe with first/last/count
+  confirmation metadata. This dataset cannot be backfilled; the clock
+  started 2026-08-18.
+- **Known exposure — the sleep gap.** launchd coalesces missed hourly
+  firings into one run at wake, so overnight sleep permanently loses
+  late-game lineups. `scripts/plan_lineup_wakes.py` schedules one-time
+  wakes that follow the slate, but `pmset` requires root — **operator
+  install of a root LaunchDaemon is PENDING.** First quality report
+  already shows the skew: 5/5 captured games in 7-9pm, zero 9pm+
+  coverage.
+- **Next experiment**: batter PIT priors (`projected_offense_pit`,
+  strictly no target-game order in history; predeclared 3-component
+  family), then reliever workload × quality. New features land in a
+  versioned `mlb_v9_feature_table_v2.parquet`; the frozen v1 table stays
+  immutable as the evidence behind the nulls.
+- Commits `a7c9669` (settlement fix), `ce89eca` (capture), `70db329`
+  (hourly + schema), `c9d5800` (planner + metrics) on
+  `research/mlb-v9-lineup-and-bullpen`. 1903 passed / 3 skipped; ruff
+  clean.
+
+### 2026-08-18 — model-ledger settlement repaired; WNBA totals promotion refused
+
+- **Settlement bug fixed (was silently live).** `settle_from_pick_row`
+  graded on the append-side key, which carries `observed_at_utc`, so only
+  one row per event ever settled and every re-forecast row of a finished
+  game stayed open forever. WNBA spread ledger had **42 of 67 rows stuck
+  open** for games already played, and per-model evidence was computing on
+  9 rows instead of 51. Fixed (`_event_settlement_key` +
+  `ModelLedger.settle_event`), 4 regression tests, stranded rows backfilled
+  from final scores with a 9/9 self-check. Ledger now 51 settled / 16 open.
+- **WNBA spread model is sound but has no edge.** Pricing math verified
+  correct. Now that evidence grades: **7W-7L (50.0%) across 14 distinct
+  contracts**, Brier 0.2856 vs 0.2500 for always-0.5. Far short of the
+  50-call / 60% gate. Note the 51 settled rows are only 14 contracts —
+  minimum-sample gates must count contracts, not rows.
+- **WNBA total model NOT promoted.** Its own artifact fails its locked
+  holdout (95% CI entirely negative), it is a score model never evaluated
+  on over/under accuracy, it is not reproducible from current code (9
+  features vs 11), and **no WNBA totals serving path exists** — promotion
+  would have produced zero picks. Retraining made it worse. Full record in
+  `docs/MODEL_IMPROVEMENTS.md` section 7.
+- **Shared totals builder fixed**: `last_10_total_avg` was an exact
+  duplicate of `league_total_mean`; the real point-in-time signal improves
+  MLB, NBA and NFL.
+- **Open policy question**: the totals verdict uses a point estimate while
+  storing a bootstrap CI it ignores — NFL currently reads
+  `improved_vs_baseline=True` on a gain whose CI straddles zero.
+
+Champions unchanged; no promotion decisions taken.
+
+### 2026-08-15/16 — open-items closure (post-consolidation sweep)
+
+Every open item from the read-through was fixed, closed with evidence,
+or explicitly deferred by design:
+
+- **Code debt**: dead `SportModel`/`ScoreModel` protocols removed; ruff
+  baseline cleared to **0 findings** with `.pre-commit-config.yaml`
+  installed; in-code debt markers added (cli/dashboard monoliths, WNBA
+  PDF path); DD-14 closed (the 105 model_id-less rows are a bounded
+  08-14 cutover-day artifact, 0 since, not backfillable).
+- **Detectors/reports**: `scripts/check_mlb_ingest_completeness.py`
+  (7-day scan clean); `outputs/latest/learned-model-validation.json`
+  regenerated via `validate-models` (docs' `validate-learned` name was
+  stale); `outputs/rebuild/verification.json` policy documented as
+  CI-generated (local 404 expected).
+- **v8 parity layers D–I + L closed** (research branch): 40-game sample
+  through serving definitions — elo/trend/park 40/40 exact; weather
+  ≤0.029 source-drift; starter ≤5e-4 map rounding; orientation field
+  inert at serving (consistent, hardening note).
+- **Venv hazard fixed**: the launchd dashboard pointed at a deleted
+  `.venvs/model-prediction` interpreter (would have crash-looped on the
+  next restart) — plist now uses the repo `.venv`, verified.
+- **Park leak verified**: static table = 7,926 games (2024-02-22 →
+  2026-08-12) applied retroactively to history; documented, v8 frozen,
+  `park_factor_pit` is the v9 path.
+- **Git hygiene**: 19 local + 7 remote stale branches removed (all
+  verified merged/superseded); remotes now `origin/main` +
+  `origin/research/mlb-v8-reproduction`.
+
+### 2026-08-15 session changes (consolidation P0 — control-plane singularity)
+
+- **P0-1 — runtime root fails closed**: `RuntimePaths.resolve()` gained
+  `require_external_runtime=True`; every operational entry point
+  (run supervisor, production canary, promotion CLI, system health,
+  dashboard server + data service, cli_production) now raises instead of
+  falling back to repo `data/` when `MODEL_PREDICTION_RUNTIME_ROOT` is
+  unset. The env-less fallback had silently created a second runtime next
+  to the canonical one (split-brain). Regression tests pin the refusal
+  and that no repo-local DB appears. Local dev keeps the default
+  `resolve()`; `RunSupervisor` accepts pre-resolved `paths` for read-only
+  callers (system_health).
+- **P0-1b — stray repo-local DB quarantined**: `data/ledgers/ledgers.db`
+  was empty (0 records / 0 events / 0 runs, verified before removal) and
+  moved to `backups/split-brain-quarantine-20260815/`. The repo-local
+  `data/production/predictions.db` (646 rows) is a strict subset of the
+  runtime copy (660 rows, 0 repo-only) — no merge; its untracking is part
+  of K.
+- **P0-2 — exactly one daily scheduler**: the dashboard's "daily" action
+  now runs `python -m model_prediction.run_supervisor run daily` instead
+  of `scripts/run_daily.sh` directly. A busy supervisor lease returns
+  exit 75 (daily_lock convention) and maps to job status `skipped`
+  ("another run already active") instead of `failed`. All three launchd
+  jobs already route through the supervisor.
+- **P0-3 — one launchd-owned dashboard**: verified single listener on
+  :8765; pidfile (`dashboard/server.pid`), launchctl PID, and `lsof` PID
+  agree across two consecutive restarts. Added
+  `MODEL_PREDICTION_LEDGER_AUTHORITY=sqlite` to
+  `com.vc.model-dashboard` so dashboard-triggered runs use the same
+  ledger authority as the scheduled jobs (the default was xlsx).
+- **P1 — dashboard job history survives restarts**: `_hydrate_jobs()` at
+  server start loads `dashboard/jobs.json` into memory (persisted
+  `running` → `interrupted`, `started_monotonic` never restored), so the
+  first post-restart persist no longer wipes pre-restart history.
+  Verified live: the pre-restart job record serves via `/api/job` after a
+  `launchctl kickstart` restart.
+- **K — runtime singularity + clean-tree gate PASSED (2026-08-15)**:
+  - Rolling/frozen artifact split: the daily cycle retrains
+    esports/KBO/NPB ratings into the runtime root's `models/`
+    (`RuntimePaths.models_root`); `config/models/*.json` are frozen
+    promoted artifacts. Live daily cycle confirmed: rolling copies
+    rewritten at runtime, checked-in copies untouched.
+  - ~2,300 churn files untracked (`git rm --cached`, files remain on
+    disk): availability captures, player priors, ingest data, odds
+    snapshots, ledger XLSX exports (SQLite canonical), outputs/latest,
+    logs, features, dashboard scratch. `data/archive/` and `snapshots/`
+    remain tracked evidence.
+  - Repo-local split-brain relics quarantined to
+    `backups/split-brain-quarantine-20260815/` (empty ledgers.db, stale
+    production/predictions DBs verified subset-of-runtime, runs.db,
+    dashboard cache, rebuild shadow DBs). No `*.db` remains under
+    repo `data/`.
+  - Frozen-champion snapshots and the dashboard cache DB now write under
+    the runtime root; the daily worker's lock lives at the runtime root.
+  - **10/10 K acceptance criteria pass** — exactly one runtime root; env-less
+    operational invocations fail closed; one daily scheduler; one
+    launchd-owned dashboard with canonical env; SQLite ledger canonical
+    (4,258 hash-linked events after the cycle); rolling artifacts, XLSX
+    exports, and raw captures outside git; full supervisor production +
+    daily cycle leaves `git status --porcelain` empty.
+- Post-K fixes: the esports ablation harness and the dashboard
+  production-evidence check are rolling-aware (they compare against the
+  runtime-root rolling artifact when present, frozen config copy
+  otherwise); their tests are hermetic now that data/ trees are
+  untracked (no machine-local data dependence in CI).
+- **N — exact-head CI + merge + freeze DONE**: full suite 1871 passed
+  locally; CI green on the exact branch head (all 4 jobs: incumbent
+  3.11/3.12/3.13 + rebuild acceptance incl. ruff/mypy delta gates and
+  dashboard smoke); merged to `main` via PR #30 (merge SHA `37be479`);
+  tag `consolidation-2026-08-15` published on the merge SHA.
+- **O — burn-in clock STARTED 2026-08-15 05:25 UTC** (≥3 days, through
+  08-18): checklist and results in `docs/BURN_IN.md`. Day-0 checks pass.
+  GitHub purge template for the briefly-exposed quarantine DB commits:
+  `docs/PURGE_REQUEST_TEMPLATE.md`.
+- **Git hygiene (2026-08-15)**: 19 stale local branches + 2 stale
+  worktrees deleted after verification (0 unique commits vs origin/main
+  or superseded parallel implementations; one dirty doc diff preserved
+  under `backups/removed-branch-artifacts-20260815/`); merged remote
+  `cleanup/final-debug-2026-08-14` deleted; `main` tracks `origin/main`.
+- **MLB research prep started (burn-in window, isolated workspace)**:
+  worktree at the frozen tag (`worktrees/mlb-research`, branch
+  `research/mlb-v8-reproduction`) with data symlinked from the live
+  checkout. Aggregate v8 pin-and-replay re-confirmed (150 vs 148 calls,
+  hit delta 0.0052). New row-level parity tooling found: 31 net-new
+  post-freeze holdout rows (+2 freeze-time rows lost, no snapshot
+  exists to identify them); excluding the 31 reproduces 148/148 calls;
+  coefficient parity fails (refit vs shipped max delta 0.0107) because
+  history-dependent features shifted with backfills — v8's exact
+  probabilities are unrecoverable, per-row drift bounded at 0.0006.
+  Full contract + findings: `docs/V8_REPRODUCTION.md` (research branch).
+  No promotion decisions; v8 unmodified. Next prep: frozen v9 feature
+  table + standardized evaluator.
+
+### 2026-08-14 session changes (KBO settlement bug, ledger archival, doc corrections)
+
+- **KBO settlement bug fixed**: `parse_kbo_rows` (`international_baseball.py`)
+  fabricated a `game_id` for unplayed games (empty relay cell on the official
+  schedule page), which cached as a phantom scoreless-tie row and settled
+  real picks as 0-0 pushes — confirmed 16/16 settled KBO research-ledger rows
+  affected (0/37 NPB rows affected; NPB's parser already skipped unplayed
+  rows). Fixed to skip unplayed rows instead of fabricating an id, plus a
+  guard against already-cached phantom rows from before the fix. Two
+  regression tests added (`tests/test_international_baseball.py`). All 16
+  affected rows self-corrected via the ledger's audited
+  `pick_resettled_corrected` path on the next scheduled settlement run — real
+  scores, real win/loss results, real P&L now in `data/research/kbo.xlsx`.
+- **406 settled picks archived** for retired model versions (MLB
+  moneyline v7→v8, spread/total v1/v2→v3; esports LOL/CS2/Dota2/Valorant
+  v5→v6) across Main/Flat/Research/Gated Research, via the sanctioned
+  `PickLedger.archive_settled_rows` path, following the
+  `2026-07-31-retired-mlb-model-picks` precedent. Manifest and per-tier
+  archive files at `data/archive/2026-08-14-retired-model-picks/`. Row-count
+  reconciliation exact on all 10 touched files; `verify-chain` clean
+  (0 breaks).
+- **365 orphaned research-ledger rows repaired**: rows carrying reason_code
+  `NO_CALL_WINNER_OVERVALUED` (a value-gate check that only ever existed on
+  an unmerged rebuild branch, `archive/rebuild-clean-slate-v1-...` /
+  commit `ed580af` — never part of any mainline commit) had `units=0,
+  pnl_units=0`, violating this codebase's own "every logged pick carries a
+  real paper size" invariant. Backfilled via the live `edge_scaled_units()`
+  formula from each row's own recorded inputs; `pnl_units` recomputed from
+  the real result. `decision`/`record_type` left as `NO_CALL`/
+  `RESEARCH_OBSERVATION` (not retroactively promoted to CALL).
+- **`CLAUDE.md`**: removed a section with unrecoverable data loss (empty
+  template placeholders baked in at commit time, confirmed via git history —
+  no original content existed to restore).
+- **Verified against `origin/main`** (confirmed real, both already fixed in
+  local unpushed commits): `production.yaml` allowlists 13 models while
+  `production_canary.py` on `origin/main` requires exactly 1 (mechanically
+  incompatible there); `_check_data_freshness` on `origin/main` is a literal
+  stub (`return None` unconditionally). Both fixed locally; regression test
+  for the freshness fix (`test_health_check_degrades_on_stale_prediction`)
+  passes.
+- **Launchd jobs verified actually advancing**, not just loaded:
+  `com.modelprediction.production` and `com.modelprediction.rebuild-shadow`
+  both `state = active`, `last exit code = 0`; `data/production/
+  predictions.db` and `$MODEL_PREDICTION_RUNTIME_ROOT/rebuild/shadow.db`
+  both had writes within the current 3-hour scheduling interval.
+- Full suite: 1759 passed, 3 skipped (up from 1753 — 2 KBO regression tests
+  plus others accumulated this session). Ruff: same ~120-finding
+  pre-existing baseline, no new findings.
+
+### 2026-08-13 session changes (champion/challenger + settlement + distribution)
+
+- **Champion/challenger gating** (`src/model_prediction/champion_challenger.py`):
+  production freeze (`freeze-production`), paired comparison
+  (`compare-champion`), settled-picks loader. 13 champions frozen to
+  `data/production/frozen_champions.json`. See `docs/CHAMPION_CHALLENGER.md`.
+- **WNBA spread fixed**: `wnba-spread-baseline-v1` predicted moneyline, not
+  spread (no line used) — replaced by `wnba-spread-margin-v1`.
+- **MLB distribution methods**: `simulate_game` now supports
+  `gamma_poisson` (incumbent) / `negative_binomial` / `independent_poisson`;
+  ML/spread/total derived from one joint draw. NB is runnable but not promoted.
+- **Settlement routing fixed**: model-ledger mirror writes canonical
+  `data/model_ledgers/` again (was per-tier after the split, freezing the
+  dashboard/loader's read on 2026-08-03). See `docs/archive/SETTLEMENT_GAP.md`.
+
+### 2026-08-13 deep-audit fix pass
+
+Full audit + fixes; evidence and per-fix detail in `MASTER.md`'s 2026-08-13
+session entry (F-72 onward). Summary:
+
+- **compare-champion CLI** was completely broken (swallowed KeyError
+  mislabeled `NO_CALL_INVALID_MARKET`, exit 0) — fixed (F-72).
+- **freeze()** silently treated missing artifacts as code-backed; kbo/npb
+  artifacts were written as `-v1.json` while claiming v2 — files renamed,
+  config refs fixed, freeze now fails loudly for artifact-backed holes (F-73).
+- **load_settled_predictions** mixed artifact versions (MLB "champion"
+  metrics were 244 v7 rows vs 14 v8) — now filters by model_version (F-74).
+- **rebuild dashboard reader** (`dashboard/rebuild_status.py`): three bugs —
+  `locals()` assignment no-op leaving new probability fields permanently
+  None; market-evaluation join on the wrong key (market metrics always null
+  live, latent crash on non-numeric slugs); a probability-precedence
+  regression surfacing raw over the conservative lower bound. All fixed,
+  dashboard restarted with the fixes (F-76/F-77/F-78).
+- **MLB v9 train/serve skew ×3** (`residual_trend_gap`, `park_factor`,
+  `bullpen_fatigue_gap`): training and serving computed different quantities.
+  Training now matches serving literally; v9 variants use the new
+  `park_factor_pit` feature (PIT empirical; v8 stays on its trained static
+  contract). **Prior v9 ablation numbers are void** — re-run before trusting
+  them (F-79).
+- **Seed regression**: `stable_seed` inclusion of `method` shifted every
+  incumbent simulated price bit-for-bit — restored for the default path,
+  pinned by test (F-80).
+- **ProductionLedger** was 341 unwired lines with no lifecycle — now written
+  fail-soft by every predict cycle, with guarded settle/void/supersede/error
+  transitions and CLI commands (F-81).
+- **Canary freshness check** was a stub — HEALTHY despite predictions frozen
+  since 08-11; now real vs `max_data_age_minutes` (F-82).
+- **Main ledger un-retired** (operator directive 2026-08-13): config flag
+  back to `true`, archived per-sport workbooks restored to `data/main/`,
+  Phase B config-pinning tests updated.
+- Hygiene: NBA/NFL dangling spread/total config refs removed,
+  `dashboard/server.log` untracked, DEBUG.md's hash snippet corrected to the
+  loader's `ensure_ascii=True` convention, mypy/ruff CI delta gates clean.
+
+### Production canary (2026-08-13)
+
+| Field | Value |
+|---|---|
+| Model | `wnba-elo-trend-lr-v4` |
+| Artifact | `config/models/wnba-elo-trend-lr-v4.json` |
+| Config | `config/production.yaml` |
+| Health | HEALTHY |
+| Automated orders | false (manual only) |
+| CLI | `python -m model_prediction.cli_production {predict,health,status,ledger,settle,void,supersede,error}` |
+| Scheduler | `com.modelprediction.production` (loaded 2026-08-13, verified: fresh prediction batch + ProductionLedger write on manual kickstart) |
+| Dashboard | `dashboard/production.py` → `get_production_status()` |
+
+Canary hardening 2026-08-13: `_check_data_freshness` is real (stale
+predictions → DEGRADED); every predict cycle writes the ProductionLedger
+(`data/production/predictions.db`) fail-soft with guarded lifecycle
+transitions.
+
+### Active model versions (2026-08-12)
+
+| Sport | Active artifact | Status | Hit rate | Qualification |
+|---|---|---|---|---|
+| MLB moneyline | `mlb-elo-trend-lr-v8` | shadow_qualified (override) | 58.5% locked-holdout at the operator-lowered threshold (target_hit_rate=0.60) | `qualified=false` — validation Brier regressed vs. v7's retired feature set, and holdout no longer clears the 60% bar at this looser, coverage-optimized threshold either. Both honestly listed in the artifact's own `qualification.failures`. Real per-starter `starter_era_gap` feature (`features/starter_history.py`), replacing v7's team-level `pitcher_era_gap`. |
+| MLB spread | `measured-edge-margin-v3` | active_research | — | Real, sized Main-ledger rows (gated on both confirmed starters, matching moneyline). Real Poisson-GLM elasticity refit promoted 2026-08-04 (F-62): diagnostic correlation 0.2057→0.208, hit rate 59.5%→60.0% |
+| MLB totals | `measured-edge-totals-v3` | active_research | — | Real, sized Main-ledger rows. **Still not fixed** — same elasticity refit promoted 2026-08-04 (shared Trend Engine with spread), but totals specifically got marginally *worse* (correlation 0.0585→0.0414, hit rate 55.3%→52.9%). The previously-reported 71% over-pick figure could not be reproduced against the full diagnostic dataset in either formula version; confirms rather than resolves the standing diagnosis that totals needs an absolute-run-environment signal, not better relative elasticities (P1-17/F-62 in `MASTER.md`) |
+| NBA moneyline | `nba-elo-trend-lr-v4` | shadow_qualified | 73.66% | `qualified=true` |
+| WNBA moneyline | `wnba-elo-trend-lr-v4` | shadow_qualified | 67.48% | `qualified=true` |
+| NFL moneyline | `nfl-elo-trend-lr-v4` | shadow_qualified | 71.26% | `qualified=true` (offseason) |
+| Soccer | `soccer-poisson-dc-v1` | shadow_qualified (operator override) | 62.5% locked-holdout | No walk-forward artifact exists; override not genuine promotion |
+| LOL | `lol-tiered-elo-v6` | shadow_qualified (override) | — | v6 Platt-scaled. **Fixed 2026-08-04 (F-63)**: added inactivity decay + thin-data confidence discount — real ~33% reduction in mean predicted edge for thin-data matchups on held-out data, at a disclosed locked-test accuracy cost (70.6%→69.2%) |
+| CS2 | `cs2-tiered-elo-v6` | shadow_qualified (override) | — | Same v6 fix as LOL (F-63); this title's locked-test accuracy improved slightly (65.8%→66.0%) |
+| Dota 2 | `dota2-tiered-elo-v6` | shadow_qualified (override) | — | Same v6 fix as LOL/CS2 (F-63) |
+| Valorant | `valorant-tiered-elo-v6` | shadow_qualified (override) | — | Same v6 fix as LOL/CS2 (F-63) |
+| Rainbow Six | `rainbow_six-tiered-elo-v6` | research | — | Same v6 fix as LOL/CS2 (F-63) |
+| KBO | `kbo-tie-aware-elo-v2` | shadow_qualified (override) | — | Tie-aware, zero-unit research only |
+| NPB | `npb-tie-aware-elo-v2` | shadow_qualified (override) | — | Tie-aware, zero-unit research only |
+| Tennis | `tennis-surface-elo-v1` | research | — | WTA + ATP (ATP added 2026-08-03; ITF still unbuildable — no ESPN data source) |
+
+### Ledger routing (definitive: `docs/LEDGER_ROUTING.md` — itself stale, verify against `main_ledgers.py`/`research_ledgers.py` directly)
+
+Restructured 2026-08-03/04: Main and Flat are now **per-sport files**, not one shared workbook.
+
+- **Main** (`data/main/{sport}.xlsx`: mlb, wnba, soccer, tennis): MLB (moneyline/spread/total, no edge gate — trust/provenance only, separate confidence-threshold gate in `cli.py`), WNBA moneyline (same), soccer/tennis (real edge+confidence gate) — real-sized calls. Retired 2026-08-11, **un-retired 2026-08-13** by operator directive (workbooks restored from `data/archive/2026-08-10-main-ledger-archived-shadow-primary/`; Aug 11–13 has no Main rows — a historical gap, not an error)
+- **Flat** (`data/flat/{sport}.xlsx`: mlb, nba, nfl, wnba, soccer, tennis): every candidate, every one of those sports, no gate at all
+- **Research** (`data/research/{sport}.xlsx`): Esports (5 titles), KBO, NPB — all candidates
+- **Gated Research** (`data/gated_research/{sport}.xlsx`): Curated subset clearing per-sport edge/confidence bars
+- **Model Ledgers** (`data/model_ledgers/`): per-model-identity architecture (additive; existing pipeline unchanged)
+
+### Runtime snapshot (2026-08-13)
+
+- **Git**: `main`, HEAD `5b5b78b` (2 ahead of origin/main pre-fix-commit)
+- **Production canary**: `wnba-elo-trend-lr-v4`, HEALTHY, automated_orders=false; scheduler plist loaded and verified 2026-08-13 (predictions.db 623→626 rows on manual kickstart)
+- **Rebuild challengers**: WNBA (2-feat LR), Tennis (Surface Elo), NFL (Platt-calibrated LR), Soccer (Poisson-DC) — all in `config/models/challengers/`; `com.modelprediction.rebuild-shadow` scheduler plist loaded and verified 2026-08-13 (shadow.db 349→365 trade_decisions on manual kickstart, all 6 enabled sports ran with zero failures)
+- **Daily pipeline**: launchd `com.modelprediction.daily` running every 3h, exit 0, Main re-enabled 08-13
+- **Dashboard**: Rebuild Shadow primary + Production Canary card; restarted 2026-08-13 with the rebuild_status fixes (market metrics populate again)
+- **Tests**: full suite green after the audit-fix pass (`env PYTHONPATH=src:. .venv/bin/python -m pytest tests/ -q` — run WITHOUT the MODEL_PREDICTION_* env vars; several tests pin the no-env repo-colocated default)
+- **CI**: `.github/workflows/ci.yml` — ruff + pytest on push/PR; ruff delta gate clean vs origin/main (120 vs 128 baseline), mypy rebuild delta clean
+- **Console entry point**: `.venv/bin/model-prediction` works
+- **BBO capture**: Active across 8 sports (`data/odds/`)
+- **Known, unresolved, non-code issue**: The Odds API key appears genuinely invalid — all 12 configured soccer leagues on that provider return `401 Unauthorized` (verified live 2026-08-04). Soccer's ESPN-sourced leagues are unaffected. Needs a real key rotation, not a code fix.
+- **Repo hygiene**: `data/mlb_statsapi/game_snapshots.jsonl` (85MB) and `data/events.jsonl` (61MB) both exceeded GitHub's 50MB recommended file size and were growing toward the 100MB hard cap. **Fixed 2026-08-05**: both now tracked via Git LFS (forward-only, per explicit operator choice — existing git history untouched, every commit from this point forward stores these two paths as LFS pointers instead of full blobs). Verified: `git lfs status` shows both objects successfully pushed, full test suite green with LFS active, `.git/hooks/pre-push`'s existing pytest/mypy gate merged with (not overwritten by) the LFS pre-push hook.
+
+### Release verdict
+
+**The 6 originally-identified P0 real-money-execution defects are resolved or confirmed non-issues** (verified 2026-08-03/04, full evidence in `MASTER.md`'s P0 section and Fixed Bugs log):
+
+1. Execution-ticket binding — resolved 2026-08-03, extended to spread/total/btts (F-49), and the dashboard-side gap that made that fix unreachable from the real order flow is also now fixed (F-53, 2026-08-04)
+2. Ledger/audit atomicity — confirmed the original claim was backwards (audit is appended *before* the ledger write); since the J cutover the CANONICAL store commits mutation + audit event in one SQLite transaction (G2), so the cross-file gap now applies only to the legacy XLSX export path
+3. Artifact qualification / quote `timestamp_valid` enforcement — resolved as a deliberate operator decision (qualification no longer gates classification) plus re-verified `timestamp_valid` handling is correct everywhere it applies
+4. `market-residual-v1.json` — resolved 2026-08-03 (F-50), real artifact trained, wired as diagnostic-only
+5. MLB spread artifact reused for totals — resolved 2026-08-03 (F-51), both now point at their own real, live Measured Edge artifacts
+6. Two "mismatched" artifact hashes — confirmed never a real bug, an artifact of the verification script's own wrong JSON convention
+
+**That does not mean real-money execution should be turned on.** Separate from the 6 original defects:
+
+- MLB v8 (the active moneyline artifact) is honestly `qualified: false` — real, positive signal (58.5% holdout hit rate, well above the 50% coin-flip line) but does not clear this project's own 60% promotion bar, on top of a validation-set Brier regression vs. the feature set it replaced. It is live via the same operator-override mechanism v7 used, not because it passed cleanly.
+- MLB totals still has a known, unfixed accuracy gap — a real elasticity refit was attempted and promoted 2026-08-04 but honestly did not improve it (P1-17/F-62); needs an absolute-run-environment-specific model change, not another elasticity refit.
+- Esports Elo's thin/stale-data overconfidence gap has a real fix now (F-63, 2026-08-04): inactivity decay + thin-data shrink reduced mean predicted edge on genuinely thin-data matchups by ~30-35% across all 5 titles on real held-out data, at a modest, disclosed locked-test accuracy cost in 4 of 5 titles.
+- The cross-file ledger/audit atomicity gap (item 2 above) now applies only to the legacy XLSX export; the canonical SQLite store is single-transaction since J.
+
+Do not infer executable profitability from artifact hit rates, synthetic
+`-110` units, shadow-ledger P&L, or a dashboard qualification badge.
+
+### Bugs found and fixed since last verification (2026-08-02 → 2026-08-04)
+
+See `MASTER.md`'s Fixed Bugs log (F-47 through F-63) for full evidence on each. Highlights: dual-ledger duplicate-row gap for soccer/tennis re-runs (F-47); two active model coefficients (`bullpen_weakness_gap`, `defensive_trend_gap`, then `starter_era_gap`) silently missing from the audit ledger despite scoring correctly — the same recurring bug class, three times (F-48, F-55); dashboard order-readiness moneyline-only gate blocking every real MLB spread/total order (F-53); MLB v8 promotion with a real starter-identity feature and its own live infrastructure (F-54); a redaction fix that crashed instead of redacting, breaking soccer score collection (F-56); registry-free team-ban support completely non-functional in two independent ways (F-58); a WNBA availability fail-closed fix silently defeated by a pre-existing exception wrapper written for a different purpose (F-59); an unbounded pagination loop hardened with a page cap (F-60); MLB totals elasticity refit promoted with an honest (partially negative) result, plus a real bug in the calibration script that would have broken it (F-62); esports inactivity decay + thin-data confidence discount promoted for all 5 titles, real ~30-35% edge reduction on thin-data matchups verified against held-out data (F-63).
+
+### Safe command forms
+
+```bash
+env PYTHONPATH=src:. .venv/bin/python -m pytest tests/ -q
+.venv/bin/ruff check src/ tests/
+.venv/bin/model-prediction --help
+env PYTHONPATH=src:. .venv/bin/python -m model_prediction.cli verify-chain
+env PYTHONPATH=src:. .venv/bin/python -m model_prediction.cli summary
+```
+
+Commands with `--write-artifacts`, `--log`, settlement, ledger cleanup, ban
+mutation, dashboard POST routes, `daily`, `execute`, or `sell-position` change
+state. They require separate authorization appropriate to the risk.
+
+### Repair order (remaining, real, lower-severity than the original P0 list)
+
+1. ~~Give cross-file ledger-mutation-plus-audit-append real transactional recovery (retry/failure-injection tests)~~ — turned out to already exist (`tests/test_ledger_hardening.py::test_ledger_write_crash_leaves_a_recoverable_audit_event_not_a_silent_gap`, `test_audit_append_happens_while_the_ledger_lock_is_still_held`), this doc's own claim was stale; verified 2026-08-04 and extended to also confirm `_verify_chain` itself (not just raw data inspection) detects the orphaned-audit-event case. True cross-file atomicity across separate files (ledger + audit as one physical transaction) still doesn't exist — that's a real, distinct, lower-severity architectural gap from "no recovery tests," which is now closed.
+2. Build a real absolute-run-environment signal for MLB totals (P1-17/F-62's own next step: `totals_specific_market_residual` or `branched_absolute_run_intensity_head`, per `config/model.yaml`'s `problem_cohorts.totals`) — a relative-elasticity refit was tried 2026-08-04 and honestly did not help.
+3. ~~Add confidence discount / inactivity decay to the esports `NeutralElo` model.~~ Done 2026-08-04, see F-63.
+4. ~~Rotate The Odds API key.~~ Moot 2026-09-02: The Odds API removed entirely (`docs/DEBUG.md` 2026-09-02 entry) — no code left reads `THE_ODDS_API_KEY`. MLB market-odds fallback moved to keyless ESPN pickcenter; soccer already used `api_football` exclusively.
+5. ~~Move `data/mlb_statsapi/game_snapshots.jsonl` and `data/events.jsonl` to Git LFS before either crosses GitHub's 100MB hard cap.~~ Done 2026-08-05, forward-only (see F-65).
+6. Split `cli.py` and `dashboard_server.py` into packages (both remain large, growing files).
+7. ~~Migrate ledger storage to SQLite for ACID guarantees~~ — done and verified live 2026-08-16: all four scheduled jobs run `MODEL_PREDICTION_LEDGER_AUTHORITY=sqlite`; the runtime-root `ledgers/ledgers.db` is canonical (real rows across main/flat/research/gated_research, all sports), main/flat/research xlsx are now a best-effort export only. `data/main/mlb.xlsx`'s Picks sheet row count matched sqlite's open+settled count exactly on spot check (97 = 31+66); archived rows live under `data/archive/`.
+8. ~~Load the two installed-but-never-loaded launchd agents~~ Done 2026-08-13: both bootstrapped and verified via manual `launchctl kickstart`. Also found and fixed a real bug while verifying: `run_rebuild.sh`'s sports-enablement filter read `cfg["rebuild"]["sports"]`, but `config/rebuild.yaml` has `sports:` as a top-level key — the nested path always resolved to `{}`, so the derivation silently fell through. Fixed to `cfg.get("sports", {})`; re-verified it now correctly runs only the 6 enabled sports (mlb, wnba, nba, nfl, soccer, tennis) and skips the 3 disabled ones (esports, kbo, npb).
+9. ~~Re-run the MLB v9 ablation~~ Done 2026-08-13 (post-F-79). ~~v8 reproduction gate FAILS~~ **v8 reproduction: CONFIRMED 2026-08-13** via a new pin-and-replay script, `scripts/mlb_v8_reproduction.py`. The original ablation-harness "reproduction gate" (fractional split + relearned threshold on today's growing dataset) was structurally the wrong check, not evidence of a real problem — diagnosed as apples-to-oranges dataset-size comparison, then further diagnosed as split/threshold non-determinism (see the corrected-diagnosis history below). Once `build_walk_forward_rows`/`chronological_split`/`evaluate_variant` gained optional date-boundary and fixed-threshold parameters (additive, default-`None`, no behavior change elsewhere) and the replay used v8's own recorded date boundaries and `confidence_threshold: 0.61966524` verbatim instead of recomputing them, the reproduction is near-exact: **148 calls vs. 148 (call_ratio=1.0), hit_rate 0.6149 vs. 0.6081 (delta 0.0068), Brier 0.2378 vs. 0.2464 (replay slightly better)** — `reproduced_closely=True`, well inside the existing 0.7–1.3 call-ratio / ≤0.03 hit-delta tolerance bands. Train/validation/holdout row counts (3814/1082/1391) exactly match the artifact's own recorded `training` block. **The ablation gate can now be trusted** — v9 feature promotion evaluation (residual-trend/FIP/K-BB%/etc.) may proceed using this pin-and-replay approach as the ground truth going forward, still gated on explicit user approval per the promotion contract. (Prior corrected-diagnosis history, kept for context: an initial "4.6x dataset growth" read was itself wrong — apples-to-oranges comparison of today's *total* dataset, 6,452 rows, against v8's *holdout-only* count, 1,391; the real total at v8's freeze was 6,287, so growth was only ~2.6%. The actual root cause was that `chronological_split` computed *proportional* splits over the still-growing `games.jsonl` with no date pinning, and `evaluate_variant` relearned a fresh confidence threshold from whatever validation cohort resulted, instead of replaying v8's frozen threshold — hit-rate/Brier tracked closely because that's what threshold-learning targets, while call-volume swung 3.6x because the learned threshold moved with the shifting split boundaries.)
+10. **v8 park-factor leak (known, pre-existing)**: the static park-factor table served to v8 contains 2026-season data, so v8's own walk-forward had a PIT leak. Closed for v9 (`park_factor_pit`); closing it for v8 requires a refit under the v8 feature contract.
+11. Regenerate `outputs/rebuild/verification.json` (gitignored CI evidence; `/api/rebuild/status` reports degraded while absent) — CI regenerates on push, or run the `generate_rebuild_verification.py` recipe locally.
+12. ~~`dashboard/server.log` tracked in git~~ — untracked 2026-08-13, added to `.gitignore`.
+13. ~~NBA/NFL dangling `spread/total_research_artifact` config refs~~ — removed 2026-08-13 (archived artifacts, zero consumers).
+# 2026-09-09 all-model forward capture update
+
+All 21 first-generation candidates now support target-free upcoming-fixture
+inference and replay. Forty-one pregame MLB/NFL forecasts were captured from
+local cached schedules and independently rebuilt from archived sources.
+NCAAF's three incumbent markets now preserve their advancing simulator RNG
+state through ledger settlement. The initial 7/21 incumbent coverage was
+completed to 21/21 on September 10; see the latest entry and linked report.
+No accuracy/profit superiority or promotion is established.
+Details and exact evidence: `REBUILD_SPRINT_2026-09.md`.

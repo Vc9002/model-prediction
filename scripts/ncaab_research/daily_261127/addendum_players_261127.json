@@ -1,0 +1,81 @@
+{
+ "comparisons": {
+  "moneyline": [
+   "served",
+   "m6"
+  ],
+  "spread": [
+   "served",
+   "a1",
+   "v10",
+   "bc"
+  ],
+  "total": [
+   "served",
+   "a1",
+   "v10",
+   "bc"
+  ]
+ },
+ "discovery": {
+  "phase1_player_and_joint_tests": 36,
+  "phase1_screen_K": 97,
+  "sc_K": 8,
+  "windows": "phase-1 train < 2023-12-18, validation 2023-12-18..2025-02-09, holdout >= 2025-02-09"
+ },
+ "extends_addendum_sha256": "f6d2d6c3c3f046c92bb8dee702181b6f85ed45435399f119be882029ca9125ea",
+ "family": {
+  "K": 5,
+  "members": [
+   "a:spread:N8",
+   "a:spread:N7",
+   "a:total:V9",
+   "a:total:SC",
+   "a:moneyline:N7@spread-fit"
+  ],
+  "tests": {
+   "accuracy": "dMAE (spread/total) or dBrier (moneyline) served - candidate, two-sided day bootstrap, Holm over K",
+   "pnl": "fixed rule p - ask - fee >= 0 (one bet per game-market; moneyline served side), flat and edge-scaled, vs served-as-served, the control (same rule on the served p) and the first addendum's pinned rules"
+  },
+  "verdict_rule": "INSUFFICIENT-N when < 10 days"
+ },
+ "fits": "phase-1 TRAIN-window ridge fits with the pinned grid/alpha (refit with the identical code); SC: train-window ridge at the validation alpha",
+ "inputs": {
+  "coverage_sha256": "d121de8de0e37c457f53d8203b29e1d79836d27c016cf1c16042ea0c0eca4715",
+  "discovery_sha256": "3d6888fe1eee874aec9ebc33e3bb3368b9363d6a9de0d185adfd1046b649e09d",
+  "first_inputs_sha256": "9c9c11d353722f2a90d37464f47d71a7f7b7d4639064c0db6eeba3a1dbe2451f",
+  "players_inputs_sha256": "13c96fb67159844e651ddf60e46086bfa44b1cf60b9b2a0b06e1b248c31a11a0"
+ },
+ "label": "SECOND-LOOK, PROVISIONAL: the same 2026-27 days (dev <= 2026-11-20, test 2026-11-22..26) already read once under the first addendum",
+ "not_built": {
+  "N13/N15/J1/J2": "CBBD 2026-27 not cached; the CBBD key check was refused by the session permission guard (skipped as instructed)",
+  "coach": "phase-1 DATA-GAP (CBBD /coaches 404; ESPN coach is current-season only)",
+  "conference tier": "not attempted (N10 conference-game term exists; tiers not built)",
+  "dated injury reports": "no dated local source; availability is box-inferred (N7)",
+  "referee": "no local officials data in the box trees"
+ },
+ "one_read": "one line in outputs/ncaab/daily_261127/read_log.jsonl under this sha",
+ "picks": {
+  "moneyline": [
+   "a:moneyline:N7@spread-fit"
+  ],
+  "spread": [
+   "a:spread:N8",
+   "a:spread:N7"
+  ],
+  "total": [
+   "a:total:V9",
+   "a:total:SC"
+  ]
+ },
+ "quick": "261127-daily-ncaab",
+ "selection": "per market the best one or two player-only candidates by prior-season VALIDATION MAE gain vs the A1 intercept (phase-1 screen numbers; SC alpha chosen on validation here), positive point only; moneyline = phase-1's validation shortlist a:moneyline:N7@spread-fit",
+ "sources": {
+  "a:moneyline:N7@spread-fit": "f_a_moneyline_N7_sf",
+  "a:spread:N7": "f_a_spread_N7",
+  "a:spread:N8": "f_a_spread_N8",
+  "a:total:SC": "f_a_total_SC",
+  "a:total:V9": "f_a_total_V9"
+ },
+ "stage": "addendum-2 (player features); the first addendum is not edited"
+}

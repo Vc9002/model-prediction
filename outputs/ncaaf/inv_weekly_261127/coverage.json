@@ -1,0 +1,244 @@
+{
+  "N": 3,
+  "W2_games": 764,
+  "W2_lined": 747,
+  "W3_conf_unknown_teams_games": 11,
+  "W3_games": 62,
+  "W3_lined": 62,
+  "as_of_utc": "2026-11-27T23:10:38Z",
+  "conf_component_agreement_W2": 1.0,
+  "family_mde": {
+    "Q1_all_w1_12": {
+      "expected_gap_2026_composition": 0.5558562525823201,
+      "mde_points_bonferroni_pi_half_width": 0.46484746866592414,
+      "n_lined": 747,
+      "prior_reference_seasons": 9
+    },
+    "Q2_late_gp_ge_N": {
+      "expected_gap_2026_composition": 0.381770049810314,
+      "mde_points_bonferroni_pi_half_width": 0.6307268598932622,
+      "n_lined": 485,
+      "prior_reference_seasons": 9
+    },
+    "Q3_early_gp_lt_N": {
+      "expected_gap_2026_composition": 0.8781150630572168,
+      "mde_points_bonferroni_pi_half_width": 1.5799134877860428,
+      "n_lined": 262,
+      "prior_reference_seasons": 9
+    }
+  },
+  "id": "ncaaf-inv-weekly-coverage-261127",
+  "insufficient_n_note": "every PnL row is DESCRIPTIVE: ROI MDE is tens of points at these n",
+  "late_vs_v52_margin_mae_mde": {
+    "early_n": 262,
+    "late_n": 502,
+    "mde_early": 0.990731241677144,
+    "mde_late": 0.7157389392359874,
+    "proxy": "W1 (phase-1 holdout) per-game SD and week design effect of served-minus-candidate margin MAE"
+  },
+  "outcome_free": true,
+  "rule_sha256": "3c69dcb6236f3903c90fb03b362e55f3c8bb9df030e779834c5c0909359ddbed",
+  "spread_keys_and_bets": {
+    "candidate W3": 17,
+    "candidate late": 17,
+    "keys W3": 103,
+    "keys late": 95,
+    "served W3": 49,
+    "served late": 36,
+    "v71_raw W3": 45,
+    "v71_raw late": 47
+  },
+  "spread_roi_mde_pct_points": {
+    "candidate W3": 65.23048530888767,
+    "candidate late": 65.23048530888767,
+    "keys W3": 26.50064583051844,
+    "keys late": 27.593911538934428,
+    "served W3": 38.4217401341207,
+    "served late": 44.82536348980748,
+    "v71_raw W3": 40.093023951738694,
+    "v71_raw late": 39.23070758598481
+  },
+  "weeks": {
+    "1": {
+      "games": 99,
+      "lined": 99,
+      "mean_abs_v5_minus_close": 6.894578282828282,
+      "mean_abs_v71_minus_close": 8.266041185572346,
+      "median_gpmin": 0.0,
+      "prior_mean_abs_v5_minus_close": 6.68938564516129,
+      "prior_mean_abs_v71_minus_close": 5.886722110027226,
+      "prior_sd_v71_minus_close": 7.846293538441809,
+      "sd_v71_minus_close": 8.953933596490689,
+      "share_gp_ge_N": 0.0
+    },
+    "10": {
+      "games": 57,
+      "lined": 57,
+      "mean_abs_v5_minus_close": 3.7961431578947367,
+      "mean_abs_v71_minus_close": 3.309780422151486,
+      "median_gpmin": 7.0,
+      "prior_mean_abs_v5_minus_close": 4.292195621301775,
+      "prior_mean_abs_v71_minus_close": 2.668858777243035,
+      "prior_sd_v71_minus_close": 3.392436367135601,
+      "sd_v71_minus_close": 4.065468242034238,
+      "share_gp_ge_N": 1.0
+    },
+    "11": {
+      "games": 65,
+      "lined": 64,
+      "mean_abs_v5_minus_close": 3.5762374999999995,
+      "mean_abs_v71_minus_close": 3.1266655591813954,
+      "median_gpmin": 8.0,
+      "prior_mean_abs_v5_minus_close": 4.030991784313725,
+      "prior_mean_abs_v71_minus_close": 2.7893139885129363,
+      "prior_sd_v71_minus_close": 3.3496310336572273,
+      "sd_v71_minus_close": 4.075355252462679,
+      "share_gp_ge_N": 1.0
+    },
+    "12": {
+      "games": 71,
+      "lined": 56,
+      "mean_abs_v5_minus_close": 4.008080357142857,
+      "mean_abs_v71_minus_close": 2.8331327024242534,
+      "median_gpmin": 9.0,
+      "prior_mean_abs_v5_minus_close": 4.6086991896869245,
+      "prior_mean_abs_v71_minus_close": 2.910058126142664,
+      "prior_sd_v71_minus_close": 3.4802572435886883,
+      "sd_v71_minus_close": 3.3153889097850975,
+      "share_gp_ge_N": 1.0
+    },
+    "13": {
+      "games": 61,
+      "lined": 61,
+      "mean_abs_v5_minus_close": 4.821311475409836,
+      "mean_abs_v71_minus_close": 2.9592980346492626,
+      "median_gpmin": 10.0,
+      "prior_mean_abs_v5_minus_close": 4.021669639639639,
+      "prior_mean_abs_v71_minus_close": 2.724001125265483,
+      "prior_sd_v71_minus_close": 3.3843354129126526,
+      "sd_v71_minus_close": 3.6195659986794886,
+      "share_gp_ge_N": 1.0
+    },
+    "14": {
+      "games": 1,
+      "lined": 1,
+      "mean_abs_v5_minus_close": 2.8000000000000007,
+      "mean_abs_v71_minus_close": 2.7160844091414695,
+      "median_gpmin": 11.0,
+      "prior_mean_abs_v5_minus_close": 3.9961214035087713,
+      "prior_mean_abs_v71_minus_close": 2.7622351949887634,
+      "prior_sd_v71_minus_close": 3.4368707178653293,
+      "sd_v71_minus_close": null,
+      "share_gp_ge_N": 1.0
+    },
+    "2": {
+      "games": 86,
+      "lined": 86,
+      "mean_abs_v5_minus_close": 7.618463255813952,
+      "mean_abs_v71_minus_close": 7.202123262746189,
+      "median_gpmin": 1.0,
+      "prior_mean_abs_v5_minus_close": 6.719989247648901,
+      "prior_mean_abs_v71_minus_close": 4.778672256430721,
+      "prior_sd_v71_minus_close": 5.9736946090309875,
+      "sd_v71_minus_close": 7.080087311385951,
+      "share_gp_ge_N": 0.0
+    },
+    "3": {
+      "games": 75,
+      "lined": 75,
+      "mean_abs_v5_minus_close": 7.660981466666666,
+      "mean_abs_v71_minus_close": 5.774832012774953,
+      "median_gpmin": 2.0,
+      "prior_mean_abs_v5_minus_close": 6.186627844202899,
+      "prior_mean_abs_v71_minus_close": 4.803231857959765,
+      "prior_sd_v71_minus_close": 5.986867568730051,
+      "sd_v71_minus_close": 6.599537498377759,
+      "share_gp_ge_N": 0.02666666666666667
+    },
+    "4": {
+      "games": 71,
+      "lined": 71,
+      "mean_abs_v5_minus_close": 6.659047042253521,
+      "mean_abs_v71_minus_close": 4.840125950831013,
+      "median_gpmin": 3.0,
+      "prior_mean_abs_v5_minus_close": 5.445964952198852,
+      "prior_mean_abs_v71_minus_close": 3.997684137641013,
+      "prior_sd_v71_minus_close": 5.024008608246787,
+      "sd_v71_minus_close": 5.461254019856439,
+      "share_gp_ge_N": 0.9436619718309859
+    },
+    "5": {
+      "games": 60,
+      "lined": 59,
+      "mean_abs_v5_minus_close": 4.499447288135593,
+      "mean_abs_v71_minus_close": 3.978051161647285,
+      "median_gpmin": 4.0,
+      "prior_mean_abs_v5_minus_close": 4.966104795918367,
+      "prior_mean_abs_v71_minus_close": 3.859553856662199,
+      "prior_sd_v71_minus_close": 4.770734862098858,
+      "sd_v71_minus_close": 4.360170005704184,
+      "share_gp_ge_N": 1.0
+    },
+    "6": {
+      "games": 58,
+      "lined": 58,
+      "mean_abs_v5_minus_close": 4.164398793103448,
+      "mean_abs_v71_minus_close": 3.6561314709220776,
+      "median_gpmin": 5.0,
+      "prior_mean_abs_v5_minus_close": 4.990732227171492,
+      "prior_mean_abs_v71_minus_close": 3.177511086520662,
+      "prior_sd_v71_minus_close": 4.258615467392327,
+      "sd_v71_minus_close": 3.846885685595671,
+      "share_gp_ge_N": 1.0
+    },
+    "7": {
+      "games": 7,
+      "lined": 7,
+      "mean_abs_v5_minus_close": 2.0614342857142858,
+      "mean_abs_v71_minus_close": 2.3095686375099476,
+      "median_gpmin": 5.0,
+      "prior_mean_abs_v5_minus_close": 4.179520043196544,
+      "prior_mean_abs_v71_minus_close": 2.9001312272245694,
+      "prior_sd_v71_minus_close": 3.678414405286375,
+      "sd_v71_minus_close": 3.1079111594232804,
+      "share_gp_ge_N": 1.0
+    },
+    "8": {
+      "games": 59,
+      "lined": 59,
+      "mean_abs_v5_minus_close": 4.506185593220338,
+      "mean_abs_v71_minus_close": 3.1992199723695087,
+      "median_gpmin": 5.0,
+      "prior_mean_abs_v5_minus_close": 4.529594889779559,
+      "prior_mean_abs_v71_minus_close": 2.7611112947248704,
+      "prior_sd_v71_minus_close": 3.577845303359477,
+      "sd_v71_minus_close": 4.047646520501477,
+      "share_gp_ge_N": 1.0
+    },
+    "9": {
+      "games": 56,
+      "lined": 56,
+      "mean_abs_v5_minus_close": 3.150561071428571,
+      "mean_abs_v71_minus_close": 2.7605336012215558,
+      "median_gpmin": 6.0,
+      "prior_mean_abs_v5_minus_close": 3.9688878526315783,
+      "prior_mean_abs_v71_minus_close": 2.7644515928093303,
+      "prior_sd_v71_minus_close": 3.402333181566175,
+      "sd_v71_minus_close": 3.4296758496452204,
+      "share_gp_ge_N": 1.0
+    }
+  },
+  "weeks_with_median_gpmin_ge_N": [
+    "4",
+    "5",
+    "6",
+    "7",
+    "8",
+    "9",
+    "10",
+    "11",
+    "12",
+    "13",
+    "14"
+  ]
+}

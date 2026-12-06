@@ -1,0 +1,54 @@
+{
+ "d3_fit_sha256": "3d364c111ac5a5fd00ceedca4f2d30d65b934bf3775b5f6670e189d859fa548e",
+ "frame_content_sha": "cfc3b6b4b15190da5f82d640da1dc22a8fe68d59d37b40267dda6cd1b302e5b1",
+ "markets": {
+  "moneyline": {
+   "coach2_known": 0.983739837398374,
+   "crew_known": 1.0,
+   "d3_called": 123,
+   "d3_minus_d2_mean_abs": 0.4817272149490483,
+   "games": 123,
+   "opposite_D3_vs_B": 0.17886178861788618,
+   "opposite_D3_vs_D2": 0.024390243902439025,
+   "poll_known": 1.0,
+   "roster_NONPIT_known": 1.0,
+   "starters": {
+    "lineup_change": 2,
+    "same_lineup": 121
+   }
+  },
+  "spread": {
+   "coach2_known": 0.9634551495016611,
+   "crew_known": 1.0,
+   "d3_called": 301,
+   "d3_minus_d2_mean_abs": 0.5146474317508462,
+   "games": 301,
+   "opposite_D3_vs_B": 0.31561461794019935,
+   "opposite_D3_vs_D2": 0.08305647840531562,
+   "poll_known": 1.0,
+   "roster_NONPIT_known": 0.9900332225913622,
+   "starters": {
+    "lineup_change": 6,
+    "same_lineup": 295
+   }
+  },
+  "total": {
+   "coach2_known": 0.9720853858784894,
+   "crew_known": 0.9802955665024631,
+   "d3_called": 609,
+   "d3_minus_d2_mean_abs": 0.17165004532510067,
+   "games": 609,
+   "opposite_D3_vs_B": 0.2512315270935961,
+   "opposite_D3_vs_D2": 0.016420361247947456,
+   "poll_known": 1.0,
+   "roster_NONPIT_known": 0.993431855500821,
+   "starters": {
+    "lineup_change": 14,
+    "same_lineup": 591,
+    "unknown": 4
+   }
+  }
+ },
+ "outcome_free": true,
+ "read3_frame_content_sha": "ced6a703fe1101206d6c10cf4f978975f89100400d47cddd899ec552a8720f4e"
+}

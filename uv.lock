@@ -1578,6 +1578,7 @@ dependencies = [
     { name = "scikit-learn" },
     { name = "scipy", version = "1.17.1", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version < '3.12'" },
     { name = "scipy", version = "1.18.0", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version >= '3.12'" },
+    { name = "websockets" },
     { name = "xgboost", version = "3.2.0", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version < '3.12'" },
     { name = "xgboost", version = "3.4.1", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version >= '3.12'" },
 ]
@@ -1625,6 +1626,7 @@ requires-dist = [
     { name = "scipy-stubs", marker = "extra == 'dev'" },
     { name = "types-openpyxl", marker = "extra == 'dev'" },
     { name = "types-pyyaml", marker = "extra == 'dev'" },
+    { name = "websockets", specifier = ">=15,<18" },
     { name = "xgboost", marker = "python_full_version < '3.12'", specifier = ">=3.2,<3.3" },
     { name = "xgboost", marker = "python_full_version >= '3.12'", specifier = ">=3.4,<4" },
 ]

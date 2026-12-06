@@ -14,11 +14,12 @@ from pathlib import Path
 from typing import Any
 
 from .data_sources.espn import _probable
+from .data_sources.ncaab_boxscores import player_box_root
 from .domain import EASTERN, parse_utc
 from .features.base import FeatureStore
 from .features.batter_offense import matchup_offense_pit_gap
 from .features.bullpen import FATIGUE_WINDOW_DAYS, bullpen_profile, team_recent_relief_lines
-from .features.elo_ratings import build_elo
+from .features.elo_ratings import ELO_LOGIT_PROBABILITY_FEATURE, build_elo, elo_logit
 from .features.mlb_player_availability import FEATURE_NAMES as MLB_AVAILABILITY_FEATURE_NAMES
 from .features.mlb_player_availability import (
     PITCHING_STAFF_FEATURE_NAMES as MLB_PITCHING_STAFF_FEATURE_NAMES,
@@ -33,6 +34,13 @@ from .features.mlb_player_availability import (
 from .features.mlb_player_availability import (
     matchup_player_availability as matchup_mlb_player_availability,
 )
+from .features.ncaab_player_availability import FEATURE_NAMES as NCAAB_AVAILABILITY_FEATURE_NAMES
+from .features.ncaab_player_availability import (
+    PlayerBoxIndex,
+    ncaab_season_year,
+    p1_margin_adjustment,
+)
+from .features.nfl_pregame_line import HOME_FAVOURITISM_FEATURE, pregame_home_favouritism
 from .features.park_factors_pit import park_factor_at
 from .features.player_availability import FEATURE_NAMES as AVAILABILITY_FEATURE_NAMES
 from .features.player_availability import matchup_player_availability
@@ -95,6 +103,10 @@ def _compute_features(
         "trend_gap": home_trend.offensive_momentum - away_trend.offensive_momentum,
         "defensive_trend_gap": home_trend.defensive_momentum - away_trend.defensive_momentum,
     }
+    # Shadow feature: the log-odds of the Elo probability (nba-elo-logit-v11). It stays inert until an
+    # artifact's feature_names lists it, and uses the same helper as validation.build_walk_forward_rows.
+    if ELO_LOGIT_PROBABILITY_FEATURE in wanted:
+        features[ELO_LOGIT_PROBABILITY_FEATURE] = elo_logit(elo_prob)
     if "consistency_gap" in wanted:
         features["consistency_gap"] = home_trend.consistency - away_trend.consistency
     if "hot_cold_gap" in wanted:
@@ -422,6 +434,36 @@ def _compute_features(
             for name in wanted & MLB_POSITION_PLAYER_FEATURE_NAMES:
                 features[name] = 0.0
             unavailable.append(str(error).split(":", 1)[0].strip() or "mlb_position_players_unavailable")
+    if wanted & NCAAB_AVAILABILITY_FEATURE_NAMES:
+        # Shadow-only, inert until an artifact's feature_names lists one of these names (none does;
+        # the served NCAAB engines do not run through this function at all). Null inputs give 0.0,
+        # which is P1's own rule: no adjustment, the base model's margin bit for bit.
+        if sport != "ncaab":
+            raise ValueError(
+                "NO_CALL_NCAAB_AVAILABILITY_UNSUPPORTED: prior-game box availability feature is NCAAB-only"
+            )
+        try:
+            p1 = p1_margin_adjustment(
+                home_team,
+                away_team,
+                event_start,
+                history,
+                PlayerBoxIndex.load(player_box_root(data_root), observed_at, ncaab_season_year(event_start)),
+            )
+            if p1.adjustment is None:
+                raise ValueError(f"{p1.reason}: ncaab player availability unavailable")
+            p1_values = {
+                "ncaab_p1_avail_top7_prev1_diff": float(p1.home.avail_top7_prev1 or 0.0)
+                - float(p1.away.avail_top7_prev1 or 0.0),
+                "ncaab_p1_top7_out3plus_share_diff": float(p1.home.top7_minutes_share_out_3plus or 0.0)
+                - float(p1.away.top7_minutes_share_out_3plus or 0.0),
+                "ncaab_p1_margin_adjustment": float(p1.adjustment),
+            }
+            features.update({name: value for name, value in p1_values.items() if name in wanted})
+        except (KeyError, TypeError, ValueError, OSError) as error:
+            for name in wanted & NCAAB_AVAILABILITY_FEATURE_NAMES:
+                features[name] = 0.0
+            unavailable.append(str(error).split(":", 1)[0].strip() or "ncaab_availability_unavailable")
     _init_providers()
     if "park_factor_pit" in wanted:
         # PIT-correct empirical park factor from cached history -- exactly
@@ -434,6 +476,12 @@ def _compute_features(
             park_factor_at(h, es.astimezone(EASTERN).date().isoformat(), games_data=_history).get(
                 "park_factor", 1.0
             )
+        )
+    if HOME_FAVOURITISM_FEATURE in wanted:
+        # Deliberately not a registered provider: the loop below turns a provider's failure into 0.0, and a
+        # missing line must skip the game instead of serving it as a pick'em.
+        features[HOME_FAVOURITISM_FEATURE] = pregame_home_favouritism(
+            data_root, event_id, event_start, observed_at
         )
     for name in wanted:
         if name in features:
@@ -678,12 +726,18 @@ def build_learned_moneyline_slate(
     # from 59.9% to 55.5% against a 3.56 coefficient, so the artifact's Brier no
     # longer described the served model (MODEL_REVIEW_2026-11-11 #6).
     elo_offseason_gap = artifact.raw.get("offseason_gap_days")
+    # Per-artifact Elo K (nba-elo-logit-v11). Passed only when the artifact carries ``elo_k``, so
+    # every existing artifact calls build_elo with exactly the arguments it always did.
+    elo_k_kwargs: dict[str, Any] = (
+        {"k": float(artifact.raw["elo_k"])} if artifact.raw.get("elo_k") is not None else {}
+    )
     elo = build_elo(
         history,
         key,
         offseason_regression=artifact.raw.get("offseason_regression"),
         offseason_gap_days=int(elo_offseason_gap) if elo_offseason_gap is not None else 90,
         home_advantage=artifact.raw.get("home_advantage"),
+        **elo_k_kwargs,
     )
     trends = TrendEngine(
         history,

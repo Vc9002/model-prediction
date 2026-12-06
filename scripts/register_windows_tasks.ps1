@@ -1,15 +1,24 @@
 # register_windows_tasks.ps1 -- schedule the model-prediction workers (Windows).
 # Windows counterpart of the launchd plists in ops/launchd/. Every scheduled
 # run goes through run_supervisor, which owns the leases and records each run.
-# The auto-buyer runs every 30 minutes, matching the launchd plist. It only places
-# real orders when the saved state is mode=live, so this task is paper-safe by default.
-# Re-run safely; existing tasks with these names are replaced.
+# The auto-buyer runs every 5 minutes. It places real orders only for operator-set live cohorts
+# (or the legacy mode=live without cohorts) while enabled; see CLAUDE.md "What this project is".
+# Existing tasks with these names are replaced. Every live ModelPrediction-* worker task runs S4U
+# (checked 2026-11-25), so S4U is the default: the old Interactive default silently switched them
+# to run only while the user is logged on. Pass -LogonType Interactive only on purpose. Registering
+# S4U tasks may need an elevated shell. To add one task without touching the others, use its own
+# script (scripts/register_auto_buyer_cancel_task.ps1 for the cancel backstop).
 param(
     [ValidateSet('Interactive', 'S4U')]
-    [string]$LogonType = 'Interactive',
+    [string]$LogonType = 'S4U',
     [string]$User = $env:USERNAME
 )
 $ErrorActionPreference = 'Stop'
+# Register-WorkerTask unregisters each task before registering it, so a non-elevated S4U run
+# would delete the live Daily task and then fail to recreate it. Refuse before touching any task.
+if ($LogonType -eq 'S4U' -and -not ([Security.Principal.WindowsPrincipal][Security.Principal.WindowsIdentity]::GetCurrent()).IsInRole([Security.Principal.WindowsBuiltInRole]::Administrator)) {
+    throw 'S4U registration needs an elevated (administrator) shell; no task was changed.'
+}
 
 $RepoRoot = Split-Path -Parent $PSScriptRoot
 $RuntimeRoot = if ($env:MODEL_PREDICTION_RUNTIME_ROOT) { $env:MODEL_PREDICTION_RUNTIME_ROOT.Trim() } else { Join-Path $RepoRoot 'data' }
@@ -59,12 +68,40 @@ Register-ScheduledTask -TaskName 'ModelPrediction-BackupOffsite' -Action $backup
     -Principal $backupPrincipal -Description 'model-prediction runtime DB backup + offsite copy' | Out-Null
 Write-Output "registered: ModelPrediction-BackupOffsite ($LogonType)"
 
-# Auto-buyer: every 15 minutes from 08:00 to 02:00 local (the buyer only buys games within 1h of start, so it needs
+# Auto-buyer: every 5 minutes from 08:00 to 02:00 local (the live window is 35 minutes before the start, so it needs
 # several looks per game; nothing starts between 02:00 and 09:00 ET, and 08:00 still covers NFL London 09:30 kickoffs).
+# Was 15 minutes until 2026-11-28, when a pick appended 14 minutes before a tip had no look before the tip.
+# The settings above say -MultipleInstances IgnoreNew: Task Scheduler never starts a trigger while the previous run
+# is alive (no exit-75 row; the supervisor lease and auto_buyer.lock are the second and third guards), so a run
+# longer than 5 minutes skips triggers and the real cadence is the run time rounded up to the next 5-minute mark.
 # A daily trigger cannot take a repetition directly, so borrow one from a -Once trigger.
 $autoBuyerTriggers = New-ScheduledTaskTrigger -Daily -At '08:00'
-$autoBuyerTriggers.Repetition = (New-ScheduledTaskTrigger -Once -At '08:00' -RepetitionInterval (New-TimeSpan -Minutes 15) -RepetitionDuration (New-TimeSpan -Hours 18)).Repetition
-Register-WorkerTask 'ModelPrediction-AutoBuyer' 'auto-buyer' $autoBuyerTriggers 'model-prediction auto-buyer (paper unless saved state is live)'
+$autoBuyerTriggers.Repetition = (New-ScheduledTaskTrigger -Once -At '08:00' -RepetitionInterval (New-TimeSpan -Minutes 5) -RepetitionDuration (New-TimeSpan -Hours 18)).Repetition
+Register-WorkerTask 'ModelPrediction-AutoBuyer' 'auto-buyer' $autoBuyerTriggers 'model-prediction auto-buyer (paper cohorts, plus operator-set live cohorts)'
+
+# Auto-buyer chores: live-book settlement and the NCAAB close capture, every 5 minutes on the buyer's
+# clock (2026-12-05). Places no orders. One-off registration: register_auto_buyer_chores_task.ps1.
+# 70 s after the live worker's two-minute clock, so its settle never holds the live lock at a live run's start.
+$autoBuyerChoresTrigger = New-ScheduledTaskTrigger -Daily -At '08:01:10'
+$autoBuyerChoresTrigger.Repetition = (New-ScheduledTaskTrigger -Once -At '08:01:10' -RepetitionInterval (New-TimeSpan -Minutes 5) -RepetitionDuration (New-TimeSpan -Hours 18)).Repetition
+Register-WorkerTask 'ModelPrediction-AutoBuyerChores' 'auto-buyer-chores' $autoBuyerChoresTrigger 'model-prediction auto-buyer chores (live settlement, NCAAB close capture; places no orders)'
+
+# Auto-buyer cancel backstop: every 2 minutes over the auto-buyer's own 08:00-02:00 window (quick-261125-hih
+# D-01/D-02). Cancel-only: by order id, it cancels live resting fallbacks whose game starts within 30 s, and
+# every one while the buyer is disabled. The GTD expiry at start minus 90 s is the primary mechanism.
+$autoBuyerCancelTrigger = New-ScheduledTaskTrigger -Daily -At '08:00'
+$autoBuyerCancelTrigger.Repetition = (New-ScheduledTaskTrigger -Once -At '08:00' -RepetitionInterval (New-TimeSpan -Minutes 2) -RepetitionDuration (New-TimeSpan -Hours 18)).Repetition
+Register-WorkerTask 'ModelPrediction-AutoBuyerCancel' 'auto-buyer-cancel' $autoBuyerCancelTrigger 'model-prediction auto-buyer cancel backstop (cancel-only by order id, own lock, never places orders)'
+
+# Auto-buyer LIVE worker: every 2 minutes over the same 08:00-02:00 window (2026-11-28). It runs ONLY the live cohort
+# pass, in its own supervisor lease and auto_buyer_live.lock, so live buys never wait behind the 5-minute worker's paper
+# passes, trials and captures (400-973 s on a busy night, with IgnoreNew dropping every trigger meanwhile). It exits 0
+# at once unless the state key live_pass_split is true, so registering it changes nothing until the operator flips
+# the key; while the key is true the 5-minute worker skips the live pass. To add only this task, use
+# scripts/register_auto_buyer_live_task.ps1 (this script re-registers every task).
+$autoBuyerLiveTrigger = New-ScheduledTaskTrigger -Daily -At '08:00'
+$autoBuyerLiveTrigger.Repetition = (New-ScheduledTaskTrigger -Once -At '08:00' -RepetitionInterval (New-TimeSpan -Minutes 2) -RepetitionDuration (New-TimeSpan -Hours 18)).Repetition
+Register-WorkerTask 'ModelPrediction-AutoBuyerLive' 'auto-buyer-live' $autoBuyerLiveTrigger 'model-prediction auto-buyer live cohort pass (own lock; inert until live_pass_split is true)'
 
 # NBA pre-tip capture: every 10 minutes from 11:00 to 02:00 local (this host runs on Eastern time),
 # so each game gets ESPN odds and Polymarket quotes about 20 and 10 minutes before tip (NBA v10

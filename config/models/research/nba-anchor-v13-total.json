@@ -1,0 +1,38 @@
+{
+  "artifact_hash": "298256885fbb0d313ead8d2426f54ea4a8f5da57a45e56f8b4e51b7ca5c58780",
+  "engine": "model_prediction.models.nba_anchor_v10",
+  "fee_coefficient": 0.06,
+  "fee_source": "research_incumbent_evaluation.POLICY (Polymarket US taker fee c * p * (1 - p))",
+  "fit": {
+    "train": "2021-10-01 .. < 2025-11-03 (n=5149 injury-complete games)",
+    "validation": "2025-11-03 .. 2026-02-22 (n=759; Val close RMSE 18.077)",
+    "note": "Total v13 research candidate: lambda stays 0.0 (all models failed G1); sigma calibrated to 18.08 with pace scaling gamma=0.50; multi-HL structural tie-breaker (w3=0.10, w10=0.45, w25=0.45, no OT double-bump) beats v9-1 on Val TB (49.20% vs 49.07%) and 26-27 RMSE (18.862 vs 19.063); requires live sportsbook anchor (espn_pretip_consensus) and recommends gross_edge >= 0% (P >= ask) on liquid center contracts.",
+    "sigma_source": "2025-11..2026-02 Validation close SD calibration (18.08, NLL 4.31325 at pace_gamma=0.50)"
+  },
+  "market": "total",
+  "markets": {
+    "total": {
+      "lambda": 0.0,
+      "main_min_edge": -0.015,
+      "pace_gamma": 0.5,
+      "require_live_anchor": true,
+      "sigma": 18.08,
+      "tie_breaker_rule": "exact_50pct_coin_flip_only",
+      "structural_weights": {
+        "w3": 0.1,
+        "w10": 0.45,
+        "w25": 0.45,
+        "ot_scale": 0.0
+      }
+    }
+  },
+  "model_version": "nba-anchor-v13-total",
+  "serving": "not registered, not whitelisted, not serving; research candidate only",
+  "status": "research",
+  "underlying_artifact_hash": {
+    "total": "7364a664cca253d1666a0b2fb15a64515d015af7f8ecb5d1f01d821f6c22a8cd"
+  },
+  "underlying_model": {
+    "total": "nba-total-margin-v9-1"
+  }
+}

@@ -1,0 +1,395 @@
+{
+ "ablations_descriptive": {
+  "a|spread|J1": {
+   "drop_one": {
+    "N1": {
+     "drop_cost": -0.03466271939817653,
+     "without_group": -0.02839823632522884
+    },
+    "N10": {
+     "drop_cost": 0.0004906324731642209,
+     "without_group": -0.06355158819656959
+    },
+    "N12": {
+     "drop_cost": -0.0009920081249760668,
+     "without_group": -0.0620689475984293
+    },
+    "N2": {
+     "drop_cost": 0.00989032234369891,
+     "without_group": -0.07295127806710427
+    },
+    "N3": {
+     "drop_cost": -0.06993517161111595,
+     "without_group": 0.0068742158877105825
+    },
+    "N4": {
+     "drop_cost": -0.004648517715909836,
+     "without_group": -0.05841243800749553
+    },
+    "N5": {
+     "drop_cost": -0.0073830515117103285,
+     "without_group": -0.05567790421169504
+    },
+    "N6": {
+     "drop_cost": 0.014828399738745071,
+     "without_group": -0.07788935546215044
+    },
+    "N7": {
+     "drop_cost": -0.005749076198995784,
+     "without_group": -0.05731187952440958
+    },
+    "N8": {
+     "drop_cost": 0.02803943981127091,
+     "without_group": -0.09110039553467628
+    },
+    "N9": {
+     "drop_cost": 0.007277466069830638,
+     "without_group": -0.070338421793236
+    },
+    "V1": {
+     "drop_cost": -0.0013382047290378674,
+     "without_group": -0.0617227509943675
+    },
+    "V2": {
+     "drop_cost": 0.012147791000833644,
+     "without_group": -0.07520874672423901
+    },
+    "V3": {
+     "drop_cost": 0.0010368505400519812,
+     "without_group": -0.06409780626345735
+    },
+    "V4": {
+     "drop_cost": -0.0009082896969596632,
+     "without_group": -0.0621526660264457
+    },
+    "V5": {
+     "drop_cost": 0.0029148403561006647,
+     "without_group": -0.06597579607950603
+    },
+    "V7": {
+     "drop_cost": 0.010527760774292155,
+     "without_group": -0.07358871649769752
+    },
+    "V8": {
+     "drop_cost": 0.008497225938006323,
+     "without_group": -0.07155818166141169
+    },
+    "V9": {
+     "drop_cost": -0.0017344182232875496,
+     "without_group": -0.061326537500117816
+    }
+   },
+   "full": -0.06306095572340537
+  },
+  "a|total|J1": {
+   "drop_one": {
+    "N1": {
+     "drop_cost": 0.09462260856041071,
+     "without_group": -0.8121238589173865
+    },
+    "N10": {
+     "drop_cost": 0.00977561531939597,
+     "without_group": -0.7272768656763717
+    },
+    "N12": {
+     "drop_cost": 0.019592296176137447,
+     "without_group": -0.7370935465331132
+    },
+    "N2": {
+     "drop_cost": -0.10979966909818994,
+     "without_group": -0.6077015812587858
+    },
+    "N3": {
+     "drop_cost": -0.11226782759686416,
+     "without_group": -0.6052334227601116
+    },
+    "N4": {
+     "drop_cost": -0.08857796761497105,
+     "without_group": -0.6289232827420047
+    },
+    "N5": {
+     "drop_cost": 0.006621381712709318,
+     "without_group": -0.7241226320696851
+    },
+    "N6": {
+     "drop_cost": -0.009399333741372029,
+     "without_group": -0.7081019166156037
+    },
+    "N7": {
+     "drop_cost": 0.0034608528381232517,
+     "without_group": -0.720962103195099
+    },
+    "N8": {
+     "drop_cost": -0.04706597020843717,
+     "without_group": -0.6704352801485386
+    },
+    "N9": {
+     "drop_cost": -0.08693583559594575,
+     "without_group": -0.63056541476103
+    },
+    "V1": {
+     "drop_cost": 0.016861752750904402,
+     "without_group": -0.7343630031078802
+    },
+    "V2": {
+     "drop_cost": 0.3454758679740646,
+     "without_group": -1.0629771183310404
+    },
+    "V4": {
+     "drop_cost": -0.04703833316388806,
+     "without_group": -0.6704629171930877
+    },
+    "V5": {
+     "drop_cost": 0.027838118128184153,
+     "without_group": -0.7453393684851599
+    },
+    "V6": {
+     "drop_cost": -0.0035676363237471254,
+     "without_group": -0.7139336140332286
+    },
+    "V7": {
+     "drop_cost": 0.07207804649836047,
+     "without_group": -0.7895792968553362
+    },
+    "V8": {
+     "drop_cost": -0.06475394222244557,
+     "without_group": -0.6527473081345302
+    },
+    "V9": {
+     "drop_cost": 0.07343021310705966,
+     "without_group": -0.7909314634640354
+    }
+   },
+   "full": -0.7175012503569758
+  },
+  "b|spread|J1": {
+   "drop_one": {
+    "N1": {
+     "drop_cost": -2.0277948903773604,
+     "without_group": -0.8301789922261741
+    },
+    "N10": {
+     "drop_cost": -0.002418427667477019,
+     "without_group": -2.8555554549360576
+    },
+    "N12": {
+     "drop_cost": -0.1309150790408431,
+     "without_group": -2.7270588035626915
+    },
+    "N2": {
+     "drop_cost": 0.04081408158760391,
+     "without_group": -2.8987879641911385
+    },
+    "N3": {
+     "drop_cost": -0.27214607486736364,
+     "without_group": -2.585827807736171
+    },
+    "N4": {
+     "drop_cost": 0.06318623358762032,
+     "without_group": -2.921160116191155
+    },
+    "N5": {
+     "drop_cost": 0.005446603735717481,
+     "without_group": -2.863420486339252
+    },
+    "N6": {
+     "drop_cost": 0.06861512336382702,
+     "without_group": -2.9265890059673616
+    },
+    "N7": {
+     "drop_cost": 0.18922822757345648,
+     "without_group": -3.047202110176991
+    },
+    "N8": {
+     "drop_cost": -0.3053423753848059,
+     "without_group": -2.5526315072187287
+    },
+    "N9": {
+     "drop_cost": -0.1109403424710882,
+     "without_group": -2.7470335401324464
+    },
+    "V5": {
+     "drop_cost": -0.16548175922086106,
+     "without_group": -2.6924921233826735
+    },
+    "V7": {
+     "drop_cost": 0.2796330646515681,
+     "without_group": -3.1376069472551027
+    },
+    "V8": {
+     "drop_cost": 0.05098211999331559,
+     "without_group": -2.90895600259685
+    }
+   },
+   "full": -2.8579738826035346
+  },
+  "b|total|J1": {
+   "drop_one": {
+    "N1": {
+     "drop_cost": -1.4235264592867067,
+     "without_group": -0.6647553256725783
+    },
+    "N10": {
+     "drop_cost": 0.015297350410020005,
+     "without_group": -2.103579135369305
+    },
+    "N12": {
+     "drop_cost": 0.9813394000794506,
+     "without_group": -3.0696211850387356
+    },
+    "N2": {
+     "drop_cost": -0.7462128436588145,
+     "without_group": -1.3420689413004705
+    },
+    "N3": {
+     "drop_cost": -0.11022041865225107,
+     "without_group": -1.9780613663070339
+    },
+    "N4": {
+     "drop_cost": -0.8418176169780356,
+     "without_group": -1.2464641679812494
+    },
+    "N5": {
+     "drop_cost": -0.2000539480745671,
+     "without_group": -1.8882278368847178
+    },
+    "N6": {
+     "drop_cost": -0.15445517994190028,
+     "without_group": -1.9338266050173847
+    },
+    "N7": {
+     "drop_cost": 0.29372187643480707,
+     "without_group": -2.382003661394092
+    },
+    "N8": {
+     "drop_cost": -0.38519303524785586,
+     "without_group": -1.703088749711429
+    },
+    "N9": {
+     "drop_cost": -0.009756804409033926,
+     "without_group": -2.078524980550251
+    },
+    "V5": {
+     "drop_cost": 0.5581799216228078,
+     "without_group": -2.646461706582093
+    },
+    "V7": {
+     "drop_cost": 0.07849194786055635,
+     "without_group": -2.1667737328198413
+    },
+    "V8": {
+     "drop_cost": -0.3788534907806296,
+     "without_group": -1.7094282941786554
+    }
+   },
+   "full": -2.088281784959285
+  }
+ },
+ "holdout": {
+  "a|cover|V10": {
+   "by_season": {
+    "2025": 0.017450078800952055,
+    "2026": 0.01407998495454004
+   },
+   "chosen": {
+    "alpha": null,
+    "option": "logit_slope"
+   },
+   "id": "a|cover|V10",
+   "n": 2145,
+   "pass_kh": true,
+   "primary": "brier",
+   "secondary": {
+    "brier_candidate": 0.25013078161046937,
+    "brier_served": 0.2656624992988484,
+    "logloss_candidate": 0.6934087574965367,
+    "logloss_served": 0.7270359018349967
+   },
+   "stat": {
+    "draws": 4000,
+    "hi95": 0.020463468093311794,
+    "lo95": 0.010723802248824413,
+    "lo_kh": 0.008950822127867004,
+    "n_dates": 289,
+    "p_one_sided": 0.00024993751562109475,
+    "point": 0.015531717688379064
+   },
+   "subgroups": {
+    "b2b_any": 0.023498510266652888,
+    "early": 0.010662366198259915
+   }
+  }
+ },
+ "k_h": 15,
+ "mde": {
+  "a|cover|V10": {
+   "mde": 0.008831971529363571,
+   "n": 2145,
+   "primary": "brier",
+   "se": 0.0024846086337978013
+  }
+ },
+ "mode": "real",
+ "outcome_join_audit": {
+  "banned_season_year_min": 2027,
+  "guard": "lab_common.assert_prior_season + prior-season-only scoreboard lookup",
+  "max_et_date": "2026-04-12",
+  "min_et_date": "2017-10-17",
+  "n_input": 10749,
+  "n_joined": 10749,
+  "n_joins": 2,
+  "n_unjoinable": 0,
+  "outcome_date_cutoff_et": "2026-07-01",
+  "rule_source": "operator hard rule 2026-11-27",
+  "seasons": [
+   2018,
+   2019,
+   2020,
+   2021,
+   2022,
+   2023,
+   2024,
+   2025,
+   2026
+  ]
+ },
+ "rule_commit": "faa598193c47df3a840b16c539092e9a8f21ccdb",
+ "rule_id": "nba-feature-lab-rule-1",
+ "rule_last_commit": "d50353d5201347a36c546b45abeeb6d61b72addd",
+ "rule_sha256": "9b248c3c8e9ad15f5609da0a4af45aea911e29c224e0ae097a5ab637a48b6a9d",
+ "seconds": 91.2,
+ "shortlist": [
+  "a|cover|V10"
+ ],
+ "verdicts": {
+  "a|moneyline": {
+   "passing": [],
+   "shortlisted": [],
+   "verdict": "NO-IMPROVEMENT"
+  },
+  "a|spread": {
+   "passing": [
+    "a|cover|V10"
+   ],
+   "shortlisted": [
+    "a|cover|V10"
+   ],
+   "verdict": "IMPROVES-MODEL (PROVISIONAL)"
+  },
+  "a|total": {
+   "passing": [],
+   "shortlisted": [],
+   "verdict": "NO-IMPROVEMENT"
+  },
+  "b|spread": {
+   "passing": [],
+   "shortlisted": [],
+   "verdict": "NO-GO"
+  },
+  "b|total": {
+   "passing": [],
+   "shortlisted": [],
+   "verdict": "NO-GO"
+  }
+ }
+}

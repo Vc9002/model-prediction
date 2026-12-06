@@ -1,0 +1,927 @@
+{
+  "confirmation_family": {
+    "K_c": 2,
+    "mde_proxy": {
+      "L:N2": {
+        "deff_week": 0.7728517015070926,
+        "n_val": 1715,
+        "sd": 0.6200668308374285
+      },
+      "V:V2": {
+        "deff_week": 0.9604778903806693,
+        "n_val": 1715,
+        "sd": 0.3513504066631691
+      }
+    },
+    "members": [
+      {
+        "arm": "L",
+        "group": "N2",
+        "label": "BEST-OF-SCREEN (FAILED SCREEN)"
+      },
+      {
+        "arm": "V",
+        "group": "V2",
+        "label": "BEST-OF-SCREEN (FAILED SCREEN)"
+      }
+    ],
+    "metric": "margin MAE improvement over the arm's control (L: close + train mean residual; V: v7.1 + train mean residual), per game, settled 2026 W2 games with a v7.1 call and an ESPN close",
+    "test": "one-sided, week-clustered bootstrap (4000, seed 17), Holm over K_c at alpha 0.05",
+    "verdicts": {
+      "CONFIRMED-FORWARD": "estimate > 0 and Holm-adjusted p < 0.05",
+      "INSUFFICIENT-N": "not confirmed and the MDE (80% power, alpha 0.05/K_c, week design effect from validation) exceeds 0.25 points",
+      "NOT-CONFIRMED": "otherwise"
+    }
+  },
+  "descriptive": "every other arm x group, W3 fresh games, cover Brier, ML Brier, RMSE, bias, served v5.2 and the close; all labelled DESCRIPTIVE",
+  "discovery": {
+    "K_screen": 38,
+    "note": "chosen on the prior validation window only; V/N groups were screened on the same window in phase 1 (PROVISIONAL); Q and P are new",
+    "outcome_join_train_validation": {
+      "max_kickoff_utc": "2024-09-08T03:00:00Z",
+      "max_season": 2024,
+      "n_current_season": 0,
+      "n_joined": 6929,
+      "source": "E:\\MP\\data\\research\\ncaaf_v7_work\\v5_replay_rows.jsonl",
+      "source_sha256": "68caa21f0fc0f4e39ac2fa9139f3adbc8d332a3836d11e9cb9f910a3313ce74f"
+    },
+    "screen_sha256": "da3dc8b2ee7e0dce6088dfad9e9696747ca070666d8ccd49ed399aa2a1dc21ff"
+  },
+  "extends": {
+    "note": "phase-1 rule, stamps and guards unedited",
+    "rule": "ncaaf-feature-lab-rule-1",
+    "sha256": "ab1c496a81b95c50a8174b9f418f85bf3db12e296ad3db6cb56d25a35a01f39c"
+  },
+  "frozen_fits": [
+    {
+      "alpha": 1.0,
+      "arm": "L",
+      "coef_sha256": "07925336619e7bb6a4d699cb53a5fe95bff808c0e4f8c8d2017f1d5f4598450b",
+      "cols": [
+        "V1__hl15__s"
+      ],
+      "control_icpt": -0.17620927936821323,
+      "group": "V1",
+      "resid_sd": 15.764311620628822,
+      "restrict_seasons": null,
+      "variant": "hl15"
+    },
+    {
+      "alpha": 1000.0,
+      "arm": "L",
+      "coef_sha256": "f2ff3820040e0b2b98f733528a1674decfc9639883b0d8377a6daf603cc3518f",
+      "cols": [
+        "V2__cap21__s"
+      ],
+      "control_icpt": -0.17620927936821323,
+      "group": "V2",
+      "resid_sd": 15.764311620628822,
+      "restrict_seasons": null,
+      "variant": "cap21"
+    },
+    {
+      "alpha": 1000.0,
+      "arm": "L",
+      "coef_sha256": "0577cd09a9d61b69f86488c044a2f6be5fd345b8a407e7ec1a5e27051ab5261b",
+      "cols": [
+        "V3__k10__s"
+      ],
+      "control_icpt": -0.17620927936821323,
+      "group": "V3",
+      "resid_sd": 15.764311620628822,
+      "restrict_seasons": null,
+      "variant": "k10"
+    },
+    {
+      "alpha": 1.0,
+      "arm": "L",
+      "coef_sha256": "79a50bbe5acf5d975d31744a1f727d65909873795125822adac52575e55e4a84",
+      "cols": [
+        "V4__fcs_strength__s",
+        "V4__fcs_tier__s",
+        "V4__fcs_missing__s"
+      ],
+      "control_icpt": -0.17620927936821323,
+      "group": "V4",
+      "resid_sd": 15.764311620628822,
+      "restrict_seasons": null,
+      "variant": null
+    },
+    {
+      "alpha": 1000.0,
+      "arm": "L",
+      "coef_sha256": "b31f677b1be4e8480552482da13024441ee02d9e5e6261f5c2859df576890658",
+      "cols": [
+        "V5__mu_w0_4__s",
+        "V5__mu_w5_9__s",
+        "V5__mu_w10p__s",
+        "V5__mu_post__s"
+      ],
+      "control_icpt": -0.17620927936821323,
+      "group": "V5",
+      "resid_sd": 15.764311620628822,
+      "restrict_seasons": null,
+      "variant": null
+    },
+    {
+      "alpha": 1000.0,
+      "arm": "L",
+      "coef_sha256": "402234619de390ff6813ed82b957235ec2601f3324dcf25fc093b4fba118a2d6",
+      "cols": [
+        "N1__pass_sr__s",
+        "N1__rush_sr__s",
+        "N1__pass_ypp__s",
+        "N1__rush_ypp__s",
+        "N1__pass_expl__s",
+        "N1__rush_expl__s",
+        "N1__pass_rate__s"
+      ],
+      "control_icpt": -0.17620927936821323,
+      "group": "N1",
+      "resid_sd": 15.764311620628822,
+      "restrict_seasons": null,
+      "variant": null
+    },
+    {
+      "alpha": 1.0,
+      "arm": "L",
+      "coef_sha256": "8853e9947e953adec7a54c1968c96a4b97885de32a321463676145bbe966e7f4",
+      "cols": [
+        "N2__havoc__s",
+        "N2__stuff__s",
+        "N2__line_yds__s",
+        "N2__sack_rate__s"
+      ],
+      "control_icpt": -0.17620927936821323,
+      "group": "N2",
+      "resid_sd": 15.764311620628822,
+      "restrict_seasons": null,
+      "variant": null
+    },
+    {
+      "alpha": 1000.0,
+      "arm": "L",
+      "coef_sha256": "851f9526ae9c3bec82e0950c52c2819bdca20e6013425b8f1c3117a4dce18e69",
+      "cols": [
+        "N3__d3__s",
+        "N3__d4__s",
+        "N3__rz__s",
+        "N3__o40__s"
+      ],
+      "control_icpt": -0.17620927936821323,
+      "group": "N3",
+      "resid_sd": 15.764311620628822,
+      "restrict_seasons": null,
+      "variant": null
+    },
+    {
+      "alpha": 1000.0,
+      "arm": "L",
+      "coef_sha256": "15bf9f70c5492934d8190af45828878707fe936b640484529f9959bdf48c71b1",
+      "cols": [
+        "N4__fum__s",
+        "N4__to__s",
+        "N4__pyth__s",
+        "N4__one__s"
+      ],
+      "control_icpt": -0.17620927936821323,
+      "group": "N4",
+      "resid_sd": 15.764311620628822,
+      "restrict_seasons": null,
+      "variant": null
+    },
+    {
+      "alpha": 1000.0,
+      "arm": "L",
+      "coef_sha256": "2fdd80b8b2745590df41092cda3e722a46b49dbb178b8230246d33c817d472c6",
+      "cols": [
+        "N5__start_yte__s",
+        "N5__punt_gross__s",
+        "N5__fg_b0__s",
+        "N5__fg_b1__s",
+        "N5__fg_b2__s",
+        "N5__fg_b3__s"
+      ],
+      "control_icpt": -0.17620927936821323,
+      "group": "N5",
+      "resid_sd": 15.764311620628822,
+      "restrict_seasons": null,
+      "variant": null
+    },
+    {
+      "alpha": 1000.0,
+      "arm": "L",
+      "coef_sha256": "10f2bd708472c11edc974f70fbe7bd6907c633cf6958ddf6054477fbd42b0fe8",
+      "cols": [
+        "N6__epa_ng__s",
+        "N6__epa_all__s"
+      ],
+      "control_icpt": -0.17620927936821323,
+      "group": "N6",
+      "resid_sd": 15.764311620628822,
+      "restrict_seasons": null,
+      "variant": null
+    },
+    {
+      "alpha": 1000.0,
+      "arm": "L",
+      "coef_sha256": "a894a18bca8a72fcc5a705203c1eafe017539e254681c5659314afc59045cd89",
+      "cols": [
+        "N7__rest_h__x",
+        "N7__bye_h__x",
+        "N7__short_h__x",
+        "N7__opener_h__x",
+        "N7__travel_h__x",
+        "N7__tz_h__x",
+        "N7__rest_a__x",
+        "N7__bye_a__x",
+        "N7__short_a__x",
+        "N7__opener_a__x",
+        "N7__travel_a__x",
+        "N7__tz_a__x",
+        "N7__kick_hour__x",
+        "N7__no_venue__x"
+      ],
+      "control_icpt": -0.17620927936821323,
+      "group": "N7",
+      "resid_sd": 15.764311620628822,
+      "restrict_seasons": null,
+      "variant": null
+    },
+    {
+      "alpha": 1000.0,
+      "arm": "L",
+      "coef_sha256": "3d03803f16a4f2f0c6e9390cbf8cddc827b84b5cf5cc7e842d9fc02cabf5f5e0",
+      "cols": [
+        "N9__fcs_game__x",
+        "N9__sp__s",
+        "N9__sp_early__s",
+        "N9__ap__s",
+        "N9__coaches__s",
+        "N9__ap_early__s"
+      ],
+      "control_icpt": -0.17620927936821323,
+      "group": "N9",
+      "resid_sd": 15.764311620628822,
+      "restrict_seasons": null,
+      "variant": null
+    },
+    {
+      "alpha": 1000.0,
+      "arm": "L",
+      "coef_sha256": "d64d8dfd388d580b93c1351ed868d19c78e31748d9d7eb8044273abf877ea4cd",
+      "cols": [
+        "N10__tenure__s",
+        "N10__first_year__s"
+      ],
+      "control_icpt": -0.17620927936821323,
+      "group": "N10",
+      "resid_sd": 15.764311620628822,
+      "restrict_seasons": null,
+      "variant": null
+    },
+    {
+      "alpha": 1000.0,
+      "arm": "L",
+      "coef_sha256": "cf39d96a39344a27f71e1d6adb15c354f5ded8934ceb9ff6d1f75939785cde43",
+      "cols": [
+        "N11__series__s",
+        "N11__bowl_stake_h__x",
+        "N11__lookahead_h__x",
+        "N11__letdown_h__x",
+        "N11__bowl_stake_a__x",
+        "N11__lookahead_a__x",
+        "N11__letdown_a__x"
+      ],
+      "control_icpt": -0.17620927936821323,
+      "group": "N11",
+      "resid_sd": 15.764311620628822,
+      "restrict_seasons": null,
+      "variant": null
+    },
+    {
+      "alpha": 1000.0,
+      "arm": "L",
+      "coef_sha256": "f9cd8f6c8149afd851b7b546cadc504684100d6d61e2096a726b05c14d7e0622",
+      "cols": [
+        "N12__form_h__x",
+        "N12__form_tot_h__x",
+        "N12__form_none_h__x",
+        "N12__no_games_h__x",
+        "N12__sos_h__x",
+        "N12__nonconf_h__x",
+        "N12__form_a__x",
+        "N12__form_tot_a__x",
+        "N12__form_none_a__x",
+        "N12__no_games_a__x",
+        "N12__sos_a__x",
+        "N12__nonconf_a__x"
+      ],
+      "control_icpt": -0.17620927936821323,
+      "group": "N12",
+      "resid_sd": 15.764311620628822,
+      "restrict_seasons": null,
+      "variant": null
+    },
+    {
+      "alpha": 1000.0,
+      "arm": "L",
+      "coef_sha256": "c6592b2f33caedd1bd44b17e84846447f9ad65a95b90f7c92753d41e518885c1",
+      "cols": [
+        "Q__none_h__x",
+        "Q__none_a__x",
+        "Q__change__s",
+        "Q__starts__s",
+        "Q__share__s",
+        "Q__ypa__s"
+      ],
+      "control_icpt": -0.17620927936821323,
+      "group": "Q",
+      "resid_sd": 15.764311620628822,
+      "restrict_seasons": null,
+      "variant": null
+    },
+    {
+      "alpha": 1000.0,
+      "arm": "L",
+      "coef_sha256": "50ce2798d4853e56d88f25be0b3168cf5cea1584919cdaff36713f77e296fcf4",
+      "cols": [
+        "P__fcs_game__x",
+        "P__portal_in_stars__s",
+        "P__portal_in_n__s",
+        "P__portal_net__s",
+        "P__ret_pass__s",
+        "P__ret_rush__s",
+        "P__ret_rec__s",
+        "P__ret_usage__s",
+        "P__ret_pass_early__s",
+        "P__portal_in_stars_early__s"
+      ],
+      "control_icpt": -0.17620927936821323,
+      "group": "P",
+      "resid_sd": 15.764311620628822,
+      "restrict_seasons": null,
+      "variant": null
+    },
+    {
+      "alpha": 1000.0,
+      "arm": "L",
+      "coef_sha256": "0a6e3945408cd2e425a33d4d52cb74ddc9845c5a863053aee9819e9d574d3f1d",
+      "cols": [
+        "V1__hl15__s",
+        "V1__hl30__s",
+        "V1__hl90__s",
+        "V2__cap21__s",
+        "V2__cap28__s",
+        "V2__cap35__s",
+        "V2__ng__s",
+        "V3__k10__s",
+        "V3__k25__s",
+        "V4__fcs_strength__s",
+        "V4__fcs_tier__s",
+        "V4__fcs_missing__s",
+        "V5__mu_w0_4__s",
+        "V5__mu_w5_9__s",
+        "V5__mu_w10p__s",
+        "V5__mu_post__s",
+        "N1__pass_sr__s",
+        "N1__rush_sr__s",
+        "N1__pass_ypp__s",
+        "N1__rush_ypp__s",
+        "N1__pass_expl__s",
+        "N1__rush_expl__s",
+        "N1__pass_rate__s",
+        "N2__havoc__s",
+        "N2__stuff__s",
+        "N2__line_yds__s",
+        "N2__sack_rate__s",
+        "N3__d3__s",
+        "N3__d4__s",
+        "N3__rz__s",
+        "N3__o40__s",
+        "N4__fum__s",
+        "N4__to__s",
+        "N4__pyth__s",
+        "N4__one__s",
+        "N5__start_yte__s",
+        "N5__punt_gross__s",
+        "N5__fg_b0__s",
+        "N5__fg_b1__s",
+        "N5__fg_b2__s",
+        "N5__fg_b3__s",
+        "N6__epa_ng__s",
+        "N6__epa_all__s",
+        "N7__rest_h__x",
+        "N7__bye_h__x",
+        "N7__short_h__x",
+        "N7__opener_h__x",
+        "N7__travel_h__x",
+        "N7__tz_h__x",
+        "N7__rest_a__x",
+        "N7__bye_a__x",
+        "N7__short_a__x",
+        "N7__opener_a__x",
+        "N7__travel_a__x",
+        "N7__tz_a__x",
+        "N7__kick_hour__x",
+        "N7__no_venue__x",
+        "N9__fcs_game__x",
+        "N9__sp__s",
+        "N9__sp_early__s",
+        "N9__ap__s",
+        "N9__coaches__s",
+        "N9__ap_early__s",
+        "N10__tenure__s",
+        "N10__first_year__s",
+        "N11__series__s",
+        "N11__bowl_stake_h__x",
+        "N11__lookahead_h__x",
+        "N11__letdown_h__x",
+        "N11__bowl_stake_a__x",
+        "N11__lookahead_a__x",
+        "N11__letdown_a__x",
+        "N12__form_h__x",
+        "N12__form_tot_h__x",
+        "N12__form_none_h__x",
+        "N12__no_games_h__x",
+        "N12__sos_h__x",
+        "N12__nonconf_h__x",
+        "N12__form_a__x",
+        "N12__form_tot_a__x",
+        "N12__form_none_a__x",
+        "N12__no_games_a__x",
+        "N12__sos_a__x",
+        "N12__nonconf_a__x",
+        "Q__none_h__x",
+        "Q__none_a__x",
+        "Q__change__s",
+        "Q__starts__s",
+        "Q__share__s",
+        "Q__ypa__s",
+        "P__fcs_game__x",
+        "P__portal_in_stars__s",
+        "P__portal_in_n__s",
+        "P__portal_net__s",
+        "P__ret_pass__s",
+        "P__ret_rush__s",
+        "P__ret_rec__s",
+        "P__ret_usage__s",
+        "P__ret_pass_early__s",
+        "P__portal_in_stars_early__s"
+      ],
+      "control_icpt": -0.17620927936821323,
+      "group": "J1",
+      "resid_sd": 15.764311620628822,
+      "restrict_seasons": null,
+      "variant": null
+    },
+    {
+      "alpha": 1000.0,
+      "arm": "V",
+      "coef_sha256": "eff32213fbced14cf951726a6d88771444e719ad2c1ed0a5ab23809f020fb91e",
+      "cols": [
+        "V1__hl90__s"
+      ],
+      "control_icpt": -0.02074564006908738,
+      "group": "V1",
+      "resid_sd": 16.557013396166386,
+      "restrict_seasons": null,
+      "variant": "hl90"
+    },
+    {
+      "alpha": 1.0,
+      "arm": "V",
+      "coef_sha256": "ca83ff2decc84ea687e940b55b37e6b2de19c30357c3c48b86aa0208ba8227ff",
+      "cols": [
+        "V2__cap35__s"
+      ],
+      "control_icpt": -0.02074564006908738,
+      "group": "V2",
+      "resid_sd": 16.557013396166386,
+      "restrict_seasons": null,
+      "variant": "cap35"
+    },
+    {
+      "alpha": 1.0,
+      "arm": "V",
+      "coef_sha256": "6c24a6ecacda853c4f51eb3ed442ec9e94cf621db71f1dfdde43009bd49dfeab",
+      "cols": [
+        "V3__k25__s"
+      ],
+      "control_icpt": -0.02074564006908738,
+      "group": "V3",
+      "resid_sd": 16.557013396166386,
+      "restrict_seasons": null,
+      "variant": "k25"
+    },
+    {
+      "alpha": 1000.0,
+      "arm": "V",
+      "coef_sha256": "a0e625084656508892a2b73dda45401c87cf7cf354206b8c3cfa26c2e79e52a3",
+      "cols": [
+        "V4__fcs_strength__s",
+        "V4__fcs_tier__s",
+        "V4__fcs_missing__s"
+      ],
+      "control_icpt": -0.02074564006908738,
+      "group": "V4",
+      "resid_sd": 16.557013396166386,
+      "restrict_seasons": null,
+      "variant": null
+    },
+    {
+      "alpha": 1.0,
+      "arm": "V",
+      "coef_sha256": "cc66707eee5c70ba8e465ada46ada325e40daf1e8f3640d2b8aa11c144025721",
+      "cols": [
+        "V5__mu_w0_4__s",
+        "V5__mu_w5_9__s",
+        "V5__mu_w10p__s",
+        "V5__mu_post__s"
+      ],
+      "control_icpt": -0.02074564006908738,
+      "group": "V5",
+      "resid_sd": 16.557013396166386,
+      "restrict_seasons": null,
+      "variant": null
+    },
+    {
+      "alpha": 1.0,
+      "arm": "V",
+      "coef_sha256": "ebcce47a37f5a7f16c16d4ac31f5770c3cee652fd3c9b5a639930dea20e20879",
+      "cols": [
+        "N1__pass_sr__s",
+        "N1__rush_sr__s",
+        "N1__pass_ypp__s",
+        "N1__rush_ypp__s",
+        "N1__pass_expl__s",
+        "N1__rush_expl__s",
+        "N1__pass_rate__s"
+      ],
+      "control_icpt": -0.02074564006908738,
+      "group": "N1",
+      "resid_sd": 16.557013396166386,
+      "restrict_seasons": null,
+      "variant": null
+    },
+    {
+      "alpha": 1.0,
+      "arm": "V",
+      "coef_sha256": "66e16706314deadbbb4a04202ccb30411e59df497346eb55a2ad403a5e88b1f6",
+      "cols": [
+        "N2__havoc__s",
+        "N2__stuff__s",
+        "N2__line_yds__s",
+        "N2__sack_rate__s"
+      ],
+      "control_icpt": -0.02074564006908738,
+      "group": "N2",
+      "resid_sd": 16.557013396166386,
+      "restrict_seasons": null,
+      "variant": null
+    },
+    {
+      "alpha": 1000.0,
+      "arm": "V",
+      "coef_sha256": "c53f7a60285daf52e7470ba127923b314a04996f7a410c2af59714db55f75af3",
+      "cols": [
+        "N3__d3__s",
+        "N3__d4__s",
+        "N3__rz__s",
+        "N3__o40__s"
+      ],
+      "control_icpt": -0.02074564006908738,
+      "group": "N3",
+      "resid_sd": 16.557013396166386,
+      "restrict_seasons": null,
+      "variant": null
+    },
+    {
+      "alpha": 1.0,
+      "arm": "V",
+      "coef_sha256": "839074243110ba378e0464b04c699d6aaebbf8e622f299ad58ec3f60167e4657",
+      "cols": [
+        "N4__fum__s",
+        "N4__to__s",
+        "N4__pyth__s",
+        "N4__one__s"
+      ],
+      "control_icpt": -0.02074564006908738,
+      "group": "N4",
+      "resid_sd": 16.557013396166386,
+      "restrict_seasons": null,
+      "variant": null
+    },
+    {
+      "alpha": 1.0,
+      "arm": "V",
+      "coef_sha256": "ffbd44b109851ff2527bde0d480bbdfe3136edd502bdfcceb4474afcc3ed8643",
+      "cols": [
+        "N5__start_yte__s",
+        "N5__punt_gross__s",
+        "N5__fg_b0__s",
+        "N5__fg_b1__s",
+        "N5__fg_b2__s",
+        "N5__fg_b3__s"
+      ],
+      "control_icpt": -0.02074564006908738,
+      "group": "N5",
+      "resid_sd": 16.557013396166386,
+      "restrict_seasons": null,
+      "variant": null
+    },
+    {
+      "alpha": 1000.0,
+      "arm": "V",
+      "coef_sha256": "1bb252fef2808e3480935dba457e5b5bce4b33ad77b0c093ca44d8a3b51eb743",
+      "cols": [
+        "N6__epa_ng__s",
+        "N6__epa_all__s"
+      ],
+      "control_icpt": -0.02074564006908738,
+      "group": "N6",
+      "resid_sd": 16.557013396166386,
+      "restrict_seasons": null,
+      "variant": null
+    },
+    {
+      "alpha": 1000.0,
+      "arm": "V",
+      "coef_sha256": "55c31d5f77436bdb9ba7b6bded8c1ec46cf75b6aeee694acd21801096c54ecf7",
+      "cols": [
+        "N7__rest_h__x",
+        "N7__bye_h__x",
+        "N7__short_h__x",
+        "N7__opener_h__x",
+        "N7__travel_h__x",
+        "N7__tz_h__x",
+        "N7__rest_a__x",
+        "N7__bye_a__x",
+        "N7__short_a__x",
+        "N7__opener_a__x",
+        "N7__travel_a__x",
+        "N7__tz_a__x",
+        "N7__kick_hour__x",
+        "N7__no_venue__x"
+      ],
+      "control_icpt": -0.02074564006908738,
+      "group": "N7",
+      "resid_sd": 16.557013396166386,
+      "restrict_seasons": null,
+      "variant": null
+    },
+    {
+      "alpha": 1000.0,
+      "arm": "V",
+      "coef_sha256": "a396e6cc870ad93392af51a2fb3bbc239c30d574c1cc209bc3fdf389598dde9d",
+      "cols": [
+        "N9__fcs_game__x",
+        "N9__sp__s",
+        "N9__sp_early__s",
+        "N9__ap__s",
+        "N9__coaches__s",
+        "N9__ap_early__s"
+      ],
+      "control_icpt": -0.02074564006908738,
+      "group": "N9",
+      "resid_sd": 16.557013396166386,
+      "restrict_seasons": null,
+      "variant": null
+    },
+    {
+      "alpha": 1000.0,
+      "arm": "V",
+      "coef_sha256": "c564a79941c8213de5dc9e92a8e1ecd37c5fd578d531a4ff0df903ed42d5acb8",
+      "cols": [
+        "N10__tenure__s",
+        "N10__first_year__s"
+      ],
+      "control_icpt": -0.02074564006908738,
+      "group": "N10",
+      "resid_sd": 16.557013396166386,
+      "restrict_seasons": null,
+      "variant": null
+    },
+    {
+      "alpha": 1000.0,
+      "arm": "V",
+      "coef_sha256": "b76d20a04484c9ec0f200e6883c2635ed1f9e09365d8712b130cd1681c3ccdc4",
+      "cols": [
+        "N11__series__s",
+        "N11__bowl_stake_h__x",
+        "N11__lookahead_h__x",
+        "N11__letdown_h__x",
+        "N11__bowl_stake_a__x",
+        "N11__lookahead_a__x",
+        "N11__letdown_a__x"
+      ],
+      "control_icpt": -0.02074564006908738,
+      "group": "N11",
+      "resid_sd": 16.557013396166386,
+      "restrict_seasons": null,
+      "variant": null
+    },
+    {
+      "alpha": 1000.0,
+      "arm": "V",
+      "coef_sha256": "a04cef8c0639722ffd4b539d18e25f5def905141b6115622818c3be592a26b9a",
+      "cols": [
+        "N12__form_h__x",
+        "N12__form_tot_h__x",
+        "N12__form_none_h__x",
+        "N12__no_games_h__x",
+        "N12__sos_h__x",
+        "N12__nonconf_h__x",
+        "N12__form_a__x",
+        "N12__form_tot_a__x",
+        "N12__form_none_a__x",
+        "N12__no_games_a__x",
+        "N12__sos_a__x",
+        "N12__nonconf_a__x"
+      ],
+      "control_icpt": -0.02074564006908738,
+      "group": "N12",
+      "resid_sd": 16.557013396166386,
+      "restrict_seasons": null,
+      "variant": null
+    },
+    {
+      "alpha": 1000.0,
+      "arm": "V",
+      "coef_sha256": "dc958137c9ea2a8929ef271a10000a7df39bc576ec691b840f1f5021011bdfb9",
+      "cols": [
+        "Q__none_h__x",
+        "Q__none_a__x",
+        "Q__change__s",
+        "Q__starts__s",
+        "Q__share__s",
+        "Q__ypa__s"
+      ],
+      "control_icpt": -0.02074564006908738,
+      "group": "Q",
+      "resid_sd": 16.557013396166386,
+      "restrict_seasons": null,
+      "variant": null
+    },
+    {
+      "alpha": 1000.0,
+      "arm": "V",
+      "coef_sha256": "cecfc918ca6643d1f0fd3a2b0fe60026d36ee68696bda74a2a9f25fdf0785624",
+      "cols": [
+        "P__fcs_game__x",
+        "P__portal_in_stars__s",
+        "P__portal_in_n__s",
+        "P__portal_net__s",
+        "P__ret_pass__s",
+        "P__ret_rush__s",
+        "P__ret_rec__s",
+        "P__ret_usage__s",
+        "P__ret_pass_early__s",
+        "P__portal_in_stars_early__s"
+      ],
+      "control_icpt": -0.02074564006908738,
+      "group": "P",
+      "resid_sd": 16.557013396166386,
+      "restrict_seasons": null,
+      "variant": null
+    },
+    {
+      "alpha": 1000.0,
+      "arm": "V",
+      "coef_sha256": "c44e0f0caa5c944d625861781231f42a2390f62a8ee77f807f29de01f21f0252",
+      "cols": [
+        "V1__hl15__s",
+        "V1__hl30__s",
+        "V1__hl90__s",
+        "V2__cap21__s",
+        "V2__cap28__s",
+        "V2__cap35__s",
+        "V2__ng__s",
+        "V3__k10__s",
+        "V3__k25__s",
+        "V4__fcs_strength__s",
+        "V4__fcs_tier__s",
+        "V4__fcs_missing__s",
+        "V5__mu_w0_4__s",
+        "V5__mu_w5_9__s",
+        "V5__mu_w10p__s",
+        "V5__mu_post__s",
+        "N1__pass_sr__s",
+        "N1__rush_sr__s",
+        "N1__pass_ypp__s",
+        "N1__rush_ypp__s",
+        "N1__pass_expl__s",
+        "N1__rush_expl__s",
+        "N1__pass_rate__s",
+        "N2__havoc__s",
+        "N2__stuff__s",
+        "N2__line_yds__s",
+        "N2__sack_rate__s",
+        "N3__d3__s",
+        "N3__d4__s",
+        "N3__rz__s",
+        "N3__o40__s",
+        "N4__fum__s",
+        "N4__to__s",
+        "N4__pyth__s",
+        "N4__one__s",
+        "N5__start_yte__s",
+        "N5__punt_gross__s",
+        "N5__fg_b0__s",
+        "N5__fg_b1__s",
+        "N5__fg_b2__s",
+        "N5__fg_b3__s",
+        "N6__epa_ng__s",
+        "N6__epa_all__s",
+        "N7__rest_h__x",
+        "N7__bye_h__x",
+        "N7__short_h__x",
+        "N7__opener_h__x",
+        "N7__travel_h__x",
+        "N7__tz_h__x",
+        "N7__rest_a__x",
+        "N7__bye_a__x",
+        "N7__short_a__x",
+        "N7__opener_a__x",
+        "N7__travel_a__x",
+        "N7__tz_a__x",
+        "N7__kick_hour__x",
+        "N7__no_venue__x",
+        "N9__fcs_game__x",
+        "N9__sp__s",
+        "N9__sp_early__s",
+        "N9__ap__s",
+        "N9__coaches__s",
+        "N9__ap_early__s",
+        "N10__tenure__s",
+        "N10__first_year__s",
+        "N11__series__s",
+        "N11__bowl_stake_h__x",
+        "N11__lookahead_h__x",
+        "N11__letdown_h__x",
+        "N11__bowl_stake_a__x",
+        "N11__lookahead_a__x",
+        "N11__letdown_a__x",
+        "N12__form_h__x",
+        "N12__form_tot_h__x",
+        "N12__form_none_h__x",
+        "N12__no_games_h__x",
+        "N12__sos_h__x",
+        "N12__nonconf_h__x",
+        "N12__form_a__x",
+        "N12__form_tot_a__x",
+        "N12__form_none_a__x",
+        "N12__no_games_a__x",
+        "N12__sos_a__x",
+        "N12__nonconf_a__x",
+        "Q__none_h__x",
+        "Q__none_a__x",
+        "Q__change__s",
+        "Q__starts__s",
+        "Q__share__s",
+        "Q__ypa__s",
+        "P__fcs_game__x",
+        "P__portal_in_stars__s",
+        "P__portal_in_n__s",
+        "P__portal_net__s",
+        "P__ret_pass__s",
+        "P__ret_rush__s",
+        "P__ret_rec__s",
+        "P__ret_usage__s",
+        "P__ret_pass_early__s",
+        "P__portal_in_stars_early__s"
+      ],
+      "control_icpt": -0.02074564006908738,
+      "group": "J1",
+      "resid_sd": 16.557013396166386,
+      "restrict_seasons": null,
+      "variant": null
+    }
+  ],
+  "id": "ncaaf-inv-features-rule-261127",
+  "library": {
+    "library_sha256": "068e2d0e5205808845ede082a2d9806d58099f06fcb49b60503b11885603d08a",
+    "manifest_sha256": "596c0a042572bd6a8fc383ac9c8dccc3b19bdde3f522fe24a6cf8caa987751f3",
+    "raw2026_manifest_sha256": "d6972f88b55dbc159590b8211d6cac02597aee48f7ef9a01a48f89f6c8013a4c"
+  },
+  "one_read": "read_log.jsonl in outputs/ncaaf/inv_features_261127; a second read under this sha is refused",
+  "opt_in_token": "I-ACCEPT-NCAAF-INV-FEATURES-2026-READ",
+  "pnl": {
+    "candidate_prob": "L: P(home covers the key's own line) = Phi(adj / resid_sd) (anchored on the decision-time contract line, never the close; the correction was fit on close residuals); V: v7.1 pmf cover at the key line shifted by adj / v7.1 margin SD",
+    "control": "the same rule with adj = the train mean residual (correction neutral)",
+    "fee": "0.07 x p x (1 - p) on the ask",
+    "keys": "forward_261127 pnl.key_rows(per_model=False): earliest first-sighting per (event, market, contract selection) among verified Polymarket quotes (decision_time_executable_quote, polymarket_us, timestamp_valid True, reconstructed not True), recovered real snapshot ask; spread market; W2 events",
+    "rule": "1 unit when P(selection) - ask - 0.07 ask (1 - ask) >= 0",
+    "served": "served champion's own as-served probability at that contract (challenger served_probs_w2), same rule; plus served as served (main and flat tiers, cfb-structural-v5 / v5.2 spread)"
+  },
+  "shuffled_outcome_check": {
+    "definition": "per candidate, the 2026 RESIDUAL against its own arm's anchor (L: margin - close; V: margin - v7.1) permuted within ISO week and added back to the anchor (permuting raw margins would let any predictor that shrinks the anchor pass); a candidate passes when its plain week-bootstrap 95% lower bound on MAE improvement > 0; stop the read if > 10% of candidates pass on any seed",
+    "seeds": [
+      201,
+      202,
+      203,
+      204,
+      205
+    ]
+  }
+}

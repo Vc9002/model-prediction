@@ -39,13 +39,14 @@ def _ledger(tmp_path: Path, rows: list[dict], now: datetime = NOW) -> Path:
                 }
             )
         conn.execute(
-            "INSERT INTO ledger_records (pick_id, operation_id, ledger_tier, sport, event_start_utc, "
-            "status, created_at_utc, decision_payload_json) VALUES (?,?,?,?,?,?,?,?)",
+            "INSERT INTO ledger_records (pick_id, operation_id, ledger_tier, sport, event_id, "
+            "event_start_utc, status, created_at_utc, decision_payload_json) VALUES (?,?,?,?,?,?,?,?,?)",
             (
                 f"p{i}",
                 f"op{i}",
                 "flat",
                 row.get("sport", "ncaab"),
+                row.get("event_id", f"e{i}"),
                 iso_utc(now + row["starts_in"]),
                 row.get("status", "open"),
                 "2026-11-21T12:00:00Z",
@@ -141,8 +142,8 @@ def test_only_open_in_window_archive_mapped_contracts_are_captured(tmp_path):
             {"slug": "asc-cbb-later-2026-11-21", "starts_in": timedelta(hours=2)},
             {"slug": "asc-cbb-settled-2026-11-21", "starts_in": timedelta(minutes=10), "status": "settled"},
             {"slug": "aec-nba-other-sport-2026-11-21", "starts_in": timedelta(minutes=10), "sport": "nba"},
-            # A malformed payload must not abort the query for every other row.
-            {"slug": None, "starts_in": timedelta(minutes=10), "payload": "{not json"},
+            # A malformed payload (only possible outside the open-contract index) must not abort the query.
+            {"slug": None, "starts_in": timedelta(minutes=10), "payload": "{not json", "event_id": None},
             # In the window, but the Daily never archived it: no guessed line, no capture.
             {"slug": "asc-cbb-never-archived-2026-11-21", "starts_in": timedelta(minutes=12)},
         ],
@@ -339,3 +340,139 @@ def test_an_error_status_from_the_capture_is_not_a_worker_failure(monkeypatch, t
     assert 0 < seen["max_capture_seconds"] <= worker.PRETIP_CAPTURE_MAX_SECONDS
     out = json.loads(capsys.readouterr().out.strip().splitlines()[-1])
     assert out["status"] == "ok"
+
+
+def test_open_rows_are_read_through_the_indexes_and_match_a_full_filter(tmp_path) -> None:
+    soon = timedelta(minutes=30)
+    path = _ledger(
+        tmp_path,
+        [
+            {"slug": f"aec-nba-{pair}-2026-11-21", "starts_in": soon, "sport": "nba"}
+            for pair in ("aaa-bbb", "ccc-ddd")
+        ],
+    )
+    conn = sqlite3.connect(path)
+    plan = " ".join(r[-1] for r in conn.execute("EXPLAIN QUERY PLAN " + pc._OPEN_ROWS_SQL, ("nba", "nba")))
+    # each arm through its own index; the sport index would walk every row the sport ever had
+    assert "ux_ledger_active_contract_model" in plan and "idx_ledger_records_event" in plan
+    assert "idx_ledger_records_tier_sport" not in plan and "SCAN ledger_records" not in plan
+    sport = conn.execute("SELECT sport FROM ledger_records LIMIT 1").fetchone()[0]
+    # a row with no event id is outside the partial index and must still be read; a settled one must not
+    conn.execute("UPDATE ledger_records SET event_id = NULL WHERE rowid = 1")
+    conn.commit()
+    full = conn.execute(
+        "SELECT COUNT(*) FROM ledger_records WHERE lower(sport) = ? AND status = 'open'", (sport,)
+    ).fetchone()[0]
+    assert len(conn.execute(pc._OPEN_ROWS_SQL, (sport, sport)).fetchall()) == full == 2
+    conn.execute("UPDATE ledger_records SET status = 'settled' WHERE rowid = 2")
+    conn.commit()
+    tiers = tuple({r[0] for r in conn.execute("SELECT ledger_tier FROM ledger_records")})
+    conn.close()
+    assert pc.open_pick_slugs(path, sport.upper(), tiers) == frozenset({"aec-nba-aaa-bbb-2026-11-21"})
+    assert (
+        pc.open_pick_slugs(path, sport, ("gated_research",) if "gated_research" not in tiers else ())
+        == frozenset()
+    )
+
+
+def test_daily_capture_keeps_open_picks_of_every_pruned_league(tmp_path: Path, monkeypatch) -> None:
+    """The ledgers live with the checkout and the quotes under the runtime root: looking for ledger
+    workbooks under the runtime root protected NBA's open picks only."""
+    from model_prediction.cli import commands
+
+    runtime = tmp_path / "runtime"
+    (runtime / "ledgers").mkdir(parents=True)
+    later = timedelta(hours=3)
+    _ledger(
+        runtime / "ledgers",
+        [
+            {"sport": "ncaaf", "slug": "asc-cfb-open", "starts_in": later},
+            {"sport": "ncaaf", "slug": "aec-cfb-aaa-bbb-2026-11-28-home", "starts_in": later},
+            {"sport": "nfl", "slug": "tsc-nfl-open", "starts_in": later},
+            {"sport": "nfl", "slug": "tsc-nfl-settled", "starts_in": later, "status": "settled"},
+            {"sport": "wnba", "slug": "asc-wnba-unpruned", "starts_in": later},
+        ],
+    )
+    monkeypatch.setenv("MODEL_PREDICTION_RUNTIME_ROOT", str(runtime))
+    monkeypatch.setenv("MODEL_PREDICTION_LEDGER_AUTHORITY", "sqlite")
+
+    slugs = commands._capture_keep_slugs(tmp_path / "repo" / "data", ["NBA", "NCAAF", "NCAAB", "NFL"])
+
+    assert slugs == frozenset({"asc-cfb-open", "aec-cfb-aaa-bbb-2026-11-28", "tsc-nfl-open"})
+
+
+def test_the_daily_capture_reads_open_picks_from_the_checkout_not_the_quote_root(
+    tmp_path: Path, monkeypatch
+) -> None:
+    from argparse import Namespace
+
+    from model_prediction.cli import commands
+    from model_prediction.runtime_paths import RuntimePaths
+
+    class Client:
+        base_url, client = "x", None
+
+        def __init__(self, *args, **kwargs) -> None:
+            pass
+
+        def sport_slate(self, sport, game_date, timezone_name):
+            return SimpleNamespace(events={}, errors={})
+
+    monkeypatch.setenv("MODEL_PREDICTION_RUNTIME_ROOT", str(tmp_path / "runtime"))
+    checkout_data = RuntimePaths.resolve().repo_root / "data"
+    seen: dict = {}
+    monkeypatch.setattr(commands, "PolymarketUSClient", Client)
+    monkeypatch.setattr(
+        commands,
+        "capture_slate_snapshots",
+        lambda client, events, root, day, **kw: seen.update(kw, root=root) or {},
+    )
+
+    def keeps(ledger_root, leagues):
+        seen.update(ledger_root=ledger_root, leagues=set(leagues))
+        return frozenset({"held"})
+
+    monkeypatch.setattr(commands, "_capture_keep_slugs", keeps)
+    args = Namespace(
+        provider="polymarket",
+        league=None,
+        all=False,
+        sport="basketball",
+        date="2026-11-14",
+        timezone="America/New_York",
+        no_snapshot_bbo=False,
+    )
+
+    commands._polymarket_slate(
+        args, {"project": {"ledger_path": str(checkout_data / "ledger.xlsx")}, "models": {}}
+    )
+
+    assert seen["root"] == tmp_path / "runtime"  # quotes go to the runtime root
+    assert seen["ledger_root"] == checkout_data and seen["leagues"] == {"NBA", "NCAAF", "NCAAB", "NFL"}
+    assert seen["ladder_keep_slugs"] == frozenset({"held"})
+
+
+@pytest.mark.parametrize(
+    "name, league",
+    [("capture_nfl_polymarket_week_ahead", "NFL"), ("capture_ncaaf_polymarket_day_ahead", "NCAAF")],
+)
+def test_the_ahead_captures_keep_open_pick_lines(tmp_path: Path, monkeypatch, name, league) -> None:
+    from model_prediction.cli import commands
+
+    seen: dict = {}
+
+    def capture(client, events, root, day, **kwargs):
+        seen.update(kwargs)
+        return {"captured": 0}
+
+    monkeypatch.setattr(
+        commands, "_capture_keep_slugs", lambda root, leagues: frozenset({f"held-{leagues[0]}"})
+    )
+    client = SimpleNamespace(slate=lambda *a, **k: [{"id": 1}])
+    config = {"project": {"ledger_path": str(tmp_path / "data" / "ledger.xlsx")}}
+
+    getattr(commands, name)(
+        config, "2026-12-03", days=1, client=client, capture_fn=capture, snapshot_root=tmp_path
+    )
+
+    assert seen["ladder_keep_slugs"] == frozenset({f"held-{league}"})

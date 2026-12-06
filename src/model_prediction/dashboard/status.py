@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import json
 import os
+import time
 from datetime import UTC, datetime
 from typing import Any
 
@@ -44,6 +45,7 @@ from model_prediction.dashboard.matrix import (
     _newest_validation,
     _production_artifact,
 )
+from model_prediction.runtime_paths import rerouted_data_root
 
 # ── SECTION: Status & Health ────────────────────────────────────────
 
@@ -320,12 +322,13 @@ def _post_loss_review_alerts(picks: list[dict] | None = None) -> dict[str, Any]:
 
 
 def _auto_buyer_daily_loss_alert() -> dict[str, Any] | None:
-    """Surface today's Auto-Buyer realized P&L once it's a meaningfully bad day.
+    """Surface today's Auto-Buyer net realized P&L once it's a meaningfully bad day.
 
-    Warns at half the configured drawdown circuit-breaker threshold, escalates to
-    error once the breaker has actually tripped (auto_executor.py blocks new buys
-    at that point; this just makes the fact visible without requiring someone to
-    ask). Returns None on a normal or profitable day.
+    The figure is the live loss stop's own: wins minus losses, hand sales not
+    counted. Warns at half the configured drawdown circuit-breaker threshold,
+    escalates to error once the breaker has actually tripped (auto_executor.py
+    blocks new buys at that point; this just makes the fact visible without
+    requiring someone to ask). Returns None on a normal or profitable day.
     """
     from model_prediction.portfolio.auto_executor import _today_auto_buyer_totals, load_auto_buyer_state
 
@@ -337,7 +340,11 @@ def _auto_buyer_daily_loss_alert() -> dict[str, Any] | None:
     if threshold <= 0:
         return None
 
-    _, realized_pnl_today = _today_auto_buyer_totals()
+    # The buyer's own caps, so a corrupt ledger value shows the loss the buyer actually counts.
+    _, realized_pnl_today = _today_auto_buyer_totals(
+        unreadable_spend_usd=state.get("max_daily_spend_usd"),
+        unreadable_loss_usd=state.get("max_game_stake_usd"),
+    )
     if realized_pnl_today >= -threshold * 0.5:
         return None
 
@@ -346,7 +353,7 @@ def _auto_buyer_daily_loss_alert() -> dict[str, Any] | None:
         "level": level,
         "kind": "auto_buyer_daily_drawdown",
         "text": (
-            f"Auto-Buyer realized P&L today: ${realized_pnl_today:+.2f} "
+            f"Auto-Buyer net realized P&L today (hand sales not counted): ${realized_pnl_today:+.2f} "
             f"({'breaker tripped, no new buys' if level == 'error' else 'approaching'} "
             f"-${threshold:.2f} drawdown limit)"
         ),
@@ -355,6 +362,7 @@ def _auto_buyer_daily_loss_alert() -> dict[str, Any] | None:
 
 def _clv_summary(sport: str | None = None) -> dict:
     """Calculate rolling 30-day closing-line value (CLV) and beat rate across sports."""
+    from model_prediction.clv_exclusions import is_pre_fix_ncaab_close
     from model_prediction.dashboard.picks import read_flat_picks, read_picks
     from model_prediction.pricing import implied_probability
 
@@ -366,6 +374,8 @@ def _clv_summary(sport: str | None = None) -> dict:
 
     clv_records: list[dict[str, Any]] = []
     for p in picks:
+        if is_pre_fix_ncaab_close(p):
+            continue
         raw_clv = p.get("probability_clv")
         if raw_clv not in (None, ""):
             try:
@@ -425,9 +435,13 @@ def _clv_summary(sport: str | None = None) -> dict:
     }
 
 
+CAPTURE_FRESH_SECONDS = 36 * 3600  # the daily job captures every sport on its slate several times a day
+
+
 def _capture_health_summary() -> dict:
     """Report prospective BBO snapshot capture health and freshness by sport."""
-    odds_root = DATA / "odds"
+    # Capture writes under the runtime root; the checkout's own data/odds stopped growing on 2026-11-04.
+    odds_root = rerouted_data_root(DATA) / "odds"
     summary_by_sport: dict = {}
     if odds_root.exists():
         for sport_dir in odds_root.iterdir():
@@ -435,16 +449,20 @@ def _capture_health_summary() -> dict:
                 sport = sport_dir.name
                 date_dirs = sorted([d for d in sport_dir.iterdir() if d.is_dir()])
                 recent_dirs = date_dirs[-7:] if date_dirs else []
-                total_snapshots = 0
+                total_snapshots, newest = 0, 0.0
                 for d in recent_dirs:
                     snap_file = d / "polymarket_snapshots.jsonl"
                     if snap_file.exists():
                         total_snapshots += _count_lines(snap_file)
+                        newest = max(newest, snap_file.stat().st_mtime)
+                # Folders are named for game dates (ahead captures file under future ones), so only the
+                # last write says whether capture is still running.
+                fresh = total_snapshots > 0 and time.time() - newest <= CAPTURE_FRESH_SECONDS
                 summary_by_sport[sport] = {
                     "recent_dates_captured": len(recent_dirs),
                     "latest_date": recent_dirs[-1].name if recent_dirs else None,
                     "7day_snapshot_count": total_snapshots,
-                    "status": "healthy" if recent_dirs and total_snapshots > 0 else "inactive",
+                    "status": "healthy" if fresh else "inactive",
                 }
     return {
         "generated_at": datetime.now(UTC).isoformat(),

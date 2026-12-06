@@ -216,3 +216,89 @@ def test_lookup_model_prob_same_day_tie_break_prefers_most_recent(monkeypatch):
     )
 
     assert result == pytest.approx(0.63)
+
+
+def test_a_long_lived_scanner_sees_picks_logged_after_its_first_scan(monkeypatch, tmp_path):
+    pick = {
+        "league": "NBA",
+        "market_type": "moneyline",
+        "home_team": "Lakers",
+        "away_team": "Celtics",
+        "event_start_utc": "2026-10-20T00:00:00Z",
+        "model_probability": 0.52,
+        "selection": "home",
+        "created_at_utc": "2026-10-19T12:00:00Z",
+    }
+    logged = [pick]
+    for name in ("_PICKS_INDEX_CACHE", "_PICKS_BY_KEY", "_PLATT_CALIBRATOR"):
+        monkeypatch.setattr(scanner_mod, name, None)
+    monkeypatch.setattr(picks_mod, "read_picks", lambda: list(logged))
+    monkeypatch.setattr(picks_mod, "read_flat_picks", list)
+    clock = [1000.0]
+    monkeypatch.setattr(scanner_mod.time, "monotonic", lambda: clock[0])
+
+    def lookup():
+        scanner_mod.PolymarketSlateScanner().scan_directory(tmp_path / "none")
+        return scanner_mod._lookup_model_prob(
+            "NBA", "Lakers", "Celtics", event_start_utc="2026-10-20T00:00:00Z", calibrate=False
+        )
+
+    assert lookup() == pytest.approx(0.52)
+    logged.append({**pick, "model_probability": 0.63, "created_at_utc": "2026-10-19T23:00:00Z"})
+    clock[0] += 60
+    assert lookup() == pytest.approx(0.52)  # recent enough to keep
+    clock[0] += 600
+    assert lookup() == pytest.approx(0.63)
+
+    def unreadable():
+        raise OSError("ledger cache is locked")
+
+    monkeypatch.setattr(picks_mod, "read_picks", unreadable)
+    clock[0] += 600
+    assert lookup() == pytest.approx(0.63)  # a failed re-read keeps the picks already held
+
+
+def _mascot_pick(home, away, start, probability):
+    return {
+        "league": "NCAAB",
+        "market_type": "moneyline",
+        "home_team": home,
+        "away_team": away,
+        "event_start_utc": start,
+        "model_probability": probability,
+        "selection": "home",
+        "created_at_utc": "2026-12-03T12:00:00Z",
+    }
+
+
+def _huskies_phoenix(monkeypatch, picks, start="2026-12-04T00:30:00Z"):
+    monkeypatch.setattr(scanner_mod, "_get_logged_picks", lambda: picks)
+    return scanner_mod._lookup_model_prob(
+        "NCAAB", "Huskies", "Phoenix", event_start_utc=start, calibrate=False
+    )
+
+
+def test_a_market_named_by_mascots_that_fits_two_games_gets_no_probability(monkeypatch):
+    green_bay = _mascot_pick("Green Bay Phoenix", "Northern Illinois Huskies", "2026-12-04T00:30:00Z", 0.62)
+    elon = _mascot_pick("Elon Phoenix", "Washington Huskies", "2026-12-04T00:00:00Z", 0.20)
+    assert _huskies_phoenix(monkeypatch, [green_bay, elon]) is None
+    # the market names the home side first here, so the away pick's probability is flipped
+    assert _huskies_phoenix(monkeypatch, [green_bay]) == pytest.approx(0.38)
+
+
+def test_a_same_mascot_game_hours_away_is_not_this_market(monkeypatch):
+    far = _mascot_pick("Elon Phoenix", "Washington Huskies", "2026-12-04T09:00:00Z", 0.20)
+    green_bay = _mascot_pick("Green Bay Phoenix", "Northern Illinois Huskies", "2026-12-04T01:00:00Z", 0.62)
+    assert _huskies_phoenix(monkeypatch, [far, green_bay]) == pytest.approx(0.38)
+    assert _huskies_phoenix(monkeypatch, [far]) is None
+
+
+def test_a_market_whose_sides_share_a_mascot_gets_no_probability(monkeypatch):
+    pick = _mascot_pick("The Citadel Bulldogs", "South Carolina State Bulldogs", "2026-12-04T00:30:00Z", 0.7)
+    monkeypatch.setattr(scanner_mod, "_get_logged_picks", lambda: [pick])
+    assert (
+        scanner_mod._lookup_model_prob(
+            "NCAAB", "Bulldogs", "Bulldogs", event_start_utc="2026-12-04T00:30:00Z", calibrate=False
+        )
+        is None
+    )

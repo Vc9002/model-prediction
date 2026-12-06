@@ -1,0 +1,215 @@
+{
+ "2023": {
+  "december_january_games_coded_week_1_to_4": 1,
+  "identical": 910,
+  "identical_by_class": {
+   "FBS-FBS": 792,
+   "FBS-FCS": 118
+  },
+  "identical_weeks_1_to_4": 321,
+  "replay_games_before_cutoff": 927,
+  "ridge_games_not_identical": 0,
+  "week_by_month": {
+   "01": [
+    15,
+    15,
+    6
+   ],
+   "08": [
+    1,
+    1,
+    12
+   ],
+   "09": [
+    1,
+    5,
+    361
+   ],
+   "10": [
+    5,
+    10,
+    223
+   ],
+   "11": [
+    10,
+    13,
+    261
+   ],
+   "12": [
+    1,
+    15,
+    47
+   ]
+  },
+  "with_prediction": {
+   "ridge": 910,
+   "v51": 0,
+   "v52": 927,
+   "v71": 927
+  }
+ },
+ "2024": {
+  "december_january_games_coded_week_1_to_4": 0,
+  "identical": 919,
+  "identical_by_class": {
+   "FBS-FBS": 798,
+   "FBS-FCS": 121
+  },
+  "identical_weeks_1_to_4": 305,
+  "replay_games_before_cutoff": 928,
+  "ridge_games_not_identical": 0,
+  "week_by_month": {
+   "01": [
+    15,
+    15,
+    11
+   ],
+   "08": [
+    1,
+    1,
+    85
+   ],
+   "09": [
+    1,
+    5,
+    275
+   ],
+   "10": [
+    6,
+    10,
+    223
+   ],
+   "11": [
+    10,
+    14,
+    268
+   ],
+   "12": [
+    14,
+    15,
+    57
+   ]
+  },
+  "with_prediction": {
+   "ridge": 919,
+   "v51": 0,
+   "v52": 928,
+   "v71": 928
+  }
+ },
+ "2025": {
+  "december_january_games_coded_week_1_to_4": 2,
+  "identical": 934,
+  "identical_by_class": {
+   "FBS-FBS": 808,
+   "FBS-FCS": 126
+  },
+  "identical_weeks_1_to_4": 311,
+  "replay_games_before_cutoff": 941,
+  "ridge_games_not_identical": 0,
+  "week_by_month": {
+   "01": [
+    15,
+    15,
+    11
+   ],
+   "08": [
+    1,
+    1,
+    95
+   ],
+   "09": [
+    1,
+    5,
+    269
+   ],
+   "10": [
+    6,
+    10,
+    228
+   ],
+   "11": [
+    10,
+    14,
+    286
+   ],
+   "12": [
+    1,
+    15,
+    45
+   ]
+  },
+  "with_prediction": {
+   "ridge": 934,
+   "v51": 941,
+   "v52": 941,
+   "v71": 941
+  }
+ },
+ "2026": {
+  "december_january_games_coded_week_1_to_4": 0,
+  "identical": 751,
+  "identical_by_class": {
+   "FBS-FBS": 628,
+   "FBS-FCS": 123
+  },
+  "identical_weeks_1_to_4": 331,
+  "replay_games_before_cutoff": 752,
+  "ridge_games_not_identical": 0,
+  "week_by_month": {
+   "08": [
+    1,
+    1,
+    8
+   ],
+   "09": [
+    1,
+    4,
+    323
+   ],
+   "10": [
+    5,
+    10,
+    286
+   ],
+   "11": [
+    10,
+    12,
+    134
+   ]
+  },
+  "with_prediction": {
+   "ridge": 751,
+   "v51": 752,
+   "v52": 752,
+   "v71": 752
+  }
+ },
+ "class_disagreements": 0,
+ "cutoff": "2026-11-15T06:28:59+00:00",
+ "inputs_sha256": {
+  "baseline_predictions.parquet": "3f7aec7d43e579f3aba95adc4c36c3a95bbfab59c385bf10d15b0abf4e521f93",
+  "holdout_predictions.jsonl": "c8d0b37ee5b0a0267bf50f67ed97c9095b52ae3d948ed41143db79e47b42d92c",
+  "oos_2018_2024.jsonl": "9697865fb2bbaf4cdff4d9c2fc4882f29ec7436495344d084ade276c40bcc4ce",
+  "predictions_2025_2026.jsonl": "a9f75db101b67f434b13e98ded6342f4759891fb1412a8854794cabe664586d0",
+  "v5_2026_close.jsonl": "59e773afd5573a3f0c5bd4f2b5bc5af967159286c1ae083a2be878204bfb393c",
+  "v5_replay_rows.jsonl": "68caa21f0fc0f4e39ac2fa9139f3adbc8d332a3836d11e9cb9f910a3313ce74f",
+  "walk_cfbd_portal_m0.5_hl45.holdout.jsonl": "5260b2de400d504616cf354003fa26945da53ff13c693247c9da1f55fae17d75"
+ },
+ "max_kickoff_retained": "2026-11-15T04:00:00+00:00",
+ "parity": {
+  "v51_file_v5_block": {
+   "max_mu": 1.7145699999999993,
+   "max_p": 0.06016559999999993,
+   "max_tot": 4.737309999999994,
+   "means_differ": 4,
+   "n": 1693
+  },
+  "v71_walk_vs_parquet_2025": {
+   "max_mu": 0.0,
+   "max_p": 0.0,
+   "max_tot": 0.0,
+   "n": 941
+  }
+ }
+}

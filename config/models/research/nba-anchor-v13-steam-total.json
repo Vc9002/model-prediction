@@ -1,0 +1,39 @@
+{
+  "artifact_hash": "ada26d5e544b16c3ce66124467dd651ad2cf5f19cd57897c8d7b7e44a0b21092",
+  "engine": "model_prediction.models.nba_anchor_v10",
+  "fee_coefficient": 0.06,
+  "fee_source": "research_incumbent_evaluation.POLICY (Polymarket US taker fee c * p * (1 - p))",
+  "fit": {
+    "historical_steam_train": "< 2025-11-03 (n=2733; lam=+0.088, corr=+0.0189)",
+    "historical_steam_val": "2025-11-03 .. 2026-02-22 (n=762; lam=+0.127, corr=+0.0260, LogLoss 0.69315 -> 0.69298)",
+    "note": "Total v13 All-Games Steam-Anchored overhaul (zero cherry-picking, 100% game coverage): uses espn_pretip_consensus anchor when live, overridden only by strong pre-tip PM orderbook steam (|pm_drift| >= 2.0%); uses pre-tip PM orderbook drift when ESPN pretip feed is absent; pace-scaled sigma (18.08, gamma=0.50); v13_hl tie-break.",
+    "sigma_source": "2025-11..2026-02 Validation close SD calibration (18.08, NLL 4.31325 at pace_gamma=0.50)"
+  },
+  "market": "total",
+  "markets": {
+    "total": {
+      "all_games_coverage": true,
+      "lambda": 0.0,
+      "live_override_drift": 0.02,
+      "pace_gamma": 0.5,
+      "sigma": 18.08,
+      "structural_weights": {
+        "ot_scale": 0.0,
+        "w10": 0.45,
+        "w25": 0.45,
+        "w3": 0.1
+      },
+      "tie_breaker_rule": "exact_50pct_coin_flip_only",
+      "use_pm_drift_when_pre_live": true
+    }
+  },
+  "model_version": "nba-anchor-v13-steam-total",
+  "serving": "not registered, not whitelisted, not serving; research candidate only",
+  "status": "research",
+  "underlying_artifact_hash": {
+    "total": "7364a664cca253d1666a0b2fb15a64515d015af7f8ecb5d1f01d821f6c22a8cd"
+  },
+  "underlying_model": {
+    "total": "nba-total-margin-v9-1"
+  }
+}

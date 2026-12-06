@@ -1,0 +1,51 @@
+{
+  "as_of_utc": "2026-11-27T21:35:32Z",
+  "id": "ncaaf-forward-accuracy-proxy-261127",
+  "prior_season_audit": {
+    "current_season": 2026,
+    "files": {},
+    "kickoff_cutoff_utc": "2026-08-01T00:00:00Z",
+    "outcome_join": {
+      "max_kickoff_utc": "2026-01-20T00:30:00Z",
+      "max_season": 2025,
+      "n_current_season": 0,
+      "n_joined": 8620,
+      "source": "E:\\MP\\data\\research\\ncaaf_v7_work\\v5_replay_rows.jsonl",
+      "source_sha256": "68caa21f0fc0f4e39ac2fa9139f3adbc8d332a3836d11e9cb9f910a3313ce74f"
+    },
+    "rule": "OPERATOR HARD RULE (2026-11-27): no fit, screen, holdout or outcome-based statistic touches a game of the current NCAAF season. Prior seasons means season <= 2025 AND kickoff before 2026-08-01T00:00:00Z, both required. Season is the football season (a 2025-season bowl dated January 2026 is prior-season). A source with no season field gets season_of(kickoff) (kickoff year when the month is July or later, else year - 1) or the season cross-walked from the v5 replay rows by event id. A missing or unparseable season or kickoff is refused, never assumed. Every input is read through load_prior_season_jsonl, which drops current-season rows at parse time; every target-game outcome comes from join_outcomes, which raises CurrentSeasonOutcomeError on a current-season event; every result JSON carries a prior_season_audit block."
+  },
+  "proxy": {
+    "K1_v71_vs_v52_margin_mae": {
+      "deff_date": 0.8873129212684324,
+      "deff_week": 1.0467781350603953,
+      "n_holdout": 1691,
+      "sd_per_row": 5.468245749027173
+    },
+    "K2_v71_vs_v52_total_mae": {
+      "deff_date": 0.9541446045482846,
+      "deff_week": 0.9459088380349766,
+      "n_holdout": 1691,
+      "sd_per_row": 3.8335097743967133
+    },
+    "K3_v6_vs_v71_cover_brier": {
+      "deff_date": 1.1317465482241251,
+      "deff_week": 1.0108070484303069,
+      "n_holdout": 1642,
+      "sd_per_row": 0.10264018870150253
+    },
+    "K4_v5_vs_v71_margin_mae": {
+      "deff_date": 1.076313921138487,
+      "deff_week": 1.0122258144208987,
+      "n_holdout": 1691,
+      "sd_per_row": 0.6136585450260504
+    },
+    "K5_v7_vs_v71_total_mae": {
+      "deff_date": 1.1432397193825954,
+      "deff_week": 1.2016627927407753,
+      "n_holdout": 1691,
+      "sd_per_row": 0.7670082332318278
+    }
+  },
+  "window": "phase-1 holdout (2024-09-08..2026-01-20), prior seasons, read before"
+}

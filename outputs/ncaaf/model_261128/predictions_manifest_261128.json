@@ -1,0 +1,85 @@
+{
+ "code_sha": "2310bc617357e48b2243f9089464474da79e944678a53f8272d32caecd8c3676",
+ "counts": {
+  "2025": {
+   "by_class": {
+    "FBS-FBS": 808,
+    "FBS-FCS": 126
+   },
+   "markets_available": {
+    "moneyline": 934,
+    "note": "every predicted row carries mu_margin and mu_total with the pmf parameters, so any line of any of the three markets is recomputable; there is one row per game, not per market",
+    "spread": 934,
+    "total": 934
+   },
+   "no_call": {},
+   "predicted": 934,
+   "pregame_class_disagrees_with_frame": 3,
+   "pregame_class_no_call": 0,
+   "rows": 934
+  },
+  "2026": {
+   "by_class": {
+    "FBS-FBS": 710,
+    "FBS-FCS": 127
+   },
+   "markets_available": {
+    "moneyline": 837,
+    "note": "every predicted row carries mu_margin and mu_total with the pmf parameters, so any line of any of the three markets is recomputable; there is one row per game, not per market",
+    "spread": 837,
+    "total": 837
+   },
+   "no_call": {},
+   "predicted": 837,
+   "pregame_class_disagrees_with_frame": 2,
+   "pregame_class_no_call": 0,
+   "rows": 837
+  }
+ },
+ "fit_with_calibrators_sha": "33636324a228a054283f455293e2a9f1ce612ba8330fd244a72ae48b21df1842",
+ "head_commit": "403a5c81eb67402fa3ffc23c803d71249c6849b6",
+ "label_provenance": "game_class and neutral are the frame's labels (post-game pbp or history, schedule facts); game_class_pregame is the class derived from admitted history at T_G for audit",
+ "n_rows": 1771,
+ "no_outcome_keys": true,
+ "pick_interface": "nf_predict.predict_pick / predict_picks / CLI `pick --in --out` (see PICK_FIELDS)",
+ "predictions_content_sha256": "14a038fa87c5b6c60e0ebf0289e9829493702d9305e2257ab17502320e552860",
+ "predictions_file": "outputs/ncaaf/model_261128/predictions_2025_2026.jsonl",
+ "proof": {
+  "context": {
+   "fit_source": "spec",
+   "fit_with_calibrators_sha": "33636324a228a054283f455293e2a9f1ce612ba8330fd244a72ae48b21df1842",
+   "game_form_truncation_games_equal": 14,
+   "games_table_neutral_missing_2026_fbs_involved": 296,
+   "label": "before write",
+   "mutation_lookahead_control_moved": 0,
+   "mutation_lookahead_games_moved_game_form": 4,
+   "mutation_lookahead_games_moved_pick_form": 4,
+   "mutation_lookahead_games_tried": 4,
+   "mutation_same_day_control_moved": 0,
+   "mutation_same_day_games_moved_game_form": 3,
+   "mutation_same_day_games_moved_pick_form": 3,
+   "mutation_same_day_games_tried": 4,
+   "n_sampled_games": 14,
+   "perturbation_checked_date": "2026-11-21",
+   "pick_form_truncation_rows_equal_T_G": 42,
+   "pick_form_truncation_rows_equal_earlier_T": 2,
+   "pick_vs_game_parity_games": 14
+  },
+  "label": "before write",
+  "pytest_tail": [
+   "    warnings.warn(",
+   "-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html",
+   "30 passed, 1 warning in 53.88s"
+  ]
+ },
+ "read_log": "outputs/ncaaf/model_261128/predict_read_log_261128.jsonl",
+ "snapshot_sha256": "0f5070c7d1ad1d54b81f965dd66a436eca1729c3ea72bc818182d8026c36e279",
+ "spec_commit": "403a5c81eb67402fa3ffc23c803d71249c6849b6",
+ "spec_commit_is_ancestor_of_head": true,
+ "spec_sha256": "7c8904f5962203279da3a906aa7320e0db33aaea4b68acaa8dabb83ad5050e8b",
+ "variants_in_rows": [
+  "primary",
+  "v2_fit_without_2020 (v2_*)",
+  "elo (elo_*)"
+ ]
+}

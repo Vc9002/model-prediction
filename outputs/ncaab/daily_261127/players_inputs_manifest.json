@@ -1,0 +1,112 @@
+{
+ "candidates": {
+  "a_moneyline_N12_sf": {
+   "market": "moneyline",
+   "rated": 115,
+   "rows": 115,
+   "spec": "a:spread:N12"
+  },
+  "a_moneyline_N6_sf": {
+   "market": "moneyline",
+   "rated": 115,
+   "rows": 115,
+   "spec": "a:spread:N6"
+  },
+  "a_moneyline_N7_sf": {
+   "market": "moneyline",
+   "rated": 115,
+   "rows": 115,
+   "spec": "a:spread:N7"
+  },
+  "a_moneyline_N8_sf": {
+   "market": "moneyline",
+   "rated": 115,
+   "rows": 115,
+   "spec": "a:spread:N8"
+  },
+  "a_moneyline_V9_sf": {
+   "market": "moneyline",
+   "rated": 115,
+   "rows": 115,
+   "spec": "a:spread:V9"
+  },
+  "a_spread_N12": {
+   "market": "spread",
+   "rated": 204,
+   "rows": 204,
+   "spec": "a:spread:N12"
+  },
+  "a_spread_N6": {
+   "market": "spread",
+   "rated": 204,
+   "rows": 204,
+   "spec": "a:spread:N6"
+  },
+  "a_spread_N7": {
+   "market": "spread",
+   "rated": 204,
+   "rows": 204,
+   "spec": "a:spread:N7"
+  },
+  "a_spread_N8": {
+   "market": "spread",
+   "rated": 204,
+   "rows": 204,
+   "spec": "a:spread:N8"
+  },
+  "a_spread_SC": {
+   "alpha": 1000.0,
+   "rows": 204,
+   "sc_complete_share": 0.9950980392156863
+  },
+  "a_spread_V9": {
+   "market": "spread",
+   "rated": 204,
+   "rows": 204,
+   "spec": "a:spread:V9"
+  },
+  "a_total_N12": {
+   "market": "total",
+   "rated": 203,
+   "rows": 203,
+   "spec": "a:total:N12"
+  },
+  "a_total_N6": {
+   "market": "total",
+   "rated": 203,
+   "rows": 203,
+   "spec": "a:total:N6"
+  },
+  "a_total_N7": {
+   "market": "total",
+   "rated": 203,
+   "rows": 203,
+   "spec": "a:total:N7"
+  },
+  "a_total_N8": {
+   "market": "total",
+   "rated": 203,
+   "rows": 203,
+   "spec": "a:total:N8"
+  },
+  "a_total_SC": {
+   "alpha": 1000.0,
+   "rows": 203,
+   "sc_complete_share": 0.9211822660098522
+  },
+  "a_total_V9": {
+   "market": "total",
+   "rated": 203,
+   "rows": 203,
+   "spec": "a:total:V9"
+  }
+ },
+ "first_addendum_sha256": "f6d2d6c3c3f046c92bb8dee702181b6f85ed45435399f119be882029ca9125ea",
+ "inputs2_content_sha256": "13c96fb67159844e651ddf60e46086bfa44b1cf60b9b2a0b06e1b248c31a11a0",
+ "outcome_free": true,
+ "pit_2027_rows": 2894,
+ "pit_2027_sha256": "e191b030eb8a3d8adf651410ab86ec68a81bd02976a345812a151d20f8727219",
+ "rows": 522,
+ "sc_rows": 100527,
+ "sc_sha256": "07a30d69324c84aea196b59b7b61267476facca555aa2fdbddf804ebf954ab50"
+}

@@ -1,0 +1,1855 @@
+{
+  "K_3": 16,
+  "alpha_one_sided": 0.003125,
+  "as_of_utc": "2026-11-27T09:21:32Z",
+  "baseline_side_rules_holdout_descriptive": [
+    {
+      "break_even_pct": 52.749,
+      "by_premium": {
+        "premium_0c": {
+          "mean_all_in_cents": 51.75,
+          "roi_gross_pct": 3.5,
+          "roi_net_pct": 0.0
+        },
+        "premium_1c": {
+          "mean_all_in_cents": 52.749,
+          "roi_gross_pct": 1.47,
+          "roi_net_pct": -1.89
+        },
+        "premium_2c": {
+          "mean_all_in_cents": 53.747,
+          "roi_gross_pct": -0.48,
+          "roi_net_pct": -3.71
+        }
+      },
+      "fee_effect_roi_pts": 3.37,
+      "hit_rate_pct": 51.75,
+      "losses": 358,
+      "maker_reference": {
+        "label": "maker reference: fill at fair - 1 cent, zero fee (fill not assured)",
+        "mean_price_cents": 49.0,
+        "roi_pct": 5.62
+      },
+      "mean_all_in_cents": 52.749,
+      "mean_fair_cents": 50.0,
+      "n_bets": 742,
+      "roi_gross_pct": 1.47,
+      "roi_net_pct": -1.89,
+      "rule": "v7.1 spread |model - close| >= 3",
+      "wins": 384
+    },
+    {
+      "break_even_pct": 52.749,
+      "by_premium": {
+        "premium_0c": {
+          "mean_all_in_cents": 51.75,
+          "roi_gross_pct": 4.35,
+          "roi_net_pct": 0.82
+        },
+        "premium_1c": {
+          "mean_all_in_cents": 52.749,
+          "roi_gross_pct": 2.3,
+          "roi_net_pct": -1.09
+        },
+        "premium_2c": {
+          "mean_all_in_cents": 53.747,
+          "roi_gross_pct": 0.33,
+          "roi_net_pct": -2.93
+        }
+      },
+      "fee_effect_roi_pts": 3.39,
+      "hit_rate_pct": 52.17,
+      "losses": 77,
+      "maker_reference": {
+        "label": "maker reference: fill at fair - 1 cent, zero fee (fill not assured)",
+        "mean_price_cents": 49.0,
+        "roi_pct": 6.48
+      },
+      "mean_all_in_cents": 52.749,
+      "mean_fair_cents": 50.0,
+      "n_bets": 161,
+      "roi_gross_pct": 2.3,
+      "roi_net_pct": -1.09,
+      "rule": "v7.1 spread |model - close| >= 7",
+      "wins": 84
+    },
+    {
+      "break_even_pct": 52.749,
+      "by_premium": {
+        "premium_0c": {
+          "mean_all_in_cents": 51.75,
+          "roi_gross_pct": 3.89,
+          "roi_net_pct": 0.37
+        },
+        "premium_1c": {
+          "mean_all_in_cents": 52.749,
+          "roi_gross_pct": 1.85,
+          "roi_net_pct": -1.53
+        },
+        "premium_2c": {
+          "mean_all_in_cents": 53.747,
+          "roi_gross_pct": -0.11,
+          "roi_net_pct": -3.36
+        }
+      },
+      "fee_effect_roi_pts": 3.38,
+      "hit_rate_pct": 51.94,
+      "losses": 470,
+      "maker_reference": {
+        "label": "maker reference: fill at fair - 1 cent, zero fee (fill not assured)",
+        "mean_price_cents": 49.0,
+        "roi_pct": 6.01
+      },
+      "mean_all_in_cents": 52.749,
+      "mean_fair_cents": 50.0,
+      "n_bets": 978,
+      "roi_gross_pct": 1.85,
+      "roi_net_pct": -1.53,
+      "rule": "v5.2 spread |model - close| >= 3",
+      "wins": 508
+    },
+    {
+      "break_even_pct": 52.749,
+      "by_premium": {
+        "premium_0c": {
+          "mean_all_in_cents": 51.75,
+          "roi_gross_pct": 2.92,
+          "roi_net_pct": -0.56
+        },
+        "premium_1c": {
+          "mean_all_in_cents": 52.749,
+          "roi_gross_pct": 0.9,
+          "roi_net_pct": -2.45
+        },
+        "premium_2c": {
+          "mean_all_in_cents": 53.747,
+          "roi_gross_pct": -1.04,
+          "roi_net_pct": -4.26
+        }
+      },
+      "fee_effect_roi_pts": 3.35,
+      "hit_rate_pct": 51.46,
+      "losses": 183,
+      "maker_reference": {
+        "label": "maker reference: fill at fair - 1 cent, zero fee (fill not assured)",
+        "mean_price_cents": 49.0,
+        "roi_pct": 5.02
+      },
+      "mean_all_in_cents": 52.749,
+      "mean_fair_cents": 50.0,
+      "n_bets": 377,
+      "roi_gross_pct": 0.9,
+      "roi_net_pct": -2.45,
+      "rule": "v5.2 spread |model - close| >= 7",
+      "wins": 194
+    },
+    {
+      "break_even_pct": 52.749,
+      "by_premium": {
+        "premium_0c": {
+          "mean_all_in_cents": 51.75,
+          "roi_gross_pct": -0.14,
+          "roi_net_pct": -3.52
+        },
+        "premium_1c": {
+          "mean_all_in_cents": 52.749,
+          "roi_gross_pct": -2.1,
+          "roi_net_pct": -5.35
+        },
+        "premium_2c": {
+          "mean_all_in_cents": 53.747,
+          "roi_gross_pct": -3.98,
+          "roi_net_pct": -7.1
+        }
+      },
+      "fee_effect_roi_pts": 3.25,
+      "hit_rate_pct": 49.93,
+      "losses": 350,
+      "maker_reference": {
+        "label": "maker reference: fill at fair - 1 cent, zero fee (fill not assured)",
+        "mean_price_cents": 49.0,
+        "roi_pct": 1.89
+      },
+      "mean_all_in_cents": 52.749,
+      "mean_fair_cents": 50.0,
+      "n_bets": 699,
+      "roi_gross_pct": -2.1,
+      "roi_net_pct": -5.35,
+      "rule": "v7.1 total |model - close| >= 3",
+      "wins": 349
+    },
+    {
+      "break_even_pct": 52.749,
+      "by_premium": {
+        "premium_0c": {
+          "mean_all_in_cents": 51.75,
+          "roi_gross_pct": 7.14,
+          "roi_net_pct": 3.52
+        },
+        "premium_1c": {
+          "mean_all_in_cents": 52.749,
+          "roi_gross_pct": 5.04,
+          "roi_net_pct": 1.56
+        },
+        "premium_2c": {
+          "mean_all_in_cents": 53.747,
+          "roi_gross_pct": 3.02,
+          "roi_net_pct": -0.33
+        }
+      },
+      "fee_effect_roi_pts": 3.48,
+      "hit_rate_pct": 53.57,
+      "losses": 52,
+      "maker_reference": {
+        "label": "maker reference: fill at fair - 1 cent, zero fee (fill not assured)",
+        "mean_price_cents": 49.0,
+        "roi_pct": 9.33
+      },
+      "mean_all_in_cents": 52.749,
+      "mean_fair_cents": 50.0,
+      "n_bets": 112,
+      "roi_gross_pct": 5.04,
+      "roi_net_pct": 1.56,
+      "rule": "v7.1 total |model - close| >= 7",
+      "wins": 60
+    },
+    {
+      "break_even_pct": 52.749,
+      "by_premium": {
+        "premium_0c": {
+          "mean_all_in_cents": 51.75,
+          "roi_gross_pct": 4.72,
+          "roi_net_pct": 1.18
+        },
+        "premium_1c": {
+          "mean_all_in_cents": 52.749,
+          "roi_gross_pct": 2.67,
+          "roi_net_pct": -0.73
+        },
+        "premium_2c": {
+          "mean_all_in_cents": 53.747,
+          "roi_gross_pct": 0.7,
+          "roi_net_pct": -2.58
+        }
+      },
+      "fee_effect_roi_pts": 3.4,
+      "hit_rate_pct": 52.36,
+      "losses": 363,
+      "maker_reference": {
+        "label": "maker reference: fill at fair - 1 cent, zero fee (fill not assured)",
+        "mean_price_cents": 49.0,
+        "roi_pct": 6.86
+      },
+      "mean_all_in_cents": 52.749,
+      "mean_fair_cents": 50.0,
+      "n_bets": 762,
+      "roi_gross_pct": 2.67,
+      "roi_net_pct": -0.73,
+      "rule": "v5.2 total |model - close| >= 3",
+      "wins": 399
+    },
+    {
+      "break_even_pct": 52.749,
+      "by_premium": {
+        "premium_0c": {
+          "mean_all_in_cents": 51.75,
+          "roi_gross_pct": 7.6,
+          "roi_net_pct": 3.96
+        },
+        "premium_1c": {
+          "mean_all_in_cents": 52.749,
+          "roi_gross_pct": 5.49,
+          "roi_net_pct": 1.99
+        },
+        "premium_2c": {
+          "mean_all_in_cents": 53.747,
+          "roi_gross_pct": 3.46,
+          "roi_net_pct": 0.1
+        }
+      },
+      "fee_effect_roi_pts": 3.5,
+      "hit_rate_pct": 53.8,
+      "losses": 79,
+      "maker_reference": {
+        "label": "maker reference: fill at fair - 1 cent, zero fee (fill not assured)",
+        "mean_price_cents": 49.0,
+        "roi_pct": 9.8
+      },
+      "mean_all_in_cents": 52.749,
+      "mean_fair_cents": 50.0,
+      "n_bets": 171,
+      "roi_gross_pct": 5.49,
+      "roi_net_pct": 1.99,
+      "rule": "v5.2 total |model - close| >= 7",
+      "wins": 92
+    }
+  ],
+  "c1_pmf_fit": {
+    "converged": true,
+    "sd_coef": [
+      2.8147268616959935,
+      -0.034682434104243584,
+      0.030892994586539855,
+      -0.004185211143625245,
+      -0.0010918231221487115
+    ],
+    "sd_terms": [
+      "const",
+      "abs_mu/10",
+      "(total-55)/10",
+      "early",
+      "fbs_vs_fcs"
+    ],
+    "train_lined_n": 4974
+  },
+  "caveats": [
+    "no v7.1 number in the train or validation windows is out-of-sample (stage 2 fit <= 2022-11-11, grid selected 2022-11-12..2024-11-14); the holdout through 2024-11-14 is inside v7.1's selection window (R2)",
+    "CFBD values are current-revised; ESPN closes carry no timestamp; 2024 on the ESPN close is a single book",
+    "the dispersion provider mix shifts (2016-19 aggregators, 2021-22 Bovada/William Hill, 2024-25 Bovada/DK/ESPN Bet), so the train-fixed cut selects different shares by season",
+    "every lined window 2016-2025 has been read before"
+  ],
+  "current_season": {
+    "by_market_type": {
+      "moneyline:full": {
+        "cadence_minutes": {
+          "median_gap": 180.565,
+          "n_gaps": 2572,
+          "p90_gap": 368.754
+        },
+        "contracts": 979,
+        "events": 979,
+        "resting_bid_trade_through": {
+          "contract_sides_with_bid": 1958,
+          "filled_by_trade_through": 453,
+          "filled_share_pct": 23.14,
+          "rule": "a bid at the contract side's first pre-start best bid is filled only if a later pre-start observation of the same market_slug shows that side's best ask at or below it (counts only)",
+          "with_later_observation": 1508
+        },
+        "rows": 3551,
+        "two_sided_rows": 3550,
+        "two_sided_share_pct": 99.97,
+        "width_cents": {
+          "p10": 0.5,
+          "p50": 0.5,
+          "p75": 0.5,
+          "p90": 1.0
+        },
+        "width_gt_2c_rows": 75,
+        "width_le_2c_rows": 3475
+      },
+      "spread:full": {
+        "cadence_minutes": {
+          "median_gap": 329.562,
+          "n_gaps": 32266,
+          "p90_gap": 1268.959
+        },
+        "contracts": 22128,
+        "events": 1052,
+        "resting_bid_trade_through": {
+          "contract_sides_with_bid": 44251,
+          "filled_by_trade_through": 3292,
+          "filled_share_pct": 7.44,
+          "rule": "a bid at the contract side's first pre-start best bid is filled only if a later pre-start observation of the same market_slug shows that side's best ask at or below it (counts only)",
+          "with_later_observation": 30580
+        },
+        "rows": 54394,
+        "two_sided_rows": 54372,
+        "two_sided_share_pct": 99.96,
+        "width_cents": {
+          "p10": 0.5,
+          "p50": 2.0,
+          "p75": 10.0,
+          "p90": 20.0
+        },
+        "width_gt_2c_rows": 26271,
+        "width_le_2c_rows": 28101
+      },
+      "spread:half": {
+        "cadence_minutes": {
+          "median_gap": 359.996,
+          "n_gaps": 6092,
+          "p90_gap": 1268.987
+        },
+        "contracts": 3894,
+        "events": 369,
+        "resting_bid_trade_through": {
+          "contract_sides_with_bid": 7786,
+          "filled_by_trade_through": 143,
+          "filled_share_pct": 1.84,
+          "rule": "a bid at the contract side's first pre-start best bid is filled only if a later pre-start observation of the same market_slug shows that side's best ask at or below it (counts only)",
+          "with_later_observation": 5728
+        },
+        "rows": 9986,
+        "two_sided_rows": 9981,
+        "two_sided_share_pct": 99.95,
+        "width_cents": {
+          "p10": 2.0,
+          "p50": 26.0,
+          "p75": 87.0,
+          "p90": 93.0
+        },
+        "width_gt_2c_rows": 8755,
+        "width_le_2c_rows": 1226
+      },
+      "spread:quarter": {
+        "cadence_minutes": {
+          "median_gap": 360.047,
+          "n_gaps": 10774,
+          "p90_gap": 1269.078
+        },
+        "contracts": 6383,
+        "events": 382,
+        "resting_bid_trade_through": {
+          "contract_sides_with_bid": 12766,
+          "filled_by_trade_through": 122,
+          "filled_share_pct": 0.96,
+          "rule": "a bid at the contract side's first pre-start best bid is filled only if a later pre-start observation of the same market_slug shows that side's best ask at or below it (counts only)",
+          "with_later_observation": 9611
+        },
+        "rows": 17157,
+        "two_sided_rows": 17149,
+        "two_sided_share_pct": 99.95,
+        "width_cents": {
+          "p10": 5.0,
+          "p50": 43.0,
+          "p75": 87.0,
+          "p90": 91.0
+        },
+        "width_gt_2c_rows": 15921,
+        "width_le_2c_rows": 1228
+      },
+      "total:full": {
+        "cadence_minutes": {
+          "median_gap": 329.563,
+          "n_gaps": 17969,
+          "p90_gap": 1268.843
+        },
+        "contracts": 11195,
+        "events": 1024,
+        "resting_bid_trade_through": {
+          "contract_sides_with_bid": 22390,
+          "filled_by_trade_through": 2607,
+          "filled_share_pct": 11.64,
+          "rule": "a bid at the contract side's first pre-start best bid is filled only if a later pre-start observation of the same market_slug shows that side's best ask at or below it (counts only)",
+          "with_later_observation": 16182
+        },
+        "rows": 29164,
+        "two_sided_rows": 29163,
+        "two_sided_share_pct": 100.0,
+        "width_cents": {
+          "p10": 1.0,
+          "p50": 1.0,
+          "p75": 5.0,
+          "p90": 13.0
+        },
+        "width_gt_2c_rows": 12032,
+        "width_le_2c_rows": 17131
+      },
+      "total:half": {
+        "cadence_minutes": {
+          "median_gap": 360.037,
+          "n_gaps": 4105,
+          "p90_gap": 1269.104
+        },
+        "contracts": 2515,
+        "events": 327,
+        "resting_bid_trade_through": {
+          "contract_sides_with_bid": 5029,
+          "filled_by_trade_through": 88,
+          "filled_share_pct": 1.75,
+          "rule": "a bid at the contract side's first pre-start best bid is filled only if a later pre-start observation of the same market_slug shows that side's best ask at or below it (counts only)",
+          "with_later_observation": 3354
+        },
+        "rows": 6620,
+        "two_sided_rows": 6618,
+        "two_sided_share_pct": 99.97,
+        "width_cents": {
+          "p10": 1.0,
+          "p50": 32.0,
+          "p75": 87.0,
+          "p90": 92.0
+        },
+        "width_gt_2c_rows": 5705,
+        "width_le_2c_rows": 913
+      },
+      "total:quarter": {
+        "cadence_minutes": {
+          "median_gap": 360.026,
+          "n_gaps": 8140,
+          "p90_gap": 1269.104
+        },
+        "contracts": 4477,
+        "events": 350,
+        "resting_bid_trade_through": {
+          "contract_sides_with_bid": 8946,
+          "filled_by_trade_through": 35,
+          "filled_share_pct": 0.39,
+          "rule": "a bid at the contract side's first pre-start best bid is filled only if a later pre-start observation of the same market_slug shows that side's best ask at or below it (counts only)",
+          "with_later_observation": 6545
+        },
+        "rows": 12617,
+        "two_sided_rows": 12601,
+        "two_sided_share_pct": 99.87,
+        "width_cents": {
+          "p10": 6.0,
+          "p50": 50.0,
+          "p75": 88.0,
+          "p90": 92.0
+        },
+        "width_gt_2c_rows": 11947,
+        "width_le_2c_rows": 654
+      },
+      "total:team": {
+        "cadence_minutes": {
+          "median_gap": 359.993,
+          "n_gaps": 4575,
+          "p90_gap": 1269.09
+        },
+        "contracts": 2754,
+        "events": 346,
+        "resting_bid_trade_through": {
+          "contract_sides_with_bid": 5507,
+          "filled_by_trade_through": 177,
+          "filled_share_pct": 3.21,
+          "rule": "a bid at the contract side's first pre-start best bid is filled only if a later pre-start observation of the same market_slug shows that side's best ask at or below it (counts only)",
+          "with_later_observation": 3812
+        },
+        "rows": 7329,
+        "two_sided_rows": 7328,
+        "two_sided_share_pct": 99.99,
+        "width_cents": {
+          "p10": 1.0,
+          "p50": 9.0,
+          "p75": 36.0,
+          "p90": 85.0
+        },
+        "width_gt_2c_rows": 6083,
+        "width_le_2c_rows": 1245
+      },
+      "total:team_half": {
+        "cadence_minutes": {
+          "median_gap": 359.975,
+          "n_gaps": 5446,
+          "p90_gap": 1269.1
+        },
+        "contracts": 3256,
+        "events": 351,
+        "resting_bid_trade_through": {
+          "contract_sides_with_bid": 6511,
+          "filled_by_trade_through": 243,
+          "filled_share_pct": 3.73,
+          "rule": "a bid at the contract side's first pre-start best bid is filled only if a later pre-start observation of the same market_slug shows that side's best ask at or below it (counts only)",
+          "with_later_observation": 4506
+        },
+        "rows": 8702,
+        "two_sided_rows": 8701,
+        "two_sided_share_pct": 99.99,
+        "width_cents": {
+          "p10": 1.0,
+          "p50": 23.0,
+          "p75": 48.0,
+          "p90": 51.0
+        },
+        "width_gt_2c_rows": 6440,
+        "width_le_2c_rows": 2261
+      }
+    },
+    "filter_note": "pre-start applied before any market_state filter; this is quote-time tradability, not settlement",
+    "filter_stages": {
+      "pre_start": 149990,
+      "pre_start_valid": 149990,
+      "pre_start_valid_open": 149520,
+      "rows": 173195
+    },
+    "ladder_coherence": {
+      "event_minutes": 7164,
+      "ml_vs_spread": {
+        "cost_cents_median": 97.365,
+        "event_minutes_with_violation": 29,
+        "persistence": {
+          "distinct_pairs": 20,
+          "episodes": 21,
+          "episodes_lasting_2plus_observations": 8,
+          "median_run_observations": 1.0
+        },
+        "violating_pairs": 29
+      },
+      "rule": "covering pair within one market family (full game, a half, a quarter, one team's total): buy 'over' at t1 and 'under' at t2 (t1 < t2, or equal on a half point; distinct markets); counted only when both asks plus both taker fees are below 100 cents",
+      "spread": {
+        "cost_cents_median": 99.601,
+        "event_minutes_with_violation": 60,
+        "persistence": {
+          "distinct_pairs": 69,
+          "episodes": 70,
+          "episodes_lasting_2plus_observations": 14,
+          "median_run_observations": 1.0
+        },
+        "violating_pairs": 91
+      },
+      "spread:half": {
+        "cost_cents_median": 98.474,
+        "event_minutes_with_violation": 2,
+        "persistence": {
+          "distinct_pairs": 3,
+          "episodes": 3,
+          "episodes_lasting_2plus_observations": 0,
+          "median_run_observations": 1.0
+        },
+        "violating_pairs": 3
+      },
+      "spread:quarter": {
+        "cost_cents_median": 99.85,
+        "event_minutes_with_violation": 3,
+        "persistence": {
+          "distinct_pairs": 3,
+          "episodes": 3,
+          "episodes_lasting_2plus_observations": 0,
+          "median_run_observations": 1.0
+        },
+        "violating_pairs": 3
+      },
+      "total": {
+        "cost_cents_median": 99.684,
+        "event_minutes_with_violation": 12,
+        "persistence": {
+          "distinct_pairs": 7,
+          "episodes": 8,
+          "episodes_lasting_2plus_observations": 4,
+          "median_run_observations": 1.5
+        },
+        "violating_pairs": 12
+      },
+      "total:team_half": {
+        "cost_cents_median": 99.587,
+        "event_minutes_with_violation": 3,
+        "persistence": {
+          "distinct_pairs": 3,
+          "episodes": 3,
+          "episodes_lasting_2plus_observations": 0,
+          "median_run_observations": 1.0
+        },
+        "violating_pairs": 3
+      }
+    },
+    "seconds": 9.5,
+    "use": "outcome_free_counts_only"
+  },
+  "current_season_use": "outcome_free_counts_only",
+  "fee_curve": [
+    {
+      "all_in_cents": 21.12,
+      "fee_cents": 1.12,
+      "price_cents": 20
+    },
+    {
+      "all_in_cents": 36.593,
+      "fee_cents": 1.593,
+      "price_cents": 35
+    },
+    {
+      "all_in_cents": 51.75,
+      "fee_cents": 1.75,
+      "price_cents": 50
+    },
+    {
+      "all_in_cents": 66.593,
+      "fee_cents": 1.593,
+      "price_cents": 65
+    },
+    {
+      "all_in_cents": 81.12,
+      "fee_cents": 1.12,
+      "price_cents": 80
+    }
+  ],
+  "id": "ncaaf-structural-rule-1",
+  "low_liquidity_cut_points": 0.5,
+  "maker_vs_taker_finding": {
+    "break_even_pct": {
+      "maker_49c": 49.0,
+      "taker_fair_plus_fee_51_75c": 51.75,
+      "taker_verdict_52_75c": 52.749
+    },
+    "median_maker_minus_net_roi_pts": 7.53,
+    "positive_gross_at_fair": 17,
+    "positive_maker_reference": 20,
+    "positive_net_at_verdict_price": 6,
+    "rows_compared": 24,
+    "unassumed_sensitivity": "Polymarket's fee page (T1 register): API taker fee 0.0695 x p x (1 - p) with a 70% API taker rebate through 2026-12-31 would make the fee at 51 cents about 0.52 cents (all-in about 51.52 cents); not assumed in any verdict"
+  },
+  "prior_season_audit": {
+    "current_season": 2026,
+    "files": {
+      "baseline_parquet": {
+        "max_kickoff_kept": "2026-01-20T00:30:00Z",
+        "max_season_kept": 2025,
+        "note": "Task 1 outcome-free export (built from guarded copies; manifest sha)",
+        "path": "E:\\MP\\data\\research\\ncaaf_lab_261127\\baseline\\baseline_predictions.parquet",
+        "rows_dropped_current_season": 0,
+        "rows_kept": 8746,
+        "sha256": "3f7aec7d43e579f3aba95adc4c36c3a95bbfab59c385bf10d15b0abf4e521f93"
+      },
+      "cfbd_games_meta": {
+        "event_ids_without_meta": 0,
+        "fields_kept": [
+          "id",
+          "seasonType",
+          "homeConference",
+          "awayConference"
+        ],
+        "files": [
+          "seasonType-both_year-2016_82fafb987223.json",
+          "seasonType-both_year-2017_2b36e7b74ef4.json",
+          "seasonType-both_year-2018_f2ddf6c9acb3.json",
+          "seasonType-both_year-2019_6a54c4b30336.json",
+          "seasonType-both_year-2020_7b0d91b44d05.json",
+          "seasonType-both_year-2021_56efa66f7e45.json",
+          "seasonType-both_year-2022_b5b548af2ec9.json",
+          "seasonType-both_year-2023_ba586c8cb485.json",
+          "seasonType-both_year-2024_4bad81571909.json",
+          "seasonType-both_year-2025_bedc4bb41d67.json"
+        ],
+        "max_kickoff_kept": "2026-01-20T00:30:00Z",
+        "max_season_kept": 2025,
+        "path": "E:\\MP\\data\\research\\ncaaf_lab_261127\\baseline\\cfbd\\games",
+        "rows_dropped_current_season": 0,
+        "rows_kept": 24929,
+        "rows_read": 24929,
+        "rows_refused_unverifiable": 0,
+        "season_source": "field",
+        "sha256": "f66df9ba78d3d34f93b3b850082fe54e71e24ec3baa2374880d5486d881eaedc"
+      },
+      "cfbd_lines": {
+        "copy_sha256": "bf0fa02d1d6f7d5d9250e7b63ac37eedd41f77d15f3f18996de4559de37490f4",
+        "max_kickoff_kept": "2026-01-20T00:30:00Z",
+        "max_season_kept": 2025,
+        "reread": {
+          "max_kickoff_kept": "2026-01-20T00:30:00Z",
+          "max_season_kept": 2025,
+          "path": "E:\\MP\\data\\research\\ncaaf_lab_261127\\inputs\\cfbd_lines.jsonl",
+          "rows_dropped_current_season": 0,
+          "rows_kept": 36046,
+          "rows_read": 36046,
+          "rows_refused_unverifiable": 0,
+          "season_source": "field",
+          "sha256": "bf0fa02d1d6f7d5d9250e7b63ac37eedd41f77d15f3f18996de4559de37490f4"
+        },
+        "rows_dropped_current_season": 2304,
+        "rows_kept": 36046,
+        "rows_read": 38350,
+        "rows_refused_unverifiable": 0,
+        "season_source": "field",
+        "source_path": "E:\\MP\\data\\research\\ncaaf_v7\\cfbd\\lines.jsonl",
+        "source_sha256": "ff95a377064ac67dfa2741c6f0bc52db7f10d55ae4533e251299ed8319d2daa6"
+      }
+    },
+    "kickoff_cutoff_utc": "2026-08-01T00:00:00Z",
+    "outcome_join": {
+      "joins": [
+        {
+          "max_kickoff_utc": "2024-09-08T03:00:00Z",
+          "max_season": 2024,
+          "n_current_season": 0,
+          "n_joined": 7055,
+          "source": "E:\\MP\\data\\research\\ncaaf_v7_work\\v5_replay_rows.jsonl",
+          "source_sha256": "68caa21f0fc0f4e39ac2fa9139f3adbc8d332a3836d11e9cb9f910a3313ce74f"
+        },
+        {
+          "max_kickoff_utc": "2026-01-20T00:30:00Z",
+          "max_season": 2025,
+          "n_current_season": 0,
+          "n_joined": 1691,
+          "source": "E:\\MP\\data\\research\\ncaaf_v7_work\\v5_replay_rows.jsonl",
+          "source_sha256": "68caa21f0fc0f4e39ac2fa9139f3adbc8d332a3836d11e9cb9f910a3313ce74f"
+        }
+      ],
+      "max_kickoff_utc": "2026-01-20T00:30:00Z",
+      "max_season": 2025,
+      "n_current_season": 0,
+      "n_joined": 8746,
+      "source": "E:\\MP\\data\\research\\ncaaf_v7_work\\v5_replay_rows.jsonl",
+      "source_sha256": "68caa21f0fc0f4e39ac2fa9139f3adbc8d332a3836d11e9cb9f910a3313ce74f"
+    },
+    "rule": "OPERATOR HARD RULE (2026-11-27): no fit, screen, holdout or outcome-based statistic touches a game of the current NCAAF season. Prior seasons means season <= 2025 AND kickoff before 2026-08-01T00:00:00Z, both required. Season is the football season (a 2025-season bowl dated January 2026 is prior-season). A source with no season field gets season_of(kickoff) (kickoff year when the month is July or later, else year - 1) or the season cross-walked from the v5 replay rows by event id. A missing or unparseable season or kickoff is refused, never assumed. Every input is read through load_prior_season_jsonl, which drops current-season rows at parse time; every target-game outcome comes from join_outcomes, which raises CurrentSeasonOutcomeError on a current-season event; every result JSON carries a prior_season_audit block."
+  },
+  "proposals": [
+    {
+      "data_held": "Polymarket US snapshots under <root>/odds/ncaaf since 2026-09-04 (prospective executable BBO, timestamp_valid), decision-time asks in ledger payloads; DraftKings pregame capture from 2026-11-15",
+      "design": "for each 2027 first-sighting key, record the decision ask and the last pre-kickoff two-sided quote of the same market_slug (a capture at T-10 min, 5 h retention); CLV in cents with fees; pre-register a new gate id before week 0; never graded on 2026 data",
+      "name": "CLV forward test (the 2027 gate's primary)",
+      "pit_status": "forward only; every quote carries observed_at_utc"
+    },
+    {
+      "data_held": "the current-season trade-through counts in this card (outcome-free); no fills of our own",
+      "design": "paper-post a bid at fair - 1 cent on each model-selected side at first sighting; mark filled only when a later snapshot's ask trades through the bid; track adverse selection (filled vs unfilled later price path) and only then any result; a 2027 paper cohort with its own rule id",
+      "name": "Maker resting-order paper cohort",
+      "pit_status": "forward only; queue position is unobservable, so fills are optimistic"
+    },
+    {
+      "data_held": "none timestamped for NCAAF (ESPN/CFBD lines are untimestamped closes)",
+      "design": "operator cost decision first; then capture multi-book timestamped lines alongside Polymarket snapshots in 2027 and measure the lag of Polymarket's near-line ask behind the book consensus moves",
+      "name": "Line-move lag against timestamped books",
+      "pit_status": "The Odds API historical is PIT (10-minute snapshots from 2020, 5-minute from 2022-09); paid; terms page UNVERIFIED (T1 register: pricing and docs read, terms not)"
+    },
+    {
+      "data_held": "fee page read in T1; market rules text not captured",
+      "design": "snapshot each NCAAF market's rules text once per market at first sighting (hash + text) and compare to the grading assumptions (overtime included in totals and spreads; postponed or cancelled games void) before any 2027 cohort",
+      "name": "Polymarket resolution rules (overtime, postponement, void)",
+      "pit_status": "rules are per market and can change; capture with a timestamp"
+    }
+  ],
+  "protected_hashes": {
+    "after": {
+      "config/models/cfb-structural-v7.2.json": "d5c7eb3a4dd1554dbf42a82deb4beadf8b8c28ffc4dd226849a525e902ddc776",
+      "data/research/ncaaf_v71_work/walk_cfbd_portal_m0.5_hl45.holdout.jsonl": "5260b2de400d504616cf354003fa26945da53ff13c693247c9da1f55fae17d75",
+      "data/research/ncaaf_v71_work/walk_cfbd_portal_m0.5_hl45.jsonl": "4f757d56f43ed165a3553b5ef76e4ce80f2bc85a6ab39a831aed1c9902563e9c",
+      "data/research/ncaaf_v71_work/walk_stdout.txt": "bb07365820508ccbad8cdac6e4a53a3f95796978ea2f7d86fcb534eb8627cfda",
+      "data/research/ncaaf_v7_work/consensus_stdout.txt": "082e4bbd2406ab148924d166433ad219989a38c4f4fa99dbacc258faa1aff29a",
+      "data/research/ncaaf_v7_work/dryrun_stdout.txt": "0c4dccc89770cc36167db9691f1d86b0370fb18cb7fd2e90c6ff06cb65bfcb41",
+      "data/research/ncaaf_v7_work/dryrun_validation_report.json": "eeb205d93e99a9be096976983599c73b7faf59613958df31d20c19bfea59dd8e",
+      "data/research/ncaaf_v7_work/dryrun_validation_report.md": "34cbb9b7547aa85d3893ae2b1daee2b39d9d75fa3653b73e55da1f51d7fc0591",
+      "data/research/ncaaf_v7_work/fit_stdout.txt": "c33c59e8af84eafa9c33b046f698fc747e8bc232b663250e06bb7146dc404067",
+      "data/research/ncaaf_v7_work/holdout_read.json": "074229237a7d9dd841e22d03314e21a740b9126f25a650f0e32167c7f1afdfaf",
+      "data/research/ncaaf_v7_work/holdout_stdout.txt": "22538c87e29a3f5b073862b328ecaf2c66b10af951a8b844f258bacf7861f162",
+      "data/research/ncaaf_v7_work/v5_replay_rows.jsonl": "68caa21f0fc0f4e39ac2fa9139f3adbc8d332a3836d11e9cb9f910a3313ce74f",
+      "data/research/ncaaf_v7_work/v5_replay_snapshot_meta.json": "bc9e811263a5912cae0d8f27d3ca8e7125ca93838b8ffe475dcdf1876dc23936",
+      "data/research/ncaaf_v7_work/v5repro_stdout.txt": "ae516f295594b1fb44884ffcda1afb080b125aa91edb1978368e652d6adf7b90",
+      "data/research/ncaaf_v7_work/walk_cfbd_m0.25_hl45.holdout.jsonl": "c358052d8ad13bd4a087c4a98f2119282d9c5ba716e54b3dfa31ee878c5c1f46",
+      "data/research/ncaaf_v7_work/walk_cfbd_m0.25_hl45.jsonl": "417dddebce291a6c4e758c9d9ab5083e5e59ae0f4868b7aced2a6c73c3c90129",
+      "data/research/ncaaf_v7_work/walk_cfbd_m0.25_hlnone.holdout.jsonl": "ad69be41fdb2d7687b764ce332c848dc2a49932f2e3511ebba00e385aaae68b9",
+      "data/research/ncaaf_v7_work/walk_cfbd_m0.25_hlnone.jsonl": "dd3e998aed39e3e3509a8a0845d293f534650ec989ebac9b5c8dccd269ccdeee",
+      "data/research/ncaaf_v7_work/walk_cfbd_m0.5_hl45.holdout.jsonl": "e93cdb53428a7340656efc169eeddab75096d476389866c8282b2d3e266483b9",
+      "data/research/ncaaf_v7_work/walk_cfbd_m0.5_hl45.jsonl": "a7ed59f26493b73305a67912315d0745f6cd7a4c4624e73916669bbad1a2aee3",
+      "data/research/ncaaf_v7_work/walk_cfbd_m0.5_hlnone.holdout.jsonl": "c4dda294df916ea22233eb6bad7392fac47d47fdace93612e12ec489076dae86",
+      "data/research/ncaaf_v7_work/walk_cfbd_m0.5_hlnone.jsonl": "fb2df77249515fe80323a177afbd34f21f1818a9713dc572796aea9ef30fea03",
+      "data/research/ncaaf_v7_work/walk_cfbd_m1_hl45.holdout.jsonl": "3973a3c580da0b379f8e0e50d9da3a3eaa76e6d7fe3466465a6b2414a6fcacc4",
+      "data/research/ncaaf_v7_work/walk_cfbd_m1_hl45.jsonl": "0c4229d2531b7da34f6b45e00a2e03ef86b0ca07e598a51a443609060f62ae7c",
+      "data/research/ncaaf_v7_work/walk_cfbd_m1_hlnone.holdout.jsonl": "25c8779697407429daf4891f299991fa2a2c58069d8280d1b4d0a94dc82a3e9a",
+      "data/research/ncaaf_v7_work/walk_cfbd_m1_hlnone.jsonl": "8222b669ee2cdf9dbadf7f9468fa5c8f8d59197a4c16876e25d37f265bacc0f3",
+      "data/research/ncaaf_v7_work/walk_cfbd_m2_hl45.holdout.jsonl": "d3eb6d23198e87f585bb85830e432152b6d970939110a227fb6bfa222a82e708",
+      "data/research/ncaaf_v7_work/walk_cfbd_m2_hl45.jsonl": "a434852199c5bad58b3a9e866fb0c66a028f0a0ae8adf32920f8aefe90314539",
+      "data/research/ncaaf_v7_work/walk_cfbd_m2_hlnone.holdout.jsonl": "b6e0eaf8104ab1ec7188a1498243618442ff281fca6528bb5c9b4b18c25cc883",
+      "data/research/ncaaf_v7_work/walk_cfbd_m2_hlnone.jsonl": "7b1b1639643a410161a51cbc867f746db42e6d2a54a21f18a98a4b668145aee0",
+      "data/research/ncaaf_v7_work/walk_cfbd_portal_m0.25_hl45.holdout.jsonl": "32ad9336f8d192107703aa8f3e02043280e6587307e5c2157f84f94dcc5fb517",
+      "data/research/ncaaf_v7_work/walk_cfbd_portal_m0.25_hl45.jsonl": "4899717ef462bede76ad891ba8d3d541c028aecfcd7761163eb4c7984847ea72",
+      "data/research/ncaaf_v7_work/walk_cfbd_portal_m0.25_hlnone.holdout.jsonl": "9926dbe3effb3434fbecc801dfed6935c342dcb60385a0689018999647aa5fa3",
+      "data/research/ncaaf_v7_work/walk_cfbd_portal_m0.25_hlnone.jsonl": "c7ac65fc1a9fca387fa4859b80710611e23c32b51f1ac5a9de998e38f0bf17f3",
+      "data/research/ncaaf_v7_work/walk_cfbd_portal_m0.5_hl45.holdout.jsonl": "f644110f595716e2e62e7f361252dfdeb63b661bf2f08050bfd59bf037ec4034",
+      "data/research/ncaaf_v7_work/walk_cfbd_portal_m0.5_hl45.jsonl": "d9c260d96000c33d7a5a2af9ea8e247b34ec859152bbdbc49f184f0cb4b07e74",
+      "data/research/ncaaf_v7_work/walk_cfbd_portal_m0.5_hlnone.holdout.jsonl": "af78f2e4a2a3bcf9a2c0a63be0098568b83e152e9465efd958f2a13d1f5a9b41",
+      "data/research/ncaaf_v7_work/walk_cfbd_portal_m0.5_hlnone.jsonl": "5a4118eee3ab11a50147ef28f70ad32fe8c6386235957f8c81606940f4298a71",
+      "data/research/ncaaf_v7_work/walk_cfbd_portal_m1_hl45.holdout.jsonl": "7dacd21daa5bb0c61925a0bb6b1c8c19526e59883429117d209f032782db01bc",
+      "data/research/ncaaf_v7_work/walk_cfbd_portal_m1_hl45.jsonl": "2bad7b5201214234d3268490973aa041f5bbde32b672e12e4511c0ed0acc207d",
+      "data/research/ncaaf_v7_work/walk_cfbd_portal_m1_hlnone.holdout.jsonl": "18563b1f777872c09be113ddf130890cc961bd59e539eaed34f5500494c671f6",
+      "data/research/ncaaf_v7_work/walk_cfbd_portal_m1_hlnone.jsonl": "a196c2d27e8e574b59f21d1ae7094ee131aeb6a1c563b724c5f16a25ceabca31",
+      "data/research/ncaaf_v7_work/walk_cfbd_portal_m2_hl45.holdout.jsonl": "094f096aaa0e29cfa0860625ffe11eb68fbf325603ff4606c52f3244d22e9b0b",
+      "data/research/ncaaf_v7_work/walk_cfbd_portal_m2_hl45.jsonl": "cda5569f17f5c81436d734255079d85dabbdaf9ee2a9526cddd437001d24e6fa",
+      "data/research/ncaaf_v7_work/walk_cfbd_portal_m2_hlnone.holdout.jsonl": "0b87c3e77493a3f15f5a703d45554ae29111f172cc9fab3a8e3f0134c4d1eeba",
+      "data/research/ncaaf_v7_work/walk_cfbd_portal_m2_hlnone.jsonl": "6285ff64e70686bf19bf3fbf4bc737fb02a2c1c71b8963abee13cae3a5cf398d",
+      "data/research/ncaaf_v7_work/walk_cfbd_stdout.txt": "a6ea97250de8620ce4bd5d92ee752c3f24152f1bdd6a7221a566d1d021612c88",
+      "data/research/ncaaf_v7_work/walk_m0.25_hl45.holdout.jsonl": "0f444022b21c65d6b9d8397cd3988b813bfbfa7b3779e9849b2403b9851fbf12",
+      "data/research/ncaaf_v7_work/walk_m0.25_hl45.jsonl": "1c72b255907e5362876048a158e0d8884d3e87106f80c3b5ca7cf4f31aeaf5b9",
+      "data/research/ncaaf_v7_work/walk_m0.25_hlnone.holdout.jsonl": "28d98ca53109be8a0ac2158076c9f93f127fbe605a659cd6509034cb0f62d188",
+      "data/research/ncaaf_v7_work/walk_m0.25_hlnone.jsonl": "2700330132ff980c09e03b07e14cbf7f2c40516d69c08612f1e12ea65b8bcc9d",
+      "data/research/ncaaf_v7_work/walk_m0.5_hl45.holdout.jsonl": "1155cc4610852a6fca6835ebaaaba615e58e2d78bfd201b912c38bddc9eb76af",
+      "data/research/ncaaf_v7_work/walk_m0.5_hl45.jsonl": "309f7ef7ee1c84d5be5c64fa8ea7183cc92da34f6dd8fa0c9a18f61dface435c",
+      "data/research/ncaaf_v7_work/walk_m0.5_hlnone.holdout.jsonl": "525359e498f92bd297ad777f34829d4fd2c7fb7f25657eacc9e18242293f37de",
+      "data/research/ncaaf_v7_work/walk_m0.5_hlnone.jsonl": "8f05cec97abe5f9366c4a68c1cfe74ffc48a5e5306a1bbacf4b25e9d0af3632d",
+      "data/research/ncaaf_v7_work/walk_m025_stdout.txt": "d4d2d5ec8e28b39e0b7537b60b01926eeaf3e199c953f9ffd28687e03e3e41c2",
+      "data/research/ncaaf_v7_work/walk_m1_hl45.holdout.jsonl": "2de799661cc9ab62e4502fe576937575098cf7b26d3df6108b5de5c7b5c8ac61",
+      "data/research/ncaaf_v7_work/walk_m1_hl45.jsonl": "05732770cdc24eee583cc3fd10cddcdf79795701c461f763efdb8ee71d556e1d",
+      "data/research/ncaaf_v7_work/walk_m1_hlnone.holdout.jsonl": "b9f87703125d3462840c34da496eb31a32f5172166c3f92840caf74a43a81a73",
+      "data/research/ncaaf_v7_work/walk_m1_hlnone.jsonl": "49fa4d812954219e734d2462f6e3331dfc16e74679a6c452771fa7ea329ca649",
+      "data/research/ncaaf_v7_work/walk_m2_hl45.holdout.jsonl": "21a8c07b4e6a81760ead003c0fcf147f2415f61cb616c1472c5f702dfc89fba2",
+      "data/research/ncaaf_v7_work/walk_m2_hl45.jsonl": "e246cb47ad277a2ca1a8ef1278b3b942bb821e3bf796445a2a00e986c66d27da",
+      "data/research/ncaaf_v7_work/walk_m2_hlnone.holdout.jsonl": "603309ed68ed082001b66ac2e3a94c8525cf662189564822c59ebe7132bad644",
+      "data/research/ncaaf_v7_work/walk_m2_hlnone.jsonl": "c5eef411bd6ed40feacaccb11db694f944077aeaa73086283aa0ea49a4d68fc6",
+      "data/research/ncaaf_v7_work/walk_stdout.txt": "d02416611e5f7baa098640a302241a30f40549ee99d05c91c418dfcee3571c75",
+      "docs/CFB_V7_2027_GATE.md": "c6170c7d2b24a4b3700dcd400593c31cae7d9d25aa3138151eb137731e6b1d22",
+      "outputs/ncaaf/cfb_lopsided_prereg.json": "68cc181165af4eed9eef0af392cbbba25412653b2ebe6ba27c7f142c8b95dc15"
+    },
+    "before": {
+      "config/models/cfb-structural-v7.2.json": "d5c7eb3a4dd1554dbf42a82deb4beadf8b8c28ffc4dd226849a525e902ddc776",
+      "data/research/ncaaf_v71_work/walk_cfbd_portal_m0.5_hl45.holdout.jsonl": "5260b2de400d504616cf354003fa26945da53ff13c693247c9da1f55fae17d75",
+      "data/research/ncaaf_v71_work/walk_cfbd_portal_m0.5_hl45.jsonl": "4f757d56f43ed165a3553b5ef76e4ce80f2bc85a6ab39a831aed1c9902563e9c",
+      "data/research/ncaaf_v71_work/walk_stdout.txt": "bb07365820508ccbad8cdac6e4a53a3f95796978ea2f7d86fcb534eb8627cfda",
+      "data/research/ncaaf_v7_work/consensus_stdout.txt": "082e4bbd2406ab148924d166433ad219989a38c4f4fa99dbacc258faa1aff29a",
+      "data/research/ncaaf_v7_work/dryrun_stdout.txt": "0c4dccc89770cc36167db9691f1d86b0370fb18cb7fd2e90c6ff06cb65bfcb41",
+      "data/research/ncaaf_v7_work/dryrun_validation_report.json": "eeb205d93e99a9be096976983599c73b7faf59613958df31d20c19bfea59dd8e",
+      "data/research/ncaaf_v7_work/dryrun_validation_report.md": "34cbb9b7547aa85d3893ae2b1daee2b39d9d75fa3653b73e55da1f51d7fc0591",
+      "data/research/ncaaf_v7_work/fit_stdout.txt": "c33c59e8af84eafa9c33b046f698fc747e8bc232b663250e06bb7146dc404067",
+      "data/research/ncaaf_v7_work/holdout_read.json": "074229237a7d9dd841e22d03314e21a740b9126f25a650f0e32167c7f1afdfaf",
+      "data/research/ncaaf_v7_work/holdout_stdout.txt": "22538c87e29a3f5b073862b328ecaf2c66b10af951a8b844f258bacf7861f162",
+      "data/research/ncaaf_v7_work/v5_replay_rows.jsonl": "68caa21f0fc0f4e39ac2fa9139f3adbc8d332a3836d11e9cb9f910a3313ce74f",
+      "data/research/ncaaf_v7_work/v5_replay_snapshot_meta.json": "bc9e811263a5912cae0d8f27d3ca8e7125ca93838b8ffe475dcdf1876dc23936",
+      "data/research/ncaaf_v7_work/v5repro_stdout.txt": "ae516f295594b1fb44884ffcda1afb080b125aa91edb1978368e652d6adf7b90",
+      "data/research/ncaaf_v7_work/walk_cfbd_m0.25_hl45.holdout.jsonl": "c358052d8ad13bd4a087c4a98f2119282d9c5ba716e54b3dfa31ee878c5c1f46",
+      "data/research/ncaaf_v7_work/walk_cfbd_m0.25_hl45.jsonl": "417dddebce291a6c4e758c9d9ab5083e5e59ae0f4868b7aced2a6c73c3c90129",
+      "data/research/ncaaf_v7_work/walk_cfbd_m0.25_hlnone.holdout.jsonl": "ad69be41fdb2d7687b764ce332c848dc2a49932f2e3511ebba00e385aaae68b9",
+      "data/research/ncaaf_v7_work/walk_cfbd_m0.25_hlnone.jsonl": "dd3e998aed39e3e3509a8a0845d293f534650ec989ebac9b5c8dccd269ccdeee",
+      "data/research/ncaaf_v7_work/walk_cfbd_m0.5_hl45.holdout.jsonl": "e93cdb53428a7340656efc169eeddab75096d476389866c8282b2d3e266483b9",
+      "data/research/ncaaf_v7_work/walk_cfbd_m0.5_hl45.jsonl": "a7ed59f26493b73305a67912315d0745f6cd7a4c4624e73916669bbad1a2aee3",
+      "data/research/ncaaf_v7_work/walk_cfbd_m0.5_hlnone.holdout.jsonl": "c4dda294df916ea22233eb6bad7392fac47d47fdace93612e12ec489076dae86",
+      "data/research/ncaaf_v7_work/walk_cfbd_m0.5_hlnone.jsonl": "fb2df77249515fe80323a177afbd34f21f1818a9713dc572796aea9ef30fea03",
+      "data/research/ncaaf_v7_work/walk_cfbd_m1_hl45.holdout.jsonl": "3973a3c580da0b379f8e0e50d9da3a3eaa76e6d7fe3466465a6b2414a6fcacc4",
+      "data/research/ncaaf_v7_work/walk_cfbd_m1_hl45.jsonl": "0c4229d2531b7da34f6b45e00a2e03ef86b0ca07e598a51a443609060f62ae7c",
+      "data/research/ncaaf_v7_work/walk_cfbd_m1_hlnone.holdout.jsonl": "25c8779697407429daf4891f299991fa2a2c58069d8280d1b4d0a94dc82a3e9a",
+      "data/research/ncaaf_v7_work/walk_cfbd_m1_hlnone.jsonl": "8222b669ee2cdf9dbadf7f9468fa5c8f8d59197a4c16876e25d37f265bacc0f3",
+      "data/research/ncaaf_v7_work/walk_cfbd_m2_hl45.holdout.jsonl": "d3eb6d23198e87f585bb85830e432152b6d970939110a227fb6bfa222a82e708",
+      "data/research/ncaaf_v7_work/walk_cfbd_m2_hl45.jsonl": "a434852199c5bad58b3a9e866fb0c66a028f0a0ae8adf32920f8aefe90314539",
+      "data/research/ncaaf_v7_work/walk_cfbd_m2_hlnone.holdout.jsonl": "b6e0eaf8104ab1ec7188a1498243618442ff281fca6528bb5c9b4b18c25cc883",
+      "data/research/ncaaf_v7_work/walk_cfbd_m2_hlnone.jsonl": "7b1b1639643a410161a51cbc867f746db42e6d2a54a21f18a98a4b668145aee0",
+      "data/research/ncaaf_v7_work/walk_cfbd_portal_m0.25_hl45.holdout.jsonl": "32ad9336f8d192107703aa8f3e02043280e6587307e5c2157f84f94dcc5fb517",
+      "data/research/ncaaf_v7_work/walk_cfbd_portal_m0.25_hl45.jsonl": "4899717ef462bede76ad891ba8d3d541c028aecfcd7761163eb4c7984847ea72",
+      "data/research/ncaaf_v7_work/walk_cfbd_portal_m0.25_hlnone.holdout.jsonl": "9926dbe3effb3434fbecc801dfed6935c342dcb60385a0689018999647aa5fa3",
+      "data/research/ncaaf_v7_work/walk_cfbd_portal_m0.25_hlnone.jsonl": "c7ac65fc1a9fca387fa4859b80710611e23c32b51f1ac5a9de998e38f0bf17f3",
+      "data/research/ncaaf_v7_work/walk_cfbd_portal_m0.5_hl45.holdout.jsonl": "f644110f595716e2e62e7f361252dfdeb63b661bf2f08050bfd59bf037ec4034",
+      "data/research/ncaaf_v7_work/walk_cfbd_portal_m0.5_hl45.jsonl": "d9c260d96000c33d7a5a2af9ea8e247b34ec859152bbdbc49f184f0cb4b07e74",
+      "data/research/ncaaf_v7_work/walk_cfbd_portal_m0.5_hlnone.holdout.jsonl": "af78f2e4a2a3bcf9a2c0a63be0098568b83e152e9465efd958f2a13d1f5a9b41",
+      "data/research/ncaaf_v7_work/walk_cfbd_portal_m0.5_hlnone.jsonl": "5a4118eee3ab11a50147ef28f70ad32fe8c6386235957f8c81606940f4298a71",
+      "data/research/ncaaf_v7_work/walk_cfbd_portal_m1_hl45.holdout.jsonl": "7dacd21daa5bb0c61925a0bb6b1c8c19526e59883429117d209f032782db01bc",
+      "data/research/ncaaf_v7_work/walk_cfbd_portal_m1_hl45.jsonl": "2bad7b5201214234d3268490973aa041f5bbde32b672e12e4511c0ed0acc207d",
+      "data/research/ncaaf_v7_work/walk_cfbd_portal_m1_hlnone.holdout.jsonl": "18563b1f777872c09be113ddf130890cc961bd59e539eaed34f5500494c671f6",
+      "data/research/ncaaf_v7_work/walk_cfbd_portal_m1_hlnone.jsonl": "a196c2d27e8e574b59f21d1ae7094ee131aeb6a1c563b724c5f16a25ceabca31",
+      "data/research/ncaaf_v7_work/walk_cfbd_portal_m2_hl45.holdout.jsonl": "094f096aaa0e29cfa0860625ffe11eb68fbf325603ff4606c52f3244d22e9b0b",
+      "data/research/ncaaf_v7_work/walk_cfbd_portal_m2_hl45.jsonl": "cda5569f17f5c81436d734255079d85dabbdaf9ee2a9526cddd437001d24e6fa",
+      "data/research/ncaaf_v7_work/walk_cfbd_portal_m2_hlnone.holdout.jsonl": "0b87c3e77493a3f15f5a703d45554ae29111f172cc9fab3a8e3f0134c4d1eeba",
+      "data/research/ncaaf_v7_work/walk_cfbd_portal_m2_hlnone.jsonl": "6285ff64e70686bf19bf3fbf4bc737fb02a2c1c71b8963abee13cae3a5cf398d",
+      "data/research/ncaaf_v7_work/walk_cfbd_stdout.txt": "a6ea97250de8620ce4bd5d92ee752c3f24152f1bdd6a7221a566d1d021612c88",
+      "data/research/ncaaf_v7_work/walk_m0.25_hl45.holdout.jsonl": "0f444022b21c65d6b9d8397cd3988b813bfbfa7b3779e9849b2403b9851fbf12",
+      "data/research/ncaaf_v7_work/walk_m0.25_hl45.jsonl": "1c72b255907e5362876048a158e0d8884d3e87106f80c3b5ca7cf4f31aeaf5b9",
+      "data/research/ncaaf_v7_work/walk_m0.25_hlnone.holdout.jsonl": "28d98ca53109be8a0ac2158076c9f93f127fbe605a659cd6509034cb0f62d188",
+      "data/research/ncaaf_v7_work/walk_m0.25_hlnone.jsonl": "2700330132ff980c09e03b07e14cbf7f2c40516d69c08612f1e12ea65b8bcc9d",
+      "data/research/ncaaf_v7_work/walk_m0.5_hl45.holdout.jsonl": "1155cc4610852a6fca6835ebaaaba615e58e2d78bfd201b912c38bddc9eb76af",
+      "data/research/ncaaf_v7_work/walk_m0.5_hl45.jsonl": "309f7ef7ee1c84d5be5c64fa8ea7183cc92da34f6dd8fa0c9a18f61dface435c",
+      "data/research/ncaaf_v7_work/walk_m0.5_hlnone.holdout.jsonl": "525359e498f92bd297ad777f34829d4fd2c7fb7f25657eacc9e18242293f37de",
+      "data/research/ncaaf_v7_work/walk_m0.5_hlnone.jsonl": "8f05cec97abe5f9366c4a68c1cfe74ffc48a5e5306a1bbacf4b25e9d0af3632d",
+      "data/research/ncaaf_v7_work/walk_m025_stdout.txt": "d4d2d5ec8e28b39e0b7537b60b01926eeaf3e199c953f9ffd28687e03e3e41c2",
+      "data/research/ncaaf_v7_work/walk_m1_hl45.holdout.jsonl": "2de799661cc9ab62e4502fe576937575098cf7b26d3df6108b5de5c7b5c8ac61",
+      "data/research/ncaaf_v7_work/walk_m1_hl45.jsonl": "05732770cdc24eee583cc3fd10cddcdf79795701c461f763efdb8ee71d556e1d",
+      "data/research/ncaaf_v7_work/walk_m1_hlnone.holdout.jsonl": "b9f87703125d3462840c34da496eb31a32f5172166c3f92840caf74a43a81a73",
+      "data/research/ncaaf_v7_work/walk_m1_hlnone.jsonl": "49fa4d812954219e734d2462f6e3331dfc16e74679a6c452771fa7ea329ca649",
+      "data/research/ncaaf_v7_work/walk_m2_hl45.holdout.jsonl": "21a8c07b4e6a81760ead003c0fcf147f2415f61cb616c1472c5f702dfc89fba2",
+      "data/research/ncaaf_v7_work/walk_m2_hl45.jsonl": "e246cb47ad277a2ca1a8ef1278b3b942bb821e3bf796445a2a00e986c66d27da",
+      "data/research/ncaaf_v7_work/walk_m2_hlnone.holdout.jsonl": "603309ed68ed082001b66ac2e3a94c8525cf662189564822c59ebe7132bad644",
+      "data/research/ncaaf_v7_work/walk_m2_hlnone.jsonl": "c5eef411bd6ed40feacaccb11db694f944077aeaa73086283aa0ea49a4d68fc6",
+      "data/research/ncaaf_v7_work/walk_stdout.txt": "d02416611e5f7baa098640a302241a30f40549ee99d05c91c418dfcee3571c75",
+      "docs/CFB_V7_2027_GATE.md": "c6170c7d2b24a4b3700dcd400593c31cae7d9d25aa3138151eb137731e6b1d22",
+      "outputs/ncaaf/cfb_lopsided_prereg.json": "68cc181165af4eed9eef0af392cbbba25412653b2ebe6ba27c7f142c8b95dc15"
+    },
+    "unchanged": true
+  },
+  "rule_sha256": "cded4f8ec9c950cd01a5479dc6db90155844d77b3ef1f16db34837bba60c5e27",
+  "seconds": 3.0,
+  "sides": {
+    "fbs_vs_fcs": {
+      "spread": {
+        "mean_fav_residual_pts": -0.195,
+        "n": 895,
+        "side": "underdog"
+      },
+      "total": {
+        "mean_total_residual_pts": 0.551,
+        "n": 785,
+        "side": "over"
+      }
+    },
+    "g5_vs_g5": {
+      "spread": {
+        "mean_fav_residual_pts": -0.314,
+        "n": 2263,
+        "side": "underdog"
+      },
+      "total": {
+        "mean_total_residual_pts": 0.529,
+        "n": 2272,
+        "side": "over"
+      }
+    },
+    "low_liquidity": {
+      "spread": {
+        "mean_fav_residual_pts": -0.1,
+        "n": 1598,
+        "side": "underdog"
+      },
+      "total": {
+        "mean_total_residual_pts": 0.659,
+        "n": 1611,
+        "side": "over"
+      }
+    },
+    "postseason": {
+      "spread": {
+        "mean_fav_residual_pts": 0.571,
+        "n": 308,
+        "side": "favourite"
+      },
+      "total": {
+        "mean_total_residual_pts": -0.2,
+        "n": 308,
+        "side": "under"
+      }
+    },
+    "weeks_0_4": {
+      "spread": {
+        "mean_fav_residual_pts": 0.051,
+        "n": 2307,
+        "side": "favourite"
+      },
+      "total": {
+        "mean_total_residual_pts": -0.029,
+        "n": 2213,
+        "side": "under"
+      }
+    }
+  },
+  "status": "OK",
+  "train_validation_descriptive": {
+    "C1_ml_vs_spread": {
+      "hit_rate_pct": 53.01,
+      "n_bets": 332,
+      "roi_net_pct": 4.16
+    },
+    "R1_spread_fbs_vs_fcs": {
+      "hit_rate_pct": 52.62,
+      "n_bets": 878,
+      "roi_net_pct": -0.25
+    },
+    "R1_spread_g5_vs_g5": {
+      "hit_rate_pct": 52.16,
+      "n_bets": 2224,
+      "roi_net_pct": -1.12
+    },
+    "R1_spread_low_liquidity": {
+      "hit_rate_pct": 51.14,
+      "n_bets": 1574,
+      "roi_net_pct": -3.04
+    },
+    "R1_spread_postseason": {
+      "hit_rate_pct": 50.17,
+      "n_bets": 303,
+      "roi_net_pct": -4.9
+    },
+    "R1_spread_weeks_0_4": {
+      "hit_rate_pct": 49.05,
+      "n_bets": 2263,
+      "roi_net_pct": -7.01
+    },
+    "R1_total_fbs_vs_fcs": {
+      "hit_rate_pct": 50.9,
+      "n_bets": 780,
+      "roi_net_pct": -3.51
+    },
+    "R1_total_g5_vs_g5": {
+      "hit_rate_pct": 48.62,
+      "n_bets": 2252,
+      "roi_net_pct": -7.82
+    },
+    "R1_total_low_liquidity": {
+      "hit_rate_pct": 49.94,
+      "n_bets": 1586,
+      "roi_net_pct": -5.33
+    },
+    "R1_total_postseason": {
+      "hit_rate_pct": 49.19,
+      "n_bets": 307,
+      "roi_net_pct": -6.76
+    },
+    "R1_total_weeks_0_4": {
+      "hit_rate_pct": 51.69,
+      "n_bets": 2192,
+      "roi_net_pct": -2.01
+    },
+    "R2_spread_fbs_vs_fcs": {
+      "hit_rate_pct": 52.06,
+      "n_bets": 534,
+      "roi_net_pct": -1.31
+    },
+    "R2_spread_g5_vs_g5": {
+      "hit_rate_pct": 49.08,
+      "n_bets": 982,
+      "roi_net_pct": -6.95
+    },
+    "R2_spread_low_liquidity": {
+      "hit_rate_pct": 49.87,
+      "n_bets": 796,
+      "roi_net_pct": -5.45
+    },
+    "R2_spread_postseason": {
+      "hit_rate_pct": 49.68,
+      "n_bets": 155,
+      "roi_net_pct": -5.82
+    },
+    "R2_spread_weeks_0_4": {
+      "hit_rate_pct": 50.0,
+      "n_bets": 1350,
+      "roi_net_pct": -5.21
+    }
+  },
+  "verdicts": {
+    "C1_ml_vs_spread": {
+      "bets": 65,
+      "boot_se_roi_pct": 11.717,
+      "break_even_pct": 59.41,
+      "by_premium": {
+        "premium_0c": {
+          "mean_all_in_cents": 58.421,
+          "roi_gross_pct": 12.27,
+          "roi_net_pct": 8.96
+        },
+        "premium_1c": {
+          "mean_all_in_cents": 59.41,
+          "roi_gross_pct": 9.81,
+          "roi_net_pct": 6.66
+        },
+        "premium_2c": {
+          "mean_all_in_cents": 60.398,
+          "roi_gross_pct": 7.48,
+          "roi_net_pct": 4.49
+        }
+      },
+      "eligible": 1591,
+      "fee_effect_roi_pts": 3.15,
+      "hit_rate_pct": 63.08,
+      "losses": 24,
+      "maker_reference": {
+        "label": "maker reference: fill at fair - 1 cent, zero fee (fill not assured)",
+        "mean_price_cents": 56.15,
+        "roi_pct": 14.88
+      },
+      "market": "moneyline",
+      "mde_hit_rate_pts_iid": 21.78,
+      "mde_roi_pct": 41.9,
+      "mean_all_in_cents": 59.41,
+      "mean_fair_cents": 57.15,
+      "n_bets": 65,
+      "not_bettable_price_cap": 0,
+      "p_one_sided": 0.27775,
+      "roi_gross_pct": 9.81,
+      "roi_net_ci95_pct": [
+        -16.46,
+        29.3
+      ],
+      "roi_net_lb_k3_pct": -28.7,
+      "roi_net_pct": 6.66,
+      "triggered": 65,
+      "verdict": "INSUFFICIENT-N",
+      "wins": 41
+    },
+    "R1_spread_fbs_vs_fcs": {
+      "boot_se_roi_pct": 5.247,
+      "break_even_pct": 52.749,
+      "by_premium": {
+        "premium_0c": {
+          "mean_all_in_cents": 51.75,
+          "roi_gross_pct": -15.65,
+          "roi_net_pct": -18.5
+        },
+        "premium_1c": {
+          "mean_all_in_cents": 52.749,
+          "roi_gross_pct": -17.3,
+          "roi_net_pct": -20.04
+        },
+        "premium_2c": {
+          "mean_all_in_cents": 53.747,
+          "roi_gross_pct": -18.89,
+          "roi_net_pct": -21.53
+        }
+      },
+      "fee_effect_roi_pts": 2.74,
+      "hit_rate_pct": 42.18,
+      "losses": 85,
+      "maker_reference": {
+        "label": "maker reference: fill at fair - 1 cent, zero fee (fill not assured)",
+        "mean_price_cents": 49.0,
+        "roi_pct": -13.92
+      },
+      "market": "spread",
+      "mde_hit_rate_pts_iid": 14.72,
+      "mde_roi_pct": 18.76,
+      "mean_all_in_cents": 52.749,
+      "mean_fair_cents": 50.0,
+      "n_bets": 147,
+      "p_one_sided": 0.99925,
+      "pushes": 0,
+      "roi_gross_pct": -17.3,
+      "roi_net_ci95_pct": [
+        -31.07,
+        -10.45
+      ],
+      "roi_net_lb_k3_pct": -40.32,
+      "roi_net_pct": -20.04,
+      "segment": "fbs_vs_fcs",
+      "side": "underdog",
+      "verdict": "NO-GO",
+      "wins": 62
+    },
+    "R1_spread_g5_vs_g5": {
+      "boot_se_roi_pct": 3.496,
+      "break_even_pct": 52.749,
+      "by_premium": {
+        "premium_0c": {
+          "mean_all_in_cents": 51.75,
+          "roi_gross_pct": -4.51,
+          "roi_net_pct": -7.74
+        },
+        "premium_1c": {
+          "mean_all_in_cents": 52.749,
+          "roi_gross_pct": -6.38,
+          "roi_net_pct": -9.48
+        },
+        "premium_2c": {
+          "mean_all_in_cents": 53.747,
+          "roi_gross_pct": -8.18,
+          "roi_net_pct": -11.17
+        }
+      },
+      "fee_effect_roi_pts": 3.1,
+      "hit_rate_pct": 47.75,
+      "losses": 313,
+      "maker_reference": {
+        "label": "maker reference: fill at fair - 1 cent, zero fee (fill not assured)",
+        "mean_price_cents": 49.0,
+        "roi_pct": -2.56
+      },
+      "market": "spread",
+      "mde_hit_rate_pts_iid": 7.29,
+      "mde_roi_pct": 12.5,
+      "mean_all_in_cents": 52.749,
+      "mean_fair_cents": 50.0,
+      "n_bets": 599,
+      "p_one_sided": 0.99625,
+      "pushes": 0,
+      "roi_gross_pct": -6.38,
+      "roi_net_ci95_pct": [
+        -16.34,
+        -2.65
+      ],
+      "roi_net_lb_k3_pct": -19.2,
+      "roi_net_pct": -9.48,
+      "segment": "g5_vs_g5",
+      "side": "underdog",
+      "verdict": "NO-GO",
+      "wins": 286
+    },
+    "R1_spread_low_liquidity": {
+      "boot_se_roi_pct": 4.018,
+      "break_even_pct": 52.749,
+      "by_premium": {
+        "premium_0c": {
+          "mean_all_in_cents": 51.75,
+          "roi_gross_pct": -1.74,
+          "roi_net_pct": -5.06
+        },
+        "premium_1c": {
+          "mean_all_in_cents": 52.749,
+          "roi_gross_pct": -3.67,
+          "roi_net_pct": -6.86
+        },
+        "premium_2c": {
+          "mean_all_in_cents": 53.747,
+          "roi_gross_pct": -5.52,
+          "roi_net_pct": -8.59
+        }
+      },
+      "fee_effect_roi_pts": 3.19,
+      "hit_rate_pct": 49.13,
+      "losses": 263,
+      "maker_reference": {
+        "label": "maker reference: fill at fair - 1 cent, zero fee (fill not assured)",
+        "mean_price_cents": 49.0,
+        "roi_pct": 0.26
+      },
+      "market": "spread",
+      "mde_hit_rate_pts_iid": 7.85,
+      "mde_roi_pct": 14.37,
+      "mean_all_in_cents": 52.749,
+      "mean_fair_cents": 50.0,
+      "n_bets": 517,
+      "p_one_sided": 0.951,
+      "pushes": 0,
+      "roi_gross_pct": -3.67,
+      "roi_net_ci95_pct": [
+        -14.29,
+        1.56
+      ],
+      "roi_net_lb_k3_pct": -16.93,
+      "roi_net_pct": -6.86,
+      "segment": "low_liquidity",
+      "side": "underdog",
+      "verdict": "NO-GO",
+      "wins": 254
+    },
+    "R1_spread_postseason": {
+      "boot_se_roi_pct": 11.376,
+      "break_even_pct": 52.749,
+      "by_premium": {
+        "premium_0c": {
+          "mean_all_in_cents": 51.75,
+          "roi_gross_pct": 2.17,
+          "roi_net_pct": -1.28
+        },
+        "premium_1c": {
+          "mean_all_in_cents": 52.749,
+          "roi_gross_pct": 0.17,
+          "roi_net_pct": -3.15
+        },
+        "premium_2c": {
+          "mean_all_in_cents": 53.747,
+          "roi_gross_pct": -1.76,
+          "roi_net_pct": -4.95
+        }
+      },
+      "fee_effect_roi_pts": 3.32,
+      "hit_rate_pct": 51.09,
+      "losses": 45,
+      "maker_reference": {
+        "label": "maker reference: fill at fair - 1 cent, zero fee (fill not assured)",
+        "mean_price_cents": 49.0,
+        "roi_pct": 4.26
+      },
+      "market": "spread",
+      "mde_hit_rate_pts_iid": 18.61,
+      "mde_roi_pct": 40.68,
+      "mean_all_in_cents": 52.749,
+      "mean_fair_cents": 50.0,
+      "n_bets": 92,
+      "p_one_sided": 0.608,
+      "pushes": 0,
+      "roi_gross_pct": 0.17,
+      "roi_net_ci95_pct": [
+        -24.89,
+        20.44
+      ],
+      "roi_net_lb_k3_pct": -33.26,
+      "roi_net_pct": -3.15,
+      "segment": "postseason",
+      "side": "favourite",
+      "verdict": "INSUFFICIENT-N",
+      "wins": 47
+    },
+    "R1_spread_weeks_0_4": {
+      "boot_se_roi_pct": 4.409,
+      "break_even_pct": 52.749,
+      "by_premium": {
+        "premium_0c": {
+          "mean_all_in_cents": 51.75,
+          "roi_gross_pct": 4.67,
+          "roi_net_pct": 1.13
+        },
+        "premium_1c": {
+          "mean_all_in_cents": 52.749,
+          "roi_gross_pct": 2.62,
+          "roi_net_pct": -0.79
+        },
+        "premium_2c": {
+          "mean_all_in_cents": 53.747,
+          "roi_gross_pct": 0.64,
+          "roi_net_pct": -2.63
+        }
+      },
+      "fee_effect_roi_pts": 3.4,
+      "hit_rate_pct": 52.33,
+      "losses": 194,
+      "maker_reference": {
+        "label": "maker reference: fill at fair - 1 cent, zero fee (fill not assured)",
+        "mean_price_cents": 49.0,
+        "roi_pct": 6.8
+      },
+      "market": "spread",
+      "mde_hit_rate_pts_iid": 8.85,
+      "mde_roi_pct": 15.77,
+      "mean_all_in_cents": 52.749,
+      "mean_fair_cents": 50.0,
+      "n_bets": 407,
+      "p_one_sided": 0.6,
+      "pushes": 0,
+      "roi_gross_pct": 2.62,
+      "roi_net_ci95_pct": [
+        -10.14,
+        7.18
+      ],
+      "roi_net_lb_k3_pct": -17.09,
+      "roi_net_pct": -0.79,
+      "segment": "weeks_0_4",
+      "side": "favourite",
+      "verdict": "NO-GO",
+      "wins": 213
+    },
+    "R1_total_fbs_vs_fcs": {
+      "boot_se_roi_pct": 7.27,
+      "break_even_pct": 52.749,
+      "by_premium": {
+        "premium_0c": {
+          "mean_all_in_cents": 51.75,
+          "roi_gross_pct": 7.69,
+          "roi_net_pct": 4.05
+        },
+        "premium_1c": {
+          "mean_all_in_cents": 52.749,
+          "roi_gross_pct": 5.58,
+          "roi_net_pct": 2.08
+        },
+        "premium_2c": {
+          "mean_all_in_cents": 53.747,
+          "roi_gross_pct": 3.55,
+          "roi_net_pct": 0.18
+        }
+      },
+      "fee_effect_roi_pts": 3.5,
+      "hit_rate_pct": 53.85,
+      "losses": 72,
+      "maker_reference": {
+        "label": "maker reference: fill at fair - 1 cent, zero fee (fill not assured)",
+        "mean_price_cents": 49.0,
+        "roi_pct": 9.89
+      },
+      "market": "total",
+      "mde_hit_rate_pts_iid": 14.29,
+      "mde_roi_pct": 26.0,
+      "mean_all_in_cents": 52.749,
+      "mean_fair_cents": 50.0,
+      "n_bets": 156,
+      "p_one_sided": 0.397,
+      "pushes": 0,
+      "roi_gross_pct": 5.58,
+      "roi_net_ci95_pct": [
+        -11.98,
+        16.97
+      ],
+      "roi_net_lb_k3_pct": -18.12,
+      "roi_net_pct": 2.08,
+      "segment": "fbs_vs_fcs",
+      "side": "over",
+      "verdict": "NO-GO",
+      "wins": 84
+    },
+    "R1_total_g5_vs_g5": {
+      "boot_se_roi_pct": 3.404,
+      "break_even_pct": 52.749,
+      "by_premium": {
+        "premium_0c": {
+          "mean_all_in_cents": 51.75,
+          "roi_gross_pct": 4.17,
+          "roi_net_pct": 0.65
+        },
+        "premium_1c": {
+          "mean_all_in_cents": 52.749,
+          "roi_gross_pct": 2.13,
+          "roi_net_pct": -1.26
+        },
+        "premium_2c": {
+          "mean_all_in_cents": 53.747,
+          "roi_gross_pct": 0.17,
+          "roi_net_pct": -3.09
+        }
+      },
+      "fee_effect_roi_pts": 3.39,
+      "hit_rate_pct": 52.09,
+      "losses": 287,
+      "maker_reference": {
+        "label": "maker reference: fill at fair - 1 cent, zero fee (fill not assured)",
+        "mean_price_cents": 49.0,
+        "roi_pct": 6.3
+      },
+      "market": "total",
+      "mde_hit_rate_pts_iid": 7.29,
+      "mde_roi_pct": 12.17,
+      "mean_all_in_cents": 52.749,
+      "mean_fair_cents": 50.0,
+      "n_bets": 599,
+      "p_one_sided": 0.658,
+      "pushes": 0,
+      "roi_gross_pct": 2.13,
+      "roi_net_ci95_pct": [
+        -7.99,
+        5.35
+      ],
+      "roi_net_lb_k3_pct": -10.78,
+      "roi_net_pct": -1.26,
+      "segment": "g5_vs_g5",
+      "side": "over",
+      "verdict": "NO-GO",
+      "wins": 312
+    },
+    "R1_total_low_liquidity": {
+      "boot_se_roi_pct": 3.88,
+      "break_even_pct": 52.749,
+      "by_premium": {
+        "premium_0c": {
+          "mean_all_in_cents": 51.75,
+          "roi_gross_pct": 3.68,
+          "roi_net_pct": 0.17
+        },
+        "premium_1c": {
+          "mean_all_in_cents": 52.749,
+          "roi_gross_pct": 1.64,
+          "roi_net_pct": -1.73
+        },
+        "premium_2c": {
+          "mean_all_in_cents": 53.747,
+          "roi_gross_pct": -0.31,
+          "roi_net_pct": -3.55
+        }
+      },
+      "fee_effect_roi_pts": 3.37,
+      "hit_rate_pct": 51.84,
+      "losses": 249,
+      "maker_reference": {
+        "label": "maker reference: fill at fair - 1 cent, zero fee (fill not assured)",
+        "mean_price_cents": 49.0,
+        "roi_pct": 5.79
+      },
+      "market": "total",
+      "mde_hit_rate_pts_iid": 7.85,
+      "mde_roi_pct": 13.87,
+      "mean_all_in_cents": 52.749,
+      "mean_fair_cents": 50.0,
+      "n_bets": 517,
+      "p_one_sided": 0.6835,
+      "pushes": 0,
+      "roi_gross_pct": 1.64,
+      "roi_net_ci95_pct": [
+        -9.65,
+        5.43
+      ],
+      "roi_net_lb_k3_pct": -14.0,
+      "roi_net_pct": -1.73,
+      "segment": "low_liquidity",
+      "side": "over",
+      "verdict": "NO-GO",
+      "wins": 268
+    },
+    "R1_total_postseason": {
+      "boot_se_roi_pct": 10.144,
+      "break_even_pct": 52.749,
+      "by_premium": {
+        "premium_0c": {
+          "mean_all_in_cents": 51.75,
+          "roi_gross_pct": 2.17,
+          "roi_net_pct": -1.28
+        },
+        "premium_1c": {
+          "mean_all_in_cents": 52.749,
+          "roi_gross_pct": 0.17,
+          "roi_net_pct": -3.15
+        },
+        "premium_2c": {
+          "mean_all_in_cents": 53.747,
+          "roi_gross_pct": -1.76,
+          "roi_net_pct": -4.95
+        }
+      },
+      "fee_effect_roi_pts": 3.32,
+      "hit_rate_pct": 51.09,
+      "losses": 45,
+      "maker_reference": {
+        "label": "maker reference: fill at fair - 1 cent, zero fee (fill not assured)",
+        "mean_price_cents": 49.0,
+        "roi_pct": 4.26
+      },
+      "market": "total",
+      "mde_hit_rate_pts_iid": 18.61,
+      "mde_roi_pct": 36.27,
+      "mean_all_in_cents": 52.749,
+      "mean_fair_cents": 50.0,
+      "n_bets": 92,
+      "p_one_sided": 0.62075,
+      "pushes": 0,
+      "roi_gross_pct": 0.17,
+      "roi_net_ci95_pct": [
+        -24.63,
+        15.74
+      ],
+      "roi_net_lb_k3_pct": -32.95,
+      "roi_net_pct": -3.15,
+      "segment": "postseason",
+      "side": "under",
+      "verdict": "INSUFFICIENT-N",
+      "wins": 47
+    },
+    "R1_total_weeks_0_4": {
+      "boot_se_roi_pct": 4.525,
+      "break_even_pct": 52.749,
+      "by_premium": {
+        "premium_0c": {
+          "mean_all_in_cents": 51.75,
+          "roi_gross_pct": -8.43,
+          "roi_net_pct": -11.53
+        },
+        "premium_1c": {
+          "mean_all_in_cents": 52.749,
+          "roi_gross_pct": -10.23,
+          "roi_net_pct": -13.21
+        },
+        "premium_2c": {
+          "mean_all_in_cents": 53.747,
+          "roi_gross_pct": -11.96,
+          "roi_net_pct": -14.82
+        }
+      },
+      "fee_effect_roi_pts": 2.98,
+      "hit_rate_pct": 45.78,
+      "losses": 225,
+      "maker_reference": {
+        "label": "maker reference: fill at fair - 1 cent, zero fee (fill not assured)",
+        "mean_price_cents": 49.0,
+        "roi_pct": -6.57
+      },
+      "market": "total",
+      "mde_hit_rate_pts_iid": 8.76,
+      "mde_roi_pct": 16.18,
+      "mean_all_in_cents": 52.749,
+      "mean_fair_cents": 50.0,
+      "n_bets": 415,
+      "p_one_sided": 0.98475,
+      "pushes": 0,
+      "roi_gross_pct": -10.23,
+      "roi_net_ci95_pct": [
+        -19.57,
+        -2.11
+      ],
+      "roi_net_lb_k3_pct": -21.61,
+      "roi_net_pct": -13.21,
+      "segment": "weeks_0_4",
+      "side": "under",
+      "verdict": "NO-GO",
+      "wins": 190
+    },
+    "R2_spread_fbs_vs_fcs": {
+      "boot_se_roi_pct": 7.489,
+      "break_even_pct": 52.749,
+      "by_premium": {
+        "premium_0c": {
+          "mean_all_in_cents": 51.75,
+          "roi_gross_pct": 10.11,
+          "roi_net_pct": 6.39
+        },
+        "premium_1c": {
+          "mean_all_in_cents": 52.749,
+          "roi_gross_pct": 7.95,
+          "roi_net_pct": 4.37
+        },
+        "premium_2c": {
+          "mean_all_in_cents": 53.747,
+          "roi_gross_pct": 5.88,
+          "roi_net_pct": 2.44
+        }
+      },
+      "fee_effect_roi_pts": 3.58,
+      "hit_rate_pct": 55.06,
+      "losses": 40,
+      "maker_reference": {
+        "label": "maker reference: fill at fair - 1 cent, zero fee (fill not assured)",
+        "mean_price_cents": 49.0,
+        "roi_pct": 12.36
+      },
+      "market": "spread",
+      "mde_hit_rate_pts_iid": 18.92,
+      "mde_roi_pct": 26.78,
+      "mean_all_in_cents": 52.749,
+      "mean_fair_cents": 50.0,
+      "n_bets": 89,
+      "p_one_sided": 0.2635,
+      "roi_gross_pct": 7.95,
+      "roi_net_ci95_pct": [
+        -8.72,
+        20.41
+      ],
+      "roi_net_lb_k3_pct": -14.81,
+      "roi_net_pct": 4.37,
+      "segment": "fbs_vs_fcs",
+      "threshold_pts": 3.0,
+      "verdict": "INSUFFICIENT-N",
+      "wins": 49
+    },
+    "R2_spread_g5_vs_g5": {
+      "boot_se_roi_pct": 5.904,
+      "break_even_pct": 52.749,
+      "by_premium": {
+        "premium_0c": {
+          "mean_all_in_cents": 51.75,
+          "roi_gross_pct": 0.0,
+          "roi_net_pct": -3.38
+        },
+        "premium_1c": {
+          "mean_all_in_cents": 52.749,
+          "roi_gross_pct": -1.96,
+          "roi_net_pct": -5.21
+        },
+        "premium_2c": {
+          "mean_all_in_cents": 53.747,
+          "roi_gross_pct": -3.85,
+          "roi_net_pct": -6.97
+        }
+      },
+      "fee_effect_roi_pts": 3.25,
+      "hit_rate_pct": 50.0,
+      "losses": 128,
+      "maker_reference": {
+        "label": "maker reference: fill at fair - 1 cent, zero fee (fill not assured)",
+        "mean_price_cents": 49.0,
+        "roi_pct": 2.04
+      },
+      "market": "spread",
+      "mde_hit_rate_pts_iid": 11.16,
+      "mde_roi_pct": 21.11,
+      "mean_all_in_cents": 52.749,
+      "mean_fair_cents": 50.0,
+      "n_bets": 256,
+      "p_one_sided": 0.82375,
+      "roi_gross_pct": -1.96,
+      "roi_net_ci95_pct": [
+        -17.17,
+        6.25
+      ],
+      "roi_net_lb_k3_pct": -21.42,
+      "roi_net_pct": -5.21,
+      "segment": "g5_vs_g5",
+      "threshold_pts": 3.0,
+      "verdict": "NO-GO",
+      "wins": 128
+    },
+    "R2_spread_low_liquidity": {
+      "boot_se_roi_pct": 6.651,
+      "break_even_pct": 52.749,
+      "by_premium": {
+        "premium_0c": {
+          "mean_all_in_cents": 51.75,
+          "roi_gross_pct": 4.28,
+          "roi_net_pct": 0.75
+        },
+        "premium_1c": {
+          "mean_all_in_cents": 52.749,
+          "roi_gross_pct": 2.24,
+          "roi_net_pct": -1.15
+        },
+        "premium_2c": {
+          "mean_all_in_cents": 53.747,
+          "roi_gross_pct": 0.27,
+          "roi_net_pct": -2.99
+        }
+      },
+      "fee_effect_roi_pts": 3.39,
+      "hit_rate_pct": 52.14,
+      "losses": 123,
+      "maker_reference": {
+        "label": "maker reference: fill at fair - 1 cent, zero fee (fill not assured)",
+        "mean_price_cents": 49.0,
+        "roi_pct": 6.41
+      },
+      "market": "spread",
+      "mde_hit_rate_pts_iid": 11.14,
+      "mde_roi_pct": 23.78,
+      "mean_all_in_cents": 52.749,
+      "mean_fair_cents": 50.0,
+      "n_bets": 257,
+      "p_one_sided": 0.5675,
+      "roi_gross_pct": 2.24,
+      "roi_net_ci95_pct": [
+        -14.29,
+        11.99
+      ],
+      "roi_net_lb_k3_pct": -19.28,
+      "roi_net_pct": -1.15,
+      "segment": "low_liquidity",
+      "threshold_pts": 3.0,
+      "verdict": "NO-GO",
+      "wins": 134
+    },
+    "R2_spread_postseason": {
+      "boot_se_roi_pct": 16.24,
+      "break_even_pct": 52.749,
+      "by_premium": {
+        "premium_0c": {
+          "mean_all_in_cents": 51.75,
+          "roi_gross_pct": -8.33,
+          "roi_net_pct": -11.43
+        },
+        "premium_1c": {
+          "mean_all_in_cents": 52.749,
+          "roi_gross_pct": -10.13,
+          "roi_net_pct": -13.11
+        },
+        "premium_2c": {
+          "mean_all_in_cents": 53.747,
+          "roi_gross_pct": -11.86,
+          "roi_net_pct": -14.72
+        }
+      },
+      "fee_effect_roi_pts": 2.98,
+      "hit_rate_pct": 45.83,
+      "losses": 26,
+      "maker_reference": {
+        "label": "maker reference: fill at fair - 1 cent, zero fee (fill not assured)",
+        "mean_price_cents": 49.0,
+        "roi_pct": -6.46
+      },
+      "market": "spread",
+      "mde_hit_rate_pts_iid": 25.77,
+      "mde_roi_pct": 58.07,
+      "mean_all_in_cents": 52.749,
+      "mean_fair_cents": 50.0,
+      "n_bets": 48,
+      "p_one_sided": 0.78825,
+      "roi_gross_pct": -10.13,
+      "roi_net_ci95_pct": [
+        -42.77,
+        20.32
+      ],
+      "roi_net_lb_k3_pct": -54.36,
+      "roi_net_pct": -13.11,
+      "segment": "postseason",
+      "threshold_pts": 3.0,
+      "verdict": "INSUFFICIENT-N",
+      "wins": 22
+    },
+    "R2_spread_weeks_0_4": {
+      "boot_se_roi_pct": 7.4,
+      "break_even_pct": 52.749,
+      "by_premium": {
+        "premium_0c": {
+          "mean_all_in_cents": 51.75,
+          "roi_gross_pct": 8.0,
+          "roi_net_pct": 4.35
+        },
+        "premium_1c": {
+          "mean_all_in_cents": 52.749,
+          "roi_gross_pct": 5.88,
+          "roi_net_pct": 2.37
+        },
+        "premium_2c": {
+          "mean_all_in_cents": 53.747,
+          "roi_gross_pct": 3.85,
+          "roi_net_pct": 0.47
+        }
+      },
+      "fee_effect_roi_pts": 3.51,
+      "hit_rate_pct": 54.0,
+      "losses": 115,
+      "maker_reference": {
+        "label": "maker reference: fill at fair - 1 cent, zero fee (fill not assured)",
+        "mean_price_cents": 49.0,
+        "roi_pct": 10.2
+      },
+      "market": "spread",
+      "mde_hit_rate_pts_iid": 11.29,
+      "mde_roi_pct": 26.46,
+      "mean_all_in_cents": 52.749,
+      "mean_fair_cents": 50.0,
+      "n_bets": 250,
+      "p_one_sided": 0.36425,
+      "roi_gross_pct": 5.88,
+      "roi_net_ci95_pct": [
+        -11.35,
+        17.28
+      ],
+      "roi_net_lb_k3_pct": -17.0,
+      "roi_net_pct": 2.37,
+      "segment": "weeks_0_4",
+      "threshold_pts": 3.0,
+      "verdict": "NO-GO",
+      "wins": 135
+    }
+  }
+}

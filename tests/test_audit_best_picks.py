@@ -369,6 +369,23 @@ def test_open_picks_end_to_end_gate(db, capsys):
     assert "quote: indicative_slate" in out
 
 
+def test_the_recorded_calibrated_chance_is_printed_beside_the_pick_and_only_there(db, capsys):
+    snapshot = json.dumps({"features": {"shadow_calibrated_probability": 0.4871}})
+    _add(db, pick_id="with-figure", open_pick=True, payload_extra={"model_input_snapshot_json": snapshot})
+    _add(db, pick_id="without-figure", open_pick=True)
+
+    by_pick = {a["pick_id"]: a for a in abp.collect_open_pick_audits(db)}
+    assert by_pick["with-figure"]["calibrated_prob"] == pytest.approx(0.4871)
+    assert by_pick["without-figure"]["calibrated_prob"] is None
+    for name in ("model_prob", "market_prob", "edge", "units", "verdict"):
+        assert by_pick["with-figure"][name] == by_pick["without-figure"][name], name
+
+    abp.audit_open_picks(db, pick_id="with-figure")
+    assert "Calibrated chance: 48.7%" in capsys.readouterr().out
+    abp.audit_open_picks(db, pick_id="without-figure")
+    assert "Calibrated chance" not in capsys.readouterr().out
+
+
 # --- Task 2: no hardcoded sport/market overrides; live directional evidence -----------
 
 

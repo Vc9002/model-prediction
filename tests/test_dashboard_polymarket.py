@@ -199,13 +199,17 @@ def test_dashboard_polymarket_rehearsal_endpoint(monkeypatch):
     assert "tickets" in data
 
 
-def test_real_config_keeps_polymarket_edge_features_disabled():
+def test_real_config_runs_the_edge_scanner_and_keeps_the_edge_ledger_off():
+    # The scanner was re-enabled by operator directive 2026-11-10; the edge ledger was not.
     config = load_config()
-    assert polymarket_edge_enabled(config, "scanner") is False
+    assert polymarket_edge_enabled(config, "scanner") is True
     assert polymarket_edge_enabled(config, "ledger") is False
 
 
-def test_dashboard_polymarket_scan_is_disabled_by_real_config():
+def test_dashboard_polymarket_scan_is_refused_when_the_scanner_is_off(monkeypatch):
+    monkeypatch.setattr(
+        dashboard_routes, "load_config", lambda: {"polymarket_edge": {"scanner_enabled": False}}
+    )
     handler = Handler.__new__(Handler)
     handler.path = "/api/polymarket/scan"
     handler.headers = {}

@@ -10,9 +10,6 @@ prediction_service:
     market: moneyline
     model_id: wnba-elo-trend-lr-v4
   models:
-  # Scope (operator directive 2026-11-13, CLAUDE.md 'Scope'): entries for sports outside
-  # NBA/NCAAF/NFL/MLB/WNBA/NCAAB carry enabled: false and have no champion route. Their
-  # artifacts and code are kept; re-enabling a sport is an explicit governance decision.
   - model_id: wnba-elo-trend-lr-v4
     sport: WNBA
     market: moneyline
@@ -205,6 +202,83 @@ prediction_service:
       rows v4-as-fit scores Brier 0.1892 vs v5 0.1889 -- not a measurable improvement;
       evidence window is simply current. Challenger only; promotion is an explicit
       operator command.'
+  - model_id: nba-elo-logit-v11
+    sport: NBA
+    market: moneyline
+    implementation: json_artifact
+    artifact: config/models/nba-elo-logit-v11.json
+    enabled: true
+    serving_status: shadow
+    evidence_status: unverified
+    replacement_priority: low
+    rollback_model: null
+    note: 'quick-261129-mfu shadow challenger. Logistic regression on the log-odds
+      of Elo with settings re-chosen on validation (K 10, home advantage 90, offseason
+      regression 0.65; the validation surface is flat there). Locked holdout 2026-02-23..2026-11-28
+      (752 games; a second, non-blind read for the Elo family): Brier 0.1915 vs v5
+      0.1939 (-0.0024, 95% interval -0.0049 to +0.0002), log loss 0.5650 vs 0.5729
+      (-0.0079, -0.0144 to -0.0012), winner-correct 70.6% vs 70.5%. Verdict inconclusive.
+      Flat-only shadow challenger, never champion, never Main, never the auto-buyer;
+      promotion is a separate governed model_promotion decision. Research: docs/research/nba-moneyline-accuracy-2026-11-29.md
+      section 8.'
+  - model_id: nba-elo-topband-v5.1
+    sport: NBA
+    market: moneyline
+    implementation: json_artifact
+    artifact: config/models/nba-elo-topband-v5.1.json
+    enabled: true
+    serving_status: shadow
+    evidence_status: unverified
+    replacement_priority: low
+    rollback_model: null
+    note: 'quick-261129-mfu shadow challenger. The v5 moneyline model plus a top-band
+      log-odds stretch (threshold 78%, stretch 4.0 at its pinned upper bound; validation
+      gain only 0.0002 Brier). Artifact is bound to nba-elo-trend-lr-v5 by parent_artifact_hash
+      and logs nothing if the v5 artifact hash changes. Locked holdout 2026-02-23..2026-11-28
+      (752 games, first read for B, non-blind): Brier 0.1929 vs v5 0.1939 (-0.0010,
+      95% interval -0.0018 to -0.00003), log loss 0.5691 vs 0.5729 (-0.0038, -0.0072
+      to +0.0002), winner-correct unchanged at 70.5%. Verdict inconclusive. Flat-only
+      shadow challenger, never champion, never Main, never the auto-buyer; promotion
+      is a separate governed model_promotion decision. Research: docs/research/nba-moneyline-accuracy-2026-11-29.md
+      section 8.'
+  - model_id: nba-anchor-v12-spread
+    sport: NBA
+    market: spread
+    implementation: json_artifact
+    artifact: config/models/nba-anchor-v12-spread.json
+    enabled: true
+    serving_status: production
+    evidence_status: historical_only
+    replacement_priority: high
+    rollback_model: nba-anchor-v10
+    promotion_basis: operator_override
+    promotion_evidence_level: historical_only
+    promotion_note: 'Operator-confirmed override 2026-12-05: nba-anchor-v12-spread
+      serves the NBA spread market (keeping nba-anchor-v10 on NBA total). Anchor lambda
+      is 0.0 (served price is devigged sportsbook consensus, else Polymarket mid)
+      with nba-player-v10 (avail) breaking exact 50.0% coin-flip ties. Main takes
+      every priced call with an anchor (main_min_edge -1.0, no edge floor).'
+  - model_id: nba-anchor-v10
+    sport: NBA
+    market: spread,total
+    implementation: json_artifact
+    artifact: config/models/nba-anchor-v10.json
+    enabled: true
+    serving_status: production
+    evidence_status: historical_only
+    replacement_priority: high
+    rollback_model: nba-total-margin-v9.2
+    promotion_basis: operator_override
+    promotion_evidence_level: historical_only
+    promotion_note: 'Operator-confirmed override 2026-11-28: nba-anchor-v10 serves
+      the NBA spread and total markets. The operator was shown that the model carries
+      weight 0 (the served price is the devigged sportsbook consensus at the Polymarket
+      contract line, else the Polymarket mid) and that gate G1 failed in both markets.
+      Main takes every priced call that has an anchor (main_min_edge -1.0, no edge
+      floor). One id serves two markets, so rollback_model holds only the champion
+      replaced by the LAST promote (spread nba-spread-margin-v9, total nba-total-margin-v9.2):
+      roll one market back with promote --new <old champion> for that market, not
+      with the rollback command.'
   - model_id: nba-spread-margin-v9
     sport: NBA
     market: spread
@@ -281,10 +355,20 @@ prediction_service:
     implementation: json_artifact
     artifact: config/models/nba-total-margin-v9.json
     enabled: true
-    serving_status: production
+    serving_status: rollback
     evidence_status: predictively_qualified
     replacement_priority: low
     rollback_model: nba-total-margin-v7
+  - model_id: nba-total-margin-v9.2
+    sport: NBA
+    market: total
+    implementation: json_artifact
+    artifact: config/models/nba-total-margin-v9.2.json
+    enabled: true
+    serving_status: production
+    evidence_status: historical_only
+    replacement_priority: low
+    rollback_model: nba-total-margin-v9
   - model_id: nba-total-margin-v7
     sport: NBA
     market: total
@@ -351,20 +435,40 @@ prediction_service:
     implementation: json_artifact
     artifact: config/models/nfl-elo-trend-lr-v4.json
     enabled: true
-    serving_status: production
+    serving_status: rollback
     evidence_status: historical_only
     replacement_priority: medium
     rollback_model: nfl-elo-trend-lr-v3
+  - model_id: nfl-moneyline-line-lr-v5
+    sport: NFL
+    market: moneyline
+    implementation: json_artifact
+    artifact: config/models/nfl-moneyline-line-lr-v5.json
+    enabled: true
+    serving_status: production
+    evidence_status: historical_only
+    replacement_priority: medium
+    rollback_model: nfl-elo-trend-lr-v4
   - model_id: nfl-spread-structural-v7
     sport: NFL
     market: spread
     implementation: json_artifact
     artifact: config/models/nfl-spread-structural-v7.json
     enabled: true
-    serving_status: production
+    serving_status: rollback
     evidence_status: historical_only
     replacement_priority: low
     rollback_model: nfl-spread-structural-v6
+  - model_id: nfl-spread-structural-v7.2
+    sport: NFL
+    market: spread
+    implementation: json_artifact
+    artifact: config/models/nfl-spread-structural-v7.2.json
+    enabled: true
+    serving_status: production
+    evidence_status: historical_only
+    replacement_priority: low
+    rollback_model: nfl-spread-structural-v7
   - model_id: nfl-spread-structural-v6
     sport: NFL
     market: spread
@@ -391,10 +495,20 @@ prediction_service:
     implementation: json_artifact
     artifact: config/models/nfl-total-structural-v7.json
     enabled: true
-    serving_status: production
+    serving_status: rollback
     evidence_status: historical_only
     replacement_priority: low
     rollback_model: nfl-total-structural-v6
+  - model_id: nfl-total-structural-v7.1
+    sport: NFL
+    market: total
+    implementation: json_artifact
+    artifact: config/models/nfl-total-structural-v7.1.json
+    enabled: true
+    serving_status: production
+    evidence_status: historical_only
+    replacement_priority: low
+    rollback_model: nfl-total-structural-v7
   - model_id: nfl-total-structural-v6
     sport: NFL
     market: total
@@ -540,7 +654,7 @@ prediction_service:
     implementation: json_artifact
     artifact: config/models/cfb-structural-v5.json
     enabled: true
-    serving_status: production
+    serving_status: rollback
     evidence_status: historical_only
     replacement_priority: low
     rollback_model: cfb-structural-v4
@@ -604,9 +718,6 @@ prediction_service:
     evidence_status: unverified
     replacement_priority: low
     rollback_model: null
-  # quick-261121-v7: research challenger. quick-261121-v7r routes it as the second challenger beside v6.2
-  # (Flat/research rows only). Never champion, never Main, never the auto-buyer; the 2027 forward gate
-  # decides (docs/CFB_V7_2027_GATE.md).
   - model_id: cfb-structural-v7
     sport: NCAAF
     market: multi
@@ -617,9 +728,6 @@ prediction_service:
     evidence_status: unverified
     replacement_priority: low
     rollback_model: null
-  # quick-261122-v71: v7 refit with the 2026-11-22 bug-hunt fixes (neutral-site intercept, FBS-only CFBD
-  # covariates, validated fit time, 404 retry, feature snapshot). Paper challenger: Flat/research rows only,
-  # never champion, never Main, never the auto-buyer. It replaces v7 in challengers.NCAAF; v7 stays registered.
   - model_id: cfb-structural-v7.1
     sport: NCAAF
     market: multi
@@ -630,9 +738,6 @@ prediction_service:
     evidence_status: unverified
     replacement_priority: low
     rollback_model: null
-  # quick-261122-v51: v5 with the 2026-11-21 bug-hunt fixes (season-keyed conference flag, in-path scoring proxy,
-  # refit, integer margin pmf, max-edge sides). Paper challenger routed after v6.2 and v7.1: Flat/research rows only,
-  # never champion, never Main, never the auto-buyer. Promotion not approved.
   - model_id: cfb-structural-v5.1
     sport: NCAAF
     market: multi
@@ -643,6 +748,16 @@ prediction_service:
     evidence_status: unverified
     replacement_priority: low
     rollback_model: null
+  - model_id: cfb-structural-v5.2
+    sport: NCAAF
+    market: multi
+    implementation: json_artifact
+    artifact: config/models/cfb-structural-v5.2.json
+    enabled: true
+    serving_status: production
+    evidence_status: historical_only
+    replacement_priority: low
+    rollback_model: cfb-structural-v5
   - model_id: cs2-tiered-elo-v6
     sport: CS2
     market: moneyline
@@ -829,7 +944,7 @@ prediction_service:
     implementation: code_backed_model
     entry: model_prediction.models.ncaab_spread_v6:ncaab_moneyline_v7m_model
     enabled: true
-    serving_status: candidate
+    serving_status: production
     evidence_status: historical_only
     replacement_priority: low
     rollback_model: ncaab-spread-v7
@@ -1029,16 +1144,16 @@ prediction_service:
       nrfi: mlb-nrfi-v4
     NBA:
       moneyline: nba-elo-trend-lr-v5
-      spread: nba-spread-margin-v9
-      total: nba-total-margin-v9
+      spread: nba-anchor-v12-spread
+      total: nba-anchor-v10
     NFL:
-      moneyline: nfl-elo-trend-lr-v4
-      spread: nfl-spread-structural-v7
-      total: nfl-total-structural-v7
+      moneyline: nfl-moneyline-line-lr-v5
+      spread: nfl-spread-structural-v7.2
+      total: nfl-total-structural-v7.1
     NCAAF:
-      moneyline: cfb-structural-v5
-      spread: cfb-structural-v5
-      total: cfb-structural-v5
+      moneyline: cfb-structural-v5.2
+      spread: cfb-structural-v5.2
+      total: cfb-structural-v5.2
   challengers:
     MLB:
       moneyline: null
@@ -1052,10 +1167,6 @@ prediction_service:
       moneyline: wnba-moneyline-v5
       spread: wnba-spread-structural-v3
       total: wnba-total-possession-v3
-    # quick-261121-v7r: a route may list several challengers; the first is the primary (lifecycle
-    # contract, qualification). Each prices its own Flat/research rows; none reaches Main or the buyer.
-    # quick-261122-v71: the v7.1 refit replaces v7 (registered, unrouted); v6.2 stays first.
-    # quick-261122-v51: v5.1 is the third challenger.
     NCAAF:
       moneyline:
       - cfb-structural-v6.2
@@ -1069,7 +1180,10 @@ prediction_service:
       - cfb-structural-v6.2
       - cfb-structural-v7.1
       - cfb-structural-v5.1
-    NBA: {}
+    NBA:
+      moneyline:
+      - nba-elo-logit-v11
+      - nba-elo-topband-v5.1
     NFL:
       moneyline: null
       spread: null
@@ -1205,6 +1319,10 @@ prediction_service:
   - nba-moneyline-v7
   - nba-elo-trend-lr-v4
   - nba-elo-trend-lr-v5
+  - nba-elo-logit-v11
+  - nba-elo-topband-v5.1
+  - nba-anchor-v12-spread
+  - nba-anchor-v10
   - nba-spread-margin-v9
   - nba-spread-margin-v7
   - nba-spread-margin-v6
@@ -1213,6 +1331,7 @@ prediction_service:
   - nba-spread-margin-v3
   - nba-spread-margin-v2
   - nba-total-margin-v9
+  - nba-total-margin-v9.2
   - nba-total-margin-v7
   - nba-total-margin-v6
   - nba-total-margin-v5
@@ -1220,10 +1339,13 @@ prediction_service:
   - nba-total-margin-v3
   - nba-total-margin-v2
   - nfl-elo-trend-lr-v4
+  - nfl-moneyline-line-lr-v5
   - nfl-spread-structural-v7
+  - nfl-spread-structural-v7.2
   - nfl-spread-structural-v6
   - nfl-spread-structural-v5
   - nfl-total-structural-v7
+  - nfl-total-structural-v7.1
   - nfl-total-structural-v6
   - nfl-total-structural-v5
   - soccer-poisson-dc-v3
@@ -1248,6 +1370,7 @@ prediction_service:
   - cfb-structural-v7
   - cfb-structural-v7.1
   - cfb-structural-v5.1
+  - cfb-structural-v5.2
   - cs2-tiered-elo-v6
   - dota2-tiered-elo-v6
   - lol-tiered-elo-v6
@@ -1299,6 +1422,10 @@ prediction_service:
     nba-moneyline-v7: config/models/nba-moneyline-v7.json
     nba-elo-trend-lr-v4: config/models/nba-elo-trend-lr-v4.json
     nba-elo-trend-lr-v5: config/models/nba-elo-trend-lr-v5.json
+    nba-elo-logit-v11: config/models/nba-elo-logit-v11.json
+    nba-elo-topband-v5.1: config/models/nba-elo-topband-v5.1.json
+    nba-anchor-v12-spread: config/models/nba-anchor-v12-spread.json
+    nba-anchor-v10: config/models/nba-anchor-v10.json
     nba-spread-margin-v9: config/models/nba-spread-margin-v9.json
     nba-spread-margin-v7: config/models/nba-spread-margin-v7.json
     nba-spread-margin-v6: config/models/nba-spread-margin-v6.json
@@ -1307,6 +1434,7 @@ prediction_service:
     nba-spread-margin-v3: config/models/nba-spread-margin-v3.json
     nba-spread-margin-v2: config/models/nba-spread-margin-v2.json
     nba-total-margin-v9: config/models/nba-total-margin-v9.json
+    nba-total-margin-v9.2: config/models/nba-total-margin-v9.2.json
     nba-total-margin-v7: config/models/nba-total-margin-v7.json
     nba-total-margin-v6: config/models/nba-total-margin-v6.json
     nba-total-margin-v5: config/models/nba-total-margin-v5.json
@@ -1314,10 +1442,13 @@ prediction_service:
     nba-total-margin-v3: config/models/nba-total-margin-v3.json
     nba-total-margin-v2: config/models/nba-total-margin-v2.json
     nfl-elo-trend-lr-v4: config/models/nfl-elo-trend-lr-v4.json
+    nfl-moneyline-line-lr-v5: config/models/nfl-moneyline-line-lr-v5.json
     nfl-spread-structural-v7: config/models/nfl-spread-structural-v7.json
+    nfl-spread-structural-v7.2: config/models/nfl-spread-structural-v7.2.json
     nfl-spread-structural-v6: config/models/nfl-spread-structural-v6.json
     nfl-spread-structural-v5: config/models/nfl-spread-structural-v5.json
     nfl-total-structural-v7: config/models/nfl-total-structural-v7.json
+    nfl-total-structural-v7.1: config/models/nfl-total-structural-v7.1.json
     nfl-total-structural-v6: config/models/nfl-total-structural-v6.json
     nfl-total-structural-v5: config/models/nfl-total-structural-v5.json
     cfb-structural-v5: config/models/cfb-structural-v5.json
@@ -1330,6 +1461,7 @@ prediction_service:
     cfb-structural-v7: config/models/cfb-structural-v7.json
     cfb-structural-v7.1: config/models/cfb-structural-v7.1.json
     cfb-structural-v5.1: config/models/cfb-structural-v5.1.json
+    cfb-structural-v5.2: config/models/cfb-structural-v5.2.json
     cs2-tiered-elo-v6: config/models/cs2-tiered-elo-v6.json
     dota2-tiered-elo-v6: config/models/dota2-tiered-elo-v6.json
     lol-tiered-elo-v6: config/models/lol-tiered-elo-v6.json

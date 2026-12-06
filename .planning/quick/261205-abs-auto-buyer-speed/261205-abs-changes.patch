@@ -1,0 +1,500 @@
+diff --git a/scripts/register_windows_tasks.ps1 b/scripts/register_windows_tasks.ps1
+index bdfb3a34..a37b2a3c 100644
+--- a/scripts/register_windows_tasks.ps1
++++ b/scripts/register_windows_tasks.ps1
+@@ -79,6 +79,12 @@ $autoBuyerTriggers = New-ScheduledTaskTrigger -Daily -At '08:00'
+ $autoBuyerTriggers.Repetition = (New-ScheduledTaskTrigger -Once -At '08:00' -RepetitionInterval (New-TimeSpan -Minutes 5) -RepetitionDuration (New-TimeSpan -Hours 18)).Repetition
+ Register-WorkerTask 'ModelPrediction-AutoBuyer' 'auto-buyer' $autoBuyerTriggers 'model-prediction auto-buyer (paper cohorts, plus operator-set live cohorts)'
+ 
++# Auto-buyer chores: live-book settlement and the NCAAB close capture, every 5 minutes on the buyer's
++# clock (2026-12-05). Places no orders. One-off registration: register_auto_buyer_chores_task.ps1.
++$autoBuyerChoresTrigger = New-ScheduledTaskTrigger -Daily -At '08:00'
++$autoBuyerChoresTrigger.Repetition = (New-ScheduledTaskTrigger -Once -At '08:00' -RepetitionInterval (New-TimeSpan -Minutes 5) -RepetitionDuration (New-TimeSpan -Hours 18)).Repetition
++Register-WorkerTask 'ModelPrediction-AutoBuyerChores' 'auto-buyer-chores' $autoBuyerChoresTrigger 'model-prediction auto-buyer chores (live settlement, NCAAB close capture; places no orders)'
++
+ # Auto-buyer cancel backstop: every 2 minutes over the auto-buyer's own 08:00-02:00 window (quick-261125-hih
+ # D-01/D-02). Cancel-only: by order id, it cancels live resting fallbacks whose game starts within 30 s, and
+ # every one while the buyer is disabled. The GTD expiry at start minus 90 s is the primary mechanism.
+diff --git a/src/model_prediction/auto_buyer_worker.py b/src/model_prediction/auto_buyer_worker.py
+index b9ac955c..b62d1c91 100644
+--- a/src/model_prediction/auto_buyer_worker.py
++++ b/src/model_prediction/auto_buyer_worker.py
+@@ -13,9 +13,11 @@ import time
+ from typing import Any
+ from zoneinfo import ZoneInfo
+ 
++from .auto_buyer_chores import CHORE_TAKEOVER_SECONDS, CLOSE_CAPTURE_CHORE, chore_done_within
+ from .auto_buyer_lock import AUTO_BUYER_LOCK_WAIT_SECONDS, LOCK_BUSY_EXIT, auto_buyer_lock_path
+ from .daily_lock import acquire_lock
+ from .domain import utc_now
++from .portfolio import auto_executor
+ from .portfolio.auto_executor import run_auto_buyer_cycle
+ from .portfolio.nba_ml_v6_paper_trial import run_nba_ml_v6_paper_trial
+ from .portfolio.ncaab_paper_trial import run_ncaab_spread_paper_trial
+@@ -36,14 +38,25 @@ LOCK_WAIT_SECONDS = AUTO_BUYER_LOCK_WAIT_SECONDS
+ PRETIP_CAPTURE_MAX_SECONDS = 120.0
+ WORKER_TIMEOUT_SECONDS = 1500.0
+ PRETIP_CAPTURE_SAFETY_MARGIN_SECONDS = 120.0
++# The whole run should end within 4 minutes of starting (it starts every 5). A run that is already past
++# that still gives the close capture a short slot, because the games it covers may tip before the next one.
++RUN_TARGET_SECONDS = 240.0
++PRETIP_CAPTURE_MIN_SECONDS = 15.0
+ 
+ 
+-def _pretip_close_capture(paths: Any, started: float) -> dict[str, Any]:
++def _pretip_close_capture(
++    paths: Any, started: float, work_started: float | None = None
++) -> dict[str, Any]:
+     """NCAAB pre-tip close snapshots (market data only). Never raises; never fails the cycle."""
+     try:
++        elapsed = time.monotonic() - started
+         budget = min(
+             PRETIP_CAPTURE_MAX_SECONDS,
+-            WORKER_TIMEOUT_SECONDS - PRETIP_CAPTURE_SAFETY_MARGIN_SECONDS - (time.monotonic() - started),
++            max(
++                PRETIP_CAPTURE_MIN_SECONDS,
++                RUN_TARGET_SECONDS - (time.monotonic() - (started if work_started is None else work_started)),
++            ),
++            WORKER_TIMEOUT_SECONDS - PRETIP_CAPTURE_SAFETY_MARGIN_SECONDS - elapsed,
+         )
+         if budget < 5.0:
+             return {"status": "skipped", "reason": "worker_time_budget_exhausted"}
+@@ -64,6 +77,7 @@ def main() -> int:
+         # here made every lock-wait timeout read as a completed cycle.
+         print(json.dumps({"status": "skipped", "reason": "AUTO_BUYER_LOCK_BUSY"}), flush=True)
+         return LOCK_BUSY_EXIT
++    work_started = time.monotonic()
+     try:
+         eastern_date = utc_now().astimezone(ZoneInfo("America/New_York")).date().isoformat()
+         live_error = None
+@@ -86,7 +100,10 @@ def main() -> int:
+             or result["nba_ml_v6_paper_trial"]["status"] == "error"
+         )
+         # After the buys, and deliberately not part of `failed`: CLV accounting only.
+-        result["pretip_close_capture"] = _pretip_close_capture(paths, started)
++        if chore_done_within(auto_executor.DATA, CLOSE_CAPTURE_CHORE, CHORE_TAKEOVER_SECONDS):
++            result["pretip_close_capture"] = {"status": "delegated_to_chores_worker"}
++        else:
++            result["pretip_close_capture"] = _pretip_close_capture(paths, started, work_started)
+         print(json.dumps({"status": "error" if failed else "ok", **result}, default=str), flush=True)
+         return 1 if failed else 0
+     finally:
+diff --git a/src/model_prediction/data_sources/polymarket_us.py b/src/model_prediction/data_sources/polymarket_us.py
+index 36bf4e37..3008e0e2 100644
+--- a/src/model_prediction/data_sources/polymarket_us.py
++++ b/src/model_prediction/data_sources/polymarket_us.py
+@@ -1761,9 +1761,13 @@ def capture_slate_snapshots(
+     max_capture_seconds: float | None = None,
+     secondary_max_seconds: float | None = None,
+     ws_book_fetcher: Callable[..., Any] | None = None,
++    incomplete_if_cut: bool = False,
+ ) -> dict[str, Any]:
+     """Persist a prospective executable BBO for every discovered contract.
+ 
++    With ``incomplete_if_cut``, a capture that ran into ``max_capture_seconds`` keeps its rows but does
++    not mark its files captured, so the next buyer sees them as stale or missing and captures again.
++
+     With ``horizon_hours`` set, contracts whose event starts later than that
+     many hours from now are skipped (each run only prices games about to start;
+     games already started are still captured, after everything else).
+@@ -2047,7 +2051,8 @@ def capture_slate_snapshots(
+     }
+     # Only here, never in a ``finally``: a run that raised or was killed must look to the
+     # auto-buyer's file-age check as if it had written nothing.
+-    for store in stores.values():
++    cut = incomplete_if_cut and overall_deadline is not None and time.monotonic() >= overall_deadline
++    for store in () if cut else stores.values():
+         store.mark_captured()
+     return {
+         "status": ("ok" if failures == 0 and missing_bbo == 0 and timestamp_invalid == 0 else "partial"),
+diff --git a/src/model_prediction/portfolio/auto_executor.py b/src/model_prediction/portfolio/auto_executor.py
+index 49f26255..e622c8e7 100644
+--- a/src/model_prediction/portfolio/auto_executor.py
++++ b/src/model_prediction/portfolio/auto_executor.py
+@@ -32,6 +32,12 @@ import httpx
+ logger = logging.getLogger("model_prediction.auto_executor")
+ 
+ from model_prediction.audit import AuditLog
++from model_prediction.auto_buyer_chores import (
++    CHORE_TAKEOVER_SECONDS,
++    LIVE_SETTLE_CHORE,
++    chore_done_within,
++    settle_paper_if_due,
++)
+ from model_prediction.auto_buyer_lock import (
+     AUTO_BUYER_LIVE_LOCK_NAME,
+     AUTO_BUYER_LIVE_LOCK_SETTLE_WAIT_SECONDS,
+@@ -588,6 +594,14 @@ class AutoExecutionConfig:
+     # Wall-clock bound handed to capture_slate_snapshots (its own ``max_capture_seconds``). None: the
+     # capture runs to completion, as every pass did before the live worker existed.
+     capture_max_seconds: float | None = None
++    # ``time.monotonic()`` value after which a pass starts no further slate capture or live quote
++    # refresh. A pick whose quote cannot be refreshed in time is refused as stale and seen again by the
++    # next run. None: unbounded.
++    run_deadline: float | None = None
++    # Slates already captured (or attempted) by an earlier pass of the same cycle, shared between those
++    # passes: a capture cut short leaves its file stale, and the next pass must not spend the budget on
++    # the same slate again. None: no sharing.
++    attempted_slates: set[tuple[str, str]] | None = None
+     paper_ncaab_spread_v6_trial: bool = False
+     # Inert: nba_ml_v6_paper_trial passes this key in its config dict. The 2026-11-10 legacy NCAAB
+     # v6 live bucket is gone (operator 2026-11-26); live cohorts come only from ``cohorts``.
+@@ -1003,6 +1017,11 @@ def _is_disabled_auto_buyer_sport_market(
+     return bool(disabled_markets and target in disabled_markets)
+ 
+ 
++def _run_budget_left(config: AutoExecutionConfig) -> float:
++    """Seconds left before the pass's ``run_deadline``; infinite when it has none."""
++    return float("inf") if config.run_deadline is None else config.run_deadline - time.monotonic()
++
++
+ def _capture_missing_active_snapshot_slates(
+     picks: list[dict[str, Any]],
+     *,
+@@ -1101,23 +1120,47 @@ def _capture_missing_active_snapshot_slates(
+     capture = capture_fn or capture_slate_snapshots
+     results: list[dict[str, Any]] = []
+     for sport, game_date in sorted(missing):
++        skipped = {"sport": sport, "game_date": game_date, "status": "skipped_run_budget", "captured": 0}
++        if config.attempted_slates is not None:
++            if (sport, game_date) in config.attempted_slates:
++                results.append({**skipped, "status": "skipped_already_attempted"})
++                continue
++            config.attempted_slates.add((sport, game_date))
++        if _run_budget_left(config) < MIN_SLATE_CAPTURE_SECONDS:
++            results.append(skipped)
++            continue
++        capture_seconds = config.capture_max_seconds
+         try:
+             slate = market_client.sport_slate(
+                 sport,
+                 date.fromisoformat(game_date),
+                 "America/New_York",
+             )
++            # Measured after the slate fetch, which makes a request per game on hydrated leagues.
++            remaining = _run_budget_left(config)
++            if remaining < MIN_SLATE_CAPTURE_SECONDS:
++                results.append(skipped)
++                continue
++            if config.run_deadline is not None:
++                capture_seconds = remaining if capture_seconds is None else min(capture_seconds, remaining)
+             capture_kwargs: dict[str, Any] = {
+                 "horizon_hours": config.max_event_lookahead_hours,
+                 "ladder_keep": 2,
+                 "ladder_leagues": frozenset({"NBA", "NCAAF", "NCAAB", "NFL", "NHL", "AHL"}),
+                 "ladder_keep_slugs": frozenset(open_slugs),
++                # A game under way cannot be bought. Its order books were most of the paced requests on
++                # a busy slate (2026-12-05: up to 90% in a 12-minute buyer capture).
++                "secondary_max_seconds": 0.0,
+             }
+-            if config.capture_max_seconds is not None:
+-                capture_kwargs["max_capture_seconds"] = float(config.capture_max_seconds)
++            if capture_seconds is not None:
++                capture_kwargs["max_capture_seconds"] = float(capture_seconds)
++            if config.run_deadline is not None:
++                capture_kwargs["incomplete_if_cut"] = True
+             try:
+                 capture_result = capture(market_client, slate.events, root, game_date, **capture_kwargs)
+             except TypeError:
++                if capture_seconds is not None:
++                    raise
+                 capture_result = capture(market_client, slate.events, root, game_date)
+             results.append(
+                 {
+@@ -2414,8 +2457,11 @@ def _evaluate_paper_cohorts(
+     twin_rows = [dict(r) for r in picks if not any(_row_in_cohort(r, c) for c in plain)]
+     # The plain buyer reads the complement, so twin spend or losses never stop it (and its fills
+     # never stop the twin): isolation runs both ways, and neither depends on which buyer runs first.
+-    parts = [run(plain, plain_rows, ledger_scope=scope.others())] if plain else []
+-    parts.append(run(twins, twin_rows, ledger_scope=scope))
++    # Twins first: both share the run budget, and the paper copy of a live cohort must not be the one
++    # left without quote refreshes.
++    parts = [run(twins, twin_rows, ledger_scope=scope)]
++    if plain:
++        parts.append(run(plain, plain_rows, ledger_scope=scope.others()))
+     return _merge_results(parts)
+ 
+ 
+@@ -2494,6 +2540,7 @@ def _cohort_pass_summary(
+         "orders": orders,
+         "alarms": res.alarms,
+         "live_halt_reason": res.live_halt_reason,
++        **({"snapshot_captures": res.snapshot_captures} if res.snapshot_captures else {}),
+         # Popped before the history append and the state save; written to the skip log instead.
+         "skip_records": res.cohort_skips,
+     }
+@@ -2567,6 +2614,13 @@ CYCLE_ROLE_LIVE = "live"
+ # Wall clock handed to the live pass's slate capture in the live role: a 2-minute worker must not sit in
+ # a multi-minute market-data burst. A capture cut short keeps what it wrote (the files are append-only).
+ LIVE_ROLE_CAPTURE_MAX_SECONDS = 40.0
++# The paper worker starts every 5 minutes and should finish inside 4 (operator, 2026-12-05). Each slate
++# capture is capped, and no capture or quote refresh starts after the cycle's budget. This bounds the buy
++# passes, not the run: settlement, the slate fetch, a request already in flight and the paper trials after
++# the cycle have no deadline.
++PAPER_ROLE_CAPTURE_MAX_SECONDS = 60.0
++PAPER_ROLE_RUN_BUDGET_SECONDS = 200.0
++MIN_SLATE_CAPTURE_SECONDS = 5.0
+ 
+ 
+ def _settle_live_book_under_lock() -> dict[str, Any]:
+@@ -2596,6 +2650,36 @@ def _settle_live_book_under_lock() -> dict[str, Any]:
+     return {"status": "settled_live_book_only"}
+ 
+ 
++def _settle_paper_ledger() -> bool:
++    """Settle the paper book. True when it ran to the end; a failure only warns."""
++    try:
++        from .auto_buyer_ledger import settle_auto_buyer_ledger
++
++        settle_auto_buyer_ledger(data_root=PAPER_AUTO_BUYER_DATA_ROOT)
++    except (
++        OSError,
++        ValueError,
++        KeyError,
++        TypeError,
++        RuntimeError,
++        OverflowError,
++        ExecutionGateError,
++    ) as exc:
++        logger.warning("Paper-ledger settlement failed: %s", exc)
++        return False
++    return True
++
++
++def live_book_settle_wanted(state: dict[str, Any]) -> bool:
++    """Whether the chores worker should settle the live book: only with the live pass split out (a full
++    cycle settles it itself) and under the paper role's own condition."""
++    if not live_pass_split_active(state):
++        return False
++    live_on = state.get("enabled") is True and live_switch_on(state)
++    has_live_cohorts = any(c.mode == "live" for c in _parse_cohorts(state).active)
++    return (has_live_cohorts and live_on) or _live_book_has_pending_orders(DATA / "auto_buyer_ledger.jsonl")
++
++
+ def _live_book_lock_path() -> Path:
+     """``<runtime root>/locks/auto_buyer_live.lock``, from this module's DATA like every state path
+     here (tests and the dashboard process point DATA elsewhere)."""
+@@ -2724,6 +2808,13 @@ def _run_auto_buyer_cycle(
+     pass_overrides = _preview_pass_overrides(preview, preview_lookahead_hours)
+     if live_role:
+         pass_overrides = {**pass_overrides, "capture_max_seconds": LIVE_ROLE_CAPTURE_MAX_SECONDS}
++    elif paper_role and not preview:
++        pass_overrides = {
++            **pass_overrides,
++            "capture_max_seconds": PAPER_ROLE_CAPTURE_MAX_SECONDS,
++            "run_deadline": cycle_started + PAPER_ROLE_RUN_BUDGET_SECONDS,
++            "attempted_slates": set(),
++        }
+     # Live caps are hard dollars (fix 2026-11-25): a live pass with a missing or unit-derived cap
+     # does not run at all, and the cycle alarms.
+     live_pass_runs = run_cohort_passes and (live_on or preview)
+@@ -2791,23 +2882,17 @@ def _run_auto_buyer_cycle(
+             or _live_book_has_pending_orders(DATA / "auto_buyer_ledger.jsonl")
+         )
+     ):
+-        reconciliation_summary = _settle_live_book_under_lock()
++        # The chores task settles the live book on its own 5-minute clock; without a recent completion
++        # from it the settle stays here, so the daily loss stop never loses its settled P&L.
++        if chore_done_within(DATA, LIVE_SETTLE_CHORE, CHORE_TAKEOVER_SECONDS):
++            reconciliation_summary = {"status": "delegated_to_chores_worker"}
++        else:
++            reconciliation_summary = _settle_live_book_under_lock()
+     # Not an elif of the live branch: a live cohort and paper books can run in one cycle.
+-    if record_paper and not live_role and (global_mode == "paper" or paper_cohorts):
+-        try:
+-            from .auto_buyer_ledger import settle_auto_buyer_ledger
+-
+-            settle_auto_buyer_ledger(data_root=PAPER_AUTO_BUYER_DATA_ROOT)
+-        except (
+-            OSError,
+-            ValueError,
+-            KeyError,
+-            TypeError,
+-            RuntimeError,
+-            OverflowError,
+-            ExecutionGateError,
+-        ) as exc:
+-            logger.warning("Pre-cycle paper-ledger settlement failed: %s", exc)
++    settle_paper = record_paper and not live_role and (global_mode == "paper" or bool(paper_cohorts))
++    # The paper role settles the paper book after its buys, every 30 minutes; the full role settles first.
++    if settle_paper and not paper_role:
++        _settle_paper_ledger()
+ 
+     cohort_passes: dict[str, Any] = {}
+     # Live-buying alarms raised outside a pass (unreadable picks, balance); raised with the pass alarms.
+@@ -2948,7 +3033,10 @@ def _run_auto_buyer_cycle(
+ 
+     buyer = AutoPolymarketBuyer(config=config)
+     # The live role runs no global pass (a governed one is paper-only, and it reads every pick source).
+-    res = AutoExecutionResult() if live_role else buyer.evaluate_and_execute()
++    # In the paper role a governed one with an empty whitelist can buy nothing, yet reading every pick source took
++    # minutes on a loaded disk.
++    nothing_to_buy = paper_role and governed and not config.whitelisted_models and not config.cohorts
++    res = AutoExecutionResult() if (live_role or nothing_to_buy) else buyer.evaluate_and_execute()
+     global_refusal_alarm = _auth_or_balance_refusal_alarm(res.submitted_orders) if should_execute else None
+     if global_refusal_alarm is not None:
+         res.alarms.append(global_refusal_alarm)
+@@ -2976,6 +3064,10 @@ def _run_auto_buyer_cycle(
+         cohort_passes["paper"] = _cohort_pass_summary(paper_label, paper_cohorts, paper_res, executing=False)
+ 
+     phase_seconds["paper_pass"] = round(time.monotonic() - paper_started, 1)
++    if settle_paper and paper_role:
++        settle_started = time.monotonic()
++        if settle_paper_if_due(PAPER_AUTO_BUYER_DATA_ROOT, _settle_paper_ledger):
++            phase_seconds["paper_settle"] = round(time.monotonic() - settle_started, 1)
+     if preview:
+         run_mode_label = "PREVIEW"
+     elif should_execute:
+@@ -4265,6 +4357,7 @@ class AutoPolymarketBuyer:
+                 and (age_sec > max_quote_age or fallback_requires_live_refresh)
+                 and self._live_quote_fn is None
+                 and not gateway_rate_limited
++                and (self.config.run_deadline is None or time.monotonic() < self.config.run_deadline)
+             ):
+                 try:
+                     from model_prediction.data_sources.polymarket_us import PolymarketUSClient
+diff --git a/src/model_prediction/portfolio/nba_ml_v6_paper_trial.py b/src/model_prediction/portfolio/nba_ml_v6_paper_trial.py
+index 780dfb29..00c2fb42 100644
+--- a/src/model_prediction/portfolio/nba_ml_v6_paper_trial.py
++++ b/src/model_prediction/portfolio/nba_ml_v6_paper_trial.py
+@@ -31,6 +31,7 @@ from model_prediction.dashboard.picks import read_flat_picks, read_picks
+ from model_prediction.domain import iso_utc, parse_utc, utc_now
+ from model_prediction.runtime_paths import RuntimePaths
+ 
++from ..auto_buyer_chores import settle_paper_if_due
+ from .auto_buyer_ledger import read_auto_buyer_ledger, record_auto_buy_execution, settle_auto_buyer_ledger
+ from .auto_executor import (
+     NBA_ML_V6_PAPER_ORDER_PREFIX,
+@@ -317,7 +318,8 @@ def run_nba_ml_v6_paper_trial(
+ 
+     paper_root = PAPER_AUTO_BUYER_DATA_ROOT
+     paper_root.mkdir(parents=True, exist_ok=True)
+-    settle_auto_buyer_ledger(data_root=paper_root)
++    # Shared with the buyer's own paper settle, so the book settles once per interval, not per caller.
++    settle_paper_if_due(paper_root, lambda: settle_auto_buyer_ledger(data_root=paper_root))
+ 
+     state = load_auto_buyer_state()
+     # The buyer's master switch stops the paper books too (settlement above still runs). An unreadable
+diff --git a/src/model_prediction/portfolio/ncaab_paper_trial.py b/src/model_prediction/portfolio/ncaab_paper_trial.py
+index 885dd8f9..2396134f 100644
+--- a/src/model_prediction/portfolio/ncaab_paper_trial.py
++++ b/src/model_prediction/portfolio/ncaab_paper_trial.py
+@@ -19,6 +19,7 @@ from model_prediction.dashboard.picks import read_flat_picks, read_picks
+ from model_prediction.domain import parse_utc
+ from model_prediction.runtime_paths import RuntimePaths
+ 
++from ..auto_buyer_chores import settle_paper_if_due
+ from .auto_buyer_ledger import read_auto_buyer_ledger, record_auto_buy_execution, settle_auto_buyer_ledger
+ from .auto_executor import (
+     NCAAB_SPREAD_TRIAL_MODEL_IDS,
+@@ -256,7 +257,8 @@ def run_ncaab_spread_paper_trial() -> dict[str, Any]:
+     trial_root = runtime / "paper_trials" / "ncaab_spread_v6"
+     paper_root = PAPER_AUTO_BUYER_DATA_ROOT
+     paper_root.mkdir(parents=True, exist_ok=True)
+-    settle_auto_buyer_ledger(data_root=paper_root)
++    # Shared with the buyer's own paper settle, so the book settles once per interval, not per caller.
++    settle_paper_if_due(paper_root, lambda: settle_auto_buyer_ledger(data_root=paper_root))
+     # The buyer's own dedup index only sees its scratch root, AND the forecast
+     # mints a fresh pick_id on every re-forecast, so pick_id alone cannot be
+     # the identity -- it re-bought NC Central @ VMI away +8.5 twice (event_id
+diff --git a/src/model_prediction/run_supervisor.py b/src/model_prediction/run_supervisor.py
+index 84352eda..f6f7e2b4 100644
+--- a/src/model_prediction/run_supervisor.py
++++ b/src/model_prediction/run_supervisor.py
+@@ -121,6 +121,13 @@ WORKERS: dict[str, list[str]] = {
+         "-m",
+         "model_prediction.auto_buyer_live_worker",
+     ],
++    # Every 5 minutes: live-book settlement and the NCAAB pre-tip close capture, out of the buyer run
++    # (operator 2026-12-05). While it is not completing, the auto-buyer worker does both itself.
++    "auto-buyer-chores": [
++        _VENV_PYTHON,
++        "-m",
++        "model_prediction.auto_buyer_chores_worker",
++    ],
+ }
+ 
+ _RUN_STATUSES = ("started", "completed", "failed", "skipped")
+@@ -143,6 +150,8 @@ DEFAULT_WORKER_TIMEOUTS: dict[str, float] = {
+     # pass has no order-count cap, only the dollar caps). A kill mid-submit leaves a submit_unknown order,
+     # and IgnoreNew makes a long timeout free (it only drops triggers while a run is alive).
+     "auto-buyer-live": 1200.0,
++    # Same ceiling as the buyer, whose settlement it took over; IgnoreNew drops triggers while one runs.
++    "auto-buyer-chores": 1500.0,
+     "daily": 3600.0,  # 60 minutes max
+     "rebuild-shadow": 3600.0,  # 60 minutes max
+ }
+diff --git a/src/model_prediction/system_health.py b/src/model_prediction/system_health.py
+index 717afe92..0c77fa6b 100644
+--- a/src/model_prediction/system_health.py
++++ b/src/model_prediction/system_health.py
+@@ -76,6 +76,9 @@ _SERVED_VALUE_MIN_ROWS = 10
+ LIVE_WORKER_NAME = "auto-buyer-live"
+ # The 2-minute live task and the 5-minute full task trigger in the same window; trailing this far is a stop.
+ _LIVE_WORKER_TRAIL_DOWN_MINUTES = 15.0
++CHORES_WORKER_NAME = "auto-buyer-chores"
++# Same 5-minute cadence and window as the full worker; its longest normal gap is one long settle.
++_CHORES_TRAIL_DEGRADE_MINUTES = 30.0
+ _SKIP_ESCALATION_DEFAULT = (3, 6.0)  # slowest cadences (calibrate 6 h)
+ _SKIP_ESCALATION: dict[str, tuple[int, float]] = {
+     "daily": (3, 3.0),  # every 90 min 09:00-21:00 (each skip waits up to 45 min); 60 min timeout
+@@ -602,6 +605,8 @@ def system_health(
+                             "on: no live cohort order can be placed"
+                         )
+                     continue
++                if worker == CHORES_WORKER_NAME:
++                    continue  # until its task is registered the auto-buyer worker does its work
+                 degrade(f"worker '{worker}' has never run under the supervisor")
+                 continue
+             row = rows[0]
+@@ -649,6 +654,16 @@ def system_health(
+                     f"worker '{LIVE_WORKER_NAME}' last ran {trail_minutes:.0f} min before the auto-buyer worker "
+                     "while live_pass_split is on: its task is stopped or unregistered and no live order is placed"
+                 )
++        chores_row = runs_check.get(CHORES_WORKER_NAME)
++        if chores_row and full_row and chores_row.get("started_at_utc") and full_row.get("started_at_utc"):
++            trail = (
++                parse_utc(full_row["started_at_utc"]) - parse_utc(chores_row["started_at_utc"])
++            ).total_seconds() / 60.0
++            if trail > _CHORES_TRAIL_DEGRADE_MINUTES:
++                degrade(
++                    f"worker '{CHORES_WORKER_NAME}' last ran {trail:.0f} min before the auto-buyer worker: "
++                    "its task is stopped and the auto-buyer worker is doing its work"
++                )
+         report["checks"]["runs"] = runs_check
+     finally:
+         supervisor.close()
+diff --git a/tests/test_polymarket_capture_mtime.py b/tests/test_polymarket_capture_mtime.py
+index eea74caa..cb40bd84 100644
+--- a/tests/test_polymarket_capture_mtime.py
++++ b/tests/test_polymarket_capture_mtime.py
+@@ -262,3 +262,29 @@ def test_refused_mtime_change_does_not_fail_the_capture(tmp_path, monkeypatch) -
+ 
+     assert slate.capture(slate.row, "m0", "m1")["captured"] == 2
+     assert slate.slugs() == ["m0", "m1"]
++
++
++@pytest.mark.parametrize(
++    ("incomplete_if_cut", "advances"), [(True, False), (False, True)], ids=["run-bounded", "default"]
++)
++def test_a_capture_cut_by_its_budget_can_be_left_incomplete(tmp_path, incomplete_if_cut, advances) -> None:
++    slate = _Slate(tmp_path)
++    completed = slate.existing_completed_file()
++
++    class Client:
++        def snapshot(self, slug: str) -> dict:
++            if slug == "m2":
++                time.sleep(0.6)  # runs past the budget, so m3 is never requested
++            return slate.row(slug)
++
++    capture_slate_snapshots(
++        Client(),
++        slate.events("m1", "m2", "m3"),
++        slate.root,
++        slate.day,
++        max_workers=1,
++        max_capture_seconds=0.3,
++        incomplete_if_cut=incomplete_if_cut,
++    )
++    assert "m1" in slate.slugs() and "m3" not in slate.slugs()
++    assert (slate.mtime() > completed) is advances

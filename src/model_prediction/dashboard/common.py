@@ -629,10 +629,12 @@ def _get_dashboard_cache():
 
 
 def _number(value, default=0.0):
+    """A finite float, else ``default``: NaN or infinity would reach the browser as invalid JSON."""
     try:
-        return float(value)
-    except (TypeError, ValueError):
+        number = float(value)
+    except (TypeError, ValueError, OverflowError):
         return default
+    return number if math.isfinite(number) else default
 
 
 def _today() -> str:

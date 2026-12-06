@@ -1,0 +1,52 @@
+{
+  "definition": "candidate feature block permuted within date (outcome, v7.1 and close stay tied per row); V6 permutes v7.1's probability within date and is scored against a constant train base rate; (b) is scored against a gap-only reference fit with the same model and alpha",
+  "leak_suspect": false,
+  "leak_threshold_share": 0.1,
+  "rule_sha256": "ab1c496a81b95c50a8174b9f418f85bf3db12e296ad3db6cb56d25a35a01f39c",
+  "runs": [
+    {
+      "n_candidates": 71,
+      "n_lb_above_0": 1,
+      "passing": [
+        "a_moneyline:V6"
+      ],
+      "seed": 101
+    },
+    {
+      "n_candidates": 71,
+      "n_lb_above_0": 3,
+      "passing": [
+        "a_moneyline:V6",
+        "b_spread:V2",
+        "b_spread:V4"
+      ],
+      "seed": 102
+    },
+    {
+      "n_candidates": 71,
+      "n_lb_above_0": 1,
+      "passing": [
+        "a_moneyline:V6"
+      ],
+      "seed": 103
+    },
+    {
+      "n_candidates": 71,
+      "n_lb_above_0": 1,
+      "passing": [
+        "a_moneyline:V6"
+      ],
+      "seed": 104
+    },
+    {
+      "n_candidates": 71,
+      "n_lb_above_0": 1,
+      "passing": [
+        "a_total:V6"
+      ],
+      "seed": 105
+    }
+  ],
+  "synthetic": false,
+  "worst_share": 0.04225352112676056
+}

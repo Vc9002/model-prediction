@@ -294,6 +294,10 @@ def test_hockey_unrouted_market_never_reaches_ledger(monkeypatch, tmp_path) -> N
         def append_evaluated(self, *args, **kwargs):
             raise AssertionError("unrouted market was logged")
 
+    # Hockey is out of scope, so no route is registered: serve moneyline only, as when it is on.
+    monkeypatch.setattr(
+        cli_forecast, "_is_registered_serving_model", lambda model, sport, market: market == "moneyline"
+    )
     report = cli_forecast._forecast_hockey_sport(
         data_root=tmp_path,
         args_date="2026-10-23",

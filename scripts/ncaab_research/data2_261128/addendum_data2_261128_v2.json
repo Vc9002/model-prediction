@@ -1,0 +1,159 @@
+{
+  "K": 10,
+  "code_sha256_d2_usefulness_py": "a31fa286a37f831b4c22110964b307720292ee74d63c4231704aba9f00a8aa32",
+  "delta_definition": "baseline loss minus extension loss (positive = the new information helps)",
+  "goal": "does new pre-game / tip-time information improve prediction of margin, total, winner beyond the line-anchored baseline (accuracy only, no betting)",
+  "id": "ncaab-data2-261128-addendum-2",
+  "line_conventions": {
+    "m_line": "-close_home_spread",
+    "total_line": "close_total"
+  },
+  "model": "baseline: target-minus-line = a (intercept only); extension: a + b*X, OLS on train only. Winner: logit P(home win) = a + b*m_line (baseline) vs + g*X (extension), IRLS on train only. No tuning.",
+  "pit": {
+    "bpi": "latest stored predictor row with lastModified <= tip; later-stamped rows excluded (fail closed)",
+    "movement": "close minus open from espn_lines selected block (both must exist)",
+    "starters": "TIP-TIME: this game's starter flags; regulars and minutes from boxes of EARLIER ET dates, same season, team needs >=5 gate-ok prior boxes; regular = started >=50% of prior games, top 5 by starts then minutes; miss = sum of prior minutes-per-game of regulars not in tonight's five"
+  },
+  "population": "completed D1-vs-D1 games with a resolved ESPN closing spread and total (espn_lines rule 1)",
+  "refused": "season_year 2027 (2026-27): no outcome read or joined",
+  "seasons_for_outcomes": [
+    2023,
+    2024,
+    2025,
+    2026
+  ],
+  "secondary_reported": [
+    "RMSE",
+    "bias",
+    "log loss",
+    "holdout n",
+    "clustered SE"
+  ],
+  "split": "complete-date 60/20/20 on the unique game dates of each test's own rows (same rule as validation.chronological_split); fit on train; validation gate; holdout read once",
+  "supersedes": "addendum 1 (sha256 2f63750d1de62508d116540b5c2022088e08428ff7c2d254f69f9ab1d5b91600, commit 270b2a03) was read once with K=7; every result in it is unchanged. T3b, T3bw and T4b were added AFTER that read as EXPLORATORY: variant A regulars (season-to-date) flagged 58% of team-games, which makes it a poor stand-in for a surprise absence (found from the feature distribution alone, no outcome was used). K=10; Holm is over all 10.",
+  "tests": [
+    {
+      "feature": "bpi_mov_home - m_line",
+      "id": "T1",
+      "primary_loss": "MAE",
+      "seasons": [
+        2025,
+        2026
+      ],
+      "target": "margin"
+    },
+    {
+      "feature": "bpi_mov_home - m_line (logit, with m_line)",
+      "id": "T2",
+      "primary_loss": "Brier",
+      "seasons": [
+        2025,
+        2026
+      ],
+      "target": "winner"
+    },
+    {
+      "feature": "miss_away - miss_home (regular-starter minutes missing from the starting five)",
+      "id": "T3",
+      "primary_loss": "MAE",
+      "seasons": [
+        2023,
+        2024,
+        2025,
+        2026
+      ],
+      "target": "margin"
+    },
+    {
+      "feature": "miss_away - miss_home (logit, with m_line)",
+      "id": "T3w",
+      "primary_loss": "Brier",
+      "seasons": [
+        2023,
+        2024,
+        2025,
+        2026
+      ],
+      "target": "winner"
+    },
+    {
+      "feature": "miss_home + miss_away",
+      "id": "T4",
+      "primary_loss": "MAE",
+      "seasons": [
+        2023,
+        2024,
+        2025,
+        2026
+      ],
+      "target": "total"
+    },
+    {
+      "feature": "open_home_spread - close_home_spread (movement toward home)",
+      "id": "T5",
+      "primary_loss": "MAE",
+      "seasons": [
+        2023,
+        2024,
+        2025,
+        2026
+      ],
+      "target": "margin"
+    },
+    {
+      "feature": "close_total - open_total",
+      "id": "T6",
+      "primary_loss": "MAE",
+      "seasons": [
+        2023,
+        2024,
+        2025,
+        2026
+      ],
+      "target": "total"
+    },
+    {
+      "feature": "rmiss_away - rmiss_home (recent regulars missing from the five)",
+      "id": "T3b",
+      "primary_loss": "MAE",
+      "seasons": [
+        2023,
+        2024,
+        2025,
+        2026
+      ],
+      "target": "margin"
+    },
+    {
+      "feature": "rmiss_away - rmiss_home (logit, with m_line)",
+      "id": "T3bw",
+      "primary_loss": "Brier",
+      "seasons": [
+        2023,
+        2024,
+        2025,
+        2026
+      ],
+      "target": "winner"
+    },
+    {
+      "feature": "rmiss_home + rmiss_away",
+      "id": "T4b",
+      "primary_loss": "MAE",
+      "seasons": [
+        2023,
+        2024,
+        2025,
+        2026
+      ],
+      "target": "total"
+    }
+  ],
+  "uncertainty": "date-cluster bootstrap, 2000 resamples, seed 261128; one-sided p = share of bootstrap mean deltas <= 0 (add-one); Holm over K",
+  "verdicts": {
+    "CONFIRMED": "holdout delta > 0 AND Holm-adjusted p < 0.05 AND validation delta > 0",
+    "INSUFFICIENT-N": "holdout n < 500",
+    "LEAD": "holdout 95% lower bound > 0 AND validation delta > 0 but Holm fails",
+    "NO-GAIN": "anything else"
+  }
+}

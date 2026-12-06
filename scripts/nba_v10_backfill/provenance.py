@@ -20,6 +20,10 @@ from model_prediction.data_sources.nba_backfill_common import (
     utc_now_iso,
     write_json_atomic,
 )
+from model_prediction.data_sources.nba_backfill_odds import (
+    TR_CLOCK_SHIFT_FROM_UTC,
+    TR_CLOCK_VERIFIED_BEFORE_UTC,
+)
 
 CODE = "branch nba-v10/backfill, scripts/nba_v10_backfill/ (quick-261120-nbf)"
 PIT_NOTE_LINES = (
@@ -157,7 +161,19 @@ def espn_odds(root: Path) -> dict[str, Any]:
         s["opening_provider"] += sel["opening_provider_home_spread"] is not None
         s["tr_spread_pre_tip"] += bool((rec.get("tr_spread_summary") or {}).get("n_pre_tip"))
         s["tr_total_pre_tip"] += bool((rec.get("tr_total_summary") or {}).get("n_pre_tip"))
+        stamped = [
+            item
+            for market in ("spread", "total")
+            for item in rec.get(f"tr_{market}_movement") or []
+            if "line_date_raw" in item
+        ]
+        s["tr_stamps_shifted"] += sum(
+            i["line_date_utc"] is not None and i["line_date_utc"] != i["line_date_raw"] for i in stamped
+        )
+        s["tr_stamps_unverified"] += sum(i["line_date_utc"] is None for i in stamped)
         fetched.append(rec["fetched_at_utc"])
+    shift_from = TR_CLOCK_SHIFT_FROM_UTC.strftime("%Y-%m-%dT%H:%MZ")
+    verified_before = TR_CLOCK_VERIFIED_BEFORE_UTC.strftime("%Y-%m-%dT%H:%MZ")
     return {
         "dataset": "ESPN NBA line archive 2016-17 .. 2026-27 to date (close, open, timestamped movement)",
         "source": "https://sports.core.api.espn.com/v2/sports/basketball/leagues/nba/events/<id>/competitions/<id>/odds"
@@ -172,10 +188,19 @@ def espn_odds(root: Path) -> dict[str, Any]:
             "No capture time: benchmark only.",
             "open_*_books": "median of per-book open blocks (present from about 2023-24).",
             "opening_provider_*": "ESPN 'Opening' pseudo-provider (2016-17 era).",
-            "tr_*_movement": "teamrankings line history with lineDate (UTC). Only entries before tip are usable; "
+            "tr_*_movement": "teamrankings line history. line_date_utc is corrected UTC and line_date_raw is the "
+            f"provider lineDate. Games starting before {shift_from} are already UTC (2016-17 holds real "
+            f"in-game entries past tip). Games starting from {shift_from} up to but not including "
+            f"{verified_before} get line_date_raw plus the America/Los_Angeles UTC offset at the stamp. Later "
+            "games fail closed (line_date_utc null, clock unverified). Fixed 2026-12-02 (quick-261202-t3h); "
+            "the pre-fix copy is espn_lines.pre_clockfix.jsonl, sha256 "
+            "bacc1ed435e8948e42ca6f07bb304a6c253cb81526c20085df07153a5b5893d8. "
+            "Only entries before tip are usable; "
             "series run past tip. The spread 'line' is AWAY-signed: its negation matched the book-median "
             "close_home_spread within 1.5 pts on 93-99% of games per season 2016-17..2022-23 (checked "
             "2026-11-21; the as-stored value is not negated).",
+            "line_date_raw": "the provider lineDate verbatim, kept beside line_date_utc on every movement item. "
+            f"For games from {shift_from} it runs late by the Pacific offset, so it is never used as a time.",
             "prices": "all prices stored as implied probabilities; no American odds stored",
         },
         "per_season": {k: dict(v) for k, v in sorted(per.items())},

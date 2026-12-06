@@ -3,6 +3,7 @@ from datetime import UTC, datetime, timedelta
 import pytest
 
 from model_prediction.audit import AuditLog
+from model_prediction.data_sources import polymarket_execute
 from model_prediction.data_sources.polymarket_execute import (
     ExecutionGateError,
     OrderTicket,
@@ -667,15 +668,41 @@ def test_marketable_limit_uses_ioc_and_can_take_liquidity(tmp_path, monkeypatch)
     assert payloads[-1]["synchronousExecution"] is True
 
 
+def _gtd_readback(order_id: str, payloads: list) -> dict:
+    """The exchange's read-back of the resting fallback: GTD with the requested expiry."""
+    return {
+        "order": {
+            "id": order_id,
+            "state": "ORDER_STATE_NEW",
+            "tif": "TIME_IN_FORCE_GOOD_TILL_DATE",
+            "goodTillTime": payloads[-1]["goodTillTime"],
+        }
+    }
+
+
+def _resting_expiry() -> str:
+    return (datetime.now(UTC) + timedelta(hours=2)).isoformat()
+
+
 def test_ioc_partial_fill_rests_remainder_at_same_price_not_chased(tmp_path, monkeypatch) -> None:
+    # D-01 (quick-261125-hih) supersedes the old GTC remainder: the remainder now rests
+    # GOOD_TILL_DATE, expiring before the start, and is read back by id.
     client = executor(tmp_path, answer="y", env=US_CREDS)
     post_payloads = []
 
     def fake_request(method, path, payload=None):
+        if method == "GET":
+            assert path == "/v1/order/resting-remainder"
+            return _gtd_readback("resting-remainder", post_payloads)
         assert path == "/v1/orders"
         post_payloads.append(payload)
         if len(post_payloads) == 1:
-            return {"id": "primary-partial", "state": "ORDER_STATE_PARTIALLY_FILLED", "cumQuantity": 0.88}
+            return {
+                "id": "primary-partial",
+                "state": "ORDER_STATE_PARTIALLY_FILLED",
+                "cumQuantity": 0.88,
+                "leavesQuantity": 0,
+            }
         return {"id": "resting-remainder", "state": "ORDER_STATE_NEW", "cumQuantity": 0.0}
 
     monkeypatch.setattr(client, "_request", fake_request)
@@ -688,6 +715,7 @@ def test_ioc_partial_fill_rests_remainder_at_same_price_not_chased(tmp_path, mon
             "estimated_cost_usd": 6.25,
             "maximum_cost_usd": 6.35,
             "ioc_fallback_resting": True,
+            "resting_expires_at_utc": _resting_expiry(),
         }
     )
 
@@ -699,7 +727,8 @@ def test_ioc_partial_fill_rests_remainder_at_same_price_not_chased(tmp_path, mon
     assert post_payloads[0]["price"]["value"] == "0.51"
     assert post_payloads[1]["price"]["value"] == "0.51"
     assert post_payloads[1]["quantity"] == 11.37
-    assert post_payloads[1]["tif"] == "TIME_IN_FORCE_GOOD_TILL_CANCEL"
+    assert post_payloads[1]["tif"] == "TIME_IN_FORCE_GOOD_TILL_DATE"
+    assert post_payloads[1]["goodTillTime"].endswith("Z")
     assert post_payloads[1]["participateDontInitiate"] is True
     assert post_payloads[1]["synchronousExecution"] is False
     assert result["order_ids"] == ["primary-partial", "resting-remainder"]
@@ -718,6 +747,8 @@ def test_ioc_zero_fill_rests_full_remainder(tmp_path, monkeypatch) -> None:
     post_payloads = []
 
     def fake_request(method, path, payload=None):
+        if method == "GET":
+            return _gtd_readback("resting-full", post_payloads)
         post_payloads.append(payload)
         if len(post_payloads) == 1:
             return {"id": "primary-expired", "state": "ORDER_STATE_EXPIRED"}
@@ -733,11 +764,13 @@ def test_ioc_zero_fill_rests_full_remainder(tmp_path, monkeypatch) -> None:
             "estimated_cost_usd": 6.4,
             "maximum_cost_usd": 6.5,
             "ioc_fallback_resting": True,
+            "resting_expires_at_utc": _resting_expiry(),
         }
     )
 
     result = client.execute(zero_fill_ticket, qualified_row(), execute_flag=True, user_command=True)
 
+    assert post_payloads[1]["tif"] == "TIME_IN_FORCE_GOOD_TILL_DATE"
     assert result["fallback_order_id"] == "resting-full"
     assert result["fallback_resting_shares"] == 14.88
     assert result["filled_size_shares"] == 0.0
@@ -796,7 +829,12 @@ def test_ioc_partial_fill_without_resting_flag_leaves_remainder_unfilled(tmp_pat
 
     def fake_request(method, path, payload=None):
         post_payloads.append(payload)
-        return {"id": "primary-partial", "state": "ORDER_STATE_PARTIALLY_FILLED", "cumQuantity": 0.88}
+        return {
+            "id": "primary-partial",
+            "state": "ORDER_STATE_PARTIALLY_FILLED",
+            "cumQuantity": 0.88,
+            "leavesQuantity": 0,
+        }
 
     monkeypatch.setattr(client, "_request", fake_request)
     partial_ticket = OrderTicket(
@@ -815,6 +853,8 @@ def test_ioc_partial_fill_without_resting_flag_leaves_remainder_unfilled(tmp_pat
     assert len(post_payloads) == 1
     assert result["order_ids"] == ["primary-partial"]
     assert result["fallback_order_id"] is None
+    # No fallback was asked for, so none was needed (this default used to read "not_authorized").
+    assert result["fallback_status"] == "not_needed"
     assert result["filled_size_shares"] == 0.88
 
 
@@ -843,6 +883,44 @@ def test_portfolio_snapshot_uses_exchange_positions_and_activity_endpoints(tmp_p
         ("GET", "/v1/portfolio/activities", None),
         ("GET", "/v1/account/balances", None),
     ]
+
+
+def test_account_positions_walks_only_the_positions_endpoint(tmp_path, monkeypatch) -> None:
+    client = executor(tmp_path, env=US_CREDS)
+    pages = {
+        "/v1/portfolio/positions": {
+            "positions": {"market-1": {"netPositionDecimal": "2"}},
+            "eof": False,
+            "nextCursor": "c1",
+        },
+        "/v1/portfolio/positions?cursor=c1": {
+            "positions": {"market-2": {"netPositionDecimal": "-1"}},
+            "eof": True,
+        },
+    }
+    called = []
+
+    def fake_request(method, path, payload=None):
+        called.append(path)
+        return pages[path]
+
+    monkeypatch.setattr(client, "_request", fake_request)
+    monkeypatch.setattr(polymarket_execute.time, "sleep", lambda *_a: None)
+
+    assert sorted(client.account_positions()) == ["market-1", "market-2"]
+    assert called == list(pages)
+
+
+def test_account_positions_refuses_a_read_that_stops_before_the_last_page(tmp_path, monkeypatch) -> None:
+    client = executor(tmp_path, env=US_CREDS)
+    monkeypatch.setattr(
+        client,
+        "_request",
+        lambda *_a, **_k: {"positions": {"market-1": {"netPositionDecimal": "2"}}, "eof": False},
+    )
+
+    with pytest.raises(ExecutionGateError, match="before its last page"):
+        client.account_positions()
 
 
 def test_order_snapshots_read_authoritative_exchange_state(tmp_path, monkeypatch) -> None:
@@ -898,6 +976,30 @@ def test_order_snapshots_isolates_one_unreachable_order_from_the_rest(tmp_path, 
     assert result["status"] == "live"
     assert [o["order_id"] for o in result["orders"]] == ["order-good"]
     assert result["unavailable_order_ids"] == ["order-bad"]
+
+
+def test_order_snapshots_names_only_a_genuine_not_found_as_not_found(tmp_path, monkeypatch) -> None:
+    """The backstop and reconcile abandon an order id the exchange "cannot find". A 429, a 5xx or a
+    timeout is an outage, not a missing order: those ids are unavailable but never not-found."""
+    client = executor(tmp_path, env=US_CREDS)
+    refusals = {
+        "o-404": ExecutionGateError("REFUSED by Polymarket US (404): gone", status_code=404),
+        "o-code5": ExecutionGateError(
+            'REFUSED by Polymarket US (400): {"code":5, "message":"Order not found"}', status_code=400
+        ),
+        "o-429": ExecutionGateError("REFUSED by Polymarket US (429): slow down", status_code=429),
+        "o-503": ExecutionGateError("REFUSED by Polymarket US (503): down", status_code=503),
+        "o-500-code5": ExecutionGateError('REFUSED by Polymarket US (500): {"code":5}', status_code=500),
+        "o-timeout": ExecutionGateError("REFUSED: Polymarket US order request failed (ReadTimeout)."),
+    }
+
+    def fake_request(method, path, payload=None):
+        raise refusals[path.rsplit("/", 1)[1]]
+
+    monkeypatch.setattr(client, "_request", fake_request)
+    result = client.order_snapshots(list(refusals))
+    assert result["unavailable_order_ids"] == list(refusals)
+    assert result["not_found_order_ids"] == ["o-404", "o-code5"]
 
 
 def test_moneyline_resolves_binary_team_win_market() -> None:

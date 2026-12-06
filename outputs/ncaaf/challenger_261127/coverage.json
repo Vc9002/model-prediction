@@ -1,0 +1,79 @@
+{
+  "W3": {
+    "cover_brier": {
+      "confirmatory": false,
+      "label_if_not_significant": "INSUFFICIENT-N",
+      "mde": 0.054914414461172255,
+      "n_games_max": 62,
+      "smallest": 0.0043
+    },
+    "margin_abs": {
+      "confirmatory": true,
+      "label_if_not_significant": "INSUFFICIENT-N",
+      "mde": 2.3521325248487623,
+      "n_games_max": 62,
+      "smallest": 0.25
+    },
+    "ml_brier": {
+      "confirmatory": true,
+      "label_if_not_significant": "INSUFFICIENT-N",
+      "mde": 0.03892543503780943,
+      "n_games_max": 60,
+      "smallest": 0.0043
+    },
+    "over_brier": {
+      "confirmatory": false,
+      "label_if_not_significant": "INSUFFICIENT-N",
+      "mde": 0.04074967619644663,
+      "n_games_max": 62,
+      "smallest": 0.0043
+    },
+    "total_abs": {
+      "confirmatory": true,
+      "label_if_not_significant": "INSUFFICIENT-N",
+      "mde": 1.4927450420819723,
+      "n_games_max": 62,
+      "smallest": 0.25
+    }
+  },
+  "W3_games_by_date": {
+    "2026-11-20": 1,
+    "2026-11-21": 58,
+    "2026-11-24": 2,
+    "2026-11-26": 1
+  },
+  "W3_manifest": {
+    "games": 121,
+    "no_call": {},
+    "priced": 121,
+    "served_events": 62,
+    "served_with_projection": 62,
+    "with_capture_line": 62
+  },
+  "as_of_utc": "2026-11-27T22:07:44Z",
+  "id": "ncaaf-challenger-coverage-261127",
+  "note": "W3 settles only when local finals exist; the scored n is at most n_games_max",
+  "outcome_free_for_W3": true,
+  "proxy_from_W1_prior_seasons": {
+    "cover_brier": {
+      "deff_week": 0.946137784103523,
+      "sd": 0.14124492425479743
+    },
+    "margin_abs": {
+      "deff_week": 1.0467781350603953,
+      "sd": 5.468245749027173
+    },
+    "ml_brier": {
+      "deff_week": 0.9575907184122031,
+      "sd": 0.09731374962479225
+    },
+    "over_brier": {
+      "deff_week": 1.1265824668947753,
+      "sd": 0.0880241932532667
+    },
+    "total_abs": {
+      "deff_week": 0.9620369341036881,
+      "sd": 3.776024218654024
+    }
+  }
+}

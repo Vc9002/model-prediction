@@ -7,6 +7,7 @@ home is favoured).
 
 from __future__ import annotations
 
+import dataclasses
 import json
 from datetime import timedelta
 from types import SimpleNamespace
@@ -60,8 +61,17 @@ def _registry():
     return SimpleNamespace(resolve=lambda *args: SimpleNamespace(canonical_team_id="t"), version="1")
 
 
+@dataclasses.dataclass(frozen=True)
+class _FakeEligibility:
+    """Frozen like the real EligibilityResult: the v10 logger swaps in the devigged edge with replace()."""
+
+    decision: str = "CALL"
+    qualified: bool = False
+    edge: float = 0.0
+
+
 def _patch_logging(monkeypatch, log: list) -> None:
-    eligibility = SimpleNamespace(decision="CALL", qualified=False)
+    eligibility = _FakeEligibility()
     monkeypatch.setattr(forecast_cli, "unit_policy", lambda config: object())
     monkeypatch.setattr(v10, "unit_policy", lambda config: object())
     monkeypatch.setattr(forecast_cli, "evaluate_eligibility", lambda *args, **kwargs: eligibility)

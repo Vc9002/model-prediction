@@ -111,8 +111,8 @@ def _settle_all_unsettled(
         if row["status"] != "open":
             continue
         try:
-            start = parse_utc(row["event_start_utc"])
-        except ValueError:
+            start = parse_utc(str(row.get("event_start_utc") or ""))
+        except (TypeError, ValueError, OverflowError):
             failures.append({"pick_id": row["pick_id"], "reason": "bad event_start_utc"})
             continue
         if start > now:
@@ -160,13 +160,19 @@ def _settle_all_unsettled(
         # scoreboard shape doesn't fit `_find_espn_result` at all (see
         # `_find_tennis_result`).
         if row["league"] == "TENNIS":
-            result = _settle_tennis_pick(
-                row,
-                ledger,
-                espn,
-                data_root=data_root,
-                scoreboard_cache=scoreboard_cache,
-            )
+            try:
+                result = _settle_tennis_pick(
+                    row,
+                    ledger,
+                    espn,
+                    data_root=data_root,
+                    scoreboard_cache=scoreboard_cache,
+                )
+            except (AttributeError, KeyError, TypeError, ValueError) as error:
+                # One malformed row or ESPN shape must not stop every later row from settling.
+                logger.warning("tennis settlement failed for pick %s", row["pick_id"], exc_info=True)
+                failures.append({"pick_id": row["pick_id"], "reason": f"{type(error).__name__}: {error}"})
+                continue
             if result is None:
                 result = _settle_by_resolution(row, ledger)
             if result is None:
@@ -288,6 +294,14 @@ def _settle_all_unsettled(
                 continue
             if resolved is not None and resolved.get("voided"):
                 voided.append(resolved["pick_id"])
+                continue
+            if resolved is not None and str(resolved.get("reason", "")).startswith(
+                (_NON_BINARY_TERMINAL_REASON, _AMBIGUOUS_SIDE_REASON)
+            ):
+                # Decided market with trading-price terminal quotes, or one whose winning side
+                # our own name matching cannot pin down: report it every run and keep the pick
+                # open. A decided result must not be voided on our own matching weakness.
+                failures.append(resolved)
                 continue
             if (now - start).total_seconds() > 7 * 86400:
                 try:
@@ -742,6 +756,16 @@ def _ncaaf_close_anchor_side(snapshot: dict, home_team: str, away_team: str) -> 
     return anchor, None
 
 
+def _alias_team_matches(team_name: str, side_description: str) -> bool:
+    """learned_forward's strict matcher over the shared Polymarket alias table (their "UCA" for
+    Central Arkansas), without polymarket_matching's mascot rule, so "LA Clippers" still does not
+    match "Los Angeles Clippers" outside the NBA."""
+    from ..learned_forward import _team_matches
+    from ..polymarket_matching import normalize_name_tokens
+
+    return _team_matches(normalize_name_tokens(team_name), normalize_name_tokens(side_description))
+
+
 def _closing_probability_for_moneyline_pick(
     data_root,
     sport_dir: str,
@@ -870,13 +894,16 @@ def _closing_probability_for_moneyline_pick(
                 if str(sport_dir).casefold() == "nba":
                     from .forecast import _nba_team_matches as match
                 else:
-                    match = _team_matches
+                    match = _alias_team_matches
                 ref_is_home = match(home_team, ref_team)
                 ref_is_away = match(away_team, ref_team)
-                if ref_is_home:
-                    side = snapshot.get("long") if sel in ("home", "1") else snapshot.get("short")
-                elif ref_is_away:
-                    side = snapshot.get("long") if sel in ("away", "2") else snapshot.get("short")
+                # A market team matching both row teams ("Louisiana" / "Louisiana Monroe") proves
+                # neither side: it used to be read as home.
+                if ref_is_home != ref_is_away:
+                    if ref_is_home:
+                        side = snapshot.get("long") if sel in ("home", "1") else snapshot.get("short")
+                    else:
+                        side = snapshot.get("long") if sel in ("away", "2") else snapshot.get("short")
         if side is not None:
             ask = side.get("ask")
             if ask is not None and 0 < float(ask) < 1:
@@ -1123,9 +1150,9 @@ def _resolve_side_by_name_tokens(team: str, prices: list, market_type: str, line
 def _settle_by_resolution(row: dict, ledger, client=None, data_root=None) -> dict | None:
     """Settle any pick from its Polymarket contract's terminal resolution.
 
-    Used when no results API covers the league. None while the market is unresolved or
-    the terminal prices are not a clean 1/0 (never guessed); the caller keeps the pick
-    pending and eventually voids it.
+    Used when no results API covers the league. None while the market is unresolved. A
+    terminal market whose prices are not a clean 1/0 returns a ``reason`` dict (never
+    guessed, never voided here); the pick stays open and callers report it as unsettled.
     """
     from ..data_sources.polymarket_us import PolymarketUSClient, _amount
 
@@ -1156,16 +1183,20 @@ def _settle_by_resolution(row: dict, ledger, client=None, data_root=None) -> dic
     if len(prices) != 2 or len(valid_prices) != 2:
         return None
     if sorted(valid_prices) != [0.0, 1.0]:
-        # Market reached terminal state with non-binary prices (e.g. 0.3/0.7 or void/split
-        # settlement due to player withdrawal, cancellation, or walkover). Void cleanly.
-        try:
-            voided = ledger.void(
-                row["pick_id"],
-                f"market resolved terminal with non-binary prices {valid_prices}",
-            )
-            return {"pick_id": row["pick_id"], "voided": True, "result": voided["result"]}
-        except (KeyError, ValueError, OSError) as error:
-            return {"pick_id": row["pick_id"], "reason": str(error)}
+        # Polymarket US reports pre-close trading prices on markets that have already been decided
+        # (the esports path mis-voided about 260 picks on exactly this signal), so a non-binary
+        # terminal price is not evidence of a forfeit or postponement. Leave the pick open and
+        # surface it in the settle report instead of silently booking a 0-pnl push.
+        logger.warning(
+            "terminal market %s has non-binary prices %s; leaving pick %s open",
+            slug,
+            valid_prices,
+            row["pick_id"],
+        )
+        return {
+            "pick_id": row["pick_id"],
+            "reason": f"{_NON_BINARY_TERMINAL_REASON} {valid_prices} for {slug}",
+        }
     selection = str(row.get("selection") or "").lower()
     own = None
     if market_type == "total":
@@ -1180,7 +1211,7 @@ def _settle_by_resolution(row: dict, ledger, client=None, data_root=None) -> dic
     else:
         team = str(row["home_team"] if selection == "home" else row["away_team"])
         tkey = _identity_key(team)
-        name_hits: list[dict] = []
+        name_hits: list[tuple[dict, str]] = []
         for side, _ in prices:
             name = _identity_key(str((side.get("team") or {}).get("name") or side.get("description") or ""))
             if name and (name in tkey or tkey in name):
@@ -1193,12 +1224,15 @@ def _settle_by_resolution(row: dict, ledger, client=None, data_root=None) -> dic
                             continue
                     except (TypeError, ValueError):
                         continue
-                name_hits.append(side)
-        if is_ncaaf and len(name_hits) > 1:
-            # Both outcomes named alike ("Wildcats" for Arizona and Kansas State): taking the
-            # first would grade on a guess.
-            return {"pick_id": row["pick_id"], "reason": f"resolution side ambiguous for {slug}"}
-        own = name_hits[0] if name_hits else None
+                name_hits.append((side, name))
+        if len(name_hits) > 1:
+            # Substring hits on both outcomes ("Kansas" and "Kansas State" for a Kansas State row,
+            # or "Wildcats" for both Arizona and Kansas State): the first listed side used to win,
+            # which grades on a guess. Only an exact or strictly most-specific name is taken.
+            name_hits = _disambiguate_side_hits(name_hits, tkey)
+            if len(name_hits) > 1:
+                return {"pick_id": row["pick_id"], "reason": f"{_AMBIGUOUS_SIDE_REASON} for {slug}"}
+        own = name_hits[0][0] if name_hits else None
         if own is None:
             own = _resolve_side_by_name_tokens(team, prices, market_type, row.get("line"))
     if own is None:
@@ -1243,6 +1277,30 @@ def _settle_by_resolution(row: dict, ledger, client=None, data_root=None) -> dic
 
 
 _RESOLVED_MARKET_STATUSES = frozenset({"MARKET_STATUS_RESOLVED"})
+_NON_BINARY_TERMINAL_REASON = "market terminal with non-binary prices"
+_AMBIGUOUS_SIDE_REASON = "resolution side ambiguous"
+
+
+def _disambiguate_side_hits(hits: list[tuple[dict, str]], tkey: str) -> list[tuple[dict, str]]:
+    """Narrow several substring-matched outcome sides to one when the names allow it.
+
+    1. Exactly one side whose name equals the row team's key wins.
+    2. Else, only when every side's name is contained in the row team's key (side is a
+       truncation of the row, "Kansas" / "Kansas State" for "Kansas State Wildcats"): the
+       strictly longest name that contains all the others wins. A side that matched only the
+       other way (row team inside the side name) never takes this rule, so "Kansas State"
+       against "Kansas" / "Kansas State Wildcats" stays ambiguous.
+    Anything else is returned unchanged for the caller to refuse.
+    """
+    exact = [hit for hit in hits if hit[1] == tkey]
+    if len(exact) == 1:
+        return exact
+    if all(name in tkey for _, name in hits):
+        longest = max(len(name) for _, name in hits)
+        top = [hit for hit in hits if len(hit[1]) == longest]
+        if len(top) == 1 and all(other in top[0][1] for _, other in hits):
+            return top
+    return hits
 
 
 def _market_is_terminal(market: dict, book: dict) -> bool:
@@ -2010,18 +2068,7 @@ def run_settle(args, config, registry, bans, ledger, audit, data_root) -> dict:
         # Resolve any resting IOC-fallback orders before settlement, so a
         # fallback that filled overnight is reflected in today's shares/cost
         # rather than waiting for the next cycle.
-        try:
-            from ..portfolio.auto_buyer_ledger import (
-                reconcile_pending_auto_buyer_fallbacks,
-                settle_auto_buyer_ledger,
-            )
-
-            output["auto_buyer_fallback_reconciliation"] = reconcile_pending_auto_buyer_fallbacks(
-                data_directory
-            )
-            output["auto_buyer_settlement"] = settle_auto_buyer_ledger(data_directory)
-        except (OSError, ValueError, KeyError, TypeError, RuntimeError) as err:
-            logger.warning("Auto-buyer settlement failed: %s", err)
+        output.update(_settle_auto_buyer_books(data_directory))
     else:
         if not args.pick_id or args.away_score is None or args.home_score is None:
             raise ValueError("provide --pick-id with --away-score/--home-score, or --all-unsettled")
@@ -2051,4 +2098,44 @@ def run_settle(args, config, registry, bans, ledger, audit, data_root) -> dict:
             closing_consensus_line=args.closing_consensus_line,
             closing_raw_probability=closing_probability,
         )
+    return output
+
+
+def _settle_auto_buyer_books(data_directory: Path) -> dict[str, Any]:
+    """Reconcile resting fallbacks, then settle, under auto_buyer.lock (see auto_buyer_lock.py).
+
+    The 15-minute buyer worker no longer waits on daily.lock, so this daily-step-1 rewrite of the
+    Auto-Buyer ledger must exclude a concurrent buyer cycle itself. A busy lock skips: the worker's
+    cycle reconciles and settles the live book on its own, so the wait is short: the daily job also
+    waits for this lock at its buyer steps, and both waits must fit its supervisor timeout.
+    """
+    from ..auto_buyer_lock import (
+        AUTO_BUYER_LIVE_LOCK_SETTLE_WAIT_SECONDS,
+        AUTO_BUYER_LOCK_SETTLE_WAIT_SECONDS,
+        hold_auto_buyer_lock,
+        hold_live_book_lock,
+    )
+
+    output: dict[str, Any] = {}
+    with hold_auto_buyer_lock(AUTO_BUYER_LOCK_SETTLE_WAIT_SECONDS) as auto_buyer_lock:
+        if auto_buyer_lock is None:
+            logger.warning("Auto-buyer settlement skipped: auto_buyer.lock still held")
+            return {"auto_buyer_settlement": {"status": "skipped", "reason": "auto_buyer_lock_busy"}}
+        try:
+            from ..portfolio.auto_buyer_ledger import (
+                reconcile_pending_auto_buyer_fallbacks,
+                settle_auto_buyer_ledger,
+            )
+
+            # Also the live worker's ledger (live_pass_split): take the live lock after auto_buyer.lock.
+            with hold_live_book_lock(AUTO_BUYER_LIVE_LOCK_SETTLE_WAIT_SECONDS) as live_lock:
+                if live_lock is None:
+                    logger.warning("Auto-buyer settlement skipped: auto_buyer_live.lock still held")
+                    return {"auto_buyer_settlement": {"status": "skipped", "reason": "live_book_lock_busy"}}
+                output["auto_buyer_fallback_reconciliation"] = reconcile_pending_auto_buyer_fallbacks(
+                    data_directory
+                )
+                output["auto_buyer_settlement"] = settle_auto_buyer_ledger(data_directory)
+        except (OSError, ValueError, KeyError, TypeError, RuntimeError, OverflowError) as err:
+            logger.warning("Auto-buyer settlement failed: %s", err)
     return output

@@ -1,0 +1,3 @@
+{"head": "768f7535b2c3b979aa09a84cdef5e305283982b9", "read_at_utc": "2026-11-27T22:09:37Z", "rule_sha256": "01669542b355320ca8d904e99059b0cbf93fc1e2813f2580cf70cf1fba84352e:W1", "what": "addendum-4 challenger read, window W1"}
+{"head": "34addfb693e8e2dabe336430bc3b35050b8b61f5", "read_at_utc": "2026-11-27T22:10:02Z", "rule_sha256": "01669542b355320ca8d904e99059b0cbf93fc1e2813f2580cf70cf1fba84352e:W2", "what": "addendum-4 challenger read, window W2"}
+{"head": "34addfb693e8e2dabe336430bc3b35050b8b61f5", "read_at_utc": "2026-11-27T22:10:38Z", "rule_sha256": "01669542b355320ca8d904e99059b0cbf93fc1e2813f2580cf70cf1fba84352e:W3", "what": "addendum-4 challenger read, window W3"}

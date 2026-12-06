@@ -4,23 +4,34 @@ from __future__ import annotations
 
 import hashlib
 import json
+import logging
 import math
 import re
 import unicodedata
+from collections.abc import Sequence
 from datetime import date, datetime, timedelta
 from pathlib import Path
 from typing import Any
+
+import httpx
 
 from .calibration import IdentityCalibrator
 from .college_contract_evidence import build_candidate_evidence, save_candidate_evidence
 from .config import PROJECT_ROOT
 from .data_sources.espn import ESPNClient
+from .data_sources.ncaab_boxscores import player_box_root
 from .data_sources.polymarket_us import PolymarketUSClient, probability_to_american
 from .domain import League, MarketType, ModelOrigin, PickRequest, parse_utc, utc_now
 from .eligibility import EligibilityResult
 from .entities import CanonicalTeam
 from .feature_capture import contract_snapshot_json
 from .features.base import FeatureStore
+from .features.ncaab_player_availability import (
+    PlayerBoxIndex,
+    in_progress_starts,
+    ncaab_season_year,
+    p1_margin_adjustment,
+)
 from .ledger import DuplicatePickError, defer_sqlite_xlsx_exports
 from .models.basketball import UpcomingGame
 from .models.ncaab_spread_v5 import ncaab_spread_v5_model
@@ -31,8 +42,11 @@ from .models.ncaab_spread_v6 import (
     ncaab_spread_v6_model,
     ncaab_spread_v7_model,
 )
+from .models.ncaab_total_v5 import ncaab_total_v5_model
 from .models.ncaab_total_v6 import ncaab_total_v6_model
 from .production_registry import ProductionModelRegistry
+
+_logger = logging.getLogger(__name__)
 
 ncaab_spread_model = ncaab_spread_v6_model
 ncaab_total_model = ncaab_total_v6_model
@@ -72,6 +86,19 @@ def _ncaab_champion_ids(registry: ProductionModelRegistry) -> tuple[str | None, 
     return ids["moneyline"], ids["spread"]
 
 
+def _ncaab_tempo_model(model_id: str) -> Any:
+    """Legacy NCAAB tempo rollback factory (v1/v2/v3)."""
+    from .models.basketball_leagues import ncaab_model as ncaab_v1_model
+    from .models.basketball_leagues import ncaab_v2_model, ncaab_v3_model
+
+    factories = {
+        "ncaab-tempo-v1": ncaab_v1_model,
+        "ncaab-tempo-v2": ncaab_v2_model,
+        "ncaab-tempo-v3": ncaab_v3_model,
+    }
+    return factories[model_id]()
+
+
 def _ncaab_serving_spread_model(registry: ProductionModelRegistry) -> Any:
     """The one instance that prices NCAAB moneyline and spread, chosen by the champion map."""
     moneyline_champion_id, spread_champion_id = _ncaab_champion_ids(registry)
@@ -79,9 +106,28 @@ def _ncaab_serving_spread_model(registry: ProductionModelRegistry) -> Any:
         return ncaab_moneyline_v7m_model()
     if spread_champion_id == NCAAB_SPREAD_V7_VERSION:
         return ncaab_spread_v7_model()
+    if spread_champion_id == "ncaab-spread-v5":
+        return ncaab_spread_v5_model()
+    if spread_champion_id in ("ncaab-tempo-v1", "ncaab-tempo-v2", "ncaab-tempo-v3"):
+        return _ncaab_tempo_model(spread_champion_id)
     if ncaab_model in (ncaab_spread_v5_model, ncaab_spread_v6_model):
         return ncaab_spread_model()
     return ncaab_model()
+
+
+def _ncaab_serving_total_model(
+    registry: ProductionModelRegistry,
+    *,
+    default_factory: Any | None = None,
+) -> Any:
+    """The instance that prices NCAAB totals, chosen by the champion map."""
+    total_champion_id = getattr(registry.champion("NCAAB", "total"), "model_id", None)
+    if total_champion_id == "ncaab-total-v5":
+        return ncaab_total_v5_model()
+    if total_champion_id in ("ncaab-tempo-v1", "ncaab-tempo-v2", "ncaab-tempo-v3"):
+        return _ncaab_tempo_model(total_champion_id)
+    factory = ncaab_total_model if default_factory is None else default_factory
+    return factory()
 
 
 def _market_identity(model: Any, kind: str) -> tuple[str, str]:
@@ -197,6 +243,15 @@ _NCAAB_ALIASES: dict[str, str] = {
     "uca": "central arkansas bears",
     "uncw": "unc wilmington seahawks",
     "nau": "northern arizona lumberjacks",
+    # Polymarket spellings that declined as non-D1 every slate through 2026-11-25 (0 ledger games since
+    # 11-15 against 4 ESPN games each). Targets checked against the history names and the D1 map on
+    # 2026-11-26. "delaware state" needs no entry: it is a different normalized school key.
+    "appalachian state": "app state mountaineers",
+    "nm state": "new mexico state aggies",
+    "delaware": "delaware blue hens",
+    "grambling state": "grambling tigers",
+    "southeastern louisiana": "se louisiana lions",
+    "iu indy": "iu indianapolis jaguars",
 }
 
 
@@ -261,6 +316,19 @@ def _event_team_names(event: dict[str, Any]) -> tuple[str | None, str | None, st
     return away_school, home_school, away_mascot, home_mascot
 
 
+def _mascot_contradicts(candidate_key: str, school_tokens: set[str], mascot_tokens: set[str]) -> bool:
+    """True when a known mascot shares no token with what the candidate adds after the school words.
+
+    229923 "Harvard vs. Chicago" on 2026-11-08 priced the D3 UChicago Maroons as Chicago State
+    Cougars (Harvard 65.4%) through the unique-prefix rule. Point Skyhawks, Morris Hornets and
+    Greensboro Pride fell into the token-subset rule the same way (audit 261126-uwm WP2). Without a
+    mascot there is nothing to contradict, so school-only resolution is unchanged.
+    """
+    if not mascot_tokens:
+        return False
+    return mascot_tokens.isdisjoint(set(candidate_key.split()) - school_tokens)
+
+
 def _resolve_ncaab_team(
     school: str,
     mascot: str,
@@ -269,6 +337,8 @@ def _resolve_ncaab_team(
 ) -> str:
     norm_school = _normalize_name(school)
     norm_mascot = _normalize_name(mascot) if mascot and not any(c in mascot for c in "+-0123456789") else ""
+    school_tokens = set(norm_school.split())
+    mascot_tokens = set(norm_mascot.split())
 
     if norm_school in _NCAAB_ALIASES:
         target = _NCAAB_ALIASES[norm_school]
@@ -290,9 +360,11 @@ def _resolve_ncaab_team(
             if k == combined:
                 return v
 
-    exact_prefix = [v for k, v in normalized_names.items() if k.startswith(norm_school + " ")]
-    if len(exact_prefix) == 1:
-        return exact_prefix[0]
+    # Uniqueness and ranking below run on the unfiltered candidate lists; only the single winner is
+    # rejected on a mascot contradiction, so no pair that is ambiguous today becomes resolvable.
+    exact_prefix = [(k, v) for k, v in normalized_names.items() if k.startswith(norm_school + " ")]
+    if len(exact_prefix) == 1 and not _mascot_contradicts(exact_prefix[0][0], school_tokens, mascot_tokens):
+        return exact_prefix[0][1]
 
     if norm_mascot:
         mascot_cands = [
@@ -301,27 +373,29 @@ def _resolve_ncaab_team(
         if len(mascot_cands) == 1:
             return mascot_cands[0]
 
+    st_variant = ""
     if norm_school.startswith("saint "):
         st_variant = "st " + norm_school[6:]
-        cands = [v for k, v in normalized_names.items() if k.startswith(st_variant + " ")]
-        if len(cands) == 1:
-            return cands[0]
     elif norm_school.startswith("st "):
         st_variant = "saint " + norm_school[3:]
-        cands = [v for k, v in normalized_names.items() if k.startswith(st_variant + " ")]
-        if len(cands) == 1:
-            return cands[0]
+    if st_variant:
+        cands = [(k, v) for k, v in normalized_names.items() if k.startswith(st_variant + " ")]
+        if len(cands) == 1 and not _mascot_contradicts(cands[0][0], set(st_variant.split()), mascot_tokens):
+            return cands[0][1]
 
-    school_tokens = set(norm_school.split())
     ranked = []
     for k, v in normalized_names.items():
         k_tokens = set(k.split())
         if school_tokens.issubset(k_tokens):
             diff = len(k_tokens) - len(school_tokens)
-            ranked.append((diff, v))
+            ranked.append((diff, k, v))
     ranked.sort(key=lambda x: x[0])
-    if ranked and (len(ranked) == 1 or ranked[0][0] < ranked[1][0]):
-        return ranked[0][1]
+    if (
+        ranked
+        and (len(ranked) == 1 or ranked[0][0] < ranked[1][0])
+        and not _mascot_contradicts(ranked[0][1], school_tokens, mascot_tokens)
+    ):
+        return ranked[0][2]
 
     if school in names:
         return school
@@ -330,6 +404,33 @@ def _resolve_ncaab_team(
         return combined_raw
 
     return combined_raw
+
+
+def _resolve_espn_team(team: dict[str, Any], names: set[str], normalized_names: dict[str, str]) -> str:
+    school = team.get("location") or team.get("displayName", "")
+    return _resolve_ncaab_team(school, team.get("name", ""), names, normalized_names)
+
+
+def _espn_home_teams(
+    board: dict[str, Any], names: set[str], normalized_names: dict[str, str]
+) -> dict[frozenset[str], str]:
+    """ESPN's home team for each non-neutral board game, keyed by the pairing in resolved names.
+
+    A game whose sides do not resolve to two teams, or a pairing listed both ways round, has no entry.
+    """
+    homes: dict[frozenset[str], set[str]] = {}
+    for event in board.get("events", []):
+        competitions = event.get("competitions") or []
+        if not competitions or competitions[0].get("neutralSite", False):
+            continue
+        sides = {
+            c["homeAway"]: _resolve_espn_team(c["team"], names, normalized_names)
+            for c in competitions[0].get("competitors", [])
+            if c.get("team") and c.get("homeAway") in ("home", "away")
+        }
+        if len(sides) == 2 and sides["home"] != sides["away"]:
+            homes.setdefault(frozenset(sides.values()), set()).add(sides["home"])
+    return {pair: next(iter(found)) for pair, found in homes.items() if len(found) == 1}
 
 
 def _balance(market: dict[str, Any]) -> float:
@@ -378,6 +479,10 @@ QUOTE_BALANCE_MAX_DEVIATION = 0.10
 # seeing those cohorts (post-hoc), so judge it forward only. Reason code matches the v7 shadow.
 DECLINE_NON_D1 = True
 NON_D1_REASON = "NO_CALL_NON_D1"
+# Home and away come from Polymarket's side ordering. On 2026-12-05 it had Saint Joseph's hosting a
+# game ESPN listed at Villanova, so the model gave home court to the other team. Which source is right
+# is not decided here: such a game gets no pick (operator approved 2026-12-05).
+HOME_AWAY_CONFLICT_REASON = "NO_CALL_HOME_AWAY_CONFLICT"
 
 
 def _model_line_divergence(
@@ -399,6 +504,109 @@ def _model_line_divergence(
     if kind == "total":
         return abs(float(mean) - float(decision_line))
     return None
+
+
+def _p1_in_progress(board: dict[str, Any] | None, args_date: str | None) -> dict[str, list[datetime]]:
+    """Games being played now: today's scoreboard plus the previous day's (a late tip is live at 00:30).
+
+    The previous-day fetch is best effort: without it only today's live games are seen (the shadow then
+    may call a team "ok" off the game before an unseen live one, which is the pre-fix behaviour).
+    """
+    live = in_progress_starts(board or {})
+    if args_date:
+        # Short timeout and closed after use: this runs inside the forecast, and a shadow-only fetch must not
+        # be able to hold it for the default 30 s (or leak a connection pool every run).
+        client = httpx.Client(timeout=5)
+        try:
+            previous = (date.fromisoformat(args_date) - timedelta(days=1)).isoformat()
+            for name, starts in in_progress_starts(ESPNClient(client).scoreboard("NCAAB", previous)).items():
+                live.setdefault(name, []).extend(starts)
+        except Exception:
+            _logger.warning("NCAAB P1 shadow: previous-day scoreboard unavailable", exc_info=True)
+        finally:
+            client.close()
+    return live
+
+
+def _p1_shadow_fields(
+    decisions: list[dict[str, Any]],
+    history: list[Any],
+    data_root: Any,
+    observed: datetime,
+    board: dict[str, Any] | None = None,
+    args_date: str | None = None,
+) -> dict[int, dict[str, Any]]:
+    """Forward-logging-only P1 player-availability fields keyed by id(decision), v7 margins only.
+
+    Never feeds model_probability, edge or units: the fields are merged into the snapshot after every
+    served number is fixed. Any failure degrades to a status string, never into the slate.
+    """
+    out: dict[int, dict[str, Any]] = {}
+    indexes: dict[int, PlayerBoxIndex] = {}
+    season_history: dict[int, list[Any]] = {}
+    by_game: dict[tuple[str, str, str], dict[str, Any]] = {}
+    live: dict[str, list[datetime]] | None = None
+    for decision in decisions:
+        basis = getattr(decision["prediction"], "feature_basis", None) or {}
+        if decision["kind"] == "total" or basis.get("margin_engine") != "v7":
+            continue
+        key = (decision["home"], decision["away"], str(decision["start"]))
+        if key not in by_game:
+            try:
+                tip = parse_utc(key[2])
+                season = ncaab_season_year(tip)
+                if season not in indexes:
+                    # Before the load: a lookup that raises must not cost a season-index read per game.
+                    if live is None:
+                        live = _p1_in_progress(board, args_date)
+                    index = PlayerBoxIndex.load(player_box_root(data_root), observed, season)
+                    index.in_progress = live
+                    # Stored only once complete: a failure here must not leave an index without its
+                    # live games (or without its history) for the rest of the slate; the next game retries.
+                    # every team scan would otherwise walk all seasons of history
+                    season_history[season] = [g for g in history if ncaab_season_year(g.start) == season]
+                    indexes[season] = index
+                p1 = p1_margin_adjustment(key[0], key[1], tip, season_history[season], indexes[season])
+                fields: dict[str, Any] = {
+                    "shadow_p1_status": p1.reason or "ok",
+                    "shadow_p1_inputs": p1.shadow_inputs(),
+                }
+                if p1.adjustment is not None:
+                    fields["shadow_p1_adjustment"] = round(p1.adjustment, 4)
+            except Exception:
+                _logger.warning("NCAAB P1 shadow failed for %s", key, exc_info=True)
+                fields = {"shadow_p1_status": "error"}
+            by_game[key] = fields
+        out[id(decision)] = by_game[key]
+    return out
+
+
+def _calibrated_shadow_fields(decisions: list[dict[str, Any]], data_root: Any) -> dict[int, dict[str, Any]]:
+    """The calibrated probability of shadow-only markets, keyed by id(decision).
+
+    Never feeds model_probability, edge, units or any gate: it is recorded after every served number is
+    fixed. A missing or refused transform records nothing.
+    """
+    from .calibration_pipeline import load_shadow_calibrator
+
+    loaded: dict[tuple[str, str], Any] = {}
+    out: dict[int, dict[str, Any]] = {}
+    for decision in decisions:
+        key = (decision["model_version"], decision["kind"])
+        if key not in loaded:
+            loaded[key] = load_shadow_calibrator(*key, roots=(Path(data_root) / "calibration",))
+        calibrator = loaded[key]
+        if calibrator is None:
+            continue
+        value = float(calibrator.transform(decision["raw_probability"]))
+        if not (math.isfinite(value) and 0.0 < value < 1.0):
+            continue
+        metadata = getattr(calibrator, "metadata", None)
+        out[id(decision)] = {
+            "shadow_calibrated_probability": round(value, 6),
+            "shadow_calibrated_method": metadata.calibration_method if metadata else "unknown",
+        }
+    return out
 
 
 def _apply_same_direction_total_cap(decisions: list[dict[str, Any]], cap: int) -> None:
@@ -490,6 +698,57 @@ def _reselect_total_main_lines(
     return out
 
 
+def _v7_configured(summary: Any) -> bool:
+    return isinstance(summary, dict) and summary.get("configured_engine") == "v7"
+
+
+def _v7_fallback_count(summary: Any) -> int:
+    """D1-vs-D1 games v6 served while the v7 engine was configured (``last_margin_engine_summary``)."""
+    if not _v7_configured(summary):
+        return 0
+    try:
+        return max(0, int(summary.get("v6_served_d1_vs_d1") or 0))
+    except (TypeError, ValueError):
+        return 0
+
+
+def history_scores_digest(history: Sequence[Any]) -> str:
+    """Identity of the completed-game history a prediction was computed from."""
+    return hashlib.sha256(
+        json.dumps(
+            sorted(
+                (game.event_id, game.event_start_utc, game.home_score, game.away_score) for game in history
+            ),
+            separators=(",", ":"),
+        ).encode()
+    ).hexdigest()
+
+
+def _served_main_lines(
+    planned: list[tuple[Any, ...]],
+    upcoming_batch: list[UpcomingGame],
+    conflicted: Sequence[UpcomingGame] = (),
+) -> list[dict[str, Any]]:
+    """The spread and total main lines being priced, in resolved team names, for the all-games store
+    (``ncaab_all_games``). A copy: nothing in the forecast reads it back. ``conflicted`` games are not
+    priced; their lines are passed on so the store still records them as listed the other way round. Their
+    total line is the slate-price choice: the quote-based re-pick needs a prediction."""
+    by_key = {game.event_id: game for game in upcoming_batch}
+    # One entry per priced market, not per game: line_for takes spread and total from separate entries.
+    priced_games = [by_key[entry[9]] for entry in planned if entry[2] in {"spread", "total"}]
+    return [
+        {
+            "away": game.away_team,
+            "home": game.home_team,
+            "event_start_utc": game.event_start_utc,
+            "neutral_site": game.neutral_site,
+            "spread_away_line": game.spread_away_line,
+            "total_line": game.total_line,
+        }
+        for game in [*priced_games, *conflicted]
+    ]
+
+
 def forecast_ncaab_sport(
     *,
     data_root,
@@ -503,7 +762,7 @@ def forecast_ncaab_sport(
     board = ESPNClient().scoreboard("NCAAB", args_date)
     registry = ProductionModelRegistry.load(PROJECT_ROOT)
     spread_model = _ncaab_serving_spread_model(registry)
-    total_model = ncaab_total_model()
+    total_model = _ncaab_serving_total_model(registry)
     result: dict[str, Any] = {
         "sport": "ncaab",
         "model_version": "+".join(
@@ -532,14 +791,7 @@ def forecast_ncaab_sport(
     if not history:
         result.update(status="data_unavailable", reason="no_completed_ncaab_history")
         return result
-    history_digest = hashlib.sha256(
-        json.dumps(
-            sorted(
-                (game.event_id, game.event_start_utc, game.home_score, game.away_score) for game in history
-            ),
-            separators=(",", ":"),
-        ).encode()
-    ).hexdigest()
+    history_digest = history_scores_digest(history)
     events = PolymarketUSClient().slate("NCAAB", date.fromisoformat(args_date))
     observed = utc_now()
     for market, expected_model in (
@@ -594,17 +846,12 @@ def forecast_ncaab_sport(
         if comps and comps[0].get("neutralSite", False):
             competitors = comps[0].get("competitors", [])
             pair = frozenset(
-                _resolve_ncaab_team(
-                    c.get("team", {}).get("location") or c.get("team", {}).get("displayName", ""),
-                    c.get("team", {}).get("name", ""),
-                    names,
-                    normalized_names,
-                )
-                for c in competitors
-                if c.get("team")
+                _resolve_espn_team(c["team"], names, normalized_names) for c in competitors if c.get("team")
             )
             if len(pair) == 2:
                 espn_neutral_pairs.add(pair)
+    espn_home_teams = _espn_home_teams(board, names, normalized_names)
+    conflicted_games: list[UpcomingGame] = []  # main lines of games declined for a home/away conflict
 
     planned: list[
         tuple[
@@ -648,7 +895,25 @@ def forecast_ncaab_sport(
             or frozenset({away, home}) in espn_neutral_pairs
         )
 
-        non_d1 = decline_non_d1 and (away not in d1_teams or home not in d1_teams)
+        conflict = not is_neutral and espn_home_teams.get(frozenset({away, home})) == away
+        if conflict:
+            _logger.warning(
+                "NCAAB %s: Polymarket lists %s at %s, ESPN has %s at home; no pick",
+                identity,
+                away,
+                home,
+                away,
+            )
+            listed = {m.get("market_type") for m in event.get("markets", [])}
+            for kind in ("moneyline", "spread", "total"):
+                if kind in listed:
+                    result["skipped"].append(
+                        {"event_id": identity, "market_type": kind, "reason": HOME_AWAY_CONFLICT_REASON}
+                    )
+                # Every kind, listed or not: an earlier run's row for it must not be reopened.
+                result["declined_slots"].append(["NCAAB", str(identity), kind])
+
+        non_d1 = not conflict and decline_non_d1 and (away not in d1_teams or home not in d1_teams)
         if non_d1:
             # Recorded here, before any later per-market `continue`, so every slot of the event
             # lands in declined_slots and a restore cannot reopen an earlier run's row for it.
@@ -664,6 +929,7 @@ def forecast_ncaab_sport(
 
         if (
             not non_d1
+            and not conflict
             and min_team_games > 0
             and (games_by_team.get(away, 0) < min_team_games or games_by_team.get(home, 0) < min_team_games)
         ):
@@ -694,6 +960,10 @@ def forecast_ncaab_sport(
                 total_line=line if kind == "total" else None,
                 neutral_site=is_neutral,
             )
+            if conflict:  # never predicted: the model would give home court to the wrong team
+                if kind != "moneyline" and id(market_def) in main_market_ids:
+                    conflicted_games.append(upcoming)
+                continue
             upcoming_batch.append(upcoming)
             if slug:
                 market_game_keys[slug] = (game_key, kind)
@@ -716,6 +986,7 @@ def forecast_ncaab_sport(
         )
         packet = save_candidate_evidence(candidate_rows, candidate_summary, archive_root)
         result["candidate_quote_coverage"] = {**candidate_summary, "packet_path": str(packet)}
+        result["served_main_lines"] = _served_main_lines([], [], conflicted_games)
         result["logged"] = 0
         result["status"] = "ok"
         return result
@@ -723,6 +994,20 @@ def forecast_ncaab_sport(
     predictions = spread_model.predict_games(history, upcoming_batch) + total_model.predict_games(
         history, upcoming_batch
     )
+    # Visibility, not a failure: a v7 -> v6 fallback keeps serving exactly as before, but it is counted
+    # on the result (printed into data/logs/daily_<date>.log) and logged at ERROR instead of a lone
+    # WARNING (audit 261126-uwm WP7 MED-1). It stays out of result["errors"], which flips the status.
+    engine_summary = getattr(spread_model, "last_margin_engine_summary", None)
+    result["margin_engine"] = engine_summary
+    fallback_count = _v7_fallback_count(engine_summary)
+    slate_fallback = (engine_summary or {}).get("slate_fallback") if _v7_configured(engine_summary) else None
+    if fallback_count or slate_fallback:
+        _logger.error(
+            "NCAAB %s: v6 served %d D1-vs-D1 game(s) under the v7 engine (slate fallback: %s)",
+            getattr(spread_model, "version", "?"),
+            fallback_count,
+            slate_fallback,
+        )
     if predictions and all(hasattr(p, "event_id") for p in predictions):
         pred_lookup = {(p.event_id, p.market_type): p for p in predictions}
     else:
@@ -788,6 +1073,7 @@ def forecast_ncaab_sport(
         max_quote_age_seconds=max_quote_age_seconds,
         source_by_game_key=main_line_source,
     )
+    result["served_main_lines"] = _served_main_lines(planned, upcoming_batch, conflicted_games)
 
     decisions: list[dict[str, Any]] = []
     for event, market_def, kind, line, sides, away, home, start, identity, game_key in planned:
@@ -888,6 +1174,10 @@ def forecast_ncaab_sport(
         if kind == "moneyline" and edge <= 0:
             # 110 of 166 settled flat v6 moneyline picks had negative edge (-8.6u).
             decline_reason = "moneyline_nonpositive_edge"
+        elif kind == "moneyline" and probability < 0.50:
+            # Guard calibrated moneyline favorites pushed below 50% (e.g. v7m Beta fit): never
+            # log a straight-up winner pick whose served win probability is below 50%.
+            decline_reason = "moneyline_calibrated_below_50"
         elif kind != "moneyline":
             divergence = _model_line_divergence(kind, prediction, selection, decision_line)
             divergence_cap = max_margin_divergence if kind == "spread" else max_total_divergence
@@ -905,6 +1195,9 @@ def forecast_ncaab_sport(
                 "prediction": prediction,
                 "candidate_row": candidate_row,
                 "selection": selection,
+                # The exchange's own side: slate sides carry Polymarket's away/home ordering, so this
+                # is not a name match.
+                "token_side": "long" if best_side["is_long"] else "short",
                 "has_executable_quote": has_executable_quote,
                 "ask": ask,
                 "indicative_ask": indicative_ask,
@@ -933,6 +1226,19 @@ def forecast_ncaab_sport(
             # Daily/forecast restore must not reopen the previous run's version of a slot a
             # gate just declined.
             result["declined_slots"].append(["NCAAB", str(decision["identity"]), decision["kind"]])
+
+    # Shadow only (P1 player availability, not promoted): computed after every served number above is
+    # fixed and merged into the snapshot alone.
+    try:
+        p1_shadow = _p1_shadow_fields(decisions, history, data_root, observed, board, args_date)
+    except Exception:
+        _logger.warning("NCAAB P1 shadow failed for the slate", exc_info=True)
+        p1_shadow = {}
+    try:
+        calibrated_shadow = _calibrated_shadow_fields(decisions, archive_root)
+    except Exception:
+        _logger.warning("NCAAB calibrated shadow failed for the slate", exc_info=True)
+        calibrated_shadow = {}
 
     with defer_sqlite_xlsx_exports():
         for decision in decisions:
@@ -989,6 +1295,8 @@ def forecast_ncaab_sport(
                         "history_games": len(history),
                         "history_scores_sha256": history_digest,
                         "history_cutoff_date": args_date,
+                        **p1_shadow.get(id(decision), {}),
+                        **calibrated_shadow.get(id(decision), {}),
                         **(
                             {"main_line_source": main_line_source.get(game_key, "slate_price")}
                             if kind == "total"
@@ -1027,6 +1335,18 @@ def forecast_ncaab_sport(
                     f"{rationale} [UNQUOTED_SHADOW: no executable quote and the indicative price is "
                     "the 50% placeholder; zero stake]"
                 )
+            shadow = calibrated_shadow.get(id(decision))
+            if shadow:
+                rationale = (
+                    f"{rationale} [Calibrated chance {shadow['shadow_calibrated_probability']:.1%}; "
+                    "edge and stake use the model's own figure]"
+                )
+            market_slug = str(market_def.get("market_slug") or "")
+            if market_slug:
+                # The buyer quotes this exact market and side (dashboard/backtests.py::_pick_quote)
+                # instead of re-matching team names at buy time, which put a real-money order on the
+                # wrong team when Polymarket abbreviated a school ("UCA", 2026-11-25). Fixed at pick time.
+                rationale = f"{rationale} market_slug={market_slug} token_side={decision['token_side']}"
             request = PickRequest(
                 event_start_utc=str(start),
                 event_id=str(identity),

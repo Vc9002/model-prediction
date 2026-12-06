@@ -72,6 +72,11 @@ def test_one_bucket_set_everywhere() -> None:
         ("cfb-structural-v7.1", "moneyline", None, "NCAAF Moneyline v7.1"),
         ("college-football-v1", "moneyline", None, "NCAAF Moneyline v1"),
         ("nba-elo-trend-lr-v5", "moneyline", None, "NBA Moneyline v5"),
+        # The v9 moneyline id is the successor of v5, shown as v6; other NBA moneyline ids show their id.
+        ("nba-moneyline-v9", "moneyline", None, "NBA Moneyline v6"),
+        ("nba-elo-trend-lr-v4", "moneyline", None, "NBA Moneyline (nba-elo-trend-lr-v4)"),
+        ("nba-spread-margin-v9", "spread", None, "NBA Spread v9"),
+        ("nba-total-margin-v9.2", "total", None, "NBA Total v9.2"),
         ("mlb-structural-v10-frozen", "total", None, "MLB Total v10"),
         ("nba-total-margin-v9", None, None, "NBA v9"),
     ],

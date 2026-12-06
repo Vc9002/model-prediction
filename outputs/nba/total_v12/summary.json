@@ -1,0 +1,3607 @@
+{
+  "c10_fit": {
+    "best_overall": {
+      "half_life_days": 365.0,
+      "prior_minutes": 250.0,
+      "ridge_total": 30.0,
+      "adaptive_baseline": true,
+      "n": 8907,
+      "rmse_eff": 16.559057416141158,
+      "rmse_pts": 18.63988314074259
+    },
+    "best_non_adaptive": {
+      "half_life_days": 180.0,
+      "prior_minutes": 450.0,
+      "ridge_total": 30.0,
+      "adaptive_baseline": false,
+      "n": 8907,
+      "rmse_eff": 16.615365825116697,
+      "rmse_pts": 18.737926156503832
+    },
+    "best_adaptive": {
+      "half_life_days": 365.0,
+      "prior_minutes": 250.0,
+      "ridge_total": 30.0,
+      "adaptive_baseline": true,
+      "n": 8907,
+      "rmse_eff": 16.559057416141158,
+      "rmse_pts": 18.63988314074259
+    },
+    "baseline": {
+      "half_life_days": 365.0,
+      "prior_minutes": 250.0,
+      "ridge_total": 30.0,
+      "adaptive_baseline": false,
+      "n": 8907,
+      "rmse_eff": 16.621763926246402,
+      "rmse_pts": 18.741854531840062
+    },
+    "prior_best": {
+      "gamma": [
+        0.8467478944678737,
+        0.3493522251437308,
+        -0.8315954198140364,
+        -0.3316054667951422,
+        0.4307778749160348,
+        -1.2654011858940475,
+        0.2989114587385432,
+        0.333139644563488,
+        1.7767329526475408,
+        0.44358088813837465,
+        -0.3437578268981366
+      ],
+      "delta": [
+        0.158715582335591,
+        0.03468284666975846,
+        0.0558287016246317,
+        -0.025260975858815416,
+        0.060059536055689366,
+        -0.10642312062226933,
+        0.0821770802501722,
+        -0.1460185190516724,
+        -0.9332492533059982,
+        -1.3788276997743223,
+        0.16993961149810383
+      ],
+      "hca": 2.058549752831517,
+      "total_const": -12.921433276765883,
+      "fringe_rates": [
+        17.841642019317174,
+        1.921719621273886,
+        15.13695198081375,
+        3.6530526015103817,
+        3.968411718847635,
+        2.4678850491260853,
+        2.4587442051452952,
+        6.5188500151752296,
+        1.5378041740807085,
+        1.0376286175068585,
+        4.825651493421092
+      ]
+    },
+    "table": [
+      {
+        "half_life_days": 180.0,
+        "prior_minutes": 250.0,
+        "ridge_total": 15.0,
+        "adaptive_baseline": false,
+        "n": 8907,
+        "rmse_eff": 16.675876790268116,
+        "rmse_pts": 18.74164989654553
+      },
+      {
+        "half_life_days": 180.0,
+        "prior_minutes": 250.0,
+        "ridge_total": 30.0,
+        "adaptive_baseline": false,
+        "n": 8907,
+        "rmse_eff": 16.62209983523627,
+        "rmse_pts": 18.73823297273532
+      },
+      {
+        "half_life_days": 180.0,
+        "prior_minutes": 250.0,
+        "ridge_total": 60.0,
+        "adaptive_baseline": false,
+        "n": 8907,
+        "rmse_eff": 16.613709640175795,
+        "rmse_pts": 18.772789975461837
+      },
+      {
+        "half_life_days": 180.0,
+        "prior_minutes": 250.0,
+        "ridge_total": 120.0,
+        "adaptive_baseline": false,
+        "n": 8907,
+        "rmse_eff": 16.640739934901934,
+        "rmse_pts": 18.83401024028191
+      },
+      {
+        "half_life_days": 180.0,
+        "prior_minutes": 250.0,
+        "ridge_total": 250.0,
+        "adaptive_baseline": false,
+        "n": 8907,
+        "rmse_eff": 16.695589353445634,
+        "rmse_pts": 18.914038523235334
+      },
+      {
+        "half_life_days": 365.0,
+        "prior_minutes": 250.0,
+        "ridge_total": 15.0,
+        "adaptive_baseline": false,
+        "n": 8907,
+        "rmse_eff": 16.67410234240527,
+        "rmse_pts": 18.74541093197629
+      },
+      {
+        "half_life_days": 365.0,
+        "prior_minutes": 250.0,
+        "ridge_total": 30.0,
+        "adaptive_baseline": false,
+        "n": 8907,
+        "rmse_eff": 16.621763926246402,
+        "rmse_pts": 18.741854531840062
+      },
+      {
+        "half_life_days": 365.0,
+        "prior_minutes": 250.0,
+        "ridge_total": 60.0,
+        "adaptive_baseline": false,
+        "n": 8907,
+        "rmse_eff": 16.61361435159656,
+        "rmse_pts": 18.774850472744685
+      },
+      {
+        "half_life_days": 365.0,
+        "prior_minutes": 250.0,
+        "ridge_total": 120.0,
+        "adaptive_baseline": false,
+        "n": 8907,
+        "rmse_eff": 16.63649571308221,
+        "rmse_pts": 18.8305919396479
+      },
+      {
+        "half_life_days": 365.0,
+        "prior_minutes": 250.0,
+        "ridge_total": 250.0,
+        "adaptive_baseline": false,
+        "n": 8907,
+        "rmse_eff": 16.68370745188659,
+        "rmse_pts": 18.903302238123036
+      },
+      {
+        "half_life_days": 730.0,
+        "prior_minutes": 250.0,
+        "ridge_total": 15.0,
+        "adaptive_baseline": false,
+        "n": 8907,
+        "rmse_eff": 16.691565055003895,
+        "rmse_pts": 18.7713614399272
+      },
+      {
+        "half_life_days": 730.0,
+        "prior_minutes": 250.0,
+        "ridge_total": 30.0,
+        "adaptive_baseline": false,
+        "n": 8907,
+        "rmse_eff": 16.633455739189863,
+        "rmse_pts": 18.76066438803735
+      },
+      {
+        "half_life_days": 730.0,
+        "prior_minutes": 250.0,
+        "ridge_total": 60.0,
+        "adaptive_baseline": false,
+        "n": 8907,
+        "rmse_eff": 16.6208707458438,
+        "rmse_pts": 18.78832322233854
+      },
+      {
+        "half_life_days": 730.0,
+        "prior_minutes": 250.0,
+        "ridge_total": 120.0,
+        "adaptive_baseline": false,
+        "n": 8907,
+        "rmse_eff": 16.639383250457556,
+        "rmse_pts": 18.838856701993265
+      },
+      {
+        "half_life_days": 730.0,
+        "prior_minutes": 250.0,
+        "ridge_total": 250.0,
+        "adaptive_baseline": false,
+        "n": 8907,
+        "rmse_eff": 16.68056385409483,
+        "rmse_pts": 18.905287931129713
+      },
+      {
+        "half_life_days": 1095.0,
+        "prior_minutes": 250.0,
+        "ridge_total": 15.0,
+        "adaptive_baseline": false,
+        "n": 8907,
+        "rmse_eff": 16.7060645134308,
+        "rmse_pts": 18.79028075407376
+      },
+      {
+        "half_life_days": 1095.0,
+        "prior_minutes": 250.0,
+        "ridge_total": 30.0,
+        "adaptive_baseline": false,
+        "n": 8907,
+        "rmse_eff": 16.64304747988587,
+        "rmse_pts": 18.773865446752765
+      },
+      {
+        "half_life_days": 1095.0,
+        "prior_minutes": 250.0,
+        "ridge_total": 60.0,
+        "adaptive_baseline": false,
+        "n": 8907,
+        "rmse_eff": 16.626874961907784,
+        "rmse_pts": 18.797481900737942
+      },
+      {
+        "half_life_days": 1095.0,
+        "prior_minutes": 250.0,
+        "ridge_total": 120.0,
+        "adaptive_baseline": false,
+        "n": 8907,
+        "rmse_eff": 16.64279827821763,
+        "rmse_pts": 18.84501230682732
+      },
+      {
+        "half_life_days": 1095.0,
+        "prior_minutes": 250.0,
+        "ridge_total": 250.0,
+        "adaptive_baseline": false,
+        "n": 8907,
+        "rmse_eff": 16.681429926663444,
+        "rmse_pts": 18.9085639878779
+      },
+      {
+        "half_life_days": 180.0,
+        "prior_minutes": 100.0,
+        "ridge_total": 15.0,
+        "adaptive_baseline": false,
+        "n": 8907,
+        "rmse_eff": 16.685104771662637,
+        "rmse_pts": 18.7447427038055
+      },
+      {
+        "half_life_days": 180.0,
+        "prior_minutes": 100.0,
+        "ridge_total": 30.0,
+        "adaptive_baseline": false,
+        "n": 8907,
+        "rmse_eff": 16.63123467486485,
+        "rmse_pts": 18.741565013320987
+      },
+      {
+        "half_life_days": 180.0,
+        "prior_minutes": 100.0,
+        "ridge_total": 60.0,
+        "adaptive_baseline": false,
+        "n": 8907,
+        "rmse_eff": 16.62257381703005,
+        "rmse_pts": 18.77614185454427
+      },
+      {
+        "half_life_days": 180.0,
+        "prior_minutes": 100.0,
+        "ridge_total": 120.0,
+        "adaptive_baseline": false,
+        "n": 8907,
+        "rmse_eff": 16.649021118660077,
+        "rmse_pts": 18.83701595669751
+      },
+      {
+        "half_life_days": 180.0,
+        "prior_minutes": 100.0,
+        "ridge_total": 250.0,
+        "adaptive_baseline": false,
+        "n": 8907,
+        "rmse_eff": 16.702970808416424,
+        "rmse_pts": 18.91635209263259
+      },
+      {
+        "half_life_days": 180.0,
+        "prior_minutes": 450.0,
+        "ridge_total": 15.0,
+        "adaptive_baseline": false,
+        "n": 8907,
+        "rmse_eff": 16.66896465270575,
+        "rmse_pts": 18.741489331762477
+      },
+      {
+        "half_life_days": 180.0,
+        "prior_minutes": 450.0,
+        "ridge_total": 30.0,
+        "adaptive_baseline": false,
+        "n": 8907,
+        "rmse_eff": 16.615365825116697,
+        "rmse_pts": 18.737926156503832
+      },
+      {
+        "half_life_days": 180.0,
+        "prior_minutes": 450.0,
+        "ridge_total": 60.0,
+        "adaptive_baseline": false,
+        "n": 8907,
+        "rmse_eff": 16.607322579685135,
+        "rmse_pts": 18.772494895305226
+      },
+      {
+        "half_life_days": 180.0,
+        "prior_minutes": 450.0,
+        "ridge_total": 120.0,
+        "adaptive_baseline": false,
+        "n": 8907,
+        "rmse_eff": 16.634989656908882,
+        "rmse_pts": 18.834037400082337
+      },
+      {
+        "half_life_days": 180.0,
+        "prior_minutes": 450.0,
+        "ridge_total": 250.0,
+        "adaptive_baseline": false,
+        "n": 8907,
+        "rmse_eff": 16.690738626919128,
+        "rmse_pts": 18.9146731517045
+      },
+      {
+        "half_life_days": 180.0,
+        "prior_minutes": 700.0,
+        "ridge_total": 15.0,
+        "adaptive_baseline": false,
+        "n": 8907,
+        "rmse_eff": 16.66424163237268,
+        "rmse_pts": 18.743071300997237
+      },
+      {
+        "half_life_days": 180.0,
+        "prior_minutes": 700.0,
+        "ridge_total": 30.0,
+        "adaptive_baseline": false,
+        "n": 8907,
+        "rmse_eff": 16.610843288170965,
+        "rmse_pts": 18.73942996165689
+      },
+      {
+        "half_life_days": 180.0,
+        "prior_minutes": 700.0,
+        "ridge_total": 60.0,
+        "adaptive_baseline": false,
+        "n": 8907,
+        "rmse_eff": 16.60314974509674,
+        "rmse_pts": 18.774026868966413
+      },
+      {
+        "half_life_days": 180.0,
+        "prior_minutes": 700.0,
+        "ridge_total": 120.0,
+        "adaptive_baseline": false,
+        "n": 8907,
+        "rmse_eff": 16.631420387029863,
+        "rmse_pts": 18.835848259227717
+      },
+      {
+        "half_life_days": 180.0,
+        "prior_minutes": 700.0,
+        "ridge_total": 250.0,
+        "adaptive_baseline": false,
+        "n": 8907,
+        "rmse_eff": 16.687987829782568,
+        "rmse_pts": 18.916991760892806
+      },
+      {
+        "half_life_days": 365.0,
+        "prior_minutes": 250.0,
+        "ridge_total": 15.0,
+        "adaptive_baseline": true,
+        "n": 8907,
+        "rmse_eff": 16.619402344961227,
+        "rmse_pts": 18.649468467547443
+      },
+      {
+        "half_life_days": 365.0,
+        "prior_minutes": 250.0,
+        "ridge_total": 30.0,
+        "adaptive_baseline": true,
+        "n": 8907,
+        "rmse_eff": 16.559057416141158,
+        "rmse_pts": 18.63988314074259
+      },
+      {
+        "half_life_days": 365.0,
+        "prior_minutes": 250.0,
+        "ridge_total": 60.0,
+        "adaptive_baseline": true,
+        "n": 8907,
+        "rmse_eff": 16.543474414889253,
+        "rmse_pts": 18.66636354215733
+      },
+      {
+        "half_life_days": 365.0,
+        "prior_minutes": 250.0,
+        "ridge_total": 120.0,
+        "adaptive_baseline": true,
+        "n": 8907,
+        "rmse_eff": 16.562424646695618,
+        "rmse_pts": 18.71849302794215
+      },
+      {
+        "half_life_days": 365.0,
+        "prior_minutes": 250.0,
+        "ridge_total": 250.0,
+        "adaptive_baseline": true,
+        "n": 8907,
+        "rmse_eff": 16.611905491280144,
+        "rmse_pts": 18.793546837576407
+      },
+      {
+        "half_life_days": 180.0,
+        "prior_minutes": 450.0,
+        "ridge_total": 15.0,
+        "adaptive_baseline": true,
+        "n": 8907,
+        "rmse_eff": 16.6285621105708,
+        "rmse_pts": 18.652652182661996
+      },
+      {
+        "half_life_days": 180.0,
+        "prior_minutes": 450.0,
+        "ridge_total": 30.0,
+        "adaptive_baseline": true,
+        "n": 8907,
+        "rmse_eff": 16.567890700736744,
+        "rmse_pts": 18.644225117865023
+      },
+      {
+        "half_life_days": 180.0,
+        "prior_minutes": 450.0,
+        "ridge_total": 60.0,
+        "adaptive_baseline": true,
+        "n": 8907,
+        "rmse_eff": 16.55436068961271,
+        "rmse_pts": 18.674465769878452
+      },
+      {
+        "half_life_days": 180.0,
+        "prior_minutes": 450.0,
+        "ridge_total": 120.0,
+        "adaptive_baseline": true,
+        "n": 8907,
+        "rmse_eff": 16.58111520450083,
+        "rmse_pts": 18.735765908445853
+      },
+      {
+        "half_life_days": 180.0,
+        "prior_minutes": 450.0,
+        "ridge_total": 250.0,
+        "adaptive_baseline": true,
+        "n": 8907,
+        "rmse_eff": 16.64262942879576,
+        "rmse_pts": 18.822762458011628
+      }
+    ]
+  },
+  "c9_tot_fit": {
+    "n_train_injury_games": 5137,
+    "baseline_usum_rmse_vs_oracle": 1.571131693558335,
+    "c9_usum_rmse_vs_oracle": 1.574674413707739,
+    "params": {
+      "rot_weight": 1.5,
+      "starter_weight": 0.7,
+      "deep_weight": 0.7,
+      "max_upscale": 1.45,
+      "max_player_min": 39.0,
+      "replacement_scale": 1.0
+    }
+  },
+  "v91_parity_max_diff": 0.0,
+  "linear_fits": {
+    "v10_exavail": {
+      "coef": [
+        17.460421774815806,
+        0.9256804333697741,
+        -0.5506566491670052,
+        -0.6337188029131081,
+        -8.454552377209513
+      ],
+      "sigma_train": 18.730411738202427,
+      "n_train": 9961,
+      "lambda_train_raw": -0.03139935930558534,
+      "lambda_train_clipped": 0.0,
+      "sigma_vs_close_train": 18.127750129748307
+    },
+    "v10_avail": {
+      "coef": [
+        18.39889848205241,
+        0.9231113728216637,
+        -0.3100775710523032,
+        -0.5973837671692678,
+        -9.10986731276334
+      ],
+      "sigma_train": 18.402187246395293,
+      "n_train": 5149,
+      "lambda_train_raw": -0.03453746730770299,
+      "lambda_train_clipped": 0.0,
+      "sigma_vs_close_train": 17.841802555536905
+    },
+    "b5_avail": {
+      "coef": [
+        11.644011864993459,
+        0.9512279021440301,
+        -0.3292423091090445,
+        -0.5727941078178229,
+        -8.95647707927546
+      ],
+      "sigma_train": 18.30165724967809,
+      "n_train": 5149,
+      "lambda_train_raw": -0.02129229449645451,
+      "lambda_train_clipped": 0.0,
+      "sigma_vs_close_train": 17.841802555536905
+    },
+    "b5c10_avail": {
+      "coef": [
+        11.644011864993459,
+        0.9512279021440301,
+        -0.3292423091090445,
+        -0.5727941078178229,
+        -8.95647707927546
+      ],
+      "sigma_train": 18.30165724967809,
+      "n_train": 5149,
+      "lambda_train_raw": -0.02129229449645451,
+      "lambda_train_clipped": 0.0,
+      "sigma_vs_close_train": 17.841802555536905
+    },
+    "b5c9c10_avail": {
+      "coef": [
+        11.508153346582748,
+        0.9524256349560859,
+        -0.31123670056909514,
+        -0.5765400629126003,
+        -9.020753629530242
+      ],
+      "sigma_train": 18.30412278203615,
+      "n_train": 5149,
+      "lambda_train_raw": -0.023835687358064503,
+      "lambda_train_clipped": 0.0,
+      "sigma_vs_close_train": 17.841802555536905
+    }
+  },
+  "hybrids_train": {
+    "n_overlap_train": 1911,
+    "v9_1": {
+      "rmse_train": 18.409395928194684,
+      "sigma_close_train": 17.60988525255229,
+      "lambda_train_raw": 0.005021115889096491,
+      "lambda_train_clipped": 0.005021115889096491,
+      "g1_train": {
+        "n": 1911,
+        "n_dates": 293,
+        "lambda": 0.005021115889096491,
+        "lambda_ci": [
+          -0.1551922850151545,
+          0.1589433484319536
+        ],
+        "corr": 0.0022904020982770566,
+        "corr_ci": [
+          -0.046350555343394086,
+          0.049111701747736755
+        ],
+        "g1_ci_positive": false
+      }
+    },
+    "v10_avail": {
+      "rmse_train": 18.27431450164185,
+      "sigma_close_train": 17.60988525255229,
+      "lambda_train_raw": -0.050034425562552526,
+      "lambda_train_clipped": 0.0,
+      "g1_train": {
+        "n": 1911,
+        "n_dates": 293,
+        "lambda": -0.050034425562552526,
+        "lambda_ci": [
+          -0.23129827881359863,
+          0.13289772022249294
+        ],
+        "corr": -0.01703567028042582,
+        "corr_ci": [
+          -0.06585264498019094,
+          0.0315354065562416
+        ],
+        "g1_ci_positive": false
+      }
+    },
+    "ens_v91_v10_avail": {
+      "b0": -41.76720900289393,
+      "w_v91": 0.5939305300322822,
+      "w_player": 0.5913792718459031,
+      "rmse_train": 18.180840505811535,
+      "sigma_close_train": 17.60988525255229,
+      "lambda_train_raw": -0.04708113846022112,
+      "lambda_train_clipped": 0.0,
+      "g1_train": {
+        "n": 1911,
+        "n_dates": 293,
+        "lambda": -0.04708113846022112,
+        "lambda_ci": [
+          -0.23618357698063427,
+          0.13709160278581484
+        ],
+        "corr": -0.01427203505831983,
+        "corr_ci": [
+          -0.06100829823577768,
+          0.030311783173980554
+        ],
+        "g1_ci_positive": false
+      }
+    },
+    "cvx_v91_v10_avail": {
+      "w_v91": 0.35000000000000003,
+      "w_player": 0.6499999999999999,
+      "rmse_train": 18.215070263481714,
+      "sigma_close_train": 17.60988525255229,
+      "lambda_train_raw": -0.03208901660306554,
+      "lambda_train_clipped": 0.0,
+      "g1_train": {
+        "n": 1911,
+        "n_dates": 293,
+        "lambda": -0.03208901660306554,
+        "lambda_ci": [
+          -0.2209489349004157,
+          0.15028895522860686
+        ],
+        "corr": -0.010382917726919686,
+        "corr_ci": [
+          -0.059279045052450005,
+          0.037063518346944116
+        ],
+        "g1_ci_positive": false
+      }
+    },
+    "b5_avail": {
+      "rmse_train": 18.111720897832143,
+      "sigma_close_train": 17.60988525255229,
+      "lambda_train_raw": -0.025336529835229205,
+      "lambda_train_clipped": 0.0,
+      "g1_train": {
+        "n": 1911,
+        "n_dates": 293,
+        "lambda": -0.025336529835229205,
+        "lambda_ci": [
+          -0.2291467986683996,
+          0.17388591557247854
+        ],
+        "corr": -0.008287838941933662,
+        "corr_ci": [
+          -0.0568835647038973,
+          0.039441349708408166
+        ],
+        "g1_ci_positive": false
+      }
+    },
+    "ens_v91_b5_avail": {
+      "b0": -19.08134671829359,
+      "w_v91": 0.2813896631045524,
+      "w_player": 0.8038130986777267,
+      "rmse_train": 18.095332603771922,
+      "sigma_close_train": 17.60988525255229,
+      "lambda_train_raw": -0.02424275962168946,
+      "lambda_train_clipped": 0.0,
+      "g1_train": {
+        "n": 1911,
+        "n_dates": 293,
+        "lambda": -0.02424275962168946,
+        "lambda_ci": [
+          -0.23701260858563977,
+          0.1746180142055725
+        ],
+        "corr": -0.008453807143814602,
+        "corr_ci": [
+          -0.057345012225818844,
+          0.03785431669954095
+        ],
+        "g1_ci_positive": false
+      }
+    },
+    "cvx_v91_b5_avail": {
+      "w_v91": 0.15000000000000002,
+      "w_player": 0.85,
+      "rmse_train": 18.102631613777888,
+      "sigma_close_train": 17.60988525255229,
+      "lambda_train_raw": -0.02043838192500495,
+      "lambda_train_clipped": 0.0,
+      "g1_train": {
+        "n": 1911,
+        "n_dates": 293,
+        "lambda": -0.02043838192500495,
+        "lambda_ci": [
+          -0.22982209898359476,
+          0.1818593833997982
+        ],
+        "corr": -0.006614370144574087,
+        "corr_ci": [
+          -0.05657812843369954,
+          0.04084255776581538
+        ],
+        "g1_ci_positive": false
+      }
+    },
+    "b5c10_avail": {
+      "rmse_train": 18.111720897832143,
+      "sigma_close_train": 17.60988525255229,
+      "lambda_train_raw": -0.025336529835229205,
+      "lambda_train_clipped": 0.0,
+      "g1_train": {
+        "n": 1911,
+        "n_dates": 293,
+        "lambda": -0.025336529835229205,
+        "lambda_ci": [
+          -0.2291467986683996,
+          0.17388591557247854
+        ],
+        "corr": -0.008287838941933662,
+        "corr_ci": [
+          -0.0568835647038973,
+          0.039441349708408166
+        ],
+        "g1_ci_positive": false
+      }
+    },
+    "ens_v91_b5c10_avail": {
+      "b0": -19.08134671829359,
+      "w_v91": 0.2813896631045524,
+      "w_player": 0.8038130986777267,
+      "rmse_train": 18.095332603771922,
+      "sigma_close_train": 17.60988525255229,
+      "lambda_train_raw": -0.02424275962168946,
+      "lambda_train_clipped": 0.0,
+      "g1_train": {
+        "n": 1911,
+        "n_dates": 293,
+        "lambda": -0.02424275962168946,
+        "lambda_ci": [
+          -0.23701260858563977,
+          0.1746180142055725
+        ],
+        "corr": -0.008453807143814602,
+        "corr_ci": [
+          -0.057345012225818844,
+          0.03785431669954095
+        ],
+        "g1_ci_positive": false
+      }
+    },
+    "cvx_v91_b5c10_avail": {
+      "w_v91": 0.15000000000000002,
+      "w_player": 0.85,
+      "rmse_train": 18.102631613777888,
+      "sigma_close_train": 17.60988525255229,
+      "lambda_train_raw": -0.02043838192500495,
+      "lambda_train_clipped": 0.0,
+      "g1_train": {
+        "n": 1911,
+        "n_dates": 293,
+        "lambda": -0.02043838192500495,
+        "lambda_ci": [
+          -0.22982209898359476,
+          0.1818593833997982
+        ],
+        "corr": -0.006614370144574087,
+        "corr_ci": [
+          -0.05657812843369954,
+          0.04084255776581538
+        ],
+        "g1_ci_positive": false
+      }
+    },
+    "b5c9c10_avail": {
+      "rmse_train": 18.114400619715372,
+      "sigma_close_train": 17.60988525255229,
+      "lambda_train_raw": -0.032089180436810597,
+      "lambda_train_clipped": 0.0,
+      "g1_train": {
+        "n": 1911,
+        "n_dates": 293,
+        "lambda": -0.032089180436810597,
+        "lambda_ci": [
+          -0.23679471406796412,
+          0.16832493726647998
+        ],
+        "corr": -0.009881548641761486,
+        "corr_ci": [
+          -0.058298304225924136,
+          0.037061319076657995
+        ],
+        "g1_ci_positive": false
+      }
+    },
+    "ens_v91_b5c9c10_avail": {
+      "b0": -19.73893750586578,
+      "w_v91": 0.28746385947745945,
+      "w_player": 0.8006436259844019,
+      "rmse_train": 18.097309174208142,
+      "sigma_close_train": 17.60988525255229,
+      "lambda_train_raw": -0.030086515807680757,
+      "lambda_train_clipped": 0.0,
+      "g1_train": {
+        "n": 1911,
+        "n_dates": 293,
+        "lambda": -0.030086515807680757,
+        "lambda_ci": [
+          -0.23955968234042893,
+          0.16764101525654967
+        ],
+        "corr": -0.009797707450641397,
+        "corr_ci": [
+          -0.05961012576825179,
+          0.03562617551243569
+        ],
+        "g1_ci_positive": false
+      }
+    },
+    "cvx_v91_b5c9c10_avail": {
+      "w_v91": 0.15000000000000002,
+      "w_player": 0.85,
+      "rmse_train": 18.10506953388821,
+      "sigma_close_train": 17.60988525255229,
+      "lambda_train_raw": -0.02618486719392941,
+      "lambda_train_clipped": 0.0,
+      "g1_train": {
+        "n": 1911,
+        "n_dates": 293,
+        "lambda": -0.02618486719392941,
+        "lambda_ci": [
+          -0.2364103253700279,
+          0.17364476625431602
+        ],
+        "corr": -0.007965537278343968,
+        "corr_ci": [
+          -0.05717119782916315,
+          0.03869941911809442
+        ],
+        "g1_ci_positive": false
+      }
+    },
+    "mix_85_15": {
+      "w_v91": 0.85,
+      "w_player": 0.15,
+      "rmse_train": 18.311615672468488,
+      "sigma_close_train": 17.60988525255229,
+      "lambda_train_raw": 0.0023419284015175333,
+      "lambda_train_clipped": 0.0023419284015175333,
+      "g1_train": {
+        "n": 1911,
+        "n_dates": 293,
+        "lambda": 0.0023419284015175333,
+        "lambda_ci": [
+          -0.1702345040496471,
+          0.1667475406352337
+        ],
+        "corr": 0.0010695576036532416,
+        "corr_ci": [
+          -0.04841761593324112,
+          0.04829747657208657
+        ],
+        "g1_ci_positive": false
+      }
+    },
+    "mix_70_30": {
+      "w_v91": 0.7,
+      "w_player": 0.3,
+      "rmse_train": 18.232290027598616,
+      "sigma_close_train": 17.60988525255229,
+      "lambda_train_raw": -0.0012331263074959774,
+      "lambda_train_clipped": 0.0,
+      "g1_train": {
+        "n": 1911,
+        "n_dates": 293,
+        "lambda": -0.0012331263074959774,
+        "lambda_ci": [
+          -0.18715719849162632,
+          0.1767113731854133
+        ],
+        "corr": -0.0003358235056010545,
+        "corr_ci": [
+          -0.04948559895497131,
+          0.04688484212805793
+        ],
+        "g1_ci_positive": false
+      }
+    },
+    "v91_plus_av_fit": {
+      "b0": 0.25399901749706844,
+      "alpha": 1.4468142498166547,
+      "rmse_train": 18.279413061870557,
+      "sigma_close_train": 17.60988525255229,
+      "lambda_train_raw": 0.03210511694731677,
+      "lambda_train_clipped": 0.03210511694731677,
+      "g1_train": {
+        "n": 1911,
+        "n_dates": 293,
+        "lambda": 0.03210511694731677,
+        "lambda_ci": [
+          -0.14128900094262817,
+          0.19852836379865518
+        ],
+        "corr": 0.007019616915688021,
+        "corr_ci": [
+          -0.04178737069573607,
+          0.05544754335138378
+        ],
+        "g1_ci_positive": false
+      }
+    },
+    "v91_plus_025av": {
+      "b0": 0.0,
+      "alpha": 0.25,
+      "rmse_train": 18.369708291601853,
+      "sigma_close_train": 17.60988525255229,
+      "lambda_train_raw": 0.008755097381201789,
+      "lambda_train_clipped": 0.008755097381201789,
+      "g1_train": {
+        "n": 1911,
+        "n_dates": 293,
+        "lambda": 0.008755097381201789,
+        "lambda_ci": [
+          -0.15464878781381958,
+          0.16538123085537176
+        ],
+        "corr": 0.0030975344244546254,
+        "corr_ci": [
+          -0.04551060523932096,
+          0.04937587016207142
+        ],
+        "g1_ci_positive": false
+      }
+    },
+    "v91_plus_050av": {
+      "b0": 0.0,
+      "alpha": 0.5,
+      "rmse_train": 18.337304015785126,
+      "sigma_close_train": 17.60988525255229,
+      "lambda_train_raw": 0.012715276837384768,
+      "lambda_train_clipped": 0.012715276837384768,
+      "g1_train": {
+        "n": 1911,
+        "n_dates": 293,
+        "lambda": 0.012715276837384768,
+        "lambda_ci": [
+          -0.1519469230098065,
+          0.17168502044445588
+        ],
+        "corr": 0.003923997243880329,
+        "corr_ci": [
+          -0.04465283246412222,
+          0.05030349418688096
+        ],
+        "g1_ci_positive": false
+      }
+    },
+    "v91_plus_av_1x": {
+      "b0": 0.0,
+      "alpha": 1.0,
+      "rmse_train": 18.29449165674469,
+      "sigma_close_train": 17.60988525255229,
+      "lambda_train_raw": 0.02090458052915022,
+      "lambda_train_clipped": 0.02090458052915022,
+      "g1_train": {
+        "n": 1911,
+        "n_dates": 293,
+        "lambda": 0.02090458052915022,
+        "lambda_ci": [
+          -0.15142033914241076,
+          0.18425183166784287
+        ],
+        "corr": 0.005588802704250576,
+        "corr_ci": [
+          -0.04261626959521161,
+          0.052975943423482705
+        ],
+        "g1_ci_positive": false
+      }
+    },
+    "v91_plus_b5av_fit": {
+      "b0": 0.2748236811720168,
+      "alpha": 1.5516844590796444,
+      "rmse_train": 18.25906956324105,
+      "sigma_close_train": 17.60988525255229,
+      "lambda_train_raw": 0.03503456858972144,
+      "lambda_train_clipped": 0.03503456858972144,
+      "g1_train": {
+        "n": 1911,
+        "n_dates": 293,
+        "lambda": 0.03503456858972144,
+        "lambda_ci": [
+          -0.1382998911233017,
+          0.20603311486096154
+        ],
+        "corr": 0.00771189488036241,
+        "corr_ci": [
+          -0.04108070175654124,
+          0.05648730123910862
+        ],
+        "g1_ci_positive": false
+      }
+    },
+    "v91_plus_b5av_1x": {
+      "b0": 0.0,
+      "alpha": 1.0,
+      "rmse_train": 18.281089809166396,
+      "sigma_close_train": 17.60988525255229,
+      "lambda_train_raw": 0.021376457157434362,
+      "lambda_train_clipped": 0.021376457157434362,
+      "g1_train": {
+        "n": 1911,
+        "n_dates": 293,
+        "lambda": 0.021376457157434362,
+        "lambda_ci": [
+          -0.15174135579541023,
+          0.1857429972476703
+        ],
+        "corr": 0.005813134280074098,
+        "corr_ci": [
+          -0.042378188511644446,
+          0.053021856343270675
+        ],
+        "g1_ci_positive": false
+      }
+    }
+  },
+  "validation_2025_11_03_to_2026_02_22": {
+    "close": {
+      "n": 755,
+      "rmse": 18.07717085055803,
+      "mae": 14.458278145695365,
+      "bias": 0.47019867549668876,
+      "median_abs_err": 12.5,
+      "p90_abs_err": 30.0
+    },
+    "v9_1": {
+      "n": 759,
+      "rmse": 19.010262071128444,
+      "mae": 15.136883383099518,
+      "bias": 0.3000522541597891,
+      "median_abs_err": 13.303194732410532,
+      "p90_abs_err": 31.156354159359932,
+      "g1_val": {
+        "n": 755,
+        "n_dates": 104,
+        "lambda": -0.09620443474085459,
+        "lambda_ci": [
+          -0.3565284381817107,
+          0.17013744373016934
+        ],
+        "corr": -0.028563080618533285,
+        "corr_ci": [
+          -0.09931768573881816,
+          0.046629547973919265
+        ],
+        "g1_ci_positive": false
+      },
+      "val_tb_acc": 0.49066666666666664,
+      "val_tb_wins": 368,
+      "val_tb_decided": 750
+    },
+    "v10_avail": {
+      "n": 759,
+      "rmse": 18.899368105307577,
+      "mae": 15.128351084284263,
+      "bias": 1.1799125893244105,
+      "median_abs_err": 13.133598456523742,
+      "p90_abs_err": 32.33017700130359,
+      "g1_val": {
+        "n": 755,
+        "n_dates": 104,
+        "lambda": -0.14684073339202872,
+        "lambda_ci": [
+          -0.45191787761151075,
+          0.16382500233330066
+        ],
+        "corr": -0.033526217216693834,
+        "corr_ci": [
+          -0.10859674471468476,
+          0.046224147370931445
+        ],
+        "g1_ci_positive": false
+      },
+      "val_tb_acc": 0.47733333333333333,
+      "val_tb_wins": 358,
+      "val_tb_decided": 750
+    },
+    "ens_v91_v10_avail": {
+      "n": 759,
+      "rmse": 18.939661573172877,
+      "mae": 15.144785967773638,
+      "bias": 1.8301329453610282,
+      "median_abs_err": 12.739442008742571,
+      "p90_abs_err": 31.89603019560549,
+      "g1_val": {
+        "n": 755,
+        "n_dates": 104,
+        "lambda": -0.1958604379015751,
+        "lambda_ci": [
+          -0.4948074184286839,
+          0.1090980956274424
+        ],
+        "corr": -0.0431483170270192,
+        "corr_ci": [
+          -0.11693532414018515,
+          0.03449720224815568
+        ],
+        "g1_ci_positive": false
+      },
+      "val_tb_acc": 0.49466666666666664,
+      "val_tb_wins": 371,
+      "val_tb_decided": 750
+    },
+    "cvx_v91_v10_avail": {
+      "n": 759,
+      "rmse": 18.87670556502728,
+      "mae": 15.086646808767359,
+      "bias": 0.8719614720167801,
+      "median_abs_err": 13.016945629055726,
+      "p90_abs_err": 31.86026485224369,
+      "g1_val": {
+        "n": 755,
+        "n_dates": 104,
+        "lambda": -0.14062867903943083,
+        "lambda_ci": [
+          -0.44460693255037226,
+          0.1658332044142007
+        ],
+        "corr": -0.03321451963429415,
+        "corr_ci": [
+          -0.10739512660647912,
+          0.04302243504543177
+        ],
+        "g1_ci_positive": false
+      },
+      "val_tb_acc": 0.49866666666666665,
+      "val_tb_wins": 374,
+      "val_tb_decided": 750
+    },
+    "b5_avail": {
+      "n": 759,
+      "rmse": 18.898083835033933,
+      "mae": 15.103844905739255,
+      "bias": 0.25214707395754904,
+      "median_abs_err": 13.013098705671325,
+      "p90_abs_err": 31.808625686846263,
+      "g1_val": {
+        "n": 755,
+        "n_dates": 104,
+        "lambda": -0.1802814740338525,
+        "lambda_ci": [
+          -0.5009463000375616,
+          0.14256043396314913
+        ],
+        "corr": -0.046134548453586985,
+        "corr_ci": [
+          -0.12367122330491646,
+          0.033323511228603886
+        ],
+        "g1_ci_positive": false
+      },
+      "val_tb_acc": 0.47333333333333333,
+      "val_tb_wins": 355,
+      "val_tb_decided": 750
+    },
+    "ens_v91_b5_avail": {
+      "n": 759,
+      "rmse": 18.89065312557722,
+      "mae": 15.088334654986136,
+      "bias": 0.8484244224695825,
+      "median_abs_err": 13.179264509697504,
+      "p90_abs_err": 31.99676310166098,
+      "g1_val": {
+        "n": 755,
+        "n_dates": 104,
+        "lambda": -0.21168944813024165,
+        "lambda_ci": [
+          -0.5369985633810946,
+          0.11984353976509045
+        ],
+        "corr": -0.0488059677425912,
+        "corr_ci": [
+          -0.12606277632811744,
+          0.029324644247905745
+        ],
+        "g1_ci_positive": false
+      },
+      "val_tb_acc": 0.4746666666666667,
+      "val_tb_wins": 356,
+      "val_tb_decided": 750
+    },
+    "cvx_v91_b5_avail": {
+      "n": 759,
+      "rmse": 18.88061051125053,
+      "mae": 15.086873553596426,
+      "bias": 0.2593328509878862,
+      "median_abs_err": 13.031570797052382,
+      "p90_abs_err": 31.924221267380666,
+      "g1_val": {
+        "n": 755,
+        "n_dates": 104,
+        "lambda": -0.17523682464995782,
+        "lambda_ci": [
+          -0.4992323699637299,
+          0.1524573341445461
+        ],
+        "corr": -0.04451485439150586,
+        "corr_ci": [
+          -0.12097327283753809,
+          0.034536709955816224
+        ],
+        "g1_ci_positive": false
+      },
+      "val_tb_acc": 0.47333333333333333,
+      "val_tb_wins": 355,
+      "val_tb_decided": 750
+    },
+    "b5c10_avail": {
+      "n": 759,
+      "rmse": 18.898083835033933,
+      "mae": 15.103844905739255,
+      "bias": 0.25214707395754904,
+      "median_abs_err": 13.013098705671325,
+      "p90_abs_err": 31.808625686846263,
+      "g1_val": {
+        "n": 755,
+        "n_dates": 104,
+        "lambda": -0.1802814740338525,
+        "lambda_ci": [
+          -0.5009463000375616,
+          0.14256043396314913
+        ],
+        "corr": -0.046134548453586985,
+        "corr_ci": [
+          -0.12367122330491646,
+          0.033323511228603886
+        ],
+        "g1_ci_positive": false
+      },
+      "val_tb_acc": 0.47333333333333333,
+      "val_tb_wins": 355,
+      "val_tb_decided": 750
+    },
+    "ens_v91_b5c10_avail": {
+      "n": 759,
+      "rmse": 18.89065312557722,
+      "mae": 15.088334654986136,
+      "bias": 0.8484244224695825,
+      "median_abs_err": 13.179264509697504,
+      "p90_abs_err": 31.99676310166098,
+      "g1_val": {
+        "n": 755,
+        "n_dates": 104,
+        "lambda": -0.21168944813024165,
+        "lambda_ci": [
+          -0.5369985633810946,
+          0.11984353976509045
+        ],
+        "corr": -0.0488059677425912,
+        "corr_ci": [
+          -0.12606277632811744,
+          0.029324644247905745
+        ],
+        "g1_ci_positive": false
+      },
+      "val_tb_acc": 0.4746666666666667,
+      "val_tb_wins": 356,
+      "val_tb_decided": 750
+    },
+    "cvx_v91_b5c10_avail": {
+      "n": 759,
+      "rmse": 18.88061051125053,
+      "mae": 15.086873553596426,
+      "bias": 0.2593328509878862,
+      "median_abs_err": 13.031570797052382,
+      "p90_abs_err": 31.924221267380666,
+      "g1_val": {
+        "n": 755,
+        "n_dates": 104,
+        "lambda": -0.17523682464995782,
+        "lambda_ci": [
+          -0.4992323699637299,
+          0.1524573341445461
+        ],
+        "corr": -0.04451485439150586,
+        "corr_ci": [
+          -0.12097327283753809,
+          0.034536709955816224
+        ],
+        "g1_ci_positive": false
+      },
+      "val_tb_acc": 0.47333333333333333,
+      "val_tb_wins": 355,
+      "val_tb_decided": 750
+    },
+    "b5c9c10_avail": {
+      "n": 759,
+      "rmse": 18.900517786675444,
+      "mae": 15.110169808904436,
+      "bias": 0.25955616216998606,
+      "median_abs_err": 13.030418443671266,
+      "p90_abs_err": 31.9314339536317,
+      "g1_val": {
+        "n": 755,
+        "n_dates": 104,
+        "lambda": -0.18460415414579534,
+        "lambda_ci": [
+          -0.5077065601774994,
+          0.13798513671594306
+        ],
+        "corr": -0.0470616073453768,
+        "corr_ci": [
+          -0.12323069958014912,
+          0.03142138228522292
+        ],
+        "g1_ci_positive": false
+      },
+      "val_tb_acc": 0.4693333333333333,
+      "val_tb_wins": 352,
+      "val_tb_decided": 750
+    },
+    "ens_v91_b5c9c10_avail": {
+      "n": 759,
+      "rmse": 18.89298223242293,
+      "mae": 15.09151213547215,
+      "bias": 0.8674446100738848,
+      "median_abs_err": 13.206586274792755,
+      "p90_abs_err": 32.04768115138617,
+      "g1_val": {
+        "n": 755,
+        "n_dates": 104,
+        "lambda": -0.2163037082972782,
+        "lambda_ci": [
+          -0.5389810857407638,
+          0.11591803782892628
+        ],
+        "corr": -0.04970308688357438,
+        "corr_ci": [
+          -0.12656897907376802,
+          0.028886191836822485
+        ],
+        "g1_ci_positive": false
+      },
+      "val_tb_acc": 0.4706666666666667,
+      "val_tb_wins": 353,
+      "val_tb_decided": 750
+    },
+    "cvx_v91_b5c9c10_avail": {
+      "n": 759,
+      "rmse": 18.88267874428895,
+      "mae": 15.093479773564727,
+      "bias": 0.2656305759684579,
+      "median_abs_err": 12.912222972781137,
+      "p90_abs_err": 31.870262974824637,
+      "g1_val": {
+        "n": 755,
+        "n_dates": 104,
+        "lambda": -0.17893662831851398,
+        "lambda_ci": [
+          -0.5000643359596154,
+          0.14586238375229799
+        ],
+        "corr": -0.04530515409030396,
+        "corr_ci": [
+          -0.12112101616942017,
+          0.03383386813511734
+        ],
+        "g1_ci_positive": false
+      },
+      "val_tb_acc": 0.4826666666666667,
+      "val_tb_wins": 362,
+      "val_tb_decided": 750
+    },
+    "mix_85_15": {
+      "n": 759,
+      "rmse": 18.95927733964177,
+      "mae": 15.104479348175987,
+      "bias": 0.29286647712945324,
+      "median_abs_err": 13.071497963570351,
+      "p90_abs_err": 31.304899420598666,
+      "g1_val": {
+        "n": 755,
+        "n_dates": 104,
+        "lambda": -0.11174069928961522,
+        "lambda_ci": [
+          -0.3898964066499624,
+          0.16906204790435483
+        ],
+        "corr": -0.031674041901069254,
+        "corr_ci": [
+          -0.1024687656304202,
+          0.04433712133749241
+        ],
+        "g1_ci_positive": false
+      },
+      "val_tb_acc": 0.49066666666666664,
+      "val_tb_wins": 368,
+      "val_tb_decided": 750
+    },
+    "mix_70_30": {
+      "n": 759,
+      "rmse": 18.92026547565671,
+      "mae": 15.084796249489433,
+      "bias": 0.28568070009911767,
+      "median_abs_err": 12.976978837601735,
+      "p90_abs_err": 31.353660257630523,
+      "g1_val": {
+        "n": 755,
+        "n_dates": 104,
+        "lambda": -0.12785846644675805,
+        "lambda_ci": [
+          -0.41643437098879243,
+          0.16721017699258622
+        ],
+        "corr": -0.03480983361171828,
+        "corr_ci": [
+          -0.10701977550321375,
+          0.04008060466555924
+        ],
+        "g1_ci_positive": false
+      },
+      "val_tb_acc": 0.49333333333333335,
+      "val_tb_wins": 370,
+      "val_tb_decided": 750
+    },
+    "v91_plus_av_fit": {
+      "n": 759,
+      "rmse": 18.850383800646348,
+      "mae": 15.174724611769022,
+      "bias": 0.8280202665398207,
+      "median_abs_err": 13.058970160837504,
+      "p90_abs_err": 30.960858285153332,
+      "g1_val": {
+        "n": 755,
+        "n_dates": 104,
+        "lambda": -0.035656233776154726,
+        "lambda_ci": [
+          -0.28266812895323123,
+          0.23369129412664633
+        ],
+        "corr": -0.008205753679043097,
+        "corr_ci": [
+          -0.07635531452760744,
+          0.06403826184751828
+        ],
+        "g1_ci_positive": false
+      },
+      "val_tb_acc": 0.4693333333333333,
+      "val_tb_wins": 352,
+      "val_tb_decided": 750
+    },
+    "v91_plus_025av": {
+      "n": 759,
+      "rmse": 18.96415494393881,
+      "mae": 15.129040561384928,
+      "bias": 0.34739229710546626,
+      "median_abs_err": 13.167424882309376,
+      "p90_abs_err": 31.00983601619964,
+      "g1_val": {
+        "n": 755,
+        "n_dates": 104,
+        "lambda": -0.08800431969959108,
+        "lambda_ci": [
+          -0.3539703595123655,
+          0.1833871230311862
+        ],
+        "corr": -0.025499124543817524,
+        "corr_ci": [
+          -0.09547634725974145,
+          0.04929204064198777
+        ],
+        "g1_ci_positive": false
+      },
+      "val_tb_acc": 0.49333333333333335,
+      "val_tb_wins": 370,
+      "val_tb_decided": 750
+    },
+    "v91_plus_050av": {
+      "n": 759,
+      "rmse": 18.925038636976257,
+      "mae": 15.125095549687396,
+      "bias": 0.39473234005114344,
+      "median_abs_err": 13.01371963038926,
+      "p90_abs_err": 30.848731234684376,
+      "g1_val": {
+        "n": 755,
+        "n_dates": 104,
+        "lambda": -0.07819191180110152,
+        "lambda_ci": [
+          -0.3435997268050196,
+          0.1983417982600065
+        ],
+        "corr": -0.022192596553588788,
+        "corr_ci": [
+          -0.09205582691190657,
+          0.05184829030357002
+        ],
+        "g1_ci_positive": false
+      },
+      "val_tb_acc": 0.488,
+      "val_tb_wins": 366,
+      "val_tb_decided": 750
+    },
+    "v91_plus_av_1x": {
+      "n": 759,
+      "rmse": 18.86794463113218,
+      "mae": 15.131471645330206,
+      "bias": 0.48941242594249734,
+      "median_abs_err": 13.112541540371524,
+      "p90_abs_err": 30.941841390325788,
+      "g1_val": {
+        "n": 755,
+        "n_dates": 104,
+        "lambda": -0.05451895765578195,
+        "lambda_ci": [
+          -0.3180013540540048,
+          0.22246539277077634
+        ],
+        "corr": -0.014999375930877365,
+        "corr_ci": [
+          -0.0841957135040033,
+          0.05785715646456642
+        ],
+        "g1_ci_positive": false
+      },
+      "val_tb_acc": 0.48133333333333334,
+      "val_tb_wins": 361,
+      "val_tb_decided": 750
+    },
+    "v91_plus_b5av_fit": {
+      "n": 759,
+      "rmse": 18.844379854150063,
+      "mae": 15.179070364302751,
+      "bias": 0.9257813355948352,
+      "median_abs_err": 13.024783374471951,
+      "p90_abs_err": 30.84993681306167,
+      "g1_val": {
+        "n": 755,
+        "n_dates": 104,
+        "lambda": -0.03757822239691726,
+        "lambda_ci": [
+          -0.28474410097884556,
+          0.22948821162650943
+        ],
+        "corr": -0.008138979157283838,
+        "corr_ci": [
+          -0.07635986015167645,
+          0.06374737187071414
+        ],
+        "g1_ci_positive": false
+      },
+      "val_tb_acc": 0.4666666666666667,
+      "val_tb_wins": 350,
+      "val_tb_decided": 750
+    },
+    "v91_plus_b5av_1x": {
+      "n": 759,
+      "rmse": 18.864291951800826,
+      "mae": 15.128049338703123,
+      "bias": 0.5261970725922408,
+      "median_abs_err": 13.099807307359441,
+      "p90_abs_err": 30.961242128644734,
+      "g1_val": {
+        "n": 755,
+        "n_dates": 104,
+        "lambda": -0.05963861068498078,
+        "lambda_ci": [
+          -0.3258901177015553,
+          0.21982512807460042
+        ],
+        "corr": -0.016055301672733426,
+        "corr_ci": [
+          -0.08556593176914756,
+          0.05708681580221088
+        ],
+        "g1_ci_positive": false
+      },
+      "val_tb_acc": 0.48,
+      "val_tb_wins": 360,
+      "val_tb_decided": 750
+    }
+  },
+  "counts_2026_27": {
+    "schedule_games": 322,
+    "paired_avail": 272,
+    "paired_pm": 250,
+    "inj_reasons": {
+      "NO_CALL_INJURY_NOT_SUBMITTED": 14,
+      "NO_CALL_INJURY_REPORT_MISSING": 10,
+      "NO_CALL_ROSTER_THIN": 6,
+      "OK": 292
+    }
+  },
+  "accuracy_2026_27_paired": {
+    "anchor_line": {
+      "n": 272,
+      "rmse": 18.14949420685802,
+      "mae": 14.237157118725579,
+      "bias": 0.8300774684321347,
+      "median_abs_err": 12.5,
+      "p90_abs_err": 29.324422997169417
+    },
+    "v9_1": {
+      "n": 272,
+      "rmse": 19.06721017690236,
+      "mae": 14.951009757576577,
+      "bias": 2.237637899437885,
+      "median_abs_err": 12.926813481327216,
+      "p90_abs_err": 31.355842465571683
+    },
+    "anch_lam_v9_1": {
+      "n": 272,
+      "rmse": 18.151858060464725,
+      "mae": 14.239097685551435,
+      "bias": 0.8371449924771212,
+      "median_abs_err": 12.512767350483259,
+      "p90_abs_err": 29.346843017887668
+    },
+    "v10_avail": {
+      "n": 272,
+      "rmse": 19.00933643588415,
+      "mae": 15.144814617821192,
+      "bias": 2.3853212719803714,
+      "median_abs_err": 13.248750580418388,
+      "p90_abs_err": 29.83185156116577
+    },
+    "ens_v91_v10_avail": {
+      "n": 272,
+      "rmse": 19.10117386021951,
+      "mae": 15.126767582573196,
+      "bias": 2.7856712105926644,
+      "median_abs_err": 13.07102451988436,
+      "p90_abs_err": 30.656658019817954
+    },
+    "cvx_v91_v10_avail": {
+      "n": 272,
+      "rmse": 18.92721751725223,
+      "mae": 15.000701736524679,
+      "bias": 2.3336320915904896,
+      "median_abs_err": 13.075735976009398,
+      "p90_abs_err": 30.061473151920907
+    },
+    "b5_avail": {
+      "n": 272,
+      "rmse": 18.93239737327627,
+      "mae": 15.026465199911556,
+      "bias": 2.2583004605146453,
+      "median_abs_err": 13.540142205149522,
+      "p90_abs_err": 29.34519015678225
+    },
+    "ens_v91_b5_avail": {
+      "n": 272,
+      "rmse": 18.987050045044885,
+      "mae": 15.035227895318783,
+      "bias": 2.5886790562084507,
+      "median_abs_err": 13.530576215653994,
+      "p90_abs_err": 30.180483944899514
+    },
+    "cvx_v91_b5_avail": {
+      "n": 272,
+      "rmse": 18.900926707316234,
+      "mae": 14.977975981605598,
+      "bias": 2.2552010763531314,
+      "median_abs_err": 13.539615540893195,
+      "p90_abs_err": 29.421927591260502
+    },
+    "b5c10_avail": {
+      "n": 272,
+      "rmse": 18.93239737327627,
+      "mae": 15.026465199911556,
+      "bias": 2.2583004605146453,
+      "median_abs_err": 13.540142205149522,
+      "p90_abs_err": 29.34519015678225
+    },
+    "ens_v91_b5c10_avail": {
+      "n": 272,
+      "rmse": 18.987050045044885,
+      "mae": 15.035227895318783,
+      "bias": 2.5886790562084507,
+      "median_abs_err": 13.530576215653994,
+      "p90_abs_err": 30.180483944899514
+    },
+    "cvx_v91_b5c10_avail": {
+      "n": 272,
+      "rmse": 18.900926707316234,
+      "mae": 14.977975981605598,
+      "bias": 2.2552010763531314,
+      "median_abs_err": 13.539615540893195,
+      "p90_abs_err": 29.421927591260502
+    },
+    "b5c9c10_avail": {
+      "n": 272,
+      "rmse": 18.913171091931087,
+      "mae": 15.01231825588077,
+      "bias": 2.269070861205611,
+      "median_abs_err": 13.543640554322963,
+      "p90_abs_err": 29.26017682650082
+    },
+    "ens_v91_b5c9c10_avail": {
+      "n": 272,
+      "rmse": 18.97611069395514,
+      "mae": 15.027186276513282,
+      "bias": 2.6015667483989553,
+      "median_abs_err": 13.535043775030971,
+      "p90_abs_err": 30.246705521912187
+    },
+    "cvx_v91_b5c9c10_avail": {
+      "n": 272,
+      "rmse": 18.88585456601443,
+      "mae": 14.968103115656323,
+      "bias": 2.264355916940452,
+      "median_abs_err": 13.508256825985228,
+      "p90_abs_err": 29.520212131011675
+    },
+    "mix_85_15": {
+      "n": 272,
+      "rmse": 18.995552477796256,
+      "mae": 14.923608981285735,
+      "bias": 2.2407372835994,
+      "median_abs_err": 12.3910295299453,
+      "p90_abs_err": 31.124281276595678
+    },
+    "anch_lam_mix_85_15": {
+      "n": 272,
+      "rmse": 18.150564695404004,
+      "mae": 14.238116725440076,
+      "bias": 0.8333811327181546,
+      "median_abs_err": 12.505619222006956,
+      "p90_abs_err": 29.333399499902193
+    },
+    "mix_70_30": {
+      "n": 272,
+      "rmse": 18.94188371390484,
+      "mae": 14.914046368809368,
+      "bias": 2.2438366677609127,
+      "median_abs_err": 12.446139517427,
+      "p90_abs_err": 31.27831288975996
+    },
+    "v91_plus_av_fit": {
+      "n": 272,
+      "rmse": 19.076073038892197,
+      "mae": 15.041795272057234,
+      "bias": 2.9836921830854872,
+      "median_abs_err": 12.883424941244598,
+      "p90_abs_err": 30.745326790787782
+    },
+    "anch_lam_v91_plus_av_fit": {
+      "n": 272,
+      "rmse": 18.164285846546647,
+      "mae": 14.252271514841468,
+      "bias": 0.899219520705542,
+      "median_abs_err": 12.586761208076894,
+      "p90_abs_err": 29.328000233056244
+    },
+    "v91_plus_025av": {
+      "n": 272,
+      "rmse": 19.051032594136718,
+      "mae": 14.947556987434098,
+      "bias": 2.3226618177143465,
+      "median_abs_err": 12.567884578262309,
+      "p90_abs_err": 31.143907693032148
+    },
+    "anch_lam_v91_plus_025av": {
+      "n": 272,
+      "rmse": 18.15357685867227,
+      "mae": 14.240640071873331,
+      "bias": 0.8431451897597583,
+      "median_abs_err": 12.521128381058432,
+      "p90_abs_err": 29.363801429388747
+    },
+    "v91_plus_050av": {
+      "n": 272,
+      "rmse": 19.03949715374431,
+      "mae": 14.954444320291286,
+      "bias": 2.407685735990807,
+      "median_abs_err": 12.517044045290447,
+      "p90_abs_err": 31.134157360610843
+    },
+    "anch_lam_v91_plus_050av": {
+      "n": 272,
+      "rmse": 18.155367826085023,
+      "mae": 14.242359687204365,
+      "bias": 0.850137194295091,
+      "median_abs_err": 12.529039159654161,
+      "p90_abs_err": 29.36840763417752
+    },
+    "v91_plus_av_1x": {
+      "n": 272,
+      "rmse": 19.030383069509,
+      "mae": 14.974452407763543,
+      "bias": 2.5777335725437296,
+      "median_abs_err": 12.700056080485197,
+      "p90_abs_err": 31.158752370845374
+    },
+    "anch_lam_v91_plus_av_1x": {
+      "n": 272,
+      "rmse": 18.158973430914898,
+      "mae": 14.246184481315376,
+      "bias": 0.8666114861977972,
+      "median_abs_err": 12.542329056915761,
+      "p90_abs_err": 29.34671155599161
+    },
+    "v91_plus_b5av_fit": {
+      "n": 272,
+      "rmse": 19.084384929346292,
+      "mae": 15.058983961807511,
+      "bias": 3.010716721302328,
+      "median_abs_err": 12.97287717354881,
+      "p90_abs_err": 30.649563266686457
+    },
+    "anch_lam_v91_plus_b5av_fit": {
+      "n": 272,
+      "rmse": 18.166132624112237,
+      "mae": 14.254587811159368,
+      "bias": 0.9064752239062549,
+      "median_abs_err": 12.606431578655688,
+      "p90_abs_err": 29.317127972770624
+    },
+    "v91_plus_b5av_1x": {
+      "n": 272,
+      "rmse": 19.030148435641614,
+      "mae": 14.978197235155534,
+      "bias": 2.5587438677144188,
+      "median_abs_err": 12.745499184437875,
+      "p90_abs_err": 31.144323143511368
+    },
+    "anch_lam_v91_plus_b5av_1x": {
+      "n": 272,
+      "rmse": 18.159387166571285,
+      "mae": 14.24667014973885,
+      "bias": 0.8670302316558884,
+      "median_abs_err": 12.542206904306298,
+      "p90_abs_err": 29.34273328920216
+    }
+  },
+  "betting_2026_27_paired_pm": {
+    "full": {
+      "n": 250,
+      "models": {
+        "inc_v10_tot (L + v9-1 tb, sig 17.615)": {
+          "bets": 250,
+          "decided": 250,
+          "wins": 127,
+          "losses": 123,
+          "pushes": 0,
+          "win_rate": 0.508,
+          "gross_pnl_u": -2.7330477418156556,
+          "net_pnl_u": -9.744215052533336,
+          "gross_roi": -0.010932190967262622,
+          "net_roi": -0.03897686021013334,
+          "brier": 0.24991764166172686,
+          "log_loss": 0.6929409277888297,
+          "mean_net_edge": -0.019346409249646555,
+          "over_share": 0.424,
+          "exact_ties": 16,
+          "tie_wins": 12,
+          "tie_losses": 4
+        },
+        "inc_v11_tot (L + v10_avail tb, sig 17.844)": {
+          "bets": 250,
+          "decided": 250,
+          "wins": 123,
+          "losses": 127,
+          "pushes": 0,
+          "win_rate": 0.492,
+          "gross_pnl_u": -10.775464708602371,
+          "net_pnl_u": -17.551189393440445,
+          "gross_roi": -0.043101858834409486,
+          "net_roi": -0.07020475757376178,
+          "brier": 0.24991509331116193,
+          "log_loss": 0.69293724829091,
+          "mean_net_edge": -0.019746659559862993,
+          "over_share": 0.416,
+          "exact_ties": 16,
+          "tie_wins": 8,
+          "tie_losses": 8
+        },
+        "inc_v10_avail_only (lam=1, sig 17.844)": {
+          "bets": 250,
+          "decided": 250,
+          "wins": 123,
+          "losses": 127,
+          "pushes": 0,
+          "win_rate": 0.492,
+          "gross_pnl_u": -7.642127778528274,
+          "net_pnl_u": -14.597773854964773,
+          "gross_roi": -0.030568511114113097,
+          "net_roi": -0.05839109541985909,
+          "brier": 0.2674555668909325,
+          "log_loss": 0.7296840584595143,
+          "mean_net_edge": 0.04697835039049356,
+          "over_share": 0.624,
+          "exact_ties": 0,
+          "tie_wins": 0,
+          "tie_losses": 0
+        },
+        "v12_b5_avail (L + b5_avail tb, sig 18.08)": {
+          "bets": 250,
+          "decided": 250,
+          "wins": 123,
+          "losses": 127,
+          "pushes": 0,
+          "win_rate": 0.492,
+          "gross_pnl_u": -10.775464708602371,
+          "net_pnl_u": -17.551189393440445,
+          "gross_roi": -0.043101858834409486,
+          "net_roi": -0.07020475757376178,
+          "brier": 0.24991262936937986,
+          "log_loss": 0.6929337150089891,
+          "mean_net_edge": -0.019867589571966847,
+          "over_share": 0.416,
+          "exact_ties": 16,
+          "tie_wins": 8,
+          "tie_losses": 8
+        },
+        "v12_b5c10_avail (L + b5c10 tb, sig 18.08)": {
+          "bets": 250,
+          "decided": 250,
+          "wins": 123,
+          "losses": 127,
+          "pushes": 0,
+          "win_rate": 0.492,
+          "gross_pnl_u": -10.775464708602371,
+          "net_pnl_u": -17.551189393440445,
+          "gross_roi": -0.043101858834409486,
+          "net_roi": -0.07020475757376178,
+          "brier": 0.24991262936937986,
+          "log_loss": 0.6929337150089891,
+          "mean_net_edge": -0.019867589571966847,
+          "over_share": 0.416,
+          "exact_ties": 16,
+          "tie_wins": 8,
+          "tie_losses": 8
+        },
+        "v12_mix85_15 (L + 0.85*v91+0.15*b5, sig 18.08)": {
+          "bets": 250,
+          "decided": 250,
+          "wins": 127,
+          "losses": 123,
+          "pushes": 0,
+          "win_rate": 0.508,
+          "gross_pnl_u": -2.7330477418156556,
+          "net_pnl_u": -9.744215052533336,
+          "gross_roi": -0.010932190967262622,
+          "net_roi": -0.03897686021013334,
+          "brier": 0.24991262936937986,
+          "log_loss": 0.6929337150089891,
+          "mean_net_edge": -0.01958775757196684,
+          "over_share": 0.424,
+          "exact_ties": 16,
+          "tie_wins": 12,
+          "tie_losses": 4
+        },
+        "v12_mix70_30 (L + 0.70*v91+0.30*b5, sig 18.08)": {
+          "bets": 250,
+          "decided": 250,
+          "wins": 125,
+          "losses": 125,
+          "pushes": 0,
+          "win_rate": 0.5,
+          "gross_pnl_u": -6.660656521176456,
+          "net_pnl_u": -13.559480805934962,
+          "gross_roi": -0.026642626084705825,
+          "net_roi": -0.054237923223739846,
+          "brier": 0.24991262936937986,
+          "log_loss": 0.6929337150089891,
+          "mean_net_edge": -0.01950780557196684,
+          "over_share": 0.424,
+          "exact_ties": 16,
+          "tie_wins": 10,
+          "tie_losses": 6
+        },
+        "v12_v91_025av (L + v91+0.25av, sig 18.08)": {
+          "bets": 250,
+          "decided": 250,
+          "wins": 127,
+          "losses": 123,
+          "pushes": 0,
+          "win_rate": 0.508,
+          "gross_pnl_u": -2.7330477418156556,
+          "net_pnl_u": -9.744215052533336,
+          "gross_roi": -0.010932190967262622,
+          "net_roi": -0.03897686021013334,
+          "brier": 0.24991262936937986,
+          "log_loss": 0.6929337150089891,
+          "mean_net_edge": -0.019587757571966843,
+          "over_share": 0.432,
+          "exact_ties": 16,
+          "tie_wins": 12,
+          "tie_losses": 4
+        },
+        "v12_v91_050av (L + v91+0.50av, sig 18.08)": {
+          "bets": 250,
+          "decided": 250,
+          "wins": 126,
+          "losses": 124,
+          "pushes": 0,
+          "win_rate": 0.504,
+          "gross_pnl_u": -4.773864068346268,
+          "net_pnl_u": -11.724436599720036,
+          "gross_roi": -0.019095456273385072,
+          "net_roi": -0.04689774639888014,
+          "brier": 0.24991262936937986,
+          "log_loss": 0.6929337150089891,
+          "mean_net_edge": -0.019707685571966845,
+          "over_share": 0.436,
+          "exact_ties": 16,
+          "tie_wins": 11,
+          "tie_losses": 5
+        },
+        "v12_v91_sig18 (L + v9-1 tb, sig 18.08)": {
+          "bets": 250,
+          "decided": 250,
+          "wins": 127,
+          "losses": 123,
+          "pushes": 0,
+          "win_rate": 0.508,
+          "gross_pnl_u": -2.7330477418156556,
+          "net_pnl_u": -9.744215052533336,
+          "gross_roi": -0.010932190967262622,
+          "net_roi": -0.03897686021013334,
+          "brier": 0.24991262936937986,
+          "log_loss": 0.6929337150089891,
+          "mean_net_edge": -0.01958775757196684,
+          "over_share": 0.424,
+          "exact_ties": 16,
+          "tie_wins": 12,
+          "tie_losses": 4
+        },
+        "standalone_v9_1 (lam=1)": {
+          "bets": 250,
+          "decided": 250,
+          "wins": 119,
+          "losses": 131,
+          "pushes": 0,
+          "win_rate": 0.476,
+          "gross_pnl_u": -15.008124604609133,
+          "net_pnl_u": -21.76716029689971,
+          "gross_roi": -0.06003249841843653,
+          "net_roi": -0.08706864118759884,
+          "brier": 0.26768553600505995,
+          "log_loss": 0.7297836011238725,
+          "mean_net_edge": 0.04981811959706768,
+          "over_share": 0.64,
+          "exact_ties": 0,
+          "tie_wins": 0,
+          "tie_losses": 0
+        },
+        "standalone_mix70_30 (lam=1)": {
+          "bets": 250,
+          "decided": 250,
+          "wins": 114,
+          "losses": 136,
+          "pushes": 0,
+          "win_rate": 0.456,
+          "gross_pnl_u": -25.33876724708783,
+          "net_pnl_u": -31.78756934216433,
+          "gross_roi": -0.10135506898835132,
+          "net_roi": -0.1271502773686573,
+          "brier": 0.26570290673901753,
+          "log_loss": 0.7255106518225836,
+          "mean_net_edge": 0.0411171134213959,
+          "over_share": 0.604,
+          "exact_ties": 0,
+          "tie_wins": 0,
+          "tie_losses": 0
+        },
+        "v12_edge_gross_ge0 (L+mix85, sig 18.08, P>=ask)": {
+          "bets": 36,
+          "decided": 36,
+          "wins": 21,
+          "losses": 15,
+          "pushes": 0,
+          "win_rate": 0.5833333333333334,
+          "gross_pnl_u": 6.092937174869948,
+          "net_pnl_u": 4.864311882093684,
+          "gross_roi": 0.16924825485749856,
+          "net_roi": 0.13511977450260235,
+          "brier": 0.24831859172774293,
+          "log_loss": 0.6897827715747368,
+          "mean_net_edge": -0.005169408369803651,
+          "over_share": 0.5277777777777778,
+          "exact_ties": 16,
+          "tie_wins": 3,
+          "tie_losses": 3
+        },
+        "v12_edge_net_ge0 (L+mix85, sig 18.08, net>=0%)": {
+          "bets": 11,
+          "decided": 11,
+          "wins": 6,
+          "losses": 5,
+          "pushes": 0,
+          "win_rate": 0.5454545454545454,
+          "gross_pnl_u": 1.2073829531812728,
+          "net_pnl_u": 0.8459698366051344,
+          "gross_roi": 0.10976208665284298,
+          "net_roi": 0.07690634878228494,
+          "brier": 0.24670547415078972,
+          "log_loss": 0.686550869380458,
+          "mean_net_edge": 0.005111325899072243,
+          "over_share": 0.45454545454545453,
+          "exact_ties": 16,
+          "tie_wins": 0,
+          "tie_losses": 1
+        },
+        "maxedge_L_mix85 (all)": {
+          "bets": 250,
+          "decided": 250,
+          "wins": 126,
+          "losses": 124,
+          "pushes": 0,
+          "win_rate": 0.504,
+          "gross_pnl_u": 4.331092118054084,
+          "net_pnl_u": -3.1424529790297804,
+          "gross_roi": 0.017324368472216335,
+          "net_roi": -0.012569811916119122,
+          "brier": 0.24991262936937986,
+          "log_loss": 0.6929337150089891,
+          "mean_net_edge": -0.016260158863982074,
+          "over_share": 0.572,
+          "exact_ties": 16,
+          "tie_wins": 5,
+          "tie_losses": 11
+        }
+      }
+    },
+    "30d": {
+      "n": 189,
+      "models": {
+        "inc_v10_tot (L + v9-1 tb, sig 17.615)": {
+          "bets": 189,
+          "decided": 189,
+          "wins": 95,
+          "losses": 94,
+          "pushes": 0,
+          "win_rate": 0.5026455026455027,
+          "gross_pnl_u": -3.2264894830694795,
+          "net_pnl_u": -8.517709196065994,
+          "gross_roi": -0.017071372926293543,
+          "net_roi": -0.045067244423629596,
+          "brier": 0.25087095457900377,
+          "log_loss": 0.6948896868652623,
+          "mean_net_edge": -0.019126435515405566,
+          "over_share": 0.455026455026455,
+          "exact_ties": 16,
+          "tie_wins": 12,
+          "tie_losses": 4
+        },
+        "inc_v11_tot (L + v10_avail tb, sig 17.844)": {
+          "bets": 189,
+          "decided": 189,
+          "wins": 91,
+          "losses": 98,
+          "pushes": 0,
+          "win_rate": 0.48148148148148145,
+          "gross_pnl_u": -11.268906449856194,
+          "net_pnl_u": -16.324683536973104,
+          "gross_roi": -0.05962384365003277,
+          "net_roi": -0.08637398696811166,
+          "brier": 0.25085849956867673,
+          "log_loss": 0.6948647522135787,
+          "mean_net_edge": -0.01959956486962951,
+          "over_share": 0.4444444444444444,
+          "exact_ties": 16,
+          "tie_wins": 8,
+          "tie_losses": 8
+        },
+        "inc_v10_avail_only (lam=1, sig 17.844)": {
+          "bets": 189,
+          "decided": 189,
+          "wins": 89,
+          "losses": 100,
+          "pushes": 0,
+          "win_rate": 0.4708994708994709,
+          "gross_pnl_u": -13.27627007906856,
+          "net_pnl_u": -18.32996687406156,
+          "gross_roi": -0.07024481523316699,
+          "net_roi": -0.09698395171461144,
+          "brier": 0.26641198723178494,
+          "log_loss": 0.7268198931461914,
+          "mean_net_edge": 0.03949019145150079,
+          "over_share": 0.5714285714285714,
+          "exact_ties": 0,
+          "tie_wins": 0,
+          "tie_losses": 0
+        },
+        "v12_b5_avail (L + b5_avail tb, sig 18.08)": {
+          "bets": 189,
+          "decided": 189,
+          "wins": 91,
+          "losses": 98,
+          "pushes": 0,
+          "win_rate": 0.48148148148148145,
+          "gross_pnl_u": -11.268906449856194,
+          "net_pnl_u": -16.324683536973104,
+          "gross_roi": -0.05962384365003277,
+          "net_roi": -0.08637398696811166,
+          "brier": 0.2508460272484175,
+          "log_loss": 0.6948397835777779,
+          "mean_net_edge": -0.019702966257259688,
+          "over_share": 0.4444444444444444,
+          "exact_ties": 16,
+          "tie_wins": 8,
+          "tie_losses": 8
+        },
+        "v12_b5c10_avail (L + b5c10 tb, sig 18.08)": {
+          "bets": 189,
+          "decided": 189,
+          "wins": 91,
+          "losses": 98,
+          "pushes": 0,
+          "win_rate": 0.48148148148148145,
+          "gross_pnl_u": -11.268906449856194,
+          "net_pnl_u": -16.324683536973104,
+          "gross_roi": -0.05962384365003277,
+          "net_roi": -0.08637398696811166,
+          "brier": 0.2508460272484175,
+          "log_loss": 0.6948397835777779,
+          "mean_net_edge": -0.019702966257259688,
+          "over_share": 0.4444444444444444,
+          "exact_ties": 16,
+          "tie_wins": 8,
+          "tie_losses": 8
+        },
+        "v12_mix85_15 (L + 0.85*v91+0.15*b5, sig 18.08)": {
+          "bets": 189,
+          "decided": 189,
+          "wins": 95,
+          "losses": 94,
+          "pushes": 0,
+          "win_rate": 0.5026455026455027,
+          "gross_pnl_u": -3.2264894830694795,
+          "net_pnl_u": -8.517709196065994,
+          "gross_roi": -0.017071372926293543,
+          "net_roi": -0.045067244423629596,
+          "brier": 0.2508460272484175,
+          "log_loss": 0.6948397835777779,
+          "mean_net_edge": -0.019332818109111537,
+          "over_share": 0.455026455026455,
+          "exact_ties": 16,
+          "tie_wins": 12,
+          "tie_losses": 4
+        },
+        "v12_mix70_30 (L + 0.70*v91+0.30*b5, sig 18.08)": {
+          "bets": 189,
+          "decided": 189,
+          "wins": 93,
+          "losses": 96,
+          "pushes": 0,
+          "win_rate": 0.49206349206349204,
+          "gross_pnl_u": -7.1540982624302805,
+          "net_pnl_u": -12.332974949467621,
+          "gross_roi": -0.03785237175889037,
+          "net_roi": -0.0652538357114689,
+          "brier": 0.2508460272484175,
+          "log_loss": 0.6948397835777779,
+          "mean_net_edge": -0.019227061495354924,
+          "over_share": 0.455026455026455,
+          "exact_ties": 16,
+          "tie_wins": 10,
+          "tie_losses": 6
+        },
+        "v12_v91_025av (L + v91+0.25av, sig 18.08)": {
+          "bets": 189,
+          "decided": 189,
+          "wins": 95,
+          "losses": 94,
+          "pushes": 0,
+          "win_rate": 0.5026455026455027,
+          "gross_pnl_u": -3.2264894830694795,
+          "net_pnl_u": -8.517709196065994,
+          "gross_roi": -0.017071372926293543,
+          "net_roi": -0.045067244423629596,
+          "brier": 0.2508460272484175,
+          "log_loss": 0.6948397835777779,
+          "mean_net_edge": -0.01933281810911154,
+          "over_share": 0.4656084656084656,
+          "exact_ties": 16,
+          "tie_wins": 12,
+          "tie_losses": 4
+        },
+        "v12_v91_050av (L + v91+0.50av, sig 18.08)": {
+          "bets": 189,
+          "decided": 189,
+          "wins": 94,
+          "losses": 95,
+          "pushes": 0,
+          "win_rate": 0.4973544973544973,
+          "gross_pnl_u": -5.267305809600091,
+          "net_pnl_u": -10.497930743252693,
+          "gross_roi": -0.02786934290793699,
+          "net_roi": -0.055544607107157105,
+          "brier": 0.2508460272484175,
+          "log_loss": 0.6948397835777779,
+          "mean_net_edge": -0.01949145302974646,
+          "over_share": 0.4708994708994709,
+          "exact_ties": 16,
+          "tie_wins": 11,
+          "tie_losses": 5
+        },
+        "v12_v91_sig18 (L + v9-1 tb, sig 18.08)": {
+          "bets": 189,
+          "decided": 189,
+          "wins": 95,
+          "losses": 94,
+          "pushes": 0,
+          "win_rate": 0.5026455026455027,
+          "gross_pnl_u": -3.2264894830694795,
+          "net_pnl_u": -8.517709196065994,
+          "gross_roi": -0.017071372926293543,
+          "net_roi": -0.045067244423629596,
+          "brier": 0.2508460272484175,
+          "log_loss": 0.6948397835777779,
+          "mean_net_edge": -0.019332818109111537,
+          "over_share": 0.455026455026455,
+          "exact_ties": 16,
+          "tie_wins": 12,
+          "tie_losses": 4
+        },
+        "standalone_v9_1 (lam=1)": {
+          "bets": 189,
+          "decided": 189,
+          "wins": 89,
+          "losses": 100,
+          "pushes": 0,
+          "win_rate": 0.4708994708994709,
+          "gross_pnl_u": -12.524007635629644,
+          "net_pnl_u": -17.62089377063922,
+          "gross_roi": -0.06626459066470711,
+          "net_roi": -0.09323224217269428,
+          "brier": 0.2698972765859038,
+          "log_loss": 0.7342604971632184,
+          "mean_net_edge": 0.05398555850957593,
+          "over_share": 0.6772486772486772,
+          "exact_ties": 0,
+          "tie_wins": 0,
+          "tie_losses": 0
+        },
+        "standalone_mix70_30 (lam=1)": {
+          "bets": 189,
+          "decided": 189,
+          "wins": 82,
+          "losses": 107,
+          "pushes": 0,
+          "win_rate": 0.43386243386243384,
+          "gross_pnl_u": -26.77202919548726,
+          "net_pnl_u": -31.446917494321838,
+          "gross_roi": -0.1416509481242712,
+          "net_roi": -0.16638580684826368,
+          "brier": 0.2673317599627838,
+          "log_loss": 0.7287248864089074,
+          "mean_net_edge": 0.045311016509745984,
+          "over_share": 0.6296296296296297,
+          "exact_ties": 0,
+          "tie_wins": 0,
+          "tie_losses": 0
+        },
+        "v12_edge_gross_ge0 (L+mix85, sig 18.08, P>=ask)": {
+          "bets": 36,
+          "decided": 36,
+          "wins": 21,
+          "losses": 15,
+          "pushes": 0,
+          "win_rate": 0.5833333333333334,
+          "gross_pnl_u": 6.092937174869948,
+          "net_pnl_u": 4.864311882093684,
+          "gross_roi": 0.16924825485749856,
+          "net_roi": 0.13511977450260235,
+          "brier": 0.24831859172774293,
+          "log_loss": 0.6897827715747368,
+          "mean_net_edge": -0.005169408369803651,
+          "over_share": 0.5277777777777778,
+          "exact_ties": 16,
+          "tie_wins": 3,
+          "tie_losses": 3
+        },
+        "v12_edge_net_ge0 (L+mix85, sig 18.08, net>=0%)": {
+          "bets": 11,
+          "decided": 11,
+          "wins": 6,
+          "losses": 5,
+          "pushes": 0,
+          "win_rate": 0.5454545454545454,
+          "gross_pnl_u": 1.2073829531812728,
+          "net_pnl_u": 0.8459698366051344,
+          "gross_roi": 0.10976208665284298,
+          "net_roi": 0.07690634878228494,
+          "brier": 0.24670547415078972,
+          "log_loss": 0.686550869380458,
+          "mean_net_edge": 0.005111325899072243,
+          "over_share": 0.45454545454545453,
+          "exact_ties": 16,
+          "tie_wins": 0,
+          "tie_losses": 1
+        },
+        "maxedge_L_mix85 (all)": {
+          "bets": 189,
+          "decided": 189,
+          "wins": 97,
+          "losses": 92,
+          "pushes": 0,
+          "win_rate": 0.5132275132275133,
+          "gross_pnl_u": 6.662172561332227,
+          "net_pnl_u": 0.9163227938394819,
+          "gross_roi": 0.03524959027159908,
+          "net_roi": 0.004848268750473449,
+          "brier": 0.2508460272484175,
+          "log_loss": 0.6948397835777779,
+          "mean_net_edge": -0.015151558128916125,
+          "over_share": 0.5396825396825397,
+          "exact_ties": 16,
+          "tie_wins": 5,
+          "tie_losses": 11
+        }
+      }
+    },
+    "15d": {
+      "n": 87,
+      "models": {
+        "inc_v10_tot (L + v9-1 tb, sig 17.615)": {
+          "bets": 87,
+          "decided": 87,
+          "wins": 49,
+          "losses": 38,
+          "pushes": 0,
+          "win_rate": 0.5632183908045977,
+          "gross_pnl_u": 9.101145844565853,
+          "net_pnl_u": 6.355862322554432,
+          "gross_roi": 0.104610871776619,
+          "net_roi": 0.07305588876499347,
+          "brier": 0.25015759098197365,
+          "log_loss": 0.6934627235247324,
+          "mean_net_edge": -0.018002831177145708,
+          "over_share": 0.4942528735632184,
+          "exact_ties": 16,
+          "tie_wins": 12,
+          "tie_losses": 4
+        },
+        "inc_v11_tot (L + v10_avail tb, sig 17.844)": {
+          "bets": 87,
+          "decided": 87,
+          "wins": 45,
+          "losses": 42,
+          "pushes": 0,
+          "win_rate": 0.5172413793103449,
+          "gross_pnl_u": 1.0587288777791373,
+          "net_pnl_u": -1.4511120183526767,
+          "gross_roi": 0.01216929744573721,
+          "net_roi": -0.016679448486812375,
+          "brier": 0.2501543703259754,
+          "log_loss": 0.6934562665995251,
+          "mean_net_edge": -0.018902386541977137,
+          "over_share": 0.47126436781609193,
+          "exact_ties": 16,
+          "tie_wins": 8,
+          "tie_losses": 8
+        },
+        "inc_v10_avail_only (lam=1, sig 17.844)": {
+          "bets": 87,
+          "decided": 87,
+          "wins": 41,
+          "losses": 46,
+          "pushes": 0,
+          "win_rate": 0.47126436781609193,
+          "gross_pnl_u": -6.40559103822145,
+          "net_pnl_u": -8.713192515159273,
+          "gross_roi": -0.07362748319794771,
+          "net_roi": -0.100151638105279,
+          "brier": 0.2640475370259896,
+          "log_loss": 0.7220675046150293,
+          "mean_net_edge": 0.03477934953502353,
+          "over_share": 0.5632183908045977,
+          "exact_ties": 0,
+          "tie_wins": 0,
+          "tie_losses": 0
+        },
+        "v12_b5_avail (L + b5_avail tb, sig 18.08)": {
+          "bets": 87,
+          "decided": 87,
+          "wins": 45,
+          "losses": 42,
+          "pushes": 0,
+          "win_rate": 0.5172413793103449,
+          "gross_pnl_u": 1.0587288777791373,
+          "net_pnl_u": -1.4511120183526767,
+          "gross_roi": 0.01216929744573721,
+          "net_roi": -0.016679448486812375,
+          "brier": 0.25015116782760366,
+          "log_loss": 0.6934498464268621,
+          "mean_net_edge": -0.018998216423264283,
+          "over_share": 0.47126436781609193,
+          "exact_ties": 16,
+          "tie_wins": 8,
+          "tie_losses": 8
+        },
+        "v12_b5c10_avail (L + b5c10 tb, sig 18.08)": {
+          "bets": 87,
+          "decided": 87,
+          "wins": 45,
+          "losses": 42,
+          "pushes": 0,
+          "win_rate": 0.5172413793103449,
+          "gross_pnl_u": 1.0587288777791373,
+          "net_pnl_u": -1.4511120183526767,
+          "gross_roi": 0.01216929744573721,
+          "net_roi": -0.016679448486812375,
+          "brier": 0.25015116782760366,
+          "log_loss": 0.6934498464268621,
+          "mean_net_edge": -0.018998216423264283,
+          "over_share": 0.47126436781609193,
+          "exact_ties": 16,
+          "tie_wins": 8,
+          "tie_losses": 8
+        },
+        "v12_mix85_15 (L + 0.85*v91+0.15*b5, sig 18.08)": {
+          "bets": 87,
+          "decided": 87,
+          "wins": 49,
+          "losses": 38,
+          "pushes": 0,
+          "win_rate": 0.5632183908045977,
+          "gross_pnl_u": 9.101145844565853,
+          "net_pnl_u": 6.355862322554432,
+          "gross_roi": 0.104610871776619,
+          "net_roi": 0.07305588876499347,
+          "brier": 0.25015116782760366,
+          "log_loss": 0.6934498464268621,
+          "mean_net_edge": -0.018194101480735546,
+          "over_share": 0.4942528735632184,
+          "exact_ties": 16,
+          "tie_wins": 12,
+          "tie_losses": 4
+        },
+        "v12_mix70_30 (L + 0.70*v91+0.30*b5, sig 18.08)": {
+          "bets": 87,
+          "decided": 87,
+          "wins": 47,
+          "losses": 40,
+          "pushes": 0,
+          "win_rate": 0.5402298850574713,
+          "gross_pnl_u": 5.173537065205051,
+          "net_pnl_u": 2.540596569152805,
+          "gross_roi": 0.059465943278218976,
+          "net_roi": 0.029202259415549485,
+          "brier": 0.25015116782760366,
+          "log_loss": 0.6934498464268621,
+          "mean_net_edge": -0.017964354354298766,
+          "over_share": 0.4942528735632184,
+          "exact_ties": 16,
+          "tie_wins": 10,
+          "tie_losses": 6
+        },
+        "v12_v91_025av (L + v91+0.25av, sig 18.08)": {
+          "bets": 87,
+          "decided": 87,
+          "wins": 49,
+          "losses": 38,
+          "pushes": 0,
+          "win_rate": 0.5632183908045977,
+          "gross_pnl_u": 9.101145844565853,
+          "net_pnl_u": 6.355862322554432,
+          "gross_roi": 0.104610871776619,
+          "net_roi": 0.07305588876499347,
+          "brier": 0.25015116782760366,
+          "log_loss": 0.6934498464268621,
+          "mean_net_edge": -0.01819410148073555,
+          "over_share": 0.5172413793103449,
+          "exact_ties": 16,
+          "tie_wins": 12,
+          "tie_losses": 4
+        },
+        "v12_v91_050av (L + v91+0.50av, sig 18.08)": {
+          "bets": 87,
+          "decided": 87,
+          "wins": 48,
+          "losses": 39,
+          "pushes": 0,
+          "win_rate": 0.5517241379310345,
+          "gross_pnl_u": 7.06032951803524,
+          "net_pnl_u": 4.375640775367732,
+          "gross_roi": 0.08115321285097978,
+          "net_roi": 0.050294721555950946,
+          "brier": 0.25015116782760366,
+          "log_loss": 0.6934498464268621,
+          "mean_net_edge": -0.01853872217039072,
+          "over_share": 0.5287356321839081,
+          "exact_ties": 16,
+          "tie_wins": 11,
+          "tie_losses": 5
+        },
+        "v12_v91_sig18 (L + v9-1 tb, sig 18.08)": {
+          "bets": 87,
+          "decided": 87,
+          "wins": 49,
+          "losses": 38,
+          "pushes": 0,
+          "win_rate": 0.5632183908045977,
+          "gross_pnl_u": 9.101145844565853,
+          "net_pnl_u": 6.355862322554432,
+          "gross_roi": 0.104610871776619,
+          "net_roi": 0.07305588876499347,
+          "brier": 0.25015116782760366,
+          "log_loss": 0.6934498464268621,
+          "mean_net_edge": -0.018194101480735546,
+          "over_share": 0.4942528735632184,
+          "exact_ties": 16,
+          "tie_wins": 12,
+          "tie_losses": 4
+        },
+        "standalone_v9_1 (lam=1)": {
+          "bets": 87,
+          "decided": 87,
+          "wins": 34,
+          "losses": 53,
+          "pushes": 0,
+          "win_rate": 0.39080459770114945,
+          "gross_pnl_u": -19.868017889303765,
+          "net_pnl_u": -21.79872978301132,
+          "gross_roi": -0.22836802171613524,
+          "net_roi": -0.250560112448406,
+          "brier": 0.2833210740202325,
+          "log_loss": 0.7616695140787738,
+          "mean_net_edge": 0.0663510867891053,
+          "over_share": 0.7126436781609196,
+          "exact_ties": 0,
+          "tie_wins": 0,
+          "tie_losses": 0
+        },
+        "standalone_mix70_30 (lam=1)": {
+          "bets": 87,
+          "decided": 87,
+          "wins": 32,
+          "losses": 55,
+          "pushes": 0,
+          "win_rate": 0.367816091954023,
+          "gross_pnl_u": -24.073622482374663,
+          "net_pnl_u": -25.876031592971295,
+          "gross_roi": -0.27670830439511107,
+          "net_roi": -0.29742565049392294,
+          "brier": 0.2759213123474791,
+          "log_loss": 0.7461542803334802,
+          "mean_net_edge": 0.05124118541612654,
+          "over_share": 0.6666666666666666,
+          "exact_ties": 0,
+          "tie_wins": 0,
+          "tie_losses": 0
+        },
+        "v12_edge_gross_ge0 (L+mix85, sig 18.08, P>=ask)": {
+          "bets": 36,
+          "decided": 36,
+          "wins": 21,
+          "losses": 15,
+          "pushes": 0,
+          "win_rate": 0.5833333333333334,
+          "gross_pnl_u": 6.092937174869948,
+          "net_pnl_u": 4.864311882093684,
+          "gross_roi": 0.16924825485749856,
+          "net_roi": 0.13511977450260235,
+          "brier": 0.24831859172774293,
+          "log_loss": 0.6897827715747368,
+          "mean_net_edge": -0.005169408369803651,
+          "over_share": 0.5277777777777778,
+          "exact_ties": 16,
+          "tie_wins": 3,
+          "tie_losses": 3
+        },
+        "v12_edge_net_ge0 (L+mix85, sig 18.08, net>=0%)": {
+          "bets": 11,
+          "decided": 11,
+          "wins": 6,
+          "losses": 5,
+          "pushes": 0,
+          "win_rate": 0.5454545454545454,
+          "gross_pnl_u": 1.2073829531812728,
+          "net_pnl_u": 0.8459698366051344,
+          "gross_roi": 0.10976208665284298,
+          "net_roi": 0.07690634878228494,
+          "brier": 0.24670547415078972,
+          "log_loss": 0.686550869380458,
+          "mean_net_edge": 0.005111325899072243,
+          "over_share": 0.45454545454545453,
+          "exact_ties": 16,
+          "tie_wins": 0,
+          "tie_losses": 1
+        },
+        "maxedge_L_mix85 (all)": {
+          "bets": 87,
+          "decided": 87,
+          "wins": 41,
+          "losses": 46,
+          "pushes": 0,
+          "win_rate": 0.47126436781609193,
+          "gross_pnl_u": -4.24088866315757,
+          "net_pnl_u": -6.672782077742946,
+          "gross_roi": -0.048745846702960574,
+          "net_roi": -0.076698644571758,
+          "brier": 0.25015116782760366,
+          "log_loss": 0.6934498464268621,
+          "mean_net_edge": -0.00961255494440499,
+          "over_share": 0.4942528735632184,
+          "exact_ties": 16,
+          "tie_wins": 5,
+          "tie_losses": 11
+        }
+      }
+    },
+    "live_espn": {
+      "n": 84,
+      "models": {
+        "inc_v10_tot (L + v9-1 tb, sig 17.615)": {
+          "bets": 84,
+          "decided": 84,
+          "wins": 49,
+          "losses": 35,
+          "pushes": 0,
+          "win_rate": 0.5833333333333334,
+          "gross_pnl_u": 12.101145844565853,
+          "net_pnl_u": 9.355862322554433,
+          "gross_roi": 0.14406126005435538,
+          "net_roi": 0.11137931336374325,
+          "brier": 0.2494932787551394,
+          "log_loss": 0.6921330771469438,
+          "mean_net_edge": -0.01793286086204378,
+          "over_share": 0.5,
+          "exact_ties": 16,
+          "tie_wins": 12,
+          "tie_losses": 4
+        },
+        "inc_v11_tot (L + v10_avail tb, sig 17.844)": {
+          "bets": 84,
+          "decided": 84,
+          "wins": 45,
+          "losses": 39,
+          "pushes": 0,
+          "win_rate": 0.5357142857142857,
+          "gross_pnl_u": 4.058728877779137,
+          "net_pnl_u": 1.5488879816473233,
+          "gross_roi": 0.048318200925942106,
+          "net_roi": 0.01843914263865861,
+          "brier": 0.24949872267407694,
+          "log_loss": 0.6921439885939428,
+          "mean_net_edge": -0.01885615020782089,
+          "over_share": 0.47619047619047616,
+          "exact_ties": 16,
+          "tie_wins": 8,
+          "tie_losses": 8
+        },
+        "inc_v10_avail_only (lam=1, sig 17.844)": {
+          "bets": 84,
+          "decided": 84,
+          "wins": 41,
+          "losses": 43,
+          "pushes": 0,
+          "win_rate": 0.4880952380952381,
+          "gross_pnl_u": -3.4055910382214503,
+          "net_pnl_u": -5.713192515159274,
+          "gross_roi": -0.04054275045501726,
+          "net_roi": -0.06801419660903897,
+          "brier": 0.26156790208437475,
+          "log_loss": 0.7170594739194398,
+          "mean_net_edge": 0.034656934868912734,
+          "over_share": 0.5714285714285714,
+          "exact_ties": 0,
+          "tie_wins": 0,
+          "tie_losses": 0
+        },
+        "v12_b5_avail (L + b5_avail tb, sig 18.08)": {
+          "bets": 84,
+          "decided": 84,
+          "wins": 45,
+          "losses": 39,
+          "pushes": 0,
+          "win_rate": 0.5357142857142857,
+          "gross_pnl_u": 4.058728877779137,
+          "net_pnl_u": 1.5488879816473233,
+          "gross_roi": 0.048318200925942106,
+          "net_roi": 0.01843914263865861,
+          "brier": 0.24950421645110868,
+          "log_loss": 0.6921549993214887,
+          "mean_net_edge": -0.0189469751081531,
+          "over_share": 0.47619047619047616,
+          "exact_ties": 16,
+          "tie_wins": 8,
+          "tie_losses": 8
+        },
+        "v12_b5c10_avail (L + b5c10 tb, sig 18.08)": {
+          "bets": 84,
+          "decided": 84,
+          "wins": 45,
+          "losses": 39,
+          "pushes": 0,
+          "win_rate": 0.5357142857142857,
+          "gross_pnl_u": 4.058728877779137,
+          "net_pnl_u": 1.5488879816473233,
+          "gross_roi": 0.048318200925942106,
+          "net_roi": 0.01843914263865861,
+          "brier": 0.24950421645110868,
+          "log_loss": 0.6921549993214887,
+          "mean_net_edge": -0.0189469751081531,
+          "over_share": 0.47619047619047616,
+          "exact_ties": 16,
+          "tie_wins": 8,
+          "tie_losses": 8
+        },
+        "v12_mix85_15 (L + 0.85*v91+0.15*b5, sig 18.08)": {
+          "bets": 84,
+          "decided": 84,
+          "wins": 49,
+          "losses": 35,
+          "pushes": 0,
+          "win_rate": 0.5833333333333334,
+          "gross_pnl_u": 12.101145844565853,
+          "net_pnl_u": 9.355862322554433,
+          "gross_roi": 0.14406126005435538,
+          "net_roi": 0.11137931336374325,
+          "brier": 0.24950421645110868,
+          "log_loss": 0.6921549993214887,
+          "mean_net_edge": -0.018114141774819764,
+          "over_share": 0.5,
+          "exact_ties": 16,
+          "tie_wins": 12,
+          "tie_losses": 4
+        },
+        "v12_mix70_30 (L + 0.70*v91+0.30*b5, sig 18.08)": {
+          "bets": 84,
+          "decided": 84,
+          "wins": 47,
+          "losses": 37,
+          "pushes": 0,
+          "win_rate": 0.5595238095238095,
+          "gross_pnl_u": 8.173537065205052,
+          "net_pnl_u": 5.540596569152805,
+          "gross_roi": 0.09730401268101252,
+          "net_roi": 0.06595948296610482,
+          "brier": 0.24950421645110868,
+          "log_loss": 0.6921549993214887,
+          "mean_net_edge": -0.017876189393867384,
+          "over_share": 0.5,
+          "exact_ties": 16,
+          "tie_wins": 10,
+          "tie_losses": 6
+        },
+        "v12_v91_025av (L + v91+0.25av, sig 18.08)": {
+          "bets": 84,
+          "decided": 84,
+          "wins": 49,
+          "losses": 35,
+          "pushes": 0,
+          "win_rate": 0.5833333333333334,
+          "gross_pnl_u": 12.101145844565853,
+          "net_pnl_u": 9.355862322554433,
+          "gross_roi": 0.14406126005435538,
+          "net_roi": 0.11137931336374325,
+          "brier": 0.24950421645110868,
+          "log_loss": 0.6921549993214887,
+          "mean_net_edge": -0.018114141774819764,
+          "over_share": 0.5238095238095238,
+          "exact_ties": 16,
+          "tie_wins": 12,
+          "tie_losses": 4
+        },
+        "v12_v91_050av (L + v91+0.50av, sig 18.08)": {
+          "bets": 84,
+          "decided": 84,
+          "wins": 48,
+          "losses": 36,
+          "pushes": 0,
+          "win_rate": 0.5714285714285714,
+          "gross_pnl_u": 10.060329518035239,
+          "net_pnl_u": 7.375640775367732,
+          "gross_roi": 0.11976582759565761,
+          "net_roi": 0.08780524732580634,
+          "brier": 0.24950421645110868,
+          "log_loss": 0.6921549993214887,
+          "mean_net_edge": -0.018471070346248335,
+          "over_share": 0.5357142857142857,
+          "exact_ties": 16,
+          "tie_wins": 11,
+          "tie_losses": 5
+        },
+        "v12_v91_sig18 (L + v9-1 tb, sig 18.08)": {
+          "bets": 84,
+          "decided": 84,
+          "wins": 49,
+          "losses": 35,
+          "pushes": 0,
+          "win_rate": 0.5833333333333334,
+          "gross_pnl_u": 12.101145844565853,
+          "net_pnl_u": 9.355862322554433,
+          "gross_roi": 0.14406126005435538,
+          "net_roi": 0.11137931336374325,
+          "brier": 0.24950421645110868,
+          "log_loss": 0.6921549993214887,
+          "mean_net_edge": -0.018114141774819764,
+          "over_share": 0.5,
+          "exact_ties": 16,
+          "tie_wins": 12,
+          "tie_losses": 4
+        },
+        "standalone_v9_1 (lam=1)": {
+          "bets": 84,
+          "decided": 84,
+          "wins": 33,
+          "losses": 51,
+          "pushes": 0,
+          "win_rate": 0.39285714285714285,
+          "gross_pnl_u": -18.951351222637097,
+          "net_pnl_u": -20.81902975715148,
+          "gross_roi": -0.22561132407901305,
+          "net_roi": -0.24784559234704143,
+          "brier": 0.2816203987831214,
+          "log_loss": 0.7581792781792247,
+          "mean_net_edge": 0.0667670982815538,
+          "over_share": 0.7142857142857143,
+          "exact_ties": 0,
+          "tie_wins": 0,
+          "tie_losses": 0
+        },
+        "standalone_mix70_30 (lam=1)": {
+          "bets": 84,
+          "decided": 84,
+          "wins": 32,
+          "losses": 52,
+          "pushes": 0,
+          "win_rate": 0.38095238095238093,
+          "gross_pnl_u": -21.073622482374663,
+          "net_pnl_u": -22.876031592971295,
+          "gross_roi": -0.2508764581235079,
+          "net_roi": -0.27233370944013446,
+          "brier": 0.27393519962090507,
+          "log_loss": 0.7421143121113496,
+          "mean_net_edge": 0.051817196023014205,
+          "over_share": 0.6785714285714286,
+          "exact_ties": 0,
+          "tie_wins": 0,
+          "tie_losses": 0
+        },
+        "v12_edge_gross_ge0 (L+mix85, sig 18.08, P>=ask)": {
+          "bets": 36,
+          "decided": 36,
+          "wins": 21,
+          "losses": 15,
+          "pushes": 0,
+          "win_rate": 0.5833333333333334,
+          "gross_pnl_u": 6.092937174869948,
+          "net_pnl_u": 4.864311882093684,
+          "gross_roi": 0.16924825485749856,
+          "net_roi": 0.13511977450260235,
+          "brier": 0.24831859172774293,
+          "log_loss": 0.6897827715747368,
+          "mean_net_edge": -0.005169408369803651,
+          "over_share": 0.5277777777777778,
+          "exact_ties": 16,
+          "tie_wins": 3,
+          "tie_losses": 3
+        },
+        "v12_edge_net_ge0 (L+mix85, sig 18.08, net>=0%)": {
+          "bets": 11,
+          "decided": 11,
+          "wins": 6,
+          "losses": 5,
+          "pushes": 0,
+          "win_rate": 0.5454545454545454,
+          "gross_pnl_u": 1.2073829531812728,
+          "net_pnl_u": 0.8459698366051344,
+          "gross_roi": 0.10976208665284298,
+          "net_roi": 0.07690634878228494,
+          "brier": 0.24670547415078972,
+          "log_loss": 0.686550869380458,
+          "mean_net_edge": 0.005111325899072243,
+          "over_share": 0.45454545454545453,
+          "exact_ties": 16,
+          "tie_wins": 0,
+          "tie_losses": 1
+        },
+        "maxedge_L_mix85 (all)": {
+          "bets": 84,
+          "decided": 84,
+          "wins": 38,
+          "losses": 46,
+          "pushes": 0,
+          "win_rate": 0.4523809523809524,
+          "gross_pnl_u": -7.407555329824237,
+          "net_pnl_u": -9.6551295988388,
+          "gross_roi": -0.08818518249790758,
+          "net_roi": -0.11494201903379524,
+          "brier": 0.24950421645110868,
+          "log_loss": 0.6921549993214887,
+          "mean_net_edge": -0.009258966665504369,
+          "over_share": 0.4880952380952381,
+          "exact_ties": 16,
+          "tie_wins": 5,
+          "tie_losses": 11
+        }
+      }
+    },
+    "7d": {
+      "n": 52,
+      "models": {
+        "inc_v10_tot (L + v9-1 tb, sig 17.615)": {
+          "bets": 52,
+          "decided": 52,
+          "wins": 36,
+          "losses": 16,
+          "pushes": 0,
+          "win_rate": 0.6923076923076923,
+          "gross_pnl_u": 18.51918656512758,
+          "net_pnl_u": 16.507169232914073,
+          "gross_roi": 0.35613820317553035,
+          "net_roi": 0.3174455621714245,
+          "brier": 0.2475124159538258,
+          "log_loss": 0.6881694513813235,
+          "mean_net_edge": -0.019150792072182763,
+          "over_share": 0.5384615384615384,
+          "exact_ties": 11,
+          "tie_wins": 9,
+          "tie_losses": 2
+        },
+        "inc_v11_tot (L + v10_avail tb, sig 17.844)": {
+          "bets": 52,
+          "decided": 52,
+          "wins": 33,
+          "losses": 19,
+          "pushes": 0,
+          "win_rate": 0.6346153846153846,
+          "gross_pnl_u": 12.63079347204129,
+          "net_pnl_u": 10.787119805794271,
+          "gross_roi": 0.2428998744623325,
+          "net_roi": 0.20744461164988984,
+          "brier": 0.24754325981036462,
+          "log_loss": 0.6882312348553433,
+          "mean_net_edge": -0.018856033826912193,
+          "over_share": 0.5192307692307693,
+          "exact_ties": 11,
+          "tie_wins": 6,
+          "tie_losses": 5
+        },
+        "inc_v10_avail_only (lam=1, sig 17.844)": {
+          "bets": 52,
+          "decided": 52,
+          "wins": 29,
+          "losses": 23,
+          "pushes": 0,
+          "win_rate": 0.5576923076923077,
+          "gross_pnl_u": 4.974577865334167,
+          "net_pnl_u": 3.344165907607718,
+          "gross_roi": 0.09566495894873397,
+          "net_roi": 0.06431088283860996,
+          "brier": 0.2522005076133493,
+          "log_loss": 0.6979782716814682,
+          "mean_net_edge": 0.03039728581326517,
+          "over_share": 0.5576923076923077,
+          "exact_ties": 0,
+          "tie_wins": 0,
+          "tie_losses": 0
+        },
+        "v12_b5_avail (L + b5_avail tb, sig 18.08)": {
+          "bets": 52,
+          "decided": 52,
+          "wins": 33,
+          "losses": 19,
+          "pushes": 0,
+          "win_rate": 0.6346153846153846,
+          "gross_pnl_u": 12.63079347204129,
+          "net_pnl_u": 10.787119805794271,
+          "gross_roi": 0.2428998744623325,
+          "net_roi": 0.20744461164988984,
+          "brier": 0.2475742575093496,
+          "log_loss": 0.6882933240126055,
+          "mean_net_edge": -0.018946025731640788,
+          "over_share": 0.5192307692307693,
+          "exact_ties": 11,
+          "tie_wins": 6,
+          "tie_losses": 5
+        },
+        "v12_b5c10_avail (L + b5c10 tb, sig 18.08)": {
+          "bets": 52,
+          "decided": 52,
+          "wins": 33,
+          "losses": 19,
+          "pushes": 0,
+          "win_rate": 0.6346153846153846,
+          "gross_pnl_u": 12.63079347204129,
+          "net_pnl_u": 10.787119805794271,
+          "gross_roi": 0.2428998744623325,
+          "net_roi": 0.20744461164988984,
+          "brier": 0.2475742575093496,
+          "log_loss": 0.6882933240126055,
+          "mean_net_edge": -0.018946025731640788,
+          "over_share": 0.5192307692307693,
+          "exact_ties": 11,
+          "tie_wins": 6,
+          "tie_losses": 5
+        },
+        "v12_mix85_15 (L + 0.85*v91+0.15*b5, sig 18.08)": {
+          "bets": 52,
+          "decided": 52,
+          "wins": 36,
+          "losses": 16,
+          "pushes": 0,
+          "win_rate": 0.6923076923076923,
+          "gross_pnl_u": 18.51918656512758,
+          "net_pnl_u": 16.507169232914073,
+          "gross_roi": 0.35613820317553035,
+          "net_roi": 0.3174455621714245,
+          "brier": 0.2475742575093496,
+          "log_loss": 0.6882933240126055,
+          "mean_net_edge": -0.019330410347025408,
+          "over_share": 0.5384615384615384,
+          "exact_ties": 11,
+          "tie_wins": 9,
+          "tie_losses": 2
+        },
+        "v12_mix70_30 (L + 0.70*v91+0.30*b5, sig 18.08)": {
+          "bets": 52,
+          "decided": 52,
+          "wins": 35,
+          "losses": 17,
+          "pushes": 0,
+          "win_rate": 0.6730769230769231,
+          "gross_pnl_u": 16.632394112297394,
+          "net_pnl_u": 14.672125026699147,
+          "gross_roi": 0.31985373292879604,
+          "net_roi": 0.2821562505134451,
+          "brier": 0.2475742575093496,
+          "log_loss": 0.6882933240126055,
+          "mean_net_edge": -0.01836944880856387,
+          "over_share": 0.5192307692307693,
+          "exact_ties": 11,
+          "tie_wins": 8,
+          "tie_losses": 3
+        },
+        "v12_v91_025av (L + v91+0.25av, sig 18.08)": {
+          "bets": 52,
+          "decided": 52,
+          "wins": 35,
+          "losses": 17,
+          "pushes": 0,
+          "win_rate": 0.6730769230769231,
+          "gross_pnl_u": 16.558402251402093,
+          "net_pnl_u": 14.602385559195898,
+          "gross_roi": 0.3184308125269633,
+          "net_roi": 0.2808151069076134,
+          "brier": 0.2475742575093496,
+          "log_loss": 0.6882933240126055,
+          "mean_net_edge": -0.019138218039333098,
+          "over_share": 0.5576923076923077,
+          "exact_ties": 11,
+          "tie_wins": 8,
+          "tie_losses": 3
+        },
+        "v12_v91_050av (L + v91+0.50av, sig 18.08)": {
+          "bets": 52,
+          "decided": 52,
+          "wins": 35,
+          "losses": 17,
+          "pushes": 0,
+          "win_rate": 0.6730769230769231,
+          "gross_pnl_u": 16.558402251402093,
+          "net_pnl_u": 14.602385559195898,
+          "gross_roi": 0.3184308125269633,
+          "net_roi": 0.2808151069076134,
+          "brier": 0.2475742575093496,
+          "log_loss": 0.6882933240126055,
+          "mean_net_edge": -0.019138218039333098,
+          "over_share": 0.5576923076923077,
+          "exact_ties": 11,
+          "tie_wins": 8,
+          "tie_losses": 3
+        },
+        "v12_v91_sig18 (L + v9-1 tb, sig 18.08)": {
+          "bets": 52,
+          "decided": 52,
+          "wins": 36,
+          "losses": 16,
+          "pushes": 0,
+          "win_rate": 0.6923076923076923,
+          "gross_pnl_u": 18.51918656512758,
+          "net_pnl_u": 16.507169232914073,
+          "gross_roi": 0.35613820317553035,
+          "net_roi": 0.3174455621714245,
+          "brier": 0.2475742575093496,
+          "log_loss": 0.6882933240126055,
+          "mean_net_edge": -0.019330410347025408,
+          "over_share": 0.5384615384615384,
+          "exact_ties": 11,
+          "tie_wins": 9,
+          "tie_losses": 2
+        },
+        "standalone_v9_1 (lam=1)": {
+          "bets": 52,
+          "decided": 52,
+          "wins": 22,
+          "losses": 30,
+          "pushes": 0,
+          "win_rate": 0.4230769230769231,
+          "gross_pnl_u": -8.764421879056414,
+          "net_pnl_u": -10.002065001638085,
+          "gross_roi": -0.16854657459723874,
+          "net_roi": -0.19234740387765548,
+          "brier": 0.2744429930785924,
+          "log_loss": 0.7422005039374309,
+          "mean_net_edge": 0.07242896688042377,
+          "over_share": 0.7692307692307693,
+          "exact_ties": 0,
+          "tie_wins": 0,
+          "tie_losses": 0
+        },
+        "standalone_mix70_30 (lam=1)": {
+          "bets": 52,
+          "decided": 52,
+          "wins": 23,
+          "losses": 29,
+          "pushes": 0,
+          "win_rate": 0.4423076923076923,
+          "gross_pnl_u": -6.8050604857327555,
+          "net_pnl_u": -8.098623743084499,
+          "gross_roi": -0.130866547802553,
+          "net_roi": -0.15574276429008652,
+          "brier": 0.26567432903395677,
+          "log_loss": 0.7246483897122024,
+          "mean_net_edge": 0.053984260261694623,
+          "over_share": 0.7115384615384616,
+          "exact_ties": 0,
+          "tie_wins": 0,
+          "tie_losses": 0
+        },
+        "v12_edge_gross_ge0 (L+mix85, sig 18.08, P>=ask)": {
+          "bets": 20,
+          "decided": 20,
+          "wins": 14,
+          "losses": 6,
+          "pushes": 0,
+          "win_rate": 0.7,
+          "gross_pnl_u": 8.091336534613845,
+          "net_pnl_u": 7.270568797111139,
+          "gross_roi": 0.4045668267306922,
+          "net_roi": 0.36352843985555694,
+          "brier": 0.24504344536088532,
+          "log_loss": 0.6832281800993575,
+          "mean_net_edge": -0.004967594644183559,
+          "over_share": 0.55,
+          "exact_ties": 11,
+          "tie_wins": 1,
+          "tie_losses": 1
+        },
+        "v12_edge_net_ge0 (L+mix85, sig 18.08, net>=0%)": {
+          "bets": 7,
+          "decided": 7,
+          "wins": 6,
+          "losses": 1,
+          "pushes": 0,
+          "win_rate": 0.8571428571428571,
+          "gross_pnl_u": 5.2073829531812725,
+          "net_pnl_u": 4.845969836605135,
+          "gross_roi": 0.7439118504544675,
+          "net_roi": 0.6922814052293049,
+          "brier": 0.24178710854623184,
+          "log_loss": 0.6767095628222267,
+          "mean_net_edge": 0.005009356289970064,
+          "over_share": 0.42857142857142855,
+          "exact_ties": 11,
+          "tie_wins": 0,
+          "tie_losses": 0
+        },
+        "maxedge_L_mix85 (all)": {
+          "bets": 52,
+          "decided": 52,
+          "wins": 23,
+          "losses": 29,
+          "pushes": 0,
+          "win_rate": 0.4423076923076923,
+          "gross_pnl_u": -5.7373872625973465,
+          "net_pnl_u": -7.092249513897237,
+          "gross_roi": -0.11033437043456436,
+          "net_roi": -0.136389413728793,
+          "brier": 0.2475742575093496,
+          "log_loss": 0.6882933240126055,
+          "mean_net_edge": -0.009436970172943244,
+          "over_share": 0.4807692307692308,
+          "exact_ties": 11,
+          "tie_wins": 3,
+          "tie_losses": 8
+        }
+      }
+    },
+    "5d": {
+      "n": 36,
+      "models": {
+        "inc_v10_tot (L + v9-1 tb, sig 17.615)": {
+          "bets": 36,
+          "decided": 36,
+          "wins": 25,
+          "losses": 11,
+          "pushes": 0,
+          "win_rate": 0.6944444444444444,
+          "gross_pnl_u": 13.010699280518528,
+          "net_pnl_u": 11.611220317115334,
+          "gross_roi": 0.3614083133477369,
+          "net_roi": 0.3225338976976482,
+          "brier": 0.24656490484997054,
+          "log_loss": 0.6862732037541188,
+          "mean_net_edge": -0.01886842188204171,
+          "over_share": 0.5555555555555556,
+          "exact_ties": 7,
+          "tie_wins": 5,
+          "tie_losses": 2
+        },
+        "inc_v11_tot (L + v10_avail tb, sig 17.844)": {
+          "bets": 36,
+          "decided": 36,
+          "wins": 23,
+          "losses": 13,
+          "pushes": 0,
+          "win_rate": 0.6388888888888888,
+          "gross_pnl_u": 9.083090501157727,
+          "net_pnl_u": 7.795954563713707,
+          "gross_roi": 0.25230806947660356,
+          "net_roi": 0.21655429343649185,
+          "brier": 0.2466077065507734,
+          "log_loss": 0.6863589488860611,
+          "mean_net_edge": -0.018409462321516277,
+          "over_share": 0.5,
+          "exact_ties": 7,
+          "tie_wins": 3,
+          "tie_losses": 4
+        },
+        "inc_v10_avail_only (lam=1, sig 17.844)": {
+          "bets": 36,
+          "decided": 36,
+          "wins": 18,
+          "losses": 18,
+          "pushes": 0,
+          "win_rate": 0.5,
+          "gross_pnl_u": -0.7679653057804329,
+          "net_pnl_u": -1.772398222631318,
+          "gross_roi": -0.021332369605012023,
+          "net_roi": -0.04923328396198105,
+          "brier": 0.2586783005615544,
+          "log_loss": 0.711165957169964,
+          "mean_net_edge": 0.0344384197633611,
+          "over_share": 0.5277777777777778,
+          "exact_ties": 0,
+          "tie_wins": 0,
+          "tie_losses": 0
+        },
+        "v12_b5_avail (L + b5_avail tb, sig 18.08)": {
+          "bets": 36,
+          "decided": 36,
+          "wins": 23,
+          "losses": 13,
+          "pushes": 0,
+          "win_rate": 0.6388888888888888,
+          "gross_pnl_u": 9.083090501157727,
+          "net_pnl_u": 7.795954563713707,
+          "gross_roi": 0.25230806947660356,
+          "net_roi": 0.21655429343649185,
+          "brier": 0.24665071609343509,
+          "log_loss": 0.6864451067313092,
+          "mean_net_edge": -0.01850611790505219,
+          "over_share": 0.5,
+          "exact_ties": 7,
+          "tie_wins": 3,
+          "tie_losses": 4
+        },
+        "v12_b5c10_avail (L + b5c10 tb, sig 18.08)": {
+          "bets": 36,
+          "decided": 36,
+          "wins": 23,
+          "losses": 13,
+          "pushes": 0,
+          "win_rate": 0.6388888888888888,
+          "gross_pnl_u": 9.083090501157727,
+          "net_pnl_u": 7.795954563713707,
+          "gross_roi": 0.25230806947660356,
+          "net_roi": 0.21655429343649185,
+          "brier": 0.24665071609343509,
+          "log_loss": 0.6864451067313092,
+          "mean_net_edge": -0.01850611790505219,
+          "over_share": 0.5,
+          "exact_ties": 7,
+          "tie_wins": 3,
+          "tie_losses": 4
+        },
+        "v12_mix85_15 (L + 0.85*v91+0.15*b5, sig 18.08)": {
+          "bets": 36,
+          "decided": 36,
+          "wins": 25,
+          "losses": 11,
+          "pushes": 0,
+          "win_rate": 0.6944444444444444,
+          "gross_pnl_u": 13.010699280518528,
+          "net_pnl_u": 11.611220317115334,
+          "gross_roi": 0.3614083133477369,
+          "net_roi": 0.3225338976976482,
+          "brier": 0.24665071609343509,
+          "log_loss": 0.6864451067313092,
+          "mean_net_edge": -0.019061340127274413,
+          "over_share": 0.5555555555555556,
+          "exact_ties": 7,
+          "tie_wins": 5,
+          "tie_losses": 2
+        },
+        "v12_mix70_30 (L + 0.70*v91+0.30*b5, sig 18.08)": {
+          "bets": 36,
+          "decided": 36,
+          "wins": 24,
+          "losses": 12,
+          "pushes": 0,
+          "win_rate": 0.6666666666666666,
+          "gross_pnl_u": 11.123906827688339,
+          "net_pnl_u": 9.776176110900407,
+          "gross_roi": 0.30899741188023166,
+          "net_roi": 0.2715604475250113,
+          "brier": 0.24665071609343509,
+          "log_loss": 0.6864451067313092,
+          "mean_net_edge": -0.017673284571718857,
+          "over_share": 0.5277777777777778,
+          "exact_ties": 7,
+          "tie_wins": 4,
+          "tie_losses": 3
+        },
+        "v12_v91_025av (L + v91+0.25av, sig 18.08)": {
+          "bets": 36,
+          "decided": 36,
+          "wins": 24,
+          "losses": 12,
+          "pushes": 0,
+          "win_rate": 0.6666666666666666,
+          "gross_pnl_u": 11.049914966793038,
+          "net_pnl_u": 9.706436643397158,
+          "gross_roi": 0.3069420824109177,
+          "net_roi": 0.2696232400943655,
+          "brier": 0.24665071609343509,
+          "log_loss": 0.6864451067313092,
+          "mean_net_edge": -0.018783729016163302,
+          "over_share": 0.5833333333333334,
+          "exact_ties": 7,
+          "tie_wins": 4,
+          "tie_losses": 3
+        },
+        "v12_v91_050av (L + v91+0.50av, sig 18.08)": {
+          "bets": 36,
+          "decided": 36,
+          "wins": 24,
+          "losses": 12,
+          "pushes": 0,
+          "win_rate": 0.6666666666666666,
+          "gross_pnl_u": 11.049914966793038,
+          "net_pnl_u": 9.706436643397158,
+          "gross_roi": 0.3069420824109177,
+          "net_roi": 0.2696232400943655,
+          "brier": 0.24665071609343509,
+          "log_loss": 0.6864451067313092,
+          "mean_net_edge": -0.018783729016163302,
+          "over_share": 0.5833333333333334,
+          "exact_ties": 7,
+          "tie_wins": 4,
+          "tie_losses": 3
+        },
+        "v12_v91_sig18 (L + v9-1 tb, sig 18.08)": {
+          "bets": 36,
+          "decided": 36,
+          "wins": 25,
+          "losses": 11,
+          "pushes": 0,
+          "win_rate": 0.6944444444444444,
+          "gross_pnl_u": 13.010699280518528,
+          "net_pnl_u": 11.611220317115334,
+          "gross_roi": 0.3614083133477369,
+          "net_roi": 0.3225338976976482,
+          "brier": 0.24665071609343509,
+          "log_loss": 0.6864451067313092,
+          "mean_net_edge": -0.019061340127274413,
+          "over_share": 0.5555555555555556,
+          "exact_ties": 7,
+          "tie_wins": 5,
+          "tie_losses": 2
+        },
+        "standalone_v9_1 (lam=1)": {
+          "bets": 36,
+          "decided": 36,
+          "wins": 14,
+          "losses": 22,
+          "pushes": 0,
+          "win_rate": 0.3888888888888889,
+          "gross_pnl_u": -8.539962864681431,
+          "net_pnl_u": -9.324484246453386,
+          "gross_roi": -0.23722119068559533,
+          "net_roi": -0.25901345129037184,
+          "brier": 0.2799364600989944,
+          "log_loss": 0.7529451112437198,
+          "mean_net_edge": 0.07078091065451253,
+          "over_share": 0.75,
+          "exact_ties": 0,
+          "tie_wins": 0,
+          "tie_losses": 0
+        },
+        "standalone_mix70_30 (lam=1)": {
+          "bets": 36,
+          "decided": 36,
+          "wins": 15,
+          "losses": 21,
+          "pushes": 0,
+          "win_rate": 0.4166666666666667,
+          "gross_pnl_u": -6.580601471357775,
+          "net_pnl_u": -7.421042987899799,
+          "gross_roi": -0.18279448531549375,
+          "net_roi": -0.20614008299721664,
+          "brier": 0.27142668851365515,
+          "log_loss": 0.7362073228030896,
+          "mean_net_edge": 0.05372577849400359,
+          "over_share": 0.6666666666666666,
+          "exact_ties": 0,
+          "tie_wins": 0,
+          "tie_losses": 0
+        },
+        "v12_edge_gross_ge0 (L+mix85, sig 18.08, P>=ask)": {
+          "bets": 15,
+          "decided": 15,
+          "wins": 11,
+          "losses": 4,
+          "pushes": 0,
+          "win_rate": 0.7333333333333333,
+          "gross_pnl_u": 6.968887555022008,
+          "net_pnl_u": 6.3299041555510405,
+          "gross_roi": 0.46459250366813387,
+          "net_roi": 0.4219936103700694,
+          "brier": 0.2436554860090795,
+          "log_loss": 0.6804502057265677,
+          "mean_net_edge": -0.006542452658325309,
+          "over_share": 0.5333333333333333,
+          "exact_ties": 7,
+          "tie_wins": 1,
+          "tie_losses": 1
+        },
+        "v12_edge_net_ge0 (L+mix85, sig 18.08, net>=0%)": {
+          "bets": 3,
+          "decided": 3,
+          "wins": 3,
+          "losses": 0,
+          "pushes": 0,
+          "win_rate": 1.0,
+          "gross_pnl_u": 3.084933973589436,
+          "net_pnl_u": 2.905305195045036,
+          "gross_roi": 1.028311324529812,
+          "net_roi": 0.968435065015012,
+          "brier": 0.23356986016444936,
+          "log_loss": 0.660258893738399,
+          "mean_net_edge": 0.00849974595314851,
+          "over_share": 0.3333333333333333,
+          "exact_ties": 7,
+          "tie_wins": 0,
+          "tie_losses": 0
+        },
+        "maxedge_L_mix85 (all)": {
+          "bets": 36,
+          "decided": 36,
+          "wins": 16,
+          "losses": 20,
+          "pushes": 0,
+          "win_rate": 0.4444444444444444,
+          "gross_pnl_u": -3.8253301320528212,
+          "net_pnl_u": -4.767383655933166,
+          "gross_roi": -0.10625917033480059,
+          "net_roi": -0.13242732377592129,
+          "brier": 0.24665071609343509,
+          "log_loss": 0.6864451067313092,
+          "mean_net_edge": -0.009760946532191886,
+          "over_share": 0.4722222222222222,
+          "exact_ties": 7,
+          "tie_wins": 2,
+          "tie_losses": 5
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,85 @@
+{
+ "artifact_sha256": "e65fca901b454e1e47c395bf926d4511c7c54bc2a30ee5fe68ff7b1ed21c8636",
+ "fit_window": "all <= 2025-26 rows (train + validation + holdout)",
+ "markets": {
+  "moneyline": {
+   "chosen": "M6_line_hetero",
+   "chosen_no_line": "M4s_shrink",
+   "family_member": "M6_line_hetero",
+   "fits": {
+    "M4s_shrink": {
+     "desc": "linear shrink of served p toward 50%",
+     "fit_all_le_2025_26": {
+      "lam": 1.023564925254657
+     }
+    },
+    "M6_line_hetero": {
+     "desc": "M5 with heteroscedastic SD (|line|, early28, neutral, log days)",
+     "fit_all_le_2025_26": {
+      "converged": true,
+      "kx": 2,
+      "n_fit": 39341,
+      "n_trimmed": 0,
+      "theta": [
+       0.03202365069065436,
+       0.051036715590746136,
+       2.379161002839245,
+       0.026594698975451414,
+       0.025887445073572102,
+       0.02649847472352923,
+       -0.013979905709493059
+      ]
+     }
+    }
+   },
+   "history_mu_minus_line": null,
+   "ml_fair_proxy_fit": {
+    "c": 0.11536364398959818,
+    "s": 11.125388149804875
+   },
+   "pinned_cap": 0.75,
+   "pinned_t": 0.0
+  },
+  "spread": {
+   "chosen": "C4_shrink",
+   "chosen_no_line": null,
+   "family_member": "C4_shrink",
+   "fits": {
+    "C4_shrink": {
+     "desc": "linear shrink of served p toward 50%",
+     "fit_all_le_2025_26": {
+      "lam": 0.025276950371227506
+     }
+    }
+   },
+   "history_mu_minus_line": {
+    "mean": -0.011113496696740966,
+    "sd": 2.4390888070568795
+   },
+   "ml_fair_proxy_fit": null,
+   "pinned_cap": null,
+   "pinned_t": 0.0
+  },
+  "total": {
+   "chosen": "C4_shrink",
+   "chosen_no_line": null,
+   "family_member": "C4_shrink",
+   "fits": {
+    "C4_shrink": {
+     "desc": "linear shrink of served p toward 50%",
+     "fit_all_le_2025_26": {
+      "lam": 0.07175462132415107
+     }
+    }
+   },
+   "history_mu_minus_line": {
+    "mean": 1.851529345126574,
+    "sd": 4.403843508070238
+   },
+   "ml_fair_proxy_fit": null,
+   "pinned_cap": null,
+   "pinned_t": 0.0
+  }
+ },
+ "ml_pit_spread_line_coverage_games": 0.975
+}

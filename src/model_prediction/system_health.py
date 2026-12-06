@@ -9,9 +9,13 @@ tells you *why* something is stale:
 
 Status rules (most severe wins):
 
-- **DOWN** — the primary model's contract cannot resolve, or the most
+- **DOWN** — the primary model's contract cannot resolve, the most
   recent supervisor run for any worker failed (the scheduler path is
-  broken until a newer run succeeds).
+  broken until a newer run succeeds), or a worker's lock has stayed busy:
+  N consecutive ``skipped`` runs (exit 75 / lease held) spanning at least T
+  hours with no run of any other status in between (see
+  ``_SKIP_ESCALATION`` for the per-worker N/T and why). Exit 75 itself is
+  never a failure; one overlap skip is routine and only degrades.
 - **DEGRADED** — any registered model failed contract validation (a
   deliberately *disabled* entry is reported, not degraded — see the
   registry check); the
@@ -37,6 +41,7 @@ from typing import Any
 
 import yaml
 
+from .auto_buyer_split import read_live_pass_split_file
 from .config import PROJECT_ROOT, is_sport_daily_enabled
 from .domain import parse_utc
 from .production_registry import ProductionModelRegistry
@@ -54,6 +59,38 @@ _STALE_OPEN_WARN_HOURS = 24.0
 _STALE_OPEN_HARD_HOURS = 72.0
 _SERVED_VALUE_WINDOW_DAYS = 14.0
 _SERVED_VALUE_MIN_ROWS = 10
+
+# Consecutive-skip escalation: (min skipped rows in the streak, min hours the
+# streak spans first-to-last skip). BOTH must hold, so ordinary overlap (the
+# daily job fires ~11x/day on purpose; a run that outlives the next trigger
+# gives 1-2 skips) can never trip it, while a lock that stays held (hung
+# worker, stale lease) makes every later run skip and is caught within hours.
+# Sized from E:/model-prediction-runtime/runs.db on 2026-11-22: every skip
+# streak ever recorded was daily <=2 rows / 0.02 h and auto-buyer <=7 rows /
+# 3.0 h (the 2026-10-31 hung-lease episode, which self-cleared). Each T sits
+# above the worker's DEFAULT_WORKER_TIMEOUTS (a live run can legitimately hold
+# the lock that long); N is roughly the number of skips the scheduled cadence
+# produces within T, so T is the binding limit. Cadences are the Task Scheduler
+# triggers in scripts/register_windows_tasks.ps1. Workers absent from this
+# table use _SKIP_ESCALATION_DEFAULT.
+LIVE_WORKER_NAME = "auto-buyer-live"
+# The 2-minute live task and the 5-minute full task trigger in the same window; trailing this far is a stop.
+_LIVE_WORKER_TRAIL_DOWN_MINUTES = 15.0
+CHORES_WORKER_NAME = "auto-buyer-chores"
+# Same 5-minute cadence and window as the full worker; its longest normal gap is one long settle.
+_CHORES_TRAIL_DEGRADE_MINUTES = 30.0
+_SKIP_ESCALATION_DEFAULT = (3, 6.0)  # slowest cadences (calibrate 6 h)
+_SKIP_ESCALATION: dict[str, tuple[int, float]] = {
+    "daily": (3, 3.0),  # every 90 min 09:00-21:00 (each skip waits up to 45 min); 60 min timeout
+    "production": (3, 6.0),  # every 3 h; 15 min timeout, no skip ever recorded
+    "auto-buyer": (12, 3.0),  # every 5 min (was 15); 25 min timeout; 2026-10-31 hung lease ran >3 h
+    "nba-pretip-capture": (6, 1.0),  # every 10 min, takes no lock; 5 min timeout
+    "ncaaf-prekickoff-capture": (6, 1.0),  # every 10 min, takes no lock; 6 min timeout
+    "auto-buyer-cancel": (15, 0.5),  # every 2 min, own lock; 2 min timeout; ~15 skips in 30 min
+    # every 2 min, own lock; 10 min timeout (a run that long drops ~4 triggers, which write no row);
+    # a skip is a lock wait of 75 s lost to the full worker's live settle, never a streak in practice
+    "auto-buyer-live": (15, 1.0),
+}
 
 
 def _stale_open_rows(paths: RuntimePaths) -> dict[str, Any]:
@@ -294,6 +331,47 @@ def _age_minutes(iso_utc: str) -> float:
     return (datetime.now(UTC) - dt).total_seconds() / 60.0
 
 
+def _skip_streak(supervisor: RunSupervisor, worker: str) -> dict[str, Any] | None:
+    """The unbroken run of ``skipped`` rows ending at the worker's latest run.
+
+    The streak is every ``skipped`` row newer than the worker's most recent
+    non-skipped row (completed, failed, or a live ``started`` run: any of
+    them proves the lock was acquired, so the lock is not stuck). Returns
+    None when the latest row is not skipped. Timestamps are all UTC isoformat
+    strings written by the supervisor, so lexicographic comparison is exact.
+    """
+    conn = supervisor.conn
+    broke = conn.execute(
+        "SELECT started_at_utc FROM runs WHERE worker = ? AND status != 'skipped' "
+        "ORDER BY started_at_utc DESC LIMIT 1",
+        (worker,),
+    ).fetchone()
+    skipped = conn.execute(
+        "SELECT started_at_utc FROM runs WHERE worker = ? AND status = 'skipped' "
+        "AND started_at_utc > ? ORDER BY started_at_utc",
+        (worker, broke[0] if broke else ""),
+    ).fetchall()
+    if not skipped:
+        return None
+    completed = conn.execute(
+        "SELECT started_at_utc FROM runs WHERE worker = ? AND status = 'completed' "
+        "ORDER BY started_at_utc DESC LIMIT 1",
+        (worker,),
+    ).fetchone()
+    first, last = skipped[0][0], skipped[-1][0]
+    try:
+        span_hours = (parse_utc(last) - parse_utc(first)).total_seconds() / 3600.0
+    except ValueError:
+        span_hours = 0.0
+    return {
+        "count": len(skipped),
+        "first_skip_utc": first,
+        "last_skip_utc": last,
+        "span_hours": round(span_hours, 2),
+        "last_completed_utc": completed[0] if completed else None,
+    }
+
+
 def _latest_event_utc(path: Path, field: str) -> str | None:
     """Most recent event timestamp in an append-only JSONL file.
 
@@ -512,10 +590,23 @@ def system_health(
     supervisor = RunSupervisor(db_path=paths.runs_db, paths=paths)
     try:
         runs_check: dict[str, Any] = {}
+        # The live worker is registered ahead of the operator's flip (live_pass_split), and exits 0 at once
+        # until then, so a missing row only matters while the split is in force: then nothing else places
+        # a live order and a task that is not running means no live buys with green health.
+        split_in_force = read_live_pass_split_file(paths.runtime_root / "auto_buyer_state.json")
         for worker in WORKERS:
             rows = supervisor.latest_runs(worker=worker, limit=1)
             if not rows:
                 runs_check[worker] = {"latest": None}
+                if worker == LIVE_WORKER_NAME:
+                    if split_in_force:
+                        down(
+                            f"worker '{worker}' has never run under the supervisor but live_pass_split is "
+                            "on: no live cohort order can be placed"
+                        )
+                    continue
+                if worker == CHORES_WORKER_NAME:
+                    continue  # until its task is registered the auto-buyer worker does its work
                 degrade(f"worker '{worker}' has never run under the supervisor")
                 continue
             row = rows[0]
@@ -530,7 +621,49 @@ def system_health(
             if row["status"] == "failed":
                 down(f"worker '{worker}' last run failed (exit {row['exit_code']})")
             elif row["status"] == "skipped":
-                degrade(f"worker '{worker}' last run was skipped (lease held)")
+                streak = _skip_streak(supervisor, worker)
+                min_skips, min_hours = _SKIP_ESCALATION.get(worker, _SKIP_ESCALATION_DEFAULT)
+                if streak is not None:
+                    summary["skip_streak"] = streak
+                if streak is not None and streak["count"] >= min_skips and streak["span_hours"] >= min_hours:
+                    down(
+                        f"worker '{worker}' lock stuck: {streak['count']} consecutive skipped runs "
+                        f"(lock busy) since {streak['first_skip_utc']} spanning {streak['span_hours']:.1f}h "
+                        f"(threshold {min_skips} runs / {min_hours:g}h); last completed run "
+                        f"{streak['last_completed_utc'] or 'none recorded'}"
+                    )
+                else:
+                    degrade(f"worker '{worker}' last run was skipped ({row['note'] or 'no reason recorded'})")
+        # With the split in force the live worker is the only live buyer, and nothing else notices when its
+        # task stops after it has run once (health reads only the latest row). Both tasks share one trigger
+        # window, so a live worker whose latest run trails the full worker's by more than the margin is
+        # stopped or unregistered, with no live buys and otherwise green health.
+        live_row, full_row = runs_check.get(LIVE_WORKER_NAME), runs_check.get("auto-buyer")
+        if (
+            split_in_force
+            and live_row
+            and full_row
+            and live_row.get("started_at_utc")
+            and full_row.get("started_at_utc")
+        ):
+            trail_minutes = (
+                parse_utc(full_row["started_at_utc"]) - parse_utc(live_row["started_at_utc"])
+            ).total_seconds() / 60.0
+            if trail_minutes > _LIVE_WORKER_TRAIL_DOWN_MINUTES:
+                down(
+                    f"worker '{LIVE_WORKER_NAME}' last ran {trail_minutes:.0f} min before the auto-buyer worker "
+                    "while live_pass_split is on: its task is stopped or unregistered and no live order is placed"
+                )
+        chores_row = runs_check.get(CHORES_WORKER_NAME)
+        if chores_row and full_row and chores_row.get("started_at_utc") and full_row.get("started_at_utc"):
+            trail = (
+                parse_utc(full_row["started_at_utc"]) - parse_utc(chores_row["started_at_utc"])
+            ).total_seconds() / 60.0
+            if trail > _CHORES_TRAIL_DEGRADE_MINUTES:
+                degrade(
+                    f"worker '{CHORES_WORKER_NAME}' last ran {trail:.0f} min before the auto-buyer worker: "
+                    "its task is stopped and the auto-buyer worker is doing its work"
+                )
         report["checks"]["runs"] = runs_check
     finally:
         supervisor.close()

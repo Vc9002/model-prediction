@@ -1,0 +1,57 @@
+{
+ "K_rule": 24,
+ "abstain": {
+  "moneyline": false,
+  "spread": false,
+  "total": false
+ },
+ "date": "2026-11-28",
+ "dev_selection_sha256": "3fd0b3b40213fefb382693a1e8a6760104b3302bce8e40d4c3f4d0dffb2433e0",
+ "family": {
+  "K": 9,
+  "N_min_dates": 10,
+  "correction": "Holm, two-sided day-clustered bootstrap p",
+  "members": [
+   "spread:mae",
+   "spread:brier",
+   "spread:pnl_fixed_vs_control_flat",
+   "total:mae",
+   "total:brier",
+   "total:pnl_fixed_vs_control_flat",
+   "moneyline:mae",
+   "moneyline:brier",
+   "moneyline:pnl_fixed_vs_control_flat"
+  ],
+  "verdicts": "DISTINGUISHABLE (Holm p < 0.05 and >= 10 dates) / NOT-DISTINGUISHABLE / INSUFFICIENT-N"
+ },
+ "fees": {
+  "rebated_sensitivity": 0.02085,
+  "taker": 0.07
+ },
+ "fixed_like_for_like_rule": {
+  "band": "all",
+  "cap": null,
+  "t": 0.0
+ },
+ "frame_content_sha256": "bf260bc7dbd023ee93f1eb69f8354b6470682a468a6c51a4c87567f28cd8ced1",
+ "gate_sha256": "9cc7c216165fadc7b2f99445de68dc385fefecedb04e698d762d2fb5a557678d",
+ "id": "ncaab-focus-261127-rule-pin",
+ "model_spec_sha256": "a6335dc1bc74b5f7cfc5839387e65dd5cfb9040698581471727ed0b0b5eb889f",
+ "pinned_rules": {
+  "moneyline": "moneyline|t0|all|cap10",
+  "spread": "spread|t0|all|capnone",
+  "total": "total|t0|all|capnone"
+ },
+ "plumbing": "line-centred null: margin ~ line + N(0, 11.13), total ~ line + N(0, 16.72), 50 seeds, stop if > 10% of rule-seeds have a day-CI > 0",
+ "quote_filters": {
+  "max_age_min": 30.0,
+  "max_overround": 0.06
+ },
+ "w3_blinding": "research total accuracy on CLEAN days withheld until challenger.w3_allowed (>= 700 games, >= 2026-12-20)",
+ "windows": {
+  "clean": ">= 2026-11-27",
+  "development": "<= 2026-11-20",
+  "provisional": "every day <= 2026-11-26",
+  "test": "2026-11-22..2026-11-26"
+ }
+}

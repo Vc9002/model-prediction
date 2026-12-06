@@ -1,0 +1,30 @@
+{
+  "artifact_hash": "f7cbf7bfb9a8f2464e6ae1bfd1541ea7d6c22227f20ef54405ad70fc02a9bf8d",
+  "engine": "model_prediction.models.nba_anchor_v10",
+  "fee_coefficient": 0.06,
+  "fee_source": "research_incumbent_evaluation.POLICY (Polymarket US taker fee c * p * (1 - p))",
+  "fit": {
+    "lambda_source": "pinned at 0.0 per operator directive 2026-12-05 (anchor_line L with nba-player-v10 avail exact 50/50 tie-breaker)",
+    "note": "Separated spread-only research model (renamed from L + v10_tb / anchor_line with lambda = 0.0). Predicted mean equals anchor_line (L); nba-player-v10 (avail) breaks exact 50.0% coin-flip ties when L == contract.line.",
+    "sigma_source": "nba-anchor-v10 spread sigma (13.792)"
+  },
+  "market": "spread",
+  "markets": {
+    "spread": {
+      "lambda": 0.0,
+      "main_min_edge": null,
+      "sigma": 13.792,
+      "tie_breaker_rule": "exact_50pct_coin_flip_only"
+    }
+  },
+  "model_version": "nba-anchor-v12-spread",
+  "serving": "not registered, not whitelisted, not serving; research candidate only",
+  "status": "research",
+  "underlying_artifact_hash": {
+    "spread": "945d35a72f2f861bd720edc039df480c30ca0574a39120e46743aa1731a246d0"
+  },
+  "underlying_model": {
+    "spread": "nba-player-v10"
+  },
+  "underlying_variant": "avail"
+}

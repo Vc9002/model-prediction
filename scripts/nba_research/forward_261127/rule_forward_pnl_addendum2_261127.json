@@ -1,0 +1,69 @@
+{
+  "id": "nba-forward-addendum-2-pnl",
+  "task": "quick-261127-fwd NBA, operator request 2026-11-27: 'the pnl when test new and improved feature, and the comparison of training of using today's years games vs previous season'",
+  "statement": "DESCRIPTIVE ONLY. Pinned and committed before a second, last logged read of settled 2026-27 outcomes. It does not edit addendum-1 (nba-forward-addendum-1, sha256 ec6d2107e156...) and changes none of its verdicts (all INSUFFICIENT-N). It carries no verdicts and no multiplicity family. One read only, with its own read log.",
+  "extends": {"nba-forward-addendum-1": {"sha256": "ec6d2107e156de06c650c56aef7ce36449c8aa80f21f02f53b5da49b42ee9c13", "commit": "d6650a04"}},
+  "disclosure_outcomes_already_seen": "Read 1 (2026-11-27T19:37:53Z) has already reported outcome-based cells for: served v9 spread, v9 total, v9.2 total and lr-v5 moneyline by real-edge bucket; S2 (31 bets, -35.0%); anchor-v10 per key; V10 and ARM B Brier. Every rule below was fixed without a threshold choice: where no phase-1 rule exists, it uses only the operator's literal example (bet the side where candidate prob minus real ask >= 0), and 'all keys as served' is reported beside it.",
+  "guard": {
+    "module": "scripts/nba_research/forward_261127/pnl.py (score joins go only through forward.join_forward_outcomes with the explicit opt-in)",
+    "cli_opt_in": "pnl.py read --allow-2026-27-outcomes (refuses without it)",
+    "one_read": "outputs/nba/forward_261127/pnl/read_log.jsonl is appended BEFORE the join; a second read is refused while it has an entry. pnl_counts.json (outcome-free) must be committed first",
+    "no_overwrite": "writes only under outputs/nba/forward_261127/pnl/; read 1 files are untouched"
+  },
+  "pnl_arithmetic": {
+    "stake": "1 U flat per bet row",
+    "cost": "real ask of the bet side, recovered from the archived snapshot row, plus taker fee 0.07 x ask x (1 - ask) (portfolio/auto_buyer_ledger.py::taker_fee_per_share)",
+    "win": "+(1 - cost) / cost U",
+    "loss": "-1 U",
+    "push": "0 U, counted as a bet (W-L-P reported)",
+    "gross": "the same with cost = ask (no fee)",
+    "roi": "units / bets; 95% interval from the date-clustered bootstrap (4000 draws, seed 17, cluster = game ET date). n_dates is printed beside every interval; under 10 dates the interval is marked UNRELIABLE",
+    "roi_mde": "outcome-free, single test, descriptive: (z 0.975 + z 0.80) x sqrt(sum over bets of (1 - cost) / cost) / n, i.e. at a break-even win probability, unclustered (so it understates the true MDE)",
+    "grading": "forward.grade_selection on the bet's own line (selection-oriented spread line; total over/under; moneyline winner); scores from data/historical/nba_games_all.jsonl via the opt-in join",
+    "reconciliation_stop": "the read must reproduce read 1: served v9 spread all keys n 156 ROI -6.20%, S2 n 31 ROI -35.04% (tolerance 0.06 points); otherwise the results are written but flagged STOP"
+  },
+  "rules": [
+    "served v9 spread|all keys",
+    "served v9 spread|real edge >= 0",
+    "served v9.2 total|all keys",
+    "served v9.2 total|real edge >= 0",
+    "served lr-v5 moneyline|all keys",
+    "served lr-v5 moneyline|real edge >= 0",
+    "served v9 total (pre-11-24 total champion, descriptive)|all keys",
+    "served v9 total (pre-11-24 total champion, descriptive)|real edge >= 0",
+    "V10 cover shrink ARM A (frozen)",
+    "V10 cover shrink ARM B (weekly walk-forward)",
+    "line baseline ARM A (frozen)",
+    "line baseline ARM B (weekly walk-forward)",
+    "S2 stale total",
+    "anchor-v10 spread (first sighting per game)",
+    "anchor-v10 total (first sighting per game)",
+    "anchor-v10 spread (last sighting per game)",
+    "anchor-v10 total (last sighting per game)"
+  ],
+  "rule_definitions": {
+    "served": "first-sighting key per (event, market, selection), earliest row with an executable quote (addendum-1 baseline); 'all keys' = every such key as served; 'real edge >= 0' = model_probability - recovered ask >= 0 (the operator's example rule on the served probability). v9 total is included because it was the served total until 2026-11-24 (v9.2 after)",
+    "v10_and_line_baseline": {
+      "rows": "the 156 settled v9 spread first-sighting keys of addendum-1 (V10 input verified on every row), with BOTH sides' real asks from the same snapshot contract",
+      "candidate_prob": "V10: logit-slope shrink of v9's served P(home cover at the key's decision line). Line baseline: home margin = a + b x line (Normal residual), P(home cover) at the key's decision line",
+      "bet": "the side (home / away of that contract) whose candidate prob - real ask >= 0; the larger edge if both; none otherwise. One bet at most per key",
+      "arm_a": "frozen fits in outputs/nba/forward_261127/frozen_fits.json (fit hash 22b23cd58c41; V10 on the phase-1 train split, line baseline on the phase-1 train split at the close)",
+      "arm_b": "the same estimators refit at 00:00 ET on 2026-11-08, 11-15 and 11-22 (at most weekly). Each refit trains on all prior seasons (2017-18 .. 2025-26) plus the 2026-27 v9 keys whose game settled strictly before the cutoff (tip + 4 h < cutoff, forward.settled_before; their decision line and final margin). A key is scored by the latest cutoff at or before its decision time. A refit that would train on a game it scores raises",
+      "paired": "per arm: keys both arms bet (same side / opposite sides), only A bets, only B bets, neither; per-key paired unit difference B - A over keys either arm bets (no bet = 0 U), date-clustered CI",
+      "extra": "PnL of served v9 spread keys where V10 ARM A does not bet the served side"
+    },
+    "s2": "the 31 priced, settled first qualifying DraftKings total moves of addendum-1 (moved-toward side at the pre-move line, real ask at the first Polymarket instant after the move)",
+    "anchor_v10": "one row per (event, market). PINNED unit: the earliest qualifying pre-tip row; if both selections were logged at that same instant, the larger real edge (model_probability - recovered ask); an exact tie is NO_CALL (outcome-free count: 0 ties, every first and last instant carries one side). DESCRIPTIVE: the same at the last qualifying pre-tip row (the unit behind the earlier 43-19 tally, which a memory note says was the last pre-tip row; the first-sighting tally was 27-35)"
+  },
+  "pre_read_counts": {
+    "file": "outputs/nba/forward_261127/pnl/pnl_counts.json (committed before the read)",
+    "arm_a_bets": {"V10 cover shrink": 114, "line baseline": 111},
+    "empty_arm": "an arm with no bets is reported as NO BETS (ROI undefined), never as 0%"
+  },
+  "not_refit": "served v9 spread, v9 / v9.2 totals and lr-v5 moneyline are not refit in either arm: their replay failed phase-1 parity. anchor-v10 and S2 have no in-season fit (anchor's lambda is fixed; S2's thresholds were fixed by rule).",
+  "feature_lab_candidates": {
+    "status": "NOT-BUILDABLE for 2026-27 from local data, all 91 non-calibration candidates (targets a and b, families N1-N12, V1-V9, J1, J2)",
+    "reason": "every lab candidate is B0 + a group, and B0 (V1 efficiency ratings + rest + HCA) needs team-box possessions. data/research/nba_v10/games/espn_boxscores holds 0 of the 270 completed 2026-27 games, team_box.jsonl has 0 season-2027 rows, and the lab team_games.parquet ends at 2025-26. The pbp (N3, N6) and officials (N12) inputs are missing too. The runtime box_cache.jsonl holds player lines keyed to capture files for the v10 forward logger, not a team box with officials or play-by-play. Building them would need new ESPN summary fetches (a scraping decision for the operator, terms flag carried from phase 1) and a new parity-validated build",
+    "passers": "of the phase-1 provisional passers, a|cover|V10 IS built here (it needs only the served probability). S2 is built from the DraftKings + Polymarket capture. No other lab candidate passed the phase-1 validation screen"
+  }
+}

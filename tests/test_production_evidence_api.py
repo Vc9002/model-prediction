@@ -1062,3 +1062,33 @@ def test_served_dashboard_html_embeds_the_real_session_token(tmp_path, monkeypat
         server.shutdown()
         server.server_close()
         thread.join(timeout=5)
+
+
+def test_evidence_reads_each_sports_ledger_from_whichever_layout_holds_it(
+    monkeypatch, tmp_path: Path, patch_dash
+) -> None:
+    artifact = _hashed({"schema_version": "1", "sport": "nfl", "model_version": "nfl-v1"})
+    _, data, _ = _configure(
+        monkeypatch,
+        tmp_path,
+        {
+            sport: {"production_artifact": f"config/{sport}.json", "active_production_version": f"{sport}-v1"}
+            for sport in ("nfl", "nba")
+        },
+        patch_dash,
+    )
+    for sport in ("nfl", "nba"):
+        _write_json(tmp_path / "config" / f"{sport}.json", artifact)
+    moved = data / "sports" / "nfl"
+    moved.mkdir(parents=True)
+    for tier in ("main", "flat", "research"):
+        (moved / f"{tier}.xlsx").touch()
+    patch_dash("_read_evidence_ledger", lambda _path: [])
+
+    models = {m["sport"]: m for m in dashboard_server.production_evidence()["models"]}
+
+    for tier in ("main", "flat", "research"):
+        assert models["nfl"][f"{tier}_ledger"]["source"] == f"data/sports/nfl/{tier}.xlsx"
+    assert models["nba"]["main_ledger"]["source"] == "data/main/nba.xlsx"
+    assert models["nba"]["flat_ledger"]["source"] == "data/flat/nba.xlsx"
+    assert models["nba"]["research_ledger"]["source"] == "data/research.xlsx"

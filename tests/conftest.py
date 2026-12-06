@@ -36,6 +36,55 @@ def _clear_runtime_root_env(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.delenv("MODEL_PREDICTION_RUNTIME_ROOT", raising=False)
 
 
+@pytest.fixture(autouse=True)
+def _capture_websocket_off(monkeypatch: pytest.MonkeyPatch) -> None:
+    """The slate CLI hands the capture a real WebSocket fetcher by default; no test may open that
+    socket, even from a shell holding credentials. The tests of the switch itself override this."""
+    monkeypatch.setenv("POLYMARKET_CAPTURE_WS", "off")
+
+
+@pytest.fixture(autouse=True)
+def _live_cash_check_stubbed(monkeypatch: pytest.MonkeyPatch) -> None:
+    """A live buyer cycle reads the account balance once (a real GET). Every test gets ample cash and
+    no network; the tests of the check itself override ``_live_cash_check`` or call the executor."""
+    from model_prediction.portfolio import auto_executor
+
+    monkeypatch.setattr(
+        auto_executor, "_live_cash_check", lambda: {"status": "ok", "available_cash_usd": 1_000_000.0}
+    )
+
+
+@pytest.fixture(autouse=True)
+def _open_picks_refresh_follows_the_stubbed_read(monkeypatch: pytest.MonkeyPatch) -> None:
+    """The cycle re-reads the open rows from the canonical ledger right before its live pass
+    (``_refresh_open_cohort_picks``). Tests that stub ``_read_cohort_candidate_picks`` hand the cycle
+    their own rows, so the refresh keeps them; tests/test_auto_buyer_fresh_picks.py restores the real one."""
+    from model_prediction.portfolio import auto_executor
+
+    monkeypatch.setattr(auto_executor, "_refresh_open_cohort_picks", lambda snapshot: snapshot)
+
+
+@pytest.fixture(scope="session", autouse=True)
+def _dashboard_live_files_redirected(tmp_path_factory: pytest.TempPathFactory) -> None:
+    """Keep the whole test session off the live dashboard/server.log and cache_snapshot.pkl.
+
+    On 2026-11-22 a test's leaked forever warmer appended to the live server.log
+    and overwrote the live cache_snapshot.pkl. A leak like that is a thread that
+    outlives its test, so a per-test patch is not enough: it is undone at
+    teardown and the thread writes the live files again. `_log` and the snapshot
+    helpers read these two names from common's globals at call time, so the
+    redirect is set once for the session and deliberately never undone (leaked
+    daemon threads keep running through interpreter shutdown). Imported here,
+    not looked up in sys.modules, so a test that imports the dashboard lazily is
+    covered too. Per-test patches (patch_dash, monkeypatch) restore to the sink.
+    """
+    from model_prediction.dashboard import common
+
+    sink = tmp_path_factory.mktemp("dashboard-live-guard")
+    common.LOG_FILE = sink / "server.log"
+    common._SNAPSHOT_FILE = sink / "cache_snapshot.pkl"
+
+
 @pytest.fixture
 def patch_dash(monkeypatch):
     """Patch a dashboard_server attribute everywhere it's bound.

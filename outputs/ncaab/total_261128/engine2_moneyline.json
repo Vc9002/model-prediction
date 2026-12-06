@@ -1,0 +1,38 @@
+{
+ "G_line": false,
+ "alpha": 1000.0,
+ "holdout_PROVISIONAL": {
+  "brier_e2": 0.1781156376440788,
+  "brier_line_atlas": 0.17579774508638676,
+  "gain_vs_line": {
+   "ci95": [
+    -0.009204521602295079,
+    -0.0027159154832331134
+   ],
+   "n_days": 203,
+   "point": -0.005959297088329021
+  },
+  "logloss_e2": 0.5249694866903757,
+  "logloss_line_atlas": 0.5190101896020466,
+  "pass": false,
+  "winner_correct_e2_pct": 72.09396516808424,
+  "winner_correct_line_pct": 72.57999189955447
+ },
+ "validation": {
+  "brier_e2": 0.1790530972793639,
+  "brier_line_atlas": 0.17764541577203422,
+  "gain_vs_line": {
+   "ci95": [
+    -0.006979073538438808,
+    -0.0004475264404645556
+   ],
+   "n_days": 201,
+   "point": -0.003717992572821861
+  },
+  "logloss_e2": 0.528188710550294,
+  "logloss_line_atlas": 0.5244707179774721,
+  "pass": false,
+  "winner_correct_e2_pct": 72.53738722036832,
+  "winner_correct_line_pct": 72.94524780620442
+ }
+}

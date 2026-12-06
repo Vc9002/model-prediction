@@ -2549,6 +2549,35 @@ def test_clear_today_open_removes_a_not_yet_started_pick_by_creation_date(tmp_pa
     assert ledger.rows() == []
 
 
+def test_a_decline_that_names_a_model_reopens_only_that_models_row(tmp_path) -> None:
+    ledger = _ledger(tmp_path)
+    row = _log_pick(
+        ledger,
+        event_start_utc="2099-01-01T00:00:00Z",
+        created_at=datetime(2026, 7, 25, 10, tzinfo=UTC),
+    )
+    prior = ledger.rows()
+    slot = (row["league"], row["event_id"], row["market_type"])
+    assert _clear_today_open(ledger, "2026-07-25") == [row["pick_id"]]
+    assert ledger.restore_unreplaced_picks(prior, [slot]) == []
+    assert ledger.restore_unreplaced_picks(prior, [(*slot, "a-later-model")]) == []
+    assert ledger.restore_unreplaced_picks(prior, [(*slot, row["model_version"]), slot]) == []
+    assert ledger.restore_unreplaced_picks(prior, [(*slot, row["model_version"])]) == [row["pick_id"]]
+
+
+def test_another_models_new_row_does_not_replace_the_named_models_row(tmp_path) -> None:
+    ledger = _ledger(tmp_path)
+    start, created = "2099-01-01T00:00:00Z", datetime(2026, 7, 25, 10, tzinfo=UTC)
+    row = _log_pick(ledger, event_start_utc=start, created_at=created)
+    prior = ledger.rows()
+    slot = (row["league"], row["event_id"], row["market_type"])
+    _clear_today_open(ledger, "2026-07-25")
+    _log_pick(ledger, event_start_utc=start, created_at=created, model_version="challenger")
+    assert ledger.restore_unreplaced_picks(prior) == []
+    assert ledger.restore_unreplaced_picks(prior, [(*slot, row["model_version"])]) == [row["pick_id"]]
+    assert ledger.restore_unreplaced_picks(prior, [(*slot, row["model_version"])]) == []
+
+
 def test_refresh_restores_a_pick_when_no_replacement_was_logged(tmp_path) -> None:
     ledger = _ledger(tmp_path)
     row = _log_pick(
@@ -2560,6 +2589,21 @@ def test_refresh_restores_a_pick_when_no_replacement_was_logged(tmp_path) -> Non
     assert _clear_today_open(ledger, "2026-07-25") == [row["pick_id"]]
     assert ledger.restore_unreplaced_picks(prior) == [row["pick_id"]]
     assert ledger.rows()[0]["status"] == "open"
+    assert ledger.restore_unreplaced_picks(prior) == []
+
+
+def test_refresh_restores_every_model_row_of_an_unevaluated_slot(tmp_path) -> None:
+    """Two models' rows share one (league, event, market) slot (NBA v9 beside v10): a run that never
+    re-evaluated the slot must reopen both, not only the first one."""
+    ledger = _ledger(tmp_path)
+    start = "2099-01-01T00:00:00Z"
+    created = datetime(2026, 7, 25, 10, tzinfo=UTC)
+    first = _log_pick(ledger, event_start_utc=start, created_at=created)
+    second = _log_pick(ledger, event_start_utc=start, created_at=created, model_version="v2")
+    prior = ledger.rows()
+    assert set(_clear_today_open(ledger, "2026-07-25")) == {first["pick_id"], second["pick_id"]}
+    assert set(ledger.restore_unreplaced_picks(prior)) == {first["pick_id"], second["pick_id"]}
+    assert {row["status"] for row in ledger.rows()} == {"open"} and len(ledger.rows()) == 2
     assert ledger.restore_unreplaced_picks(prior) == []
 
 
@@ -2580,11 +2624,12 @@ def test_clear_today_open_by_event_date_matches_on_event_start_not_creation(tmp_
     (created 7/24 for a 7/25 game) must still be cleared by a 7/25 run when
     by_event_date=True, not silently frozen forever. Uses a far-future date
     so the event is guaranteed to still be "not yet started" regardless of
-    when this test actually runs."""
+    when this test actually runs. The run date is US-Eastern: 23:00Z on 7/25
+    is 19:00 EDT on 7/25 (00:00Z on 7/25 would be the evening of 7/24)."""
     ledger = _ledger(tmp_path)
     row = _log_pick(
         ledger,
-        event_start_utc="2030-07-25T00:00:00Z",
+        event_start_utc="2030-07-25T23:00:00Z",
         created_at=datetime(2030, 7, 24, 20, tzinfo=UTC),
     )
     # created_at-only matching (main ledger's old behavior) would miss this.
@@ -2597,12 +2642,14 @@ def test_clear_today_open_by_event_date_matches_on_event_start_not_creation(tmp_
 
 def test_clear_today_open_never_removes_an_already_started_game(tmp_path) -> None:
     """Uses safely past-dated timestamps (both well before any real
-    wall-clock run of this test) so the event is unambiguously "started"."""
+    wall-clock run of this test) so the event is unambiguously "started".
+    created_at is noon UTC so its ET date is 2020-01-01 (00:00Z would be 2019-12-31 ET and the
+    row would never reach the started-game guard)."""
     ledger = _ledger(tmp_path)
     _log_pick(
         ledger,
         event_start_utc="2020-01-02T00:00:00Z",  # after created_at, still long past
-        created_at=datetime(2020, 1, 1, tzinfo=UTC),
+        created_at=datetime(2020, 1, 1, 12, tzinfo=UTC),
     )
     removed = _clear_today_open(ledger, "2020-01-01")
     assert removed == []
@@ -2773,18 +2820,21 @@ def test_select_nba_spread_market_ignores_old_balanced_quote() -> None:
             "market_slug": "miami-neg-9pt5",
             "observed_at_utc": "2026-11-10T05:32:04Z",
             "long": {"ask": 0.50},
+            "short": {"ask": 0.52},
         },
         {
             "line": -9.5,
             "market_slug": "miami-neg-9pt5",
             "observed_at_utc": "2026-11-11T00:19:50Z",
             "long": {"ask": 0.40},
+            "short": {"ask": 0.62},
         },
         {
             "line": -6.5,
             "market_slug": "miami-neg-6pt5",
             "observed_at_utc": "2026-11-11T00:19:55Z",
             "long": {"ask": 0.50},
+            "short": {"ask": 0.52},
         },
     ]
     picked = cli._select_nba_spread_market(rows, as_of=as_of)
@@ -2800,12 +2850,14 @@ def test_select_nba_spread_market_uses_six_hour_fallback_only_without_fresh_quot
         "market_slug": "miami-neg-9pt5",
         "observed_at_utc": "2026-11-10T22:20:00Z",
         "long": {"ask": 0.50},
+        "short": {"ask": 0.52},
     }
     fresh = {
         "line": -6.5,
         "market_slug": "miami-neg-6pt5",
         "observed_at_utc": "2026-11-11T00:19:00Z",
         "long": {"ask": 0.53},
+        "short": {"ask": 0.49},
     }
     assert cli._select_nba_spread_market([old], as_of=as_of) == old
     assert cli._select_nba_spread_market([old, fresh], as_of=as_of) == fresh
@@ -3204,11 +3256,11 @@ def test_nba_spread_total_fails_closed_without_exact_model_artifact(monkeypatch,
 
     res_spread = cli_forecast._forecast_nba_spread_slate(tmp_path, "2026-10-16", UnexpectedClient())
     assert res_spread["status"] == "blocked"
-    assert "nba-spread-margin-v2" in res_spread["reason"]
+    assert "nba-anchor-v10" in res_spread["reason"]
 
     res_total = cli_forecast._forecast_nba_total_slate(tmp_path, "2026-10-16", UnexpectedClient())
     assert res_total["status"] == "blocked"
-    assert "nba-total-margin-v2" in res_total["reason"]
+    assert "nba-anchor-v10" in res_total["reason"]
 
 
 def test_nrfi_unregistered_model_is_research_only_paper_call_in_both_ledgers(

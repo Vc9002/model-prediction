@@ -1,0 +1,68 @@
+{
+ "calibration_method_by_model": {
+  "ncaab-moneyline-v7m": {
+   "identity": 115
+  },
+  "ncaab-spread-v7": {
+   "identity": 229
+  },
+  "ncaab-total-v6": {
+   "identity": 205
+  }
+ },
+ "espn_mapping": {
+  "matched": 549,
+  "matched_reversed": 163
+ },
+ "ext_schedule_sha256": "a3e29e0475ce8b116a82450fd2d12f0e394ba7da664f52c7e2f9ac687ab11014",
+ "extracted_at_utc": "2026-11-27T19:39:41+00:00",
+ "first_sighting_stats": {
+  "ncaab-moneyline-v7m:after_window": 3,
+  "ncaab-moneyline-v7m:first_sightings_in_window": 115,
+  "ncaab-moneyline-v7m:keys": 123,
+  "ncaab-moneyline-v7m:no_bbo": 5,
+  "ncaab-spread-v7:after_window": 56,
+  "ncaab-spread-v7:first_sightings_in_window": 229,
+  "ncaab-spread-v7:keys": 343,
+  "ncaab-spread-v7:no_bbo": 58,
+  "ncaab-total-v6:after_window": 28,
+  "ncaab-total-v6:first_sightings_in_window": 205,
+  "ncaab-total-v6:keys": 649,
+  "ncaab-total-v6:no_bbo": 416
+ },
+ "id": "ncaab-forward-261127-rows",
+ "ledger": "E:\\model-prediction-runtime\\ledgers\\ledgers.db",
+ "ledger_open_mode": "sqlite mode=ro URI; explicit outcome-free columns only",
+ "repro_abs_err": {
+  "max": 0.00017797702479083188,
+  "n": 434,
+  "p99": 0.00017311386053784795
+ },
+ "rows": 549,
+ "rows_sha256": "5878d1d5bee3e1f22f66a31ea3f69a89e766c350abd42a02fda755572388da88",
+ "status_by_model": {
+  "ncaab-moneyline-v7m|OK": 115,
+  "ncaab-spread-v7|OK": 229,
+  "ncaab-total-v6|OK": 205
+ },
+ "window": {
+  "last_game_day_et": "2026-11-26",
+  "scopes": [
+   [
+    "ncaab-spread-v7",
+    "spread",
+    "2026-11-21T00:00:00Z"
+   ],
+   [
+    "ncaab-total-v6",
+    "total",
+    null
+   ],
+   [
+    "ncaab-moneyline-v7m",
+    "moneyline",
+    null
+   ]
+  ]
+ }
+}

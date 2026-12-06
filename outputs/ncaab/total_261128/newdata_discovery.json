@@ -1,0 +1,573 @@
+{
+ "K": 32,
+ "adopted": {},
+ "coverage_prior": {
+  "spread": {
+   "f:ap_pts_diff": 0.948145700414326,
+   "f:ap_pts_diff_early": 0.948145700414326,
+   "f:ap_rankdiff": 0.948145700414326,
+   "f:ap_ranked_diff": 0.948145700414326,
+   "f:co_pts_diff": 1.0,
+   "f:coach2_diff": 0.8107572252865967,
+   "f:coach_new_diff": 0.9605246435016903
+  },
+  "total": {
+   "f:ap_pts_sum": 0.9481509721692718,
+   "f:ap_pts_sum_early": 0.9481509721692718,
+   "f:ap_ranked_any": 0.9481509721692718,
+   "f:co_pts_sum": 1.0,
+   "f:coach2_any": 0.8107510484178422,
+   "f:coach_new_any": 0.9605286567543525
+  }
+ },
+ "model_id": "ncaab-atlas",
+ "outcome_window": "<= 2025-26 only",
+ "places": [
+  {
+   "K": 6,
+   "accepted": [],
+   "adopted": false,
+   "gate": "validation MAE gain",
+   "market": "spread",
+   "place": "location",
+   "steps": [
+    {
+     "accepted": false,
+     "factor": "f:ap_pts_diff",
+     "gain": {
+      "ci95": [
+       -0.0019306607349129994,
+       0.0005613117933551056
+      ],
+      "n_days": 201,
+      "p_two_sided": 0.288,
+      "point": -0.0006585467744505536
+     },
+     "n_validation": 8091,
+     "tested_with": []
+    },
+    {
+     "accepted": false,
+     "factor": "f:ap_rankdiff",
+     "gain": {
+      "ci95": [
+       -0.001272844077052385,
+       0.0004069636661048396
+      ],
+      "n_days": 201,
+      "p_two_sided": 0.309,
+      "point": -0.00042113814869852695
+     },
+     "n_validation": 8091,
+     "tested_with": []
+    },
+    {
+     "accepted": false,
+     "factor": "f:ap_ranked_diff",
+     "gain": {
+      "ci95": [
+       -0.003587674799762162,
+       0.0040432061933860786
+      ],
+      "n_days": 201,
+      "p_two_sided": 0.87,
+      "point": 0.0003084909157894374
+     },
+     "n_validation": 8091,
+     "tested_with": []
+    },
+    {
+     "accepted": false,
+     "factor": "f:co_pts_diff",
+     "gain": {
+      "ci95": [
+       -1.1441704945485152e-05,
+       2.803410206137531e-06
+      ],
+      "n_days": 201,
+      "p_two_sided": 0.226,
+      "point": -4.200184459088889e-06
+     },
+     "n_validation": 8091,
+     "tested_with": []
+    },
+    {
+     "accepted": false,
+     "factor": "f:ap_pts_diff_early",
+     "gain": {
+      "ci95": [
+       -0.0007151116895044436,
+       0.0018951746420591018
+      ],
+      "n_days": 201,
+      "p_two_sided": 0.378,
+      "point": 0.0005549390427705792
+     },
+     "n_validation": 8091,
+     "tested_with": []
+    },
+    {
+     "accepted": false,
+     "factor": "f:coach2_diff",
+     "gain": {
+      "ci95": [
+       -1.3791981709126265e-05,
+       2.12108678070439e-06
+      ],
+      "n_days": 201,
+      "p_two_sided": 0.133,
+      "point": -6.083958130886571e-06
+     },
+     "n_validation": 7790,
+     "tested_with": []
+    }
+   ]
+  },
+  {
+   "K": 6,
+   "accepted": [],
+   "adopted": false,
+   "market": "spread",
+   "place": "engine",
+   "steps": [
+    {
+     "accepted": false,
+     "factor": "f:ap_pts_diff",
+     "gain": {
+      "ci95": [
+       -0.004164646048244295,
+       0.0036745461397818544
+      ],
+      "n_days": 201,
+      "point": -0.00028295193851822416
+     },
+     "n_validation": 8091
+    },
+    {
+     "accepted": false,
+     "factor": "f:ap_rankdiff",
+     "gain": {
+      "ci95": [
+       -0.004358278978837991,
+       0.0037318407654842738
+      ],
+      "n_days": 201,
+      "point": -0.00032626972262994196
+     },
+     "n_validation": 8091
+    },
+    {
+     "accepted": false,
+     "factor": "f:ap_ranked_diff",
+     "gain": {
+      "ci95": [
+       -0.007891571427933002,
+       0.0009345637011539296
+      ],
+      "n_days": 201,
+      "point": -0.0033958871229526136
+     },
+     "n_validation": 8091
+    },
+    {
+     "accepted": false,
+     "factor": "f:co_pts_diff",
+     "gain": {
+      "ci95": [
+       -0.003984140538757012,
+       0.004384684542394413
+      ],
+      "n_days": 201,
+      "point": 0.00023068983010820053
+     },
+     "n_validation": 8091
+    },
+    {
+     "accepted": false,
+     "factor": "f:ap_pts_diff_early",
+     "gain": {
+      "ci95": [
+       -0.005712330483981735,
+       0.008885980986916344
+      ],
+      "n_days": 201,
+      "point": 0.0014300208020092866
+     },
+     "n_validation": 8091
+    },
+    {
+     "accepted": false,
+     "factor": "f:coach2_diff",
+     "gain": {
+      "ci95": [
+       -0.0017357850480700064,
+       0.00144249824234114
+      ],
+      "n_days": 201,
+      "point": -0.00015497932746073842
+     },
+     "n_validation": 7790
+    }
+   ]
+  },
+  {
+   "K": 1,
+   "accepted": [],
+   "adopted": false,
+   "gate": "validation MAE gain",
+   "market": "spread",
+   "place": "location_NONPIT_sensitivity",
+   "steps": [
+    {
+     "accepted": false,
+     "factor": "f:coach_new_diff",
+     "gain": {
+      "ci95": [
+       -0.00585546786574638,
+       0.005833638289447392
+      ],
+      "n_days": 201,
+      "p_two_sided": 0.958,
+      "point": 6.347594261774788e-05
+     },
+     "n_validation": 7877,
+     "tested_with": []
+    }
+   ]
+  },
+  {
+   "K": 1,
+   "accepted": [],
+   "adopted": false,
+   "market": "spread",
+   "place": "engine_NONPIT_sensitivity",
+   "steps": [
+    {
+     "accepted": false,
+     "factor": "f:coach_new_diff",
+     "gain": {
+      "ci95": [
+       -0.017573633271482713,
+       0.008281896858359318
+      ],
+      "n_days": 201,
+      "point": -0.0043867381407071224
+     },
+     "n_validation": 7877
+    }
+   ]
+  },
+  {
+   "K": 6,
+   "accepted": [],
+   "adopted": false,
+   "gate": "validation win log-loss gain",
+   "market": "moneyline",
+   "place": "moneyline",
+   "steps": [
+    {
+     "accepted": false,
+     "factor": "f:ap_pts_diff",
+     "gain": {
+      "ci95": [
+       -4.755868815006726e-06,
+       0.0001639020749228629
+      ],
+      "n_days": 201,
+      "p_two_sided": 0.063,
+      "point": 7.873196599103341e-05
+     },
+     "n_validation": 8091,
+     "tested_with": []
+    },
+    {
+     "accepted": false,
+     "factor": "f:ap_rankdiff",
+     "gain": {
+      "ci95": [
+       -1.9435319694288807e-06,
+       0.00014465837239704632
+      ],
+      "n_days": 201,
+      "p_two_sided": 0.06,
+      "point": 6.976741413428922e-05
+     },
+     "n_validation": 8091,
+     "tested_with": []
+    },
+    {
+     "accepted": false,
+     "factor": "f:ap_ranked_diff",
+     "gain": {
+      "ci95": [
+       -7.743882394422557e-07,
+       -1.0739524535417696e-08
+      ],
+      "n_days": 201,
+      "p_two_sided": 0.046,
+      "point": -4.0277413096234626e-07
+     },
+     "n_validation": 8091,
+     "tested_with": []
+    },
+    {
+     "accepted": false,
+     "factor": "f:co_pts_diff",
+     "gain": {
+      "ci95": [
+       -4.211527311098899e-06,
+       0.00013584792595555526
+      ],
+      "n_days": 201,
+      "p_two_sided": 0.063,
+      "point": 6.586567501696074e-05
+     },
+     "n_validation": 8091,
+     "tested_with": []
+    },
+    {
+     "accepted": false,
+     "factor": "f:ap_pts_diff_early",
+     "gain": {
+      "ci95": [
+       -3.3317776701956025e-06,
+       4.0025331879619236e-05
+      ],
+      "n_days": 201,
+      "p_two_sided": 0.122,
+      "point": 1.564822770932115e-05
+     },
+     "n_validation": 8091,
+     "tested_with": []
+    },
+    {
+     "accepted": false,
+     "factor": "f:coach2_diff",
+     "gain": {
+      "ci95": [
+       -0.00010093376083607333,
+       0.00014310395175391594
+      ],
+      "n_days": 201,
+      "p_two_sided": 0.699,
+      "point": 2.555331922803516e-05
+     },
+     "n_validation": 7790,
+     "tested_with": []
+    }
+   ]
+  },
+  {
+   "K": 5,
+   "accepted": [],
+   "adopted": false,
+   "gate": "validation MAE gain",
+   "market": "total",
+   "place": "location",
+   "steps": [
+    {
+     "accepted": false,
+     "factor": "f:ap_pts_sum",
+     "gain": {
+      "ci95": [
+       -0.0019628871124705346,
+       0.0035776085980048574
+      ],
+      "n_days": 201,
+      "p_two_sided": 0.537,
+      "point": 0.0008237552468754996
+     },
+     "n_validation": 8090,
+     "tested_with": []
+    },
+    {
+     "accepted": false,
+     "factor": "f:ap_ranked_any",
+     "gain": {
+      "ci95": [
+       -0.003948114559696002,
+       0.0035895911220365758
+      ],
+      "n_days": 201,
+      "p_two_sided": 0.927,
+      "point": -0.00018522305857738655
+     },
+     "n_validation": 8090,
+     "tested_with": []
+    },
+    {
+     "accepted": false,
+     "factor": "f:co_pts_sum",
+     "gain": {
+      "ci95": [
+       -0.001654432397612197,
+       0.0030580092225702574
+      ],
+      "n_days": 201,
+      "p_two_sided": 0.535,
+      "point": 0.0007333684841374881
+     },
+     "n_validation": 8090,
+     "tested_with": []
+    },
+    {
+     "accepted": false,
+     "factor": "f:ap_pts_sum_early",
+     "gain": {
+      "ci95": [
+       -0.0011107217722624103,
+       0.0015056822475309599
+      ],
+      "n_days": 201,
+      "p_two_sided": 0.686,
+      "point": 0.0002361174438795467
+     },
+     "n_validation": 8090,
+     "tested_with": []
+    },
+    {
+     "accepted": false,
+     "factor": "f:coach2_any",
+     "gain": {
+      "ci95": [
+       -0.01224662292450723,
+       0.0018547220997412628
+      ],
+      "n_days": 201,
+      "p_two_sided": 0.132,
+      "point": -0.005451403718352815
+     },
+     "n_validation": 7789,
+     "tested_with": []
+    }
+   ]
+  },
+  {
+   "K": 5,
+   "accepted": [],
+   "adopted": false,
+   "market": "total",
+   "place": "engine",
+   "steps": [
+    {
+     "accepted": false,
+     "factor": "f:ap_pts_sum",
+     "gain": {
+      "ci95": [
+       -0.0003684634594061889,
+       0.0014804282609782872
+      ],
+      "n_days": 201,
+      "point": 0.0005245872030958507
+     },
+     "n_validation": 8090
+    },
+    {
+     "accepted": false,
+     "factor": "f:ap_ranked_any",
+     "gain": {
+      "ci95": [
+       -0.0018295146089318873,
+       0.004845291712648288
+      ],
+      "n_days": 201,
+      "point": 0.0013516861505854165
+     },
+     "n_validation": 8090
+    },
+    {
+     "accepted": false,
+     "factor": "f:co_pts_sum",
+     "gain": {
+      "ci95": [
+       -0.0003310770690552417,
+       8.327840199126117e-05
+      ],
+      "n_days": 201,
+      "point": -0.0001177281235897754
+     },
+     "n_validation": 8090
+    },
+    {
+     "accepted": false,
+     "factor": "f:ap_pts_sum_early",
+     "gain": {
+      "ci95": [
+       -0.003774351792636164,
+       0.0035009886861911794
+      ],
+      "n_days": 201,
+      "point": -6.203633730326328e-05
+     },
+     "n_validation": 8090
+    },
+    {
+     "accepted": false,
+     "factor": "f:coach2_any",
+     "gain": {
+      "ci95": [
+       -0.017395280979487594,
+       -0.005333117661032365
+      ],
+      "n_days": 201,
+      "point": -0.011668547304730242
+     },
+     "n_validation": 7789
+    }
+   ]
+  },
+  {
+   "K": 1,
+   "accepted": [],
+   "adopted": false,
+   "gate": "validation MAE gain",
+   "market": "total",
+   "place": "location_NONPIT_sensitivity",
+   "steps": [
+    {
+     "accepted": false,
+     "factor": "f:coach_new_any",
+     "gain": {
+      "ci95": [
+       -2.1330279452685585e-05,
+       3.353556733713149e-06
+      ],
+      "n_days": 201,
+      "p_two_sided": 0.16,
+      "point": -8.86467584513678e-06
+     },
+     "n_validation": 7876,
+     "tested_with": []
+    }
+   ]
+  },
+  {
+   "K": 1,
+   "accepted": [],
+   "adopted": false,
+   "market": "total",
+   "place": "engine_NONPIT_sensitivity",
+   "steps": [
+    {
+     "accepted": false,
+     "factor": "f:coach_new_any",
+     "gain": {
+      "ci95": [
+       -0.008546076032761713,
+       0.0006342308043142423
+      ],
+      "n_days": 201,
+      "point": -0.003938692131765136
+     },
+     "n_validation": 7876
+    }
+   ]
+  }
+ ],
+ "untestable_on_prior_seasons": [
+  "previous-game starters (2026-27 only)",
+  "previous-game referee crews (2026-27 only)",
+  "2026-27 roster height / weight / class / position (snapshot 2026-11-28; static join to earlier games is not point-in-time)",
+  "injuries (no data)"
+ ]
+}

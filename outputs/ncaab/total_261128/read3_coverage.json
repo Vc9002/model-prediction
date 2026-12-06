@@ -1,0 +1,47 @@
+{
+ "frame_content_sha": "ced6a703fe1101206d6c10cf4f978975f89100400d47cddd899ec552a8720f4e",
+ "inputs_missing_in_2027_build": [],
+ "library_features_content_sha": "3f2a2220e3d93524684f3f03697c3a8e988244846e4ce44f9145ad712b4e60ef",
+ "markets": {
+  "moneyline": {
+   "bets_D2": 123,
+   "d2_called": 123,
+   "d2_p_quantiles_1_50_99": [
+    0.17398822826290633,
+    0.5683623010848888,
+    0.9950009846236728
+   ],
+   "games": 123,
+   "opposite_D2_vs_B": 0.18699186991869918,
+   "opposite_D2_vs_D": 0.17886178861788618
+  },
+  "spread": {
+   "bets_D2": 301,
+   "d2_called": 301,
+   "d2_p_quantiles_1_50_99": [
+    0.28666206769040187,
+    0.4962037614995291,
+    0.6910593332392297
+   ],
+   "games": 301,
+   "opposite_D2_vs_B": 0.33222591362126247,
+   "opposite_D2_vs_D": 0.2956810631229236
+  },
+  "total": {
+   "bets_D2": 609,
+   "d2_called": 609,
+   "d2_p_quantiles_1_50_99": [
+    0.23252056685570774,
+    0.4855533959337018,
+    0.6893271154548074
+   ],
+   "games": 609,
+   "opposite_D2_vs_B": 0.2512315270935961,
+   "opposite_D2_vs_D": 0.21839080459770116
+  }
+ },
+ "outcome_free": true,
+ "parity": 1.7053025658242404e-13,
+ "pnl_frame_content_sha": "b1cadba5c3c2aa9433c24afcad22e029b2f1212d5b28c9f4b7c962c06388dd24",
+ "spec2_sha256": "dc287c08befd39093eeef408ee8ef402411c088692aafbb3b9ba0971f7ca35cc"
+}

@@ -1,0 +1,2873 @@
+{
+ "addendum_sha256": "04e99524be98e6baadfaf24c9f9f6571c06aa51c3fc0dc1d434d8e82d49576e2",
+ "data_gaps": [
+  {
+   "id": "injury_report",
+   "name": "Real injury report / confirmed starting lineup / late scratch",
+   "why": "no timestamped pre-tip availability source is stored; 'player_out' is only last-game absence"
+  },
+  {
+   "id": "referee",
+   "name": "Referee crew",
+   "why": "no assignment source with a verifiable timestamp"
+  },
+  {
+   "id": "coach_change",
+   "name": "Coaching change or lineup/style change announced pre-game",
+   "why": "no source"
+  },
+  {
+   "id": "recent_shooting",
+   "name": "Shooting luck regression (3P%/FT% far from norm)",
+   "why": "the phase-1 library has a version (v7r_3p/ft) but it is a model-input regression, not a stored flag; not tested here"
+  },
+  {
+   "id": "external_ratings",
+   "name": "Outside power ratings (Torvik, KenPom) and AP poll for 2026-27",
+   "why": "not cached for 2026-27; fetching is new scraping"
+  },
+  {
+   "id": "roster_height_experience",
+   "name": "Roster height / class experience",
+   "why": "needs the 2027 CBBD roster, not cached"
+  }
+ ],
+ "factor_tests": [
+  {
+   "ci95": [
+    -0.04188756013046992,
+    0.11215878580171079
+   ],
+   "factor": "early_rating",
+   "holm_p": 1.0,
+   "insufficient_n": false,
+   "market": "total",
+   "n_available": 609,
+   "n_big": 92,
+   "n_big_flagged": 40,
+   "n_cohort": 609,
+   "n_days": 20,
+   "n_games": 609,
+   "n_other": 517,
+   "n_other_flagged": 205,
+   "p_two_sided": 0.376,
+   "point": 0.03826423345387264,
+   "verdict": "NOT DISTINGUISHABLE"
+  },
+  {
+   "ci95": [
+    -0.0914743175881985,
+    0.08152194398920275
+   ],
+   "factor": "rest",
+   "holm_p": 1.0,
+   "insufficient_n": false,
+   "market": "total",
+   "n_available": 597,
+   "n_big": 91,
+   "n_big_flagged": 20,
+   "n_cohort": 609,
+   "n_days": 20,
+   "n_games": 597,
+   "n_other": 506,
+   "n_other_flagged": 115,
+   "p_two_sided": 0.8755,
+   "point": -0.007492507492507489,
+   "verdict": "NOT DISTINGUISHABLE"
+  },
+  {
+   "ci95": [
+    -0.12520384657108208,
+    0.009816309255460556
+   ],
+   "factor": "travel",
+   "holm_p": 1.0,
+   "insufficient_n": false,
+   "market": "total",
+   "n_available": 456,
+   "n_big": 69,
+   "n_big_flagged": 9,
+   "n_cohort": 609,
+   "n_days": 20,
+   "n_games": 456,
+   "n_other": 387,
+   "n_other_flagged": 73,
+   "p_two_sided": 0.092,
+   "point": -0.058195708347376696,
+   "verdict": "INSUFFICIENT-N"
+  },
+  {
+   "ci95": [
+    -0.04663037949282734,
+    0.06563782132897844
+   ],
+   "factor": "altitude",
+   "holm_p": 1.0,
+   "insufficient_n": false,
+   "market": "total",
+   "n_available": 456,
+   "n_big": 69,
+   "n_big_flagged": 5,
+   "n_cohort": 609,
+   "n_days": 20,
+   "n_games": 456,
+   "n_other": 387,
+   "n_other_flagged": 24,
+   "p_two_sided": 0.7385,
+   "point": 0.01044826423997304,
+   "verdict": "INSUFFICIENT-N"
+  },
+  {
+   "ci95": [
+    -0.1992284128232497,
+    0.07896880712507925
+   ],
+   "factor": "player_out",
+   "holm_p": 1.0,
+   "insufficient_n": false,
+   "market": "total",
+   "n_available": 456,
+   "n_big": 66,
+   "n_big_flagged": 16,
+   "n_cohort": 609,
+   "n_days": 17,
+   "n_games": 456,
+   "n_other": 390,
+   "n_other_flagged": 119,
+   "p_two_sided": 0.3645,
+   "point": -0.06270396270396272,
+   "verdict": "NOT DISTINGUISHABLE"
+  },
+  {
+   "ci95": [
+    -0.0444559200932761,
+    0.10884959274831708
+   ],
+   "factor": "form",
+   "holm_p": 1.0,
+   "insufficient_n": false,
+   "market": "total",
+   "n_available": 597,
+   "n_big": 91,
+   "n_big_flagged": 9,
+   "n_cohort": 609,
+   "n_days": 20,
+   "n_games": 597,
+   "n_other": 506,
+   "n_other_flagged": 34,
+   "p_two_sided": 0.4105,
+   "point": 0.03170742301177083,
+   "verdict": "INSUFFICIENT-N"
+  },
+  {
+   "ci95": [
+    -0.11221114578557907,
+    0.09417477671357036
+   ],
+   "factor": "turnover",
+   "holm_p": 1.0,
+   "insufficient_n": false,
+   "market": "total",
+   "n_available": 609,
+   "n_big": 92,
+   "n_big_flagged": 26,
+   "n_cohort": 609,
+   "n_days": 20,
+   "n_games": 609,
+   "n_other": 517,
+   "n_other_flagged": 151,
+   "p_two_sided": 0.86,
+   "point": -0.009460936842990542,
+   "verdict": "NOT DISTINGUISHABLE"
+  },
+  {
+   "ci95": [
+    -0.032897961322909404,
+    0.1461004318296161
+   ],
+   "factor": "tempo",
+   "holm_p": 1.0,
+   "insufficient_n": false,
+   "market": "total",
+   "n_available": 597,
+   "n_big": 91,
+   "n_big_flagged": 13,
+   "n_cohort": 609,
+   "n_days": 20,
+   "n_games": 597,
+   "n_other": 506,
+   "n_other_flagged": 47,
+   "p_two_sided": 0.29,
+   "point": 0.0499717673630717,
+   "verdict": "NOT DISTINGUISHABLE"
+  },
+  {
+   "ci95": [
+    -0.10218339551648108,
+    0.08183697563464516
+   ],
+   "factor": "neutral",
+   "holm_p": 1.0,
+   "insufficient_n": false,
+   "market": "total",
+   "n_available": 609,
+   "n_big": 92,
+   "n_big_flagged": 21,
+   "n_cohort": 609,
+   "n_days": 20,
+   "n_games": 609,
+   "n_other": 517,
+   "n_other_flagged": 124,
+   "p_two_sided": 0.813,
+   "point": -0.011584391556639484,
+   "verdict": "NOT DISTINGUISHABLE"
+  },
+  {
+   "ci95": [
+    -0.07411445328096579,
+    0.04837919273352225
+   ],
+   "factor": "density",
+   "holm_p": 1.0,
+   "insufficient_n": false,
+   "market": "total",
+   "n_available": 609,
+   "n_big": 92,
+   "n_big_flagged": 5,
+   "n_cohort": 609,
+   "n_days": 20,
+   "n_games": 609,
+   "n_other": 517,
+   "n_other_flagged": 37,
+   "p_two_sided": 0.5885,
+   "point": -0.017218905054242707,
+   "verdict": "INSUFFICIENT-N"
+  },
+  {
+   "ci95": [
+    -0.0480352073829454,
+    0.09908597506319604
+   ],
+   "factor": "extreme",
+   "holm_p": 1.0,
+   "insufficient_n": false,
+   "market": "total",
+   "n_available": 609,
+   "n_big": 92,
+   "n_big_flagged": 13,
+   "n_cohort": 609,
+   "n_days": 20,
+   "n_games": 609,
+   "n_other": 517,
+   "n_other_flagged": 63,
+   "p_two_sided": 0.617,
+   "point": 0.019447481288369345,
+   "verdict": "NOT DISTINGUISHABLE"
+  },
+  {
+   "ci95": [
+    -0.09918287489555992,
+    0.096098950146496
+   ],
+   "factor": "tier",
+   "holm_p": 1.0,
+   "insufficient_n": false,
+   "market": "total",
+   "n_available": 609,
+   "n_big": 92,
+   "n_big_flagged": 31,
+   "n_cohort": 609,
+   "n_days": 20,
+   "n_games": 609,
+   "n_other": 517,
+   "n_other_flagged": 175,
+   "p_two_sided": 0.985,
+   "point": -0.0015347741989740205,
+   "verdict": "NOT DISTINGUISHABLE"
+  },
+  {
+   "ci95": [
+    -0.06976744186046512,
+    -0.005969705046197582
+   ],
+   "factor": "early_rating",
+   "holm_p": 0.10799999999999998,
+   "insufficient_n": true,
+   "market": "spread",
+   "n_available": 300,
+   "n_big": 45,
+   "n_big_flagged": 0,
+   "n_cohort": 300,
+   "n_days": 7,
+   "n_games": 300,
+   "n_other": 255,
+   "n_other_flagged": 8,
+   "p_two_sided": 0.0045,
+   "point": -0.03137254901960784,
+   "verdict": "INSUFFICIENT-N"
+  },
+  {
+   "ci95": [
+    -0.1875681434350575,
+    0.13671703612882782
+   ],
+   "factor": "rest",
+   "holm_p": 1.0,
+   "insufficient_n": true,
+   "market": "spread",
+   "n_available": 300,
+   "n_big": 45,
+   "n_big_flagged": 15,
+   "n_cohort": 300,
+   "n_days": 7,
+   "n_games": 300,
+   "n_other": 255,
+   "n_other_flagged": 84,
+   "p_two_sided": 0.99,
+   "point": 0.0039215686274509665,
+   "verdict": "INSUFFICIENT-N"
+  },
+  {
+   "ci95": [
+    -0.09907407407407409,
+    0.28599431818181825
+   ],
+   "factor": "travel",
+   "holm_p": 1.0,
+   "insufficient_n": true,
+   "market": "spread",
+   "n_available": 153,
+   "n_big": 26,
+   "n_big_flagged": 4,
+   "n_cohort": 300,
+   "n_days": 7,
+   "n_games": 153,
+   "n_other": 127,
+   "n_other_flagged": 15,
+   "p_two_sided": 0.7175,
+   "point": 0.035735917625681415,
+   "verdict": "INSUFFICIENT-N"
+  },
+  {
+   "ci95": [
+    -0.04878048780487805,
+    0.1313460642757336
+   ],
+   "factor": "altitude",
+   "holm_p": 1.0,
+   "insufficient_n": true,
+   "market": "spread",
+   "n_available": 153,
+   "n_big": 26,
+   "n_big_flagged": 2,
+   "n_cohort": 300,
+   "n_days": 7,
+   "n_games": 153,
+   "n_other": 127,
+   "n_other_flagged": 7,
+   "p_two_sided": 0.604,
+   "point": 0.021804966686856456,
+   "verdict": "INSUFFICIENT-N"
+  },
+  {
+   "ci95": [
+    -0.17598684210526316,
+    -0.02413273001508298
+   ],
+   "factor": "player_out",
+   "holm_p": 0.23,
+   "insufficient_n": true,
+   "market": "spread",
+   "n_available": 298,
+   "n_big": 45,
+   "n_big_flagged": 12,
+   "n_cohort": 300,
+   "n_days": 7,
+   "n_games": 298,
+   "n_other": 253,
+   "n_other_flagged": 92,
+   "p_two_sided": 0.01,
+   "point": -0.09696969696969698,
+   "verdict": "INSUFFICIENT-N"
+  },
+  {
+   "ci95": [
+    -0.08649315596684017,
+    0.1451961907215419
+   ],
+   "factor": "form",
+   "holm_p": 1.0,
+   "insufficient_n": true,
+   "market": "spread",
+   "n_available": 300,
+   "n_big": 45,
+   "n_big_flagged": 6,
+   "n_cohort": 300,
+   "n_days": 7,
+   "n_games": 300,
+   "n_other": 255,
+   "n_other_flagged": 33,
+   "p_two_sided": 0.9605,
+   "point": 0.0039215686274509665,
+   "verdict": "INSUFFICIENT-N"
+  },
+  {
+   "ci95": [
+    -0.14883869735408164,
+    0.16430777148739065
+   ],
+   "factor": "turnover",
+   "holm_p": 1.0,
+   "insufficient_n": true,
+   "market": "spread",
+   "n_available": 300,
+   "n_big": 45,
+   "n_big_flagged": 13,
+   "n_cohort": 300,
+   "n_days": 7,
+   "n_games": 300,
+   "n_other": 255,
+   "n_other_flagged": 67,
+   "p_two_sided": 0.784,
+   "point": 0.026143790849673165,
+   "verdict": "INSUFFICIENT-N"
+  },
+  {
+   "ci95": [
+    -0.04719625705034266,
+    0.02201430930104567
+   ],
+   "factor": "tempo",
+   "holm_p": 1.0,
+   "insufficient_n": true,
+   "market": "spread",
+   "n_available": 300,
+   "n_big": 45,
+   "n_big_flagged": 7,
+   "n_cohort": 300,
+   "n_days": 7,
+   "n_games": 300,
+   "n_other": 255,
+   "n_other_flagged": 40,
+   "p_two_sided": 0.858,
+   "point": -0.0013071895424836555,
+   "verdict": "INSUFFICIENT-N"
+  },
+  {
+   "ci95": [
+    -0.29095820753217855,
+    0.03693674071828402
+   ],
+   "factor": "neutral",
+   "holm_p": 1.0,
+   "insufficient_n": true,
+   "market": "spread",
+   "n_available": 300,
+   "n_big": 45,
+   "n_big_flagged": 18,
+   "n_cohort": 300,
+   "n_days": 7,
+   "n_games": 300,
+   "n_other": 255,
+   "n_other_flagged": 127,
+   "p_two_sided": 0.1805,
+   "point": -0.0980392156862745,
+   "verdict": "INSUFFICIENT-N"
+  },
+  {
+   "ci95": [
+    -0.09766411598872332,
+    0.07895942302332666
+   ],
+   "factor": "density",
+   "holm_p": 1.0,
+   "insufficient_n": true,
+   "market": "spread",
+   "n_available": 300,
+   "n_big": 45,
+   "n_big_flagged": 5,
+   "n_cohort": 300,
+   "n_days": 7,
+   "n_games": 300,
+   "n_other": 255,
+   "n_other_flagged": 27,
+   "p_two_sided": 0.95,
+   "point": 0.005228758169934636,
+   "verdict": "INSUFFICIENT-N"
+  },
+  {
+   "ci95": [
+    -0.10628723659003832,
+    0.13325530212084835
+   ],
+   "factor": "extreme",
+   "holm_p": 1.0,
+   "insufficient_n": true,
+   "market": "spread",
+   "n_available": 300,
+   "n_big": 45,
+   "n_big_flagged": 8,
+   "n_cohort": 300,
+   "n_days": 7,
+   "n_games": 300,
+   "n_other": 255,
+   "n_other_flagged": 41,
+   "p_two_sided": 0.77,
+   "point": 0.016993464052287577,
+   "verdict": "INSUFFICIENT-N"
+  },
+  {
+   "ci95": [
+    -0.05771857923497267,
+    0.22327633756205187
+   ],
+   "factor": "tier",
+   "holm_p": 1.0,
+   "insufficient_n": true,
+   "market": "spread",
+   "n_available": 300,
+   "n_big": 45,
+   "n_big_flagged": 12,
+   "n_cohort": 300,
+   "n_days": 7,
+   "n_games": 300,
+   "n_other": 255,
+   "n_other_flagged": 55,
+   "p_two_sided": 0.4505,
+   "point": 0.05098039215686273,
+   "verdict": "INSUFFICIENT-N"
+  }
+ ],
+ "join_stats": {
+  "conflicting_sources": 2,
+  "joined": 909,
+  "no_local_final": 1
+ },
+ "markets": {
+  "spread": {
+   "big_cut_points": 19.16,
+   "big_higher": 24,
+   "big_lower": 21,
+   "big_misses": 45,
+   "big_misses_no_flag": 2,
+   "cases": {
+    "altitude": [
+     {
+      "actual": 25.0,
+      "away": "New Mexico Lobos",
+      "error": 26.94,
+      "factors": [
+       "altitude"
+      ],
+      "final_home_away": [
+       85.0,
+       60.0
+      ],
+      "game_day": "2026-11-21",
+      "home": "Wichita State Shockers",
+      "model_centre": -1.94,
+      "neutral": false,
+      "reasons": [
+       "elevation difference 3734 ft"
+      ]
+     },
+     {
+      "actual": -22.0,
+      "away": "Cal State Northridge Matadors",
+      "error": -19.78,
+      "factors": [
+       "altitude"
+      ],
+      "final_home_away": [
+       67.0,
+       89.0
+      ],
+      "game_day": "2026-11-25",
+      "home": "Weber State Wildcats",
+      "model_centre": -2.22,
+      "neutral": false,
+      "reasons": [
+       "elevation difference 3916 ft"
+      ]
+     }
+    ],
+    "density": [
+     {
+      "actual": -28.0,
+      "away": "St. Thomas Tommies",
+      "error": -26.69,
+      "factors": [
+       "density"
+      ],
+      "final_home_away": [
+       70.0,
+       98.0
+      ],
+      "game_day": "2026-11-21",
+      "home": "Milwaukee Panthers",
+      "model_centre": -1.31,
+      "neutral": false,
+      "reasons": [
+       "3 games in the last 7 days for one team"
+      ]
+     },
+     {
+      "actual": -20.0,
+      "away": "Western Illinois Leathernecks",
+      "error": -25.02,
+      "factors": [
+       "density"
+      ],
+      "final_home_away": [
+       46.0,
+       66.0
+      ],
+      "game_day": "2026-11-22",
+      "home": "Canisius Golden Griffins",
+      "model_centre": 5.02,
+      "neutral": false,
+      "reasons": [
+       "3 games in the last 7 days for one team"
+      ]
+     },
+     {
+      "actual": 9.0,
+      "away": "Milwaukee Panthers",
+      "error": -24.35,
+      "factors": [
+       "density"
+      ],
+      "final_home_away": [
+       76.0,
+       67.0
+      ],
+      "game_day": "2026-11-24",
+      "home": "Florida Gators",
+      "model_centre": 33.35,
+      "neutral": false,
+      "reasons": [
+       "3 games in the last 7 days for one team"
+      ]
+     }
+    ],
+    "early_rating": [],
+    "extreme": [
+     {
+      "actual": 46.0,
+      "away": "New Hampshire Wildcats",
+      "error": 25.19,
+      "factors": [
+       "extreme"
+      ],
+      "final_home_away": [
+       73.0,
+       27.0
+      ],
+      "game_day": "2026-11-24",
+      "home": "Seton Hall Pirates",
+      "model_centre": 20.81,
+      "neutral": false,
+      "reasons": [
+       "model centre 20.8 is in its tail range"
+      ]
+     },
+     {
+      "actual": 9.0,
+      "away": "Milwaukee Panthers",
+      "error": -24.35,
+      "factors": [
+       "extreme"
+      ],
+      "final_home_away": [
+       76.0,
+       67.0
+      ],
+      "game_day": "2026-11-24",
+      "home": "Florida Gators",
+      "model_centre": 33.35,
+      "neutral": false,
+      "reasons": [
+       "model centre 33.4 is in its tail range"
+      ]
+     },
+     {
+      "actual": 40.0,
+      "away": "Monmouth Hawks",
+      "error": 22.61,
+      "factors": [
+       "extreme"
+      ],
+      "final_home_away": [
+       85.0,
+       45.0
+      ],
+      "game_day": "2026-11-23",
+      "home": "North Carolina Tar Heels",
+      "model_centre": 17.39,
+      "neutral": false,
+      "reasons": [
+       "model centre 17.4 is in its tail range"
+      ]
+     }
+    ],
+    "form": [
+     {
+      "actual": -26.0,
+      "away": "Oklahoma State Cowboys",
+      "error": -27.6,
+      "factors": [
+       "form"
+      ],
+      "final_home_away": [
+       80.0,
+       106.0
+      ],
+      "game_day": "2026-11-22",
+      "home": "Virginia Tech Hokies",
+      "model_centre": 1.6,
+      "neutral": true,
+      "reasons": [
+       "recent form vs season average: home -1.1, away -3.0 points"
+      ]
+     },
+     {
+      "actual": 39.0,
+      "away": "West Georgia Wolves",
+      "error": 25.89,
+      "factors": [
+       "form"
+      ],
+      "final_home_away": [
+       124.0,
+       85.0
+      ],
+      "game_day": "2026-11-24",
+      "home": "Tennessee Tech Golden Eagles",
+      "model_centre": 13.11,
+      "neutral": false,
+      "reasons": [
+       "recent form vs season average: home +3.1, away -0.1 points"
+      ]
+     },
+     {
+      "actual": -20.0,
+      "away": "Western Illinois Leathernecks",
+      "error": -25.02,
+      "factors": [
+       "form"
+      ],
+      "final_home_away": [
+       46.0,
+       66.0
+      ],
+      "game_day": "2026-11-22",
+      "home": "Canisius Golden Griffins",
+      "model_centre": 5.02,
+      "neutral": false,
+      "reasons": [
+       "recent form vs season average: home +4.1, away +0.9 points"
+      ]
+     }
+    ],
+    "neutral": [
+     {
+      "actual": 26.0,
+      "away": "Michigan Wolverines",
+      "error": 37.42,
+      "factors": [
+       "neutral"
+      ],
+      "final_home_away": [
+       99.0,
+       73.0
+      ],
+      "game_day": "2026-11-24",
+      "home": "Creighton Bluejays",
+      "model_centre": -11.42,
+      "neutral": true,
+      "reasons": [
+       "neutral-site game (no true home court)"
+      ]
+     },
+     {
+      "actual": 34.0,
+      "away": "SMU Mustangs",
+      "error": 30.66,
+      "factors": [
+       "neutral"
+      ],
+      "final_home_away": [
+       93.0,
+       59.0
+      ],
+      "game_day": "2026-11-25",
+      "home": "Utah State Aggies",
+      "model_centre": 3.34,
+      "neutral": true,
+      "reasons": [
+       "neutral-site game (no true home court)"
+      ]
+     },
+     {
+      "actual": 27.0,
+      "away": "Michigan Wolverines",
+      "error": 27.94,
+      "factors": [
+       "neutral"
+      ],
+      "final_home_away": [
+       97.0,
+       70.0
+      ],
+      "game_day": "2026-11-26",
+      "home": "Miami Hurricanes",
+      "model_centre": -0.94,
+      "neutral": true,
+      "reasons": [
+       "neutral-site game (no true home court)"
+      ]
+     }
+    ],
+    "player_out": [
+     {
+      "actual": -26.0,
+      "away": "Colgate Raiders",
+      "error": -32.83,
+      "factors": [
+       "player_out"
+      ],
+      "final_home_away": [
+       49.0,
+       75.0
+      ],
+      "game_day": "2026-11-27",
+      "home": "Hofstra Pride",
+      "model_centre": 6.83,
+      "neutral": false,
+      "reasons": [
+       "1 top-7 player(s) missed the previous game"
+      ]
+     },
+     {
+      "actual": -18.0,
+      "away": "Army Black Knights",
+      "error": -29.67,
+      "factors": [
+       "player_out"
+      ],
+      "final_home_away": [
+       61.0,
+       79.0
+      ],
+      "game_day": "2026-11-26",
+      "home": "UTSA Roadrunners",
+      "model_centre": 11.67,
+      "neutral": false,
+      "reasons": [
+       "1 top-7 player(s) missed the previous game"
+      ]
+     },
+     {
+      "actual": -26.0,
+      "away": "Houston Christian Huskies",
+      "error": -28.7,
+      "factors": [
+       "player_out"
+      ],
+      "final_home_away": [
+       58.0,
+       84.0
+      ],
+      "game_day": "2026-11-24",
+      "home": "UL Monroe Warhawks",
+      "model_centre": 2.7,
+      "neutral": false,
+      "reasons": [
+       "1 top-7 player(s) missed the previous game"
+      ]
+     }
+    ],
+    "rest": [
+     {
+      "actual": 25.0,
+      "away": "New Mexico Lobos",
+      "error": 26.94,
+      "factors": [
+       "rest"
+      ],
+      "final_home_away": [
+       85.0,
+       60.0
+      ],
+      "game_day": "2026-11-21",
+      "home": "Wichita State Shockers",
+      "model_centre": -1.94,
+      "neutral": false,
+      "reasons": [
+       "rest days: home 3, away 7"
+      ]
+     },
+     {
+      "actual": -28.0,
+      "away": "St. Thomas Tommies",
+      "error": -26.69,
+      "factors": [
+       "rest"
+      ],
+      "final_home_away": [
+       70.0,
+       98.0
+      ],
+      "game_day": "2026-11-21",
+      "home": "Milwaukee Panthers",
+      "model_centre": -1.31,
+      "neutral": false,
+      "reasons": [
+       "rest days: home 8, away 2"
+      ]
+     },
+     {
+      "actual": 39.0,
+      "away": "West Georgia Wolves",
+      "error": 25.89,
+      "factors": [
+       "rest"
+      ],
+      "final_home_away": [
+       124.0,
+       85.0
+      ],
+      "game_day": "2026-11-24",
+      "home": "Tennessee Tech Golden Eagles",
+      "model_centre": 13.11,
+      "neutral": false,
+      "reasons": [
+       "rest days: home 3, away 10"
+      ]
+     }
+    ],
+    "tempo": [
+     {
+      "actual": -28.0,
+      "away": "St. Thomas Tommies",
+      "error": -26.69,
+      "factors": [
+       "tempo"
+      ],
+      "final_home_away": [
+       70.0,
+       98.0
+      ],
+      "game_day": "2026-11-21",
+      "home": "Milwaukee Panthers",
+      "model_centre": -1.31,
+      "neutral": false,
+      "reasons": [
+       "pace gap of 4.4 possessions between the teams"
+      ]
+     },
+     {
+      "actual": -25.0,
+      "away": "Arkansas State Red Wolves",
+      "error": -22.29,
+      "factors": [
+       "tempo"
+      ],
+      "final_home_away": [
+       81.0,
+       106.0
+      ],
+      "game_day": "2026-11-24",
+      "home": "Long Beach State Beach",
+      "model_centre": -2.71,
+      "neutral": true,
+      "reasons": [
+       "pace gap of 4.1 possessions between the teams"
+      ]
+     },
+     {
+      "actual": 28.0,
+      "away": "Presbyterian Blue Hose",
+      "error": 21.34,
+      "factors": [
+       "tempo"
+      ],
+      "final_home_away": [
+       97.0,
+       69.0
+      ],
+      "game_day": "2026-11-21",
+      "home": "Tennessee Tech Golden Eagles",
+      "model_centre": 6.66,
+      "neutral": false,
+      "reasons": [
+       "pace gap of 4.5 possessions between the teams"
+      ]
+     }
+    ],
+    "tier": [
+     {
+      "actual": 31.0,
+      "away": "Northern Iowa Panthers",
+      "error": 27.61,
+      "factors": [
+       "tier"
+      ],
+      "final_home_away": [
+       79.0,
+       48.0
+      ],
+      "game_day": "2026-11-23",
+      "home": "Davidson Wildcats",
+      "model_centre": 3.39,
+      "neutral": true,
+      "reasons": [
+       "high-tier conference team against a low-tier one"
+      ]
+     },
+     {
+      "actual": -22.0,
+      "away": "San Diego Toreros",
+      "error": -25.75,
+      "factors": [
+       "tier"
+      ],
+      "final_home_away": [
+       58.0,
+       80.0
+      ],
+      "game_day": "2026-11-22",
+      "home": "Fordham Rams",
+      "model_centre": 3.75,
+      "neutral": true,
+      "reasons": [
+       "high-tier conference team against a low-tier one"
+      ]
+     },
+     {
+      "actual": 46.0,
+      "away": "New Hampshire Wildcats",
+      "error": 25.19,
+      "factors": [
+       "tier"
+      ],
+      "final_home_away": [
+       73.0,
+       27.0
+      ],
+      "game_day": "2026-11-24",
+      "home": "Seton Hall Pirates",
+      "model_centre": 20.81,
+      "neutral": false,
+      "reasons": [
+       "high-tier conference team against a low-tier one"
+      ]
+     }
+    ],
+    "travel": [
+     {
+      "actual": -18.0,
+      "away": "Army Black Knights",
+      "error": -29.67,
+      "factors": [
+       "travel"
+      ],
+      "final_home_away": [
+       61.0,
+       79.0
+      ],
+      "game_day": "2026-11-26",
+      "home": "UTSA Roadrunners",
+      "model_centre": 11.67,
+      "neutral": false,
+      "reasons": [
+       "visitor travelled 2576 km, 2 time zone(s)"
+      ]
+     },
+     {
+      "actual": 9.0,
+      "away": "Milwaukee Panthers",
+      "error": -24.35,
+      "factors": [
+       "travel"
+      ],
+      "final_home_away": [
+       76.0,
+       67.0
+      ],
+      "game_day": "2026-11-24",
+      "home": "Florida Gators",
+      "model_centre": 33.35,
+      "neutral": false,
+      "reasons": [
+       "visitor travelled 1569 km, 1 time zone(s)"
+      ]
+     },
+     {
+      "actual": 27.0,
+      "away": "UNC Greensboro Spartans",
+      "error": 21.98,
+      "factors": [
+       "travel"
+      ],
+      "final_home_away": [
+       89.0,
+       62.0
+      ],
+      "game_day": "2026-11-23",
+      "home": "Pepperdine Waves",
+      "model_centre": 5.02,
+      "neutral": false,
+      "reasons": [
+       "visitor travelled 3523 km, 3 time zone(s)"
+      ]
+     }
+    ],
+    "turnover": [
+     {
+      "actual": -18.0,
+      "away": "Army Black Knights",
+      "error": -29.67,
+      "factors": [
+       "turnover"
+      ],
+      "final_home_away": [
+       61.0,
+       79.0
+      ],
+      "game_day": "2026-11-26",
+      "home": "UTSA Roadrunners",
+      "model_centre": 11.67,
+      "neutral": false,
+      "reasons": [
+       "share of minutes from last year's players: home 0.02, away 0.82"
+      ]
+     },
+     {
+      "actual": -26.0,
+      "away": "Houston Christian Huskies",
+      "error": -28.7,
+      "factors": [
+       "turnover"
+      ],
+      "final_home_away": [
+       58.0,
+       84.0
+      ],
+      "game_day": "2026-11-24",
+      "home": "UL Monroe Warhawks",
+      "model_centre": 2.7,
+      "neutral": false,
+      "reasons": [
+       "share of minutes from last year's players: home 0.00, away 0.21"
+      ]
+     },
+     {
+      "actual": -18.0,
+      "away": "Northern Illinois Huskies",
+      "error": -26.48,
+      "factors": [
+       "turnover"
+      ],
+      "final_home_away": [
+       68.0,
+       86.0
+      ],
+      "game_day": "2026-11-21",
+      "home": "Bowling Green Falcons",
+      "model_centre": 8.48,
+      "neutral": false,
+      "reasons": [
+       "share of minutes from last year's players: home 0.50, away 0.00"
+      ]
+     }
+    ]
+   },
+   "factors": {
+    "altitude": {
+     "ci95": [
+      -0.04878048780487805,
+      0.1313460642757336
+     ],
+     "flagged_big_higher": 1,
+     "flagged_big_lower": 1,
+     "holm_p": 1.0,
+     "n_available": 153,
+     "n_big": 26,
+     "n_big_flagged": 2,
+     "n_other": 127,
+     "n_other_flagged": 7,
+     "point": 0.021804966686856456,
+     "primary": 2,
+     "verdict": "INSUFFICIENT-N"
+    },
+    "density": {
+     "ci95": [
+      -0.09766411598872332,
+      0.07895942302332666
+     ],
+     "flagged_big_higher": 1,
+     "flagged_big_lower": 4,
+     "holm_p": 1.0,
+     "n_available": 300,
+     "n_big": 45,
+     "n_big_flagged": 5,
+     "n_other": 255,
+     "n_other_flagged": 27,
+     "point": 0.005228758169934636,
+     "primary": 2,
+     "verdict": "INSUFFICIENT-N"
+    },
+    "early_rating": {
+     "ci95": [
+      -0.06976744186046512,
+      -0.005969705046197582
+     ],
+     "flagged_big_higher": 0,
+     "flagged_big_lower": 0,
+     "holm_p": 0.10799999999999998,
+     "n_available": 300,
+     "n_big": 45,
+     "n_big_flagged": 0,
+     "n_other": 255,
+     "n_other_flagged": 8,
+     "point": -0.03137254901960784,
+     "primary": 0,
+     "verdict": "INSUFFICIENT-N"
+    },
+    "extreme": {
+     "ci95": [
+      -0.10628723659003832,
+      0.13325530212084835
+     ],
+     "flagged_big_higher": 5,
+     "flagged_big_lower": 3,
+     "holm_p": 1.0,
+     "n_available": 300,
+     "n_big": 45,
+     "n_big_flagged": 8,
+     "n_other": 255,
+     "n_other_flagged": 41,
+     "point": 0.016993464052287577,
+     "primary": 0,
+     "verdict": "INSUFFICIENT-N"
+    },
+    "form": {
+     "ci95": [
+      -0.08649315596684017,
+      0.1451961907215419
+     ],
+     "flagged_big_higher": 3,
+     "flagged_big_lower": 3,
+     "holm_p": 1.0,
+     "n_available": 300,
+     "n_big": 45,
+     "n_big_flagged": 6,
+     "n_other": 255,
+     "n_other_flagged": 33,
+     "point": 0.0039215686274509665,
+     "primary": 2,
+     "verdict": "INSUFFICIENT-N"
+    },
+    "neutral": {
+     "ci95": [
+      -0.29095820753217855,
+      0.03693674071828402
+     ],
+     "flagged_big_higher": 9,
+     "flagged_big_lower": 9,
+     "holm_p": 1.0,
+     "n_available": 300,
+     "n_big": 45,
+     "n_big_flagged": 18,
+     "n_other": 255,
+     "n_other_flagged": 127,
+     "point": -0.0980392156862745,
+     "primary": 5,
+     "verdict": "INSUFFICIENT-N"
+    },
+    "player_out": {
+     "ci95": [
+      -0.17598684210526316,
+      -0.02413273001508298
+     ],
+     "flagged_big_higher": 4,
+     "flagged_big_lower": 8,
+     "holm_p": 0.23,
+     "n_available": 298,
+     "n_big": 45,
+     "n_big_flagged": 12,
+     "n_other": 253,
+     "n_other_flagged": 92,
+     "point": -0.09696969696969698,
+     "primary": 2,
+     "verdict": "INSUFFICIENT-N"
+    },
+    "rest": {
+     "ci95": [
+      -0.1875681434350575,
+      0.13671703612882782
+     ],
+     "flagged_big_higher": 7,
+     "flagged_big_lower": 8,
+     "holm_p": 1.0,
+     "n_available": 300,
+     "n_big": 45,
+     "n_big_flagged": 15,
+     "n_other": 255,
+     "n_other_flagged": 84,
+     "point": 0.0039215686274509665,
+     "primary": 5,
+     "verdict": "INSUFFICIENT-N"
+    },
+    "tempo": {
+     "ci95": [
+      -0.04719625705034266,
+      0.02201430930104567
+     ],
+     "flagged_big_higher": 3,
+     "flagged_big_lower": 4,
+     "holm_p": 1.0,
+     "n_available": 300,
+     "n_big": 45,
+     "n_big_flagged": 7,
+     "n_other": 255,
+     "n_other_flagged": 40,
+     "point": -0.0013071895424836555,
+     "primary": 2,
+     "verdict": "INSUFFICIENT-N"
+    },
+    "tier": {
+     "ci95": [
+      -0.05771857923497267,
+      0.22327633756205187
+     ],
+     "flagged_big_higher": 7,
+     "flagged_big_lower": 5,
+     "holm_p": 1.0,
+     "n_available": 300,
+     "n_big": 45,
+     "n_big_flagged": 12,
+     "n_other": 255,
+     "n_other_flagged": 55,
+     "point": 0.05098039215686273,
+     "primary": 12,
+     "verdict": "INSUFFICIENT-N"
+    },
+    "travel": {
+     "ci95": [
+      -0.09907407407407409,
+      0.28599431818181825
+     ],
+     "flagged_big_higher": 2,
+     "flagged_big_lower": 2,
+     "holm_p": 1.0,
+     "n_available": 153,
+     "n_big": 26,
+     "n_big_flagged": 4,
+     "n_other": 127,
+     "n_other_flagged": 15,
+     "point": 0.035735917625681415,
+     "primary": 2,
+     "verdict": "INSUFFICIENT-N"
+    },
+    "turnover": {
+     "ci95": [
+      -0.14883869735408164,
+      0.16430777148739065
+     ],
+     "flagged_big_higher": 4,
+     "flagged_big_lower": 9,
+     "holm_p": 1.0,
+     "n_available": 300,
+     "n_big": 45,
+     "n_big_flagged": 13,
+     "n_other": 255,
+     "n_other_flagged": 67,
+     "point": 0.026143790849673165,
+     "primary": 9,
+     "verdict": "INSUFFICIENT-N"
+    }
+   },
+   "game_days": 7,
+   "games_no_outcome": 1,
+   "games_scored": 300,
+   "no_flag_cases": [
+    {
+     "actual": 13.0,
+     "away": "Northeastern Huskies",
+     "error": 22.439999999999998,
+     "factors": [],
+     "final_home_away": [
+      95.0,
+      82.0
+     ],
+     "game_day": "2026-11-21",
+     "home": "Stonehill Skyhawks",
+     "model_centre": -9.44,
+     "neutral": false,
+     "reasons": []
+    },
+    {
+     "actual": 32.0,
+     "away": "Maine Black Bears",
+     "error": 22.17,
+     "factors": [],
+     "final_home_away": [
+      76.0,
+      44.0
+     ],
+     "game_day": "2026-11-21",
+     "home": "Massachusetts Minutemen",
+     "model_centre": 9.83,
+     "neutral": false,
+     "reasons": []
+    }
+   ],
+   "primary_counts": {
+    "altitude": 2,
+    "density": 2,
+    "early_rating": 0,
+    "extreme": 0,
+    "form": 2,
+    "neutral": 5,
+    "player_out": 2,
+    "rest": 5,
+    "tempo": 2,
+    "tier": 12,
+    "travel": 2,
+    "turnover": 9
+   },
+   "top10": [
+    {
+     "actual": 26.0,
+     "away": "Michigan Wolverines",
+     "error": 37.42,
+     "factors": [
+      "neutral"
+     ],
+     "final_home_away": [
+      99.0,
+      73.0
+     ],
+     "game_day": "2026-11-24",
+     "home": "Creighton Bluejays",
+     "model_centre": -11.42,
+     "neutral": true,
+     "reasons": [
+      "neutral-site game (no true home court)"
+     ]
+    },
+    {
+     "actual": -26.0,
+     "away": "Colgate Raiders",
+     "error": -32.83,
+     "factors": [
+      "player_out"
+     ],
+     "final_home_away": [
+      49.0,
+      75.0
+     ],
+     "game_day": "2026-11-27",
+     "home": "Hofstra Pride",
+     "model_centre": 6.83,
+     "neutral": false,
+     "reasons": [
+      "1 top-7 player(s) missed the previous game"
+     ]
+    },
+    {
+     "actual": 34.0,
+     "away": "SMU Mustangs",
+     "error": 30.66,
+     "factors": [
+      "neutral"
+     ],
+     "final_home_away": [
+      93.0,
+      59.0
+     ],
+     "game_day": "2026-11-25",
+     "home": "Utah State Aggies",
+     "model_centre": 3.34,
+     "neutral": true,
+     "reasons": [
+      "neutral-site game (no true home court)"
+     ]
+    },
+    {
+     "actual": -18.0,
+     "away": "Army Black Knights",
+     "error": -29.67,
+     "factors": [
+      "travel",
+      "player_out",
+      "turnover"
+     ],
+     "final_home_away": [
+      61.0,
+      79.0
+     ],
+     "game_day": "2026-11-26",
+     "home": "UTSA Roadrunners",
+     "model_centre": 11.67,
+     "neutral": false,
+     "reasons": [
+      "visitor travelled 2576 km, 2 time zone(s)",
+      "1 top-7 player(s) missed the previous game",
+      "share of minutes from last year's players: home 0.02, away 0.82"
+     ]
+    },
+    {
+     "actual": -26.0,
+     "away": "Houston Christian Huskies",
+     "error": -28.7,
+     "factors": [
+      "player_out",
+      "turnover"
+     ],
+     "final_home_away": [
+      58.0,
+      84.0
+     ],
+     "game_day": "2026-11-24",
+     "home": "UL Monroe Warhawks",
+     "model_centre": 2.7,
+     "neutral": false,
+     "reasons": [
+      "1 top-7 player(s) missed the previous game",
+      "share of minutes from last year's players: home 0.00, away 0.21"
+     ]
+    },
+    {
+     "actual": 27.0,
+     "away": "Michigan Wolverines",
+     "error": 27.94,
+     "factors": [
+      "neutral"
+     ],
+     "final_home_away": [
+      97.0,
+      70.0
+     ],
+     "game_day": "2026-11-26",
+     "home": "Miami Hurricanes",
+     "model_centre": -0.94,
+     "neutral": true,
+     "reasons": [
+      "neutral-site game (no true home court)"
+     ]
+    },
+    {
+     "actual": 31.0,
+     "away": "Northern Iowa Panthers",
+     "error": 27.61,
+     "factors": [
+      "neutral",
+      "tier"
+     ],
+     "final_home_away": [
+      79.0,
+      48.0
+     ],
+     "game_day": "2026-11-23",
+     "home": "Davidson Wildcats",
+     "model_centre": 3.39,
+     "neutral": true,
+     "reasons": [
+      "neutral-site game (no true home court)",
+      "high-tier conference team against a low-tier one"
+     ]
+    },
+    {
+     "actual": -26.0,
+     "away": "Oklahoma State Cowboys",
+     "error": -27.6,
+     "factors": [
+      "form",
+      "neutral"
+     ],
+     "final_home_away": [
+      80.0,
+      106.0
+     ],
+     "game_day": "2026-11-22",
+     "home": "Virginia Tech Hokies",
+     "model_centre": 1.6,
+     "neutral": true,
+     "reasons": [
+      "recent form vs season average: home -1.1, away -3.0 points",
+      "neutral-site game (no true home court)"
+     ]
+    },
+    {
+     "actual": 25.0,
+     "away": "New Mexico Lobos",
+     "error": 26.94,
+     "factors": [
+      "rest",
+      "altitude"
+     ],
+     "final_home_away": [
+      85.0,
+      60.0
+     ],
+     "game_day": "2026-11-21",
+     "home": "Wichita State Shockers",
+     "model_centre": -1.94,
+     "neutral": false,
+     "reasons": [
+      "rest days: home 3, away 7",
+      "elevation difference 3734 ft"
+     ]
+    },
+    {
+     "actual": -28.0,
+     "away": "St. Thomas Tommies",
+     "error": -26.69,
+     "factors": [
+      "rest",
+      "tempo",
+      "density"
+     ],
+     "final_home_away": [
+      70.0,
+      98.0
+     ],
+     "game_day": "2026-11-21",
+     "home": "Milwaukee Panthers",
+     "model_centre": -1.31,
+     "neutral": false,
+     "reasons": [
+      "rest days: home 8, away 2",
+      "pace gap of 4.4 possessions between the teams",
+      "3 games in the last 7 days for one team"
+     ]
+    }
+   ]
+  },
+  "total": {
+   "big_cut_points": 22.889999999999986,
+   "big_higher": 45,
+   "big_lower": 47,
+   "big_misses": 92,
+   "big_misses_no_flag": 4,
+   "cases": {
+    "altitude": [
+     {
+      "actual": 200.0,
+      "away": "Loyola Chicago Ramblers",
+      "error": 43.47999999999999,
+      "factors": [
+       "altitude"
+      ],
+      "final_home_away": [
+       107.0,
+       93.0
+      ],
+      "game_day": "2026-11-11",
+      "home": "Air Force Falcons",
+      "model_centre": 156.52,
+      "neutral": false,
+      "reasons": [
+       "elevation difference 6477 ft"
+      ]
+     },
+     {
+      "actual": 202.0,
+      "away": "UC San Diego Tritons",
+      "error": 43.379999999999995,
+      "factors": [
+       "altitude"
+      ],
+      "final_home_away": [
+       120.0,
+       82.0
+      ],
+      "game_day": "2026-11-13",
+      "home": "Utah State Aggies",
+      "model_centre": 158.62,
+      "neutral": false,
+      "reasons": [
+       "elevation difference 4377 ft"
+      ]
+     },
+     {
+      "actual": 120.0,
+      "away": "Colorado Buffaloes",
+      "error": -35.00999999999999,
+      "factors": [
+       "altitude"
+      ],
+      "final_home_away": [
+       67.0,
+       53.0
+      ],
+      "game_day": "2026-11-14",
+      "home": "Providence Friars",
+      "model_centre": 155.01,
+      "neutral": false,
+      "reasons": [
+       "elevation difference 5360 ft"
+      ]
+     }
+    ],
+    "density": [
+     {
+      "actual": 188.0,
+      "away": "Valparaiso Beacons",
+      "error": 40.150000000000006,
+      "factors": [
+       "density"
+      ],
+      "final_home_away": [
+       99.0,
+       89.0
+      ],
+      "game_day": "2026-11-22",
+      "home": "Southern Miss Golden Eagles",
+      "model_centre": 147.85,
+      "neutral": true,
+      "reasons": [
+       "3 games in the last 7 days for one team"
+      ]
+     },
+     {
+      "actual": 123.0,
+      "away": "Murray State Racers",
+      "error": -35.379999999999995,
+      "factors": [
+       "density"
+      ],
+      "final_home_away": [
+       53.0,
+       70.0
+      ],
+      "game_day": "2026-11-20",
+      "home": "Wisconsin Badgers",
+      "model_centre": 158.38,
+      "neutral": true,
+      "reasons": [
+       "3 games in the last 7 days for one team"
+      ]
+     },
+     {
+      "actual": 190.0,
+      "away": "Oakland Golden Grizzlies",
+      "error": 33.16,
+      "factors": [
+       "density"
+      ],
+      "final_home_away": [
+       111.0,
+       79.0
+      ],
+      "game_day": "2026-11-11",
+      "home": "Boise State Broncos",
+      "model_centre": 156.84,
+      "neutral": false,
+      "reasons": [
+       "3 games in the last 7 days for one team"
+      ]
+     }
+    ],
+    "early_rating": [
+     {
+      "actual": 204.0,
+      "away": "Utah Tech Trailblazers",
+      "error": 50.56,
+      "factors": [
+       "early_rating"
+      ],
+      "final_home_away": [
+       118.0,
+       86.0
+      ],
+      "game_day": "2026-11-10",
+      "home": "Utah State Aggies",
+      "model_centre": 153.44,
+      "neutral": false,
+      "reasons": [
+       "the less-experienced team had played only 1 game(s), so its rating was mostly last year's"
+      ]
+     },
+     {
+      "actual": 114.0,
+      "away": "Eastern Kentucky Colonels",
+      "error": -47.75999999999999,
+      "factors": [
+       "early_rating"
+      ],
+      "final_home_away": [
+       49.0,
+       65.0
+      ],
+      "game_day": "2026-11-16",
+      "home": "Kent State Golden Flashes",
+      "model_centre": 161.76,
+      "neutral": false,
+      "reasons": [
+       "the less-experienced team had played only 1 game(s), so its rating was mostly last year's"
+      ]
+     },
+     {
+      "actual": 200.0,
+      "away": "Loyola Chicago Ramblers",
+      "error": 43.47999999999999,
+      "factors": [
+       "early_rating"
+      ],
+      "final_home_away": [
+       107.0,
+       93.0
+      ],
+      "game_day": "2026-11-11",
+      "home": "Air Force Falcons",
+      "model_centre": 156.52,
+      "neutral": false,
+      "reasons": [
+       "the less-experienced team had played only 2 game(s), so its rating was mostly last year's"
+      ]
+     }
+    ],
+    "extreme": [
+     {
+      "actual": 114.0,
+      "away": "Eastern Kentucky Colonels",
+      "error": -47.75999999999999,
+      "factors": [
+       "extreme"
+      ],
+      "final_home_away": [
+       49.0,
+       65.0
+      ],
+      "game_day": "2026-11-16",
+      "home": "Kent State Golden Flashes",
+      "model_centre": 161.76,
+      "neutral": false,
+      "reasons": [
+       "model centre 161.8 is in its tail range"
+      ]
+     },
+     {
+      "actual": 209.0,
+      "away": "West Georgia Wolves",
+      "error": 47.110000000000014,
+      "factors": [
+       "extreme"
+      ],
+      "final_home_away": [
+       124.0,
+       85.0
+      ],
+      "game_day": "2026-11-24",
+      "home": "Tennessee Tech Golden Eagles",
+      "model_centre": 161.89,
+      "neutral": false,
+      "reasons": [
+       "model centre 161.9 is in its tail range"
+      ]
+     },
+     {
+      "actual": 131.0,
+      "away": "Alabama Crimson Tide",
+      "error": -42.03,
+      "factors": [
+       "extreme"
+      ],
+      "final_home_away": [
+       68.0,
+       63.0
+      ],
+      "game_day": "2026-11-24",
+      "home": "Baylor Bears",
+      "model_centre": 173.03,
+      "neutral": true,
+      "reasons": [
+       "model centre 173.0 is in its tail range"
+      ]
+     }
+    ],
+    "form": [
+     {
+      "actual": 209.0,
+      "away": "West Georgia Wolves",
+      "error": 47.110000000000014,
+      "factors": [
+       "form"
+      ],
+      "final_home_away": [
+       124.0,
+       85.0
+      ],
+      "game_day": "2026-11-24",
+      "home": "Tennessee Tech Golden Eagles",
+      "model_centre": 161.89,
+      "neutral": false,
+      "reasons": [
+       "recent form vs season average: home +3.1, away -0.1 points"
+      ]
+     },
+     {
+      "actual": 125.0,
+      "away": "Central Michigan Chippewas",
+      "error": -37.650000000000006,
+      "factors": [
+       "form"
+      ],
+      "final_home_away": [
+       57.0,
+       68.0
+      ],
+      "game_day": "2026-11-14",
+      "home": "Northern Kentucky Norse",
+      "model_centre": 162.65,
+      "neutral": false,
+      "reasons": [
+       "recent form vs season average: home -4.5, away +0.3 points"
+      ]
+     },
+     {
+      "actual": 180.0,
+      "away": "Liberty Flames",
+      "error": 35.389999999999986,
+      "factors": [
+       "form"
+      ],
+      "final_home_away": [
+       92.0,
+       88.0
+      ],
+      "game_day": "2026-11-22",
+      "home": "Richmond Spiders",
+      "model_centre": 144.61,
+      "neutral": true,
+      "reasons": [
+       "recent form vs season average: home -3.2, away -0.2 points"
+      ]
+     }
+    ],
+    "neutral": [
+     {
+      "actual": 201.0,
+      "away": "Illinois State Redbirds",
+      "error": 47.91999999999999,
+      "factors": [
+       "neutral"
+      ],
+      "final_home_away": [
+       102.0,
+       99.0
+      ],
+      "game_day": "2026-11-23",
+      "home": "Santa Clara Broncos",
+      "model_centre": 153.08,
+      "neutral": true,
+      "reasons": [
+       "neutral-site game (no true home court)"
+      ]
+     },
+     {
+      "actual": 131.0,
+      "away": "Alabama Crimson Tide",
+      "error": -42.03,
+      "factors": [
+       "neutral"
+      ],
+      "final_home_away": [
+       68.0,
+       63.0
+      ],
+      "game_day": "2026-11-24",
+      "home": "Baylor Bears",
+      "model_centre": 173.03,
+      "neutral": true,
+      "reasons": [
+       "neutral-site game (no true home court)"
+      ]
+     },
+     {
+      "actual": 191.0,
+      "away": "Saint Mary's Gaels",
+      "error": 41.19,
+      "factors": [
+       "neutral"
+      ],
+      "final_home_away": [
+       96.0,
+       95.0
+      ],
+      "game_day": "2026-11-08",
+      "home": "Nevada Wolf Pack",
+      "model_centre": 149.81,
+      "neutral": true,
+      "reasons": [
+       "neutral-site game (no true home court)"
+      ]
+     }
+    ],
+    "player_out": [
+     {
+      "actual": 201.0,
+      "away": "Illinois State Redbirds",
+      "error": 47.91999999999999,
+      "factors": [
+       "player_out"
+      ],
+      "final_home_away": [
+       102.0,
+       99.0
+      ],
+      "game_day": "2026-11-23",
+      "home": "Santa Clara Broncos",
+      "model_centre": 153.08,
+      "neutral": true,
+      "reasons": [
+       "1 top-7 player(s) missed the previous game"
+      ]
+     },
+     {
+      "actual": 209.0,
+      "away": "West Georgia Wolves",
+      "error": 47.110000000000014,
+      "factors": [
+       "player_out"
+      ],
+      "final_home_away": [
+       124.0,
+       85.0
+      ],
+      "game_day": "2026-11-24",
+      "home": "Tennessee Tech Golden Eagles",
+      "model_centre": 161.89,
+      "neutral": false,
+      "reasons": [
+       "1 top-7 player(s) missed the previous game"
+      ]
+     },
+     {
+      "actual": 216.0,
+      "away": "Winthrop Eagles",
+      "error": 40.99000000000001,
+      "factors": [
+       "player_out"
+      ],
+      "final_home_away": [
+       133.0,
+       83.0
+      ],
+      "game_day": "2026-11-23",
+      "home": "Illinois Fighting Illini",
+      "model_centre": 175.01,
+      "neutral": false,
+      "reasons": [
+       "3 top-7 player(s) missed the previous game"
+      ]
+     }
+    ],
+    "rest": [
+     {
+      "actual": 204.0,
+      "away": "Utah Tech Trailblazers",
+      "error": 50.56,
+      "factors": [
+       "rest"
+      ],
+      "final_home_away": [
+       118.0,
+       86.0
+      ],
+      "game_day": "2026-11-10",
+      "home": "Utah State Aggies",
+      "model_centre": 153.44,
+      "neutral": false,
+      "reasons": [
+       "rest days: home 3, away 8"
+      ]
+     },
+     {
+      "actual": 209.0,
+      "away": "West Georgia Wolves",
+      "error": 47.110000000000014,
+      "factors": [
+       "rest"
+      ],
+      "final_home_away": [
+       124.0,
+       85.0
+      ],
+      "game_day": "2026-11-24",
+      "home": "Tennessee Tech Golden Eagles",
+      "model_centre": 161.89,
+      "neutral": false,
+      "reasons": [
+       "rest days: home 3, away 10"
+      ]
+     },
+     {
+      "actual": 188.0,
+      "away": "Valparaiso Beacons",
+      "error": 40.150000000000006,
+      "factors": [
+       "rest"
+      ],
+      "final_home_away": [
+       99.0,
+       89.0
+      ],
+      "game_day": "2026-11-22",
+      "home": "Southern Miss Golden Eagles",
+      "model_centre": 147.85,
+      "neutral": true,
+      "reasons": [
+       "rest days: home 1, away 1"
+      ]
+     }
+    ],
+    "tempo": [
+     {
+      "actual": 0.0,
+      "away": "Northeastern Huskies",
+      "error": -147.14,
+      "factors": [
+       "tempo"
+      ],
+      "final_home_away": [
+       0.0,
+       0.0
+      ],
+      "game_day": "2026-11-27",
+      "home": "Northwestern Wildcats",
+      "model_centre": 147.14,
+      "neutral": false,
+      "reasons": [
+       "pace gap of 5.3 possessions between the teams"
+      ]
+     },
+     {
+      "actual": 201.0,
+      "away": "Illinois State Redbirds",
+      "error": 47.91999999999999,
+      "factors": [
+       "tempo"
+      ],
+      "final_home_away": [
+       102.0,
+       99.0
+      ],
+      "game_day": "2026-11-23",
+      "home": "Santa Clara Broncos",
+      "model_centre": 153.08,
+      "neutral": true,
+      "reasons": [
+       "pace gap of 5.3 possessions between the teams"
+      ]
+     },
+     {
+      "actual": 200.0,
+      "away": "Loyola Chicago Ramblers",
+      "error": 43.47999999999999,
+      "factors": [
+       "tempo"
+      ],
+      "final_home_away": [
+       107.0,
+       93.0
+      ],
+      "game_day": "2026-11-11",
+      "home": "Air Force Falcons",
+      "model_centre": 156.52,
+      "neutral": false,
+      "reasons": [
+       "pace gap of 4.0 possessions between the teams"
+      ]
+     }
+    ],
+    "tier": [
+     {
+      "actual": 0.0,
+      "away": "Northeastern Huskies",
+      "error": -147.14,
+      "factors": [
+       "tier"
+      ],
+      "final_home_away": [
+       0.0,
+       0.0
+      ],
+      "game_day": "2026-11-27",
+      "home": "Northwestern Wildcats",
+      "model_centre": 147.14,
+      "neutral": false,
+      "reasons": [
+       "high-tier conference team against a low-tier one"
+      ]
+     },
+     {
+      "actual": 204.0,
+      "away": "Utah Tech Trailblazers",
+      "error": 50.56,
+      "factors": [
+       "tier"
+      ],
+      "final_home_away": [
+       118.0,
+       86.0
+      ],
+      "game_day": "2026-11-10",
+      "home": "Utah State Aggies",
+      "model_centre": 153.44,
+      "neutral": false,
+      "reasons": [
+       "high-tier conference team against a low-tier one"
+      ]
+     },
+     {
+      "actual": 200.0,
+      "away": "Loyola Chicago Ramblers",
+      "error": 43.47999999999999,
+      "factors": [
+       "tier"
+      ],
+      "final_home_away": [
+       107.0,
+       93.0
+      ],
+      "game_day": "2026-11-11",
+      "home": "Air Force Falcons",
+      "model_centre": 156.52,
+      "neutral": false,
+      "reasons": [
+       "high-tier conference team against a low-tier one"
+      ]
+     }
+    ],
+    "travel": [
+     {
+      "actual": 120.0,
+      "away": "Colorado Buffaloes",
+      "error": -35.00999999999999,
+      "factors": [
+       "travel"
+      ],
+      "final_home_away": [
+       67.0,
+       53.0
+      ],
+      "game_day": "2026-11-14",
+      "home": "Providence Friars",
+      "model_centre": 155.01,
+      "neutral": false,
+      "reasons": [
+       "visitor travelled 2833 km, 2 time zone(s)"
+      ]
+     },
+     {
+      "actual": 190.0,
+      "away": "Oakland Golden Grizzlies",
+      "error": 33.16,
+      "factors": [
+       "travel"
+      ],
+      "final_home_away": [
+       111.0,
+       79.0
+      ],
+      "game_day": "2026-11-11",
+      "home": "Boise State Broncos",
+      "model_centre": 156.84,
+      "neutral": false,
+      "reasons": [
+       "visitor travelled 2661 km, 2 time zone(s)"
+      ]
+     },
+     {
+      "actual": 189.0,
+      "away": "Texas Southern Tigers",
+      "error": 30.430000000000007,
+      "factors": [
+       "travel"
+      ],
+      "final_home_away": [
+       97.0,
+       92.0
+      ],
+      "game_day": "2026-11-16",
+      "home": "UC San Diego Tritons",
+      "model_centre": 158.57,
+      "neutral": false,
+      "reasons": [
+       "visitor travelled 2104 km, 2 time zone(s)"
+      ]
+     }
+    ],
+    "turnover": [
+     {
+      "actual": 202.0,
+      "away": "William & Mary Tribe",
+      "error": 36.53999999999999,
+      "factors": [
+       "turnover"
+      ],
+      "final_home_away": [
+       123.0,
+       79.0
+      ],
+      "game_day": "2026-11-15",
+      "home": "Michigan Wolverines",
+      "model_centre": 165.46,
+      "neutral": false,
+      "reasons": [
+       "share of minutes from last year's players: home 0.53, away 0.00"
+      ]
+     },
+     {
+      "actual": 192.0,
+      "away": "UL Monroe Warhawks",
+      "error": 35.71000000000001,
+      "factors": [
+       "turnover"
+      ],
+      "final_home_away": [
+       100.0,
+       92.0
+      ],
+      "game_day": "2026-11-10",
+      "home": "TCU Horned Frogs",
+      "model_centre": 156.29,
+      "neutral": false,
+      "reasons": [
+       "share of minutes from last year's players: home 0.47, away 0.00"
+      ]
+     },
+     {
+      "actual": 109.0,
+      "away": "Utah Utes",
+      "error": -35.24000000000001,
+      "factors": [
+       "turnover"
+      ],
+      "final_home_away": [
+       63.0,
+       46.0
+      ],
+      "game_day": "2026-11-20",
+      "home": "Dayton Flyers",
+      "model_centre": 144.24,
+      "neutral": true,
+      "reasons": [
+       "share of minutes from last year's players: home 0.25, away 0.01"
+      ]
+     }
+    ]
+   },
+   "factors": {
+    "altitude": {
+     "ci95": [
+      -0.04663037949282734,
+      0.06563782132897844
+     ],
+     "flagged_big_higher": 3,
+     "flagged_big_lower": 2,
+     "holm_p": 1.0,
+     "n_available": 456,
+     "n_big": 69,
+     "n_big_flagged": 5,
+     "n_other": 387,
+     "n_other_flagged": 24,
+     "point": 0.01044826423997304,
+     "primary": 1,
+     "verdict": "INSUFFICIENT-N"
+    },
+    "density": {
+     "ci95": [
+      -0.07411445328096579,
+      0.04837919273352225
+     ],
+     "flagged_big_higher": 2,
+     "flagged_big_lower": 3,
+     "holm_p": 1.0,
+     "n_available": 609,
+     "n_big": 92,
+     "n_big_flagged": 5,
+     "n_other": 517,
+     "n_other_flagged": 37,
+     "point": -0.017218905054242707,
+     "primary": 1,
+     "verdict": "INSUFFICIENT-N"
+    },
+    "early_rating": {
+     "ci95": [
+      -0.04188756013046992,
+      0.11215878580171079
+     ],
+     "flagged_big_higher": 21,
+     "flagged_big_lower": 19,
+     "holm_p": 1.0,
+     "n_available": 609,
+     "n_big": 92,
+     "n_big_flagged": 40,
+     "n_other": 517,
+     "n_other_flagged": 205,
+     "point": 0.03826423345387264,
+     "primary": 37,
+     "verdict": "NOT DISTINGUISHABLE"
+    },
+    "extreme": {
+     "ci95": [
+      -0.0480352073829454,
+      0.09908597506319604
+     ],
+     "flagged_big_higher": 8,
+     "flagged_big_lower": 5,
+     "holm_p": 1.0,
+     "n_available": 609,
+     "n_big": 92,
+     "n_big_flagged": 13,
+     "n_other": 517,
+     "n_other_flagged": 63,
+     "point": 0.019447481288369345,
+     "primary": 5,
+     "verdict": "NOT DISTINGUISHABLE"
+    },
+    "form": {
+     "ci95": [
+      -0.0444559200932761,
+      0.10884959274831708
+     ],
+     "flagged_big_higher": 6,
+     "flagged_big_lower": 3,
+     "holm_p": 1.0,
+     "n_available": 597,
+     "n_big": 91,
+     "n_big_flagged": 9,
+     "n_other": 506,
+     "n_other_flagged": 34,
+     "point": 0.03170742301177083,
+     "primary": 6,
+     "verdict": "INSUFFICIENT-N"
+    },
+    "neutral": {
+     "ci95": [
+      -0.10218339551648108,
+      0.08183697563464516
+     ],
+     "flagged_big_higher": 13,
+     "flagged_big_lower": 8,
+     "holm_p": 1.0,
+     "n_available": 609,
+     "n_big": 92,
+     "n_big_flagged": 21,
+     "n_other": 517,
+     "n_other_flagged": 124,
+     "point": -0.011584391556639484,
+     "primary": 4,
+     "verdict": "NOT DISTINGUISHABLE"
+    },
+    "player_out": {
+     "ci95": [
+      -0.1992284128232497,
+      0.07896880712507925
+     ],
+     "flagged_big_higher": 8,
+     "flagged_big_lower": 8,
+     "holm_p": 1.0,
+     "n_available": 456,
+     "n_big": 66,
+     "n_big_flagged": 16,
+     "n_other": 390,
+     "n_other_flagged": 119,
+     "point": -0.06270396270396272,
+     "primary": 3,
+     "verdict": "NOT DISTINGUISHABLE"
+    },
+    "rest": {
+     "ci95": [
+      -0.0914743175881985,
+      0.08152194398920275
+     ],
+     "flagged_big_higher": 10,
+     "flagged_big_lower": 10,
+     "holm_p": 1.0,
+     "n_available": 597,
+     "n_big": 91,
+     "n_big_flagged": 20,
+     "n_other": 506,
+     "n_other_flagged": 115,
+     "point": -0.007492507492507489,
+     "primary": 4,
+     "verdict": "NOT DISTINGUISHABLE"
+    },
+    "tempo": {
+     "ci95": [
+      -0.032897961322909404,
+      0.1461004318296161
+     ],
+     "flagged_big_higher": 7,
+     "flagged_big_lower": 6,
+     "holm_p": 1.0,
+     "n_available": 597,
+     "n_big": 91,
+     "n_big_flagged": 13,
+     "n_other": 506,
+     "n_other_flagged": 47,
+     "point": 0.0499717673630717,
+     "primary": 13,
+     "verdict": "NOT DISTINGUISHABLE"
+    },
+    "tier": {
+     "ci95": [
+      -0.09918287489555992,
+      0.096098950146496
+     ],
+     "flagged_big_higher": 17,
+     "flagged_big_lower": 14,
+     "holm_p": 1.0,
+     "n_available": 609,
+     "n_big": 92,
+     "n_big_flagged": 31,
+     "n_other": 517,
+     "n_other_flagged": 175,
+     "point": -0.0015347741989740205,
+     "primary": 12,
+     "verdict": "NOT DISTINGUISHABLE"
+    },
+    "travel": {
+     "ci95": [
+      -0.12520384657108208,
+      0.009816309255460556
+     ],
+     "flagged_big_higher": 6,
+     "flagged_big_lower": 3,
+     "holm_p": 1.0,
+     "n_available": 456,
+     "n_big": 69,
+     "n_big_flagged": 9,
+     "n_other": 387,
+     "n_other_flagged": 73,
+     "point": -0.058195708347376696,
+     "primary": 0,
+     "verdict": "INSUFFICIENT-N"
+    },
+    "turnover": {
+     "ci95": [
+      -0.11221114578557907,
+      0.09417477671357036
+     ],
+     "flagged_big_higher": 14,
+     "flagged_big_lower": 12,
+     "holm_p": 1.0,
+     "n_available": 609,
+     "n_big": 92,
+     "n_big_flagged": 26,
+     "n_other": 517,
+     "n_other_flagged": 151,
+     "point": -0.009460936842990542,
+     "primary": 2,
+     "verdict": "NOT DISTINGUISHABLE"
+    }
+   },
+   "game_days": 20,
+   "games_no_outcome": 2,
+   "games_scored": 609,
+   "no_flag_cases": [
+    {
+     "actual": 107.0,
+     "away": "Michigan State Spartans",
+     "error": -46.650000000000006,
+     "factors": [],
+     "final_home_away": [
+      61.0,
+      46.0
+     ],
+     "game_day": "2026-11-17",
+     "home": "Tennessee Volunteers",
+     "model_centre": 153.65,
+     "neutral": false,
+     "reasons": []
+    },
+    {
+     "actual": 97.0,
+     "away": "New Hampshire Wildcats",
+     "error": -37.06,
+     "factors": [],
+     "final_home_away": [
+      50.0,
+      47.0
+     ],
+     "game_day": "2026-11-21",
+     "home": "New Haven Chargers",
+     "model_centre": 134.06,
+     "neutral": false,
+     "reasons": []
+    },
+    {
+     "actual": 122.0,
+     "away": "UAlbany Great Danes",
+     "error": -23.599999999999994,
+     "factors": [],
+     "final_home_away": [
+      60.0,
+      62.0
+     ],
+     "game_day": "2026-11-15",
+     "home": "Holy Cross Crusaders",
+     "model_centre": 145.6,
+     "neutral": false,
+     "reasons": []
+    },
+    {
+     "actual": 170.0,
+     "away": "Southern Indiana Screaming Eagles",
+     "error": 23.099999999999994,
+     "factors": [],
+     "final_home_away": [
+      87.0,
+      83.0
+     ],
+     "game_day": "2026-11-24",
+     "home": "VMI Keydets",
+     "model_centre": 146.9,
+     "neutral": false,
+     "reasons": []
+    }
+   ],
+   "primary_counts": {
+    "altitude": 1,
+    "density": 1,
+    "early_rating": 37,
+    "extreme": 5,
+    "form": 6,
+    "neutral": 4,
+    "player_out": 3,
+    "rest": 4,
+    "tempo": 13,
+    "tier": 12,
+    "travel": 0,
+    "turnover": 2
+   },
+   "top10": [
+    {
+     "actual": 0.0,
+     "away": "Northeastern Huskies",
+     "error": -147.14,
+     "factors": [
+      "tempo",
+      "tier"
+     ],
+     "final_home_away": [
+      0.0,
+      0.0
+     ],
+     "game_day": "2026-11-27",
+     "home": "Northwestern Wildcats",
+     "model_centre": 147.14,
+     "neutral": false,
+     "reasons": [
+      "pace gap of 5.3 possessions between the teams",
+      "high-tier conference team against a low-tier one"
+     ]
+    },
+    {
+     "actual": 204.0,
+     "away": "Utah Tech Trailblazers",
+     "error": 50.56,
+     "factors": [
+      "early_rating",
+      "rest",
+      "tier"
+     ],
+     "final_home_away": [
+      118.0,
+      86.0
+     ],
+     "game_day": "2026-11-10",
+     "home": "Utah State Aggies",
+     "model_centre": 153.44,
+     "neutral": false,
+     "reasons": [
+      "the less-experienced team had played only 1 game(s), so its rating was mostly last year's",
+      "rest days: home 3, away 8",
+      "high-tier conference team against a low-tier one"
+     ]
+    },
+    {
+     "actual": 201.0,
+     "away": "Illinois State Redbirds",
+     "error": 47.91999999999999,
+     "factors": [
+      "player_out",
+      "tempo",
+      "neutral"
+     ],
+     "final_home_away": [
+      102.0,
+      99.0
+     ],
+     "game_day": "2026-11-23",
+     "home": "Santa Clara Broncos",
+     "model_centre": 153.08,
+     "neutral": true,
+     "reasons": [
+      "1 top-7 player(s) missed the previous game",
+      "pace gap of 5.3 possessions between the teams",
+      "neutral-site game (no true home court)"
+     ]
+    },
+    {
+     "actual": 114.0,
+     "away": "Eastern Kentucky Colonels",
+     "error": -47.75999999999999,
+     "factors": [
+      "early_rating",
+      "extreme"
+     ],
+     "final_home_away": [
+      49.0,
+      65.0
+     ],
+     "game_day": "2026-11-16",
+     "home": "Kent State Golden Flashes",
+     "model_centre": 161.76,
+     "neutral": false,
+     "reasons": [
+      "the less-experienced team had played only 1 game(s), so its rating was mostly last year's",
+      "model centre 161.8 is in its tail range"
+     ]
+    },
+    {
+     "actual": 209.0,
+     "away": "West Georgia Wolves",
+     "error": 47.110000000000014,
+     "factors": [
+      "rest",
+      "player_out",
+      "form",
+      "extreme"
+     ],
+     "final_home_away": [
+      124.0,
+      85.0
+     ],
+     "game_day": "2026-11-24",
+     "home": "Tennessee Tech Golden Eagles",
+     "model_centre": 161.89,
+     "neutral": false,
+     "reasons": [
+      "rest days: home 3, away 10",
+      "1 top-7 player(s) missed the previous game",
+      "recent form vs season average: home +3.1, away -0.1 points",
+      "model centre 161.9 is in its tail range"
+     ]
+    },
+    {
+     "actual": 107.0,
+     "away": "Michigan State Spartans",
+     "error": -46.650000000000006,
+     "factors": [],
+     "final_home_away": [
+      61.0,
+      46.0
+     ],
+     "game_day": "2026-11-17",
+     "home": "Tennessee Volunteers",
+     "model_centre": 153.65,
+     "neutral": false,
+     "reasons": []
+    },
+    {
+     "actual": 200.0,
+     "away": "Loyola Chicago Ramblers",
+     "error": 43.47999999999999,
+     "factors": [
+      "early_rating",
+      "altitude",
+      "tempo",
+      "tier"
+     ],
+     "final_home_away": [
+      107.0,
+      93.0
+     ],
+     "game_day": "2026-11-11",
+     "home": "Air Force Falcons",
+     "model_centre": 156.52,
+     "neutral": false,
+     "reasons": [
+      "the less-experienced team had played only 2 game(s), so its rating was mostly last year's",
+      "elevation difference 6477 ft",
+      "pace gap of 4.0 possessions between the teams",
+      "high-tier conference team against a low-tier one"
+     ]
+    },
+    {
+     "actual": 202.0,
+     "away": "UC San Diego Tritons",
+     "error": 43.379999999999995,
+     "factors": [
+      "early_rating",
+      "altitude",
+      "tier"
+     ],
+     "final_home_away": [
+      120.0,
+      82.0
+     ],
+     "game_day": "2026-11-13",
+     "home": "Utah State Aggies",
+     "model_centre": 158.62,
+     "neutral": false,
+     "reasons": [
+      "the less-experienced team had played only 1 game(s), so its rating was mostly last year's",
+      "elevation difference 4377 ft",
+      "high-tier conference team against a low-tier one"
+     ]
+    },
+    {
+     "actual": 131.0,
+     "away": "Alabama Crimson Tide",
+     "error": -42.03,
+     "factors": [
+      "neutral",
+      "extreme"
+     ],
+     "final_home_away": [
+      68.0,
+      63.0
+     ],
+     "game_day": "2026-11-24",
+     "home": "Baylor Bears",
+     "model_centre": 173.03,
+     "neutral": true,
+     "reasons": [
+      "neutral-site game (no true home court)",
+      "model centre 173.0 is in its tail range"
+     ]
+    },
+    {
+     "actual": 191.0,
+     "away": "Saint Mary's Gaels",
+     "error": 41.19,
+     "factors": [
+      "early_rating",
+      "neutral"
+     ],
+     "final_home_away": [
+      96.0,
+      95.0
+     ],
+     "game_day": "2026-11-08",
+     "home": "Nevada Wolf Pack",
+     "model_centre": 149.81,
+     "neutral": true,
+     "reasons": [
+      "the less-experienced team had played only 1 game(s), so its rating was mostly last year's",
+      "neutral-site game (no true home court)"
+     ]
+    }
+   ]
+  }
+ }
+}

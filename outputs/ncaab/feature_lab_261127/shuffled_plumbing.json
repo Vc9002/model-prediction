@@ -1,0 +1,70 @@
+{
+ "definition": "residual targets permuted within game date (rows where the target exists); labels derived as baseline + permuted residual; full screen pipeline incl. validation selection",
+ "detail": {
+  "1": {
+   "lb_pos": [
+    "a:spread:N10",
+    "b:total:V4"
+   ],
+   "n_tests": 97
+  },
+  "2": {
+   "lb_pos": [
+    "a:spread:V4",
+    "a:total:V7"
+   ],
+   "n_tests": 97
+  },
+  "3": {
+   "lb_pos": [
+    "a:spread:N10",
+    "b:spread:V7"
+   ],
+   "n_tests": 97
+  },
+  "4": {
+   "lb_pos": [
+    "a:total:V1",
+    "a:spread:V5",
+    "b:spread:V1",
+    "b:spread:V2",
+    "b:spread:V3",
+    "b:spread:N10",
+    "b:spread:N12"
+   ],
+   "n_tests": 97
+  },
+  "5": {
+   "lb_pos": [
+    "a:spread:V7",
+    "a:spread:N1",
+    "a:spread:N4",
+    "a:spread:N5",
+    "b:spread:N10"
+   ],
+   "n_tests": 97
+  }
+ },
+ "outcome_join": {
+  "joined": 31934,
+  "locked_records_skipped": 14,
+  "rows_2027_reaching_outcome_join": 0
+ },
+ "rule_sha256": "58833750c854d0de6f119c406e231c2bcf945ec1479431bfa9d1469cc4a3c615",
+ "seeds": [
+  1,
+  2,
+  3,
+  4,
+  5
+ ],
+ "share_lb_pos_by_seed": {
+  "1": 0.020618556701030927,
+  "2": 0.020618556701030927,
+  "3": 0.020618556701030927,
+  "4": 0.07216494845360824,
+  "5": 0.05154639175257732
+ },
+ "threshold_share": 0.1,
+ "verdict": "NO_LEAK"
+}

@@ -1,0 +1,47 @@
+{
+ "any_false_explains_per_seed": [
+  0,
+  0,
+  0,
+  0,
+  1,
+  0,
+  0,
+  0,
+  0,
+  0,
+  0,
+  0,
+  0,
+  0,
+  0,
+  0,
+  1,
+  0,
+  0,
+  0
+ ],
+ "passed": true,
+ "positive_control": {
+  "spread:neutral": {
+   "ci95": [
+    0.40491580430042534,
+    0.6875110815602837
+   ],
+   "enrichment": 0.5565217391304348,
+   "holm_p": 0.006,
+   "recovered": true
+  },
+  "total:early_rating": {
+   "ci95": [
+    0.45488698383656545,
+    0.6915275566159141
+   ],
+   "enrichment": 0.5881084024461758,
+   "holm_p": 0.006,
+   "recovered": true
+  }
+ },
+ "seeds": 20,
+ "seeds_with_any_false_explains": 2
+}

@@ -1,0 +1,468 @@
+{
+  "as_of_utc": "2026-11-27T08:40:42Z",
+  "code_sha256": {
+    "baseline.py": "0e7896b21a27a4f68e4325722bf33cca6b1a64ac6d97f97f479e411e79545081",
+    "inventory.py": "fb62a1591ca7adb9599ae8179ddd99c4c9f6e6a1a72a6bf82316a8120db86604",
+    "ncaaf_common_261127.py": "3e314c67de96979bf8186a11222b6daa22b310c9be58f577495c3af3dc64de1b"
+  },
+  "columns": [
+    "away_id",
+    "cfbd_close_margin",
+    "cfbd_close_total",
+    "cfbd_ml_novig_home",
+    "cfbd_n_books",
+    "cfbd_open_margin",
+    "cfbd_open_total",
+    "close_home_margin",
+    "close_home_spread",
+    "close_total",
+    "date",
+    "eastern_date",
+    "event_id",
+    "game_class",
+    "home_id",
+    "is_conf",
+    "is_fcs",
+    "neutral",
+    "season",
+    "start_utc",
+    "v52_p_over",
+    "v5_margin_sd",
+    "v5_mu",
+    "v5_p_away_cover",
+    "v5_p_home_cover",
+    "v5_p_home_cover_cond",
+    "v5_p_home_win",
+    "v5_p_over",
+    "v5_p_over_cond",
+    "v5_p_push_spread",
+    "v5_p_push_total",
+    "v5_p_under",
+    "v5_tot",
+    "v5_total_sd",
+    "v71_away_games",
+    "v71_home_games",
+    "v71_in_walk",
+    "v71_margin_sd",
+    "v71_mu",
+    "v71_no_call",
+    "v71_p_home_cover",
+    "v71_p_home_win",
+    "v71_p_over",
+    "v71_tot",
+    "v71_total_sd",
+    "week",
+    "window"
+  ],
+  "head": "8e9221dec5dd8ec8a1a1be28e6c569de4458853b",
+  "id": "ncaaf-baseline-export-261127",
+  "inputs": {
+    "cfbd_lines": {
+      "copy_sha256": "bf0fa02d1d6f7d5d9250e7b63ac37eedd41f77d15f3f18996de4559de37490f4",
+      "source_sha256": "ff95a377064ac67dfa2741c6f0bc52db7f10d55ae4533e251299ed8319d2daa6"
+    },
+    "cfbd_priors": {
+      "copy_sha256": "38d5d05197948a8b61f44e769aa3f3888a244c43fe6e232565cfb785d4467826",
+      "source_sha256": "e4c203249daadf8d32ab68f7c051e9ad8e806c515f7a54866177702dfa9711aa"
+    },
+    "espn_lines": {
+      "copy_sha256": "3ce51c61c272d2f392cdd4d96d11690924b512354e8b4003d650a0eab4a2e6f7",
+      "source_sha256": "2b19a2545fb2e5f9df4c55a1b57ee9f88b11eab371828a4a7ed88e8bdfb7fa54"
+    },
+    "history_snapshot": {
+      "copy_sha256": "429870f9c869e2a4346b49fd3dd9c0ada044083debf679c519b4b30559245546",
+      "source_sha256": "1fe90e1a11b8e5248003bff92ae62eec5bb17c4bd421a275b2f64ed36f1ced0c"
+    },
+    "team_game_pbp": {
+      "copy_sha256": "75fb0ecd22c79111ca0332d05f42ee5fbcaf93dc362e43177d3da6284d3c70f3",
+      "source_sha256": "10b992fc7b054272e9a09a6ff21f083561411ef8c66b1da6ba6fe84aa4feb3be"
+    },
+    "v5_replay_rows": {
+      "copy_sha256": "5cab58027f83e1a61c101c01aadf48bc4a4a28ef3173c66cef225f7db596c05e",
+      "source_sha256": "68caa21f0fc0f4e39ac2fa9139f3adbc8d332a3836d11e9cb9f910a3313ce74f"
+    },
+    "v5_repro_per_event": {
+      "copy_sha256": "197cc7cbe57e757bc49fec9a0d8efd718b8800558d6d1e05b00362a2cece2b7a",
+      "source_sha256": "76b1801ed58d180390526caa6d15227e49a2a8b348121a37c56220f5f96a04d1"
+    },
+    "v71_walk": {
+      "copy_sha256": "718c3ca795cd21625c6d09f5a203b588e9d9a3e2763901dacc96acda74812149",
+      "source_sha256": "4f757d56f43ed165a3553b5ef76e4ce80f2bc85a6ab39a831aed1c9902563e9c"
+    },
+    "v71_walk_holdout": {
+      "copy_sha256": "4af08e5e8488fb8da4caf2edeb250ff0eb6d374131f5349d84faa3bee603a9ed",
+      "source_sha256": "5260b2de400d504616cf354003fa26945da53ff13c693247c9da1f55fae17d75"
+    }
+  },
+  "lined": {
+    "cfbd_ml_novig": 3860,
+    "cfbd_open_margin": 4261,
+    "espn_spread": 8547,
+    "espn_total": 8446
+  },
+  "note": "outcome-free: no actual margin, total or score column; v5 p uses sentinel margin 1 (v5_arm skips p when the actual margin is 0; the sentinel never reads it)",
+  "outcome_columns_present": [],
+  "parquet": "data/research/ncaaf_lab_261127/baseline/baseline_predictions.parquet",
+  "parquet_sha256": "3f7aec7d43e579f3aba95adc4c36c3a95bbfab59c385bf10d15b0abf4e521f93",
+  "prior_season_audit": {
+    "current_season": 2026,
+    "files": {
+      "cfbd_lines": {
+        "copy_sha256": "bf0fa02d1d6f7d5d9250e7b63ac37eedd41f77d15f3f18996de4559de37490f4",
+        "max_kickoff_kept": "2026-01-20T00:30:00Z",
+        "max_season_kept": 2025,
+        "rows_dropped_current_season": 2304,
+        "rows_kept": 36046,
+        "rows_read": 38350,
+        "rows_refused_unverifiable": 0,
+        "season_source": "field",
+        "source_path": "E:\\MP\\data\\research\\ncaaf_v7\\cfbd\\lines.jsonl",
+        "source_sha256": "ff95a377064ac67dfa2741c6f0bc52db7f10d55ae4533e251299ed8319d2daa6"
+      },
+      "cfbd_priors": {
+        "copy_sha256": "38d5d05197948a8b61f44e769aa3f3888a244c43fe6e232565cfb785d4467826",
+        "max_kickoff_kept": "2025-08-23T16:00:00Z",
+        "max_season_kept": 2025,
+        "rows_dropped_current_season": 221,
+        "rows_kept": 2846,
+        "rows_read": 3067,
+        "rows_refused_unverifiable": 0,
+        "season_source": "field",
+        "source_path": "E:\\MP\\data\\research\\ncaaf_v7\\cfbd\\team_season_priors.jsonl",
+        "source_sha256": "e4c203249daadf8d32ab68f7c051e9ad8e806c515f7a54866177702dfa9711aa"
+      },
+      "espn_lines": {
+        "copy_sha256": "3ce51c61c272d2f392cdd4d96d11690924b512354e8b4003d650a0eab4a2e6f7",
+        "max_kickoff_kept": "2026-01-20T00:30:00Z",
+        "max_season_kept": 2025,
+        "rows_dropped_current_season": 731,
+        "rows_kept": 8633,
+        "rows_read": 9364,
+        "rows_refused_unverifiable": 0,
+        "season_source": "field",
+        "source_path": "E:\\MP\\data\\research\\ncaaf_v6\\espn_lines.jsonl",
+        "source_sha256": "2b19a2545fb2e5f9df4c55a1b57ee9f88b11eab371828a4a7ed88e8bdfb7fa54"
+      },
+      "history_snapshot": {
+        "copy_sha256": "429870f9c869e2a4346b49fd3dd9c0ada044083debf679c519b4b30559245546",
+        "max_kickoff_kept": "2026-01-20T00:30:00Z",
+        "max_season_kept": 2025,
+        "rows_dropped_current_season": 1384,
+        "rows_kept": 14994,
+        "rows_read": 16378,
+        "rows_refused_unverifiable": 0,
+        "season_source": "season_of(kickoff)",
+        "source_path": "E:\\MP\\data\\research\\ncaaf_v6\\history_snapshot.jsonl",
+        "source_sha256": "1fe90e1a11b8e5248003bff92ae62eec5bb17c4bd421a275b2f64ed36f1ced0c"
+      },
+      "team_game_pbp": {
+        "copy_sha256": "75fb0ecd22c79111ca0332d05f42ee5fbcaf93dc362e43177d3da6284d3c70f3",
+        "max_kickoff_kept": "2026-01-20T00:30:00Z",
+        "max_season_kept": 2025,
+        "rows_dropped_current_season": 2830,
+        "rows_kept": 28236,
+        "rows_read": 31066,
+        "rows_refused_unverifiable": 0,
+        "season_source": "field",
+        "source_path": "E:\\MP\\data\\research\\ncaaf_v7\\team_game_pbp.jsonl",
+        "source_sha256": "10b992fc7b054272e9a09a6ff21f083561411ef8c66b1da6ba6fe84aa4feb3be"
+      },
+      "v5_replay_rows": {
+        "copy_sha256": "5cab58027f83e1a61c101c01aadf48bc4a4a28ef3173c66cef225f7db596c05e",
+        "max_kickoff_kept": "2026-01-20T00:30:00Z",
+        "max_season_kept": 2025,
+        "rows_dropped_current_season": 765,
+        "rows_kept": 8746,
+        "rows_read": 9511,
+        "rows_refused_unverifiable": 0,
+        "season_source": "field",
+        "source_path": "E:\\MP\\data\\research\\ncaaf_v7_work\\v5_replay_rows.jsonl",
+        "source_sha256": "68caa21f0fc0f4e39ac2fa9139f3adbc8d332a3836d11e9cb9f910a3313ce74f"
+      },
+      "v5_repro_per_event": {
+        "copy_sha256": "197cc7cbe57e757bc49fec9a0d8efd718b8800558d6d1e05b00362a2cece2b7a",
+        "max_kickoff_kept": "2026-01-20T00:30:00Z",
+        "max_season_kept": 2025,
+        "rows_dropped_current_season": 765,
+        "rows_kept": 1184,
+        "rows_read": 1949,
+        "rows_refused_unverifiable": 0,
+        "season_source": "crosswalk",
+        "source_path": "E:\\MP\\outputs\\ncaaf\\cfb_v7_v5_repro.json#per_event",
+        "source_sha256": "76b1801ed58d180390526caa6d15227e49a2a8b348121a37c56220f5f96a04d1"
+      },
+      "v71_walk": {
+        "copy_sha256": "718c3ca795cd21625c6d09f5a203b588e9d9a3e2763901dacc96acda74812149",
+        "max_kickoff_kept": "2024-11-14T00:00:00Z",
+        "max_season_kept": 2024,
+        "rows_dropped_current_season": 0,
+        "rows_kept": 7562,
+        "rows_read": 7562,
+        "rows_refused_unverifiable": 0,
+        "season_source": "field",
+        "source_path": "E:\\MP\\data\\research\\ncaaf_v71_work\\walk_cfbd_portal_m0.5_hl45.jsonl",
+        "source_sha256": "4f757d56f43ed165a3553b5ef76e4ce80f2bc85a6ab39a831aed1c9902563e9c"
+      },
+      "v71_walk_holdout": {
+        "copy_sha256": "4af08e5e8488fb8da4caf2edeb250ff0eb6d374131f5349d84faa3bee603a9ed",
+        "max_kickoff_kept": "2026-01-20T00:30:00Z",
+        "max_season_kept": 2025,
+        "rows_dropped_current_season": 764,
+        "rows_kept": 1184,
+        "rows_read": 1948,
+        "rows_refused_unverifiable": 0,
+        "season_source": "field",
+        "source_path": "E:\\MP\\data\\research\\ncaaf_v71_work\\walk_cfbd_portal_m0.5_hl45.holdout.jsonl",
+        "source_sha256": "5260b2de400d504616cf354003fa26945da53ff13c693247c9da1f55fae17d75"
+      }
+    },
+    "kickoff_cutoff_utc": "2026-08-01T00:00:00Z",
+    "outcome_join": {
+      "max_kickoff_utc": "",
+      "max_season": 0,
+      "n_current_season": 0,
+      "n_joined": 0
+    },
+    "rule": "OPERATOR HARD RULE (2026-11-27): no fit, screen, holdout or outcome-based statistic touches a game of the current NCAAF season. Prior seasons means season <= 2025 AND kickoff before 2026-08-01T00:00:00Z, both required. Season is the football season (a 2025-season bowl dated January 2026 is prior-season). A source with no season field gets season_of(kickoff) (kickoff year when the month is July or later, else year - 1) or the season cross-walked from the v5 replay rows by event id. A missing or unparseable season or kickoff is refused, never assumed. Every input is read through load_prior_season_jsonl, which drops current-season rows at parse time; every target-game outcome comes from join_outcomes, which raises CurrentSeasonOutcomeError on a current-season event; every result JSON carries a prior_season_audit block."
+  },
+  "rows": 8746,
+  "rows_per_season": {
+    "2016": {
+      "by_window": {
+        "train": 888
+      },
+      "rows": 888,
+      "v71_called": 798
+    },
+    "2017": {
+      "by_window": {
+        "train": 888
+      },
+      "rows": 888,
+      "v71_called": 887
+    },
+    "2018": {
+      "by_window": {
+        "train": 898
+      },
+      "rows": 898,
+      "v71_called": 898
+    },
+    "2019": {
+      "by_window": {
+        "train": 899
+      },
+      "rows": 899,
+      "v71_called": 899
+    },
+    "2020": {
+      "by_window": {
+        "train": 568
+      },
+      "rows": 568,
+      "v71_called": 568
+    },
+    "2021": {
+      "by_window": {
+        "train": 903
+      },
+      "rows": 903,
+      "v71_called": 868
+    },
+    "2022": {
+      "by_window": {
+        "train": 248,
+        "validation": 658
+      },
+      "rows": 906,
+      "v71_called": 906
+    },
+    "2023": {
+      "by_window": {
+        "validation": 927
+      },
+      "rows": 927,
+      "v71_called": 927
+    },
+    "2024": {
+      "by_window": {
+        "holdout": 750,
+        "validation": 178
+      },
+      "rows": 928,
+      "v71_called": 928
+    },
+    "2025": {
+      "by_window": {
+        "holdout": 941
+      },
+      "rows": 941,
+      "v71_called": 941
+    }
+  },
+  "rows_per_window": {
+    "holdout": 1691,
+    "train": 5292,
+    "validation": 1763
+  },
+  "rule_sha256": "b7b84bb9a994bb742b354273f0ee657e55e19ad12c3a635fa372cc709652e101",
+  "season_of_vs_v5_mismatches": 0,
+  "seasons_filter": null,
+  "split_boundaries": {
+    "first_date": "2016-08-26",
+    "holdout_start_after": "2024-09-07",
+    "last_date": "2026-01-19",
+    "method": "game_weighted_complete_eastern_dates_60_20_20",
+    "n_games": 8746,
+    "n_holdout": 1691,
+    "n_train": 5292,
+    "n_validation": 1763,
+    "train_end_date": "2022-09-17",
+    "validation_end_date": "2024-09-07"
+  },
+  "v52_artifact_sha256": "6b50a64fd8df11cc377ff54efe0142a7fd0d5fb7fdee9e618b5268f47b288ac5",
+  "v5_engine": {
+    "v52_total_logit_slope": 0.0095,
+    "v5_rows_with_engine": 8746
+  },
+  "v71_no_call_counts": {
+    "CALLED": 8620,
+    "NO_CALL_V7_NO_RATING_HISTORY": 126
+  },
+  "v71_spec_sha256": "061e32d02542fe16439e897ab79c58be4e9aace148b782330172008c00bf5da7",
+  "walk_cache_hashes": {
+    "after": {
+      "ncaaf_v71_work/walk_cfbd_portal_m0.5_hl45.holdout.jsonl": "5260b2de400d504616cf354003fa26945da53ff13c693247c9da1f55fae17d75",
+      "ncaaf_v71_work/walk_cfbd_portal_m0.5_hl45.jsonl": "4f757d56f43ed165a3553b5ef76e4ce80f2bc85a6ab39a831aed1c9902563e9c",
+      "ncaaf_v71_work/walk_stdout.txt": "bb07365820508ccbad8cdac6e4a53a3f95796978ea2f7d86fcb534eb8627cfda",
+      "ncaaf_v7_work/consensus_stdout.txt": "082e4bbd2406ab148924d166433ad219989a38c4f4fa99dbacc258faa1aff29a",
+      "ncaaf_v7_work/dryrun_stdout.txt": "0c4dccc89770cc36167db9691f1d86b0370fb18cb7fd2e90c6ff06cb65bfcb41",
+      "ncaaf_v7_work/dryrun_validation_report.json": "eeb205d93e99a9be096976983599c73b7faf59613958df31d20c19bfea59dd8e",
+      "ncaaf_v7_work/dryrun_validation_report.md": "34cbb9b7547aa85d3893ae2b1daee2b39d9d75fa3653b73e55da1f51d7fc0591",
+      "ncaaf_v7_work/fit_stdout.txt": "c33c59e8af84eafa9c33b046f698fc747e8bc232b663250e06bb7146dc404067",
+      "ncaaf_v7_work/holdout_read.json": "074229237a7d9dd841e22d03314e21a740b9126f25a650f0e32167c7f1afdfaf",
+      "ncaaf_v7_work/holdout_stdout.txt": "22538c87e29a3f5b073862b328ecaf2c66b10af951a8b844f258bacf7861f162",
+      "ncaaf_v7_work/v5_replay_rows.jsonl": "68caa21f0fc0f4e39ac2fa9139f3adbc8d332a3836d11e9cb9f910a3313ce74f",
+      "ncaaf_v7_work/v5_replay_snapshot_meta.json": "bc9e811263a5912cae0d8f27d3ca8e7125ca93838b8ffe475dcdf1876dc23936",
+      "ncaaf_v7_work/v5repro_stdout.txt": "ae516f295594b1fb44884ffcda1afb080b125aa91edb1978368e652d6adf7b90",
+      "ncaaf_v7_work/walk_cfbd_m0.25_hl45.holdout.jsonl": "c358052d8ad13bd4a087c4a98f2119282d9c5ba716e54b3dfa31ee878c5c1f46",
+      "ncaaf_v7_work/walk_cfbd_m0.25_hl45.jsonl": "417dddebce291a6c4e758c9d9ab5083e5e59ae0f4868b7aced2a6c73c3c90129",
+      "ncaaf_v7_work/walk_cfbd_m0.25_hlnone.holdout.jsonl": "ad69be41fdb2d7687b764ce332c848dc2a49932f2e3511ebba00e385aaae68b9",
+      "ncaaf_v7_work/walk_cfbd_m0.25_hlnone.jsonl": "dd3e998aed39e3e3509a8a0845d293f534650ec989ebac9b5c8dccd269ccdeee",
+      "ncaaf_v7_work/walk_cfbd_m0.5_hl45.holdout.jsonl": "e93cdb53428a7340656efc169eeddab75096d476389866c8282b2d3e266483b9",
+      "ncaaf_v7_work/walk_cfbd_m0.5_hl45.jsonl": "a7ed59f26493b73305a67912315d0745f6cd7a4c4624e73916669bbad1a2aee3",
+      "ncaaf_v7_work/walk_cfbd_m0.5_hlnone.holdout.jsonl": "c4dda294df916ea22233eb6bad7392fac47d47fdace93612e12ec489076dae86",
+      "ncaaf_v7_work/walk_cfbd_m0.5_hlnone.jsonl": "fb2df77249515fe80323a177afbd34f21f1818a9713dc572796aea9ef30fea03",
+      "ncaaf_v7_work/walk_cfbd_m1_hl45.holdout.jsonl": "3973a3c580da0b379f8e0e50d9da3a3eaa76e6d7fe3466465a6b2414a6fcacc4",
+      "ncaaf_v7_work/walk_cfbd_m1_hl45.jsonl": "0c4229d2531b7da34f6b45e00a2e03ef86b0ca07e598a51a443609060f62ae7c",
+      "ncaaf_v7_work/walk_cfbd_m1_hlnone.holdout.jsonl": "25c8779697407429daf4891f299991fa2a2c58069d8280d1b4d0a94dc82a3e9a",
+      "ncaaf_v7_work/walk_cfbd_m1_hlnone.jsonl": "8222b669ee2cdf9dbadf7f9468fa5c8f8d59197a4c16876e25d37f265bacc0f3",
+      "ncaaf_v7_work/walk_cfbd_m2_hl45.holdout.jsonl": "d3eb6d23198e87f585bb85830e432152b6d970939110a227fb6bfa222a82e708",
+      "ncaaf_v7_work/walk_cfbd_m2_hl45.jsonl": "a434852199c5bad58b3a9e866fb0c66a028f0a0ae8adf32920f8aefe90314539",
+      "ncaaf_v7_work/walk_cfbd_m2_hlnone.holdout.jsonl": "b6e0eaf8104ab1ec7188a1498243618442ff281fca6528bb5c9b4b18c25cc883",
+      "ncaaf_v7_work/walk_cfbd_m2_hlnone.jsonl": "7b1b1639643a410161a51cbc867f746db42e6d2a54a21f18a98a4b668145aee0",
+      "ncaaf_v7_work/walk_cfbd_portal_m0.25_hl45.holdout.jsonl": "32ad9336f8d192107703aa8f3e02043280e6587307e5c2157f84f94dcc5fb517",
+      "ncaaf_v7_work/walk_cfbd_portal_m0.25_hl45.jsonl": "4899717ef462bede76ad891ba8d3d541c028aecfcd7761163eb4c7984847ea72",
+      "ncaaf_v7_work/walk_cfbd_portal_m0.25_hlnone.holdout.jsonl": "9926dbe3effb3434fbecc801dfed6935c342dcb60385a0689018999647aa5fa3",
+      "ncaaf_v7_work/walk_cfbd_portal_m0.25_hlnone.jsonl": "c7ac65fc1a9fca387fa4859b80710611e23c32b51f1ac5a9de998e38f0bf17f3",
+      "ncaaf_v7_work/walk_cfbd_portal_m0.5_hl45.holdout.jsonl": "f644110f595716e2e62e7f361252dfdeb63b661bf2f08050bfd59bf037ec4034",
+      "ncaaf_v7_work/walk_cfbd_portal_m0.5_hl45.jsonl": "d9c260d96000c33d7a5a2af9ea8e247b34ec859152bbdbc49f184f0cb4b07e74",
+      "ncaaf_v7_work/walk_cfbd_portal_m0.5_hlnone.holdout.jsonl": "af78f2e4a2a3bcf9a2c0a63be0098568b83e152e9465efd958f2a13d1f5a9b41",
+      "ncaaf_v7_work/walk_cfbd_portal_m0.5_hlnone.jsonl": "5a4118eee3ab11a50147ef28f70ad32fe8c6386235957f8c81606940f4298a71",
+      "ncaaf_v7_work/walk_cfbd_portal_m1_hl45.holdout.jsonl": "7dacd21daa5bb0c61925a0bb6b1c8c19526e59883429117d209f032782db01bc",
+      "ncaaf_v7_work/walk_cfbd_portal_m1_hl45.jsonl": "2bad7b5201214234d3268490973aa041f5bbde32b672e12e4511c0ed0acc207d",
+      "ncaaf_v7_work/walk_cfbd_portal_m1_hlnone.holdout.jsonl": "18563b1f777872c09be113ddf130890cc961bd59e539eaed34f5500494c671f6",
+      "ncaaf_v7_work/walk_cfbd_portal_m1_hlnone.jsonl": "a196c2d27e8e574b59f21d1ae7094ee131aeb6a1c563b724c5f16a25ceabca31",
+      "ncaaf_v7_work/walk_cfbd_portal_m2_hl45.holdout.jsonl": "094f096aaa0e29cfa0860625ffe11eb68fbf325603ff4606c52f3244d22e9b0b",
+      "ncaaf_v7_work/walk_cfbd_portal_m2_hl45.jsonl": "cda5569f17f5c81436d734255079d85dabbdaf9ee2a9526cddd437001d24e6fa",
+      "ncaaf_v7_work/walk_cfbd_portal_m2_hlnone.holdout.jsonl": "0b87c3e77493a3f15f5a703d45554ae29111f172cc9fab3a8e3f0134c4d1eeba",
+      "ncaaf_v7_work/walk_cfbd_portal_m2_hlnone.jsonl": "6285ff64e70686bf19bf3fbf4bc737fb02a2c1c71b8963abee13cae3a5cf398d",
+      "ncaaf_v7_work/walk_cfbd_stdout.txt": "a6ea97250de8620ce4bd5d92ee752c3f24152f1bdd6a7221a566d1d021612c88",
+      "ncaaf_v7_work/walk_m0.25_hl45.holdout.jsonl": "0f444022b21c65d6b9d8397cd3988b813bfbfa7b3779e9849b2403b9851fbf12",
+      "ncaaf_v7_work/walk_m0.25_hl45.jsonl": "1c72b255907e5362876048a158e0d8884d3e87106f80c3b5ca7cf4f31aeaf5b9",
+      "ncaaf_v7_work/walk_m0.25_hlnone.holdout.jsonl": "28d98ca53109be8a0ac2158076c9f93f127fbe605a659cd6509034cb0f62d188",
+      "ncaaf_v7_work/walk_m0.25_hlnone.jsonl": "2700330132ff980c09e03b07e14cbf7f2c40516d69c08612f1e12ea65b8bcc9d",
+      "ncaaf_v7_work/walk_m0.5_hl45.holdout.jsonl": "1155cc4610852a6fca6835ebaaaba615e58e2d78bfd201b912c38bddc9eb76af",
+      "ncaaf_v7_work/walk_m0.5_hl45.jsonl": "309f7ef7ee1c84d5be5c64fa8ea7183cc92da34f6dd8fa0c9a18f61dface435c",
+      "ncaaf_v7_work/walk_m0.5_hlnone.holdout.jsonl": "525359e498f92bd297ad777f34829d4fd2c7fb7f25657eacc9e18242293f37de",
+      "ncaaf_v7_work/walk_m0.5_hlnone.jsonl": "8f05cec97abe5f9366c4a68c1cfe74ffc48a5e5306a1bbacf4b25e9d0af3632d",
+      "ncaaf_v7_work/walk_m025_stdout.txt": "d4d2d5ec8e28b39e0b7537b60b01926eeaf3e199c953f9ffd28687e03e3e41c2",
+      "ncaaf_v7_work/walk_m1_hl45.holdout.jsonl": "2de799661cc9ab62e4502fe576937575098cf7b26d3df6108b5de5c7b5c8ac61",
+      "ncaaf_v7_work/walk_m1_hl45.jsonl": "05732770cdc24eee583cc3fd10cddcdf79795701c461f763efdb8ee71d556e1d",
+      "ncaaf_v7_work/walk_m1_hlnone.holdout.jsonl": "b9f87703125d3462840c34da496eb31a32f5172166c3f92840caf74a43a81a73",
+      "ncaaf_v7_work/walk_m1_hlnone.jsonl": "49fa4d812954219e734d2462f6e3331dfc16e74679a6c452771fa7ea329ca649",
+      "ncaaf_v7_work/walk_m2_hl45.holdout.jsonl": "21a8c07b4e6a81760ead003c0fcf147f2415f61cb616c1472c5f702dfc89fba2",
+      "ncaaf_v7_work/walk_m2_hl45.jsonl": "e246cb47ad277a2ca1a8ef1278b3b942bb821e3bf796445a2a00e986c66d27da",
+      "ncaaf_v7_work/walk_m2_hlnone.holdout.jsonl": "603309ed68ed082001b66ac2e3a94c8525cf662189564822c59ebe7132bad644",
+      "ncaaf_v7_work/walk_m2_hlnone.jsonl": "c5eef411bd6ed40feacaccb11db694f944077aeaa73086283aa0ea49a4d68fc6",
+      "ncaaf_v7_work/walk_stdout.txt": "d02416611e5f7baa098640a302241a30f40549ee99d05c91c418dfcee3571c75"
+    },
+    "before": {
+      "ncaaf_v71_work/walk_cfbd_portal_m0.5_hl45.holdout.jsonl": "5260b2de400d504616cf354003fa26945da53ff13c693247c9da1f55fae17d75",
+      "ncaaf_v71_work/walk_cfbd_portal_m0.5_hl45.jsonl": "4f757d56f43ed165a3553b5ef76e4ce80f2bc85a6ab39a831aed1c9902563e9c",
+      "ncaaf_v71_work/walk_stdout.txt": "bb07365820508ccbad8cdac6e4a53a3f95796978ea2f7d86fcb534eb8627cfda",
+      "ncaaf_v7_work/consensus_stdout.txt": "082e4bbd2406ab148924d166433ad219989a38c4f4fa99dbacc258faa1aff29a",
+      "ncaaf_v7_work/dryrun_stdout.txt": "0c4dccc89770cc36167db9691f1d86b0370fb18cb7fd2e90c6ff06cb65bfcb41",
+      "ncaaf_v7_work/dryrun_validation_report.json": "eeb205d93e99a9be096976983599c73b7faf59613958df31d20c19bfea59dd8e",
+      "ncaaf_v7_work/dryrun_validation_report.md": "34cbb9b7547aa85d3893ae2b1daee2b39d9d75fa3653b73e55da1f51d7fc0591",
+      "ncaaf_v7_work/fit_stdout.txt": "c33c59e8af84eafa9c33b046f698fc747e8bc232b663250e06bb7146dc404067",
+      "ncaaf_v7_work/holdout_read.json": "074229237a7d9dd841e22d03314e21a740b9126f25a650f0e32167c7f1afdfaf",
+      "ncaaf_v7_work/holdout_stdout.txt": "22538c87e29a3f5b073862b328ecaf2c66b10af951a8b844f258bacf7861f162",
+      "ncaaf_v7_work/v5_replay_rows.jsonl": "68caa21f0fc0f4e39ac2fa9139f3adbc8d332a3836d11e9cb9f910a3313ce74f",
+      "ncaaf_v7_work/v5_replay_snapshot_meta.json": "bc9e811263a5912cae0d8f27d3ca8e7125ca93838b8ffe475dcdf1876dc23936",
+      "ncaaf_v7_work/v5repro_stdout.txt": "ae516f295594b1fb44884ffcda1afb080b125aa91edb1978368e652d6adf7b90",
+      "ncaaf_v7_work/walk_cfbd_m0.25_hl45.holdout.jsonl": "c358052d8ad13bd4a087c4a98f2119282d9c5ba716e54b3dfa31ee878c5c1f46",
+      "ncaaf_v7_work/walk_cfbd_m0.25_hl45.jsonl": "417dddebce291a6c4e758c9d9ab5083e5e59ae0f4868b7aced2a6c73c3c90129",
+      "ncaaf_v7_work/walk_cfbd_m0.25_hlnone.holdout.jsonl": "ad69be41fdb2d7687b764ce332c848dc2a49932f2e3511ebba00e385aaae68b9",
+      "ncaaf_v7_work/walk_cfbd_m0.25_hlnone.jsonl": "dd3e998aed39e3e3509a8a0845d293f534650ec989ebac9b5c8dccd269ccdeee",
+      "ncaaf_v7_work/walk_cfbd_m0.5_hl45.holdout.jsonl": "e93cdb53428a7340656efc169eeddab75096d476389866c8282b2d3e266483b9",
+      "ncaaf_v7_work/walk_cfbd_m0.5_hl45.jsonl": "a7ed59f26493b73305a67912315d0745f6cd7a4c4624e73916669bbad1a2aee3",
+      "ncaaf_v7_work/walk_cfbd_m0.5_hlnone.holdout.jsonl": "c4dda294df916ea22233eb6bad7392fac47d47fdace93612e12ec489076dae86",
+      "ncaaf_v7_work/walk_cfbd_m0.5_hlnone.jsonl": "fb2df77249515fe80323a177afbd34f21f1818a9713dc572796aea9ef30fea03",
+      "ncaaf_v7_work/walk_cfbd_m1_hl45.holdout.jsonl": "3973a3c580da0b379f8e0e50d9da3a3eaa76e6d7fe3466465a6b2414a6fcacc4",
+      "ncaaf_v7_work/walk_cfbd_m1_hl45.jsonl": "0c4229d2531b7da34f6b45e00a2e03ef86b0ca07e598a51a443609060f62ae7c",
+      "ncaaf_v7_work/walk_cfbd_m1_hlnone.holdout.jsonl": "25c8779697407429daf4891f299991fa2a2c58069d8280d1b4d0a94dc82a3e9a",
+      "ncaaf_v7_work/walk_cfbd_m1_hlnone.jsonl": "8222b669ee2cdf9dbadf7f9468fa5c8f8d59197a4c16876e25d37f265bacc0f3",
+      "ncaaf_v7_work/walk_cfbd_m2_hl45.holdout.jsonl": "d3eb6d23198e87f585bb85830e432152b6d970939110a227fb6bfa222a82e708",
+      "ncaaf_v7_work/walk_cfbd_m2_hl45.jsonl": "a434852199c5bad58b3a9e866fb0c66a028f0a0ae8adf32920f8aefe90314539",
+      "ncaaf_v7_work/walk_cfbd_m2_hlnone.holdout.jsonl": "b6e0eaf8104ab1ec7188a1498243618442ff281fca6528bb5c9b4b18c25cc883",
+      "ncaaf_v7_work/walk_cfbd_m2_hlnone.jsonl": "7b1b1639643a410161a51cbc867f746db42e6d2a54a21f18a98a4b668145aee0",
+      "ncaaf_v7_work/walk_cfbd_portal_m0.25_hl45.holdout.jsonl": "32ad9336f8d192107703aa8f3e02043280e6587307e5c2157f84f94dcc5fb517",
+      "ncaaf_v7_work/walk_cfbd_portal_m0.25_hl45.jsonl": "4899717ef462bede76ad891ba8d3d541c028aecfcd7761163eb4c7984847ea72",
+      "ncaaf_v7_work/walk_cfbd_portal_m0.25_hlnone.holdout.jsonl": "9926dbe3effb3434fbecc801dfed6935c342dcb60385a0689018999647aa5fa3",
+      "ncaaf_v7_work/walk_cfbd_portal_m0.25_hlnone.jsonl": "c7ac65fc1a9fca387fa4859b80710611e23c32b51f1ac5a9de998e38f0bf17f3",
+      "ncaaf_v7_work/walk_cfbd_portal_m0.5_hl45.holdout.jsonl": "f644110f595716e2e62e7f361252dfdeb63b661bf2f08050bfd59bf037ec4034",
+      "ncaaf_v7_work/walk_cfbd_portal_m0.5_hl45.jsonl": "d9c260d96000c33d7a5a2af9ea8e247b34ec859152bbdbc49f184f0cb4b07e74",
+      "ncaaf_v7_work/walk_cfbd_portal_m0.5_hlnone.holdout.jsonl": "af78f2e4a2a3bcf9a2c0a63be0098568b83e152e9465efd958f2a13d1f5a9b41",
+      "ncaaf_v7_work/walk_cfbd_portal_m0.5_hlnone.jsonl": "5a4118eee3ab11a50147ef28f70ad32fe8c6386235957f8c81606940f4298a71",
+      "ncaaf_v7_work/walk_cfbd_portal_m1_hl45.holdout.jsonl": "7dacd21daa5bb0c61925a0bb6b1c8c19526e59883429117d209f032782db01bc",
+      "ncaaf_v7_work/walk_cfbd_portal_m1_hl45.jsonl": "2bad7b5201214234d3268490973aa041f5bbde32b672e12e4511c0ed0acc207d",
+      "ncaaf_v7_work/walk_cfbd_portal_m1_hlnone.holdout.jsonl": "18563b1f777872c09be113ddf130890cc961bd59e539eaed34f5500494c671f6",
+      "ncaaf_v7_work/walk_cfbd_portal_m1_hlnone.jsonl": "a196c2d27e8e574b59f21d1ae7094ee131aeb6a1c563b724c5f16a25ceabca31",
+      "ncaaf_v7_work/walk_cfbd_portal_m2_hl45.holdout.jsonl": "094f096aaa0e29cfa0860625ffe11eb68fbf325603ff4606c52f3244d22e9b0b",
+      "ncaaf_v7_work/walk_cfbd_portal_m2_hl45.jsonl": "cda5569f17f5c81436d734255079d85dabbdaf9ee2a9526cddd437001d24e6fa",
+      "ncaaf_v7_work/walk_cfbd_portal_m2_hlnone.holdout.jsonl": "0b87c3e77493a3f15f5a703d45554ae29111f172cc9fab3a8e3f0134c4d1eeba",
+      "ncaaf_v7_work/walk_cfbd_portal_m2_hlnone.jsonl": "6285ff64e70686bf19bf3fbf4bc737fb02a2c1c71b8963abee13cae3a5cf398d",
+      "ncaaf_v7_work/walk_cfbd_stdout.txt": "a6ea97250de8620ce4bd5d92ee752c3f24152f1bdd6a7221a566d1d021612c88",
+      "ncaaf_v7_work/walk_m0.25_hl45.holdout.jsonl": "0f444022b21c65d6b9d8397cd3988b813bfbfa7b3779e9849b2403b9851fbf12",
+      "ncaaf_v7_work/walk_m0.25_hl45.jsonl": "1c72b255907e5362876048a158e0d8884d3e87106f80c3b5ca7cf4f31aeaf5b9",
+      "ncaaf_v7_work/walk_m0.25_hlnone.holdout.jsonl": "28d98ca53109be8a0ac2158076c9f93f127fbe605a659cd6509034cb0f62d188",
+      "ncaaf_v7_work/walk_m0.25_hlnone.jsonl": "2700330132ff980c09e03b07e14cbf7f2c40516d69c08612f1e12ea65b8bcc9d",
+      "ncaaf_v7_work/walk_m0.5_hl45.holdout.jsonl": "1155cc4610852a6fca6835ebaaaba615e58e2d78bfd201b912c38bddc9eb76af",
+      "ncaaf_v7_work/walk_m0.5_hl45.jsonl": "309f7ef7ee1c84d5be5c64fa8ea7183cc92da34f6dd8fa0c9a18f61dface435c",
+      "ncaaf_v7_work/walk_m0.5_hlnone.holdout.jsonl": "525359e498f92bd297ad777f34829d4fd2c7fb7f25657eacc9e18242293f37de",
+      "ncaaf_v7_work/walk_m0.5_hlnone.jsonl": "8f05cec97abe5f9366c4a68c1cfe74ffc48a5e5306a1bbacf4b25e9d0af3632d",
+      "ncaaf_v7_work/walk_m025_stdout.txt": "d4d2d5ec8e28b39e0b7537b60b01926eeaf3e199c953f9ffd28687e03e3e41c2",
+      "ncaaf_v7_work/walk_m1_hl45.holdout.jsonl": "2de799661cc9ab62e4502fe576937575098cf7b26d3df6108b5de5c7b5c8ac61",
+      "ncaaf_v7_work/walk_m1_hl45.jsonl": "05732770cdc24eee583cc3fd10cddcdf79795701c461f763efdb8ee71d556e1d",
+      "ncaaf_v7_work/walk_m1_hlnone.holdout.jsonl": "b9f87703125d3462840c34da496eb31a32f5172166c3f92840caf74a43a81a73",
+      "ncaaf_v7_work/walk_m1_hlnone.jsonl": "49fa4d812954219e734d2462f6e3331dfc16e74679a6c452771fa7ea329ca649",
+      "ncaaf_v7_work/walk_m2_hl45.holdout.jsonl": "21a8c07b4e6a81760ead003c0fcf147f2415f61cb616c1472c5f702dfc89fba2",
+      "ncaaf_v7_work/walk_m2_hl45.jsonl": "e246cb47ad277a2ca1a8ef1278b3b942bb821e3bf796445a2a00e986c66d27da",
+      "ncaaf_v7_work/walk_m2_hlnone.holdout.jsonl": "603309ed68ed082001b66ac2e3a94c8525cf662189564822c59ebe7132bad644",
+      "ncaaf_v7_work/walk_m2_hlnone.jsonl": "c5eef411bd6ed40feacaccb11db694f944077aeaa73086283aa0ea49a4d68fc6",
+      "ncaaf_v7_work/walk_stdout.txt": "d02416611e5f7baa098640a302241a30f40549ee99d05c91c418dfcee3571c75"
+    },
+    "unchanged": true
+  }
+}

@@ -1,0 +1,868 @@
+{
+  "capture_designs": [
+    {
+      "design": "Data held: DraftKings via the ESPN scoreboard capture (5 dates, 2026-11-21..25, about 10-min cadence) and Polymarket US snapshots (median gap 61 min), never on a shared clock. PIT: both are live captures with observed_at_utc, so a joint capture is point-in-time by construction. Cadence: every 5 min from T-6 h to tip, one pass that reads both sources inside the same 30 s window and stamps one capture_id. Storage: runtime odds/nba/<date>/sync_ladder.jsonl (one row per contract per pass, prices as probabilities). Cost/terms: Polymarket US gateway is the existing authenticated client (no new cost); ESPN (Disney) terms forbid automated extraction per SOURCE_REGISTER.md, so a licensed odds feed (The Odds API, terms/pricing UNVERIFIED in the register beyond its public pricing page) is the compliant source. Proposal only.",
+      "title": "Synchronized 5-min pre-tip DraftKings + Polymarket ladder capture (makes S2 actionable)"
+    },
+    {
+      "design": "Data held: officials' names per game from ESPN summaries (post-game, PIT_UNVERIFIED). The register read official.nba.com stating assignments post at about 9:00 am ET on game day. Cadence: one GET per game day at 10:00 am ET plus a 4:00 pm ET re-check, storing fetched_at_utc and the page sha256. Storage: runtime referees/nba/<date>.json. Cost: free page; NBA.com terms per the register (automated use UNVERIFIED), so operator sign-off first. Proposal only.",
+      "title": "Pregame referee-assignment capture with fetched_at"
+    },
+    {
+      "design": "Data held: none; every NBA paper row is an immediate fill and the maker-fee premise is UNVERIFIED. Design: for each first-sighting key the buyer would take, also post a PAPER post-only bid at the first-sighting bid, cancelled at event_start_utc; a fill is recorded only when a later snapshot shows the side's ask at or below the bid (the trade-through rule here), with the time and the queue caveat. Storage: runtime paper_auto_buyer/resting_cohort.jsonl. Cost: none (paper). Needs a faster snapshot cadence (5-10 min) to be informative. A real maker-fee check needs one operator-approved live post-only order. Proposal only.",
+      "title": "Paper resting-order cohort (maker fills)"
+    },
+    {
+      "design": "Data held: the runtime already holds injury_reports/nba/ for 7 current-only dates (2026-11-21..27) and the research tree holds monthly official-report files from 2021-22. Cadence: every official release (about every 30-60 min on game days, plus the T-60 min pass), storing the PDF sha256, release time and fetched_at_utc so the T-60 min availability feature is point-in-time. Storage: runtime injury_reports/nba/<date>/. Cost: free public PDFs; terms per the register. Proposal only.",
+      "title": "Official injury-report capture"
+    },
+    {
+      "design": "Data held: archive and ESPN closes have no capture time, so every close-based number here is a PROXY. Design: one capture at T-5 min and one at tip for every NBA game (spread, total, ML, devigged), from a licensed feed, stamped observed_at_utc. Storage: runtime odds/nba/<date>/close_capture.jsonl. Cost/terms: UNVERIFIED (licensed feed); ESPN extraction is not compliant per the register. Proposal only.",
+      "title": "Pre-tip book-close capture (replaces the uncaptured close)"
+    }
+  ],
+  "current_season": {
+    "label": "outcome-free, current season, descriptive",
+    "ladder_coherence": {
+      "ml_vs_spread_ladder": {
+        "abs_gap_cents": {
+          "median": 1.735294117647057,
+          "n": 777,
+          "p25": 0.8536895674300271,
+          "p75": 2.7371794871794863,
+          "p90": 3.8397129186602874
+        },
+        "gap_ml_mid_minus_map_cents": {
+          "median": -0.5112517580872056,
+          "n": 777,
+          "p25": -2.12360875021691,
+          "p75": 1.2391304347826093,
+          "p90": 2.694225721784771
+        },
+        "instants": 777,
+        "instants_abs_gap_ge_3pp": 161,
+        "instants_gap_above_cost_to_take": 339,
+        "map": "S1 isotonic map fit on prior-season train games, read at the ladder median margin"
+      },
+      "orientation_unresolved_rungs": {},
+      "spread": {
+        "arbitrage_edge_cents_after_fees": {
+          "median": null,
+          "n": 0,
+          "p25": null,
+          "p75": null,
+          "p90": null
+        },
+        "arbs": {
+          "gone_at_next_instant": 0,
+          "instants_with": 0,
+          "pairs": 0,
+          "persisted_to_next_instant": 0
+        },
+        "core_violations": {
+          "gone_at_next_instant": 2,
+          "instants_with": 10,
+          "pairs": 22,
+          "persisted_to_next_instant": 0
+        },
+        "crossed": {
+          "gone_at_next_instant": 0,
+          "instants_with": 3,
+          "pairs": 3,
+          "persisted_to_next_instant": 0
+        },
+        "crossed_edge_cents_before_fees": {
+          "median": 1.0,
+          "n": 3,
+          "p25": 1.0,
+          "p75": 1.5,
+          "p90": 1.8
+        },
+        "instants": 951,
+        "violations": {
+          "gone_at_next_instant": 20,
+          "instants_with": 385,
+          "pairs": 493,
+          "persisted_to_next_instant": 31
+        }
+      },
+      "total": {
+        "arbitrage_edge_cents_after_fees": {
+          "median": 0.36,
+          "n": 2,
+          "p25": 0.255,
+          "p75": 0.46499999999999997,
+          "p90": 0.528
+        },
+        "arbs": {
+          "gone_at_next_instant": 0,
+          "instants_with": 2,
+          "pairs": 2,
+          "persisted_to_next_instant": 0
+        },
+        "core_violations": {
+          "gone_at_next_instant": 5,
+          "instants_with": 46,
+          "pairs": 78,
+          "persisted_to_next_instant": 0
+        },
+        "crossed": {
+          "gone_at_next_instant": 0,
+          "instants_with": 12,
+          "pairs": 16,
+          "persisted_to_next_instant": 0
+        },
+        "crossed_edge_cents_before_fees": {
+          "median": 1.0,
+          "n": 16,
+          "p25": 1.0,
+          "p75": 1.0,
+          "p90": 1.0
+        },
+        "instants": 947,
+        "violations": {
+          "gone_at_next_instant": 5,
+          "instants_with": 108,
+          "pairs": 158,
+          "persisted_to_next_instant": 0
+        }
+      }
+    },
+    "maker_vs_taker": {
+      "cadence_caveat": "snapshot cadence median about 61 min, so the trade-through count is a lower-resolution estimate; an ask touching the bid also does not prove queue priority",
+      "maker_fee_premise": {
+        "code_comment": "portfolio/auto_buyer_ledger.py: 'A post-only resting remainder is a maker fill and is not charged here' (a modelling assumption of the code, not an exchange record)",
+        "nba_paper_rows": 2,
+        "nba_paper_rows_with_a_maker_fill": 0,
+        "verdict": "UNVERIFIED"
+      },
+      "per_model": {
+        "nba-anchor-v10": {
+          "causes": {
+            "ok": 150
+          },
+          "inventory_json_qualifying_keys": 150,
+          "qualifying_first_sighting_keys_now": 150,
+          "qualifying_keys_created_by_inventory_time": 150,
+          "resting_bid_trade_through": {
+            "fill_share": 0.5133,
+            "filled": 77,
+            "keys_checked": 150,
+            "minutes_to_fill": {
+              "median": 383.89591846666667,
+              "n": 77,
+              "p25": 125.50074563333332,
+              "p75": 507.04401816666666,
+              "p90": 861.76469204
+            }
+          },
+          "taker_minus_maker_cents": {
+            "median": 2.749299999999999,
+            "n": 150,
+            "p25": 2.747200000000005,
+            "p75": 2.749299999999999,
+            "p90": 2.849369999999992
+          }
+        },
+        "nba-elo-trend-lr-v5": {
+          "causes": {
+            "ok": 107
+          },
+          "inventory_json_qualifying_keys": 107,
+          "qualifying_first_sighting_keys_now": 107,
+          "qualifying_keys_created_by_inventory_time": 107,
+          "resting_bid_trade_through": {
+            "fill_share": 0.5794,
+            "filled": 62,
+            "keys_checked": 107,
+            "minutes_to_fill": {
+              "median": 501.2535558833333,
+              "n": 62,
+              "p25": 382.1346575166667,
+              "p75": 686.6382718541666,
+              "p90": 929.98658066
+            }
+          },
+          "taker_minus_maker_cents": {
+            "median": 2.497299999999991,
+            "n": 107,
+            "p25": 2.201200000000003,
+            "p75": 2.7051999999999965,
+            "p90": 2.738799999999997
+          }
+        },
+        "nba-spread-margin-v9": {
+          "causes": {
+            "ok": 167
+          },
+          "inventory_json_qualifying_keys": 167,
+          "qualifying_first_sighting_keys_now": 167,
+          "qualifying_keys_created_by_inventory_time": 167,
+          "resting_bid_trade_through": {
+            "fill_share": 0.5449,
+            "filled": 91,
+            "keys_checked": 167,
+            "minutes_to_fill": {
+              "median": 501.1806250333333,
+              "n": 91,
+              "p25": 324.47586509999996,
+              "p75": 678.5849564416667,
+              "p90": 882.8803165833334
+            }
+          },
+          "taker_minus_maker_cents": {
+            "median": 2.749299999999999,
+            "n": 167,
+            "p25": 2.747200000000005,
+            "p75": 2.749999999999997,
+            "p90": 3.7493
+          }
+        },
+        "nba-total-margin-v9": {
+          "causes": {
+            "ok": 142
+          },
+          "inventory_json_qualifying_keys": 142,
+          "qualifying_first_sighting_keys_now": 142,
+          "qualifying_keys_created_by_inventory_time": 142,
+          "resting_bid_trade_through": {
+            "fill_share": 0.5282,
+            "filled": 75,
+            "keys_checked": 142,
+            "minutes_to_fill": {
+              "median": 383.89591846666667,
+              "n": 75,
+              "p25": 315.05518314999995,
+              "p75": 584.7073310583332,
+              "p90": 831.2509163300003
+            }
+          },
+          "taker_minus_maker_cents": {
+            "median": 2.749299999999999,
+            "n": 142,
+            "p25": 2.749299999999999,
+            "p75": 3.747200000000006,
+            "p90": 3.749929999999998
+          }
+        },
+        "nba-total-margin-v9.2": {
+          "causes": {
+            "ok": 36
+          },
+          "inventory_json_qualifying_keys": 36,
+          "qualifying_first_sighting_keys_now": 36,
+          "qualifying_keys_created_by_inventory_time": 36,
+          "resting_bid_trade_through": {
+            "fill_share": 0.4722,
+            "filled": 17,
+            "keys_checked": 36,
+            "minutes_to_fill": {
+              "median": 380.32447161666664,
+              "n": 17,
+              "p25": 182.0039372,
+              "p75": 381.5218842166667,
+              "p90": 432.3869898666667
+            }
+          },
+          "taker_minus_maker_cents": {
+            "median": 2.749299999999999,
+            "n": 36,
+            "p25": 2.749299999999999,
+            "p75": 2.749999999999997,
+            "p90": 2.749999999999997
+          }
+        }
+      }
+    },
+    "market_quotes_db": {
+      "moneyline": {
+        "first": "2026-10-04T20:21:29.878977Z",
+        "instants": 1414,
+        "last": "2026-11-26T02:50:14.320245Z",
+        "rows": 3941
+      },
+      "spread": {
+        "first": "2026-10-04T20:21:29.942159Z",
+        "instants": 4749,
+        "last": "2026-11-26T02:50:46.531142Z",
+        "rows": 51398
+      },
+      "total": {
+        "first": "2026-10-04T20:21:29.908603Z",
+        "instants": 4700,
+        "last": "2026-11-26T02:50:36.390026Z",
+        "rows": 48080
+      }
+    },
+    "polymarket_lag_vs_draftkings": {
+      "dk_events": 35,
+      "dk_events_matched_to_polymarket": 35,
+      "dk_rows_pre_tip": 1719,
+      "moneyline": {
+        "dk_moves_checked": 14,
+        "no_move_base_rate": {
+          "ask_below_dk_fair": 900,
+          "share": 0.293,
+          "side_checks": 3072
+        },
+        "not_reflected_at_next_pm_observation": 4,
+        "persistence_minutes": {
+          "median": 86.49721884166667,
+          "n": 4,
+          "p25": 23.3485643125,
+          "p75": 200.6198994875,
+          "p90": 294.47686077500003
+        },
+        "pm_delay_minutes": {
+          "median": 22.549110725,
+          "n": 14,
+          "p25": 11.687469979166668,
+          "p75": 63.4033075125,
+          "p90": 75.16040969333334
+        },
+        "share_not_reflected": 0.2857,
+        "stale_gap_cents": {
+          "median": 1.8643999999999994,
+          "n": 4,
+          "p25": 1.1694999999999998,
+          "p75": 3.1981499999999996,
+          "p90": 4.692599999999999
+        },
+        "stale_gap_net_fee_cents": {
+          "median": 0.12034999999999907,
+          "n": 4,
+          "p25": -0.5579250000000007,
+          "p75": 1.4829749999999995,
+          "p90": 3.0388499999999983
+        },
+        "stale_net_fee_positive": 2
+      },
+      "spread": {
+        "dk_moves_checked": 81,
+        "no_move_base_rate": {
+          "ask_below_dk_fair": 917,
+          "share": 0.2985,
+          "side_checks": 3072
+        },
+        "not_reflected_at_next_pm_observation": 38,
+        "persistence_minutes": {
+          "median": 85.22250565,
+          "n": 38,
+          "p25": 30.362204520833334,
+          "p75": 206.84417874166667,
+          "p90": 265.57165458500043
+        },
+        "pm_delay_minutes": {
+          "median": 38.333833049999996,
+          "n": 81,
+          "p25": 12.315140983333333,
+          "p75": 60.12579825,
+          "p90": 78.2074037
+        },
+        "share_not_reflected": 0.4691,
+        "stale_gap_cents": {
+          "median": 0.6993000000000027,
+          "n": 38,
+          "p25": 0.48160000000000425,
+          "p75": 1.3297250000000038,
+          "p90": 3.14371000000001
+        },
+        "stale_gap_net_fee_cents": {
+          "median": -1.0478999999999974,
+          "n": 38,
+          "p25": -1.2655999999999958,
+          "p75": -0.4139749999999963,
+          "p90": 1.4091100000000103
+        },
+        "stale_net_fee_positive": 6
+      },
+      "total": {
+        "dk_moves_checked": 96,
+        "no_move_base_rate": {
+          "ask_below_dk_fair": 927,
+          "share": 0.3055,
+          "side_checks": 3034
+        },
+        "not_reflected_at_next_pm_observation": 27,
+        "persistence_minutes": {
+          "median": 83.98314771666666,
+          "n": 27,
+          "p25": 23.593965875000002,
+          "p75": 234.3122744,
+          "p90": 359.6551987433335
+        },
+        "pm_delay_minutes": {
+          "median": 30.014183783333333,
+          "n": 96,
+          "p25": 11.702142633333333,
+          "p75": 57.9610463125,
+          "p90": 81.80953939166668
+        },
+        "share_not_reflected": 0.2812,
+        "stale_gap_cents": {
+          "median": 1.0000000000000009,
+          "n": 27,
+          "p25": 0.3916999999999976,
+          "p75": 1.4999999999999987,
+          "p90": 2.1732000000000005
+        },
+        "stale_gap_net_fee_cents": {
+          "median": -0.7492999999999993,
+          "n": 27,
+          "p25": -1.3579500000000024,
+          "p75": -0.2482500000000016,
+          "p90": 0.4260000000000004
+        },
+        "stale_net_fee_positive": 6
+      }
+    },
+    "polymarket_us_vs_intl": {
+      "abs_gap_cents": {
+        "median": 0.0,
+        "n": 461,
+        "p25": 0.0,
+        "p75": 1.0000000000000009,
+        "p90": 1.0000000000000009
+      },
+      "events_matched": 91,
+      "instants_with_a_side_takeable_vs_intl_after_fee": 3,
+      "intl_moves_ge_3pp_between_us_instants": 11,
+      "scope": "moneyline only; intl price = last traded/marked history point, not a two-sided book",
+      "stale_gap_cents": {
+        "median": 0.5000000000000004,
+        "n": 3,
+        "p25": 0.4999999999999949,
+        "p75": 0.5000000000000004,
+        "p90": 0.5000000000000004
+      },
+      "us_ask_below_moved_intl_price": 3,
+      "us_instants_with_intl_price": 461,
+      "us_mid_minus_intl_cents": {
+        "median": 0.0,
+        "n": 461,
+        "p25": 0.0,
+        "p75": 0.0,
+        "p90": 1.0000000000000009
+      }
+    },
+    "snapshot_dates": [
+      "2026-10-04",
+      "2026-11-27"
+    ],
+    "snapshot_events": 300,
+    "snapshot_rows_pre_start": 101108
+  },
+  "current_season_outcome_joins": 0,
+  "generated_at_et": "2026-11-27T04:34:01-05:00",
+  "outcome_join_audit": {
+    "banned_season_year_min": 2027,
+    "guard": "lab_common.assert_prior_season + prior-season-only scoreboard lookup",
+    "max_et_date": "2026-04-12",
+    "min_et_date": "2016-10-25",
+    "n_input": 19670,
+    "n_joined": 19670,
+    "n_joins": 4,
+    "n_unjoinable": 0,
+    "outcome_date_cutoff_et": "2026-07-01",
+    "rule_source": "operator hard rule 2026-11-27",
+    "seasons": [
+      2017,
+      2018,
+      2019,
+      2020,
+      2021,
+      2022,
+      2023,
+      2024,
+      2025,
+      2026
+    ]
+  },
+  "prior_season": {
+    "S1": {
+      "descriptive": {
+        "buy_away": {
+          "k_adjusted": [
+            -0.11721257818300801,
+            0.06168346210566599
+          ],
+          "k_adjusted_lower_one_sided": -0.11721257818300801,
+          "mde": 0.12641823891953657,
+          "n": 376,
+          "n_dates": 266,
+          "plain95": [
+            -0.11094984944042649,
+            0.055920873559211944
+          ],
+          "point": -0.02814443059967115,
+          "se_clustered": 0.04256984422058094
+        },
+        "buy_home": {
+          "k_adjusted": [
+            -0.11523909738282297,
+            -0.0008807161925239402
+          ],
+          "k_adjusted_lower_one_sided": -0.11523909738282297,
+          "mde": 0.08038754777535694,
+          "n": 779,
+          "n_dates": 411,
+          "plain95": [
+            -0.11028041893196922,
+            -0.0041697158238534916
+          ],
+          "point": -0.058250732252380526,
+          "se_clustered": 0.027069554324748675
+        },
+        "fee_0.06_sensitivity": {
+          "k_adjusted": [
+            -0.09249233451331991,
+            0.003181106393109648
+          ],
+          "k_adjusted_lower_one_sided": -0.09249233451331991,
+          "mde": 0.06818093982931728,
+          "n": 1155,
+          "n_dates": 483,
+          "plain95": [
+            -0.08952755387018937,
+            0.00047055733079463623
+          ],
+          "point": -0.04547603640035748,
+          "se_clustered": 0.022959123716271738
+        },
+        "holdout": {
+          "k_adjusted": [
+            -0.06854226694219592,
+            0.051011210908069336
+          ],
+          "k_adjusted_lower_one_sided": -0.06854226694219592,
+          "mde": 0.0835797209483047,
+          "n": 679,
+          "n_dates": 254,
+          "plain95": [
+            -0.06436209923945098,
+            0.04596223830830352
+          ],
+          "point": -0.008534222159592767,
+          "se_clustered": 0.02814448082158111
+        },
+        "maker_reference": {
+          "k_adjusted": [
+            -0.06013522549329983,
+            0.041027661880721454
+          ],
+          "k_adjusted_lower_one_sided": -0.06013522549329983,
+          "mde": 0.07205005725363353,
+          "n": 1155,
+          "n_dates": 483,
+          "plain95": [
+            -0.05722414295292789,
+            0.03788116185780965
+          ],
+          "point": -0.010590820204567045,
+          "se_clustered": 0.02426200316967966
+        },
+        "validation": {
+          "k_adjusted": [
+            -0.18976968158844995,
+            -0.017297474004810482
+          ],
+          "k_adjusted_lower_one_sided": -0.18976968158844995,
+          "mde": 0.12081213671964594,
+          "n": 476,
+          "n_dates": 229,
+          "plain95": [
+            -0.18455086472039625,
+            -0.02508013665266828
+          ],
+          "point": -0.10538842328512035,
+          "se_clustered": 0.040682055722863465
+        }
+      },
+      "hit_rate": 0.6588744588744588,
+      "k_adjusted": [
+        -0.09519500346021494,
+        -6.491127073106597e-05
+      ],
+      "k_adjusted_lower_one_sided": -0.09519500346021494,
+      "map": {
+        "n_train_fit": 6401,
+        "p_home_at": {
+          "-1.0": 0.4824,
+          "-10.0": 0.1866,
+          "-5.0": 0.3956,
+          "0.0": 0.4824,
+          "1.0": 0.4824,
+          "10.0": 0.7826,
+          "5.0": 0.6822
+        }
+      },
+      "mde": 0.06789474252934756,
+      "mean_cost": 0.6804937417025877,
+      "n": 1155,
+      "n_dates": 483,
+      "n_test_rows": 4348,
+      "p_one_sided_normal_approx": 0.9829616505844624,
+      "plain95": [
+        -0.09235501924938741,
+        -0.002734685422733771
+      ],
+      "point": -0.04844989292647687,
+      "se_clustered": 0.022862750166219227,
+      "skipped": {
+        "no_paired_line_or_ml": 1
+      },
+      "sources": {
+        "archive": 20,
+        "espn_book_median": 1135
+      },
+      "verdict": "NO-GO"
+    },
+    "S2_spread": {
+      "break_even": 0.5225,
+      "descriptive": {
+        "later_move": {
+          "k_adjusted": [
+            0.5103171691079343,
+            0.5580038646241178
+          ],
+          "k_adjusted_lower_one_sided": 0.5103171691079343,
+          "mde": 0.033407486555059956,
+          "n": 1963,
+          "n_dates": 880,
+          "plain95": [
+            0.5118431557344048,
+            0.5559406806065222
+          ],
+          "point": 0.5333672949566989,
+          "se_clustered": 0.011249575303411986
+        },
+        "median_minutes_before_tip": 1135.0,
+        "move_down": {
+          "k_adjusted": [
+            0.5171262690838171,
+            0.5641553574109793
+          ],
+          "k_adjusted_lower_one_sided": 0.5171262690838171,
+          "mde": 0.03246028676423474,
+          "n": 2280,
+          "n_dates": 950,
+          "plain95": [
+            0.5195198435105267,
+            0.5623670747915374
+          ],
+          "point": 0.5403508771929825,
+          "se_clustered": 0.010930616995767304
+        },
+        "move_up": {
+          "k_adjusted": [
+            0.5032150374454235,
+            0.5472804687429412
+          ],
+          "k_adjusted_lower_one_sided": 0.5032150374454235,
+          "mde": 0.03095058397782735,
+          "n": 2310,
+          "n_dates": 953,
+          "plain95": [
+            0.5047968407392491,
+            0.5456512804924272
+          ],
+          "point": 0.5255411255411255,
+          "se_clustered": 0.010422242468594488
+        },
+        "opening_jump": {
+          "k_adjusted": [
+            0.5112373461744248,
+            0.5545514714354074
+          ],
+          "k_adjusted_lower_one_sided": 0.5112373461744248,
+          "mde": 0.030012912798619455,
+          "n": 2627,
+          "n_dates": 967,
+          "plain95": [
+            0.5129255834749199,
+            0.5525423073023925
+          ],
+          "point": 0.5325466311381805,
+          "se_clustered": 0.010106492808022054
+        },
+        "per_season_hit_rate": {
+          "2017": {
+            "hit": 0.504,
+            "n": 746
+          },
+          "2018": {
+            "hit": 0.5113,
+            "n": 751
+          },
+          "2019": {
+            "hit": 0.5653,
+            "n": 536
+          },
+          "2020": {
+            "hit": 0.5233,
+            "n": 493
+          },
+          "2021": {
+            "hit": 0.5471,
+            "n": 552
+          },
+          "2022": {
+            "hit": 0.5475,
+            "n": 705
+          },
+          "2023": {
+            "hit": 0.5415,
+            "n": 807
+          }
+        }
+      },
+      "k_adjusted": [
+        0.5167110442866987,
+        0.5485917404689205
+      ],
+      "k_adjusted_lower_one_sided": 0.5167110442866987,
+      "mde": 0.02224989235578763,
+      "median_abs_move_pts": 1.0,
+      "n": 4590,
+      "n_dates": 1088,
+      "n_moves": 4663,
+      "p_one_sided_normal_approx": 0.08260572790163234,
+      "plain95": [
+        0.5178864776722063,
+        0.5472560975609756
+      ],
+      "point": 0.5328976034858388,
+      "pushes": 73,
+      "se_clustered": 0.007492387646006026,
+      "verdict": "NO-GO"
+    },
+    "S2_total": {
+      "break_even": 0.5225,
+      "descriptive": {
+        "later_move": {
+          "k_adjusted": [
+            0.5314376808226507,
+            0.5675002873138616
+          ],
+          "k_adjusted_lower_one_sided": 0.5314376808226507,
+          "mde": 0.025486448088958863,
+          "n": 3305,
+          "n_dates": 1032,
+          "plain95": [
+            0.532608446121292,
+            0.5662502849544073
+          ],
+          "point": 0.5497730711043873,
+          "se_clustered": 0.00858225944417292
+        },
+        "median_minutes_before_tip": 702.0,
+        "move_down": {
+          "k_adjusted": [
+            0.526232960008111,
+            0.5605354281237006
+          ],
+          "k_adjusted_lower_one_sided": 0.526232960008111,
+          "mde": 0.02390700598432252,
+          "n": 3889,
+          "n_dates": 1069,
+          "plain95": [
+            0.527342722737687,
+            0.5588997148889522
+          ],
+          "point": 0.543327333504757,
+          "se_clustered": 0.008050401027820588
+        },
+        "move_up": {
+          "k_adjusted": [
+            0.5268809269024886,
+            0.5624167872073378
+          ],
+          "k_adjusted_lower_one_sided": 0.5268809269024886,
+          "mde": 0.02479582254923445,
+          "n": 3482,
+          "n_dates": 1055,
+          "plain95": [
+            0.5283655589464359,
+            0.5610957794551639
+          ],
+          "point": 0.5448018380241241,
+          "se_clustered": 0.008349699475832155
+        },
+        "opening_jump": {
+          "k_adjusted": [
+            0.5238170092704555,
+            0.5549921204816697
+          ],
+          "k_adjusted_lower_one_sided": 0.5238170092704555,
+          "mde": 0.021959341612039784,
+          "n": 4066,
+          "n_dates": 1059,
+          "plain95": [
+            0.5248383257124697,
+            0.553824421727693
+          ],
+          "point": 0.5393507132316773,
+          "se_clustered": 0.007394548125338504
+        },
+        "per_season_hit_rate": {
+          "2017": {
+            "hit": 0.5429,
+            "n": 1177
+          },
+          "2018": {
+            "hit": 0.5258,
+            "n": 1183
+          },
+          "2019": {
+            "hit": 0.5295,
+            "n": 1052
+          },
+          "2020": {
+            "hit": 0.5426,
+            "n": 868
+          },
+          "2021": {
+            "hit": 0.5738,
+            "n": 901
+          },
+          "2022": {
+            "hit": 0.5408,
+            "n": 1078
+          },
+          "2023": {
+            "hit": 0.5585,
+            "n": 1112
+          }
+        }
+      },
+      "k_adjusted": [
+        0.5322995173183898,
+        0.5560064344199704
+      ],
+      "k_adjusted_lower_one_sided": 0.5322995173183898,
+      "mde": 0.016307505932980273,
+      "median_abs_move_pts": 1.0,
+      "n": 7371,
+      "n_dates": 1115,
+      "n_moves": 7451,
+      "p_one_sided_normal_approx": 4.43498707868303e-05,
+      "plain95": [
+        0.5333967359250459,
+        0.5549224693050951
+      ],
+      "point": 0.5440238773572107,
+      "pushes": 80,
+      "se_clustered": 0.005491359420336675,
+      "verdict": "VALUE-CONFIRMED"
+    },
+    "s2_universe": 8289
+  },
+  "rule_commit": "349939c15a8bea38d9a98f52aa1a20183e74bf6b",
+  "rule_id": "nba-structure-rule-1",
+  "rule_sha256": "a46f84a644abbc02fc1797be9b0132330acc608d45195a6b41b44f7c63d53599",
+  "verdicts": {
+    "S1": "NO-GO",
+    "S2_spread": "NO-GO",
+    "S2_total": "VALUE-CONFIRMED"
+  }
+}

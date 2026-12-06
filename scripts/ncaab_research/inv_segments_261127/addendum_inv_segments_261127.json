@@ -1,0 +1,50 @@
+{
+ "artifacts": {
+  "spread": {
+   "artifact_sha256": "ba62541ffc857ea2db151054cb413ae272d1386a58180e2e2897f7bfc7bfd98c",
+   "file_sha256": "86788c04eff107e296b941f970ec387b69fe00e7f9967f6b136f3c99fd908cfe",
+   "path": "outputs/ncaab/inv_segments_261127/segcorr_spread.json"
+  },
+  "total": {
+   "artifact_sha256": "5f611bf0392b283e3d7793c00fe08a4a0b7650fd4ab950f1b4b503dd3f18b849",
+   "file_sha256": "7a3874b6915fe06f565975d6353bbfd97b92bf1729de6e52763c32e6753704be",
+   "path": "outputs/ncaab/inv_segments_261127/segcorr_total.json"
+  }
+ },
+ "confirmatory_family": {
+  "K": 4,
+  "correction": "Holm over K, two-sided, date-clustered bootstrap (4000, seed 17)",
+  "labels": "IMPROVES-ACCURACY / NO-DIFFERENCE / WORSE / INSUFFICIENT-N (< 10 dates)",
+  "provisional": "the <= 2026-11-26 window has been read four times before (addenda 1-4): PROVISIONAL",
+  "tests": [
+   "spread: candidate vs served margin MAE",
+   "spread: candidate vs counterpart margin MAE",
+   "total: candidate vs served total MAE",
+   "total: candidate vs counterpart total MAE"
+  ]
+ },
+ "coverage_sha256": "e796fd6a521bd8f6428652b3ed3d2b752df0bd2f0c2b2aaaff878e88c89cb7ba",
+ "date": "2026-11-27",
+ "descriptive": "RMSE, bias, cover/over Brier and log-loss, hit rate, calibration bins; moneyline only if selection justified it; PnL (served as served, CONTROL = served probability - ask - fee >= 0, CANDIDATE = corrected probability - ask - fee >= 0, shift-only rule; 1U flat at the ask net of 0.07 p (1 - p); paired candidate - control per key) is DESCRIPTIVE only",
+ "discovery_sha256": "d4b7472e2c78d4c3ba0019e1dce2a9c01e9e11745cd2cf5d42168497aeab88bc",
+ "fail_closed": "rows unrated or missing any input of a pinned level are NO_CALL for the candidate and are dropped from every paired comparison (served scored on the same callable rows)",
+ "id": "ncaab-inv-segments-261127-addendum",
+ "inputs_2027": {
+  "keys_features_sha256": "2997895be3148a9868f35527129b6b27110af0a4618e74974b12bfbfa775e106",
+  "keys_rows_sha256": "5878d1d5bee3e1f22f66a31ea3f69a89e766c350abd42a02fda755572388da88",
+  "last_game_day": "2026-11-26",
+  "served_features_sha256": "5edddb2d5d4c4123243bc5da1e9b129e33434be6d445d69da3bcf9e87ed859c2",
+  "served_rows_sha256": "3dfa6cd46be04a9aaaae5213ceec54aa865845bf6fb1e9a5b42fcf95f7e28db7"
+ },
+ "not_a_promotion": "research only; not served, not wired, no src/config/calibrator/ledger/state edit",
+ "operator_instruction": "investigate NCAAB, and find ways and test accuracy and profitability",
+ "plumbing": "within-date outcome shuffle, seeds 1-5: served MAE must worsen; share of seeds where the segment part passes (95% LB > 0) must be <= 10%",
+ "price_format": "percent or cents only",
+ "relation": {
+  "addendum_1": "e2a2258e6c7aa9dc094fd4a3a2e6a970e634259a092ddd1a2324c8db2776b26a",
+  "addendum_3": "17b97780090f04bbecad289558a2e394d932bf74a947b0fb2f2aa0fbcc6c8168",
+  "addendum_4_challenger": "f0d010e6b1705396ae9665da17b6caa22009fc12531a0be116a610e89de2b72b",
+  "phase1_rule": "58833750c854d0de6f119c406e231c2bcf945ec1479431bfa9d1469cc4a3c615"
+ },
+ "selection_sha256": "fb7b62907987b3680fdd952cbe5f0121c7d3fbe0bcf428b42adbf4fd0bef0c31"
+}

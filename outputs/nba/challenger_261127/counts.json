@@ -1,0 +1,58 @@
+{
+ "W1": {
+  "dates": [
+   "2025-10-25",
+   "2026-04-12"
+  ],
+  "mde": {
+   "P1_margin_vs_line": 0.024480544847596583,
+   "P2_margin_vs_served": 0.354758115923066,
+   "P3_total_vs_served": 0.2848186469292307
+  },
+  "mde_note": "W1 MDE scales from W2 by sqrt(n_W2 / n_W1)",
+  "n_dates": 161,
+  "n_games": 1203
+ },
+ "W2": {
+  "candidate_nocall_keys": {
+   "moneyline": 6,
+   "spread": 7,
+   "total v9": 9,
+   "total v9.2": 0
+  },
+  "mde": {
+   "P1_margin_vs_line": 0.07655989644494841,
+   "P2_margin_vs_served": 1.1094624236168271,
+   "P3_total_vs_served": 0.8907353267765621
+  },
+  "n_games_moneyline": 90,
+  "n_games_spread": 123,
+  "n_games_total": 123,
+  "nocall": {
+   "NO_CALL_NO_REPORT_AT_CUTOFF": 34,
+   "ok": 643
+  },
+  "pnl_keys": {
+   "moneyline": 96,
+   "spread": 156,
+   "total v9": 142,
+   "total v9.2": 25
+  },
+  "roi_mde_spread_all_keys": 0.21140153821538504,
+  "window_games": 270
+ },
+ "W3": {
+  "games_per_day_observed": 7.235294117647059,
+  "mde_at_200": {
+   "P1_margin_vs_line": 0.06003975276724292,
+   "P2_margin_vs_served": 0.870061908539789,
+   "P3_total_vs_served": 0.6985318852823867
+  },
+  "projected_date_for_200": "2026-12-24",
+  "required": 200,
+  "settled_buildable_games_now": 0
+ },
+ "addendum4_sha256": "716669dfb4ed838e1d0bd585e8d98ce9f2dbb4e7e454479197f7bec3a7350bf4",
+ "insufficient_n_rule": "n_games < 200 -> INSUFFICIENT-N (per family member)",
+ "label": "OUTCOME-FREE counts and MDE before any addendum-4 read"
+}

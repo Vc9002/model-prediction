@@ -1,0 +1,82 @@
+{
+ "angle": "probability calibration, uncertainty and bet selection",
+ "cohort": {
+  "coverage_sha256": "2b83cce4fd0ae84f1804ca262653ddf71c303c73fa901a73ecece331e4c80328",
+  "last_game_day": "2026-11-26",
+  "path": "outputs/ncaab/inv_calibration_261127/cohort_2027.jsonl",
+  "sha256": "8eeaf1edeae928535e40855d1a8291ff11a17f14692995945d80a21759e83067"
+ },
+ "date": "2026-11-27",
+ "descriptive": [
+  "log-loss, accuracy, calibration bins, constant-50% Brier, point MAE of line-anchored specs",
+  "every other discovery spec on the same games",
+  "PnL (all rules, all sizings)"
+ ],
+ "discovery": {
+  "seasons": "<= 2025-26 only; specs fit on phase-1 train, chosen on validation (lowest validation log-loss among buildable specs; kept over the shrink reference only if its paired log-loss gain LB > 0); holdout PROVISIONAL",
+  "sha256": "b2be4278cb39e2cc1ba833ed015a0b221c775c8edac3af5623d7d1654a035297"
+ },
+ "family": {
+  "K": 3,
+  "members": {
+   "moneyline": {
+    "metric": "home-win Brier, served - calibrated (> 0 = calibrated more accurate), one row per game, at the served row's own line",
+    "spec": "M6_line_hetero"
+   },
+   "spread": {
+    "metric": "cover Brier, served - calibrated (> 0 = calibrated more accurate), one row per game, at the served row's own line",
+    "spec": "C4_shrink"
+   },
+   "total": {
+    "metric": "over Brier, served - calibrated (> 0 = calibrated more accurate), one row per game, at the served row's own line",
+    "spec": "C4_shrink"
+   }
+  },
+  "test": "two-sided date-clustered bootstrap (4000, seed 17), Holm over K; INSUFFICIENT-N if < 10 game dates; labels IMPROVES-ACCURACY / NO-DIFFERENCE / WORSE / INSUFFICIENT-N"
+ },
+ "frozen_fits": {
+  "file_sha256": "0f5a603c1a232d9ce5d165ecaf1a8b03091b12b2013e1ad7a847250b000f4023",
+  "fit_window": "all <= 2025-26 rows",
+  "path": "outputs/ncaab/inv_calibration_261127/frozen_calibrators.json"
+ },
+ "id": "ncaab-inv-calibration-261127-addendum",
+ "not_a_promotion": "research only; nothing served, wired, or edited in src/config/calibrators/ledger/state",
+ "operator_instruction": "investigate NCAAB, and find ways and test accuracy and profitability",
+ "plumbing": "within-date shuffled outcomes, seeds [1, 2, 3, 4, 5]: share of (member x seed) whose within-date resolution cov(p, o) has a date-clustered LB > 0; STOP if > 0.1",
+ "pnl": {
+  "label": "descriptive only",
+  "paired": "calibrated rule - control and - price-only per key (no bet = 0), date-clustered",
+  "pinned_cap_moneyline": 0.75,
+  "pinned_t": {
+   "moneyline": 0.0,
+   "spread": 0.0,
+   "total": 0.0
+  },
+  "rules": [
+   "served as served",
+   "served ledger edge [5%, 12%)",
+   "CONTROL: served p - ask - fee >= 0",
+   "PRICE-ONLY (spread/total): 0.5 - ask - fee >= 0",
+   "CALIBRATED: calibrated p - ask - fee >= pinned t",
+   "CALIBRATED band [5%, 12%) on p - ask",
+   "moneyline: CALIBRATED + pinned favourite cap"
+  ],
+  "sizing": "flat 1U, edge-scaled 1.0-2.0U (src ledger._edge_sized_units), quarter-Kelly 1U = 1% cap 2U",
+  "unit": "first-sighting key at the real two-sided ask (archived_two_sided_bbo), key's own side, 1U flat, net of 0.07 p (1 - p); spread = ncaab-spread-v7 from 2026-11-21; pushes 0 and excluded"
+ },
+ "price_format": "percent or cents only",
+ "relation": {
+  "addendum_1": "e2a2258e6c7aa9dc094fd4a3a2e6a970e634259a092ddd1a2324c8db2776b26a",
+  "addendum_2": "a658aa1295b086df62a3259e39aa7c46c5e8b93083ff4bdaf0d8da33067c5a3e",
+  "addendum_3": "17b97780090f04bbecad289558a2e394d932bf74a947b0fb2f2aa0fbcc6c8168",
+  "addendum_4_challenger": "f0d010e6b1705396ae9665da17b6caa22009fc12531a0be116a610e89de2b72b",
+  "phase1_rule": "58833750c854d0de6f119c406e231c2bcf945ec1479431bfa9d1469cc4a3c615"
+ },
+ "transfer_caveats_stated_before_the_read": [
+  "history is the served export against the ESPN close; 2026-27 is live v6 / v7 / v7m against the Polymarket decision line, a less efficient line than the close",
+  "outcome-free spread/total mu - line SD: see coverage_mde.json (total 2.89 in 2026-27 vs 4.40 history: live v6 shrinks toward the Polymarket mid, so a frozen shrink of served p does not transfer exactly)",
+  "C4 shrink acts on served p; live scales differ from history (spread 10.71 vs ~9.97, total ~19.5 vs ~18.4), which makes live p slightly less extreme before the shrink",
+  "moneyline served p in 2026-27 is the stored v7m probability (about 1.5 points below a plain t8 of mu/scale); the M6 calibrator uses mu and the PIT spread line only, not served p",
+  "the <= 11-26 window has been read four times before; the -2.0 total bias was known. No intercept, shift or spec choice here used 2026-27 outcomes: every choice is the pre-stated validation rule"
+ ]
+}

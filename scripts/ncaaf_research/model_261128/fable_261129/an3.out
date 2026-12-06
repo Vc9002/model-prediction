@@ -1,0 +1,4 @@
+lagged gap, margin: gain +0.0893 | by ET date [+0.0360,+0.1399] (n=292) | by home team-season [+0.0370,+0.1428] (n=529) | by away team-season [+0.0351,+0.1416] (n=914)
+lagged gap, total: gain +0.1458 | by ET date [+0.0751,+0.2162] (n=292) | by home team-season [+0.0784,+0.2124] (n=529) | by away team-season [+0.0727,+0.2173] (n=914)
+v5 stack, margin: gain +0.1146 | by ET date [+0.0570,+0.1749] (n=292) | by home team-season [+0.0570,+0.1720] (n=529) | by away team-season [+0.0570,+0.1733] (n=914)
+v5 stack + lagged gap, margin: gain +0.1946 | by ET date [+0.1231,+0.2697] (n=292) | by home team-season [+0.1205,+0.2665] (n=529) | by away team-season [+0.1244,+0.2669] (n=914)

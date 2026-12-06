@@ -23,6 +23,9 @@ dependencies = [
   "PyYAML>=6,<7",
   "scikit-learn>=1.5,<2",
   "scipy>=1.13,<2",
+  # Polymarket US markets WebSocket (data_sources/polymarket_us_ws.py). The floor
+  # admits 15.0.1, which polymarket-client already locks.
+  "websockets>=15,<18",
   "xgboost>=3.2,<3.3; python_version < '3.12'",
   "xgboost>=3.4,<4; python_version >= '3.12'",
 ]

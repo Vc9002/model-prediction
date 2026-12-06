@@ -14,6 +14,7 @@ from ..domain import (
     parse_utc,
 )
 from ..models.market_residual import MarketResidualModel
+from ..pricing import is_two_sided_main_rung as _is_two_sided_rung
 
 logger = logging.getLogger("model_prediction.cli")
 
@@ -105,6 +106,9 @@ def _select_wnba_spread_market(rows: list[dict]) -> dict | None:
         and row.get("line") is not None
         and not any(token in str(row.get("market_slug", "")).lower() for token in partial_tokens)
     ]
+    # Latest capture per slug first, so an older two-sided quote cannot stand in for a
+    # slug that is now a placeholder (no freshness window here: as_of=None).
+    candidates = [row for row in _fresh_latest_per_slug(candidates, None) if _is_two_sided_rung(row)]
     if not candidates:
         return None
     return min(candidates, key=lambda row: abs(float(row["long"]["ask"]) - 0.5))
@@ -121,6 +125,9 @@ def _select_wnba_total_market(rows: list[dict]) -> dict | None:
         and row.get("line") is not None
         and not any(token in str(row.get("market_slug", "")).lower() for token in partial_tokens)
     ]
+    # Latest capture per slug first, so an older two-sided quote cannot stand in for a
+    # slug that is now a placeholder (no freshness window here: as_of=None).
+    candidates = [row for row in _fresh_latest_per_slug(candidates, None) if _is_two_sided_rung(row)]
     if not candidates:
         return None
     return min(candidates, key=lambda row: abs(float(row["long"]["ask"]) - 0.5))
@@ -155,7 +162,9 @@ def _select_nba_spread_market(rows: list[dict], *, as_of: datetime | None = None
         and row.get("line") is not None
         and not any(token in str(row.get("market_slug", "")).lower() for token in partial_tokens)
     ]
-    candidates = _fresh_latest_per_slug(candidates, as_of)
+    # Band check after latest-per-slug: an older two-sided capture must not stand in
+    # for a slug whose current quote is a placeholder.
+    candidates = [row for row in _fresh_latest_per_slug(candidates, as_of) if _is_two_sided_rung(row)]
     if not candidates:
         return None
     return min(candidates, key=lambda row: abs(float(row["long"]["ask"]) - 0.5))
@@ -207,7 +216,9 @@ def _select_nba_total_market(rows: list[dict], *, as_of: datetime | None = None)
         and row.get("line") is not None
         and not any(token in str(row.get("market_slug", "")).lower() for token in partial_tokens)
     ]
-    candidates = _fresh_latest_per_slug(candidates, as_of)
+    # Band check after latest-per-slug: an older two-sided capture must not stand in
+    # for a slug whose current quote is a placeholder.
+    candidates = [row for row in _fresh_latest_per_slug(candidates, as_of) if _is_two_sided_rung(row)]
     if not candidates:
         return None
     return min(candidates, key=lambda row: abs(float(row["long"]["ask"]) - 0.5))

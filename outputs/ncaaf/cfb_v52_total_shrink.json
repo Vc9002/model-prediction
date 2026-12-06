@@ -1,0 +1,197 @@
+{
+  "assumed_asks": [
+    0.5,
+    0.524
+  ],
+  "base_model": "cfb-structural-v5",
+  "disclosures": [
+    "ESPN lined windows 2017-2025 and this holdout were read before (docs/ROADMAP.md NCAAF); design-informed.",
+    "v5 total_calibration and total_sd were fitted on 2016-08-27..2022-11-11: train-window v5 probabilities are in-sample for those layers.",
+    "Main-rule count assumes asks at the closing line; weather verification and eligibility caps not evaluated."
+  ],
+  "fit": {
+    "adjusted_after_validation": false,
+    "bootstrap": "1000 resamples of train kickoff dates, seed 11",
+    "bootstrap_95ci": [
+      -0.10144408658249768,
+      0.11856835947608367
+    ],
+    "method": "slope-only logistic (intercept 0) of over at the closing total on logit(v5 no-push over share)",
+    "slope": 0.0095,
+    "slope_unclipped": 0.009470771239899305,
+    "validation_slope_only_bootstrap_95ci": [
+      -0.024315305935080807,
+      0.43461391376549446
+    ]
+  },
+  "holdout_main_rule": {
+    "ask_50.0pct": {
+      "raw_v5": {
+        "games": 382,
+        "over_sides": 306,
+        "under_sides": 76
+      },
+      "v5.2_shrunk": {
+        "games": 0,
+        "over_sides": 0,
+        "under_sides": 0
+      }
+    },
+    "ask_52.4pct": {
+      "raw_v5": {
+        "games": 446,
+        "over_sides": 345,
+        "under_sides": 101
+      },
+      "v5.2_shrunk": {
+        "games": 0,
+        "over_sides": 0,
+        "under_sides": 0
+      }
+    }
+  },
+  "inputs": {
+    "config/models/cfb-structural-v5.json": "fbff68717f8c9aff28e227c41b650b5b854404f46d1f4ca2d09ec8fc7cd05f38",
+    "espn_lines (E:/MP/data/research/ncaaf_v6/espn_lines.jsonl)": "2b19a2545fb2e5f9df4c55a1b57ee9f88b11eab371828a4a7ed88e8bdfb7fa54",
+    "outputs/ncaaf/cfb_v5_base_rows.jsonl": "742a7dfdcaa70da4a194e9bc9f4221699e5e294a98e7b4133f2cab37d0e1a9c3",
+    "outputs/ncaaf/cfb_v7_v5_repro.json": "2b2cdc254bed0a97035c71da3d5892bc6c9c2c78c774604e6ebf1a816545b8af",
+    "scripts/fit_cfb_v52_total_shrink.py": "d7844a8a0b51fb1b7c20a71654460cf61f80caa7155731773c787bf28da11164",
+    "v5_replay_rows (E:/MP/data/research/ncaaf_v7_work/v5_replay_rows.jsonl)": "68caa21f0fc0f4e39ac2fa9139f3adbc8d332a3836d11e9cb9f910a3313ce74f"
+  },
+  "main_rule": {
+    "block_fcs": true,
+    "main_total_gates": {
+      "max_model_probability": 0.62,
+      "min_projection_gap": 1.5,
+      "under_min_line": 56.5
+    },
+    "max_edge": 0.08,
+    "min_edge": 0.02
+  },
+  "model_version": "cfb-structural-v5.2",
+  "reproduction_gate": {
+    "brief_join": {
+      "calibration_slope": 0.011646997955206493,
+      "intercept": 0.004959300946032034,
+      "n": 1511
+    },
+    "matched_events": 1899,
+    "max_abs_calibrated_total_diff": 0.0,
+    "max_abs_line_diff": 0.0,
+    "pass": true
+  },
+  "rows": {
+    "lined_games": 9177,
+    "pushes": 73
+  },
+  "sensitivity_v5_artifact_split": {
+    "holdout_slope_only": 0.01955584306127328,
+    "slope_unclipped": 0.008034831240886671,
+    "train_scored": 5429,
+    "validation_slope_only": 0.22610560889101936
+  },
+  "split": {
+    "locked_holdout": {
+      "end": "2026-11-14",
+      "observations": 1844,
+      "start": "2024-11-23"
+    },
+    "method": "complete_date_60_20_20",
+    "train": {
+      "end": "2022-11-20",
+      "observations": 5610,
+      "start": "2016-08-27"
+    },
+    "validation": {
+      "end": "2024-11-22",
+      "observations": 1723,
+      "start": "2022-11-23"
+    }
+  },
+  "windows": {
+    "locked_holdout": {
+      "end": "2026-11-14",
+      "games_lined": 1844,
+      "games_scored": 1844,
+      "mean_served_total_minus_line": 1.318,
+      "over_rate": 0.5038,
+      "pushes_dropped": 0,
+      "raw": {
+        "brier": 0.258652,
+        "calibration_intercept": 0.0118,
+        "calibration_slope": 0.0277,
+        "log_loss": 0.711412,
+        "max_abs_minus_half": 0.27954,
+        "mean_p_over": 0.5293,
+        "slope_only": 0.0366
+      },
+      "shrunk": {
+        "brier": 0.249994,
+        "calibration_intercept": 0.0118,
+        "calibration_slope": 2.9141,
+        "log_loss": 0.693135,
+        "max_abs_minus_half": 0.003,
+        "mean_p_over": 0.5003,
+        "slope_only": 3.8521,
+        "slopes_basis": "analytic: raw slope / s, raw intercept"
+      },
+      "start": "2024-11-23"
+    },
+    "train": {
+      "end": "2022-11-20",
+      "games_lined": 5610,
+      "games_scored": 5550,
+      "mean_served_total_minus_line": 0.1,
+      "over_rate": 0.484,
+      "pushes_dropped": 60,
+      "raw": {
+        "brier": 0.263764,
+        "calibration_intercept": -0.0643,
+        "calibration_slope": 0.013,
+        "log_loss": 0.722853,
+        "max_abs_minus_half": 0.382281,
+        "mean_p_over": 0.5039,
+        "slope_only": 0.0095
+      },
+      "shrunk": {
+        "brier": 0.249999,
+        "calibration_intercept": -0.0643,
+        "calibration_slope": 1.3697,
+        "log_loss": 0.693144,
+        "max_abs_minus_half": 0.004784,
+        "mean_p_over": 0.5,
+        "slope_only": 0.9969,
+        "slopes_basis": "analytic: raw slope / s, raw intercept"
+      },
+      "start": "2016-08-27"
+    },
+    "validation": {
+      "end": "2024-11-22",
+      "games_lined": 1723,
+      "games_scored": 1710,
+      "mean_served_total_minus_line": 1.839,
+      "over_rate": 0.5181,
+      "pushes_dropped": 13,
+      "raw": {
+        "brier": 0.256472,
+        "calibration_intercept": 0.0426,
+        "calibration_slope": 0.1789,
+        "log_loss": 0.707303,
+        "max_abs_minus_half": 0.292748,
+        "mean_p_over": 0.5402,
+        "slope_only": 0.2136
+      },
+      "shrunk": {
+        "brier": 0.249949,
+        "calibration_intercept": 0.0426,
+        "calibration_slope": 18.8274,
+        "log_loss": 0.693045,
+        "max_abs_minus_half": 0.003186,
+        "mean_p_over": 0.5004,
+        "slope_only": 22.486,
+        "slopes_basis": "analytic: raw slope / s, raw intercept"
+      },
+      "start": "2022-11-23"
+    }
+  }
+}
