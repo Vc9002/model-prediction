@@ -1,7 +1,7 @@
 {
-  "baseline_brier": 0.25195,
-  "calibrated_at_utc": "2026-11-22T01:38:05.596680+00:00",
-  "calibrated_oof_brier": 0.24929533225991757,
+  "baseline_brier": 0.249821,
+  "calibrated_at_utc": "2026-12-06T05:55:44.291786+00:00",
+  "calibrated_oof_brier": 0.24367866598684138,
   "champion_method": "beta",
   "fit_model_versions": [
     "nba-total-margin-v9"
@@ -10,10 +10,10 @@
   "market": "total",
   "model_version": "nba-total-margin-v9",
   "parameters": {
-    "a": 2.3452,
+    "a": 2.8601,
     "b": 0.0001,
-    "c": 1.2038
+    "c": 1.4896
   },
-  "sample_size": 95,
+  "sample_size": 107,
   "sport": "nba"
 }

@@ -1,0 +1,127 @@
+{
+  "a": {
+    "player_avail": {
+      "spread": {
+        "fit": null,
+        "n": 64,
+        "needed": 400,
+        "verdict": "PENDING"
+      },
+      "total": {
+        "fit": null,
+        "n": 64,
+        "needed": 400,
+        "verdict": "PENDING"
+      }
+    },
+    "player_exavail": {
+      "spread": {
+        "fit": null,
+        "n": 66,
+        "needed": 400,
+        "verdict": "PENDING"
+      },
+      "total": {
+        "fit": null,
+        "n": 66,
+        "needed": 400,
+        "verdict": "PENDING"
+      }
+    },
+    "v9": {
+      "spread": {
+        "fit": null,
+        "n": 50,
+        "needed": 400,
+        "verdict": "PENDING"
+      },
+      "total": {
+        "fit": null,
+        "n": 22,
+        "needed": 400,
+        "verdict": "PENDING"
+      }
+    }
+  },
+  "as_of": "2026-12-01T08:00:22.179709+00:00",
+  "b": {
+    "spread": {
+      "b1": {
+        "high": null,
+        "low": null,
+        "mean": null,
+        "n": 66,
+        "n_games": 35
+      },
+      "b1_share_with_model": null,
+      "b2_gap_share": {
+        "high": null,
+        "low": null,
+        "mean": null,
+        "n": 66,
+        "n_games": 35
+      },
+      "b3": {
+        "high": null,
+        "low": null,
+        "mean": null,
+        "n": 11,
+        "n_games": 10
+      },
+      "excluded": {
+        "no_before_quote": 4,
+        "no_direction": 19,
+        "no_plus30_quote": 1
+      },
+      "latency_minutes_median": 2.835828666666667,
+      "n_usable": 66,
+      "needed": 100,
+      "verdict_b1": "PENDING",
+      "verdict_b3": "PENDING"
+    },
+    "total": {
+      "b1": {
+        "high": null,
+        "low": null,
+        "mean": null,
+        "n": 62,
+        "n_games": 37
+      },
+      "b1_share_with_model": null,
+      "b2_gap_share": {
+        "high": null,
+        "low": null,
+        "mean": null,
+        "n": 62,
+        "n_games": 37
+      },
+      "b3": {
+        "high": null,
+        "low": null,
+        "mean": null,
+        "n": 7,
+        "n_games": 6
+      },
+      "excluded": {
+        "no_before_quote": 4,
+        "no_direction": 23,
+        "no_plus30_quote": 1
+      },
+      "latency_minutes_median": 2.835828666666667,
+      "n_usable": 62,
+      "needed": 100,
+      "verdict_b1": "PENDING",
+      "verdict_b3": "PENDING"
+    }
+  },
+  "player_log_reasons": {
+    "NO_CALL_INJURY_NOT_SUBMITTED": 422,
+    "scored": 2734
+  },
+  "player_log_records": 3156,
+  "tc2_events_logged": 90,
+  "v9_sign_check": {
+    "spread": 0.7586222824841534,
+    "total": 0.9139470371284335
+  }
+}

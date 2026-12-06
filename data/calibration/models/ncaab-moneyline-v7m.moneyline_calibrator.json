@@ -1,0 +1,20 @@
+{
+  "baseline_brier": 0.258334,
+  "calibrated_at_utc": "2026-12-06T05:55:44.291786+00:00",
+  "calibrated_oof_brier": 0.24497708973629978,
+  "champion_method": "beta",
+  "fit_model_versions": [
+    "ncaab-moneyline-v7m"
+  ],
+  "fit_pool": "own rows only: ncaab-moneyline-v7m moneyline rows (no v7 blended rows)",
+  "fit_source": "settled_live_rows",
+  "market": "moneyline",
+  "model_version": "ncaab-moneyline-v7m",
+  "parameters": {
+    "a": 0.1724,
+    "b": 1.0667,
+    "c": -1.161
+  },
+  "sample_size": 112,
+  "sport": "ncaab"
+}

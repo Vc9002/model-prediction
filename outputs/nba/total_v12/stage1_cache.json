@@ -1,0 +1,503 @@
+{
+  "c10_fit": {
+    "best_overall": {
+      "half_life_days": 365.0,
+      "prior_minutes": 250.0,
+      "ridge_total": 30.0,
+      "adaptive_baseline": true,
+      "n": 8907,
+      "rmse_eff": 16.559057416141158,
+      "rmse_pts": 18.63988314074259
+    },
+    "best_non_adaptive": {
+      "half_life_days": 180.0,
+      "prior_minutes": 450.0,
+      "ridge_total": 30.0,
+      "adaptive_baseline": false,
+      "n": 8907,
+      "rmse_eff": 16.615365825116697,
+      "rmse_pts": 18.737926156503832
+    },
+    "best_adaptive": {
+      "half_life_days": 365.0,
+      "prior_minutes": 250.0,
+      "ridge_total": 30.0,
+      "adaptive_baseline": true,
+      "n": 8907,
+      "rmse_eff": 16.559057416141158,
+      "rmse_pts": 18.63988314074259
+    },
+    "baseline": {
+      "half_life_days": 365.0,
+      "prior_minutes": 250.0,
+      "ridge_total": 30.0,
+      "adaptive_baseline": false,
+      "n": 8907,
+      "rmse_eff": 16.621763926246402,
+      "rmse_pts": 18.741854531840062
+    },
+    "prior_best": {
+      "gamma": [
+        0.8467478944678737,
+        0.3493522251437308,
+        -0.8315954198140364,
+        -0.3316054667951422,
+        0.4307778749160348,
+        -1.2654011858940475,
+        0.2989114587385432,
+        0.333139644563488,
+        1.7767329526475408,
+        0.44358088813837465,
+        -0.3437578268981366
+      ],
+      "delta": [
+        0.158715582335591,
+        0.03468284666975846,
+        0.0558287016246317,
+        -0.025260975858815416,
+        0.060059536055689366,
+        -0.10642312062226933,
+        0.0821770802501722,
+        -0.1460185190516724,
+        -0.9332492533059982,
+        -1.3788276997743223,
+        0.16993961149810383
+      ],
+      "hca": 2.058549752831517,
+      "total_const": -12.921433276765883,
+      "fringe_rates": [
+        17.841642019317174,
+        1.921719621273886,
+        15.13695198081375,
+        3.6530526015103817,
+        3.968411718847635,
+        2.4678850491260853,
+        2.4587442051452952,
+        6.5188500151752296,
+        1.5378041740807085,
+        1.0376286175068585,
+        4.825651493421092
+      ]
+    },
+    "table": [
+      {
+        "half_life_days": 180.0,
+        "prior_minutes": 250.0,
+        "ridge_total": 15.0,
+        "adaptive_baseline": false,
+        "n": 8907,
+        "rmse_eff": 16.675876790268116,
+        "rmse_pts": 18.74164989654553
+      },
+      {
+        "half_life_days": 180.0,
+        "prior_minutes": 250.0,
+        "ridge_total": 30.0,
+        "adaptive_baseline": false,
+        "n": 8907,
+        "rmse_eff": 16.62209983523627,
+        "rmse_pts": 18.73823297273532
+      },
+      {
+        "half_life_days": 180.0,
+        "prior_minutes": 250.0,
+        "ridge_total": 60.0,
+        "adaptive_baseline": false,
+        "n": 8907,
+        "rmse_eff": 16.613709640175795,
+        "rmse_pts": 18.772789975461837
+      },
+      {
+        "half_life_days": 180.0,
+        "prior_minutes": 250.0,
+        "ridge_total": 120.0,
+        "adaptive_baseline": false,
+        "n": 8907,
+        "rmse_eff": 16.640739934901934,
+        "rmse_pts": 18.83401024028191
+      },
+      {
+        "half_life_days": 180.0,
+        "prior_minutes": 250.0,
+        "ridge_total": 250.0,
+        "adaptive_baseline": false,
+        "n": 8907,
+        "rmse_eff": 16.695589353445634,
+        "rmse_pts": 18.914038523235334
+      },
+      {
+        "half_life_days": 365.0,
+        "prior_minutes": 250.0,
+        "ridge_total": 15.0,
+        "adaptive_baseline": false,
+        "n": 8907,
+        "rmse_eff": 16.67410234240527,
+        "rmse_pts": 18.74541093197629
+      },
+      {
+        "half_life_days": 365.0,
+        "prior_minutes": 250.0,
+        "ridge_total": 30.0,
+        "adaptive_baseline": false,
+        "n": 8907,
+        "rmse_eff": 16.621763926246402,
+        "rmse_pts": 18.741854531840062
+      },
+      {
+        "half_life_days": 365.0,
+        "prior_minutes": 250.0,
+        "ridge_total": 60.0,
+        "adaptive_baseline": false,
+        "n": 8907,
+        "rmse_eff": 16.61361435159656,
+        "rmse_pts": 18.774850472744685
+      },
+      {
+        "half_life_days": 365.0,
+        "prior_minutes": 250.0,
+        "ridge_total": 120.0,
+        "adaptive_baseline": false,
+        "n": 8907,
+        "rmse_eff": 16.63649571308221,
+        "rmse_pts": 18.8305919396479
+      },
+      {
+        "half_life_days": 365.0,
+        "prior_minutes": 250.0,
+        "ridge_total": 250.0,
+        "adaptive_baseline": false,
+        "n": 8907,
+        "rmse_eff": 16.68370745188659,
+        "rmse_pts": 18.903302238123036
+      },
+      {
+        "half_life_days": 730.0,
+        "prior_minutes": 250.0,
+        "ridge_total": 15.0,
+        "adaptive_baseline": false,
+        "n": 8907,
+        "rmse_eff": 16.691565055003895,
+        "rmse_pts": 18.7713614399272
+      },
+      {
+        "half_life_days": 730.0,
+        "prior_minutes": 250.0,
+        "ridge_total": 30.0,
+        "adaptive_baseline": false,
+        "n": 8907,
+        "rmse_eff": 16.633455739189863,
+        "rmse_pts": 18.76066438803735
+      },
+      {
+        "half_life_days": 730.0,
+        "prior_minutes": 250.0,
+        "ridge_total": 60.0,
+        "adaptive_baseline": false,
+        "n": 8907,
+        "rmse_eff": 16.6208707458438,
+        "rmse_pts": 18.78832322233854
+      },
+      {
+        "half_life_days": 730.0,
+        "prior_minutes": 250.0,
+        "ridge_total": 120.0,
+        "adaptive_baseline": false,
+        "n": 8907,
+        "rmse_eff": 16.639383250457556,
+        "rmse_pts": 18.838856701993265
+      },
+      {
+        "half_life_days": 730.0,
+        "prior_minutes": 250.0,
+        "ridge_total": 250.0,
+        "adaptive_baseline": false,
+        "n": 8907,
+        "rmse_eff": 16.68056385409483,
+        "rmse_pts": 18.905287931129713
+      },
+      {
+        "half_life_days": 1095.0,
+        "prior_minutes": 250.0,
+        "ridge_total": 15.0,
+        "adaptive_baseline": false,
+        "n": 8907,
+        "rmse_eff": 16.7060645134308,
+        "rmse_pts": 18.79028075407376
+      },
+      {
+        "half_life_days": 1095.0,
+        "prior_minutes": 250.0,
+        "ridge_total": 30.0,
+        "adaptive_baseline": false,
+        "n": 8907,
+        "rmse_eff": 16.64304747988587,
+        "rmse_pts": 18.773865446752765
+      },
+      {
+        "half_life_days": 1095.0,
+        "prior_minutes": 250.0,
+        "ridge_total": 60.0,
+        "adaptive_baseline": false,
+        "n": 8907,
+        "rmse_eff": 16.626874961907784,
+        "rmse_pts": 18.797481900737942
+      },
+      {
+        "half_life_days": 1095.0,
+        "prior_minutes": 250.0,
+        "ridge_total": 120.0,
+        "adaptive_baseline": false,
+        "n": 8907,
+        "rmse_eff": 16.64279827821763,
+        "rmse_pts": 18.84501230682732
+      },
+      {
+        "half_life_days": 1095.0,
+        "prior_minutes": 250.0,
+        "ridge_total": 250.0,
+        "adaptive_baseline": false,
+        "n": 8907,
+        "rmse_eff": 16.681429926663444,
+        "rmse_pts": 18.9085639878779
+      },
+      {
+        "half_life_days": 180.0,
+        "prior_minutes": 100.0,
+        "ridge_total": 15.0,
+        "adaptive_baseline": false,
+        "n": 8907,
+        "rmse_eff": 16.685104771662637,
+        "rmse_pts": 18.7447427038055
+      },
+      {
+        "half_life_days": 180.0,
+        "prior_minutes": 100.0,
+        "ridge_total": 30.0,
+        "adaptive_baseline": false,
+        "n": 8907,
+        "rmse_eff": 16.63123467486485,
+        "rmse_pts": 18.741565013320987
+      },
+      {
+        "half_life_days": 180.0,
+        "prior_minutes": 100.0,
+        "ridge_total": 60.0,
+        "adaptive_baseline": false,
+        "n": 8907,
+        "rmse_eff": 16.62257381703005,
+        "rmse_pts": 18.77614185454427
+      },
+      {
+        "half_life_days": 180.0,
+        "prior_minutes": 100.0,
+        "ridge_total": 120.0,
+        "adaptive_baseline": false,
+        "n": 8907,
+        "rmse_eff": 16.649021118660077,
+        "rmse_pts": 18.83701595669751
+      },
+      {
+        "half_life_days": 180.0,
+        "prior_minutes": 100.0,
+        "ridge_total": 250.0,
+        "adaptive_baseline": false,
+        "n": 8907,
+        "rmse_eff": 16.702970808416424,
+        "rmse_pts": 18.91635209263259
+      },
+      {
+        "half_life_days": 180.0,
+        "prior_minutes": 450.0,
+        "ridge_total": 15.0,
+        "adaptive_baseline": false,
+        "n": 8907,
+        "rmse_eff": 16.66896465270575,
+        "rmse_pts": 18.741489331762477
+      },
+      {
+        "half_life_days": 180.0,
+        "prior_minutes": 450.0,
+        "ridge_total": 30.0,
+        "adaptive_baseline": false,
+        "n": 8907,
+        "rmse_eff": 16.615365825116697,
+        "rmse_pts": 18.737926156503832
+      },
+      {
+        "half_life_days": 180.0,
+        "prior_minutes": 450.0,
+        "ridge_total": 60.0,
+        "adaptive_baseline": false,
+        "n": 8907,
+        "rmse_eff": 16.607322579685135,
+        "rmse_pts": 18.772494895305226
+      },
+      {
+        "half_life_days": 180.0,
+        "prior_minutes": 450.0,
+        "ridge_total": 120.0,
+        "adaptive_baseline": false,
+        "n": 8907,
+        "rmse_eff": 16.634989656908882,
+        "rmse_pts": 18.834037400082337
+      },
+      {
+        "half_life_days": 180.0,
+        "prior_minutes": 450.0,
+        "ridge_total": 250.0,
+        "adaptive_baseline": false,
+        "n": 8907,
+        "rmse_eff": 16.690738626919128,
+        "rmse_pts": 18.9146731517045
+      },
+      {
+        "half_life_days": 180.0,
+        "prior_minutes": 700.0,
+        "ridge_total": 15.0,
+        "adaptive_baseline": false,
+        "n": 8907,
+        "rmse_eff": 16.66424163237268,
+        "rmse_pts": 18.743071300997237
+      },
+      {
+        "half_life_days": 180.0,
+        "prior_minutes": 700.0,
+        "ridge_total": 30.0,
+        "adaptive_baseline": false,
+        "n": 8907,
+        "rmse_eff": 16.610843288170965,
+        "rmse_pts": 18.73942996165689
+      },
+      {
+        "half_life_days": 180.0,
+        "prior_minutes": 700.0,
+        "ridge_total": 60.0,
+        "adaptive_baseline": false,
+        "n": 8907,
+        "rmse_eff": 16.60314974509674,
+        "rmse_pts": 18.774026868966413
+      },
+      {
+        "half_life_days": 180.0,
+        "prior_minutes": 700.0,
+        "ridge_total": 120.0,
+        "adaptive_baseline": false,
+        "n": 8907,
+        "rmse_eff": 16.631420387029863,
+        "rmse_pts": 18.835848259227717
+      },
+      {
+        "half_life_days": 180.0,
+        "prior_minutes": 700.0,
+        "ridge_total": 250.0,
+        "adaptive_baseline": false,
+        "n": 8907,
+        "rmse_eff": 16.687987829782568,
+        "rmse_pts": 18.916991760892806
+      },
+      {
+        "half_life_days": 365.0,
+        "prior_minutes": 250.0,
+        "ridge_total": 15.0,
+        "adaptive_baseline": true,
+        "n": 8907,
+        "rmse_eff": 16.619402344961227,
+        "rmse_pts": 18.649468467547443
+      },
+      {
+        "half_life_days": 365.0,
+        "prior_minutes": 250.0,
+        "ridge_total": 30.0,
+        "adaptive_baseline": true,
+        "n": 8907,
+        "rmse_eff": 16.559057416141158,
+        "rmse_pts": 18.63988314074259
+      },
+      {
+        "half_life_days": 365.0,
+        "prior_minutes": 250.0,
+        "ridge_total": 60.0,
+        "adaptive_baseline": true,
+        "n": 8907,
+        "rmse_eff": 16.543474414889253,
+        "rmse_pts": 18.66636354215733
+      },
+      {
+        "half_life_days": 365.0,
+        "prior_minutes": 250.0,
+        "ridge_total": 120.0,
+        "adaptive_baseline": true,
+        "n": 8907,
+        "rmse_eff": 16.562424646695618,
+        "rmse_pts": 18.71849302794215
+      },
+      {
+        "half_life_days": 365.0,
+        "prior_minutes": 250.0,
+        "ridge_total": 250.0,
+        "adaptive_baseline": true,
+        "n": 8907,
+        "rmse_eff": 16.611905491280144,
+        "rmse_pts": 18.793546837576407
+      },
+      {
+        "half_life_days": 180.0,
+        "prior_minutes": 450.0,
+        "ridge_total": 15.0,
+        "adaptive_baseline": true,
+        "n": 8907,
+        "rmse_eff": 16.6285621105708,
+        "rmse_pts": 18.652652182661996
+      },
+      {
+        "half_life_days": 180.0,
+        "prior_minutes": 450.0,
+        "ridge_total": 30.0,
+        "adaptive_baseline": true,
+        "n": 8907,
+        "rmse_eff": 16.567890700736744,
+        "rmse_pts": 18.644225117865023
+      },
+      {
+        "half_life_days": 180.0,
+        "prior_minutes": 450.0,
+        "ridge_total": 60.0,
+        "adaptive_baseline": true,
+        "n": 8907,
+        "rmse_eff": 16.55436068961271,
+        "rmse_pts": 18.674465769878452
+      },
+      {
+        "half_life_days": 180.0,
+        "prior_minutes": 450.0,
+        "ridge_total": 120.0,
+        "adaptive_baseline": true,
+        "n": 8907,
+        "rmse_eff": 16.58111520450083,
+        "rmse_pts": 18.735765908445853
+      },
+      {
+        "half_life_days": 180.0,
+        "prior_minutes": 450.0,
+        "ridge_total": 250.0,
+        "adaptive_baseline": true,
+        "n": 8907,
+        "rmse_eff": 16.64262942879576,
+        "rmse_pts": 18.822762458011628
+      }
+    ]
+  },
+  "c9_tot_fit": {
+    "n_train_injury_games": 5137,
+    "baseline_usum_rmse_vs_oracle": 1.571131693558335,
+    "c9_usum_rmse_vs_oracle": 1.574674413707739,
+    "params": {
+      "rot_weight": 1.5,
+      "starter_weight": 0.7,
+      "deep_weight": 0.7,
+      "max_upscale": 1.45,
+      "max_player_min": 39.0,
+      "replacement_scale": 1.0
+    }
+  }
+}

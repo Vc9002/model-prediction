@@ -1,0 +1,180 @@
+{
+  "check": "watch",
+  "started_utc": "2026-12-02T22:32:00.233271Z",
+  "finished_utc": "2026-12-02T22:33:48.149547Z",
+  "gateway_calls_so_far": 5,
+  "rate_limited": false,
+  "games": [
+    {
+      "league": "NCAAB",
+      "event": "cbb-harvrd-nhamp-2026-12-02",
+      "start_utc": "2026-12-02T23:00:00Z",
+      "markets": 65
+    },
+    {
+      "league": "NCAAB",
+      "event": "cbb-minnst-mst-2026-12-02",
+      "start_utc": "2026-12-02T23:30:00Z",
+      "markets": 78
+    },
+    {
+      "league": "NCAAB",
+      "event": "cbb-robms-iupui-2026-12-02",
+      "start_utc": "2026-12-02T23:30:00Z",
+      "markets": 65
+    }
+  ],
+  "markets_requested": 200,
+  "connections": [
+    {
+      "listened_seconds": 44.91,
+      "end_reason": "forced_drop:ConnectionClosedError",
+      "drop_detect_seconds": 0.016,
+      "messages": 2584,
+      "kinds": {
+        "market_data": 2584
+      },
+      "payload_bytes": 13320408,
+      "messages_per_second": 57.54,
+      "updates_after_first_book": 2384,
+      "updates_per_second": 53.09,
+      "markets_heard": 200,
+      "last_first_book_seconds": 0.047,
+      "markets_with_updates": 153,
+      "busiest": [
+        [
+          "tsc-cbb-harvrd-nhamp-2026-12-02-131pt5",
+          51
+        ],
+        [
+          "tsc-cbb-harvrd-nhamp-2026-12-02-128pt5",
+          45
+        ],
+        [
+          "tsc-cbb-harvrd-nhamp-2026-12-02-134pt5",
+          45
+        ],
+        [
+          "tsc-cbb-minnst-mst-2026-12-02-164pt5",
+          44
+        ],
+        [
+          "tsc-cbb-minnst-mst-2026-12-02-138pt5",
+          44
+        ]
+      ],
+      "gap_seconds": {
+        "n": 2584,
+        "min": 0.0,
+        "median": 0.0,
+        "p90": 0.047,
+        "max": 0.609,
+        "negative": 0
+      },
+      "gaps_over_5s": 0,
+      "update_lag_seconds": {
+        "n": 2384,
+        "min": 0.201,
+        "median": 0.265,
+        "p90": 0.314,
+        "max": 6.413,
+        "negative": 0
+      },
+      "update_levels_vs_first_book": {
+        "n": 2384,
+        "min": 0.889,
+        "median": 1.0,
+        "p90": 1.0,
+        "max": 1.167,
+        "negative": 0
+      },
+      "transact_time_regressions": 0,
+      "updates_repeating_transact_time": 2,
+      "updates_with_unchanged_depth": 59,
+      "states": {
+        "MARKET_STATE_OPEN": 2584
+      },
+      "open_seconds": 0.125,
+      "negotiated_extensions": "permessage-deflate; server_no_context_takeover; client_no_context_takeover"
+    },
+    {
+      "listened_seconds": 44.89,
+      "end_reason": "window_elapsed",
+      "drop_detect_seconds": null,
+      "messages": 2493,
+      "kinds": {
+        "market_data": 2493
+      },
+      "payload_bytes": 12588879,
+      "messages_per_second": 55.53,
+      "updates_after_first_book": 2293,
+      "updates_per_second": 51.08,
+      "markets_heard": 200,
+      "last_first_book_seconds": 0.047,
+      "markets_with_updates": 147,
+      "busiest": [
+        [
+          "tsc-cbb-robms-iupui-2026-12-02-167pt5",
+          47
+        ],
+        [
+          "tsc-cbb-minnst-mst-2026-12-02-139pt5",
+          44
+        ],
+        [
+          "tsc-cbb-harvrd-nhamp-2026-12-02-116pt5",
+          43
+        ],
+        [
+          "asc-cbb-harvrd-nhamp-2026-12-02-neg-6pt5",
+          40
+        ],
+        [
+          "asc-cbb-minnst-mst-2026-12-02-pos-9pt5",
+          36
+        ]
+      ],
+      "gap_seconds": {
+        "n": 2493,
+        "min": 0.0,
+        "median": 0.0,
+        "p90": 0.047,
+        "max": 0.719,
+        "negative": 0
+      },
+      "gaps_over_5s": 0,
+      "update_lag_seconds": {
+        "n": 2293,
+        "min": 0.202,
+        "median": 0.268,
+        "p90": 0.314,
+        "max": 16.266,
+        "negative": 0
+      },
+      "update_levels_vs_first_book": {
+        "n": 2293,
+        "min": 0.917,
+        "median": 1.0,
+        "p90": 1.0,
+        "max": 1.111,
+        "negative": 0
+      },
+      "transact_time_regressions": 0,
+      "updates_repeating_transact_time": 9,
+      "updates_with_unchanged_depth": 69,
+      "states": {
+        "MARKET_STATE_OPEN": 2493
+      },
+      "open_seconds": 0.078,
+      "negotiated_extensions": "permessage-deflate; server_no_context_takeover; client_no_context_takeover"
+    }
+  ],
+  "recovery": {
+    "cause": "forced_drop:ConnectionClosedError",
+    "drop_to_resubscribed_seconds": 0.094,
+    "drop_to_first_book_seconds": 0.11,
+    "drop_to_all_books_again_seconds": 0.141,
+    "markets_before_drop": 200,
+    "markets_not_recovered": 0
+  }
+}

@@ -1,0 +1,2770 @@
+{
+  "check": "snapshot",
+  "started_utc": "2026-12-02T22:30:24.445020Z",
+  "finished_utc": "2026-12-02T22:31:04.150391Z",
+  "gateway_calls_so_far": 13,
+  "rate_limited": false,
+  "games": [
+    {
+      "league": "NCAAB",
+      "event": "cbb-harvrd-nhamp-2026-12-02",
+      "start_utc": "2026-12-02T23:00:00Z",
+      "markets": 65
+    },
+    {
+      "league": "NCAAB",
+      "event": "cbb-minnst-mst-2026-12-02",
+      "start_utc": "2026-12-02T23:30:00Z",
+      "markets": 78
+    },
+    {
+      "league": "NCAAB",
+      "event": "cbb-robms-iupui-2026-12-02",
+      "start_utc": "2026-12-02T23:30:00Z",
+      "markets": 65
+    }
+  ],
+  "snapshot": {
+    "requested": 200,
+    "books": 200,
+    "omitted": {},
+    "failure": null,
+    "connection_errors": [],
+    "connections": 1,
+    "elapsed_seconds": 1.218,
+    "receipt_spread_seconds": 0.038122,
+    "ignored": {},
+    "book_keys": {
+      "_response_source,bids,marketSlug,offers,state,stats,transactTime": 200
+    },
+    "transact_age_seconds": {
+      "n": 200,
+      "min": 0.263,
+      "median": 3.479,
+      "p90": 271.401,
+      "max": 1824.843,
+      "negative": 0
+    }
+  },
+  "omitted": {},
+  "rest_comparison": {
+    "sample_requested": 8,
+    "rest_books": 8,
+    "verdicts": {
+      "same_transact_time_match": 5,
+      "transact_time_differs": 3
+    },
+    "top_equal": 8,
+    "stream_error": null,
+    "errors": [],
+    "rows": [
+      {
+        "slug": "tsc-cbb-harvrd-nhamp-2026-12-02-tt-nhamp-fg-63pt5",
+        "rest_received_utc": "2026-12-02T22:30:40.406070Z",
+        "rest_age_seconds": 31.680666,
+        "rest_cache_headers": {
+          "cache-control": "public, max-age=30",
+          "cf-cache-status": "EXPIRED"
+        },
+        "rest_keys": [
+          "bids",
+          "marketSlug",
+          "offers",
+          "state",
+          "stats",
+          "transactTime"
+        ],
+        "rest_top": {
+          "bid": 0.45,
+          "bid_size": 51.0,
+          "ask": 0.5,
+          "ask_size": 26.0
+        },
+        "rest_transact_time": "2026-12-02T22:30:08.725404291Z",
+        "ws_top": {
+          "bid": 0.45,
+          "bid_size": 51.0,
+          "ask": 0.5,
+          "ask_size": 26.0
+        },
+        "ws_transact_time": "2026-12-02T22:30:08.725404291Z",
+        "ws_latest_transact_time_at_rest_receipt": "2026-12-02T22:30:08.725404291Z",
+        "ws_messages": 1,
+        "top_equal": true,
+        "depth_equal": true,
+        "state_equal": true,
+        "verdict": "same_transact_time_match"
+      },
+      {
+        "slug": "tsc-cbb-harvrd-nhamp-2026-12-02-138pt5",
+        "rest_received_utc": "2026-12-02T22:30:43.433292Z",
+        "rest_age_seconds": 11.428547,
+        "rest_cache_headers": {
+          "age": "9",
+          "cache-control": "public, max-age=30",
+          "cf-cache-status": "HIT"
+        },
+        "rest_keys": [
+          "bids",
+          "marketSlug",
+          "offers",
+          "state",
+          "stats",
+          "transactTime"
+        ],
+        "rest_top": {
+          "bid": 0.33,
+          "bid_size": 2002.26,
+          "ask": 0.36,
+          "ask_size": 350.0
+        },
+        "rest_transact_time": "2026-12-02T22:30:32.004745349Z",
+        "ws_top": {
+          "bid": 0.33,
+          "bid_size": 2002.26,
+          "ask": 0.36,
+          "ask_size": 350.0
+        },
+        "ws_transact_time": "2026-12-02T22:30:43.004460025Z",
+        "ws_latest_transact_time_at_rest_receipt": "2026-12-02T22:30:43.004460025Z",
+        "ws_messages": 9,
+        "top_equal": true,
+        "depth_equal": false,
+        "state_equal": true,
+        "verdict": "transact_time_differs",
+        "rest_minus_ws_transact_seconds": -11.0
+      },
+      {
+        "slug": "tsc-cbb-harvrd-nhamp-2026-12-02-116pt5",
+        "rest_received_utc": "2026-12-02T22:30:46.472308Z",
+        "rest_age_seconds": 28.469679,
+        "rest_cache_headers": {
+          "age": "27",
+          "cache-control": "public, max-age=30",
+          "cf-cache-status": "HIT"
+        },
+        "rest_keys": [
+          "bids",
+          "marketSlug",
+          "offers",
+          "state",
+          "stats",
+          "transactTime"
+        ],
+        "rest_top": {
+          "bid": 0.84,
+          "bid_size": 1707.93,
+          "ask": 0.88,
+          "ask_size": 143.0
+        },
+        "rest_transact_time": "2026-12-02T22:30:18.002629333Z",
+        "ws_top": {
+          "bid": 0.84,
+          "bid_size": 1707.93,
+          "ask": 0.88,
+          "ask_size": 143.0
+        },
+        "ws_transact_time": "2026-12-02T22:30:46.003113179Z",
+        "ws_latest_transact_time_at_rest_receipt": "2026-12-02T22:30:46.003113179Z",
+        "ws_messages": 13,
+        "top_equal": true,
+        "depth_equal": false,
+        "state_equal": true,
+        "verdict": "transact_time_differs",
+        "rest_minus_ws_transact_seconds": -28.0
+      },
+      {
+        "slug": "asc-cbb-minnst-mst-2026-12-02-fh-pos-2pt5",
+        "rest_received_utc": "2026-12-02T22:30:49.497552Z",
+        "rest_age_seconds": 21.724756,
+        "rest_cache_headers": {
+          "age": "18",
+          "cache-control": "public, max-age=30",
+          "cf-cache-status": "HIT"
+        },
+        "rest_keys": [
+          "bids",
+          "marketSlug",
+          "offers",
+          "state",
+          "stats",
+          "transactTime"
+        ],
+        "rest_top": {
+          "bid": 0.42,
+          "bid_size": 350.0,
+          "ask": 0.44,
+          "ask_size": 1172.0
+        },
+        "rest_transact_time": "2026-12-02T22:30:27.772796378Z",
+        "ws_top": {
+          "bid": 0.42,
+          "bid_size": 350.0,
+          "ask": 0.44,
+          "ask_size": 1172.0
+        },
+        "ws_transact_time": "2026-12-02T22:30:48.176236617Z",
+        "ws_latest_transact_time_at_rest_receipt": "2026-12-02T22:30:48.176236617Z",
+        "ws_messages": 9,
+        "top_equal": true,
+        "depth_equal": false,
+        "state_equal": true,
+        "verdict": "transact_time_differs",
+        "rest_minus_ws_transact_seconds": -20.403
+      },
+      {
+        "slug": "atc-cbb-minnst-mst-2026-12-02-race20-mst",
+        "rest_received_utc": "2026-12-02T22:30:52.519939Z",
+        "rest_age_seconds": 1171.957776,
+        "rest_cache_headers": {
+          "age": "10",
+          "cache-control": "public, max-age=30",
+          "cf-cache-status": "HIT"
+        },
+        "rest_keys": [
+          "bids",
+          "marketSlug",
+          "offers",
+          "state",
+          "stats",
+          "transactTime"
+        ],
+        "rest_top": {
+          "bid": 0.56,
+          "bid_size": 34.0,
+          "ask": 0.69,
+          "ask_size": 75.0
+        },
+        "rest_transact_time": "2026-12-02T22:11:20.562163339Z",
+        "ws_top": {
+          "bid": 0.56,
+          "bid_size": 34.0,
+          "ask": 0.69,
+          "ask_size": 75.0
+        },
+        "ws_transact_time": "2026-12-02T22:11:20.562163339Z",
+        "ws_latest_transact_time_at_rest_receipt": "2026-12-02T22:11:20.562163339Z",
+        "ws_messages": 1,
+        "top_equal": true,
+        "depth_equal": true,
+        "state_equal": true,
+        "verdict": "same_transact_time_match"
+      },
+      {
+        "slug": "asc-cbb-minnst-mst-2026-12-02-pos-21pt5",
+        "rest_received_utc": "2026-12-02T22:30:55.545219Z",
+        "rest_age_seconds": 10.540776,
+        "rest_cache_headers": {
+          "age": "9",
+          "cache-control": "public, max-age=30",
+          "cf-cache-status": "HIT"
+        },
+        "rest_keys": [
+          "bids",
+          "marketSlug",
+          "offers",
+          "state",
+          "stats",
+          "transactTime"
+        ],
+        "rest_top": {
+          "bid": 0.86,
+          "bid_size": 10.0,
+          "ask": 0.9,
+          "ask_size": 1.0
+        },
+        "rest_transact_time": "2026-12-02T22:30:45.004443423Z",
+        "ws_top": {
+          "bid": 0.86,
+          "bid_size": 10.0,
+          "ask": 0.9,
+          "ask_size": 1.0
+        },
+        "ws_transact_time": "2026-12-02T22:30:45.004443423Z",
+        "ws_latest_transact_time_at_rest_receipt": "2026-12-02T22:30:55.004881640Z",
+        "ws_messages": 13,
+        "top_equal": true,
+        "depth_equal": true,
+        "state_equal": true,
+        "verdict": "same_transact_time_match"
+      },
+      {
+        "slug": "tsc-cbb-robms-iupui-2026-12-02-fh-71pt5",
+        "rest_received_utc": "2026-12-02T22:30:58.575058Z",
+        "rest_age_seconds": 2.294645,
+        "rest_cache_headers": {
+          "cache-control": "public, max-age=30",
+          "cf-cache-status": "EXPIRED"
+        },
+        "rest_keys": [
+          "bids",
+          "marketSlug",
+          "offers",
+          "state",
+          "stats",
+          "transactTime"
+        ],
+        "rest_top": {
+          "bid": 0.4,
+          "bid_size": 25.0,
+          "ask": 0.45,
+          "ask_size": 18.0
+        },
+        "rest_transact_time": "2026-12-02T22:30:56.280413877Z",
+        "ws_top": {
+          "bid": 0.4,
+          "bid_size": 25.0,
+          "ask": 0.45,
+          "ask_size": 18.0
+        },
+        "ws_transact_time": "2026-12-02T22:30:56.280413877Z",
+        "ws_latest_transact_time_at_rest_receipt": "2026-12-02T22:30:56.280413877Z",
+        "ws_messages": 4,
+        "top_equal": true,
+        "depth_equal": true,
+        "state_equal": true,
+        "verdict": "same_transact_time_match"
+      },
+      {
+        "slug": "tsc-cbb-robms-iupui-2026-12-02-159pt5",
+        "rest_received_utc": "2026-12-02T22:31:01.617604Z",
+        "rest_age_seconds": 20.735197,
+        "rest_cache_headers": {
+          "age": "17",
+          "cache-control": "public, max-age=30",
+          "cf-cache-status": "HIT"
+        },
+        "rest_keys": [
+          "bids",
+          "marketSlug",
+          "offers",
+          "state",
+          "stats",
+          "transactTime"
+        ],
+        "rest_top": {
+          "bid": 0.29,
+          "bid_size": 650.0,
+          "ask": 0.3,
+          "ask_size": 775.26
+        },
+        "rest_transact_time": "2026-12-02T22:30:40.882407747Z",
+        "ws_top": {
+          "bid": 0.29,
+          "bid_size": 650.0,
+          "ask": 0.3,
+          "ask_size": 775.26
+        },
+        "ws_transact_time": "2026-12-02T22:30:40.882407747Z",
+        "ws_latest_transact_time_at_rest_receipt": "2026-12-02T22:30:55.003615448Z",
+        "ws_messages": 12,
+        "top_equal": true,
+        "depth_equal": true,
+        "state_equal": true,
+        "verdict": "same_transact_time_match"
+      }
+    ]
+  },
+  "books": [
+    {
+      "slug": "tsc-cbb-harvrd-nhamp-2026-12-02-tt-nhamp-fg-63pt5",
+      "observed_at_utc": "2026-12-02T22:30:37.529843Z",
+      "transact_time": "2026-12-02T22:30:08.725404291Z",
+      "age_seconds": 28.804439,
+      "top": {
+        "bid": 0.45,
+        "bid_size": 51.0,
+        "ask": 0.5,
+        "ask_size": 26.0
+      }
+    },
+    {
+      "slug": "tsc-cbb-harvrd-nhamp-2026-12-02-132pt5",
+      "observed_at_utc": "2026-12-02T22:30:37.530884Z",
+      "transact_time": "2026-12-02T22:30:33.814830275Z",
+      "age_seconds": 3.716054,
+      "top": {
+        "bid": 0.5,
+        "bid_size": 5164.19,
+        "ask": 0.51,
+        "ask_size": 3990.14
+      }
+    },
+    {
+      "slug": "asc-cbb-harvrd-nhamp-2026-12-02-fh-neg-3pt5",
+      "observed_at_utc": "2026-12-02T22:30:37.530884Z",
+      "transact_time": "2026-12-02T22:30:34.526825406Z",
+      "age_seconds": 3.004059,
+      "top": {
+        "bid": 0.45,
+        "bid_size": 69.0,
+        "ask": 0.49,
+        "ask_size": 2.0
+      }
+    },
+    {
+      "slug": "asc-cbb-harvrd-nhamp-2026-12-02-neg-5pt5",
+      "observed_at_utc": "2026-12-02T22:30:37.530884Z",
+      "transact_time": "2026-12-02T22:30:34.005225823Z",
+      "age_seconds": 3.525659,
+      "top": {
+        "bid": 0.51,
+        "bid_size": 567.01,
+        "ask": 0.52,
+        "ask_size": 63.0
+      }
+    },
+    {
+      "slug": "tsc-cbb-harvrd-nhamp-2026-12-02-fh-61pt5",
+      "observed_at_utc": "2026-12-02T22:30:37.530884Z",
+      "transact_time": "2026-12-02T22:30:31.476842112Z",
+      "age_seconds": 6.054042,
+      "top": {
+        "bid": 0.49,
+        "bid_size": 922.63,
+        "ask": 0.52,
+        "ask_size": 77.0
+      }
+    },
+    {
+      "slug": "asc-cbb-harvrd-nhamp-2026-12-02-neg-6pt5",
+      "observed_at_utc": "2026-12-02T22:30:37.530884Z",
+      "transact_time": "2026-12-02T22:30:36.457126237Z",
+      "age_seconds": 1.073758,
+      "top": {
+        "bid": 0.47,
+        "bid_size": 1242.01,
+        "ask": 0.48,
+        "ask_size": 1030.5
+      }
+    },
+    {
+      "slug": "tsc-cbb-harvrd-nhamp-2026-12-02-tt-harvrd-fg-70pt5",
+      "observed_at_utc": "2026-12-02T22:30:37.531888Z",
+      "transact_time": "2026-12-02T22:30:32.669884612Z",
+      "age_seconds": 4.862004,
+      "top": {
+        "bid": 0.4,
+        "bid_size": 248.0,
+        "ask": 0.47,
+        "ask_size": 150.0
+      }
+    },
+    {
+      "slug": "atc-cbb-minnst-mst-2026-12-02-race20-mst",
+      "observed_at_utc": "2026-12-02T22:30:37.531888Z",
+      "transact_time": "2026-12-02T22:11:20.562163339Z",
+      "age_seconds": 1156.969725,
+      "top": {
+        "bid": 0.56,
+        "bid_size": 34.0,
+        "ask": 0.69,
+        "ask_size": 75.0
+      }
+    },
+    {
+      "slug": "tsc-cbb-harvrd-nhamp-2026-12-02-134pt5",
+      "observed_at_utc": "2026-12-02T22:30:37.531888Z",
+      "transact_time": "2026-12-02T22:30:37.269223459Z",
+      "age_seconds": 0.262665,
+      "top": {
+        "bid": 0.45,
+        "bid_size": 7040.55,
+        "ask": 0.46,
+        "ask_size": 11.0
+      }
+    },
+    {
+      "slug": "asc-cbb-minnst-mst-2026-12-02-pos-13pt5",
+      "observed_at_utc": "2026-12-02T22:30:37.531888Z",
+      "transact_time": "2026-12-02T22:30:36.425957239Z",
+      "age_seconds": 1.105931,
+      "top": {
+        "bid": 0.7,
+        "bid_size": 950.01,
+        "ask": 0.71,
+        "ask_size": 19.34
+      }
+    },
+    {
+      "slug": "tsc-cbb-minnst-mst-2026-12-02-129pt5",
+      "observed_at_utc": "2026-12-02T22:30:37.532896Z",
+      "transact_time": "2026-12-02T22:30:35.028429746Z",
+      "age_seconds": 2.504467,
+      "top": {
+        "bid": 0.69,
+        "bid_size": 2916.26,
+        "ask": 0.71,
+        "ask_size": 2375.24
+      }
+    },
+    {
+      "slug": "tsc-cbb-minnst-mst-2026-12-02-147pt5",
+      "observed_at_utc": "2026-12-02T22:30:37.533894Z",
+      "transact_time": "2026-12-02T22:30:35.197555319Z",
+      "age_seconds": 2.336339,
+      "top": {
+        "bid": 0.25,
+        "bid_size": 825.0,
+        "ask": 0.29,
+        "ask_size": 2584.35
+      }
+    },
+    {
+      "slug": "tsc-cbb-harvrd-nhamp-2026-12-02-131pt5",
+      "observed_at_utc": "2026-12-02T22:30:37.533894Z",
+      "transact_time": "2026-12-02T22:30:33.808275447Z",
+      "age_seconds": 3.725619,
+      "top": {
+        "bid": 0.52,
+        "bid_size": 8626.83,
+        "ask": 0.54,
+        "ask_size": 1816.87
+      }
+    },
+    {
+      "slug": "tsc-cbb-minnst-mst-2026-12-02-fh-60pt5",
+      "observed_at_utc": "2026-12-02T22:30:37.533894Z",
+      "transact_time": "2026-12-02T22:30:33.901375421Z",
+      "age_seconds": 3.632519,
+      "top": {
+        "bid": 0.63,
+        "bid_size": 248.0,
+        "ask": 0.71,
+        "ask_size": 150.0
+      }
+    },
+    {
+      "slug": "tsc-cbb-harvrd-nhamp-2026-12-02-tt-harvrd-fg-68pt5",
+      "observed_at_utc": "2026-12-02T22:30:37.533894Z",
+      "transact_time": "2026-12-02T22:30:02.202203280Z",
+      "age_seconds": 35.331691,
+      "top": {
+        "bid": 0.48,
+        "bid_size": 100.0,
+        "ask": 0.54,
+        "ask_size": 8.0
+      }
+    },
+    {
+      "slug": "asc-cbb-minnst-mst-2026-12-02-pos-1pt5",
+      "observed_at_utc": "2026-12-02T22:30:37.533894Z",
+      "transact_time": "2026-12-02T22:30:35.364214692Z",
+      "age_seconds": 2.16968,
+      "top": {
+        "bid": 0.25,
+        "bid_size": 1547.7,
+        "ask": 0.28,
+        "ask_size": 2354.91
+      }
+    },
+    {
+      "slug": "tsc-cbb-harvrd-nhamp-2026-12-02-fh-63pt5",
+      "observed_at_utc": "2026-12-02T22:30:37.534901Z",
+      "transact_time": "2026-12-02T22:30:31.490054922Z",
+      "age_seconds": 6.044847,
+      "top": {
+        "bid": 0.37,
+        "bid_size": 6.0,
+        "ask": 0.44,
+        "ask_size": 19.98
+      }
+    },
+    {
+      "slug": "tsc-cbb-harvrd-nhamp-2026-12-02-tt-nhamp-fg-65pt5",
+      "observed_at_utc": "2026-12-02T22:30:37.534901Z",
+      "transact_time": "2026-12-02T22:29:48.945260349Z",
+      "age_seconds": 48.589641,
+      "top": {
+        "bid": 0.37,
+        "bid_size": 20.0,
+        "ask": 0.44,
+        "ask_size": 74.0
+      }
+    },
+    {
+      "slug": "asc-cbb-harvrd-nhamp-2026-12-02-neg-4pt5",
+      "observed_at_utc": "2026-12-02T22:30:37.534901Z",
+      "transact_time": "2026-12-02T22:30:33.974223780Z",
+      "age_seconds": 3.560678,
+      "top": {
+        "bid": 0.55,
+        "bid_size": 497.85,
+        "ask": 0.56,
+        "ask_size": 23.01
+      }
+    },
+    {
+      "slug": "tsc-cbb-harvrd-nhamp-2026-12-02-130pt5",
+      "observed_at_utc": "2026-12-02T22:30:37.534901Z",
+      "transact_time": "2026-12-02T22:30:33.797582539Z",
+      "age_seconds": 3.737319,
+      "top": {
+        "bid": 0.55,
+        "bid_size": 8562.33,
+        "ask": 0.56,
+        "ask_size": 544.0
+      }
+    },
+    {
+      "slug": "asc-cbb-minnst-mst-2026-12-02-fh-pos-8pt5",
+      "observed_at_utc": "2026-12-02T22:30:37.535901Z",
+      "transact_time": "2026-12-02T22:30:36.413539342Z",
+      "age_seconds": 1.122362,
+      "top": {
+        "bid": 0.68,
+        "bid_size": 2.0,
+        "ask": 0.73,
+        "ask_size": 10.0
+      }
+    },
+    {
+      "slug": "atc-cbb-minnst-mst-2026-12-02-race40-mst",
+      "observed_at_utc": "2026-12-02T22:30:37.535901Z",
+      "transact_time": "2026-12-02T22:00:12.692874816Z",
+      "age_seconds": 1824.843027,
+      "top": {
+        "bid": 0.61,
+        "bid_size": 7.0,
+        "ask": 0.75,
+        "ask_size": 75.0
+      }
+    },
+    {
+      "slug": "atc-cbb-minnst-mst-2026-12-02-race50-mst",
+      "observed_at_utc": "2026-12-02T22:30:37.535901Z",
+      "transact_time": "2026-12-02T22:30:34.605276568Z",
+      "age_seconds": 2.930625,
+      "top": {
+        "bid": 0.61,
+        "bid_size": 30.0,
+        "ask": 0.75,
+        "ask_size": 57.05
+      }
+    },
+    {
+      "slug": "tsc-cbb-minnst-mst-2026-12-02-127pt5",
+      "observed_at_utc": "2026-12-02T22:30:37.535901Z",
+      "transact_time": "2026-12-02T22:30:35.018426409Z",
+      "age_seconds": 2.517475,
+      "top": {
+        "bid": 0.73,
+        "bid_size": 1176.0,
+        "ask": 0.75,
+        "ask_size": 750.0
+      }
+    },
+    {
+      "slug": "tsc-cbb-minnst-mst-2026-12-02-149pt5",
+      "observed_at_utc": "2026-12-02T22:30:37.535901Z",
+      "transact_time": "2026-12-02T22:30:35.203462468Z",
+      "age_seconds": 2.332439,
+      "top": {
+        "bid": 0.22,
+        "bid_size": 1682.7,
+        "ask": 0.25,
+        "ask_size": 1830.49
+      }
+    },
+    {
+      "slug": "asc-cbb-harvrd-nhamp-2026-12-02-neg-8pt5",
+      "observed_at_utc": "2026-12-02T22:30:37.535901Z",
+      "transact_time": "2026-12-02T22:30:34.018216520Z",
+      "age_seconds": 3.517685,
+      "top": {
+        "bid": 0.4,
+        "bid_size": 441.0,
+        "ask": 0.42,
+        "ask_size": 500.0
+      }
+    },
+    {
+      "slug": "aec-cbb-minnst-mst-2026-12-02",
+      "observed_at_utc": "2026-12-02T22:30:37.536900Z",
+      "transact_time": "2026-12-02T22:30:35.020266170Z",
+      "age_seconds": 2.516634,
+      "top": {
+        "bid": 0.23,
+        "bid_size": 11381.92,
+        "ask": 0.24,
+        "ask_size": 34735.38
+      }
+    },
+    {
+      "slug": "tsc-cbb-harvrd-nhamp-2026-12-02-tt-harvrd-fg-66pt5",
+      "observed_at_utc": "2026-12-02T22:30:37.536900Z",
+      "transact_time": "2026-12-02T22:29:48.817172095Z",
+      "age_seconds": 48.719728,
+      "top": {
+        "bid": 0.56,
+        "bid_size": 453.0,
+        "ask": 0.59,
+        "ask_size": 282.0
+      }
+    },
+    {
+      "slug": "tsc-cbb-harvrd-nhamp-2026-12-02-tt-nhamp-fg-61pt5",
+      "observed_at_utc": "2026-12-02T22:30:37.537900Z",
+      "transact_time": "2026-12-02T22:30:34.194369361Z",
+      "age_seconds": 3.343531,
+      "top": {
+        "bid": 0.53,
+        "bid_size": 33.0,
+        "ask": 0.59,
+        "ask_size": 12.0
+      }
+    },
+    {
+      "slug": "asc-cbb-minnst-mst-2026-12-02-pos-15pt5",
+      "observed_at_utc": "2026-12-02T22:30:37.537900Z",
+      "transact_time": "2026-12-02T22:30:36.419058734Z",
+      "age_seconds": 1.118842,
+      "top": {
+        "bid": 0.75,
+        "bid_size": 800.0,
+        "ask": 0.77,
+        "ask_size": 217.0
+      }
+    },
+    {
+      "slug": "tsc-cbb-minnst-mst-2026-12-02-151pt5",
+      "observed_at_utc": "2026-12-02T22:30:37.537900Z",
+      "transact_time": "2026-12-02T22:30:36.092169755Z",
+      "age_seconds": 1.445731,
+      "top": {
+        "bid": 0.15,
+        "bid_size": 592.0,
+        "ask": 0.22,
+        "ask_size": 1145.0
+      }
+    },
+    {
+      "slug": "atc-cbb-minnst-mst-2026-12-02-race30-mst",
+      "observed_at_utc": "2026-12-02T22:30:37.537900Z",
+      "transact_time": "2026-12-02T22:17:29.332772740Z",
+      "age_seconds": 788.205128,
+      "top": {
+        "bid": 0.59,
+        "bid_size": 28.0,
+        "ask": 0.79,
+        "ask_size": 91.0
+      }
+    },
+    {
+      "slug": "asc-cbb-harvrd-nhamp-2026-12-02-fh-neg-5pt5",
+      "observed_at_utc": "2026-12-02T22:30:37.537900Z",
+      "transact_time": "2026-12-02T22:30:01.256171029Z",
+      "age_seconds": 36.281729,
+      "top": {
+        "bid": 0.34,
+        "bid_size": 30.0,
+        "ask": 0.41,
+        "ask_size": 1.0
+      }
+    },
+    {
+      "slug": "asc-cbb-minnst-mst-2026-12-02-neg-2pt5",
+      "observed_at_utc": "2026-12-02T22:30:37.537900Z",
+      "transact_time": "2026-12-02T22:30:35.369111794Z",
+      "age_seconds": 2.168789,
+      "top": {
+        "bid": 0.17,
+        "bid_size": 10.0,
+        "ask": 0.21,
+        "ask_size": 11.0
+      }
+    },
+    {
+      "slug": "tsc-cbb-minnst-mst-2026-12-02-125pt5",
+      "observed_at_utc": "2026-12-02T22:30:37.538900Z",
+      "transact_time": "2026-12-02T22:30:35.010525348Z",
+      "age_seconds": 2.528375,
+      "top": {
+        "bid": 0.78,
+        "bid_size": 1122.0,
+        "ask": 0.8,
+        "ask_size": 600.0
+      }
+    },
+    {
+      "slug": "tsc-cbb-minnst-mst-2026-12-02-153pt5",
+      "observed_at_utc": "2026-12-02T22:30:37.539901Z",
+      "transact_time": "2026-12-02T22:30:33.921406333Z",
+      "age_seconds": 3.618495,
+      "top": {
+        "bid": 0.1,
+        "bid_size": 50.0,
+        "ask": 0.19,
+        "ask_size": 1137.0
+      }
+    },
+    {
+      "slug": "tsc-cbb-harvrd-nhamp-2026-12-02-136pt5",
+      "observed_at_utc": "2026-12-02T22:30:37.539901Z",
+      "transact_time": "2026-12-02T22:30:33.852507741Z",
+      "age_seconds": 3.687394,
+      "top": {
+        "bid": 0.4,
+        "bid_size": 8770.71,
+        "ask": 0.41,
+        "ask_size": 465.01
+      }
+    },
+    {
+      "slug": "asc-cbb-minnst-mst-2026-12-02-pos-17pt5",
+      "observed_at_utc": "2026-12-02T22:30:37.539901Z",
+      "transact_time": "2026-12-02T22:30:36.417841643Z",
+      "age_seconds": 1.12206,
+      "top": {
+        "bid": 0.8,
+        "bid_size": 2087.22,
+        "ask": 0.81,
+        "ask_size": 38.01
+      }
+    },
+    {
+      "slug": "asc-cbb-harvrd-nhamp-2026-12-02-neg-3pt5",
+      "observed_at_utc": "2026-12-02T22:30:37.539901Z",
+      "transact_time": "2026-12-02T22:30:33.968304871Z",
+      "age_seconds": 3.571597,
+      "top": {
+        "bid": 0.59,
+        "bid_size": 901.94,
+        "ask": 0.6,
+        "ask_size": 1224.59
+      }
+    },
+    {
+      "slug": "asc-cbb-minnst-mst-2026-12-02-neg-4pt5",
+      "observed_at_utc": "2026-12-02T22:30:37.540899Z",
+      "transact_time": "2026-12-02T22:30:35.375891867Z",
+      "age_seconds": 2.165008,
+      "top": {
+        "bid": 0.12,
+        "bid_size": 10.0,
+        "ask": 0.17,
+        "ask_size": 24.0
+      }
+    },
+    {
+      "slug": "tsc-cbb-harvrd-nhamp-2026-12-02-128pt5",
+      "observed_at_utc": "2026-12-02T22:30:37.540899Z",
+      "transact_time": "2026-12-02T22:30:34.353467150Z",
+      "age_seconds": 3.187432,
+      "top": {
+        "bid": 0.59,
+        "bid_size": 8838.23,
+        "ask": 0.6,
+        "ask_size": 2758.77
+      }
+    },
+    {
+      "slug": "tsc-cbb-minnst-mst-2026-12-02-155pt5",
+      "observed_at_utc": "2026-12-02T22:30:37.540899Z",
+      "transact_time": "2026-12-02T22:30:33.907915269Z",
+      "age_seconds": 3.632984,
+      "top": {
+        "bid": 0.09,
+        "bid_size": 797.0,
+        "ask": 0.16,
+        "ask_size": 1138.0
+      }
+    },
+    {
+      "slug": "tsc-cbb-harvrd-nhamp-2026-12-02-fh-59pt5",
+      "observed_at_utc": "2026-12-02T22:30:37.540899Z",
+      "transact_time": "2026-12-02T22:25:45.237739232Z",
+      "age_seconds": 292.30316,
+      "top": {
+        "bid": 0.54,
+        "bid_size": 18.0,
+        "ask": 0.6,
+        "ask_size": 124.0
+      }
+    },
+    {
+      "slug": "asc-cbb-minnst-mst-2026-12-02-pos-19pt5",
+      "observed_at_utc": "2026-12-02T22:30:37.540899Z",
+      "transact_time": "2026-12-02T22:30:35.253205176Z",
+      "age_seconds": 2.287694,
+      "top": {
+        "bid": 0.81,
+        "bid_size": 10.0,
+        "ask": 0.86,
+        "ask_size": 20.0
+      }
+    },
+    {
+      "slug": "tsc-cbb-minnst-mst-2026-12-02-123pt5",
+      "observed_at_utc": "2026-12-02T22:30:37.541901Z",
+      "transact_time": "2026-12-02T22:30:35.003353948Z",
+      "age_seconds": 2.538548,
+      "top": {
+        "bid": 0.81,
+        "bid_size": 1167.0,
+        "ask": 0.86,
+        "ask_size": 20.0
+      }
+    },
+    {
+      "slug": "asc-cbb-harvrd-nhamp-2026-12-02-fh-neg-1pt5",
+      "observed_at_utc": "2026-12-02T22:30:37.541901Z",
+      "transact_time": "2026-12-02T22:30:31.470877063Z",
+      "age_seconds": 6.071024,
+      "top": {
+        "bid": 0.53,
+        "bid_size": 150.0,
+        "ask": 0.61,
+        "ask_size": 264.0
+      }
+    },
+    {
+      "slug": "asc-cbb-minnst-mst-2026-12-02-neg-6pt5",
+      "observed_at_utc": "2026-12-02T22:30:37.541901Z",
+      "transact_time": "2026-12-02T22:30:36.421092818Z",
+      "age_seconds": 1.120809,
+      "top": {
+        "bid": 0.07,
+        "bid_size": 150.0,
+        "ask": 0.14,
+        "ask_size": 128.0
+      }
+    },
+    {
+      "slug": "tsc-cbb-minnst-mst-2026-12-02-158pt5",
+      "observed_at_utc": "2026-12-02T22:30:37.542407Z",
+      "transact_time": "2026-12-02T22:30:33.895853129Z",
+      "age_seconds": 3.646554,
+      "top": {
+        "bid": 0.04,
+        "bid_size": 334.0,
+        "ask": 0.12,
+        "ask_size": 117.0
+      }
+    },
+    {
+      "slug": "asc-cbb-minnst-mst-2026-12-02-pos-21pt5",
+      "observed_at_utc": "2026-12-02T22:30:37.542407Z",
+      "transact_time": "2026-12-02T22:30:35.247464690Z",
+      "age_seconds": 2.294943,
+      "top": {
+        "bid": 0.86,
+        "bid_size": 10.0,
+        "ask": 0.9,
+        "ask_size": 1.0
+      }
+    },
+    {
+      "slug": "tsc-cbb-minnst-mst-2026-12-02-161pt5",
+      "observed_at_utc": "2026-12-02T22:30:37.542407Z",
+      "transact_time": "2026-12-02T22:30:16.469836617Z",
+      "age_seconds": 21.072571,
+      "top": {
+        "bid": 0.02,
+        "bid_size": 9.0,
+        "ask": 0.1,
+        "ask_size": 1201.0
+      }
+    },
+    {
+      "slug": "asc-cbb-harvrd-nhamp-2026-12-02-neg-2pt5",
+      "observed_at_utc": "2026-12-02T22:30:37.542407Z",
+      "transact_time": "2026-12-02T22:30:33.964100711Z",
+      "age_seconds": 3.578307,
+      "top": {
+        "bid": 0.62,
+        "bid_size": 450.01,
+        "ask": 0.64,
+        "ask_size": 500.0
+      }
+    },
+    {
+      "slug": "tsc-cbb-minnst-mst-2026-12-02-120pt5",
+      "observed_at_utc": "2026-12-02T22:30:37.542407Z",
+      "transact_time": "2026-12-02T22:30:33.906136270Z",
+      "age_seconds": 3.636271,
+      "top": {
+        "bid": 0.85,
+        "bid_size": 1075.0,
+        "ask": 0.91,
+        "ask_size": 742.0
+      }
+    },
+    {
+      "slug": "asc-cbb-harvrd-nhamp-2026-12-02-neg-10pt5",
+      "observed_at_utc": "2026-12-02T22:30:37.542407Z",
+      "transact_time": "2026-12-02T22:30:34.528389322Z",
+      "age_seconds": 3.014018,
+      "top": {
+        "bid": 0.32,
+        "bid_size": 450.0,
+        "ask": 0.36,
+        "ask_size": 642.0
+      }
+    },
+    {
+      "slug": "tsc-cbb-minnst-mst-2026-12-02-167pt5",
+      "observed_at_utc": "2026-12-02T22:30:37.542407Z",
+      "transact_time": "2026-12-02T22:30:15.934121076Z",
+      "age_seconds": 21.608286,
+      "top": {
+        "bid": 0.01,
+        "bid_size": 13.0,
+        "ask": 0.09,
+        "ask_size": 388.0
+      }
+    },
+    {
+      "slug": "tsc-cbb-harvrd-nhamp-2026-12-02-138pt5",
+      "observed_at_utc": "2026-12-02T22:30:37.542407Z",
+      "transact_time": "2026-12-02T22:30:33.860831218Z",
+      "age_seconds": 3.681576,
+      "top": {
+        "bid": 0.33,
+        "bid_size": 2002.26,
+        "ask": 0.36,
+        "ask_size": 350.0
+      }
+    },
+    {
+      "slug": "asc-cbb-minnst-mst-2026-12-02-neg-15pt5",
+      "observed_at_utc": "2026-12-02T22:30:37.543412Z",
+      "transact_time": "2026-12-02T22:02:08.797347509Z",
+      "age_seconds": 1708.746065,
+      "top": {
+        "bid": 0.01,
+        "bid_size": 1.0,
+        "ask": 0.08,
+        "ask_size": 131.0
+      }
+    },
+    {
+      "slug": "tsc-cbb-harvrd-nhamp-2026-12-02-126pt5",
+      "observed_at_utc": "2026-12-02T22:30:37.543412Z",
+      "transact_time": "2026-12-02T22:30:33.783542627Z",
+      "age_seconds": 3.75987,
+      "top": {
+        "bid": 0.64,
+        "bid_size": 1631.58,
+        "ask": 0.65,
+        "ask_size": 3055.67
+      }
+    },
+    {
+      "slug": "tsc-cbb-harvrd-nhamp-2026-12-02-fh-65pt5",
+      "observed_at_utc": "2026-12-02T22:30:37.543412Z",
+      "transact_time": "2026-12-02T22:25:45.331429333Z",
+      "age_seconds": 292.211983,
+      "top": {
+        "bid": 0.26,
+        "bid_size": 110.0,
+        "ask": 0.34,
+        "ask_size": 208.0
+      }
+    },
+    {
+      "slug": "asc-cbb-minnst-mst-2026-12-02-neg-9pt5",
+      "observed_at_utc": "2026-12-02T22:30:37.543412Z",
+      "transact_time": "2026-12-02T22:30:34.798646912Z",
+      "age_seconds": 2.744766,
+      "top": {
+        "bid": 0.04,
+        "bid_size": 10.0,
+        "ask": 0.08,
+        "ask_size": 229.0
+      }
+    },
+    {
+      "slug": "aec-cbb-harvrd-nhamp-2026-12-02",
+      "observed_at_utc": "2026-12-02T22:30:37.543412Z",
+      "transact_time": "2026-12-02T22:30:34.708257189Z",
+      "age_seconds": 2.835155,
+      "top": {
+        "bid": 0.67,
+        "bid_size": 10652.97,
+        "ask": 0.68,
+        "ask_size": 10779.67
+      }
+    },
+    {
+      "slug": "asc-cbb-harvrd-nhamp-2026-12-02-fh-pos-0pt5",
+      "observed_at_utc": "2026-12-02T22:30:37.543412Z",
+      "transact_time": "2026-12-02T22:29:49.542222289Z",
+      "age_seconds": 48.00119,
+      "top": {
+        "bid": 0.63,
+        "bid_size": 2.0,
+        "ask": 0.69,
+        "ask_size": 44.0
+      }
+    },
+    {
+      "slug": "tsc-cbb-harvrd-nhamp-2026-12-02-140pt5",
+      "observed_at_utc": "2026-12-02T22:30:37.543412Z",
+      "transact_time": "2026-12-02T22:30:33.864911306Z",
+      "age_seconds": 3.678501,
+      "top": {
+        "bid": 0.28,
+        "bid_size": 300.0,
+        "ask": 0.31,
+        "ask_size": 2837.63
+      }
+    },
+    {
+      "slug": "tsc-cbb-minnst-mst-2026-12-02-164pt5",
+      "observed_at_utc": "2026-12-02T22:30:37.544411Z",
+      "transact_time": "2026-12-02T22:30:34.333249035Z",
+      "age_seconds": 3.211162,
+      "top": {
+        "bid": 0.04,
+        "bid_size": 10.0,
+        "ask": 0.08,
+        "ask_size": 1000.0
+      }
+    },
+    {
+      "slug": "tsc-cbb-minnst-mst-2026-12-02-170pt5",
+      "observed_at_utc": "2026-12-02T22:30:37.544411Z",
+      "transact_time": "2026-12-02T22:28:38.015681990Z",
+      "age_seconds": 119.52873,
+      "top": {
+        "bid": 0.01,
+        "bid_size": 1.0,
+        "ask": 0.08,
+        "ask_size": 76.0
+      }
+    },
+    {
+      "slug": "asc-cbb-minnst-mst-2026-12-02-neg-18pt5",
+      "observed_at_utc": "2026-12-02T22:30:37.544411Z",
+      "transact_time": "2026-12-02T22:12:49.430976235Z",
+      "age_seconds": 1068.113435,
+      "top": {
+        "bid": 0.01,
+        "bid_size": 1.0,
+        "ask": 0.07,
+        "ask_size": 50.0
+      }
+    },
+    {
+      "slug": "asc-cbb-minnst-mst-2026-12-02-pos-23pt5",
+      "observed_at_utc": "2026-12-02T22:30:37.544411Z",
+      "transact_time": "2026-12-02T22:29:42.264713748Z",
+      "age_seconds": 55.279698,
+      "top": {
+        "bid": 0.9,
+        "bid_size": 81.0,
+        "ask": 0.93,
+        "ask_size": 9.0
+      }
+    },
+    {
+      "slug": "tsc-cbb-harvrd-nhamp-2026-12-02-124pt5",
+      "observed_at_utc": "2026-12-02T22:30:37.544411Z",
+      "transact_time": "2026-12-02T22:30:33.724130031Z",
+      "age_seconds": 3.820281,
+      "top": {
+        "bid": 0.68,
+        "bid_size": 2684.37,
+        "ask": 0.7,
+        "ask_size": 3701.14
+      }
+    },
+    {
+      "slug": "asc-cbb-minnst-mst-2026-12-02-neg-12pt5",
+      "observed_at_utc": "2026-12-02T22:30:37.544411Z",
+      "transact_time": "2026-12-02T22:30:30.405600751Z",
+      "age_seconds": 7.138811,
+      "top": {
+        "bid": 0.01,
+        "bid_size": 7364.0,
+        "ask": 0.06,
+        "ask_size": 20.0
+      }
+    },
+    {
+      "slug": "tsc-cbb-harvrd-nhamp-2026-12-02-fh-57pt5",
+      "observed_at_utc": "2026-12-02T22:30:37.545414Z",
+      "transact_time": "2026-12-02T22:30:13.530242078Z",
+      "age_seconds": 24.015172,
+      "top": {
+        "bid": 0.6,
+        "bid_size": 35.0,
+        "ask": 0.7,
+        "ask_size": 20.0
+      }
+    },
+    {
+      "slug": "asc-cbb-harvrd-nhamp-2026-12-02-pos-1pt5",
+      "observed_at_utc": "2026-12-02T22:30:37.545414Z",
+      "transact_time": "2026-12-02T22:30:33.955784573Z",
+      "age_seconds": 3.58963,
+      "top": {
+        "bid": 0.71,
+        "bid_size": 2047.59,
+        "ask": 0.72,
+        "ask_size": 120.0
+      }
+    },
+    {
+      "slug": "tsc-cbb-minnst-mst-2026-12-02-117pt5",
+      "observed_at_utc": "2026-12-02T22:30:37.545414Z",
+      "transact_time": "2026-12-02T22:25:44.315081593Z",
+      "age_seconds": 293.230333,
+      "top": {
+        "bid": 0.89,
+        "bid_size": 1070.0,
+        "ask": 0.95,
+        "ask_size": 60.0
+      }
+    },
+    {
+      "slug": "asc-cbb-harvrd-nhamp-2026-12-02-neg-12pt5",
+      "observed_at_utc": "2026-12-02T22:30:37.545414Z",
+      "transact_time": "2026-12-02T22:30:34.032108529Z",
+      "age_seconds": 3.513306,
+      "top": {
+        "bid": 0.25,
+        "bid_size": 266.93,
+        "ask": 0.28,
+        "ask_size": 72.05
+      }
+    },
+    {
+      "slug": "tsc-cbb-minnst-mst-2026-12-02-114pt5",
+      "observed_at_utc": "2026-12-02T22:30:37.546414Z",
+      "transact_time": "2026-12-02T22:29:35.421430205Z",
+      "age_seconds": 62.124984,
+      "top": {
+        "bid": 0.91,
+        "bid_size": 803.0,
+        "ask": 0.96,
+        "ask_size": 2429.12
+      }
+    },
+    {
+      "slug": "tsc-cbb-harvrd-nhamp-2026-12-02-142pt5",
+      "observed_at_utc": "2026-12-02T22:30:37.546414Z",
+      "transact_time": "2026-12-02T22:30:33.872223998Z",
+      "age_seconds": 3.674191,
+      "top": {
+        "bid": 0.23,
+        "bid_size": 300.0,
+        "ask": 0.27,
+        "ask_size": 1717.87
+      }
+    },
+    {
+      "slug": "asc-cbb-minnst-mst-2026-12-02-pos-25pt5",
+      "observed_at_utc": "2026-12-02T22:30:37.546414Z",
+      "transact_time": "2026-12-02T22:27:58.471145208Z",
+      "age_seconds": 159.075269,
+      "top": {
+        "bid": 0.9,
+        "bid_size": 20.0,
+        "ask": 0.98,
+        "ask_size": 2.0
+      }
+    },
+    {
+      "slug": "tsc-cbb-harvrd-nhamp-2026-12-02-122pt5",
+      "observed_at_utc": "2026-12-02T22:30:37.546414Z",
+      "transact_time": "2026-12-02T22:30:33.720447140Z",
+      "age_seconds": 3.825967,
+      "top": {
+        "bid": 0.72,
+        "bid_size": 1602.8,
+        "ask": 0.75,
+        "ask_size": 300.0
+      }
+    },
+    {
+      "slug": "asc-cbb-harvrd-nhamp-2026-12-02-neg-14pt5",
+      "observed_at_utc": "2026-12-02T22:30:37.546414Z",
+      "transact_time": "2026-12-02T22:30:34.064493817Z",
+      "age_seconds": 3.481921,
+      "top": {
+        "bid": 0.18,
+        "bid_size": 30.0,
+        "ask": 0.23,
+        "ask_size": 626.0
+      }
+    },
+    {
+      "slug": "asc-cbb-minnst-mst-2026-12-02-pos-28pt5",
+      "observed_at_utc": "2026-12-02T22:30:37.546414Z",
+      "transact_time": "2026-12-02T22:25:26.818168057Z",
+      "age_seconds": 310.728246,
+      "top": {
+        "bid": 0.93,
+        "bid_size": 20.0,
+        "ask": 0.98,
+        "ask_size": 2.0
+      }
+    },
+    {
+      "slug": "asc-cbb-minnst-mst-2026-12-02-pos-31pt5",
+      "observed_at_utc": "2026-12-02T22:30:37.546414Z",
+      "transact_time": "2026-12-02T22:30:32.002440891Z",
+      "age_seconds": 5.543974,
+      "top": {
+        "bid": 0.95,
+        "bid_size": 20.0,
+        "ask": 0.99,
+        "ask_size": 2.0
+      }
+    },
+    {
+      "slug": "tsc-cbb-minnst-mst-2026-12-02-108pt5",
+      "observed_at_utc": "2026-12-02T22:30:37.547412Z",
+      "transact_time": "2026-12-02T22:30:12.363217674Z",
+      "age_seconds": 25.184195,
+      "top": {
+        "bid": 0.92,
+        "bid_size": 33.0,
+        "ask": 0.99,
+        "ask_size": 1.0
+      }
+    },
+    {
+      "slug": "tsc-cbb-minnst-mst-2026-12-02-111pt5",
+      "observed_at_utc": "2026-12-02T22:30:37.547412Z",
+      "transact_time": "2026-12-02T22:30:12.402137757Z",
+      "age_seconds": 25.145275,
+      "top": {
+        "bid": 0.92,
+        "bid_size": 33.0,
+        "ask": 0.99,
+        "ask_size": 1.0
+      }
+    },
+    {
+      "slug": "tsc-cbb-harvrd-nhamp-2026-12-02-144pt5",
+      "observed_at_utc": "2026-12-02T22:30:37.547412Z",
+      "transact_time": "2026-12-02T22:30:33.901507003Z",
+      "age_seconds": 3.645905,
+      "top": {
+        "bid": 0.21,
+        "bid_size": 1693.32,
+        "ask": 0.23,
+        "ask_size": 1584.53
+      }
+    },
+    {
+      "slug": "asc-cbb-robms-iupui-2026-12-02-pos-2pt5",
+      "observed_at_utc": "2026-12-02T22:30:37.547412Z",
+      "transact_time": "2026-12-02T22:30:36.427851650Z",
+      "age_seconds": 1.119561,
+      "top": {
+        "bid": 0.49,
+        "bid_size": 8148.84,
+        "ask": 0.5,
+        "ask_size": 371.0
+      }
+    },
+    {
+      "slug": "asc-cbb-harvrd-nhamp-2026-12-02-pos-3pt5",
+      "observed_at_utc": "2026-12-02T22:30:37.547412Z",
+      "transact_time": "2026-12-02T22:30:33.951225538Z",
+      "age_seconds": 3.596187,
+      "top": {
+        "bid": 0.76,
+        "bid_size": 42.0,
+        "ask": 0.78,
+        "ask_size": 0.01
+      }
+    },
+    {
+      "slug": "tsc-cbb-harvrd-nhamp-2026-12-02-120pt5",
+      "observed_at_utc": "2026-12-02T22:30:37.548414Z",
+      "transact_time": "2026-12-02T22:30:33.713056647Z",
+      "age_seconds": 3.835358,
+      "top": {
+        "bid": 0.76,
+        "bid_size": 1.0,
+        "ask": 0.78,
+        "ask_size": 1.0
+      }
+    },
+    {
+      "slug": "tsc-cbb-robms-iupui-2026-12-02-fh-69pt5",
+      "observed_at_utc": "2026-12-02T22:30:37.548414Z",
+      "transact_time": "2026-12-02T22:30:34.663319131Z",
+      "age_seconds": 2.885095,
+      "top": {
+        "bid": 0.48,
+        "bid_size": 461.62,
+        "ask": 0.5,
+        "ask_size": 200.0
+      }
+    },
+    {
+      "slug": "asc-cbb-harvrd-nhamp-2026-12-02-neg-16pt5",
+      "observed_at_utc": "2026-12-02T22:30:37.548414Z",
+      "transact_time": "2026-12-02T22:30:34.072938397Z",
+      "age_seconds": 3.475476,
+      "top": {
+        "bid": 0.14,
+        "bid_size": 20.0,
+        "ask": 0.22,
+        "ask_size": 182.0
+      }
+    },
+    {
+      "slug": "tsc-cbb-harvrd-nhamp-2026-12-02-146pt5",
+      "observed_at_utc": "2026-12-02T22:30:37.548414Z",
+      "transact_time": "2026-12-02T22:30:33.909300682Z",
+      "age_seconds": 3.639114,
+      "top": {
+        "bid": 0.12,
+        "bid_size": 50.0,
+        "ask": 0.21,
+        "ask_size": 1766.96
+      }
+    },
+    {
+      "slug": "asc-cbb-harvrd-nhamp-2026-12-02-fh-pos-2pt5",
+      "observed_at_utc": "2026-12-02T22:30:37.548414Z",
+      "transact_time": "2026-12-02T22:28:52.223804103Z",
+      "age_seconds": 105.32461,
+      "top": {
+        "bid": 0.72,
+        "bid_size": 2.0,
+        "ask": 0.81,
+        "ask_size": 30.0
+      }
+    },
+    {
+      "slug": "tsc-cbb-harvrd-nhamp-2026-12-02-148pt5",
+      "observed_at_utc": "2026-12-02T22:30:37.548414Z",
+      "transact_time": "2026-12-02T22:22:00.399076224Z",
+      "age_seconds": 517.149338,
+      "top": {
+        "bid": 0.11,
+        "bid_size": 107.0,
+        "ask": 0.18,
+        "ask_size": 40.0
+      }
+    },
+    {
+      "slug": "tsc-cbb-robms-iupui-2026-12-02-151pt5",
+      "observed_at_utc": "2026-12-02T22:30:37.549416Z",
+      "transact_time": "2026-12-02T22:30:36.422707755Z",
+      "age_seconds": 1.126709,
+      "top": {
+        "bid": 0.48,
+        "bid_size": 15112.08,
+        "ask": 0.49,
+        "ask_size": 1676.26
+      }
+    },
+    {
+      "slug": "tsc-cbb-robms-iupui-2026-12-02-tt-iupui-fg-77pt5",
+      "observed_at_utc": "2026-12-02T22:30:37.549416Z",
+      "transact_time": "2026-12-02T22:28:45.170329001Z",
+      "age_seconds": 112.379087,
+      "top": {
+        "bid": 0.41,
+        "bid_size": 20.0,
+        "ask": 0.49,
+        "ask_size": 30.0
+      }
+    },
+    {
+      "slug": "tsc-cbb-harvrd-nhamp-2026-12-02-118pt5",
+      "observed_at_utc": "2026-12-02T22:30:37.549416Z",
+      "transact_time": "2026-12-02T22:30:33.704774869Z",
+      "age_seconds": 3.844642,
+      "top": {
+        "bid": 0.79,
+        "bid_size": 1674.83,
+        "ask": 0.84,
+        "ask_size": 30.0
+      }
+    },
+    {
+      "slug": "tsc-cbb-robms-iupui-2026-12-02-150pt5",
+      "observed_at_utc": "2026-12-02T22:30:37.549416Z",
+      "transact_time": "2026-12-02T22:30:34.649915568Z",
+      "age_seconds": 2.899501,
+      "top": {
+        "bid": 0.5,
+        "bid_size": 3471.0,
+        "ask": 0.52,
+        "ask_size": 3666.02
+      }
+    },
+    {
+      "slug": "asc-cbb-harvrd-nhamp-2026-12-02-pos-5pt5",
+      "observed_at_utc": "2026-12-02T22:30:37.549416Z",
+      "transact_time": "2026-12-02T22:30:33.923841664Z",
+      "age_seconds": 3.625575,
+      "top": {
+        "bid": 0.81,
+        "bid_size": 83.0,
+        "ask": 0.85,
+        "ask_size": 10.0
+      }
+    },
+    {
+      "slug": "tsc-cbb-robms-iupui-2026-12-02-tt-robms-fg-74pt5",
+      "observed_at_utc": "2026-12-02T22:30:37.549416Z",
+      "transact_time": "2026-12-02T22:30:36.438189282Z",
+      "age_seconds": 1.111227,
+      "top": {
+        "bid": 0.47,
+        "bid_size": 394.0,
+        "ask": 0.53,
+        "ask_size": 370.0
+      }
+    },
+    {
+      "slug": "asc-cbb-harvrd-nhamp-2026-12-02-neg-18pt5",
+      "observed_at_utc": "2026-12-02T22:30:37.550413Z",
+      "transact_time": "2026-12-02T22:30:34.081103323Z",
+      "age_seconds": 3.46931,
+      "top": {
+        "bid": 0.11,
+        "bid_size": 3140.39,
+        "ask": 0.14,
+        "ask_size": 1490.02
+      }
+    },
+    {
+      "slug": "asc-cbb-robms-iupui-2026-12-02-fh-neg-0pt5",
+      "observed_at_utc": "2026-12-02T22:30:37.550413Z",
+      "transact_time": "2026-12-02T22:30:36.435201493Z",
+      "age_seconds": 1.115212,
+      "top": {
+        "bid": 0.4,
+        "bid_size": 361.0,
+        "ask": 0.47,
+        "ask_size": 361.0
+      }
+    },
+    {
+      "slug": "tsc-cbb-robms-iupui-2026-12-02-fh-71pt5",
+      "observed_at_utc": "2026-12-02T22:30:37.550413Z",
+      "transact_time": "2026-12-02T22:30:00.365877594Z",
+      "age_seconds": 37.184536,
+      "top": {
+        "bid": 0.4,
+        "bid_size": 25.0,
+        "ask": 0.47,
+        "ask_size": 81.0
+      }
+    },
+    {
+      "slug": "asc-cbb-robms-iupui-2026-12-02-pos-1pt5",
+      "observed_at_utc": "2026-12-02T22:30:37.550413Z",
+      "transact_time": "2026-12-02T22:30:36.413348118Z",
+      "age_seconds": 1.137065,
+      "top": {
+        "bid": 0.45,
+        "bid_size": 1124.35,
+        "ask": 0.46,
+        "ask_size": 4284.01
+      }
+    },
+    {
+      "slug": "asc-cbb-harvrd-nhamp-2026-12-02-neg-20pt5",
+      "observed_at_utc": "2026-12-02T22:30:37.550413Z",
+      "transact_time": "2026-12-02T22:30:34.084759954Z",
+      "age_seconds": 3.465654,
+      "top": {
+        "bid": 0.06,
+        "bid_size": 985.0,
+        "ask": 0.14,
+        "ask_size": 150.0
+      }
+    },
+    {
+      "slug": "asc-cbb-robms-iupui-2026-12-02-fh-pos-1pt5",
+      "observed_at_utc": "2026-12-02T22:30:37.551919Z",
+      "transact_time": "2026-12-02T22:30:34.675508573Z",
+      "age_seconds": 2.876411,
+      "top": {
+        "bid": 0.52,
+        "bid_size": 350.0,
+        "ask": 0.54,
+        "ask_size": 500.0
+      }
+    },
+    {
+      "slug": "tsc-cbb-harvrd-nhamp-2026-12-02-151pt5",
+      "observed_at_utc": "2026-12-02T22:30:37.551919Z",
+      "transact_time": "2026-12-02T22:30:36.696551191Z",
+      "age_seconds": 0.855368,
+      "top": {
+        "bid": 0.08,
+        "bid_size": 120.0,
+        "ask": 0.14,
+        "ask_size": 106.0
+      }
+    },
+    {
+      "slug": "tsc-cbb-harvrd-nhamp-2026-12-02-116pt5",
+      "observed_at_utc": "2026-12-02T22:30:37.551919Z",
+      "transact_time": "2026-12-02T22:30:33.698721969Z",
+      "age_seconds": 3.853198,
+      "top": {
+        "bid": 0.84,
+        "bid_size": 1707.93,
+        "ask": 0.88,
+        "ask_size": 143.0
+      }
+    },
+    {
+      "slug": "tsc-cbb-robms-iupui-2026-12-02-149pt5",
+      "observed_at_utc": "2026-12-02T22:30:37.551919Z",
+      "transact_time": "2026-12-02T22:30:36.417026850Z",
+      "age_seconds": 1.134893,
+      "top": {
+        "bid": 0.53,
+        "bid_size": 6129.38,
+        "ask": 0.54,
+        "ask_size": 100.0
+      }
+    },
+    {
+      "slug": "asc-cbb-robms-iupui-2026-12-02-fh-neg-2pt5",
+      "observed_at_utc": "2026-12-02T22:30:37.551919Z",
+      "transact_time": "2026-12-02T22:27:16.217295460Z",
+      "age_seconds": 201.334624,
+      "top": {
+        "bid": 0.27,
+        "bid_size": 30.0,
+        "ask": 0.45,
+        "ask_size": 21.0
+      }
+    },
+    {
+      "slug": "asc-cbb-harvrd-nhamp-2026-12-02-pos-7pt5",
+      "observed_at_utc": "2026-12-02T22:30:37.551919Z",
+      "transact_time": "2026-12-02T22:30:33.918780670Z",
+      "age_seconds": 3.633139,
+      "top": {
+        "bid": 0.84,
+        "bid_size": 60.0,
+        "ask": 0.89,
+        "ask_size": 10.0
+      }
+    },
+    {
+      "slug": "tsc-cbb-robms-iupui-2026-12-02-153pt5",
+      "observed_at_utc": "2026-12-02T22:30:37.553441Z",
+      "transact_time": "2026-12-02T22:30:36.432425147Z",
+      "age_seconds": 1.121016,
+      "top": {
+        "bid": 0.44,
+        "bid_size": 4596.8,
+        "ask": 0.45,
+        "ask_size": 1310.32
+      }
+    },
+    {
+      "slug": "tsc-cbb-harvrd-nhamp-2026-12-02-154pt5",
+      "observed_at_utc": "2026-12-02T22:30:37.553441Z",
+      "transact_time": "2026-12-02T22:30:33.251206466Z",
+      "age_seconds": 4.302235,
+      "top": {
+        "bid": 0.06,
+        "bid_size": 84.0,
+        "ask": 0.11,
+        "ask_size": 60.0
+      }
+    },
+    {
+      "slug": "tsc-cbb-harvrd-nhamp-2026-12-02-157pt5",
+      "observed_at_utc": "2026-12-02T22:30:37.553441Z",
+      "transact_time": "2026-12-02T22:30:24.342750880Z",
+      "age_seconds": 13.210691,
+      "top": {
+        "bid": 0.03,
+        "bid_size": 5.0,
+        "ask": 0.09,
+        "ask_size": 166.0
+      }
+    },
+    {
+      "slug": "asc-cbb-harvrd-nhamp-2026-12-02-neg-23pt5",
+      "observed_at_utc": "2026-12-02T22:30:37.553441Z",
+      "transact_time": "2026-12-02T22:30:20.139454634Z",
+      "age_seconds": 17.413987,
+      "top": {
+        "bid": 0.02,
+        "bid_size": 10.0,
+        "ask": 0.08,
+        "ask_size": 2.0
+      }
+    },
+    {
+      "slug": "tsc-cbb-harvrd-nhamp-2026-12-02-113pt5",
+      "observed_at_utc": "2026-12-02T22:30:37.553441Z",
+      "transact_time": "2026-12-02T22:28:50.627873850Z",
+      "age_seconds": 106.925568,
+      "top": {
+        "bid": 0.86,
+        "bid_size": 1661.43,
+        "ask": 0.92,
+        "ask_size": 40.0
+      }
+    },
+    {
+      "slug": "tsc-cbb-robms-iupui-2026-12-02-fh-73pt5",
+      "observed_at_utc": "2026-12-02T22:30:37.553441Z",
+      "transact_time": "2026-12-02T22:28:47.364234883Z",
+      "age_seconds": 110.189207,
+      "top": {
+        "bid": 0.27,
+        "bid_size": 48.0,
+        "ask": 0.45,
+        "ask_size": 46.0
+      }
+    },
+    {
+      "slug": "tsc-cbb-robms-iupui-2026-12-02-tt-robms-fg-76pt5",
+      "observed_at_utc": "2026-12-02T22:30:37.553441Z",
+      "transact_time": "2026-12-02T22:25:28.681085754Z",
+      "age_seconds": 308.872356,
+      "top": {
+        "bid": 0.38,
+        "bid_size": 20.0,
+        "ask": 0.45,
+        "ask_size": 20.0
+      }
+    },
+    {
+      "slug": "asc-cbb-harvrd-nhamp-2026-12-02-pos-9pt5",
+      "observed_at_utc": "2026-12-02T22:30:37.553441Z",
+      "transact_time": "2026-12-02T22:30:33.913140366Z",
+      "age_seconds": 3.640301,
+      "top": {
+        "bid": 0.87,
+        "bid_size": 138.0,
+        "ask": 0.94,
+        "ask_size": 1228.0
+      }
+    },
+    {
+      "slug": "asc-cbb-harvrd-nhamp-2026-12-02-neg-26pt5",
+      "observed_at_utc": "2026-12-02T22:30:37.554447Z",
+      "transact_time": "2026-12-02T22:26:52.088257877Z",
+      "age_seconds": 225.46619,
+      "top": {
+        "bid": 0.01,
+        "bid_size": 1.0,
+        "ask": 0.06,
+        "ask_size": 1.0
+      }
+    },
+    {
+      "slug": "asc-cbb-robms-iupui-2026-12-02-pos-3pt5",
+      "observed_at_utc": "2026-12-02T22:30:37.554447Z",
+      "transact_time": "2026-12-02T22:30:36.429360246Z",
+      "age_seconds": 1.125087,
+      "top": {
+        "bid": 0.54,
+        "bid_size": 3630.1,
+        "ask": 0.55,
+        "ask_size": 3428.99
+      }
+    },
+    {
+      "slug": "tsc-cbb-harvrd-nhamp-2026-12-02-110pt5",
+      "observed_at_utc": "2026-12-02T22:30:37.554447Z",
+      "transact_time": "2026-12-02T22:30:26.862263284Z",
+      "age_seconds": 10.692184,
+      "top": {
+        "bid": 0.89,
+        "bid_size": 301.0,
+        "ask": 0.95,
+        "ask_size": 17.96
+      }
+    },
+    {
+      "slug": "aec-cbb-robms-iupui-2026-12-02",
+      "observed_at_utc": "2026-12-02T22:30:37.554447Z",
+      "transact_time": "2026-12-02T22:30:36.437145815Z",
+      "age_seconds": 1.117302,
+      "top": {
+        "bid": 0.43,
+        "bid_size": 502.71,
+        "ask": 0.44,
+        "ask_size": 14840.65
+      }
+    },
+    {
+      "slug": "asc-cbb-harvrd-nhamp-2026-12-02-neg-29pt5",
+      "observed_at_utc": "2026-12-02T22:30:37.554447Z",
+      "transact_time": "2026-12-02T22:29:57.983158736Z",
+      "age_seconds": 39.571289,
+      "top": {
+        "bid": 0.01,
+        "bid_size": 1.0,
+        "ask": 0.05,
+        "ask_size": 14.0
+      }
+    },
+    {
+      "slug": "asc-cbb-harvrd-nhamp-2026-12-02-pos-11pt5",
+      "observed_at_utc": "2026-12-02T22:30:37.554447Z",
+      "transact_time": "2026-12-02T22:30:35.154964980Z",
+      "age_seconds": 2.399483,
+      "top": {
+        "bid": 0.92,
+        "bid_size": 19.0,
+        "ask": 0.96,
+        "ask_size": 6.01
+      }
+    },
+    {
+      "slug": "asc-cbb-harvrd-nhamp-2026-12-02-pos-14pt5",
+      "observed_at_utc": "2026-12-02T22:30:37.554447Z",
+      "transact_time": "2026-12-02T22:30:23.410342623Z",
+      "age_seconds": 14.144105,
+      "top": {
+        "bid": 0.93,
+        "bid_size": 53.0,
+        "ask": 0.98,
+        "ask_size": 3122.0
+      }
+    },
+    {
+      "slug": "tsc-cbb-robms-iupui-2026-12-02-tt-iupui-fg-75pt5",
+      "observed_at_utc": "2026-12-02T22:30:37.554447Z",
+      "transact_time": "2026-12-02T22:30:36.433151179Z",
+      "age_seconds": 1.121296,
+      "top": {
+        "bid": 0.51,
+        "bid_size": 2.0,
+        "ask": 0.56,
+        "ask_size": 370.0
+      }
+    },
+    {
+      "slug": "tsc-cbb-harvrd-nhamp-2026-12-02-107pt5",
+      "observed_at_utc": "2026-12-02T22:30:37.554447Z",
+      "transact_time": "2026-12-02T22:26:06.152961632Z",
+      "age_seconds": 271.401486,
+      "top": {
+        "bid": 0.87,
+        "bid_size": 250.0,
+        "ask": 0.98,
+        "ask_size": 1.0
+      }
+    },
+    {
+      "slug": "tsc-cbb-robms-iupui-2026-12-02-148pt5",
+      "observed_at_utc": "2026-12-02T22:30:37.555445Z",
+      "transact_time": "2026-12-02T22:30:36.426232733Z",
+      "age_seconds": 1.129213,
+      "top": {
+        "bid": 0.55,
+        "bid_size": 3520.65,
+        "ask": 0.57,
+        "ask_size": 2800.9
+      }
+    },
+    {
+      "slug": "asc-cbb-harvrd-nhamp-2026-12-02-pos-17pt5",
+      "observed_at_utc": "2026-12-02T22:30:37.555445Z",
+      "transact_time": "2026-12-02T22:30:22.753375085Z",
+      "age_seconds": 14.80207,
+      "top": {
+        "bid": 0.94,
+        "bid_size": 97.0,
+        "ask": 0.99,
+        "ask_size": 2.0
+      }
+    },
+    {
+      "slug": "tsc-cbb-robms-iupui-2026-12-02-147pt5",
+      "observed_at_utc": "2026-12-02T22:30:37.555445Z",
+      "transact_time": "2026-12-02T22:30:36.430355282Z",
+      "age_seconds": 1.12509,
+      "top": {
+        "bid": 0.57,
+        "bid_size": 2620.17,
+        "ask": 0.58,
+        "ask_size": 80.01
+      }
+    },
+    {
+      "slug": "tsc-cbb-robms-iupui-2026-12-02-tt-iupui-fg-79pt5",
+      "observed_at_utc": "2026-12-02T22:30:37.555445Z",
+      "transact_time": "2026-12-02T22:29:51.652815275Z",
+      "age_seconds": 45.90263,
+      "top": {
+        "bid": 0.34,
+        "bid_size": 17.0,
+        "ask": 0.41,
+        "ask_size": 9.0
+      }
+    },
+    {
+      "slug": "asc-cbb-harvrd-nhamp-2026-12-02-pos-20pt5",
+      "observed_at_utc": "2026-12-02T22:30:37.555445Z",
+      "transact_time": "2026-12-02T22:30:19.223450459Z",
+      "age_seconds": 18.331995,
+      "top": {
+        "bid": 0.94,
+        "bid_size": 85.0,
+        "ask": 0.99,
+        "ask_size": 2.0
+      }
+    },
+    {
+      "slug": "tsc-cbb-robms-iupui-2026-12-02-155pt5",
+      "observed_at_utc": "2026-12-02T22:30:37.555445Z",
+      "transact_time": "2026-12-02T22:30:34.735840088Z",
+      "age_seconds": 2.819605,
+      "top": {
+        "bid": 0.39,
+        "bid_size": 1607.84,
+        "ask": 0.4,
+        "ask_size": 450.0
+      }
+    },
+    {
+      "slug": "tsc-cbb-robms-iupui-2026-12-02-fh-67pt5",
+      "observed_at_utc": "2026-12-02T22:30:37.555445Z",
+      "transact_time": "2026-12-02T22:30:34.678720667Z",
+      "age_seconds": 2.876725,
+      "top": {
+        "bid": 0.53,
+        "bid_size": 343.0,
+        "ask": 0.61,
+        "ask_size": 46.0
+      }
+    },
+    {
+      "slug": "tsc-cbb-robms-iupui-2026-12-02-tt-robms-fg-72pt5",
+      "observed_at_utc": "2026-12-02T22:30:37.555445Z",
+      "transact_time": "2026-12-02T22:25:28.170465209Z",
+      "age_seconds": 309.38498,
+      "top": {
+        "bid": 0.55,
+        "bid_size": 10.0,
+        "ask": 0.61,
+        "ask_size": 24.0
+      }
+    },
+    {
+      "slug": "asc-cbb-robms-iupui-2026-12-02-pos-5pt5",
+      "observed_at_utc": "2026-12-02T22:30:37.555445Z",
+      "transact_time": "2026-12-02T22:30:36.426168882Z",
+      "age_seconds": 1.129277,
+      "top": {
+        "bid": 0.61,
+        "bid_size": 1194.65,
+        "ask": 0.62,
+        "ask_size": 3385.0
+      }
+    },
+    {
+      "slug": "asc-cbb-robms-iupui-2026-12-02-neg-2pt5",
+      "observed_at_utc": "2026-12-02T22:30:37.556445Z",
+      "transact_time": "2026-12-02T22:30:34.908399939Z",
+      "age_seconds": 2.648046,
+      "top": {
+        "bid": 0.36,
+        "bid_size": 550.0,
+        "ask": 0.37,
+        "ask_size": 183.4
+      }
+    },
+    {
+      "slug": "tsc-cbb-minnst-mst-2026-12-02-tt-mst-fg-73pt5",
+      "observed_at_utc": "2026-12-02T22:30:37.556445Z",
+      "transact_time": "2026-12-02T22:30:33.891357014Z",
+      "age_seconds": 3.665088,
+      "top": {
+        "bid": 0.46,
+        "bid_size": 10.0,
+        "ask": 0.49,
+        "ask_size": 10.0
+      }
+    },
+    {
+      "slug": "tsc-cbb-robms-iupui-2026-12-02-145pt5",
+      "observed_at_utc": "2026-12-02T22:30:37.556445Z",
+      "transact_time": "2026-12-02T22:30:34.670226866Z",
+      "age_seconds": 2.886219,
+      "top": {
+        "bid": 0.62,
+        "bid_size": 8408.13,
+        "ask": 0.64,
+        "ask_size": 700.0
+      }
+    },
+    {
+      "slug": "tsc-cbb-robms-iupui-2026-12-02-157pt5",
+      "observed_at_utc": "2026-12-02T22:30:37.556445Z",
+      "transact_time": "2026-12-02T22:30:34.741833658Z",
+      "age_seconds": 2.814612,
+      "top": {
+        "bid": 0.34,
+        "bid_size": 1581.38,
+        "ask": 0.36,
+        "ask_size": 3180.91
+      }
+    },
+    {
+      "slug": "tsc-cbb-minnst-mst-2026-12-02-fh-64pt5",
+      "observed_at_utc": "2026-12-02T22:30:37.556445Z",
+      "transact_time": "2026-12-02T22:30:34.665364515Z",
+      "age_seconds": 2.891081,
+      "top": {
+        "bid": 0.49,
+        "bid_size": 134.0,
+        "ask": 0.51,
+        "ask_size": 1243.01
+      }
+    },
+    {
+      "slug": "asc-cbb-minnst-mst-2026-12-02-pos-7pt5",
+      "observed_at_utc": "2026-12-02T22:30:37.556445Z",
+      "transact_time": "2026-12-02T22:30:36.414844353Z",
+      "age_seconds": 1.141601,
+      "top": {
+        "bid": 0.48,
+        "bid_size": 312.01,
+        "ask": 0.49,
+        "ask_size": 5251.04
+      }
+    },
+    {
+      "slug": "asc-cbb-robms-iupui-2026-12-02-fh-pos-3pt5",
+      "observed_at_utc": "2026-12-02T22:30:37.557445Z",
+      "transact_time": "2026-12-02T22:26:38.113785956Z",
+      "age_seconds": 239.44366,
+      "top": {
+        "bid": 0.52,
+        "bid_size": 13.0,
+        "ask": 0.67,
+        "ask_size": 13.0
+      }
+    },
+    {
+      "slug": "tsc-cbb-minnst-mst-2026-12-02-tt-minnst-fg-65pt5",
+      "observed_at_utc": "2026-12-02T22:30:37.557445Z",
+      "transact_time": "2026-12-02T22:30:36.422563282Z",
+      "age_seconds": 1.134882,
+      "top": {
+        "bid": 0.44,
+        "bid_size": 360.0,
+        "ask": 0.49,
+        "ask_size": 28.14
+      }
+    },
+    {
+      "slug": "tsc-cbb-robms-iupui-2026-12-02-143pt5",
+      "observed_at_utc": "2026-12-02T22:30:37.557445Z",
+      "transact_time": "2026-12-02T22:30:34.601502345Z",
+      "age_seconds": 2.955943,
+      "top": {
+        "bid": 0.67,
+        "bid_size": 8713.8,
+        "ask": 0.68,
+        "ask_size": 2299.84
+      }
+    },
+    {
+      "slug": "tsc-cbb-minnst-mst-2026-12-02-137pt5",
+      "observed_at_utc": "2026-12-02T22:30:37.557445Z",
+      "transact_time": "2026-12-02T22:30:36.439252190Z",
+      "age_seconds": 1.118193,
+      "top": {
+        "bid": 0.51,
+        "bid_size": 5775.81,
+        "ask": 0.52,
+        "ask_size": 9384.03
+      }
+    },
+    {
+      "slug": "asc-cbb-robms-iupui-2026-12-02-neg-4pt5",
+      "observed_at_utc": "2026-12-02T22:30:37.557445Z",
+      "transact_time": "2026-12-02T22:30:34.912269213Z",
+      "age_seconds": 2.645176,
+      "top": {
+        "bid": 0.28,
+        "bid_size": 550.0,
+        "ask": 0.31,
+        "ask_size": 1580.0
+      }
+    },
+    {
+      "slug": "tsc-cbb-minnst-mst-2026-12-02-138pt5",
+      "observed_at_utc": "2026-12-02T22:30:37.557445Z",
+      "transact_time": "2026-12-02T22:30:36.638154159Z",
+      "age_seconds": 0.919291,
+      "top": {
+        "bid": 0.47,
+        "bid_size": 18330.02,
+        "ask": 0.48,
+        "ask_size": 168.92
+      }
+    },
+    {
+      "slug": "asc-cbb-robms-iupui-2026-12-02-pos-7pt5",
+      "observed_at_utc": "2026-12-02T22:30:37.557445Z",
+      "transact_time": "2026-12-02T22:30:34.855663181Z",
+      "age_seconds": 2.701782,
+      "top": {
+        "bid": 0.67,
+        "bid_size": 678.19,
+        "ask": 0.7,
+        "ask_size": 2544.14
+      }
+    },
+    {
+      "slug": "asc-cbb-minnst-mst-2026-12-02-pos-8pt5",
+      "observed_at_utc": "2026-12-02T22:30:37.557445Z",
+      "transact_time": "2026-12-02T22:30:36.239483076Z",
+      "age_seconds": 1.317962,
+      "top": {
+        "bid": 0.52,
+        "bid_size": 10626.57,
+        "ask": 0.53,
+        "ask_size": 1840.07
+      }
+    },
+    {
+      "slug": "tsc-cbb-robms-iupui-2026-12-02-159pt5",
+      "observed_at_utc": "2026-12-02T22:30:37.557445Z",
+      "transact_time": "2026-12-02T22:30:34.750707095Z",
+      "age_seconds": 2.806738,
+      "top": {
+        "bid": 0.29,
+        "bid_size": 650.0,
+        "ask": 0.3,
+        "ask_size": 775.26
+      }
+    },
+    {
+      "slug": "tsc-cbb-minnst-mst-2026-12-02-139pt5",
+      "observed_at_utc": "2026-12-02T22:30:37.558446Z",
+      "transact_time": "2026-12-02T22:30:36.110522081Z",
+      "age_seconds": 1.447924,
+      "top": {
+        "bid": 0.45,
+        "bid_size": 10293.9,
+        "ask": 0.47,
+        "ask_size": 10794.46
+      }
+    },
+    {
+      "slug": "atc-cbb-minnst-mst-2026-12-02-race10-minnst",
+      "observed_at_utc": "2026-12-02T22:30:37.558446Z",
+      "transact_time": "2026-12-02T22:30:30.927736594Z",
+      "age_seconds": 6.63071,
+      "top": {
+        "bid": 0.33,
+        "bid_size": 57.0,
+        "ask": 0.45,
+        "ask_size": 75.0
+      }
+    },
+    {
+      "slug": "tsc-cbb-robms-iupui-2026-12-02-141pt5",
+      "observed_at_utc": "2026-12-02T22:30:37.558446Z",
+      "transact_time": "2026-12-02T22:30:34.591778373Z",
+      "age_seconds": 2.966668,
+      "top": {
+        "bid": 0.71,
+        "bid_size": 1602.73,
+        "ask": 0.72,
+        "ask_size": 1980.89
+      }
+    },
+    {
+      "slug": "tsc-cbb-robms-iupui-2026-12-02-fh-65pt5",
+      "observed_at_utc": "2026-12-02T22:30:37.558446Z",
+      "transact_time": "2026-12-02T22:26:19.621074135Z",
+      "age_seconds": 257.937372,
+      "top": {
+        "bid": 0.55,
+        "bid_size": 56.0,
+        "ask": 0.73,
+        "ask_size": 39.0
+      }
+    },
+    {
+      "slug": "tsc-cbb-minnst-mst-2026-12-02-fh-66pt5",
+      "observed_at_utc": "2026-12-02T22:30:37.558446Z",
+      "transact_time": "2026-12-02T22:30:36.437140665Z",
+      "age_seconds": 1.121306,
+      "top": {
+        "bid": 0.4,
+        "bid_size": 2.0,
+        "ask": 0.45,
+        "ask_size": 1.0
+      }
+    },
+    {
+      "slug": "tsc-cbb-robms-iupui-2026-12-02-161pt5",
+      "observed_at_utc": "2026-12-02T22:30:37.558446Z",
+      "transact_time": "2026-12-02T22:30:34.782168379Z",
+      "age_seconds": 2.776278,
+      "top": {
+        "bid": 0.24,
+        "bid_size": 400.0,
+        "ask": 0.27,
+        "ask_size": 1566.34
+      }
+    },
+    {
+      "slug": "asc-cbb-minnst-mst-2026-12-02-fh-pos-2pt5",
+      "observed_at_utc": "2026-12-02T22:30:37.558446Z",
+      "transact_time": "2026-12-02T22:30:34.686625748Z",
+      "age_seconds": 2.871821,
+      "top": {
+        "bid": 0.42,
+        "bid_size": 350.0,
+        "ask": 0.44,
+        "ask_size": 1172.0
+      }
+    },
+    {
+      "slug": "asc-cbb-robms-iupui-2026-12-02-pos-9pt5",
+      "observed_at_utc": "2026-12-02T22:30:37.559449Z",
+      "transact_time": "2026-12-02T22:30:34.848974330Z",
+      "age_seconds": 2.710475,
+      "top": {
+        "bid": 0.74,
+        "bid_size": 1011.0,
+        "ask": 0.76,
+        "ask_size": 1669.29
+      }
+    },
+    {
+      "slug": "asc-cbb-robms-iupui-2026-12-02-neg-6pt5",
+      "observed_at_utc": "2026-12-02T22:30:37.559449Z",
+      "transact_time": "2026-12-02T22:30:34.940577534Z",
+      "age_seconds": 2.618872,
+      "top": {
+        "bid": 0.22,
+        "bid_size": 500.0,
+        "ask": 0.24,
+        "ask_size": 500.0
+      }
+    },
+    {
+      "slug": "asc-cbb-minnst-mst-2026-12-02-fh-pos-4pt5",
+      "observed_at_utc": "2026-12-02T22:30:37.559449Z",
+      "transact_time": "2026-12-02T22:30:36.429953125Z",
+      "age_seconds": 1.129496,
+      "top": {
+        "bid": 0.54,
+        "bid_size": 31.85,
+        "ask": 0.55,
+        "ask_size": 631.0
+      }
+    },
+    {
+      "slug": "tsc-cbb-robms-iupui-2026-12-02-163pt5",
+      "observed_at_utc": "2026-12-02T22:30:37.560447Z",
+      "transact_time": "2026-12-02T22:30:34.788033406Z",
+      "age_seconds": 2.772414,
+      "top": {
+        "bid": 0.22,
+        "bid_size": 1609.16,
+        "ask": 0.24,
+        "ask_size": 1.0
+      }
+    },
+    {
+      "slug": "tsc-cbb-robms-iupui-2026-12-02-139pt5",
+      "observed_at_utc": "2026-12-02T22:30:37.560447Z",
+      "transact_time": "2026-12-02T22:30:34.586086149Z",
+      "age_seconds": 2.974361,
+      "top": {
+        "bid": 0.74,
+        "bid_size": 1827.06,
+        "ask": 0.77,
+        "ask_size": 2171.29
+      }
+    },
+    {
+      "slug": "tsc-cbb-minnst-mst-2026-12-02-tt-mst-fg-71pt5",
+      "observed_at_utc": "2026-12-02T22:30:37.560447Z",
+      "transact_time": "2026-12-02T22:30:36.433466484Z",
+      "age_seconds": 1.126981,
+      "top": {
+        "bid": 0.54,
+        "bid_size": 0.01,
+        "ask": 0.56,
+        "ask_size": 10.0
+      }
+    },
+    {
+      "slug": "asc-cbb-robms-iupui-2026-12-02-neg-8pt5",
+      "observed_at_utc": "2026-12-02T22:30:37.560447Z",
+      "transact_time": "2026-12-02T22:30:34.948681589Z",
+      "age_seconds": 2.611766,
+      "top": {
+        "bid": 0.17,
+        "bid_size": 10.0,
+        "ask": 0.23,
+        "ask_size": 66.0
+      }
+    },
+    {
+      "slug": "asc-cbb-minnst-mst-2026-12-02-pos-9pt5",
+      "observed_at_utc": "2026-12-02T22:30:37.560447Z",
+      "transact_time": "2026-12-02T22:30:35.313267384Z",
+      "age_seconds": 2.24718,
+      "top": {
+        "bid": 0.56,
+        "bid_size": 10239.83,
+        "ask": 0.57,
+        "ask_size": 208.01
+      }
+    },
+    {
+      "slug": "asc-cbb-robms-iupui-2026-12-02-fh-pos-5pt5",
+      "observed_at_utc": "2026-12-02T22:30:37.560447Z",
+      "transact_time": "2026-12-02T22:26:37.632962153Z",
+      "age_seconds": 239.927485,
+      "top": {
+        "bid": 0.58,
+        "bid_size": 16.0,
+        "ask": 0.78,
+        "ask_size": 17.0
+      }
+    },
+    {
+      "slug": "tsc-cbb-robms-iupui-2026-12-02-165pt5",
+      "observed_at_utc": "2026-12-02T22:30:37.560447Z",
+      "transact_time": "2026-12-02T22:30:34.792947717Z",
+      "age_seconds": 2.7675,
+      "top": {
+        "bid": 0.13,
+        "bid_size": 50.0,
+        "ask": 0.21,
+        "ask_size": 1668.7
+      }
+    },
+    {
+      "slug": "tsc-cbb-minnst-mst-2026-12-02-135pt5",
+      "observed_at_utc": "2026-12-02T22:30:37.560447Z",
+      "transact_time": "2026-12-02T22:30:35.100370273Z",
+      "age_seconds": 2.460077,
+      "top": {
+        "bid": 0.55,
+        "bid_size": 8481.24,
+        "ask": 0.57,
+        "ask_size": 7983.12
+      }
+    },
+    {
+      "slug": "tsc-cbb-robms-iupui-2026-12-02-167pt5",
+      "observed_at_utc": "2026-12-02T22:30:37.561954Z",
+      "transact_time": "2026-12-02T22:30:24.093982103Z",
+      "age_seconds": 13.467972,
+      "top": {
+        "bid": 0.13,
+        "bid_size": 91.0,
+        "ask": 0.19,
+        "ask_size": 96.0
+      }
+    },
+    {
+      "slug": "tsc-cbb-robms-iupui-2026-12-02-137pt5",
+      "observed_at_utc": "2026-12-02T22:30:37.561954Z",
+      "transact_time": "2026-12-02T22:30:34.581638285Z",
+      "age_seconds": 2.980316,
+      "top": {
+        "bid": 0.78,
+        "bid_size": 1731.27,
+        "ask": 0.81,
+        "ask_size": 450.0
+      }
+    },
+    {
+      "slug": "asc-cbb-robms-iupui-2026-12-02-pos-11pt5",
+      "observed_at_utc": "2026-12-02T22:30:37.561954Z",
+      "transact_time": "2026-12-02T22:30:34.842556363Z",
+      "age_seconds": 2.719398,
+      "top": {
+        "bid": 0.8,
+        "bid_size": 1143.0,
+        "ask": 0.82,
+        "ask_size": 10.0
+      }
+    },
+    {
+      "slug": "tsc-cbb-minnst-mst-2026-12-02-tt-minnst-fg-63pt5",
+      "observed_at_utc": "2026-12-02T22:30:37.561954Z",
+      "transact_time": "2026-12-02T22:30:36.427016496Z",
+      "age_seconds": 1.134938,
+      "top": {
+        "bid": 0.52,
+        "bid_size": 24.0,
+        "ask": 0.57,
+        "ask_size": 367.0
+      }
+    },
+    {
+      "slug": "atc-cbb-minnst-mst-2026-12-02-race20-minnst",
+      "observed_at_utc": "2026-12-02T22:30:37.562960Z",
+      "transact_time": "2026-12-02T22:00:42.762348245Z",
+      "age_seconds": 1794.800612,
+      "top": {
+        "bid": 0.28,
+        "bid_size": 68.0,
+        "ask": 0.42,
+        "ask_size": 108.0
+      }
+    },
+    {
+      "slug": "tsc-cbb-robms-iupui-2026-12-02-170pt5",
+      "observed_at_utc": "2026-12-02T22:30:37.562960Z",
+      "transact_time": "2026-12-02T22:16:41.320788353Z",
+      "age_seconds": 836.242172,
+      "top": {
+        "bid": 0.06,
+        "bid_size": 50.0,
+        "ask": 0.18,
+        "ask_size": 50.0
+      }
+    },
+    {
+      "slug": "tsc-cbb-minnst-mst-2026-12-02-141pt5",
+      "observed_at_utc": "2026-12-02T22:30:37.562960Z",
+      "transact_time": "2026-12-02T22:30:35.179186234Z",
+      "age_seconds": 2.383774,
+      "top": {
+        "bid": 0.41,
+        "bid_size": 890.83,
+        "ask": 0.42,
+        "ask_size": 2493.41
+      }
+    },
+    {
+      "slug": "tsc-cbb-robms-iupui-2026-12-02-135pt5",
+      "observed_at_utc": "2026-12-02T22:30:37.562960Z",
+      "transact_time": "2026-12-02T22:30:34.576610211Z",
+      "age_seconds": 2.98635,
+      "top": {
+        "bid": 0.81,
+        "bid_size": 1.0,
+        "ask": 0.85,
+        "ask_size": 1249.59
+      }
+    },
+    {
+      "slug": "tsc-cbb-minnst-mst-2026-12-02-fh-68pt5",
+      "observed_at_utc": "2026-12-02T22:30:37.562960Z",
+      "transact_time": "2026-12-02T22:30:34.671315404Z",
+      "age_seconds": 2.891645,
+      "top": {
+        "bid": 0.28,
+        "bid_size": 543.0,
+        "ask": 0.37,
+        "ask_size": 154.0
+      }
+    },
+    {
+      "slug": "tsc-cbb-minnst-mst-2026-12-02-tt-minnst-fg-67pt5",
+      "observed_at_utc": "2026-12-02T22:30:37.563961Z",
+      "transact_time": "2026-12-02T22:30:24.398309821Z",
+      "age_seconds": 13.165652,
+      "top": {
+        "bid": 0.35,
+        "bid_size": 9202.0,
+        "ask": 0.42,
+        "ask_size": 5342.0
+      }
+    },
+    {
+      "slug": "asc-cbb-robms-iupui-2026-12-02-neg-10pt5",
+      "observed_at_utc": "2026-12-02T22:30:37.563961Z",
+      "transact_time": "2026-12-02T22:30:34.952402990Z",
+      "age_seconds": 2.611559,
+      "top": {
+        "bid": 0.12,
+        "bid_size": 1125.16,
+        "ask": 0.15,
+        "ask_size": 1821.85
+      }
+    },
+    {
+      "slug": "asc-cbb-robms-iupui-2026-12-02-neg-12pt5",
+      "observed_at_utc": "2026-12-02T22:30:37.563961Z",
+      "transact_time": "2026-12-02T22:30:34.955491341Z",
+      "age_seconds": 2.60847,
+      "top": {
+        "bid": 0.03,
+        "bid_size": 150.0,
+        "ask": 0.15,
+        "ask_size": 57.0
+      }
+    },
+    {
+      "slug": "asc-cbb-minnst-mst-2026-12-02-pos-5pt5",
+      "observed_at_utc": "2026-12-02T22:30:37.563961Z",
+      "transact_time": "2026-12-02T22:30:35.349834433Z",
+      "age_seconds": 2.214127,
+      "top": {
+        "bid": 0.4,
+        "bid_size": 678.35,
+        "ask": 0.41,
+        "ask_size": 311.01
+      }
+    },
+    {
+      "slug": "tsc-cbb-minnst-mst-2026-12-02-tt-mst-fg-75pt5",
+      "observed_at_utc": "2026-12-02T22:30:37.563961Z",
+      "transact_time": "2026-12-02T22:30:23.741205601Z",
+      "age_seconds": 13.822756,
+      "top": {
+        "bid": 0.38,
+        "bid_size": 66.0,
+        "ask": 0.41,
+        "ask_size": 10.0
+      }
+    },
+    {
+      "slug": "tsc-cbb-robms-iupui-2026-12-02-173pt5",
+      "observed_at_utc": "2026-12-02T22:30:37.563961Z",
+      "transact_time": "2026-12-02T22:21:02.959031761Z",
+      "age_seconds": 574.60493,
+      "top": {
+        "bid": 0.03,
+        "bid_size": 50.0,
+        "ask": 0.15,
+        "ask_size": 220.0
+      }
+    },
+    {
+      "slug": "asc-cbb-robms-iupui-2026-12-02-pos-13pt5",
+      "observed_at_utc": "2026-12-02T22:30:37.564966Z",
+      "transact_time": "2026-12-02T22:30:34.838039227Z",
+      "age_seconds": 2.726927,
+      "top": {
+        "bid": 0.83,
+        "bid_size": 1050.0,
+        "ask": 0.86,
+        "ask_size": 20.0
+      }
+    },
+    {
+      "slug": "tsc-cbb-robms-iupui-2026-12-02-176pt5",
+      "observed_at_utc": "2026-12-02T22:30:37.564966Z",
+      "transact_time": "2026-12-02T22:16:32.768249918Z",
+      "age_seconds": 844.796717,
+      "top": {
+        "bid": 0.02,
+        "bid_size": 3.0,
+        "ask": 0.13,
+        "ask_size": 50.0
+      }
+    },
+    {
+      "slug": "asc-cbb-robms-iupui-2026-12-02-pos-15pt5",
+      "observed_at_utc": "2026-12-02T22:30:37.564966Z",
+      "transact_time": "2026-12-02T22:30:34.806533923Z",
+      "age_seconds": 2.758433,
+      "top": {
+        "bid": 0.85,
+        "bid_size": 8.0,
+        "ask": 0.9,
+        "ask_size": 20.0
+      }
+    },
+    {
+      "slug": "asc-cbb-robms-iupui-2026-12-02-neg-15pt5",
+      "observed_at_utc": "2026-12-02T22:30:37.564966Z",
+      "transact_time": "2026-12-02T22:30:35.048175614Z",
+      "age_seconds": 2.516791,
+      "top": {
+        "bid": 0.03,
+        "bid_size": 314.37,
+        "ask": 0.09,
+        "ask_size": 90.0
+      }
+    },
+    {
+      "slug": "asc-cbb-robms-iupui-2026-12-02-neg-18pt5",
+      "observed_at_utc": "2026-12-02T22:30:37.564966Z",
+      "transact_time": "2026-12-02T22:30:35.056248719Z",
+      "age_seconds": 2.508718,
+      "top": {
+        "bid": 0.01,
+        "bid_size": 18.0,
+        "ask": 0.09,
+        "ask_size": 50.0
+      }
+    },
+    {
+      "slug": "asc-cbb-robms-iupui-2026-12-02-neg-21pt5",
+      "observed_at_utc": "2026-12-02T22:30:37.565966Z",
+      "transact_time": "2026-12-02T22:28:38.666826832Z",
+      "age_seconds": 118.89914,
+      "top": {
+        "bid": 0.01,
+        "bid_size": 1.0,
+        "ask": 0.08,
+        "ask_size": 93.0
+      }
+    },
+    {
+      "slug": "tsc-cbb-minnst-mst-2026-12-02-fh-62pt5",
+      "observed_at_utc": "2026-12-02T22:30:37.565966Z",
+      "transact_time": "2026-12-02T22:30:36.434488771Z",
+      "age_seconds": 1.131478,
+      "top": {
+        "bid": 0.56,
+        "bid_size": 35.71,
+        "ask": 0.59,
+        "ask_size": 45.0
+      }
+    },
+    {
+      "slug": "asc-cbb-minnst-mst-2026-12-02-fh-pos-0pt5",
+      "observed_at_utc": "2026-12-02T22:30:37.565966Z",
+      "transact_time": "2026-12-02T22:30:34.685752924Z",
+      "age_seconds": 2.880214,
+      "top": {
+        "bid": 0.31,
+        "bid_size": 4.0,
+        "ask": 0.37,
+        "ask_size": 5.0
+      }
+    },
+    {
+      "slug": "tsc-cbb-minnst-mst-2026-12-02-133pt5",
+      "observed_at_utc": "2026-12-02T22:30:37.565966Z",
+      "transact_time": "2026-12-02T22:30:36.428059954Z",
+      "age_seconds": 1.137907,
+      "top": {
+        "bid": 0.59,
+        "bid_size": 9646.87,
+        "ask": 0.61,
+        "ask_size": 1050.0
+      }
+    },
+    {
+      "slug": "atc-cbb-minnst-mst-2026-12-02-race30-minnst",
+      "observed_at_utc": "2026-12-02T22:30:37.565966Z",
+      "transact_time": "2026-12-02T22:00:42.757659067Z",
+      "age_seconds": 1794.808307,
+      "top": {
+        "bid": 0.24,
+        "bid_size": 79.0,
+        "ask": 0.38,
+        "ask_size": 75.0
+      }
+    },
+    {
+      "slug": "atc-cbb-minnst-mst-2026-12-02-race10-mst",
+      "observed_at_utc": "2026-12-02T22:30:37.566965Z",
+      "transact_time": "2026-12-02T22:30:16.553669143Z",
+      "age_seconds": 21.013296,
+      "top": {
+        "bid": 0.54,
+        "bid_size": 35.0,
+        "ask": 0.63,
+        "ask_size": 75.0
+      }
+    },
+    {
+      "slug": "tsc-cbb-minnst-mst-2026-12-02-143pt5",
+      "observed_at_utc": "2026-12-02T22:30:37.566965Z",
+      "transact_time": "2026-12-02T22:30:35.184881989Z",
+      "age_seconds": 2.382084,
+      "top": {
+        "bid": 0.35,
+        "bid_size": 6592.14,
+        "ask": 0.37,
+        "ask_size": 851.0
+      }
+    },
+    {
+      "slug": "asc-cbb-minnst-mst-2026-12-02-pos-11pt5",
+      "observed_at_utc": "2026-12-02T22:30:37.566965Z",
+      "transact_time": "2026-12-02T22:30:35.304174064Z",
+      "age_seconds": 2.262791,
+      "top": {
+        "bid": 0.64,
+        "bid_size": 1723.44,
+        "ask": 0.65,
+        "ask_size": 2172.01
+      }
+    },
+    {
+      "slug": "asc-cbb-minnst-mst-2026-12-02-pos-3pt5",
+      "observed_at_utc": "2026-12-02T22:30:37.566965Z",
+      "transact_time": "2026-12-02T22:30:35.356048086Z",
+      "age_seconds": 2.210917,
+      "top": {
+        "bid": 0.33,
+        "bid_size": 2376.87,
+        "ask": 0.34,
+        "ask_size": 476.02
+      }
+    },
+    {
+      "slug": "atc-cbb-minnst-mst-2026-12-02-race40-minnst",
+      "observed_at_utc": "2026-12-02T22:30:37.566965Z",
+      "transact_time": "2026-12-02T22:00:42.764844986Z",
+      "age_seconds": 1794.802121,
+      "top": {
+        "bid": 0.2,
+        "bid_size": 95.0,
+        "ask": 0.34,
+        "ask_size": 75.0
+      }
+    },
+    {
+      "slug": "tsc-cbb-minnst-mst-2026-12-02-131pt5",
+      "observed_at_utc": "2026-12-02T22:30:37.567965Z",
+      "transact_time": "2026-12-02T22:30:36.431912778Z",
+      "age_seconds": 1.136053,
+      "top": {
+        "bid": 0.65,
+        "bid_size": 1091.0,
+        "ask": 0.66,
+        "ask_size": 850.0
+      }
+    },
+    {
+      "slug": "tsc-cbb-minnst-mst-2026-12-02-145pt5",
+      "observed_at_utc": "2026-12-02T22:30:37.567965Z",
+      "transact_time": "2026-12-02T22:30:36.430871611Z",
+      "age_seconds": 1.137094,
+      "top": {
+        "bid": 0.3,
+        "bid_size": 641.0,
+        "ask": 0.33,
+        "ask_size": 2483.14
+      }
+    },
+    {
+      "slug": "atc-cbb-minnst-mst-2026-12-02-race50-minnst",
+      "observed_at_utc": "2026-12-02T22:30:37.567965Z",
+      "transact_time": "2026-12-02T22:00:42.767098354Z",
+      "age_seconds": 1794.800867,
+      "top": {
+        "bid": 0.15,
+        "bid_size": 127.0,
+        "ask": 0.32,
+        "ask_size": 103.0
+      }
+    },
+    {
+      "slug": "asc-cbb-minnst-mst-2026-12-02-fh-pos-6pt5",
+      "observed_at_utc": "2026-12-02T22:30:37.567965Z",
+      "transact_time": "2026-12-02T22:30:33.917030120Z",
+      "age_seconds": 3.650935,
+      "top": {
+        "bid": 0.58,
+        "bid_size": 1.0,
+        "ask": 0.67,
+        "ask_size": 45.0
+      }
+    }
+  ]
+}

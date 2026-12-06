@@ -1,7 +1,7 @@
 {
-  "baseline_brier": 0.245824,
-  "calibrated_at_utc": "2026-11-22T01:38:05.596680+00:00",
-  "calibrated_oof_brier": 0.24582382708220765,
+  "baseline_brier": 0.245893,
+  "calibrated_at_utc": "2026-12-06T05:55:44.291786+00:00",
+  "calibrated_oof_brier": 0.24589307720902812,
   "champion_method": "identity",
   "fit_model_versions": [
     "cs2-tiered-elo-v6"
@@ -10,6 +10,6 @@
   "market": "moneyline",
   "model_version": "cs2-tiered-elo-v6",
   "parameters": {},
-  "sample_size": 1777,
+  "sample_size": 1778,
   "sport": "cs2"
 }

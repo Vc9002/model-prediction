@@ -10,17 +10,26 @@ anchor, and nothing is Main-eligible.
 
 ```python
 from model_prediction.models.nba_anchor_v10 import (
-    AnchorParams, CapturedAnchorSource, ContractQuote, FallbackAnchorSource, price_game,
+    AnchorParams,
+    CapturedAnchorSource,
+    ContractQuote,
+    FallbackAnchorSource,
+    price_game,
 )
 
-params = AnchorParams.from_artifact(artifact)      # verify artifact_hash first
+params = AnchorParams.from_artifact(artifact)  # verify artifact_hash first
 source = FallbackAnchorSource([consensus_source, polymarket_mid_source])
 calls = price_game(
     event_id,
     {"spread": spread_pred.inference_inputs["mean"], "total": total_pred.inference_inputs["mean"]},
-    {"spread": ContractQuote(line=home_margin_line, asks={"home": ask_h, "away": ask_a}),
-     "total": ContractQuote(line=total_line, asks={"over": ask_o, "under": ask_u})},
-    source, params, decision_time=decision_time, serving=True,
+    {
+        "spread": ContractQuote(line=home_margin_line, asks={"home": ask_h, "away": ask_a}),
+        "total": ContractQuote(line=total_line, asks={"over": ask_o, "under": ask_u}),
+    },
+    source,
+    params,
+    decision_time=decision_time,
+    serving=True,
 )
 ```
 
@@ -32,13 +41,21 @@ the schedule season type (B7 playoff offset is silently off without it):
 ```python
 from model_prediction.models.nba_v91 import NBAStructuralV91Engine
 
-spread_engine = NBAStructuralV91Engine.from_artifact(load("config/models/research/nba-spread-margin-v9-1.json"))
+spread_engine = NBAStructuralV91Engine.from_artifact(
+    load("config/models/research/nba-spread-margin-v9-1.json")
+)
 total_engine = NBAStructuralV91Engine.from_artifact(load("config/models/research/nba-total-margin-v9-1.json"))
-season_types = {event_id: espn_season_type}   # "regular-season" / "post-season" / "play-in-season"
-spread_pred = [p for p in spread_engine.predict_games(history, upcoming, season_types=season_types)
-               if p.market_type == "spread"]
-total_pred = [p for p in total_engine.predict_games(history, upcoming, season_types=season_types)
-              if p.market_type == "total"]
+season_types = {event_id: espn_season_type}  # "regular-season" / "post-season" / "play-in-season"
+spread_pred = [
+    p
+    for p in spread_engine.predict_games(history, upcoming, season_types=season_types)
+    if p.market_type == "spread"
+]
+total_pred = [
+    p
+    for p in total_engine.predict_games(history, upcoming, season_types=season_types)
+    if p.market_type == "total"
+]
 ```
 
 `season_type` is schedule information known before tip (ESPN scoreboard `season.type`), so it

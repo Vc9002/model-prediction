@@ -1,0 +1,587 @@
+sport,event_id,week,matchup,ladder_mean,team,ask,fair,gap,signal,result,stake,pnl_gross,pnl_net
+nba,401909835,2026-10-19,Milwaukee Bucks @ Washington Wizards,4.27,Washington Wizards,0.61,0.6402,0.0302,True,win,1.0,0.639344262295082,0.6018607214139945
+nba,401909091,2026-10-19,Minnesota Timberwolves @ Miami Heat,0.87,Miami Heat,0.52,0.5209,0.0009,False,loss,1.0,-1.0,-1.0
+nba,401909836,2026-10-19,Charlotte Hornets @ Brooklyn Nets,-0.74,Charlotte Hornets,0.52,0.5331,0.0131,False,win,1.0,0.923076923076923,0.8692427323842564
+nba,401909837,2026-10-19,Chicago Bulls @ Toronto Raptors,10.71,Toronto Raptors,0.8,0.812,0.012,False,win,1.0,0.24999999999999994,0.23517786561264808
+nba,401909838,2026-10-19,Utah Jazz @ Memphis Grizzlies,1.09,Memphis Grizzlies,0.53,0.5263,-0.0037,False,win,1.0,0.8867924528301886,0.8350442062149276
+nba,401909840,2026-10-19,Dallas Mavericks @ Houston Rockets,10.21,Houston Rockets,0.79,0.7996,0.0096,False,win,1.0,0.2658227848101265,0.25007187913305007
+nba,401909093,2026-10-19,Cleveland Cavaliers @ Philadelphia 76ers,2.61,Philadelphia 76ers,0.57,0.581,0.011,False,win,1.0,0.7543859649122808,0.7102612252995524
+nba,401909094,2026-10-19,Denver Nuggets @ Oklahoma City Thunder,8.39,Oklahoma City Thunder,0.74,0.7526,0.0126,False,win,1.0,0.35135135135135137,0.3305940836464665
+nba,401909848,2026-10-19,Chicago Bulls @ Milwaukee Bucks,1.08,Milwaukee Bucks,0.52,0.5258,0.0058,False,loss,1.0,-1.0,-1.0
+nba,401909095,2026-10-19,New York Knicks @ Boston Celtics,2.92,Boston Celtics,0.56,0.5926,0.0326,True,win,1.0,0.7857142857142856,0.7397839884199976
+nba,401909843,2026-10-19,Atlanta Hawks @ Charlotte Hornets,-2.28,Atlanta Hawks,0.57,0.5882,0.0182,False,win,1.0,0.7543859649122808,0.7102612252995524
+nba,401909846,2026-10-19,Toronto Raptors @ Washington Wizards,-8.37,Toronto Raptors,0.75,0.7699,0.0199,False,win,1.0,0.3333333333333333,0.3136288998357964
+nba,401909847,2026-10-19,Detroit Pistons @ Miami Heat,-0.4,Miami Heat,0.47,0.4755,0.0055,False,loss,1.0,-1.0,-1.0
+nba,401909096,2026-10-19,Houston Rockets @ San Antonio Spurs,5.08,San Antonio Spurs,0.65,0.662,0.012,False,loss,1.0,-1.0,-1.0
+nba,401909849,2026-10-19,New Orleans Pelicans @ Utah Jazz,0.87,Utah Jazz,0.51,0.5209,0.0109,False,win,1.0,0.9607843137254901,0.9047836737181759
+nba,401909850,2026-10-19,Memphis Grizzlies @ Golden State Warriors,4.11,Golden State Warriors,0.62,0.6312,0.0112,False,loss,1.0,-1.0,-1.0
+nba,401909851,2026-10-19,Los Angeles Clippers @ Los Angeles Lakers,9.11,Los Angeles Lakers,0.77,0.772,0.002,False,win,1.0,0.2987012987012987,0.2810231788333977
+nba,401909852,2026-10-19,Portland Trail Blazers @ Sacramento Kings,-9.88,Sacramento Kings,0.2,0.1955,-0.0045,False,loss,1.0,-1.0,-1.0
+nba,401909853,2026-10-19,Miami Heat @ Charlotte Hornets,-3.21,Miami Heat,0.59,0.6191,0.0291,False,loss,1.0,-1.0,-1.0
+nba,401909854,2026-10-19,Brooklyn Nets @ Cleveland Cavaliers,11.45,Cleveland Cavaliers,0.81,0.8225,0.0125,False,win,1.0,0.23456790123456783,0.22065246315460538
+nba,401909857,2026-10-19,Washington Wizards @ Chicago Bulls,1.16,Chicago Bulls,0.53,0.5308,0.0008,False,loss,1.0,-1.0,-1.0
+nba,401909858,2026-10-19,San Antonio Spurs @ Dallas Mavericks,-14.34,San Antonio Spurs,0.86,0.8855,0.0255,False,win,1.0,0.16279069767441862,0.15310461887586138
+nba,401909856,2026-10-19,Houston Rockets @ Atlanta Hawks,0.13,Houston Rockets,0.5,0.505,0.005,False,win,1.0,1.0,0.9417475728155339
+nba,401909868,2026-10-26,Washington Wizards @ Charlotte Hornets,2.64,Washington Wizards,0.41,0.4163,0.0063,False,loss,1.0,-1.0,-1.0
+nba,401909869,2026-10-26,Minnesota Timberwolves @ Cleveland Cavaliers,3.15,Cleveland Cavaliers,0.58,0.6005,0.0205,False,win,1.0,0.7241379310344829,0.6817576385431945
+nba,401909870,2026-10-26,Chicago Bulls @ Boston Celtics,14.83,Boston Celtics,0.87,0.8865,0.0165,False,win,1.0,0.14942528735632185,0.14052915990903145
+nba,401909871,2026-10-26,Dallas Mavericks @ Miami Heat,8.05,Miami Heat,0.72,0.7435,0.0235,False,loss,1.0,-1.0,-1.0
+nba,401909872,2026-10-26,Indiana Pacers @ Milwaukee Bucks,-3.32,Indiana Pacers,0.61,0.6243,0.0143,False,loss,1.0,-1.0,-1.0
+nba,401909873,2026-10-26,Phoenix Suns @ Oklahoma City Thunder,8.61,Oklahoma City Thunder,0.76,0.7589,-0.0011,False,win,1.0,0.3157894736842105,0.2971110742155073
+nba,401909874,2026-10-26,Atlanta Hawks @ Houston Rockets,4.77,Houston Rockets,0.64,0.6575,0.0175,False,win,1.0,0.5625,0.529463586530932
+nba,401909875,2026-10-26,Memphis Grizzlies @ Utah Jazz,0.26,Utah Jazz,0.5,0.5016,0.0016,False,loss,1.0,-1.0,-1.0
+nba,401909877,2026-10-26,Brooklyn Nets @ Boston Celtics,13.43,Boston Celtics,0.85,0.8606,0.0106,False,win,1.0,0.17647058823529416,0.16597679706173843
+nba,401909878,2026-10-26,Detroit Pistons @ New York Knicks,3.81,New York Knicks,0.61,0.6246,0.0146,False,win,1.0,0.639344262295082,0.6018607214139945
+nba,401909879,2026-10-26,Sacramento Kings @ San Antonio Spurs,19.32,San Antonio Spurs,0.93,0.9403,0.0103,False,win,1.0,0.07526881720430102,0.07077157658265391
+nba,401909880,2026-10-26,Portland Trail Blazers @ Los Angeles Lakers,1.56,Los Angeles Lakers,0.53,0.5415,0.0115,False,loss,1.0,-1.0,-1.0
+nba,401909881,2026-10-26,Miami Heat @ Atlanta Hawks,1.9,Miami Heat,0.44,0.4433,0.0033,False,win,1.0,1.272727272727273,1.1988460455952714
+nba,401909882,2026-10-26,Washington Wizards @ Cleveland Cavaliers,10.13,Cleveland Cavaliers,0.78,0.7963,0.0163,False,win,1.0,0.282051282051282,0.2653486794821181
+nba,401909883,2026-10-26,Charlotte Hornets @ Detroit Pistons,7.68,Detroit Pistons,0.72,0.7376,0.0176,False,win,1.0,0.38888888888888895,0.3659410787656264
+nba,401909884,2026-10-26,Philadelphia 76ers @ Indiana Pacers,-6.88,Philadelphia 76ers,0.71,0.7308,0.0208,False,win,1.0,0.4084507042253522,0.38436279165063125
+nba,401909885,2026-10-26,Orlando Magic @ Toronto Raptors,4.95,Toronto Raptors,0.64,0.6575,0.0175,False,win,1.0,0.5625,0.529463586530932
+nba,401909886,2026-10-26,New York Knicks @ Chicago Bulls,-6.88,New York Knicks,0.72,0.7309,0.0109,False,win,1.0,0.38888888888888895,0.3659410787656264
+nba,401909887,2026-10-26,Houston Rockets @ Milwaukee Bucks,-8.04,Houston Rockets,0.76,0.7633,0.0033,False,win,1.0,0.3157894736842105,0.2971110742155073
+nba,401909888,2026-10-26,Golden State Warriors @ Minnesota Timberwolves,3.89,Minnesota Timberwolves,0.61,0.6246,0.0146,False,loss,1.0,-1.0,-1.0
+nba,401909889,2026-10-26,Denver Nuggets @ New Orleans Pelicans,-3.83,Denver Nuggets,0.62,0.6425,0.0225,False,win,1.0,0.6129032258064516,0.5769487933187832
+nba,401909890,2026-10-26,San Antonio Spurs @ Utah Jazz,-13.85,San Antonio Spurs,0.86,0.8774,0.0174,False,win,1.0,0.16279069767441862,0.15310461887586138
+nba,401909891,2026-10-26,Oklahoma City Thunder @ Dallas Mavericks,-4.66,Oklahoma City Thunder,0.64,0.6693,0.0293,False,loss,1.0,-1.0,-1.0
+nba,401909892,2026-10-26,Los Angeles Lakers @ Los Angeles Clippers,0.51,Los Angeles Lakers,0.5,0.4976,-0.0024,False,win,1.0,1.0,0.9417475728155339
+nba,401909893,2026-10-26,Cleveland Cavaliers @ Atlanta Hawks,0.71,Atlanta Hawks,0.52,0.5182,-0.0018,False,win,1.0,0.923076923076923,0.8692427323842564
+nba,401909894,2026-10-26,Sacramento Kings @ New Orleans Pelicans,6.37,New Orleans Pelicans,0.69,0.7003,0.0103,False,win,1.0,0.4492753623188407,0.42281107629966685
+nba,401909895,2026-10-26,Memphis Grizzlies @ Portland Trail Blazers,8.13,Portland Trail Blazers,0.74,0.7472,0.0072,False,loss,1.0,-1.0,-1.0
+nba,401909896,2026-10-26,Portland Trail Blazers @ Utah Jazz,-8.17,Portland Trail Blazers,0.74,0.7633,0.0233,False,win,1.0,0.35135135135135137,0.3305940836464665
+nba,401909897,2026-10-26,Philadelphia 76ers @ Charlotte Hornets,0.08,Philadelphia 76ers,0.51,0.5077,-0.0023,False,win,1.0,0.9607843137254901,0.9047836737181759
+nba,401909898,2026-10-26,Atlanta Hawks @ New Orleans Pelicans,-3.77,Atlanta Hawks,0.62,0.6388,0.0188,False,loss,1.0,-1.0,-1.0
+nba,401909901,2026-10-26,Minnesota Timberwolves @ San Antonio Spurs,12.68,San Antonio Spurs,0.82,0.8504,0.0304,True,win,1.0,0.2195121951219513,0.2064821874969839
+nba,401909903,2026-10-26,Boston Celtics @ Orlando Magic,-6.47,Boston Celtics,0.71,0.7218,0.0118,False,win,1.0,0.4084507042253522,0.38436279165063125
+nba,401909904,2026-10-26,Brooklyn Nets @ Indiana Pacers,4.08,Indiana Pacers,0.62,0.6297,0.0097,False,loss,1.0,-1.0,-1.0
+nba,401909905,2026-10-26,Los Angeles Clippers @ Golden State Warriors,1.86,Golden State Warriors,0.55,0.5567,0.0067,False,win,1.0,0.818181818181818,0.77038151721696
+nba,401909907,2026-11-02,Oklahoma City Thunder @ Cleveland Cavaliers,4.19,Cleveland Cavaliers,0.62,0.6363,0.0163,False,loss,1.0,-1.0,-1.0
+nba,401909931,2026-11-02,Toronto Raptors @ Denver Nuggets,5.12,Denver Nuggets,0.65,0.6644,0.0144,False,win,1.0,0.5384615384615384,0.50681835304754
+nba,401909932,2026-11-02,Portland Trail Blazers @ Phoenix Suns,-2.23,Portland Trail Blazers,0.57,0.5861,0.0161,False,win,1.0,0.7543859649122808,0.7102612252995524
+nba,401909933,2026-11-02,Dallas Mavericks @ San Antonio Spurs,12.58,San Antonio Spurs,0.84,0.8464,0.0064,False,win,1.0,0.19047619047619052,0.17915629009131395
+nba,401909934,2026-11-02,Los Angeles Lakers @ Sacramento Kings,-12.19,Los Angeles Lakers,0.84,0.8472,0.0072,False,win,1.0,0.19047619047619052,0.17915629009131395
+nba,401909935,2026-11-02,Miami Heat @ Los Angeles Clippers,-5.23,Miami Heat,0.66,0.682,0.022,False,win,1.0,0.515151515151515,0.4848603637313946
+nba,401909936,2026-11-02,Orlando Magic @ Phoenix Suns,1.17,Phoenix Suns,0.53,0.5316,0.0016,False,win,1.0,0.8867924528301886,0.8350442062149276
+nba,401909937,2026-11-02,Miami Heat @ Golden State Warriors,4.14,Golden State Warriors,0.61,0.6333,0.0233,False,win,1.0,0.639344262295082,0.6018607214139945
+nba,401909287,2026-11-02,Washington Wizards @ Atlanta Hawks,8.17,Atlanta Hawks,0.74,0.7489,0.0089,False,win,1.0,0.35135135135135137,0.3305940836464665
+nba,401909288,2026-11-02,Boston Celtics @ Charlotte Hornets,-10.3,Boston Celtics,0.79,0.8109,0.0209,False,win,1.0,0.2658227848101265,0.25007187913305007
+nba,401909289,2026-11-02,Philadelphia 76ers @ Cleveland Cavaliers,-2.38,Philadelphia 76ers,0.59,0.5966,0.0066,False,loss,1.0,-1.0,-1.0
+nba,401909290,2026-11-02,Utah Jazz @ Dallas Mavericks,6.79,Dallas Mavericks,0.71,0.715,0.005,False,win,1.0,0.4084507042253522,0.38436279165063125
+nba,401909291,2026-11-02,Oklahoma City Thunder @ Memphis Grizzlies,-3.96,Oklahoma City Thunder,0.62,0.6497,0.0297,False,win,1.0,0.6129032258064516,0.5769487933187832
+nba,401909292,2026-11-02,Toronto Raptors @ Milwaukee Bucks,-4.32,Toronto Raptors,0.64,0.6568,0.0168,False,win,1.0,0.5625,0.529463586530932
+nba,401909293,2026-11-02,Minnesota Timberwolves @ New Orleans Pelicans,-3.4,Minnesota Timberwolves,0.6,0.6307,0.0307,True,win,1.0,0.6666666666666667,0.6276041666666669
+nba,401909294,2026-11-02,Portland Trail Blazers @ Los Angeles Lakers,3.56,Los Angeles Lakers,0.59,0.6101,0.0201,False,win,1.0,0.6949152542372882,0.6542214076100802
+nba,401909295,2026-11-02,San Antonio Spurs @ Sacramento Kings,-17.31,San Antonio Spurs,0.9,0.923,0.023,False,win,1.0,0.11111111111111108,0.104484205875856
+nba,401909938,2026-11-02,Denver Nuggets @ Indiana Pacers,-7.83,Denver Nuggets,0.74,0.7565,0.0165,False,win,1.0,0.35135135135135137,0.3305940836464665
+nba,401909939,2026-11-02,Brooklyn Nets @ Atlanta Hawks,7.14,Atlanta Hawks,0.72,0.7218,0.0018,False,win,1.0,0.38888888888888895,0.3659410787656264
+nba,401909940,2026-11-02,New York Knicks @ Cleveland Cavaliers,-4.44,New York Knicks,0.65,0.6652,0.0152,False,win,1.0,0.5384615384615384,0.50681835304754
+nba,401909941,2026-11-02,Washington Wizards @ Oklahoma City Thunder,12.34,Oklahoma City Thunder,0.84,0.8431,0.0031,False,win,1.0,0.19047619047619052,0.17915629009131395
+nba,401909942,2026-11-02,Orlando Magic @ Golden State Warriors,7.66,Golden State Warriors,0.72,0.7364,0.0164,False,win,1.0,0.38888888888888895,0.3659410787656264
+nba,401909943,2026-11-02,Houston Rockets @ Phoenix Suns,-5.96,Houston Rockets,0.71,0.7064,-0.0036,False,loss,1.0,-1.0,-1.0
+nba,401909944,2026-11-02,San Antonio Spurs @ Portland Trail Blazers,-5.14,San Antonio Spurs,0.66,0.682,0.022,False,win,1.0,0.515151515151515,0.4848603637313946
+nba,401909945,2026-11-02,Philadelphia 76ers @ Chicago Bulls,-9.24,Philadelphia 76ers,0.79,0.7875,-0.0025,False,win,1.0,0.2658227848101265,0.25007187913305007
+nba,401909946,2026-11-02,Los Angeles Lakers @ Detroit Pistons,7.53,Detroit Pistons,0.7,0.7291,0.0291,False,loss,1.0,-1.0,-1.0
+nba,401909947,2026-11-02,Utah Jazz @ Minnesota Timberwolves,12.64,Minnesota Timberwolves,0.85,0.8488,-0.0012,False,win,1.0,0.17647058823529416,0.16597679706173843
+nba,401909949,2026-11-02,Boston Celtics @ Milwaukee Bucks,-12.77,Milwaukee Bucks,0.14,0.1432,0.0032,False,loss,1.0,-1.0,-1.0
+nba,401909950,2026-11-02,New Orleans Pelicans @ Los Angeles Clippers,-0.71,New Orleans Pelicans,0.53,0.5331,0.0031,False,loss,1.0,-1.0,-1.0
+nba,401909951,2026-11-02,Miami Heat @ Sacramento Kings,-11.42,Miami Heat,0.84,0.8353,-0.0047,False,win,1.0,0.19047619047619052,0.17915629009131395
+nba,401909952,2026-11-09,Los Angeles Lakers @ Atlanta Hawks,2.82,Atlanta Hawks,0.56,0.5926,0.0326,True,loss,1.0,-1.0,-1.0
+nba,401909953,2026-11-09,Cleveland Cavaliers @ Charlotte Hornets,-8.36,Cleveland Cavaliers,0.76,0.7692,0.0092,False,loss,1.0,-1.0,-1.0
+nba,401909955,2026-11-09,Memphis Grizzlies @ Toronto Raptors,2.81,Toronto Raptors,0.57,0.5926,0.0226,False,loss,1.0,-1.0,-1.0
+nba,401909956,2026-11-09,Indiana Pacers @ Dallas Mavericks,4.56,Dallas Mavericks,0.61,0.6442,0.0342,True,win,1.0,0.639344262295082,0.6018607214139945
+nba,401909957,2026-11-09,Denver Nuggets @ Houston Rockets,4.77,Houston Rockets,0.62,0.6575,0.0375,True,win,1.0,0.6129032258064516,0.5769487933187832
+nba,401909958,2026-11-09,San Antonio Spurs @ Phoenix Suns,-8.66,San Antonio Spurs,0.77,0.7767,0.0067,False,win,1.0,0.2987012987012987,0.2810231788333977
+nba,401909959,2026-11-09,New Orleans Pelicans @ Golden State Warriors,11.59,Golden State Warriors,0.83,0.8264,-0.0036,False,win,1.0,0.20481927710843378,0.1926542042253354
+nba,401909960,2026-11-09,Milwaukee Bucks @ New York Knicks,15.81,New York Knicks,0.9,0.9008,0.0008,False,win,1.0,0.11111111111111108,0.104484205875856
+nba,401909961,2026-11-09,Boston Celtics @ Philadelphia 76ers,-1.44,Boston Celtics,0.53,0.5654,0.0354,True,win,1.0,0.8867924528301886,0.8350442062149276
+nba,401909962,2026-11-09,Los Angeles Clippers @ Phoenix Suns,3.89,Phoenix Suns,0.62,0.6246,0.0046,False,win,1.0,0.6129032258064516,0.5769487933187832
+nba,401909963,2026-11-09,Miami Heat @ Utah Jazz,-8.44,Miami Heat,0.77,0.7736,0.0036,False,win,1.0,0.2987012987012987,0.2810231788333977
+nba,401909964,2026-11-09,Orlando Magic @ Sacramento Kings,-5.16,Orlando Magic,0.66,0.682,0.022,False,win,1.0,0.515151515151515,0.4848603637313946
+nba,401909965,2026-11-09,Oklahoma City Thunder @ Portland Trail Blazers,-0.73,Oklahoma City Thunder,0.53,0.5331,0.0031,False,loss,1.0,-1.0,-1.0
+nba,401909966,2026-11-09,Washington Wizards @ Indiana Pacers,3.48,Indiana Pacers,0.59,0.6057,0.0157,False,win,1.0,0.6949152542372882,0.6542214076100802
+nba,401909967,2026-11-09,Cleveland Cavaliers @ New York Knicks,5.52,New York Knicks,0.66,0.6728,0.0128,False,loss,1.0,-1.0,-1.0
+nba,401909968,2026-11-09,Boston Celtics @ Toronto Raptors,-4.83,Boston Celtics,0.67,0.6735,0.0035,False,win,1.0,0.49253731343283574,0.4635588482377287
+nba,401909969,2026-11-09,San Antonio Spurs @ Chicago Bulls,-15.19,Chicago Bulls,0.1,0.1032,0.0032,False,loss,1.0,-1.0,-1.0
+nba,401909970,2026-11-09,Denver Nuggets @ Memphis Grizzlies,-3.41,Denver Nuggets,0.61,0.6312,0.0212,False,win,1.0,0.639344262295082,0.6018607214139945
+nba,401909971,2026-11-09,Los Angeles Lakers @ Milwaukee Bucks,-14.18,Milwaukee Bucks,0.12,0.1178,-0.0022,False,loss,1.0,-1.0,-1.0
+nba,401909972,2026-11-09,Brooklyn Nets @ New Orleans Pelicans,2.81,New Orleans Pelicans,0.57,0.5926,0.0226,False,loss,1.0,-1.0,-1.0
+nba,401909973,2026-11-09,Orlando Magic @ Utah Jazz,-3.88,Orlando Magic,0.63,0.6449,0.0149,False,win,1.0,0.5873015873015873,0.5528287882034701
+nba,401909974,2026-11-09,Golden State Warriors @ Houston Rockets,6.94,Houston Rockets,0.69,0.715,0.025,False,win,1.0,0.4492753623188407,0.42281107629966685
+nba,401909975,2026-11-09,Oklahoma City Thunder @ Portland Trail Blazers,3.17,Portland Trail Blazers,0.59,0.6014,0.0114,False,win,1.0,0.6949152542372882,0.6542214076100802
+nba,401909976,2026-11-09,Toronto Raptors @ Philadelphia 76ers,7.81,Philadelphia 76ers,0.73,0.7415,0.0115,False,win,1.0,0.36986301369863017,0.3480250085599588
+nba,401909977,2026-11-09,Detroit Pistons @ Washington Wizards,-10.06,Detroit Pistons,0.8,0.8088,0.0088,False,win,1.0,0.24999999999999994,0.23517786561264808
+nba,401909978,2026-11-09,Dallas Mavericks @ Minnesota Timberwolves,6.34,Minnesota Timberwolves,0.67,0.7003,0.0303,True,win,1.0,0.49253731343283574,0.4635588482377287
+nba,401909979,2026-11-09,Charlotte Hornets @ Phoenix Suns,6.75,Phoenix Suns,0.67,0.715,0.045,True,win,1.0,0.49253731343283574,0.4635588482377287
+nba,401909297,2026-11-09,Milwaukee Bucks @ Orlando Magic,9.75,Orlando Magic,0.78,0.7905,0.0105,False,win,1.0,0.282051282051282,0.2653486794821181
+nba,401909298,2026-11-09,Cleveland Cavaliers @ Miami Heat,2.58,Miami Heat,0.56,0.5791,0.0191,False,win,1.0,0.7857142857142856,0.7397839884199976
+nba,401909299,2026-11-09,Atlanta Hawks @ Chicago Bulls,-6.66,Atlanta Hawks,0.72,0.7237,0.0037,False,loss,1.0,-1.0,-1.0
+nba,401909300,2026-11-09,Memphis Grizzlies @ New Orleans Pelicans,-3.19,Memphis Grizzlies,0.6,0.6191,0.0191,False,win,1.0,0.6666666666666667,0.6276041666666669
+nba,401909301,2026-11-09,Utah Jazz @ Houston Rockets,15.59,Utah Jazz,0.09,0.1049,0.0149,False,loss,1.0,-1.0,-1.0
+nba,401909302,2026-11-09,Golden State Warriors @ San Antonio Spurs,12.64,San Antonio Spurs,0.85,0.8487,-0.0013,False,win,1.0,0.17647058823529416,0.16597679706173843
+nba,401909303,2026-11-09,Portland Trail Blazers @ Sacramento Kings,-9.84,Sacramento Kings,0.2,0.1968,-0.0032,False,loss,1.0,-1.0,-1.0
+nba,401909304,2026-11-09,Oklahoma City Thunder @ Los Angeles Clippers,-6.88,Oklahoma City Thunder,0.71,0.7306,0.0206,False,loss,1.0,-1.0,-1.0
+nba,401909980,2026-11-09,Denver Nuggets @ New Orleans Pelicans,-12.3,Denver Nuggets,0.84,0.8491,0.0091,False,win,1.0,0.19047619047619052,0.17915629009131395
+nba,401909981,2026-11-09,Dallas Mavericks @ Cleveland Cavaliers,-7.88,Dallas Mavericks,0.76,0.7582,-0.0018,False,loss,1.0,-1.0,-1.0
+nba,401909982,2026-11-09,Detroit Pistons @ Miami Heat,-3.69,Detroit Pistons,0.61,0.6378,0.0278,False,loss,1.0,-1.0,-1.0
+nba,401909983,2026-11-09,Brooklyn Nets @ Memphis Grizzlies,3.27,Brooklyn Nets,0.38,0.3943,0.0143,False,loss,1.0,-1.0,-1.0
+nba,401909984,2026-11-09,Chicago Bulls @ Minnesota Timberwolves,16.38,Minnesota Timberwolves,0.89,0.9062,0.0162,False,loss,1.0,-1.0,-1.0
+nba,401909985,2026-11-09,Indiana Pacers @ Philadelphia 76ers,8.35,Philadelphia 76ers,0.73,0.7526,0.0226,False,win,1.0,0.36986301369863017,0.3480250085599588
+nba,401909986,2026-11-09,Los Angeles Lakers @ Phoenix Suns,-2.34,Phoenix Suns,0.41,0.4067,-0.0033,False,loss,1.0,-1.0,-1.0
+nba,401909987,2026-11-09,Charlotte Hornets @ Los Angeles Clippers,0.76,Los Angeles Clippers,0.51,0.5209,0.0109,False,win,1.0,0.9607843137254901,0.9047836737181759
+nba,401909988,2026-11-09,San Antonio Spurs @ Utah Jazz,-14.85,Utah Jazz,0.11,0.1064,-0.0036,False,loss,1.0,-1.0,-1.0
+nba,401909989,2026-11-09,Dallas Mavericks @ Boston Celtics,14.81,Boston Celtics,0.88,0.8865,0.0065,False,win,1.0,0.13636363636363635,0.12824030615928947
+nba,401909990,2026-11-09,New York Knicks @ Toronto Raptors,-4.93,New York Knicks,0.67,0.6785,0.0085,False,win,1.0,0.49253731343283574,0.4635588482377287
+nba,401909991,2026-11-09,Houston Rockets @ Washington Wizards,-8.11,Houston Rockets,0.75,0.7633,0.0133,False,win,1.0,0.3333333333333333,0.3136288998357964
+nba,401909992,2026-11-09,Atlanta Hawks @ Milwaukee Bucks,-7.97,Atlanta Hawks,0.75,0.762,0.012,False,win,1.0,0.3333333333333333,0.3136288998357964
+nba,401909993,2026-11-09,Oklahoma City Thunder @ Sacramento Kings,-12.43,Oklahoma City Thunder,0.84,0.8537,0.0137,False,win,1.0,0.19047619047619052,0.17915629009131395
+nba,401909994,2026-11-16,Orlando Magic @ Boston Celtics,8.87,Boston Celtics,0.77,0.7672,-0.0028,False,loss,1.0,-1.0,-1.0
+nba,401909995,2026-11-16,Chicago Bulls @ Cleveland Cavaliers,8.87,Cleveland Cavaliers,0.75,0.7672,0.0172,False,win,1.0,0.3333333333333333,0.3136288998357964
+nba,401909996,2026-11-16,Memphis Grizzlies @ Washington Wizards,-3.24,Memphis Grizzlies,0.6,0.6191,0.0191,False,win,1.0,0.6666666666666667,0.6276041666666669
+nba,401909997,2026-11-16,Philadelphia 76ers @ Brooklyn Nets,-4.4,Brooklyn Nets,0.34,0.3375,-0.0025,False,loss,1.0,-1.0,-1.0
+nba,401909998,2026-11-16,Houston Rockets @ Miami Heat,-1.7,Houston Rockets,0.57,0.5704,0.0004,False,loss,1.0,-1.0,-1.0
+nba,401910000,2026-11-16,Golden State Warriors @ New Orleans Pelicans,-2.69,Golden State Warriors,0.59,0.6057,0.0157,False,loss,1.0,-1.0,-1.0
+nba,401909999,2026-11-16,Portland Trail Blazers @ Minnesota Timberwolves,1.92,Minnesota Timberwolves,0.56,0.5567,-0.0033,False,win,1.0,0.7857142857142856,0.7397839884199976
+nba,401910001,2026-11-16,Phoenix Suns @ Denver Nuggets,10.33,Denver Nuggets,0.79,0.8015,0.0115,False,loss,1.0,-1.0,-1.0
+nba,401910002,2026-11-16,New York Knicks @ Toronto Raptors,-1.8,New York Knicks,0.57,0.5738,0.0038,False,win,1.0,0.7543859649122808,0.7102612252995524
+nba,401910003,2026-11-16,Portland Trail Blazers @ Minnesota Timberwolves,2.66,Minnesota Timberwolves,0.55,0.5853,0.0353,True,win,1.0,0.818181818181818,0.77038151721696
+nba,401910004,2026-11-16,Detroit Pistons @ San Antonio Spurs,10.11,San Antonio Spurs,0.79,0.7952,0.0052,False,loss,1.0,-1.0,-1.0
+nba,401910006,2026-11-16,Utah Jazz @ Los Angeles Clippers,6.34,Los Angeles Clippers,0.68,0.7003,0.0203,False,loss,1.0,-1.0,-1.0
+nba,401910005,2026-11-16,Charlotte Hornets @ Los Angeles Lakers,7.56,Los Angeles Lakers,0.73,0.7307,0.0007,False,win,1.0,0.36986301369863017,0.3480250085599588
+nba,401910007,2026-11-16,Memphis Grizzlies @ Cleveland Cavaliers,4.61,Cleveland Cavaliers,0.63,0.6481,0.0181,False,loss,1.0,-1.0,-1.0
+nba,401910008,2026-11-16,Houston Rockets @ Indiana Pacers,-8.3,Houston Rockets,0.76,0.7658,0.0058,False,win,1.0,0.3157894736842105,0.2971110742155073
+nba,401910009,2026-11-16,Milwaukee Bucks @ Miami Heat,12.66,Miami Heat,0.85,0.8496,-0.0004,False,win,1.0,0.17647058823529416,0.16597679706173843
+nba,401910010,2026-11-16,Philadelphia 76ers @ Orlando Magic,2.09,Philadelphia 76ers,0.39,0.4373,0.0473,True,win,1.0,1.564102564102564,1.473569905559101
+nba,401910011,2026-11-16,Chicago Bulls @ Brooklyn Nets,1.63,Brooklyn Nets,0.54,0.5472,0.0072,False,loss,1.0,-1.0,-1.0
+nba,401910012,2026-11-16,Washington Wizards @ Toronto Raptors,4.42,Toronto Raptors,0.62,0.6402,0.0202,False,loss,1.0,-1.0,-1.0
+nba,401910013,2026-11-16,Detroit Pistons @ New Orleans Pelicans,-4.2,Detroit Pistons,0.64,0.6519,0.0119,False,win,1.0,0.5625,0.529463586530932
+nba,401910014,2026-11-16,Atlanta Hawks @ Oklahoma City Thunder,6.63,Oklahoma City Thunder,0.7,0.7077,0.0077,False,loss,1.0,-1.0,-1.0
+nba,401910016,2026-11-16,Golden State Warriors @ Dallas Mavericks,4.66,Dallas Mavericks,0.64,0.6514,0.0114,False,win,1.0,0.5625,0.529463586530932
+nba,401910015,2026-11-16,Boston Celtics @ Denver Nuggets,-1.71,Boston Celtics,0.56,0.5704,0.0104,False,loss,1.0,-1.0,-1.0
+nba,401910017,2026-11-16,Utah Jazz @ Los Angeles Lakers,12.15,Los Angeles Lakers,0.83,0.8394,0.0094,False,loss,1.0,-1.0,-1.0
+nba,401910018,2026-11-16,Phoenix Suns @ Sacramento Kings,-6.87,Phoenix Suns,0.72,0.7302,0.0102,False,win,1.0,0.38888888888888895,0.3659410787656264
+nba,401910019,2026-11-16,Golden State Warriors @ Memphis Grizzlies,5.86,Memphis Grizzlies,0.67,0.6879,0.0179,False,win,1.0,0.49253731343283574,0.4635588482377287
+nba,401910020,2026-11-16,Portland Trail Blazers @ Milwaukee Bucks,-11.35,Portland Trail Blazers,0.82,0.8324,0.0124,False,win,1.0,0.2195121951219513,0.2064821874969839
+nba,401910021,2026-11-16,New York Knicks @ Minnesota Timberwolves,-0.09,New York Knicks,0.51,0.5125,0.0025,False,win,1.0,0.9607843137254901,0.9047836737181759
+nba,401910022,2026-11-16,Los Angeles Clippers @ San Antonio Spurs,16.06,San Antonio Spurs,0.88,0.902,0.022,False,win,1.0,0.13636363636363635,0.12824030615928947
+nba,401909305,2026-11-16,Charlotte Hornets @ Atlanta Hawks,7.79,Atlanta Hawks,0.71,0.7415,0.0315,True,win,1.0,0.4084507042253522,0.38436279165063125
+nba,401909307,2026-11-16,Indiana Pacers @ Cleveland Cavaliers,5.89,Cleveland Cavaliers,0.68,0.6879,0.0079,False,win,1.0,0.47058823529411753,0.4428848462461908
+nba,401909308,2026-11-16,Toronto Raptors @ Detroit Pistons,7.12,Detroit Pistons,0.71,0.721,0.011,False,loss,1.0,-1.0,-1.0
+nba,401909306,2026-11-16,Orlando Magic @ Brooklyn Nets,-6.23,Orlando Magic,0.7,0.7082,0.0082,False,win,1.0,0.42857142857142866,0.40331181588549
+nba,401909309,2026-11-16,Washington Wizards @ Chicago Bulls,1.82,Chicago Bulls,0.55,0.5567,0.0067,False,loss,1.0,-1.0,-1.0
+nba,401909310,2026-11-16,New Orleans Pelicans @ Oklahoma City Thunder,12.06,Oklahoma City Thunder,0.82,0.8361,0.0161,False,win,1.0,0.2195121951219513,0.2064821874969839
+nba,401909311,2026-11-16,Phoenix Suns @ Utah Jazz,-4.17,Phoenix Suns,0.64,0.6519,0.0119,False,win,1.0,0.5625,0.529463586530932
+nba,401909312,2026-11-16,Houston Rockets @ Denver Nuggets,1.16,Denver Nuggets,0.51,0.5306,0.0206,False,win,1.0,0.9607843137254901,0.9047836737181759
+nba,401909313,2026-11-16,Sacramento Kings @ Los Angeles Lakers,14.87,Los Angeles Lakers,0.87,0.8865,0.0165,False,win,1.0,0.14942528735632185,0.14052915990903145
+nba,401910023,2026-11-16,Milwaukee Bucks @ Philadelphia 76ers,10.94,Milwaukee Bucks,0.19,0.1861,-0.0039,False,loss,1.0,-1.0,-1.0
+nba,401910024,2026-11-16,Portland Trail Blazers @ New York Knicks,0.09,New York Knicks,0.48,0.4925,0.0125,False,win,1.0,1.0833333333333335,1.0202999741401604
+nba,401910025,2026-11-16,Los Angeles Clippers @ Dallas Mavericks,5.08,Dallas Mavericks,0.65,0.662,0.012,False,win,1.0,0.5384615384615384,0.50681835304754
+nba,401910026,2026-11-16,Memphis Grizzlies @ Minnesota Timberwolves,6.09,Minnesota Timberwolves,0.67,0.6924,0.0224,False,win,1.0,0.49253731343283574,0.4635588482377287
+nba,401910027,2026-11-16,New Orleans Pelicans @ San Antonio Spurs,19.81,San Antonio Spurs,0.93,0.9449,0.0149,False,win,1.0,0.07526881720430102,0.07077157658265391
+ncaab,202621,2026-11-02,Northern Kentucky Norse @ UTEP Miners,2.53,UTEP Miners,0.6,0.5926,-0.0074,False,loss,1.0,-1.0,-1.0
+ncaab,202622,2026-11-02,UTSA Roadrunners @ San José State Spartans,8.26,San José State Spartans,0.78,0.7829,0.0029,False,win,1.0,0.282051282051282,0.2653486794821181
+ncaab,202623,2026-11-02,UMBC Retrievers @ George Mason Patriots,17.41,George Mason Patriots,0.95,0.9476,-0.0024,False,win,1.0,0.052631578947368474,0.04948312955869237
+ncaab,202624,2026-11-02,McNeese Cowboys @ UAB Blazers,-3.75,McNeese Cowboys,0.63,0.6591,0.0291,False,win,1.0,0.5873015873015873,0.5528287882034701
+ncaab,202626,2026-11-02,Bowling Green Falcons @ Georgia State Panthers,4.26,Georgia State Panthers,0.63,0.6575,0.0275,False,loss,1.0,-1.0,-1.0
+ncaab,202916,2026-11-02,UAlbany Great Danes @ Manhattan Jaspers,3.99,Manhattan Jaspers,0.62,0.6498,0.0298,False,loss,1.0,-1.0,-1.0
+ncaab,202920,2026-11-02,Chicago State Cougars @ Incarnate Word Cardinals,8.55,Incarnate Word Cardinals,0.78,0.7905,0.0105,False,loss,1.0,-1.0,-1.0
+ncaab,202922,2026-11-02,Binghamton Bearcats @ Saint Peter's Peacocks,7.98,Saint Peter's Peacocks,0.76,0.7783,0.0183,False,loss,1.0,-1.0,-1.0
+ncaab,202924,2026-11-02,Green Bay Phoenix @ Cincinnati Bearcats,24.42,Cincinnati Bearcats,0.98,0.9859,0.0059,False,win,1.0,0.02040816326530614,0.019185141095991
+ncaab,202926,2026-11-02,UMBC Retrievers @ Marist Red Foxes,4.88,Marist Red Foxes,0.65,0.6828,0.0328,True,win,1.0,0.5384615384615384,0.50681835304754
+ncaab,202928,2026-11-02,Delaware State Hornets @ Navy Midshipmen,9.51,Navy Midshipmen,0.8,0.8157,0.0157,False,win,1.0,0.24999999999999994,0.23517786561264808
+ncaab,202930,2026-11-02,NJIT Highlanders @ Iona Gaels,9.99,Iona Gaels,0.82,0.8274,0.0074,False,win,1.0,0.2195121951219513,0.2064821874969839
+ncaab,202931,2026-11-02,Georgia State Panthers @ Charlotte 49ers,12.08,Charlotte 49ers,0.87,0.8708,0.0008,False,win,1.0,0.14942528735632185,0.14052915990903145
+ncaab,202934,2026-11-02,UMass Lowell River Hawks @ Merrimack Warriors,9.15,Merrimack Warriors,0.8,0.8082,0.0082,False,loss,1.0,-1.0,-1.0
+ncaab,202935,2026-11-02,Cornell @ Lehigh Mountain Hawks,0.15,Lehigh Mountain Hawks,0.5,0.4974,-0.0026,False,win,1.0,1.0,0.9417475728155339
+ncaab,202937,2026-11-02,Mercyhurst Lakers @ Notre Dame,22.08,Mercyhurst Lakers,0.03,0.0216,-0.0084,False,loss,1.0,-1.0,-1.0
+ncaab,202940,2026-11-02,Maine Black Bears @ Sacred Heart Pioneers,6.55,Sacred Heart Pioneers,0.69,0.7336,0.0436,True,loss,1.0,-1.0,-1.0
+ncaab,202942,2026-11-02,Hofstra Pride @ Princeton Tigers,3.37,Princeton Tigers,0.59,0.6246,0.0346,True,win,1.0,0.6949152542372882,0.6542214076100802
+ncaab,202943,2026-11-02,Mercer Bears @ Virginia Tech Hokies,20.88,Virginia Tech Hokies,0.96,0.9725,0.0125,False,win,1.0,0.041666666666666706,0.03917265230114399
+ncaab,202946,2026-11-02,New Hampshire Wildcats @ Rider Broncs,-0.89,New Hampshire Wildcats,0.55,0.5487,-0.0013,False,win,1.0,0.818181818181818,0.77038151721696
+ncaab,202948,2026-11-02,Vermont Catamounts @ Fairfield Stags,-0.41,Vermont Catamounts,0.53,0.5307,0.0007,False,win,1.0,0.8867924528301886,0.8350442062149276
+ncaab,202950,2026-11-02,Buffalo Bulls @ Pittsburgh Panthers,17.72,Pittsburgh Panthers,0.95,0.9494,-0.0006,False,win,1.0,0.052631578947368474,0.04948312955869237
+ncaab,202952,2026-11-02,Howard Bison @ Alcorn State Braves,-8.93,Howard Bison,0.8,0.8146,0.0146,False,win,1.0,0.24999999999999994,0.23517786561264808
+ncaab,202954,2026-11-02,Bryant Bulldogs @ Quinnipiac Bobcats,6.98,Quinnipiac Bobcats,0.73,0.7465,0.0165,False,win,1.0,0.36986301369863017,0.3480250085599588
+ncaab,203010,2026-11-02,Missouri Tigers @ Saint Louis Billikens,-2.39,Missouri Tigers,0.6,0.6068,0.0068,False,loss,1.0,-1.0,-1.0
+ncaab,203012,2026-11-02,Boston University Terriers @ Brown Bears,1.95,Brown Bears,0.55,0.5725,0.0225,False,loss,1.0,-1.0,-1.0
+ncaab,203014,2026-11-02,Austin Peay Governors @ Kennesaw State Owls,6.15,Kennesaw State Owls,0.7,0.7224,0.0224,False,win,1.0,0.42857142857142866,0.40331181588549
+ncaab,203016,2026-11-02,Indiana State Sycamores @ Ball State Cardinals,1.45,Ball State Cardinals,0.54,0.5511,0.0111,False,loss,1.0,-1.0,-1.0
+ncaab,203017,2026-11-02,Wofford Terriers @ North Carolina Tar Heels,20.35,North Carolina Tar Heels,0.97,0.969,-0.001,False,win,1.0,0.03092783505154642,0.029075499153070866
+ncaab,203224,2026-11-02,Merrimack Warriors @ UAlbany Great Danes,-1.88,Merrimack Warriors,0.55,0.5861,0.0361,True,win,1.0,0.818181818181818,0.77038151721696
+ncaab,203226,2026-11-02,Green Bay Phoenix @ St. Thomas Tommies,7.61,St. Thomas Tommies,0.75,0.7672,0.0172,False,loss,1.0,-1.0,-1.0
+ncaab,203228,2026-11-02,Quinnipiac Bobcats @ Vermont Catamounts,8.61,Vermont Catamounts,0.78,0.7908,0.0108,False,loss,1.0,-1.0,-1.0
+ncaab,203230,2026-11-02,Butler Bulldogs @ Boise State Broncos,2.98,Boise State Broncos,0.58,0.6057,0.0257,False,win,1.0,0.7241379310344829,0.6817576385431945
+ncaab,203232,2026-11-02,Brown Bears @ Lehigh Mountain Hawks,5.21,Lehigh Mountain Hawks,0.67,0.6903,0.0203,False,loss,1.0,-1.0,-1.0
+ncaab,203236,2026-11-02,Idaho State Bengals @ Air Force Falcons,6.09,Air Force Falcons,0.7,0.7187,0.0187,False,win,1.0,0.42857142857142866,0.40331181588549
+ncaab,203237,2026-11-02,Southern Jaguars @ Drake Bulldogs,14.42,Drake Bulldogs,0.9,0.9139,0.0139,False,win,1.0,0.11111111111111108,0.104484205875856
+ncaab,203240,2026-11-02,Western Kentucky Hilltoppers @ Tennessee Tech Golden Eagles,-2.98,Western Kentucky Hilltoppers,0.6,0.6346,0.0346,True,loss,1.0,-1.0,-1.0
+ncaab,203242,2026-11-02,Rider Broncs @ Binghamton Bearcats,7.28,Binghamton Bearcats,0.75,0.7526,0.0026,False,win,1.0,0.3333333333333333,0.3136288998357964
+ncaab,203244,2026-11-02,Saint Peter's Peacocks @ NJIT Highlanders,-1.16,Saint Peter's Peacocks,0.53,0.557,0.027,False,loss,1.0,-1.0,-1.0
+ncaab,203246,2026-11-02,Saint Mary's Gaels @ Nevada Wolf Pack,1.45,Nevada Wolf Pack,0.55,0.5511,0.0011,False,win,1.0,0.818181818181818,0.77038151721696
+ncaab,203250,2026-11-02,Norfolk State Spartans @ William & Mary Tribe,11.09,William & Mary Tribe,0.83,0.8531,0.0231,False,win,1.0,0.20481927710843378,0.1926542042253354
+ncaab,203252,2026-11-02,North Dakota State Bison @ Cal State Bakersfield Roadrunners,-2.07,North Dakota State Bison,0.58,0.5984,0.0184,False,loss,1.0,-1.0,-1.0
+ncaab,203254,2026-11-02,Incarnate Word Cardinals @ UTEP Miners,12.47,UTEP Miners,0.88,0.8774,-0.0026,False,win,1.0,0.13636363636363635,0.12824030615928947
+ncaab,203262,2026-11-02,Wichita State Shockers @ USC Trojans,6.15,USC Trojans,0.7,0.7224,0.0224,False,win,1.0,0.42857142857142866,0.40331181588549
+ncaab,203268,2026-11-09,Syracuse Orange @ Indiana Hoosiers,5.93,Indiana Hoosiers,0.68,0.715,0.035,True,win,1.0,0.47058823529411753,0.4428848462461908
+ncaab,203278,2026-11-09,South Carolina State Bulldogs @ Chicago State Cougars,5.33,Chicago State Cougars,0.67,0.6974,0.0274,False,loss,1.0,-1.0,-1.0
+ncaab,203292,2026-11-09,Cleveland State Vikings @ Bowling Green Falcons,13.02,Bowling Green Falcons,0.89,0.8894,-0.0006,False,win,1.0,0.12359550561797751,0.11622839818992396
+ncaab,203296,2026-11-09,Minnesota Golden Gophers @ Cincinnati Bearcats,7.14,Cincinnati Bearcats,0.74,0.7526,0.0126,False,loss,1.0,-1.0,-1.0
+ncaab,203316,2026-11-09,Illinois State Redbirds @ Purdue Boilermakers,16.02,Purdue Boilermakers,0.93,0.9333,0.0033,False,win,1.0,0.07526881720430102,0.07077157658265391
+ncaab,223697,2026-11-09,Charlotte 49ers @ Seton Hall Pirates,5.29,Seton Hall Pirates,0.67,0.6953,0.0253,False,win,1.0,0.49253731343283574,0.4635588482377287
+ncaab,203322,2026-11-09,Eastern Washington Eagles @ Oregon State Beavers,17.33,Oregon State Beavers,0.94,0.9465,0.0065,False,win,1.0,0.06382978723404262,0.0600137377780416
+ncaab,203340,2026-11-09,Army Black Knights @ New Haven Chargers,-0.67,Army Black Knights,0.53,0.5351,0.0051,False,loss,1.0,-1.0,-1.0
+ncaab,203342,2026-11-09,Iona Gaels @ Fordham Rams,11.51,Iona Gaels,0.14,0.1394,-0.0006,False,loss,1.0,-1.0,-1.0
+ncaab,203344,2026-11-09,Eastern Kentucky Colonels @ Georgia Tech Yellow Jackets,15.12,Eastern Kentucky Colonels,0.08,0.0792,-0.0008,False,loss,1.0,-1.0,-1.0
+ncaab,203348,2026-11-09,Mercer Bears @ Georgia Southern Eagles,1.75,Georgia Southern Eagles,0.54,0.5586,0.0186,False,loss,1.0,-1.0,-1.0
+ncaab,203358,2026-11-09,Winthrop Eagles @ Kennesaw State Owls,10.38,Kennesaw State Owls,0.83,0.8359,0.0059,False,win,1.0,0.20481927710843378,0.1926542042253354
+ncaab,203360,2026-11-09,La Salle Explorers @ Villanova Wildcats,21.12,Villanova Wildcats,0.97,0.9728,0.0028,False,win,1.0,0.03092783505154642,0.029075499153070866
+ncaab,203369,2026-11-09,Bradley Braves @ Davidson Wildcats,10.02,Bradley Braves,0.17,0.171,0.001,False,loss,1.0,-1.0,-1.0
+ncaab,203370,2026-11-09,Wright State Raiders @ Toledo Rockets,-0.25,Wright State Raiders,0.52,0.5161,-0.0039,False,win,1.0,0.923076923076923,0.8692427323842564
+ncaab,203381,2026-11-09,Virginia Tech Hokies @ Iowa Hawkeyes,4.03,Iowa Hawkeyes,0.64,0.6529,0.0129,False,loss,1.0,-1.0,-1.0
+ncaab,203382,2026-11-09,Siena Saints @ Dayton Flyers,13.93,Dayton Flyers,0.9,0.9046,0.0046,False,loss,1.0,-1.0,-1.0
+ncaab,203336,2026-11-09,Duke Blue Devils @ Michigan State Spartans,-7.35,Duke Blue Devils,0.75,0.7767,0.0267,False,loss,1.0,-1.0,-1.0
+ncaab,203338,2026-11-09,Elon Phoenix @ George Washington Revolutionaries,14.09,George Washington Revolutionaries,0.91,0.9062,-0.0038,False,win,1.0,0.09890109890109887,0.09299890481509737
+ncaab,203354,2026-11-09,Loyola Marymount Lions @ Troy Trojans,-0.3,Loyola Marymount Lions,0.52,0.5204,0.0004,False,loss,1.0,-1.0,-1.0
+ncaab,203366,2026-11-09,Charleston Southern Buccaneers @ Wake Forest Demon Deacons,18.88,Wake Forest Demon Deacons,0.96,0.96,0.0,False,win,1.0,0.041666666666666706,0.03917265230114399
+ncaab,203372,2026-11-09,Wyoming Cowboys @ North Carolina Tar Heels,13.15,Wyoming Cowboys,0.11,0.1079,-0.0021,False,loss,1.0,-1.0,-1.0
+ncaab,203376,2026-11-09,Harvard Crimson @ Northeastern Huskies,-1.49,Harvard Crimson,0.55,0.5704,0.0204,False,loss,1.0,-1.0,-1.0
+ncaab,203378,2026-11-09,South Alabama Jaguars @ UCF Knights,14.07,UCF Knights,0.91,0.9062,-0.0038,False,win,1.0,0.09890109890109887,0.09299890481509737
+ncaab,203355,2026-11-09,Washington State Cougars @ Duquesne Dukes,3.98,Duquesne Dukes,0.62,0.6487,0.0287,False,win,1.0,0.6129032258064516,0.5769487933187832
+ncaab,203460,2026-11-09,North Carolina Central Eagles @ VMI Keydets,7.61,VMI Keydets,0.77,0.7672,-0.0028,False,win,1.0,0.2987012987012987,0.2810231788333977
+ncaab,203462,2026-11-09,Charleston Cougars @ Temple Owls,-0.92,Charleston Cougars,0.54,0.5487,0.0087,False,win,1.0,0.8518518518518517,0.8021135187347719
+ncaab,203466,2026-11-09,Saint Peter's Peacocks @ South Carolina Gamecocks,21.38,Saint Peter's Peacocks,0.03,0.0252,-0.0048,False,loss,1.0,-1.0,-1.0
+ncaab,203468,2026-11-09,Stony Brook Seawolves @ Princeton Tigers,5.07,Princeton Tigers,0.66,0.6879,0.0279,False,win,1.0,0.515151515151515,0.4848603637313946
+ncaab,203470,2026-11-09,UNC Asheville Bulldogs @ West Georgia Wolves,2.38,West Georgia Wolves,0.56,0.5926,0.0326,True,loss,1.0,-1.0,-1.0
+ncaab,203478,2026-11-09,Furman Paladins @ Holy Cross Crusaders,-12.88,Furman Paladins,0.88,0.896,0.016,False,win,1.0,0.13636363636363635,0.12824030615928947
+ncaab,203482,2026-11-09,Campbell Fighting Camels @ East Tennessee State Buccaneers,5.15,East Tennessee State Buccaneers,0.67,0.6879,0.0179,False,win,1.0,0.49253731343283574,0.4635588482377287
+ncaab,203486,2026-11-09,American University Eagles @ Drexel Dragons,0.94,Drexel Dragons,0.51,0.5268,0.0168,False,loss,1.0,-1.0,-1.0
+ncaab,203488,2026-11-09,Milwaukee Panthers @ Indiana State Sycamores,4.98,Indiana State Sycamores,0.64,0.6879,0.0479,True,loss,1.0,-1.0,-1.0
+ncaab,203491,2026-11-09,Old Dominion Monarchs @ Norfolk State Spartans,-6.02,Old Dominion Monarchs,0.71,0.7371,0.0271,False,win,1.0,0.4084507042253522,0.38436279165063125
+ncaab,212833,2026-11-09,Northern Iowa Panthers @ Oakland Golden Grizzlies,0.84,Oakland Golden Grizzlies,0.52,0.5209,0.0009,False,win,1.0,0.923076923076923,0.8692427323842564
+ncaab,263498,2026-11-09,Morgan State Bears @ Loyola Maryland Greyhounds,0.24,Loyola Maryland Greyhounds,0.5,0.5016,0.0016,False,loss,1.0,-1.0,-1.0
+ncaab,212835,2026-11-09,South Alabama Jaguars @ North Texas Mean Green,9.27,North Texas Mean Green,0.8,0.8139,0.0139,False,win,1.0,0.24999999999999994,0.23517786561264808
+ncaab,212836,2026-11-09,UC Riverside Highlanders @ Fresno State Bulldogs,3.4,Fresno State Bulldogs,0.62,0.6246,0.0046,False,win,1.0,0.6129032258064516,0.5769487933187832
+ncaab,212837,2026-11-09,Colorado Buffaloes @ Providence Friars,11.67,Providence Friars,0.86,0.8629,0.0029,False,win,1.0,0.16279069767441862,0.15310461887586138
+ncaab,212839,2026-11-09,Manhattan Jaspers @ Le Moyne Dolphins,2.23,Le Moyne Dolphins,0.55,0.5802,0.0302,True,win,1.0,0.818181818181818,0.77038151721696
+ncaab,212841,2026-11-09,NJIT Highlanders @ Fairfield Stags,12.12,Fairfield Stags,0.87,0.8722,0.0022,False,win,1.0,0.14942528735632185,0.14052915990903145
+ncaab,212842,2026-11-09,Lipscomb Bisons @ Western Carolina Catamounts,3.97,Western Carolina Catamounts,0.62,0.6477,0.0277,False,loss,1.0,-1.0,-1.0
+ncaab,212845,2026-11-09,West Georgia Wolves @ Charleston Southern Buccaneers,3.79,Charleston Southern Buccaneers,0.63,0.6402,0.0102,False,win,1.0,0.5873015873015873,0.5528287882034701
+ncaab,212846,2026-11-09,UT Rio Grande Valley Vaqueros @ UT Arlington Mavericks,4.83,UT Arlington Mavericks,0.66,0.6786,0.0186,False,win,1.0,0.515151515151515,0.4848603637313946
+ncaab,212847,2026-11-09,Howard Bison @ Davidson Wildcats,11.01,Davidson Wildcats,0.84,0.8531,0.0131,False,loss,1.0,-1.0,-1.0
+ncaab,212848,2026-11-09,Portland State Vikings @ San Francisco Dons,8.55,Portland State Vikings,0.21,0.2095,-0.0005,False,win,1.0,3.7619047619047623,3.546405157442011
+ncaab,212849,2026-11-09,Austin Peay Governors @ Wichita State Shockers,12.95,Wichita State Shockers,0.88,0.8876,0.0076,False,win,1.0,0.13636363636363635,0.12824030615928947
+ncaab,212850,2026-11-09,Brown Bears @ Siena Saints,9.65,Brown Bears,0.17,0.179,0.009,False,loss,1.0,-1.0,-1.0
+ncaab,212853,2026-11-09,UAB Blazers @ Jacksonville State Gamecocks,-1.61,UAB Blazers,0.57,0.5782,0.0082,False,loss,1.0,-1.0,-1.0
+ncaab,212854,2026-11-09,Binghamton Bearcats @ Duquesne Dukes,17.94,Duquesne Dukes,0.95,0.9527,0.0027,False,win,1.0,0.052631578947368474,0.04948312955869237
+ncaab,212855,2026-11-09,Cincinnati Bearcats @ Dayton Flyers,-6.03,Cincinnati Bearcats,0.72,0.7374,0.0174,False,win,1.0,0.38888888888888895,0.3659410787656264
+ncaab,263499,2026-11-09,UMBC Retrievers @ Towson Tigers,10.23,Towson Tigers,0.83,0.8338,0.0038,False,win,1.0,0.20481927710843378,0.1926542042253354
+ncaab,212857,2026-11-09,UC Davis Aggies @ Sacramento State Hornets,3.53,Sacramento State Hornets,0.61,0.6306,0.0206,False,loss,1.0,-1.0,-1.0
+ncaab,212858,2026-11-09,Louisiana Tech Bulldogs @ Nicholls Colonels,0.41,Louisiana Tech Bulldogs,0.5,0.4984,-0.0016,False,loss,1.0,-1.0,-1.0
+ncaab,212859,2026-11-09,Northwestern State Demons @ Little Rock Trojans,9.41,Little Rock Trojans,0.81,0.8139,0.0039,False,win,1.0,0.23456790123456783,0.22065246315460538
+ncaab,212860,2026-11-09,Furman Paladins @ Belmont Bruins,2.69,Belmont Bruins,0.58,0.5991,0.0191,False,win,1.0,0.7241379310344829,0.6817576385431945
+ncaab,212788,2026-11-09,Montana Grizzlies @ North Dakota Fighting Hawks,-0.2,North Dakota Fighting Hawks,0.49,0.4875,-0.0025,False,loss,1.0,-1.0,-1.0
+ncaab,212863,2026-11-09,Utah Valley Wolverines @ Nevada Wolf Pack,10.07,Nevada Wolf Pack,0.83,0.8312,0.0012,False,loss,1.0,-1.0,-1.0
+ncaab,212864,2026-11-09,New Mexico Lobos @ Santa Clara Broncos,-1.18,New Mexico Lobos,0.55,0.5596,0.0096,False,loss,1.0,-1.0,-1.0
+ncaab,216851,2026-11-09,Quinnipiac Bobcats @ Central Connecticut Blue Devils,-4.31,Quinnipiac Bobcats,0.62,0.682,0.062,True,loss,1.0,-1.0,-1.0
+ncaab,216836,2026-11-09,Harvard Crimson @ American University Eagles,0.67,American University Eagles,0.52,0.5209,0.0009,False,win,1.0,0.923076923076923,0.8692427323842564
+ncaab,216837,2026-11-09,Boise State Broncos @ Nebraska Cornhuskers,10.1,Nebraska Cornhuskers,0.83,0.8332,0.0032,False,win,1.0,0.20481927710843378,0.1926542042253354
+ncaab,216842,2026-11-09,Dartmouth Big Green @ Boston University Terriers,3.55,Boston University Terriers,0.61,0.6324,0.0224,False,win,1.0,0.639344262295082,0.6018607214139945
+ncaab,216846,2026-11-09,Norfolk State Spartans @ Georgia State Panthers,12.08,Georgia State Panthers,0.87,0.8707,0.0007,False,win,1.0,0.14942528735632185,0.14052915990903145
+ncaab,216848,2026-11-09,Louisville Cardinals @ Memphis Tigers,-9.47,Louisville Cardinals,0.8,0.8285,0.0285,False,loss,1.0,-1.0,-1.0
+ncaab,216850,2026-11-09,New Hampshire Wildcats @ Boston College Eagles,21.54,Boston College Eagles,0.97,0.975,0.005,False,win,1.0,0.03092783505154642,0.029075499153070866
+ncaab,216854,2026-11-09,William & Mary Tribe @ Michigan Wolverines,26.84,Michigan Wolverines,0.99,0.9917,0.0017,False,win,1.0,0.01010101010101011,0.00949531291326217
+ncaab,216857,2026-11-09,South Carolina State Bulldogs @ Charleston Cougars,18.67,Charleston Cougars,0.96,0.9591,-0.0009,False,win,1.0,0.041666666666666706,0.03917265230114399
+ncaab,216860,2026-11-09,Temple Owls @ La Salle Explorers,0.95,La Salle Explorers,0.52,0.5276,0.0076,False,loss,1.0,-1.0,-1.0
+ncaab,216861,2026-11-09,Cal State Bakersfield Roadrunners @ North Dakota State Bison,4.12,North Dakota State Bison,0.63,0.6575,0.0275,False,loss,1.0,-1.0,-1.0
+ncaab,216863,2026-11-09,UAlbany Great Danes @ Holy Cross Crusaders,-2.74,UAlbany Great Danes,0.6,0.6191,0.0191,False,win,1.0,0.6666666666666667,0.6276041666666669
+ncaab,216865,2026-11-09,Princeton Tigers @ Rhode Island Rams,7.26,Princeton Tigers,0.25,0.2474,-0.0026,False,loss,1.0,-1.0,-1.0
+ncaab,216867,2026-11-09,Missouri Tigers @ Marquette Golden Eagles,2.41,Marquette Golden Eagles,0.57,0.5926,0.0226,False,loss,1.0,-1.0,-1.0
+ncaab,216869,2026-11-09,Texas Longhorns @ Baylor Bears,-2.89,Texas Longhorns,0.61,0.6273,0.0173,False,win,1.0,0.639344262295082,0.6018607214139945
+ncaab,216871,2026-11-09,Creighton Bluejays @ Iowa Hawkeyes,4.12,Iowa Hawkeyes,0.64,0.6575,0.0175,False,loss,1.0,-1.0,-1.0
+ncaab,216873,2026-11-09,Cleveland State Vikings @ Alabama A&M Bulldogs,2.69,Alabama A&M Bulldogs,0.58,0.5992,0.0192,False,loss,1.0,-1.0,-1.0
+ncaab,216875,2026-11-09,High Point Panthers @ Saint Louis Billikens,7.68,Saint Louis Billikens,0.73,0.7672,0.0372,True,loss,1.0,-1.0,-1.0
+ncaab,212862,2026-11-09,Idaho State Bengals @ Seattle U Redhawks,15.96,Seattle U Redhawks,0.93,0.9316,0.0016,False,win,1.0,0.07526881720430102,0.07077157658265391
+ncaab,216881,2026-11-09,Mercyhurst Lakers @ James Madison Dukes,12.48,Mercyhurst Lakers,0.11,0.1226,0.0126,False,loss,1.0,-1.0,-1.0
+ncaab,216883,2026-11-09,Chicago State Cougars @ Loyola Marymount Lions,18.53,Loyola Marymount Lions,0.94,0.9564,0.0164,False,win,1.0,0.06382978723404262,0.0600137377780416
+ncaab,216886,2026-11-09,Western Michigan Broncos @ Southern Indiana Screaming Eagles,-6.32,Western Michigan Broncos,0.73,0.7433,0.0133,False,win,1.0,0.36986301369863017,0.3480250085599588
+ncaab,216887,2026-11-09,New Haven Chargers @ Penn State Nittany Lions,24.23,Penn State Nittany Lions,0.98,0.9854,0.0054,False,win,1.0,0.02040816326530614,0.019185141095991
+ncaab,216891,2026-11-09,Canisius Golden Griffins @ Buffalo Bulls,14.07,Buffalo Bulls,0.9,0.9062,0.0062,False,win,1.0,0.11111111111111108,0.104484205875856
+ncaab,216893,2026-11-09,Cal Poly Mustangs @ Montana State Bobcats,7.26,Montana State Bobcats,0.73,0.7526,0.0226,False,win,1.0,0.36986301369863017,0.3480250085599588
+ncaab,216897,2026-11-09,Syracuse Orange @ St. John's Red Storm,12.25,St. John's Red Storm,0.87,0.8766,0.0066,False,win,1.0,0.14942528735632185,0.14052915990903145
+ncaab,216898,2026-11-09,Florida A&M Rattlers @ UTEP Miners,19.35,UTEP Miners,0.94,0.9624,0.0224,False,win,1.0,0.06382978723404262,0.0600137377780416
+ncaab,216902,2026-11-09,Coastal Carolina Chanticleers @ Wisconsin Badgers,27.97,Wisconsin Badgers,0.99,0.9931,0.0031,False,win,1.0,0.01010101010101011,0.00949531291326217
+ncaab,216905,2026-11-09,Alabama State Hornets @ San José State Spartans,14.09,San José State Spartans,0.9,0.9062,0.0062,False,win,1.0,0.11111111111111108,0.104484205875856
+ncaab,220758,2026-11-16,Iona Gaels @ UMBC Retrievers,-1.74,Iona Gaels,0.57,0.5861,0.0161,False,loss,1.0,-1.0,-1.0
+ncaab,220764,2026-11-16,The Citadel Bulldogs @ Clemson Tigers,24.83,Clemson Tigers,0.98,0.9871,0.0071,False,win,1.0,0.02040816326530614,0.019185141095991
+ncaab,220765,2026-11-16,Jacksonville Dolphins @ Georgia Bulldogs,22.4,Georgia Bulldogs,0.98,0.9794,-0.0006,False,win,1.0,0.02040816326530614,0.019185141095991
+ncaab,220766,2026-11-16,Western Kentucky Hilltoppers @ Tulsa Golden Hurricane,6.14,Tulsa Golden Hurricane,0.71,0.7213,0.0113,False,win,1.0,0.4084507042253522,0.38436279165063125
+ncaab,220767,2026-11-16,Eastern Kentucky Colonels @ Kent State Golden Flashes,9.68,Eastern Kentucky Colonels,0.18,0.1776,-0.0024,False,win,1.0,4.555555555555556,4.2950396068962595
+ncaab,220768,2026-11-16,Richmond Spiders @ Virginia Tech Hokies,13.5,Virginia Tech Hokies,0.9,0.8982,-0.0018,False,win,1.0,0.11111111111111108,0.104484205875856
+ncaab,220769,2026-11-16,Tarleton State Texans @ Drake Bulldogs,8.83,Drake Bulldogs,0.8,0.8015,0.0015,False,loss,1.0,-1.0,-1.0
+ncaab,220770,2026-11-16,Columbia Lions @ Northwestern Wildcats,12.25,Northwestern Wildcats,0.88,0.8769,-0.0031,False,loss,1.0,-1.0,-1.0
+ncaab,220772,2026-11-16,Montana Grizzlies @ Kansas State Wildcats,15.12,Kansas State Wildcats,0.92,0.9209,0.0009,False,win,1.0,0.08695652173913039,0.08176405427859317
+ncaab,220774,2026-11-16,Abilene Christian Wildcats @ Missouri State Bears,4.97,Missouri State Bears,0.69,0.6879,-0.0021,False,win,1.0,0.4492753623188407,0.42281107629966685
+ncaab,220779,2026-11-16,Texas Southern Tigers @ UC San Diego Tritons,18.96,UC San Diego Tritons,0.96,0.9602,0.0002,False,win,1.0,0.041666666666666706,0.03917265230114399
+ncaab,220780,2026-11-16,Portland State Vikings @ Saint Mary's Gaels,18.39,Saint Mary's Gaels,0.96,0.9561,-0.0039,False,win,1.0,0.041666666666666706,0.03917265230114399
+ncaab,224638,2026-11-16,Hofstra Pride @ Murray State Racers,11.54,Murray State Racers,0.86,0.8606,0.0006,False,win,1.0,0.16279069767441862,0.15310461887586138
+ncaab,224644,2026-11-16,Marist Red Foxes @ Army Black Knights,1.26,Army Black Knights,0.53,0.5362,0.0062,False,loss,1.0,-1.0,-1.0
+ncaab,224646,2026-11-16,Southern Illinois Salukis @ Liberty Flames,-1.34,Southern Illinois Salukis,0.56,0.5704,0.0104,False,loss,1.0,-1.0,-1.0
+ncaab,224650,2026-11-16,Lipscomb Bisons @ Purdue Boilermakers,22.82,Purdue Boilermakers,0.97,0.9808,0.0108,False,win,1.0,0.03092783505154642,0.029075499153070866
+ncaab,224652,2026-11-16,Illinois Fighting Illini @ Duke Blue Devils,8.68,Duke Blue Devils,0.78,0.7941,0.0141,False,loss,1.0,-1.0,-1.0
+ncaab,224654,2026-11-16,East Tennessee State Buccaneers @ Marshall Thundering Herd,1.39,Marshall Thundering Herd,0.54,0.5452,0.0052,False,win,1.0,0.8518518518518517,0.8021135187347719
+ncaab,224657,2026-11-16,Mississippi State Bulldogs @ UCF Knights,0.65,UCF Knights,0.52,0.5209,0.0009,False,loss,1.0,-1.0,-1.0
+ncaab,224659,2026-11-16,Lehigh Mountain Hawks @ Mount St. Mary's Mountaineers,0.85,Lehigh Mountain Hawks,0.47,0.4791,0.0091,False,win,1.0,1.1276595744680853,1.0620852631014588
+ncaab,224661,2026-11-16,Monmouth Hawks @ Wake Forest Demon Deacons,15.12,Wake Forest Demon Deacons,0.92,0.9209,0.0009,False,win,1.0,0.08695652173913039,0.08176405427859317
+ncaab,224663,2026-11-16,Sacred Heart Pioneers @ Providence Friars,30.68,Providence Friars,0.99,0.9961,0.0061,False,win,1.0,0.01010101010101011,0.00949531291326217
+ncaab,224665,2026-11-16,Charlotte 49ers @ Davidson Wildcats,3.51,Davidson Wildcats,0.62,0.6292,0.0092,False,loss,1.0,-1.0,-1.0
+ncaab,224671,2026-11-16,Central Michigan Chippewas @ Dayton Flyers,13.23,Dayton Flyers,0.89,0.8921,0.0021,False,win,1.0,0.12359550561797751,0.11622839818992396
+ncaab,224673,2026-11-16,Wagner Seahawks @ Saint Joseph's Hawks,16.53,Saint Joseph's Hawks,0.94,0.9395,-0.0005,False,win,1.0,0.06382978723404262,0.0600137377780416
+ncaab,224675,2026-11-16,Akron Zips @ Bucknell Bison,-15.01,Akron Zips,0.92,0.9258,0.0058,False,loss,1.0,-1.0,-1.0
+ncaab,224677,2026-11-16,Villanova Wildcats @ Pittsburgh Panthers,-1.18,Villanova Wildcats,0.56,0.5595,-0.0005,False,loss,1.0,-1.0,-1.0
+ncaab,224682,2026-11-16,Western Carolina Catamounts @ Butler Bulldogs,12.27,Butler Bulldogs,0.87,0.8774,0.0074,False,win,1.0,0.14942528735632185,0.14052915990903145
+ncaab,224683,2026-11-16,Fordham Rams @ Manhattan Jaspers,-11.51,Fordham Rams,0.87,0.869,-0.001,False,win,1.0,0.14942528735632185,0.14052915990903145
+ncaab,224684,2026-11-16,Bowling Green Falcons @ William & Mary Tribe,2.69,William & Mary Tribe,0.59,0.5992,0.0092,False,win,1.0,0.6949152542372882,0.6542214076100802
+ncaab,224685,2026-11-16,Cal State Northridge Matadors @ Troy Trojans,1.55,Troy Trojans,0.54,0.5567,0.0167,False,win,1.0,0.8518518518518517,0.8021135187347719
+ncaab,224686,2026-11-16,Indiana Hoosiers @ Arkansas Razorbacks,-0.91,Indiana Hoosiers,0.53,0.5487,0.0187,False,win,1.0,0.8867924528301886,0.8350442062149276
+ncaab,224687,2026-11-16,Jacksonville State Gamecocks @ Louisiana Tech Bulldogs,1.69,Louisiana Tech Bulldogs,0.55,0.5567,0.0067,False,win,1.0,0.818181818181818,0.77038151721696
+ncaab,224688,2026-11-16,Florida International Panthers @ UAB Blazers,4.27,UAB Blazers,0.63,0.6575,0.0275,False,win,1.0,0.5873015873015873,0.5528287882034701
+ncaab,220773,2026-11-16,SIU Edwardsville Cougars @ North Dakota Fighting Hawks,2.41,North Dakota Fighting Hawks,0.57,0.5926,0.0226,False,win,1.0,0.7543859649122808,0.7102612252995524
+ncaab,224691,2026-11-16,Texas A&M-Corpus Christi Islanders @ Rice Owls,2.25,Rice Owls,0.56,0.5816,0.0216,False,win,1.0,0.7857142857142856,0.7397839884199976
+ncaab,224692,2026-11-16,Oral Roberts Golden Eagles @ SMU Mustangs,22.98,SMU Mustangs,0.98,0.982,0.002,False,win,1.0,0.02040816326530614,0.019185141095991
+ncaab,224693,2026-11-16,Lindenwood Lions @ Northern Iowa Panthers,13.83,Northern Iowa Panthers,0.89,0.9022,0.0122,False,win,1.0,0.12359550561797751,0.11622839818992396
+ncaab,224697,2026-11-16,UT Arlington Mavericks @ Southern Miss Golden Eagles,1.97,Southern Miss Golden Eagles,0.55,0.5725,0.0225,False,loss,1.0,-1.0,-1.0
+ncaab,224698,2026-11-16,Middle Tennessee Blue Raiders @ Georgia Southern Eagles,-0.74,Middle Tennessee Blue Raiders,0.54,0.5399,-0.0001,False,win,1.0,0.8518518518518517,0.8021135187347719
+ncaab,224699,2026-11-16,Lamar Cardinals @ Omaha Mavericks,0.51,Omaha Mavericks,0.51,0.509,-0.001,False,loss,1.0,-1.0,-1.0
+ncaab,224700,2026-11-16,Le Moyne Dolphins @ Evansville Purple Aces,7.51,Evansville Purple Aces,0.75,0.7656,0.0156,False,win,1.0,0.3333333333333333,0.3136288998357964
+ncaab,224701,2026-11-16,Nicholls Colonels @ Ole Miss Rebels,27.97,Ole Miss Rebels,0.99,0.9931,0.0031,False,win,1.0,0.01010101010101011,0.00949531291326217
+ncaab,224702,2026-11-16,Eastern Washington Eagles @ Utah Utes,13.53,Utah Utes,0.88,0.8996,0.0196,False,loss,1.0,-1.0,-1.0
+ncaab,224704,2026-11-16,Sam Houston Bearkats @ Wyoming Cowboys,12.39,Wyoming Cowboys,0.87,0.8774,0.0074,False,win,1.0,0.14942528735632185,0.14052915990903145
+ncaab,224705,2026-11-16,Old Dominion Monarchs @ Virginia Cavaliers,26.69,Virginia Cavaliers,0.99,0.9912,0.0012,False,win,1.0,0.01010101010101011,0.00949531291326217
+ncaab,224706,2026-11-16,Michigan State Spartans @ Tennessee Volunteers,-1.6,Michigan State Spartans,0.56,0.5773,0.0173,False,loss,1.0,-1.0,-1.0
+ncaab,224707,2026-11-16,Alabama State Hornets @ UC Davis Aggies,12.41,UC Davis Aggies,0.86,0.8774,0.0174,False,loss,1.0,-1.0,-1.0
+ncaab,224708,2026-11-16,UNLV Rebels @ Kansas Jayhawks,16.4,Kansas Jayhawks,0.93,0.9371,0.0071,False,win,1.0,0.07526881720430102,0.07077157658265391
+ncaab,224709,2026-11-16,Seattle U Redhawks @ California Baptist Lancers,-7.75,Seattle U Redhawks,0.77,0.7875,0.0175,False,win,1.0,0.2987012987012987,0.2810231788333977
+ncaab,224710,2026-11-16,UC Irvine Anteaters @ Stanford Cardinal,6.98,Stanford Cardinal,0.74,0.7464,0.0064,False,win,1.0,0.35135135135135137,0.3305940836464665
+ncaab,224711,2026-11-16,Montana State Bobcats @ Gonzaga Bulldogs,23.26,Gonzaga Bulldogs,0.98,0.9825,0.0025,False,win,1.0,0.02040816326530614,0.019185141095991
+ncaab,282635,2026-11-16,Florida Gators @ Houston Cougars,-0.73,Florida Gators,0.53,0.539,0.009,False,loss,1.0,-1.0,-1.0
+ncaab,228980,2026-11-16,Chattanooga Mocs @ Winthrop Eagles,-3.2,Chattanooga Mocs,0.62,0.6378,0.0178,False,win,1.0,0.6129032258064516,0.5769487933187832
+ncaab,228982,2026-11-16,Tennessee Tech Golden Eagles @ UNC Asheville Bulldogs,-3.03,Tennessee Tech Golden Eagles,0.6,0.6378,0.0378,True,win,1.0,0.6666666666666667,0.6276041666666669
+ncaab,228984,2026-11-16,Samford Bulldogs @ South Carolina Upstate Spartans,-6.32,Samford Bulldogs,0.73,0.7431,0.0131,False,loss,1.0,-1.0,-1.0
+ncaab,228988,2026-11-16,Detroit Mercy Titans @ Eastern Michigan Eagles,10.82,Detroit Mercy Titans,0.15,0.1543,0.0043,False,loss,1.0,-1.0,-1.0
+ncaab,228990,2026-11-16,Navy Midshipmen @ Georgetown Hoyas,20.69,Georgetown Hoyas,0.97,0.9706,0.0006,False,win,1.0,0.03092783505154642,0.029075499153070866
+ncaab,228991,2026-11-16,Elon Phoenix @ South Carolina Gamecocks,15.82,South Carolina Gamecocks,0.93,0.9307,0.0007,False,win,1.0,0.07526881720430102,0.07077157658265391
+ncaab,228994,2026-11-16,Binghamton Bearcats @ Lafayette Leopards,4.14,Lafayette Leopards,0.64,0.6575,0.0175,False,win,1.0,0.5625,0.529463586530932
+ncaab,228996,2026-11-16,Mercer Bears @ Presbyterian Blue Hose,1.25,Presbyterian Blue Hose,0.53,0.5362,0.0062,False,win,1.0,0.8867924528301886,0.8350442062149276
+ncaab,228998,2026-11-16,Coppin State Eagles @ La Salle Explorers,15.94,La Salle Explorers,0.92,0.9312,0.0112,False,win,1.0,0.08695652173913039,0.08176405427859317
+ncaab,229000,2026-11-16,Florida Gulf Coast Eagles @ Florida Atlantic Owls,6.11,Florida Atlantic Owls,0.7,0.7197,0.0197,False,win,1.0,0.42857142857142866,0.40331181588549
+ncaab,229002,2026-11-16,North Carolina Central Eagles @ George Mason Patriots,22.4,George Mason Patriots,0.98,0.9794,-0.0006,False,win,1.0,0.02040816326530614,0.019185141095991
+ncaab,229004,2026-11-16,James Madison Dukes @ Towson Tigers,3.66,Towson Tigers,0.62,0.6402,0.0202,False,loss,1.0,-1.0,-1.0
+ncaab,229008,2026-11-16,Brown Bears @ Holy Cross Crusaders,-5.63,Brown Bears,0.71,0.7237,0.0137,False,win,1.0,0.4084507042253522,0.38436279165063125
+ncaab,229010,2026-11-16,Siena Saints @ St. John's Red Storm,29.96,St. John's Red Storm,0.99,0.9955,0.0055,False,win,1.0,0.01010101010101011,0.00949531291326217
+ncaab,229012,2026-11-16,Wofford Terriers @ Charleston Southern Buccaneers,-0.32,Wofford Terriers,0.52,0.5227,0.0027,False,win,1.0,0.923076923076923,0.8692427323842564
+ncaab,229014,2026-11-16,Vermont Catamounts @ Yale Bulldogs,8.02,Yale Bulldogs,0.76,0.7783,0.0183,False,win,1.0,0.3157894736842105,0.2971110742155073
+ncaab,229016,2026-11-16,VMI Keydets @ Longwood Lancers,7.26,Longwood Lancers,0.74,0.7526,0.0126,False,win,1.0,0.35135135135135137,0.3305940836464665
+ncaab,229018,2026-11-16,NJIT Highlanders @ Fairleigh Dickinson Knights,4.68,Fairleigh Dickinson Knights,0.65,0.6714,0.0214,False,win,1.0,0.5384615384615384,0.50681835304754
+ncaab,229020,2026-11-16,Morehead State Eagles @ Ohio Bobcats,15.8,Ohio Bobcats,0.93,0.9307,0.0007,False,win,1.0,0.07526881720430102,0.07077157658265391
+ncaab,229023,2026-11-16,Furman Paladins @ Radford Highlanders,-3.88,Furman Paladins,0.64,0.6693,0.0293,False,win,1.0,0.5625,0.529463586530932
+ncaab,229025,2026-11-16,Morgan State Bears @ North Carolina A&T Aggies,8.25,North Carolina A&T Aggies,0.76,0.7823,0.0223,False,win,1.0,0.3157894736842105,0.2971110742155073
+ncaab,229026,2026-11-16,Howard Bison @ Duquesne Dukes,4.96,Duquesne Dukes,0.67,0.6879,0.0179,False,win,1.0,0.49253731343283574,0.4635588482377287
+ncaab,229027,2026-11-16,Boston University Terriers @ Merrimack Warriors,3.24,Merrimack Warriors,0.61,0.6246,0.0146,False,loss,1.0,-1.0,-1.0
+ncaab,229028,2026-11-16,Chicago State Cougars @ UIC Flames,23.25,UIC Flames,0.98,0.9824,0.0024,False,win,1.0,0.02040816326530614,0.019185141095991
+ncaab,229030,2026-11-16,Northern Illinois Huskies @ Marquette Golden Eagles,27.24,Marquette Golden Eagles,0.99,0.9923,0.0023,False,win,1.0,0.01010101010101011,0.00949531291326217
+ncaab,284016,2026-11-16,West Virginia Mountaineers @ Kansas Jayhawks,7.4,Kansas Jayhawks,0.76,0.758,-0.002,False,win,1.0,0.3157894736842105,0.2971110742155073
+ncaab,229032,2026-11-16,Arkansas-Pine Bluff Golden Lions @ Arkansas State Red Wolves,28.53,Arkansas State Red Wolves,0.99,0.9941,0.0041,False,win,1.0,0.01010101010101011,0.00949531291326217
+ncaab,229033,2026-11-16,UNC Greensboro Spartans @ Gardner-Webb Runnin' Bulldogs,-2.03,UNC Greensboro Spartans,0.58,0.5948,0.0148,False,win,1.0,0.7241379310344829,0.6817576385431945
+ncaab,229034,2026-11-16,Purdue Fort Wayne Mastodons @ Bradley Braves,6.82,Bradley Braves,0.73,0.7415,0.0115,False,loss,1.0,-1.0,-1.0
+ncaab,229035,2026-11-16,Campbell Fighting Camels @ Oklahoma Sooners,21.25,Oklahoma Sooners,0.97,0.9741,0.0041,False,win,1.0,0.03092783505154642,0.029075499153070866
+ncaab,229037,2026-11-16,New Hampshire Wildcats @ Stonehill Skyhawks,-1.04,Stonehill Skyhawks,0.45,0.4513,0.0013,False,loss,1.0,-1.0,-1.0
+ncaab,229038,2026-11-16,Incarnate Word Cardinals @ Texas State Bobcats,18.68,Texas State Bobcats,0.96,0.9592,-0.0008,False,win,1.0,0.041666666666666706,0.03917265230114399
+ncaab,229040,2026-11-16,Boston College Eagles @ Harvard Crimson,-3.03,Boston College Eagles,0.62,0.6378,0.0178,False,win,1.0,0.6129032258064516,0.5769487933187832
+ncaab,229042,2026-11-16,Wichita State Shockers @ Loyola Chicago Ramblers,-0.32,Loyola Chicago Ramblers,0.48,0.4771,-0.0029,False,loss,1.0,-1.0,-1.0
+ncaab,229044,2026-11-16,North Dakota State Bison @ Colorado State Rams,12.66,North Dakota State Bison,0.12,0.1152,-0.0048,False,loss,1.0,-1.0,-1.0
+ncaab,229045,2026-11-16,Oakland Golden Grizzlies @ Arizona State Sun Devils,22.84,Arizona State Sun Devils,0.98,0.9809,0.0009,False,win,1.0,0.02040816326530614,0.019185141095991
+ncaab,229046,2026-11-16,Fresno State Bulldogs @ San José State Spartans,6.26,San José State Spartans,0.7,0.7275,0.0275,False,win,1.0,0.42857142857142866,0.40331181588549
+ncaab,229047,2026-11-16,Bethune-Cookman Wildcats @ Creighton Bluejays,24.55,Creighton Bluejays,0.99,0.986,-0.004,False,win,1.0,0.01010101010101011,0.00949531291326217
+ncaab,229051,2026-11-16,UConn Huskies @ Arizona Wildcats,3.41,Arizona Wildcats,0.61,0.6246,0.0146,False,win,1.0,0.639344262295082,0.6018607214139945
+ncaab,229052,2026-11-16,Portland Pilots @ Colorado Buffaloes,14.66,Portland Pilots,0.09,0.0854,-0.0046,False,win,1.0,10.111111111111112,9.535853509492805
+ncaab,229053,2026-11-16,UC Riverside Highlanders @ San Diego Toreros,6.58,San Diego Toreros,0.72,0.7353,0.0153,False,win,1.0,0.38888888888888895,0.3659410787656264
+ncaab,229054,2026-11-16,Idaho Vandals @ Nevada Wolf Pack,19.23,Nevada Wolf Pack,0.95,0.9624,0.0124,False,win,1.0,0.052631578947368474,0.04948312955869237
+ncaab,229055,2026-11-16,Louisiana Ragin' Cajuns @ San Francisco Dons,10.86,San Francisco Dons,0.85,0.8478,-0.0022,False,win,1.0,0.17647058823529416,0.16597679706173843
+ncaab,229057,2026-11-16,Texas Southern Tigers @ San Diego State Aztecs,24.98,San Diego State Aztecs,0.99,0.9871,-0.0029,False,win,1.0,0.01010101010101011,0.00949531291326217
+ncaab,284017,2026-11-16,Auburn Tigers @ UNLV Rebels,-8.9,Auburn Tigers,0.8,0.8132,0.0132,False,win,1.0,0.24999999999999994,0.23517786561264808
+ncaab,287423,2026-11-16,West Virginia Mountaineers @ Florida Gators,7.83,West Virginia Mountaineers,0.23,0.2285,-0.0015,False,loss,1.0,-1.0,-1.0
+ncaab,233179,2026-11-16,Murray State Racers @ NC State Wolfpack,2.96,NC State Wolfpack,0.6,0.6057,0.0057,False,win,1.0,0.6666666666666667,0.6276041666666669
+ncaab,233181,2026-11-16,Northeastern Huskies @ Butler Bulldogs,16.55,Butler Bulldogs,0.93,0.9399,0.0099,False,win,1.0,0.07526881720430102,0.07077157658265391
+ncaab,233185,2026-11-16,Buffalo Bulls @ St. Bonaventure Bonnies,12.08,St. Bonaventure Bonnies,0.87,0.8707,0.0007,False,win,1.0,0.14942528735632185,0.14052915990903145
+ncaab,233189,2026-11-16,Montana State Bobcats @ High Point Panthers,12.7,High Point Panthers,0.89,0.8865,-0.0035,False,win,1.0,0.12359550561797751,0.11622839818992396
+ncaab,233191,2026-11-16,Robert Morris Colonials @ Toledo Rockets,7.51,Toledo Rockets,0.74,0.7659,0.0259,False,win,1.0,0.35135135135135137,0.3305940836464665
+ncaab,233193,2026-11-16,Maine Black Bears @ Quinnipiac Bobcats,8.55,Quinnipiac Bobcats,0.78,0.7905,0.0105,False,loss,1.0,-1.0,-1.0
+ncaab,233195,2026-11-16,UMBC Retrievers @ Ohio State Buckeyes,29.39,Ohio State Buckeyes,0.99,0.9951,0.0051,False,win,1.0,0.01010101010101011,0.00949531291326217
+ncaab,233197,2026-11-16,Little Rock Trojans @ Jacksonville Dolphins,1.27,Jacksonville Dolphins,0.54,0.5362,-0.0038,False,loss,1.0,-1.0,-1.0
+ncaab,233199,2026-11-16,Charleston Cougars @ Drake Bulldogs,1.26,Charleston Cougars,0.46,0.4638,0.0038,False,loss,1.0,-1.0,-1.0
+ncaab,233201,2026-11-16,Tulane Green Wave @ Louisiana Tech Bulldogs,1.66,Louisiana Tech Bulldogs,0.54,0.5567,0.0167,False,win,1.0,0.8518518518518517,0.8021135187347719
+ncaab,233204,2026-11-16,Southeast Missouri State Redhawks @ St. Thomas Tommies,6.67,St. Thomas Tommies,0.73,0.7413,0.0113,False,win,1.0,0.36986301369863017,0.3480250085599588
+ncaab,233206,2026-11-16,Texas A&M Aggies @ TCU Horned Frogs,0.26,Texas A&M Aggies,0.5,0.4984,-0.0016,False,win,1.0,1.0,0.9417475728155339
+ncaab,233207,2026-11-16,Georgia Southern Eagles @ Houston Christian Huskies,3.56,Houston Christian Huskies,0.61,0.6334,0.0234,False,loss,1.0,-1.0,-1.0
+ncaab,233209,2026-11-16,Seton Hall Pirates @ Wisconsin Badgers,5.26,Wisconsin Badgers,0.67,0.6935,0.0235,False,loss,1.0,-1.0,-1.0
+ncaab,287928,2026-11-16,UNLV Rebels @ Rutgers Scarlet Knights,2.68,Rutgers Scarlet Knights,0.58,0.5985,0.0185,False,win,1.0,0.7241379310344829,0.6817576385431945
+ncaab,233212,2026-11-16,UC Santa Barbara Gauchos @ Pepperdine Waves,-1.31,UC Santa Barbara Gauchos,0.55,0.5704,0.0204,False,win,1.0,0.818181818181818,0.77038151721696
+ncaab,233213,2026-11-16,Utah Tech Trailblazers @ Washington Huskies,17.4,Washington Huskies,0.95,0.9474,-0.0026,False,win,1.0,0.052631578947368474,0.04948312955869237
+ncaab,233217,2026-11-16,Sacramento State Hornets @ Stanford Cardinal,17.39,Stanford Cardinal,0.94,0.9472,0.0072,False,win,1.0,0.06382978723404262,0.0600137377780416
+ncaab,233215,2026-11-16,VCU Rams @ Santa Clara Broncos,1.4,Santa Clara Broncos,0.54,0.5465,0.0065,False,loss,1.0,-1.0,-1.0
+ncaab,233216,2026-11-16,Tarleton State Texans @ USC Trojans,28.65,USC Trojans,0.99,0.9942,0.0042,False,win,1.0,0.01010101010101011,0.00949531291326217
+ncaab,287424,2026-11-16,Kansas Jayhawks @ Houston Cougars,3.27,Houston Cougars,0.62,0.6246,0.0046,False,win,1.0,0.6129032258064516,0.5769487933187832
+ncaab,236787,2026-11-16,Temple Owls @ Middle Tennessee Blue Raiders,-2.89,Temple Owls,0.6,0.6275,0.0275,False,win,1.0,0.6666666666666667,0.6276041666666669
+ncaab,236789,2026-11-16,Minnesota Golden Gophers @ Oklahoma State Cowboys,0.11,Minnesota Golden Gophers,0.5,0.5054,0.0054,False,win,1.0,1.0,0.9417475728155339
+ncaab,236791,2026-11-16,George Washington Revolutionaries @ UAB Blazers,-8.88,George Washington Revolutionaries,0.81,0.8118,0.0018,False,loss,1.0,-1.0,-1.0
+ncaab,236793,2026-11-16,Indiana State Sycamores @ Stephen F. Austin Lumberjacks,4.11,Stephen F. Austin Lumberjacks,0.63,0.6575,0.0275,False,win,1.0,0.5873015873015873,0.5528287882034701
+ncaab,236795,2026-11-16,Virginia Tech Hokies @ Northwestern Wildcats,-10.87,Virginia Tech Hokies,0.85,0.8561,0.0061,False,win,1.0,0.17647058823529416,0.16597679706173843
+ncaab,236797,2026-11-16,Western Illinois Leathernecks @ UAlbany Great Danes,6.54,UAlbany Great Danes,0.72,0.7328,0.0128,False,win,1.0,0.38888888888888895,0.3659410787656264
+ncaab,236799,2026-11-16,South Dakota State Jackrabbits @ Idaho State Bengals,-5.05,South Dakota State Jackrabbits,0.69,0.7018,0.0118,False,loss,1.0,-1.0,-1.0
+ncaab,236801,2026-11-16,Rhode Island Rams @ Liberty Flames,-0.21,Liberty Flames,0.48,0.4875,0.0075,False,win,1.0,1.0833333333333335,1.0202999741401604
+ncaab,236805,2026-11-16,Utah Utes @ Dayton Flyers,-0.47,Utah Utes,0.52,0.5331,0.0131,False,loss,1.0,-1.0,-1.0
+ncaab,236807,2026-11-16,Mercyhurst Lakers @ Canisius Golden Griffins,-3.38,Mercyhurst Lakers,0.62,0.6481,0.0281,False,loss,1.0,-1.0,-1.0
+ncaab,236809,2026-11-16,UT Martin Skyhawks @ Southern Illinois Salukis,1.98,Southern Illinois Salukis,0.57,0.5725,0.0025,False,loss,1.0,-1.0,-1.0
+ncaab,236816,2026-11-16,Coastal Carolina Chanticleers @ Tennessee Volunteers,26.09,Tennessee Volunteers,0.99,0.9902,0.0002,False,win,1.0,0.01010101010101011,0.00949531291326217
+ncaab,236817,2026-11-16,South Carolina State Bulldogs @ The Citadel Bulldogs,2.98,The Citadel Bulldogs,0.6,0.6057,0.0057,False,win,1.0,0.6666666666666667,0.6276041666666669
+ncaab,236821,2026-11-16,Oakland Golden Grizzlies @ Purdue Boilermakers,21.7,Purdue Boilermakers,0.98,0.9767,-0.0033,False,win,1.0,0.02040816326530614,0.019185141095991
+ncaab,236822,2026-11-16,Monmouth Hawks @ Princeton Tigers,4.31,Princeton Tigers,0.62,0.6579,0.0379,True,win,1.0,0.6129032258064516,0.5769487933187832
+ncaab,236824,2026-11-16,Western Michigan Broncos @ Mount St. Mary's Mountaineers,-7.0,Western Michigan Broncos,0.74,0.7633,0.0233,False,win,1.0,0.35135135135135137,0.3305940836464665
+ncaab,236825,2026-11-16,Harvard Crimson @ Holy Cross Crusaders,-11.31,Holy Cross Crusaders,0.13,0.1357,0.0057,False,loss,1.0,-1.0,-1.0
+ncaab,236826,2026-11-16,Richmond Spiders @ Western Kentucky Hilltoppers,0.1,Richmond Spiders,0.5,0.5057,0.0057,False,loss,1.0,-1.0,-1.0
+ncaab,236827,2026-11-16,Bellarmine Knights @ Eastern Kentucky Colonels,8.54,Eastern Kentucky Colonels,0.77,0.7905,0.0205,False,loss,1.0,-1.0,-1.0
+ncaab,236828,2026-11-16,Saint Joseph's Hawks @ Drexel Dragons,-4.3,Saint Joseph's Hawks,0.64,0.6815,0.0415,True,loss,1.0,-1.0,-1.0
+ncaab,236829,2026-11-16,Kansas City Roos @ Iona Gaels,4.53,Iona Gaels,0.64,0.6714,0.0314,True,win,1.0,0.5625,0.529463586530932
+ncaab,236831,2026-11-16,Central Michigan Chippewas @ Pittsburgh Panthers,21.54,Central Michigan Chippewas,0.03,0.025,-0.005,False,loss,1.0,-1.0,-1.0
+ncaab,291513,2026-11-16,Murray State Racers @ Wisconsin Badgers,3.53,Wisconsin Badgers,0.61,0.6306,0.0206,False,loss,1.0,-1.0,-1.0
+ncaab,236833,2026-11-16,Iowa Hawkeyes @ Xavier Musketeers,3.42,Xavier Musketeers,0.61,0.6246,0.0146,False,loss,1.0,-1.0,-1.0
+ncaab,236834,2026-11-16,UT Arlington Mavericks @ Northwestern State Demons,-3.31,UT Arlington Mavericks,0.62,0.6432,0.0232,False,win,1.0,0.6129032258064516,0.5769487933187832
+ncaab,236835,2026-11-16,Tulsa Golden Hurricane @ Mississippi State Bulldogs,7.13,Mississippi State Bulldogs,0.74,0.7526,0.0126,False,win,1.0,0.35135135135135137,0.3305940836464665
+ncaab,236836,2026-11-16,UCF Knights @ Vanderbilt Commodores,16.84,Vanderbilt Commodores,0.94,0.9414,0.0014,False,win,1.0,0.06382978723404262,0.0600137377780416
+ncaab,236837,2026-11-16,South Alabama Jaguars @ SMU Mustangs,15.83,SMU Mustangs,0.93,0.9307,0.0007,False,win,1.0,0.07526881720430102,0.07077157658265391
+ncaab,236840,2026-11-16,Campbell Fighting Camels @ Kansas State Wildcats,16.38,Kansas State Wildcats,0.94,0.9367,-0.0033,False,loss,1.0,-1.0,-1.0
+ncaab,236841,2026-11-16,Kentucky Wildcats @ Indiana Hoosiers,3.57,Indiana Hoosiers,0.61,0.6336,0.0236,False,win,1.0,0.639344262295082,0.6018607214139945
+ncaab,236842,2026-11-16,Lipscomb Bisons @ Alabama A&M Bulldogs,-4.93,Lipscomb Bisons,0.68,0.6967,0.0167,False,loss,1.0,-1.0,-1.0
+ncaab,236845,2026-11-16,Sam Houston Bearkats @ Boise State Broncos,12.68,Boise State Broncos,0.88,0.886,0.006,False,loss,1.0,-1.0,-1.0
+ncaab,236846,2026-11-16,Cal State Bakersfield Roadrunners @ Idaho Vandals,1.85,Idaho Vandals,0.56,0.5661,0.0061,False,win,1.0,0.7857142857142856,0.7397839884199976
+ncaab,236848,2026-11-16,Marshall Thundering Herd @ North Carolina Tar Heels,18.82,North Carolina Tar Heels,0.95,0.96,0.01,False,win,1.0,0.052631578947368474,0.04948312955869237
+ncaab,291512,2026-11-16,NC State Wolfpack @ Seton Hall Pirates,-3.17,NC State Wolfpack,0.62,0.6378,0.0178,False,loss,1.0,-1.0,-1.0
+ncaab,236850,2026-11-16,Alabama State Hornets @ Fresno State Bulldogs,10.26,Fresno State Bulldogs,0.82,0.8338,0.0138,False,win,1.0,0.2195121951219513,0.2064821874969839
+ncaab,236851,2026-11-16,Saint Louis Billikens @ Saint Mary's Gaels,1.5,Saint Mary's Gaels,0.55,0.5559,0.0059,False,win,1.0,0.818181818181818,0.77038151721696
+ncaab,240478,2026-11-16,Denver Pioneers @ Eastern Michigan Eagles,7.82,Eastern Michigan Eagles,0.75,0.7707,0.0207,False,win,1.0,0.3333333333333333,0.3136288998357964
+ncaab,240480,2026-11-16,New Hampshire Wildcats @ New Haven Chargers,-1.9,New Hampshire Wildcats,0.55,0.5861,0.0361,True,loss,1.0,-1.0,-1.0
+ncaab,240482,2026-11-16,Kent State Golden Flashes @ Cleveland State Vikings,-3.03,Kent State Golden Flashes,0.6,0.6378,0.0378,True,win,1.0,0.6666666666666667,0.6276041666666669
+ncaab,250638,2026-11-16,Queens University Royals @ LSU Tigers,26.24,LSU Tigers,0.99,0.9902,0.0002,False,win,1.0,0.01010101010101011,0.00949531291326217
+ncaab,240506,2026-11-16,Drake Bulldogs @ Missouri State Bears,-2.77,Drake Bulldogs,0.61,0.6191,0.0091,False,loss,1.0,-1.0,-1.0
+ncaab,240508,2026-11-16,UT Rio Grande Valley Vaqueros @ Austin Peay Governors,5.82,Austin Peay Governors,0.68,0.715,0.035,True,loss,1.0,-1.0,-1.0
+ncaab,293995,2026-11-16,Middle Tennessee Blue Raiders @ Indiana State Sycamores,-1.73,Middle Tennessee Blue Raiders,0.56,0.5861,0.0261,False,win,1.0,0.7857142857142856,0.7397839884199976
+ncaab,240513,2026-11-16,Army Black Knights @ Binghamton Bearcats,-0.73,Army Black Knights,0.52,0.539,0.019,False,loss,1.0,-1.0,-1.0
+ncaab,240525,2026-11-16,UC Irvine Anteaters @ San Diego Toreros,-3.75,UC Irvine Anteaters,0.64,0.6596,0.0196,False,loss,1.0,-1.0,-1.0
+ncaab,240540,2026-11-16,Morehead State Eagles @ Elon Phoenix,11.87,Elon Phoenix,0.87,0.8698,-0.0002,False,win,1.0,0.14942528735632185,0.14052915990903145
+ncaab,240541,2026-11-16,Radford Highlanders @ Chattanooga Mocs,8.4,Chattanooga Mocs,0.78,0.7905,0.0105,False,loss,1.0,-1.0,-1.0
+ncaab,240543,2026-11-16,Brown Bears @ Vermont Catamounts,4.54,Vermont Catamounts,0.65,0.6714,0.0214,False,win,1.0,0.5384615384615384,0.50681835304754
+ncaab,240544,2026-11-16,Charleston Southern Buccaneers @ Mercer Bears,9.11,Mercer Bears,0.78,0.8054,0.0254,False,win,1.0,0.282051282051282,0.2653486794821181
+ncaab,240547,2026-11-16,Michigan Wolverines @ Villanova Wildcats,-3.18,Michigan Wolverines,0.61,0.6378,0.0278,False,loss,1.0,-1.0,-1.0
+ncaab,240548,2026-11-16,California Baptist Lancers @ Loyola Marymount Lions,14.09,Loyola Marymount Lions,0.9,0.9062,0.0062,False,win,1.0,0.11111111111111108,0.104484205875856
+ncaab,240549,2026-11-16,Gardner-Webb Runnin' Bulldogs @ VMI Keydets,8.83,VMI Keydets,0.77,0.8015,0.0315,True,win,1.0,0.2987012987012987,0.2810231788333977
+ncaab,240579,2026-11-16,Bradley Braves @ Pacific Tigers,9.09,Pacific Tigers,0.8,0.8043,0.0043,False,win,1.0,0.24999999999999994,0.23517786561264808
+wnba,401857092,2026-07-27,Connecticut Sun @ Washington Mystics,5.98,Washington Mystics,0.7,0.7188,0.0188,False,win,1.0,0.42857142857142866,0.40331181588549
+wnba,401857093,2026-07-27,Toronto Tempo @ Minnesota Lynx,16.84,Minnesota Lynx,0.91,0.9449,0.0349,True,win,1.0,0.09890109890109887,0.09299890481509737
+wnba,401857094,2026-07-27,Indiana Fever @ Seattle Storm,-8.44,Indiana Fever,0.78,0.8086,0.0286,False,win,1.0,0.282051282051282,0.2653486794821181
+wnba,401857095,2026-07-27,Portland Fire @ Las Vegas Aces,12.57,Las Vegas Aces,0.86,0.8865,0.0265,False,win,1.0,0.16279069767441862,0.15310461887586138
+wnba,401857096,2026-07-27,New York Liberty @ Los Angeles Sparks,-3.85,New York Liberty,0.64,0.6693,0.0293,False,win,1.0,0.5625,0.529463586530932
+wnba,401857097,2026-07-27,Atlanta Dream @ Dallas Wings,-0.31,Dallas Wings,0.48,0.4775,-0.0025,False,loss,1.0,-1.0,-1.0
+wnba,401857098,2026-07-27,Golden State Valkyries @ Phoenix Mercury,-3.19,Golden State Valkyries,0.61,0.6395,0.0295,False,loss,1.0,-1.0,-1.0
+wnba,401857099,2026-07-27,Minnesota Lynx @ Toronto Tempo,-12.17,Minnesota Lynx,0.86,0.8881,0.0281,False,win,1.0,0.16279069767441862,0.15310461887586138
+wnba,401857100,2026-07-27,Connecticut Sun @ Chicago Sky,4.68,Chicago Sky,0.66,0.6741,0.0141,False,win,1.0,0.515151515151515,0.4848603637313946
+wnba,401857101,2026-07-27,New York Liberty @ Las Vegas Aces,3.84,Las Vegas Aces,0.64,0.643,0.003,False,win,1.0,0.5625,0.529463586530932
+wnba,401857102,2026-07-27,Seattle Storm @ Atlanta Dream,12.54,Atlanta Dream,0.85,0.8865,0.0365,True,win,1.0,0.17647058823529416,0.16597679706173843
+wnba,401857103,2026-07-27,Dallas Wings @ Washington Mystics,-1.93,Washington Mystics,0.41,0.4107,0.0007,False,win,1.0,1.4390243902439028,1.3556349142784454
+wnba,401857104,2026-07-27,Indiana Fever @ Portland Fire,-7.48,Indiana Fever,0.75,0.781,0.031,True,win,1.0,0.3333333333333333,0.3136288998357964
+wnba,401857105,2026-07-27,Las Vegas Aces @ Chicago Sky,-5.12,Las Vegas Aces,0.71,0.7082,-0.0018,False,loss,1.0,-1.0,-1.0
+wnba,401857106,2026-07-27,New York Liberty @ Phoenix Mercury,-2.01,New York Liberty,0.59,0.5962,0.0062,False,win,1.0,0.6949152542372882,0.6542214076100802
+wnba,401857107,2026-07-27,Indiana Fever @ Minnesota Lynx,5.11,Minnesota Lynx,0.65,0.6903,0.0403,True,win,1.0,0.5384615384615384,0.50681835304754
+wnba,401857108,2026-07-27,Los Angeles Sparks @ Portland Fire,0.11,Los Angeles Sparks,0.51,0.5053,-0.0047,False,win,1.0,0.9607843137254901,0.9047836737181759
+wnba,401857109,2026-07-27,Connecticut Sun @ Dallas Wings,11.56,Dallas Wings,0.83,0.8673,0.0373,True,win,1.0,0.20481927710843378,0.1926542042253354
+wnba,401857110,2026-07-27,Toronto Tempo @ Golden State Valkyries,13.84,Golden State Valkyries,0.88,0.9062,0.0262,False,win,1.0,0.13636363636363635,0.12824030615928947
+wnba,401857111,2026-08-03,Las Vegas Aces @ Atlanta Dream,1.8,Atlanta Dream,0.56,0.5648,0.0048,False,loss,1.0,-1.0,-1.0
+wnba,401857112,2026-08-03,Seattle Storm @ New York Liberty,8.29,New York Liberty,0.75,0.7905,0.0405,True,win,1.0,0.3333333333333333,0.3136288998357964
+wnba,401857113,2026-08-03,Phoenix Mercury @ Chicago Sky,-0.32,Chicago Sky,0.46,0.4769,0.0169,False,loss,1.0,-1.0,-1.0
+wnba,401857114,2026-08-03,Toronto Tempo @ Golden State Valkyries,12.7,Golden State Valkyries,0.86,0.8873,0.0273,False,win,1.0,0.16279069767441862,0.15310461887586138
+wnba,401857116,2026-08-03,Seattle Storm @ New York Liberty,8.7,New York Liberty,0.77,0.8015,0.0315,True,win,1.0,0.2987012987012987,0.2810231788333977
+wnba,401857115,2026-08-03,Phoenix Mercury @ Atlanta Dream,6.8,Atlanta Dream,0.7,0.7436,0.0436,True,win,1.0,0.42857142857142866,0.40331181588549
+wnba,401857117,2026-08-03,Dallas Wings @ Washington Mystics,-0.32,Washington Mystics,0.47,0.4769,0.0069,False,win,1.0,1.1276595744680853,1.0620852631014588
+wnba,401857118,2026-08-03,Los Angeles Sparks @ Chicago Sky,2.22,Chicago Sky,0.57,0.5828,0.0128,False,win,1.0,0.7543859649122808,0.7102612252995524
+wnba,401857119,2026-08-03,Las Vegas Aces @ Indiana Fever,0.53,Indiana Fever,0.51,0.5115,0.0015,False,loss,1.0,-1.0,-1.0
+wnba,401857120,2026-08-03,Los Angeles Sparks @ Minnesota Lynx,16.82,Minnesota Lynx,0.92,0.9449,0.0249,False,loss,1.0,-1.0,-1.0
+wnba,401857121,2026-08-03,Toronto Tempo @ Portland Fire,1.84,Toronto Tempo,0.43,0.4324,0.0024,False,loss,1.0,-1.0,-1.0
+wnba,401857123,2026-08-03,Atlanta Dream @ Washington Mystics,-4.69,Atlanta Dream,0.67,0.6967,0.0267,False,loss,1.0,-1.0,-1.0
+wnba,401857122,2026-08-03,Phoenix Mercury @ Connecticut Sun,-4.9,Phoenix Mercury,0.69,0.6989,0.0089,False,loss,1.0,-1.0,-1.0
+wnba,401857124,2026-08-03,Golden State Valkyries @ Dallas Wings,0.91,Dallas Wings,0.52,0.5256,0.0056,False,loss,1.0,-1.0,-1.0
+wnba,401857126,2026-08-03,Indiana Fever @ Chicago Sky,-5.67,Indiana Fever,0.69,0.7237,0.0337,True,win,1.0,0.4492753623188407,0.42281107629966685
+wnba,401857127,2026-08-03,Seattle Storm @ Portland Fire,0.11,Seattle Storm,0.51,0.5053,-0.0047,False,loss,1.0,-1.0,-1.0
+wnba,401857128,2026-08-03,Las Vegas Aces @ New York Liberty,9.03,New York Liberty,0.76,0.8109,0.0509,True,win,1.0,0.3157894736842105,0.2971110742155073
+wnba,401857129,2026-08-03,Phoenix Mercury @ Washington Mystics,0.53,Phoenix Mercury,0.48,0.4885,0.0085,False,loss,1.0,-1.0,-1.0
+wnba,401857130,2026-08-03,Dallas Wings @ Minnesota Lynx,6.18,Minnesota Lynx,0.69,0.7275,0.0375,True,win,1.0,0.4492753623188407,0.42281107629966685
+wnba,401857131,2026-08-03,Golden State Valkyries @ Los Angeles Sparks,-5.74,Golden State Valkyries,0.7,0.7263,0.0263,False,win,1.0,0.42857142857142866,0.40331181588549
+wnba,401857132,2026-08-10,Toronto Tempo @ Atlanta Dream,15.1,Atlanta Dream,0.88,0.9262,0.0462,True,win,1.0,0.13636363636363635,0.12824030615928947
+wnba,401857133,2026-08-10,Chicago Sky @ Seattle Storm,-0.31,Seattle Storm,0.48,0.4775,-0.0025,False,win,1.0,1.0833333333333335,1.0202999741401604
+wnba,401857134,2026-08-10,New York Liberty @ Indiana Fever,2.6,Indiana Fever,0.59,0.5966,0.0066,False,win,1.0,0.6949152542372882,0.6542214076100802
+wnba,401857136,2026-08-10,Phoenix Mercury @ Los Angeles Sparks,2.27,Los Angeles Sparks,0.56,0.5873,0.0273,False,loss,1.0,-1.0,-1.0
+wnba,401857135,2026-08-10,Washington Mystics @ Las Vegas Aces,6.59,Las Vegas Aces,0.72,0.7415,0.0215,False,win,1.0,0.38888888888888895,0.3659410787656264
+wnba,401857137,2026-08-10,Toronto Tempo @ Dallas Wings,9.96,Dallas Wings,0.81,0.8338,0.0238,False,win,1.0,0.23456790123456783,0.22065246315460538
+wnba,401857138,2026-08-10,Chicago Sky @ Golden State Valkyries,8.71,Golden State Valkyries,0.79,0.8015,0.0115,False,win,1.0,0.2658227848101265,0.25007187913305007
+wnba,401857139,2026-08-10,Minnesota Lynx @ Portland Fire,-12.3,Minnesota Lynx,0.86,0.8915,0.0315,True,win,1.0,0.16279069767441862,0.15310461887586138
+wnba,401857140,2026-08-10,Atlanta Dream @ Connecticut Sun,-10.21,Atlanta Dream,0.82,0.8472,0.0272,False,win,1.0,0.2195121951219513,0.2064821874969839
+wnba,401857141,2026-08-10,Los Angeles Sparks @ New York Liberty,8.53,New York Liberty,0.77,0.7948,0.0248,False,win,1.0,0.2987012987012987,0.2810231788333977
+wnba,401857142,2026-08-10,Washington Mystics @ Las Vegas Aces,6.17,Las Vegas Aces,0.67,0.7275,0.0575,True,win,1.0,0.49253731343283574,0.4635588482377287
+wnba,401857145,2026-08-10,New York Liberty @ Connecticut Sun,-8.78,New York Liberty,0.8,0.8155,0.0155,False,win,1.0,0.24999999999999994,0.23517786561264808
+wnba,401857146,2026-08-10,Los Angeles Sparks @ Washington Mystics,6.76,Washington Mystics,0.72,0.7415,0.0215,False,win,1.0,0.38888888888888895,0.3659410787656264
+wnba,401857147,2026-08-10,Minnesota Lynx @ Las Vegas Aces,-1.16,Minnesota Lynx,0.56,0.5598,-0.0002,False,win,1.0,0.7857142857142856,0.7397839884199976
+wnba,401857148,2026-08-10,Chicago Sky @ Seattle Storm,-1.59,Chicago Sky,0.55,0.5785,0.0285,False,win,1.0,0.818181818181818,0.77038151721696
+wnba,401857150,2026-08-10,Indiana Fever @ Atlanta Dream,0.95,Indiana Fever,0.47,0.4712,0.0012,False,win,1.0,1.1276595744680853,1.0620852631014588
+wnba,401857149,2026-08-10,Portland Fire @ Phoenix Mercury,5.56,Phoenix Mercury,0.65,0.7051,0.0551,True,loss,1.0,-1.0,-1.0
+wnba,401857152,2026-08-17,Los Angeles Sparks @ Connecticut Sun,-1.16,Connecticut Sun,0.43,0.4408,0.0108,False,win,1.0,1.3255813953488373,1.2486766537892449
+wnba,401857153,2026-08-17,Indiana Fever @ Toronto Tempo,-10.21,Indiana Fever,0.83,0.8472,0.0172,False,win,1.0,0.20481927710843378,0.1926542042253354
+wnba,401857154,2026-08-17,New York Liberty @ Chicago Sky,-3.85,New York Liberty,0.65,0.6693,0.0193,False,loss,1.0,-1.0,-1.0
+wnba,401857155,2026-08-17,Atlanta Dream @ Las Vegas Aces,2.98,Las Vegas Aces,0.61,0.6077,-0.0023,False,loss,1.0,-1.0,-1.0
+wnba,401857156,2026-08-17,Toronto Tempo @ Washington Mystics,13.77,Washington Mystics,0.89,0.9062,0.0162,False,win,1.0,0.12359550561797751,0.11622839818992396
+wnba,401857157,2026-08-17,Minnesota Lynx @ Golden State Valkyries,-1.58,Minnesota Lynx,0.58,0.578,-0.002,False,win,1.0,0.7241379310344829,0.6817576385431945
+wnba,401857158,2026-08-17,Indiana Fever @ Dallas Wings,-2.01,Indiana Fever,0.6,0.5962,-0.0038,False,loss,1.0,-1.0,-1.0
+wnba,401857159,2026-08-17,Connecticut Sun @ Las Vegas Aces,14.85,Las Vegas Aces,0.91,0.9214,0.0114,False,win,1.0,0.09890109890109887,0.09299890481509737
+wnba,401857160,2026-08-17,Atlanta Dream @ Los Angeles Sparks,-8.97,Atlanta Dream,0.8,0.8205,0.0205,False,win,1.0,0.24999999999999994,0.23517786561264808
+wnba,401857161,2026-08-17,Minnesota Lynx @ Washington Mystics,-0.7,Washington Mystics,0.46,0.4621,0.0021,False,loss,1.0,-1.0,-1.0
+wnba,401857162,2026-08-17,Golden State Valkyries @ Chicago Sky,-6.23,Golden State Valkyries,0.72,0.7454,0.0254,False,loss,1.0,-1.0,-1.0
+wnba,401857163,2026-08-17,Portland Fire @ Toronto Tempo,-2.0,Portland Fire,0.57,0.5956,0.0256,False,loss,1.0,-1.0,-1.0
+wnba,401857164,2026-08-17,Indiana Fever @ New York Liberty,1.84,New York Liberty,0.55,0.5676,0.0176,False,win,1.0,0.818181818181818,0.77038151721696
+wnba,401857165,2026-08-17,Connecticut Sun @ Los Angeles Sparks,4.68,Los Angeles Sparks,0.65,0.6741,0.0241,False,win,1.0,0.5384615384615384,0.50681835304754
+wnba,401857166,2026-08-17,Atlanta Dream @ Phoenix Mercury,-7.01,Atlanta Dream,0.75,0.7659,0.0159,False,win,1.0,0.3333333333333333,0.3136288998357964
+wnba,401857167,2026-08-17,Seattle Storm @ Dallas Wings,8.38,Dallas Wings,0.78,0.7905,0.0105,False,win,1.0,0.282051282051282,0.2653486794821181
+wnba,401857168,2026-08-17,Indiana Fever @ Chicago Sky,-0.89,Chicago Sky,0.45,0.4513,0.0013,False,loss,1.0,-1.0,-1.0
+wnba,401857170,2026-08-17,Las Vegas Aces @ Toronto Tempo,-11.48,Las Vegas Aces,0.87,0.8744,0.0044,False,win,1.0,0.14942528735632185,0.14052915990903145
+wnba,401857169,2026-08-17,Washington Mystics @ Portland Fire,-3.81,Washington Mystics,0.64,0.6693,0.0293,False,win,1.0,0.5625,0.529463586530932
+wnba,401857171,2026-08-24,Golden State Valkyries @ Minnesota Lynx,5.7,Minnesota Lynx,0.68,0.715,0.035,True,loss,1.0,-1.0,-1.0
+wnba,401857172,2026-08-24,Atlanta Dream @ Los Angeles Sparks,-10.65,Atlanta Dream,0.86,0.8561,-0.0039,False,win,1.0,0.16279069767441862,0.15310461887586138
+wnba,401857173,2026-08-24,Chicago Sky @ Connecticut Sun,-5.08,Chicago Sky,0.7,0.7082,0.0082,False,loss,1.0,-1.0,-1.0
+wnba,401857174,2026-08-24,Portland Fire @ Dallas Wings,8.8,Dallas Wings,0.78,0.8015,0.0215,False,win,1.0,0.282051282051282,0.2653486794821181
+wnba,401857175,2026-08-24,Washington Mystics @ Phoenix Mercury,-1.16,Washington Mystics,0.55,0.5593,0.0093,False,win,1.0,0.818181818181818,0.77038151721696
+wnba,401857176,2026-08-24,Golden State Valkyries @ Connecticut Sun,-14.01,Golden State Valkyries,0.91,0.9168,0.0068,False,win,1.0,0.09890109890109887,0.09299890481509737
+wnba,401857177,2026-08-24,Toronto Tempo @ Seattle Storm,6.59,Seattle Storm,0.72,0.7415,0.0215,False,win,1.0,0.38888888888888895,0.3659410787656264
+wnba,401857178,2026-08-24,Golden State Valkyries @ New York Liberty,2.48,New York Liberty,0.58,0.5926,0.0126,False,loss,1.0,-1.0,-1.0
+wnba,401857179,2026-08-24,Washington Mystics @ Phoenix Mercury,-3.27,Washington Mystics,0.64,0.6447,0.0047,False,win,1.0,0.5625,0.529463586530932
+wnba,401857180,2026-08-24,Portland Fire @ Atlanta Dream,13.4,Atlanta Dream,0.88,0.9008,0.0208,False,loss,1.0,-1.0,-1.0
+wnba,401857181,2026-08-24,Connecticut Sun @ Indiana Fever,17.43,Indiana Fever,0.93,0.9506,0.0206,False,win,1.0,0.07526881720430102,0.07077157658265391
+wnba,401857182,2026-08-24,Toronto Tempo @ Las Vegas Aces,14.72,Las Vegas Aces,0.9,0.919,0.019,False,win,1.0,0.11111111111111108,0.104484205875856
+wnba,401857183,2026-08-24,Washington Mystics @ Los Angeles Sparks,-4.08,Washington Mystics,0.67,0.6732,0.0032,False,loss,1.0,-1.0,-1.0
+wnba,401857184,2026-08-24,Chicago Sky @ New York Liberty,9.53,New York Liberty,0.8,0.8225,0.0225,False,win,1.0,0.24999999999999994,0.23517786561264808
+wnba,401857185,2026-08-24,Toronto Tempo @ Phoenix Mercury,7.9,Toronto Tempo,0.22,0.2217,0.0017,False,loss,1.0,-1.0,-1.0
+wnba,401857186,2026-08-24,Minnesota Lynx @ Atlanta Dream,-0.74,Atlanta Dream,0.43,0.4594,0.0294,False,win,1.0,1.3255813953488373,1.2486766537892449
+wnba,401857187,2026-08-24,Los Angeles Sparks @ Seattle Storm,-0.31,Los Angeles Sparks,0.52,0.5225,0.0025,False,win,1.0,0.923076923076923,0.8692427323842564
+wnba,401857188,2026-08-24,Golden State Valkyries @ Portland Fire,-4.9,Golden State Valkyries,0.67,0.6989,0.0289,False,win,1.0,0.49253731343283574,0.4635588482377287
+wnba,401857189,2026-08-24,Connecticut Sun @ Dallas Wings,15.12,Dallas Wings,0.92,0.9262,0.0062,False,win,1.0,0.08695652173913039,0.08176405427859317
+wnba,401857217,2026-09-21,Indiana Fever @ Minnesota Lynx,-3.34,Indiana Fever,0.64,0.6496,0.0096,False,loss,1.0,-1.0,-1.0
+wnba,401918297,2026-10-05,New York Liberty @ Atlanta Dream,0.95,New York Liberty,0.47,0.4712,0.0012,False,loss,1.0,-1.0,-1.0
+wnba,401918307,2026-10-19,Golden State Valkyries @ Atlanta Dream,3.43,Atlanta Dream,0.62,0.6287,0.0087,False,win,1.0,0.6129032258064516,0.5769487933187832
+wnba,401918308,2026-10-19,Golden State Valkyries @ Atlanta Dream,5.11,Atlanta Dream,0.66,0.6903,0.0303,True,loss,1.0,-1.0,-1.0
+wnba,401918309,2026-10-26,Atlanta Dream @ Golden State Valkyries,-0.32,Atlanta Dream,0.52,0.5231,0.0031,False,loss,1.0,-1.0,-1.0
+wnba,401918310,2026-10-26,Golden State Valkyries @ Atlanta Dream,4.29,Atlanta Dream,0.65,0.6618,0.0118,False,win,1.0,0.5384615384615384,0.50681835304754

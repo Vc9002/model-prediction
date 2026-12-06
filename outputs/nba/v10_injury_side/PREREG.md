@@ -91,3 +91,7 @@ promotes nothing by itself.
 
     MODEL_PREDICTION_RUNTIME_ROOT=E:/model-prediction-runtime \
     .venv/Scripts/python.exe scripts/nba_research/injury_side/report.py
+
+## Descriptive looks requested by operator
+
+- **2026-12-05 (operator-requested look at `2026-12-04` ET games `401909450` and `401909451`)**: Scored `nba-anchor-v11-spread`, `nba-anchor-v11-total`, and descriptive `L + 0.5 * (avail - exavail)` against final scores for those 2 games (`401909450` PHI@ATL 98-107, margin `+9`, total `205`; `401909451` SAS@DAL 129-122, margin `-7`, total `251`). Descriptive only; does not alter the cohort, frozen spec, or the single A2 read.

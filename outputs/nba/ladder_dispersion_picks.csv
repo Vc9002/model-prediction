@@ -1,0 +1,182 @@
+sport,event_id,week,matchup,market,ladder_mean,side,ask,fair,gap,result,stake,pnl_gross,pnl_net
+nba,401909868,2026-10-26,Washington Wizards @ Charlotte Hornets,spread,2.36,Washington Wizards 1.5,0.44,0.475,0.035,loss,1.0,-1.0,-1.0
+nba,401909869,2026-10-26,Minnesota Timberwolves @ Cleveland Cavaliers,total,234.1,over 222.5,0.71,0.7449,0.0349,win,1.0,0.4084507042253522,0.38436279165063125
+nba,401909879,2026-10-26,Sacramento Kings @ San Antonio Spurs,spread,19.12,San Antonio Spurs -31.5,0.15,0.1847,0.0347,loss,1.0,-1.0,-1.0
+nba,401909883,2026-10-26,Charlotte Hornets @ Detroit Pistons,spread,7.38,Charlotte Hornets 2.5,0.33,0.3616,0.0316,loss,1.0,-1.0,-1.0
+nba,401909883,2026-10-26,Charlotte Hornets @ Detroit Pistons,total,213.0,under 193.5,0.1,0.1341,0.0341,win,1.0,9.0,8.487666034155597
+nba,401909884,2026-10-26,Philadelphia 76ers @ Indiana Pacers,total,234.43,under 257.5,0.87,0.9048,0.0348,win,1.0,0.14942528735632185,0.14052915990903145
+nba,401909887,2026-10-26,Houston Rockets @ Milwaukee Bucks,spread,-8.44,Houston Rockets -27.5,0.05,0.0835,0.0335,win,1.0,18.999999999999996,17.92147587511826
+nba,401909963,2026-11-09,Miami Heat @ Utah Jazz,spread,-7.91,Miami Heat -7.5,0.46,0.512,0.052,loss,1.0,-1.0,-1.0
+nba,401909980,2026-11-09,Denver Nuggets @ New Orleans Pelicans,spread,-12.7,New Orleans Pelicans 4.5,0.24,0.276,0.036,loss,1.0,-1.0,-1.0
+nba,401909981,2026-11-09,Dallas Mavericks @ Cleveland Cavaliers,spread,-8.44,Cleveland Cavaliers 1.5,0.27,0.3074,0.0374,win,1.0,2.7037037037037033,2.548288660379099
+nba,401909983,2026-11-09,Brooklyn Nets @ Memphis Grizzlies,spread,3.02,Brooklyn Nets 2.5,0.44,0.4849,0.0449,loss,1.0,-1.0,-1.0
+nba,401909983,2026-11-09,Brooklyn Nets @ Memphis Grizzlies,total,225.52,under 205.5,0.09,0.1279,0.0379,loss,1.0,-1.0,-1.0
+nba,401909988,2026-11-09,San Antonio Spurs @ Utah Jazz,spread,-15.16,Utah Jazz 5.5,0.2,0.2419,0.0419,loss,1.0,-1.0,-1.0
+nba,401909989,2026-11-09,Dallas Mavericks @ Boston Celtics,spread,14.53,Dallas Mavericks 2.5,0.16,0.1916,0.0316,loss,1.0,-1.0,-1.0
+nba,401909990,2026-11-09,New York Knicks @ Toronto Raptors,spread,-5.28,New York Knicks -13.5,0.24,0.2755,0.0355,loss,1.0,-1.0,-1.0
+nba,401909991,2026-11-09,Houston Rockets @ Washington Wizards,spread,-8.24,Washington Wizards 1.5,0.28,0.3126,0.0326,loss,1.0,-1.0,-1.0
+nba,401909995,2026-11-16,Chicago Bulls @ Cleveland Cavaliers,spread,8.59,Chicago Bulls 3.5,0.32,0.356,0.036,loss,1.0,-1.0,-1.0
+nba,401909996,2026-11-16,Memphis Grizzlies @ Washington Wizards,spread,-3.16,Washington Wizards 1.5,0.42,0.4522,0.0322,loss,1.0,-1.0,-1.0
+nba,401909997,2026-11-16,Philadelphia 76ers @ Brooklyn Nets,spread,-4.61,Philadelphia 76ers -16.5,0.16,0.1944,0.0344,loss,1.0,-1.0,-1.0
+nba,401910001,2026-11-16,Phoenix Suns @ Denver Nuggets,spread,9.94,Phoenix Suns 4.5,0.31,0.3466,0.0366,win,1.0,2.225806451612903,2.0975671707440973
+nba,401910004,2026-11-16,Detroit Pistons @ San Antonio Spurs,spread,9.83,Detroit Pistons 2.5,0.26,0.2976,0.0376,win,1.0,2.846153846153846,2.6826444333146746
+nba,401910006,2026-11-16,Utah Jazz @ Los Angeles Clippers,spread,6.02,Utah Jazz 1.5,0.34,0.3714,0.0314,win,1.0,1.9411764705882348,1.8291424303465134
+nba,401910007,2026-11-16,Memphis Grizzlies @ Cleveland Cavaliers,spread,4.23,Memphis Grizzlies 1.5,0.39,0.4216,0.0316,win,1.0,1.564102564102564,1.473569905559101
+nba,401910009,2026-11-16,Milwaukee Bucks @ Miami Heat,spread,12.4,Milwaukee Bucks 2.5,0.2,0.2364,0.0364,loss,1.0,-1.0,-1.0
+nba,401910010,2026-11-16,Philadelphia 76ers @ Orlando Magic,spread,1.97,Philadelphia 76ers 1.5,0.42,0.4863,0.0663,win,1.0,1.3809523809523812,1.3008816978666224
+nba,401910010,2026-11-16,Philadelphia 76ers @ Orlando Magic,total,219.74,over 221.5,0.43,0.4603,0.0303,win,1.0,1.3255813953488373,1.2486766537892449
+nba,401910012,2026-11-16,Washington Wizards @ Toronto Raptors,spread,3.9,Toronto Raptors -11.5,0.26,0.2907,0.0307,loss,1.0,-1.0,-1.0
+nba,401910014,2026-11-16,Atlanta Hawks @ Oklahoma City Thunder,spread,6.18,Atlanta Hawks 3.5,0.39,0.423,0.033,win,1.0,1.564102564102564,1.473569905559101
+nba,401909307,2026-11-16,Indiana Pacers @ Cleveland Cavaliers,spread,5.63,Indiana Pacers 2.5,0.38,0.4104,0.0304,loss,1.0,-1.0,-1.0
+nba,401909308,2026-11-16,Toronto Raptors @ Detroit Pistons,spread,6.8,Toronto Raptors 1.5,0.32,0.3503,0.0303,win,1.0,2.1249999999999996,2.0024980784012296
+nba,401909310,2026-11-16,New Orleans Pelicans @ Oklahoma City Thunder,spread,11.65,New Orleans Pelicans 2.5,0.21,0.2536,0.0436,loss,1.0,-1.0,-1.0
+nba,401909311,2026-11-16,Phoenix Suns @ Utah Jazz,spread,-4.35,Utah Jazz 2.5,0.41,0.4467,0.0367,loss,1.0,-1.0,-1.0
+nba,401909313,2026-11-16,Sacramento Kings @ Los Angeles Lakers,spread,14.57,Sacramento Kings 4.5,0.2,0.2326,0.0326,win,1.0,4.0,3.7709923664122136
+nba,401910023,2026-11-16,Milwaukee Bucks @ Philadelphia 76ers,spread,10.47,Milwaukee Bucks 6.5,0.34,0.3868,0.0468,win,1.0,1.9411764705882348,1.8291424303465134
+nba,401910025,2026-11-16,Los Angeles Clippers @ Dallas Mavericks,spread,4.57,Los Angeles Clippers 1.5,0.38,0.412,0.032,loss,1.0,-1.0,-1.0
+nba,401910027,2026-11-16,New Orleans Pelicans @ San Antonio Spurs,total,227.63,under 242.5,0.77,0.8007,0.0307,win,1.0,0.2987012987012987,0.2810231788333977
+ncaaf,401858227,2026-09-14,Maine Black Bears @ Boston College Eagles,spread,37.02,Boston College Eagles -14.5,0.36,0.9268,0.5668,loss,1.0,-1.0,-1.0
+ncaaf,401858227,2026-09-14,Maine Black Bears @ Boston College Eagles,total,53.78,under 43.5,0.22,0.2603,0.0403,win,1.0,3.5454545454545454,3.342237815680689
+ncaaf,401856803,2026-09-14,Murray State Racers @ Oklahoma State Cowboys,spread,17.71,Murray State Racers 16.5,0.02,0.469,0.449,loss,1.0,-1.0,-1.0
+ncaaf,401856803,2026-09-14,Murray State Racers @ Oklahoma State Cowboys,total,66.63,over 32.5,0.03,0.9835,0.9535,win,1.0,32.333333333333336,30.5000315000315
+ncaaf,401862772,2026-09-14,UT Martin Skyhawks @ Memphis Tigers,spread,33.77,Memphis Tigers -14.5,0.24,0.8931,0.6531,win,1.0,3.166666666666667,2.9849528181586327
+ncaaf,401870764,2026-09-14,Nicholls Colonels @ Sam Houston Bearkats,spread,18.0,Sam Houston Bearkats -13.5,0.51,0.6142,0.1042,win,1.0,0.9607843137254901,0.9047836737181759
+ncaaf,401870764,2026-09-14,Nicholls Colonels @ Sam Houston Bearkats,total,51.13,over 49.5,0.15,0.5406,0.3906,win,1.0,5.666666666666667,5.343165239454488
+ncaaf,401858452,2026-09-14,North Dakota Fighting Hawks @ Nebraska Cornhuskers,spread,8.91,North Dakota Fighting Hawks -3.5,0.04,0.2116,0.1716,loss,1.0,-1.0,-1.0
+ncaaf,401858452,2026-09-14,North Dakota Fighting Hawks @ Nebraska Cornhuskers,total,55.89,over 30.5,0.83,0.9437,0.1137,win,1.0,0.20481927710843378,0.1926542042253354
+ncaaf,401858459,2026-09-14,Eastern Washington Eagles @ Washington Huskies,spread,14.54,Eastern Washington Eagles 20.5,0.08,0.6497,0.5697,loss,1.0,-1.0,-1.0
+ncaaf,401862775,2026-09-14,East Texas A&M Lions @ Tulsa Golden Hurricane,spread,41.12,Tulsa Golden Hurricane -13.5,0.6,0.9626,0.3626,win,1.0,0.6666666666666667,0.6276041666666669
+ncaaf,401862775,2026-09-14,East Texas A&M Lions @ Tulsa Golden Hurricane,total,56.02,over 32.5,0.58,0.9292,0.3492,win,1.0,0.7241379310344829,0.6817576385431945
+ncaaf,401858468,2026-09-21,Howard Bison @ Rutgers Scarlet Knights,spread,41.13,Rutgers Scarlet Knights -13.5,0.59,0.9627,0.3727,win,1.0,0.6949152542372882,0.6542214076100802
+ncaaf,401862778,2026-09-21,Navy Midshipmen @ UAB Blazers,spread,-6.15,Navy Midshipmen -6.5,0.39,0.4909,0.1009,loss,1.0,-1.0,-1.0
+ncaaf,401862778,2026-09-21,Navy Midshipmen @ UAB Blazers,total,51.63,over 65.5,0.16,0.193,0.033,loss,1.0,-1.0,-1.0
+ncaaf,401858461,2026-09-21,Northwestern Wildcats @ Indiana Hoosiers,spread,12.06,Indiana Hoosiers -7.5,0.33,0.6157,0.2857,loss,1.0,-1.0,-1.0
+ncaaf,401858461,2026-09-21,Northwestern Wildcats @ Indiana Hoosiers,total,49.99,under 39.5,0.22,0.2561,0.0361,loss,1.0,-1.0,-1.0
+ncaaf,401858238,2026-09-21,Central Michigan Chippewas @ Miami Hurricanes,total,53.43,under 37.5,0.11,0.1597,0.0497,loss,1.0,-1.0,-1.0
+ncaaf,401856814,2026-09-21,Kansas State Wildcats @ Cincinnati Bearcats,spread,-1.54,Kansas State Wildcats -3.5,0.39,0.4496,0.0596,loss,1.0,-1.0,-1.0
+ncaaf,401856881,2026-09-21,Oklahoma State Cowboys @ West Virginia Mountaineers,spread,0.86,Oklahoma State Cowboys -7.5,0.235,0.2949,0.0599,win,1.0,3.2553191489361706,3.0685717075592027
+ncaaf,401869931,2026-09-21,Kennesaw State Owls @ Arkansas State Red Wolves,spread,4.66,Kennesaw State Owls -7.5,0.15,0.2165,0.0665,loss,1.0,-1.0,-1.0
+ncaaf,401871048,2026-09-21,Middle Tennessee Blue Raiders @ Jacksonville State Gamecocks,spread,6.08,Jacksonville State Gamecocks -3.5,0.48,0.5661,0.0861,win,1.0,1.0833333333333335,1.0202999741401604
+ncaaf,401856702,2026-09-21,Texas A&M Aggies @ LSU Tigers,spread,9.13,LSU Tigers 2.5,0.68,0.7735,0.0935,win,1.0,0.47058823529411753,0.4428848462461908
+ncaaf,401858469,2026-09-21,Oregon Ducks @ USC Trojans,spread,-0.98,USC Trojans -7.5,0.12,0.2922,0.1722,loss,1.0,-1.0,-1.0
+ncaaf,401856804,2026-09-21,Arizona Wildcats @ Washington State Cougars,spread,-9.4,Arizona Wildcats -6.5,0.39,0.5743,0.1843,win,1.0,1.564102564102564,1.473569905559101
+ncaaf,401860894,2026-09-21,Troy Trojans @ Utah State Aggies,spread,1.89,Utah State Aggies -0.5,0.45,0.5357,0.0857,win,1.0,1.2222222222222223,1.1512315800795956
+ncaaf,401862783,2026-09-21,Houston Christian Huskies @ North Texas Mean Green,spread,38.16,North Texas Mean Green -7.5,0.53,0.976,0.446,win,1.0,0.8867924528301886,0.8350442062149276
+ncaaf,401856697,2026-09-21,Tulsa Golden Hurricane @ Arkansas Razorbacks,spread,6.07,Arkansas Razorbacks -2.5,0.52,0.5911,0.0711,win,1.0,0.923076923076923,0.8692427323842564
+ncaaf,401871049,2026-09-28,Western Kentucky Hilltoppers @ New Mexico State Aggies,spread,-1.45,Western Kentucky Hilltoppers 1.5,0.53,0.5753,0.0453,loss,1.0,-1.0,-1.0
+ncaaf,401858245,2026-09-28,Pittsburgh Panthers @ Virginia Tech Hokies,spread,0.27,Virginia Tech Hokies -3.5,0.36,0.4175,0.0575,loss,1.0,-1.0,-1.0
+ncaaf,401858476,2026-09-28,Penn State Nittany Lions @ Northwestern Wildcats,spread,0.62,Northwestern Wildcats 6.5,0.62,0.6769,0.0569,win,1.0,0.6129032258064516,0.5769487933187832
+ncaaf,401858479,2026-09-28,Michigan State Spartans @ Wisconsin Badgers,spread,5.75,Wisconsin Badgers -5.5,0.37,0.5064,0.1364,win,1.0,1.7027027027027026,1.6042616137046666
+ncaaf,401858479,2026-09-28,Michigan State Spartans @ Wisconsin Badgers,total,36.25,over 31.5,0.29,0.6166,0.3266,win,1.0,2.4482758620689657,2.307381413839407
+ncaaf,401856705,2026-09-28,Vanderbilt Commodores @ Georgia Bulldogs,spread,18.26,Georgia Bulldogs -3.5,0.61,0.8294,0.2194,win,1.0,0.639344262295082,0.6018607214139945
+ncaaf,401856705,2026-09-28,Vanderbilt Commodores @ Georgia Bulldogs,total,43.48,over 45.5,0.25,0.4496,0.1996,win,1.0,3.0,2.8277511961722492
+ncaaf,401866432,2026-09-28,Western Michigan Broncos @ Buffalo Bulls,spread,-13.02,Western Michigan Broncos -6.5,0.46,0.663,0.203,loss,1.0,-1.0,-1.0
+ncaaf,401866432,2026-09-28,Western Michigan Broncos @ Buffalo Bulls,total,41.58,over 32.5,0.29,0.7148,0.4248,win,1.0,2.4482758620689657,2.307381413839407
+ncaaf,401866431,2026-09-28,Toledo Rockets @ Ball State Cardinals,spread,-19.65,Toledo Rockets -5.5,0.6,0.8193,0.2193,win,1.0,0.6666666666666667,0.6276041666666669
+ncaaf,401866431,2026-09-28,Toledo Rockets @ Ball State Cardinals,total,46.79,over 48.5,0.15,0.4576,0.3076,win,1.0,5.666666666666667,5.343165239454488
+ncaaf,401856818,2026-09-28,BYU Cougars @ TCU Horned Frogs,spread,-3.03,BYU Cougars -4.5,0.33,0.4622,0.1322,win,1.0,2.03030303030303,1.9131926843905307
+ncaaf,401856711,2026-09-28,Arkansas Razorbacks @ Texas A&M Aggies,spread,11.75,Texas A&M Aggies -3.5,0.46,0.7028,0.2428,win,1.0,1.173913043478261,1.1056887286693733
+ncaaf,401856711,2026-09-28,Arkansas Razorbacks @ Texas A&M Aggies,total,31.31,under 40.5,0.25,0.7172,0.4672,loss,1.0,-1.0,-1.0
+ncaaf,401862788,2026-09-28,UTSA Roadrunners @ Rice Owls,spread,-11.03,UTSA Roadrunners -8.5,0.44,0.5649,0.1249,loss,1.0,-1.0,-1.0
+ncaaf,401862788,2026-09-28,UTSA Roadrunners @ Rice Owls,total,50.5,over 37.5,0.23,0.7918,0.5618,loss,1.0,-1.0,-1.0
+ncaaf,401869942,2026-09-28,Georgia Southern Eagles @ Coastal Carolina Chanticleers,spread,-1.35,Georgia Southern Eagles -7.5,0.3,0.3459,0.0459,loss,1.0,-1.0,-1.0
+ncaaf,401858249,2026-09-28,Miami Hurricanes @ Clemson Tigers,total,30.59,under 50.5,0.56,0.8933,0.3333,loss,1.0,-1.0,-1.0
+ncaaf,401856821,2026-09-28,Texas Tech Red Raiders @ Colorado Buffaloes,spread,-5.57,Colorado Buffaloes 5.5,0.285,0.4981,0.2131,loss,1.0,-1.0,-1.0
+ncaaf,401858478,2026-09-28,Washington Huskies @ USC Trojans,spread,7.76,USC Trojans -3.5,0.45,0.6083,0.1583,win,1.0,1.2222222222222223,1.1512315800795956
+ncaaf,401858478,2026-09-28,Washington Huskies @ USC Trojans,total,56.33,over 33.5,0.54,0.9232,0.3832,win,1.0,0.8518518518518517,0.8021135187347719
+ncaaf,401860898,2026-09-28,Utah State Aggies @ Boise State Broncos,spread,11.92,Boise State Broncos -3.5,0.5,0.7066,0.2066,win,1.0,1.0,0.9417475728155339
+ncaaf,401860898,2026-09-28,Utah State Aggies @ Boise State Broncos,total,45.69,over 36.5,0.25,0.7171,0.4671,win,1.0,3.0,2.8277511961722492
+ncaaf,401862792,2026-09-28,Temple Owls @ South Florida Bulls,spread,5.79,South Florida Bulls -2.5,0.53,0.5841,0.0541,loss,1.0,-1.0,-1.0
+ncaaf,401862792,2026-09-28,Temple Owls @ South Florida Bulls,total,44.54,over 33.5,0.36,0.7549,0.3949,loss,1.0,-1.0,-1.0
+ncaaf,401869842,2026-09-28,Army Black Knights @ Louisiana Tech Bulldogs,total,42.9,over 31.5,0.25,0.7619,0.5119,win,1.0,3.0,2.8277511961722492
+ncaaf,401856706,2026-09-28,McNeese Cowboys @ LSU Tigers,spread,21.62,McNeese Cowboys 30.5,0.07,0.7167,0.6467,loss,1.0,-1.0,-1.0
+ncaaf,401856706,2026-09-28,McNeese Cowboys @ LSU Tigers,total,56.32,over 32.5,0.26,0.9317,0.6717,win,1.0,2.846153846153846,2.6826444333146746
+ncaaf,401858477,2026-09-28,Indiana Hoosiers @ Rutgers Scarlet Knights,spread,-13.99,Rutgers Scarlet Knights 20.5,0.39,0.6628,0.2728,loss,1.0,-1.0,-1.0
+ncaaf,401871090,2026-10-05,Southern Miss Golden Eagles @ Troy Trojans,spread,8.38,Troy Trojans -4.5,0.44,0.5989,0.1589,win,1.0,1.272727272727273,1.1988460455952714
+ncaaf,401871090,2026-10-05,Southern Miss Golden Eagles @ Troy Trojans,total,42.62,over 30.5,0.17,0.7756,0.6056,win,1.0,4.88235294117647,4.60330819315724
+ncaaf,401871051,2026-10-05,Jacksonville State Gamecocks @ Kennesaw State Owls,spread,-1.55,Jacksonville State Gamecocks -3.5,0.35,0.45,0.1,loss,1.0,-1.0,-1.0
+ncaaf,401871051,2026-10-05,Jacksonville State Gamecocks @ Kennesaw State Owls,total,46.09,over 34.5,0.17,0.7657,0.5957,win,1.0,4.88235294117647,4.60330819315724
+ncaaf,401871066,2026-10-05,New Mexico State Aggies @ Florida International Panthers,total,38.22,over 31.5,0.12,0.6627,0.5427,loss,1.0,-1.0,-1.0
+ncaaf,401860901,2026-10-05,Boise State Broncos @ Fresno State Bulldogs,spread,-6.29,Boise State Broncos -3.5,0.39,0.5715,0.1815,win,1.0,1.564102564102564,1.473569905559101
+ncaaf,401860901,2026-10-05,Boise State Broncos @ Fresno State Bulldogs,total,39.84,over 33.5,0.23,0.654,0.424,win,1.0,3.3478260869565215,3.1558268848752835
+ncaaf,401856808,2026-10-05,Hawai'i Rainbow Warriors @ Arizona State Sun Devils,spread,14.09,Arizona State Sun Devils -5.5,0.46,0.7102,0.2502,win,1.0,1.173913043478261,1.1056887286693733
+ncaaf,401856808,2026-10-05,Hawai'i Rainbow Warriors @ Arizona State Sun Devils,total,42.87,over 31.5,0.07,0.7613,0.6913,win,1.0,13.285714285714283,12.530701160934157
+ncaaf,401871067,2026-10-12,Delaware Blue Hens @ Middle Tennessee Blue Raiders,spread,-0.35,Delaware Blue Hens -1.5,0.4,0.4704,0.0704,loss,1.0,-1.0,-1.0
+ncaaf,401871067,2026-10-12,Delaware Blue Hens @ Middle Tennessee Blue Raiders,total,38.7,over 31.5,0.23,0.6737,0.4437,win,1.0,3.3478260869565215,3.1558268848752835
+ncaaf,401871053,2026-10-12,Florida International Panthers @ Jacksonville State Gamecocks,spread,2.26,Jacksonville State Gamecocks -0.5,0.43,0.5451,0.1151,win,1.0,1.3255813953488373,1.2486766537892449
+ncaaf,401871053,2026-10-12,Florida International Panthers @ Jacksonville State Gamecocks,total,34.92,over 30.5,0.18,0.6089,0.4289,win,1.0,4.555555555555556,4.2950396068962595
+ncaaf,401871054,2026-10-12,Kennesaw State Owls @ Missouri State Bears,spread,-0.84,Kennesaw State Owls -4.5,0.3,0.4066,0.1066,loss,1.0,-1.0,-1.0
+ncaaf,401871054,2026-10-12,Kennesaw State Owls @ Missouri State Bears,total,48.79,over 35.5,0.18,0.797,0.617,win,1.0,4.555555555555556,4.2950396068962595
+ncaaf,401871068,2026-10-12,Western Kentucky Hilltoppers @ Sam Houston Bearkats,spread,0.07,Western Kentucky Hilltoppers -0.5,0.41,0.4854,0.0754,win,1.0,1.4390243902439028,1.3556349142784454
+ncaaf,401871068,2026-10-12,Western Kentucky Hilltoppers @ Sam Houston Bearkats,total,43.49,over 35.5,0.21,0.6912,0.4812,loss,1.0,-1.0,-1.0
+ncaaf,401871070,2026-10-19,New Mexico State Aggies @ Sam Houston Bearkats,total,46.66,under 34.5,0.19,0.2237,0.0337,loss,1.0,-1.0,-1.0
+ncaaf,401858495,2026-10-19,Oregon Ducks @ Illinois Fighting Illini,spread,-10.77,Oregon Ducks -7.5,0.55,0.5835,0.0335,loss,1.0,-1.0,-1.0
+ncaaf,401856835,2026-10-19,BYU Cougars @ UCF Knights,spread,-8.86,UCF Knights 2.5,0.305,0.3407,0.0357,win,1.0,2.278688524590164,2.1474402655180604
+ncaaf,401858499,2026-10-19,Michigan State Spartans @ UCLA Bruins,total,42.57,under 37.5,0.34,0.3756,0.0356,loss,1.0,-1.0,-1.0
+ncaaf,401856731,2026-10-19,Tennessee Volunteers @ South Carolina Gamecocks,spread,1.19,Tennessee Volunteers 1.5,0.475,0.5081,0.0331,loss,1.0,-1.0,-1.0
+ncaaf,401856727,2026-10-19,Texas A&M Aggies @ Alabama Crimson Tide,spread,13.42,Texas A&M Aggies 2.5,0.21,0.2405,0.0305,loss,1.0,-1.0,-1.0
+ncaaf,401856727,2026-10-19,Texas A&M Aggies @ Alabama Crimson Tide,total,49.82,under 32.5,0.1,0.1395,0.0395,loss,1.0,-1.0,-1.0
+ncaaf,401858497,2026-10-19,Iowa Hawkeyes @ Minnesota Golden Gophers,spread,-8.34,Minnesota Golden Gophers -8.5,0.09,0.1387,0.0487,loss,1.0,-1.0,-1.0
+ncaaf,401856730,2026-10-19,Oklahoma Sooners @ Mississippi State Bulldogs,spread,-0.67,Oklahoma Sooners -10.5,0.225,0.2629,0.0379,loss,1.0,-1.0,-1.0
+ncaaf,401858273,2026-10-19,Boston College Eagles @ Georgia Tech Yellow Jackets,spread,6.69,Georgia Tech Yellow Jackets -8.5,0.415,0.4535,0.0385,loss,1.0,-1.0,-1.0
+ncaaf,401862810,2026-10-19,North Texas Mean Green @ Navy Midshipmen,spread,-3.53,Navy Midshipmen -7.5,0.205,0.2383,0.0333,loss,1.0,-1.0,-1.0
+ncaaf,401864526,2026-10-19,Hawai'i Rainbow Warriors @ Northern Illinois Huskies,spread,-2.95,Hawai'i Rainbow Warriors -8.5,0.305,0.36,0.055,win,1.0,2.278688524590164,2.1474402655180604
+ncaaf,401866448,2026-10-19,Bowling Green Falcons @ Buffalo Bulls,total,44.58,under 33.5,0.2,0.2443,0.0443,loss,1.0,-1.0,-1.0
+ncaaf,401856839,2026-10-19,Kansas State Wildcats @ Arizona State Sun Devils,total,51.53,under 70.5,0.85,0.8822,0.0322,win,1.0,0.17647058823529416,0.16597679706173843
+ncaaf,401866449,2026-10-19,Eastern Michigan Eagles @ Ohio Bobcats,spread,10.58,Eastern Michigan Eagles 2.5,0.27,0.301,0.031,loss,1.0,-1.0,-1.0
+ncaaf,401860905,2026-10-19,San Diego State Aztecs @ Colorado State Rams,spread,-0.38,Colorado State Rams -7.5,0.265,0.3057,0.0407,loss,1.0,-1.0,-1.0
+ncaaf,401860905,2026-10-19,San Diego State Aztecs @ Colorado State Rams,total,57.58,under 87.5,0.93,0.9693,0.0393,loss,1.0,-1.0,-1.0
+ncaaf,401856732,2026-10-19,Ole Miss Rebels @ Texas Longhorns,spread,2.91,Texas Longhorns -8.5,0.325,0.3592,0.0342,loss,1.0,-1.0,-1.0
+ncaaf,401856729,2026-10-19,Vanderbilt Commodores @ Kentucky Wildcats,spread,11.95,Vanderbilt Commodores 2.5,0.24,0.271,0.031,loss,1.0,-1.0,-1.0
+ncaaf,401858500,2026-10-19,USC Trojans @ Wisconsin Badgers,spread,-1.51,Wisconsin Badgers -10.5,0.165,0.2192,0.0542,win,1.0,5.0606060606060606,4.771456109519151
+ncaaf,401858275,2026-10-19,Syracuse Orange @ North Carolina Tar Heels,spread,9.63,Syracuse Orange 2.5,0.29,0.3227,0.0327,win,1.0,2.4482758620689657,2.307381413839407
+ncaaf,401862811,2026-10-19,UTSA Roadrunners @ Tulane Green Wave,spread,-2.52,UTSA Roadrunners -8.5,0.305,0.3498,0.0448,win,1.0,2.278688524590164,2.1474402655180604
+ncaaf,401866451,2026-10-26,Kent State Golden Flashes @ Sacramento State Hornets,spread,-7.96,Sacramento State Hornets 1.5,0.305,0.3383,0.0333,win,1.0,2.278688524590164,2.1474402655180604
+ncaaf,401858503,2026-10-26,Illinois Fighting Illini @ Maryland Terrapins,spread,-1.72,Maryland Terrapins -7.5,0.24,0.2759,0.0359,loss,1.0,-1.0,-1.0
+ncaaf,401858503,2026-10-26,Illinois Fighting Illini @ Maryland Terrapins,total,53.75,under 40.5,0.17,0.2038,0.0338,win,1.0,4.88235294117647,4.60330819315724
+ncaaf,401862816,2026-10-26,UAB Blazers @ South Florida Bulls,spread,8.71,South Florida Bulls -7.5,0.495,0.5311,0.0361,win,1.0,1.02020202020202,0.9607900807551394
+ncaaf,401862816,2026-10-26,UAB Blazers @ South Florida Bulls,total,42.51,under 36.5,0.3,0.3536,0.0536,loss,1.0,-1.0,-1.0
+ncaaf,401856737,2026-10-26,Mississippi State Bulldogs @ Texas Longhorns,total,50.17,under 37.5,0.17,0.2141,0.0441,win,1.0,4.88235294117647,4.60330819315724
+ncaaf,401860908,2026-10-26,Texas State Bobcats @ Boise State Broncos,spread,11.29,Boise State Broncos -14.5,0.385,0.4179,0.0329,loss,1.0,-1.0,-1.0
+ncaaf,401860908,2026-10-26,Texas State Bobcats @ Boise State Broncos,total,64.18,over 49.5,0.79,0.8206,0.0306,win,1.0,0.2658227848101265,0.25007187913305007
+ncaaf,401864530,2026-10-26,Northern Illinois Huskies @ UNLV Rebels,total,56.11,over 63.5,0.29,0.3221,0.0321,loss,1.0,-1.0,-1.0
+ncaaf,401860924,2026-10-26,Oregon State Beavers @ Fresno State Bulldogs,spread,-6.45,Oregon State Beavers -7.5,0.435,0.473,0.038,loss,1.0,-1.0,-1.0
+ncaaf,401860924,2026-10-26,Oregon State Beavers @ Fresno State Bulldogs,total,57.13,under 77.5,0.86,0.8985,0.0385,win,1.0,0.16279069767441862,0.15310461887586138
+ncaaf,401858521,2026-11-09,Washington Huskies @ Michigan State Spartans,spread,-1.99,Washington Huskies -10.5,0.24,0.2916,0.0516,loss,1.0,-1.0,-1.0
+ncaaf,401858521,2026-11-09,Washington Huskies @ Michigan State Spartans,total,43.76,under 33.5,0.22,0.2606,0.0406,loss,1.0,-1.0,-1.0
+ncaaf,401860914,2026-11-09,Oregon State Beavers @ Boise State Broncos,total,65.83,over 48.5,0.83,0.8606,0.0306,win,1.0,0.20481927710843378,0.1926542042253354
+ncaaf,401869928,2026-11-09,App State Mountaineers @ Marshall Thundering Herd,total,54.18,under 40.5,0.16,0.1963,0.0363,win,1.0,5.25,4.95011424219345
+ncaaf,401856884,2026-11-09,Florida Gators @ Kentucky Wildcats,spread,2.68,Florida Gators -7.5,0.195,0.2557,0.0607,loss,1.0,-1.0,-1.0
+ncaaf,401856858,2026-11-09,Baylor Bears @ BYU Cougars,spread,9.75,BYU Cougars -10.5,0.445,0.4807,0.0357,win,1.0,1.247191011235955,1.174771132522941
+ncaaf,401856858,2026-11-09,Baylor Bears @ BYU Cougars,total,49.58,under 34.5,0.14,0.173,0.033,loss,1.0,-1.0,-1.0
+ncaaf,401858298,2026-11-09,Louisville Cardinals @ North Carolina Tar Heels,spread,-3.97,Louisville Cardinals -10.5,0.295,0.3367,0.0417,loss,1.0,-1.0,-1.0
+ncaaf,401858524,2026-11-09,Minnesota Golden Gophers @ Penn State Nittany Lions,spread,12.42,Minnesota Golden Gophers 2.5,0.22,0.261,0.041,loss,1.0,-1.0,-1.0
+ncaaf,401858524,2026-11-09,Minnesota Golden Gophers @ Penn State Nittany Lions,total,42.44,over 52.5,0.22,0.2647,0.0447,win,1.0,3.5454545454545454,3.342237815680689
+ncaaf,401864538,2026-11-09,San José State Spartans @ Air Force Falcons,total,50.53,over 59.5,0.25,0.2876,0.0376,loss,1.0,-1.0,-1.0
+ncaaf,401871100,2026-11-09,Troy Trojans @ South Alabama Jaguars,spread,2.82,Troy Trojans -7.5,0.215,0.2528,0.0378,loss,1.0,-1.0,-1.0
+ncaaf,401856885,2026-11-09,Texas Longhorns @ LSU Tigers,spread,5.01,Texas Longhorns 2.5,0.385,0.4356,0.0506,win,1.0,1.5974025974025974,1.504969232715399
+ncaaf,401856885,2026-11-09,Texas Longhorns @ LSU Tigers,total,47.4,over 63.5,0.12,0.1571,0.0371,loss,1.0,-1.0,-1.0
+ncaaf,401858519,2026-11-09,Purdue Boilermakers @ Iowa Hawkeyes,total,47.93,under 35.5,0.18,0.2186,0.0386,win,1.0,4.555555555555556,4.2950396068962595
+ncaaf,401858299,2026-11-09,Stanford Cardinal @ Virginia Tech Hokies,total,57.92,under 40.5,0.1,0.1382,0.0382,loss,1.0,-1.0,-1.0
+ncaaf,401864539,2026-11-09,UNLV Rebels @ New Mexico Lobos,spread,17.82,UNLV Rebels 6.5,0.185,0.2326,0.0476,win,1.0,4.405405405405405,4.15340395214549
+ncaaf,401864539,2026-11-09,UNLV Rebels @ New Mexico Lobos,total,46.32,under 33.5,0.17,0.2115,0.0415,loss,1.0,-1.0,-1.0
+ncaaf,401856882,2026-11-09,South Carolina Gamecocks @ Arkansas Razorbacks,spread,-8.66,South Carolina Gamecocks -7.5,0.475,0.5298,0.0548,loss,1.0,-1.0,-1.0
+ncaaf,401862827,2026-11-09,North Texas Mean Green @ UTSA Roadrunners,spread,-1.84,UTSA Roadrunners 27.5,0.92,0.9511,0.0311,win,1.0,0.08695652173913039,0.08176405427859317
+ncaaf,401862827,2026-11-09,North Texas Mean Green @ UTSA Roadrunners,total,75.99,under 87.5,0.72,0.764,0.044,win,1.0,0.38888888888888895,0.3659410787656264
+ncaaf,401856863,2026-11-09,Texas Tech Red Raiders @ Oklahoma State Cowboys,spread,4.29,Oklahoma State Cowboys -7.5,0.375,0.4179,0.0429,loss,1.0,-1.0,-1.0
+ncaaf,401856863,2026-11-09,Texas Tech Red Raiders @ Oklahoma State Cowboys,total,74.26,under 100.5,0.9,0.9495,0.0495,win,1.0,0.11111111111111108,0.104484205875856
+ncaaf,401860915,2026-11-09,Utah State Aggies @ San Diego State Aztecs,spread,-2.65,Utah State Aggies -7.5,0.33,0.3773,0.0473,loss,1.0,-1.0,-1.0
+ncaaf,401860915,2026-11-09,Utah State Aggies @ San Diego State Aztecs,total,43.18,under 30.5,0.18,0.214,0.034,loss,1.0,-1.0,-1.0
+ncaaf,401864540,2026-11-09,Wyoming Cowboys @ UTEP Miners,spread,-7.81,Wyoming Cowboys -7.5,0.47,0.5079,0.0379,win,1.0,1.1276595744680853,1.0620852631014588
+ncaaf,401864540,2026-11-09,Wyoming Cowboys @ UTEP Miners,total,40.33,under 36.5,0.37,0.4054,0.0354,loss,1.0,-1.0,-1.0
+ncaaf,401856864,2026-11-09,Utah Utes @ Arizona Wildcats,spread,-0.87,Utah Utes -7.5,0.285,0.3345,0.0495,loss,1.0,-1.0,-1.0
+ncaaf,401866465,2026-11-16,Eastern Michigan Eagles @ Western Michigan Broncos,total,46.39,over 51.5,0.34,0.3747,0.0347,win,1.0,1.9411764705882348,1.8291424303465134
+ncaaf,401866467,2026-11-16,Akron Zips @ Massachusetts Minutemen,spread,3.03,Akron Zips -3.5,0.295,0.3368,0.0418,loss,1.0,-1.0,-1.0
+ncaaf,401866469,2026-11-16,Central Michigan Chippewas @ Buffalo Bulls,spread,1.8,Central Michigan Chippewas -4.5,0.295,0.3421,0.0471,loss,1.0,-1.0,-1.0
+ncaaf,401862830,2026-11-16,Rice Owls @ Temple Owls,spread,1.95,Temple Owls -7.5,0.3,0.3601,0.0601,loss,1.0,-1.0,-1.0
+ncaaf,401858303,2026-11-16,Clemson Tigers @ Duke Blue Devils,total,40.89,under 37.5,0.38,0.4162,0.0362,win,1.0,1.631578947368421,1.53719528284653
+ncaaf,401858529,2026-11-16,Oregon Ducks @ Michigan State Spartans,total,42.22,under 39.5,0.4,0.4326,0.0326,loss,1.0,-1.0,-1.0
+ncaaf,401864545,2026-11-16,UTEP Miners @ Air Force Falcons,total,49.01,over 52.5,0.38,0.4138,0.0338,win,1.0,1.631578947368421,1.53719528284653
+ncaaf,401864544,2026-11-16,UNLV Rebels @ San José State Spartans,spread,-5.75,UNLV Rebels -7.5,0.425,0.455,0.03,loss,1.0,-1.0,-1.0
+ncaaf,401856751,2026-11-16,Kentucky Wildcats @ Missouri Tigers,spread,4.82,Missouri Tigers -7.5,0.4,0.4313,0.0313,win,1.0,1.4999999999999998,1.4131274131274127
+ncaaf,401862836,2026-11-16,UTSA Roadrunners @ UAB Blazers,spread,-4.47,UAB Blazers 2.5,0.41,0.4495,0.0395,win,1.0,1.4390243902439028,1.3556349142784454

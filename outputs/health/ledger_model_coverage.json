@@ -1,101 +1,307 @@
 {
   "status": "ok",
-  "generated_at_utc": "2026-11-22T01:54:49.447287+00:00",
-  "date_et": "2026-11-21",
+  "generated_at_utc": "2026-12-06T06:10:13.125063+00:00",
+  "date_et": "2026-12-06",
   "lanes": [
     {
       "sport": "NCAAB",
       "market": "moneyline",
       "model_id": "ncaab-moneyline-v7m",
       "route": "ncaab",
-      "status": "recorded",
-      "ledger_counts": {
-        "flat": 5
-      },
-      "generated_today_ledger_counts": {
-        "flat": 5
-      },
+      "status": "no_records_review_reasons",
+      "ledger_counts": {},
+      "generated_today_ledger_counts": {},
       "flat_coverage": {
-        "recorded_games": 5,
+        "recorded_games": 0,
         "priced_games": 0,
         "off_date_priced_count": 0,
         "missing_priced_event_ids": [],
         "main_only": false,
         "main_without_flat_event_ids": []
       },
-      "reasons": {
-        "FLAT_CALL": 5
-      },
+      "reasons": {},
       "source_exclusions": {
-        "missing_identity_or_event_started": 13,
-        "moneyline_nonpositive_edge": 2
+        "NO_CALL_NON_D1": 3,
+        "moneyline_nonpositive_edge": 30,
+        "same_slate_same_direction_total_cap": 20,
+        "insufficient_current_season_sample_for_main": 1
       },
       "forecast": {
         "status": "ok",
-        "scheduled_games": 57,
-        "logged": 4,
+        "scheduled_games": 41,
+        "logged": 46,
         "skipped": [
           {
-            "event_id": "240540",
-            "reason": "missing_identity_or_event_started"
+            "event_id": "299128",
+            "market_type": "spread",
+            "reason": "NO_CALL_NON_D1"
           },
           {
-            "event_id": "240541",
-            "reason": "missing_identity_or_event_started"
+            "event_id": "299128",
+            "market_type": "total",
+            "reason": "NO_CALL_NON_D1"
           },
           {
-            "event_id": "240542",
-            "reason": "missing_identity_or_event_started"
+            "event_id": "299128",
+            "market_type": "moneyline",
+            "reason": "NO_CALL_NON_D1"
           },
           {
-            "event_id": "240543",
-            "reason": "missing_identity_or_event_started"
-          },
-          {
-            "event_id": "240544",
-            "reason": "missing_identity_or_event_started"
-          },
-          {
-            "event_id": "240547",
-            "reason": "missing_identity_or_event_started"
-          },
-          {
-            "event_id": "240548",
-            "reason": "missing_identity_or_event_started"
-          },
-          {
-            "event_id": "240549",
-            "reason": "missing_identity_or_event_started"
-          },
-          {
-            "event_id": "240550",
-            "reason": "missing_identity_or_event_started"
-          },
-          {
-            "event_id": "240554",
-            "reason": "missing_identity_or_event_started"
-          },
-          {
-            "event_id": "240566",
-            "reason": "missing_identity_or_event_started"
-          },
-          {
-            "event_id": "241362",
-            "reason": "missing_identity_or_event_started"
-          },
-          {
-            "event_id": "240577",
-            "reason": "missing_identity_or_event_started"
-          },
-          {
-            "event_id": "240579",
+            "event_id": "299150",
             "market_type": "moneyline",
             "reason": "moneyline_nonpositive_edge"
           },
           {
-            "event_id": "240580",
+            "event_id": "299152",
             "market_type": "moneyline",
             "reason": "moneyline_nonpositive_edge"
+          },
+          {
+            "event_id": "299123",
+            "market_type": "total",
+            "reason": "same_slate_same_direction_total_cap"
+          },
+          {
+            "event_id": "299123",
+            "market_type": "moneyline",
+            "reason": "moneyline_nonpositive_edge"
+          },
+          {
+            "event_id": "299125",
+            "market_type": "total",
+            "reason": "same_slate_same_direction_total_cap"
+          },
+          {
+            "event_id": "299125",
+            "market_type": "moneyline",
+            "reason": "moneyline_nonpositive_edge"
+          },
+          {
+            "event_id": "299131",
+            "market_type": "moneyline",
+            "reason": "moneyline_nonpositive_edge"
+          },
+          {
+            "event_id": "299134",
+            "market_type": "moneyline",
+            "reason": "moneyline_nonpositive_edge"
+          },
+          {
+            "event_id": "299135",
+            "market_type": "moneyline",
+            "reason": "moneyline_nonpositive_edge"
+          },
+          {
+            "event_id": "299135",
+            "market_type": "total",
+            "reason": "same_slate_same_direction_total_cap"
+          },
+          {
+            "event_id": "299141",
+            "market_type": "total",
+            "reason": "same_slate_same_direction_total_cap"
+          },
+          {
+            "event_id": "299141",
+            "market_type": "moneyline",
+            "reason": "moneyline_nonpositive_edge"
+          },
+          {
+            "event_id": "299142",
+            "market_type": "moneyline",
+            "reason": "moneyline_nonpositive_edge"
+          },
+          {
+            "event_id": "299142",
+            "market_type": "total",
+            "reason": "same_slate_same_direction_total_cap"
+          },
+          {
+            "event_id": "299151",
+            "market_type": "moneyline",
+            "reason": "moneyline_nonpositive_edge"
+          },
+          {
+            "event_id": "299151",
+            "market_type": "total",
+            "reason": "same_slate_same_direction_total_cap"
+          },
+          {
+            "event_id": "299121",
+            "market_type": "total",
+            "reason": "same_slate_same_direction_total_cap"
+          },
+          {
+            "event_id": "299121",
+            "market_type": "moneyline",
+            "reason": "moneyline_nonpositive_edge"
+          },
+          {
+            "event_id": "299132",
+            "market_type": "total",
+            "reason": "same_slate_same_direction_total_cap"
+          },
+          {
+            "event_id": "299132",
+            "market_type": "moneyline",
+            "reason": "moneyline_nonpositive_edge"
+          },
+          {
+            "event_id": "299137",
+            "market_type": "moneyline",
+            "reason": "moneyline_nonpositive_edge"
+          },
+          {
+            "event_id": "299137",
+            "market_type": "total",
+            "reason": "same_slate_same_direction_total_cap"
+          },
+          {
+            "event_id": "299139",
+            "market_type": "total",
+            "reason": "same_slate_same_direction_total_cap"
+          },
+          {
+            "event_id": "299139",
+            "market_type": "moneyline",
+            "reason": "moneyline_nonpositive_edge"
+          },
+          {
+            "event_id": "299140",
+            "market_type": "total",
+            "reason": "same_slate_same_direction_total_cap"
+          },
+          {
+            "event_id": "299140",
+            "market_type": "moneyline",
+            "reason": "moneyline_nonpositive_edge"
+          },
+          {
+            "event_id": "299143",
+            "market_type": "total",
+            "reason": "same_slate_same_direction_total_cap"
+          },
+          {
+            "event_id": "299143",
+            "market_type": "moneyline",
+            "reason": "moneyline_nonpositive_edge"
+          },
+          {
+            "event_id": "299147",
+            "market_type": "moneyline",
+            "reason": "moneyline_nonpositive_edge"
+          },
+          {
+            "event_id": "299149",
+            "market_type": "moneyline",
+            "reason": "moneyline_nonpositive_edge"
+          },
+          {
+            "event_id": "299124",
+            "market_type": "total",
+            "reason": "same_slate_same_direction_total_cap"
+          },
+          {
+            "event_id": "299124",
+            "market_type": "moneyline",
+            "reason": "moneyline_nonpositive_edge"
+          },
+          {
+            "event_id": "299136",
+            "market_type": "total",
+            "reason": "same_slate_same_direction_total_cap"
+          },
+          {
+            "event_id": "299136",
+            "market_type": "moneyline",
+            "reason": "moneyline_nonpositive_edge"
+          },
+          {
+            "event_id": "299122",
+            "market_type": "moneyline",
+            "reason": "moneyline_nonpositive_edge"
+          },
+          {
+            "event_id": "299120",
+            "market_type": "total",
+            "reason": "same_slate_same_direction_total_cap"
+          },
+          {
+            "event_id": "299120",
+            "market_type": "moneyline",
+            "reason": "moneyline_nonpositive_edge"
+          },
+          {
+            "event_id": "299133",
+            "market_type": "moneyline",
+            "reason": "moneyline_nonpositive_edge"
+          },
+          {
+            "event_id": "299138",
+            "market_type": "total",
+            "reason": "same_slate_same_direction_total_cap"
+          },
+          {
+            "event_id": "299138",
+            "market_type": "moneyline",
+            "reason": "moneyline_nonpositive_edge"
+          },
+          {
+            "event_id": "299146",
+            "market_type": "total",
+            "reason": "same_slate_same_direction_total_cap"
+          },
+          {
+            "event_id": "299148",
+            "market_type": "total",
+            "reason": "same_slate_same_direction_total_cap"
+          },
+          {
+            "event_id": "299148",
+            "market_type": "moneyline",
+            "reason": "moneyline_nonpositive_edge"
+          },
+          {
+            "event_id": "299153",
+            "market_type": "moneyline",
+            "reason": "moneyline_nonpositive_edge"
+          },
+          {
+            "event_id": "299127",
+            "market_type": "moneyline",
+            "reason": "moneyline_nonpositive_edge"
+          },
+          {
+            "event_id": "299127",
+            "market_type": "total",
+            "reason": "same_slate_same_direction_total_cap"
+          },
+          {
+            "event_id": "299130",
+            "market_type": "moneyline",
+            "reason": "moneyline_nonpositive_edge"
+          },
+          {
+            "event_id": "299144",
+            "market_type": "moneyline",
+            "reason": "moneyline_nonpositive_edge"
+          },
+          {
+            "event_id": "299129",
+            "market_type": "moneyline",
+            "reason": "moneyline_nonpositive_edge"
+          },
+          {
+            "event_id": "299129",
+            "market_type": "total",
+            "reason": "same_slate_same_direction_total_cap"
+          },
+          {
+            "event_id": "299151",
+            "market_type": "spread",
+            "reason": "insufficient_current_season_sample_for_main",
+            "current_season_sample": 7,
+            "required_games": 8
           }
         ],
         "errors": []
@@ -108,13 +314,15 @@
       "route": "ncaab",
       "status": "recorded",
       "ledger_counts": {
-        "flat": 51
+        "flat": 33,
+        "main": 13
       },
       "generated_today_ledger_counts": {
-        "flat": 51
+        "flat": 33,
+        "main": 13
       },
       "flat_coverage": {
-        "recorded_games": 51,
+        "recorded_games": 33,
         "priced_games": 0,
         "off_date_priced_count": 0,
         "missing_priced_event_ids": [],
@@ -122,78 +330,291 @@
         "main_without_flat_event_ids": []
       },
       "reasons": {
-        "FLAT_CALL": 51
+        "FLAT_CALL": 33,
+        "PAPER_CALL_MODEL_UNVALIDATED": 13
       },
       "source_exclusions": {
-        "missing_identity_or_event_started": 13,
-        "moneyline_nonpositive_edge": 2
+        "NO_CALL_NON_D1": 3,
+        "moneyline_nonpositive_edge": 30,
+        "same_slate_same_direction_total_cap": 20,
+        "insufficient_current_season_sample_for_main": 1
       },
       "forecast": {
         "status": "ok",
-        "scheduled_games": 57,
-        "logged": 4,
+        "scheduled_games": 41,
+        "logged": 46,
         "skipped": [
           {
-            "event_id": "240540",
-            "reason": "missing_identity_or_event_started"
+            "event_id": "299128",
+            "market_type": "spread",
+            "reason": "NO_CALL_NON_D1"
           },
           {
-            "event_id": "240541",
-            "reason": "missing_identity_or_event_started"
+            "event_id": "299128",
+            "market_type": "total",
+            "reason": "NO_CALL_NON_D1"
           },
           {
-            "event_id": "240542",
-            "reason": "missing_identity_or_event_started"
+            "event_id": "299128",
+            "market_type": "moneyline",
+            "reason": "NO_CALL_NON_D1"
           },
           {
-            "event_id": "240543",
-            "reason": "missing_identity_or_event_started"
-          },
-          {
-            "event_id": "240544",
-            "reason": "missing_identity_or_event_started"
-          },
-          {
-            "event_id": "240547",
-            "reason": "missing_identity_or_event_started"
-          },
-          {
-            "event_id": "240548",
-            "reason": "missing_identity_or_event_started"
-          },
-          {
-            "event_id": "240549",
-            "reason": "missing_identity_or_event_started"
-          },
-          {
-            "event_id": "240550",
-            "reason": "missing_identity_or_event_started"
-          },
-          {
-            "event_id": "240554",
-            "reason": "missing_identity_or_event_started"
-          },
-          {
-            "event_id": "240566",
-            "reason": "missing_identity_or_event_started"
-          },
-          {
-            "event_id": "241362",
-            "reason": "missing_identity_or_event_started"
-          },
-          {
-            "event_id": "240577",
-            "reason": "missing_identity_or_event_started"
-          },
-          {
-            "event_id": "240579",
+            "event_id": "299150",
             "market_type": "moneyline",
             "reason": "moneyline_nonpositive_edge"
           },
           {
-            "event_id": "240580",
+            "event_id": "299152",
             "market_type": "moneyline",
             "reason": "moneyline_nonpositive_edge"
+          },
+          {
+            "event_id": "299123",
+            "market_type": "total",
+            "reason": "same_slate_same_direction_total_cap"
+          },
+          {
+            "event_id": "299123",
+            "market_type": "moneyline",
+            "reason": "moneyline_nonpositive_edge"
+          },
+          {
+            "event_id": "299125",
+            "market_type": "total",
+            "reason": "same_slate_same_direction_total_cap"
+          },
+          {
+            "event_id": "299125",
+            "market_type": "moneyline",
+            "reason": "moneyline_nonpositive_edge"
+          },
+          {
+            "event_id": "299131",
+            "market_type": "moneyline",
+            "reason": "moneyline_nonpositive_edge"
+          },
+          {
+            "event_id": "299134",
+            "market_type": "moneyline",
+            "reason": "moneyline_nonpositive_edge"
+          },
+          {
+            "event_id": "299135",
+            "market_type": "moneyline",
+            "reason": "moneyline_nonpositive_edge"
+          },
+          {
+            "event_id": "299135",
+            "market_type": "total",
+            "reason": "same_slate_same_direction_total_cap"
+          },
+          {
+            "event_id": "299141",
+            "market_type": "total",
+            "reason": "same_slate_same_direction_total_cap"
+          },
+          {
+            "event_id": "299141",
+            "market_type": "moneyline",
+            "reason": "moneyline_nonpositive_edge"
+          },
+          {
+            "event_id": "299142",
+            "market_type": "moneyline",
+            "reason": "moneyline_nonpositive_edge"
+          },
+          {
+            "event_id": "299142",
+            "market_type": "total",
+            "reason": "same_slate_same_direction_total_cap"
+          },
+          {
+            "event_id": "299151",
+            "market_type": "moneyline",
+            "reason": "moneyline_nonpositive_edge"
+          },
+          {
+            "event_id": "299151",
+            "market_type": "total",
+            "reason": "same_slate_same_direction_total_cap"
+          },
+          {
+            "event_id": "299121",
+            "market_type": "total",
+            "reason": "same_slate_same_direction_total_cap"
+          },
+          {
+            "event_id": "299121",
+            "market_type": "moneyline",
+            "reason": "moneyline_nonpositive_edge"
+          },
+          {
+            "event_id": "299132",
+            "market_type": "total",
+            "reason": "same_slate_same_direction_total_cap"
+          },
+          {
+            "event_id": "299132",
+            "market_type": "moneyline",
+            "reason": "moneyline_nonpositive_edge"
+          },
+          {
+            "event_id": "299137",
+            "market_type": "moneyline",
+            "reason": "moneyline_nonpositive_edge"
+          },
+          {
+            "event_id": "299137",
+            "market_type": "total",
+            "reason": "same_slate_same_direction_total_cap"
+          },
+          {
+            "event_id": "299139",
+            "market_type": "total",
+            "reason": "same_slate_same_direction_total_cap"
+          },
+          {
+            "event_id": "299139",
+            "market_type": "moneyline",
+            "reason": "moneyline_nonpositive_edge"
+          },
+          {
+            "event_id": "299140",
+            "market_type": "total",
+            "reason": "same_slate_same_direction_total_cap"
+          },
+          {
+            "event_id": "299140",
+            "market_type": "moneyline",
+            "reason": "moneyline_nonpositive_edge"
+          },
+          {
+            "event_id": "299143",
+            "market_type": "total",
+            "reason": "same_slate_same_direction_total_cap"
+          },
+          {
+            "event_id": "299143",
+            "market_type": "moneyline",
+            "reason": "moneyline_nonpositive_edge"
+          },
+          {
+            "event_id": "299147",
+            "market_type": "moneyline",
+            "reason": "moneyline_nonpositive_edge"
+          },
+          {
+            "event_id": "299149",
+            "market_type": "moneyline",
+            "reason": "moneyline_nonpositive_edge"
+          },
+          {
+            "event_id": "299124",
+            "market_type": "total",
+            "reason": "same_slate_same_direction_total_cap"
+          },
+          {
+            "event_id": "299124",
+            "market_type": "moneyline",
+            "reason": "moneyline_nonpositive_edge"
+          },
+          {
+            "event_id": "299136",
+            "market_type": "total",
+            "reason": "same_slate_same_direction_total_cap"
+          },
+          {
+            "event_id": "299136",
+            "market_type": "moneyline",
+            "reason": "moneyline_nonpositive_edge"
+          },
+          {
+            "event_id": "299122",
+            "market_type": "moneyline",
+            "reason": "moneyline_nonpositive_edge"
+          },
+          {
+            "event_id": "299120",
+            "market_type": "total",
+            "reason": "same_slate_same_direction_total_cap"
+          },
+          {
+            "event_id": "299120",
+            "market_type": "moneyline",
+            "reason": "moneyline_nonpositive_edge"
+          },
+          {
+            "event_id": "299133",
+            "market_type": "moneyline",
+            "reason": "moneyline_nonpositive_edge"
+          },
+          {
+            "event_id": "299138",
+            "market_type": "total",
+            "reason": "same_slate_same_direction_total_cap"
+          },
+          {
+            "event_id": "299138",
+            "market_type": "moneyline",
+            "reason": "moneyline_nonpositive_edge"
+          },
+          {
+            "event_id": "299146",
+            "market_type": "total",
+            "reason": "same_slate_same_direction_total_cap"
+          },
+          {
+            "event_id": "299148",
+            "market_type": "total",
+            "reason": "same_slate_same_direction_total_cap"
+          },
+          {
+            "event_id": "299148",
+            "market_type": "moneyline",
+            "reason": "moneyline_nonpositive_edge"
+          },
+          {
+            "event_id": "299153",
+            "market_type": "moneyline",
+            "reason": "moneyline_nonpositive_edge"
+          },
+          {
+            "event_id": "299127",
+            "market_type": "moneyline",
+            "reason": "moneyline_nonpositive_edge"
+          },
+          {
+            "event_id": "299127",
+            "market_type": "total",
+            "reason": "same_slate_same_direction_total_cap"
+          },
+          {
+            "event_id": "299130",
+            "market_type": "moneyline",
+            "reason": "moneyline_nonpositive_edge"
+          },
+          {
+            "event_id": "299144",
+            "market_type": "moneyline",
+            "reason": "moneyline_nonpositive_edge"
+          },
+          {
+            "event_id": "299129",
+            "market_type": "moneyline",
+            "reason": "moneyline_nonpositive_edge"
+          },
+          {
+            "event_id": "299129",
+            "market_type": "total",
+            "reason": "same_slate_same_direction_total_cap"
+          },
+          {
+            "event_id": "299151",
+            "market_type": "spread",
+            "reason": "insufficient_current_season_sample_for_main",
+            "current_season_sample": 7,
+            "required_games": 8
           }
         ],
         "errors": []
@@ -206,13 +627,15 @@
       "route": "ncaab",
       "status": "recorded",
       "ledger_counts": {
-        "flat": 24
+        "flat": 13,
+        "main": 10
       },
       "generated_today_ledger_counts": {
-        "flat": 24
+        "flat": 13,
+        "main": 10
       },
       "flat_coverage": {
-        "recorded_games": 24,
+        "recorded_games": 13,
         "priced_games": 0,
         "off_date_priced_count": 0,
         "missing_priced_event_ids": [],
@@ -220,78 +643,291 @@
         "main_without_flat_event_ids": []
       },
       "reasons": {
-        "FLAT_CALL": 24
+        "FLAT_CALL": 13,
+        "PAPER_CALL_MODEL_UNVALIDATED": 10
       },
       "source_exclusions": {
-        "missing_identity_or_event_started": 13,
-        "moneyline_nonpositive_edge": 2
+        "NO_CALL_NON_D1": 3,
+        "moneyline_nonpositive_edge": 30,
+        "same_slate_same_direction_total_cap": 20,
+        "insufficient_current_season_sample_for_main": 1
       },
       "forecast": {
         "status": "ok",
-        "scheduled_games": 57,
-        "logged": 4,
+        "scheduled_games": 41,
+        "logged": 46,
         "skipped": [
           {
-            "event_id": "240540",
-            "reason": "missing_identity_or_event_started"
+            "event_id": "299128",
+            "market_type": "spread",
+            "reason": "NO_CALL_NON_D1"
           },
           {
-            "event_id": "240541",
-            "reason": "missing_identity_or_event_started"
+            "event_id": "299128",
+            "market_type": "total",
+            "reason": "NO_CALL_NON_D1"
           },
           {
-            "event_id": "240542",
-            "reason": "missing_identity_or_event_started"
+            "event_id": "299128",
+            "market_type": "moneyline",
+            "reason": "NO_CALL_NON_D1"
           },
           {
-            "event_id": "240543",
-            "reason": "missing_identity_or_event_started"
-          },
-          {
-            "event_id": "240544",
-            "reason": "missing_identity_or_event_started"
-          },
-          {
-            "event_id": "240547",
-            "reason": "missing_identity_or_event_started"
-          },
-          {
-            "event_id": "240548",
-            "reason": "missing_identity_or_event_started"
-          },
-          {
-            "event_id": "240549",
-            "reason": "missing_identity_or_event_started"
-          },
-          {
-            "event_id": "240550",
-            "reason": "missing_identity_or_event_started"
-          },
-          {
-            "event_id": "240554",
-            "reason": "missing_identity_or_event_started"
-          },
-          {
-            "event_id": "240566",
-            "reason": "missing_identity_or_event_started"
-          },
-          {
-            "event_id": "241362",
-            "reason": "missing_identity_or_event_started"
-          },
-          {
-            "event_id": "240577",
-            "reason": "missing_identity_or_event_started"
-          },
-          {
-            "event_id": "240579",
+            "event_id": "299150",
             "market_type": "moneyline",
             "reason": "moneyline_nonpositive_edge"
           },
           {
-            "event_id": "240580",
+            "event_id": "299152",
             "market_type": "moneyline",
             "reason": "moneyline_nonpositive_edge"
+          },
+          {
+            "event_id": "299123",
+            "market_type": "total",
+            "reason": "same_slate_same_direction_total_cap"
+          },
+          {
+            "event_id": "299123",
+            "market_type": "moneyline",
+            "reason": "moneyline_nonpositive_edge"
+          },
+          {
+            "event_id": "299125",
+            "market_type": "total",
+            "reason": "same_slate_same_direction_total_cap"
+          },
+          {
+            "event_id": "299125",
+            "market_type": "moneyline",
+            "reason": "moneyline_nonpositive_edge"
+          },
+          {
+            "event_id": "299131",
+            "market_type": "moneyline",
+            "reason": "moneyline_nonpositive_edge"
+          },
+          {
+            "event_id": "299134",
+            "market_type": "moneyline",
+            "reason": "moneyline_nonpositive_edge"
+          },
+          {
+            "event_id": "299135",
+            "market_type": "moneyline",
+            "reason": "moneyline_nonpositive_edge"
+          },
+          {
+            "event_id": "299135",
+            "market_type": "total",
+            "reason": "same_slate_same_direction_total_cap"
+          },
+          {
+            "event_id": "299141",
+            "market_type": "total",
+            "reason": "same_slate_same_direction_total_cap"
+          },
+          {
+            "event_id": "299141",
+            "market_type": "moneyline",
+            "reason": "moneyline_nonpositive_edge"
+          },
+          {
+            "event_id": "299142",
+            "market_type": "moneyline",
+            "reason": "moneyline_nonpositive_edge"
+          },
+          {
+            "event_id": "299142",
+            "market_type": "total",
+            "reason": "same_slate_same_direction_total_cap"
+          },
+          {
+            "event_id": "299151",
+            "market_type": "moneyline",
+            "reason": "moneyline_nonpositive_edge"
+          },
+          {
+            "event_id": "299151",
+            "market_type": "total",
+            "reason": "same_slate_same_direction_total_cap"
+          },
+          {
+            "event_id": "299121",
+            "market_type": "total",
+            "reason": "same_slate_same_direction_total_cap"
+          },
+          {
+            "event_id": "299121",
+            "market_type": "moneyline",
+            "reason": "moneyline_nonpositive_edge"
+          },
+          {
+            "event_id": "299132",
+            "market_type": "total",
+            "reason": "same_slate_same_direction_total_cap"
+          },
+          {
+            "event_id": "299132",
+            "market_type": "moneyline",
+            "reason": "moneyline_nonpositive_edge"
+          },
+          {
+            "event_id": "299137",
+            "market_type": "moneyline",
+            "reason": "moneyline_nonpositive_edge"
+          },
+          {
+            "event_id": "299137",
+            "market_type": "total",
+            "reason": "same_slate_same_direction_total_cap"
+          },
+          {
+            "event_id": "299139",
+            "market_type": "total",
+            "reason": "same_slate_same_direction_total_cap"
+          },
+          {
+            "event_id": "299139",
+            "market_type": "moneyline",
+            "reason": "moneyline_nonpositive_edge"
+          },
+          {
+            "event_id": "299140",
+            "market_type": "total",
+            "reason": "same_slate_same_direction_total_cap"
+          },
+          {
+            "event_id": "299140",
+            "market_type": "moneyline",
+            "reason": "moneyline_nonpositive_edge"
+          },
+          {
+            "event_id": "299143",
+            "market_type": "total",
+            "reason": "same_slate_same_direction_total_cap"
+          },
+          {
+            "event_id": "299143",
+            "market_type": "moneyline",
+            "reason": "moneyline_nonpositive_edge"
+          },
+          {
+            "event_id": "299147",
+            "market_type": "moneyline",
+            "reason": "moneyline_nonpositive_edge"
+          },
+          {
+            "event_id": "299149",
+            "market_type": "moneyline",
+            "reason": "moneyline_nonpositive_edge"
+          },
+          {
+            "event_id": "299124",
+            "market_type": "total",
+            "reason": "same_slate_same_direction_total_cap"
+          },
+          {
+            "event_id": "299124",
+            "market_type": "moneyline",
+            "reason": "moneyline_nonpositive_edge"
+          },
+          {
+            "event_id": "299136",
+            "market_type": "total",
+            "reason": "same_slate_same_direction_total_cap"
+          },
+          {
+            "event_id": "299136",
+            "market_type": "moneyline",
+            "reason": "moneyline_nonpositive_edge"
+          },
+          {
+            "event_id": "299122",
+            "market_type": "moneyline",
+            "reason": "moneyline_nonpositive_edge"
+          },
+          {
+            "event_id": "299120",
+            "market_type": "total",
+            "reason": "same_slate_same_direction_total_cap"
+          },
+          {
+            "event_id": "299120",
+            "market_type": "moneyline",
+            "reason": "moneyline_nonpositive_edge"
+          },
+          {
+            "event_id": "299133",
+            "market_type": "moneyline",
+            "reason": "moneyline_nonpositive_edge"
+          },
+          {
+            "event_id": "299138",
+            "market_type": "total",
+            "reason": "same_slate_same_direction_total_cap"
+          },
+          {
+            "event_id": "299138",
+            "market_type": "moneyline",
+            "reason": "moneyline_nonpositive_edge"
+          },
+          {
+            "event_id": "299146",
+            "market_type": "total",
+            "reason": "same_slate_same_direction_total_cap"
+          },
+          {
+            "event_id": "299148",
+            "market_type": "total",
+            "reason": "same_slate_same_direction_total_cap"
+          },
+          {
+            "event_id": "299148",
+            "market_type": "moneyline",
+            "reason": "moneyline_nonpositive_edge"
+          },
+          {
+            "event_id": "299153",
+            "market_type": "moneyline",
+            "reason": "moneyline_nonpositive_edge"
+          },
+          {
+            "event_id": "299127",
+            "market_type": "moneyline",
+            "reason": "moneyline_nonpositive_edge"
+          },
+          {
+            "event_id": "299127",
+            "market_type": "total",
+            "reason": "same_slate_same_direction_total_cap"
+          },
+          {
+            "event_id": "299130",
+            "market_type": "moneyline",
+            "reason": "moneyline_nonpositive_edge"
+          },
+          {
+            "event_id": "299144",
+            "market_type": "moneyline",
+            "reason": "moneyline_nonpositive_edge"
+          },
+          {
+            "event_id": "299129",
+            "market_type": "moneyline",
+            "reason": "moneyline_nonpositive_edge"
+          },
+          {
+            "event_id": "299129",
+            "market_type": "total",
+            "reason": "same_slate_same_direction_total_cap"
+          },
+          {
+            "event_id": "299151",
+            "market_type": "spread",
+            "reason": "insufficient_current_season_sample_for_main",
+            "current_season_sample": 7,
+            "required_games": 8
           }
         ],
         "errors": []
@@ -472,13 +1108,13 @@
       "route": "nba",
       "status": "recorded",
       "ledger_counts": {
-        "flat": 6
+        "flat": 7
       },
       "generated_today_ledger_counts": {
-        "flat": 6
+        "flat": 7
       },
       "flat_coverage": {
-        "recorded_games": 6,
+        "recorded_games": 7,
         "priced_games": 0,
         "off_date_priced_count": 0,
         "missing_priced_event_ids": [],
@@ -486,69 +1122,47 @@
         "main_without_flat_event_ids": []
       },
       "reasons": {
-        "FLAT_CALL": 6
+        "FLAT_CALL": 7
       },
-      "source_exclusions": {
-        "event_started": 5
-      },
+      "source_exclusions": {},
       "forecast": {
         "status": "learned_forecast_complete",
-        "scheduled_games": 6,
-        "logged": 0,
-        "skipped": [
-          {
-            "event_id": "401910023",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401910024",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401910025",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401910026",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401910027",
-            "reason": "event_started"
-          }
-        ]
+        "scheduled_games": 7,
+        "logged": 1,
+        "skipped": []
       }
     },
     {
       "sport": "NBA",
       "market": "spread",
-      "model_id": "nba-spread-margin-v9",
+      "model_id": "nba-anchor-v12-spread",
       "route": "nba_spread",
       "status": "recorded",
       "ledger_counts": {
-        "flat": 6,
-        "main": 1
+        "flat": 7,
+        "main": 7
       },
       "generated_today_ledger_counts": {
-        "flat": 6,
-        "main": 1
+        "flat": 7,
+        "main": 7
       },
       "flat_coverage": {
-        "recorded_games": 6,
-        "priced_games": 1,
+        "recorded_games": 7,
+        "priced_games": 7,
         "off_date_priced_count": 0,
         "missing_priced_event_ids": [],
         "main_only": false,
         "main_without_flat_event_ids": []
       },
       "reasons": {
-        "QUALIFIED": 7
+        "FLAT_CALL": 7,
+        "PAPER_CALL_MODEL_UNVALIDATED": 7
       },
       "source_exclusions": {},
       "forecast": {
-        "scheduled_games": 6,
-        "market_candidates": 1,
-        "logged": 1,
+        "scheduled_games": 7,
+        "market_candidates": 7,
+        "logged": 7,
         "unmatched": [],
         "skipped": []
       }
@@ -556,33 +1170,34 @@
     {
       "sport": "NBA",
       "market": "total",
-      "model_id": "nba-total-margin-v9",
+      "model_id": "nba-anchor-v10",
       "route": "nba_total",
       "status": "recorded",
       "ledger_counts": {
-        "flat": 6,
-        "main": 1
+        "flat": 7,
+        "main": 7
       },
       "generated_today_ledger_counts": {
-        "flat": 6,
-        "main": 1
+        "flat": 7,
+        "main": 7
       },
       "flat_coverage": {
-        "recorded_games": 6,
-        "priced_games": 1,
+        "recorded_games": 7,
+        "priced_games": 7,
         "off_date_priced_count": 0,
         "missing_priced_event_ids": [],
         "main_only": false,
         "main_without_flat_event_ids": []
       },
       "reasons": {
-        "QUALIFIED": 7
+        "FLAT_CALL": 7,
+        "PAPER_CALL_MODEL_UNVALIDATED": 7
       },
       "source_exclusions": {},
       "forecast": {
-        "scheduled_games": 6,
-        "market_candidates": 1,
-        "logged": 1,
+        "scheduled_games": 7,
+        "market_candidates": 7,
+        "logged": 7,
         "unmatched": [],
         "skipped": []
       }
@@ -590,24 +1205,30 @@
     {
       "sport": "NFL",
       "market": "moneyline",
-      "model_id": "nfl-elo-trend-lr-v4",
+      "model_id": "nfl-moneyline-line-lr-v5",
       "route": "nfl",
-      "status": "no_scheduled_events",
-      "ledger_counts": {},
-      "generated_today_ledger_counts": {},
+      "status": "recorded",
+      "ledger_counts": {
+        "flat": 12
+      },
+      "generated_today_ledger_counts": {
+        "flat": 12
+      },
       "flat_coverage": {
-        "recorded_games": 0,
+        "recorded_games": 12,
         "priced_games": 0,
         "off_date_priced_count": 0,
         "missing_priced_event_ids": [],
         "main_only": false,
         "main_without_flat_event_ids": []
       },
-      "reasons": {},
+      "reasons": {
+        "FLAT_CALL": 12
+      },
       "source_exclusions": {},
       "forecast": {
         "status": "learned_forecast_complete",
-        "scheduled_games": 0,
+        "scheduled_games": 12,
         "logged": 0,
         "skipped": []
       }
@@ -615,25 +1236,32 @@
     {
       "sport": "NFL",
       "market": "spread",
-      "model_id": "nfl-spread-structural-v7",
+      "model_id": "nfl-spread-structural-v7.2",
       "route": "nfl_spread",
-      "status": "no_scheduled_events",
-      "ledger_counts": {},
-      "generated_today_ledger_counts": {},
+      "status": "recorded",
+      "ledger_counts": {
+        "flat": 12
+      },
+      "generated_today_ledger_counts": {
+        "flat": 12
+      },
       "flat_coverage": {
-        "recorded_games": 0,
-        "priced_games": 0,
+        "recorded_games": 12,
+        "priced_games": 12,
         "off_date_priced_count": 0,
         "missing_priced_event_ids": [],
         "main_only": false,
         "main_without_flat_event_ids": []
       },
-      "reasons": {},
+      "reasons": {
+        "QUALIFIED": 10,
+        "FLAT_CALL": 2
+      },
       "source_exclusions": {},
       "forecast": {
-        "scheduled_games": 0,
-        "market_candidates": 0,
-        "logged": 0,
+        "scheduled_games": 12,
+        "market_candidates": 12,
+        "logged": 12,
         "unmatched": [],
         "skipped": []
       }
@@ -641,25 +1269,34 @@
     {
       "sport": "NFL",
       "market": "total",
-      "model_id": "nfl-total-structural-v7",
+      "model_id": "nfl-total-structural-v7.1",
       "route": "nfl_total",
-      "status": "no_scheduled_events",
-      "ledger_counts": {},
-      "generated_today_ledger_counts": {},
+      "status": "recorded",
+      "ledger_counts": {
+        "flat": 12,
+        "main": 2
+      },
+      "generated_today_ledger_counts": {
+        "flat": 12,
+        "main": 2
+      },
       "flat_coverage": {
-        "recorded_games": 0,
-        "priced_games": 0,
+        "recorded_games": 12,
+        "priced_games": 12,
         "off_date_priced_count": 0,
         "missing_priced_event_ids": [],
         "main_only": false,
         "main_without_flat_event_ids": []
       },
-      "reasons": {},
+      "reasons": {
+        "QUALIFIED": 12,
+        "FLAT_CALL": 2
+      },
       "source_exclusions": {},
       "forecast": {
-        "scheduled_games": 0,
-        "market_candidates": 0,
-        "logged": 0,
+        "scheduled_games": 12,
+        "market_candidates": 12,
+        "logged": 12,
         "unmatched": [],
         "skipped": []
       }
@@ -667,5355 +1304,72 @@
     {
       "sport": "NCAAF",
       "market": "moneyline",
-      "model_id": "cfb-structural-v5",
+      "model_id": "cfb-structural-v5.2",
       "route": "ncaaf",
-      "status": "recorded",
-      "ledger_counts": {
-        "flat": 56,
-        "main": 7
-      },
-      "generated_today_ledger_counts": {
-        "flat": 56,
-        "main": 7
-      },
+      "status": "no_scheduled_events",
+      "ledger_counts": {},
+      "generated_today_ledger_counts": {},
       "flat_coverage": {
-        "recorded_games": 56,
-        "priced_games": 56,
+        "recorded_games": 0,
+        "priced_games": 0,
         "off_date_priced_count": 0,
         "missing_priced_event_ids": [],
         "main_only": false,
         "main_without_flat_event_ids": []
       },
-      "reasons": {
-        "FLAT_CALL": 48,
-        "QUALIFIED": 15
-      },
-      "source_exclusions": {
-        "event_started": 437
-      },
+      "reasons": {},
+      "source_exclusions": {},
       "forecast": {
         "status": "research",
-        "logged": 44,
-        "skipped": [
-          {
-            "event_id": "401860920",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401860920",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401860920",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401858534",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401858534",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401858534",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401858302",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401858302",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401858302",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401856865",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401856865",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401856865",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401864544",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401864544",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401864544",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401869938",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401869938",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401869938",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401856753",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401856753",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401856753",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401858307",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401858307",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401858307",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401856751",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401856751",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401856751",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401858306",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401858306",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401858306",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401858308",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401858308",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401858308",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401860918",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401860918",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401860918",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401862836",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401862836",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401862836",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401856746",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401856746",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401858528",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401858528",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401858528",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401856755",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401856755",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401856755",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401858535",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401858535",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401858535",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401856754",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401856754",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401856754",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401856866",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401856866",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401856866",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401858310",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401858310",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401858310",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401856871",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401856871",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401856871",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401858531",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401858531",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401858531",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401858527",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401858527",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401858527",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401856868",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401856868",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401856868",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401856752",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401856752",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401856752",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401856748",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401856748",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401856748",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401856749",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401856749",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401856867",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401856867",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401856867",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401858309",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401858309",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401858309",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401858530",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401858530",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401858530",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401858533",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401858533",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401858533",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401862831",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401862831",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401862831",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401862834",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401862834",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401862834",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401862835",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401862835",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401862835",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401858305",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401858305",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401858305",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401856750",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401856750",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401856750",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401871080",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401871080",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401871080",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401862832",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401862832",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401862832",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401871079",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401871079",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401871079",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401871081",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401871081",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401871081",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401862833",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401862833",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401862833",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401869929",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401869929",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401869929",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401869946",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401869946",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401869946",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401871077",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401871077",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401871077",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401871078",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401871078",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401871078",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401856747",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401856747",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401856747",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401858304",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401858304",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401858304",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401858532",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401858532",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401858532",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401861968",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401861968",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401861968",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401864543",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401864543",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401864543",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401869953",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401869953",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401869953",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401869958",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401869958",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401869958",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401871101",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401871101",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401871101",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401860920",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401860920",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401860920",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401858534",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401858534",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401858302",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401858302",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401856865",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401864544",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401864544",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401869938",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401869938",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401856753",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401856753",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401856753",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401858307",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401858307",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401858307",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401856751",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401856751",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401858306",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401858306",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401858308",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401858308",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401858308",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401860918",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401860918",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401862836",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401862836",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401862836",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401856746",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401856746",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401858528",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401858528",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401858528",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401856755",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401856755",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401856755",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401858535",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401858535",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401858535",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401856754",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401856754",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401856866",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401856866",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401856866",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401858310",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401858310",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401858310",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401856871",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401858527",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401856868",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401856868",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401856868",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401856752",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401856752",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401856748",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401856748",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401856749",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401856749",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401856867",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401856867",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401856867",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401858309",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401858309",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401858309",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401858530",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401858530",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401858533",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401858533",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401858533",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401862831",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401862831",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401862834",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401862834",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401862834",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401862835",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401862835",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401862835",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401858305",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401858305",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401858305",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401856750",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401856750",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401856750",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401871080",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401871080",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401871080",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401862832",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401862832",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401871079",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401871079",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401871079",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401871081",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401871081",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401871081",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401862833",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401862833",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401862833",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401869929",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401869929",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401869929",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401869946",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401869946",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401869946",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401871077",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401871077",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401871077",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401871078",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401871078",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401856747",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401856747",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401856747",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401858304",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401858304",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401858304",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401858532",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401858532",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401858532",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401861968",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401861968",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401861968",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401864543",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401864543",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401869953",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401869953",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401869953",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401869958",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401869958",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401871101",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401871101",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401871101",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401860920",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401860920",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401860920",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401858534",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401858534",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401858302",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401858302",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401858302",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401856865",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401856865",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401856865",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401864544",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401864544",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401864544",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401869938",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401869938",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401869938",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401856753",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401856753",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401858307",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401858307",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401856751",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401856751",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401856751",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401858306",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401858306",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401858306",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401858308",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401858308",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401858308",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401860918",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401860918",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401860918",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401862836",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401862836",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401856746",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401856746",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401858528",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401858528",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401858528",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401856755",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401856755",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401856755",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401858535",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401858535",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401858535",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401856754",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401856754",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401856754",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401856866",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401856866",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401856866",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401858310",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401858310",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401858310",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401856871",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401856871",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401856871",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401858531",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401858531",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401858531",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401858527",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401858527",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401858527",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401856868",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401856868",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401856868",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401856748",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401856748",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401856748",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401856749",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401856749",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401856867",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401856867",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401856867",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401858309",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401858309",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401858309",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401858530",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401858530",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401858530",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401858533",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401858533",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401858533",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401862831",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401862831",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401862831",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401862834",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401862834",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401862834",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401862835",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401862835",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401862835",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401858305",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401858305",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401858305",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401856750",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401856750",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401856750",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401871080",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401871080",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401862832",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401862832",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401862832",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401871079",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401871079",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401871079",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401871081",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401871081",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401862833",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401862833",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401862833",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401869929",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401869929",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401869929",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401869946",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401869946",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401869946",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401871077",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401871077",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401871077",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401871078",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401871078",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401871078",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401856747",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401856747",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401856747",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401858304",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401858304",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401858304",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401858532",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401858532",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401858532",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401861968",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401861968",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401861968",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401864543",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401864543",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401864543",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401869953",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401869953",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401869953",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401869958",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401869958",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401869958",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401871101",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401871101",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401871101",
-            "reason": "event_started"
-          }
-        ],
+        "logged": 0,
         "errors": []
       }
     },
     {
       "sport": "NCAAF",
       "market": "spread",
-      "model_id": "cfb-structural-v5",
+      "model_id": "cfb-structural-v5.2",
       "route": "ncaaf",
-      "status": "recorded",
-      "ledger_counts": {
-        "flat": 58,
-        "main": 19
-      },
-      "generated_today_ledger_counts": {
-        "flat": 58,
-        "main": 19
-      },
+      "status": "no_scheduled_events",
+      "ledger_counts": {},
+      "generated_today_ledger_counts": {},
       "flat_coverage": {
-        "recorded_games": 58,
-        "priced_games": 58,
+        "recorded_games": 0,
+        "priced_games": 0,
         "off_date_priced_count": 0,
         "missing_priced_event_ids": [],
         "main_only": false,
         "main_without_flat_event_ids": []
       },
-      "reasons": {
-        "QUALIFIED": 43,
-        "FLAT_CALL": 34
-      },
-      "source_exclusions": {
-        "event_started": 437
-      },
+      "reasons": {},
+      "source_exclusions": {},
       "forecast": {
         "status": "research",
-        "logged": 44,
-        "skipped": [
-          {
-            "event_id": "401860920",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401860920",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401860920",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401858534",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401858534",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401858534",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401858302",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401858302",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401858302",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401856865",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401856865",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401856865",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401864544",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401864544",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401864544",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401869938",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401869938",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401869938",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401856753",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401856753",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401856753",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401858307",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401858307",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401858307",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401856751",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401856751",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401856751",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401858306",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401858306",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401858306",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401858308",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401858308",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401858308",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401860918",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401860918",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401860918",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401862836",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401862836",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401862836",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401856746",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401856746",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401858528",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401858528",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401858528",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401856755",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401856755",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401856755",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401858535",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401858535",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401858535",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401856754",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401856754",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401856754",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401856866",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401856866",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401856866",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401858310",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401858310",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401858310",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401856871",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401856871",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401856871",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401858531",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401858531",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401858531",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401858527",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401858527",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401858527",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401856868",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401856868",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401856868",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401856752",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401856752",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401856752",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401856748",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401856748",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401856748",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401856749",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401856749",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401856867",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401856867",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401856867",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401858309",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401858309",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401858309",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401858530",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401858530",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401858530",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401858533",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401858533",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401858533",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401862831",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401862831",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401862831",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401862834",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401862834",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401862834",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401862835",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401862835",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401862835",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401858305",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401858305",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401858305",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401856750",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401856750",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401856750",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401871080",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401871080",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401871080",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401862832",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401862832",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401862832",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401871079",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401871079",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401871079",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401871081",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401871081",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401871081",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401862833",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401862833",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401862833",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401869929",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401869929",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401869929",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401869946",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401869946",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401869946",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401871077",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401871077",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401871077",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401871078",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401871078",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401871078",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401856747",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401856747",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401856747",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401858304",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401858304",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401858304",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401858532",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401858532",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401858532",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401861968",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401861968",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401861968",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401864543",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401864543",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401864543",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401869953",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401869953",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401869953",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401869958",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401869958",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401869958",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401871101",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401871101",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401871101",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401860920",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401860920",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401860920",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401858534",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401858534",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401858302",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401858302",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401856865",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401864544",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401864544",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401869938",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401869938",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401856753",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401856753",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401856753",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401858307",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401858307",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401858307",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401856751",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401856751",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401858306",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401858306",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401858308",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401858308",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401858308",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401860918",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401860918",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401862836",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401862836",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401862836",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401856746",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401856746",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401858528",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401858528",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401858528",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401856755",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401856755",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401856755",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401858535",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401858535",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401858535",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401856754",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401856754",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401856866",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401856866",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401856866",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401858310",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401858310",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401858310",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401856871",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401858527",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401856868",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401856868",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401856868",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401856752",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401856752",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401856748",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401856748",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401856749",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401856749",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401856867",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401856867",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401856867",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401858309",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401858309",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401858309",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401858530",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401858530",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401858533",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401858533",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401858533",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401862831",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401862831",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401862834",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401862834",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401862834",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401862835",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401862835",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401862835",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401858305",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401858305",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401858305",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401856750",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401856750",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401856750",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401871080",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401871080",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401871080",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401862832",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401862832",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401871079",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401871079",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401871079",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401871081",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401871081",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401871081",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401862833",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401862833",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401862833",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401869929",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401869929",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401869929",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401869946",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401869946",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401869946",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401871077",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401871077",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401871077",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401871078",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401871078",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401856747",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401856747",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401856747",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401858304",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401858304",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401858304",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401858532",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401858532",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401858532",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401861968",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401861968",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401861968",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401864543",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401864543",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401869953",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401869953",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401869953",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401869958",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401869958",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401871101",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401871101",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401871101",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401860920",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401860920",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401860920",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401858534",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401858534",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401858302",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401858302",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401858302",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401856865",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401856865",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401856865",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401864544",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401864544",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401864544",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401869938",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401869938",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401869938",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401856753",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401856753",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401858307",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401858307",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401856751",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401856751",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401856751",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401858306",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401858306",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401858306",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401858308",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401858308",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401858308",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401860918",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401860918",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401860918",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401862836",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401862836",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401856746",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401856746",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401858528",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401858528",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401858528",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401856755",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401856755",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401856755",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401858535",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401858535",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401858535",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401856754",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401856754",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401856754",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401856866",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401856866",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401856866",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401858310",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401858310",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401858310",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401856871",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401856871",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401856871",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401858531",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401858531",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401858531",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401858527",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401858527",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401858527",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401856868",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401856868",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401856868",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401856748",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401856748",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401856748",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401856749",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401856749",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401856867",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401856867",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401856867",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401858309",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401858309",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401858309",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401858530",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401858530",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401858530",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401858533",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401858533",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401858533",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401862831",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401862831",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401862831",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401862834",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401862834",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401862834",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401862835",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401862835",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401862835",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401858305",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401858305",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401858305",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401856750",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401856750",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401856750",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401871080",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401871080",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401862832",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401862832",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401862832",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401871079",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401871079",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401871079",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401871081",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401871081",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401862833",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401862833",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401862833",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401869929",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401869929",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401869929",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401869946",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401869946",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401869946",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401871077",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401871077",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401871077",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401871078",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401871078",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401871078",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401856747",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401856747",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401856747",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401858304",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401858304",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401858304",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401858532",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401858532",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401858532",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401861968",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401861968",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401861968",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401864543",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401864543",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401864543",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401869953",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401869953",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401869953",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401869958",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401869958",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401869958",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401871101",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401871101",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401871101",
-            "reason": "event_started"
-          }
-        ],
+        "logged": 0,
         "errors": []
       }
     },
     {
       "sport": "NCAAF",
       "market": "total",
-      "model_id": "cfb-structural-v5",
+      "model_id": "cfb-structural-v5.2",
       "route": "ncaaf",
-      "status": "recorded",
-      "ledger_counts": {
-        "flat": 58,
-        "main": 13
-      },
-      "generated_today_ledger_counts": {
-        "flat": 58,
-        "main": 13
-      },
+      "status": "no_scheduled_events",
+      "ledger_counts": {},
+      "generated_today_ledger_counts": {},
       "flat_coverage": {
-        "recorded_games": 58,
-        "priced_games": 58,
+        "recorded_games": 0,
+        "priced_games": 0,
         "off_date_priced_count": 0,
         "missing_priced_event_ids": [],
         "main_only": false,
         "main_without_flat_event_ids": []
       },
-      "reasons": {
-        "QUALIFIED": 43,
-        "FLAT_CALL": 28
-      },
-      "source_exclusions": {
-        "event_started": 437
-      },
+      "reasons": {},
+      "source_exclusions": {},
       "forecast": {
         "status": "research",
-        "logged": 44,
-        "skipped": [
-          {
-            "event_id": "401860920",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401860920",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401860920",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401858534",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401858534",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401858534",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401858302",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401858302",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401858302",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401856865",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401856865",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401856865",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401864544",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401864544",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401864544",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401869938",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401869938",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401869938",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401856753",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401856753",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401856753",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401858307",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401858307",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401858307",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401856751",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401856751",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401856751",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401858306",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401858306",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401858306",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401858308",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401858308",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401858308",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401860918",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401860918",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401860918",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401862836",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401862836",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401862836",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401856746",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401856746",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401858528",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401858528",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401858528",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401856755",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401856755",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401856755",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401858535",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401858535",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401858535",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401856754",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401856754",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401856754",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401856866",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401856866",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401856866",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401858310",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401858310",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401858310",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401856871",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401856871",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401856871",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401858531",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401858531",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401858531",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401858527",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401858527",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401858527",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401856868",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401856868",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401856868",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401856752",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401856752",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401856752",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401856748",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401856748",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401856748",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401856749",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401856749",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401856867",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401856867",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401856867",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401858309",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401858309",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401858309",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401858530",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401858530",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401858530",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401858533",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401858533",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401858533",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401862831",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401862831",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401862831",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401862834",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401862834",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401862834",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401862835",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401862835",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401862835",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401858305",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401858305",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401858305",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401856750",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401856750",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401856750",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401871080",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401871080",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401871080",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401862832",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401862832",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401862832",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401871079",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401871079",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401871079",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401871081",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401871081",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401871081",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401862833",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401862833",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401862833",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401869929",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401869929",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401869929",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401869946",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401869946",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401869946",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401871077",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401871077",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401871077",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401871078",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401871078",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401871078",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401856747",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401856747",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401856747",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401858304",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401858304",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401858304",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401858532",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401858532",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401858532",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401861968",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401861968",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401861968",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401864543",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401864543",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401864543",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401869953",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401869953",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401869953",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401869958",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401869958",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401869958",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401871101",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401871101",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401871101",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401860920",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401860920",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401860920",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401858534",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401858534",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401858302",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401858302",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401856865",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401864544",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401864544",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401869938",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401869938",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401856753",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401856753",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401856753",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401858307",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401858307",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401858307",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401856751",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401856751",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401858306",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401858306",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401858308",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401858308",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401858308",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401860918",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401860918",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401862836",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401862836",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401862836",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401856746",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401856746",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401858528",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401858528",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401858528",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401856755",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401856755",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401856755",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401858535",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401858535",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401858535",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401856754",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401856754",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401856866",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401856866",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401856866",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401858310",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401858310",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401858310",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401856871",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401858527",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401856868",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401856868",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401856868",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401856752",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401856752",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401856748",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401856748",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401856749",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401856749",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401856867",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401856867",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401856867",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401858309",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401858309",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401858309",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401858530",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401858530",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401858533",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401858533",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401858533",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401862831",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401862831",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401862834",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401862834",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401862834",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401862835",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401862835",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401862835",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401858305",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401858305",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401858305",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401856750",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401856750",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401856750",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401871080",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401871080",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401871080",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401862832",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401862832",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401871079",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401871079",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401871079",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401871081",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401871081",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401871081",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401862833",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401862833",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401862833",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401869929",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401869929",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401869929",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401869946",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401869946",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401869946",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401871077",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401871077",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401871077",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401871078",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401871078",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401856747",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401856747",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401856747",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401858304",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401858304",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401858304",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401858532",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401858532",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401858532",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401861968",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401861968",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401861968",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401864543",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401864543",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401869953",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401869953",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401869953",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401869958",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401869958",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401871101",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401871101",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401871101",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401860920",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401860920",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401860920",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401858534",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401858534",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401858302",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401858302",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401858302",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401856865",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401856865",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401856865",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401864544",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401864544",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401864544",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401869938",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401869938",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401869938",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401856753",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401856753",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401858307",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401858307",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401856751",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401856751",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401856751",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401858306",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401858306",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401858306",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401858308",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401858308",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401858308",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401860918",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401860918",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401860918",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401862836",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401862836",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401856746",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401856746",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401858528",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401858528",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401858528",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401856755",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401856755",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401856755",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401858535",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401858535",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401858535",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401856754",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401856754",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401856754",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401856866",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401856866",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401856866",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401858310",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401858310",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401858310",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401856871",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401856871",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401856871",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401858531",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401858531",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401858531",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401858527",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401858527",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401858527",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401856868",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401856868",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401856868",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401856748",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401856748",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401856748",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401856749",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401856749",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401856867",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401856867",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401856867",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401858309",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401858309",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401858309",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401858530",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401858530",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401858530",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401858533",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401858533",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401858533",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401862831",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401862831",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401862831",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401862834",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401862834",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401862834",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401862835",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401862835",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401862835",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401858305",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401858305",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401858305",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401856750",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401856750",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401856750",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401871080",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401871080",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401862832",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401862832",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401862832",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401871079",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401871079",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401871079",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401871081",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401871081",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401862833",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401862833",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401862833",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401869929",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401869929",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401869929",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401869946",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401869946",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401869946",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401871077",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401871077",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401871077",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401871078",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401871078",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401871078",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401856747",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401856747",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401856747",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401858304",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401858304",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401858304",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401858532",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401858532",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401858532",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401861968",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401861968",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401861968",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401864543",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401864543",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401864543",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401869953",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401869953",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401869953",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401869958",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401869958",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401869958",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401871101",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401871101",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401871101",
-            "reason": "event_started"
-          }
-        ],
+        "logged": 0,
         "errors": []
       }
     }
@@ -6088,7 +1442,8 @@
     }
   ],
   "summary": {
-    "recorded": 9,
+    "no_records_review_reasons": 1,
+    "recorded": 8,
     "off_season": 7,
     "no_scheduled_events": 3
   },

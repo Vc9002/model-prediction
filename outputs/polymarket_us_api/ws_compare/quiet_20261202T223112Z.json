@@ -1,0 +1,3877 @@
+{
+  "check": "quiet",
+  "started_utc": "2026-12-02T22:31:12.323917Z",
+  "finished_utc": "2026-12-02T22:31:52.257223Z",
+  "gateway_calls_so_far": 10,
+  "rate_limited": false,
+  "games": [
+    {
+      "league": "NBA",
+      "event": "nba-mil-hou-2026-12-16",
+      "start_utc": "2026-12-17T01:30:00Z",
+      "markets": 1
+    },
+    {
+      "league": "NBA",
+      "event": "nba-ny-no-2026-12-16",
+      "start_utc": "2026-12-17T01:00:00Z",
+      "markets": 1
+    },
+    {
+      "league": "NBA",
+      "event": "nba-sac-okc-2026-12-16",
+      "start_utc": "2026-12-17T01:00:00Z",
+      "markets": 1
+    },
+    {
+      "league": "NBA",
+      "event": "nba-pho-det-2026-12-16",
+      "start_utc": "2026-12-17T00:00:00Z",
+      "markets": 1
+    },
+    {
+      "league": "NBA",
+      "event": "nba-gs-ind-2026-12-16",
+      "start_utc": "2026-12-17T00:00:00Z",
+      "markets": 1
+    },
+    {
+      "league": "NBA",
+      "event": "nba-was-bos-2026-12-16",
+      "start_utc": "2026-12-17T00:00:00Z",
+      "markets": 1
+    },
+    {
+      "league": "NBA",
+      "event": "nba-den-por-2026-12-15",
+      "start_utc": "2026-12-16T04:00:00Z",
+      "markets": 1
+    },
+    {
+      "league": "NBA",
+      "event": "nba-sa-cle-2026-12-15",
+      "start_utc": "2026-12-16T01:00:00Z",
+      "markets": 1
+    },
+    {
+      "league": "NBA",
+      "event": "nba-no-lal-2026-12-14",
+      "start_utc": "2026-12-15T03:00:00Z",
+      "markets": 1
+    },
+    {
+      "league": "NBA",
+      "event": "nba-min-uta-2026-12-14",
+      "start_utc": "2026-12-15T02:00:00Z",
+      "markets": 1
+    },
+    {
+      "league": "NBA",
+      "event": "nba-atl-pho-2026-12-14",
+      "start_utc": "2026-12-15T02:00:00Z",
+      "markets": 1
+    },
+    {
+      "league": "NCAAB",
+      "event": "cbb-winth-wyom-2026-12-14",
+      "start_utc": "2026-12-15T01:30:00Z",
+      "markets": 1
+    },
+    {
+      "league": "NBA",
+      "event": "nba-ny-hou-2026-12-14",
+      "start_utc": "2026-12-15T01:30:00Z",
+      "markets": 1
+    },
+    {
+      "league": "NFL",
+      "event": "nfl-pit-jax-2026-12-14",
+      "start_utc": "2026-12-15T01:15:00Z",
+      "markets": 1
+    },
+    {
+      "league": "NBA",
+      "event": "nba-mil-dal-2026-12-14",
+      "start_utc": "2026-12-15T01:00:00Z",
+      "markets": 1
+    },
+    {
+      "league": "NBA",
+      "event": "nba-gs-mem-2026-12-14",
+      "start_utc": "2026-12-15T01:00:00Z",
+      "markets": 1
+    },
+    {
+      "league": "NBA",
+      "event": "nba-mia-chi-2026-12-14",
+      "start_utc": "2026-12-15T01:00:00Z",
+      "markets": 1
+    },
+    {
+      "league": "NBA",
+      "event": "nba-was-bos-2026-12-14",
+      "start_utc": "2026-12-15T00:30:00Z",
+      "markets": 1
+    },
+    {
+      "league": "NCAAB",
+      "event": "cbb-stetsn-cin-2026-12-14",
+      "start_utc": "2026-12-15T00:00:00Z",
+      "markets": 1
+    },
+    {
+      "league": "NBA",
+      "event": "nba-phi-orl-2026-12-14",
+      "start_utc": "2026-12-15T00:00:00Z",
+      "markets": 1
+    },
+    {
+      "league": "NBA",
+      "event": "nba-bkn-det-2026-12-14",
+      "start_utc": "2026-12-15T00:00:00Z",
+      "markets": 1
+    },
+    {
+      "league": "NBA",
+      "event": "nba-tor-cha-2026-12-14",
+      "start_utc": "2026-12-15T00:00:00Z",
+      "markets": 1
+    },
+    {
+      "league": "NBA",
+      "event": "nba-no-sac-2026-12-13",
+      "start_utc": "2026-12-14T02:00:00Z",
+      "markets": 1
+    },
+    {
+      "league": "NFL",
+      "event": "nfl-buf-gb-2026-12-13",
+      "start_utc": "2026-12-14T01:20:00Z",
+      "markets": 1
+    },
+    {
+      "league": "NBA",
+      "event": "nba-lac-sa-2026-12-13",
+      "start_utc": "2026-12-14T00:00:00Z",
+      "markets": 1
+    },
+    {
+      "league": "NCAAB",
+      "event": "cbb-will-iowa-2026-12-13",
+      "start_utc": "2026-12-13T23:00:00Z",
+      "markets": 1
+    },
+    {
+      "league": "NBA",
+      "event": "nba-hou-chi-2026-12-13",
+      "start_utc": "2026-12-13T23:00:00Z",
+      "markets": 1
+    },
+    {
+      "league": "NCAAB",
+      "event": "cbb-txa-ark-2026-12-13",
+      "start_utc": "2026-12-13T22:00:00Z",
+      "markets": 1
+    },
+    {
+      "league": "NCAAB",
+      "event": "cbb-ndkst-illst-2026-12-13",
+      "start_utc": "2026-12-13T22:00:00Z",
+      "markets": 1
+    },
+    {
+      "league": "NBA",
+      "event": "nba-det-ind-2026-12-13",
+      "start_utc": "2026-12-13T22:00:00Z",
+      "markets": 1
+    },
+    {
+      "league": "NFL",
+      "event": "nfl-lar-sf-2026-12-13",
+      "start_utc": "2026-12-13T21:25:00Z",
+      "markets": 1
+    },
+    {
+      "league": "NFL",
+      "event": "nfl-nyg-sea-2026-12-13",
+      "start_utc": "2026-12-13T21:25:00Z",
+      "markets": 1
+    },
+    {
+      "league": "NFL",
+      "event": "nfl-lac-lv-2026-12-13",
+      "start_utc": "2026-12-13T21:05:00Z",
+      "markets": 1
+    },
+    {
+      "league": "NCAAB",
+      "event": "cbb-alast-aubrn-2026-12-13",
+      "start_utc": "2026-12-13T21:00:00Z",
+      "markets": 1
+    },
+    {
+      "league": "NCAAB",
+      "event": "cbb-lsu-hou-2026-12-13",
+      "start_utc": "2026-12-13T20:30:00Z",
+      "markets": 1
+    },
+    {
+      "league": "NBA",
+      "event": "nba-tor-okc-2026-12-13",
+      "start_utc": "2026-12-13T20:30:00Z",
+      "markets": 1
+    },
+    {
+      "league": "NBA",
+      "event": "nba-bos-bkn-2026-12-13",
+      "start_utc": "2026-12-13T20:00:00Z",
+      "markets": 1
+    },
+    {
+      "league": "NCAAB",
+      "event": "cbb-alaam-ga-2026-12-13",
+      "start_utc": "2026-12-13T19:00:00Z",
+      "markets": 1
+    },
+    {
+      "league": "NCAAB",
+      "event": "cbb-usc-txtech-2026-12-13",
+      "start_utc": "2026-12-13T19:00:00Z",
+      "markets": 1
+    },
+    {
+      "league": "NCAAB",
+      "event": "cbb-radf-vtech-2026-12-13",
+      "start_utc": "2026-12-13T18:00:00Z",
+      "markets": 1
+    },
+    {
+      "league": "NFL",
+      "event": "nfl-kc-cin-2026-12-13",
+      "start_utc": "2026-12-13T18:00:00Z",
+      "markets": 1
+    },
+    {
+      "league": "NFL",
+      "event": "nfl-ten-det-2026-12-13",
+      "start_utc": "2026-12-13T18:00:00Z",
+      "markets": 1
+    },
+    {
+      "league": "NFL",
+      "event": "nfl-no-car-2026-12-13",
+      "start_utc": "2026-12-13T18:00:00Z",
+      "markets": 1
+    },
+    {
+      "league": "NFL",
+      "event": "nfl-ind-phi-2026-12-13",
+      "start_utc": "2026-12-13T18:00:00Z",
+      "markets": 1
+    },
+    {
+      "league": "NFL",
+      "event": "nfl-chi-mia-2026-12-13",
+      "start_utc": "2026-12-13T18:00:00Z",
+      "markets": 1
+    },
+    {
+      "league": "NFL",
+      "event": "nfl-den-nyj-2026-12-13",
+      "start_utc": "2026-12-13T18:00:00Z",
+      "markets": 1
+    },
+    {
+      "league": "NFL",
+      "event": "nfl-atl-cle-2026-12-13",
+      "start_utc": "2026-12-13T18:00:00Z",
+      "markets": 1
+    },
+    {
+      "league": "NFL",
+      "event": "nfl-hou-was-2026-12-13",
+      "start_utc": "2026-12-13T18:00:00Z",
+      "markets": 1
+    },
+    {
+      "league": "NFL",
+      "event": "nfl-tb-bal-2026-12-13",
+      "start_utc": "2026-12-13T18:00:00Z",
+      "markets": 1
+    },
+    {
+      "league": "NCAAB",
+      "event": "cbb-wcar-vir-2026-12-13",
+      "start_utc": "2026-12-13T17:00:00Z",
+      "markets": 1
+    },
+    {
+      "league": "NCAAB",
+      "event": "cbb-winth-utahst-2026-12-12",
+      "start_utc": "2026-12-13T03:00:00Z",
+      "markets": 1
+    },
+    {
+      "league": "NBA",
+      "event": "nba-atl-por-2026-12-12",
+      "start_utc": "2026-12-13T03:00:00Z",
+      "markets": 1
+    },
+    {
+      "league": "NBA",
+      "event": "nba-min-pho-2026-12-12",
+      "start_utc": "2026-12-13T02:00:00Z",
+      "markets": 1
+    },
+    {
+      "league": "NBA",
+      "event": "nba-ny-mia-2026-12-12",
+      "start_utc": "2026-12-13T01:30:00Z",
+      "markets": 1
+    },
+    {
+      "league": "NCAAB",
+      "event": "cbb-kan-uconn-2026-12-12",
+      "start_utc": "2026-12-13T01:00:00Z",
+      "markets": 1
+    },
+    {
+      "league": "NCAAB",
+      "event": "cbb-iupui-loych-2026-12-12",
+      "start_utc": "2026-12-13T01:00:00Z",
+      "markets": 1
+    },
+    {
+      "league": "NCAAB",
+      "event": "cbb-cans-duq-2026-12-12",
+      "start_utc": "2026-12-13T00:30:00Z",
+      "markets": 1
+    },
+    {
+      "league": "NBA",
+      "event": "nba-cha-was-2026-12-12",
+      "start_utc": "2026-12-13T00:00:00Z",
+      "markets": 1
+    },
+    {
+      "league": "NCAAB",
+      "event": "cbb-flint-xav-2026-12-12",
+      "start_utc": "2026-12-12T23:00:00Z",
+      "markets": 1
+    },
+    {
+      "league": "NCAAB",
+      "event": "cbb-mrcy-syra-2026-12-12",
+      "start_utc": "2026-12-12T22:00:00Z",
+      "markets": 1
+    },
+    {
+      "league": "NBA",
+      "event": "nba-mil-mem-2026-12-12",
+      "start_utc": "2026-12-12T22:00:00Z",
+      "markets": 1
+    },
+    {
+      "league": "NCAAB",
+      "event": "cbb-csufl-byu-2026-12-12",
+      "start_utc": "2026-12-12T21:30:00Z",
+      "markets": 1
+    },
+    {
+      "league": "NCAAB",
+      "event": "cbb-lou-uk-2026-12-12",
+      "start_utc": "2026-12-12T21:00:00Z",
+      "markets": 1
+    },
+    {
+      "league": "NCAAB",
+      "event": "cbb-scup-david-2026-12-12",
+      "start_utc": "2026-12-12T21:00:00Z",
+      "markets": 1
+    },
+    {
+      "league": "NCAAB",
+      "event": "cbb-ncat-furman-2026-12-12",
+      "start_utc": "2026-12-12T21:00:00Z",
+      "markets": 1
+    },
+    {
+      "league": "NCAAB",
+      "event": "cbb-indst-ore-2026-12-12",
+      "start_utc": "2026-12-12T21:00:00Z",
+      "markets": 1
+    },
+    {
+      "league": "NCAAB",
+      "event": "cbb-arpb-eill-2026-12-12",
+      "start_utc": "2026-12-12T20:00:00Z",
+      "markets": 1
+    },
+    {
+      "league": "NCAAB",
+      "event": "cbb-ucrvs-cah-2026-12-12",
+      "start_utc": "2026-12-12T20:00:00Z",
+      "markets": 1
+    },
+    {
+      "league": "NCAAB",
+      "event": "cbb-chist-valp-2026-12-12",
+      "start_utc": "2026-12-12T20:00:00Z",
+      "markets": 1
+    },
+    {
+      "league": "NCAAF",
+      "event": "cfb-navy-army-2026-12-12",
+      "start_utc": "2026-12-12T20:00:00Z",
+      "markets": 1
+    },
+    {
+      "league": "NCAAB",
+      "event": "cbb-flatl-vcu-2026-12-12",
+      "start_utc": "2026-12-12T19:30:00Z",
+      "markets": 1
+    },
+    {
+      "league": "NCAAB",
+      "event": "cbb-tamu-boise-2026-12-12",
+      "start_utc": "2026-12-12T19:30:00Z",
+      "markets": 1
+    },
+    {
+      "league": "NCAAB",
+      "event": "cbb-tentch-arz-2026-12-12",
+      "start_utc": "2026-12-12T19:30:00Z",
+      "markets": 1
+    },
+    {
+      "league": "NCAAB",
+      "event": "cbb-pennst-ill-2026-12-12",
+      "start_utc": "2026-12-12T19:00:00Z",
+      "markets": 1
+    },
+    {
+      "league": "NCAAB",
+      "event": "cbb-lamon-miss-2026-12-12",
+      "start_utc": "2026-12-12T19:00:00Z",
+      "markets": 1
+    },
+    {
+      "league": "NCAAB",
+      "event": "cbb-merri-mst-2026-12-12",
+      "start_utc": "2026-12-12T19:00:00Z",
+      "markets": 1
+    },
+    {
+      "league": "NCAAB",
+      "event": "cbb-uwg-vand-2026-12-12",
+      "start_utc": "2026-12-12T19:00:00Z",
+      "markets": 1
+    },
+    {
+      "league": "NCAAB",
+      "event": "cbb-ucf-ind-2026-12-12",
+      "start_utc": "2026-12-12T17:00:00Z",
+      "markets": 1
+    },
+    {
+      "league": "NCAAB",
+      "event": "cbb-gtech-fl-2026-12-12",
+      "start_utc": "2026-12-12T17:00:00Z",
+      "markets": 1
+    },
+    {
+      "league": "NCAAB",
+      "event": "cbb-monst-sdst-2026-12-11",
+      "start_utc": "2026-12-12T03:00:00Z",
+      "markets": 1
+    },
+    {
+      "league": "NCAAB",
+      "event": "cbb-pvam-sd-2026-12-11",
+      "start_utc": "2026-12-12T02:30:00Z",
+      "markets": 1
+    },
+    {
+      "league": "NCAAB",
+      "event": "cbb-tenn-pur-2026-12-11",
+      "start_utc": "2026-12-12T01:00:00Z",
+      "markets": 1
+    },
+    {
+      "league": "NCAAB",
+      "event": "cbb-ncc-drake-2026-12-11",
+      "start_utc": "2026-12-12T00:30:00Z",
+      "markets": 1
+    },
+    {
+      "league": "NCAAB",
+      "event": "cbb-army-colmb-2026-12-11",
+      "start_utc": "2026-12-12T00:00:00Z",
+      "markets": 1
+    },
+    {
+      "league": "NCAAB",
+      "event": "cbb-ncg-ncst-2026-12-11",
+      "start_utc": "2026-12-12T00:00:00Z",
+      "markets": 1
+    },
+    {
+      "league": "NBA",
+      "event": "nba-hou-lac-2026-12-10",
+      "start_utc": "2026-12-11T03:30:00Z",
+      "markets": 1
+    },
+    {
+      "league": "NCAAB",
+      "event": "cbb-selou-cah-2026-12-10",
+      "start_utc": "2026-12-11T03:00:00Z",
+      "markets": 1
+    },
+    {
+      "league": "NBA",
+      "event": "nba-uta-lal-2026-12-10",
+      "start_utc": "2026-12-11T03:00:00Z",
+      "markets": 1
+    },
+    {
+      "league": "NBA",
+      "event": "nba-den-gs-2026-12-10",
+      "start_utc": "2026-12-11T03:00:00Z",
+      "markets": 1
+    },
+    {
+      "league": "NBA",
+      "event": "nba-min-sac-2026-12-10",
+      "start_utc": "2026-12-11T03:00:00Z",
+      "markets": 1
+    },
+    {
+      "league": "NBA",
+      "event": "nba-okc-pho-2026-12-10",
+      "start_utc": "2026-12-11T02:00:00Z",
+      "markets": 1
+    },
+    {
+      "league": "NFL",
+      "event": "nfl-min-ne-2026-12-10",
+      "start_utc": "2026-12-11T01:15:00Z",
+      "markets": 1
+    },
+    {
+      "league": "NCAAB",
+      "event": "cbb-ncashe-stmn-2026-12-10",
+      "start_utc": "2026-12-11T01:00:00Z",
+      "markets": 1
+    },
+    {
+      "league": "NBA",
+      "event": "nba-tor-mil-2026-12-10",
+      "start_utc": "2026-12-11T01:00:00Z",
+      "markets": 1
+    },
+    {
+      "league": "NCAAB",
+      "event": "cbb-soumis-mcnst-2026-12-10",
+      "start_utc": "2026-12-11T00:30:00Z",
+      "markets": 1
+    },
+    {
+      "league": "NBA",
+      "event": "nba-no-bkn-2026-12-10",
+      "start_utc": "2026-12-11T00:30:00Z",
+      "markets": 1
+    },
+    {
+      "league": "NBA",
+      "event": "nba-cle-mia-2026-12-10",
+      "start_utc": "2026-12-11T00:30:00Z",
+      "markets": 1
+    },
+    {
+      "league": "NCAAB",
+      "event": "cbb-lbst-illst-2026-12-10",
+      "start_utc": "2026-12-11T00:00:00Z",
+      "markets": 1
+    },
+    {
+      "league": "NCAAB",
+      "event": "cbb-iowast-iowa-2026-12-10",
+      "start_utc": "2026-12-11T00:00:00Z",
+      "markets": 1
+    },
+    {
+      "league": "NBA",
+      "event": "nba-ind-was-2026-12-10",
+      "start_utc": "2026-12-11T00:00:00Z",
+      "markets": 1
+    },
+    {
+      "league": "NBA",
+      "event": "nba-ny-cha-2026-12-10",
+      "start_utc": "2026-12-11T00:00:00Z",
+      "markets": 1
+    },
+    {
+      "league": "NBA",
+      "event": "nba-chi-orl-2026-12-10",
+      "start_utc": "2026-12-11T00:00:00Z",
+      "markets": 1
+    },
+    {
+      "league": "NCAAB",
+      "event": "cbb-loymry-nevada-2026-12-09",
+      "start_utc": "2026-12-10T03:00:00Z",
+      "markets": 1
+    },
+    {
+      "league": "NCAAB",
+      "event": "cbb-nmxst-stmry-2026-12-09",
+      "start_utc": "2026-12-10T03:00:00Z",
+      "markets": 1
+    },
+    {
+      "league": "NCAAB",
+      "event": "cbb-utahst-byu-2026-12-09",
+      "start_utc": "2026-12-10T03:00:00Z",
+      "markets": 1
+    },
+    {
+      "league": "NCAAB",
+      "event": "cbb-incar-gnzg-2026-12-09",
+      "start_utc": "2026-12-10T02:00:00Z",
+      "markets": 1
+    },
+    {
+      "league": "NCAAB",
+      "event": "cbb-cabap-utah-2026-12-09",
+      "start_utc": "2026-12-10T02:00:00Z",
+      "markets": 1
+    },
+    {
+      "league": "NCAAB",
+      "event": "cbb-mst-mary-2026-12-09",
+      "start_utc": "2026-12-10T01:30:00Z",
+      "markets": 1
+    },
+    {
+      "league": "NCAAB",
+      "event": "cbb-arpb-murst-2026-12-09",
+      "start_utc": "2026-12-10T01:00:00Z",
+      "markets": 1
+    },
+    {
+      "league": "NCAAB",
+      "event": "cbb-semst-sill-2026-12-09",
+      "start_utc": "2026-12-10T01:00:00Z",
+      "markets": 1
+    },
+    {
+      "league": "NCAAB",
+      "event": "cbb-queen-bayl-2026-12-09",
+      "start_utc": "2026-12-10T01:00:00Z",
+      "markets": 1
+    },
+    {
+      "league": "NCAAB",
+      "event": "cbb-camp-david-2026-12-09",
+      "start_utc": "2026-12-10T00:30:00Z",
+      "markets": 1
+    },
+    {
+      "league": "NCAAB",
+      "event": "cbb-nhamp-marq-2026-12-09",
+      "start_utc": "2026-12-10T00:30:00Z",
+      "markets": 1
+    },
+    {
+      "league": "NCAAB",
+      "event": "cbb-ipfw-xav-2026-12-09",
+      "start_utc": "2026-12-10T00:00:00Z",
+      "markets": 1
+    },
+    {
+      "league": "NCAAB",
+      "event": "cbb-jax-sfl-2026-12-09",
+      "start_utc": "2026-12-10T00:00:00Z",
+      "markets": 1
+    },
+    {
+      "league": "NCAAB",
+      "event": "cbb-amercn-geows-2026-12-09",
+      "start_utc": "2026-12-10T00:00:00Z",
+      "markets": 1
+    },
+    {
+      "league": "NCAAB",
+      "event": "cbb-eill-umkc-2026-12-09",
+      "start_utc": "2026-12-09T23:30:00Z",
+      "markets": 1
+    },
+    {
+      "league": "NCAAB",
+      "event": "cbb-lbst-sjst-2026-12-08",
+      "start_utc": "2026-12-09T03:00:00Z",
+      "markets": 1
+    },
+    {
+      "league": "NCAAB",
+      "event": "cbb-usc-sd-2026-12-08",
+      "start_utc": "2026-12-09T02:30:00Z",
+      "markets": 1
+    },
+    {
+      "league": "NCAAB",
+      "event": "cbb-queen-colst-2026-12-08",
+      "start_utc": "2026-12-09T02:00:00Z",
+      "markets": 1
+    },
+    {
+      "league": "NCAAB",
+      "event": "cbb-oak-ark-2026-12-08",
+      "start_utc": "2026-12-09T02:00:00Z",
+      "markets": 1
+    },
+    {
+      "league": "NCAAB",
+      "event": "cbb-ga-duke-2026-12-08",
+      "start_utc": "2026-12-09T02:00:00Z",
+      "markets": 1
+    },
+    {
+      "league": "NCAAB",
+      "event": "cbb-iupui-kanst-2026-12-08",
+      "start_utc": "2026-12-09T02:00:00Z",
+      "markets": 1
+    },
+    {
+      "league": "NCAAB",
+      "event": "cbb-utsa-smu-2026-12-08",
+      "start_utc": "2026-12-09T01:00:00Z",
+      "markets": 1
+    },
+    {
+      "league": "NCAAB",
+      "event": "cbb-jackst-tx-2026-12-08",
+      "start_utc": "2026-12-09T01:00:00Z",
+      "markets": 1
+    },
+    {
+      "league": "NCAAB",
+      "event": "cbb-utrgv-txst-2026-12-08",
+      "start_utc": "2026-12-09T01:00:00Z",
+      "markets": 1
+    },
+    {
+      "league": "NCAAB",
+      "event": "cbb-nebr-pennst-2026-12-08",
+      "start_utc": "2026-12-09T01:00:00Z",
+      "markets": 1
+    },
+    {
+      "league": "NCAAB",
+      "event": "cbb-neom-txtech-2026-12-08",
+      "start_utc": "2026-12-09T00:30:00Z",
+      "markets": 1
+    },
+    {
+      "league": "NCAAB",
+      "event": "cbb-bryant-uk-2026-12-08",
+      "start_utc": "2026-12-09T00:30:00Z",
+      "markets": 1
+    },
+    {
+      "league": "NCAAB",
+      "event": "cbb-fair-prov-2026-12-08",
+      "start_utc": "2026-12-09T00:00:00Z",
+      "markets": 1
+    },
+    {
+      "league": "NCAAB",
+      "event": "cbb-bcook-vir-2026-12-08",
+      "start_utc": "2026-12-09T00:00:00Z",
+      "markets": 1
+    },
+    {
+      "league": "NCAAB",
+      "event": "cbb-ill-minnst-2026-12-08",
+      "start_utc": "2026-12-09T00:00:00Z",
+      "markets": 1
+    },
+    {
+      "league": "NCAAB",
+      "event": "cbb-colg-syra-2026-12-08",
+      "start_utc": "2026-12-09T00:00:00Z",
+      "markets": 1
+    },
+    {
+      "league": "NCAAB",
+      "event": "cbb-hamp-wake-2026-12-08",
+      "start_utc": "2026-12-09T00:00:00Z",
+      "markets": 1
+    },
+    {
+      "league": "NCAAB",
+      "event": "cbb-msvlst-uconn-2026-12-08",
+      "start_utc": "2026-12-09T00:00:00Z",
+      "markets": 1
+    },
+    {
+      "league": "NCAAB",
+      "event": "cbb-albny-cornel-2026-12-08",
+      "start_utc": "2026-12-09T00:00:00Z",
+      "markets": 1
+    },
+    {
+      "league": "NCAAB",
+      "event": "cbb-morgst-gmsn-2026-12-08",
+      "start_utc": "2026-12-09T00:00:00Z",
+      "markets": 1
+    },
+    {
+      "league": "NCAAB",
+      "event": "cbb-wag-stjohn-2026-12-08",
+      "start_utc": "2026-12-08T23:30:00Z",
+      "markets": 1
+    },
+    {
+      "league": "NCAAB",
+      "event": "cbb-hou-ala-2026-12-08",
+      "start_utc": "2026-12-08T23:30:00Z",
+      "markets": 1
+    },
+    {
+      "league": "NFL",
+      "event": "nfl-dal-sea-2026-12-07",
+      "start_utc": "2026-12-08T01:15:00Z",
+      "markets": 1
+    },
+    {
+      "league": "NCAAB",
+      "event": "cbb-wm-miss-2026-12-07",
+      "start_utc": "2026-12-08T01:00:00Z",
+      "markets": 1
+    },
+    {
+      "league": "NBA",
+      "event": "nba-gs-no-2026-12-07",
+      "start_utc": "2026-12-08T01:00:00Z",
+      "markets": 1
+    },
+    {
+      "league": "NBA",
+      "event": "nba-bkn-chi-2026-12-07",
+      "start_utc": "2026-12-08T01:00:00Z",
+      "markets": 1
+    },
+    {
+      "league": "NCAAB",
+      "event": "cbb-incar-mcnst-2026-12-07",
+      "start_utc": "2026-12-08T00:30:00Z",
+      "markets": 1
+    },
+    {
+      "league": "NBA",
+      "event": "nba-cha-tor-2026-12-07",
+      "start_utc": "2026-12-08T00:30:00Z",
+      "markets": 1
+    },
+    {
+      "league": "NCAAB",
+      "event": "cbb-txamc-lamar-2026-12-07",
+      "start_utc": "2026-12-08T00:00:00Z",
+      "markets": 1
+    },
+    {
+      "league": "NCAAB",
+      "event": "cbb-fairdk-fordm-2026-12-07",
+      "start_utc": "2026-12-08T00:00:00Z",
+      "markets": 1
+    },
+    {
+      "league": "NCAAB",
+      "event": "cbb-njit-seton-2026-12-07",
+      "start_utc": "2026-12-08T00:00:00Z",
+      "markets": 1
+    },
+    {
+      "league": "NCAAB",
+      "event": "cbb-alaam-mspst-2026-12-07",
+      "start_utc": "2026-12-08T00:00:00Z",
+      "markets": 1
+    },
+    {
+      "league": "NBA",
+      "event": "nba-mia-ind-2026-12-07",
+      "start_utc": "2026-12-08T00:00:00Z",
+      "markets": 1
+    },
+    {
+      "league": "NBA",
+      "event": "nba-sac-den-2026-12-06",
+      "start_utc": "2026-12-07T02:00:00Z",
+      "markets": 1
+    },
+    {
+      "league": "NFL",
+      "event": "nfl-hou-pit-2026-12-06",
+      "start_utc": "2026-12-07T01:20:00Z",
+      "markets": 1
+    },
+    {
+      "league": "NCAAB",
+      "event": "cbb-vand-cah-2026-12-06",
+      "start_utc": "2026-12-07T01:00:00Z",
+      "markets": 1
+    },
+    {
+      "league": "NCAAB",
+      "event": "cbb-ncst-tenn-2026-12-06",
+      "start_utc": "2026-12-07T00:00:00Z",
+      "markets": 1
+    },
+    {
+      "league": "NBA",
+      "event": "nba-lal-okc-2026-12-06",
+      "start_utc": "2026-12-07T00:00:00Z",
+      "markets": 1
+    },
+    {
+      "league": "NBA",
+      "event": "nba-lac-min-2026-12-06",
+      "start_utc": "2026-12-07T00:00:00Z",
+      "markets": 1
+    },
+    {
+      "league": "NBA",
+      "event": "nba-was-ny-2026-12-06",
+      "start_utc": "2026-12-06T23:00:00Z",
+      "markets": 1
+    },
+    {
+      "league": "NBA",
+      "event": "nba-orl-cle-2026-12-06",
+      "start_utc": "2026-12-06T23:00:00Z",
+      "markets": 1
+    },
+    {
+      "league": "NBA",
+      "event": "nba-mil-uta-2026-12-06",
+      "start_utc": "2026-12-06T22:00:00Z",
+      "markets": 1
+    },
+    {
+      "league": "NFL",
+      "event": "nfl-car-min-2026-12-06",
+      "start_utc": "2026-12-06T21:25:00Z",
+      "markets": 1
+    },
+    {
+      "league": "NFL",
+      "event": "nfl-buf-ne-2026-12-06",
+      "start_utc": "2026-12-06T21:25:00Z",
+      "markets": 1
+    },
+    {
+      "league": "NFL",
+      "event": "nfl-mia-den-2026-12-06",
+      "start_utc": "2026-12-06T21:05:00Z",
+      "markets": 1
+    },
+    {
+      "league": "NFL",
+      "event": "nfl-phi-ari-2026-12-06",
+      "start_utc": "2026-12-06T21:05:00Z",
+      "markets": 1
+    },
+    {
+      "league": "NBA",
+      "event": "nba-pho-hou-2026-12-06",
+      "start_utc": "2026-12-06T20:30:00Z",
+      "markets": 1
+    },
+    {
+      "league": "NCAAB",
+      "event": "cbb-semst-stlou-2026-12-06",
+      "start_utc": "2026-12-06T19:00:00Z",
+      "markets": 1
+    },
+    {
+      "league": "NCAAB",
+      "event": "cbb-nal-charlt-2026-12-06",
+      "start_utc": "2026-12-06T19:00:00Z",
+      "markets": 1
+    },
+    {
+      "league": "NCAAB",
+      "event": "cbb-lemyn-clmsn-2026-12-06",
+      "start_utc": "2026-12-06T18:00:00Z",
+      "markets": 1
+    },
+    {
+      "league": "NFL",
+      "event": "nfl-cin-cle-2026-12-06",
+      "start_utc": "2026-12-06T18:00:00Z",
+      "markets": 1
+    },
+    {
+      "league": "NFL",
+      "event": "nfl-det-atl-2026-12-06",
+      "start_utc": "2026-12-06T18:00:00Z",
+      "markets": 1
+    },
+    {
+      "league": "NFL",
+      "event": "nfl-lac-tb-2026-12-06",
+      "start_utc": "2026-12-06T18:00:00Z",
+      "markets": 1
+    },
+    {
+      "league": "NFL",
+      "event": "nfl-jax-chi-2026-12-06",
+      "start_utc": "2026-12-06T18:00:00Z",
+      "markets": 1
+    },
+    {
+      "league": "NFL",
+      "event": "nfl-sf-nyg-2026-12-06",
+      "start_utc": "2026-12-06T18:00:00Z",
+      "markets": 1
+    },
+    {
+      "league": "NFL",
+      "event": "nfl-gb-no-2026-12-06",
+      "start_utc": "2026-12-06T18:00:00Z",
+      "markets": 1
+    },
+    {
+      "league": "NFL",
+      "event": "nfl-was-ten-2026-12-06",
+      "start_utc": "2026-12-06T18:00:00Z",
+      "markets": 1
+    },
+    {
+      "league": "NCAAB",
+      "event": "cbb-tmrt-sc-2026-12-06",
+      "start_utc": "2026-12-06T17:00:00Z",
+      "markets": 1
+    },
+    {
+      "league": "NCAAB",
+      "event": "cbb-verm-fl-2026-12-06",
+      "start_utc": "2026-12-06T17:00:00Z",
+      "markets": 1
+    },
+    {
+      "league": "NCAAB",
+      "event": "cbb-gnzg-ucla-2026-12-05",
+      "start_utc": "2026-12-06T04:30:00Z",
+      "markets": 1
+    },
+    {
+      "league": "NCAAB",
+      "event": "cbb-ucsd-ucirv-2026-12-05",
+      "start_utc": "2026-12-06T03:00:00Z",
+      "markets": 1
+    },
+    {
+      "league": "NCAAB",
+      "event": "cbb-colst-col-2026-12-05",
+      "start_utc": "2026-12-06T03:00:00Z",
+      "markets": 1
+    },
+    {
+      "league": "NBA",
+      "event": "nba-mem-por-2026-12-05",
+      "start_utc": "2026-12-06T03:00:00Z",
+      "markets": 1
+    },
+    {
+      "league": "NCAAF",
+      "event": "cfb-narz-sdak-2026-12-05",
+      "start_utc": "2026-12-06T03:00:00Z",
+      "markets": 1
+    },
+    {
+      "league": "NCAAB",
+      "event": "cbb-cabap-ucrvs-2026-12-05",
+      "start_utc": "2026-12-06T02:00:00Z",
+      "markets": 1
+    },
+    {
+      "league": "NCAAB",
+      "event": "cbb-sea-sjst-2026-12-05",
+      "start_utc": "2026-12-06T02:00:00Z",
+      "markets": 1
+    },
+    {
+      "league": "NCAAB",
+      "event": "cbb-idhst-dxst-2026-12-05",
+      "start_utc": "2026-12-06T02:00:00Z",
+      "markets": 1
+    },
+    {
+      "league": "NCAAB",
+      "event": "cbb-calpol-uscb-2026-12-05",
+      "start_utc": "2026-12-06T02:00:00Z",
+      "markets": 1
+    },
+    {
+      "league": "NCAAB",
+      "event": "cbb-webst-sutah-2026-12-05",
+      "start_utc": "2026-12-06T01:30:00Z",
+      "markets": 1
+    },
+    {
+      "league": "NCAAB",
+      "event": "cbb-hamp-howrd-2026-12-05",
+      "start_utc": "2026-12-06T01:30:00Z",
+      "markets": 1
+    },
+    {
+      "league": "NCAAB",
+      "event": "cbb-soumis-oregst-2026-12-05",
+      "start_utc": "2026-12-06T01:30:00Z",
+      "markets": 1
+    },
+    {
+      "league": "NCAAB",
+      "event": "cbb-sanclr-gcan-2026-12-05",
+      "start_utc": "2026-12-06T01:00:00Z",
+      "markets": 1
+    },
+    {
+      "league": "NCAAB",
+      "event": "cbb-mtnst-belm-2026-12-05",
+      "start_utc": "2026-12-06T01:00:00Z",
+      "markets": 1
+    },
+    {
+      "league": "NCAAB",
+      "event": "cbb-pur-iowast-2026-12-05",
+      "start_utc": "2026-12-06T01:00:00Z",
+      "markets": 1
+    },
+    {
+      "league": "NCAAB",
+      "event": "cbb-monst-narz-2026-12-05",
+      "start_utc": "2026-12-06T01:00:00Z",
+      "markets": 1
+    },
+    {
+      "league": "NCAAB",
+      "event": "cbb-xav-cin-2026-12-05",
+      "start_utc": "2026-12-06T01:00:00Z",
+      "markets": 1
+    },
+    {
+      "league": "NCAAB",
+      "event": "cbb-flgc-pepp-2026-12-05",
+      "start_utc": "2026-12-06T01:00:00Z",
+      "markets": 1
+    },
+    {
+      "league": "NCAAB",
+      "event": "cbb-txamc-sfaus-2026-12-05",
+      "start_utc": "2026-12-06T01:00:00Z",
+      "markets": 1
+    },
+    {
+      "league": "NCAAF",
+      "event": "cfb-ind-ucla-2026-12-05",
+      "start_utc": "2026-12-06T01:00:00Z",
+      "markets": 1
+    },
+    {
+      "league": "NCAAF",
+      "event": "cfb-ntx-utsa-2026-12-05",
+      "start_utc": "2026-12-06T01:00:00Z",
+      "markets": 1
+    },
+    {
+      "league": "NBA",
+      "event": "nba-bos-det-2026-12-05",
+      "start_utc": "2026-12-06T00:30:00Z",
+      "markets": 1
+    },
+    {
+      "league": "NCAAB",
+      "event": "cbb-valp-ncw-2026-12-05",
+      "start_utc": "2026-12-06T00:00:00Z",
+      "markets": 1
+    },
+    {
+      "league": "NCAAB",
+      "event": "cbb-army-albny-2026-12-05",
+      "start_utc": "2026-12-06T00:00:00Z",
+      "markets": 1
+    }
+  ],
+  "snapshot": {
+    "requested": 200,
+    "books": 200,
+    "omitted": {},
+    "failure": null,
+    "connection_errors": [],
+    "connections": 1,
+    "elapsed_seconds": 1.14,
+    "receipt_spread_seconds": 0.020638,
+    "ignored": {},
+    "book_keys": {
+      "_response_source,bids,marketSlug,offers,state,stats,transactTime": 200
+    },
+    "transact_age_seconds": {
+      "n": 200,
+      "min": 0.579,
+      "median": 1112.315,
+      "p90": 83109.854,
+      "max": 160911.972,
+      "negative": 0
+    }
+  },
+  "older_than": {
+    "5s": 189,
+    "60s": 142,
+    "600s": 104,
+    "3600s": 79
+  },
+  "omitted": {},
+  "rest_comparison": {
+    "sample_requested": 6,
+    "rest_books": 6,
+    "verdicts": {
+      "same_transact_time_match": 6
+    },
+    "top_equal": 6,
+    "stream_error": null,
+    "errors": [],
+    "rows": [
+      {
+        "slug": "aec-cbb-pvam-sd-2026-12-11",
+        "rest_received_utc": "2026-12-02T22:31:29.504845Z",
+        "rest_age_seconds": 160915.82289,
+        "rest_cache_headers": {
+          "cache-control": "public, max-age=30",
+          "cf-cache-status": "EXPIRED"
+        },
+        "rest_keys": [
+          "bids",
+          "marketSlug",
+          "offers",
+          "state",
+          "stats",
+          "transactTime"
+        ],
+        "rest_top": {
+          "bid": 0.06,
+          "bid_size": 25.0,
+          "ask": 0.55,
+          "ask_size": 100.0
+        },
+        "rest_transact_time": "2026-12-01T01:49:33.681955108Z",
+        "ws_top": {
+          "bid": 0.06,
+          "bid_size": 25.0,
+          "ask": 0.55,
+          "ask_size": 100.0
+        },
+        "ws_transact_time": "2026-12-01T01:49:33.681955108Z",
+        "ws_latest_transact_time_at_rest_receipt": "2026-12-01T01:49:33.681955108Z",
+        "ws_messages": 1,
+        "top_equal": true,
+        "depth_equal": true,
+        "state_equal": true,
+        "verdict": "same_transact_time_match"
+      },
+      {
+        "slug": "aec-cbb-njit-seton-2026-12-07",
+        "rest_received_utc": "2026-12-02T22:31:33.530596Z",
+        "rest_age_seconds": 155977.78108,
+        "rest_cache_headers": {
+          "age": "29",
+          "cache-control": "public, max-age=30",
+          "cf-cache-status": "HIT"
+        },
+        "rest_keys": [
+          "bids",
+          "marketSlug",
+          "offers",
+          "state",
+          "stats",
+          "transactTime"
+        ],
+        "rest_top": {
+          "bid": 0.06,
+          "bid_size": 15.0,
+          "ask": 0.55,
+          "ask_size": 100.0
+        },
+        "rest_transact_time": "2026-12-01T03:11:55.749516024Z",
+        "ws_top": {
+          "bid": 0.06,
+          "bid_size": 15.0,
+          "ask": 0.55,
+          "ask_size": 100.0
+        },
+        "ws_transact_time": "2026-12-01T03:11:55.749516024Z",
+        "ws_latest_transact_time_at_rest_receipt": "2026-12-01T03:11:55.749516024Z",
+        "ws_messages": 1,
+        "top_equal": true,
+        "depth_equal": true,
+        "state_equal": true,
+        "verdict": "same_transact_time_match"
+      },
+      {
+        "slug": "aec-cbb-morgst-gmsn-2026-12-08",
+        "rest_received_utc": "2026-12-02T22:31:37.559153Z",
+        "rest_age_seconds": 155672.687139,
+        "rest_cache_headers": {
+          "cache-control": "public, max-age=30",
+          "cf-cache-status": "EXPIRED"
+        },
+        "rest_keys": [
+          "bids",
+          "marketSlug",
+          "offers",
+          "state",
+          "stats",
+          "transactTime"
+        ],
+        "rest_top": {
+          "bid": 0.06,
+          "bid_size": 15.0,
+          "ask": 0.55,
+          "ask_size": 100.0
+        },
+        "rest_transact_time": "2026-12-01T03:17:04.872014218Z",
+        "ws_top": {
+          "bid": 0.06,
+          "bid_size": 15.0,
+          "ask": 0.55,
+          "ask_size": 100.0
+        },
+        "ws_transact_time": "2026-12-01T03:17:04.872014218Z",
+        "ws_latest_transact_time_at_rest_receipt": "2026-12-01T03:17:04.872014218Z",
+        "ws_messages": 1,
+        "top_equal": true,
+        "depth_equal": true,
+        "state_equal": true,
+        "verdict": "same_transact_time_match"
+      },
+      {
+        "slug": "aec-cbb-scup-david-2026-12-12",
+        "rest_received_utc": "2026-12-02T22:31:41.582117Z",
+        "rest_age_seconds": 152204.158057,
+        "rest_cache_headers": {
+          "cache-control": "public, max-age=30",
+          "cf-cache-status": "EXPIRED"
+        },
+        "rest_keys": [
+          "bids",
+          "marketSlug",
+          "offers",
+          "state",
+          "stats",
+          "transactTime"
+        ],
+        "rest_top": {
+          "bid": 0.06,
+          "bid_size": 25.0,
+          "ask": 0.55,
+          "ask_size": 100.0
+        },
+        "rest_transact_time": "2026-12-01T04:14:57.424060748Z",
+        "ws_top": {
+          "bid": 0.06,
+          "bid_size": 25.0,
+          "ask": 0.55,
+          "ask_size": 100.0
+        },
+        "ws_transact_time": "2026-12-01T04:14:57.424060748Z",
+        "ws_latest_transact_time_at_rest_receipt": "2026-12-01T04:14:57.424060748Z",
+        "ws_messages": 1,
+        "top_equal": true,
+        "depth_equal": true,
+        "state_equal": true,
+        "verdict": "same_transact_time_match"
+      },
+      {
+        "slug": "aec-cbb-semst-sill-2026-12-09",
+        "rest_received_utc": "2026-12-02T22:31:45.605018Z",
+        "rest_age_seconds": 143689.972284,
+        "rest_cache_headers": {
+          "age": "11",
+          "cache-control": "public, max-age=30",
+          "cf-cache-status": "HIT"
+        },
+        "rest_keys": [
+          "bids",
+          "marketSlug",
+          "offers",
+          "state",
+          "stats",
+          "transactTime"
+        ],
+        "rest_top": {
+          "bid": 0.06,
+          "bid_size": 15.0,
+          "ask": 0.55,
+          "ask_size": 10.0
+        },
+        "rest_transact_time": "2026-12-01T06:36:55.632734087Z",
+        "ws_top": {
+          "bid": 0.06,
+          "bid_size": 15.0,
+          "ask": 0.55,
+          "ask_size": 10.0
+        },
+        "ws_transact_time": "2026-12-01T06:36:55.632734087Z",
+        "ws_latest_transact_time_at_rest_receipt": "2026-12-01T06:36:55.632734087Z",
+        "ws_messages": 1,
+        "top_equal": true,
+        "depth_equal": true,
+        "state_equal": true,
+        "verdict": "same_transact_time_match"
+      },
+      {
+        "slug": "aec-cbb-oak-ark-2026-12-08",
+        "rest_received_utc": "2026-12-02T22:31:49.629172Z",
+        "rest_age_seconds": 142469.064403,
+        "rest_cache_headers": {
+          "age": "8",
+          "cache-control": "public, max-age=30",
+          "cf-cache-status": "HIT"
+        },
+        "rest_keys": [
+          "bids",
+          "marketSlug",
+          "offers",
+          "state",
+          "stats",
+          "transactTime"
+        ],
+        "rest_top": {
+          "bid": 0.06,
+          "bid_size": 15.0,
+          "ask": 0.55,
+          "ask_size": 100.0
+        },
+        "rest_transact_time": "2026-12-01T06:57:20.564769144Z",
+        "ws_top": {
+          "bid": 0.06,
+          "bid_size": 15.0,
+          "ask": 0.55,
+          "ask_size": 100.0
+        },
+        "ws_transact_time": "2026-12-01T06:57:20.564769144Z",
+        "ws_latest_transact_time_at_rest_receipt": "2026-12-01T06:57:20.564769144Z",
+        "ws_messages": 1,
+        "top_equal": true,
+        "depth_equal": true,
+        "state_equal": true,
+        "verdict": "same_transact_time_match"
+      }
+    ]
+  },
+  "books": [
+    {
+      "slug": "aec-cbb-pvam-sd-2026-12-11",
+      "observed_at_utc": "2026-12-02T22:31:25.653561Z",
+      "transact_time": "2026-12-01T01:49:33.681955108Z",
+      "age_seconds": 160911.971606,
+      "top": {
+        "bid": 0.06,
+        "bid_size": 25.0,
+        "ask": 0.55,
+        "ask_size": 100.0
+      }
+    },
+    {
+      "slug": "aec-cbb-njit-seton-2026-12-07",
+      "observed_at_utc": "2026-12-02T22:31:25.644435Z",
+      "transact_time": "2026-12-01T03:11:55.749516024Z",
+      "age_seconds": 155969.894919,
+      "top": {
+        "bid": 0.06,
+        "bid_size": 15.0,
+        "ask": 0.55,
+        "ask_size": 100.0
+      }
+    },
+    {
+      "slug": "aec-cbb-morgst-gmsn-2026-12-08",
+      "observed_at_utc": "2026-12-02T22:31:25.640924Z",
+      "transact_time": "2026-12-01T03:17:04.872014218Z",
+      "age_seconds": 155660.76891,
+      "top": {
+        "bid": 0.06,
+        "bid_size": 15.0,
+        "ask": 0.55,
+        "ask_size": 100.0
+      }
+    },
+    {
+      "slug": "aec-cbb-scup-david-2026-12-12",
+      "observed_at_utc": "2026-12-02T22:31:25.652438Z",
+      "transact_time": "2026-12-01T04:14:57.424060748Z",
+      "age_seconds": 152188.228378,
+      "top": {
+        "bid": 0.06,
+        "bid_size": 25.0,
+        "ask": 0.55,
+        "ask_size": 100.0
+      }
+    },
+    {
+      "slug": "aec-cbb-semst-sill-2026-12-09",
+      "observed_at_utc": "2026-12-02T22:31:25.638926Z",
+      "transact_time": "2026-12-01T06:36:55.632734087Z",
+      "age_seconds": 143670.006192,
+      "top": {
+        "bid": 0.06,
+        "bid_size": 15.0,
+        "ask": 0.55,
+        "ask_size": 10.0
+      }
+    },
+    {
+      "slug": "aec-cbb-oak-ark-2026-12-08",
+      "observed_at_utc": "2026-12-02T22:31:25.639925Z",
+      "transact_time": "2026-12-01T06:57:20.564769144Z",
+      "age_seconds": 142445.075156,
+      "top": {
+        "bid": 0.06,
+        "bid_size": 15.0,
+        "ask": 0.55,
+        "ask_size": 100.0
+      }
+    },
+    {
+      "slug": "aec-cbb-arpb-murst-2026-12-09",
+      "observed_at_utc": "2026-12-02T22:31:25.638926Z",
+      "transact_time": "2026-12-01T15:43:00.694022354Z",
+      "age_seconds": 110904.944904,
+      "top": {
+        "bid": 0.01,
+        "bid_size": 0.94,
+        "ask": 0.48,
+        "ask_size": 21.06
+      }
+    },
+    {
+      "slug": "aec-cbb-gtech-fl-2026-12-12",
+      "observed_at_utc": "2026-12-02T22:31:25.653561Z",
+      "transact_time": "2026-12-01T15:45:15.001164585Z",
+      "age_seconds": 110770.652397,
+      "top": {
+        "bid": 0.01,
+        "bid_size": 0.79,
+        "ask": 0.12,
+        "ask_size": 21.21
+      }
+    },
+    {
+      "slug": "aec-cbb-incar-gnzg-2026-12-09",
+      "observed_at_utc": "2026-12-02T22:31:25.638926Z",
+      "transact_time": "2026-12-01T19:14:00.122073641Z",
+      "age_seconds": 98245.516853,
+      "top": {
+        "bid": 0.01,
+        "bid_size": 0.78,
+        "ask": 0.02,
+        "ask_size": 99.22
+      }
+    },
+    {
+      "slug": "aec-cbb-soumis-mcnst-2026-12-10",
+      "observed_at_utc": "2026-12-02T22:31:25.655560Z",
+      "transact_time": "2026-12-01T23:20:15.510628526Z",
+      "age_seconds": 83470.144932,
+      "top": {
+        "bid": 0.06,
+        "bid_size": 19.72,
+        "ask": 0.39,
+        "ask_size": 5.0
+      }
+    },
+    {
+      "slug": "aec-cbb-fairdk-fordm-2026-12-07",
+      "observed_at_utc": "2026-12-02T22:31:25.644435Z",
+      "transact_time": "2026-12-01T23:20:34.271381272Z",
+      "age_seconds": 83451.373054,
+      "top": {
+        "bid": 0.01,
+        "bid_size": 24.0,
+        "ask": 0.35,
+        "ask_size": 5.0
+      }
+    },
+    {
+      "slug": "aec-cbb-arpb-eill-2026-12-12",
+      "observed_at_utc": "2026-12-02T22:31:25.652438Z",
+      "transact_time": "2026-12-01T23:20:49.389176250Z",
+      "age_seconds": 83436.263262,
+      "top": {
+        "bid": 0.06,
+        "bid_size": 25.0,
+        "ask": 0.4,
+        "ask_size": 5.0
+      }
+    },
+    {
+      "slug": "aec-cbb-ncashe-stmn-2026-12-10",
+      "observed_at_utc": "2026-12-02T22:31:25.655560Z",
+      "transact_time": "2026-12-01T23:20:49.408494076Z",
+      "age_seconds": 83436.247066,
+      "top": {
+        "bid": 0.06,
+        "bid_size": 25.0,
+        "ask": 0.4,
+        "ask_size": 5.0
+      }
+    },
+    {
+      "slug": "aec-cbb-ncat-furman-2026-12-12",
+      "observed_at_utc": "2026-12-02T22:31:25.652438Z",
+      "transact_time": "2026-12-01T23:20:49.407224125Z",
+      "age_seconds": 83436.245214,
+      "top": {
+        "bid": 0.06,
+        "bid_size": 25.0,
+        "ask": 0.4,
+        "ask_size": 5.0
+      }
+    },
+    {
+      "slug": "aec-cbb-camp-david-2026-12-09",
+      "observed_at_utc": "2026-12-02T22:31:25.638926Z",
+      "transact_time": "2026-12-01T23:21:21.543106287Z",
+      "age_seconds": 83404.09582,
+      "top": {
+        "bid": 0.06,
+        "bid_size": 15.0,
+        "ask": 0.41,
+        "ask_size": 5.0
+      }
+    },
+    {
+      "slug": "aec-cbb-chist-valp-2026-12-12",
+      "observed_at_utc": "2026-12-02T22:31:25.652438Z",
+      "transact_time": "2026-12-01T23:21:56.059734714Z",
+      "age_seconds": 83369.592704,
+      "top": {
+        "bid": 0.01,
+        "bid_size": 24.0,
+        "ask": 0.37,
+        "ask_size": 5.0
+      }
+    },
+    {
+      "slug": "aec-cbb-albny-cornel-2026-12-08",
+      "observed_at_utc": "2026-12-02T22:31:25.640924Z",
+      "transact_time": "2026-12-01T23:22:14.143365882Z",
+      "age_seconds": 83351.497559,
+      "top": {
+        "bid": 0.06,
+        "bid_size": 15.0,
+        "ask": 0.42,
+        "ask_size": 5.0
+      }
+    },
+    {
+      "slug": "aec-cbb-iupui-loych-2026-12-12",
+      "observed_at_utc": "2026-12-02T22:31:25.646436Z",
+      "transact_time": "2026-12-01T23:25:58.468525080Z",
+      "age_seconds": 83127.177911,
+      "top": {
+        "bid": 0.06,
+        "bid_size": 25.0,
+        "ask": 0.43,
+        "ask_size": 5.0
+      }
+    },
+    {
+      "slug": "aec-cbb-colg-syra-2026-12-08",
+      "observed_at_utc": "2026-12-02T22:31:25.640924Z",
+      "transact_time": "2026-12-01T23:25:58.516834558Z",
+      "age_seconds": 83127.12409,
+      "top": {
+        "bid": 0.06,
+        "bid_size": 15.0,
+        "ask": 0.43,
+        "ask_size": 5.0
+      }
+    },
+    {
+      "slug": "aec-cbb-monst-sdst-2026-12-11",
+      "observed_at_utc": "2026-12-02T22:31:25.653561Z",
+      "transact_time": "2026-12-01T23:26:15.799153809Z",
+      "age_seconds": 83109.854408,
+      "top": {
+        "bid": 0.06,
+        "bid_size": 25.0,
+        "ask": 0.44,
+        "ask_size": 5.0
+      }
+    },
+    {
+      "slug": "aec-cbb-flatl-vcu-2026-12-12",
+      "observed_at_utc": "2026-12-02T22:31:25.652438Z",
+      "transact_time": "2026-12-01T23:26:15.805453243Z",
+      "age_seconds": 83109.846985,
+      "top": {
+        "bid": 0.06,
+        "bid_size": 25.0,
+        "ask": 0.44,
+        "ask_size": 5.0
+      }
+    },
+    {
+      "slug": "aec-cbb-loymry-nevada-2026-12-09",
+      "observed_at_utc": "2026-12-02T22:31:25.638926Z",
+      "transact_time": "2026-12-01T23:26:15.795917106Z",
+      "age_seconds": 83109.843009,
+      "top": {
+        "bid": 0.06,
+        "bid_size": 15.0,
+        "ask": 0.44,
+        "ask_size": 5.0
+      }
+    },
+    {
+      "slug": "aec-cbb-jackst-tx-2026-12-08",
+      "observed_at_utc": "2026-12-02T22:31:25.640924Z",
+      "transact_time": "2026-12-02T04:08:04.324119481Z",
+      "age_seconds": 66201.316805,
+      "top": {
+        "bid": 0.01,
+        "bid_size": 0.78,
+        "ask": 0.02,
+        "ask_size": 88.72
+      }
+    },
+    {
+      "slug": "aec-cbb-lsu-hou-2026-12-13",
+      "observed_at_utc": "2026-12-02T22:31:25.643436Z",
+      "transact_time": "2026-12-02T06:35:10.695784882Z",
+      "age_seconds": 57374.947652,
+      "top": {
+        "bid": 0.1,
+        "bid_size": 100.0,
+        "ask": 0.12,
+        "ask_size": 5.0
+      }
+    },
+    {
+      "slug": "aec-cbb-cabap-utah-2026-12-09",
+      "observed_at_utc": "2026-12-02T22:31:25.638926Z",
+      "transact_time": "2026-12-02T08:05:08.631858411Z",
+      "age_seconds": 51977.007068,
+      "top": {
+        "bid": 0.06,
+        "bid_size": 15.0,
+        "ask": 0.4,
+        "ask_size": 5.0
+      }
+    },
+    {
+      "slug": "aec-cbb-eill-umkc-2026-12-09",
+      "observed_at_utc": "2026-12-02T22:31:25.638926Z",
+      "transact_time": "2026-12-02T08:08:52.144552942Z",
+      "age_seconds": 51753.494374,
+      "top": {
+        "bid": 0.06,
+        "bid_size": 15.0,
+        "ask": 0.44,
+        "ask_size": 5.0
+      }
+    },
+    {
+      "slug": "aec-cbb-indst-ore-2026-12-12",
+      "observed_at_utc": "2026-12-02T22:31:25.652438Z",
+      "transact_time": "2026-12-02T08:31:48.101958623Z",
+      "age_seconds": 50377.55048,
+      "top": {
+        "bid": 0.06,
+        "bid_size": 25.0,
+        "ask": 0.3,
+        "ask_size": 5.0
+      }
+    },
+    {
+      "slug": "aec-cbb-alaam-ga-2026-12-13",
+      "observed_at_utc": "2026-12-02T22:31:25.643436Z",
+      "transact_time": "2026-12-02T08:31:48.101778910Z",
+      "age_seconds": 50377.541658,
+      "top": {
+        "bid": 0.06,
+        "bid_size": 25.0,
+        "ask": 0.3,
+        "ask_size": 5.0
+      }
+    },
+    {
+      "slug": "aec-cbb-bryant-uk-2026-12-08",
+      "observed_at_utc": "2026-12-02T22:31:25.640924Z",
+      "transact_time": "2026-12-02T08:31:48.100055453Z",
+      "age_seconds": 50377.540869,
+      "top": {
+        "bid": 0.06,
+        "bid_size": 15.0,
+        "ask": 0.3,
+        "ask_size": 5.0
+      }
+    },
+    {
+      "slug": "aec-cbb-ncg-ncst-2026-12-11",
+      "observed_at_utc": "2026-12-02T22:31:25.653561Z",
+      "transact_time": "2026-12-02T08:32:04.689814153Z",
+      "age_seconds": 50360.963747,
+      "top": {
+        "bid": 0.06,
+        "bid_size": 25.0,
+        "ask": 0.3,
+        "ask_size": 5.0
+      }
+    },
+    {
+      "slug": "aec-cbb-incar-mcnst-2026-12-07",
+      "observed_at_utc": "2026-12-02T22:31:25.643436Z",
+      "transact_time": "2026-12-02T08:33:55.913720268Z",
+      "age_seconds": 50249.729716,
+      "top": {
+        "bid": 0.06,
+        "bid_size": 9.72,
+        "ask": 0.31,
+        "ask_size": 5.0
+      }
+    },
+    {
+      "slug": "aec-cbb-radf-vtech-2026-12-13",
+      "observed_at_utc": "2026-12-02T22:31:25.643436Z",
+      "transact_time": "2026-12-02T08:33:55.919586920Z",
+      "age_seconds": 50249.72385,
+      "top": {
+        "bid": 0.06,
+        "bid_size": 25.0,
+        "ask": 0.31,
+        "ask_size": 5.0
+      }
+    },
+    {
+      "slug": "aec-cbb-ipfw-xav-2026-12-09",
+      "observed_at_utc": "2026-12-02T22:31:25.638926Z",
+      "transact_time": "2026-12-02T08:33:55.920525175Z",
+      "age_seconds": 50249.718401,
+      "top": {
+        "bid": 0.06,
+        "bid_size": 15.0,
+        "ask": 0.31,
+        "ask_size": 5.0
+      }
+    },
+    {
+      "slug": "aec-cbb-cans-duq-2026-12-12",
+      "observed_at_utc": "2026-12-02T22:31:25.646436Z",
+      "transact_time": "2026-12-02T08:35:48.859877102Z",
+      "age_seconds": 50136.786559,
+      "top": {
+        "bid": 0.06,
+        "bid_size": 25.0,
+        "ask": 0.32,
+        "ask_size": 5.0
+      }
+    },
+    {
+      "slug": "aec-cbb-fair-prov-2026-12-08",
+      "observed_at_utc": "2026-12-02T22:31:25.640924Z",
+      "transact_time": "2026-12-02T08:35:48.861230403Z",
+      "age_seconds": 50136.779694,
+      "top": {
+        "bid": 0.06,
+        "bid_size": 15.0,
+        "ask": 0.32,
+        "ask_size": 5.0
+      }
+    },
+    {
+      "slug": "aec-cbb-flint-xav-2026-12-12",
+      "observed_at_utc": "2026-12-02T22:31:25.646436Z",
+      "transact_time": "2026-12-02T08:40:56.269913772Z",
+      "age_seconds": 49829.376523,
+      "top": {
+        "bid": 0.06,
+        "bid_size": 25.0,
+        "ask": 0.34,
+        "ask_size": 5.0
+      }
+    },
+    {
+      "slug": "aec-cbb-army-colmb-2026-12-11",
+      "observed_at_utc": "2026-12-02T22:31:25.653561Z",
+      "transact_time": "2026-12-02T09:29:02.903827765Z",
+      "age_seconds": 46942.749734,
+      "top": {
+        "bid": 0.06,
+        "bid_size": 25.0,
+        "ask": 0.37,
+        "ask_size": 5.0
+      }
+    },
+    {
+      "slug": "aec-cbb-ndkst-illst-2026-12-13",
+      "observed_at_utc": "2026-12-02T22:31:25.640924Z",
+      "transact_time": "2026-12-02T09:29:50.066355663Z",
+      "age_seconds": 46895.574569,
+      "top": {
+        "bid": 0.06,
+        "bid_size": 25.0,
+        "ask": 0.38,
+        "ask_size": 5.0
+      }
+    },
+    {
+      "slug": "aec-cbb-iupui-kanst-2026-12-08",
+      "observed_at_utc": "2026-12-02T22:31:25.639925Z",
+      "transact_time": "2026-12-02T09:29:50.073811967Z",
+      "age_seconds": 46895.566114,
+      "top": {
+        "bid": 0.06,
+        "bid_size": 15.0,
+        "ask": 0.38,
+        "ask_size": 5.0
+      }
+    },
+    {
+      "slug": "aec-cbb-queen-colst-2026-12-08",
+      "observed_at_utc": "2026-12-02T22:31:25.639925Z",
+      "transact_time": "2026-12-02T09:30:21.652301188Z",
+      "age_seconds": 46863.987624,
+      "top": {
+        "bid": 0.06,
+        "bid_size": 15.0,
+        "ask": 0.39,
+        "ask_size": 5.0
+      }
+    },
+    {
+      "slug": "aec-cbb-amercn-geows-2026-12-09",
+      "observed_at_utc": "2026-12-02T22:31:25.638926Z",
+      "transact_time": "2026-12-02T09:30:21.656314675Z",
+      "age_seconds": 46863.982612,
+      "top": {
+        "bid": 0.06,
+        "bid_size": 15.0,
+        "ask": 0.39,
+        "ask_size": 5.0
+      }
+    },
+    {
+      "slug": "aec-cbb-winth-utahst-2026-12-12",
+      "observed_at_utc": "2026-12-02T22:31:25.645434Z",
+      "transact_time": "2026-12-02T10:25:13.983005092Z",
+      "age_seconds": 43571.662429,
+      "top": {
+        "bid": 0.01,
+        "bid_size": 0.38,
+        "ask": 0.48,
+        "ask_size": 21.62
+      }
+    },
+    {
+      "slug": "aec-cbb-winth-wyom-2026-12-14",
+      "observed_at_utc": "2026-12-02T22:31:25.638926Z",
+      "transact_time": "2026-12-02T10:25:14.939772982Z",
+      "age_seconds": 43570.699154,
+      "top": {
+        "bid": 0.06,
+        "bid_size": 15.0,
+        "ask": 0.55,
+        "ask_size": 100.0
+      }
+    },
+    {
+      "slug": "aec-cbb-usc-txtech-2026-12-13",
+      "observed_at_utc": "2026-12-02T22:31:25.643436Z",
+      "transact_time": "2026-12-02T10:25:35.042562738Z",
+      "age_seconds": 43550.600874,
+      "top": {
+        "bid": 0.06,
+        "bid_size": 25.0,
+        "ask": 0.5,
+        "ask_size": 100.0
+      }
+    },
+    {
+      "slug": "aec-cbb-lou-uk-2026-12-12",
+      "observed_at_utc": "2026-12-02T22:31:25.652438Z",
+      "transact_time": "2026-12-02T10:25:35.076504822Z",
+      "age_seconds": 43550.575934,
+      "top": {
+        "bid": 0.52,
+        "bid_size": 100.0,
+        "ask": 0.94,
+        "ask_size": 25.0
+      }
+    },
+    {
+      "slug": "aec-cbb-lbst-sjst-2026-12-08",
+      "observed_at_utc": "2026-12-02T22:31:25.639925Z",
+      "transact_time": "2026-12-02T10:25:58.390466276Z",
+      "age_seconds": 43527.249459,
+      "top": {
+        "bid": 0.06,
+        "bid_size": 15.0,
+        "ask": 0.45,
+        "ask_size": 5.0
+      }
+    },
+    {
+      "slug": "aec-cbb-ucrvs-cah-2026-12-12",
+      "observed_at_utc": "2026-12-02T22:31:25.652438Z",
+      "transact_time": "2026-12-02T10:26:11.383971852Z",
+      "age_seconds": 43514.268467,
+      "top": {
+        "bid": 0.06,
+        "bid_size": 25.0,
+        "ask": 0.37,
+        "ask_size": 5.0
+      }
+    },
+    {
+      "slug": "aec-cbb-stetsn-cin-2026-12-14",
+      "observed_at_utc": "2026-12-02T22:31:25.639925Z",
+      "transact_time": "2026-12-02T10:42:31.372221423Z",
+      "age_seconds": 42534.267704,
+      "top": {
+        "bid": 0.01,
+        "bid_size": 1.02,
+        "ask": 0.02,
+        "ask_size": 22.0
+      }
+    },
+    {
+      "slug": "aec-cbb-txa-ark-2026-12-13",
+      "observed_at_utc": "2026-12-02T22:31:25.640924Z",
+      "transact_time": "2026-12-02T10:42:31.379693866Z",
+      "age_seconds": 42534.261231,
+      "top": {
+        "bid": 0.01,
+        "bid_size": 0.45,
+        "ask": 0.02,
+        "ask_size": 22.0
+      }
+    },
+    {
+      "slug": "aec-cbb-will-iowa-2026-12-13",
+      "observed_at_utc": "2026-12-02T22:31:25.640924Z",
+      "transact_time": "2026-12-02T10:42:31.434760832Z",
+      "age_seconds": 42534.206164,
+      "top": {
+        "bid": 0.01,
+        "bid_size": 0.45,
+        "ask": 0.02,
+        "ask_size": 121.55
+      }
+    },
+    {
+      "slug": "aec-nba-hou-chi-2026-12-13",
+      "observed_at_utc": "2026-12-02T22:31:25.640924Z",
+      "transact_time": "2026-12-02T11:09:15.688173230Z",
+      "age_seconds": 40929.952751,
+      "top": {
+        "bid": 0.51,
+        "bid_size": 300.0,
+        "ask": 0.9,
+        "ask_size": 45.0
+      }
+    },
+    {
+      "slug": "aec-nba-no-sac-2026-12-13",
+      "observed_at_utc": "2026-12-02T22:31:25.639925Z",
+      "transact_time": "2026-12-02T11:09:17.327212077Z",
+      "age_seconds": 40928.312713,
+      "top": {
+        "bid": 0.3,
+        "bid_size": 94.19,
+        "ask": 0.77,
+        "ask_size": 20.0
+      }
+    },
+    {
+      "slug": "aec-nba-was-bos-2026-12-16",
+      "observed_at_utc": "2026-12-02T22:31:25.636925Z",
+      "transact_time": "2026-12-02T11:13:51.645430126Z",
+      "age_seconds": 40653.991495,
+      "top": {
+        "bid": 0.1,
+        "bid_size": 25.0,
+        "ask": 0.44,
+        "ask_size": 50.46
+      }
+    },
+    {
+      "slug": "aec-cbb-wcar-vir-2026-12-13",
+      "observed_at_utc": "2026-12-02T22:31:25.645434Z",
+      "transact_time": "2026-12-02T13:43:11.401285970Z",
+      "age_seconds": 31694.244149,
+      "top": {
+        "bid": 0.01,
+        "bid_size": 0.66,
+        "ask": 0.03,
+        "ask_size": 99.34
+      }
+    },
+    {
+      "slug": "aec-cbb-utsa-smu-2026-12-08",
+      "observed_at_utc": "2026-12-02T22:31:25.640924Z",
+      "transact_time": "2026-12-02T14:34:11.733353049Z",
+      "age_seconds": 28633.907571,
+      "top": {
+        "bid": 0.06,
+        "bid_size": 15.0,
+        "ask": 0.32,
+        "ask_size": 5.0
+      }
+    },
+    {
+      "slug": "aec-cbb-lbst-illst-2026-12-10",
+      "observed_at_utc": "2026-12-02T22:31:25.655560Z",
+      "transact_time": "2026-12-02T14:38:54.198372835Z",
+      "age_seconds": 28351.457188,
+      "top": {
+        "bid": 0.06,
+        "bid_size": 25.0,
+        "ask": 0.35,
+        "ask_size": 5.0
+      }
+    },
+    {
+      "slug": "aec-cbb-queen-bayl-2026-12-09",
+      "observed_at_utc": "2026-12-02T22:31:25.638926Z",
+      "transact_time": "2026-12-02T15:44:17.141792007Z",
+      "age_seconds": 24428.497134,
+      "top": {
+        "bid": 0.06,
+        "bid_size": 15.0,
+        "ask": 0.3,
+        "ask_size": 5.0
+      }
+    },
+    {
+      "slug": "aec-cbb-txamc-lamar-2026-12-07",
+      "observed_at_utc": "2026-12-02T22:31:25.644435Z",
+      "transact_time": "2026-12-02T15:44:19.956218049Z",
+      "age_seconds": 24425.688217,
+      "top": {
+        "bid": 0.06,
+        "bid_size": 15.0,
+        "ask": 0.39,
+        "ask_size": 5.0
+      }
+    },
+    {
+      "slug": "aec-cbb-wm-miss-2026-12-07",
+      "observed_at_utc": "2026-12-02T22:31:25.643436Z",
+      "transact_time": "2026-12-02T15:44:22.947112714Z",
+      "age_seconds": 24422.696324,
+      "top": {
+        "bid": 0.01,
+        "bid_size": 0.94,
+        "ask": 0.32,
+        "ask_size": 26.06
+      }
+    },
+    {
+      "slug": "aec-cbb-neom-txtech-2026-12-08",
+      "observed_at_utc": "2026-12-02T22:31:25.640924Z",
+      "transact_time": "2026-12-02T15:44:27.470497002Z",
+      "age_seconds": 24418.170427,
+      "top": {
+        "bid": 0.01,
+        "bid_size": 0.78,
+        "ask": 0.02,
+        "ask_size": 89.22
+      }
+    },
+    {
+      "slug": "aec-cbb-nmxst-stmry-2026-12-09",
+      "observed_at_utc": "2026-12-02T22:31:25.638926Z",
+      "transact_time": "2026-12-02T15:44:27.758962444Z",
+      "age_seconds": 24417.879964,
+      "top": {
+        "bid": 0.06,
+        "bid_size": 15.0,
+        "ask": 0.32,
+        "ask_size": 5.0
+      }
+    },
+    {
+      "slug": "aec-cbb-alaam-mspst-2026-12-07",
+      "observed_at_utc": "2026-12-02T22:31:25.644435Z",
+      "transact_time": "2026-12-02T15:44:29.074854667Z",
+      "age_seconds": 24416.569581,
+      "top": {
+        "bid": 0.06,
+        "bid_size": 15.0,
+        "ask": 0.31,
+        "ask_size": 5.0
+      }
+    },
+    {
+      "slug": "aec-cbb-selou-cah-2026-12-10",
+      "observed_at_utc": "2026-12-02T22:31:25.654560Z",
+      "transact_time": "2026-12-02T15:45:28.439188441Z",
+      "age_seconds": 24357.215372,
+      "top": {
+        "bid": 0.06,
+        "bid_size": 25.0,
+        "ask": 0.31,
+        "ask_size": 5.0
+      }
+    },
+    {
+      "slug": "aec-cbb-mrcy-syra-2026-12-12",
+      "observed_at_utc": "2026-12-02T22:31:25.647435Z",
+      "transact_time": "2026-12-02T15:45:32.145319298Z",
+      "age_seconds": 24353.502116,
+      "top": {
+        "bid": 0.06,
+        "bid_size": 25.0,
+        "ask": 0.31,
+        "ask_size": 5.0
+      }
+    },
+    {
+      "slug": "aec-cbb-tamu-boise-2026-12-12",
+      "observed_at_utc": "2026-12-02T22:31:25.652438Z",
+      "transact_time": "2026-12-02T15:45:34.654512831Z",
+      "age_seconds": 24350.997926,
+      "top": {
+        "bid": 0.06,
+        "bid_size": 25.0,
+        "ask": 0.38,
+        "ask_size": 5.0
+      }
+    },
+    {
+      "slug": "aec-cbb-alast-aubrn-2026-12-13",
+      "observed_at_utc": "2026-12-02T22:31:25.643436Z",
+      "transact_time": "2026-12-02T15:47:51.832232548Z",
+      "age_seconds": 24213.811204,
+      "top": {
+        "bid": 0.01,
+        "bid_size": 0.45,
+        "ask": 0.02,
+        "ask_size": 121.55
+      }
+    },
+    {
+      "slug": "aec-cbb-ncc-drake-2026-12-11",
+      "observed_at_utc": "2026-12-02T22:31:25.653561Z",
+      "transact_time": "2026-12-02T16:09:14.922578968Z",
+      "age_seconds": 22930.730983,
+      "top": {
+        "bid": 0.06,
+        "bid_size": 25.0,
+        "ask": 0.28,
+        "ask_size": 138.0
+      }
+    },
+    {
+      "slug": "aec-cbb-utrgv-txst-2026-12-08",
+      "observed_at_utc": "2026-12-02T22:31:25.640924Z",
+      "transact_time": "2026-12-02T16:57:46.643999175Z",
+      "age_seconds": 20018.996925,
+      "top": {
+        "bid": 0.06,
+        "bid_size": 15.0,
+        "ask": 0.36,
+        "ask_size": 5.0
+      }
+    },
+    {
+      "slug": "aec-cbb-kan-uconn-2026-12-12",
+      "observed_at_utc": "2026-12-02T22:31:25.646436Z",
+      "transact_time": "2026-12-02T17:13:07.491572568Z",
+      "age_seconds": 19098.154864,
+      "top": {
+        "bid": 0.07,
+        "bid_size": 40.0,
+        "ask": 0.48,
+        "ask_size": 97.99
+      }
+    },
+    {
+      "slug": "aec-cbb-hamp-wake-2026-12-08",
+      "observed_at_utc": "2026-12-02T22:31:25.640924Z",
+      "transact_time": "2026-12-02T17:20:25.709390399Z",
+      "age_seconds": 18659.931534,
+      "top": {
+        "bid": 0.06,
+        "bid_size": 15.0,
+        "ask": 0.32,
+        "ask_size": 5.0
+      }
+    },
+    {
+      "slug": "aec-cbb-jax-sfl-2026-12-09",
+      "observed_at_utc": "2026-12-02T22:31:25.638926Z",
+      "transact_time": "2026-12-02T17:20:26.480939488Z",
+      "age_seconds": 18659.157987,
+      "top": {
+        "bid": 0.06,
+        "bid_size": 15.0,
+        "ask": 0.36,
+        "ask_size": 5.0
+      }
+    },
+    {
+      "slug": "aec-nba-mil-hou-2026-12-16",
+      "observed_at_utc": "2026-12-02T22:31:25.635923Z",
+      "transact_time": "2026-12-02T18:59:50.490179882Z",
+      "age_seconds": 12695.145744,
+      "top": {
+        "bid": 0.1,
+        "bid_size": 25.0,
+        "ask": 0.4,
+        "ask_size": 47.09
+      }
+    },
+    {
+      "slug": "aec-nba-gs-ind-2026-12-16",
+      "observed_at_utc": "2026-12-02T22:31:25.636925Z",
+      "transact_time": "2026-12-02T20:27:02.646551708Z",
+      "age_seconds": 7462.990374,
+      "top": {
+        "bid": 0.3,
+        "bid_size": 100.0,
+        "ask": 0.7,
+        "ask_size": 94.19
+      }
+    },
+    {
+      "slug": "aec-cbb-iowast-iowa-2026-12-10",
+      "observed_at_utc": "2026-12-02T22:31:25.655560Z",
+      "transact_time": "2026-12-02T20:34:53.254775604Z",
+      "age_seconds": 6992.400785,
+      "top": {
+        "bid": 0.06,
+        "bid_size": 25.0,
+        "ask": 0.53,
+        "ask_size": 212.0
+      }
+    },
+    {
+      "slug": "aec-cbb-tenn-pur-2026-12-11",
+      "observed_at_utc": "2026-12-02T22:31:25.653561Z",
+      "transact_time": "2026-12-02T20:34:53.758129115Z",
+      "age_seconds": 6991.895432,
+      "top": {
+        "bid": 0.4,
+        "bid_size": 100.0,
+        "ask": 0.72,
+        "ask_size": 357.0
+      }
+    },
+    {
+      "slug": "aec-cbb-nhamp-marq-2026-12-09",
+      "observed_at_utc": "2026-12-02T22:31:25.638926Z",
+      "transact_time": "2026-12-02T20:43:39.273046570Z",
+      "age_seconds": 6466.36588,
+      "top": {
+        "bid": 0.01,
+        "bid_size": 1.94,
+        "ask": 0.3,
+        "ask_size": 26.06
+      }
+    },
+    {
+      "slug": "aec-nba-pho-det-2026-12-16",
+      "observed_at_utc": "2026-12-02T22:31:25.636925Z",
+      "transact_time": "2026-12-02T21:02:16.080719375Z",
+      "age_seconds": 5349.556206,
+      "top": {
+        "bid": 0.1,
+        "bid_size": 25.0,
+        "ask": 0.55,
+        "ask_size": 200.0
+      }
+    },
+    {
+      "slug": "aec-cbb-ucf-ind-2026-12-12",
+      "observed_at_utc": "2026-12-02T22:31:25.653561Z",
+      "transact_time": "2026-12-02T21:05:58.567607414Z",
+      "age_seconds": 5127.085954,
+      "top": {
+        "bid": 0.01,
+        "bid_size": 24.0,
+        "ask": 0.25,
+        "ask_size": 100.0
+      }
+    },
+    {
+      "slug": "aec-nba-sa-cle-2026-12-15",
+      "observed_at_utc": "2026-12-02T22:31:25.636925Z",
+      "transact_time": "2026-12-02T21:08:26.014512817Z",
+      "age_seconds": 4979.622413,
+      "top": {
+        "bid": 0.42,
+        "bid_size": 35.0,
+        "ask": 0.84,
+        "ask_size": 42.0
+      }
+    },
+    {
+      "slug": "aec-cbb-csufl-byu-2026-12-12",
+      "observed_at_utc": "2026-12-02T22:31:25.652438Z",
+      "transact_time": "2026-12-02T21:33:53.604417401Z",
+      "age_seconds": 3452.048021,
+      "top": {
+        "bid": 0.06,
+        "bid_size": 1.75,
+        "ask": 0.1,
+        "ask_size": 100.05
+      }
+    },
+    {
+      "slug": "aec-nba-ny-no-2026-12-16",
+      "observed_at_utc": "2026-12-02T22:31:25.636925Z",
+      "transact_time": "2026-12-02T21:41:57.837543891Z",
+      "age_seconds": 2967.799382,
+      "top": {
+        "bid": 0.47,
+        "bid_size": 60.12,
+        "ask": 0.9,
+        "ask_size": 25.0
+      }
+    },
+    {
+      "slug": "aec-cbb-nal-charlt-2026-12-06",
+      "observed_at_utc": "2026-12-02T22:31:25.651434Z",
+      "transact_time": "2026-12-02T21:47:32.465677630Z",
+      "age_seconds": 2633.185757,
+      "top": {
+        "bid": 0.06,
+        "bid_size": 25.0,
+        "ask": 0.34,
+        "ask_size": 5.0
+      }
+    },
+    {
+      "slug": "aec-cbb-lamon-miss-2026-12-12",
+      "observed_at_utc": "2026-12-02T22:31:25.653561Z",
+      "transact_time": "2026-12-02T21:50:03.027626141Z",
+      "age_seconds": 2482.625935,
+      "top": {
+        "bid": 0.01,
+        "bid_size": 1.79,
+        "ask": 0.3,
+        "ask_size": 26.21
+      }
+    },
+    {
+      "slug": "aec-cbb-uwg-vand-2026-12-12",
+      "observed_at_utc": "2026-12-02T22:31:25.653561Z",
+      "transact_time": "2026-12-02T22:01:23.519676824Z",
+      "age_seconds": 1802.133885,
+      "top": {
+        "bid": 0.01,
+        "bid_size": 0.52,
+        "ask": 0.08,
+        "ask_size": 88.63
+      }
+    },
+    {
+      "slug": "aec-cbb-pennst-ill-2026-12-12",
+      "observed_at_utc": "2026-12-02T22:31:25.653561Z",
+      "transact_time": "2026-12-02T22:04:08.644463589Z",
+      "age_seconds": 1637.009098,
+      "top": {
+        "bid": 0.01,
+        "bid_size": 12.17,
+        "ask": 0.08,
+        "ask_size": 9.83
+      }
+    },
+    {
+      "slug": "aec-cbb-nebr-pennst-2026-12-08",
+      "observed_at_utc": "2026-12-02T22:31:25.640924Z",
+      "transact_time": "2026-12-02T22:05:48.460842083Z",
+      "age_seconds": 1537.180082,
+      "top": {
+        "bid": 0.67,
+        "bid_size": 100.0,
+        "ask": 0.94,
+        "ask_size": 15.0
+      }
+    },
+    {
+      "slug": "aec-cbb-tentch-arz-2026-12-12",
+      "observed_at_utc": "2026-12-02T22:31:25.652438Z",
+      "transact_time": "2026-12-02T22:06:00.742383720Z",
+      "age_seconds": 1524.910055,
+      "top": {
+        "bid": 0.01,
+        "bid_size": 400.45,
+        "ask": 0.03,
+        "ask_size": 85.55
+      }
+    },
+    {
+      "slug": "aec-cbb-ga-duke-2026-12-08",
+      "observed_at_utc": "2026-12-02T22:31:25.639925Z",
+      "transact_time": "2026-12-02T22:06:09.008134855Z",
+      "age_seconds": 1516.631791,
+      "top": {
+        "bid": 0.06,
+        "bid_size": 15.0,
+        "ask": 0.23,
+        "ask_size": 100.0
+      }
+    },
+    {
+      "slug": "aec-cbb-mst-mary-2026-12-09",
+      "observed_at_utc": "2026-12-02T22:31:25.638926Z",
+      "transact_time": "2026-12-02T22:06:10.631947690Z",
+      "age_seconds": 1515.006979,
+      "top": {
+        "bid": 0.61,
+        "bid_size": 100.0,
+        "ask": 0.94,
+        "ask_size": 15.0
+      }
+    },
+    {
+      "slug": "aec-cbb-wag-stjohn-2026-12-08",
+      "observed_at_utc": "2026-12-02T22:31:25.640924Z",
+      "transact_time": "2026-12-02T22:06:14.016502508Z",
+      "age_seconds": 1511.624422,
+      "top": {
+        "bid": 0.01,
+        "bid_size": 600.12,
+        "ask": 0.02,
+        "ask_size": 59.38
+      }
+    },
+    {
+      "slug": "aec-cbb-bcook-vir-2026-12-08",
+      "observed_at_utc": "2026-12-02T22:31:25.640924Z",
+      "transact_time": "2026-12-02T22:06:23.073201125Z",
+      "age_seconds": 1502.567723,
+      "top": {
+        "bid": 0.02,
+        "bid_size": 15.0,
+        "ask": 0.07,
+        "ask_size": 22.35
+      }
+    },
+    {
+      "slug": "aec-cbb-hou-ala-2026-12-08",
+      "observed_at_utc": "2026-12-02T22:31:25.640924Z",
+      "transact_time": "2026-12-02T22:06:27.089707238Z",
+      "age_seconds": 1498.551217,
+      "top": {
+        "bid": 0.66,
+        "bid_size": 100.0,
+        "ask": 0.94,
+        "ask_size": 15.0
+      }
+    },
+    {
+      "slug": "aec-cbb-vand-cah-2026-12-06",
+      "observed_at_utc": "2026-12-02T22:31:25.645434Z",
+      "transact_time": "2026-12-02T22:06:31.144107481Z",
+      "age_seconds": 1494.501327,
+      "top": {
+        "bid": 0.71,
+        "bid_size": 84.0,
+        "ask": 0.99,
+        "ask_size": 156.0
+      }
+    },
+    {
+      "slug": "aec-cbb-usc-sd-2026-12-08",
+      "observed_at_utc": "2026-12-02T22:31:25.639925Z",
+      "transact_time": "2026-12-02T22:06:48.579734851Z",
+      "age_seconds": 1477.060191,
+      "top": {
+        "bid": 0.8,
+        "bid_size": 100.0,
+        "ask": 0.94,
+        "ask_size": 15.0
+      }
+    },
+    {
+      "slug": "aec-cbb-utahst-byu-2026-12-09",
+      "observed_at_utc": "2026-12-02T22:31:25.638926Z",
+      "transact_time": "2026-12-02T22:07:01.168473789Z",
+      "age_seconds": 1464.470453,
+      "top": {
+        "bid": 0.17,
+        "bid_size": 8.0,
+        "ask": 0.4,
+        "ask_size": 4.0
+      }
+    },
+    {
+      "slug": "aec-cbb-ill-minnst-2026-12-08",
+      "observed_at_utc": "2026-12-02T22:31:25.640924Z",
+      "transact_time": "2026-12-02T22:07:03.188682773Z",
+      "age_seconds": 1462.452242,
+      "top": {
+        "bid": 0.73,
+        "bid_size": 100.0,
+        "ask": 0.94,
+        "ask_size": 15.0
+      }
+    },
+    {
+      "slug": "aec-cbb-ncst-tenn-2026-12-06",
+      "observed_at_utc": "2026-12-02T22:31:25.645434Z",
+      "transact_time": "2026-12-02T22:07:09.184980196Z",
+      "age_seconds": 1456.460454,
+      "top": {
+        "bid": 0.17,
+        "bid_size": 6.0,
+        "ask": 0.46,
+        "ask_size": 126.0
+      }
+    },
+    {
+      "slug": "aec-cbb-msvlst-uconn-2026-12-08",
+      "observed_at_utc": "2026-12-02T22:31:25.640924Z",
+      "transact_time": "2026-12-02T22:07:15.205203469Z",
+      "age_seconds": 1450.435721,
+      "top": {
+        "bid": 0.01,
+        "bid_size": 375.77,
+        "ask": 0.02,
+        "ask_size": 9.52
+      }
+    },
+    {
+      "slug": "aec-nba-chi-orl-2026-12-10",
+      "observed_at_utc": "2026-12-02T22:31:25.636925Z",
+      "transact_time": "2026-12-02T22:12:52.761023174Z",
+      "age_seconds": 1112.875902,
+      "top": {
+        "bid": 0.12,
+        "bid_size": 10.0,
+        "ask": 0.45,
+        "ask_size": 23.66
+      }
+    },
+    {
+      "slug": "aec-nba-tor-mil-2026-12-10",
+      "observed_at_utc": "2026-12-02T22:31:25.655560Z",
+      "transact_time": "2026-12-02T22:12:53.287382922Z",
+      "age_seconds": 1112.368178,
+      "top": {
+        "bid": 0.47,
+        "bid_size": 61.12,
+        "ask": 0.85,
+        "ask_size": 10.0
+      }
+    },
+    {
+      "slug": "aec-nba-min-sac-2026-12-10",
+      "observed_at_utc": "2026-12-02T22:31:25.655560Z",
+      "transact_time": "2026-12-02T22:12:53.394486388Z",
+      "age_seconds": 1112.261074,
+      "top": {
+        "bid": 0.57,
+        "bid_size": 49.57,
+        "ask": 0.9,
+        "ask_size": 25.0
+      }
+    },
+    {
+      "slug": "aec-nba-den-gs-2026-12-10",
+      "observed_at_utc": "2026-12-02T22:31:25.655560Z",
+      "transact_time": "2026-12-02T22:12:53.477577345Z",
+      "age_seconds": 1112.177983,
+      "top": {
+        "bid": 0.53,
+        "bid_size": 10.0,
+        "ask": 0.85,
+        "ask_size": 20.0
+      }
+    },
+    {
+      "slug": "aec-nba-tor-cha-2026-12-14",
+      "observed_at_utc": "2026-12-02T22:31:25.639925Z",
+      "transact_time": "2026-12-02T22:12:53.978412986Z",
+      "age_seconds": 1111.661513,
+      "top": {
+        "bid": 0.38,
+        "bid_size": 75.36,
+        "ask": 0.75,
+        "ask_size": 500.0
+      }
+    },
+    {
+      "slug": "aec-nba-mia-chi-2026-12-14",
+      "observed_at_utc": "2026-12-02T22:31:25.639925Z",
+      "transact_time": "2026-12-02T22:12:54.336224654Z",
+      "age_seconds": 1111.303701,
+      "top": {
+        "bid": 0.51,
+        "bid_size": 200.0,
+        "ask": 0.9,
+        "ask_size": 45.0
+      }
+    },
+    {
+      "slug": "aec-nba-lac-sa-2026-12-13",
+      "observed_at_utc": "2026-12-02T22:31:25.640924Z",
+      "transact_time": "2026-12-02T22:27:24.531353153Z",
+      "age_seconds": 241.109571,
+      "top": {
+        "bid": 0.12,
+        "bid_size": 49.0,
+        "ask": 0.34,
+        "ask_size": 29.0
+      }
+    },
+    {
+      "slug": "aec-nfl-no-car-2026-12-13",
+      "observed_at_utc": "2026-12-02T22:31:25.644435Z",
+      "transact_time": "2026-12-02T22:28:58.148886595Z",
+      "age_seconds": 147.495549,
+      "top": {
+        "bid": 0.26,
+        "bid_size": 278.0,
+        "ask": 0.28,
+        "ask_size": 3.0
+      }
+    },
+    {
+      "slug": "aec-nba-tor-okc-2026-12-13",
+      "observed_at_utc": "2026-12-02T22:31:25.643436Z",
+      "transact_time": "2026-12-02T22:29:25.580415507Z",
+      "age_seconds": 120.063021,
+      "top": {
+        "bid": 0.1,
+        "bid_size": 25.0,
+        "ask": 0.48,
+        "ask_size": 10.0
+      }
+    },
+    {
+      "slug": "aec-nba-bos-bkn-2026-12-13",
+      "observed_at_utc": "2026-12-02T22:31:25.643436Z",
+      "transact_time": "2026-12-02T22:29:25.640183679Z",
+      "age_seconds": 120.003253,
+      "top": {
+        "bid": 0.61,
+        "bid_size": 13.0,
+        "ask": 0.9,
+        "ask_size": 25.0
+      }
+    },
+    {
+      "slug": "aec-nba-bkn-det-2026-12-14",
+      "observed_at_utc": "2026-12-02T22:31:25.639925Z",
+      "transact_time": "2026-12-02T22:29:28.741215842Z",
+      "age_seconds": 116.89871,
+      "top": {
+        "bid": 0.11,
+        "bid_size": 20.0,
+        "ask": 0.44,
+        "ask_size": 51.46
+      }
+    },
+    {
+      "slug": "aec-nba-sac-okc-2026-12-16",
+      "observed_at_utc": "2026-12-02T22:31:25.636925Z",
+      "transact_time": "2026-12-02T22:29:28.747843383Z",
+      "age_seconds": 116.889082,
+      "top": {
+        "bid": 0.1,
+        "bid_size": 25.0,
+        "ask": 0.39,
+        "ask_size": 46.32
+      }
+    },
+    {
+      "slug": "aec-nba-ny-cha-2026-12-10",
+      "observed_at_utc": "2026-12-02T22:31:25.636925Z",
+      "transact_time": "2026-12-02T22:29:29.061872156Z",
+      "age_seconds": 116.575053,
+      "top": {
+        "bid": 0.63,
+        "bid_size": 37.95,
+        "ask": 0.9,
+        "ask_size": 24.0
+      }
+    },
+    {
+      "slug": "aec-nba-mil-dal-2026-12-14",
+      "observed_at_utc": "2026-12-02T22:31:25.639925Z",
+      "transact_time": "2026-12-02T22:29:29.179637822Z",
+      "age_seconds": 116.460288,
+      "top": {
+        "bid": 0.1,
+        "bid_size": 25.0,
+        "ask": 0.5,
+        "ask_size": 57.51
+      }
+    },
+    {
+      "slug": "aec-nba-uta-lal-2026-12-10",
+      "observed_at_utc": "2026-12-02T22:31:25.655560Z",
+      "transact_time": "2026-12-02T22:29:29.286942933Z",
+      "age_seconds": 116.368618,
+      "top": {
+        "bid": 0.1,
+        "bid_size": 25.0,
+        "ask": 0.48,
+        "ask_size": 55.34
+      }
+    },
+    {
+      "slug": "aec-nfl-min-ne-2026-12-10",
+      "observed_at_utc": "2026-12-02T22:31:25.655560Z",
+      "transact_time": "2026-12-02T22:29:29.485643752Z",
+      "age_seconds": 116.169917,
+      "top": {
+        "bid": 0.7,
+        "bid_size": 415.59,
+        "ask": 0.7175,
+        "ask_size": 21.0
+      }
+    },
+    {
+      "slug": "aec-nba-phi-orl-2026-12-14",
+      "observed_at_utc": "2026-12-02T22:31:25.639925Z",
+      "transact_time": "2026-12-02T22:29:30.130884119Z",
+      "age_seconds": 115.509041,
+      "top": {
+        "bid": 0.23,
+        "bid_size": 20.0,
+        "ask": 0.66,
+        "ask_size": 1.0
+      }
+    },
+    {
+      "slug": "aec-nba-min-pho-2026-12-12",
+      "observed_at_utc": "2026-12-02T22:31:25.645434Z",
+      "transact_time": "2026-12-02T22:29:30.753856815Z",
+      "age_seconds": 114.891578,
+      "top": {
+        "bid": 0.35,
+        "bid_size": 80.74,
+        "ask": 0.78,
+        "ask_size": 20.0
+      }
+    },
+    {
+      "slug": "aec-nba-det-ind-2026-12-13",
+      "observed_at_utc": "2026-12-02T22:31:25.640924Z",
+      "transact_time": "2026-12-02T22:29:30.975054456Z",
+      "age_seconds": 114.66587,
+      "top": {
+        "bid": 0.52,
+        "bid_size": 27.0,
+        "ask": 0.85,
+        "ask_size": 22.0
+      }
+    },
+    {
+      "slug": "aec-nfl-buf-gb-2026-12-13",
+      "observed_at_utc": "2026-12-02T22:31:25.640924Z",
+      "transact_time": "2026-12-02T22:29:31.242340153Z",
+      "age_seconds": 114.398584,
+      "top": {
+        "bid": 0.585,
+        "bid_size": 4.0,
+        "ask": 0.5975,
+        "ask_size": 5.0
+      }
+    },
+    {
+      "slug": "aec-nba-mil-mem-2026-12-12",
+      "observed_at_utc": "2026-12-02T22:31:25.651434Z",
+      "transact_time": "2026-12-02T22:29:31.302134679Z",
+      "age_seconds": 114.3493,
+      "top": {
+        "bid": 0.1,
+        "bid_size": 25.0,
+        "ask": 0.46,
+        "ask_size": 52.33
+      }
+    },
+    {
+      "slug": "aec-nba-hou-lac-2026-12-10",
+      "observed_at_utc": "2026-12-02T22:31:25.654560Z",
+      "transact_time": "2026-12-02T22:29:31.391879232Z",
+      "age_seconds": 114.262681,
+      "top": {
+        "bid": 0.63,
+        "bid_size": 158.0,
+        "ask": 0.93,
+        "ask_size": 0.08
+      }
+    },
+    {
+      "slug": "aec-nfl-lac-lv-2026-12-13",
+      "observed_at_utc": "2026-12-02T22:31:25.643436Z",
+      "transact_time": "2026-12-02T22:29:32.249429722Z",
+      "age_seconds": 113.394007,
+      "top": {
+        "bid": 0.3725,
+        "bid_size": 37.0,
+        "ask": 0.38,
+        "ask_size": 579.0
+      }
+    },
+    {
+      "slug": "aec-nba-was-bos-2026-12-14",
+      "observed_at_utc": "2026-12-02T22:31:25.639925Z",
+      "transact_time": "2026-12-02T22:29:32.329003077Z",
+      "age_seconds": 113.310922,
+      "top": {
+        "bid": 0.1,
+        "bid_size": 25.0,
+        "ask": 0.45,
+        "ask_size": 61.38
+      }
+    },
+    {
+      "slug": "aec-nfl-buf-ne-2026-12-06",
+      "observed_at_utc": "2026-12-02T22:31:25.646436Z",
+      "transact_time": "2026-12-02T22:29:32.569710582Z",
+      "age_seconds": 113.076726,
+      "top": {
+        "bid": 0.815,
+        "bid_size": 3135.17,
+        "ask": 0.8175,
+        "ask_size": 17899.57
+      }
+    },
+    {
+      "slug": "aec-nfl-atl-cle-2026-12-13",
+      "observed_at_utc": "2026-12-02T22:31:25.644435Z",
+      "transact_time": "2026-12-02T22:29:34.012963978Z",
+      "age_seconds": 111.631472,
+      "top": {
+        "bid": 0.46,
+        "bid_size": 19.39,
+        "ask": 0.4875,
+        "ask_size": 8.0
+      }
+    },
+    {
+      "slug": "aec-nba-min-uta-2026-12-14",
+      "observed_at_utc": "2026-12-02T22:31:25.638926Z",
+      "transact_time": "2026-12-02T22:29:34.192622277Z",
+      "age_seconds": 111.446304,
+      "top": {
+        "bid": 0.51,
+        "bid_size": 200.0,
+        "ask": 0.89,
+        "ask_size": 10.0
+      }
+    },
+    {
+      "slug": "aec-nba-okc-pho-2026-12-10",
+      "observed_at_utc": "2026-12-02T22:31:25.655560Z",
+      "transact_time": "2026-12-02T22:29:34.593318895Z",
+      "age_seconds": 111.062242,
+      "top": {
+        "bid": 0.36,
+        "bid_size": 10.0,
+        "ask": 0.74,
+        "ask_size": 10.0
+      }
+    },
+    {
+      "slug": "aec-nba-den-por-2026-12-15",
+      "observed_at_utc": "2026-12-02T22:31:25.636925Z",
+      "transact_time": "2026-12-02T22:29:34.588426334Z",
+      "age_seconds": 111.048499,
+      "top": {
+        "bid": 0.1,
+        "bid_size": 25.0,
+        "ask": 0.57,
+        "ask_size": 5.0
+      }
+    },
+    {
+      "slug": "aec-nfl-den-nyj-2026-12-13",
+      "observed_at_utc": "2026-12-02T22:31:25.644435Z",
+      "transact_time": "2026-12-02T22:29:34.759229946Z",
+      "age_seconds": 110.885206,
+      "top": {
+        "bid": 0.61,
+        "bid_size": 411.0,
+        "ask": 0.6275,
+        "ask_size": 7.0
+      }
+    },
+    {
+      "slug": "aec-nba-ny-mia-2026-12-12",
+      "observed_at_utc": "2026-12-02T22:31:25.645434Z",
+      "transact_time": "2026-12-02T22:29:34.996206859Z",
+      "age_seconds": 110.649228,
+      "top": {
+        "bid": 0.28,
+        "bid_size": 30.0,
+        "ask": 0.69,
+        "ask_size": 30.0
+      }
+    },
+    {
+      "slug": "aec-nba-no-bkn-2026-12-10",
+      "observed_at_utc": "2026-12-02T22:31:25.655560Z",
+      "transact_time": "2026-12-02T22:29:35.007976155Z",
+      "age_seconds": 110.647584,
+      "top": {
+        "bid": 0.36,
+        "bid_size": 10.0,
+        "ask": 0.69,
+        "ask_size": 10.0
+      }
+    },
+    {
+      "slug": "aec-nba-cle-mia-2026-12-10",
+      "observed_at_utc": "2026-12-02T22:31:25.655560Z",
+      "transact_time": "2026-12-02T22:29:35.107852867Z",
+      "age_seconds": 110.547708,
+      "top": {
+        "bid": 0.21,
+        "bid_size": 10.0,
+        "ask": 0.63,
+        "ask_size": 10.0
+      }
+    },
+    {
+      "slug": "aec-nba-gs-mem-2026-12-14",
+      "observed_at_utc": "2026-12-02T22:31:25.639925Z",
+      "transact_time": "2026-12-02T22:29:35.226777476Z",
+      "age_seconds": 110.413148,
+      "top": {
+        "bid": 0.1,
+        "bid_size": 25.0,
+        "ask": 0.57,
+        "ask_size": 1.0
+      }
+    },
+    {
+      "slug": "aec-nba-cha-was-2026-12-12",
+      "observed_at_utc": "2026-12-02T22:31:25.646436Z",
+      "transact_time": "2026-12-02T22:29:35.238969549Z",
+      "age_seconds": 110.407467,
+      "top": {
+        "bid": 0.26,
+        "bid_size": 52.0,
+        "ask": 0.73,
+        "ask_size": 52.0
+      }
+    },
+    {
+      "slug": "aec-nba-lac-min-2026-12-06",
+      "observed_at_utc": "2026-12-02T22:31:25.645434Z",
+      "transact_time": "2026-12-02T22:29:35.243413882Z",
+      "age_seconds": 110.402021,
+      "top": {
+        "bid": 0.27,
+        "bid_size": 1.0,
+        "ask": 0.35,
+        "ask_size": 6.0
+      }
+    },
+    {
+      "slug": "aec-nfl-mia-den-2026-12-06",
+      "observed_at_utc": "2026-12-02T22:31:25.647435Z",
+      "transact_time": "2026-12-02T22:29:35.402622723Z",
+      "age_seconds": 110.244813,
+      "top": {
+        "bid": 0.085,
+        "bid_size": 133.94,
+        "ask": 0.0875,
+        "ask_size": 6555.18
+      }
+    },
+    {
+      "slug": "aec-nba-atl-pho-2026-12-14",
+      "observed_at_utc": "2026-12-02T22:31:25.638926Z",
+      "transact_time": "2026-12-02T22:29:35.410118317Z",
+      "age_seconds": 110.228808,
+      "top": {
+        "bid": 0.3,
+        "bid_size": 600.0,
+        "ask": 0.8,
+        "ask_size": 10.0
+      }
+    },
+    {
+      "slug": "aec-nba-ind-was-2026-12-10",
+      "observed_at_utc": "2026-12-02T22:31:25.655560Z",
+      "transact_time": "2026-12-02T22:29:35.606251121Z",
+      "age_seconds": 110.049309,
+      "top": {
+        "bid": 0.34,
+        "bid_size": 10.0,
+        "ask": 0.77,
+        "ask_size": 10.0
+      }
+    },
+    {
+      "slug": "aec-nba-ny-hou-2026-12-14",
+      "observed_at_utc": "2026-12-02T22:31:25.638926Z",
+      "transact_time": "2026-12-02T22:29:35.803173867Z",
+      "age_seconds": 109.835753,
+      "top": {
+        "bid": 0.11,
+        "bid_size": 256.9,
+        "ask": 0.59,
+        "ask_size": 5.0
+      }
+    },
+    {
+      "slug": "aec-nba-no-lal-2026-12-14",
+      "observed_at_utc": "2026-12-02T22:31:25.638926Z",
+      "transact_time": "2026-12-02T22:29:35.839844307Z",
+      "age_seconds": 109.799082,
+      "top": {
+        "bid": 0.1,
+        "bid_size": 25.0,
+        "ask": 0.43,
+        "ask_size": 10.0
+      }
+    },
+    {
+      "slug": "aec-nba-atl-por-2026-12-12",
+      "observed_at_utc": "2026-12-02T22:31:25.645434Z",
+      "transact_time": "2026-12-02T22:29:35.925827998Z",
+      "age_seconds": 109.719607,
+      "top": {
+        "bid": 0.15,
+        "bid_size": 500.0,
+        "ask": 0.59,
+        "ask_size": 5.0
+      }
+    },
+    {
+      "slug": "aec-cbb-merri-mst-2026-12-12",
+      "observed_at_utc": "2026-12-02T22:31:25.653561Z",
+      "transact_time": "2026-12-02T22:29:38.258519385Z",
+      "age_seconds": 107.395042,
+      "top": {
+        "bid": 0.02,
+        "bid_size": 300.0,
+        "ask": 0.05,
+        "ask_size": 81.2
+      }
+    },
+    {
+      "slug": "aec-cfb-ind-ucla-2026-12-05",
+      "observed_at_utc": "2026-12-02T22:31:25.655560Z",
+      "transact_time": "2026-12-02T22:30:03.850022010Z",
+      "age_seconds": 81.805538,
+      "top": {
+        "bid": 0.835,
+        "bid_size": 70.01,
+        "ask": 0.84,
+        "ask_size": 785.58
+      }
+    },
+    {
+      "slug": "aec-nba-mia-ind-2026-12-07",
+      "observed_at_utc": "2026-12-02T22:31:25.644435Z",
+      "transact_time": "2026-12-02T22:30:39.918119083Z",
+      "age_seconds": 45.726316,
+      "top": {
+        "bid": 0.57,
+        "bid_size": 2.0,
+        "ask": 0.6,
+        "ask_size": 1.0
+      }
+    },
+    {
+      "slug": "aec-nba-gs-no-2026-12-07",
+      "observed_at_utc": "2026-12-02T22:31:25.643436Z",
+      "transact_time": "2026-12-02T22:30:43.032500653Z",
+      "age_seconds": 42.610936,
+      "top": {
+        "bid": 0.67,
+        "bid_size": 1.0,
+        "ask": 0.71,
+        "ask_size": 1.0
+      }
+    },
+    {
+      "slug": "aec-cfb-ntx-utsa-2026-12-05",
+      "observed_at_utc": "2026-12-02T22:31:25.655560Z",
+      "transact_time": "2026-12-02T22:30:44.900529563Z",
+      "age_seconds": 40.755031,
+      "top": {
+        "bid": 0.305,
+        "bid_size": 2272.57,
+        "ask": 0.31,
+        "ask_size": 176.6
+      }
+    },
+    {
+      "slug": "aec-nba-mem-por-2026-12-05",
+      "observed_at_utc": "2026-12-02T22:31:25.654560Z",
+      "transact_time": "2026-12-02T22:30:45.347148174Z",
+      "age_seconds": 40.307412,
+      "top": {
+        "bid": 0.33,
+        "bid_size": 783.0,
+        "ask": 0.35,
+        "ask_size": 1.0
+      }
+    },
+    {
+      "slug": "aec-nba-mil-uta-2026-12-06",
+      "observed_at_utc": "2026-12-02T22:31:25.646436Z",
+      "transact_time": "2026-12-02T22:30:47.153396858Z",
+      "age_seconds": 38.49304,
+      "top": {
+        "bid": 0.49,
+        "bid_size": 509.0,
+        "ask": 0.52,
+        "ask_size": 620.0
+      }
+    },
+    {
+      "slug": "aec-nfl-jax-chi-2026-12-06",
+      "observed_at_utc": "2026-12-02T22:31:25.652438Z",
+      "transact_time": "2026-12-02T22:30:49.342741886Z",
+      "age_seconds": 36.309697,
+      "top": {
+        "bid": 0.3975,
+        "bid_size": 22347.74,
+        "ask": 0.4,
+        "ask_size": 5019.22
+      }
+    },
+    {
+      "slug": "aec-nfl-gb-no-2026-12-06",
+      "observed_at_utc": "2026-12-02T22:31:25.652438Z",
+      "transact_time": "2026-12-02T22:30:49.479659763Z",
+      "age_seconds": 36.172779,
+      "top": {
+        "bid": 0.7225,
+        "bid_size": 22894.99,
+        "ask": 0.725,
+        "ask_size": 474.17
+      }
+    },
+    {
+      "slug": "aec-nfl-cin-cle-2026-12-06",
+      "observed_at_utc": "2026-12-02T22:31:25.651434Z",
+      "transact_time": "2026-12-02T22:30:49.492739421Z",
+      "age_seconds": 36.158695,
+      "top": {
+        "bid": 0.74,
+        "bid_size": 59371.68,
+        "ask": 0.7425,
+        "ask_size": 1149.64
+      }
+    },
+    {
+      "slug": "aec-nfl-phi-ari-2026-12-06",
+      "observed_at_utc": "2026-12-02T22:31:25.647435Z",
+      "transact_time": "2026-12-02T22:30:49.730889794Z",
+      "age_seconds": 35.916546,
+      "top": {
+        "bid": 0.67,
+        "bid_size": 438.32,
+        "ask": 0.6725,
+        "ask_size": 89.99
+      }
+    },
+    {
+      "slug": "aec-nfl-car-min-2026-12-06",
+      "observed_at_utc": "2026-12-02T22:31:25.646436Z",
+      "transact_time": "2026-12-02T22:30:49.992132490Z",
+      "age_seconds": 35.654304,
+      "top": {
+        "bid": 0.2575,
+        "bid_size": 22034.07,
+        "ask": 0.26,
+        "ask_size": 2120.51
+      }
+    },
+    {
+      "slug": "aec-nfl-hou-pit-2026-12-06",
+      "observed_at_utc": "2026-12-02T22:31:25.645434Z",
+      "transact_time": "2026-12-02T22:30:50.016128050Z",
+      "age_seconds": 35.629306,
+      "top": {
+        "bid": 0.55,
+        "bid_size": 18368.66,
+        "ask": 0.5525,
+        "ask_size": 102.63
+      }
+    },
+    {
+      "slug": "aec-nfl-sf-nyg-2026-12-06",
+      "observed_at_utc": "2026-12-02T22:31:25.652438Z",
+      "transact_time": "2026-12-02T22:30:50.637644061Z",
+      "age_seconds": 35.014794,
+      "top": {
+        "bid": 0.7175,
+        "bid_size": 9951.89,
+        "ask": 0.72,
+        "ask_size": 10464.84
+      }
+    },
+    {
+      "slug": "aec-nfl-was-ten-2026-12-06",
+      "observed_at_utc": "2026-12-02T22:31:25.652438Z",
+      "transact_time": "2026-12-02T22:30:52.954899685Z",
+      "age_seconds": 32.697539,
+      "top": {
+        "bid": 0.67,
+        "bid_size": 372.6,
+        "ask": 0.6725,
+        "ask_size": 3500.02
+      }
+    },
+    {
+      "slug": "aec-cbb-txamc-sfaus-2026-12-05",
+      "observed_at_utc": "2026-12-02T22:31:25.655560Z",
+      "transact_time": "2026-12-02T22:30:58.478334533Z",
+      "age_seconds": 27.177226,
+      "top": {
+        "bid": 0.11,
+        "bid_size": 100.0,
+        "ask": 0.21,
+        "ask_size": 1100.0
+      }
+    },
+    {
+      "slug": "aec-cbb-mtnst-belm-2026-12-05",
+      "observed_at_utc": "2026-12-02T22:31:25.655560Z",
+      "transact_time": "2026-12-02T22:30:58.484208623Z",
+      "age_seconds": 27.171352,
+      "top": {
+        "bid": 0.21,
+        "bid_size": 69.5,
+        "ask": 0.38,
+        "ask_size": 132.5
+      }
+    },
+    {
+      "slug": "aec-nfl-lac-tb-2026-12-06",
+      "observed_at_utc": "2026-12-02T22:31:25.652438Z",
+      "transact_time": "2026-12-02T22:30:59.001324792Z",
+      "age_seconds": 26.651114,
+      "top": {
+        "bid": 0.265,
+        "bid_size": 3.6,
+        "ask": 0.2675,
+        "ask_size": 3.54
+      }
+    },
+    {
+      "slug": "aec-nfl-dal-sea-2026-12-07",
+      "observed_at_utc": "2026-12-02T22:31:25.643436Z",
+      "transact_time": "2026-12-02T22:30:59.786137295Z",
+      "age_seconds": 25.857299,
+      "top": {
+        "bid": 0.2775,
+        "bid_size": 23864.52,
+        "ask": 0.28,
+        "ask_size": 25.72
+      }
+    },
+    {
+      "slug": "aec-cbb-semst-stlou-2026-12-06",
+      "observed_at_utc": "2026-12-02T22:31:25.647435Z",
+      "transact_time": "2026-12-02T22:31:00.259867472Z",
+      "age_seconds": 25.387568,
+      "top": {
+        "bid": 0.01,
+        "bid_size": 30.0,
+        "ask": 0.29,
+        "ask_size": 1062.0
+      }
+    },
+    {
+      "slug": "aec-cfb-narz-sdak-2026-12-05",
+      "observed_at_utc": "2026-12-02T22:31:25.654560Z",
+      "transact_time": "2026-12-02T22:31:01.010538988Z",
+      "age_seconds": 24.644022,
+      "top": {
+        "bid": 0.245,
+        "bid_size": 130.55,
+        "ask": 0.27,
+        "ask_size": 52.13
+      }
+    },
+    {
+      "slug": "aec-cbb-gnzg-ucla-2026-12-05",
+      "observed_at_utc": "2026-12-02T22:31:25.653561Z",
+      "transact_time": "2026-12-02T22:31:02.004815752Z",
+      "age_seconds": 23.648746,
+      "top": {
+        "bid": 0.45,
+        "bid_size": 5.0,
+        "ask": 0.53,
+        "ask_size": 20.0
+      }
+    },
+    {
+      "slug": "aec-cbb-tmrt-sc-2026-12-06",
+      "observed_at_utc": "2026-12-02T22:31:25.652438Z",
+      "transact_time": "2026-12-02T22:31:02.075470036Z",
+      "age_seconds": 23.576968,
+      "top": {
+        "bid": 0.06,
+        "bid_size": 31.0,
+        "ask": 0.36,
+        "ask_size": 1100.0
+      }
+    },
+    {
+      "slug": "aec-cbb-army-albny-2026-12-05",
+      "observed_at_utc": "2026-12-02T22:31:25.656561Z",
+      "transact_time": "2026-12-02T22:31:02.789124667Z",
+      "age_seconds": 22.867437,
+      "top": {
+        "bid": 0.27,
+        "bid_size": 31.5,
+        "ask": 0.66,
+        "ask_size": 394.11
+      }
+    },
+    {
+      "slug": "aec-cbb-cabap-ucrvs-2026-12-05",
+      "observed_at_utc": "2026-12-02T22:31:25.654560Z",
+      "transact_time": "2026-12-02T22:31:02.965843813Z",
+      "age_seconds": 22.688717,
+      "top": {
+        "bid": 0.19,
+        "bid_size": 100.0,
+        "ask": 0.33,
+        "ask_size": 11.0
+      }
+    },
+    {
+      "slug": "aec-nfl-det-atl-2026-12-06",
+      "observed_at_utc": "2026-12-02T22:31:25.652438Z",
+      "transact_time": "2026-12-02T22:31:03.447574955Z",
+      "age_seconds": 22.204864,
+      "top": {
+        "bid": 0.695,
+        "bid_size": 6264.24,
+        "ask": 0.6975,
+        "ask_size": 3296.7
+      }
+    },
+    {
+      "slug": "aec-cbb-colst-col-2026-12-05",
+      "observed_at_utc": "2026-12-02T22:31:25.654560Z",
+      "transact_time": "2026-12-02T22:31:03.797616531Z",
+      "age_seconds": 21.856944,
+      "top": {
+        "bid": 0.22,
+        "bid_size": 11.0,
+        "ask": 0.27,
+        "ask_size": 1.0
+      }
+    },
+    {
+      "slug": "aec-nba-bos-det-2026-12-05",
+      "observed_at_utc": "2026-12-02T22:31:25.656561Z",
+      "transact_time": "2026-12-02T22:31:04.454089036Z",
+      "age_seconds": 21.202472,
+      "top": {
+        "bid": 0.55,
+        "bid_size": 222.01,
+        "ask": 0.56,
+        "ask_size": 1130.02
+      }
+    },
+    {
+      "slug": "aec-nfl-chi-mia-2026-12-13",
+      "observed_at_utc": "2026-12-02T22:31:25.644435Z",
+      "transact_time": "2026-12-02T22:31:08.023848961Z",
+      "age_seconds": 17.620587,
+      "top": {
+        "bid": 0.92,
+        "bid_size": 273.0,
+        "ask": 0.9275,
+        "ask_size": 95.0
+      }
+    },
+    {
+      "slug": "aec-cbb-idhst-dxst-2026-12-05",
+      "observed_at_utc": "2026-12-02T22:31:25.654560Z",
+      "transact_time": "2026-12-02T22:31:09.275885469Z",
+      "age_seconds": 16.378675,
+      "top": {
+        "bid": 0.18,
+        "bid_size": 100.0,
+        "ask": 0.66,
+        "ask_size": 100.0
+      }
+    },
+    {
+      "slug": "aec-cfb-navy-army-2026-12-12",
+      "observed_at_utc": "2026-12-02T22:31:25.652438Z",
+      "transact_time": "2026-12-02T22:31:10.443911199Z",
+      "age_seconds": 15.208527,
+      "top": {
+        "bid": 0.475,
+        "bid_size": 57.0,
+        "ask": 0.49,
+        "ask_size": 44.69
+      }
+    },
+    {
+      "slug": "aec-nfl-ind-phi-2026-12-13",
+      "observed_at_utc": "2026-12-02T22:31:25.644435Z",
+      "transact_time": "2026-12-02T22:31:10.466730558Z",
+      "age_seconds": 15.177705,
+      "top": {
+        "bid": 0.3525,
+        "bid_size": 3.0,
+        "ask": 0.38,
+        "ask_size": 238.75
+      }
+    },
+    {
+      "slug": "aec-cbb-flgc-pepp-2026-12-05",
+      "observed_at_utc": "2026-12-02T22:31:25.655560Z",
+      "transact_time": "2026-12-02T22:31:10.890503972Z",
+      "age_seconds": 14.765057,
+      "top": {
+        "bid": 0.19,
+        "bid_size": 52.5,
+        "ask": 0.33,
+        "ask_size": 83.5
+      }
+    },
+    {
+      "slug": "aec-cbb-calpol-uscb-2026-12-05",
+      "observed_at_utc": "2026-12-02T22:31:25.654560Z",
+      "transact_time": "2026-12-02T22:31:11.077283895Z",
+      "age_seconds": 14.577277,
+      "top": {
+        "bid": 0.09,
+        "bid_size": 7.0,
+        "ask": 0.15,
+        "ask_size": 1335.28
+      }
+    },
+    {
+      "slug": "aec-nba-cha-tor-2026-12-07",
+      "observed_at_utc": "2026-12-02T22:31:25.644435Z",
+      "transact_time": "2026-12-02T22:31:11.276766941Z",
+      "age_seconds": 14.367669,
+      "top": {
+        "bid": 0.27,
+        "bid_size": 3.0,
+        "ask": 0.37,
+        "ask_size": 6.0
+      }
+    },
+    {
+      "slug": "aec-nfl-hou-was-2026-12-13",
+      "observed_at_utc": "2026-12-02T22:31:25.644435Z",
+      "transact_time": "2026-12-02T22:31:11.982682437Z",
+      "age_seconds": 13.661753,
+      "top": {
+        "bid": 0.54,
+        "bid_size": 480.58,
+        "ask": 0.5425,
+        "ask_size": 4.0
+      }
+    },
+    {
+      "slug": "aec-cbb-lemyn-clmsn-2026-12-06",
+      "observed_at_utc": "2026-12-02T22:31:25.651434Z",
+      "transact_time": "2026-12-02T22:31:12.006915450Z",
+      "age_seconds": 13.644519,
+      "top": {
+        "bid": 0.06,
+        "bid_size": 25.0,
+        "ask": 0.3,
+        "ask_size": 5.0
+      }
+    },
+    {
+      "slug": "aec-cbb-webst-sutah-2026-12-05",
+      "observed_at_utc": "2026-12-02T22:31:25.654560Z",
+      "transact_time": "2026-12-02T22:31:13.004074092Z",
+      "age_seconds": 12.650486,
+      "top": {
+        "bid": 0.3,
+        "bid_size": 133.0,
+        "ask": 0.5,
+        "ask_size": 5.5
+      }
+    },
+    {
+      "slug": "aec-cbb-sanclr-gcan-2026-12-05",
+      "observed_at_utc": "2026-12-02T22:31:25.654560Z",
+      "transact_time": "2026-12-02T22:31:13.663035645Z",
+      "age_seconds": 11.991525,
+      "top": {
+        "bid": 0.16,
+        "bid_size": 100.0,
+        "ask": 0.24,
+        "ask_size": 231.57
+      }
+    },
+    {
+      "slug": "aec-nba-lal-okc-2026-12-06",
+      "observed_at_utc": "2026-12-02T22:31:25.645434Z",
+      "transact_time": "2026-12-02T22:31:13.987069716Z",
+      "age_seconds": 11.658365,
+      "top": {
+        "bid": 0.52,
+        "bid_size": 9.0,
+        "ask": 0.61,
+        "ask_size": 1.0
+      }
+    },
+    {
+      "slug": "aec-nfl-pit-jax-2026-12-14",
+      "observed_at_utc": "2026-12-02T22:31:25.638926Z",
+      "transact_time": "2026-12-02T22:31:16.995820177Z",
+      "age_seconds": 8.643106,
+      "top": {
+        "bid": 0.2625,
+        "bid_size": 84.0,
+        "ask": 0.285,
+        "ask_size": 279.0
+      }
+    },
+    {
+      "slug": "aec-cbb-hamp-howrd-2026-12-05",
+      "observed_at_utc": "2026-12-02T22:31:25.654560Z",
+      "transact_time": "2026-12-02T22:31:17.160873898Z",
+      "age_seconds": 8.493687,
+      "top": {
+        "bid": 0.16,
+        "bid_size": 53.0,
+        "ask": 0.24,
+        "ask_size": 10.0
+      }
+    },
+    {
+      "slug": "aec-cbb-soumis-oregst-2026-12-05",
+      "observed_at_utc": "2026-12-02T22:31:25.654560Z",
+      "transact_time": "2026-12-02T22:31:17.272189603Z",
+      "age_seconds": 8.382371,
+      "top": {
+        "bid": 0.02,
+        "bid_size": 27.0,
+        "ask": 0.15,
+        "ask_size": 100.0
+      }
+    },
+    {
+      "slug": "aec-cbb-verm-fl-2026-12-06",
+      "observed_at_utc": "2026-12-02T22:31:25.653561Z",
+      "transact_time": "2026-12-02T22:31:17.347403367Z",
+      "age_seconds": 8.306158,
+      "top": {
+        "bid": 0.01,
+        "bid_size": 500.45,
+        "ask": 0.03,
+        "ask_size": 1504.23
+      }
+    },
+    {
+      "slug": "aec-nba-bkn-chi-2026-12-07",
+      "observed_at_utc": "2026-12-02T22:31:25.643436Z",
+      "transact_time": "2026-12-02T22:31:18.381794728Z",
+      "age_seconds": 7.261642,
+      "top": {
+        "bid": 0.26,
+        "bid_size": 1.0,
+        "ask": 0.45,
+        "ask_size": 2.0
+      }
+    },
+    {
+      "slug": "aec-nfl-nyg-sea-2026-12-13",
+      "observed_at_utc": "2026-12-02T22:31:25.640924Z",
+      "transact_time": "2026-12-02T22:31:18.889557432Z",
+      "age_seconds": 6.751367,
+      "top": {
+        "bid": 0.2625,
+        "bid_size": 29.5,
+        "ask": 0.27,
+        "ask_size": 369.0
+      }
+    },
+    {
+      "slug": "aec-cbb-sea-sjst-2026-12-05",
+      "observed_at_utc": "2026-12-02T22:31:25.654560Z",
+      "transact_time": "2026-12-02T22:31:19.118726391Z",
+      "age_seconds": 6.535834,
+      "top": {
+        "bid": 0.34,
+        "bid_size": 394.11,
+        "ask": 0.71,
+        "ask_size": 100.0
+      }
+    },
+    {
+      "slug": "aec-nfl-ten-det-2026-12-13",
+      "observed_at_utc": "2026-12-02T22:31:25.644435Z",
+      "transact_time": "2026-12-02T22:31:19.548196080Z",
+      "age_seconds": 6.096239,
+      "top": {
+        "bid": 0.1525,
+        "bid_size": 2.0,
+        "ask": 0.16,
+        "ask_size": 527.0
+      }
+    },
+    {
+      "slug": "aec-cbb-xav-cin-2026-12-05",
+      "observed_at_utc": "2026-12-02T22:31:25.655560Z",
+      "transact_time": "2026-12-02T22:31:19.902084979Z",
+      "age_seconds": 5.753476,
+      "top": {
+        "bid": 0.19,
+        "bid_size": 4.0,
+        "ask": 0.3,
+        "ask_size": 25.0
+      }
+    },
+    {
+      "slug": "aec-cbb-ucsd-ucirv-2026-12-05",
+      "observed_at_utc": "2026-12-02T22:31:25.654560Z",
+      "transact_time": "2026-12-02T22:31:21.486402496Z",
+      "age_seconds": 4.168158,
+      "top": {
+        "bid": 0.22,
+        "bid_size": 70.0,
+        "ask": 0.39,
+        "ask_size": 573.0
+      }
+    },
+    {
+      "slug": "aec-nfl-lar-sf-2026-12-13",
+      "observed_at_utc": "2026-12-02T22:31:25.640924Z",
+      "transact_time": "2026-12-02T22:31:21.663154123Z",
+      "age_seconds": 3.97777,
+      "top": {
+        "bid": 0.35,
+        "bid_size": 18.0,
+        "ask": 0.3625,
+        "ask_size": 393.0
+      }
+    },
+    {
+      "slug": "aec-cbb-pur-iowast-2026-12-05",
+      "observed_at_utc": "2026-12-02T22:31:25.655560Z",
+      "transact_time": "2026-12-02T22:31:22.593565280Z",
+      "age_seconds": 3.061995,
+      "top": {
+        "bid": 0.2,
+        "bid_size": 35.0,
+        "ask": 0.49,
+        "ask_size": 196.07
+      }
+    },
+    {
+      "slug": "aec-nba-sac-den-2026-12-06",
+      "observed_at_utc": "2026-12-02T22:31:25.644435Z",
+      "transact_time": "2026-12-02T22:31:23.040592722Z",
+      "age_seconds": 2.603843,
+      "top": {
+        "bid": 0.2,
+        "bid_size": 1.0,
+        "ask": 0.27,
+        "ask_size": 6.0
+      }
+    },
+    {
+      "slug": "aec-nfl-kc-cin-2026-12-13",
+      "observed_at_utc": "2026-12-02T22:31:25.643436Z",
+      "transact_time": "2026-12-02T22:31:23.583625026Z",
+      "age_seconds": 2.059811,
+      "top": {
+        "bid": 0.485,
+        "bid_size": 18.49,
+        "ask": 0.5,
+        "ask_size": 2.0
+      }
+    },
+    {
+      "slug": "aec-nba-was-ny-2026-12-06",
+      "observed_at_utc": "2026-12-02T22:31:25.645434Z",
+      "transact_time": "2026-12-02T22:31:23.807795825Z",
+      "age_seconds": 1.837639,
+      "top": {
+        "bid": 0.21,
+        "bid_size": 96.78,
+        "ask": 0.31,
+        "ask_size": 1.0
+      }
+    },
+    {
+      "slug": "aec-nba-pho-hou-2026-12-06",
+      "observed_at_utc": "2026-12-02T22:31:25.647435Z",
+      "transact_time": "2026-12-02T22:31:23.874652990Z",
+      "age_seconds": 1.772783,
+      "top": {
+        "bid": 0.17,
+        "bid_size": 2.0,
+        "ask": 0.25,
+        "ask_size": 12.64
+      }
+    },
+    {
+      "slug": "aec-cbb-valp-ncw-2026-12-05",
+      "observed_at_utc": "2026-12-02T22:31:25.656561Z",
+      "transact_time": "2026-12-02T22:31:24.002119876Z",
+      "age_seconds": 1.654442,
+      "top": {
+        "bid": 0.21,
+        "bid_size": 100.0,
+        "ask": 0.53,
+        "ask_size": 1100.0
+      }
+    },
+    {
+      "slug": "aec-cbb-monst-narz-2026-12-05",
+      "observed_at_utc": "2026-12-02T22:31:25.655560Z",
+      "transact_time": "2026-12-02T22:31:24.001458395Z",
+      "age_seconds": 1.654102,
+      "top": {
+        "bid": 0.52,
+        "bid_size": 240.3,
+        "ask": 0.78,
+        "ask_size": 554.54
+      }
+    },
+    {
+      "slug": "aec-nba-orl-cle-2026-12-06",
+      "observed_at_utc": "2026-12-02T22:31:25.645434Z",
+      "transact_time": "2026-12-02T22:31:24.817477350Z",
+      "age_seconds": 0.827957,
+      "top": {
+        "bid": 0.28,
+        "bid_size": 26.0,
+        "ask": 0.47,
+        "ask_size": 1.0
+      }
+    },
+    {
+      "slug": "aec-nfl-tb-bal-2026-12-13",
+      "observed_at_utc": "2026-12-02T22:31:25.644435Z",
+      "transact_time": "2026-12-02T22:31:25.065430356Z",
+      "age_seconds": 0.579005,
+      "top": {
+        "bid": 0.4325,
+        "bid_size": 1.0,
+        "ask": 0.4575,
+        "ask_size": 42.0
+      }
+    }
+  ]
+}

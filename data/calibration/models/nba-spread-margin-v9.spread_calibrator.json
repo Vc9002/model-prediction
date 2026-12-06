@@ -1,15 +1,17 @@
 {
-  "baseline_brier": 0.256445,
-  "calibrated_at_utc": "2026-11-22T01:38:05.596680+00:00",
-  "calibrated_oof_brier": 0.2564450640530421,
-  "champion_method": "identity",
+  "baseline_brier": 0.255266,
+  "calibrated_at_utc": "2026-12-06T05:55:44.291786+00:00",
+  "calibrated_oof_brier": 0.25150704144966324,
+  "champion_method": "temperature",
   "fit_model_versions": [
     "nba-spread-margin-v9"
   ],
   "fit_source": "settled_live_rows",
   "market": "spread",
   "model_version": "nba-spread-margin-v9",
-  "parameters": {},
-  "sample_size": 95,
+  "parameters": {
+    "temperature": 3.0
+  },
+  "sample_size": 142,
   "sport": "nba"
 }
