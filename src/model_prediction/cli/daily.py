@@ -2019,6 +2019,16 @@ def run_daily(args, config, registry, bans, ledger, audit, data_root) -> dict:
         config, data_directory, args.date, ncaab_served_lines, ncaab_calibrators
     )
     _lap("ncaab_all_games")
+    ncaab_rosters_result = {"status": "skipped", "date": args.date}
+    if is_sport_daily_enabled(config, "NCAAB"):
+        try:
+            from ..data_sources.ncaab_pregame_rosters import capture_pregame_rosters
+
+            ncaab_rosters_result = capture_pregame_rosters(data_directory, args.date)
+        except Exception:
+            logger.warning("NCAAB pregame roster capture failed for %s", args.date, exc_info=True)
+            ncaab_rosters_result = {"status": "error", "date": args.date}
+    _lap("ncaab_rosters")
 
     report = {
         "ncaab_boxscores_capture": ncaab_boxscores_result,
@@ -2046,6 +2056,7 @@ def run_daily(args, config, registry, bans, ledger, audit, data_root) -> dict:
         "step2_3_forecast_and_log": forecast_result,
         "step2_3_unreplaced_restored": unreplaced_restored,
         "step3c_ncaab_all_games": ncaab_all_games_result,
+        "step3d_ncaab_pregame_rosters": ncaab_rosters_result,
         "step3b_polymarket_odds_snapshots": odds_by_sport,
         "step4_settlement": settlement,
         "step4b_calibration": calibration_result,
