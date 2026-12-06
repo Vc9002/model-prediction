@@ -42,6 +42,7 @@ from .models.ncaab_spread_v6 import (
     ncaab_spread_v6_model,
     ncaab_spread_v7_model,
 )
+from .models.ncaab_total_v5 import ncaab_total_v5_model
 from .models.ncaab_total_v6 import ncaab_total_v6_model
 from .production_registry import ProductionModelRegistry
 
@@ -85,6 +86,19 @@ def _ncaab_champion_ids(registry: ProductionModelRegistry) -> tuple[str | None, 
     return ids["moneyline"], ids["spread"]
 
 
+def _ncaab_tempo_model(model_id: str) -> Any:
+    """Legacy NCAAB tempo rollback factory (v1/v2/v3)."""
+    from .models.basketball_leagues import ncaab_model as ncaab_v1_model
+    from .models.basketball_leagues import ncaab_v2_model, ncaab_v3_model
+
+    factories = {
+        "ncaab-tempo-v1": ncaab_v1_model,
+        "ncaab-tempo-v2": ncaab_v2_model,
+        "ncaab-tempo-v3": ncaab_v3_model,
+    }
+    return factories[model_id]()
+
+
 def _ncaab_serving_spread_model(registry: ProductionModelRegistry) -> Any:
     """The one instance that prices NCAAB moneyline and spread, chosen by the champion map."""
     moneyline_champion_id, spread_champion_id = _ncaab_champion_ids(registry)
@@ -92,9 +106,28 @@ def _ncaab_serving_spread_model(registry: ProductionModelRegistry) -> Any:
         return ncaab_moneyline_v7m_model()
     if spread_champion_id == NCAAB_SPREAD_V7_VERSION:
         return ncaab_spread_v7_model()
+    if spread_champion_id == "ncaab-spread-v5":
+        return ncaab_spread_v5_model()
+    if spread_champion_id in ("ncaab-tempo-v1", "ncaab-tempo-v2", "ncaab-tempo-v3"):
+        return _ncaab_tempo_model(spread_champion_id)
     if ncaab_model in (ncaab_spread_v5_model, ncaab_spread_v6_model):
         return ncaab_spread_model()
     return ncaab_model()
+
+
+def _ncaab_serving_total_model(
+    registry: ProductionModelRegistry,
+    *,
+    default_factory: Any | None = None,
+) -> Any:
+    """The instance that prices NCAAB totals, chosen by the champion map."""
+    total_champion_id = getattr(registry.champion("NCAAB", "total"), "model_id", None)
+    if total_champion_id == "ncaab-total-v5":
+        return ncaab_total_v5_model()
+    if total_champion_id in ("ncaab-tempo-v1", "ncaab-tempo-v2", "ncaab-tempo-v3"):
+        return _ncaab_tempo_model(total_champion_id)
+    factory = ncaab_total_model if default_factory is None else default_factory
+    return factory()
 
 
 def _market_identity(model: Any, kind: str) -> tuple[str, str]:
@@ -729,7 +762,7 @@ def forecast_ncaab_sport(
     board = ESPNClient().scoreboard("NCAAB", args_date)
     registry = ProductionModelRegistry.load(PROJECT_ROOT)
     spread_model = _ncaab_serving_spread_model(registry)
-    total_model = ncaab_total_model()
+    total_model = _ncaab_serving_total_model(registry)
     result: dict[str, Any] = {
         "sport": "ncaab",
         "model_version": "+".join(
@@ -1141,6 +1174,10 @@ def forecast_ncaab_sport(
         if kind == "moneyline" and edge <= 0:
             # 110 of 166 settled flat v6 moneyline picks had negative edge (-8.6u).
             decline_reason = "moneyline_nonpositive_edge"
+        elif kind == "moneyline" and probability < 0.50:
+            # Guard calibrated moneyline favorites pushed below 50% (e.g. v7m Beta fit): never
+            # log a straight-up winner pick whose served win probability is below 50%.
+            decline_reason = "moneyline_calibrated_below_50"
         elif kind != "moneyline":
             divergence = _model_line_divergence(kind, prediction, selection, decision_line)
             divergence_cap = max_margin_divergence if kind == "spread" else max_total_divergence

@@ -35,6 +35,7 @@ from .college_basketball_forward import (
     _load_ncaab_calibrators,
     _market_identity,
     _ncaab_serving_spread_model,
+    _ncaab_serving_total_model,
     _served_probability,
     history_scores_digest,
     ncaab_total_model,
@@ -175,8 +176,10 @@ def _identities(spread_model: Any, total_model: Any) -> dict[str, tuple[str, str
 
 def serving_calibrators(data_root: Path | str, registry: ProductionModelRegistry | None = None) -> dict:
     """The calibrator per market that the forecast prices with, as the files stand now."""
-    spread_model = _ncaab_serving_spread_model(registry or ProductionModelRegistry.load(PROJECT_ROOT))
-    identities = _identities(spread_model, ncaab_total_model())
+    resolved = registry or ProductionModelRegistry.load(PROJECT_ROOT)
+    spread_model = _ncaab_serving_spread_model(resolved)
+    total_model = _ncaab_serving_total_model(resolved, default_factory=ncaab_total_model)
+    identities = _identities(spread_model, total_model)
     calibrators, _ = _load_ncaab_calibrators(
         Path(data_root), {market: identity[0] for market, identity in identities.items()}
     )
@@ -208,7 +211,7 @@ def build_rows(
 ) -> tuple[list[dict[str, Any]], Any]:
     """One row per game from fresh instances of the serving champions, and the spread engine summary."""
     spread_model = _ncaab_serving_spread_model(registry)
-    total_model = ncaab_total_model()
+    total_model = _ncaab_serving_total_model(registry, default_factory=ncaab_total_model)
     _check_champions(registry, spread_model, total_model)
     identities = _identities(spread_model, total_model)
     if calibrators is None:

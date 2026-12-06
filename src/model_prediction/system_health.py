@@ -76,6 +76,9 @@ _SERVED_VALUE_MIN_ROWS = 10
 LIVE_WORKER_NAME = "auto-buyer-live"
 # The 2-minute live task and the 5-minute full task trigger in the same window; trailing this far is a stop.
 _LIVE_WORKER_TRAIL_DOWN_MINUTES = 15.0
+CHORES_WORKER_NAME = "auto-buyer-chores"
+# Same 5-minute cadence and window as the full worker; its longest normal gap is one long settle.
+_CHORES_TRAIL_DEGRADE_MINUTES = 30.0
 _SKIP_ESCALATION_DEFAULT = (3, 6.0)  # slowest cadences (calibrate 6 h)
 _SKIP_ESCALATION: dict[str, tuple[int, float]] = {
     "daily": (3, 3.0),  # every 90 min 09:00-21:00 (each skip waits up to 45 min); 60 min timeout
@@ -602,6 +605,8 @@ def system_health(
                             "on: no live cohort order can be placed"
                         )
                     continue
+                if worker == CHORES_WORKER_NAME:
+                    continue  # until its task is registered the auto-buyer worker does its work
                 degrade(f"worker '{worker}' has never run under the supervisor")
                 continue
             row = rows[0]
@@ -648,6 +653,16 @@ def system_health(
                 down(
                     f"worker '{LIVE_WORKER_NAME}' last ran {trail_minutes:.0f} min before the auto-buyer worker "
                     "while live_pass_split is on: its task is stopped or unregistered and no live order is placed"
+                )
+        chores_row = runs_check.get(CHORES_WORKER_NAME)
+        if chores_row and full_row and chores_row.get("started_at_utc") and full_row.get("started_at_utc"):
+            trail = (
+                parse_utc(full_row["started_at_utc"]) - parse_utc(chores_row["started_at_utc"])
+            ).total_seconds() / 60.0
+            if trail > _CHORES_TRAIL_DEGRADE_MINUTES:
+                degrade(
+                    f"worker '{CHORES_WORKER_NAME}' last ran {trail:.0f} min before the auto-buyer worker: "
+                    "its task is stopped and the auto-buyer worker is doing its work"
                 )
         report["checks"]["runs"] = runs_check
     finally:

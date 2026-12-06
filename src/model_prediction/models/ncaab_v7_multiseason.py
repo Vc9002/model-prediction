@@ -280,6 +280,9 @@ class NCAABV7MultiSeasonModel:
         self,
         history: Sequence[GameRecord],
         upcoming: Sequence[UpcomingGame],
+        *,
+        variants: Sequence[tuple[float, float, float]] | None = None,
+        include_totals: bool = True,
     ) -> list[dict[str, Any]]:
         """One flat dict per upcoming game (features only, never an outcome)."""
         if not upcoming:
@@ -290,9 +293,15 @@ class NCAABV7MultiSeasonModel:
         v6_preds = {
             p.event_id: p for p in self._v6.predict_games(history, upcoming) if p.market_type == "moneyline"
         }
-        v6_tot = {
-            p.event_id: p for p in self._v6_total.predict_games(history, upcoming) if p.market_type == "total"
-        }
+        v6_tot = (
+            {
+                p.event_id: p
+                for p in self._v6_total.predict_games(history, upcoming)
+                if p.market_type == "total"
+            }
+            if include_totals
+            else {}
+        )
         ranks = self._stats.last_known_ranks(history) if self.rank_prior_per_slot > 0 else {}
 
         n = len(self.team_index)
@@ -324,8 +333,13 @@ class NCAABV7MultiSeasonModel:
         gseason = np.array([int(g.season_year or 0) for g in d1_games])
         venue = np.array([0.0 if history_neutral(g, self._stats) else 1.0 for g in d1_games])
 
+        selected_variants = variant_grid() if variants is None else list(variants)
+        by_carry: dict[float, list[tuple[float, float]]] = {}
+        for carry, lam, kappa in selected_variants:
+            by_carry.setdefault(float(carry), []).append((float(lam), float(kappa)))
+
         fits: dict[str, tuple[np.ndarray, float]] = {}
-        for carry in CARRY_GRID:
+        for carry, lk_pairs in by_carry.items():
             w = geometric_season_weights(gseason, season_now, carry)
             keep = w > 0
             enough = int(keep.sum()) >= MIN_FIT_GAMES
@@ -334,24 +348,23 @@ class NCAABV7MultiSeasonModel:
                 if enough
                 else None
             )
-            for lam in LAMBDA_GRID:
-                for kappa in KAPPA_GRID:
-                    prior = kappa * base_tier
-                    key = variant_key(carry, lam, kappa)
-                    if gram is None:
-                        fits[key] = (prior.copy(), HCA_PRIOR_POINTS)
-                    else:
-                        fits[key] = ridge_by_accumulation(
-                            hidx[keep],
-                            aidx[keep],
-                            margin[keep],
-                            w[keep],
-                            venue[keep],
-                            n,
-                            prior,
-                            lam,
-                            gram=gram,
-                        )
+            for lam, kappa in lk_pairs:
+                prior = kappa * base_tier
+                key = variant_key(carry, lam, kappa)
+                if gram is None:
+                    fits[key] = (prior.copy(), HCA_PRIOR_POINTS)
+                else:
+                    fits[key] = ridge_by_accumulation(
+                        hidx[keep],
+                        aidx[keep],
+                        margin[keep],
+                        w[keep],
+                        venue[keep],
+                        n,
+                        prior,
+                        lam,
+                        gram=gram,
+                    )
 
         games_cur: dict[str, int] = {}
         for g in history:

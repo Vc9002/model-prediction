@@ -19,8 +19,12 @@ from model_prediction.main_ledgers import MultiSportPickLedger
 _D1_TEAMS = {name: 1500.0 for name in ("Away", "Home", "MajorAway", "MajorHome", "SmallCollege")}
 
 
-def _registry(spread_id: str = "ncaab-spread-v6", moneyline_id: str | None = None):
-    ids = {"moneyline": moneyline_id or spread_id, "spread": spread_id, "total": "ncaab-total-v6"}
+def _registry(
+    spread_id: str = "ncaab-spread-v6",
+    moneyline_id: str | None = None,
+    total_id: str = "ncaab-total-v6",
+):
+    ids = {"moneyline": moneyline_id or spread_id, "spread": spread_id, "total": total_id}
     return lambda *a, **k: SimpleNamespace(
         champion=lambda sport, market: SimpleNamespace(available=True, model_id=ids[market])
     )
@@ -1489,3 +1493,92 @@ def test_a_spread_pick_is_decided_exactly_as_before_with_the_calibrator_on_file(
     assert "shadow_calibrated_probability" not in before_features
     assert features["shadow_calibrated_probability"] == pytest.approx(0.5767, abs=1e-3)
     assert "[Calibrated chance 57.7%; edge and stake use the model's own figure]" in after["rationale"]
+
+
+def test_ncaab_v5_rollback_champions_dispatch_to_v5_factories(tmp_path, monkeypatch):
+    """Rolling back NCAAB champions to v5 dispatches v5 spread and total factories without falling back to v6."""
+    day = _routing_fixture(tmp_path, monkeypatch)
+    monkeypatch.setattr(
+        "model_prediction.college_basketball_forward.ProductionModelRegistry.load",
+        _registry("ncaab-spread-v5", total_id="ncaab-total-v5"),
+    )
+    spread_factory, spread_built = _fake_spread_model("ncaab-spread-v5", "", "v5")
+
+    class _TotalV5:
+        version = "ncaab-total-v5"
+        model_artifact_hash = ""
+
+        def predict_games(self, history, upcoming):
+            return []
+
+    total_built = []
+
+    def total_factory():
+        inst = _TotalV5()
+        total_built.append(inst)
+        return inst
+
+    monkeypatch.setattr("model_prediction.college_basketball_forward.ncaab_spread_v5_model", spread_factory)
+    monkeypatch.setattr("model_prediction.college_basketball_forward.ncaab_total_v5_model", total_factory)
+    monkeypatch.setattr("model_prediction.college_basketball_forward.ncaab_spread_model", _unexpected_factory)
+    monkeypatch.setattr("model_prediction.college_basketball_forward.ncaab_total_model", _unexpected_factory)
+    flat = MultiSportPickLedger(tmp_path, flat=True)
+    config = {"models": {"NCAAB": {"decline_non_d1": False}}}
+    report = forecast_ncaab_sport(data_root=tmp_path, args_date=day, config=config, flat_ledger=flat)
+    assert not report["errors"]
+    assert report["flat_logged"] == 1
+    assert len(spread_built) == 1 and len(total_built) == 1
+    assert report["model_version"] == "ncaab-spread-v5+ncaab-total-v5"
+    assert [r["model_version"] for r in flat.rows()] == ["ncaab-spread-v5"]
+
+
+def test_ncaab_calibrated_moneyline_below_50_is_declined(tmp_path, monkeypatch):
+    """A moneyline favorite whose calibrated win probability drops below 50% must not be called."""
+    day = _routing_fixture(tmp_path, monkeypatch)
+    # Ask 35% so edge vs calibrated (~43.25%) is still positive; the <50% guard must decline it.
+    archive = tmp_path / "odds" / "ncaab" / day / "polymarket_snapshots.jsonl"
+    quote = json.loads(archive.read_text(encoding="utf-8").splitlines()[0])
+    quote["long"] = {"bid": 0.33, "ask": 0.35}
+    quote["short"] = {"bid": 0.65, "ask": 0.67}
+    archive.write_text(json.dumps(quote) + "\n", encoding="utf-8")
+
+    cal_path = tmp_path / "calibration" / "models" / "ncaab-moneyline-v7m.moneyline_calibrator.json"
+    cal_path.parent.mkdir(parents=True, exist_ok=True)
+    cal_path.write_text(
+        json.dumps(
+            {
+                "sport": "ncaab",
+                "market": "moneyline",
+                "model_version": "ncaab-moneyline-v7m",
+                "champion_method": "beta",
+                "parameters": {"a": 0.1724, "b": 1.0667, "c": -1.161},
+                "sample_size": 112,
+                "baseline_brier": 0.2583,
+                "calibrated_oof_brier": 0.2450,
+                "fit_model_versions": ["ncaab-moneyline-v7m"],
+                "fit_source": "settled_live_rows",
+            }
+        ),
+        encoding="utf-8",
+    )
+    monkeypatch.setattr(
+        "model_prediction.college_basketball_forward.ProductionModelRegistry.load",
+        _registry("ncaab-spread-v7", moneyline_id="ncaab-moneyline-v7m"),
+    )
+    plain_factory, _ = _fake_spread_model("ncaab-spread-v7", "h7", "v7", home=0.60)
+
+    def v7m_factory():
+        model = plain_factory()
+        model.moneyline_version = "ncaab-moneyline-v7m"
+        model.moneyline_artifact_hash = "h7m"
+        return model
+
+    monkeypatch.setattr("model_prediction.college_basketball_forward.ncaab_moneyline_v7m_model", v7m_factory)
+    flat = MultiSportPickLedger(tmp_path, flat=True)
+    config = {"models": {"NCAAB": {"decline_non_d1": False}}}
+    report = forecast_ncaab_sport(data_root=tmp_path, args_date=day, config=config, flat_ledger=flat)
+    assert not report["errors"]
+    assert report["calibration"]["moneyline"]["applied"] is True
+    assert report["flat_logged"] == 0
+    assert flat.rows() == []
+    assert any(s["reason"] == "moneyline_calibrated_below_50" for s in report["skipped"])

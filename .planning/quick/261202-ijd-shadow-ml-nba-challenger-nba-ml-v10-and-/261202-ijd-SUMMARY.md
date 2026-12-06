@@ -40,7 +40,12 @@ full = ch.live_records(cohort, outputs)
 res = ch.compute_live(full)
 ch.strict_json(res)
 ch.csv_text(full)
-print("ML output path ran on", len(full), "games; v91 replay missing:", sum(r["v91_replay_margin"] is None for r in full))
+print(
+    "ML output path ran on",
+    len(full),
+    "games; v91 replay missing:",
+    sum(r["v91_replay_margin"] is None for r in full),
+)
 print("lr rows present:", sum(r["lr_p_home"] is not None for r in full))
 ```
 

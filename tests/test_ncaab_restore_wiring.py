@@ -322,3 +322,173 @@ def test_created_arm_alone_without_by_event_date(monkeypatch):
     assert _clear_today_open(late, "2026-11-23") == ["p"]
     assert _clear_today_open(late, "2026-11-24") == []
     assert _clear_today_open(late, "2026-11-24", by_event_date=True) == []
+
+
+# ---------------------------------------------------------------- kickoff between the clear and the log
+# Real 2026-11-27 NCAAF loss (run daily-20261127T200002Z): picks written 18:55Z were retired at ~20:00Z while
+# the game was still ahead, the logging step ran at 20:34:48Z, after the 20:30Z kickoff, and rejected the
+# replacement as started. The slot counted as "evaluated", so nothing reopened the pick.
+
+PRIOR_LOGGED = datetime(2026, 11, 27, 18, 55, 6, tzinfo=UTC)
+CLEARED = datetime(2026, 11, 27, 20, 0, 2, tzinfo=UTC)
+TIP = datetime(2026, 11, 27, 20, 30, tzinfo=UTC)
+LOGGING = datetime(2026, 11, 27, 20, 34, 48, tzinfo=UTC)
+RACE_CONFIG = {"models": {"NBA": {}, "NCAAF": {"min_edge": 0.02}}, "project": {}, "bankroll": {}}
+
+
+def _clear_before_kickoff(monkeypatch, flat_ledger, league):
+    """One pregame Main and Flat pick, captured and then retired while the game is still ahead."""
+    from model_prediction.cli import commands
+
+    main_ledger = MultiSportPickLedger(flat_ledger.data_root)
+    ledgers = {"main": main_ledger, "flat": flat_ledger}
+    picks = {
+        tier: _log_at(ledger, PRIOR_LOGGED, TIP, league=league, event_id="401856759")["pick_id"]
+        for tier, ledger in ledgers.items()
+    }
+    prior = {tier: commands._restorable_open_rows(ledger, RACE_CONFIG) for tier, ledger in ledgers.items()}
+    _at(monkeypatch, CLEARED)
+    for ledger in ledgers.values():
+        commands._clear_today_open(ledger, "2026-11-27", by_event_date=True)
+        assert ledger.rows() == []
+    return ledgers, prior, picks
+
+
+def _assert_reopened(ledgers, prior, picks, results):
+    from model_prediction.cli.commands import _evaluated_slots, _restore_unreplaced
+
+    assert _restore_unreplaced(ledgers, prior, _evaluated_slots(results, prior)) == {"main": 1, "flat": 1}
+    for tier, ledger in ledgers.items():
+        assert [(r["pick_id"], r["status"]) for r in ledger.rows()] == [(picks[tier], "open")]
+
+
+def test_ncaaf_pick_comes_back_when_the_game_kicks_off_before_the_logging_step(flat_ledger, monkeypatch):
+    from model_prediction.cli import forecast
+    from model_prediction.models import college_football
+
+    ledgers, prior, picks = _clear_before_kickoff(monkeypatch, flat_ledger, League.NCAAF)
+    slate = {
+        "model_code_hash": "test",
+        "priced_contracts": [
+            {"event_id": "401856759", "event_start_utc": iso_utc(TIP), "market_type": "spread"}
+        ],
+    }
+    monkeypatch.setattr(college_football, "build_cfb_slate", lambda **_kwargs: slate)
+    monkeypatch.setattr(forecast, "utc_now", lambda: LOGGING)
+    result = forecast._forecast_cfb_sport(
+        data_root=flat_ledger.data_root,
+        args_date="2026-11-27",
+        config=RACE_CONFIG,
+        flat_ledger=ledgers["flat"],
+        main_ledger=ledgers["main"],
+    )
+    assert result["skipped"] == [{"event_id": "401856759", "reason": "event_started"}]
+    _assert_reopened(ledgers, prior, picks, {"ncaaf": result})
+
+
+def test_nba_spread_pick_comes_back_when_the_game_tips_before_the_logging_step(flat_ledger, monkeypatch):
+    from model_prediction.cli import forecast
+
+    ledgers, prior, picks = _clear_before_kickoff(monkeypatch, flat_ledger, League.NBA)
+    contract = {
+        "event_id": "401856759",
+        "event_start_utc": iso_utc(TIP),
+        "away_team": "Away",
+        "home_team": "Home",
+        "market_type": "spread",
+        "selection": "home",
+        "line": -4.5,
+        "executable_ask": 0.5,
+        "model_probability": 0.55,
+        "model_uncertainty": 0.05,
+        "model_version": "nba-spread-margin-v9",
+        "model_artifact_hash": "test",
+        "market_slug": "test",
+        "rationale": "test",
+        "observed_at_utc": iso_utc(CLEARED),
+    }
+    monkeypatch.setattr(forecast, "utc_now", lambda: LOGGING)
+    result = forecast._log_basketball_spread_picks(
+        league=League.NBA,
+        forecast={"priced_contracts": [contract]},
+        tag="nba_spread",
+        edge_gated=True,
+        min_edge=0.05,
+        max_disagreement=0.1,
+        config=RACE_CONFIG,
+        registry=None,
+        bans=None,
+        main_ledger=ledgers["main"],
+        flat_ledger=ledgers["flat"],
+    )
+    assert [item["event_id"] for item in result["skipped"]] == ["401856759"]
+    _assert_reopened(ledgers, prior, picks, {"nba_spread": result})
+
+
+@pytest.mark.parametrize(
+    ("key", "reason", "evaluated"),
+    [
+        ("skipped", "event_started", False),
+        ("errors", "ValueError: cannot create a call after the event has started", False),
+        ("skipped", "market_disagreement_exceeds_limit", True),
+        # Rejected before pricing, so it never reaches priced_contracts; not a logging-time signal.
+        ("skipped", "missing_identity_or_event_started", True),
+    ],
+)
+def test_only_a_start_rejection_makes_a_priced_slot_restorable(key, reason, evaluated):
+    from model_prediction.cli.commands import _evaluated_slots
+
+    prior = {"flat": [{"league": "NBA", "event_id": "e1", "market_type": "spread"}]}
+    results = {
+        "nba_spread": {
+            "priced_contracts": [{"event_id": "e1", "market_type": "spread"}],
+            key: [{"event_id": "e1", "reason": reason}],
+        }
+    }
+    assert _evaluated_slots(results, prior) == ([("NBA", "e1", "spread")] if evaluated else [])
+
+
+def test_a_start_rejection_in_one_task_does_not_reopen_a_slot_another_task_decided():
+    from model_prediction.cli.commands import _evaluated_slots
+
+    prior = {"flat": [{"league": "NBA", "event_id": "e1", "market_type": m} for m in ("moneyline", "spread")]}
+    results = {
+        "nba": {"candidates": [{"event_id": "e1", "market_type": "moneyline"}]},
+        "nba_spread": {
+            "priced_contracts": [{"event_id": "e1", "market_type": "spread"}],
+            "skipped": [{"event_id": "e1", "reason": "event_started"}],
+        },
+    }
+    assert _evaluated_slots(results, prior) == [("NBA", "e1", "moneyline")]
+
+
+def test_a_v10_serving_start_rejection_leaves_the_slot_restorable():
+    # nba-anchor-v10 serving lists every game it looked at in ``candidates``, no-calls included, and
+    # reports the validate failure in ``skipped`` behind its own "rejected: " prefix.
+    from model_prediction.cli.commands import _evaluated_slots
+    from model_prediction.domain import EVENT_STARTED_ERROR
+
+    prior = {"flat": [{"league": "NBA", "event_id": e, "market_type": "total"} for e in ("late", "nocall")]}
+    results = {
+        "nba_total": {
+            "priced_contracts": [],
+            "candidates": [{"event_id": e, "market_type": "total"} for e in ("late", "nocall")],
+            "skipped": [
+                {"event_id": "late", "reason": f"rejected: {EVENT_STARTED_ERROR}"},
+                {"event_id": "nocall", "reason": "NO_CALL_ANCHOR_MISSING"},
+            ],
+        }
+    }
+    assert _evaluated_slots(results, prior) == [("NBA", "nocall", "total")]
+
+
+def test_a_task_that_reports_a_contract_count_instead_of_a_list_does_not_break_the_restore():
+    # darts_forward returns ``priced_contracts`` as a number; iterating it raised after the clear.
+    from model_prediction.cli.commands import _evaluated_slots
+
+    prior = {"flat": [{"league": "NBA", "event_id": "e1", "market_type": "moneyline"}]}
+    results = {
+        "darts": {"priced_contracts": 3, "errors": 1},
+        "nba": {"candidates": [{"event_id": "e1", "market_type": "moneyline"}]},
+    }
+    assert _evaluated_slots(results, prior) == [("NBA", "e1", "moneyline")]

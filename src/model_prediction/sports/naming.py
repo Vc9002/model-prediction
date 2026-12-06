@@ -183,6 +183,14 @@ MODEL_CATALOG: dict[str, ModelDescriptor] = {
         display_name="NBA Spread/Total (Market-Anchored v10)",
         description="NBA spread and total champion by operator override 2026-11-28: Normal(anchor, sigma) at the contract line with model weight 0, the anchor being the devigged sportsbook consensus, else the Polymarket mid.",
     ),
+    "nba-anchor-v12-spread": ModelDescriptor(
+        model_id="nba-anchor-v12-spread",
+        sport="NBA",
+        market="spread",
+        standard_name="nba-spread-anchor-v12",
+        display_name="NBA Spread (Market-Anchored v12)",
+        description="NBA spread champion by operator override 2026-12-05: Normal(anchor, sigma) at the contract line with model weight 0 and nba-player-v10 (avail) breaking exact 50.0% coin-flip ties.",
+    ),
     "ncaab-tempo-v3": ModelDescriptor(
         model_id="ncaab-tempo-v3",
         sport="NCAAB",

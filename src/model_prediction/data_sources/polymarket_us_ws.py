@@ -42,6 +42,7 @@ CLOSE_TIMEOUT_SECONDS = 1.0  # the library default of 10s would dwarf a short ca
 # websockets logs every handshake header at DEBUG, including the access key and
 # signature, so its logger is pinned above DEBUG whatever the root logger says.
 _PROTOCOL_LOGGER = logging.getLogger(f"{__name__}.protocol")
+_logger = logging.getLogger(__name__)
 _PROTOCOL_LOGGER.setLevel(logging.INFO)
 
 
@@ -367,4 +368,11 @@ def fetch_ws_books(
         worker = threading.Thread(target=session.run, name="polymarket-us-ws", daemon=True)
         worker.start()
         worker.join(deadline_seconds)
-    return session.result(started)
+    result = session.result(started)
+    if session.slugs and not result.books and result.failure is None:
+        # A healthy socket that answers nothing looks like success to every caller.
+        _logger.warning(
+            "markets socket returned no book for any of %d slug(s) and reported no failure",
+            len(session.slugs),
+        )
+    return result

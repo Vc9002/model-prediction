@@ -146,6 +146,57 @@ def test_report_fetched_after_a_newer_one_is_dropped_as_stale():
     assert dict(team.players or ())["Tatum, Jayson"] == "available"
 
 
+def test_not_submitted_then_clean_roster_transitions_to_empty():
+    r1 = _report("A.pdf", "2026-12-05T14:00:00+00:00", "2026-12-05T14:05:00+00:00")
+    r2 = _report("B.pdf", "2026-12-05T19:15:00+00:00", "2026-12-05T19:20:00+00:00")
+    rows = _rows_for(
+        r1,
+        [
+            {
+                "game_date": "2026-12-05",
+                "away_tricode": "BOS",
+                "home_tricode": "DET",
+                "team_tricode": "BOS",
+                "player_name": None,
+                "status": "NOT YET SUBMITTED",
+            },
+            {
+                "game_date": "2026-12-05",
+                "away_tricode": "BOS",
+                "home_tricode": "DET",
+                "team_tricode": "DET",
+                "player_name": "Cunningham, Cade",
+                "status": "Out",
+            },
+        ],
+    )
+    rows += _rows_for(
+        r2,
+        [
+            {
+                "game_date": "2026-12-05",
+                "away_tricode": "BOS",
+                "home_tricode": "DET",
+                "team_tricode": "DET",
+                "player_name": "Cunningham, Cade",
+                "status": "Out",
+            },
+        ],
+    )
+    index = fwd.live_injury_index([r1, r2], rows, _utc("2026-12-05T19:30:00"))
+    bos = index.team_report("2026-12-05", "BOS", "DET", "BOS", _utc("2026-12-05T19:30:00"))
+    det = index.team_report("2026-12-05", "BOS", "DET", "DET", _utc("2026-12-05T19:30:00"))
+    assert bos.reason is None
+    assert bos.players == ()
+    assert dict(det.players or ())["Cunningham, Cade"] == "out"
+    # Before r2 arrives, BOS stays NOT YET SUBMITTED.
+    early = fwd.live_injury_index([r1, r2], rows, _utc("2026-12-05T18:00:00"))
+    assert (
+        early.team_report("2026-12-05", "BOS", "DET", "BOS", _utc("2026-12-05T18:00:00")).reason
+        == "NO_CALL_INJURY_NOT_SUBMITTED"
+    )
+
+
 # --------------------------------------------------------------------------- fail isolation
 def _fake_paths(tmp_path: Path) -> SimpleNamespace:
     return SimpleNamespace(

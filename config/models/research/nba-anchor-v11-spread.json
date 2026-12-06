@@ -1,0 +1,46 @@
+{
+  "artifact_hash": "350b62d62806d032b902ae0e277787489bbc2ee95e69e68e2c0617b2c47187e2",
+  "engine": "model_prediction.models.nba_anchor_v10",
+  "fee_coefficient": 0.06,
+  "fee_source": "research_incumbent_evaluation.POLICY (Polymarket US taker fee c * p * (1 - p))",
+  "fit": {
+    "lambda_source": "nba-player-v10 avail/spread train fit (< 2025-11-03), unclipped for research shadow evaluation",
+    "note": "Separated spread-only research challenger (formerly anchored_v10). Gate G1 failed on 2025-11-03..2026-02-22 validation (lambda_val=0.0298 [-0.2529, +0.3292]).",
+    "train": "< 2025-11-03",
+    "validation": "2025-11-03 .. < 2026-02-23"
+  },
+  "market": "spread",
+  "markets": {
+    "spread": {
+      "corr_val": 0.0092,
+      "corr_val_ci": [
+        -0.0471,
+        0.0691
+      ],
+      "g1": "FAIL",
+      "lambda": 0.2830723860159493,
+      "lambda_train_ci": [
+        0.143,
+        0.414
+      ],
+      "lambda_train_raw": 0.2831,
+      "lambda_val": 0.0298,
+      "lambda_val_ci": [
+        -0.2529,
+        0.3292
+      ],
+      "main_min_edge": null,
+      "sigma": 13.398
+    }
+  },
+  "model_version": "nba-anchor-v11-spread",
+  "serving": "not registered, not whitelisted, not serving; research challenger only",
+  "status": "research",
+  "underlying_artifact_hash": {
+    "spread": "945d35a72f2f861bd720edc039df480c30ca0574a39120e46743aa1731a246d0"
+  },
+  "underlying_model": {
+    "spread": "nba-player-v10"
+  },
+  "underlying_variant": "avail"
+}

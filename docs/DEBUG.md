@@ -1,5 +1,59 @@
 # DEBUG.md — Current Project Audit and Reproduction Guide
 
+## 2026-12-05 — Small guards from ROADMAP section 4 (fixed; reviewed)
+
+- `_manual_position_rows`: one torn quote line hid every later line of that file.
+- Paper quarantine: unreadable `cost_usd`/`pnl_usd` raised, and a NaN gave ROI 0 (silent escape). Such a row now
+  counts toward the sample, is left out of the ROI dollars, and is logged.
+- Dashboard `_number`: NaN or infinity passed through (and an oversized integer raised).
+- Settlement: a tennis row whose ESPN shape or fields raised stopped every later row.
+- Markets WebSocket: no book and no failure is now a warning.
+- `polymarket-snapshot --sport` and `polymarket-clv --sport --date` used the checkout's `data/odds`, not the
+  runtime archive the capture writes.
+
+Tests: `tests/test_roadmap_small_guards.py` (the first version failed 10 of 12 on HEAD sources, 2 controls). The
+`polymarket-clv` change has no test of its own. The two unused NBA keys in `config/model.yaml` were left: removing
+them changes the config hash stamped on new picks, so they wait for the next config edit.
+
+## 2026-12-05 — A game that kicks off during a refresh lost its pregame picks (found and fixed)
+
+The refresh retires every not-yet-started open row, re-forecasts, then reopens what it did not replace
+(`_restore_unreplaced`), leaving retired whatever it "evaluated" (`cli/commands.py::_evaluated_slots`). A game that
+kicked off between the retirement and the logging step was priced, rejected as started, and still counted as
+evaluated, so nothing reopened its pick. It never settled and the run exited 0.
+
+Seen: run `daily-20261127T200002Z` (15:00 ET 11-27) retired the 18:55Z NCAAF rows, observed its quotes 20:05-20:06Z
+and wrote at 20:34:48Z, after the 20:30Z kickoffs of `401856759`, `401862838` and `401864549`. All four logging
+NCAAF versions lost those games. The link from "rejected as started" to "not reopened" was established by
+reproducing it in tests through the NCAAF and NBA spread loggers; that run's own report was not kept.
+
+Which paths could hit it: the ones that compare the start with a clock read at logging time (NCAAF, NBA and WNBA
+spread and total, NBA anchor-v10 serving). Moneyline, NFL, MLB totals and NCAAB validate against an earlier frozen
+time or never mark the slot evaluated.
+
+Fix: a priced event the same task reports as a start rejection (`event_started`, or `PickRequest.validate`'s text,
+now `domain.EVENT_STARTED_ERROR`) is not counted as evaluated. Deliberately declined slots are unchanged. Found by
+the reviewer in the same function and fixed with it: a task that reports `priced_contracts` as a count (darts) made
+the restore raise after the clear. Tests: `tests/test_ncaab_restore_wiring.py`.
+
+Ledger repair, 12-05 about 17:12-17:16 ET: the 18:55:06Z rows of the three games (3 Main, 32 Flat) were reopened
+with `restore_unreplaced_picks` and graded by the normal settlement path (35 settled, 0 failures), rehearsed first
+on a copy. Main 1-2, Flat 12-20; v5.2 Flat 5-4. Three older v6.2 rows, retired before the 18:55Z run, stay retired.
+No buyer-ledger line names these games. NCAAF counts through 11-27 taken before this repair are short by these rows.
+Backup taken before it: `C:\Users\Vince\mp-backups\ledgers.pre-kickoff-restore-20261205.db`.
+
+First live run on the change (`daily-20261205T230002Z`, 18:00 ET) exited 0 with no traceback; it reopened 3 Main
+NCAAB rows through the existing restore, and neither the NBA (00:30Z) nor NCAAF (01:00Z) kickoffs fell inside it, so
+the new path was not exercised. The 19:30 ET run (`daily-20261206T003002Z`) also exited 0 with no traceback and
+reopened 2 Main rows; no game kicked off between its start (00:30:02Z) and finish (00:46:22Z), so the new path is
+still not exercised live. The repair used the scheduled job's data root, the 35 rows have audit entries and
+closing prices. Seen in the same scans, not classified and not repaired: four single NCAAB total slots and
+challenger-only NCAAF slots on 11-21 and 11-28.
+
+Not covered: a run killed between the clear and the restore still leaves its rows retired (no case was
+established in a scan of runs since 11-15). A pregame spread or total restored this way can sit beside a Main
+moneyline the same run changed; not traced.
+
 ## 2026-12-05 — NCAAB forecast takes home and away from Polymarket (found and fixed, `7cc5c3da`)
 
 Found by the first live run of the all-games store (00:30 ET, exit 0; 121 games stored in 9.7 s; 187 of the

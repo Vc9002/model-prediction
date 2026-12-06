@@ -50,6 +50,7 @@ ARCHIVE_PATH = Path(__file__).resolve().parents[3] / "data" / "archive" / "ncaab
 
 # Frozen config (pin ncaab-v7-multiseason-pin-2, fit seasons 2022-23 and 2023-24).
 V7_VARIANT = "rg_c010_l02_k14"
+V7_VARIANT_PARAMS = (0.1, 2.0, 1.4)
 V7_COEF = (0.9592933218909206, 0.1610938843028618)  # F1: [ridge coefficient, tail coefficient]
 V7_SCALES = (11.271310244143418, 10.872746171852754, 10.711292254487482, 9.967310767878121)
 BUCKET_CUTS = (1, 3, 8)  # current-season sample buckets 0 | 1-2 | 3-7 | 8+
@@ -237,31 +238,50 @@ class NCAABV7Serving:
             seasons = sorted(self._model.tier_by_season)
             span = f"{seasons[0]}-{seasons[-1]}" if seasons else "none"
             raise ValueError(f"NCAAB v7 has no conference map for season {season_now} (map covers {span})")
-        # fresh rows: the research fit saw no market line, availability gap or rest override
-        clean = [
-            UpcomingGame(
-                u.event_id,
-                u.event_start_utc,
-                u.away_team,
-                u.home_team,
-                league="NCAAB",
-                neutral_site=bool(u.neutral_site),
-            )
-            for u in upcoming
-        ]
+        # fresh rows: the research fit saw no market line, availability gap or rest override.
+        # Deduplicate by (away, home, start, neutral): a Polymarket slate passes one UpcomingGame per
+        # alternate line, and combine_f1 depends only on matchup/start/neutrality, never event_id/line.
+        unique_clean: list[UpcomingGame] = []
+        key_to_ids: dict[tuple[str, str, str, bool], list[str]] = {}
+        id_to_key: dict[str, tuple[str, str, str, bool]] = {}
+        for u in upcoming:
+            key = (u.away_team, u.home_team, u.event_start_utc, bool(u.neutral_site))
+            if key not in key_to_ids:
+                key_to_ids[key] = []
+                id_to_key[str(u.event_id)] = key
+                unique_clean.append(
+                    UpcomingGame(
+                        u.event_id,
+                        u.event_start_utc,
+                        u.away_team,
+                        u.home_team,
+                        league="NCAAB",
+                        neutral_site=bool(u.neutral_site),
+                    )
+                )
+            key_to_ids[key].append(str(u.event_id))
         out: dict[str, V7Margin] = {}
-        for row in self._model.components(history, clean):
+        # Only pass the fast-path kwargs to the real method; test stubs replace components with a 2-arg lambda.
+        if getattr(self._model.components, "__func__", None) is NCAABV7MultiSeasonModel.components:
+            rows = self._model.components(
+                history, unique_clean, variants=(V7_VARIANT_PARAMS,), include_totals=False
+            )
+        else:
+            rows = self._model.components(history, unique_clean)
+        for row in rows:
             ridge = row.get(V7_VARIANT)
             if not (row["d1_home"] and row["d1_away"]) or ridge is None:
                 continue
             mean, scale = combine_f1(float(ridge), float(row["v6_mean"]), int(row["sample"]))
-            out[str(row["event_id"])] = V7Margin(
+            margin = V7Margin(
                 mean=mean,
                 scale=scale,
                 ridge=float(ridge),
                 v6_asof_mean=float(row["v6_mean"]),
                 sample=int(row["sample"]),
             )
+            for eid in key_to_ids[id_to_key[str(row["event_id"])]]:
+                out[eid] = margin
         return out
 
 

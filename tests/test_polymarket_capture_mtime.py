@@ -262,3 +262,29 @@ def test_refused_mtime_change_does_not_fail_the_capture(tmp_path, monkeypatch) -
 
     assert slate.capture(slate.row, "m0", "m1")["captured"] == 2
     assert slate.slugs() == ["m0", "m1"]
+
+
+@pytest.mark.parametrize(
+    ("incomplete_if_cut", "advances"), [(True, False), (False, True)], ids=["run-bounded", "default"]
+)
+def test_a_capture_cut_by_its_budget_can_be_left_incomplete(tmp_path, incomplete_if_cut, advances) -> None:
+    slate = _Slate(tmp_path)
+    completed = slate.existing_completed_file()
+
+    class Client:
+        def snapshot(self, slug: str) -> dict:
+            if slug == "m2":
+                time.sleep(0.6)  # runs past the budget, so m3 is never requested
+            return slate.row(slug)
+
+    capture_slate_snapshots(
+        Client(),
+        slate.events("m1", "m2", "m3"),
+        slate.root,
+        slate.day,
+        max_workers=1,
+        max_capture_seconds=0.3,
+        incomplete_if_cut=incomplete_if_cut,
+    )
+    assert "m1" in slate.slugs() and "m3" not in slate.slugs()
+    assert (slate.mtime() > completed) is advances

@@ -202,6 +202,9 @@ class NoCallReason(StrEnum):
     MARKET_UNAVAILABLE = "NO_CALL_MARKET_UNAVAILABLE"
 
 
+# The daily restore reads this back from forecast results: a pick rejected only for it was never decided.
+EVENT_STARTED_ERROR = "cannot create a call after the event has started"
+
 BASELINE_IDENTIFIERS = {
     "BASELINE_BOOK_RAW",
     "BASELINE_BOOK_NO_VIG",
@@ -398,7 +401,7 @@ class PickRequest:
     def validate(self, now: datetime | None = None) -> None:
         current = now or utc_now()
         if parse_utc(self.event_start_utc) <= current:
-            raise ValueError("cannot create a call after the event has started")
+            raise ValueError(EVENT_STARTED_ERROR)
         if not self.event_id.strip() or not self.away_team.strip() or not self.home_team.strip():
             raise ValueError("event id and both teams are required")
         if self.away_team.strip().lower() == self.home_team.strip().lower():

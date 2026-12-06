@@ -160,13 +160,19 @@ def _settle_all_unsettled(
         # scoreboard shape doesn't fit `_find_espn_result` at all (see
         # `_find_tennis_result`).
         if row["league"] == "TENNIS":
-            result = _settle_tennis_pick(
-                row,
-                ledger,
-                espn,
-                data_root=data_root,
-                scoreboard_cache=scoreboard_cache,
-            )
+            try:
+                result = _settle_tennis_pick(
+                    row,
+                    ledger,
+                    espn,
+                    data_root=data_root,
+                    scoreboard_cache=scoreboard_cache,
+                )
+            except (AttributeError, KeyError, TypeError, ValueError) as error:
+                # One malformed row or ESPN shape must not stop every later row from settling.
+                logger.warning("tennis settlement failed for pick %s", row["pick_id"], exc_info=True)
+                failures.append({"pick_id": row["pick_id"], "reason": f"{type(error).__name__}: {error}"})
+                continue
             if result is None:
                 result = _settle_by_resolution(row, ledger)
             if result is None:

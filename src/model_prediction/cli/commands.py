@@ -60,6 +60,7 @@ from ..data_sources.polymarket_us_ws import fetch_ws_books
 from ..data_sources.wnba_injuries import capture_latest_report
 from ..domain import (
     EASTERN,
+    EVENT_STARTED_ERROR,
     League,
     MarketType,
     ModelOrigin,
@@ -670,6 +671,26 @@ def _declined_slots(result: dict[str, Any] | None) -> list[tuple[str, ...]]:
     return [tuple(item) for item in (result or {}).get("declined_slots", ())]  # type: ignore[misc]
 
 
+def _result_dicts(result: dict[str, Any], key: str) -> list[dict[str, Any]]:
+    """The dict entries listed under ``key``; some tasks (darts) put a plain count there instead."""
+    items = result.get(key)
+    return [item for item in items if isinstance(item, dict)] if isinstance(items, (list, tuple)) else []
+
+
+def _started_event_ids(result: dict[str, Any]) -> set[str]:
+    """Events a task priced but rejected only because they had started by the time it logged them."""
+    started: set[str] = set()
+    for key in ("skipped", "errors"):
+        for item in _result_dicts(result, key):
+            if not item.get("event_id"):
+                continue
+            reason = str(item.get("reason", ""))
+            # College football (and hockey, darts) name it; the rest carry PickRequest.validate's text.
+            if reason == "event_started" or EVENT_STARTED_ERROR in reason:
+                started.add(str(item["event_id"]))
+    return started
+
+
 def _evaluated_slots(
     results: dict[str, Any], prior: dict[str, list[dict[str, str]]]
 ) -> list[tuple[str, str, str]]:
@@ -681,14 +702,21 @@ def _evaluated_slots(
     the previous run's version would resurrect exactly what that decision removed. Only slots
     the run never evaluated (an errored task, a failed slate fetch, a vanished market) are left
     for restore. The league comes from the prior row, so no result-key-to-league table is needed.
+
+    A priced event the same task then rejected as started was not decided either: the game
+    kicked off between the pre-forecast clear and the log (three NCAAF games lost 2026-11-27),
+    so its pregame pick has to come back.
     """
     evaluated: set[tuple[str, str]] = set()
     for result in results.values():
         if not isinstance(result, dict):
             continue
+        started = _started_event_ids(result)
         for key in ("candidates", "priced_contracts"):
-            for item in result.get(key) or ():
-                if isinstance(item, dict) and item.get("event_id") and item.get("market_type"):
+            for item in _result_dicts(result, key):
+                if not (item.get("event_id") and item.get("market_type")):
+                    continue
+                if str(item["event_id"]) not in started:
                     evaluated.add((str(item["event_id"]), str(item["market_type"])))
     return [
         (row["league"], row["event_id"], row["market_type"])
@@ -1041,7 +1069,7 @@ def cmd_polymarket_snapshot(args, config, registry, bans, ledger, audit, data_ro
     snapshot = PolymarketUSClient().snapshot(args.slug)
     if args.sport:
         event_day = utc_now().astimezone(EASTERN).date().isoformat()
-        store = PolymarketSnapshotStore.for_sport_date(data_root, args.sport, event_day)
+        store = PolymarketSnapshotStore.for_sport_date(_capture_snapshot_root(config), args.sport, event_day)
     else:
         store = PolymarketSnapshotStore(polymarket_snapshot_path(config))
     store.append(snapshot)
@@ -1078,7 +1106,7 @@ def cmd_polymarket_clv(args, config, registry, bans, ledger, audit, data_root) -
     if utc_now() < parse_utc(market["gameStartTime"]):
         raise ValueError("event has not started; a final pregame closing snapshot does not exist yet")
     if args.sport and args.date:
-        store = PolymarketSnapshotStore.for_sport_date(data_root, args.sport, args.date)
+        store = PolymarketSnapshotStore.for_sport_date(_capture_snapshot_root(config), args.sport, args.date)
     else:
         store = PolymarketSnapshotStore(polymarket_snapshot_path(config))
     closing = store.closing_snapshot(args.slug, market["gameStartTime"])

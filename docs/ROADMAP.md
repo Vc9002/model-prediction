@@ -92,8 +92,8 @@ Data and pricing:
   Deleting the scanner is the other option. The daily step already scans the runtime root and can record to
   the paper edge ledger under the scanner gate alone, so these wrong matches are not dormant; two games with
   the same pairing within 6 hours also count as one (newest pick wins, not nearest start).
-- Other readers still on the checkout's `data/odds`: `validate-models`, `polymarket-clv --sport --date`,
-  `/api/polymarket/rehearsal` (no dashboard caller found); `polymarket-snapshot --sport` writes there.
+- Other readers still on the checkout's `data/odds`: `validate-models`,
+  `/api/polymarket/rehearsal` (no dashboard caller found; it runs the scanner, so it waits on the item above).
   `auto_executor` reads `polymarket_picks.xlsx` under the runtime root, where it is never written (no effect
   expected from how its keys are built; not checked against rows).
 - NFL has no pre-kickoff capture for open ledger rows and is not in `CLOSE_AFTER_DECISION_SPORTS`, so a
@@ -126,8 +126,7 @@ Data and pricing:
   fallback (`docs/DEBUG.md` 12-03).
 - NBA ML research: the total head sits on a stale league baseline; drop the three World-vs-USA
   exhibitions from training; availability needs a replayable point-in-time source.
-- WebSocket reader: no warning when the socket returns nothing without a failure; `_paginate` treats a
-  page with no `eof` flag as the last.
+- Account reads: `_paginate` treats a page with no `eof` flag as the last (money path, needs a yes).
 - Quote capture, empty run (07:00 ET 12-03: 467 events, nothing captured, cause unconfirmed): since 12-04
   a slate that lists games with no usable market reports `status: error` with the markets dropped by
   reason, and bare leagues are logged. Open: the cause, at its next occurrence. The daily run is not
@@ -151,11 +150,10 @@ Quality and platform:
 - `production_evidence` still parses every xlsx ledger export (about 16 s unloaded for 27,000 rows
   on 12-03; 43 s and 1 GB traced earlier); the warmed
   `flat-picks` dashboard entry lacks the quote and order fields; re-sample dashboard memory growth.
-- Small: `_manual_position_rows` stops at a torn line (that import is off by default);
-  `_get_quarantined_underperforming_models` raises on non-numeric ledger values (legacy paper pass only);
-  tennis settle paths and dashboard `_number` unguarded; `scripts/dedup_ncaaf_settled_picks.py` updates
-  rows without a ledger event; NCAAB frozen-fit files differ by line ending from their pinned hash;
-  `BestPicks.py` (outside the repo) names its temp file by process id only.
+- Small: `scripts/dedup_ncaaf_settled_picks.py` updates rows without a ledger event; NCAAB frozen-fit
+  files differ by line ending from their pinned hash; `BestPicks.py` (outside the repo) names its temp file
+  by process id only. A tennis row whose settlement raises is listed in `failures` and skips the resolution
+  fallback (tennis is switched off).
 - Four artifacts that do not verify their hash are known and left alone (`nba-moneyline-v8`,
   `nba-spread-margin-v8`, `nba-total-margin-v8`, `tennis-games-markov-v3`;
   `tests/test_artifact_hash_verification.py`).
@@ -390,6 +388,13 @@ rest, SP+ and polls (returning-production and portal group hurt), distribution s
 half-life, caps, garbage-time filter, adaptive home field, an FCS rolling term, the v6.1 level tracker.
 
 ## 5. Closed
+
+2026-12-05 (`docs/DEBUG.md` 12-05): a game kicking off during a refresh no longer loses its pregame picks; the 35
+NCAAF rows lost on 11-27 were reopened and settled.
+
+2026-12-05 (`docs/DEBUG.md` 12-05, "small guards"): a torn quote line, unreadable money in the paper quarantine,
+non-finite dashboard numbers, a malformed tennis settlement and a silent markets socket are handled; the manual
+`polymarket-snapshot` and `polymarket-clv --sport --date` commands use the runtime quote archive.
 
 2026-12-04 (`docs/DEBUG.md` 12-04, "switch-ons"): former rows 0 and 21 are done. NCAAB spread calibration
 switched on as a recorded figure only (operator choice B; decisions unchanged). NFL moneyline champion is now
