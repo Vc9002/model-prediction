@@ -13,6 +13,9 @@ Commands (each maps onto the repo function the dashboard or the cancel worker al
   if it was on before the pause.
 - ``live-on --confirmed``: ``toggle_live_trading(True)``. Refuses without ``--confirmed`` (the bot passes it only after
   the operator echoes its one-time code) and while the master switch is off.
+- ``slate``: read-only, no network. Today's expected live bets, dollars needed, cash on hand (the buyer's last
+  saved cash check) and the games that would go unbought, in the buyer's own spending order. The summary comes
+  first and the per-bet lines are cut to fit a Telegram message.
 - ``orders``: read-only GET of the account's open orders, marked ledger-known vs manual.
 - ``cancel ID``: cancels exactly ONE open order, by full id or a unique prefix, through the same per-id path the
   cancel worker uses (``auto_buyer_ledger._cancel_by_id``) under the same lock. No cancel-all, no loop.
@@ -54,7 +57,9 @@ TOGGLE_RETRY_DELAY_SECONDS = 0.4
 # nothing did.
 _FALLBACK_VERIFIED_VIA = frozenset({"order_readback", "open_orders"})
 _MUTATING = frozenset({"live-off", "pause", "resume", "live-on", "cancel"})
-USAGE = "usage: status | live-off | pause | resume | live-on --confirmed | orders | cancel ID [--exact]"
+USAGE = (
+    "usage: status | slate | live-off | pause | resume | live-on --confirmed | orders | cancel ID [--exact]"
+)
 
 # The CLI ends itself with a JSON answer after this long; the bot's own timeout is longer, so the bot never kills
 # it in the middle of a state write.
@@ -330,6 +335,30 @@ def _cmd_status(ctx: _Context, _args: list[str]) -> dict[str, Any]:
         paper_spend_today_usd=round(paper_spend, 2),
         resting_live_orders_ledger=len(resting),
         live_pass_split_active=bool(status.get("live_pass_split_active")),
+    )
+
+
+# ------------------------------------------------------------------ slate
+
+
+# Room for the whole reply: the bot escapes the text and Telegram caps a message at 4096 characters. The
+# summary lines come first and the per-bet lines are cut to fit, so a long slate never hides what matters.
+SLATE_MESSAGE_CHARS = 3300
+
+
+def _cmd_slate(ctx: _Context, _args: list[str]) -> dict[str, Any]:
+    """Today's live slate cash plan. Reads the state file, the flat ledger and the live ledger only."""
+    from .portfolio.slate_cash_plan import build_slate_cash_plan, format_slate_cash_plan
+
+    plan = build_slate_cash_plan(ctx.paths.runtime_root)
+    return _ok(
+        format_slate_cash_plan(plan, max_chars=SLATE_MESSAGE_CHARS),
+        expected_bets=plan["expected_bets"],
+        unpriced_bets=plan["unpriced_bets"],
+        dollars_needed_usd=plan["dollars_needed_usd"],
+        cash_on_hand_usd=plan["cash_on_hand_usd"],
+        shortfall_usd=plan["shortfall_usd"],
+        not_bought=plan["not_bought"],
     )
 
 
@@ -806,6 +835,7 @@ def _cmd_cancel(ctx: _Context, args: list[str]) -> dict[str, Any]:
 
 _HANDLERS = {
     "status": _cmd_status,
+    "slate": _cmd_slate,
     "live-off": _cmd_live_off,
     "pause": _cmd_pause,
     "resume": _cmd_resume,

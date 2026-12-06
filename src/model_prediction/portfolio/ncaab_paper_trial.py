@@ -19,6 +19,7 @@ from model_prediction.dashboard.picks import read_flat_picks, read_picks
 from model_prediction.domain import parse_utc
 from model_prediction.runtime_paths import RuntimePaths
 
+from ..auto_buyer_chores import settle_paper_if_due
 from .auto_buyer_ledger import read_auto_buyer_ledger, record_auto_buy_execution, settle_auto_buyer_ledger
 from .auto_executor import (
     NCAAB_SPREAD_TRIAL_MODEL_IDS,
@@ -26,6 +27,7 @@ from .auto_executor import (
     AutoExecutionConfig,
     AutoPolymarketBuyer,
     load_auto_buyer_state,
+    parse_state_switch,
     write_versioned_state_file,
 )
 
@@ -239,7 +241,8 @@ def run_ncaab_spread_paper_trial() -> dict[str, Any]:
     if not settings_file.is_file():
         return {"status": "disabled", "reason": "config_missing"}
     settings = json.loads(settings_file.read_text(encoding="utf-8"))
-    if not settings.get("enabled", False):
+    # Not truthiness: the string "false" in a hand-edited file must not start paper buying.
+    if not parse_state_switch(settings.get("enabled"), name="auto_buyer_ncaab_spread_paper_trial enabled"):
         return {"status": "disabled"}
     model_id = _trial_model_id(settings)
     min_edge = float(settings["min_saved_edge"])
@@ -256,7 +259,8 @@ def run_ncaab_spread_paper_trial() -> dict[str, Any]:
     trial_root = runtime / "paper_trials" / "ncaab_spread_v6"
     paper_root = PAPER_AUTO_BUYER_DATA_ROOT
     paper_root.mkdir(parents=True, exist_ok=True)
-    settle_auto_buyer_ledger(data_root=paper_root)
+    # Shared with the buyer's own paper settle, so the book settles once per interval, not per caller.
+    settle_paper_if_due(paper_root, lambda: settle_auto_buyer_ledger(data_root=paper_root))
     # The buyer's own dedup index only sees its scratch root, AND the forecast
     # mints a fresh pick_id on every re-forecast, so pick_id alone cannot be
     # the identity -- it re-bought NC Central @ VMI away +8.5 twice (event_id

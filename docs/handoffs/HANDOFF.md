@@ -5,6 +5,86 @@
 archive". Nothing is pushed. Scheduled tasks run the working tree: check `runs.db` for `started` rows
 before editing source in `E:\MP`, and do not create checkouts or large copies on E: (use C:).
 
+## Auto-buyer work approved 2026-12-05 about 22:00-22:30 ET (do this first)
+
+**2026-12-06 02:40 ET addendum (newest).** Applied since: (a) decision capture + replay (OFF by default; flag
+`decision_capture: true` in auto_buyer_state.json; reviewer nits to fix BEFORE turning it on: stub cash_check/
+available_cash_usd balances written to records, iter_records catches no zlib.error, TraceSkipRecorder.reject_all lacks the
+base guard, prune while the dashboard lives can dangle blob refs; also measure real bytes per pass first). Backups
+`backups\decision_capture_20261206`. (b) Telegram `/slate` in TelegramBot.py (backup in backups\reporting_hook_20261206).
+(c) FILE SPLIT applied 02:27 ET: auto_executor.py 5415->4192 lines (+5 auto_executor_*.py modules), forecast.py 7111->4364
+(+7 forecast_*.py + late_bound.py), auto_buyer_ledger.py 3669->2671 (+5 auto_buyer_ledger_*.py), buyer_capture.py
+fingerprints the split parts. Rollback: C:\Users\Vince\AppData\Local\Temp\split_backup_20261206_022656 (restore the
+four files, delete the new modules; exact commands in scratchpad split_plan.md section 10). Tests on the live tree:
+2924 passed, 8 failed: 5 old (test_cli nba v10 vs v12 wording, nba_moneyline_challengers champion, 3 darts champion
+mismatch) and 3 timing-flaky worker-wait tests that pass alone. NOT YET exercised by real workers: buyer workers stop at
+02:00 ET and resume ~08:00 ET, and the 07:00 ET daily is the first run of the split forecast.py: CHECK that daily run
+(runs.db status, log) and the first 08:00 chores/buyer runs. Dashboard restarted 02:36 ET. New files and the modified
+originals must be committed together (nothing is committed).
+Still open: reporting-tool false-alarm nits (pass now=None in live build_held_index, widen SKIP_CYCLE_SLACK ~150 s,
+OSError in read_live_ledger should raise, more tests); released copy (needs B1-B7 fixes, .env copy by operator, admin
+registration, see scratchpad release_plan.md); stale tests: test_cli nba spread/total wording still expects v10.
+
+**2026-12-06 00:45 ET status (newest, read this first).** Applied and live since the lines below were written:
+- Flip fix in **apply mode** (`E:\model-prediction-runtime\nba_pretip_reprice.json` = apply, window 30; delete or set
+  `off` to stop). Live NBA anchor cohorts buy at 15 min (`buy_window_minutes`), paper twins at 35. First real replace
+  waits for a game 2-30 min from tip whose side or line flips; check `nba_pretip_reprice\` journal and the capture log
+  for it. Backups `backups\flip_fix_20261206`. Two research scorers read re-priced rows (`ml_v10/challenger.py` final-row
+  rule, `forward_261127/pnl.py` last-row tally): add the addendum when the first replace happens.
+- Small-bug batch (strict state switches, git timeout, state replace retry, drawdown keeps disabled cohorts, ROI with
+  fee): backups `backups\bugbatch_20261206`. Uncommitted; `auto_buyer_report.py` is on the sealed NCAAB A3 read's clean-file
+  list, so commit before that read. Cycle-history rotation NOT built (design in the bugbatch notes).
+- Reporting tools: modules, scripts, tests in; chores hook (not-bought check first in the 5-min chores worker) and the
+  telegram `slate` CLI command applied 00:41 ET; backups `backups\reporting_hook_20261206`. First hooked run: 0 alerts,
+  0.08 s. NOT applied: `telegram_bot_slate.patch` for `Rainmeter\Skins\BestPickAudit\@Resources\TelegramBot.py`
+  (tell the operator first). Open nits (false-alarm direction): pass `now=None` to build_held_index in live mode, widen
+  SKIP_CYCLE_SLACK to ~150 s, let non-FileNotFound OSError raise in read_live_ledger, add tests for matchup key and
+  audit sell fill.
+- Widget: BestPicks.py ignores `cohort_live_alarms` rows in cycle_signal (backup in backups\buyer_fixes_20261206).
+- Still in scratch, not applied: file splits, decision capture and replay (agents running), released copy plan in
+  `scratchpad\release\release_plan.md` (needs B1-B7 code fixes, operator `.env` copy, admin registration).
+- Dashboard restarted 00:40 ET (PID changes on every restart; reload tabs).
+
+Review: `E:\model-prediction-runtime\reports\auto_buyer\review_2026-12-05.md`. Operator said "go for it" on the
+fixes, "do whatever will fix the picks flipping" and "i approve all" for the ten ideas below.
+
+**2026-12-05 23:41 ET: operator set `buy_window_minutes: 15` on the two live NBA cohorts (nba-anchor-v12-spread spread, nba-anchor-v10 total); paper twins stay at 35; re-price still OFF (no mode file), so those cohorts now buy the daily-priced row up to 20 min later with no re-price. Backup `auto_buyer_state.json.pre-buy-window-15-20261206T044032Z.bak`. Undo: remove the key from those two entries.**
+
+**State 2026-12-05 23:30 ET:** the fix batch (item 1) is APPLIED and live since 22:42 ET (backups under
+`backups\buyer_fixes_20261206`; all four workers exit 0, `live_settle_ok` mark written). The flip fix (item 2)
+is APPLIED with everything OFF (about 23:25 ET; backups `backups\flip_fix_20261206`; two critical reviews, second
+passed with minors; 259 narrow tests pass). Off means: no `nba_pretip_reprice.json` mode file under the runtime
+root, no `buy_window_minutes` on any cohort. Only the newest-open-row buyer guard is active (no slot holds two open
+rows today). Operator steps still waiting, in order: (a) write
+`E:\model-prediction-runtime\nba_pretip_reprice.json` = `{"mode": "shadow", "window_minutes": 30}` and compare
+`nba_pretip_reprice\shadow.jsonl` with the buyer over a few game nights; (b) with operator go: `"apply"` and
+`"buy_window_minutes": 15` on the two live NBA cohorts in `auto_buyer_state.json` (deploy code first, never the key
+first; paper twins stay at 35 min; rollback while the key is set stops live buys). Known minors left (apply mode
+only): journal read error treated as empty (`_read_journal`), no age bound on journal entries, no recheck of
+deadline after the 25 s buyer-lock wait, `restore_unreplaced_picks` refuses when another model shares the slot.
+Pending scorers `ml_v10/challenger.py` and `forward_261127/pnl.py` last-row tally would read a re-priced row (addendum
+text in the agent report: add to their README when apply goes on). Admin step still open: run
+`scripts\register_auto_buyer_chores_task.ps1` as administrator. Reporting tools (slate cash plan, digest, not-bought
+check) are built in `fix\tools`, not yet applied. Original plan text follows.
+
+1. **Fix batch (applied, see above).** Built in
+   `C:\Users\Vince\AppData\Local\Temp\claude\s\744180469530\scratchpad\fix\work` (untouched twin `..\base`,
+   widget copy `..\BestPicks.work.py`). Backups: `E:\model-prediction-runtime\backups\buyer_fixes_20261206`.
+   Items: corrupt-ledger-line and stale-settle buy blocks, alarms to cycle history and Telegram, fallback leg
+   rechecks the switch, hand-sale accounting, submit timings, chores task at 08:01:10 (operator re-registers as
+   admin), paper role reads open rows only. Open-bets loss stop is built as `loss_stop_counts_open_bets`,
+   **off** (it stops buying at about 9 unsettled $5 bets). Top-up fix held (touches double-buy dedup). Cash
+   shortfall needs a deposit. Apply as hunks, after tests, critical review and tonight's bets settling.
+2. **Flip fix.** Per-cohort buy window (live NBA anchors about 12-15 min, paper twin stays 35) plus a light
+   NBA spread/total re-price right after the 10-minute capture: unstarted in-window games only, one open row
+   per game-market per tier, never retire without a replacement, no `--replace-today`, dedup tested across a
+   flip, check which row the pending NBA scorers read. Side-file trial and a replay before live follows it.
+3. **Then:** slate cash plan, nightly one-line-per-bet digest, T-10 "not bought" alert (read-only, can run
+   in parallel); per-pass decision capture and replay; fake exchange; split decide from execute and remove
+   unused buy branches only after replay (paper trials use the whitelist pass); state-change rehearsal.
+
+Uncommitted and live already: the v12 `KeyError: 'total'` fix in `cli/forecast_nba_anchor_v10.py` and its test.
+
 ## Next action
 
 1. Operator decisions with a date on them (`docs/ROADMAP.md` section 2): row 22 (the NCAAB spread re-read,
@@ -52,6 +132,16 @@ Current state (what serves, buys and runs): `docs/PROJECT_STATUS.md`.
   endpoints serve the rows. The 09:00 rows carry it too. Still to look at: the NCAAB paper buys around
   tonight's first tips (18:00 ET). **Rolling back the code must also restore that calibrator file to the
   committed identity version before the next forecast**, or the older guard applies the map to decisions.
+
+## Kickoff-during-refresh fix (12-05 about 17:10-17:30 ET): not yet exercised live
+
+In the working tree, not committed (`cli/commands.py`, `domain.py`, `tests/test_ncaab_restore_wiring.py`); to undo,
+restore those three files from HEAD. The 18:00 and 19:30 ET runs exited 0 with no traceback and ran the restore step,
+but no game they had cleared kicked off while they ran. On the first daily run that does straddle a kickoff, check that
+the game still has its pregame rows. The repair of the 11-27 rows and its backup are in `docs/DEBUG.md` 12-05. Also uncommitted from the same session
+(small guards, `docs/DEBUG.md` 12-05): `cli/settle.py`, `dashboard/common.py`, `data_sources/polymarket_us_ws.py`,
+`portfolio/auto_buyer_ledger.py`, `portfolio/auto_executor.py`, the snapshot-root lines in `cli/commands.py`,
+`tests/test_roadmap_small_guards.py`. The dashboard process needs a restart to pick up its change.
 
 ## NCAAB all-games store: first live run checked (12-05)
 
@@ -138,3 +228,21 @@ ESPN now has stats for the other three empty boxes (`docs/ROADMAP.md` section 4,
   `PRAGMA integrity_check` on the runtime databases.
 - E: is nearly full and its stalls stop every worker at once (12-02 lines up with Windows "Optimize
   Drives"; storage driver reset 11-29). Free space and move optimisation to 02:00-08:00 ET.
+
+## Auto-buyer speed-up and chores split (12-05 evening)
+
+Applied to the working tree 18:58 ET, uncommitted. Notes and undo patch:
+`.planning/quick/261205-abs-auto-buyer-speed/`.
+
+- Operator: register the new task from an administrator PowerShell
+  (`scripts\register_auto_buyer_chores_task.ps1`), then check the first `auto-buyer-chores` run and that the
+  next buyer run reports `delegated_to_chores_worker`.
+- Restart the dashboard (`stop_dashboard.ps1` disables the task: `Enable-ScheduledTask`, then
+  `Start-ScheduledTask`).
+- Watch per day: `skipped_run_budget` captures, paper stale and unmapped rejections, buyer durations in
+  `runs.db`. The new capture bounds had not yet run on a busy slate when applied.
+- Undo: `git apply --reverse --ignore-whitespace <patch>` and delete `auto_buyer_chores.py`,
+  `auto_buyer_chores_worker.py`, `tests/test_auto_buyer_chores.py`, `tests/test_auto_buyer_run_budget.py`,
+  `scripts/register_auto_buyer_chores_task.ps1` (unregister the task first if registered). Do not
+  `git checkout` these files: they also hold other uncommitted edits.
+- Not done: reading only open picks in the paper role; lock-holder list in `auto_buyer_lock.py`.

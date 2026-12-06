@@ -159,8 +159,9 @@ def test_split_off_the_full_cycle_runs_the_live_pass_as_before(monkeypatch, tmp_
     assert None in calls["settled"]  # the live book is settled (data_root None) as before
 
 
-def test_split_on_the_full_cycle_skips_the_live_pass_but_runs_paper(monkeypatch, tmp_path):
+def test_split_on_the_full_cycle_skips_the_live_pass_but_runs_paper(monkeypatch, tmp_path, real_refresh):
     calls = _cycle_harness(monkeypatch, tmp_path, _split_state(True, _paper_twin_cohorts()), _rows())
+    _open_rows(monkeypatch, _rows())
     summary = auto_executor.run_auto_buyer_cycle(forecast_date="2026-11-28")
     assert summary["cycle_role"] == "paper"
     assert summary["live_pass_split_active"] is True
@@ -171,7 +172,7 @@ def test_split_on_the_full_cycle_skips_the_live_pass_but_runs_paper(monkeypatch,
     assert paper["mode"] == "PAPER_TRADING"
     assert paper["orders_count"] == 1  # the paper cohort still buys paper
     assert calls["reconciled"] == []  # the live worker reconciles, never the full worker
-    assert calls["cohort_reads"] == [1]  # the full read still happens for the paper book
+    assert calls["cohort_reads"] == []  # the paper book reads open rows only (2026-12-05)
     # It still settles the live book, under the live lock (the live worker never settles).
     assert None in calls["settled"]
     assert summary["reconciliation"] == {"status": "settled_live_book_only"}
@@ -314,8 +315,11 @@ def test_a_held_live_lock_stops_a_second_live_run(monkeypatch, tmp_path):
     release_lock(probe)
 
 
-def test_the_full_cycle_skips_the_live_settle_while_the_live_worker_holds_the_lock(monkeypatch, tmp_path):
+def test_the_full_cycle_skips_the_live_settle_while_the_live_worker_holds_the_lock(
+    monkeypatch, tmp_path, real_refresh
+):
     calls = _cycle_harness(monkeypatch, tmp_path, _split_state(True, _paper_twin_cohorts()), _rows())
+    _open_rows(monkeypatch, _rows())
     monkeypatch.setattr(auto_executor, "AUTO_BUYER_LIVE_LOCK_SETTLE_WAIT_SECONDS", 0.05)
     held = _hold(auto_executor._live_book_lock_path())
     try:

@@ -31,6 +31,7 @@ from model_prediction.dashboard.picks import read_flat_picks, read_picks
 from model_prediction.domain import iso_utc, parse_utc, utc_now
 from model_prediction.runtime_paths import RuntimePaths
 
+from ..auto_buyer_chores import settle_paper_if_due
 from .auto_buyer_ledger import read_auto_buyer_ledger, record_auto_buy_execution, settle_auto_buyer_ledger
 from .auto_executor import (
     NBA_ML_V6_PAPER_ORDER_PREFIX,
@@ -40,6 +41,7 @@ from .auto_executor import (
     LedgerScope,
     _base_auto_execution_kwargs_from_state,
     load_auto_buyer_state,
+    parse_state_switch,
     write_versioned_state_file,
 )
 from .ncaab_paper_trial import _paper_position_keys
@@ -310,14 +312,16 @@ def run_nba_ml_v6_paper_trial(
     if not settings_file.is_file():
         return {"status": "disabled", "reason": "config_missing"}
     settings = json.loads(settings_file.read_text(encoding="utf-8"))
-    if not settings.get("enabled", False):
+    # Not truthiness: the string "false" in a hand-edited file must not start paper buying.
+    if not parse_state_switch(settings.get("enabled"), name=f"{SETTINGS_FILE_NAME} enabled"):
         return {"status": "disabled"}
     if settings.get("model_id") != TRIAL_MODEL_ID or settings.get("market_type") != "moneyline":
         raise ValueError("NBA moneyline v6 paper trial config must name nba-moneyline-v9, moneyline")
 
     paper_root = PAPER_AUTO_BUYER_DATA_ROOT
     paper_root.mkdir(parents=True, exist_ok=True)
-    settle_auto_buyer_ledger(data_root=paper_root)
+    # Shared with the buyer's own paper settle, so the book settles once per interval, not per caller.
+    settle_paper_if_due(paper_root, lambda: settle_auto_buyer_ledger(data_root=paper_root))
 
     state = load_auto_buyer_state()
     # The buyer's master switch stops the paper books too (settlement above still runs). An unreadable

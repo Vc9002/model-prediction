@@ -3155,7 +3155,10 @@ def test_the_empty_raw_exemption_does_not_leak_to_other_models(method):
 
 def test_the_served_is_raw_exemption_list_is_pinned():
     # Adding an id here lets its column copy stand in for a raw probability on the live gate.
-    assert LIVE_SERVED_IS_RAW_METHODS == {"nba-anchor-v10": "anchor_normal"}
+    assert LIVE_SERVED_IS_RAW_METHODS == {
+        "nba-anchor-v10": "anchor_normal",
+        "nba-anchor-v12-spread": "anchor_normal",
+    }
 
 
 # ---- hardening (2026-11-28): the ledger column copy never stands alone as raw evidence. The exempt method
@@ -3320,3 +3323,23 @@ def test_live_nba_v10_row_without_provable_raw_is_refused_with_the_alarm(
     assert FakeExecutor.executed == []
     assert result.rejected_live_calibration == 1
     assert [a["alarm"] for a in result.alarms] == ["live_calibration_not_identity"]
+
+
+def test_live_nba_v12_spread_row_shaped_like_real_ledger_is_bought(tmp_path, decorate, monkeypatch):
+    paths = RuntimePaths.for_test(tmp_path)
+    _write_v10_ledger(
+        paths,
+        [("v12p", "flat", 0.58, _v10_real_payload()), ("v12p", "main", 0.58, _v10_real_payload())],
+    )
+    monkeypatch.setattr(auto_executor, "_paths", paths)
+    v12_cohort = BuyCohort("nba-anchor-v12-spread", "nba", "spread", -0.25, 0.25, "live", flat_units=1)
+    row = _v10_dashboard_row("v12p", "spread", probability=0.58)
+    row["model_id"] = "nba-anchor-v12-spread"
+    row["model_version"] = "nba-anchor-v12-spread"
+    result = _live_buyer(tmp_path, cohorts=(v12_cohort,), disabled_sport_markets=()).evaluate_and_execute(
+        [row]
+    )
+    assert [ticket.pick_id for ticket, _ in FakeExecutor.executed] == ["v12p"]
+    assert result.rejected_live_calibration == 0
+    assert result.alarms == []
+    assert result.submitted_orders[0]["cohort"] == v12_cohort.label

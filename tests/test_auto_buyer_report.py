@@ -474,7 +474,9 @@ def test_daily_cohort_summary(runtime):
     assert day["pnl_usd"] == pytest.approx(9.90)
     assert day["fees_usd"] == pytest.approx(0.10)
     assert day["pnl_net_usd"] == pytest.approx(9.90)
-    assert day["roi"] == pytest.approx(0.99)
+    # ROI is P&L over the cost including the fee (10.00 + 0.10), the cost the ledger settled it against.
+    # It was 0.99, dividing the fee-inclusive profit by the fee-free 10.00.
+    assert day["roi"] == pytest.approx(9.90 / 10.10, abs=1e-4)
     assert day["clv_cents_mean"] == pytest.approx(5.0)
     assert day["clv_n"] == 1 and day["clv_independent_n"] == 0
     assert day["avg_saved_edge"] == pytest.approx(0.071)

@@ -527,7 +527,10 @@ def _book_stats(rows: list[dict[str, Any]]) -> dict[str, Any]:
     settled = [r for r in rows if _settled(r)]
     pnl = round(sum(r["pnl_usd"] or 0.0 for r in settled), 2)
     fees = round(sum(r["fee_usd"] or 0.0 for r in rows if r["fee_usd"] is not None), 2)
-    staked_settled = sum(r["cost_usd"] for r in settled)
+    # ``pnl_usd`` is settled against cost plus the recorded fee, so ROI divides by that cost too.
+    # ``cost_usd`` alone is shares x limit and overstated ROI whenever a fee was charged; a legacy row
+    # without ``fee_usd`` has nothing to add.
+    staked_settled = sum(r["cost_usd"] + (r["fee_usd"] or 0.0) for r in settled)
     with_close = [r for r in rows if r["clv_cents"] is not None]
     independent = [r for r in with_close if r["close_independent_of_buy"]]
     # The ledger restates shares after reconcile, so these include resting fallbacks that filled later.
@@ -547,6 +550,7 @@ def _book_stats(rows: list[dict[str, Any]]) -> dict[str, Any]:
         "fee_known_orders": sum(1 for r in rows if r["fee_usd"] is not None),
         # The ledger's pnl_usd is settled against the fee-inclusive cost: nothing more comes off.
         "pnl_net_usd": pnl,
+        "settled_cost_incl_fee_usd": round(staked_settled, 2),
         "roi": round(pnl / staked_settled, 4) if staked_settled > 0 else None,
         "clv_n": len(with_close),
         "clv_cents_mean": _mean(r["clv_cents"] for r in with_close),
@@ -798,6 +802,7 @@ def build_auto_buyer_report(
                 f"close observed at least {INDEPENDENT_CLOSE_SECONDS:g} s after the buy, and the buy time "
                 "known (not the pass start, not a resting fallback fill)"
             ),
+            "roi": "pnl_net_usd over the settled orders' cost including fees (shares x price plus fee_usd)",
             "pnl_net_usd": (
                 "ledger pnl_usd as settled: the recorded fee is already out of wins, losses and fair-value "
                 "settlements; a plain push records 0 and a netted exit's derived part leaves the entry fee in"
@@ -831,7 +836,10 @@ def render_markdown(report: dict[str, Any]) -> str:
     lines = [
         f"# Auto-buyer daily report, {report['report_date']} (ET tip date)",
         "",
-        f"Generated {report['generated_at_utc']}. Prices are cents; edges and ROI are percentages.",
+        (
+            f"Generated {report['generated_at_utc']}. Prices are cents; edges and ROI are percentages. "
+            "ROI is P&L net over settled cost including fees."
+        ),
         "",
         (
             "| Book | Cohort | Orders | W-L-P | Open | Staked | P&L net | Fees | ROI | CLV (n) | CLV indep. (n) "

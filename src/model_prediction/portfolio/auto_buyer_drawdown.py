@@ -101,8 +101,9 @@ def _cohort_report(
     default_unit: float,
     warn_usd: float,
     warn_units: float,
+    enabled: bool = True,
 ) -> dict[str, Any]:
-    from .auto_buyer_ledger import record_result
+    from .auto_buyer_ledger import _fee_inclusive_cost, record_result
 
     approved = _approval_start(approved_raw)
     matched: list[dict[str, Any]] = []
@@ -144,9 +145,11 @@ def _cohort_report(
     ]
     pnl = [_float(r.get("pnl_usd")) for r in settled]
     pnl_units = [_float(r.get("pnl_usd")) / unit_of(r) for r in settled]
-    cost = sum(_float(r.get("cost_usd")) for r in settled)
+    # ``pnl_usd`` is settled against cost plus the recorded fee, so ROI divides by that same cost;
+    # ``cost_usd`` alone is shares x limit and overstated ROI whenever a fee was charged.
+    cost = sum(_fee_inclusive_cost(r, _float(r.get("cost_usd"))) for r in settled)
     last = settled[-LAST_N_SETTLED:]
-    last_cost = sum(_float(r.get("cost_usd")) for r in last)
+    last_cost = sum(_fee_inclusive_cost(r, _float(r.get("cost_usd"))) for r in last)
     last_roi = sum(_float(r.get("pnl_usd")) for r in last) / last_cost if last_cost > 0 else None
     max_dd, current_dd = _drawdowns(pnl)
     max_dd_u, current_dd_u = _drawdowns(pnl_units)
@@ -163,12 +166,18 @@ def _cohort_report(
             f"current drawdown ${current_dd:.2f} / {current_dd_u:.1f}U from peak "
             f"(warning at ${warn_usd:.2f} or {warn_units:.1f}U)"
         )
+    if not enabled:
+        # A retired cohort keeps its history on the page but can no longer raise a live warning:
+        # its drawdown would otherwise alert forever about a book that no longer buys.
+        warnings = []
     total_pnl = sum(pnl)
     # Money stays on the sale; the win-loss record counts the pick (a hand-sold row's ``result``
     # is the sale's, and an ungraded sale is in neither column).
     counted = [record_result(r) for r in settled]
     return {
         "label": cohort.label,
+        "enabled": enabled,
+        "display_label": cohort.label if enabled else f"{cohort.label} (disabled)",
         "model_id": cohort.model_id,
         "sport": cohort.sport,
         "market": cohort.market,
@@ -181,7 +190,8 @@ def _cohort_report(
         "losses": counted.count("loss"),
         "pushes": counted.count("push"),
         "settled": len(settled),
-        "cost_usd": round(cost, 4),
+        "cost_incl_fee_usd": round(cost, 4),
+        "cost_usd": round(sum(_float(r.get("cost_usd")) for r in settled), 4),
         "pnl_usd": round(total_pnl, 4),
         "pnl_units": round(sum(pnl_units), 4),
         "roi": round(total_pnl / cost, 6) if cost > 0 else None,
@@ -206,7 +216,10 @@ def live_cohort_drawdown_report(
     Rows are the live ledger's rows of the cohort's model, sport and market executed on or after its
     ``approved_at_utc`` (a date means midnight Eastern; an unreadable approval drops the window, so
     every row counts). A row whose own ``executed_at_utc`` is present but unreadable is kept, a blank
-    one skipped. Void zero-fill, manual and submit_unknown rows are excluded. A warning fires when the
+    one skipped. Void zero-fill, manual and submit_unknown rows are excluded. A live cohort the
+    operator switched off (``enabled: false``) stays in the report, marked ``enabled: false`` and
+    ``(disabled)`` in ``display_label``, so its history does not vanish; it never raises a warning.
+    ROI is ``pnl_usd`` over the fee-inclusive cost. A warning fires when the
     last-30 settled ROI is below -10% with at least 15 settled,
     or when the CURRENT drawdown from peak reaches ``drawdown_warning_usd`` (state key, default 100)
     or ``drawdown_warning_units`` (state key, default 20). Current, not maximum, so the warning clears
@@ -229,17 +242,27 @@ def live_cohort_drawdown_report(
             "last30_min_settled": LAST_N_MIN_SETTLED,
         }
         active = set(auto_executor._parse_cohorts(state).active)
-        entries: list[tuple[Any, Any]] = []
+        entries: list[tuple[Any, Any, bool]] = []
+        disabled_entries: list[tuple[Any, Any, bool]] = []
         raw_entries = state.get(auto_executor.COHORTS_STATE_KEY)
         for entry in raw_entries if isinstance(raw_entries, list) else []:
-            cohort, _error = auto_executor._parse_one_cohort(entry)
+            cohort, error = auto_executor._parse_one_cohort(entry)
             if (
                 cohort is not None
                 and cohort.mode == "live"
                 and cohort in active
-                and all(cohort != seen for seen, _ in entries)
+                and all(cohort != seen for seen, _, _ in entries)
             ):
-                entries.append((cohort, entry.get("approved_at_utc")))
+                entries.append((cohort, entry.get("approved_at_utc"), True))
+            elif cohort is None and error is None and isinstance(entry, dict):
+                # Switched off: the parser returns no cohort, so build it as if enabled (the same
+                # validation) purely to read its model, window and label. Nothing here can buy.
+                retired, _error = auto_executor._parse_one_cohort({**entry, "enabled": True})
+                if retired is not None and retired.mode == "live":
+                    disabled_entries.append((retired, entry.get("approved_at_utc"), False))
+        for retired, approved, _enabled in disabled_entries:
+            if all(retired != seen for seen, _, _ in entries):
+                entries.append((retired, approved, False))
         cohorts: list[dict[str, Any]] = []
         if entries:
             root = Path(data_root) if data_root is not None else auto_executor.DATA
@@ -253,8 +276,9 @@ def live_cohort_drawdown_report(
                     default_unit=default_unit,
                     warn_usd=warn_usd,
                     warn_units=warn_units,
+                    enabled=enabled,
                 )
-                for cohort, approved in entries
+                for cohort, approved, enabled in entries
             ]
         return {
             "status": "ok",

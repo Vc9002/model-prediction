@@ -861,3 +861,67 @@ def test_run_forecast_gets_the_no_call_slot_from_the_nba_total_result_alone(monk
     assert commands._declined_slots(results["nba"]) == []
     prior = {"main": [{"league": "NBA", "event_id": "401", "market_type": "total", "pick_id": "old-v9-row"}]}
     assert commands._evaluated_slots(results, prior) == [("NBA", "401", "total")]
+
+
+def test_v12_spread_production_artifact_and_serving(monkeypatch, tmp_path):
+    research = json.loads(
+        (REPO / "config/models/research/nba-anchor-v12-spread.json").read_text(encoding="utf-8")
+    )
+    production = json.loads((REPO / "config/models/nba-anchor-v12-spread.json").read_text(encoding="utf-8"))
+    assert production["artifact_hash"] == compute_artifact_hash(production)
+    assert production["markets"]["spread"]["main_min_edge"] == -1.0
+    assert production["markets"]["spread"]["lambda"] == 0.0
+    assert production["underlying_model"] == {"spread": "nba-player-v10"}
+    player_art = json.loads((REPO / "config/models/research/nba-player-v10.json").read_text(encoding="utf-8"))
+    assert production["underlying_artifact_hash"]["spread"] == player_art["artifact_hash"]
+    assert {k: v for k, v in production["markets"]["spread"].items() if k != "main_min_edge"} == {
+        k: v for k, v in research["markets"]["spread"].items() if k != "main_min_edge"
+    }
+
+    target = tmp_path / "repo_v12"
+    shutil.copytree(REPO / "config", target / "config")
+    _slate_env(
+        monkeypatch,
+        target,
+        tmp_path,
+        market="spread",
+        rows=_rows_for("spread"),
+        events=[_event("401", CLIPPERS, SPURS)],
+    )
+    from model_prediction.models.base import GamePrediction
+
+    monkeypatch.setattr(
+        forecast_cli,
+        "nba_anchor_v10_engine",
+        lambda underlying: SimpleNamespace(
+            predict_games=lambda *a, **k: [
+                GamePrediction(
+                    event_id="401",
+                    event_start_utc="2026-11-20T01:00Z",
+                    league=League.NBA,
+                    away_team=SPURS,
+                    home_team=CLIPPERS,
+                    market_type="spread",
+                    line=2.5,
+                    probabilities={"away": 0.45, "home": 0.55},
+                    uncertainty=13.54,
+                    model_version="nba-player-v10",
+                    feature_basis={"variant": "avail"},
+                    rationale="test",
+                    inference_inputs={"mean": 4.0, "sd": 13.54},
+                )
+            ]
+        ),
+    )
+    # The captured consensus record always holds a total too; the spread-only artifact has no sigma
+    # for it, which raised KeyError('total') on the first live v12 run (2026-12-05).
+    _consensus(tmp_path, home_line=-5.5, away_fair=0.5)
+    result, flat, main = _run("spread", tmp_path)
+    assert result["model_version"] == "nba-anchor-v12-spread"
+    assert result["underlying_model"] == "nba-player-v10"
+    assert len(flat.rows()) == 1 and len(main.rows()) == 1
+    assert flat.rows()[0]["model_version"] == "nba-anchor-v12-spread"
+    assert main.rows()[0]["model_version"] == "nba-anchor-v12-spread"
+    assert validate_decision_snapshot(
+        json.loads(flat.rows()[0]["model_input_snapshot_json"]), flat.rows()[0]
+    ) == pytest.approx(float(flat.rows()[0]["model_probability"]))

@@ -13,9 +13,11 @@ import time
 from typing import Any
 from zoneinfo import ZoneInfo
 
+from .auto_buyer_chores import CHORE_TAKEOVER_SECONDS, CLOSE_CAPTURE_CHORE, chore_done_within
 from .auto_buyer_lock import AUTO_BUYER_LOCK_WAIT_SECONDS, LOCK_BUSY_EXIT, auto_buyer_lock_path
 from .daily_lock import acquire_lock
 from .domain import utc_now
+from .portfolio import auto_executor
 from .portfolio.auto_executor import run_auto_buyer_cycle
 from .portfolio.nba_ml_v6_paper_trial import run_nba_ml_v6_paper_trial
 from .portfolio.ncaab_paper_trial import run_ncaab_spread_paper_trial
@@ -36,14 +38,23 @@ LOCK_WAIT_SECONDS = AUTO_BUYER_LOCK_WAIT_SECONDS
 PRETIP_CAPTURE_MAX_SECONDS = 120.0
 WORKER_TIMEOUT_SECONDS = 1500.0
 PRETIP_CAPTURE_SAFETY_MARGIN_SECONDS = 120.0
+# The whole run should end within 4 minutes of starting (it starts every 5). A run that is already past
+# that still gives the close capture a short slot, because the games it covers may tip before the next one.
+RUN_TARGET_SECONDS = 240.0
+PRETIP_CAPTURE_MIN_SECONDS = 15.0
 
 
-def _pretip_close_capture(paths: Any, started: float) -> dict[str, Any]:
+def _pretip_close_capture(paths: Any, started: float, work_started: float | None = None) -> dict[str, Any]:
     """NCAAB pre-tip close snapshots (market data only). Never raises; never fails the cycle."""
     try:
+        elapsed = time.monotonic() - started
         budget = min(
             PRETIP_CAPTURE_MAX_SECONDS,
-            WORKER_TIMEOUT_SECONDS - PRETIP_CAPTURE_SAFETY_MARGIN_SECONDS - (time.monotonic() - started),
+            max(
+                PRETIP_CAPTURE_MIN_SECONDS,
+                RUN_TARGET_SECONDS - (time.monotonic() - (started if work_started is None else work_started)),
+            ),
+            WORKER_TIMEOUT_SECONDS - PRETIP_CAPTURE_SAFETY_MARGIN_SECONDS - elapsed,
         )
         if budget < 5.0:
             return {"status": "skipped", "reason": "worker_time_budget_exhausted"}
@@ -64,6 +75,7 @@ def main() -> int:
         # here made every lock-wait timeout read as a completed cycle.
         print(json.dumps({"status": "skipped", "reason": "AUTO_BUYER_LOCK_BUSY"}), flush=True)
         return LOCK_BUSY_EXIT
+    work_started = time.monotonic()
     try:
         eastern_date = utc_now().astimezone(ZoneInfo("America/New_York")).date().isoformat()
         live_error = None
@@ -86,7 +98,10 @@ def main() -> int:
             or result["nba_ml_v6_paper_trial"]["status"] == "error"
         )
         # After the buys, and deliberately not part of `failed`: CLV accounting only.
-        result["pretip_close_capture"] = _pretip_close_capture(paths, started)
+        if chore_done_within(auto_executor.DATA, CLOSE_CAPTURE_CHORE, CHORE_TAKEOVER_SECONDS):
+            result["pretip_close_capture"] = {"status": "delegated_to_chores_worker"}
+        else:
+            result["pretip_close_capture"] = _pretip_close_capture(paths, started, work_started)
         print(json.dumps({"status": "error" if failed else "ok", **result}, default=str), flush=True)
         return 1 if failed else 0
     finally:

@@ -3884,7 +3884,7 @@ function liveDrawdownHtml(dd){
   if(!cohorts.length)return "";
   return `<div><b>Live cohorts</b> (advisory drawdown)</div>`+cohorts.map(c=>{
     const warn=Array.isArray(c.warnings)?c.warnings:[];
-    return `<div class="mb-4"><div class="mono">${esc(c.label)}</div>`
+    return `<div class="mb-4"><div class="mono">${esc(c.display_label||c.label)}</div>`
       +`<div>${Number(c.wins)||0}-${Number(c.losses)||0}-${Number(c.pushes)||0} · ROI ${_abPct(c.roi)} · P&amp;L ${_abSignedMoney(c.pnl_usd)} / ${_abUnits(c.pnl_units,true)}</div>`
       +`<div>Drawdown now ${_abMoney(c.current_drawdown_usd)} / ${_abUnits(c.current_drawdown_units)} · max ${_abMoney(c.max_drawdown_usd)} / ${_abUnits(c.max_drawdown_units)}</div>`
       +warn.map(w=>`<div class="red">⚠ ${esc(w)}</div>`).join("")
@@ -4283,7 +4283,9 @@ function autoBuyerCohortMetrics(rows) {
   }, 0);
   const totalDecided = wins + losses;
   const winRatePct = totalDecided > 0 ? (wins / totalDecided) * 100 : 0;
-  const roiPct = stakeUsd > 0 ? (pnlUsd / stakeUsd) * 100 : 0;
+  // pnl_usd is settled against cost plus the recorded fee, so ROI divides by that cost.
+  const stakeInclFeeUsd = settled.reduce((sum, row) => sum + (Number(row.cost_usd) || 0) + (Number(row.fee_usd) || 0), 0);
+  const roiPct = stakeInclFeeUsd > 0 ? (pnlUsd / stakeInclFeeUsd) * 100 : 0;
   // Dollar figures follow what the money did (result), so their divisors do too.
   const wonMoney = settled.filter(row => String(row.result || "").toLowerCase() === "win");
   const lostMoney = settled.filter(row => String(row.result || "").toLowerCase() === "loss");
@@ -4488,7 +4490,9 @@ function renderAutoBuyerKpisFor(mode) {
     const unitVal = Number(r.unit_value_usd) || 10.0;
     return s + (unitVal > 0 ? (Number(r.pnl_usd) || 0) / unitVal : 0);
   }, 0);
-  const roiPct = totalCostSettled > 0 ? (totalPnlUsd / totalCostSettled) * 100 : 0;
+  // pnl_usd is settled against cost plus the recorded fee, so ROI divides by that cost.
+  const totalCostInclFeeSettled = modelSettled.reduce((s, r) => s + (Number(r.cost_usd) || 0) + (Number(r.fee_usd) || 0), 0);
+  const roiPct = totalCostInclFeeSettled > 0 ? (totalPnlUsd / totalCostInclFeeSettled) * 100 : 0;
   const avgEdge = modelSettled.length ? (modelSettled.reduce((s, r) => s + (Number(r.edge) || 0), 0) / modelSettled.length) * 100 : 0;
   const avgStakeUsd = moneyDecided > 0 ? totalCostSettled / moneyDecided : 0;
   const streak = autoBuyerCurrentStreak(modelSettled);
@@ -4505,7 +4509,7 @@ function renderAutoBuyerKpisFor(mode) {
   const kpisHtml = `
     <div class="k"><b class="${totalPnlUsd >= 0 ? 'green' : 'red'}">$${totalPnlUsd >= 0 ? '+' : ''}${totalPnlUsd.toFixed(2)}</b><span>Realized P&L (${totalPnlUnits >= 0 ? '+' : ''}${totalPnlUnits.toFixed(2)}U)</span></div>
     <div class="k"><b class="green">${wins}W - ${losses}L${pushes ? ` - ${pushes}P` : ''}</b><span>Settled Record (${settledTotal > 0 ? ((wins / (wins + losses || 1)) * 100).toFixed(1) : 0}%)</span></div>
-    <div class="k"><b class="${roiPct >= 0 ? 'green' : 'red'}">${roiPct >= 0 ? '+' : ''}${roiPct.toFixed(1)}%</b><span>Realized ROI on Staked</span></div>
+    <div class="k"><b class="${roiPct >= 0 ? 'green' : 'red'}">${roiPct >= 0 ? '+' : ''}${roiPct.toFixed(1)}%</b><span>Realized ROI on Staked (incl. fees)</span></div>
     <div class="k"><b>$${totalCostSettled.toFixed(2)}</b><span>Settled Capital ($${totalCostAll.toFixed(2)} total)</span></div>
     <div class="k"><b class="${openRows.length > 0 ? 'yellow' : 'dim'}">${openRows.length}</b><span>Pending Settlement</span></div>
     <div class="k"><b class="green">+${avgEdge.toFixed(1)}%</b><span>Avg Settlement Edge</span></div>

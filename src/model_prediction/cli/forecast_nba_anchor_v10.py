@@ -41,6 +41,7 @@ from ..entities import EntityResolutionError
 from ..ledger import DuplicatePickError
 from ..models.nba_anchor_v10 import (
     NBA_ANCHOR_V10_VERSION,
+    NBA_ANCHOR_V12_SPREAD_VERSION,
     AnchorParams,
     AnchorQuote,
     CapturedAnchorSource,
@@ -57,6 +58,10 @@ ANCHOR_ARTIFACT = Path("config/models/research/nba-anchor-v10.json")
 # The production artifact the champion route serves (operator override 2026-11-28): derived from the
 # research artifact, with the Main threshold lifted to "no edge floor" and the underlying engines pinned.
 SERVING_ARTIFACT = Path("config/models/nba-anchor-v10.json")
+SERVING_ARTIFACTS: dict[str, Path] = {
+    NBA_ANCHOR_V10_VERSION: SERVING_ARTIFACT,
+    NBA_ANCHOR_V12_SPREAD_VERSION: Path("config/models/nba-anchor-v12-spread.json"),
+}
 RESEARCH_MODELS_DIR = Path("config/models/research")
 V91_TOTAL_ARTIFACT = Path("config/models/research/nba-total-margin-v9-1.json")
 SOURCE_CONSENSUS = "espn_consensus_devig"
@@ -224,26 +229,30 @@ def total_inputs(
 
 
 def load_serving_artifacts(
-    market: str, load_exact: Callable[[str], tuple[dict[str, Any] | None, str | None]]
+    market: str,
+    load_exact: Callable[[str], tuple[dict[str, Any] | None, str | None]],
+    *,
+    model_version: str = NBA_ANCHOR_V10_VERSION,
 ) -> tuple[dict[str, Any] | None, dict[str, Any] | None, str | None]:
-    """(anchor artifact, underlying engine artifact, error) for ``market`` when v10 is the champion.
+    """(anchor artifact, underlying engine artifact, error) for ``market`` when anchored v10/v12 serves.
 
     Fail closed: any problem returns an error and no artifacts, and the slate reports a blocked
     result. There is deliberately no fallback to an older NBA engine here: pricing a game with a
     different model than the one the champion map names would label its rows with the wrong id.
     ``load_exact`` is the slate's exact-artifact loader (identity, then hash).
     """
-    artifact, error = load_exact(NBA_ANCHOR_V10_VERSION)
+    artifact, error = load_exact(model_version)
     if artifact is None:
         return None, None, error
     try:
-        AnchorParams.from_artifact(artifact)
+        params = AnchorParams.from_artifact(artifact)
+        _ = params.markets[market]
     except (KeyError, TypeError, ValueError) as exc:
-        return None, None, f"{NBA_ANCHOR_V10_VERSION} artifact has no usable market parameters: {exc!r}"
+        return None, None, f"{model_version} artifact has no usable market parameters: {exc!r}"
     underlying_id = (artifact.get("underlying_model") or {}).get(market)
     pinned = (artifact.get("underlying_artifact_hash") or {}).get(market)
     if not underlying_id or not pinned:
-        return None, None, f"{NBA_ANCHOR_V10_VERSION} artifact names no pinned {market} engine"
+        return None, None, f"{model_version} artifact names no pinned {market} engine"
     path = PROJECT_ROOT / RESEARCH_MODELS_DIR / f"{underlying_id}.json"
     try:
         payload = json.loads(path.read_text(encoding="utf-8"))
@@ -254,7 +263,7 @@ def load_serving_artifacts(
     if payload.get("artifact_hash") != compute_artifact_hash(payload):
         return None, None, f"artifact_hash mismatch for {underlying_id}"
     if payload["artifact_hash"] != pinned:
-        return None, None, f"{underlying_id} is not the engine {NBA_ANCHOR_V10_VERSION} was pinned to"
+        return None, None, f"{underlying_id} is not the engine {model_version} was pinned to"
     try:
         engine_for(payload)
     except (KeyError, TypeError, ValueError) as exc:
@@ -262,8 +271,120 @@ def load_serving_artifacts(
     return artifact, payload, None
 
 
+class _PlayerV10SpreadEngine:
+    """Spread adapter serving ``nba-player-v10`` (avail) margins behind ``nba-anchor-v12-spread``."""
+
+    def __init__(self, underlying: dict[str, Any]) -> None:
+        from ..models.nba_player_v10 import PlayerV10Coefficients
+
+        self.model_version = str(underlying.get("model_version") or "nba-player-v10")
+        self.coefs = PlayerV10Coefficients.from_dict(underlying["coefficients"]["avail"])
+
+    def predict_games(
+        self,
+        history: list,
+        upcoming: list,
+        *,
+        season_types: dict[str, str] | None = None,
+    ) -> list[Any]:
+        from datetime import date
+
+        from ..data_sources import nba_injury_live
+        from ..data_sources.nba_injury_report import TEAM_TRICODES
+        from ..domain import League, utc_now
+        from ..features.nba_player_ratings import GameBox, season_year_of
+        from ..models.base import GamePrediction
+        from ..nba_v10_forward import (
+            ForwardConfig,
+            _AtTime,
+            box_feed_reason,
+            live_injury_index,
+            load_or_build_state,
+            predict_game,
+        )
+        from ..runtime_paths import RuntimePaths
+
+        if not upcoming:
+            return []
+        paths = RuntimePaths.resolve(repo_root=PROJECT_ROOT)
+        cfg = ForwardConfig.default(paths.runtime_root, PROJECT_ROOT, paths.research_root)
+        by_day: dict[str, list[Any]] = {}
+        for game in upcoming:
+            try:
+                day = parse_utc(str(game.event_start_utc)).astimezone(EASTERN).date().isoformat()
+            except ValueError:
+                continue
+            by_day.setdefault(day, []).append(game)
+
+        now = utc_now()
+        out: list[GamePrediction] = []
+        sd = float(self.coefs.sigma_margin)
+        for day, day_games in by_day.items():
+            try:
+                fs, _ = load_or_build_state(cfg, day)
+            except OSError:
+                _logger.warning("nba-player-v10 forward state unavailable for %s", day, exc_info=True)
+                continue
+            if fs is None:
+                continue
+            report_dates = sorted({day, (date.fromisoformat(day) - timedelta(days=1)).isoformat()})
+            reports = nba_injury_live.load_reports(cfg.injury_root, report_dates)
+            rows = nba_injury_live.load_rows(cfg.injury_root, report_dates)
+            index = live_injury_index(reports, rows, now)
+            injuries = _AtTime(index, now)
+            for game in day_games:
+                home_id = fs.team_ids.get(game.home_team)
+                away_id = fs.team_ids.get(game.away_team)
+                home_tc = TEAM_TRICODES.get(game.home_team)
+                away_tc = TEAM_TRICODES.get(game.away_team)
+                if not (home_id and away_id and home_tc and away_tc):
+                    continue
+                if box_feed_reason(fs, home_id, away_id) is not None:
+                    continue
+                gbox = GameBox(
+                    event_id=str(game.event_id),
+                    date=day,
+                    start_utc=str(game.event_start_utc),
+                    season_year=season_year_of(day),
+                    season_type=(season_types or {}).get(str(game.event_id), "regular-season"),
+                    home_id=home_id,
+                    away_id=away_id,
+                    home_name=home_tc,
+                    away_name=away_tc,
+                    home_score=0,
+                    away_score=0,
+                    players=None,
+                )
+                pred = predict_game(fs, gbox, injuries)
+                avail = pred.get("avail") or {}
+                margin = _finite(avail.get("margin"))
+                if avail.get("reason") is not None or margin is None:
+                    continue
+                p_away = NormalDist().cdf((float(game.spread_away_line or 0.0) - margin) / sd)
+                out.append(
+                    GamePrediction(
+                        event_id=str(game.event_id),
+                        event_start_utc=str(game.event_start_utc),
+                        league=League.NBA,
+                        away_team=game.away_team,
+                        home_team=game.home_team,
+                        market_type="spread",
+                        line=game.spread_away_line,
+                        probabilities={"away": p_away, "home": 1.0 - p_away},
+                        uncertainty=sd,
+                        model_version=self.model_version,
+                        feature_basis={"variant": "avail", "source": self.model_version},
+                        rationale=f"nba-player-v10 avail margin {margin:+.2f}",
+                        inference_inputs={"mean": margin, "sd": sd},
+                    )
+                )
+        return out
+
+
 def engine_for(underlying: dict[str, Any]) -> Any:
-    """The v9.1 engine an underlying artifact describes (built per slate, never cached)."""
+    """The underlying engine an anchor artifact names (built per slate, never cached)."""
+    if underlying.get("model_version") == "nba-player-v10":
+        return _PlayerV10SpreadEngine(underlying)
     from ..models.nba_v91 import NBAStructuralV91Engine
 
     return NBAStructuralV91Engine.from_artifact(underlying)
@@ -310,8 +431,9 @@ def serving_slate(
     observed_at: Any,
     unmatched: list[dict[str, str]],
     underlying: dict[str, Any],
+    model_version: str = NBA_ANCHOR_V10_VERSION,
 ) -> dict[str, Any]:
-    """The slate result when ``nba-anchor-v10`` is the champion: inputs for the logger, no v9 contracts.
+    """The slate result when an anchored model is champion: inputs for the logger, no legacy contracts.
 
     A matched game the engine produced no usable mean for is carried in ``no_model_event_ids`` so the
     logger can report it as a no-call: otherwise the refresh would reopen an earlier run's row for it.
@@ -327,8 +449,8 @@ def serving_slate(
     covered = {entry["event_id"] for entry in inputs}
     return {
         "sport": f"nba_{market_type}",
-        "model_name": f"NBA {market_type.title()} (market-anchored v10)",
-        "model_version": NBA_ANCHOR_V10_VERSION,
+        "model_name": f"NBA {market_type.title()} ({model_version})",
+        "model_version": model_version,
         "model_qualified": False,
         "anchor_v10_serving": True,
         "underlying_model": str(underlying["model_version"]),
@@ -383,6 +505,10 @@ def _consensus_quotes(
                 }
                 books = {"spread": spread.get("n_books"), "total": total.get("n_books")}
                 for market, (line, p_low) in candidates.items():
+                    # A single-market artifact (nba-anchor-v12-spread) carries no sigma for the other
+                    # market, while the captured consensus record always holds both.
+                    if market not in sigmas:
+                        continue
                     if line is None or p_low is None or not 0.0 < p_low < 1.0:
                         continue  # fail closed: a line without a devigged pair is not a consensus
                     mean = anchor_mean(line, p_low, sigmas[market])
@@ -524,18 +650,19 @@ def log_nba_anchor_v10(
     flat_ledger: Any,
     main_ledger: Any = None,
     serving: bool = False,
+    model_version: str = NBA_ANCHOR_V10_VERSION,
 ) -> dict[str, Any]:
     """Price every collected game with the anchor scaffold and append one Flat row per game.
 
-    ``serving`` is the champion path (``nba-anchor-v10`` is the NBA champion for this market): the
+    ``serving`` is the champion path (``nba-anchor-v10`` or ``nba-anchor-v12-spread``): the
     production artifact prices, and a call that clears ``main_min_edge`` with a servable anchor also
-    goes to Main. Otherwise this is the Flat-only challenger logger behind the v9 champion.
+    goes to Main. Otherwise this is the Flat-only challenger logger behind the champion.
     """
     from . import forecast as _forecast
 
     inputs = [entry for entry in forecast.get("anchor_v10_inputs") or [] if entry["market_type"] == market]
     summary: dict[str, Any] = {
-        "model_version": NBA_ANCHOR_V10_VERSION,
+        "model_version": model_version,
         "market": market,
         "games": len(inputs),
         "logged": 0,
@@ -551,9 +678,10 @@ def log_nba_anchor_v10(
     exposure_ledger = flat_ledger if flat_ledger is not None else main_ledger if serving else None
     if exposure_ledger is None:
         return {**summary, "status": "no_flat_ledger"}
-    artifact = _load_verified(SERVING_ARTIFACT if serving else ANCHOR_ARTIFACT)
-    if artifact.get("model_version") != NBA_ANCHOR_V10_VERSION:
-        raise ValueError(f"{NBA_ANCHOR_V10_VERSION} artifact carries {artifact.get('model_version')!r}")
+    artifact_rel = SERVING_ARTIFACTS.get(model_version, SERVING_ARTIFACT) if serving else ANCHOR_ARTIFACT
+    artifact = _load_verified(artifact_rel)
+    if artifact.get("model_version") != model_version:
+        raise ValueError(f"{model_version} artifact carries {artifact.get('model_version')!r}")
     params = AnchorParams.from_artifact(artifact)
     if serving:
         summary["main"] = f"net edge >= {params.markets[market].main_min_edge} with a servable anchor"
@@ -622,7 +750,7 @@ def log_nba_anchor_v10(
         devig_edge = None if devig_prob is None else round(call.probability - devig_prob, 6)
         age = (decision_time - parse_utc(str(call.anchor_observed_at_utc))).total_seconds()
         components = {
-            "model_version": NBA_ANCHOR_V10_VERSION,
+            "model_version": model_version,
             "artifact_hash": artifact_hash,
             "market": market,
             "decision_time_utc": decision_time.isoformat(),
@@ -689,11 +817,12 @@ def log_nba_anchor_v10(
             american_odds=probability_to_american(call.ask),
             model_probability=round(call.probability, 6),
             model_uncertainty=None,
-            model_version=NBA_ANCHOR_V10_VERSION,
+            model_version=model_version,
             rationale=(
                 # Settlement's closing-CLV fallback reads market_slug= first, then the first
                 # parenthesised token with a dash, so no other dashed token sits in parentheses.
-                f"Market-anchored v10 {market}: anchor {call.anchor_source} observed "
+                f"Market-anchored {'v10' if model_version == NBA_ANCHOR_V10_VERSION else model_version} {market}: "
+                f"anchor {call.anchor_source} observed "
                 f"{call.anchor_observed_at_utc}; model mean {call.model_mean:.1f} from "
                 f"{entry.get('model_source')} at weight {call.lambda_:g}. P({call.side} "
                 f"{_selection_line(market, call.side, float(entry['contract_line'])):g}) "
@@ -712,9 +841,9 @@ def log_nba_anchor_v10(
             observed_at_utc=entry.get("quote_observed_at_utc") or None,
             model_artifact_hash=artifact_hash,
             calibration_method="anchor_normal",
-            calibration_version=NBA_ANCHOR_V10_VERSION,
+            calibration_version=model_version,
             calibration_artifact_hash=artifact_hash,
-            feature_schema_version=NBA_ANCHOR_V10_VERSION,
+            feature_schema_version=model_version,
             code_revision=artifact_hash,
             model_input_snapshot_json=snapshot_json,
             **(entry.get("market_lineage") or {}),
@@ -823,6 +952,7 @@ def log_nba_anchor_v10_serving(
         flat_ledger=flat_ledger,
         main_ledger=main_ledger,
         serving=True,
+        model_version=str(forecast.get("model_version") or NBA_ANCHOR_V10_VERSION),
     )
     no_model = [
         {"event_id": event_id, "reason": "NO_CALL_MODEL_MEAN_MISSING"}

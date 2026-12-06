@@ -79,6 +79,13 @@ $autoBuyerTriggers = New-ScheduledTaskTrigger -Daily -At '08:00'
 $autoBuyerTriggers.Repetition = (New-ScheduledTaskTrigger -Once -At '08:00' -RepetitionInterval (New-TimeSpan -Minutes 5) -RepetitionDuration (New-TimeSpan -Hours 18)).Repetition
 Register-WorkerTask 'ModelPrediction-AutoBuyer' 'auto-buyer' $autoBuyerTriggers 'model-prediction auto-buyer (paper cohorts, plus operator-set live cohorts)'
 
+# Auto-buyer chores: live-book settlement and the NCAAB close capture, every 5 minutes on the buyer's
+# clock (2026-12-05). Places no orders. One-off registration: register_auto_buyer_chores_task.ps1.
+# 70 s after the live worker's two-minute clock, so its settle never holds the live lock at a live run's start.
+$autoBuyerChoresTrigger = New-ScheduledTaskTrigger -Daily -At '08:01:10'
+$autoBuyerChoresTrigger.Repetition = (New-ScheduledTaskTrigger -Once -At '08:01:10' -RepetitionInterval (New-TimeSpan -Minutes 5) -RepetitionDuration (New-TimeSpan -Hours 18)).Repetition
+Register-WorkerTask 'ModelPrediction-AutoBuyerChores' 'auto-buyer-chores' $autoBuyerChoresTrigger 'model-prediction auto-buyer chores (live settlement, NCAAB close capture; places no orders)'
+
 # Auto-buyer cancel backstop: every 2 minutes over the auto-buyer's own 08:00-02:00 window (quick-261125-hih
 # D-01/D-02). Cancel-only: by order id, it cancels live resting fallbacks whose game starts within 30 s, and
 # every one while the buyer is disabled. The GTD expiry at start minus 90 s is the primary mechanism.

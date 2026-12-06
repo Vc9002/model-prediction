@@ -41,8 +41,8 @@ import os
 import re
 import time
 import uuid
-from collections.abc import Callable
-from contextlib import suppress
+from collections.abc import Callable, Iterator
+from contextlib import contextmanager, suppress
 from dataclasses import dataclass
 from datetime import UTC, datetime, timedelta
 from typing import Any
@@ -57,6 +57,7 @@ from ..polymarket_matching import match_spread_side
 from ..polymarket_matching import participant_matches as _participant_matches
 from ..polymarket_matching import team_matches as _team_name_matches  # noqa: F401 -- re-exported for tests
 from ..runtime_paths import RuntimePaths, load_dotenv_into_environ
+from .polymarket_us import ORDER_RATE_LIMIT_WAITS, note_rate_limit_wait
 
 _paths = RuntimePaths.resolve()
 load_dotenv_into_environ(_paths.repo_root / ".env")
@@ -526,8 +527,60 @@ def _extract_market_slug(rationale: str) -> str | None:
     return match.group(1) if match else None
 
 
+# The order timings' own clock, so a test can break it without touching the clocks the order path uses.
+_timing_clock: Callable[[], float] = time.perf_counter
+
+
+def _tick() -> float | None:
+    try:
+        return _timing_clock()
+    except Exception:  # noqa: BLE001 -- diagnostics never reach the order path
+        return None
+
+
+class _OrderTimings:
+    """Where one ``execute()`` call spent its time, for the live fill log. Diagnostics only: no method
+    raises, and the order path never reads a value back."""
+
+    def __init__(self) -> None:
+        self.started = _tick()
+        self.stage_ms: dict[str, float] = {}
+        self.rate_limit_waits: list[dict[str, Any]] = []
+
+    def add(self, stage: str, started: float | None) -> None:
+        ended = _tick()
+        if started is None or ended is None:
+            return
+        with suppress(Exception):
+            self.stage_ms[stage] = round(self.stage_ms.get(stage, 0.0) + (ended - started) * 1000, 1)
+
+    def report(self) -> dict[str, Any] | None:
+        ended = _tick()
+        try:
+            waits = list(self.rate_limit_waits)
+            total = None if self.started is None or ended is None else round((ended - self.started) * 1000, 1)
+            return {
+                "total_ms": total,
+                "stage_ms": dict(self.stage_ms),
+                "rate_limit_wait_count": len(waits),
+                "rate_limit_wait_seconds": round(sum(wait["seconds"] for wait in waits), 3),
+                "rate_limit_waits": waits,
+            }
+        except Exception:  # diagnostics never reach the order path
+            logger.warning("order timing report failed", exc_info=True)
+            return None
+
+
 class PolymarketExecutor:
     """All gate checks live here so no caller can skip them piecemeal."""
+
+    # The caller's live switch, asked again immediately before an IOC buy's resting fallback is placed.
+    # None (manual, CLI and dashboard orders, which do not use the buyer's switch) asks nothing.
+    fallback_switch_check: Callable[[], bool] | None = None
+    # Stage timings and 429 waits of the last execute() call; auto_buyer_tracking copies them into the
+    # live fills record. They are in no return value, audit event or ledger row.
+    last_execution_timings: dict[str, Any] | None = None
+    _timings: _OrderTimings | None = None
 
     def __init__(
         self,
@@ -535,7 +588,9 @@ class PolymarketExecutor:
         confirm: Callable[[str], str] = input,
         environ: dict[str, str] | None = None,
         live_quote: Callable[[str], dict[str, Any]] | None = None,
+        fallback_switch_check: Callable[[], bool] | None = None,
     ) -> None:
+        self.fallback_switch_check = fallback_switch_check
         self.audit = audit
         self.confirm = confirm
         self.environ = environ if environ is not None else dict(os.environ)
@@ -545,6 +600,44 @@ class PolymarketExecutor:
         # (Idempotency-Key, leg, event start) for the order POST in flight. An attribute rather than a
         # _request argument so the 3-positional-argument _request fakes in the tests keep working.
         self._order_post_context: tuple[str, str, datetime | None] | None = None
+
+    # ----------------------------------------------------------- diagnostics
+
+    @contextmanager
+    def _timed_execution(self) -> Iterator[None]:
+        """Collect this call's stage timings and 429 waits into ``last_execution_timings``.
+
+        Every step is suppressed: a raise on exit would replace ``execute()``'s result after the order
+        exists.
+        """
+        timings: _OrderTimings | None = None
+        token = None
+        self.last_execution_timings = None
+        with suppress(Exception):
+            timings = self._timings = _OrderTimings()
+            token = ORDER_RATE_LIMIT_WAITS.set(timings.rate_limit_waits)
+        try:
+            yield
+        finally:
+            self._timings = None
+            if token is not None:
+                with suppress(Exception):
+                    ORDER_RATE_LIMIT_WAITS.reset(token)
+            if timings is not None:
+                with suppress(Exception):
+                    self.last_execution_timings = timings.report()
+
+    @contextmanager
+    def _stage(self, name: str) -> Iterator[None]:
+        """Add the block's elapsed time to stage ``name``; a no-op outside ``execute()``."""
+        timings = self._timings
+        started = None if timings is None else _tick()
+        try:
+            yield
+        finally:
+            if timings is not None:
+                with suppress(Exception):
+                    timings.add(name, started)
 
     # ------------------------------------------------------------------ gate
 
@@ -569,6 +662,21 @@ class PolymarketExecutor:
         at execution time -- that history is worth keeping even though it no
         longer decides whether the order can be submitted.
         """
+        with self._timed_execution():
+            return self._execute_gated(
+                ticket, pick_row, execute_flag, user_command, manual_research_order, artifact_qualified
+            )
+
+    def _execute_gated(
+        self,
+        ticket: OrderTicket,
+        pick_row: dict[str, str],
+        execute_flag: bool,
+        user_command: bool,
+        manual_research_order: bool,
+        artifact_qualified: bool,
+    ) -> dict[str, Any]:
+        """``execute`` without the timing wrapper."""
         # Gate 1: explicit user command. The CLI sets this True only for the
         # `execute` subcommand; nothing else may.
         if not user_command:
@@ -615,7 +723,8 @@ class PolymarketExecutor:
         # `execute` path too, not just the dashboard. A SELL is exempt: it's
         # how a bought position is legitimately closed, not accumulated.
         if ticket.action == "buy":
-            prior_buy = self._prior_buy_event(ticket.pick_id)
+            with self._stage("audit_scan"):
+                prior_buy = self._prior_buy_event(ticket.pick_id)
             if prior_buy is not None:
                 raise ExecutionGateError(
                     f"REFUSED: a buy order was already submitted for pick {ticket.pick_id} "
@@ -676,7 +785,8 @@ class PolymarketExecutor:
         # Without this, a caller (or a bug/typo in either path) could submit
         # token_side="short" for a pick whose real selection was the long
         # side, and nothing upstream of here would catch it.
-        live_snapshot = self._verify_live_side_and_timing(ticket, pick_row)
+        with self._stage("verify_quote"):
+            live_snapshot = self._verify_live_side_and_timing(ticket, pick_row)
         # Gate 4: interactive confirmation with exact order details.
         answer = self.confirm(f"{ticket.describe()} Confirm? (Y/N): ").strip().casefold()
         if answer not in {"y", "yes"}:
@@ -698,25 +808,26 @@ class PolymarketExecutor:
             "line": pick_row.get("line"),
         }
         try:
-            self.audit.append(
-                "order_intent",
-                ticket.pick_id,
-                {
-                    "intent_id": intent_id,
-                    "idempotency_key": primary_key,
-                    "fallback_idempotency_key": fallback_key,
-                    "market_slug": ticket.market_slug,
-                    "token_side": ticket.token_side,
-                    "action": ticket.action,
-                    "order_type": ticket.order_type,
-                    "price": ticket.price,
-                    "size_shares": ticket.size_shares,
-                    **event_fields,
-                    "event_start_utc": pick_row.get("event_start_utc"),
-                    "resting_expires_at_utc": ticket.resting_expires_at_utc,
-                    "created_at_utc": iso_utc(utc_now()),
-                },
-            )
+            with self._stage("audit_intent"):
+                self.audit.append(
+                    "order_intent",
+                    ticket.pick_id,
+                    {
+                        "intent_id": intent_id,
+                        "idempotency_key": primary_key,
+                        "fallback_idempotency_key": fallback_key,
+                        "market_slug": ticket.market_slug,
+                        "token_side": ticket.token_side,
+                        "action": ticket.action,
+                        "order_type": ticket.order_type,
+                        "price": ticket.price,
+                        "size_shares": ticket.size_shares,
+                        **event_fields,
+                        "event_start_utc": pick_row.get("event_start_utc"),
+                        "resting_expires_at_utc": ticket.resting_expires_at_utc,
+                        "created_at_utc": iso_utc(utc_now()),
+                    },
+                )
         except _AUDIT_ERRORS as error:
             raise ExecutionGateError(
                 f"REFUSED: could not audit the order intent ({type(error).__name__}: {error}); nothing was sent."
@@ -742,14 +853,14 @@ class PolymarketExecutor:
                 event_start=_earliest_event_start(pick_row, live_snapshot),
             )
         except ExecutionGateError as error:
-            with suppress(*_AUDIT_ERRORS):
+            with suppress(*_AUDIT_ERRORS), self._stage("audit_outcome"):
                 self.audit.append(
                     "order_rejected", ticket.pick_id, {"intent_id": intent_id, "error": str(error)[:500]}
                 )
             raise
         except OrderSubmitUnknownError as error:
             error.intent_id = intent_id
-            with suppress(*_AUDIT_ERRORS):
+            with suppress(*_AUDIT_ERRORS), self._stage("audit_outcome"):
                 self.audit.append(
                     "order_submit_unknown",
                     ticket.pick_id,
@@ -805,7 +916,8 @@ class PolymarketExecutor:
             "submitted_at_utc": iso_utc(utc_now()),
         }
         try:
-            self.audit.append("order_executed", ticket.pick_id, executed_payload)
+            with self._stage("audit_outcome"):
+                self.audit.append("order_executed", ticket.pick_id, executed_payload)
         except _AUDIT_ERRORS as error:
             logger.error(
                 "order %s for pick %s on %s was placed but its order_executed audit failed: %s",
@@ -984,6 +1096,7 @@ class PolymarketExecutor:
                         getattr(response, "headers", {}).get("retry-after"),
                     )
                 if response.status_code == 429 and attempt < max_retries - 1:
+                    note_rate_limit_wait(f"{method} {request_path}", backoff * (2**attempt), warn=False)
                     time.sleep(backoff * (2**attempt))
                     continue
                 response.raise_for_status()
@@ -993,6 +1106,7 @@ class PolymarketExecutor:
                 return output
             except httpx.HTTPStatusError as error:
                 if error.response.status_code == 429 and attempt < max_retries - 1:
+                    note_rate_limit_wait(f"{method} {request_path}", backoff * (2**attempt))
                     time.sleep(backoff * (2**attempt))
                     continue
                 detail = error.response.text[:500]
@@ -1077,6 +1191,9 @@ class PolymarketExecutor:
                     getattr(response, "headers", {}).get("retry-after"),
                 )
                 if not final_attempt:
+                    note_rate_limit_wait(
+                        f"POST {_ORDER_POST_PATH} ({leg})", backoff * (2**attempt), warn=False
+                    )
                     time.sleep(backoff * (2**attempt))
                     continue
                 raise last_unknown or ExecutionGateError(
@@ -1164,6 +1281,25 @@ class PolymarketExecutor:
             return f"{problem}; open orders show {mismatch}", "none"
         return None, "open_orders"
 
+    def _fallback_switch_refusal(self) -> str | None:
+        """Why the resting fallback must not go out on the caller's live switch, or None when it may.
+
+        The IOC and its fill poll take seconds, and the operator can turn live buying off meanwhile
+        (Telegram /liveoff, dashboard). Fails closed: only a literal True allows the leg. Never raises,
+        because the IOC already exists.
+        """
+        if self.fallback_switch_check is None:
+            return None
+        try:
+            with self._stage("fallback_switch_check"):
+                enabled = self.fallback_switch_check()
+        except Exception as error:  # an unreadable switch is off, whatever the cause
+            logger.warning("live switch recheck before the resting fallback failed", exc_info=True)
+            return f"live switch recheck failed ({type(error).__name__}: {error})"[:500]
+        if enabled is True:
+            return None
+        return "live buying is switched off, or its state is unreadable"
+
     def _adopt_open_fallback(
         self,
         ticket: OrderTicket,
@@ -1224,9 +1360,12 @@ class PolymarketExecutor:
         set, the unfilled remainder is placed as a second order -- a post-only
         GOOD_TILL_DATE limit AT THE SAME PRICE that expires before the event
         starts (D-01), never a marketable order at a higher price and never a
-        GOOD_TILL_CANCEL. The fallback is read back by id and cancelled on any
-        mismatch. Once the primary order exists nothing here raises: a failed
-        fallback leg is reported in ``fallback_status`` / ``fallback_error``.
+        GOOD_TILL_CANCEL. When ``fallback_switch_check`` is set it is asked
+        immediately before that second order, and anything but True places
+        nothing (``not_placed_live_off``). The fallback is read back by id and
+        cancelled on any mismatch. Once the primary order exists nothing here
+        raises: a failed fallback leg is reported in ``fallback_status`` /
+        ``fallback_error``.
         """
         intent = {
             ("buy", "long"): "ORDER_INTENT_BUY_LONG",
@@ -1312,7 +1451,10 @@ class PolymarketExecutor:
         marketable = ticket.order_type == "limit_ioc"
         # A manual `limit_gtc` order keeps its GOOD_TILL_CANCEL; no auto-buyer order is ever one.
         primary_tif = _IMMEDIATE_OR_CANCEL if marketable else "TIME_IN_FORCE_GOOD_TILL_CANCEL"
-        response, order_id = submit_order(order_body(primary_tif, ticket.size_shares), primary_key, "primary")
+        with self._stage("primary_post"):
+            response, order_id = submit_order(
+                order_body(primary_tif, ticket.size_shares), primary_key, "primary"
+            )
         order = order_from(response)
         primary_filled = fill_quantity(order, ticket.size_shares)
         if marketable and primary_filled is None:
@@ -1322,16 +1464,17 @@ class PolymarketExecutor:
             # an untracked live position, and a full/partial fill we assume away
             # becomes a phantom ledger row. Neither is acceptable.
             polled: dict[str, Any] | None = None
-            for attempt in range(3):
-                try:
-                    refreshed = self._request("GET", f"/v1/order/{order_id}", None)
-                    order = polled = order_from(refreshed)
-                    primary_filled = fill_quantity(order, ticket.size_shares)
-                    if primary_filled is not None:
-                        break
-                except ExecutionGateError:
-                    pass
-                time.sleep(0.5 * (attempt + 1))
+            with self._stage("fill_poll"):
+                for attempt in range(3):
+                    try:
+                        refreshed = self._request("GET", f"/v1/order/{order_id}", None)
+                        order = polled = order_from(refreshed)
+                        primary_filled = fill_quantity(order, ticket.size_shares)
+                        if primary_filled is not None:
+                            break
+                    except ExecutionGateError:
+                        pass
+                    time.sleep(0.5 * (attempt + 1))
             if (
                 primary_filled is None
                 and polled is not None
@@ -1376,13 +1519,24 @@ class PolymarketExecutor:
                 fallback_status = "not_placed_no_expiry"
             elif expiry <= utc_now() + timedelta(seconds=_FALLBACK_MIN_LIFETIME_SECONDS):
                 fallback_status = "not_placed_near_start"
+            elif (switch_refusal := self._fallback_switch_refusal()) is not None:
+                # Deliberate, so not an alarm status: nothing was sent and the IOC result stands.
+                fallback_status = "not_placed_live_off"
+                fallback_error = switch_refusal
+                logger.warning(
+                    "resting fallback for pick %s on %s not placed: %s",
+                    ticket.pick_id,
+                    ticket.market_slug,
+                    switch_refusal,
+                )
             else:
                 good_till_time = _format_good_till_time(expiry)
                 placed_after = utc_now()
                 try:
-                    _fallback_response, fallback_order_id = submit_order(
-                        order_body(_GOOD_TILL_DATE, remainder, good_till_time), fallback_key, "fallback"
-                    )
+                    with self._stage("fallback_post"):
+                        _fallback_response, fallback_order_id = submit_order(
+                            order_body(_GOOD_TILL_DATE, remainder, good_till_time), fallback_key, "fallback"
+                        )
                     fallback_status = "resting"
                 except ExecutionGateError as error:
                     # The exchange refused the GTD leg (e.g. a payload format it rejects): the IOC
@@ -1391,25 +1545,30 @@ class PolymarketExecutor:
                     fallback_error = str(error)[:500]
                 except Exception as error:  # noqa: BLE001 -- the IOC already exists; never lose it
                     fallback_error = f"{type(error).__name__}: {error}"[:500]
-                    fallback_order_id = self._adopt_open_fallback(
-                        ticket,
-                        intent=intent,
-                        exchange_price=exchange_price,
-                        quantity=remainder,
-                        placed_after=placed_after,
-                    )
+                    with self._stage("fallback_adopt"):
+                        fallback_order_id = self._adopt_open_fallback(
+                            ticket,
+                            intent=intent,
+                            exchange_price=exchange_price,
+                            quantity=remainder,
+                            placed_after=placed_after,
+                        )
                     fallback_status = "resting" if fallback_order_id else "submit_unknown"
                 if fallback_status in {"resting", "submit_unknown"}:
                     fallback_resting_shares = remainder
                 if fallback_order_id:
                     order_ids.append(fallback_order_id)
-                    problem, fallback_verified_via = self._verify_gtd_fallback(
-                        fallback_order_id, good_till_time, ticket.market_slug
-                    )
+                    with self._stage("fallback_verify"):
+                        problem, fallback_verified_via = self._verify_gtd_fallback(
+                            fallback_order_id, good_till_time, ticket.market_slug
+                        )
                     if problem is not None:
                         fallback_error = problem
                         try:
-                            self.cancel(fallback_order_id, user_command=True, market_slug=ticket.market_slug)
+                            with self._stage("fallback_cancel"):
+                                self.cancel(
+                                    fallback_order_id, user_command=True, market_slug=ticket.market_slug
+                                )
                             fallback_status = "cancelled_unverified_gtd"
                         except Exception as error:  # noqa: BLE001 -- reported; reconcile retries later
                             fallback_status = "unverified_gtd_cancel_failed"

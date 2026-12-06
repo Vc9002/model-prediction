@@ -30,6 +30,7 @@ from typing import Any
 
 from .daily_lock import acquire_lock, release_lock
 from .domain import iso_utc, parse_utc, utc_now
+from .portfolio import buyer_capture
 from .runtime_paths import RuntimePaths
 from .stealth_runtime import enable_background_priority
 
@@ -116,6 +117,18 @@ def _run(paths: RuntimePaths) -> int:
     memo_path = root / MEMO_FILE_NAME
     memo = _load_memo(memo_path, now)
     not_found_seen = _load_memo(memo_path, now, NOT_FOUND_KEY)
+    # Decision capture (off unless the state file's ``decision_capture`` is true): records this run's due
+    # rows and the exchange's answers. With it off, ``executor`` is None and ``stop_before`` is the lambda.
+    capture = buyer_capture.begin_cancel_pass(
+        root,
+        now=now,
+        cancel_all=not enabled,
+        start_lead_seconds=START_LEAD_SECONDS,
+        skip_order_ids=frozenset(memo),
+        reason=reason,
+        stop_before=lambda: _monotonic() >= deadline,
+        state_path=root / "auto_buyer_state.json",
+    )
     try:
         summary: dict[str, Any] = auto_buyer_ledger.cancel_resting_live_fallbacks(
             data_root=root,
@@ -124,14 +137,17 @@ def _run(paths: RuntimePaths) -> int:
             start_lead_seconds=START_LEAD_SECONDS,
             skip_order_ids=frozenset(memo),
             reason=reason,
-            stop_before=lambda: _monotonic() >= deadline,
+            stop_before=capture.stop_before,
+            executor=capture.executor,
         )
     except Exception as exc:  # noqa: BLE001 -- reported as a failed run, never a silent pass
+        capture.finish(None, exc)
         error = f"{type(exc).__name__}: {exc}"[:300]
         print(
             json.dumps({"status": "error", "enabled": enabled, "reason": reason, "error": error}), flush=True
         )
         return 1
+    capture.finish(summary, None)
     done = [*summary.get("cancelled", []), *summary.get("already_terminal", [])]
     seen_before = dict(not_found_seen)
     not_found = [str(order_id) for order_id in summary.get("not_found", [])]

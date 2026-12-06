@@ -10,6 +10,7 @@ from collections import Counter
 from collections.abc import Callable, Iterable, Iterator, Mapping
 from concurrent.futures import Future, ThreadPoolExecutor, as_completed
 from contextlib import contextmanager, suppress
+from contextvars import ContextVar
 from dataclasses import dataclass, field
 from datetime import UTC, date, datetime, timedelta
 from itertools import zip_longest
@@ -462,6 +463,33 @@ def _cache_age_seconds(response: httpx.Response) -> float | None:
     return float(age) if age.isascii() and age.isdigit() else None
 
 
+# 429 back-offs of the order being executed on this thread, set by polymarket_execute for the live fill
+# log. None (every other read) collects nothing.
+ORDER_RATE_LIMIT_WAITS: ContextVar[list[dict[str, Any]] | None] = ContextVar(
+    "polymarket_us_order_rate_limit_waits", default=None
+)
+
+
+def note_rate_limit_wait(request: str, seconds: float, *, warn: bool = True) -> None:
+    """Record one 429 back-off before it is slept. Diagnostics only: never raises.
+
+    It warns inside an order's execution (``warn=False`` where the caller already logged the 429).
+    Elsewhere it logs at debug: daily capture meets thousands of 429s in one run.
+    """
+    with suppress(Exception):
+        waits = ORDER_RATE_LIMIT_WAITS.get()
+        if waits is None:
+            logger.debug("Polymarket US 429: waiting %.2f s before retrying %s", seconds, request)
+            return
+        waits.append({"request": request, "seconds": round(float(seconds), 3)})
+        if warn:
+            logger.warning(
+                "Polymarket US 429 during order execution: waiting %.2f s before retrying %s",
+                seconds,
+                request,
+            )
+
+
 def _retry_delay_seconds(response: httpx.Response, attempt: int) -> float:
     """Seconds to wait before retrying a 429: Retry-After when numeric, else jittered exponential backoff."""
     retry_after = response.headers.get("Retry-After", "")
@@ -537,7 +565,9 @@ class PolymarketUSClient:
                     continue
                 raise
             if response.status_code == 429 and attempt < self.max_attempts - 1:
-                time.sleep(_retry_delay_seconds(response, attempt))
+                delay = _retry_delay_seconds(response, attempt)
+                note_rate_limit_wait(f"GET {path}", delay)
+                time.sleep(delay)
                 continue
             response.raise_for_status()
             return response
@@ -732,7 +762,9 @@ class PolymarketUSClient:
                     raise
                 # The documented IP-wide 429 contract requires a pause before
                 # trying the lighter endpoint; an immediate request also 429s.
-                time.sleep(max(1.0, _retry_delay_seconds(exc.response, 0)))
+                delay = max(1.0, _retry_delay_seconds(exc.response, 0))
+                note_rate_limit_wait(f"GET /v1/markets/{slug}/bbo (book throttled)", delay)
+                time.sleep(delay)
         else:
             # One request per second from this client avoids a book+BBO burst
             # across the esports slate. The gateway limit is shared by IP.
@@ -1761,8 +1793,12 @@ def capture_slate_snapshots(
     max_capture_seconds: float | None = None,
     secondary_max_seconds: float | None = None,
     ws_book_fetcher: Callable[..., Any] | None = None,
+    incomplete_if_cut: bool = False,
 ) -> dict[str, Any]:
     """Persist a prospective executable BBO for every discovered contract.
+
+    With ``incomplete_if_cut``, a capture that ran into ``max_capture_seconds`` keeps its rows but does
+    not mark its files captured, so the next buyer sees them as stale or missing and captures again.
 
     With ``horizon_hours`` set, contracts whose event starts later than that
     many hours from now are skipped (each run only prices games about to start;
@@ -2047,7 +2083,8 @@ def capture_slate_snapshots(
     }
     # Only here, never in a ``finally``: a run that raised or was killed must look to the
     # auto-buyer's file-age check as if it had written nothing.
-    for store in stores.values():
+    cut = incomplete_if_cut and overall_deadline is not None and time.monotonic() >= overall_deadline
+    for store in () if cut else stores.values():
         store.mark_captured()
     return {
         "status": ("ok" if failures == 0 and missing_bbo == 0 and timestamp_invalid == 0 else "partial"),

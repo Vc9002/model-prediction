@@ -195,6 +195,7 @@ def _fill_record(
     sent_utc: datetime,
     returned_utc: datetime,
     latency_ms: float,
+    execution_timings: dict[str, Any] | None,
 ) -> dict[str, Any]:
     sub = sub or {}
     order = _exchange_order(sub)
@@ -259,10 +260,22 @@ def _fill_record(
         "sent_utc": iso_utc(sent_utc),
         "returned_utc": iso_utc(returned_utc),
         "submit_latency_ms": round(latency_ms, 1),
+        "execution_timings": execution_timings,
         "exchange_transact_utc": transact,
         "event_start_utc": order_payload.get("event_start_utc"),
         **tip_fields(order_payload.get("event_start_utc")),
     }
+
+
+def _execution_timings(execute: Callable[..., dict[str, Any]]) -> dict[str, Any] | None:
+    """The executor's own stage timings and 429 waits for the attempt just made; None when it reports
+    none. Never raises, and returns only what serializes, so a bad value cannot cost the fill record."""
+    try:
+        timings = getattr(getattr(execute, "__self__", None), "last_execution_timings", None)
+        return json.loads(json.dumps(timings, default=str)) if isinstance(timings, dict) else None
+    except Exception:  # diagnostics must never cost the fill record
+        _logger.warning("auto-buyer order timings unreadable", exc_info=True)
+        return None
 
 
 def _outcome_of(error: BaseException) -> str:
@@ -280,6 +293,7 @@ def _log_fill(
     error: BaseException | None,
     sent: datetime,
     started: float,
+    execute: Callable[..., dict[str, Any]],
     **fields: Any,
 ) -> None:
     """Build and append one record. Everything, the outcome included, is computed in here, so a
@@ -294,6 +308,7 @@ def _log_fill(
             sent_utc=sent,
             returned_utc=utc_now(),
             latency_ms=(time.monotonic() - started) * 1000,
+            execution_timings=_execution_timings(execute),
             **fields,
         )
         append_jsonl_records(log_path, [record])
@@ -317,7 +332,7 @@ def execute_with_fill_log(
     ticket = kwargs.get("ticket")
     sent = utc_now()
     started = time.monotonic()
-    fields = {"order_payload": order_payload, "pick_row": source_row, "ticket": ticket}
+    fields = {"execute": execute, "order_payload": order_payload, "pick_row": source_row, "ticket": ticket}
     try:
         sub = execute(**kwargs)
     except Exception as error:

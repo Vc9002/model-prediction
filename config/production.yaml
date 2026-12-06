@@ -241,6 +241,23 @@ prediction_service:
       shadow challenger, never champion, never Main, never the auto-buyer; promotion
       is a separate governed model_promotion decision. Research: docs/research/nba-moneyline-accuracy-2026-11-29.md
       section 8.'
+  - model_id: nba-anchor-v12-spread
+    sport: NBA
+    market: spread
+    implementation: json_artifact
+    artifact: config/models/nba-anchor-v12-spread.json
+    enabled: true
+    serving_status: production
+    evidence_status: historical_only
+    replacement_priority: high
+    rollback_model: nba-anchor-v10
+    promotion_basis: operator_override
+    promotion_evidence_level: historical_only
+    promotion_note: 'Operator-confirmed override 2026-12-05: nba-anchor-v12-spread
+      serves the NBA spread market (keeping nba-anchor-v10 on NBA total). Anchor lambda
+      is 0.0 (served price is devigged sportsbook consensus, else Polymarket mid)
+      with nba-player-v10 (avail) breaking exact 50.0% coin-flip ties. Main takes
+      every priced call with an anchor (main_min_edge -1.0, no edge floor).'
   - model_id: nba-anchor-v10
     sport: NBA
     market: spread,total
@@ -927,7 +944,7 @@ prediction_service:
     implementation: code_backed_model
     entry: model_prediction.models.ncaab_spread_v6:ncaab_moneyline_v7m_model
     enabled: true
-    serving_status: candidate
+    serving_status: production
     evidence_status: historical_only
     replacement_priority: low
     rollback_model: ncaab-spread-v7
@@ -1127,7 +1144,7 @@ prediction_service:
       nrfi: mlb-nrfi-v4
     NBA:
       moneyline: nba-elo-trend-lr-v5
-      spread: nba-anchor-v10
+      spread: nba-anchor-v12-spread
       total: nba-anchor-v10
     NFL:
       moneyline: nfl-moneyline-line-lr-v5
@@ -1304,6 +1321,7 @@ prediction_service:
   - nba-elo-trend-lr-v5
   - nba-elo-logit-v11
   - nba-elo-topband-v5.1
+  - nba-anchor-v12-spread
   - nba-anchor-v10
   - nba-spread-margin-v9
   - nba-spread-margin-v7
@@ -1406,6 +1424,7 @@ prediction_service:
     nba-elo-trend-lr-v5: config/models/nba-elo-trend-lr-v5.json
     nba-elo-logit-v11: config/models/nba-elo-logit-v11.json
     nba-elo-topband-v5.1: config/models/nba-elo-topband-v5.1.json
+    nba-anchor-v12-spread: config/models/nba-anchor-v12-spread.json
     nba-anchor-v10: config/models/nba-anchor-v10.json
     nba-spread-margin-v9: config/models/nba-spread-margin-v9.json
     nba-spread-margin-v7: config/models/nba-spread-margin-v7.json

@@ -42,6 +42,9 @@ from .config import PROJECT_ROOT
 from .runtime_paths import RuntimePaths, migrate_legacy_state
 from .stealth_runtime import enable_background_priority
 
+# Longest ``git rev-parse HEAD`` the supervisor waits for; it runs before every worker starts.
+GIT_SHA_TIMEOUT_SECONDS = 5.0
+
 # Interpreter and launcher paths differ per OS: the venv puts python under
 # Scripts on Windows and bin/ elsewhere; scheduled daily/rebuild jobs are
 # bash scripts on POSIX and PowerShell scripts on Windows.
@@ -121,6 +124,13 @@ WORKERS: dict[str, list[str]] = {
         "-m",
         "model_prediction.auto_buyer_live_worker",
     ],
+    # Every 5 minutes: live-book settlement and the NCAAB pre-tip close capture, out of the buyer run
+    # (operator 2026-12-05). While it is not completing, the auto-buyer worker does both itself.
+    "auto-buyer-chores": [
+        _VENV_PYTHON,
+        "-m",
+        "model_prediction.auto_buyer_chores_worker",
+    ],
 }
 
 _RUN_STATUSES = ("started", "completed", "failed", "skipped")
@@ -143,6 +153,8 @@ DEFAULT_WORKER_TIMEOUTS: dict[str, float] = {
     # pass has no order-count cap, only the dollar caps). A kill mid-submit leaves a submit_unknown order,
     # and IgnoreNew makes a long timeout free (it only drops triggers while a run is alive).
     "auto-buyer-live": 1200.0,
+    # Same ceiling as the buyer, whose settlement it took over; IgnoreNew drops triggers while one runs.
+    "auto-buyer-chores": 1500.0,
     "daily": 3600.0,  # 60 minutes max
     "rebuild-shadow": 3600.0,  # 60 minutes max
 }
@@ -568,6 +580,8 @@ class RunSupervisor:
         return f"{worker}-{stamp}-{uuid.uuid4().hex[:6]}"
 
     def _git_sha(self) -> str:
+        # Bounded: a hung git (a lock held by an indexer, a stalled network drive) must not keep a
+        # worker from starting; the run row just records "unknown".
         try:
             creationflags = subprocess.CREATE_NO_WINDOW if sys.platform == "win32" else 0
             out = subprocess.run(
@@ -577,9 +591,10 @@ class RunSupervisor:
                 check=True,
                 cwd=self.repo_root,
                 creationflags=creationflags,
+                timeout=GIT_SHA_TIMEOUT_SECONDS,
             )
             return out.stdout.strip() or "unknown"
-        except (OSError, subprocess.CalledProcessError):
+        except (OSError, subprocess.CalledProcessError, subprocess.TimeoutExpired):
             return "unknown"
 
 

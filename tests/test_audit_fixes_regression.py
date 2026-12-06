@@ -602,6 +602,7 @@ def test_manual_sell_trade_settles_pending_position(tmp_path: Path):
     record_auto_buy_execution(
         order_payload={
             "order_id": "CA2K6GXQPMVP",
+            "timestamp_utc": "2026-09-06T00:00:00Z",
             "pick_id": "PICK_SOLD",
             "market_slug": "tsc-mls-fcc-dcu-2026-09-05-2pt5",
             "selection": "over",
@@ -673,6 +674,7 @@ def test_resting_limit_sell_filled_passively_settles_pending_position(tmp_path: 
     record_auto_buy_execution(
         order_payload={
             "order_id": "DMKC2JSG14EX",
+            "timestamp_utc": "2026-11-10T09:00:00Z",
             "pick_id": "PICK_PASSIVE_SELL",
             "market_slug": slug,
             "selection": "away",
@@ -734,6 +736,7 @@ def test_closing_a_short_position_in_two_fills_settles_only_when_fully_exited(tm
     record_auto_buy_execution(
         order_payload={
             "order_id": "DNA3QEN013YY",
+            "timestamp_utc": "2026-11-11T08:19:39Z",
             "pick_id": "PICK_SHORT_EXIT",
             "market_slug": slug,
             "selection": "home",
@@ -1310,6 +1313,8 @@ def test_nba_total_margin_v2_model_and_forecast():
         "nba-total-margin-v7",
         "nba-total-margin-v8",
         "nba-total-margin-v9",
+        "nba-total-margin-v9.2",
+        "nba-anchor-v10",
     }
     assert champ.available is True
     assert "nba-total-margin-v2" not in registry.blocked_workflows
@@ -1324,6 +1329,9 @@ def test_nba_total_margin_v2_model_and_forecast():
         "nba-total-margin-v6",
         "nba-total-margin-v7",
         "nba-total-margin-v8",
+        "nba-total-margin-v9",
+        "nba-total-margin-v9.2",
+        "nba-spread-margin-v9",
     }
 
     # 3. BasketballModel Composite Total Forecast
@@ -1391,6 +1399,7 @@ def test_nba_spread_margin_v2_model_and_forecast():
         "nba-spread-margin-v8",
         "nba-spread-margin-v9",
         "nba-anchor-v10",  # operator-override promotion 2026-11-28
+        "nba-anchor-v12-spread",  # operator-override promotion 2026-12-05
     }
     assert champ.available is True
     assert "nba-spread-margin-v2" not in registry.blocked_workflows
@@ -1409,6 +1418,7 @@ def test_nba_spread_margin_v2_model_and_forecast():
         # champion the last promote replaced.
         "nba-spread-margin-v9",
         "nba-total-margin-v9.2",
+        "nba-anchor-v10",
     }
 
     # 3. Model Execution
@@ -1442,8 +1452,11 @@ def test_nba_spread_margin_v2_model_and_forecast():
     # 4. Auto-buyer Whitelist/Blacklist
     # 2026-11-13 operator directive ("keep nba spread"): the spread champion
     # stays buyable; the loss-review pull of the same day was overridden.
-    # nba-anchor-v10 (operator override 2026-11-28) is bought through its own cohorts, never the whitelist.
-    assert champ.model_id in DEFAULT_WHITELIST_MODELS or champ.model_id == "nba-anchor-v10"
+    # nba-anchor-v10 / nba-anchor-v12-spread are bought through their own cohorts, never the whitelist.
+    assert champ.model_id in DEFAULT_WHITELIST_MODELS or champ.model_id in {
+        "nba-anchor-v10",
+        "nba-anchor-v12-spread",
+    }
     assert "nba-spread-margin-v1" in EXPLICIT_BLACKLIST_MODELS
 
 

@@ -113,11 +113,12 @@ def test_real_production_yaml_resolves_every_model() -> None:
     # 2026-11-29 (quick-261129-mfu): +2 enabled entries, the NBA moneyline shadow challengers
     # nba-elo-logit-v11 and nba-elo-topband-v5.1 (routed under challengers.NBA.moneyline; never champions).
     # 2026-12-03: +1 enabled entry, nfl-moneyline-line-lr-v5 (point spread only), registered as a candidate.
-    assert len(registry.entries) == 103
+    # 2026-12-05: +1 enabled entry, nba-anchor-v12-spread (spread champion, L + nba-player-v10 avail 50/50 tie-breaker).
+    assert len(registry.entries) == 104
     # Scope 2026-11-13: the 40 entries for switched-off sports are enabled: false and
     # therefore unavailable by decision, not by a failed contract. Every in-scope entry
     # must still resolve, so a healthy registry has zero *failed* entries.
-    assert len(registry.available_entries()) == 63
+    assert len(registry.available_entries()) == 64
     problems = registry.problem_entries()
     assert len(problems) == 40
     assert all(not e.enabled and e.load_error is None for e in problems)
@@ -143,7 +144,7 @@ def test_real_production_yaml_resolves_every_model() -> None:
     # 2026-11-28: nba-anchor-v10 is registered for the operator-override promotion of both NBA markets. Until
     # model_promotion routes it, v9 / v9.2 serve; after it, v10 serves and the old champion is its rollback.
     spread = registry.champion("NBA", "spread")
-    assert spread.model_id in {"nba-spread-margin-v9", "nba-anchor-v10"}
+    assert spread.model_id in {"nba-spread-margin-v9", "nba-anchor-v10", "nba-anchor-v12-spread"}
     if spread.model_id == "nba-spread-margin-v9":
         assert spread.rollback_model == "nba-spread-margin-v7"
     # 2026-11-23 (quick-261123-h40): v9.2 = v9.1 bias-fixed total engine with an honest shrink.
@@ -535,6 +536,7 @@ def test_ncaab_moneyline_v7m_entry_is_moneyline_only() -> None:
     assert entry.implementation == IMPLEMENTATION_CODE_BACKED
     assert entry.entry == "model_prediction.models.ncaab_spread_v6:ncaab_moneyline_v7m_model"
     assert (entry.sport, entry.market) == ("NCAAB", "moneyline")
+    assert entry.serving_status == "production"
     assert entry.enabled and entry.load_error is None
     assert entry.rollback_model == "ncaab-spread-v7"
     assert CODE_BACKED_ENTRYPOINTS["ncaab-moneyline-v7m"] == entry.entry
