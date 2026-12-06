@@ -419,7 +419,8 @@ def capture_completed_boxscores(
     The team record and the player record come from the same summary: it is fetched once, only when
     either file is absent, and each record is parsed and written on its own so a failure in one never
     blocks the other. ``captured``/``existing``/``missing`` keep describing the team record (daily.py
-    derives its status from ``missing``); the player record reports under ``player_boxes``.
+    derives its status from ``missing``); the player record reports under ``player_boxes``. A final
+    summary without both teams' player blocks is retried instead of written as first-seen evidence.
     """
     espn = client or ESPNClient()
     board = espn.scoreboard("NCAAB", game_date)
@@ -467,8 +468,6 @@ def capture_completed_boxscores(
         player_outcome: tuple[str, str | None] = ("existing", None)
         if not player_done:
             try:
-                # Written even when ESPN lists no players, as the research backfill does: "fetched,
-                # no usable box" (the feature's BOX_QUALITY) must stay distinct from "never fetched".
                 player_record = parse_player_boxes(
                     {**game, **context.get(event_id, {}), "game_date": game_date}, summary, fetched
                 )
@@ -477,12 +476,17 @@ def capture_completed_boxscores(
                 player_outcome = ("missing", reason)
                 _mark_parse_failure(marker, _parse_failures(marker) + 1, reason)
             else:
-                try:
-                    if _write_first_seen(player_path, player_record):
-                        player_outcome = ("captured", None)
-                        marker.unlink(missing_ok=True)
-                except OSError as exc:
-                    player_outcome = ("missing", str(exc))
+                if not all(player_record[side]["player_box_available"] for side in ("home", "away")):
+                    # ESPN can mark a game final before its player blocks arrive. Do not seal a
+                    # transient empty summary as first-seen player evidence. Retry on the next run.
+                    player_outcome = ("missing", "player_box_not_yet_available")
+                else:
+                    try:
+                        if _write_first_seen(player_path, player_record):
+                            player_outcome = ("captured", None)
+                            marker.unlink(missing_ok=True)
+                    except OSError as exc:
+                        player_outcome = ("missing", str(exc))
         return event_id, team_outcome, player_outcome
 
     with ThreadPoolExecutor(max_workers=max_workers) as pool:

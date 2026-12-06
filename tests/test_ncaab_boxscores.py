@@ -38,7 +38,21 @@ def _summary():
 
     return {
         "header": {"competitions": [{"id": "123", "status": {"type": {"completed": True}}}]},
-        "boxscore": {"teams": [team("1"), team("2")]},
+        "boxscore": {
+            "teams": [team("1"), team("2")],
+            "players": [
+                {
+                    "team": {"id": team_id},
+                    "statistics": [
+                        {
+                            "keys": ["minutes"],
+                            "athletes": [{"athlete": {"id": f"{team_id}0"}, "stats": ["20"]}],
+                        }
+                    ],
+                }
+                for team_id in ("1", "2")
+            ],
+        },
     }
 
 
@@ -108,6 +122,24 @@ def test_capture_is_idempotent_and_ignores_unplayed_event(tmp_path):
     assert (second["existing"], client.calls) == (1, 1)
     record = json.loads((tmp_path / "features/ncaab/boxscores/2025-11-01/123.json").read_text())
     assert record["event_id"] == "123"
+
+
+def test_empty_final_player_summary_is_retried_without_sealing(tmp_path):
+    class LatePlayers(_Games):
+        def summary(self, league, event_id):
+            summary = super().summary(league, event_id)
+            if len(self.calls) == 1:
+                summary["boxscore"]["players"] = []
+            return summary
+
+    client = LatePlayers(["10"])
+    first = capture_completed_boxscores(tmp_path, "2025-11-01", client)
+    assert first["captured"] == 1
+    assert first["player_boxes"]["missing"] == [{"event_id": "10", "reason": "player_box_not_yet_available"}]
+    assert not _player_path(tmp_path, "10").exists()
+    second = capture_completed_boxscores(tmp_path, "2025-11-01", client)
+    assert client.calls == ["10", "10"]
+    assert second["player_boxes"]["captured"] == 1
 
 
 # ------------------------------------------------------------------------------------- hardening (review 2026-11-25)
