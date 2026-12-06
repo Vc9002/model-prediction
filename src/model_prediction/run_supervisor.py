@@ -155,7 +155,10 @@ DEFAULT_WORKER_TIMEOUTS: dict[str, float] = {
     "auto-buyer-live": 1200.0,
     # Same ceiling as the buyer, whose settlement it took over; IgnoreNew drops triggers while one runs.
     "auto-buyer-chores": 1500.0,
-    "daily": 3600.0,  # 60 minutes max
+    # The daily takes 25-46 minutes on a quiet host (00:30 ET and the first run after settlement are the slowest) and
+    # was killed at 60 minutes whenever anything else loaded the machine, which left that day's open picks cleared and
+    # only partly rewritten. 90 minutes keeps a hung run bounded while a slow one can finish.
+    "daily": 5400.0,  # 90 minutes max
     "rebuild-shadow": 3600.0,  # 60 minutes max
 }
 

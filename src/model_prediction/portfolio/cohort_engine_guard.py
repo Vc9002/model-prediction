@@ -21,6 +21,7 @@ _logger = logging.getLogger(__name__)
 ENGINE_TAGGED_COHORT_MODELS: dict[str, str] = {
     "ncaab-spread-v7": "v7",
     "ncaab-moneyline-v7m": "v7",
+    "ncaab-spread-v8": "v8",
 }
 
 

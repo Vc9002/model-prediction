@@ -42,6 +42,7 @@ from .models.ncaab_spread_v6 import (
     ncaab_spread_v6_model,
     ncaab_spread_v7_model,
 )
+from .models.ncaab_spread_v8 import NCAAB_SPREAD_V8_VERSION, ncaab_spread_v8_model
 from .models.ncaab_total_v5 import ncaab_total_v5_model
 from .models.ncaab_total_v6 import ncaab_total_v6_model
 from .production_registry import ProductionModelRegistry
@@ -104,6 +105,8 @@ def _ncaab_serving_spread_model(registry: ProductionModelRegistry) -> Any:
     moneyline_champion_id, spread_champion_id = _ncaab_champion_ids(registry)
     if moneyline_champion_id == NCAAB_MONEYLINE_V7M_VERSION:
         return ncaab_moneyline_v7m_model()
+    if spread_champion_id == NCAAB_SPREAD_V8_VERSION:
+        return ncaab_spread_v8_model()
     if spread_champion_id == NCAAB_SPREAD_V7_VERSION:
         return ncaab_spread_v7_model()
     if spread_champion_id == "ncaab-spread-v5":
@@ -812,7 +815,7 @@ def forecast_ncaab_sport(
     if "margin_engine" in policy:
         raise ValueError(
             "models.NCAAB.margin_engine is retired: the NCAAB spread champion in config/production.yaml "
-            "selects the engine (ncaab-spread-v7 = v7, ncaab-spread-v6 = v6)"
+            "selects the engine (ncaab-spread-v8 = v8, ncaab-spread-v7 = v7, ncaab-spread-v6 = v6)"
         )
     min_edge = float(policy.get("min_edge", 0.035))
     min_team_games = int(policy.get("min_team_games", 0))

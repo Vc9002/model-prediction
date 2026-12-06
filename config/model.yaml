@@ -707,9 +707,9 @@ models:
     family: tiered_elo_heavy_tail_distribution
     enabled: true
     origin: statistical_model
-    active_production_version: ncaab-spread-v7
+    active_production_version: ncaab-spread-v8
     active_total_production_version: ncaab-total-v6
-    rollback_production_version: ncaab-spread-v6
+    rollback_production_version: ncaab-spread-v7
     min_edge: 0.035
     spread_sd: 10.5
     total_sd: 13.5

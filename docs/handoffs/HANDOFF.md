@@ -1,3 +1,104 @@
+# Handoff — open work (2026-12-06, updated ~06:00 ET while the operator sleeps)
+
+**Status: OPEN.** Delete this file when every item is done. Everything below "Carried over" is the previous
+handoff, kept verbatim. Scheduled tasks run the working tree in E:\MP. Nothing here is committed. Do not create
+checkouts or large copies on E: (use C:).
+
+## What the operator asked for (2026-12-06 ~05:40 ET)
+
+All helper agents stopped (done). Then: NBA total v14 into production replacing `nba-anchor-v10` + live
+auto-buyer; NCAAB `ncaab-spread-v8` fully in production + paper auto-buy; run the daily after wiring; verify
+picks and models are valid; make sure NBA is good for today (first tip 3:30 PM ET) and live auto-buy works.
+The operator wrote "nba spread v14" once; v14 is a TOTAL model (spread stays `nba-anchor-v12-spread`).
+
+## Done (verified, all uncommitted)
+
+NBA total v14:
+- `config/production.yaml` (backup `E:\model-prediction-runtime\backups\production.pre-nba-total-v14.yaml`): new
+  `nba-total-v14` entry (rollback `nba-anchor-v10`), champion NBA total = `nba-total-v14`, allowed_models and
+  artifact_map entries, `nba-anchor-v10` serving_status rollback. Registry loads; `champion('NBA','total')` is
+  `nba-total-v14`, available.
+- Runtime `auto_buyer_state.json` (backup `backups\auto_buyer_state.pre-nba-total-v14.json`): `nba-anchor-v10`
+  total live and paper-twin cohorts disabled; `nba-total-v14` total LIVE (flat 1U, edge window [-25%,25%),
+  `buy_window_minutes: 15`) and paper twin added. Rollback: restore that backup and the yaml backup.
+- Daily run 05:42 ET (exit 0, 12 min) wrote 7 flat + 7 main `nba-total-v14` totals and 7+7 `nba-anchor-v12-spread`
+  spreads; the old v10 total rows were retired. `p_cls_over` on the live rows is 47-57%, so the "P_logitO 0.0%"
+  seen earlier was only the research harness (`scripts/nba_research/total_v14/run_today_yesterday.py` refits its
+  own logit); the production engine is fine. Rows carry `calibration_method: anchor_normal` like v12.
+- BUG FIXED: `compute_pm_drift` read the checkout's legacy `data/` root while live Polymarket snapshots are
+  under the runtime root, so drift was always 0.0 and the drift override never fired. Now uses
+  `rerouted_data_root` (`src/model_prediction/models/nba_total_v14.py`). With the fix, today's drifts are
+  0 / +1.0% / 0 / +2.0%(just under) / -4.0% / +2.0%(just under) / 0, so no side flips. New test
+  `tests/test_nba_total_v14_pm_drift.py` (3 tests; fails with the old root). Also lint fixes in that file.
+- Reprice dry run (`default_pricer`, read-only) prices 28 calls for 12-06 with `nba-total-v14` and the same sides as
+  the ledger rows, so the pretip re-price (mode `apply`, 30 min window) handles v14.
+- Tests updated for the new champion: `tests/test_production_registry.py` (106 entries, 66 available, total
+  champion set), `tests/test_nba_anchor_v10_serving.py` (baseline yaml sets v10 serving_status production),
+  `tests/test_auto_buyer_cohorts.py` (exempt list). Passed: registry + anchor v10 + serving + wiring + cohorts +
+  reprice (490+ tests), research `test_total_v14` (5).
+- critical-reviewer pass done; fixed what it verified: (1) no injury report covering the game date now keeps the
+  game on the structural fallback instead of scoring the classifier on all-unknown players, (2) per-game guard in
+  `TotalV14ProductionEngine.predict_games` (one bad game falls back, never aborts the slate), (3) NaN/inf feature or
+  logit raises instead of clamping to a confident over, (4) quote sanity filter in `compute_pm_drift` (ask sum must
+  be 0.90-1.20, drops placeholder rungs), (5) logger catches an unscorable classifier and logs `v14_fallback`, rows say
+  "(structural stand-in)" in the rationale when it is used. New tests `tests/test_nba_total_v14_pricing.py` (6).
+  Not changed (design notes for the operator): served drift is as of the daily's decision time, not tip-5min as in
+  the research (the pretip reprice, mode apply, narrows this); replay does not re-derive the side; hand-written
+  yaml instead of `model_promotion`; the operator_override text cites ROI (project rule says accuracy only).
+- 07:00 ET daily (exit 0) after the hardening: 7 flat + 7 main `nba-total-v14`, 0 fallbacks, game 401937099 now
+  drift +2.97% so the override picks over; state file cohorts enabled: v14 live + paper, v12 spread live + paper,
+  NCAAB v8 spread/moneyline paper, ncaab-total-v6 paper, nba-elo-trend-lr-v5 ML paper.
+
+NCAAB v8:
+- Champion NCAAB spread AND moneyline = `ncaab-spread-v8` (yaml, model.yaml, code). Daily wrote v8 rows: flat
+  spread 33, flat moneyline 16, main spread 14, main moneyline 8. Paper cohorts in state: v8 spread [3.5%, 12%),
+  v8 moneyline >=12%; v7 and v7m cohorts disabled; `ncaab-total-v6` paper <5% still on.
+- Tests passed: test_ncaab_v5, test_ncaab_auto_buyer_paper_trial, test_ncaab_spread_v8, test_ncaab_all_games,
+  test_college_basketball_forward (95 passed), ruff clean on the NCAAB files.
+- Not a bug: the 05:06 all-games refusal was the champion map flipping to v8 mid-run (see section 2 below).
+- Leftover: 8 open `ncaab-spread-v7` MAIN spread rows from the 05:15 ET daily remain open next to v8 main rows
+  (no cohort buys them; they settle normally). Decide whether to leave them.
+
+## Still open (do next)
+
+1. After the 07:00 ET daily: confirm 7+7 `nba-total-v14` rows still open (picks_check.py in the scratchpad),
+   no refusal/errors in `data/logs/daily_2026-12-06.log`, and `nba-total-v14` p_cls/pm_drift fields present.
+2. 08:00-08:10 ET buyer pass: check `auto_buyer_state.json` `last_run`/`last_live_run`, no alarms in the cycle
+   history, paper buyer bought NCAAB v8 rows in band, and (before 3:00 PM ET) live cohorts see v14 rows.
+3. Commit (operator has not asked this session; the earlier commit ask was one-time): files listed by
+   `git status` for v14/v8/yaml/tests plus `run_supervisor.py` 90-minute limit; keep
+   `data/polymarket_rebates.jsonl` and other account files out (public repo). `scripts/ncaab_research` and
+   `src/model_prediction` must be committed before the sealed W3 read (earliest 2026-12-20).
+4. Optional hygiene: apply `fix_allgames.patch` (message-only plus 2 tests) after v8 is committed.
+5. Memory: `project_flip-fix-applied-off-2026-12-05.md` says apply is off (it is ON); add a v14 memory.
+
+## Stopped work (UNREVIEWED, nothing applied to E:\MP)
+
+Builders stopped on operator order; scratch trees under
+`C:\Users\Vince\AppData\Local\Temp\claude\s\744180469530\scratchpad\`: `speed_daily` (items 1, 2, 5),
+`speed_settle` and `speed_settle_costs`, `speed_imports` (lazy imports), `health_check` (may patch the Rainmeter
+`BestPicks.py` outside the repo, tell the operator first). Resume only with reviewer pass and backups, never
+while a daily/buyer run is in flight.
+
+## Facts from this session
+
+- `run_supervisor.py` daily limit 3600 -> 5400 s (uncommitted).
+- Cold data moved to `C:\MP-cold` with junctions: `outputs/research`, `E:\model-prediction-offsite-backups`,
+  `data/raw`, `data/odds`, `data/availability/mlb`, `data/providers/bet_better`. E: free 38 -> 58.5 GB. The offsite
+  backups now sit on C:.
+- Open for the operator: Telegram `/slate` test from the phone; released-copy needs `.env` copy and admin
+  registration; `ledgers.db` ANALYZE/archive approval (02:00-08:00 ET only).
+
+## 2. NCAAB all-games refusal at 05:06 ET (not a logic bug)
+
+The champion map flipped to v8 mid-run while the already-imported code still served v6 (`NCAAB moneyline champion
+does not match executable model ncaab-spread-v6`). Do not weaken the check. Optional clearer message plus two tests:
+`...\scratchpad\fix_allgames\fix_allgames.patch` (applies cleanly; 24 tests passed in scratch). Stored
+`moneyline_model_id` is now `ncaab-spread-v8` for joins. Finish yaml and code edits together; partial edits during a
+live daily make the champion checks refuse.
+
+## Carried over (previous handoff, verbatim)
+
 # Handoff — open work (2026-12-04)
 
 **Status: OPEN.** Delete this file when every item is done. Decisions and the full open list are in

@@ -137,6 +137,10 @@ def validate_decision_snapshot(payload: dict[str, Any], row: dict[str, Any]) -> 
         from .nba_anchor_v10_replay import validate_decision_snapshot as validate_nba_anchor
 
         return validate_nba_anchor(payload, row)
+    if payload.get("schema") == "nba-total-v14-replay-v1":
+        from .nba_total_v14_replay import validate_decision_snapshot as validate_nba_v14
+
+        return validate_nba_v14(payload, row)
     if payload.get("schema") == "cfb-joint-replay-v1":
         from .cfb_replay import validate_decision_snapshot as validate_cfb
 

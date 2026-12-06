@@ -42,14 +42,23 @@ from ..ledger import DuplicatePickError
 from ..models.nba_anchor_v10 import (
     NBA_ANCHOR_V10_VERSION,
     NBA_ANCHOR_V12_SPREAD_VERSION,
+    NBA_TOTAL_V14_VERSION,
     AnchorParams,
     AnchorQuote,
     CapturedAnchorSource,
     ContractQuote,
     FallbackAnchorSource,
     price_game,
+    taker_fee_per_contract,
+)
+from ..models.nba_total_v14 import (
+    TotalV14ProductionEngine,
+    compute_pm_drift,
+    price_v14_total_decision,
+    score_v14_cls_over,
 )
 from ..nba_anchor_v10_replay import build_snapshot as build_replay_snapshot
+from ..nba_total_v14_replay import build_snapshot as build_v14_replay_snapshot
 from ..production_registry import compute_artifact_hash
 
 _logger = logging.getLogger(__name__)
@@ -61,6 +70,7 @@ SERVING_ARTIFACT = Path("config/models/nba-anchor-v10.json")
 SERVING_ARTIFACTS: dict[str, Path] = {
     NBA_ANCHOR_V10_VERSION: SERVING_ARTIFACT,
     NBA_ANCHOR_V12_SPREAD_VERSION: Path("config/models/nba-anchor-v12-spread.json"),
+    NBA_TOTAL_V14_VERSION: Path("config/models/nba-total-v14.json"),
 }
 RESEARCH_MODELS_DIR = Path("config/models/research")
 V91_TOTAL_ARTIFACT = Path("config/models/research/nba-total-margin-v9-1.json")
@@ -383,6 +393,8 @@ class _PlayerV10SpreadEngine:
 
 def engine_for(underlying: dict[str, Any]) -> Any:
     """The underlying engine an anchor artifact names (built per slate, never cached)."""
+    if underlying.get("model_version") == "nba-total-v14-engine":
+        return TotalV14ProductionEngine(underlying)
     if underlying.get("model_version") == "nba-player-v10":
         return _PlayerV10SpreadEngine(underlying)
     from ..models.nba_v91 import NBAStructuralV91Engine
@@ -403,10 +415,18 @@ def serving_inputs(
     season_types = _season_types(events)
     out = []
     for prediction in predictions:
-        mean = _finite((prediction.inference_inputs or {}).get("mean"))
+        inputs = prediction.inference_inputs or {}
+        mean = _finite(inputs.get("mean"))
         market = market_by_event_id.get(prediction.event_id)
         if mean is None or market is None:
             continue
+        extra: dict[str, Any] = {}
+        if "v9_mean" in inputs:
+            extra["v9_mean"] = _finite(inputs.get("v9_mean"))
+        if "p_cls_over" in inputs:
+            extra["p_cls_over"] = _finite(inputs.get("p_cls_over"))
+        if "v14_ctx" in inputs:
+            extra["v14_ctx"] = inputs.get("v14_ctx")
         out.append(
             _contract_input(
                 market_type,
@@ -416,6 +436,7 @@ def serving_inputs(
                 model_source=model_source,
                 model_artifact_hash=model_artifact_hash,
                 season_type=season_types.get(str(prediction.event_id), ""),
+                **extra,
             )
         )
     return out
@@ -708,6 +729,11 @@ def log_nba_anchor_v10(
     )
     # Captured AFTER both anchor sets are loaded, so a capture is never judged by a stale clock.
     decision_time = _forecast.utc_now()
+    v14_engine_art: dict[str, Any] | None = None
+    if model_version == NBA_TOTAL_V14_VERSION:
+        uid = (artifact.get("underlying_model") or {}).get(market)
+        if uid:
+            v14_engine_art = _load_verified(RESEARCH_MODELS_DIR / f"{uid}.json")
 
     def _skip(event_id: str, reason: str) -> None:
         summary["skip_counts"][reason] = summary["skip_counts"].get(reason, 0) + 1
@@ -737,6 +763,90 @@ def log_nba_anchor_v10(
         if call.anchor_source is None:
             _skip(event_id, REASON_ANCHOR_MISSING)
             continue
+        v14_extra: dict[str, Any] = {}
+        if model_version == NBA_TOTAL_V14_VERSION and market == "total":
+            mp_v14 = params.markets[market]
+            t_cfg = artifact["markets"][market]
+            logit_w = float(t_cfg.get("logit_weight", 0.20))
+            live_drift = float(t_cfg.get("live_override_drift", 0.02))
+            fb_drift = float(t_cfg.get("fallback_override_drift", 1e-6))
+            c_line = float(entry["contract_line"])
+            v14_ctx = entry.get("v14_ctx") or {}
+            # True unless the classifier itself scored this game: a structural stand-in is logged as such.
+            v14_fallback = True
+            p_cls_over = 1.0 - NormalDist().cdf((c_line - float(call.model_mean)) / mp_v14.sigma)
+            if (
+                v14_engine_art is not None
+                and not v14_ctx.get("fallback", True)
+                and isinstance(v14_ctx.get("ortho"), dict)
+            ):
+                try:
+                    line_diffs = {
+                        "iso90_minus_line": float(v14_ctx["p90"]) - c_line,
+                        "iso180_minus_line": float(v14_ctx["p180"]) - c_line,
+                        "v10_minus_line": float(v14_ctx["pv10"]) - c_line,
+                        "hl_blend_minus_line": float(v14_ctx["hl_blend"]) - c_line,
+                        "v91_minus_line": float(v14_ctx["v91"]) - c_line,
+                    }
+                    p_cls_over = score_v14_cls_over(v14_engine_art, v14_ctx["ortho"], line_diffs)
+                    v14_fallback = False
+                except (KeyError, TypeError, ValueError):
+                    _logger.warning(
+                        "nba-total-v14 classifier unscorable for %s; structural stand-in",
+                        event_id,
+                        exc_info=True,
+                    )
+            elif entry.get("p_cls_over") is not None and not v14_ctx.get("fallback", True):
+                p_cls_over = float(entry["p_cls_over"])
+                v14_fallback = False
+            pm_drift, pm_meta = compute_pm_drift(
+                data_root,
+                sorted(dates),
+                market_slug=entry.get("market_slug"),
+                contract_line=c_line,
+                decision_time=decision_time,
+            )
+            v14_dec = price_v14_total_decision(
+                contract_line=c_line,
+                anchor_line=float(call.anchor_line or 0.0),
+                anchor_source=str(call.anchor_source),
+                sigma=mp_v14.sigma,
+                logit_weight=logit_w,
+                live_override_drift=live_drift,
+                fallback_override_drift=fb_drift,
+                p_cls_over=p_cls_over,
+                pm_drift=pm_drift,
+                model_mean=float(call.model_mean),
+            )
+            new_side = v14_dec["side"]
+            new_prob = v14_dec["probability"]
+            new_ask = entry["asks"].get(new_side)
+            new_fee = None if new_ask is None else taker_fee_per_contract(new_ask, params.fee_coefficient)
+            new_edge = None if (new_ask is None or new_fee is None) else (new_prob - new_ask - new_fee)
+            new_main = bool(
+                call.anchor_source is not None
+                and mp_v14.main_min_edge is not None
+                and new_edge is not None
+                and new_edge >= mp_v14.main_min_edge
+            )
+            call = dataclasses.replace(
+                call,
+                side=new_side,
+                probability=new_prob,
+                ask=new_ask,
+                fee=new_fee,
+                edge=new_edge,
+                main_eligible=new_main,
+            )
+            v14_extra = {
+                "logit_weight": logit_w,
+                "p_cls_over": round(p_cls_over, 6),
+                "v14_fallback": v14_fallback,
+                "pm_drift": round(pm_drift, 6),
+                "pm_drift_triggered": bool(v14_dec["pm_drift_triggered"]),
+                "p_over": round(v14_dec["p_over"], 6),
+                "pm_drift_quotes": int(pm_meta.get("n_quotes", 0)),
+            }
         if call.ask is None:
             _skip(event_id, REASON_NO_ASK)
             continue
@@ -783,10 +893,14 @@ def log_nba_anchor_v10(
             "tb": tb,
             "market_slug": entry.get("market_slug"),
             "quote_observed_at_utc": entry.get("quote_observed_at_utc"),
+            **v14_extra,
         }
+        snapshot_builder = (
+            build_v14_replay_snapshot if model_version == NBA_TOTAL_V14_VERSION else build_replay_snapshot
+        )
         try:
             snapshot_json = json.dumps(
-                build_replay_snapshot(
+                snapshot_builder(
                     components,
                     event_id=event_id,
                     event_start_utc=entry["event_start_utc"],
@@ -824,17 +938,30 @@ def log_nba_anchor_v10(
                 f"Market-anchored {'v10' if model_version == NBA_ANCHOR_V10_VERSION else model_version} {market}: "
                 f"anchor {call.anchor_source} observed "
                 f"{call.anchor_observed_at_utc}; model mean {call.model_mean:.1f} from "
-                f"{entry.get('model_source')} at weight {call.lambda_:g}. P({call.side} "
+                f"{entry.get('model_source')} at weight {call.lambda_:g}"
+                + (
+                    f", P_clsO {_pct(v14_extra['p_cls_over'])}{' (structural stand-in)' if v14_extra['v14_fallback'] else ''}, "
+                    f"PM_drift {v14_extra['pm_drift'] * 100:+.2f}%"
+                    if v14_extra
+                    else ""
+                )
+                + f". P({call.side} "
                 f"{_selection_line(market, call.side, float(entry['contract_line'])):g}) "
                 f"{_pct(call.probability)} vs ask {_pct(call.ask)}, net edge "
                 f"{_pct(call.edge)}; {tb_note}. market_slug={entry.get('market_slug')}"
             ),
             risks=(
-                "Operator-override champion: G1 failed, so the price is the anchor's and the model has "
-                "no weight. Main takes every call with a servable anchor (no edge floor)."
-                if serving
-                else "Flat-only challenger: G1 failed, so the price is the anchor's and the model has no "
-                "weight. Not Main-eligible until forward gate G2."
+                "Operator-override champion (v14 total): 20% pure-basketball v14 O/U classifier + 80% "
+                "anchor normal fused with pre-tip Polymarket orderbook drift override. Main takes every "
+                "call with a servable anchor (no edge floor)."
+                if serving and model_version == NBA_TOTAL_V14_VERSION
+                else (
+                    "Operator-override champion: G1 failed, so the price is the anchor's and the model has "
+                    "no weight. Main takes every call with a servable anchor (no edge floor)."
+                    if serving
+                    else "Flat-only challenger: G1 failed, so the price is the anchor's and the model has no "
+                    "weight. Not Main-eligible until forward gate G2."
+                )
             ),
             model_origin=ModelOrigin.STATISTICAL_MODEL,
             model_enabled=True,
@@ -899,7 +1026,7 @@ def log_nba_anchor_v10(
                     "event_id": event_id,
                     "event_start_utc": entry["event_start_utc"],
                     "market_type": market,
-                    "model_version": NBA_ANCHOR_V10_VERSION,
+                    "model_version": model_version,
                     "selection": request.selection,
                     "line": request.line,
                     "executable_ask": call.ask,

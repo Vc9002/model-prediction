@@ -258,13 +258,31 @@ prediction_service:
       is 0.0 (served price is devigged sportsbook consensus, else Polymarket mid)
       with nba-player-v10 (avail) breaking exact 50.0% coin-flip ties. Main takes
       every priced call with an anchor (main_min_edge -1.0, no edge floor).'
+  - model_id: nba-total-v14
+    sport: NBA
+    market: total
+    implementation: json_artifact
+    artifact: config/models/nba-total-v14.json
+    enabled: true
+    serving_status: production
+    evidence_status: historical_only
+    replacement_priority: high
+    rollback_model: nba-anchor-v10
+    promotion_basis: operator_override
+    promotion_evidence_level: historical_only
+    promotion_note: 'Operator-confirmed override 2026-12-06: nba-total-v14 (v14 full) serves
+      the NBA total market in place of nba-anchor-v10. Price is 80% Normal(anchor, sigma 18.27)
+      plus 20% pure-basketball O/U classifier, overridden by pre-tip Polymarket orderbook drift
+      (>= 2.0% on a live ESPN consensus anchor, any non-zero drift on a Polymarket-mid anchor).
+      Gate G1 was BORDERLINE (Val n=750 corr +0.0656, CI -0.0039..+0.1318). Main takes every
+      priced call with an anchor (main_min_edge -1.0, no edge floor).'
   - model_id: nba-anchor-v10
     sport: NBA
     market: spread,total
     implementation: json_artifact
     artifact: config/models/nba-anchor-v10.json
     enabled: true
-    serving_status: production
+    serving_status: rollback
     evidence_status: historical_only
     replacement_priority: high
     rollback_model: nba-total-margin-v9.2
@@ -928,13 +946,23 @@ prediction_service:
     evidence_status: predictively_qualified
     replacement_priority: low
     rollback_model: ncaab-spread-v5
+  - model_id: ncaab-spread-v8
+    sport: NCAAB
+    market: multi
+    implementation: code_backed_model
+    entry: model_prediction.models.ncaab_spread_v8:ncaab_spread_v8_model
+    enabled: true
+    serving_status: production
+    evidence_status: predictively_qualified
+    replacement_priority: low
+    rollback_model: ncaab-spread-v7
   - model_id: ncaab-spread-v7
     sport: NCAAB
     market: multi
     implementation: code_backed_model
     entry: model_prediction.models.ncaab_spread_v6:ncaab_spread_v7_model
     enabled: true
-    serving_status: production
+    serving_status: rollback
     evidence_status: historical_only
     replacement_priority: low
     rollback_model: ncaab-spread-v6
@@ -944,7 +972,7 @@ prediction_service:
     implementation: code_backed_model
     entry: model_prediction.models.ncaab_spread_v6:ncaab_moneyline_v7m_model
     enabled: true
-    serving_status: production
+    serving_status: rollback
     evidence_status: historical_only
     replacement_priority: low
     rollback_model: ncaab-spread-v7
@@ -1130,8 +1158,8 @@ prediction_service:
     rollback_model: null
   champions:
     NCAAB:
-      moneyline: ncaab-moneyline-v7m
-      spread: ncaab-spread-v7
+      moneyline: ncaab-spread-v8
+      spread: ncaab-spread-v8
       total: ncaab-total-v6
     WNBA:
       moneyline: wnba-elo-trend-lr-v4
@@ -1145,7 +1173,7 @@ prediction_service:
     NBA:
       moneyline: nba-elo-trend-lr-v5
       spread: nba-anchor-v12-spread
-      total: nba-anchor-v10
+      total: nba-total-v14
     NFL:
       moneyline: nfl-moneyline-line-lr-v5
       spread: nfl-spread-structural-v7.2
@@ -1322,6 +1350,7 @@ prediction_service:
   - nba-elo-logit-v11
   - nba-elo-topband-v5.1
   - nba-anchor-v12-spread
+  - nba-total-v14
   - nba-anchor-v10
   - nba-spread-margin-v9
   - nba-spread-margin-v7
@@ -1388,6 +1417,7 @@ prediction_service:
   - ncaab-tempo-v2
   - ncaab-tempo-v3
   - ncaab-spread-v6
+  - ncaab-spread-v8
   - ncaab-spread-v7
   - ncaab-moneyline-v7m
   - ncaab-total-v6
@@ -1426,6 +1456,7 @@ prediction_service:
     nba-elo-topband-v5.1: config/models/nba-elo-topband-v5.1.json
     nba-anchor-v12-spread: config/models/nba-anchor-v12-spread.json
     nba-anchor-v10: config/models/nba-anchor-v10.json
+    nba-total-v14: config/models/nba-total-v14.json
     nba-spread-margin-v9: config/models/nba-spread-margin-v9.json
     nba-spread-margin-v7: config/models/nba-spread-margin-v7.json
     nba-spread-margin-v6: config/models/nba-spread-margin-v6.json

@@ -57,6 +57,8 @@ def _baseline_config(target: Path) -> None:
     for entry in service["models"]:
         if entry["model_id"] == V10:
             entry["rollback_model"] = "nba-spread-margin-v9"
+            # The checked-in file demotes v10 to rollback once v12 (spread) and v14 (total) serve.
+            entry["serving_status"] = "production"
     path.write_text(yaml.dump(config, default_flow_style=False, sort_keys=False), encoding="utf-8")
 
 
@@ -925,3 +927,134 @@ def test_v12_spread_production_artifact_and_serving(monkeypatch, tmp_path):
     assert validate_decision_snapshot(
         json.loads(flat.rows()[0]["model_input_snapshot_json"]), flat.rows()[0]
     ) == pytest.approx(float(flat.rows()[0]["model_probability"]))
+
+
+def test_v14_total_production_artifact_and_serving(monkeypatch, tmp_path):
+    research = json.loads((REPO / "config/models/research/nba-total-v14.json").read_text(encoding="utf-8"))
+    production = json.loads((REPO / "config/models/nba-total-v14.json").read_text(encoding="utf-8"))
+    assert production["artifact_hash"] == compute_artifact_hash(production)
+    assert production["markets"]["total"]["main_min_edge"] == -1.0
+    assert production["markets"]["total"]["lambda"] == 0.0
+    assert production["markets"]["total"]["logit_weight"] == 0.2
+    assert production["underlying_model"] == {"total": "nba-total-v14-engine"}
+    engine_art = json.loads(
+        (REPO / "config/models/research/nba-total-v14-engine.json").read_text(encoding="utf-8")
+    )
+    assert engine_art["artifact_hash"] == compute_artifact_hash(engine_art)
+    assert production["underlying_artifact_hash"]["total"] == engine_art["artifact_hash"]
+    assert {k: v for k, v in production["markets"]["total"].items() if k != "main_min_edge"} == {
+        k: v for k, v in research["markets"]["total"].items() if k != "main_min_edge"
+    }
+
+    target = tmp_path / "repo_v14"
+    shutil.copytree(REPO / "config", target / "config")
+    _slate_env(
+        monkeypatch,
+        target,
+        tmp_path,
+        market="total",
+        rows=_rows_for("total"),
+        events=[_event("401", CLIPPERS, SPURS)],
+    )
+    from model_prediction.models.base import GamePrediction
+    from model_prediction.models.nba_total_v14 import ORTHO_KEYS, TotalV14ProductionEngine
+
+    # Verify day-state OSError falls back structurally inside TotalV14ProductionEngine without UnboundLocalError.
+    monkeypatch.setattr(
+        "model_prediction.models.nba_total_v14._load_or_build_day_state",
+        lambda *a, **k: (_ for _ in ()).throw(OSError("no state")),
+    )
+    from model_prediction.models.basketball import UpcomingGame
+
+    fb_preds = TotalV14ProductionEngine(engine_art).predict_games(
+        HISTORY,
+        [UpcomingGame("401", "2026-11-20T01:00Z", SPURS, CLIPPERS, total_line=197.5, league="NBA")],
+    )
+    assert len(fb_preds) == 1 and fb_preds[0].inference_inputs["v14_ctx"]["fallback"] is True
+
+    ortho = {k: float(m) for k, m in zip(ORTHO_KEYS, engine_art["classifier"]["scaler_mean"], strict=False)}
+    monkeypatch.setattr(
+        forecast_cli,
+        "nba_anchor_v10_engine",
+        lambda underlying: SimpleNamespace(
+            predict_games=lambda *a, **k: [
+                GamePrediction(
+                    event_id="401",
+                    event_start_utc="2026-11-20T01:00Z",
+                    league=League.NBA,
+                    away_team=SPURS,
+                    home_team=CLIPPERS,
+                    market_type="total",
+                    line=197.5,
+                    probabilities={"over": 0.5, "under": 0.5},
+                    uncertainty=18.27,
+                    model_version="nba-total-v14-engine",
+                    feature_basis={"variant": "v14_full"},
+                    rationale="test",
+                    inference_inputs={
+                        "mean": 197.5,
+                        "sd": 18.27,
+                        "v9_mean": 197.5,
+                        "p_cls_over": 0.55,
+                        "v14_ctx": {
+                            "fallback": False,
+                            "ortho": ortho,
+                            "p90": 197.5,
+                            "p180": 197.5,
+                            "pv10": 197.5,
+                            "hl_blend": 197.5,
+                            "v91": 197.5,
+                        },
+                    },
+                )
+            ]
+        ),
+    )
+    # Write a -3.0% pre-tip Polymarket drift under data_root alongside _consensus so the override triggers cleanly.
+    pm_path = tmp_path / "odds" / "nba" / "2026-11-19" / "polymarket_snapshots.jsonl"
+    pm_path.parent.mkdir(parents=True, exist_ok=True)
+    slug = "tsc-nba-lac-sa-2026-11-19-197pt5"
+    pm_path.write_text(
+        "\n".join(
+            [
+                json.dumps(
+                    {
+                        "observed_at_utc": (NOW - timedelta(hours=2)).isoformat(),
+                        "market_type": "total",
+                        "line": 197.5,
+                        "market_slug": slug,
+                        "event_slug": "nba-lac-sa-2026-11-19",
+                        "long": {"ask": 0.52},
+                        "short": {"ask": 0.48},
+                    }
+                ),
+                json.dumps(
+                    {
+                        "observed_at_utc": (NOW - timedelta(minutes=5)).isoformat(),
+                        "market_type": "total",
+                        "line": 197.5,
+                        "market_slug": slug,
+                        "event_slug": "nba-lac-sa-2026-11-19",
+                        "long": {"ask": 0.49},
+                        "short": {"ask": 0.51},
+                    }
+                ),
+            ]
+        )
+        + "\n",
+        encoding="utf-8",
+    )
+    _consensus(tmp_path, home_line=-5.5, away_fair=0.5)
+    result, flat, main = _run("total", tmp_path)
+    assert result["model_version"] == "nba-total-v14"
+    assert result["underlying_model"] == "nba-total-v14-engine"
+    assert len(flat.rows()) == 1 and len(main.rows()) == 1
+    row = flat.rows()[0]
+    assert row["model_version"] == "nba-total-v14"
+    assert main.rows()[0]["model_version"] == "nba-total-v14"
+    assert row["selection"] == "under"
+    snap = json.loads(row["model_input_snapshot_json"])
+    assert snap["v14_fallback"] is False
+    assert snap["pm_drift_triggered"] is True
+    assert snap["pm_drift_quotes"] == 2
+    assert validate_decision_snapshot(snap, row) == pytest.approx(float(row["model_probability"]))

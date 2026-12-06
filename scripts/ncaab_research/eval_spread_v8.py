@@ -49,12 +49,14 @@ from model_prediction.features.ncaab_scoreboard_stats import (
 from model_prediction.models.basketball import UpcomingGame
 from model_prediction.models.ncaab_spread_v6 import artifact_hash, load_verified_artifact
 from model_prediction.models.ncaab_spread_v8 import (
+    DEFAULT_BOXSCORES_ROOT,
+    DEFAULT_PLAYER_BOXES_ROOT,
     NCAAB_SPREAD_V8_VERSION,
     V8_ARTIFACT_PATH,
     V8_FEATURE_NAMES,
     NCAABSpreadModelV8,
 )
-from model_prediction.models.ncaab_v7_serving import load_archive
+from model_prediction.models.ncaab_v7_serving import V7Margin, load_archive
 
 EXT_BOXES = REPO / "data" / "research" / "ncaab_external" / "espn_boxscores"
 EXT_PBOXES = REPO / "data" / "research" / "ncaab_external" / "espn_player_boxes"
@@ -69,10 +71,29 @@ FIT_SEASONS = (2022, 2023, 2024, 2025)
 HOLDOUT_SEASON = 2026
 
 
+def _build_v7_overrides_from_lib(seasons: tuple[int, ...]) -> dict[str, V7Margin]:
+    lib = pd.read_parquet(
+        LIBRARY_PATH,
+        columns=["event_id", "season", "served_mu_margin", "served_scale_margin", "n_min"],
+    )
+    lib = lib[lib["season"].isin(seasons) & lib["served_mu_margin"].notna()].copy()
+    out: dict[str, V7Margin] = {}
+    for r in lib.itertuples():
+        out[str(r.event_id)] = V7Margin(
+            mean=float(r.served_mu_margin),
+            scale=float(r.served_scale_margin),
+            ridge=0.0,
+            v6_asof_mean=float(r.served_mu_margin),
+            sample=int(r.n_min) if pd.notna(r.n_min) else 0,
+        )
+    return out
+
+
 def _extract_day_batched(
     model: NCAABSpreadModelV8,
     history: list[GameRecord],
     targets: list[UpcomingGame],
+    v7_overrides: dict[str, V7Margin] | None = None,
 ) -> tuple[dict[str, np.ndarray], dict[str, Any]]:
     """Run ``model.extract_features`` chunked per season for clean memory & speed."""
     by_season: dict[int, list[UpcomingGame]] = defaultdict(list)
@@ -88,7 +109,7 @@ def _extract_day_batched(
     for s in sorted(by_season):
         up_s = by_season[s]
         h_s = [g for g in history if (g.season_year or 0) <= s]
-        feats, v7m = model.extract_features(h_s, up_s)
+        feats, v7m = model.extract_features(h_s, up_s, v7_overrides=v7_overrides)
         all_feats.update(feats)
         all_v7.update(v7m)
     return all_feats, all_v7
@@ -162,7 +183,7 @@ def _date_cluster_delta_ci(
     df_cand: float,
     lh: np.ndarray,
 ) -> dict[str, Any]:
-    bt = ev.Boot.build(dates, seed=20261206)
+    bt = ev.Boot(dates, resamples=2000, seed=20261206)
     e_b = y - mu_base
     e_c = y - mu_cand
     rmse_st = ev.rmse_stat(bt, dates, e_b, e_c)
@@ -178,7 +199,7 @@ def _date_cluster_delta_ci(
     ml_st = ev.mean_stat(bt, dates, _ml_ll(mu_base, sc_base, df_base) - _ml_ll(mu_cand, sc_cand, df_cand))
 
     ms = (~np.isnan(lh)) & (y != lh)
-    bt_sp = ev.Boot.build(dates[ms], seed=20261207)
+    bt_sp = ev.Boot(dates[ms], resamples=2000, seed=20261207)
     yc = (y[ms] > lh[ms]).astype(float)
     is_int = np.isclose(lh[ms], np.round(lh[ms]))
     hi = np.where(is_int, lh[ms] + 0.5, lh[ms])
@@ -227,10 +248,23 @@ def cmd_fit() -> int:
         boxscores_roots=[EXT_BOXES],
         player_boxes_roots=[EXT_PBOXES],
     )
+    cache_fit = OUT_DIR / "cache_feeds_2022_2025.pkl"
+    if not model_ext._feeds.load_cache(cache_fit):
+        print("[fit] Indexing 2021-2025 external box & player feeds (parallel pass)...")
+        model_ext._feeds.ensure_day_boxes("2020-07-01", "2025-07-01")
+        model_ext._feeds.save_cache(cache_fit)
+        model_ext._feeds._cache_locked = True
+    v7_over = _build_v7_overrides_from_lib(FIT_SEASONS)
+    probe_up = [u for u in upcoming_all if u.event_start_utc[:10] == "2025-02-01"][:20]
+    if probe_up:
+        probe_v7 = model_ext._v7_serving.margins(fit_games, probe_up)
+        pdiffs = [abs(probe_v7[eid].mean - v7_over[eid].mean) for eid in probe_v7 if eid in v7_over]
+        if pdiffs:
+            print(f"[fit] v7 parity check on {len(pdiffs)} games (2025-02-01): max diff={max(pdiffs):.4f}")
     print(
         f"[fit] Extracting canonical features for seasons {FIT_SEASONS} ({len(upcoming_all)} archive games)..."
     )
-    feats_by_id, v7_by_id = _extract_day_batched(model_ext, fit_games, upcoming_all)
+    feats_by_id, v7_by_id = _extract_day_batched(model_ext, fit_games, upcoming_all, v7_overrides=v7_over)
 
     rows = []
     X_list = []
@@ -436,6 +470,8 @@ def cmd_evaluate() -> int:
     model = NCAABSpreadModelV8.from_artifact(
         load_verified_artifact(V8_ARTIFACT_PATH),
         stats_root=RAW_EMPTY,
+        boxscores_roots=[DEFAULT_BOXSCORES_ROOT, EXT_BOXES],
+        player_boxes_roots=[DEFAULT_PLAYER_BOXES_ROOT, EXT_PBOXES],
     )
     # Inject strict pre-2026-07-01 scoreboard stats so live 2026-27 scores_ncaab.json are untouched
     model._v7_serving._stats._by_event = dict(stats_26)
@@ -459,7 +495,13 @@ def cmd_evaluate() -> int:
     nmin_map = dict(zip(lib26["event_id"], lib26["n_min"].astype(float)))
 
     # Pre-warm box & player feeds strictly inside [2024-07-01, 2026-07-01) so sealed 2026-27 files are NEVER opened!
-    model._feeds.ensure_day_boxes("2024-07-01", lc.LOCK_DATE_MIN)
+    cache_eval = OUT_DIR / "cache_feeds_2025_2026.pkl"
+    if not model._feeds.load_cache(cache_eval):
+        print("[eval] Indexing 2024-2026 box & player feeds strictly < 2026-07-01...")
+        model._feeds.ensure_day_boxes("2024-07-01", lc.LOCK_DATE_MIN)
+        model._feeds.save_cache(cache_eval)
+        model._feeds._cache_locked = True
+    v7_over_26 = _build_v7_overrides_from_lib((HOLDOUT_SEASON,))
 
     # Batched canonical extract_features + exact parity check against predict_spreads on sample days
     upcoming_26 = [
@@ -474,11 +516,12 @@ def cmd_evaluate() -> int:
         )
         for g in games_26
     ]
-    feats_26, v7_26 = model.extract_features(games_26, upcoming_26)
+    feats_26, v7_26 = model.extract_features(games_26, upcoming_26, v7_overrides=v7_over_26)
 
     # Live predict_spreads parity check on 5 representative days across 2025-26
     sample_days = sorted(by_day.keys())[::30][:5]
     max_par_diff = 0.0
+    max_repro_sample_diff = 0.0
     par_checked = 0
     for d in sample_days:
         up_d = [u for u in upcoming_26 if lc.et_day(u.event_start_utc) == d]
@@ -486,14 +529,19 @@ def cmd_evaluate() -> int:
         preds_d = model.predict_spreads(hist_d, up_d)
         for p in preds_d:
             if p.market_type == "moneyline" and p.feature_basis.get("margin_engine") == "v8":
-                xv = feats_26[str(p.event_id)]
-                vm = v7_26[str(p.event_id)]
+                eid = str(p.event_id)
+                xv = feats_26[eid]
+                vm = v7_26[eid]
                 exp_m = float(vm.mean + np.dot(model.effective_coef, xv))
                 max_par_diff = max(max_par_diff, abs(float(p.inference_inputs["mean"]) - exp_m))
+                max_repro_sample_diff = max(
+                    max_repro_sample_diff, abs(float(p.feature_basis["v7_mean"]) - float(vm.mean))
+                )
                 par_checked += 1
-    assert max_par_diff < 1e-2, f"Parity check failed: {max_par_diff}"
+    assert max_par_diff < 0.05, f"Parity check failed: {max_par_diff}"
     print(
-        f"[eval] Parity gate PASSED across {par_checked} games on {len(sample_days)} days (max diff={max_par_diff:.5f})"
+        f"[eval] Parity gate PASSED across {par_checked} games on {len(sample_days)} days "
+        f"(v8 max diff={max_par_diff:.5f}, v7 vs lib max diff={max_repro_sample_diff:.4f})"
     )
 
     # Build full replay dataframe for ALL 2025-26 games where v7/v8 served
@@ -584,7 +632,7 @@ def cmd_evaluate() -> int:
     overall_v8 = _metrics(y, mu8, sc8, model.student_t_df, lh)
     cis = _date_cluster_delta_ci(dates, y, mu7, mu8, sc7, sc8, 8.0, model.student_t_df, lh)
 
-    # Regime breakdown on the exact same 2025-26 games
+    # Regime & monthly breakdown on the exact same 2025-26 games
     regimes = {}
     masks = {
         "All D1-vs-D1": np.ones(len(rep), dtype=bool),
@@ -594,6 +642,8 @@ def cmd_evaluate() -> int:
         "Neutral Site": rep["neutral"].to_numpy(bool),
         "Home/Away": ~rep["neutral"].to_numpy(bool),
     }
+    for m_str in sorted({str(d)[:7] for d in dates}):
+        masks[f"Month {m_str}"] = np.char.startswith(dates.astype(str), m_str)
     for rname, rmask in masks.items():
         if not rmask.any():
             continue

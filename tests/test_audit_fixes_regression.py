@@ -1315,6 +1315,7 @@ def test_nba_total_margin_v2_model_and_forecast():
         "nba-total-margin-v9",
         "nba-total-margin-v9.2",
         "nba-anchor-v10",
+        "nba-total-v14",
     }
     assert champ.available is True
     assert "nba-total-margin-v2" not in registry.blocked_workflows
@@ -1332,6 +1333,7 @@ def test_nba_total_margin_v2_model_and_forecast():
         "nba-total-margin-v9",
         "nba-total-margin-v9.2",
         "nba-spread-margin-v9",
+        "nba-anchor-v10",
     }
 
     # 3. BasketballModel Composite Total Forecast
@@ -1419,6 +1421,7 @@ def test_nba_spread_margin_v2_model_and_forecast():
         "nba-spread-margin-v9",
         "nba-total-margin-v9.2",
         "nba-anchor-v10",
+        "nba-total-v14",
     }
 
     # 3. Model Execution

@@ -1,0 +1,37 @@
+{
+  "artifact_hash": "e94357ac4011c3bc4e8a6b521d76f20f225cc66d5d6a48e83b4d627b5023c2e6",
+  "engine": "model_prediction.models.nba_total_v14",
+  "fee_coefficient": 0.06,
+  "fee_source": "research_incumbent_evaluation.POLICY (Polymarket US taker fee c * p * (1 - p))",
+  "fit": {
+    "note": "Pure-basketball v14 O/U classifier (20%) + anchor normal (80%) fused with pre-tip PM orderbook drift (open -> decision): >= 2.0% override on live ESPN consensus, any non-zero drift when falling back to Polymarket mid.",
+    "train": "2021-10-01 .. < 2025-11-03",
+    "validation": "2025-11-03 .. 2026-02-22"
+  },
+  "market": "total",
+  "markets": {
+    "total": {
+      "corr_val": 0.0656,
+      "corr_val_ci": [
+        -0.0039,
+        0.1318
+      ],
+      "fallback_override_drift": 1e-06,
+      "g1": "BORDERLINE",
+      "lambda": 0.0,
+      "live_override_drift": 0.02,
+      "logit_weight": 0.2,
+      "main_min_edge": null,
+      "sigma": 18.27
+    }
+  },
+  "model_version": "nba-total-v14",
+  "serving": "not registered, not whitelisted, not serving; research candidate matching production nba-total-v14.",
+  "status": "research",
+  "underlying_artifact_hash": {
+    "total": "4383ec26fe4cfe26f049436ee983d71fc2a12230935b76a63f334e8270960887"
+  },
+  "underlying_model": {
+    "total": "nba-total-v14-engine"
+  }
+}
