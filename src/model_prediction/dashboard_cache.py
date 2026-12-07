@@ -168,9 +168,12 @@ class DashboardCache:
                 # _read_split_picks refreshes once per tier read.
                 if not force and self._is_fresh(conn, tier, state_key):
                     continue
+                # Retired rows (39,554 of the 56,637 live Flat rows) are dropped in SQL, so they are never
+                # fetched or decoded; the status check stays as the guard it was. ``status`` is NOT NULL and
+                # ``pick_rows`` takes it from the column, so both filters keep exactly the same rows.
                 rows = [
                     self._dashboard_row(row)
-                    for row in store.pick_rows(tier=tier)
+                    for row in store.pick_rows(tier=tier, exclude_statuses=RETIRED_STATUSES)
                     if row.get("status") not in RETIRED_STATUSES
                 ]
                 self._replace_tier(conn, tier, rows, state_key)

@@ -58,6 +58,8 @@ class MarketOddsSnapshotStore:
 
     def __init__(self, path: str | Path) -> None:
         self.path = Path(path)
+        # (file signature, {event_id: byte offsets of its closing-provider lines}); see ``_closing_offsets``.
+        self._closing_index: tuple[tuple[int, int, int], dict[Any, list[int]]] | None = None
 
     def append(self, snapshot: MLBGameOdds | dict[str, Any]) -> MLBGameOdds | dict[str, Any]:
         bound: MLBGameOdds | dict[str, Any]
@@ -90,6 +92,25 @@ class MarketOddsSnapshotStore:
             return None
         event_start = parse_utc(event_start_utc)
         candidates: list[tuple[datetime, dict[str, Any]]] = []
+        offsets = self._closing_offsets()
+        if offsets is not None:
+            # Only this event's lines are parsed, in file order, with the same per-line steps as the full
+            # scan below. A read that fails for any reason falls through to that scan, which raises what it
+            # always raised.
+            try:
+                with self.path.open("rb") as handle:
+                    for offset in offsets.get(event_id, ()):
+                        handle.seek(offset)
+                        item = json.loads(handle.readline().decode("utf-8"))
+                        observed = parse_utc(item["observed_at_utc"])
+                        if observed > event_start:
+                            continue
+                        quote = item.get("markets", {}).get(market_type, {}).get(selection)
+                        if quote is not None:
+                            candidates.append((observed, quote))
+                return max(candidates, key=lambda item: item[0])[1] if candidates else None
+            except Exception:  # noqa: BLE001 - the uncached scan decides what is raised
+                candidates = []
         with self.path.open(encoding="utf-8") as handle:
             for line in handle:
                 if not line.strip():
@@ -104,6 +125,46 @@ class MarketOddsSnapshotStore:
                 if quote is not None:
                     candidates.append((observed, quote))
         return max(candidates, key=lambda item: item[0])[1] if candidates else None
+
+    def _closing_offsets(self) -> dict[Any, list[int]] | None:
+        """Byte offsets of every closing-provider line, by event id, built by one pass over the file.
+
+        Settlement asked ``closing_quote`` once per graded pick and each call parsed the whole file (1.3 s
+        for the 50 MB MLB file, whatever the event). The index lives on this store instance only (a settle
+        pass makes one per ledger), is rebuilt whenever the file's (mtime, size, inode) changes, and holds
+        offsets, not parsed lines. ``None`` means "scan the file yourself": any line the index cannot read
+        exactly as the scan would (malformed JSON, a non-object line, a lone carriage return, undecodable
+        bytes) leaves the index unbuilt so the scan raises its usual error.
+        """
+        try:
+            stat = self.path.stat()
+        except OSError:
+            return None
+        signature = (stat.st_mtime_ns, stat.st_size, stat.st_ino)
+        cached = self._closing_index
+        if cached is not None and cached[0] == signature:
+            return cached[1]
+        index: dict[Any, list[int]] = {}
+        try:
+            with self.path.open("rb") as handle:
+                position = 0
+                for raw in handle:
+                    start, position = position, position + len(raw)
+                    if b"\r" in raw.rstrip(b"\r\n"):
+                        return None
+                    line = raw.decode("utf-8")
+                    if not line.strip():
+                        continue
+                    item = json.loads(line)
+                    if item.get("provider") in _CLOSING_PROVIDERS:
+                        index.setdefault(item.get("event_id"), []).append(start)
+        except Exception:  # noqa: BLE001 - see docstring
+            return None
+        after = self.path.stat()
+        if (after.st_mtime_ns, after.st_size, after.st_ino) != signature:
+            return None  # the file moved under the pass: do not keep an index of a mixed read
+        self._closing_index = (signature, index)
+        return index
 
     def decision_quote(
         self,

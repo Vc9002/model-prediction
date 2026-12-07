@@ -75,6 +75,9 @@ def _launcher(name: str) -> list[str]:
 # and scripts that each re-decide what "run" means.
 WORKERS: dict[str, list[str]] = {
     "daily": _launcher("run_daily"),
+    # 01:00 and 06:00 ET: settlement of every open pick, split out of the daily (operator 2026-12-06).
+    # Same daily.lock as the daily, so a settle and a forecast never write the ledgers at once.
+    "settle": _launcher("run_settle"),
     "production": [
         _VENV_PYTHON,
         "-m",
@@ -159,6 +162,9 @@ DEFAULT_WORKER_TIMEOUTS: dict[str, float] = {
     # was killed at 60 minutes whenever anything else loaded the machine, which left that day's open picks cleared and
     # only partly rewritten. 90 minutes keeps a hung run bounded while a slow one can finish.
     "daily": 5400.0,  # 90 minutes max
+    # Settlement took 100 s on a normal run and ~23 minutes on a heavy day (2026-12-06), plus up to 45
+    # minutes waiting for daily.lock behind a running forecast.
+    "settle": 5400.0,
     "rebuild-shadow": 3600.0,  # 60 minutes max
 }
 

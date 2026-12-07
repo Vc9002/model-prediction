@@ -1,4 +1,36 @@
-# Handoff — open work (2026-12-06, updated ~06:00 ET while the operator sleeps)
+# Handoff — open work (2026-12-07, ~03:15 ET)
+
+## Newest: forecast speedup and settlement split (read first)
+
+The daily runs 18 times a day since 12-07 about 03:25 ET (00:30, then hourly 07:02-23:02;
+`scripts\set_daily_triggers.ps1`, run elevated; the old 11 times are in git history of
+`register_windows_tasks.ps1`). On the first busy day, check no run is skipped (exit 75) and no run is much over
+8 minutes (a longer one blocks the :10 NBA re-price pass).
+
+Next action: after the 06:00 ET settle and the 07:02 ET daily, check `runs.db` (both succeeded),
+`data/logs/settle_2026-12-07.log`, that the daily log shows no settlement step, and the daily's duration
+(expected about 4 minutes; it was 4.8 with settlement on a small evening slate, 12.9 before the speed work).
+
+- `ModelPrediction-Settle` registered by the operator 12-07 about 03:05 ET (01:00 and 06:00). `run_daily.ps1`
+  no longer settles. Undo: restore the settlement steps in `run_daily.ps1` (`git diff`), disable the task.
+- All speed patches are applied to the working tree and NOT committed (commit only on the operator's ask).
+  They supersede the "Stopped work" section below: those builders were resumed, reviewed and applied, except
+  settle costs (never built) and the Rainmeter `health_check\bestpicks_health.patch` (outside the repo, not
+  applied, tell the operator first). `fix_allgames.patch` also not applied.
+- Known: model workbooks can show settled games as open while a settle runs (display only).
+- Split reviewed twice (passed with nits). Fixed: a failed or 21 h silent settle now alerts (`health_watch`),
+  settle logs are pruned, dashboard reads `settle_ok` from the settle log (needs a dashboard restart).
+  Accepted: a stopped settle can alert twice (same as `production`); calibration sees the night's results at 07:00.
+- Commit `e847a1ff` already holds the v14 and v8 wiring (item 3 below is partly done). The operator chose to
+  let the 8 old `ncaab-spread-v7` main rows settle.
+- NFL spread/total v9 study (negative, nothing registered): `docs/research/nfl_v9_study_2026-12-06.md`.
+- Pre-commit bug check 12-07 about 04:00 ET: fixed `nba-total-v14` `alt_away_tired` (always 0 live; now set for DEN/UTA
+  home games with a tired visitor; applies from the next forecast run). 5,959 tests over changed modules: 8 timing
+  ones pass alone, 6 stale tests updated. **Still failing, operator's call (all fail on `e847a1ff` too):**
+  3 darts + 1 Euroleague manual forecast refuse because disabled sports have no champion route (root `CLAUDE.md`
+  says manual runs work); 2 `test_qualification_integrity` pin retired MLB challengers; `cfb-structural-v2`
+  default `total_sd` 16.0 vs artifact 19.2 (not served); `write_xlsx_rows_atomic` falls back to a plain copy on a
+  locked file while the test expects an error.
 
 **Status: OPEN.** Delete this file when every item is done. Everything below "Carried over" is the previous
 handoff, kept verbatim. Scheduled tasks run the working tree in E:\MP. Nothing here is committed. Do not create

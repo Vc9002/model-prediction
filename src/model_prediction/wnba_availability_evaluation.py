@@ -20,8 +20,6 @@ from pathlib import Path
 from statistics import pstdev
 from typing import Any
 
-from scipy.stats import norm
-
 from .data_sources.wnba_injuries import ParsedReport
 from .domain import parse_utc, utc_now
 from .features.base import FeatureStore, GameRecord
@@ -252,6 +250,8 @@ def historical_margin_sigma(store: FeatureStore, cutoff: datetime) -> float:
 
 def adjust_home_probability(base_home_probability: float, points_gap: float, margin_sigma: float) -> float:
     """Translate an expected point adjustment through an empirical probit margin model."""
+    from scipy.stats import norm  # lazy: scipy.stats is ~0.2 s of import
+
     clipped = min(0.999999, max(0.000001, float(base_home_probability)))
     adjusted = norm.cdf(norm.ppf(clipped) + float(points_gap) / float(margin_sigma))
     return min(0.999999, max(0.000001, float(adjusted)))

@@ -3256,11 +3256,11 @@ def test_nba_spread_total_fails_closed_without_exact_model_artifact(monkeypatch,
 
     res_spread = cli_forecast._forecast_nba_spread_slate(tmp_path, "2026-10-16", UnexpectedClient())
     assert res_spread["status"] == "blocked"
-    assert "nba-anchor-v10" in res_spread["reason"]
+    assert "nba-anchor-v12-spread" in res_spread["reason"]
 
     res_total = cli_forecast._forecast_nba_total_slate(tmp_path, "2026-10-16", UnexpectedClient())
     assert res_total["status"] == "blocked"
-    assert "nba-anchor-v10" in res_total["reason"]
+    assert "nba-total-v14" in res_total["reason"]
 
 
 def test_nrfi_unregistered_model_is_research_only_paper_call_in_both_ledgers(

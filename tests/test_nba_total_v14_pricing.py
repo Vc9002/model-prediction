@@ -3,11 +3,18 @@
 from __future__ import annotations
 
 import math
+from collections import deque
+from datetime import date
 from statistics import NormalDist
 
 import pytest
 
-from model_prediction.models.nba_total_v14 import price_v14_total_decision, score_v14_cls_over
+from model_prediction.models.nba_total_v14 import (
+    GameBox,
+    _MatchupBoxTracker,
+    price_v14_total_decision,
+    score_v14_cls_over,
+)
 
 SIGMA = 18.27
 
@@ -83,3 +90,28 @@ def test_a_non_finite_feature_raises_instead_of_a_confident_over():
         score_v14_cls_over(_engine_art(), {"a": float("nan")}, {"b": 0.0})
     with pytest.raises(ValueError):
         score_v14_cls_over(_engine_art(), {"a": 0.0}, {"b": float("inf")})
+
+
+@pytest.mark.parametrize(
+    ("home_name", "expected"),
+    [("DEN", 1.0), ("UTA", 1.0), ("Denver Nuggets", 1.0), ("Utah Jazz", 1.0), ("BOS", 0.0)],
+)
+def test_a_tired_visitor_at_altitude_is_flagged_for_tricodes_and_full_names(home_name, expected):
+    # the engine serves tricodes while training saw full names; both must set the same feature
+    tracker = _MatchupBoxTracker()
+    tracker._recent_dates["away"] = deque([date(2026, 12, 6)])  # visitor played yesterday
+    box = GameBox(
+        event_id="1",
+        date="2026-12-07",
+        start_utc="2026-12-08T02:00:00Z",
+        season_year=2027,
+        season_type="regular-season",
+        home_id="home",
+        away_id="away",
+        home_name=home_name,
+        away_name="LAL",
+        home_score=0,
+        away_score=0,
+        players=None,
+    )
+    assert tracker.extract_game_features(box)["alt_away_tired"] == expected

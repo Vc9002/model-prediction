@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import json
 import logging
+from collections.abc import Callable
 from dataclasses import replace
 from datetime import UTC, datetime
 from typing import Any
@@ -17,6 +18,7 @@ from ..data_sources.polymarket_us import probability_to_american
 from ..domain import League, MarketType, ModelOrigin, PickRequest
 from ..entities import EntityResolutionError
 from ..late_bound import late_bound
+from ..learned_forward import reuse_moneyline_scans
 from ..ledger import DuplicatePickError
 from .forecast_nfl_moneyline_shadow import log_nfl_margin_moneyline_shadow, without_moneyline_shadow_rows
 from .forecast_nfl_support import _main_call_eligible
@@ -35,6 +37,29 @@ _is_registered_serving_model = late_bound("model_prediction.cli.forecast", "_is_
 evaluate_eligibility = late_bound("model_prediction.cli.forecast", "evaluate_eligibility")
 unit_policy = late_bound("model_prediction.cli.forecast", "unit_policy")
 utc_now = late_bound("model_prediction.cli.forecast", "utc_now")
+
+
+def _memoized_registered_check() -> Callable[[str, str, str], bool]:
+    """``_is_registered_serving_model`` answered once per (model, sport, market) for one sport block.
+
+    Each call re-parses and re-validates config/production.yaml (~0.1 s), and the block asked it
+    once per contract while holding the ledger lock. The champion map does not change within the
+    seconds a block runs, and the answer is the same for every contract of one block.
+    """
+    answers: dict[tuple[str, str, str], bool] = {}
+
+    def check(model_version: str, sport: str, market: str) -> bool:
+        key = (model_version, sport, market)
+        if key in answers:
+            return True
+        # Only a "yes" is remembered: False also comes back when production.yaml is briefly unreadable, and
+        # the unmemoised code retried it for the next contract.
+        registered = _is_registered_serving_model(model_version, sport, market)
+        if registered:
+            answers[key] = True
+        return registered
+
+    return check
 
 
 def _retire_conflicting_side_calls(
@@ -98,6 +123,7 @@ def _forecast_nfl_spread_sport(
     duplicates: list[str] = []
     main_duplicates: list[str] = []
     skipped: list[dict] = []
+    is_registered_serving_model = _memoized_registered_check()
 
     for contract in forecast["priced_contracts"]:
         ask = contract["executable_ask"]
@@ -161,7 +187,7 @@ def _forecast_nfl_spread_sport(
                 if (
                     contract.get("model_qualified") is not True
                     or (contract_sportsbook == "polymarket_us" and contract.get("market_lineage") is None)
-                    or not _is_registered_serving_model(
+                    or not is_registered_serving_model(
                         request.model_version,
                         request.league.value,
                         request.market_type.value,
@@ -232,16 +258,18 @@ def _forecast_nfl_spread_sport(
         # Same slate, same decision timestamp as the spread rows above. A failure
         # here must never cost the spread picks, so it is contained and reported.
         try:
-            forecast["moneyline_shadow"] = log_nfl_margin_moneyline_shadow(
-                forecast=forecast,
-                data_root=data_root,
-                args_date=args_date,
-                config=config,
-                registry=registry,
-                bans=bans,
-                flat_ledger=flat_ledger,
-                observed_now=observed_now,
-            )
+            # One read of the day's snapshot file prices every game (it was one read per game).
+            with reuse_moneyline_scans():
+                forecast["moneyline_shadow"] = log_nfl_margin_moneyline_shadow(
+                    forecast=forecast,
+                    data_root=data_root,
+                    args_date=args_date,
+                    config=config,
+                    registry=registry,
+                    bans=bans,
+                    flat_ledger=flat_ledger,
+                    observed_now=observed_now,
+                )
         except Exception:  # shadow logging is best-effort by design
             logger.warning("nfl moneyline margin challenger failed to log", exc_info=True)
             forecast["moneyline_shadow"] = {"status": "error", "logged": 0, "skipped": []}
@@ -289,6 +317,7 @@ def _forecast_nfl_total_sport(
     duplicates: list[str] = []
     main_duplicates: list[str] = []
     skipped: list[dict] = []
+    is_registered_serving_model = _memoized_registered_check()
 
     for contract in forecast["priced_contracts"]:
         ask = contract["executable_ask"]
@@ -352,7 +381,7 @@ def _forecast_nfl_total_sport(
                 if (
                     contract.get("model_qualified") is not True
                     or (contract_sportsbook == "polymarket_us" and contract.get("market_lineage") is None)
-                    or not _is_registered_serving_model(
+                    or not is_registered_serving_model(
                         request.model_version,
                         request.league.value,
                         request.market_type.value,

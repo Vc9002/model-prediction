@@ -25,7 +25,6 @@ from urllib.parse import urlparse
 from zoneinfo import ZoneInfo
 
 import httpx
-from pypdf import PdfReader
 
 from ..domain import parse_utc, utc_now
 
@@ -128,6 +127,8 @@ def latest_report_at_or_before(payload: Mapping[str, Any], observed_at: datetime
 
 
 def _pdf_tokens(pdf_bytes: bytes) -> tuple[list[_Token], str]:
+    from pypdf import PdfReader  # lazy: ~0.17 s, only PDF parsing needs it
+
     reader = PdfReader(io.BytesIO(pdf_bytes))
     tokens: list[_Token] = []
     raw_text: list[str] = []

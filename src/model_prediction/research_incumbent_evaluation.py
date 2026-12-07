@@ -19,9 +19,7 @@ from typing import Any
 
 import numpy as np
 
-from .learned_replay import replay_snapshot
 from .models.learned_market import LearnedMarketArtifact
-from .research_generation import cluster_interval
 
 POLICY: dict[str, Any] = {
     "version": "incumbent_comparison_20260909_v1",
@@ -205,6 +203,10 @@ def replay(row: dict[str, Any], artifact: LearnedMarketArtifact | None) -> dict[
         return result | {"status": "UNSUPPORTED_REPLAY"}
     if row["model_artifact_hash"] != artifact.hash:
         return result | {"status": "DIFFERENT_OR_MISSING_ARTIFACT"}
+    # lazy: learned_replay pulls the WNBA availability and scipy chain, which nba_anchor_v10's
+    # `POLICY` import (and so every forecast process) never needs.
+    from .learned_replay import replay_snapshot
+
     try:
         stored = probability(row["model_probability"])
         feature_envelope = json.loads(row["feature_payload_json"])
@@ -434,6 +436,9 @@ def simulate(p_home: float, won_home: bool, snapshot: dict[str, Any], home_key: 
 
 
 def predictive_metrics(pairs: list[dict[str, Any]]) -> dict[str, Any] | None:
+    # lazy: research_generation imports sklearn, joblib and the frozen rebuild package (~1 s)
+    from .research_generation import cluster_interval
+
     if not pairs:
         return None
     y = np.array([row["home_won"] for row in pairs], dtype=float)
@@ -454,6 +459,8 @@ def predictive_metrics(pairs: list[dict[str, Any]]) -> dict[str, Any] | None:
 
 
 def economic_metrics(rows: list[dict[str, Any]]) -> dict[str, Any]:
+    from .research_generation import cluster_interval  # lazy: see predictive_metrics
+
     result: dict[str, Any] = {
         "status": "HYPOTHETICAL_ONLY" if rows else "NO_ELIGIBLE_QUOTES",
         "events": len(rows),

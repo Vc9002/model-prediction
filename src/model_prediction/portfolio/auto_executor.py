@@ -596,7 +596,7 @@ class _OvernightAgeExtension:
     A row qualifies only when it is the freshest pick the scheduler could have produced: it is the
     newest open row of its (model, event, market) and no daily run that would re-price it has
     started after it was written. Every later run on the row's ET creation date re-prices it, so in
-    practice only a row written by the last run of its date (21:00 ET) qualifies. Such a run counts
+    practice only a row written by the last run of its date (23:02 ET) qualifies. Such a run counts
     whether it finished, failed or is still running; a lock skip never forecast and does not count.
     Neither does a run on a later ET date than the row's slate: the 00:30 run forecasts the next
     date, and when its clear matches a post-midnight tip by event date without re-forecasting it,

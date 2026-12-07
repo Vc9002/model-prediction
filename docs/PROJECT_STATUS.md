@@ -63,7 +63,8 @@ resting orders; Telegram `/status`, `/orders`, `/liveoff`, `/pause`. A hand BUY 
 
 | Task (`ModelPrediction-*`) | When |
 |---|---|
-| Daily (ingest, forecast, settle) | 00:30, 07:00, then 09:00 to 21:00 every 90 minutes |
+| Daily (ingest, forecast) | 00:30, then hourly 07:02 to 23:02 (18 a day, since 12-07) |
+| Settle (every open pick; since 12-07) | 01:00, 06:00 |
 | Calibrate | 01:00, 07:00, 13:00, 19:00 |
 | Production (canary) | every 3 hours from 00:05 |
 | AutoBuyer | every 5 minutes |

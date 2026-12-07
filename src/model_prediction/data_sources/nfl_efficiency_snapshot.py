@@ -12,11 +12,17 @@ import json
 import os
 from datetime import datetime
 from pathlib import Path
+from typing import TYPE_CHECKING
 
 import httpx
-import polars as pl
 
 from ..domain import parse_utc, utc_now
+from ..lazy_module import LazyModule
+
+if TYPE_CHECKING:
+    import polars as pl
+else:
+    pl = LazyModule("polars")  # ~0.3 s to import; only the snapshot build and read paths use it
 
 RELEASE_ROOT = "https://github.com/nflverse/nflverse-data/releases/download"
 PLAYER_URL = f"{RELEASE_ROOT}/stats_player/stats_player_week_{{season}}.parquet"

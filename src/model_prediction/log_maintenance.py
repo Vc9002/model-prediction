@@ -44,7 +44,9 @@ def prune_stale_logs(
         try:
             stat = file_path.stat()
             # If older than cutoff and is a dated log (e.g. daily_2026-10-04.log), delete it
-            if stat.st_mtime < cutoff_sec and (delete_all_old or file_path.name.startswith("daily_")):
+            if stat.st_mtime < cutoff_sec and (
+                delete_all_old or file_path.name.startswith(("daily_", "settle_"))
+            ):
                 file_path.unlink()
                 deleted_count += 1
                 continue

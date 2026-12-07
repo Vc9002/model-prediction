@@ -203,10 +203,10 @@ LIVE_MAX_PRICE_DEVIATION = 0.02
 # old. The global max_model_age_minutes (720) still governs paper and legacy passes.
 LIVE_COHORT_MAX_MODEL_AGE_MINUTES = 180.0
 # D-03 overnight extension (operator, 2026-11-25): a live row up to this old is still bought when no
-# daily run that could have re-priced it has started since it was written. The last daily run is
+# daily run that could have re-priced it has started since it was written. The last daily run was then
 # 21:00 ET and tips run past midnight, so late tips otherwise never have a pick under 180 minutes.
 LIVE_COHORT_OVERNIGHT_MAX_MODEL_AGE_MINUTES = 360.0
-# Daily runs read per cycle: about two days of the 11-a-day schedule. The extension also requires a
+# Daily runs read per cycle: about two days of the 18-a-day schedule. The extension also requires a
 # run at or before the pick, so a truncated history fails closed.
 _DAILY_RUN_HISTORY_LIMIT = 40
 # game_exposure key suffix for a pick's still-pending (unfilled) exposure; see _build_bought_index.

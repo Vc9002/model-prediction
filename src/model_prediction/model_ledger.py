@@ -28,13 +28,10 @@ import uuid
 from collections import OrderedDict
 from collections.abc import Iterator
 from contextlib import contextmanager, suppress
+from copy import copy
 from datetime import datetime
 from pathlib import Path
 from typing import Any
-
-from openpyxl import Workbook, load_workbook
-from openpyxl.styles import Font, PatternFill
-from openpyxl.utils import get_column_letter
 
 from model_prediction.filelock import lock_exclusive, unlock
 
@@ -47,6 +44,9 @@ SHEET_NAME = "Predictions"
 # Durable write-behind journal next to a workbook (see defer_model_ledger_writes). Not an .xlsx name, so
 # directory scans for model workbooks never mistake it for a ledger.
 SPOOL_SUFFIX = ".pending.jsonl"
+# Durable journal of settlements of rows already in a workbook (``settle_event`` under
+# ``defer_model_ledger_writes``); same lifecycle and directory-scan rules as the append spool.
+SETTLE_JOURNAL_SUFFIX = ".settled.jsonl"
 
 # fcntl.flock(LOCK_EX) blocks indefinitely with no built-in timeout -- a hung
 # holder (not crashed; POSIX auto-releases on process death) would otherwise
@@ -496,12 +496,18 @@ def flush_pending_model_ledgers(model_ledgers_dir: str | Path) -> int:
     directory = Path(model_ledgers_dir)
     if not directory.is_dir():
         return 0
-    for spool in sorted(directory.glob(f"*.xlsx{SPOOL_SUFFIX}")):
-        workbook = spool.with_name(spool.name[: -len(SPOOL_SUFFIX)])
+    leftovers = {
+        journal.with_name(journal.name[: -len(suffix)])
+        for suffix in (SPOOL_SUFFIX, SETTLE_JOURNAL_SUFFIX)
+        for journal in directory.glob(f"*.xlsx{suffix}")
+    }
+    for workbook in sorted(leftovers):  # one fold covers both of a workbook's journals
         try:
             folded += ModelLedger(workbook).flush_pending()
         except Exception:
-            logging.getLogger(__name__).warning("could not fold model-ledger spool %s", spool, exc_info=True)
+            logging.getLogger(__name__).warning(
+                "could not fold model-ledger spool for %s", workbook, exc_info=True
+            )
     return folded
 
 
@@ -521,6 +527,7 @@ class ModelLedger:
             raise ValueError("a model ledger must be an .xlsx workbook")
         self.lock_path = self.path.with_suffix(self.path.suffix + ".lock")
         self.spool_path = self.path.with_name(self.path.name + SPOOL_SUFFIX)
+        self.settle_journal_path = self.path.with_name(self.path.name + SETTLE_JOURNAL_SUFFIX)
 
     def exists(self) -> bool:
         """The workbook or a not-yet-flushed spool holds rows for this model."""
@@ -551,33 +558,65 @@ class ModelLedger:
         return rows
 
     def _append_spool(self, row: dict[str, str]) -> None:
-        self.spool_path.parent.mkdir(parents=True, exist_ok=True)
+        self._append_durable(self.spool_path, [json.dumps(row, separators=(",", ":"), sort_keys=True)])
+
+    @staticmethod
+    def _append_durable(path: Path, payloads: list[str]) -> None:
+        """Append JSON lines to a journal and fsync them before returning."""
+        path.parent.mkdir(parents=True, exist_ok=True)
         # A crash mid-append can leave a tail with no newline; gluing the next acknowledged row onto it would
         # make both unparseable and silently drop a row the caller was told was written.
         needs_break = False
         try:
-            with self.spool_path.open("rb") as existing:
+            with path.open("rb") as existing:
                 existing.seek(0, os.SEEK_END)
                 if existing.tell() > 0:
                     existing.seek(-1, os.SEEK_END)
                     needs_break = existing.read(1) != b"\n"
         except FileNotFoundError:
             pass
-        with self.spool_path.open("a", encoding="utf-8") as handle:
-            handle.write(
-                ("\n" if needs_break else "") + json.dumps(row, separators=(",", ":"), sort_keys=True) + "\n"
-            )
+        with path.open("a", encoding="utf-8") as handle:
+            handle.write(("\n" if needs_break else "") + "".join(payload + "\n" for payload in payloads))
             handle.flush()
             os.fsync(handle.fileno())
 
+    def _read_settle_journal(self) -> list[dict[str, Any]]:
+        """Settlements journaled by ``settle_event`` under ``defer_model_ledger_writes``, oldest first."""
+        try:
+            lines = self.settle_journal_path.read_text(encoding="utf-8").splitlines()
+        except FileNotFoundError:
+            return []
+        entries: list[dict[str, Any]] = []
+        for number, line in enumerate(lines, start=1):
+            if not line.strip():
+                continue
+            try:
+                loaded = json.loads(line)
+            except json.JSONDecodeError:
+                # A crash mid-append can leave one torn line; it was never acknowledged to a caller.
+                logging.getLogger(__name__).warning(
+                    "ignoring unparseable settlement journal line %d in %s", number, self.settle_journal_path
+                )
+                continue
+            if (
+                isinstance(loaded, dict)
+                and isinstance(loaded.get("id"), str)
+                and isinstance(loaded.get("before"), dict)
+                and isinstance(loaded.get("after"), dict)
+            ):
+                entries.append(loaded)
+        return entries
+
     def flush_pending(self) -> int:
-        """Fold spooled rows into the workbook and delete the spool; returns the rows folded."""
+        """Fold spooled rows and journaled settlements into the workbook and delete both files; returns the
+        rows folded (spooled appends)."""
         with self._lock():
             pending = self._read_spool()
-            if pending:
+            if pending or self._read_settle_journal():
                 self._write_unlocked(self._read_unlocked())
             else:
                 self.spool_path.unlink(missing_ok=True)
+                self.settle_journal_path.unlink(missing_ok=True)
             return len(pending)
 
     @contextmanager
@@ -592,12 +631,16 @@ class ModelLedger:
 
     def _read_unlocked(self) -> list[dict[str, str]]:
         """Workbook rows plus any spooled rows the workbook does not hold yet (a spool row whose id is
-        already in the workbook is a flush that crashed before deleting the spool)."""
+        already in the workbook is a flush that crashed before deleting the spool), with journaled
+        settlements applied on top."""
         rows = self._read_workbook_unlocked()
         pending = self._read_spool()
         if pending:
             known = {row["prediction_id"] for row in rows}
             rows.extend(row for row in pending if row["prediction_id"] not in known)
+        journal = self._read_settle_journal()
+        if journal:
+            _apply_settle_journal(rows, journal)
         return rows
 
     def _read_workbook_unlocked(self) -> list[dict[str, str]]:
@@ -627,15 +670,17 @@ class ModelLedger:
         with _ROWS_CACHE_LOCK:
             _ROWS_CACHE.pop(str(self.path.resolve()), None)
         _write_predictions_atomic(self.path, rows)
-        # ``rows`` always comes from _read_unlocked, so every spooled row is in the workbook now. A crash
-        # (or a transient Windows sharing error) between the replace and this unlink only leaves duplicates
-        # that _read_unlocked ignores by id, so the mutation that already landed must not fail here.
-        try:
-            self.spool_path.unlink(missing_ok=True)
-        except OSError:
-            logging.getLogger(__name__).warning(
-                "could not delete folded spool %s", self.spool_path, exc_info=True
-            )
+        # ``rows`` always comes from _read_unlocked, so every spooled row and journaled settlement is in the
+        # workbook now. A crash (or a transient Windows sharing error) between the replace and these unlinks
+        # only leaves duplicates that _read_unlocked ignores by id (spool) or by value (journal), so the
+        # mutation that already landed must not fail here.
+        for folded_path in (self.spool_path, self.settle_journal_path):
+            try:
+                folded_path.unlink(missing_ok=True)
+            except OSError:
+                logging.getLogger(__name__).warning(
+                    "could not delete folded spool %s", folded_path, exc_info=True
+                )
 
     def rows(self) -> list[dict[str, str]]:
         with self._lock():
@@ -754,12 +799,15 @@ class ModelLedger:
         reported `pnl_units` scales with the re-forecast count -- it is a
         per-prediction economic record here, not a bankroll total."""
         settled_rows: list[dict[str, str]] = []
+        # (row as read, row as settled) of every row this call changes, for the settlement journal.
+        touched: list[tuple[dict[str, str], dict[str, str]]] = []
         with self._lock():
             rows = self._read_unlocked()
             stamp = iso_utc(settled_at or utc_now())
             for row in rows:
                 if _event_settlement_key(row) != key:
                     continue
+                before = dict(row)
                 if row["status"] == "settled":
                     # Attach missing closing line value to already settled rows
                     changed = False
@@ -771,6 +819,7 @@ class ModelLedger:
                         changed = True
                     if changed:
                         settled_rows.append(row)
+                        touched.append((before, row))
                     continue
                 if row["status"] != "open":
                     # Only OPEN rows are gradeable. A `failed` row is an
@@ -789,9 +838,34 @@ class ModelLedger:
                     row["probability_clv"] = f"{probability_clv:.6f}"
                 row["settled_at_utc"] = stamp
                 settled_rows.append(row)
+                touched.append((before, row))
             if settled_rows:
-                self._write_unlocked(rows)
+                if _model_ledger_writes_deferred():
+                    # Rewriting a workbook of thousands of rows per graded pick took 5-16 s a pick (measured
+                    # 2026-12-06). Journal what changed instead (fsync'd, like the append spool): readers merge
+                    # it, and one rewrite folds it when the outermost deferral context exits.
+                    self._append_settle_journal(touched)
+                    _register_deferred_model_ledger(self)
+                else:
+                    self._write_unlocked(rows)
         return settled_rows
+
+    def _append_settle_journal(self, touched: list[tuple[dict[str, str], dict[str, str]]]) -> None:
+        payloads = []
+        for before, row in touched:
+            after = {name: value for name, value in row.items() if before.get(name) != value}
+            payloads.append(
+                json.dumps(
+                    {
+                        "id": row["prediction_id"],
+                        "before": {name: before.get(name) for name in after},
+                        "after": after,
+                    },
+                    separators=(",", ":"),
+                    sort_keys=True,
+                )
+            )
+        self._append_durable(self.settle_journal_path, payloads)
 
     def repair_events_from_canonical(
         self,
@@ -868,7 +942,28 @@ class ModelLedger:
             return row
 
 
+def _apply_settle_journal(rows: list[dict[str, str]], journal: list[dict[str, Any]]) -> None:
+    """Apply journaled settlements, oldest first, to the rows of their prediction id that still hold the
+    values each was made from.
+
+    Entries are per row, never per contract: a row appended after a settlement was journaled has another id
+    and is never settled by it. The ``before`` guard makes a replay harmless: a fold that crashed after the
+    workbook was replaced but before the journal was deleted re-offers entries the workbook already holds,
+    whose ``before`` values no longer match, so they cannot overwrite a later edit of the same row.
+    """
+    by_id: dict[str, list[dict[str, str]]] = {}
+    for row in rows:
+        by_id.setdefault(row.get("prediction_id", ""), []).append(row)
+    for entry in journal:
+        for row in by_id.get(entry["id"], ()):
+            if all(row.get(name) == value for name, value in entry["before"].items()):
+                row.update(entry["after"])
+
+
 def _read_predictions(path: Path) -> list[dict[str, str]]:
+    # openpyxl costs ~0.5 s to import and most processes never open a workbook.
+    from openpyxl import load_workbook
+
     workbook = load_workbook(path, read_only=True, data_only=True)
     try:
         if SHEET_NAME not in workbook.sheetnames:
@@ -898,6 +993,11 @@ def _write_predictions_atomic(path: Path, rows: list[dict[str, str]]) -> None:
     write_xlsx_rows_atomic, which hardcodes PickLedger's own field names
     (record_type, pick_id, research_score_units, ...) into a formula-driven
     summary sheet and cannot be reused for a differently-shaped schema."""
+    from openpyxl import Workbook
+    from openpyxl.cell.cell import Cell
+    from openpyxl.styles import Font, PatternFill
+    from openpyxl.utils import get_column_letter
+
     path.parent.mkdir(parents=True, exist_ok=True)
     # 261112-2s7: same crash-safe sweep as xlsx_ledger.py::write_xlsx_rows_atomic
     # -- a hard process kill or crash never reaches this function's own
@@ -917,10 +1017,16 @@ def _write_predictions_atomic(path: Path, rows: list[dict[str, str]]) -> None:
         cell.fill = header_fill
         cell.font = header_font
         sheet.column_dimensions[get_column_letter(column_index)].width = max(14, min(40, len(field) + 2))
+    # Register the body style once, after the header cells so the workbook's style tables keep their order, and
+    # copy its compact array onto each cell (as xlsx_ledger._build_workbook does): assigning ``cell.font`` per
+    # cell re-hashed the same font for every one of a 7,900-row workbook's 237,000 cells (about 60% of a write).
+    prototype = Cell(sheet, row=1, column=1)
+    prototype.font = body_font
+    body_style = prototype._style  # type: ignore[attr-defined]  # openpyxl compact style array
     for row_index, row in enumerate(rows, start=2):
         for column_index, field in enumerate(FIELDNAMES, start=1):
             cell = sheet.cell(row=row_index, column=column_index, value=row.get(field, "") or "")
-            cell.font = body_font
+            cell._style = copy(body_style)
     sheet.auto_filter.ref = f"A1:{get_column_letter(len(FIELDNAMES))}{max(1, len(rows) + 1)}"
     descriptor, temporary = tempfile.mkstemp(prefix=f".{path.name}.", dir=path.parent)
     os.close(descriptor)

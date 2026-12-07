@@ -389,7 +389,14 @@ def test_walk_forward_rows_are_unchanged_for_existing_callers(tmp_path: Path) ->
     )
     assert default == explicit
     assert ValidationRow.__dataclass_fields__["elo_logit_probability"].default == 0.0
-    assert list(ValidationRow.__dataclass_fields__)[-1] == "elo_logit_probability"
+    # new fields are only ever appended with a default, so positional callers keep working
+    assert list(ValidationRow.__dataclass_fields__)[-2:] == [
+        "elo_logit_probability",
+        "home_favouritism_points",
+    ]
+    assert ValidationRow("2026-02-01", "end", 0, 0.5, 0, 1, 1, False, False).home_favouritism_points == (
+        ValidationRow.__dataclass_fields__["home_favouritism_points"].default
+    )
     # An existing positional construction still works and the new field keeps its default.
     assert ValidationRow("2026-02-01", "end", 0, 0.5, 0, 1, 1, False, False).elo_logit_probability == 0.0
 

@@ -18,11 +18,15 @@ from datetime import UTC, datetime, timedelta
 from pathlib import Path
 from typing import Any
 
+from ..auto_buyer_chores import chore_done_since, mark_chore_done
 from ..data_sources.espn import ESPNClient
 
 _logger = logging.getLogger(__name__)
 
 EARLY_LOG_RELATIVE_PATH = Path("research") / "nfl_early" / "early_lines.jsonl"  # under the data root
+# Mark written after a look with no failed slate. The row-based guard below trips only on a day that
+# appended a row, so once every upcoming game had been seen all 14 slates were rebuilt on every run.
+EARLY_LOOK_CHORE = "nfl_early_look"
 EARLY_LOOKAHEAD_DAYS = 7  # one NFL week: Thursday through the following Monday
 _KEPT_FIELDS = (
     "event_id",
@@ -59,6 +63,10 @@ def log_nfl_early_lines(
     path = Path(data_root) / EARLY_LOG_RELATIVE_PATH
     rows = _read_rows(path)
     today = now.astimezone(UTC).date()
+    if once_per_day and chore_done_since(
+        data_root, EARLY_LOOK_CHORE, datetime(today.year, today.month, today.day, tzinfo=UTC), now=now
+    ):
+        return {"status": "skipped", "reason": "already_looked_today", "appended": 0}
     if once_per_day and any(str(row.get("logged_at_utc", ""))[:10] == today.isoformat() for row in rows):
         # The daily job fires several times a day; one look per day is enough for a first-seen log.
         return {"status": "skipped", "reason": "already_logged_today", "appended": 0}
@@ -98,4 +106,6 @@ def log_nfl_early_lines(
         with path.open("a", encoding="utf-8") as handle:
             for row in appended:
                 handle.write(json.dumps(row, default=str) + "\n")
+    if once_per_day and not failures:
+        mark_chore_done(data_root, EARLY_LOOK_CHORE, now=now)
     return {"status": "ok", "appended": len(appended), "failures": failures, "path": str(path)}

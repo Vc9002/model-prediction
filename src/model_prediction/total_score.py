@@ -20,7 +20,6 @@ from statistics import pstdev
 from typing import Any
 
 import numpy as np
-from sklearn.linear_model import Ridge
 
 from .features.base import FeatureStore, GameRecord
 from .features.mlb_game_context import (
@@ -383,6 +382,8 @@ def validate_total_score_model(store: FeatureStore, sport: str) -> dict[str, Any
     X_train = [list(r.features) for r in train_rows]
     y_train = [r.actual_total for r in train_rows]
     X_test = [list(r.features) for r in test_rows]
+
+    from sklearn.linear_model import Ridge  # lazy: sklearn is ~2 s of import
 
     model = Ridge(alpha=1.0, random_state=42)
     model.fit(np.asarray(X_train), y_train)

@@ -899,7 +899,10 @@ def run_daily(args, config, registry, bans, ledger, audit, data_root) -> dict:
         try:
             from .commands import capture_nfl_polymarket_week_ahead
 
-            nfl_week_ahead_result["polymarket"] = capture_nfl_polymarket_week_ahead(config, args.date, days=7)
+            # Dates 2+ days out twice a day; tomorrow and open-pick dates on every run (commands.py).
+            nfl_week_ahead_result["polymarket"] = capture_nfl_polymarket_week_ahead(
+                config, args.date, days=7, far_cadence=True
+            )
         except Exception:
             logger.warning("NFL Polymarket week-ahead capture failed for %s", args.date, exc_info=True)
             nfl_week_ahead_result["polymarket"] = {"status": "error"}

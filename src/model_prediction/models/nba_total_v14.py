@@ -18,6 +18,7 @@ import logging
 import math
 import os
 import pickle
+import threading
 from collections import defaultdict, deque
 from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
@@ -70,7 +71,9 @@ from .nba_v91 import POSTSEASON_TYPES, NBAStructuralV91Engine
 _logger = logging.getLogger(__name__)
 _NORM = NormalDist()
 _IDX = {k: i for i, k in enumerate(STAT_KEYS)}
-ALTITUDE_TEAMS = frozenset({"Denver Nuggets", "Utah Jazz"})
+# Both spellings: historical boxes carry full names (what training saw), the serving engine builds its box with
+# tricodes. Full names alone left alt_away_tired at 0 for every live game (found 2026-12-07).
+ALTITUDE_TEAMS = frozenset({"Denver Nuggets", "Utah Jazz", "DEN", "UTA"})
 TEAM_ALIASES = {"Los Angeles Clippers": "LA Clippers"}
 
 ORTHO_KEYS: tuple[str, ...] = (
@@ -573,10 +576,8 @@ def _linear_total(row: Mapping[str, Any], variant: str, coef: Sequence[float]) -
     return float(sum(float(b) * float(xi) for b, xi in zip(coef, x, strict=True)))
 
 
-def _v91_game_components(
-    engine: NBAStructuralV91Engine, history: Sequence[GameRecord], g: Any
-) -> dict[str, float]:
-    """Extract PIT v9-1 structural subcomponents (`hl3/hl10/hl25`, `fatigue_total`, `v91_exact`)."""
+def _v91_history_parts(engine: NBAStructuralV91Engine, history: Sequence[GameRecord]) -> tuple[Any, Any]:
+    """The v9-1 trend engine and Elo ratings: functions of the history alone, not of the game priced."""
     trend = engine._trend(history)
     elo = build_elo(
         history,
@@ -584,6 +585,37 @@ def _v91_game_components(
         offseason_gap_days=int(engine.offseason_gap_days),
         home_advantage=engine.elo_home_advantage,
     )
+    return trend, elo
+
+
+class _V91Shared:
+    """``_v91_history_parts`` for one ``predict_games`` call, built when the first game needs it.
+
+    Every game used to rebuild both from the same history (about 0.1 s each); a slate with no game
+    still builds nothing.
+    """
+
+    __slots__ = ("_engine", "_history", "_parts")
+
+    def __init__(self, engine: NBAStructuralV91Engine, history: Sequence[GameRecord]) -> None:
+        self._engine = engine
+        self._history = history
+        self._parts: tuple[Any, Any] | None = None
+
+    def parts(self) -> tuple[Any, Any]:
+        if self._parts is None:
+            self._parts = _v91_history_parts(self._engine, self._history)
+        return self._parts
+
+
+def _v91_game_components(
+    engine: NBAStructuralV91Engine,
+    history: Sequence[GameRecord],
+    g: Any,
+    shared: _V91Shared | None = None,
+) -> dict[str, float]:
+    """Extract PIT v9-1 structural subcomponents (`hl3/hl10/hl25`, `fatigue_total`, `v91_exact`)."""
+    trend, elo = shared.parts() if shared is not None else _v91_history_parts(engine, history)
     baseline = trend.league_baseline or engine.baseline_points_per_team
     at = trend.team_trend(g.away_team)
     ht = trend.team_trend(g.home_team)
@@ -826,6 +858,69 @@ def score_v14_cls_over(
     return float(1.0 / (1.0 + math.exp(-z)))
 
 
+_PmQuote = tuple[datetime, float, str, str, float, float]
+_PM_QUOTES_CACHE: dict[str, tuple[tuple[int, int], list[_PmQuote]]] = {}
+_PM_QUOTES_LOCK = threading.Lock()
+_PM_QUOTES_CACHE_MAX = 6
+
+
+def _parse_pm_total_quotes(path: Path) -> list[_PmQuote]:
+    """Every two-sided total quote of one day file that does not depend on the game asked about.
+
+    (observed_at, line, market_slug, event_slug, long ask, short ask), in file order. A row is dropped
+    when it does not parse or its asks are not two real prices; whether it belongs to a given game and
+    is early enough is decided per call in ``compute_pm_drift``.
+    """
+    out: list[_PmQuote] = []
+    with path.open(encoding="utf-8") as handle:
+        for raw in handle:
+            if not raw.strip():
+                continue
+            try:
+                rec = json.loads(raw)
+                obs = parse_utc(str(rec.get("observed_at_utc") or ""))
+                if rec.get("market_type") not in ("total", "over_under"):
+                    continue
+                q_line = float(rec["line"])
+                r_ms = str(rec.get("market_slug") or "")
+                r_es = str(rec.get("event_slug") or "")
+                ao = float((rec.get("long") or {}).get("ask"))
+                au = float((rec.get("short") or {}).get("ask"))
+                if not (0.0 < ao < 1.0 and 0.0 < au < 1.0):
+                    continue
+                if not 0.90 <= ao + au <= 1.20:  # two real asks sum to about 1.00-1.06; placeholders do not
+                    continue
+                out.append((obs, q_line, r_ms, r_es, ao, au))
+            except (KeyError, TypeError, ValueError, AttributeError):
+                continue
+    return out
+
+
+def _pm_total_quotes(path: Path) -> list[_PmQuote]:
+    """``_parse_pm_total_quotes`` re-run only when the file's (size, mtime_ns) changed since the last call.
+
+    The daily asks once per priced game, and each ask re-read and re-parsed the whole day file (several
+    MB). A capture appending between two asks changes the signature, so every call still sees the file
+    as it is at that moment.
+    """
+    try:
+        stat = path.stat()
+    except OSError:
+        return _parse_pm_total_quotes(path)
+    signature = (stat.st_size, stat.st_mtime_ns)
+    key = str(path)
+    with _PM_QUOTES_LOCK:
+        cached = _PM_QUOTES_CACHE.get(key)
+        if cached is not None and cached[0] == signature:
+            return cached[1]
+    parsed = _parse_pm_total_quotes(path)
+    with _PM_QUOTES_LOCK:
+        _PM_QUOTES_CACHE[key] = (signature, parsed)
+        while len(_PM_QUOTES_CACHE) > _PM_QUOTES_CACHE_MAX:
+            _PM_QUOTES_CACHE.pop(next(iter(_PM_QUOTES_CACHE)))
+    return parsed
+
+
 def compute_pm_drift(
     data_root: Path | str,
     dates: Sequence[str],
@@ -845,35 +940,17 @@ def compute_pm_drift(
         path = root / "odds" / "nba" / day / "polymarket_snapshots.jsonl"
         if not path.is_file():
             continue
-        with path.open(encoding="utf-8") as handle:
-            for raw in handle:
-                if not raw.strip():
+        for obs, q_line, r_ms, r_es, ao, au in _pm_total_quotes(path):
+            try:
+                if obs > decision_time:
                     continue
-                try:
-                    rec = json.loads(raw)
-                    obs = parse_utc(str(rec.get("observed_at_utc") or ""))
-                    if obs > decision_time:
-                        continue
-                    if rec.get("market_type") not in ("total", "over_under"):
-                        continue
-                    q_line = float(rec["line"])
-                    if abs(q_line - float(contract_line)) > 1e-6:
-                        continue
-                    r_ms = str(rec.get("market_slug") or "")
-                    r_es = str(rec.get("event_slug") or "")
-                    if target_slug and r_ms != target_slug and not (target_prefix and r_es == target_prefix):
-                        continue
-                    ao = float((rec.get("long") or {}).get("ask"))
-                    au = float((rec.get("short") or {}).get("ask"))
-                    if not (0.0 < ao < 1.0 and 0.0 < au < 1.0):
-                        continue
-                    if (
-                        not 0.90 <= ao + au <= 1.20
-                    ):  # two real asks sum to about 1.00-1.06; placeholders do not
-                        continue
-                    quotes.append((obs, ao, au))
-                except (KeyError, TypeError, ValueError, AttributeError):
+                if abs(q_line - float(contract_line)) > 1e-6:
                     continue
+                if target_slug and r_ms != target_slug and not (target_prefix and r_es == target_prefix):
+                    continue
+                quotes.append((obs, ao, au))
+            except (KeyError, TypeError, ValueError, AttributeError):
+                continue
     quotes.sort(key=lambda t: t[0])
     if len(quotes) < 2:
         return 0.0, {"n_quotes": len(quotes)}
@@ -960,6 +1037,7 @@ class TotalV14ProductionEngine:
             by_day_games[day].append(g)
 
         now = utc_now()
+        v91_shared = _V91Shared(self.v91_engine, history)
         c9 = self.engine_art.get("c9_params") or {}
         lf = self.engine_art["linear_fits"]
         coef_v10, coef_180, coef_90 = lf["v10"], lf["iso180"], lf["iso90"]
@@ -1000,6 +1078,7 @@ class TotalV14ProductionEngine:
                             "season_type": (season_types or {}).get(eid, "regular-season"),
                         },
                     )(),
+                    v91_shared,
                 )
                 hl_blend = comp["hl_blend"]
                 v91_val = comp["v91_exact"]

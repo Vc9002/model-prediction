@@ -60,7 +60,13 @@ class GameRecord:
 
     @property
     def start(self) -> datetime:
-        return parse_utc(self.event_start_utc)
+        # Parsed once per record: the trend, Elo and rest-day code compares game starts in loops over the
+        # whole history (about 940,000 parses in one NCAAB slate). Stored beside the fields, not as one.
+        cached = self.__dict__.get("_start_cache")
+        if cached is None:
+            cached = parse_utc(self.event_start_utc)
+            object.__setattr__(self, "_start_cache", cached)
+        return cached
 
     @property
     def total(self) -> int:

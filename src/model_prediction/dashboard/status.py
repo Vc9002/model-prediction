@@ -88,6 +88,17 @@ def _daily_pipeline_status() -> dict:
                 unified_ok = line.split(":")[-1].strip() == "0"
     except OSError:
         pass
+    # Settlement runs in its own task since 2026-12-07 and logs to settle_<date>.log; its latest outcome wins.
+    settle_logs = sorted((DATA / "logs").glob("settle_*.log"))
+    if settle_logs:
+        try:
+            for line in settle_logs[-1].read_text(encoding="utf-8", errors="replace").splitlines():
+                if "Settlement exit code:" in line:
+                    steps["settle_ok"] = line.split(":")[-1].strip() == "0"
+                elif "PREFLIGHT FAILED" in line:
+                    steps["settle_ok"] = False
+        except OSError:
+            pass
     # Unified pipeline (2026-08-05): slate + flat + main run as one step.
     # When the unified exit code is present, use it as fallback for any
     # step the log didn't report individually.

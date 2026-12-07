@@ -21,8 +21,6 @@ from datetime import date, timedelta
 from pathlib import Path
 from typing import Any
 
-from scipy.stats import poisson, skellam
-
 from .calibration import IdentityCalibrator, TrainablePlattCalibrator, calibration_metrics
 from .domain import EASTERN, MarketType
 from .features.base import FeatureStore, GameRecord
@@ -509,6 +507,8 @@ def _market_probability(
     selection: str,
     line: float | None,
 ) -> tuple[float, float]:
+    from scipy.stats import poisson, skellam  # lazy: scipy.stats is ~0.2 s of import
+
     if market_type is MarketType.MONEYLINE:
         tie = float(skellam.pmf(0, home_mean, away_mean))
         home_regulation = float(skellam.sf(0, home_mean, away_mean))

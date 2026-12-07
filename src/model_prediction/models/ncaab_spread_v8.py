@@ -44,7 +44,6 @@ from typing import Any
 from zoneinfo import ZoneInfo
 
 import numpy as np
-import pandas as pd
 from scipy.linalg import solve as _spd_solve
 
 from ..domain import parse_utc
@@ -596,6 +595,9 @@ class LocalFeedCache:
         out: dict[str, tuple[float, float, float | None]] = {}
         if self._arenas_path.exists():
             try:
+                # Function-local: pandas is the heaviest import and only this lookup needs it, so `cli` start-up skips it.
+                import pandas as pd
+
                 adf = pd.read_parquet(self._arenas_path)
                 by_disp: dict[str, tuple[float, float, float | None]] = {}
                 for r in adf.itertuples():

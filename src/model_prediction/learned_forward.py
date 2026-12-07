@@ -2,12 +2,15 @@
 
 from __future__ import annotations
 
+import copy
 import hashlib
 import json
 import logging
 from collections import defaultdict
-from collections.abc import Mapping
+from collections.abc import Iterator, Mapping
 from concurrent.futures import ThreadPoolExecutor
+from contextlib import contextmanager
+from contextvars import ContextVar
 from dataclasses import asdict, dataclass
 from datetime import datetime, timedelta
 from pathlib import Path
@@ -997,6 +1000,59 @@ def build_learned_moneyline_slate(
     return result
 
 
+# Moneyline rows of each day file read inside a ``reuse_moneyline_scans()`` block, keyed by
+# (path, sport). Outside a block every call re-reads the file, as it always did.
+_MONEYLINE_SCAN_SCOPE: ContextVar[dict[tuple[str, str], list[dict[str, Any]]] | None] = ContextVar(
+    "moneyline_scan_scope", default=None
+)
+
+
+@contextmanager
+def reuse_moneyline_scans() -> Iterator[None]:
+    """Let ``match_executable_quote`` read each day file once for all calls in this block.
+
+    A caller pricing N games used to re-read and re-parse the whole snapshot file N times (an NFL
+    day file is ~60 MB; 12 games cost ~20 s). Scoped on purpose: a global cache would have to
+    guess when a file changed, and the block's caller already knows its decision time bounds
+    every quote it will accept.
+    """
+    token = _MONEYLINE_SCAN_SCOPE.set({})
+    try:
+        yield
+    finally:
+        _MONEYLINE_SCAN_SCOPE.reset(token)
+
+
+def _moneyline_snapshots(path: Path, sport: str) -> list[dict[str, Any]]:
+    """Every parsed ``market_type == "moneyline"`` row of one snapshot file, in file order."""
+    scope = _MONEYLINE_SCAN_SCOPE.get()
+    key = (str(path), sport.casefold())
+    if scope is not None and key in scope:
+        return scope[key]
+    snapshots: list[dict[str, Any]] = []
+    is_basketball_archive = path.parent.parent.name == "basketball"
+    with path.open(encoding="utf-8") as handle:
+        for line in handle:
+            if not line.strip():
+                continue
+            # A row whose market_type is "moneyline" carries that exact JSON string unless a writer
+            # escaped it, which needs a backslash; every other line is rejected without parsing it.
+            if '"moneyline"' not in line and "\\" not in line:
+                continue
+            try:
+                snap = json.loads(line)
+            except json.JSONDecodeError:
+                continue
+            if is_basketball_archive and str(snap.get("league", "")).casefold() != sport.casefold():
+                continue
+            if snap.get("market_type") != "moneyline":
+                continue
+            snapshots.append(snap)
+    if scope is not None:
+        scope[key] = snapshots
+    return snapshots
+
+
 def match_executable_quote(
     data_root: str | Path,
     sport: str,
@@ -1021,78 +1077,66 @@ def match_executable_quote(
     matched_slugs: set[str] = set()
     best_path = None
     for path in paths:
-        with path.open(encoding="utf-8") as handle:
-            for line in handle:
-                if not line.strip():
-                    continue
-                try:
-                    snap = json.loads(line)
-                except json.JSONDecodeError:
-                    continue
-                if (
-                    path.parent.parent.name == "basketball"
-                    and str(snap.get("league", "")).casefold() != sport.casefold()
-                ):
-                    continue
-                if snap.get("market_type") != "moneyline":
-                    continue
-                slug = str(snap.get("market_slug") or "").casefold()
-                if any(
-                    marker in slug
-                    for marker in (
-                        "-f5-",
-                        "-f3-",
-                        "-f7-",
-                        "-1st-",
-                        "-h1-",
-                        "-h2-",
-                        "-1h-",
-                        "-2h-",
-                        "-1q-",
-                        "-2q-",
-                        "-3q-",
-                        "-4q-",
-                        "-tt-",
-                        "-tt1h-",
-                        "-tt2h-",
-                    )
-                ):
-                    continue  # partial-game contracts never price a full-game pick
-                long_desc = str((snap.get("long") or {}).get("description", ""))
-                short_desc = str((snap.get("short") or {}).get("description", ""))
-                # Polymarket uses short nicknames ("Storm"); ESPN uses full display
-                # names ("Seattle Storm"). Require the two sides to map uniquely
-                # onto the two teams, in either order.
-                pairing = (_team_matches(away, long_desc) and _team_matches(home, short_desc)) or (
-                    _team_matches(home, long_desc) and _team_matches(away, short_desc)
+        for snap in _moneyline_snapshots(path, sport):
+            slug = str(snap.get("market_slug") or "").casefold()
+            if any(
+                marker in slug
+                for marker in (
+                    "-f5-",
+                    "-f3-",
+                    "-f7-",
+                    "-1st-",
+                    "-h1-",
+                    "-h2-",
+                    "-1h-",
+                    "-2h-",
+                    "-1q-",
+                    "-2q-",
+                    "-3q-",
+                    "-4q-",
+                    "-tt-",
+                    "-tt1h-",
+                    "-tt2h-",
                 )
-                if not pairing:
+            ):
+                continue  # partial-game contracts never price a full-game pick
+            long_desc = str((snap.get("long") or {}).get("description", ""))
+            short_desc = str((snap.get("short") or {}).get("description", ""))
+            # Polymarket uses short nicknames ("Storm"); ESPN uses full display
+            # names ("Seattle Storm"). Require the two sides to map uniquely
+            # onto the two teams, in either order.
+            pairing = (_team_matches(away, long_desc) and _team_matches(home, short_desc)) or (
+                _team_matches(home, long_desc) and _team_matches(away, short_desc)
+            )
+            if not pairing:
+                continue
+            observed_at = str(snap.get("observed_at_utc", ""))
+            # Decision prices must be pregame. Without this check, capturing
+            # BBO snapshots more than once a day (needed so late-day games
+            # get a fresher line than a single morning snapshot) would let a
+            # later, in-game/post-game snapshot win the "latest wins" compare
+            # below for an earlier game that already started.
+            try:
+                if not observed_at:
                     continue
-                observed_at = str(snap.get("observed_at_utc", ""))
-                # Decision prices must be pregame. Without this check, capturing
-                # BBO snapshots more than once a day (needed so late-day games
-                # get a fresher line than a single morning snapshot) would let a
-                # later, in-game/post-game snapshot win the "latest wins" compare
-                # below for an earlier game that already started.
-                try:
-                    if not observed_at:
-                        continue
-                    captured = parse_utc(observed_at)
-                    if captured >= parse_utc(candidate.event_start_utc):
-                        continue
-                    decision_time = (getattr(candidate, "model_input_snapshot", None) or {}).get(
-                        "observed_at_utc"
-                    )
-                    if decision_time and captured > parse_utc(decision_time):
-                        continue
-                except ValueError:
+                captured = parse_utc(observed_at)
+                if captured >= parse_utc(candidate.event_start_utc):
                     continue
-                matched_slugs.add(slug)
-                if best is None or observed_at > str(best.get("observed_at_utc", "")):
-                    best = snap
-                    best_path = path
+                decision_time = (getattr(candidate, "model_input_snapshot", None) or {}).get(
+                    "observed_at_utc"
+                )
+                if decision_time and captured > parse_utc(decision_time):
+                    continue
+            except ValueError:
+                continue
+            matched_slugs.add(slug)
+            if best is None or observed_at > str(best.get("observed_at_utc", "")):
+                best = snap
+                best_path = path
     if best is None:
         return None
+    # The record is handed out (as ``_archive_record``); a scan shared across calls must not share it.
+    best = copy.deepcopy(best)
     if len(matched_slugs) > 1:
         # Two distinct contracts matched the same team pair on one date — an
         # MLB doubleheader. Pricing both games off whichever snapshot is

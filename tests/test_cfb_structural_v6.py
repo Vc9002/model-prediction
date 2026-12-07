@@ -562,7 +562,10 @@ def test_no_module_under_src_imports_or_names_v6_and_no_config_routes_to_it() ->
         for p in src.rglob("*.py")
         if p not in own
         and bare_v6.search(
-            p.read_text(encoding="utf-8").replace('"cfb_features_v6.py").read_bytes())  # TeamResolver', "")
+            p.read_text(encoding="utf-8")
+            .replace('"cfb_features_v6.py").read_bytes())  # TeamResolver', "")
+            # v5.1's code hash lists the shared TeamResolver source too (same reason as cfb_team_identity)
+            .replace('"cfb_features_v6.py",  # TeamResolver', "")
         )
     ]
     assert offenders == []

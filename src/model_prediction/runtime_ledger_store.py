@@ -36,6 +36,42 @@ from typing import Any, Self
 
 from .runtime_paths import RuntimePaths
 
+# Every ledger_records column except the long-tail ``feature_payload_json`` (37 MB against 95 MB of decision payload
+# for the live Flat tier's settled rows). ``pick_rows`` never reads it, yet ``SELECT *`` carried it through SQLite's
+# ORDER BY sorter on every full tier read. A pin test compares this tuple with the table, so a new column cannot
+# silently drop out of ``records(without_feature_payload=True)``.
+_RECORD_COLUMNS_WITHOUT_FEATURES = (
+    "pick_id",
+    "operation_id",
+    "ledger_tier",
+    "sport",
+    "event_id",
+    "canonical_event_id",
+    "event_start_utc",
+    "market_type",
+    "selection",
+    "line",
+    "model_id",
+    "model_artifact_hash",
+    "market_snapshot_hash",
+    "market_snapshot_archive_path",
+    "market_snapshot_record_id",
+    "feature_schema_version",
+    "model_probability",
+    "market_probability",
+    "edge",
+    "confidence",
+    "units",
+    "decision",
+    "reason_code",
+    "status",
+    "result",
+    "pnl_units",
+    "created_at_utc",
+    "settled_at_utc",
+    "decision_payload_json",
+)
+
 # Read failures worth reopening the connection for. SQLite reports host
 # commit-limit exhaustion on a memory-mapped page as SQLITE_IOERR ("disk I/O
 # error"), not SQLITE_NOMEM: the 2026-11-13 05:30Z daily run died this way in
@@ -454,24 +490,53 @@ class RuntimeLedgerStore:
         tier: str | None = None,
         sport: str | None = None,
         event_id: str | None = None,
+        pick_id: str | None = None,
+        created_since: str | None = None,
+        created_before: str | None = None,
         status: str | None = None,
         exclude_statuses: Collection[str] | None = None,
+        stable_order: bool = False,
+        without_feature_payload: bool = False,
     ) -> list[dict[str, Any]]:
         """Canonical rows, oldest first. ``status`` keeps one lifecycle state (the live buyer's
         fresh read of open rows); ``exclude_statuses`` drops states in SQL instead of in Python,
-        so retired rows are never decoded. ``status`` is NOT NULL, so NOT IN loses no row."""
+        so retired rows are never decoded. ``status`` is NOT NULL, so NOT IN loses no row.
+        ``stable_order`` breaks created_at_utc ties by rowid (insertion order), the order a full
+        tier-and-sport read walks idx_ledger_records_tier_sport in; without it a tie is left to
+        whichever plan SQLite picks, which the open-rows arms below do not share. The tie-break
+        is applied in Python, so it cannot change the SQL plan (and with it the partial index).
+        ``without_feature_payload`` leaves ``feature_payload_json`` out of the select list (see
+        ``_RECORD_COLUMNS_WITHOUT_FEATURES``); every other column and the row order are unchanged."""
+        columns = ", ".join(_RECORD_COLUMNS_WITHOUT_FEATURES) if without_feature_payload else "*"
+        if stable_order:
+            columns = f"rowid AS _rowid, {columns}"
         clauses: list[str] = []
         params: list[Any] = []
         if tier is not None:
             clauses.append("ledger_tier = ?")
             params.append(tier)
-        if sport is not None:
+        # A sport in the SQL of the open arms makes the planner walk the whole tier-and-sport slice for the
+        # arm without an event id (all 3,000+ rows of flat/ncaab for a handful of open ones), where the
+        # tier-only query finds them through idx_ledger_records_event. Open rows are few: filter after.
+        sport_after_fetch = sport is not None and status == "open"
+        if sport is not None and not sport_after_fetch:
             clauses.append("sport = ?")
             params.append(sport)
         if event_id is not None:
             # Served by idx_ledger_records_event (event_id, ledger_tier).
             clauses.append("event_id = ?")
             params.append(event_id)
+        if pick_id is not None:
+            # Served by the primary key (pick_id, ledger_tier) when a tier is also given.
+            clauses.append("pick_id = ?")
+            params.append(pick_id)
+        # created_at_utc is ISO text, so ``>=`` / ``<`` against a date or timestamp prefix bounds a day.
+        if created_since is not None:
+            clauses.append("created_at_utc >= ?")
+            params.append(created_since)
+        if created_before is not None:
+            clauses.append("created_at_utc < ?")
+            params.append(created_before)
         if status is not None and status != "open":
             clauses.append("status = ?")
             params.append(status)
@@ -479,6 +544,16 @@ class RuntimeLedgerStore:
             excluded = sorted(exclude_statuses)
             clauses.append(f"status NOT IN ({','.join('?' * len(excluded))})")
             params.extend(excluded)
+        # An event-scoped read (not of open rows) that wants the stable order is served by
+        # idx_ledger_records_event. Given the tier and sport as well, the planner preferred
+        # idx_ledger_records_tier_sport (it satisfies ORDER BY) and walked the whole tier-and-sport slice for a
+        # handful of rows: 37 ms per append on a 20,000-row slice. The event index answers in rowid order and
+        # the (created_at_utc, rowid) order of that full walk is applied in Python below.
+        index_hint = (
+            " INDEXED BY idx_ledger_records_event"
+            if event_id is not None and stable_order and status != "open"
+            else ""
+        )
         if status == "open":
             # Literal, in two arms: a bound ``status = ?`` cannot use the partial index on open
             # contracts, so a few dozen rows cost a walk of the whole tier (401 s on a busy disk,
@@ -487,19 +562,32 @@ class RuntimeLedgerStore:
                 " AND ".join([*clauses, "status = 'open'", f"event_id IS {null_test}"])
                 for null_test in ("NOT NULL", "NULL")
             ]
-            query = " UNION ALL ".join(f"SELECT * FROM ledger_records WHERE {arm}" for arm in arms)
+            query = " UNION ALL ".join(f"SELECT {columns} FROM ledger_records WHERE {arm}" for arm in arms)
             params = params * 2
         else:
-            query = "SELECT * FROM ledger_records"
+            query = f"SELECT {columns} FROM ledger_records{index_hint}"
             if clauses:
                 query += " WHERE " + " AND ".join(clauses)
         query += " ORDER BY created_at_utc"
         attempt = 0
         while True:
             try:
-                return [dict(r) for r in self._conn.execute(query, params).fetchall()]
+                rows = [dict(r) for r in self._conn.execute(query, params).fetchall()]
+                if sport_after_fetch:
+                    rows = [row for row in rows if row["sport"] == sport]
+                if stable_order:
+                    # created_at_utc is NOT NULL text: Python's order is SQLite's BINARY order.
+                    rows.sort(key=lambda row: (row["created_at_utc"], row["_rowid"]))
+                    for row in rows:
+                        del row["_rowid"]
+                return rows
             except sqlite3.OperationalError as exc:
                 message = str(exc).lower()
+                if index_hint and "no such index" in message:
+                    # A database that predates the event index: the plain query answers the same rows.
+                    index_hint = ""
+                    query = query.replace(" INDEXED BY idx_ledger_records_event", "", 1)
+                    continue
                 transient = any(marker in message for marker in _TRANSIENT_READ_ERRORS)
                 if not transient or attempt >= len(_RETRY_DELAYS):
                     raise
@@ -517,8 +605,12 @@ class RuntimeLedgerStore:
         tier: str | None = None,
         sport: str | None = None,
         event_id: str | None = None,
+        pick_id: str | None = None,
+        created_since: str | None = None,
+        created_before: str | None = None,
         status: str | None = None,
         exclude_statuses: Collection[str] | None = None,
+        stable_order: bool = False,
     ) -> list[dict[str, Any]]:
         """Project canonical records back into the rich PickLedger row shape.
 
@@ -530,7 +622,17 @@ class RuntimeLedgerStore:
         """
         projected: list[dict[str, Any]] = []
         for record in self.records(
-            tier=tier, sport=sport, event_id=event_id, status=status, exclude_statuses=exclude_statuses
+            tier=tier,
+            sport=sport,
+            event_id=event_id,
+            pick_id=pick_id,
+            created_since=created_since,
+            created_before=created_before,
+            status=status,
+            exclude_statuses=exclude_statuses,
+            stable_order=stable_order,
+            # The projection below never reads the feature payload.
+            without_feature_payload=True,
         ):
             payload: dict[str, Any] = {}
             raw_payload = record.get("decision_payload_json")

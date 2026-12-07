@@ -15,8 +15,6 @@ import math
 from datetime import datetime, timedelta
 from pathlib import Path
 
-import polars as pl
-
 from ..data_sources.espn_nfl_odds import consensus_known_at
 from ..domain import parse_utc
 
@@ -55,6 +53,8 @@ def closing_home_favouritism(data_root: str | Path) -> dict[str, float]:
 
     Training only (``validation.build_walk_forward_rows``).
     """
+    import polars as pl  # lazy: ~0.3 s, and only this training path reads parquet
+
     root = Path(data_root) / "processed" / "nfl" / "efficiency_snapshots"
     for folder in sorted((p.parent for p in root.glob("*/manifest.json")), reverse=True):
         try:

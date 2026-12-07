@@ -15,6 +15,8 @@ import hashlib
 import json
 import logging
 import math  # noqa: F401 -- re-export for compat
+import threading
+from collections.abc import Callable
 from dataclasses import asdict, replace
 from datetime import UTC, datetime, timedelta
 from functools import partial
@@ -162,7 +164,10 @@ from .forecast_nfl_support import (  # noqa: F401 -- re-exported: tests and call
     NFL_TOTAL_V7_FAMILY,
     STANDARD_LAY_ASK,
     _apply_serving_calibrator,
+    _cached_team_match,
     _espn_spread_no_vig_ask,
+    _is_nfl_spread_row,
+    _is_nfl_total_row,
     _load_nfl_injuries_known_at,
     _main_call_eligible,
     _nfl_inputs_fresh,
@@ -171,6 +176,7 @@ from .forecast_nfl_support import (  # noqa: F401 -- re-exported: tests and call
     _nfl_serving_calibrator,
     _nfl_situational_features,
     _nfl_venue_weather,
+    _rows_by_start_minute,
     _select_nfl_spread_market,
     _select_nfl_total_market,
 )
@@ -221,10 +227,15 @@ def _is_registered_serving_model(model_version: str, sport: str, market: str) ->
     return champion is not None and champion.available and champion.model_id == model_version
 
 
-def _nba_anchor_routed_version(market: str) -> str | None:
-    """Return the anchored champion id when ``NBA[market]`` routes to a served anchor model."""
+def _nba_anchor_routed_version(market: str, registry: Any = None) -> str | None:
+    """Return the anchored champion id when ``NBA[market]`` routes to a served anchor model.
+
+    ``registry`` is one the caller already loaded in this call (a slate loads it for its champion first);
+    without one the registry is loaded here.
+    """
     try:
-        registry = ProductionModelRegistry.load(PROJECT_ROOT)
+        if registry is None:
+            registry = ProductionModelRegistry.load(PROJECT_ROOT)
         routed = ((getattr(registry, "champions", None) or {}).get("NBA") or {}).get(market)
     except (FileNotFoundError, OSError, KeyError, TypeError, ValueError):
         return None
@@ -312,17 +323,56 @@ def _supersede_incoherent_moneyline_calls(
             )
 
 
+class _ArchiveFacts:
+    """Filesystem facts about one archive path, each looked up at most once.
+
+    `_canonical_market_snapshot_lineage` runs once per snapshot row and used to ask the
+    filesystem `is_file()` and `resolve()` every time: ~72,000 rows in an NFL day file cost
+    ~10 s of syscalls (measured 2026-12-06), the same answers 72,000 times over.
+    """
+
+    __slots__ = ("_is_file", "_resolved", "path")
+
+    def __init__(self, path: Path) -> None:
+        self.path = path
+        self._is_file: bool | None = None
+        self._resolved: str | None = None
+
+    def is_file(self) -> bool:
+        if self._is_file is None:
+            self._is_file = self.path.is_file()
+        return self._is_file
+
+    def resolved(self) -> str:
+        if self._resolved is None:
+            self._resolved = str(self.path.resolve())
+        return self._resolved
+
+
+# The archive the current thread's reader is iterating, so the per-row lineage call (whose
+# two-argument signature tests patch) shares one ``_ArchiveFacts`` across a single file read.
+_ARCHIVE_SCOPE = threading.local()
+
+
+def _archive_facts(archive_path: Path) -> _ArchiveFacts:
+    scoped = getattr(_ARCHIVE_SCOPE, "facts", None)
+    if scoped is not None and scoped.path is archive_path:
+        return scoped
+    return _ArchiveFacts(archive_path)
+
+
 def _canonical_market_snapshot_lineage(row: dict[str, Any], archive_path: Path) -> dict[str, Any] | None:
     """Bind a parsed prospective quote to its exact archived JSON record."""
     row = row.get("_archive_record", row)
     if not isinstance(row, dict):
         return None
+    facts = _archive_facts(archive_path)
     observed_at = str(row.get("observed_at_utc") or "")
     source = str(row.get("provider") or "")
     reconstructed = row.get("reconstructed")
     prospective_marker = row.get("usage") == "prospective_executable_bbo"
     if (
-        not archive_path.is_file()
+        not facts.is_file()
         or not observed_at
         or source != "polymarket_us"
         or row.get("timestamp_valid") is not True
@@ -340,12 +390,20 @@ def _canonical_market_snapshot_lineage(row: dict[str, Any], archive_path: Path) 
         "market_quote_provenance": "decision_time_executable_quote",
         "market_quote_reconstructed": False,
         "market_snapshot_hash": digest,
-        "market_snapshot_archive_path": str(archive_path.resolve()),
+        "market_snapshot_archive_path": facts.resolved(),
         "market_snapshot_record_id": digest,
     }
 
 
-def _read_polymarket_snapshot_rows(snapshot_path: Path) -> list[dict[str, Any]]:
+def _read_polymarket_snapshot_rows(
+    snapshot_path: Path, *, keep: Callable[[dict[str, Any]], bool] | None = None
+) -> list[dict[str, Any]]:
+    """Every snapshot row for the day, lineage attached; ``keep`` drops rows before that work.
+
+    ``keep`` is for callers that discard most of a day file anyway (an NFL day file is ~70k
+    rows, the spread slate wants a few thousand): a dropped row never pays for the lineage
+    hash. It must be the same predicate the caller would apply to the returned rows.
+    """
     rows: list[dict[str, Any]] = []
     from ..snapshot_archives import snapshot_paths
 
@@ -354,29 +412,36 @@ def _read_polymarket_snapshot_rows(snapshot_path: Path) -> list[dict[str, Any]]:
     if len(snapshot_path.parents) > 3 and snapshot_path.parents[2].name == "odds":
         paths = snapshot_paths(snapshot_path.parents[3], sport, snapshot_path.parent.name)
     for archive_path in paths:
-        rows.extend(_read_single_snapshot_archive(archive_path, sport))
+        rows.extend(_read_single_snapshot_archive(archive_path, sport, keep=keep))
     return rows
 
 
-def _read_single_snapshot_archive(snapshot_path: Path, sport: str) -> list[dict[str, Any]]:
+def _read_single_snapshot_archive(
+    snapshot_path: Path, sport: str, *, keep: Callable[[dict[str, Any]], bool] | None = None
+) -> list[dict[str, Any]]:
     rows = []
-    with snapshot_path.open(encoding="utf-8") as handle:
-        for line in handle:
-            if not line.strip():
-                continue
-            try:
-                row = json.loads(line)
-            except json.JSONDecodeError:
-                continue
-            if (
-                snapshot_path.parent.parent.name == "basketball"
-                and str(row.get("league", "")).casefold() != sport.casefold()
-            ):
-                continue
-            lineage = _canonical_market_snapshot_lineage(row, snapshot_path)
-            if lineage is not None:
-                row["_lineage"] = lineage
-            rows.append(row)
+    is_basketball_archive = snapshot_path.parent.parent.name == "basketball"
+    # Scoped to this read so every row's lineage call shares one is_file()/resolve() answer.
+    _ARCHIVE_SCOPE.facts = _ArchiveFacts(snapshot_path)
+    try:
+        with snapshot_path.open(encoding="utf-8") as handle:
+            for line in handle:
+                if not line.strip():
+                    continue
+                try:
+                    row = json.loads(line)
+                except json.JSONDecodeError:
+                    continue
+                if is_basketball_archive and str(row.get("league", "")).casefold() != sport.casefold():
+                    continue
+                if keep is not None and not keep(row):
+                    continue
+                lineage = _canonical_market_snapshot_lineage(row, snapshot_path)
+                if lineage is not None:
+                    row["_lineage"] = lineage
+                rows.append(row)
+    finally:
+        _ARCHIVE_SCOPE.facts = None
     return rows
 
 
@@ -1486,12 +1551,14 @@ def _forecast_nba_spread_slate(data_root, args_date: str, client) -> dict:
     from ..models.basketball import BasketballModel, UpcomingGame
 
     observed_at = utc_now()
+    loaded_registry = None
     try:
-        champion = ProductionModelRegistry.load(PROJECT_ROOT).champion("NBA", "spread")
+        loaded_registry = ProductionModelRegistry.load(PROJECT_ROOT)
+        champion = loaded_registry.champion("NBA", "spread")
     except (FileNotFoundError, OSError, KeyError, TypeError, ValueError):
         champion = None
     model_version = champion.model_id if champion and champion.available else "nba-spread-margin-v3"
-    routed_anchor = _nba_anchor_routed_version("spread")
+    routed_anchor = _nba_anchor_routed_version("spread", loaded_registry)
     anchor_v10 = routed_anchor is not None
     underlying: dict[str, Any] | None = None
     if anchor_v10 and routed_anchor is not None:
@@ -2041,12 +2108,14 @@ def _forecast_nba_total_slate(data_root, args_date: str, client) -> dict:
     from ..models.basketball import BasketballModel, UpcomingGame
 
     observed_at = utc_now()
+    loaded_registry = None
     try:
-        champion = ProductionModelRegistry.load(PROJECT_ROOT).champion("NBA", "total")
+        loaded_registry = ProductionModelRegistry.load(PROJECT_ROOT)
+        champion = loaded_registry.champion("NBA", "total")
     except (FileNotFoundError, OSError, KeyError, TypeError, ValueError):
         champion = None
     model_version = champion.model_id if champion and champion.available else "nba-total-margin-v3"
-    routed_anchor = _nba_anchor_routed_version("total")
+    routed_anchor = _nba_anchor_routed_version("total", loaded_registry)
     anchor_v10 = routed_anchor is not None
     underlying: dict[str, Any] | None = None
     if anchor_v10 and routed_anchor is not None:
@@ -2495,15 +2564,10 @@ def _forecast_nfl_spread_slate(
     events = scoreboard.get("events", [])
 
     snapshot_path = Path(data_root) / "odds" / "nfl" / args_date / "polymarket_snapshots.jsonl"
-    snapshot_rows = _read_polymarket_snapshot_rows(snapshot_path)
-    spread_rows = _quotes_known_at(
-        [
-            row
-            for row in snapshot_rows
-            if row.get("market_type") == "spread" or "spread" in str(row.get("market_slug", "")).lower()
-        ],
-        observed_at,
-    )
+    snapshot_rows = _read_polymarket_snapshot_rows(snapshot_path, keep=_is_nfl_spread_row)
+    spread_rows = _quotes_known_at([row for row in snapshot_rows if _is_nfl_spread_row(row)], observed_at)
+    spread_rows_by_start = _rows_by_start_minute(spread_rows)
+    team_matches = _cached_team_match(_team_matches)
 
     priced_contracts = []
     moneyline_shadow_inputs: list[dict[str, Any]] = []
@@ -2521,12 +2585,11 @@ def _forecast_nfl_spread_slate(
 
         candidates = [
             row
-            for row in spread_rows
+            for row in spread_rows_by_start.get(str(event["date"])[:16], [])
             if (
-                _team_matches(away_team, str(row.get("team") or ""))
-                or _team_matches(home_team, str(row.get("team") or ""))
+                team_matches(away_team, str(row.get("team") or ""))
+                or team_matches(home_team, str(row.get("team") or ""))
             )
-            and str(row.get("event_start_utc") or "")[:16] == str(event["date"])[:16]
         ]
         comp = (event.get("competitions") or [{}])[0]
         odds_list = comp.get("odds") or []
@@ -2930,17 +2993,10 @@ def _forecast_nfl_total_slate(
     events = scoreboard.get("events", [])
 
     snapshot_path = Path(data_root) / "odds" / "nfl" / args_date / "polymarket_snapshots.jsonl"
-    snapshot_rows = _read_polymarket_snapshot_rows(snapshot_path)
-    total_rows = _quotes_known_at(
-        [
-            row
-            for row in snapshot_rows
-            if row.get("market_type") in ("total", "over_under")
-            or "total" in str(row.get("market_slug", "")).lower()
-            or "over" in str(row.get("market_slug", "")).lower()
-        ],
-        observed_at,
-    )
+    snapshot_rows = _read_polymarket_snapshot_rows(snapshot_path, keep=_is_nfl_total_row)
+    total_rows = _quotes_known_at([row for row in snapshot_rows if _is_nfl_total_row(row)], observed_at)
+    total_rows_by_start = _rows_by_start_minute(total_rows)
+    team_matches = _cached_team_match(_team_matches)
 
     priced_contracts = []
     unmatched: list[dict[str, str]] = []
@@ -2957,10 +3013,10 @@ def _forecast_nfl_total_slate(
 
         candidates = [
             row
-            for row in total_rows
+            for row in total_rows_by_start.get(str(event["date"])[:16], [])
             if (
-                _team_matches(away_team, str(row.get("team") or ""))
-                or _team_matches(home_team, str(row.get("team") or ""))
+                team_matches(away_team, str(row.get("team") or ""))
+                or team_matches(home_team, str(row.get("team") or ""))
                 or any(
                     w in str(row.get("event_title") or "").casefold()
                     or w in str(row.get("event_slug") or "").casefold()
@@ -2968,7 +3024,6 @@ def _forecast_nfl_total_slate(
                     for w in [w for w in away_team.casefold().split() if len(w) > 2]
                 )
             )
-            and str(row.get("event_start_utc") or "")[:16] == str(event["date"])[:16]
         ]
         comp = (event.get("competitions") or [{}])[0]
         odds_list = comp.get("odds") or []

@@ -25,8 +25,6 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
 
-import pypdf
-
 STATUSES = ("Out", "Questionable", "Doubtful", "Probable", "Available")
 NOT_SUBMITTED = "NOT YET SUBMITTED"
 TEAM_TRICODES = {
@@ -185,6 +183,8 @@ def _date_iso(text: str) -> str | None:
 
 
 def parse_report(source: bytes | str | Path) -> ParsedReport:
+    import pypdf  # lazy: ~0.17 s, only PDF parsing needs it
+
     data = source if isinstance(source, bytes) else Path(source).read_bytes()
     reader = pypdf.PdfReader(io.BytesIO(data))
     report = ParsedReport(header_time_text=None, n_pages=len(reader.pages))

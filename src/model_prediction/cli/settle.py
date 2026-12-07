@@ -106,7 +106,11 @@ def _settle_all_unsettled(
         )
         _lap_state[0], _lap_state[1] = next_label, now_t
 
-    for row in ledger.rows():
+    # Only open rows are graded, so ask for those: reading every row decoded the JSON payload of each
+    # settled and superseded pick of every sport (8-27 s a run). A ledger without ``open_rows`` (a test
+    # double, an older router) still yields every row and the status check below skips the rest.
+    open_rows = getattr(ledger, "open_rows", None)
+    for row in open_rows() if open_rows is not None else ledger.rows():
         _lap_row(str(row.get("league") or "?"))
         if row["status"] != "open":
             continue
