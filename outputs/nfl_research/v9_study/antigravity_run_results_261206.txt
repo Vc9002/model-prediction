@@ -1,0 +1,240 @@
+
+##### step 113
+The following is a <SYSTEM_MESSAGE> not actually sent by the user. It is provided by the system as important information to pay attention to.
+
+<SYSTEM_MESSAGE>
+[Message] timestamp=2026-12-06T20:43:04Z sender=53f21c03-9f0c-4334-accb-7ca4df03adbe/task-111 priority=MESSAGE_PRIORITY_HIGH content=Task id "53f21c03-9f0c-4334-accb-7ca4df03adbe/task-111" finished with result:
+Duration: 13s
+Command exited with code 0.
+
+Command output:
+Building PIT features for 2015-2024 (2025-2026 locked)...
+Rows 2016-2024: 2476
+
+=== PURE STRUCTURAL MARGIN (2017-2024 Walk-Forward, N=2196) ===
+Elo-only structural: {'n': 2209, 'mae': 10.2932, 'rmse': 13.3384, 'bias': 0.0665}
+Full v9 structural : {'n': 2209, 'mae': 10.2404, 'rmse': 13.2788, 'bias': 0.165}
+Market closing line: {'n': 2209, 'mae': 9.8796, 'rmse': 12.8631, 'bias': 0.0326}
+
+=== WINNER ACCURACY (2018-2024 Walk-Forward, non-ties) ===
+Elo-only structural: {'n': 1935, 'brier': 0.22284, 'log_loss': 0.63793, 'ece': 0.0193, 'slope': 0.949, 'intercept': 0.078, 'fav_hit': 0.6398}
+Full v9 structural : {'n': 1935, 'brier': 0.22185, 'log_loss': 0.63588, 'ece': 0.0322, 'slope': 0.891, 'intercept': 0.087, 'fav_hit': 0.6543}
+Market closing line: {'n': 1935, 'brier': 0.21083, 'log_loss': 0.60951, 'ece': 0.0293, 'slope': 0.978, 'intercept': -0.019, 'fav_hit': 0.6625}
+
+=== PURE STRUCTURAL TOTAL (2017-2024 Walk-Forward, N=2196) ===
+Pts-only structural: {'n': 2209, 'mae': 10.938, 'rmse': 13.837, 'bias': -0.0807}
+Full v9 structural : {'n': 2209, 'mae': 10.9595, 'rmse': 13.9421, 'bias': -0.8302}
+Market closing line: {'n': 2209, 'mae': 10.5177, 'rmse': 13.3319, 'bias': -0.3465}
+
+=== MARKET-ANCHORED MARGIN (2017-2024 Walk-Forward) ===
+Market closing line   : {'n': 2209, 'mae': 9.8796, 'rmse': 12.8631, 'bias': 0.0326}
+90/10 Market+Struct   : {'n': 2209, 'mae': 9.8815, 'rmse': 12.8683, 'bias': 0.0458}
+80/20 Market+Struct   : {'n': 2209, 'mae': 9.8907, 'rmse': 12.8816, 'bias': 0.0591}
+Anchored ResidualRidge: {'n': 2209, 'mae': 9.8933, 'rmse': 12.8815, 'bias': 0.0359}
+
+=== MARKET-ANCHORED TOTAL (2017-2024 Walk-Forward) ===
+Market closing line   : {'n': 2209, 'mae': 10.5177, 'rmse': 13.3319, 'bias': -0.3465}
+90/10 Market+Struct   : {'n': 2209, 'mae': 10.5208, 'rmse': 13.3427, 'bias': -0.3949}
+80/20 Market+Struct   : {'n': 2209, 'mae': 10.5354, 'rmse': 13.3649, 'bias': -0.4433}
+Anchored ResidualRidge: {'n': 2209, 'mae': 10.5265, 'rmse': 13.343, 'bias': -0.3878}
+
+=== SPREAD COVER PROBABILITY vs CLOSING LINE (2018-2024, non-push) ===
+Pre-2018 empirical residual margin SD: 13.133
+  Market 50%            : {'n': 1891, 'brier': 0.25, 'log_loss': 0.69315, 'ece': 0.0135, 'slope': None, 'intercept': None, 'fav_hit': 0.4865}
+  90/10 Normal          : {'n': 1891, 'brier': 0.24991, 'log_loss': 0.69297, 'ece': 0.0135, 'slope': 0.963, 'intercept': -0.054, 'fav_hit': 0.5066}
+  80/20 Normal          : {'n': 1891, 'brier': 0.25002, 'log_loss': 0.69318, 'ece': 0.0136, 'slope': 0.481, 'intercept': -0.054, 'fav_hit': 0.5066}
+  ResidualRidge Normal  : {'n': 1891, 'brier': 0.2502, 'log_loss': 0.69356, 'ece': 0.0177, 'slope': -0.015, 'intercept': -0.054, 'fav_hit': 0.4955}
+
+=== TOTAL O/U PROBABILITY vs CLOSING LINE (2018-2024, non-push) ===
+Pre-2018 empirical residual total SD: 14.381
+  Market 50%            : {'n': 1920, 'brier': 0.25, 'log_loss': 0.69315, 'ece': 0.0177, 'slope': None, 'intercept': None, 'fav_hit': 0.4823}
+  90/10 Normal          : {'n': 1920, 'brier': 0.24999, 'log_loss': 0.69312, 'ece': 0.0157, 'slope': 0.309, 'intercept': -0.068, 'fav_hit': 0.5078}
+  80/20 Normal          : {'n': 1920, 'brier': 0.25027, 'log_loss': 0.69369, 'ece': 0.0136, 'slope': 0.154, 'intercept': -0.068, 'fav_hit': 0.5078}
+  ResidualRidge Normal  : {'n': 1920, 'brier': 0.25011, 'log_loss': 0.69339, 'ece': 0.0197, 'slope': 0.376, 'intercept': -0.069, 'fav_hit': 0.5167}
+
+Log: file:///C:/Users/Vince/.gemini/antigravity-cli/brain/53f21c03-9f0c-4334-accb-7ca4df03adbe/.system_generated/tasks/task-111.log
+</SYSTEM_MESSAGE>
+
+##### step 119
+The following is a <SYSTEM_MESSAGE> not actually sent by the user. It is provided by the system as important information to pay attention to.
+
+<SYSTEM_MESSAGE>
+[Message] timestamp=2026-12-06T20:56:45Z sender=53f21c03-9f0c-4334-accb-7ca4df03adbe/task-117 priority=MESSAGE_PRIORITY_HIGH content=Task id "53f21c03-9f0c-4334-accb-7ca4df03adbe/task-117" finished with result:
+Duration: 13m10s
+Command exited with code 0.
+
+Command output:
+=== INCUMBENT v7.2 / v7.1 BENCHMARK (2021-2024, N=1139) ===
+v7.2 Margin MAE=9.7201, RMSE=12.7164, Bias=-0.6120
+Mkt  Margin MAE=9.7853, RMSE=12.7574, Bias=-0.5536
+v7.2 Cover (n=1107): Brier=0.24902, LogLoss=0.69120, Slope=5.965, ECE=0.0461, FavHit=0.5537
+v7.2 Win   (n=1136): Brier=0.21099, LogLoss=0.60985, Slope=0.893, FavHit=0.6690
+v7.1 Total  MAE=10.2384, RMSE=13.0041, Bias=-0.1463
+Mkt  Total  MAE=10.2853, RMSE=13.0412, Bias=-0.3863
+v7.1 Over  (n=1126): Brier=0.24884, LogLoss=0.69082, Slope=1.750, ECE=0.0276, FavHit=0.5231
+
+=== SEASON SCORING & HFA TRENDS (2015-2024) ===
+shape: (10, 8)
+┌────────┬─────┬───────────┬──────────────┬────────────┬─────────────┬───────────┬────────────┐
+│ season ┆ n   ┆ avg_total ┆ avg_tot_line ┆ avg_margin ┆ avg_sp_line ┆ sp_res_sd ┆ tot_res_sd │
+│ ---    ┆ --- ┆ ---       ┆ ---          ┆ ---        ┆ ---         ┆ ---       ┆ ---        │
+│ i32    ┆ u32 ┆ f64       ┆ f64          ┆ f64        ┆ f64         ┆ f64       ┆ f64        │
+╞════════╪═════╪═══════════╪══════════════╪════════════╪═════════════╪═══════════╪════════════╡
+│ 2015   ┆ 267 ┆ 45.464419 ┆ 45.052434    ┆ 1.599251   ┆ 2.136704    ┆ 12.9744   ┆ 13.262486  │
+│ 2016   ┆ 267 ┆ 45.737828 ┆ 45.707865    ┆ 2.988764   ┆ 2.308989    ┆ 11.757316 ┆ 12.29398   │
+│ 2017   ┆ 267 ┆ 43.629213 ┆ 44.121723    ┆ 2.580524   ┆ 2.114232    ┆ 13.157618 ┆ 14.408185  │
+│ 2018   ┆ 267 ┆ 46.550562 ┆ 46.64794     ┆ 2.138577   ┆ 2.402622    ┆ 13.016204 ┆ 13.658216  │
+│ 2019   ┆ 267 ┆ 45.70412  ┆ 45.222846    ┆ 0.041199   ┆ 1.910112    ┆ 12.954433 ┆ 13.418706  │
+│ 2020   ┆ 269 ┆ 49.490706 ┆ 48.172862    ┆ 0.174721   ┆ 1.13197     ┆ 12.684057 ┆ 13.041348  │
+│ 2021   ┆ 285 ┆ 46.066667 ┆ 46.54386     ┆ 1.933333   ┆ 1.817544    ┆ 13.572209 ┆ 13.312284  │
+│ 2022   ┆ 284 ┆ 44.03169  ┆ 44.21831     ┆ 2.088028   ┆ 1.801056    ┆ 11.503934 ┆ 13.234713  │
+│ 2023   ┆ 285 ┆ 43.8      ┆ 43.126316    ┆ 2.922807   ┆ 1.791228    ┆ 13.14837  ┆ 13.062506  │
+│ 2024   ┆ 285 ┆ 46.017544 ┆ 44.484211    ┆ 2.277193   ┆ 1.598246    ┆ 12.724723 ┆ 12.514841  │
+└────────┴─────┴───────────┴──────────────┴────────────┴─────────────┴───────────┴────────────┘
+
+=== RESIDUAL SLICES (2015-2024) ===
+  all                      n=2743 | m_res=-0.01 (sd=12.77) hcov=0.489 | t_res=+0.32 (sd=13.22) over=0.485
+  dome                     n= 763 | m_res=-0.32 (sd=12.88) hcov=0.489 | t_res=+1.30 (sd=13.71) over=0.506
+  outdoor                  n=1980 | m_res=+0.11 (sd=12.73) hcov=0.488 | t_res=-0.06 (sd=13.01) over=0.477
+  |spread| >= 8            n= 475 | m_res=+0.49 (sd=12.74) hcov=0.512 | t_res=-0.03 (sd=12.94) over=0.454
+  |spread| < 8             n=2268 | m_res=-0.12 (sd=12.78) hcov=0.484 | t_res=+0.39 (sd=13.28) over=0.492
+  div_game=1               n= 975 | m_res=-0.29 (sd=12.51) hcov=0.473 | t_res=+0.23 (sd=13.31) over=0.488
+  div_game=0               n=1768 | m_res=+0.14 (sd=12.91) hcov=0.497 | t_res=+0.37 (sd=13.18) over=0.483
+  playoffs                 n= 120 | m_res=+1.51 (sd=12.58) hcov=0.525 | t_res=+0.32 (sd=14.00) over=0.483
+  week <= 4                n= 634 | m_res=-0.63 (sd=13.04) hcov=0.467 | t_res=+0.32 (sd=13.34) over=0.488
+  week == 18               n=  64 | m_res=+2.07 (sd=11.33) hcov=0.524 | t_res=+2.23 (sd=13.24) over=0.562
+  total_line >= 48         n= 764 | m_res=-0.78 (sd=12.42) hcov=0.452 | t_res=+0.11 (sd=13.73) over=0.478
+  total_line < 42          n= 574 | m_res=+0.87 (sd=12.85) hcov=0.534 | t_res=+0.93 (sd=13.00) over=0.508
+  wind >= 12 (out)         n= 426 | m_res=+0.05 (sd=12.15) hcov=0.492 | t_res=-2.21 (sd=12.55) over=0.404
+  wind >= 15 (out)         n= 207 | m_res=+0.14 (sd=12.79) hcov=0.512 | t_res=-2.11 (sd=12.66) over=0.431
+  temp < 32 (out)          n= 106 | m_res=+0.73 (sd=11.63) hcov=0.548 | t_res=-0.45 (sd=13.09) over=0.471
+  turf (out)               n= 543 | m_res=+0.08 (sd=12.69) hcov=0.499 | t_res=+0.68 (sd=13.21) over=0.504
+  grass (out)              n=1313 | m_res=+0.20 (sd=12.74) hcov=0.488 | t_res=-0.16 (sd=12.95) over=0.472
+  DEN home                 n=  85 | m_res=+0.66 (sd=11.97) hcov=0.512 | t_res=-1.94 (sd=12.39) over=0.405
+  short week (any rest<=5) n= 167 | m_res=-0.79 (sd=12.22) hcov=0.494 | t_res=+1.18 (sd=13.50) over=0.494
+  bye (home_rest>=12)      n= 196 | m_res=-0.68 (sd=11.27) hcov=0.476 | t_res=+0.53 (sd=14.01) over=0.482
+  bye (away_rest>=12)      n= 175 | m_res=-0.22 (sd=12.89) hcov=0.483 | t_res=-0.93 (sd=13.71) over=0.445
+
+Log: file:///C:/Users/Vince/.gemini/antigravity-cli/brain/53f21c03-9f0c-4334-accb-7ca4df03adbe/.system_generated/tasks/task-117.log
+</SYSTEM_MESSAGE>
+
+##### step 125
+The following is a <SYSTEM_MESSAGE> not actually sent by the user. It is provided by the system as important information to pay attention to.
+
+<SYSTEM_MESSAGE>
+[Message] timestamp=2026-12-06T20:58:51Z sender=53f21c03-9f0c-4334-accb-7ca4df03adbe/task-123 priority=MESSAGE_PRIORITY_HIGH content=Task id "53f21c03-9f0c-4334-accb-7ca4df03adbe/task-123" finished with result:
+Duration: 48s
+Command exited with code 0.
+
+Command output:
+Building Joint Ridge PIT dataset (2016-2024)...
+Dataset shape: (2476, 55)
+
+=== PURE STRUCTURAL MARGIN (2017-2024 Walk-Forward, N=2209) ===
+Elo-only         : MAE=10.2932, RMSE=13.3385, Bias=+0.0665
+JointRidge Core  : MAE=10.2532, RMSE=13.2636, Bias=+0.1057
+JointRidge Full  : MAE=10.2446, RMSE=13.2624, Bias=+0.1105
+HGB Full         : MAE=10.4221, RMSE=13.4156, Bias=+0.4526
+50/50 JR + HGB   : MAE=10.3008, RMSE=13.3000, Bias=+0.2815
+Market Close     : MAE=9.8796, RMSE=12.8631, Bias=+0.0326
+
+--- Pure Structural Margin (2021-2024 slice, N=1139) ---
+Elo-only         : MAE=10.2223, RMSE=13.2548, Bias=-1.2262
+JointRidge Full  : MAE=10.1563, RMSE=13.1415, Bias=-1.0871
+Market Close     : MAE=9.7853, RMSE=12.7574, Bias=-0.5536
+
+=== PURE STRUCTURAL TOTAL (2017-2024 Walk-Forward, N=2209) ===
+JointRidge Core  : MAE=10.8526, RMSE=13.7247, Bias=-0.1909
+JointRidge Full  : MAE=10.7604, RMSE=13.6588, Bias=-0.1739
+HGB Full         : MAE=10.8199, RMSE=13.7406, Bias=-0.0268
+Market Close     : MAE=10.5177, RMSE=13.3319, Bias=-0.3465
+
+=== WINNER ACCURACY (2018-2024 Walk-Forward, non-ties) ===
+  Elo           : Brier=0.22285, LogLoss=0.63796, Slope=0.949, Hit=0.6398
+  JR Core       : Brier=0.22327, LogLoss=0.63869, Slope=0.906, Hit=0.6455
+  JR Full       : Brier=0.22284, LogLoss=0.63821, Slope=0.886, Hit=0.6506
+  Market Close  : Brier=0.21083, LogLoss=0.60951, Slope=0.978, Hit=0.6625
+
+=== MARKET-ANCHORED SPREAD COVER (2018-2024, non-push) ===
+  w=0.80 Normal(12.85): MAE=9.8662 | Brier=0.25014 LL=0.69343 Slope=0.300 Hit=0.5050
+  w=0.80 EmpiricPMF   : MAE=9.8662 | Brier=0.25077 LL=0.69472 Slope=0.267 Hit=0.5098
+  w=0.88 Normal(12.85): MAE=9.8561 | Brier=0.24999 LL=0.69314 Slope=0.500 Hit=0.5050
+  w=0.88 EmpiricPMF   : MAE=9.8561 | Brier=0.25052 LL=0.69421 Slope=0.297 Hit=0.5119
+  w=0.90 Normal(12.85): MAE=9.8548 | Brier=0.24998 LL=0.69310 Slope=0.600 Hit=0.5050
+  w=0.90 EmpiricPMF   : MAE=9.8548 | Brier=0.25047 LL=0.69411 Slope=0.304 Hit=0.5124
+  w=0.93 Normal(12.85): MAE=9.8535 | Brier=0.24996 LL=0.69308 Slope=0.857 Hit=0.5050
+  w=0.93 EmpiricPMF   : MAE=9.8535 | Brier=0.25041 LL=0.69397 Slope=0.314 Hit=0.5108
+  w=0.95 Normal(12.85): MAE=9.8530 | Brier=0.24996 LL=0.69308 Slope=1.200 Hit=0.5050
+  w=0.95 EmpiricPMF   : MAE=9.8530 | Brier=0.25037 LL=0.69390 Slope=0.320 Hit=0.5130
+
+=== MARKET-ANCHORED TOTAL O/U (2018-2024, non-push) ===
+  w=0.90 JR Full          : MAE=10.4114 | Brier=0.24986 LL=0.69286 Slope=1.402 Hit=0.5146
+  w=0.93 JR Full          : MAE=10.4125 | Brier=0.24988 LL=0.69291 Slope=2.003 Hit=0.5146
+  w=0.95 JR Full          : MAE=10.4135 | Brier=0.24991 LL=0.69296 Slope=2.804 Hit=0.5146
+  Mkt + Wx/Dome Ridge     : MAE=10.4096 | Brier=0.24987 LL=0.69289 Slope=0.848 Hit=0.5089
+  0.93*(Mkt+Wx)+0.07*JR   : MAE=10.4060 | Brier=0.24979 LL=0.69274 Slope=0.889 Hit=0.5167
+
+Log: file:///C:/Users/Vince/.gemini/antigravity-cli/brain/53f21c03-9f0c-4334-accb-7ca4df03adbe/.system_generated/tasks/task-123.log
+</SYSTEM_MESSAGE>
+
+##### step 131
+The following is a <SYSTEM_MESSAGE> not actually sent by the user. It is provided by the system as important information to pay attention to.
+
+<SYSTEM_MESSAGE>
+[Message] timestamp=2026-12-06T21:00:54Z sender=53f21c03-9f0c-4334-accb-7ca4df03adbe/task-129 priority=MESSAGE_PRIORITY_HIGH content=Task id "53f21c03-9f0c-4334-accb-7ca4df03adbe/task-129" finished with result:
+Duration: 50s
+Command exited with code 0.
+
+Command output:
+Building rich PIT dataset (2016-2024)...
+
+=== RICH PURE STRUCTURAL MARGIN (2017-2024 & 2021-2024) ===
+2017-2024 (N=2209): MAE=10.2404 RMSE=13.2508 Bias=+0.1782
+2021-2024 (N=1139): MAE=10.1604 RMSE=13.1279 Bias=-0.9289 (Mkt Close MAE=9.7853)
+Top spread std coefs: [('qb_epa_diff', 0.8372), ('elo_diff', 0.8233), ('ridge_marg_slow', 0.6623), ('sack_diff', 0.6276), ('elo_fast_diff', 0.5933), ('pts_off_def_diff', 0.4947), ('ridge_net_sr', 0.4847), ('scoring_luck_diff', -0.478), ('sr_diff', 0.4292), ('qb_change_diff', -0.3929), ('int_luck_diff', 0.3751), ('ridge_net_nypp', 0.3295)]
+
+=== RICH PURE STRUCTURAL TOTAL (2017-2024 & 2021-2024) ===
+2017-2024 (N=2209): MAE=10.7879 RMSE=13.6797 Bias=-0.1541
+2021-2024 (N=1139): MAE=10.4875 RMSE=13.2356 Bias=+0.4316 (Mkt Close MAE=10.2853)
+Top total std coefs: [('qb_epa_sum', 1.6649), ('wind_ex10', -1.4048), ('pts_proj_sum_c', 1.203), ('is_dome', 0.9951), ('exp_sum', 0.889), ('sr_sum', 0.6645), ('wind_ex15', 0.6091), ('is_div', -0.4944), ('is_den_home', -0.4407), ('cold_ex40', -0.3747), ('rz_sum', -0.372), ('pass_sum', -0.3671)]
+
+=== APPLES-TO-APPLES 2021-2024 MARKET-ANCHORED (N=1139) ===
+  Spread w=0.85 Normal(12.8): MAE=9.7927 | Brier=0.25003 LL=0.69321 Slope=0.412 ECE=0.0203 FavHit=0.4905
+  Spread w=0.90 Normal(12.8): MAE=9.7879 | Brier=0.24998 LL=0.69310 Slope=0.617 ECE=0.0167 FavHit=0.4905
+  Spread w=0.92 Normal(12.8): MAE=9.7869 | Brier=0.24997 LL=0.69308 Slope=0.772 ECE=0.0153 FavHit=0.4905
+  Spread w=0.94 Normal(12.8): MAE=9.7865 | Brier=0.24997 LL=0.69308 Slope=1.029 ECE=0.0138 FavHit=0.4905
+  Total w=0.90 Rich Struct      : MAE=10.2832 | Brier=0.24993 LL=0.69300 Slope=1.917 ECE=0.0265 FavHit=0.5133
+  Total w=0.93 Rich Struct      : MAE=10.2837 | Brier=0.24993 LL=0.69301 Slope=2.739 ECE=0.0257 FavHit=0.5133
+  Total 0.93*(Mkt+Wx)+0.07*Rich : MAE=10.2758 | Brier=0.24981 LL=0.69280 Slope=1.112 ECE=0.0352 FavHit=0.5178
+
+=== OPENING LINES CHECK (N=476, 2023-2024, corr_sp=0.945, corr_tot=0.896) ===
+Opener Spread MAE=9.8640, Close=9.6943, Struct=10.1048
+  Spread vs Open w=0.70: MAE=9.8939 | Brier=0.25046 LL=0.69409 Slope=0.090 Hit=0.5108
+  Spread vs Open w=0.80: MAE=9.8773 | Brier=0.25016 LL=0.69348 Slope=0.137 Hit=0.5108
+  Spread vs Open w=0.85: MAE=9.8711 | Brier=0.25007 LL=0.69329 Slope=0.183 Hit=0.5108
+  Spread vs Open w=0.90: MAE=9.8679 | Brier=0.25001 LL=0.69317 Slope=0.276 Hit=0.5108
+Opener Total  MAE=10.1108, Close=9.9884, Struct=10.1299
+  Total  vs Open w=0.70: MAE=10.0721 | Brier=0.24872 LL=0.69058 Slope=1.610 Hit=0.5308
+  Total  vs Open w=0.80: MAE=10.0808 | Brier=0.24900 LL=0.69114 Slope=2.416 Hit=0.5308
+  Total  vs Open w=0.85: MAE=10.0870 | Brier=0.24919 LL=0.69154 Slope=3.222 Hit=0.5308
+  Total  vs Open w=0.90: MAE=10.0940 | Brier=0.24943 LL=0.69200 Slope=4.833 Hit=0.5308
+
+Log: file:///C:/Users/Vince/.gemini/antigravity-cli/brain/53f21c03-9f0c-4334-accb-7ca4df03adbe/.system_generated/tasks/task-129.log
+</SYSTEM_MESSAGE>
+
+##### step 139
+The following is a <SYSTEM_MESSAGE> not actually sent by the user. It is provided by the system as important information to pay attention to.
+
+<SYSTEM_MESSAGE>
+[Message] timestamp=2026-12-06T21:01:44Z sender=53f21c03-9f0c-4334-accb-7ca4df03adbe/task-137 priority=MESSAGE_PRIORITY_HIGH content=Task id "53f21c03-9f0c-4334-accb-7ca4df03adbe/task-137" finished with result:
+Duration: 19s
+Command exited with code 0.
+
+Command output:
+Season 2021: n=285 | MktMAE=10.6667 v7MAE=10.6215 | CovHit=0.5374 Brier=0.24937
+Season 2022: n=284 | MktMAE=8.7835 v7MAE=8.6477 | CovHit=0.5730 Brier=0.24799
+Season 2023: n=285 | MktMAE=9.9842 v7MAE=9.9751 | CovHit=0.5314 Brier=0.24971
+Season 2024: n=285 | MktMAE=9.7035 v7MAE=9.6322 | CovHit=0.5730 Brier=0.24903
+
+Log: file:///C:/Users/Vince/.gemini/antigravity-cli/brain/53f21c03-9f0c-4334-accb-7ca4df03adbe/.system_generated/tasks/task-137.log
+</SYSTEM_MESSAGE>

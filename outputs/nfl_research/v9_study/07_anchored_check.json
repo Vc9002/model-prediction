@@ -1,0 +1,708 @@
+{
+  "meta": {
+    "script": "scripts/nfl_research/v9_study/07_anchored_check.py",
+    "locked_holdout": "2025-2026 never loaded",
+    "fit_seasons_rule": "k and sigma fitted on walk-forward seasons 2018..s-1 for evaluation season s",
+    "bootstrap": {
+      "draws": 5000,
+      "seed": 20261206
+    },
+    "models": {
+      "total": "06 Joint Ridge, no weather, live-style dome flag",
+      "spread": "06 Joint Ridge Full"
+    },
+    "probability_form": "Normal(anchored mean, train-only residual sigma), P(actual > line), pushes excluded",
+    "runtime_seconds": 5.1
+  },
+  "results": {
+    "2021-2024": {
+      "spread (cover)": {
+        "market": "spread (cover)",
+        "mae": {
+          "n": 1139,
+          "anchored_mae": 9.789608787736142,
+          "line_mae": 9.785338015803337,
+          "model_alone_mae": 10.161408742307007,
+          "anchored_bias": -0.5550247870996551,
+          "line_bias": -0.5535557506584723,
+          "model_alone_bias": -0.5648031813770197,
+          "anchored_rmse": 12.760428817842538,
+          "line_rmse": 12.757368027205407,
+          "vs_line": {
+            "diff": 0.004270771932805891,
+            "ci_lo": -0.0007122033226155658,
+            "ci_hi": 0.009314360559015866,
+            "ci_excludes_zero": false,
+            "boot_share_variant_better": 0.0454,
+            "per_season_diff": {
+              "2021": 0.0002018905733682064,
+              "2022": 0.009478042735768289,
+              "2023": 0.0021923380863890277,
+              "2024": 0.005229087461322469
+            },
+            "seasons_variant_better": 0,
+            "n_seasons": 4
+          },
+          "k_by_season": {
+            "2021": -0.0035,
+            "2022": -0.0402,
+            "2023": 0.0085,
+            "2024": -0.0397
+          },
+          "sigma_by_season": {
+            "2021": 12.919,
+            "2022": 13.086,
+            "2023": 12.772,
+            "2024": 12.842
+          },
+          "per_season_mae": {
+            "2021": {
+              "n": 285,
+              "anchored": 10.666868557240036,
+              "line": 10.666666666666666
+            },
+            "2022": {
+              "n": 284,
+              "anchored": 8.79292874696112,
+              "line": 8.783450704225352
+            },
+            "2023": {
+              "n": 285,
+              "anchored": 9.986402864402178,
+              "line": 9.98421052631579
+            },
+            "2024": {
+              "n": 285,
+              "anchored": 9.708737859391148,
+              "line": 9.703508771929824
+            }
+          }
+        },
+        "prob": {
+          "n_non_push": 1107,
+          "n_push": 32,
+          "outcome_rate": 0.4986449864498645,
+          "anchored_brier": 0.2500976547569234,
+          "baseline50_brier": 0.25,
+          "anchored_log_loss": 0.6933425043374304,
+          "baseline50_log_loss": 0.6931471805599453,
+          "brier_vs_50": {
+            "diff": 9.765475692337341e-05,
+            "ci_lo": -5.5110064568863405e-05,
+            "ci_hi": 0.00025063478556191864,
+            "ci_excludes_zero": false,
+            "boot_share_variant_better": 0.1122,
+            "per_season_diff": {
+              "2021": 3.0886323635389973e-06,
+              "2022": 0.00020761824947149713,
+              "2023": 4.8648740208548975e-05,
+              "2024": 0.00013225872337477908
+            },
+            "seasons_variant_better": 0,
+            "n_seasons": 4
+          },
+          "log_loss_vs_50": {
+            "diff": 0.00019532377748506232,
+            "ci_lo": -0.00011023877362414037,
+            "ci_hi": 0.0005013056298157567,
+            "ci_excludes_zero": false,
+            "boot_share_variant_better": 0.1122,
+            "per_season_diff": {
+              "2021": 6.177298229216188e-06,
+              "2022": 0.000415291571192877,
+              "2023": 9.729806256944334e-05,
+              "2024": 0.0002645193430974619
+            },
+            "seasons_variant_better": 0,
+            "n_seasons": 4
+          },
+          "calibration_slope": -6.548083366314517,
+          "calibration_slope_ci": [
+            -17.996197086018658,
+            4.603064786781552
+          ],
+          "calibration_slope_repo_metric": -6.548083366314515,
+          "mean_abs_distance_from_50": 0.0016346795923793285,
+          "side_correct": 0.47696476964769646,
+          "per_season": {
+            "2021": {
+              "n": 281,
+              "brier": 0.2500030886323636,
+              "log_loss": 0.6931533578581744
+            },
+            "2022": {
+              "n": 274,
+              "brier": 0.25020761824947146,
+              "log_loss": 0.6935624721311382
+            },
+            "2023": {
+              "n": 271,
+              "brier": 0.25004864874020855,
+              "log_loss": 0.6932444786225147
+            },
+            "2024": {
+              "n": 281,
+              "brier": 0.25013225872337475,
+              "log_loss": 0.6934116999030429
+            }
+          }
+        }
+      },
+      "total (over)": {
+        "market": "total (over)",
+        "mae": {
+          "n": 1139,
+          "anchored_mae": 10.284734364087946,
+          "line_mae": 10.285338015803337,
+          "model_alone_mae": 10.510583861827769,
+          "anchored_bias": -0.42710310332463103,
+          "line_bias": -0.3863037752414399,
+          "model_alone_bias": 0.44530218219017204,
+          "anchored_rmse": 13.048755510885938,
+          "line_rmse": 13.041182153388464,
+          "vs_line": {
+            "diff": -0.0006036517153904031,
+            "ci_lo": -0.01444803366286433,
+            "ci_hi": 0.013159997941353176,
+            "ci_excludes_zero": false,
+            "boot_share_variant_better": 0.5286,
+            "per_season_diff": {
+              "2021": -0.0014539258154122672,
+              "2022": -0.005090481922359623,
+              "2023": 0.005269189586636239,
+              "2024": -0.0011551319743100651
+            },
+            "seasons_variant_better": 3,
+            "n_seasons": 4
+          },
+          "k_by_season": {
+            "2021": -0.1256,
+            "2022": -0.0916,
+            "2023": -0.0521,
+            "2024": 0.0135
+          },
+          "sigma_by_season": {
+            "2021": 13.368,
+            "2022": 13.351,
+            "2023": 13.324,
+            "2024": 13.279
+          },
+          "per_season_mae": {
+            "2021": {
+              "n": 285,
+              "anchored": 10.805563618044237,
+              "line": 10.807017543859649
+            },
+            "2022": {
+              "n": 284,
+              "anchored": 10.392796842021303,
+              "line": 10.397887323943662
+            },
+            "2023": {
+              "n": 285,
+              "anchored": 10.173690242218216,
+              "line": 10.16842105263158
+            },
+            "2024": {
+              "n": 285,
+              "anchored": 9.76726592065727,
+              "line": 9.76842105263158
+            }
+          }
+        },
+        "prob": {
+          "n_non_push": 1126,
+          "n_push": 13,
+          "outcome_rate": 0.47602131438721135,
+          "anchored_brier": 0.24998191640775252,
+          "baseline50_brier": 0.25,
+          "anchored_log_loss": 0.6931106454389189,
+          "baseline50_log_loss": 0.6931471805599453,
+          "brier_vs_50": {
+            "diff": -1.8083592247514007e-05,
+            "ci_lo": -0.00042141347923695935,
+            "ci_hi": 0.0003899461816529461,
+            "ci_excludes_zero": false,
+            "boot_share_variant_better": 0.5344,
+            "per_season_diff": {
+              "2021": 2.973358047790675e-06,
+              "2022": -0.00013795298604138022,
+              "2023": 0.00010144792721932116,
+              "2024": -3.880386635169909e-05
+            },
+            "seasons_variant_better": 2,
+            "n_seasons": 4
+          },
+          "log_loss_vs_50": {
+            "diff": -3.65351210264025e-05,
+            "ci_lo": -0.0008434742428989694,
+            "ci_hi": 0.0007796958725495845,
+            "ci_excludes_zero": false,
+            "boot_share_variant_better": 0.535,
+            "per_season_diff": {
+              "2021": 5.2044261673561175e-06,
+              "2022": -0.00027664413406800175,
+              "2023": 0.0002029053311679396,
+              "2024": -7.760847815605031e-05
+            },
+            "seasons_variant_better": 2,
+            "n_seasons": 4
+          },
+          "calibration_slope": 0.10627223903275403,
+          "calibration_slope_ci": [
+            -4.111595469427016,
+            4.131448625512193
+          ],
+          "calibration_slope_repo_metric": 0.10627223903275507,
+          "mean_abs_distance_from_50": 0.004769545413661339,
+          "side_correct": 0.4937833037300178,
+          "per_season": {
+            "2021": {
+              "n": 282,
+              "brier": 0.25000297335804783,
+              "log_loss": 0.6931523849861126
+            },
+            "2022": {
+              "n": 281,
+              "brier": 0.24986204701395862,
+              "log_loss": 0.6928705364258774
+            },
+            "2023": {
+              "n": 281,
+              "brier": 0.25010144792721933,
+              "log_loss": 0.6933500858911132
+            },
+            "2024": {
+              "n": 282,
+              "brier": 0.24996119613364834,
+              "log_loss": 0.6930695720817893
+            }
+          }
+        }
+      }
+    },
+    "2019-2024": {
+      "spread (cover)": {
+        "market": "spread (cover)",
+        "mae": {
+          "n": 1675,
+          "anchored_mae": 9.85913723382989,
+          "line_mae": 9.848358208955224,
+          "model_alone_mae": 10.230314173763757,
+          "anchored_bias": 0.07062099055622299,
+          "line_bias": 0.07522388059701493,
+          "model_alone_bias": 0.3144299531147232,
+          "anchored_rmse": 12.809618094393723,
+          "line_rmse": 12.797119545300669,
+          "vs_line": {
+            "diff": 0.010779024874664376,
+            "ci_lo": 6.49670476327968e-05,
+            "ci_hi": 0.021895168417806393,
+            "ci_excludes_zero": true,
+            "boot_share_variant_better": 0.024,
+            "per_season_diff": {
+              "2019": 0.027803385129406406,
+              "2020": 0.021438489234369543,
+              "2021": 0.0002018905733682064,
+              "2022": 0.009478042735768289,
+              "2023": 0.0021923380863890277,
+              "2024": 0.005229087461322469
+            },
+            "seasons_variant_better": 0,
+            "n_seasons": 6
+          },
+          "k_by_season": {
+            "2019": 0.1034,
+            "2020": -0.1262,
+            "2021": -0.0035,
+            "2022": -0.0402,
+            "2023": 0.0085,
+            "2024": -0.0397
+          },
+          "sigma_by_season": {
+            "2019": 12.991,
+            "2020": 13.023,
+            "2021": 12.919,
+            "2022": 13.086,
+            "2023": 12.772,
+            "2024": 12.842
+          },
+          "per_season_mae": {
+            "2019": {
+              "n": 267,
+              "anchored": 10.203833347676223,
+              "line": 10.176029962546817
+            },
+            "2020": {
+              "n": 269,
+              "anchored": 9.81140131451318,
+              "line": 9.78996282527881
+            },
+            "2021": {
+              "n": 285,
+              "anchored": 10.666868557240036,
+              "line": 10.666666666666666
+            },
+            "2022": {
+              "n": 284,
+              "anchored": 8.79292874696112,
+              "line": 8.783450704225352
+            },
+            "2023": {
+              "n": 285,
+              "anchored": 9.986402864402178,
+              "line": 9.98421052631579
+            },
+            "2024": {
+              "n": 285,
+              "anchored": 9.708737859391148,
+              "line": 9.703508771929824
+            }
+          }
+        },
+        "prob": {
+          "n_non_push": 1633,
+          "n_push": 42,
+          "outcome_rate": 0.488671157379057,
+          "anchored_brier": 0.25030110871734107,
+          "baseline50_brier": 0.25,
+          "anchored_log_loss": 0.693749469150309,
+          "baseline50_log_loss": 0.6931471805599453,
+          "brier_vs_50": {
+            "diff": 0.00030110871734107984,
+            "ci_lo": -3.3298662876944726e-05,
+            "ci_hi": 0.0006309882342820859,
+            "ci_excludes_zero": false,
+            "boot_share_variant_better": 0.0382,
+            "per_season_diff": {
+              "2019": 0.0006463932380209742,
+              "2020": 0.0008084894324625228,
+              "2021": 3.0886323635389973e-06,
+              "2022": 0.00020761824947149713,
+              "2023": 4.8648740208548975e-05,
+              "2024": 0.00013225872337477908
+            },
+            "seasons_variant_better": 0,
+            "n_seasons": 6
+          },
+          "log_loss_vs_50": {
+            "diff": 0.0006022885903636891,
+            "ci_lo": -6.742115126573905e-05,
+            "ci_hi": 0.001262200203276136,
+            "ci_excludes_zero": false,
+            "boot_share_variant_better": 0.0386,
+            "per_season_diff": {
+              "2019": 0.0012940110872754036,
+              "2020": 0.0016161821448258797,
+              "2021": 6.177298229216188e-06,
+              "2022": 0.000415291571192877,
+              "2023": 9.729806256944334e-05,
+              "2024": 0.0002645193430974619
+            },
+            "seasons_variant_better": 0,
+            "n_seasons": 6
+          },
+          "calibration_slope": -2.650494056155183,
+          "calibration_slope_ci": [
+            -6.392553474340885,
+            0.7860795756252742
+          ],
+          "calibration_slope_repo_metric": -2.650494056155183,
+          "mean_abs_distance_from_50": 0.0038373955957760556,
+          "side_correct": 0.47948560930802203,
+          "per_season": {
+            "2019": {
+              "n": 257,
+              "brier": 0.250646393238021,
+              "log_loss": 0.6944411916472206
+            },
+            "2020": {
+              "n": 269,
+              "brier": 0.25080848943246253,
+              "log_loss": 0.694763362704771
+            },
+            "2021": {
+              "n": 281,
+              "brier": 0.2500030886323636,
+              "log_loss": 0.6931533578581744
+            },
+            "2022": {
+              "n": 274,
+              "brier": 0.25020761824947146,
+              "log_loss": 0.6935624721311382
+            },
+            "2023": {
+              "n": 271,
+              "brier": 0.25004864874020855,
+              "log_loss": 0.6932444786225147
+            },
+            "2024": {
+              "n": 281,
+              "brier": 0.25013225872337475,
+              "log_loss": 0.6934116999030429
+            }
+          }
+        }
+      },
+      "total (over)": {
+        "market": "total (over)",
+        "mae": {
+          "n": 1675,
+          "anchored_mae": 10.373370416336723,
+          "line_mae": 10.367761194029852,
+          "model_alone_mae": 10.58209305874609,
+          "anchored_bias": -0.5685218083390122,
+          "line_bias": -0.551044776119403,
+          "model_alone_bias": -0.18623992885384394,
+          "anchored_rmse": 13.116867614798382,
+          "line_rmse": 13.106190857986547,
+          "vs_line": {
+            "diff": 0.005609222306873185,
+            "ci_lo": -0.008533023628550566,
+            "ci_hi": 0.02023956972833474,
+            "ci_excludes_zero": false,
+            "boot_share_variant_better": 0.2352,
+            "per_season_diff": {
+              "2019": 0.03981607443134262,
+              "2020": -0.002036747975190425,
+              "2021": -0.0014539258154122672,
+              "2022": -0.005090481922359623,
+              "2023": 0.005269189586636239,
+              "2024": -0.0011551319743100651
+            },
+            "seasons_variant_better": 4,
+            "n_seasons": 6
+          },
+          "k_by_season": {
+            "2019": -0.2062,
+            "2020": -0.0392,
+            "2021": -0.1256,
+            "2022": -0.0916,
+            "2023": -0.0521,
+            "2024": 0.0135
+          },
+          "sigma_by_season": {
+            "2019": 13.611,
+            "2020": 13.517,
+            "2021": 13.368,
+            "2022": 13.351,
+            "2023": 13.324,
+            "2024": 13.279
+          },
+          "per_season_mae": {
+            "2019": {
+              "n": 267,
+              "anchored": 10.824460269187897,
+              "line": 10.784644194756554
+            },
+            "2020": {
+              "n": 269,
+              "anchored": 10.300937229719977,
+              "line": 10.302973977695167
+            },
+            "2021": {
+              "n": 285,
+              "anchored": 10.805563618044237,
+              "line": 10.807017543859649
+            },
+            "2022": {
+              "n": 284,
+              "anchored": 10.392796842021303,
+              "line": 10.397887323943662
+            },
+            "2023": {
+              "n": 285,
+              "anchored": 10.173690242218216,
+              "line": 10.16842105263158
+            },
+            "2024": {
+              "n": 285,
+              "anchored": 9.76726592065727,
+              "line": 9.76842105263158
+            }
+          }
+        },
+        "prob": {
+          "n_non_push": 1656,
+          "n_push": 19,
+          "outcome_rate": 0.48429951690821255,
+          "anchored_brier": 0.25018279704607943,
+          "baseline50_brier": 0.25,
+          "anchored_log_loss": 0.6935132796787133,
+          "baseline50_log_loss": 0.6931471805599453,
+          "brier_vs_50": {
+            "diff": 0.00018279704607942487,
+            "ci_lo": -0.00024740632694113636,
+            "ci_hi": 0.000608295095365645,
+            "ci_excludes_zero": false,
+            "boot_share_variant_better": 0.2086,
+            "per_season_diff": {
+              "2019": 0.0012900391407258713,
+              "2020": -7.604688732899003e-05,
+              "2021": 2.973358047790675e-06,
+              "2022": -0.00013795298604138022,
+              "2023": 0.00010144792721932116,
+              "2024": -3.880386635169909e-05
+            },
+            "seasons_variant_better": 3,
+            "n_seasons": 6
+          },
+          "log_loss_vs_50": {
+            "diff": 0.0003660991187680238,
+            "ci_lo": -0.0004952790307074004,
+            "ci_hi": 0.0012180433471613956,
+            "ci_excludes_zero": false,
+            "boot_share_variant_better": 0.2086,
+            "per_season_diff": {
+              "2019": 0.0025847674727062903,
+              "2020": -0.00015208129084960876,
+              "2021": 5.2044261673561175e-06,
+              "2022": -0.00027664413406800175,
+              "2023": 0.0002029053311679396,
+              "2024": -7.760847815605031e-05
+            },
+            "seasons_variant_better": 3,
+            "n_seasons": 6
+          },
+          "calibration_slope": -0.7729057652575771,
+          "calibration_slope_ci": [
+            -3.5078397443487503,
+            1.9898111528901468
+          ],
+          "calibration_slope_repo_metric": -0.7729057652575773,
+          "mean_abs_distance_from_50": 0.005770987971269901,
+          "side_correct": 0.49879227053140096,
+          "per_season": {
+            "2019": {
+              "n": 266,
+              "brier": 0.25129003914072584,
+              "log_loss": 0.6957319480326516
+            },
+            "2020": {
+              "n": 264,
+              "brier": 0.249923953112671,
+              "log_loss": 0.6929950992690957
+            },
+            "2021": {
+              "n": 282,
+              "brier": 0.25000297335804783,
+              "log_loss": 0.6931523849861126
+            },
+            "2022": {
+              "n": 281,
+              "brier": 0.24986204701395862,
+              "log_loss": 0.6928705364258774
+            },
+            "2023": {
+              "n": 281,
+              "brier": 0.25010144792721933,
+              "log_loss": 0.6933500858911132
+            },
+            "2024": {
+              "n": 282,
+              "brier": 0.24996119613364834,
+              "log_loss": 0.6930695720817893
+            }
+          }
+        }
+      }
+    }
+  },
+  "incumbents": {
+    "per_season_raw_v7": {
+      "spread": {
+        "2021": {
+          "n": 281,
+          "brier": 0.2506341084396868,
+          "log_loss": 0.6944422387888343,
+          "calibration_slope": null,
+          "hit_rate_favoured_side": 0.516
+        },
+        "2022": {
+          "n": 274,
+          "brier": 0.24626340969943067,
+          "log_loss": 0.6856462850352738,
+          "calibration_slope": null,
+          "hit_rate_favoured_side": 0.5474
+        },
+        "2023": {
+          "n": 271,
+          "brier": 0.25121971465549076,
+          "log_loss": 0.6955937609926274,
+          "calibration_slope": null,
+          "hit_rate_favoured_side": 0.4982
+        },
+        "2024": {
+          "n": 281,
+          "brier": 0.249260560425242,
+          "log_loss": 0.6916755340258832,
+          "calibration_slope": null,
+          "hit_rate_favoured_side": 0.5409
+        }
+      },
+      "total_variant_b_observed_weather": {
+        "2021": {
+          "n": 282,
+          "brier": 0.2536429810560922,
+          "log_loss": 0.7005465813166837,
+          "calibration_slope": null,
+          "hit_rate_favoured_side": 0.4929
+        },
+        "2022": {
+          "n": 281,
+          "brier": 0.2492273222894911,
+          "log_loss": 0.6915576815433468,
+          "calibration_slope": null,
+          "hit_rate_favoured_side": 0.5267
+        },
+        "2023": {
+          "n": 281,
+          "brier": 0.2488365664931068,
+          "log_loss": 0.6908003901967009,
+          "calibration_slope": null,
+          "hit_rate_favoured_side": 0.516
+        },
+        "2024": {
+          "n": 282,
+          "brier": 0.2501037114606489,
+          "log_loss": 0.6933437175319136,
+          "calibration_slope": null,
+          "hit_rate_favoured_side": 0.4929
+        }
+      }
+    },
+    "train_window_2021-09-09_to_2024-09-26": {
+      "spread_v7_v71_raw_equals_served": {
+        "brier": 0.24921349576829635,
+        "calibration_intercept": -0.021514552775932696,
+        "calibration_slope": 1.071560950034398,
+        "ece": 0.007077419908466848,
+        "log_loss": 0.6915725502173333,
+        "mean_abs_distance_from_50": 0.0197,
+        "n": 874
+      },
+      "total_v7_raw": {
+        "brier": 0.24990301646793392,
+        "calibration_intercept": -0.20782999588948334,
+        "calibration_slope": 0.6747591410594069,
+        "ece": 0.053542305711086244,
+        "log_loss": 0.6929565207045322,
+        "mean_abs_distance_from_50": 0.03721,
+        "n": 893
+      },
+      "total_v71_shrunk_served": {
+        "brier": 0.24942520458220846,
+        "calibration_intercept": -0.20782999588948334,
+        "calibration_slope": 1.292642032680856,
+        "ece": 0.05070881474519422,
+        "log_loss": 0.6919947448162935,
+        "mean_abs_distance_from_50": 0.0195,
+        "n": 893
+      },
+      "total_v71_slope_s": 0.522
+    },
+    "paired_possible": false,
+    "why_not_paired": "outputs/nfl/nfl_v7_replay.json holds per-season aggregates and 110 Flat-ledger rows from the 2026 locked period; nfl_v71_shrink.json and nfl_v72_spread_shrink.json hold window aggregates only. No per-game 2021-2024 predictions are stored, and regenerating them would need the replay harness, which also reads 2025-2026 games and writes calibrators/config. Not done.",
+    "design_informed": "v7.x was fitted and calibrated on 2021-2024 data, so these figures are in-sample for the incumbent while the anchored form above is strictly walk-forward."
+  }
+}
