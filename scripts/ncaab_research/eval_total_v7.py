@@ -34,6 +34,7 @@ import pandas as pd
 from scipy.optimize import minimize
 from scipy.stats import norm
 from scipy.stats import t as t_dist
+from sklearn.ensemble import HistGradientBoostingRegressor
 from sklearn.linear_model import Ridge
 
 REPO = Path(__file__).resolve().parents[2]
@@ -56,10 +57,14 @@ from model_prediction.models.ncaab_total_v6 import ARTIFACT_PATH as V6_TOTAL_ART
 from model_prediction.models.ncaab_total_v6 import NCAABTotalModelV6
 from model_prediction.models.ncaab_total_v6_1 import ncaab_total_v6_1_model
 from model_prediction.models.ncaab_total_v7 import (
+    NCAAB_TOTAL_V7_1_VERSION,
     NCAAB_TOTAL_V7_VERSION,
+    V7_1_TOTAL_ARTIFACT_PATH,
     V7_TOTAL_ARTIFACT_PATH,
     V7_TOTAL_FEATURE_NAMES,
     NCAABTotalModelV7,
+    export_hgb_trees,
+    predict_hgb_trees_batch,
 )
 from model_prediction.models.ncaab_v7_serving import load_archive
 
@@ -182,6 +187,8 @@ def _total_metrics(
             ("edge_35", 0.035, 1.0),
             ("edge_50", 0.050, 1.0),
             ("band_5_12", 0.050, 0.120),
+            ("edge_70", 0.070, 1.0),
+            ("band_7_15", 0.070, 0.150),
             ("edge_80", 0.080, 1.0),
         ):
             bm = (e_abs >= lo) & (e_abs < hi)
@@ -215,6 +222,10 @@ def _total_metrics(
         "hit_edge_50": float("nan"),
         "n_band_5_12": 0,
         "hit_band_5_12": float("nan"),
+        "n_edge_70": 0,
+        "hit_edge_70": float("nan"),
+        "n_band_7_15": 0,
+        "hit_band_7_15": float("nan"),
         "n_edge_80": 0,
         "hit_edge_80": float("nan"),
     }
@@ -266,8 +277,32 @@ def _date_cluster_delta_ci(
     }
 
 
-def cmd_fit() -> int:
-    OUT_DIR.mkdir(parents=True, exist_ok=True)
+def _fit_hgb_residual(X: np.ndarray, resid: np.ndarray, weights: np.ndarray) -> HistGradientBoostingRegressor:
+    X_clean = X.copy()
+    for j in range(X_clean.shape[1]):
+        col = X_clean[:, j]
+        valid = col[~np.isnan(col)]
+        if len(valid) < 2 or float(np.max(valid) - np.min(valid)) <= 1e-12:
+            X_clean[:, j] = 0.0
+    return HistGradientBoostingRegressor(
+        max_depth=3,
+        learning_rate=0.03,
+        max_iter=150,
+        min_samples_leaf=100,
+        l2_regularization=30.0,
+        random_state=42,
+    ).fit(X_clean, resid, sample_weight=weights)
+
+
+def cmd_fit(variant: str = "v7") -> int:
+    is_v71 = variant == "v7.1"
+    out_dir = REPO / "outputs" / "ncaab" / ("total_v7_1" if is_v71 else "total_v7")
+    art_path = V7_1_TOTAL_ARTIFACT_PATH if is_v71 else V7_TOTAL_ARTIFACT_PATH
+    model_ver = NCAAB_TOTAL_V7_1_VERSION if is_v71 else NCAAB_TOTAL_V7_VERSION
+    alpha_val = 150.0 if is_v71 else V7_TOTAL_RIDGE_ALPHA
+    hgb_w = 0.70 if is_v71 else 0.0
+
+    out_dir.mkdir(parents=True, exist_ok=True)
     RAW_EMPTY.mkdir(parents=True, exist_ok=True)
     arc = load_archive()
 
@@ -287,6 +322,7 @@ def cmd_fit() -> int:
         stats_root=RAW_EMPTY,
         boxscores_roots=[EXT_BOXES],
         player_boxes_roots=[EXT_PBOXES],
+        early_prior_anchor=is_v71,
     )
     cache_fit = SPREAD_V8_OUT / "cache_feeds_2022_2025.pkl"
     if not model_ext._feeds.load_cache(cache_fit):
@@ -376,9 +412,23 @@ def cmd_fit() -> int:
         m_tr = seas_arr < s
         m_va = seas_arr == s
         w_tr = V7_TOTAL_SEASON_DECAY ** ((s - 1) - seas_arr[m_tr])
-        med, sc_tr, coef, inter = _fit_ridge_imputer(X_fit[m_tr], y_arr[m_tr] - anc_arr[m_tr], w_tr)
+        med, sc_tr, coef, inter = _fit_ridge_imputer(
+            X_fit[m_tr], y_arr[m_tr] - anc_arr[m_tr], w_tr, alpha=alpha_val
+        )
+        Xi_tr = np.where(np.isnan(X_fit[m_tr]), med[None, :], X_fit[m_tr])
         Xi_va = np.where(np.isnan(X_fit[m_va]), med[None, :], X_fit[m_va])
+        mu_tr = anc_arr[m_tr] + inter + ((Xi_tr - med[None, :]) / sc_tr[None, :]) @ coef
         mu_va = anc_arr[m_va] + inter + ((Xi_va - med[None, :]) / sc_tr[None, :]) @ coef
+        if is_v71:
+            hgb_fold = _fit_hgb_residual(X_fit[m_tr], y_arr[m_tr] - mu_tr, w_tr)
+            trees_fold = export_hgb_trees(hgb_fold)
+            mu_tr_f = mu_tr + hgb_w * predict_hgb_trees_batch(trees_fold, X_fit[m_tr])
+            mu_va_f = mu_va + hgb_w * predict_hgb_trees_batch(trees_fold, X_fit[m_va])
+            m_last = seas_arr == (s - 1)
+            shift = float(np.mean(y_arr[m_last] - mu_tr_f[seas_arr[m_tr] == (s - 1)])) - float(
+                np.mean(y_arr[m_tr] - mu_tr_f)
+            )
+            mu_va = mu_va_f + shift
         oof_y.append(y_arr[m_va])
         oof_mu.append(mu_va)
         oof_ew.append(ew_arr[m_va])
@@ -389,17 +439,22 @@ def cmd_fit() -> int:
 
         mv = m_va & (~np.isnan(v6_arr))
         m6 = _total_metrics(y_arr[mv], v6_arr[mv], sig6_arr[mv], None, lt_arr[mv])
+        sc_preview = (
+            18.0 * np.sqrt(np.maximum(anc_arr[mv], 90.0) / 142.0) * (1.0 + 0.30 * ew_arr[mv])
+            if is_v71
+            else np.full(mv.sum(), 16.0)
+        )
         m7_tmp = _total_metrics(
             y_arr[mv],
             mu_va[~np.isnan(v6_arr[m_va])],
-            np.full(mv.sum(), 16.0),
+            sc_preview,
             V7_TOTAL_STUDENT_T_DF,
             lt_arr[mv],
         )
-        oof_summary[str(s)] = {"v6": m6, "v7_raw_sc16": m7_tmp}
+        oof_summary[str(s)] = {"v6": m6, variant: m7_tmp}
         print(
             f"[fit OOF {s}] n={mv.sum()} | v6 RMSE={m6['rmse']:.4f} MAE={m6['mae']:.4f} bias={m6['bias']:+.2f} "
-            f"OU_LL={m6['ou_logloss']:.5f} -> v7 RMSE={m7_tmp['rmse']:.4f} MAE={m7_tmp['mae']:.4f} "
+            f"OU_LL={m6['ou_logloss']:.5f} -> {variant} RMSE={m7_tmp['rmse']:.4f} MAE={m7_tmp['mae']:.4f} "
             f"bias={m7_tmp['bias']:+.2f} OU_LL={m7_tmp['ou_logloss']:.5f}"
         )
 
@@ -446,24 +501,76 @@ def cmd_fit() -> int:
 
     # Final artifact fit on all 2022..2025 with recency decay
     w_all = V7_TOTAL_SEASON_DECAY ** (2025 - seas_arr)
-    med_all, sc_all, coef_all, inter_all = _fit_ridge_imputer(X_fit, y_arr - anc_arr, w_all)
+    med_all, sc_all, coef_all, inter_all = _fit_ridge_imputer(X_fit, y_arr - anc_arr, w_all, alpha=alpha_val)
+    hgb_trees_all = None
+    if is_v71:
+        Xi_all = np.where(np.isnan(X_fit), med_all[None, :], X_fit)
+        mu_r_all = anc_arr + inter_all + ((Xi_all - med_all[None, :]) / sc_all[None, :]) @ coef_all
+        hgb_all = _fit_hgb_residual(X_fit, y_arr - mu_r_all, w_all)
+        hgb_trees_all = export_hgb_trees(hgb_all)
+        mu_f_all = mu_r_all + hgb_w * predict_hgb_trees_batch(hgb_trees_all, X_fit)
+        m25 = seas_arr == 2025
+        shift_all = float(np.mean(y_arr[m25] - mu_f_all[m25])) - float(np.mean(y_arr - mu_f_all))
+        inter_all += shift_all
+        print(
+            f"[fit] v7.1 trailing-season (2025) bias shift={shift_all:+.4f}, trees={len(hgb_trees_all['trees'])}"
+        )
 
-    V7_TOTAL_ARTIFACT_PATH.parent.mkdir(parents=True, exist_ok=True)
+        # Calibrate scale_base on 2023-2025 OOF pace_ew scaling
+        anc_oof = np.concatenate([anc_arr[seas_arr == s] for s in (2023, 2024, 2025)])
+        pace_oof = np.sqrt(np.maximum(anc_oof, 90.0) / 142.0)
+        best_base = 18.2
+        best_roi = -999.0
+        for sb in (17.5, 18.0, 18.2, 18.5, 19.0):
+            sc_cand = np.clip(sb * pace_oof * (1.0 + 0.30 * ewo_all), 10.0, 30.0)
+            po_c = _ou_probs(mo_all[ms_l], sc_cand[ms_l], lto_all[ms_l], V7_TOTAL_STUDENT_T_DF)
+            ll_c = float(-np.mean(y_ou * np.log(po_c) + (1.0 - y_ou) * np.log(1.0 - po_c)))
+            ea_c = np.abs(po_c - 0.5)
+            bm7 = ea_c >= 0.070
+            win7 = (po_c[bm7] > 0.5) == (y_ou[bm7] == 1)
+            ask7 = float(np.sum(np.where(win7, 1.0 / 0.51 - 1.0, -1.0))) if bm7.any() else -999.0
+            bm5 = (ea_c >= 0.050) & (ea_c < 0.120)
+            win5 = (po_c[bm5] > 0.5) == (y_ou[bm5] == 1)
+            ask5 = float(np.sum(np.where(win5, 1.0 / 0.51 - 1.0, -1.0))) if bm5.any() else -999.0
+            print(
+                f"  [v7.1 scale_base={sb:.1f}] OU_LL={ll_c:.5f} | 5-12% WR={100 * np.mean(win5):.2f}% Ask={ask5:+.1f}u | "
+                f"7%+ WR={100 * np.mean(win7):.2f}% Ask={ask7:+.1f}u"
+            )
+            if ll_c <= 0.7010 and (ask7 + ask5) > best_roi:
+                best_roi = ask7 + ask5
+                best_base = sb
+        scale_mode_val = "pace_ew"
+        scale_base_val = best_base
+        scale_mult_val = 1.0
+        min_edge_val, max_edge_val = 0.06, 0.14
+    else:
+        scale_mode_val = "exp"
+        scale_base_val = 18.2
+        scale_mult_val = best_mult
+        min_edge_val, max_edge_val = 0.05, 0.12
+
+    art_path.parent.mkdir(parents=True, exist_ok=True)
     payload: dict[str, Any] = {
-        "model_version": NCAAB_TOTAL_V7_VERSION,
-        "schema_version": 1,
+        "model_version": model_ver,
+        "schema_version": 2 if is_v71 else 1,
         "trained_seasons": list(FIT_SEASONS),
         "n_training_games": len(fit_df),
-        "ridge_alpha": V7_TOTAL_RIDGE_ALPHA,
+        "ridge_alpha": alpha_val,
         "season_decay": V7_TOTAL_SEASON_DECAY,
         "student_t_df": V7_TOTAL_STUDENT_T_DF,
         "scale_b0": b0,
         "scale_b_ew": b_ew,
         "scale_b_pace": b_pace,
         "scale_b_par3": b_par3,
-        "scale_multiplier": best_mult,
-        "min_edge": 0.05,
-        "max_edge": 0.12,
+        "scale_multiplier": scale_mult_val,
+        "scale_mode": scale_mode_val,
+        "scale_base": scale_base_val,
+        "scale_ew_linear": 0.30,
+        "early_prior_anchor": is_v71,
+        "hgb_weight": hgb_w,
+        "hgb_trees": hgb_trees_all,
+        "min_edge": min_edge_val,
+        "max_edge": max_edge_val,
         "base_units": 1.0,
         "max_units": 2.0,
         "dynamic_sizing_enabled": True,
@@ -476,10 +583,12 @@ def cmd_fit() -> int:
         "oof_summary": oof_summary,
     }
     payload["artifact_hash"] = artifact_hash(payload)
-    V7_TOTAL_ARTIFACT_PATH.write_text(json.dumps(payload, indent=2, sort_keys=True) + "\n", encoding="utf-8")
-    load_verified_artifact(V7_TOTAL_ARTIFACT_PATH)
-    (OUT_DIR / "fit_report.json").write_text(json.dumps(payload, indent=2), encoding="utf-8")
-    print(f"[fit] Wrote verified artifact: {V7_TOTAL_ARTIFACT_PATH} (hash={payload['artifact_hash'][:12]})")
+    art_path.write_text(json.dumps(payload, indent=2, sort_keys=True) + "\n", encoding="utf-8")
+    load_verified_artifact(art_path)
+    (out_dir / "fit_report.json").write_text(
+        json.dumps({k: v for k, v in payload.items() if k != "hgb_trees"}, indent=2), encoding="utf-8"
+    )
+    print(f"[fit] Wrote verified artifact: {art_path} (hash={payload['artifact_hash'][:12]})")
     return 0
 
 
@@ -556,23 +665,27 @@ def _load_season_2026_raw_games() -> tuple[list[GameRecord], dict[str, GameStats
     return games, stats_out
 
 
-def cmd_evaluate() -> int:
-    OUT_DIR.mkdir(parents=True, exist_ok=True)
+def cmd_evaluate(variant: str = "v7") -> int:
+    is_v71 = variant == "v7.1"
+    out_dir = REPO / "outputs" / "ncaab" / ("total_v7_1" if is_v71 else "total_v7")
+    art_path = V7_1_TOTAL_ARTIFACT_PATH if is_v71 else V7_TOTAL_ARTIFACT_PATH
+    out_dir.mkdir(parents=True, exist_ok=True)
     RAW_EMPTY.mkdir(parents=True, exist_ok=True)
-    if not V7_TOTAL_ARTIFACT_PATH.exists():
-        raise FileNotFoundError(f"Missing frozen artifact {V7_TOTAL_ARTIFACT_PATH}; run `fit` first.")
+    if not art_path.exists():
+        raise FileNotFoundError(f"Missing frozen artifact {art_path}; run `fit --variant {variant}` first.")
 
     arc = load_archive()
     games_26, stats_26 = _load_season_2026_raw_games()
     all_games_up_to_26 = [g for g in arc.games if int(g.season_year or 0) <= 2025] + games_26
 
+    art_loaded = load_verified_artifact(art_path)
     model_v7 = NCAABTotalModelV7.from_artifact(
-        load_verified_artifact(V7_TOTAL_ARTIFACT_PATH),
+        art_loaded,
         stats_root=RAW_EMPTY,
         boxscores_roots=[DEFAULT_BOXSCORES_ROOT, EXT_BOXES],
         player_boxes_roots=[DEFAULT_PLAYER_BOXES_ROOT, EXT_PBOXES],
     )
-    model_v7.model_artifact_hash = str(load_verified_artifact(V7_TOTAL_ARTIFACT_PATH)["artifact_hash"])
+    model_v7.model_artifact_hash = str(art_loaded["artifact_hash"])
     model_v7._feeds._stats_by_event.update(stats_26)
     model_v7._feeds._stats_loaded = True
 
@@ -586,7 +699,7 @@ def cmd_evaluate() -> int:
         model_v7._feeds._cache_locked = True
         print(f"[eval] Reused sealed 2025-26 feed cache: {cache_eval}")
 
-    # Load incumbent v6 and shadow v6.1 strictly on sealed <=2026-07-01 feeds
+    # Load incumbent v6 and shadow v6.1 strictly on sealed <=2026-07-01 feeds (archive + pre-2026-07-01 stats)
     v6_art = load_verified_artifact(V6_TOTAL_ARTIFACT_PATH)
     model_v6 = NCAABTotalModelV6.from_artifact(
         v6_art,
@@ -594,7 +707,7 @@ def cmd_evaluate() -> int:
         boxscore_root=DEFAULT_BOXSCORES_ROOT,
     )
     if model_v6._stats is not None:
-        model_v6._stats._by_event = dict(stats_26)
+        model_v6._stats._by_event = {**arc.stats, **stats_26}
         model_v6._stats._merged = False
     model_v6_1 = ncaab_total_v6_1_model()
     model_v6_1.base._stats = model_v6._stats
@@ -643,7 +756,7 @@ def cmd_evaluate() -> int:
             v61_preds_by_id[str(p.event_id)] = p
         hist_accum.extend(by_day_games[d])
 
-    # Live predict_totals parity gate for v7 on 5 sampled dates across 2025-26
+    # Live predict_totals parity gate for candidate on 5 sampled dates across 2025-26
     sample_days = sorted(by_day_up.keys())[::30][:5]
     max_par_diff = 0.0
     par_checked = 0
@@ -655,11 +768,8 @@ def cmd_evaluate() -> int:
             pack = feats_26.get(eid)
             if pack is None:
                 continue
-            anc, x_raw, _, _, _ = pack
-            xf = np.where(np.isnan(x_raw), model_v7.feature_means, x_raw)
-            mu_ex = float(
-                anc + model_v7.intercept + np.dot(model_v7.effective_coef, xf - model_v7.feature_means)
-            )
+            anc, x_raw, ew, par3_s, _ = pack
+            mu_ex, _, _ = model_v7.predict_mu_and_scale(anc, x_raw, ew, par3_s)
             max_par_diff = max(max_par_diff, abs(float(p.inference_inputs["mean"]) - mu_ex))
             par_checked += 1
     assert max_par_diff < 0.05, f"Parity check failed: {max_par_diff}"
@@ -676,9 +786,7 @@ def cmd_evaluate() -> int:
         if pack is None or p6 is None or p61 is None:
             continue
         anc, x_raw, ew, par3_s, n_min = pack
-        xf = np.where(np.isnan(x_raw), model_v7.feature_means, x_raw)
-        v7_mu = float(anc + model_v7.intercept + np.dot(model_v7.effective_coef, xf - model_v7.feature_means))
-        v7_sc = model_v7._compute_scale(anc, ew, par3_s)
+        v7_mu, _, v7_sc = model_v7.predict_mu_and_scale(anc, x_raw, ew, par3_s)
 
         lt_v = line_map.get(g.event_id, float("nan"))
         actual = float(g.home_score + g.away_score)
@@ -726,7 +834,7 @@ def cmd_evaluate() -> int:
         )
 
     rep = pd.DataFrame(replay_rows)
-    rep.to_parquet(OUT_DIR / "replay_2025_26.parquet", index=False)
+    rep.to_parquet(out_dir / "replay_2025_26.parquet", index=False)
 
     # Reproduction gate: live v6 vs library.parquet served_mu_total on 2026
     m_lib = rep["lib_v6_mu"].notna()
@@ -802,19 +910,19 @@ def cmd_evaluate() -> int:
         "windows": windows,
         "regimes": regimes,
     }
-    (OUT_DIR / "eval_summary_2025_26.json").write_text(json.dumps(summary, indent=2), encoding="utf-8")
+    (out_dir / "eval_summary_2025_26.json").write_text(json.dumps(summary, indent=2), encoding="utf-8")
 
     md = [
-        "# NCAAB Total v7 Holdout Replay Report (2025-26, Locked Holdout)",
+        f"# NCAAB Total {variant} Holdout Replay Report (2025-26, Locked Holdout)",
         "",
-        f"- **Artifact:** `config/models/research/ncaab-total-v7.json` (`hash={model_v7.model_artifact_hash}`)",
+        f"- **Artifact:** `{art_path.relative_to(REPO)}` (`hash={model_v7.model_artifact_hash}`)",
         f"- **Reproduction Gate:** `NCAABTotalModelV6` vs `library.parquet` `served_mu_total` (n={m_lib.sum()}): MAD `{repro_diff.mean():.4f}` pts",
-        f"- **Live Code Parity:** `predict_totals` vs `extract_features` linear head across {par_checked} games: max diff `{max_par_diff:.5f}` pts",
+        f"- **Live Code Parity:** `predict_totals` vs `predict_mu_and_scale` across {par_checked} games: max diff `{max_par_diff:.5f}` pts",
         f"- **Replay Scope:** `{len(rep)}` identical D1-vs-D1 2025-26 games (`{ml.sum()}` lined; closing total line RMSE `{line_rmse:.4f}`, MAE `{line_mae:.4f}`)",
         "",
-        "## Head-to-Head Replay Summary (`v6` Incumbent vs `v6.1` Shadow vs `v7` Challenger)",
+        f"## Head-to-Head Replay Summary (`v6` Incumbent vs `v6.1` Shadow vs `{variant}` Challenger)",
         "",
-        "| Metric | ncaab-total-v6 | ncaab-total-v6.1 | ncaab-total-v7 | Delta (v7 - v6) | 95% Date-Cluster CI (v7 vs v6) |",
+        f"| Metric | ncaab-total-v6 | ncaab-total-v6.1 | {model_v7.version} | Delta ({variant} - v6) | 95% Date-Cluster CI ({variant} vs v6) |",
         "| --- | ---: | ---: | ---: | ---: | --- |",
         f"| Total RMSE | {ov6['rmse']:.4f} | {ov61['rmse']:.4f} | **{ov7['rmse']:.4f}** | **{ov7['rmse'] - ov6['rmse']:+.4f}** | gain `[{ci_v6['rmse_gain']['ci95'][0]:+.4f}, {ci_v6['rmse_gain']['ci95'][1]:+.4f}]` (p={ci_v6['rmse_gain']['p_one_sided']:.4g}) |",
         f"| Total MAE | {ov6['mae']:.4f} | {ov61['mae']:.4f} | **{ov7['mae']:.4f}** | **{ov7['mae'] - ov6['mae']:+.4f}** | gain `[{ci_v6['mae_gain']['ci95'][0]:+.4f}, {ci_v6['mae_gain']['ci95'][1]:+.4f}]` (p={ci_v6['mae_gain']['p_one_sided']:.4g}) |",
@@ -825,14 +933,22 @@ def cmd_evaluate() -> int:
         f"| O/U WR (`>= 3.5%`) | {ov6['hit_edge_35'] * 100:.2f}% (n={ov6['n_edge_35']}) | {ov61['hit_edge_35'] * 100:.2f}% (n={ov61['n_edge_35']}) | **{ov7['hit_edge_35'] * 100:.2f}%** (n={ov7['n_edge_35']}) | **{(ov7['hit_edge_35'] - ov6['hit_edge_35']) * 100:+.2f}%** | — |",
         f"| O/U WR (`>= 5.0%`) | {ov6['hit_edge_50'] * 100:.2f}% (n={ov6['n_edge_50']}) | {ov61['hit_edge_50'] * 100:.2f}% (n={ov61['n_edge_50']}) | **{ov7['hit_edge_50'] * 100:.2f}%** (n={ov7['n_edge_50']}) | **{(ov7['hit_edge_50'] - ov6['hit_edge_50']) * 100:+.2f}%** | — |",
         f"| O/U WR (`[5.0%, 12.0%)`) | {ov6['hit_band_5_12'] * 100:.2f}% (n={ov6['n_band_5_12']}) | {ov61['hit_band_5_12'] * 100:.2f}% (n={ov61['n_band_5_12']}) | **{ov7['hit_band_5_12'] * 100:.2f}%** (n={ov7['n_band_5_12']}) | **{(ov7['hit_band_5_12'] - ov6['hit_band_5_12']) * 100:+.2f}%** | — |",
+        f"| O/U WR (`>= 7.0%`) | {ov6['hit_edge_70'] * 100:.2f}% (n={ov6['n_edge_70']}) | {ov61['hit_edge_70'] * 100:.2f}% (n={ov61['n_edge_70']}) | **{ov7['hit_edge_70'] * 100:.2f}%** (n={ov7['n_edge_70']}) | **{(ov7['hit_edge_70'] - ov6['hit_edge_70']) * 100:+.2f}%** | — |",
+        f"| O/U WR (`[7.0%, 15.0%)`) | {ov6['hit_band_7_15'] * 100:.2f}% (n={ov6['n_band_7_15']}) | {ov61['hit_band_7_15'] * 100:.2f}% (n={ov61['n_band_7_15']}) | **{ov7['hit_band_7_15'] * 100:.2f}%** (n={ov7['n_band_7_15']}) | **{(ov7['hit_band_7_15'] - ov6['hit_band_7_15']) * 100:+.2f}%** | — |",
         "",
         "## Polymarket Simulated Execution (Flat 1U, Ask/Maker/Taker in Cents & %)",
         "",
         "| Band & Model | Bets | WR | Maker 49c | Fair 50c | Ask 51c | Taker 52.75c |",
         "| --- | ---: | ---: | ---: | ---: | ---: | ---: |",
     ]
-    for bl, bk in (("`>= 3.5%`", "edge_35"), ("`>= 5.0%`", "edge_50"), ("`[5.0%, 12.0%)`", "band_5_12")):
-        for mname, mv in (("v6", ov6), ("v6.1", ov61), ("v7", ov7)):
+    for bl, bk in (
+        ("`>= 3.5%`", "edge_35"),
+        ("`>= 5.0%`", "edge_50"),
+        ("`[5.0%, 12.0%)`", "band_5_12"),
+        ("`>= 7.0%`", "edge_70"),
+        ("`[7.0%, 15.0%)`", "band_7_15"),
+    ):
+        for mname, mv in (("v6", ov6), ("v6.1", ov61), (variant, ov7)):
             md.append(
                 f"| {bl} {mname} | {mv[f'n_{bk}']} | {mv[f'hit_{bk}'] * 100:.2f}% | "
                 f"{mv[f'pnl_maker_49c_{bk}']:+.1f}u ({mv[f'roi_maker_49c_{bk}']:+.2f}%) | "
@@ -846,7 +962,7 @@ def cmd_evaluate() -> int:
             "",
             "## Recent Active Slate Windows & Regimes (Same 2025-26 Games)",
             "",
-            "| Window / Regime | Games | v6 RMSE | v6.1 RMSE | v7 RMSE | v6 O/U Brier | v7 O/U Brier | v6 WR>=5% | v7 WR>=5% |",
+            f"| Window / Regime | Games | v6 RMSE | v6.1 RMSE | {variant} RMSE | v6 O/U Brier | {variant} O/U Brier | v6 WR>=5% | {variant} WR>=5% |",
             "| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |",
         ]
     )
@@ -859,8 +975,8 @@ def cmd_evaluate() -> int:
                 f"{r6['hit_edge_50'] * 100:.2f}% | {r7['hit_edge_50'] * 100:.2f}% |"
             )
 
-    (OUT_DIR / "EVAL_REPORT.md").write_text("\n".join(md) + "\n", encoding="utf-8")
-    print(f"[eval] Report saved to {OUT_DIR / 'EVAL_REPORT.md'}")
+    (out_dir / "EVAL_REPORT.md").write_text("\n".join(md) + "\n", encoding="utf-8")
+    print(f"[eval] Report saved to {out_dir / 'EVAL_REPORT.md'}")
     print("\n".join(md))
     return 0
 
@@ -868,8 +984,9 @@ def cmd_evaluate() -> int:
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("stage", choices=("fit", "evaluate"))
+    ap.add_argument("--variant", choices=("v7", "v7.1"), default="v7.1")
     args = ap.parse_args(argv)
-    return cmd_fit() if args.stage == "fit" else cmd_evaluate()
+    return cmd_fit(args.variant) if args.stage == "fit" else cmd_evaluate(args.variant)
 
 
 if __name__ == "__main__":

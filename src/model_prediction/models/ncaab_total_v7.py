@@ -75,11 +75,13 @@ logger = logging.getLogger(__name__)
 
 _REPO_ROOT = Path(__file__).resolve().parents[3]
 V7_TOTAL_ARTIFACT_PATH = _REPO_ROOT / "config" / "models" / "research" / "ncaab-total-v7.json"
+V7_1_TOTAL_ARTIFACT_PATH = _REPO_ROOT / "config" / "models" / "research" / "ncaab-total-v7.1.json"
 DEFAULT_STATS_ROOT = _REPO_ROOT / "data" / "raw" / "ncaab"
 DEFAULT_BOXSCORES_ROOTS = (DEFAULT_BOXSCORES_ROOT,)
 DEFAULT_PLAYER_BOXES_ROOTS = (DEFAULT_PLAYER_BOXES_ROOT,)
 
 NCAAB_TOTAL_V7_VERSION = "ncaab-total-v7"
+NCAAB_TOTAL_V7_1_VERSION = "ncaab-total-v7.1"
 
 DEFAULT_TOTAL_MU = 142.0
 HL_V2_FAST = 4.0
@@ -254,6 +256,66 @@ def _solve_total_ridge_ridge_one(
     mu0: float,
 ) -> np.ndarray:
     return _solve_total_ridge_matrix(hi, ai, tot, weights, n, (lam,), mu0)[float(lam)]
+
+
+def export_hgb_trees(hgb_model: Any) -> dict[str, Any]:
+    """Serialize a fitted ``HistGradientBoostingRegressor`` to pure JSON trees."""
+    trees: list[list[dict[str, Any]]] = []
+    for pred_row in hgb_model._predictors:
+        nodes = [
+            {
+                "v": float(nd["value"]),
+                "f": int(nd["feature_idx"]),
+                "th": float(nd["num_threshold"]),
+                "mgl": bool(nd["missing_go_to_left"]),
+                "l": int(nd["left"]),
+                "r": int(nd["right"]),
+                "leaf": bool(nd["is_leaf"]),
+            }
+            for nd in pred_row[0].nodes
+        ]
+        trees.append(nodes)
+    return {"baseline": float(hgb_model._baseline_prediction[0, 0]), "trees": trees}
+
+
+def predict_hgb_trees_batch(trees_payload: Mapping[str, Any], Xmat: np.ndarray) -> np.ndarray:
+    """Evaluate JSON-serialized GBDT residual trees across a batch with exact sklearn NaN parity."""
+    out = np.full(Xmat.shape[0], float(trees_payload["baseline"]), dtype=float)
+    for nodes in trees_payload["trees"]:
+        idx = np.zeros(Xmat.shape[0], dtype=int)
+        while True:
+            leaves = np.array([nodes[i]["leaf"] for i in idx], dtype=bool)
+            if leaves.all():
+                out += np.array([nodes[i]["v"] for i in idx], dtype=float)
+                break
+            for row_i in np.flatnonzero(~leaves):
+                nd = nodes[idx[row_i]]
+                val = Xmat[row_i, nd["f"]]
+                if math.isnan(val):
+                    idx[row_i] = nd["l"] if nd["mgl"] else nd["r"]
+                elif val <= nd["th"]:
+                    idx[row_i] = nd["l"]
+                else:
+                    idx[row_i] = nd["r"]
+    return out
+
+
+def predict_hgb_trees_one(trees_payload: Mapping[str, Any], x_raw: np.ndarray) -> float:
+    """Fast single-game traversal over pure-JSON residual trees."""
+    tot = float(trees_payload["baseline"])
+    for nodes in trees_payload["trees"]:
+        idx = 0
+        while not nodes[idx]["leaf"]:
+            nd = nodes[idx]
+            val = float(x_raw[nd["f"]])
+            if math.isnan(val):
+                idx = nd["l"] if nd["mgl"] else nd["r"]
+            elif val <= nd["th"]:
+                idx = nd["l"]
+            else:
+                idx = nd["r"]
+        tot += float(nodes[idx]["v"])
+    return tot
 
 
 class SeasonTotalV7State(SeasonV8State):
@@ -500,12 +562,47 @@ class SeasonTotalV7State(SeasonV8State):
         if not box_have:
             v1_l3_margin = v3_raw_margin
 
-        # Anchor cascade (zero market dependency)
-        anchor = self.tot_mu
-        for cand in (v6t_mean, v1_l3, raw_avg, v4_k6):
-            if not math.isnan(cand):
-                anchor = float(cand)
-                break
+        # Player availability & continuity
+        pm_h = self._team_player_metrics(th)
+        pm_a = self._team_player_metrics(ta)
+
+        # Prior total carryover (N12_tot & V9_total) and clean prior_anchor
+        prior_anchor = self.tot_mu
+        if self.tot_fin1 is not None:
+            s_tot_prev = self.tot_fin1["S_tot"]
+            pt_h = s_tot_prev.get(th)
+            pt_a = s_tot_prev.get(ta)
+            ch_c = self.conferences.get(th, "")
+            ca_c = self.conferences.get(ta, "")
+            ct_h = self.conf_tot_prior.get(ch_c, 0.0)
+            ct_a = self.conf_tot_prior.get(ca_c, 0.0)
+            p_base_h = pt_h if pt_h is not None else ct_h
+            p_base_a = pt_a if pt_a is not None else ct_a
+            if pm_h["has_prior"] > 0 and pm_a["has_prior"] > 0:
+                ret_h = min(max(pm_h["ret_min_share_same"] + pm_h["ret_min_share_transfer_in"], 0.0), 1.0)
+                ret_a = min(max(pm_a["ret_min_share_same"] + pm_a["ret_min_share_transfer_in"], 0.0), 1.0)
+                p_h = ret_h * p_base_h + (1.0 - ret_h) * ct_h
+                p_a = ret_a * p_base_a + (1.0 - ret_a) * ct_a
+            else:
+                p_h = 0.6 * p_base_h + 0.4 * ct_h
+                p_a = 0.6 * p_base_a + 0.4 * ct_a
+            prior_anchor = float(self.tot_mu + p_h + p_a)
+
+        # Anchor cascade (smooth prior carryover when n_min is tiny or box data absent)
+        if getattr(self, "early_prior_anchor", False):
+            raw_anc = prior_anchor
+            for cand in (v6t_mean, v1_l3, raw_avg, v4_k6):
+                if not math.isnan(cand):
+                    raw_anc = float(cand)
+                    break
+            w_curr = min(max(n_min / 6.0, 0.0), 1.0) if have else 0.0
+            anchor = float(w_curr * raw_anc + (1.0 - w_curr) * prior_anchor)
+        else:
+            anchor = self.tot_mu
+            for cand in (v6t_mean, v1_l3, raw_avg, v4_k6):
+                if not math.isnan(cand):
+                    anchor = float(cand)
+                    break
 
         # Shooting luck total
         if have:
@@ -554,9 +651,7 @@ class SeasonTotalV7State(SeasonV8State):
         km_sum = (km_h + km_a) if (neut or both_tr) else float("nan")
         tz_sum = (tz_h + tz_a) if (neut or both_tr) else float("nan")
 
-        # Player availability & continuity
-        pm_h = self._team_player_metrics(th)
-        pm_a = self._team_player_metrics(ta)
+        # Player rotation concentration & carryover
         rc_h = self._team_rotation_conc(th)
         rc_a = self._team_rotation_conc(ta)
 
@@ -743,6 +838,12 @@ class NCAABTotalModelV7:
         scale_b_pace: float = 0.068,
         scale_b_par3: float = 0.008,
         scale_multiplier: float = 1.045,
+        scale_mode: str = "exp",
+        scale_base: float = 18.2,
+        scale_ew_linear: float = 0.30,
+        early_prior_anchor: bool = False,
+        hgb_trees: Mapping[str, Any] | None = None,
+        hgb_weight: float = 0.0,
         student_t_df: float = 18.0,
         min_edge: float = 0.05,
         max_edge: float = 0.12,
@@ -793,6 +894,12 @@ class NCAABTotalModelV7:
         self.scale_b_pace = float(scale_b_pace)
         self.scale_b_par3 = float(scale_b_par3)
         self.scale_multiplier = float(scale_multiplier)
+        self.scale_mode = str(scale_mode)
+        self.scale_base = float(scale_base)
+        self.scale_ew_linear = float(scale_ew_linear)
+        self.early_prior_anchor = bool(early_prior_anchor)
+        self.hgb_trees = hgb_trees
+        self.hgb_weight = float(hgb_weight)
         self.student_t_df = float(student_t_df)
         self.min_edge = float(min_edge)
         self.max_edge = float(max_edge)
@@ -840,6 +947,12 @@ class NCAABTotalModelV7:
             scale_b_pace=float(params["scale_b_pace"]),
             scale_b_par3=float(params["scale_b_par3"]),
             scale_multiplier=float(params["scale_multiplier"]),
+            scale_mode=str(params.get("scale_mode", "exp")),
+            scale_base=float(params.get("scale_base", 18.2)),
+            scale_ew_linear=float(params.get("scale_ew_linear", 0.30)),
+            early_prior_anchor=bool(params.get("early_prior_anchor", False)),
+            hgb_trees=params.get("hgb_trees"),
+            hgb_weight=float(params.get("hgb_weight", 0.0)),
             student_t_df=float(params.get("student_t_df", 18.0)),
             min_edge=float(params.get("min_edge", 0.05)),
             max_edge=float(params.get("max_edge", 0.12)),
@@ -938,6 +1051,7 @@ class NCAABTotalModelV7:
             state = SeasonTotalV7State(
                 sy, s_games, d1_union, self._feeds, fin1, fin2, tot_fin1, prior_pb, confs
             )
+            state.early_prior_anchor = self.early_prior_anchor
             for day in s_days:
                 k = bisect.bisect_left(state.days, day)
                 state.advance_to(k)
@@ -950,6 +1064,10 @@ class NCAABTotalModelV7:
         return feats_out
 
     def _compute_scale(self, anchor: float, early_w: float, par3_sum: float) -> float:
+        if self.scale_mode == "pace_ew":
+            pace_factor = math.sqrt(max(anchor, 90.0) / 142.0)
+            raw_s = self.scale_base * pace_factor * (1.0 + self.scale_ew_linear * early_w)
+            return min(30.0, max(10.0, raw_s * self.scale_multiplier))
         pace_z = (anchor - 142.0) / 14.0
         par3_z = (par3_sum - 0.76) / 0.08
         log_s = (
@@ -960,6 +1078,18 @@ class NCAABTotalModelV7:
         )
         raw_s = math.exp(log_s) * self.scale_multiplier
         return min(28.0, max(10.0, raw_s))
+
+    def predict_mu_and_scale(
+        self, anchor: float, x_raw: np.ndarray, early_w: float, par3_sum: float
+    ) -> tuple[float, float, float]:
+        """Compute ``(expected_total, residual, scale)`` identically for live & batch paths."""
+        x_filled = np.where(np.isnan(x_raw), self.feature_means, x_raw)
+        residual = self.intercept + float(np.dot(self.effective_coef, x_filled - self.feature_means))
+        if self.hgb_trees is not None and self.hgb_weight != 0.0:
+            residual += self.hgb_weight * predict_hgb_trees_one(self.hgb_trees, x_raw)
+        expected_total = float(anchor + residual)
+        scale = self._compute_scale(anchor, early_w, par3_sum)
+        return expected_total, residual, scale
 
     def predict_totals(
         self,
@@ -985,10 +1115,7 @@ class NCAABTotalModelV7:
                 continue
 
             anchor, x_raw, early_w, par3_sum, n_min = pack
-            x_filled = np.where(np.isnan(x_raw), self.feature_means, x_raw)
-            residual = self.intercept + float(np.dot(self.effective_coef, x_filled - self.feature_means))
-            expected_total = float(anchor + residual)
-            scale = self._compute_scale(anchor, early_w, par3_sum)
+            expected_total, residual, scale = self.predict_mu_and_scale(anchor, x_raw, early_w, par3_sum)
             effective_sd = scale * math.sqrt(self.student_t_df / (self.student_t_df - 2.0))
             sample = int(n_min)
             uncertainty = max(0.03, min(0.20, 0.20 - 0.02 * sample))
@@ -1075,6 +1202,14 @@ class NCAABTotalModelV7:
 def ncaab_total_v7_model() -> NCAABTotalModelV7:
     """Factory loading the hash-verified ``ncaab-total-v7`` research artifact."""
     artifact = load_verified_artifact(V7_TOTAL_ARTIFACT_PATH)
+    model = NCAABTotalModelV7.from_artifact(artifact)
+    model.model_artifact_hash = str(artifact["artifact_hash"])
+    return model
+
+
+def ncaab_total_v7_1_model() -> NCAABTotalModelV7:
+    """Factory loading the hash-verified ``ncaab-total-v7.1`` research artifact."""
+    artifact = load_verified_artifact(V7_1_TOTAL_ARTIFACT_PATH)
     model = NCAABTotalModelV7.from_artifact(artifact)
     model.model_artifact_hash = str(artifact["artifact_hash"])
     return model

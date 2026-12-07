@@ -12,6 +12,7 @@ from model_prediction.features.base import GameRecord
 from model_prediction.models.basketball import UpcomingGame
 from model_prediction.models.ncaab_spread_v6 import artifact_hash, load_verified_artifact
 from model_prediction.models.ncaab_total_v7 import (
+    V7_1_TOTAL_ARTIFACT_PATH,
     V7_TOTAL_ARTIFACT_PATH,
     V7_TOTAL_FEATURE_NAMES,
     NCAABTotalModelV7,
@@ -210,3 +211,39 @@ def test_total_v7_pit_future_history_excluded(tmp_path: Path) -> None:
         base_pred.inference_inputs["mean"], future_pred.inference_inputs["mean"], abs_tol=1e-8
     )
     assert math.isclose(base_pred.probabilities["over"], future_pred.probabilities["over"], abs_tol=1e-8)
+
+
+def test_total_v7_1_artifact_trees_and_symmetry(tmp_path: Path) -> None:
+    if not V7_1_TOTAL_ARTIFACT_PATH.exists():
+        pytest.skip("Frozen research total-v7.1 artifact not present")
+    art = load_verified_artifact(V7_1_TOTAL_ARTIFACT_PATH)
+    assert art["model_version"] == "ncaab-total-v7.1"
+    assert art["hgb_trees"] is not None
+    raw_empty = tmp_path / "empty_raw_71"
+    raw_empty.mkdir(parents=True, exist_ok=True)
+    m71 = NCAABTotalModelV7.from_artifact(
+        art, stats_root=raw_empty, boxscores_roots=[], player_boxes_roots=[]
+    )
+    hist = _sample_history()
+    u_ab = UpcomingGame(
+        event_id="v71_ab",
+        event_start_utc="2024-12-05T20:00:00Z",
+        away_team="Duke Blue Devils",
+        home_team="Kansas Jayhawks",
+        league="NCAAB",
+        neutral_site=True,
+        total_line=151.5,
+    )
+    u_ba = UpcomingGame(
+        event_id="v71_ba",
+        event_start_utc="2024-12-05T20:00:00Z",
+        away_team="Kansas Jayhawks",
+        home_team="Duke Blue Devils",
+        league="NCAAB",
+        neutral_site=True,
+        total_line=151.5,
+    )
+    pa, pb = m71.predict_totals(hist, [u_ab, u_ba])
+    assert math.isclose(pa.inference_inputs["mean"], pb.inference_inputs["mean"], abs_tol=1e-6)
+    assert math.isclose(pa.inference_inputs["scale"], pb.inference_inputs["scale"], abs_tol=1e-6)
+    assert math.isclose(pa.probabilities["over"], pb.probabilities["over"], abs_tol=1e-6)
