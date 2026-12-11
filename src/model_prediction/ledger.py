@@ -1631,15 +1631,6 @@ class PickLedger:
         restored: list[str] = []
         with self._lock():
             current = self._read_unlocked()
-            retired_ids = (
-                {
-                    item["pick_id"]
-                    for item in self.mirror.pick_rows(tier=self.tier, sport=self.sport)
-                    if item.get("status") == "superseded"
-                }
-                if self.mirror is not None and self.tier
-                else None
-            )
             active = [row for row in current if row["status"] in ("open", "settled")]
             active_slots = {(row["league"].casefold(), row["event_id"], row["market_type"]) for row in active}
             active_versions = {
@@ -1658,8 +1649,19 @@ class PickLedger:
                         continue
                 elif slot in active_slots:
                     continue
-                # Only the rows this refresh actually retired are eligible.
-                if retired_ids is not None and row["pick_id"] not in retired_ids:
+                # Only the rows this refresh actually retired are eligible. Looked up one candidate at a
+                # time (primary key): reading the sport's whole retired history for an id set cost most of a
+                # 26.6 s restore that reopened nothing (2026-12-07).
+                if (
+                    self.mirror is not None
+                    and self.tier
+                    and not any(
+                        item.get("status") == "superseded"
+                        for item in self.mirror.pick_rows(
+                            tier=self.tier, sport=self.sport, pick_id=row["pick_id"]
+                        )
+                    )
+                ):
                     continue
                 self._mirror_row(
                     {**row, "status": "open"},

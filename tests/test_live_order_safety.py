@@ -460,6 +460,48 @@ def test_event_start_during_the_intent_append_sends_nothing(tmp_path, exchange, 
     assert _audit_types(tmp_path) == ["order_intent", "order_rejected"]
 
 
+@pytest.mark.parametrize(("seconds_left", "posts"), [(15, 0), (45, 1)])
+def test_the_send_cutoff_holds_after_a_slow_intent_append(
+    tmp_path, exchange, monkeypatch, seconds_left, posts
+):
+    start = _start()
+    exchange.ioc_fill = 10.0
+    original = AuditLog.append
+
+    def slow_append(self, event_type, subject_id, payload, *args, **kwargs):
+        written = original(self, event_type, subject_id, payload, *args, **kwargs)
+        if event_type == "order_intent":
+            monkeypatch.setattr(pe, "utc_now", lambda: start - timedelta(seconds=seconds_left))
+        return written
+
+    monkeypatch.setattr(AuditLog, "append", slow_append)
+    ticket = _ticket(start, min_submit_lead_seconds=20, resting_expires_at_utc=None)
+    executor = _executor(tmp_path, _snapshot(start))
+    if posts:
+        executor.execute(ticket, _pick_row(start), execute_flag=True, user_command=True)
+    else:
+        with pytest.raises(pe.ExecutionGateError, match="event started"):
+            executor.execute(ticket, _pick_row(start), execute_flag=True, user_command=True)
+    assert len(exchange.order_posts()) == posts
+
+
+def test_no_resend_inside_the_send_cutoff(tmp_path, exchange, monkeypatch):
+    start = _start()
+    exchange.ioc_fill = 10.0
+
+    def slow_connect_failure(body):
+        monkeypatch.setattr(pe, "utc_now", lambda: start - timedelta(seconds=10))
+        raise httpx.ConnectTimeout("down")
+
+    exchange.post_script = [slow_connect_failure]
+    ticket = _ticket(start, min_submit_lead_seconds=20, resting_expires_at_utc=None)
+    with pytest.raises(pe.ExecutionGateError):
+        _executor(tmp_path, _snapshot(start)).execute(
+            ticket, _pick_row(start), execute_flag=True, user_command=True
+        )
+    assert len(exchange.order_posts()) == 1
+
+
 def test_exchange_start_earlier_than_the_row_start_in_the_past_sends_nothing(tmp_path, exchange):
     # The row's ESPN time is still ahead but the exchange already moved the game's start behind us.
     row_start = _start(minutes=30)
@@ -1483,6 +1525,7 @@ def test_live_tickets_carry_expiry_and_price_deviation(tmp_path, monkeypatch, bu
     assert auto_executor.LIVE_FALLBACK_EXPIRY_LEAD_SECONDS == 90
     assert parse_utc(ticket.resting_expires_at_utc) == expected
     assert ticket.max_live_price_deviation == auto_executor.LIVE_MAX_PRICE_DEVIATION == 0.02
+    assert ticket.min_submit_lead_seconds == auto_executor.LIVE_MIN_SUBMIT_LEAD_SECONDS == 20
 
 
 def test_kill_switch_mid_pass_stops_the_next_live_submission(tmp_path, scripted, monkeypatch):

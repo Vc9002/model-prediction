@@ -2549,6 +2549,22 @@ def test_clear_today_open_removes_a_not_yet_started_pick_by_creation_date(tmp_pa
     assert ledger.rows() == []
 
 
+def test_clear_and_capture_read_open_rows_only(tmp_path, monkeypatch) -> None:
+    """Both used to decode the whole settled history to find the few open rows."""
+    ledger = _ledger(tmp_path)
+    row = _log_pick(
+        ledger,
+        event_start_utc="2099-01-01T00:00:00Z",
+        created_at=datetime(2026, 7, 25, 10, tzinfo=UTC),
+    )
+    open_only = ledger.open_rows()
+    monkeypatch.setattr(ledger, "open_rows", lambda: open_only)
+    monkeypatch.setattr(ledger, "rows", lambda *_: pytest.fail("read the full history"))
+
+    assert cli_commands._open_rows(ledger, {"MLB"}) == open_only
+    assert _clear_today_open(ledger, "2026-07-25") == [row["pick_id"]]
+
+
 def test_a_decline_that_names_a_model_reopens_only_that_models_row(tmp_path) -> None:
     ledger = _ledger(tmp_path)
     row = _log_pick(
@@ -2590,6 +2606,40 @@ def test_refresh_restores_a_pick_when_no_replacement_was_logged(tmp_path) -> Non
     assert ledger.restore_unreplaced_picks(prior) == [row["pick_id"]]
     assert ledger.rows()[0]["status"] == "open"
     assert ledger.restore_unreplaced_picks(prior) == []
+
+
+def test_sqlite_restore_reads_retired_rows_by_id_only(tmp_path) -> None:
+    """A superseded row reopens, a removed one does not, and no read walks the retired history."""
+    from model_prediction.runtime_ledger_store import RuntimeLedgerStore
+    from model_prediction.runtime_paths import RuntimePaths
+
+    start, created = "2099-01-01T00:00:00Z", datetime(2026, 7, 25, 10, tzinfo=UTC)
+    with RuntimeLedgerStore(RuntimePaths.for_test(tmp_path)) as store:
+        ledger = PickLedger(
+            tmp_path / "picks.xlsx",
+            tmp_path / "events.jsonl",
+            tier="flat",
+            mirror=store,
+            authority="sqlite",
+            sport="mlb",
+        )
+        removed = _log_pick(ledger, event_start_utc=start, created_at=created)
+        superseded = _log_pick(ledger, event_start_utc=start, created_at=created, model_version="v2")
+        prior = ledger.rows()
+        ledger.remove_open_rows([removed["pick_id"]], "test", allow_staked_removal=True)
+        ledger.supersede_open_rows([superseded["pick_id"]], "test", allow_staked_removal=True)
+
+        reads: list[dict] = []
+        real_pick_rows = store.pick_rows
+
+        def spy(**kwargs):
+            reads.append(kwargs)
+            return real_pick_rows(**kwargs)
+
+        store.pick_rows = spy
+        assert ledger.restore_unreplaced_picks(prior) == [superseded["pick_id"]]
+        assert reads
+        assert all(read.get("pick_id") or read.get("exclude_statuses") for read in reads), reads
 
 
 def test_refresh_restores_every_model_row_of_an_unevaluated_slot(tmp_path) -> None:

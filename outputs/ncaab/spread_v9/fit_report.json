@@ -1,0 +1,249 @@
+{
+  "artifact_hash": "9d3bdc7951f76b938ab5e39ee6c3ece137fefe75af82dadc8fd9274275b02187",
+  "core": {
+    "alpha_by_fold": {
+      "2023": 200.0,
+      "2024": 200.0,
+      "2025": 200.0,
+      "2026": 200.0
+    },
+    "final_alpha": 200.0,
+    "line_form": "constant",
+    "scale_dfs": [
+      18.0
+    ],
+    "scale_form": "single",
+    "shape": false
+  },
+  "stages": {
+    "v8": {
+      "free_scale": {
+        "df": 18.0,
+        "form": "single",
+        "multipliers": [
+          1.052788
+        ]
+      },
+      "free_scale_by_fold": {
+        "2023": {
+          "df": 18.0,
+          "form": "single",
+          "multipliers": [
+            1.036757
+          ]
+        },
+        "2024": {
+          "df": 18.0,
+          "form": "single",
+          "multipliers": [
+            1.041654
+          ]
+        },
+        "2025": {
+          "df": 18.0,
+          "form": "single",
+          "multipliers": [
+            1.045001
+          ]
+        },
+        "2026": {
+          "df": 18.0,
+          "form": "single",
+          "multipliers": [
+            1.046638
+          ]
+        }
+      },
+      "layer_by_fold": {
+        "2022": {
+          "form": "constant",
+          "w": [
+            0.183168
+          ]
+        },
+        "2023": {
+          "form": "constant",
+          "w": [
+            0.183168
+          ]
+        },
+        "2024": {
+          "form": "constant",
+          "w": [
+            0.196374
+          ]
+        },
+        "2025": {
+          "form": "constant",
+          "w": [
+            0.244019
+          ]
+        },
+        "2026": {
+          "form": "constant",
+          "w": [
+            0.220864
+          ]
+        }
+      },
+      "line_layer": {
+        "form": "constant",
+        "w": [
+          0.203228
+        ]
+      },
+      "line_scale": {
+        "df": 18.0,
+        "form": "single",
+        "multipliers": [
+          1.039725
+        ]
+      },
+      "line_scale_by_fold": {
+        "2023": {
+          "df": 18.0,
+          "form": "single",
+          "multipliers": [
+            1.016413
+          ]
+        },
+        "2024": {
+          "df": 18.0,
+          "form": "single",
+          "multipliers": [
+            1.024451
+          ]
+        },
+        "2025": {
+          "df": 18.0,
+          "form": "single",
+          "multipliers": [
+            1.030298
+          ]
+        },
+        "2026": {
+          "df": 18.0,
+          "form": "single",
+          "multipliers": [
+            1.032077
+          ]
+        }
+      }
+    },
+    "v9": {
+      "free_scale": {
+        "df": 18.0,
+        "form": "single",
+        "multipliers": [
+          1.052788
+        ]
+      },
+      "free_scale_by_fold": {
+        "2023": {
+          "df": 18.0,
+          "form": "single",
+          "multipliers": [
+            1.036757
+          ]
+        },
+        "2024": {
+          "df": 18.0,
+          "form": "single",
+          "multipliers": [
+            1.041654
+          ]
+        },
+        "2025": {
+          "df": 18.0,
+          "form": "single",
+          "multipliers": [
+            1.045001
+          ]
+        },
+        "2026": {
+          "df": 18.0,
+          "form": "single",
+          "multipliers": [
+            1.046638
+          ]
+        }
+      },
+      "layer_by_fold": {
+        "2022": {
+          "form": "constant",
+          "w": [
+            0.183168
+          ]
+        },
+        "2023": {
+          "form": "constant",
+          "w": [
+            0.183168
+          ]
+        },
+        "2024": {
+          "form": "constant",
+          "w": [
+            0.196374
+          ]
+        },
+        "2025": {
+          "form": "constant",
+          "w": [
+            0.244019
+          ]
+        },
+        "2026": {
+          "form": "constant",
+          "w": [
+            0.220864
+          ]
+        }
+      },
+      "line_layer": {
+        "form": "constant",
+        "w": [
+          0.203228
+        ]
+      },
+      "line_scale": {
+        "df": 18.0,
+        "form": "single",
+        "multipliers": [
+          1.039725
+        ]
+      },
+      "line_scale_by_fold": {
+        "2023": {
+          "df": 18.0,
+          "form": "single",
+          "multipliers": [
+            1.016413
+          ]
+        },
+        "2024": {
+          "df": 18.0,
+          "form": "single",
+          "multipliers": [
+            1.024451
+          ]
+        },
+        "2025": {
+          "df": 18.0,
+          "form": "single",
+          "multipliers": [
+            1.030298
+          ]
+        },
+        "2026": {
+          "df": 18.0,
+          "form": "single",
+          "multipliers": [
+            1.032077
+          ]
+        }
+      }
+    }
+  },
+  "v9_equals_v8R_mean": true
+}

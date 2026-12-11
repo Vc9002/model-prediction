@@ -18,6 +18,7 @@ import json
 import logging
 import sqlite3
 import sys
+import time
 from datetime import UTC, datetime, timedelta
 from typing import Any
 from zoneinfo import ZoneInfo
@@ -31,6 +32,14 @@ from model_prediction.runtime_paths import RuntimePaths, migrate_legacy_state
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s [%(levelname)s] %(message)s")
 logger = logging.getLogger("health_monitor")
+
+# Both are answered from an index; tests/test_health_monitor_repair.py pins the plans. The CAST matches
+# idx_ledger_records_model_status exactly and the depth filter matches idx_market_quotes_with_depth.
+MODEL_COUNTS_SQL = (
+    "SELECT CAST(model_id AS TEXT), status, count(*) FROM ledger_records "
+    "GROUP BY CAST(model_id AS TEXT), status"
+)
+QUOTES_WITH_DEPTH_SQL = "SELECT count(*) FROM market_quotes WHERE depth_liquidity_usd > 0"
 
 
 OFF_SEASON_CALENDARS: dict[str, dict[str, Any]] = {
@@ -192,7 +201,7 @@ def audit_market_quotes_warehouse(runtime_paths: RuntimePaths) -> dict[str, Any]
     cur.execute("SELECT count(*) FROM market_quotes")
     total_quotes = cur.fetchone()[0]
 
-    cur.execute("SELECT count(*) FROM market_quotes WHERE depth_liquidity_usd > 0")
+    cur.execute(QUOTES_WITH_DEPTH_SQL)
     with_depth = cur.fetchone()[0]
 
     cur.execute("SELECT sport, count(*), max(observed_at_utc) FROM market_quotes GROUP BY sport")
@@ -242,8 +251,12 @@ def audit_models_and_ledgers(runtime_paths: RuntimePaths) -> dict[str, Any]:
     model_audits = {}
     hash_mismatches = []
 
+    # One grouped query, not one per model (61 full scans, 20 s, 2026-12-07).
+    counts_by_model: dict[str, dict[str, int]] = {}
     conn = sqlite3.connect(runtime_paths.ledgers_db)
-    cur = conn.cursor()
+    for row_model, status, count in conn.execute(MODEL_COUNTS_SQL):
+        counts_by_model.setdefault(row_model, {})[status] = count
+    conn.close()
 
     for entry in production_models:
         model_id = entry.get("model_id")
@@ -265,12 +278,7 @@ def audit_models_and_ledgers(runtime_paths: RuntimePaths) -> dict[str, Any]:
             if not hash_valid:
                 hash_mismatches.append(model_id)
 
-            # Query ledger rows
-            cur.execute(
-                "SELECT status, count(*) FROM ledger_records WHERE model_id = ? GROUP BY status",
-                (model_id,),
-            )
-            ledger_counts = dict(cur.fetchall())
+            ledger_counts = counts_by_model.get(model_id, {})
 
             model_audits[model_id] = {
                 "hash_valid": hash_valid,
@@ -281,8 +289,6 @@ def audit_models_and_ledgers(runtime_paths: RuntimePaths) -> dict[str, Any]:
             }
         except (OSError, json.JSONDecodeError) as e:
             model_audits[model_id] = {"status": "ERROR", "error": str(e)}
-
-    conn.close()
 
     return {
         "status": "PASS" if not hash_mismatches else "FAIL_HASH_MISMATCH",
@@ -394,17 +400,30 @@ def run_health_and_data_gap_monitor(auto_heal: bool = False) -> dict[str, Any]:
     runtime_paths = RuntimePaths.resolve()
     logger.info("Starting health and data gap monitor (auto_heal=%s)...", auto_heal)
 
-    odds_report = audit_odds_freshness(runtime_paths)
-    warehouse_report = audit_market_quotes_warehouse(runtime_paths)
-    models_report = audit_models_and_ledgers(runtime_paths)
+    audit_seconds: dict[str, float] = {}
+
+    def _timed(name: str, audit: Any) -> dict[str, Any]:
+        # Summed over the before- and after-heal passes. The step took 26-138 s on 2026-12-07 and the
+        # report could not say which audit it was.
+        started = time.monotonic()
+        try:
+            return audit(runtime_paths)
+        finally:
+            audit_seconds[name] = round(audit_seconds.get(name, 0.0) + time.monotonic() - started, 1)
+
+    odds_report = _timed("odds", audit_odds_freshness)
+    warehouse_report = _timed("warehouse", audit_market_quotes_warehouse)
+    models_report = _timed("models", audit_models_and_ledgers)
     daily_worker = audit_daily_worker(runtime_paths)
 
     if auto_heal:
+        heal_started = time.monotonic()
         healing_report = auto_heal_data_gaps(
             runtime_paths, odds_report=odds_report, warehouse_report=warehouse_report
         )
-        odds_report = audit_odds_freshness(runtime_paths)
-        warehouse_report = audit_market_quotes_warehouse(runtime_paths)
+        audit_seconds["heal"] = round(time.monotonic() - heal_started, 1)
+        odds_report = _timed("odds", audit_odds_freshness)
+        warehouse_report = _timed("warehouse", audit_market_quotes_warehouse)
     else:
         healing_report = {
             "status": "skipped",
@@ -430,6 +449,7 @@ def run_health_and_data_gap_monitor(auto_heal: bool = False) -> dict[str, Any]:
         "models_and_ledgers": models_report,
         "daily_worker": daily_worker,
         "self_healing": healing_report,
+        "audit_seconds": audit_seconds,
     }
 
     out_file = PROJECT_ROOT / "outputs" / "health" / "data_gap_monitor_status.json"

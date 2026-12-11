@@ -79,7 +79,7 @@ def test_buy_window_is_optional_and_absent_means_none():
     assert parsed.active[0].buy_window_minutes is None
 
 
-@pytest.mark.parametrize("minutes", [10, 15, 15.5, 35, 120])
+@pytest.mark.parametrize("minutes", [3, 9, 15, 15.5, 35, 120])
 def test_buy_window_valid_values_parse(minutes):
     parsed = _parse_cohorts({"cohorts": [_entry(buy_window_minutes=minutes)]})
     assert parsed.errors == ()
@@ -90,7 +90,7 @@ def test_buy_window_valid_values_parse(minutes):
 
 @pytest.mark.parametrize(
     "bad",
-    [True, False, "15", None, [15], 5, 9.99, 0, -15, 120.01, 1e9, float("nan"), float("inf"), {"m": 15}],
+    [True, False, "15", None, [15], 1, 2.99, 0, -15, 120.01, 1e9, float("nan"), float("inf"), {"m": 15}],
 )
 def test_bad_buy_window_drops_the_cohort_and_names_it(bad):
     parsed = _parse_cohorts({"cohorts": [_entry(buy_window_minutes=bad)]})

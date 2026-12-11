@@ -1,0 +1,34 @@
+{
+  "folds": {
+    "2023": {
+      "n": 5716,
+      "rmse": 11.26040666739312,
+      "target": 11.2604
+    },
+    "2024": {
+      "n": 5724,
+      "rmse": 11.253732636443546,
+      "target": 11.2537
+    },
+    "2025": {
+      "n": 5763,
+      "rmse": 11.35137457329213,
+      "target": 11.3514
+    },
+    "2026": {
+      "n": 5749,
+      "rmse": 11.447680873943447,
+      "target": 11.4477
+    }
+  },
+  "passed": true,
+  "refit_2022_2025_max_coef_diff_vs_served": 2.002298096215327e-06,
+  "replay_2025_26": {
+    "fresh_rows": 5749,
+    "matched": 5749,
+    "max_abs_diff": 7.105427357601002e-15,
+    "mean_abs_diff": 4.505923861162397e-16,
+    "replay_rows": 5749
+  },
+  "served_v8_artifact_hash": "6f91ebb1c3dd5fd2125cb892b6db5b5f17c1ee9e84c423d0aeee0922638b32e8"
+}

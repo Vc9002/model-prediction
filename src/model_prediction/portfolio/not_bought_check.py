@@ -18,7 +18,8 @@ model and the tip time. The reason is NOT in it: it moves between runs (a cycle 
 halt) and each change would be a new alarm for the same game. The reason lives in ``rows``.
 
 Only game markets inside the buyer's own lookahead window can be bought, so the alert window is
-``min(within_minutes, max_event_lookahead_hours)``.
+``min(within_minutes, max_event_lookahead_hours)``. A cohort with a narrower ``buy_window_minutes`` is only
+alarmed once the buyer is overdue inside that window, and for a few minutes after the tip (``_alert_span``).
 """
 
 from __future__ import annotations
@@ -54,6 +55,13 @@ from .buyer_reporting import (
 
 ALARM_KIND = NOT_BOUGHT_ALARM
 DEFAULT_WITHIN_MINUTES = 10.0
+# A cohort with its own buy window is not late until the buyer has had a pass inside it: the live worker
+# runs every 2 minutes, plus the pass itself.
+BUY_PASS_GRACE_MINUTES = 2.5
+# A 3-minute window (NBA spread, 2026-12-10) leaves under a minute before the tip, which the 5-minute chores
+# schedule usually steps over (it alarmed on every game from 10 minutes out instead). So a narrow-window
+# cohort is also checked this long after the tip; 12 covers two chores runs, so one failed run loses nothing.
+AFTER_TIP_MINUTES = 12.0
 # The live worker runs every 2 minutes; this many missing minutes means cycles are not completing.
 DEFAULT_STALE_CYCLE_MINUTES = 6.0
 HISTORY_PASS = "cohort_live_alarms"
@@ -110,7 +118,8 @@ class NotBoughtRow:
 
 # A skip record this much older than the newest live cycle is from an earlier cycle: the newest one logged
 # nothing for the pick, so the old line says nothing about why it is unbought now.
-SKIP_CYCLE_SLACK = timedelta(seconds=60)
+# Skip records carry the pass's start and cycle history its end, so this must outlast a slow ordering pass.
+SKIP_CYCLE_SLACK = timedelta(minutes=3)
 
 
 def _reason_for(
@@ -134,23 +143,27 @@ def _reason_for(
     if dead_rows:
         # An order went in and came back with nothing (a zero-fill void, a cancel): not a position.
         return "order_not_filled"
-    attempts = [
-        f
-        for f in read_fill_records(root, {pick_id})
-        if (to_utc(f.get("buyer_decision_utc")) or now) <= now
-        and (str(f.get("outcome") or "") != "submitted" or f.get("error"))
+    fills = [
+        f for f in read_fill_records(root, {pick_id}) if (to_utc(f.get("buyer_decision_utc")) or now) <= now
     ]
-    if attempts:
+    if any(str(f.get("outcome") or "") != "submitted" or f.get("error") for f in fills):
         return "order_attempt_failed"
+    if fills:
+        # An order went out and the pick is still not held: it filled nothing, which writes no ledger row.
+        return "order_not_filled"
     # The buyer files a skip record under the ET date of the pick's TIP (auto_buyer_tracking.append_skip_records),
     # not the date of the cycle: a 12:30 AM ET tip is in tomorrow's file while the cycle runs tonight.
     tip_day = et_date(row.get("event_start_utc"))
     days = {tip_day} if tip_day else set()
+    # Only the newest pass's records: it started after the pass before it ended.
+    previous = to_utc(cycles[-2].get("executed_at_utc")) if len(cycles) > 1 else None
+    since = last - SKIP_CYCLE_SLACK
     skips = [
         r
         for r in read_skip_records(root, days, pick_ids={pick_id})
         if str(r.get("book") or "live") == "live"
-        and last - SKIP_CYCLE_SLACK <= (to_utc(r.get("cycle_at_utc")) or now) <= now
+        and since <= (at := to_utc(r.get("cycle_at_utc")) or now) <= now
+        and (previous is None or at > previous)
     ]
     meaningful = last_meaningful_skip(skips)
     if meaningful is not None:
@@ -159,6 +172,15 @@ def _reason_for(
     if halt:
         return f"halted:{halt}"
     return "no_decision_logged"
+
+
+def _alert_span(cohort: Any, window: float) -> tuple[float, float]:
+    """Minutes before and after the tip in which an unbought game of ``cohort`` is overdue."""
+    if cohort.buy_window_minutes is not None:
+        due = cohort.buy_window_minutes - BUY_PASS_GRACE_MINUTES
+        if due < window:
+            return due, AFTER_TIP_MINUTES
+    return window, 0.0
 
 
 def check_not_bought(
@@ -202,9 +224,10 @@ def check_not_bought(
         return report
 
     horizon = now + timedelta(minutes=window)
+    lookback = timedelta(minutes=max(_alert_span(c, window)[1] for c in cohorts))
     rows = read_flat_rows(
         root,
-        tip_from=now,
+        tip_from=now - lookback,
         tip_to=horizon + timedelta(seconds=1),
         statuses=None if as_of else {"open"},
         # The live path (the chores worker, every 5 minutes) reads open rows through the partial index.
@@ -232,10 +255,13 @@ def check_not_bought(
     matched: dict[tuple[str, str], tuple[dict[str, Any], Any]] = {}
     for row in sorted(rows, key=tip_order_key):
         tip = to_utc(row.get("event_start_utc"))
-        if tip is None or not now < tip <= horizon:
+        if tip is None:
             continue
         cohort = next((c for c in cohorts if _row_in_cohort(row, c)), None)
         if cohort is None:
+            continue
+        before, after = _alert_span(cohort, window)
+        if not now - timedelta(minutes=after) < tip <= now + timedelta(minutes=before):
             continue
         if held.source_of(row) is not None:
             continue
@@ -245,10 +271,15 @@ def check_not_bought(
 
     report["checked_game_markets"] = len(matched)
     for row, cohort in matched.values():
-        reason = _reason_for(
-            root, row, now, stale_minutes=stale_cycle_minutes, dead_rows=held.dead_rows_for(row)
-        )
         tip = to_utc(row.get("event_start_utc"))
+        # After the tip, judge the passes that could still have bought: later ones only say "started".
+        reason = _reason_for(
+            root,
+            row,
+            min(now, tip or now),
+            stale_minutes=stale_cycle_minutes,
+            dead_rows=held.dead_rows_for(row),
+        )
         entry = asdict(
             NotBoughtRow(
                 pick_id=str(row.get("pick_id") or ""),

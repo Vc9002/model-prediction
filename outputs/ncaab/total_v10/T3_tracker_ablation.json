@@ -1,0 +1,14 @@
+{
+  "drop_tracker": false,
+  "market_free_rmse_change_without": 0.050776027587087214,
+  "n": 22951,
+  "rmse_change_without_by_fold": {
+    "2023": 0.023124369432633074,
+    "2024": 0.013102714754477773,
+    "2025": 0.004655626406716351,
+    "2026": 0.0030959835725994367
+  },
+  "rmse_change_without_pooled": 0.010940839261220248,
+  "rmse_with_tracker": 16.506360787832353,
+  "rmse_without": 16.517301627093573
+}

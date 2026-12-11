@@ -1130,6 +1130,9 @@ def run_daily(args, config, registry, bans, ledger, audit, data_root) -> dict:
         statcast_aggregates_result = {"status": "off_season", "reason": "season_concluded"}
 
     cleared_ledgers: list[Any] = [ledger]
+    # Seconds of the forecast phase spent outside the two timed sport pools (26-136 s on 2026-12-07).
+    forecast_phase_seconds: dict[str, float] = {}
+    _clear_started = time.monotonic()
     # Captured BEFORE the clear so picks the refresh does not replace can be reopened
     # afterwards (see _restore_unreplaced). The clear below spans every league in Main and
     # Flat; the daily path used to restore nothing and only run_forecast restored NCAAB.
@@ -1142,6 +1145,7 @@ def run_daily(args, config, registry, bans, ledger, audit, data_root) -> dict:
     # Also clear and forecast for flat ledger
     cleared_ledgers.append(flat_ledger)
     _clear_today_open(flat_ledger, args.date, by_event_date=True)
+    forecast_phase_seconds["clear"] = round(time.monotonic() - _clear_started, 1)
     max_data_age = float(config["project"].get("maximum_data_age_hours", 12))
     max_disagreement = float(config["project"].get("maximum_unreviewed_market_disagreement", 0.10))
     # A single decision timestamp makes the learned-slate cache reusable
@@ -1216,6 +1220,7 @@ def run_daily(args, config, registry, bans, ledger, audit, data_root) -> dict:
                     "candidates": [],
                 }
     # Re-log computed candidates to flat ledger (flat mode, no edge gate)
+    _flat_started = time.monotonic()
     with ThreadPoolExecutor(max_workers=workers) as pool:
         flat_futures = {}
         for sport in DAILY_LEARNED_SPORTS:
@@ -1256,6 +1261,7 @@ def run_daily(args, config, registry, bans, ledger, audit, data_root) -> dict:
                     "reason": "flat forecast failed",
                     "logged": 0,
                 }
+    forecast_phase_seconds["flat_relog"] = round(time.monotonic() - _flat_started, 1)
 
     # MLB totals, soccer, tennis, esports, and international baseball
     # are independent of each other and of the four learned sports
@@ -1842,12 +1848,14 @@ def run_daily(args, config, registry, bans, ledger, audit, data_root) -> dict:
     # Slots a gate declined (NCAAB reports them) plus every slot a result shows was evaluated
     # this run stay retired; only unevaluated slots are reopened. Must run before the
     # `candidates` pop below.
+    _restore_started = time.monotonic()
     restore_excluded = [
         slot for result in forecast_result.values() for slot in _declined_slots(result)
     ] + _evaluated_slots(forecast_result, restore_prior)
     unreplaced_restored = _restore_unreplaced(
         {"main": ledger, "flat": flat_ledger}, restore_prior, restore_excluded
     )
+    forecast_phase_seconds["restore"] = round(time.monotonic() - _restore_started, 1)
     for result in forecast_result.values():
         if isinstance(result, dict):
             result.pop("declined_slots", None)
@@ -2041,6 +2049,7 @@ def run_daily(args, config, registry, bans, ledger, audit, data_root) -> dict:
             "capture_pool_seconds": round(_t_pool_end - _t_start, 1),
             "capture_task_seconds": capture_task_seconds,
             "forecast_sport_done_seconds": forecast_sport_done_seconds,
+            "forecast_phase_seconds": forecast_phase_seconds,
             "forecast_seconds": round(_t_forecast_end - _t_pool_end, 1),
             "event_horizon_probe_seconds": _horizon_seconds,
             "forecast_tasks_skipped_no_event": sorted(skipped_no_event_tasks),

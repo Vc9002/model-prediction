@@ -1,0 +1,10 @@
+{
+  "killed_before_building": false,
+  "largest_credible_gain": 0.8495653557994185,
+  "line_rmse_lined_openers": 12.077410610109734,
+  "needed_opener_rmse_gain": 0.4729744659101254,
+  "openers": 866,
+  "share_of_pool": 0.03773091669571279,
+  "v9_raw_rmse_lined_openers": 12.926975965909152,
+  "v9_raw_rmse_openers": 12.921592054961527
+}

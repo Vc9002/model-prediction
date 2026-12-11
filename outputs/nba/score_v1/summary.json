@@ -1,0 +1,328 @@
+{
+  "margin": {
+    "target": "margin",
+    "features": 83,
+    "offset": null,
+    "ridge_alpha": 30000.0,
+    "winner": "mean_rhp",
+    "choose_candidates_mae": {
+      "ridge": 11.12856390760402,
+      "hgbr": 11.049894256468628,
+      "mean_rh": 11.05967202575621,
+      "mean_rhp": 11.046657912191995
+    },
+    "choose": {
+      "n": 759,
+      "winner_includes_player_here": true,
+      "new": {
+        "mae": 10.976430667384335,
+        "rmse": 14.089536378911003,
+        "bias": 1.067297836941808
+      },
+      "line": {
+        "mae": 10.826745718050066,
+        "rmse": 13.904921357011123,
+        "bias": 0.7977602108036891
+      },
+      "mae_new_minus_line": [
+        0.15,
+        -0.007,
+        0.305
+      ],
+      "gap_by_group": {
+        "injury_effect": {
+          "small": [
+            380,
+            0.141
+          ],
+          "large": [
+            379,
+            0.158
+          ]
+        },
+        "season_part": {
+          "first_25_games": [
+            281,
+            0.131
+          ],
+          "later": [
+            478,
+            0.161
+          ]
+        },
+        "back_to_back": {
+          "none": [
+            531,
+            -0.018
+          ],
+          "either_team": [
+            228,
+            0.54
+          ]
+        }
+      },
+      "player_now": {
+        "mae": 10.98789131299413,
+        "rmse": 14.132596963270853,
+        "bias": 0.9763465730767579
+      },
+      "mae_new_minus_player": [
+        -0.011,
+        -0.084,
+        0.062
+      ]
+    },
+    "blend_weight_on_choose": 0.05726915993587686,
+    "late2526": {
+      "n": 466,
+      "winner_includes_player_here": false,
+      "new": {
+        "mae": 11.473891368335131,
+        "rmse": 14.568934130146603,
+        "bias": -0.25784903316231644
+      },
+      "line": {
+        "mae": 11.092274678111588,
+        "rmse": 14.090640061368958,
+        "bias": -0.4034334763948498
+      },
+      "mae_new_minus_line": [
+        0.382,
+        0.139,
+        0.614
+      ],
+      "gap_by_group": {
+        "injury_effect": {
+          "small": [
+            233,
+            0.365
+          ],
+          "large": [
+            233,
+            0.398
+          ]
+        },
+        "season_part": {
+          "later": [
+            466,
+            0.382
+          ]
+        },
+        "back_to_back": {
+          "none": [
+            346,
+            0.435
+          ],
+          "either_team": [
+            120,
+            0.229
+          ]
+        }
+      },
+      "mae_blend_minus_line": [
+        0.004,
+        -0.012,
+        0.019
+      ]
+    },
+    "s27": {
+      "n": 292,
+      "winner_includes_player_here": true,
+      "new": {
+        "mae": 10.977984475105124,
+        "rmse": 14.078154415826331,
+        "bias": 0.14479332680187196
+      },
+      "line": {
+        "mae": 10.903836365107434,
+        "rmse": 13.95445715267954,
+        "bias": -0.05239833546561705
+      },
+      "mae_new_minus_line": [
+        0.074,
+        -0.128,
+        0.268
+      ],
+      "gap_by_group": {
+        "injury_effect": {
+          "small": [
+            146,
+            0.257
+          ],
+          "large": [
+            146,
+            -0.108
+          ]
+        },
+        "season_part": {
+          "first_25_games": [
+            292,
+            0.074
+          ]
+        },
+        "back_to_back": {
+          "none": [
+            202,
+            0.044
+          ],
+          "either_team": [
+            90,
+            0.142
+          ]
+        }
+      },
+      "player_now": {
+        "mae": 10.998252367008282,
+        "rmse": 14.099249744541074,
+        "bias": 0.1030023859697192
+      },
+      "mae_new_minus_player": [
+        -0.02,
+        -0.165,
+        0.118
+      ],
+      "mae_blend_minus_line": [
+        -0.009,
+        -0.02,
+        0.002
+      ]
+    }
+  },
+  "total": {
+    "target": "total",
+    "features": 69,
+    "offset": "lg_tot_45",
+    "ridge_alpha": 3000.0,
+    "winner": "mean_rh",
+    "choose_candidates_mae": {
+      "ridge": 15.007446507864397,
+      "hgbr": 15.021732638659532,
+      "mean_rh": 14.990610543898878,
+      "mean_rhp": 15.008150214207674
+    },
+    "choose": {
+      "n": 759,
+      "winner_includes_player_here": false,
+      "new": {
+        "mae": 14.990610543898878,
+        "rmse": 18.808620196890896,
+        "bias": 0.5874160332412887
+      },
+      "line": {
+        "mae": 14.561923583662715,
+        "rmse": 18.285819973991106,
+        "bias": 0.36297760210803687
+      },
+      "mae_new_minus_line": [
+        0.429,
+        0.166,
+        0.694
+      ],
+      "gap_by_group": {
+        "injury_effect": {
+          "small": [
+            380,
+            0.452
+          ],
+          "large": [
+            379,
+            0.405
+          ]
+        },
+        "season_part": {
+          "first_25_games": [
+            281,
+            0.1
+          ],
+          "later": [
+            478,
+            0.622
+          ]
+        },
+        "back_to_back": {
+          "none": [
+            531,
+            0.452
+          ],
+          "either_team": [
+            228,
+            0.374
+          ]
+        }
+      },
+      "player_now": {
+        "mae": 15.103844905738802,
+        "rmse": 18.898083835033987,
+        "bias": 0.25214707395759745
+      },
+      "mae_new_minus_player": [
+        -0.113,
+        -0.279,
+        0.049
+      ]
+    },
+    "blend_weight_on_choose": -0.1533172081640865,
+    "s27": {
+      "n": 292,
+      "winner_includes_player_here": false,
+      "new": {
+        "mae": 15.094219218729341,
+        "rmse": 19.038806204129514,
+        "bias": 2.250484842420609
+      },
+      "line": {
+        "mae": 14.17401094985908,
+        "rmse": 18.15507689800298,
+        "bias": 1.0316203430797075
+      },
+      "mae_new_minus_line": [
+        0.92,
+        0.555,
+        1.275
+      ],
+      "gap_by_group": {
+        "injury_effect": {
+          "small": [
+            146,
+            0.976
+          ],
+          "large": [
+            146,
+            0.865
+          ]
+        },
+        "season_part": {
+          "first_25_games": [
+            292,
+            0.92
+          ]
+        },
+        "back_to_back": {
+          "none": [
+            202,
+            0.8
+          ],
+          "either_team": [
+            90,
+            1.19
+          ]
+        }
+      },
+      "player_now": {
+        "mae": 14.99621194594429,
+        "rmse": 18.957974210330374,
+        "bias": 2.6161433959500218
+      },
+      "mae_new_minus_player": [
+        0.098,
+        -0.23,
+        0.437
+      ],
+      "mae_blend_minus_line": [
+        -0.089,
+        -0.154,
+        -0.022
+      ]
+    }
+  }
+}

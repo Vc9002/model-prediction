@@ -117,6 +117,9 @@ CLV_MIN_MOVED = 8
 CLV_FAMILY_MIN_MOVED = 20
 # A close within this of the first-sight price counts as unmoved (float noise, not movement).
 CLV_MOVE_EPS = 1e-9
+# Paper challengers price the same games as the champion, so pooling them would count one game up to
+# four times and let their record flip a champion pick's verdict. Their own-model buckets still count.
+UNPOOLED_MODEL_IDS = frozenset({"ncaab-total-v7", "ncaab-total-v8", "ncaab-total-v9"})
 # The old flat 60% win-rate hurdle was dropped on purpose: it is the even-price vig heuristic,
 # so it blocks profitable underdog buckets and is looser than the price comparator for
 # favourite buckets. The Wilson lower bound above the bucket's mean price is the price-aware
@@ -363,10 +366,14 @@ class HistoricalAuditEngine:
         sel = str(r["selection"] or "").lower()
         model_id = str(r["model_id"] or "").lower()
         bucket = get_edge_bucket(edge)
-        entries = [sport_mkt[(sport, mkt, bucket)], model_mkt[(sport, mkt, bucket, model_id)]]
+        pooled = model_id not in UNPOOLED_MODEL_IDS
+        entries = [model_mkt[(sport, mkt, bucket, model_id)]]
+        if pooled:
+            entries.append(sport_mkt[(sport, mkt, bucket)])
         if mkt == "total" and sel in ("over", "under"):
-            entries.append(sport_dir[(sport, sel, bucket)])
             entries.append(model_dir[(sport, sel, bucket, model_id)])
+            if pooled:
+                entries.append(sport_dir[(sport, sel, bucket)])
         return entries
 
     @staticmethod
@@ -870,6 +877,9 @@ def collect_open_pick_audits(
         if not start_utc_str:
             continue
         if pick_id and r["pick_id"] != pick_id:
+            continue
+        # A paper challenger is never a "best pick"; asking for one by pick id still audits it.
+        if not pick_id and str(r["model_id"] or "").lower() in UNPOOLED_MODEL_IDS:
             continue
         dt_utc = datetime.fromisoformat(start_utc_str)
         if only_unstarted and dt_utc <= now_utc:

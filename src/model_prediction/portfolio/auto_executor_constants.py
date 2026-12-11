@@ -197,6 +197,9 @@ NCAAB_SPREAD_TRIAL_MODEL_IDS: tuple[str, ...] = ("ncaab-spread-v6", "ncaab-sprea
 # D-01 (operator, 2026-11-25): a live IOC remainder rests GOOD_TILL_DATE and expires this long before
 # the event start, so nothing the buyer placed can rest into a live game.
 LIVE_FALLBACK_EXPIRY_LEAD_SECONDS = 90
+# No live order is started this close to the scheduled tip (2026-12-10, when the NBA spread buy moved to
+# about 2 minutes out): a slow submit must not reach the exchange after the game has begun.
+LIVE_MIN_SUBMIT_LEAD_SECONDS = 20
 # B5: a live order is refused when the live ask has moved more than this from the ticket price.
 LIVE_MAX_PRICE_DEVIATION = 0.02
 # D-03 (operator, 2026-11-25): a live cohort buys only a pick whose model timestamp is at most this

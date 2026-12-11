@@ -1,0 +1,95 @@
+{
+  "columns_changed": [
+    "n8_continuity_same_team_diff",
+    "n8_ret_min_share_same_diff",
+    "n8_ret_min_share_transfer_in_diff",
+    "n8_ret_gmsc_share_same_diff",
+    "n8_ret_gmsc_share_transfer_in_diff",
+    "n12_prior_ret_diff",
+    "v9_margin_vs_v7",
+    "early_x_v9_vs_v7",
+    "early_x_n12_diff",
+    "early_x_ret_gmsc_diff",
+    "early_x_n8_same_diff"
+  ],
+  "extraction_parity_max_abs_diff_unpatched": 0.0,
+  "label": "market-free only",
+  "line_aware": {
+    "bar": 0.02,
+    "bias_excess_by_fold": {
+      "2023": 0.0,
+      "2024": 0.002873937643710349,
+      "2025": -0.0014241670538680251,
+      "2026": -0.0018261522046472134
+    },
+    "candidate_rmse": 11.17750977675475,
+    "ci95": [
+      -0.00034692662704394195,
+      0.0025545516522189615
+    ],
+    "control_rmse": 11.178419519307944,
+    "gain": 0.0009097425531940928,
+    "gain_2025_2026": 0.0018852786313665604,
+    "gain_by_fold": {
+      "2023": 0.0,
+      "2024": -0.00015982195188435355,
+      "2025": 0.0017576933283933727,
+      "2026": 0.0020123844704116323
+    },
+    "gain_early": 0.0037090851715202433,
+    "log_loss_candidate": 0.5219862925891664,
+    "log_loss_control": 0.5219735522277835,
+    "mae_gain": 0.0006184122769419516,
+    "n": 22947,
+    "passed": false,
+    "rules": {
+      "1_gain_at_least_bar": false,
+      "2_lower_bound_above_0": false,
+      "3_folds": true,
+      "4_early_bias_logloss": false
+    }
+  },
+  "market_free": {
+    "bar": 0.02,
+    "bias_excess_by_fold": {
+      "2023": 0.0,
+      "2024": 0.014635021152038297,
+      "2025": -0.005861241627113073,
+      "2026": -0.005309194509435511
+    },
+    "candidate_rmse": 11.316738379838078,
+    "ci95": [
+      0.0030602618857109576,
+      0.02327990342855557
+    ],
+    "control_rmse": 11.328766920798872,
+    "gain": 0.012028540960793421,
+    "gain_2025_2026": 0.01950011300659149,
+    "gain_by_fold": {
+      "2023": 0.0,
+      "2024": 0.008838612214006503,
+      "2025": 0.01631446446846674,
+      "2026": 0.022667839742782192
+    },
+    "gain_early": 0.044618169829361065,
+    "log_loss_candidate": 0.5278209781467793,
+    "log_loss_control": 0.5280185890249235,
+    "mae_gain": 0.007299844768652021,
+    "n": 22952,
+    "passed": false,
+    "rules": {
+      "1_gain_at_least_bar": false,
+      "2_lower_bound_above_0": true,
+      "3_folds": true,
+      "4_early_bias_logloss": true
+    }
+  },
+  "opener_rmse_candidate": 12.682753977876445,
+  "opener_rmse_control": 12.921592054961527,
+  "opener_rows_changed": 776,
+  "openers_extracted": 1082,
+  "openers_in_frame": 1082,
+  "passed": false,
+  "point_in_time_caveat": "CBBD roster is the season's final list, not a preseason snapshot",
+  "team_seasons_filled": 1373
+}

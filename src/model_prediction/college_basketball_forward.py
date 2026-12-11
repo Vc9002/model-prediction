@@ -1499,4 +1499,25 @@ def forecast_ncaab_sport(
         "packet_path": str(packet),
     }
     result["status"] = "error" if result["errors"] else "ok"
+    # NCAAB total paper challengers (ncaab-total-v7/v8/v9), Flat only, after every champion row and
+    # the champion's evidence packet are written. Nothing here may raise or change them.
+    if flat_ledger is not None:
+        try:
+            from .cli.forecast_ncaab_total_challengers import run_ncaab_total_challengers_best_effort
+
+            result["total_challengers"] = run_ncaab_total_challengers_best_effort(
+                decisions=decisions,
+                upcoming=upcoming_batch,
+                history=history,
+                history_digest=history_digest,
+                args_date=args_date,
+                observed=observed,
+                flat_ledger=flat_ledger,
+                champion_errors=result["errors"],
+                min_edge=min_edge,
+                max_quote_age_seconds=max_quote_age_seconds,
+                feed_donor=spread_model,
+            )
+        except Exception:
+            _logger.warning("NCAAB total challenger hook did not run", exc_info=True)
     return result

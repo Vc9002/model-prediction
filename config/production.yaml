@@ -986,6 +986,36 @@ prediction_service:
     evidence_status: predictively_qualified
     replacement_priority: low
     rollback_model: ncaab-total-v5
+  - model_id: ncaab-total-v7
+    sport: NCAAB
+    market: total
+    implementation: code_backed_model
+    entry: model_prediction.models.ncaab_total_v7:ncaab_total_v7_model
+    enabled: true
+    serving_status: shadow
+    evidence_status: historical_only
+    replacement_priority: low
+    rollback_model: ncaab-total-v6
+  - model_id: ncaab-total-v8
+    sport: NCAAB
+    market: total
+    implementation: code_backed_model
+    entry: model_prediction.models.ncaab_total_v8:ncaab_total_v8_model
+    enabled: true
+    serving_status: shadow
+    evidence_status: historical_only
+    replacement_priority: low
+    rollback_model: ncaab-total-v6
+  - model_id: ncaab-total-v9
+    sport: NCAAB
+    market: total
+    implementation: code_backed_model
+    entry: model_prediction.models.ncaab_total_v9:ncaab_total_v9_model
+    enabled: true
+    serving_status: shadow
+    evidence_status: historical_only
+    replacement_priority: low
+    rollback_model: ncaab-total-v6
   - model_id: ncaab-spread-v5
     sport: NCAAB
     market: multi
@@ -1183,6 +1213,11 @@ prediction_service:
       spread: cfb-structural-v5.2
       total: cfb-structural-v5.2
   challengers:
+    NCAAB:
+      total:
+      - ncaab-total-v7
+      - ncaab-total-v8
+      - ncaab-total-v9
     MLB:
       moneyline: null
       prospective_challenger: null
@@ -1421,6 +1456,9 @@ prediction_service:
   - ncaab-spread-v7
   - ncaab-moneyline-v7m
   - ncaab-total-v6
+  - ncaab-total-v7
+  - ncaab-total-v8
+  - ncaab-total-v9
   - ncaab-spread-v5
   - ncaab-total-v5
   - ncaab-tempo-v1

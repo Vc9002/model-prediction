@@ -1,0 +1,47 @@
+{
+  "extractor_fallbacks_dropped": 391,
+  "finals_2026_27": 2012,
+  "last_game_day_inclusive": "2026-12-07",
+  "ledger": {
+    "chosen_rows_by_status": {
+      "settled": 730,
+      "superseded": 129
+    },
+    "final_rows_replaced_by_an_earlier_row_for_espn_start": 0,
+    "games_dropped_for_espn_start": 0,
+    "games_with_any_row": 859,
+    "games_with_final_pretip_row": 859,
+    "rows": 4065,
+    "rows_at_or_after_espn_start": 0,
+    "rows_at_or_after_tip": 0,
+    "rows_excluded_by_status": {
+      "archived": 2
+    },
+    "rows_missing_fields": 0,
+    "rows_one_second_before_tip": 0
+  },
+  "minutes_to_tip_of_final_row": {
+    "max": 1286.5856567666667,
+    "median": 55.82684115,
+    "min": 4.077213416666667,
+    "p10": 14.733244656666669,
+    "p90": 406.8781850166667
+  },
+  "population_a_by_status": {
+    "settled": 729,
+    "superseded": 126
+  },
+  "population_a_extractor_fallbacks_dropped": 0,
+  "population_a_games": 855,
+  "population_a_with_v6_raw": 824,
+  "population_b_d1_finals": 1621,
+  "replay_gate_passed": false,
+  "rowed_games_matched_to_final": 855,
+  "rowed_games_without_final": 4,
+  "v6_replay": {
+    "compared": 824,
+    "mad": 0.5304247572815538,
+    "share_within_0.01": 0.8762135922330098,
+    "threshold": 0.25
+  }
+}

@@ -204,7 +204,14 @@ MODEL_ID_BY_LEAGUE_AND_MARKET: dict[tuple[str, str], str] = {
 }
 
 
+# Paper challengers logged beside a champion. Without their own per-model ledger the league/market map
+# below would file their rows under the champion's id and blend its record.
+OWN_LEDGER_MODEL_VERSIONS = frozenset({"ncaab-total-v7", "ncaab-total-v8", "ncaab-total-v9"})
+
+
 def model_id_for(league: str, market_type: str, model_version: str | None = None) -> str | None:
+    if model_version in OWN_LEDGER_MODEL_VERSIONS:
+        return model_version
     res = MODEL_ID_BY_LEAGUE_AND_MARKET.get((str(league).upper(), str(market_type).lower()))
     if res is not None:
         return res

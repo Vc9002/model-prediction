@@ -1,6 +1,7 @@
 # Project status: the current state, in one place
 
-**As of 2026-12-04, about 10:55 ET; the NCAAB all-games paragraph, the home and away defect and decision rows 31-32 updated to 12-05 about 07:20 ET.** This page says what is running now. It holds no history: when a fact
+**Serving, buying, host and release lines checked 2026-12-07, about 16:30 ET; the other sections date from 12-04
+and 12-05.** This page says what is running now. It holds no history: when a fact
 changes, change it here and write the story in `docs/DEBUG.md`. Open decisions live in
 `docs/ROADMAP.md`, next actions in `docs/handoffs/HANDOFF.md`, and every other document is mapped in
 `docs/INDEX.md`.
@@ -24,36 +25,39 @@ Phase F protocol from before the 11-13 and 11-28 directives.
 
 | Sport | Moneyline | Spread | Total | NRFI |
 |---|---|---|---|---|
-| NBA | `nba-elo-trend-lr-v5` | `nba-anchor-v10` | `nba-anchor-v10` | |
+| NBA | `nba-elo-trend-lr-v5` | `nba-anchor-v12-spread` | `nba-total-v14` | |
 | NCAAF | `cfb-structural-v5.2` | `cfb-structural-v5.2` | `cfb-structural-v5.2` | |
 | NFL | `nfl-moneyline-line-lr-v5` | `nfl-spread-structural-v7.2` | `nfl-total-structural-v7.1` | |
 | MLB | `mlb-moneyline-v9-residual` | `mlb-structural-runline-v4` | `mlb-structural-v10-frozen` | `mlb-nrfi-v4` |
 | WNBA | `wnba-elo-trend-lr-v4` | `wnba-spread-margin-v2` | `wnba-total-margin-v2` | |
-| NCAAB | `ncaab-moneyline-v7m` | `ncaab-spread-v7` | `ncaab-total-v6` | |
+| NCAAB | `ncaab-spread-v8` | `ncaab-spread-v8` | `ncaab-total-v6` | |
 
-`nba-anchor-v10` gives its own model no weight: its probability is the devigged market price.
 `nfl-moneyline-line-lr-v5` (from 12-04, paper only) prices the home win from the point spread alone; it was
 fit on closing lines and has no untouched holdout. Rollback target `nfl-elo-trend-lr-v4`.
-Analyse NCAAB spread v7 only on `ncaab-spread-v7` rows from 2026-11-21.
+`nba-total-v14` and `ncaab-spread-v8` serve from 12-06; the NCAAB spread v7 tests still read
+`ncaab-spread-v7` rows from 2026-11-21 only.
 
 ## What buys
 
-Auto-buyer: enabled, **live ON**. Unit $5. Limits: $25 a game, $500 spend and $50 net loss a day (hand
-sales not counted). It buys within 35 minutes of the start. The state file's top-level `mode: paper`
-covers everything outside the cohorts; a cohort's own `mode` decides.
+Auto-buyer: enabled, **live ON** (off 2026-12-10 19:05 to 20:34 ET on operator order). Unit $5. Limits: $25 a game, $500 spend and $50 net loss a day (hand
+sales not counted). The live NBA spread cohort buys within 3 minutes of the start, in practice one try about
+2 minutes out with no resting backup order (operator 2026-12-10, was 15); the NBA pre-tip capture runs every 5
+minutes at :00/:05 so its last re-price starts 5 minutes out, and no live order starts within 20 s of tip.
+Its paper twin buys within 9, the NBA total paper cohort within 15, everything else within 35. The state file's top-level `mode: paper` covers everything outside the cohorts; a
+cohort's own `mode` decides.
 
 | Cohort | Book | Saved edge | Sizing |
 |---|---|---|---|
-| `nba-anchor-v10` spread | **live**, with a paper twin | -25% to under 25% | flat 1U |
-| `nba-anchor-v10` total | **live**, with a paper twin | -25% to under 25% | flat 1U |
+| `nba-anchor-v12-spread` spread | **live**, with a paper twin | -25% to under 25% | flat 1U |
+| `nba-total-v14` total | paper (live off since 12-07, operator) | -25% to under 25% | flat 1U |
 | `nba-elo-trend-lr-v5` moneyline | paper | 5% to under 25% | flat 1U |
-| `ncaab-moneyline-v7m` moneyline | paper | 12% and up | edge-scaled |
-| `ncaab-spread-v7` spread | paper | 5% to under 8% | edge-scaled |
+| `ncaab-spread-v8` moneyline | paper | 12% and up | edge-scaled |
+| `ncaab-spread-v8` spread | paper | 3.5% to under 12% | edge-scaled |
 | `ncaab-total-v6` total | paper | 0% to under 5% | edge-scaled |
 
-`nba-spread-margin-v9` is a disabled cohort. A separate NBA moneyline paper trial is enabled
-(`auto_buyer_nba_ml_v6_paper_trial.json`; the model id inside is `nba-moneyline-v9`). The NCAAB spread
-paper trial file is disabled.
+Two separate paper trials are also enabled: NBA moneyline (`auto_buyer_nba_ml_v6_paper_trial.json`, model
+`nba-moneyline-v9`) and NCAAB spread (`ncaab-spread-v8`). The pretip re-price is in apply mode
+(`nba_pretip_reprice.json`, 30-minute window).
 
 Controls: `enabled: false` stops both books; `live_enabled: false` stops the live book and cancels its
 resting orders; Telegram `/status`, `/orders`, `/liveoff`, `/pause`. A hand BUY (CLI or dashboard) does
@@ -67,7 +71,7 @@ resting orders; Telegram `/status`, `/orders`, `/liveoff`, `/pause`. A hand BUY 
 | Settle (every open pick; since 12-07) | 01:00, 06:00 |
 | Calibrate | 01:00, 07:00, 13:00, 19:00 |
 | Production (canary) | every 3 hours from 00:05 |
-| AutoBuyer | every 5 minutes |
+| AutoBuyer, AutoBuyerChores | every 5 minutes |
 | AutoBuyerLive, AutoBuyerCancel | every 2 minutes |
 | NbaPretipCapture | every 10 minutes from 11:00 |
 | NcaafPrekickoffCapture | every 10 minutes from 09:05 |
@@ -97,7 +101,7 @@ Nothing here may be read early. Full registry, with what contaminates what:
 
 | Test | Read |
 |---|---|
-| NCAAB spread v7 re-read (**waits for your yes**); W3 total-bias read | on or after 12-08; about 12-20 or later |
+| NCAAB spread v7 re-read (**waits for your yes**); W3 total-bias read | re-read blocked as registered (ROADMAP row 22); about 12-20 or later |
 | NCAAB total v6.1 forward | 2027-01-14 or later |
 | NCAAB spread v7 afternoon against evening tips | 150 afternoon picks, or 2027-02-28 |
 | NBA log-odds Elo moneyline (frozen 12-03) | 820 games, else all after 2027-04-16 |
@@ -112,7 +116,7 @@ modes of the NCAAB tests, the NBA shadows and the unapproved line moneyline.
 
 ## Known weaknesses
 
-- **Calibration.** `ncaab-spread-v7` probabilities overstate, and by operator choice (12-04) every pick, edge,
+- **Calibration** (NCAAB notes written about v7, not re-checked for v8). `ncaab-spread-v7` probabilities overstate, and by operator choice (12-04) every pick, edge,
   stake and paper buy still uses them unshrunk. A calibrated figure (about 49% to 50% for any raw value) is
   recorded and shown beside each new spread pick. The nightly tournament has further defects
   (`outputs/calibration_audit/261203_notes.md`, ROADMAP section 4A NCAAB-4). The NCAAF stated spread cover
@@ -120,7 +124,7 @@ modes of the NCAAB tests, the NBA shadows and the unapproved line moneyline.
 - **NCAAB home and away.** The forecast takes both from Polymarket. From 12-05 03:36 ET a non-neutral game that
   ESPN has the other way round gets no pick (`7cc5c3da`; first run checked 07:00 ET); 10 early-November neutral
   games served as home games are unexplained (ROADMAP row 32).
-- **Host.** E: is 96% full; no RAM test has completed after three bugchecks and one database bit flip
+- **Host.** E: is 85% full, 153 GB free (12-08; 94% on 12-07); no RAM test has completed after three bugchecks and one database bit flip
   (ROADMAP section 2 rows 1 and 2).
 - **Live safety.** The system cannot sell a position; a live row with no quote time skips the quote age
   check; the buyer looks for calibrators in a folder that does not exist (ROADMAP section 2;
@@ -128,5 +132,6 @@ modes of the NCAAB tests, the NBA shadows and the unapproved line moneyline.
 
 ## Release verdict
 
-Paper operation with two live NBA cohorts. Nothing is pushed to a remote. Older status sections and
+Paper operation with one live NBA cohort (spread). The working branch is 5 commits ahead of origin. Older status
+sections and
 verdicts are in `docs/DEBUG.md`, "PROJECT_STATUS archive".

@@ -1,0 +1,96 @@
+{
+ "spread": {
+  "control_rmse_2023_2024": 11.257067812948877,
+  "winner": {
+   "name": "greedy 10",
+   "tier": "A",
+   "rmse": 11.24932167939914,
+   "gain": 0.007746133549737522,
+   "members": [
+    "ridge a100 decay1.0",
+    "interact late",
+    "enet a0.01 l11.0",
+    "weight skip_openers",
+    "forest leaf300",
+    "interact late",
+    "weight early2",
+    "interact late",
+    "interact late",
+    "weight skip_openers"
+   ]
+  },
+  "members": [
+   "ridge a100 decay1.0",
+   "interact late",
+   "enet a0.01 l11.0",
+   "weight skip_openers",
+   "forest leaf300",
+   "interact late",
+   "weight early2",
+   "interact late",
+   "interact late",
+   "weight skip_openers"
+  ],
+  "best_placebo": {
+   "name": "placebo 12",
+   "tier": "P",
+   "rmse": 11.259866954477506,
+   "gain": -0.0027991415286283683
+  },
+  "best_library_lead": {
+   "name": "library +n15",
+   "tier": "B",
+   "rmse": 11.247675811728147,
+   "gain": 0.00939200122073025
+  },
+  "beats_best_placebo": true,
+  "variants_tried": 152
+ },
+ "total": {
+  "control_rmse_2023_2024": 16.967301753193386,
+  "winner": {
+   "name": "greedy 10",
+   "tier": "A",
+   "rmse": 16.923574954819046,
+   "gain": 0.04372679837434035,
+   "members": [
+    "interact early",
+    "clip20 a100",
+    "interact early",
+    "ridge-direct a25 decay0.85",
+    "mlp (16, 8) wd10.0",
+    "extratrees leaf300",
+    "interact early",
+    "interact early",
+    "ridge-direct a25 decay0.85",
+    "interact early"
+   ]
+  },
+  "members": [
+   "interact early",
+   "clip20 a100",
+   "interact early",
+   "ridge-direct a25 decay0.85",
+   "mlp (16, 8) wd10.0",
+   "extratrees leaf300",
+   "interact early",
+   "interact early",
+   "ridge-direct a25 decay0.85",
+   "interact early"
+  ],
+  "best_placebo": {
+   "name": "placebo 12",
+   "tier": "P",
+   "rmse": 16.96642974369996,
+   "gain": 0.0008720094934275835
+  },
+  "best_library_lead": {
+   "name": "library +v8",
+   "tier": "B",
+   "rmse": 16.942326023314102,
+   "gain": 0.024975729879283648
+  },
+  "beats_best_placebo": true,
+  "variants_tried": 152
+ }
+}

@@ -284,6 +284,8 @@ def _start_in(minutes: float) -> str:
         pytest.param(20, 12, False, id="exchange-8-min-earlier"),
         pytest.param(2, -2, False, id="exchange-start-passed"),
         pytest.param(20, None, False, id="snapshot-has-no-start"),
+        pytest.param(2, 2, True, id="two-minutes-before-tip"),
+        pytest.param(0.2, 0.2, False, id="12-seconds-before-tip"),
     ],
 )
 def test_live_buy_needs_row_and_exchange_starts_to_agree(

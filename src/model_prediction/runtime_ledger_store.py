@@ -146,6 +146,11 @@ CREATE UNIQUE INDEX IF NOT EXISTS ux_ledger_active_contract_model
         coalesce(model_id, '')
     )
     WHERE status = 'open' AND event_id IS NOT NULL;
+-- Serves the health monitor's per-model counts without reading the table. The leading CAST is on purpose:
+-- only a query that writes the same expression can seek on it, so research scorers filtering on model_id
+-- keep their plans and row order. model_id repeats at the end so the counts never touch the table.
+CREATE INDEX IF NOT EXISTS idx_ledger_records_model_status
+    ON ledger_records (CAST(model_id AS TEXT), status, model_id);
 
 CREATE TABLE IF NOT EXISTS ledger_events (
     sequence       INTEGER PRIMARY KEY AUTOINCREMENT,

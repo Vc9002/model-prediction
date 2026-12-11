@@ -1,0 +1,11 @@
+{
+  "killed_before_scoring": true,
+  "market_free_rms_difference_v8stage1_vs_v9raw": 1.9330450182866468,
+  "max_gain_of_5050_blend_over_the_better": 0.0047614201707709865,
+  "n": 22951,
+  "rms_difference": 0.7925236881016373,
+  "v8_artifact_max_weight_diff": 0.0,
+  "v8_pinned": true,
+  "v8_rmse_new_figure": 16.489140153443916,
+  "v9_rmse": 16.506360787832353
+}

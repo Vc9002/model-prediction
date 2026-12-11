@@ -1,0 +1,20 @@
+{
+  "frozen_hashes": {
+    "artifact hash": "9d3bdc7951f76b938ab5e39ee6c3ece137fefe75af82dadc8fd9274275b02187",
+    "eval_spread_v8.py": "27d6bdb7bf124913b1b289533ad9fcaf18f82713c8ae47a3e1e6dbad3c1551eb",
+    "eval_spread_v9.py": "8fa75be1eec4b4fb420c06c727af0d48fa580668f20475ea970897ba73691d72",
+    "evaluate.py": "b3dedf8ea325dba00c6dbac85af24e597bba430ab1294f49d162cfb49460d35a",
+    "lab_common.py": "f2da1a98c1c8b46529a9768848ece17f7b9c7c63f9ed274ba3f857b7749e8e5f",
+    "line_resolutions.json": "370dc7d52a74b65612ac9cce6094e7fe39901471fe4a388d8023dcaade176e1f",
+    "ncaab_spread_v8.py": "68d665b354a2a89800b95ebeb92cb9dd1e22abaed323a2e64b74231d972cedce",
+    "ncaab_spread_v9.py": "d626e33b3de1ebe3864fd0ba7efd2104ae5133746247e7c03efa43cd03902bf8",
+    "ncaab_v7_serving.py": "bcf003632b4952e18fbea25c9136337be5e7e788c0de96ecfe406bc2faad9de8",
+    "v8 artifact file": "fa6a40bb3a20a9534a0981b5c7e74fd23fd904cd6cd07a08727663ef44e8b69d"
+  },
+  "ok": true,
+  "sizes": {
+    "population_RL_with_flat_line": 1420,
+    "population_R_d1_finals": 1621,
+    "population_S_stored_v8_games": 48
+  }
+}

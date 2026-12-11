@@ -116,11 +116,13 @@ def test_real_production_yaml_resolves_every_model() -> None:
     # 2026-12-05: +1 enabled entry, nba-anchor-v12-spread (spread champion, L + nba-player-v10 avail 50/50 tie-breaker).
     # 2026-12-06: +1 enabled entry, ncaab-spread-v8 (promoted NCAAB spread + moneyline champion; v7 demoted to rollback).
     # 2026-12-06: +1 enabled entry, nba-total-v14 (NBA total champion, operator override; nba-anchor-v10 is its rollback).
-    assert len(registry.entries) == 106
+    # 2026-12-08: +3 enabled entries, the NCAAB total paper challengers ncaab-total-v7, v8 and v9
+    # (routed under challengers.NCAAB.total; never champions).
+    assert len(registry.entries) == 109
     # Scope 2026-11-13: the 40 entries for switched-off sports are enabled: false and
     # therefore unavailable by decision, not by a failed contract. Every in-scope entry
     # must still resolve, so a healthy registry has zero *failed* entries.
-    assert len(registry.available_entries()) == 66
+    assert len(registry.available_entries()) == 69
     problems = registry.problem_entries()
     assert len(problems) == 40
     assert all(not e.enabled and e.load_error is None for e in problems)
@@ -141,6 +143,14 @@ def test_real_production_yaml_resolves_every_model() -> None:
     }
     assert registry.primary.model_id == "wnba-elo-trend-lr-v4"
     assert registry.primary.artifact_hash
+    assert registry.champion("NCAAB", "total").model_id == "ncaab-total-v6"
+    assert [e.model_id for e in registry.challengers_for("NCAAB", "total")] == [
+        "ncaab-total-v7",
+        "ncaab-total-v8",
+        "ncaab-total-v9",
+    ]
+    assert all(entry.serving_status == "shadow" for entry in registry.challengers_for("NCAAB", "total"))
+    assert not [p for p in registry.challenger_problems if p.startswith("challengers[NCAAB]")]
     assert registry.champion("NBA", "moneyline").model_id == "nba-elo-trend-lr-v5"
     assert registry.champion("NBA", "moneyline").rollback_model == "nba-elo-trend-lr-v4"
     # 2026-11-28: nba-anchor-v10 is registered for the operator-override promotion of both NBA markets. Until

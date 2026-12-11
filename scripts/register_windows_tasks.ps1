@@ -109,18 +109,22 @@ $autoBuyerLiveTrigger = New-ScheduledTaskTrigger -Daily -At '08:00'
 $autoBuyerLiveTrigger.Repetition = (New-ScheduledTaskTrigger -Once -At '08:00' -RepetitionInterval (New-TimeSpan -Minutes 2) -RepetitionDuration (New-TimeSpan -Hours 18)).Repetition
 Register-WorkerTask 'ModelPrediction-AutoBuyerLive' 'auto-buyer-live' $autoBuyerLiveTrigger 'model-prediction auto-buyer live cohort pass (own lock; inert until live_pass_split is true)'
 
-# NBA pre-tip capture: every 10 minutes from 11:00 to 02:00 local (this host runs on Eastern time),
-# so each game gets ESPN odds and Polymarket quotes about 20 and 10 minutes before tip (NBA v10
-# plan Phase 0.1). A daily trigger cannot take a repetition directly, so borrow one from a -Once trigger.
+# NBA pre-tip capture: every 5 minutes from 11:00 to 02:00 local (this host runs on Eastern time),
+# so each game gets ESPN odds and Polymarket quotes up to about 5 minutes before a :00/:30 tip (NBA v10
+# plan Phase 0.1). The :00/:05 offset is load-bearing since 2026-12-10: the :55 and :25 runs must write
+# their re-price before the live buyer's pass about 2 minutes before tip. A :57 start was too late: the
+# capture took about 75 s with four games close, past the re-price's 120 s cutoff.
+# A daily trigger cannot take a repetition directly, so borrow one from a -Once trigger.
 $nbaPretipTrigger = New-ScheduledTaskTrigger -Daily -At '11:00'
-$nbaPretipTrigger.Repetition = (New-ScheduledTaskTrigger -Once -At '11:00' -RepetitionInterval (New-TimeSpan -Minutes 10) -RepetitionDuration (New-TimeSpan -Hours 15)).Repetition
+$nbaPretipTrigger.Repetition = (New-ScheduledTaskTrigger -Once -At '11:00' -RepetitionInterval (New-TimeSpan -Minutes 5) -RepetitionDuration (New-TimeSpan -Hours 15)).Repetition
 Register-WorkerTask 'ModelPrediction-NbaPretipCapture' 'nba-pretip-capture' $nbaPretipTrigger 'model-prediction NBA pre-tip ESPN odds and Polymarket quote capture'
 
-# NCAAF pre-kickoff close capture: every 10 minutes from 09:05 to 01:05 local (Eastern), so each
+# NCAAF pre-kickoff close capture: every 10 minutes from 09:09 to 01:09 local (Eastern), so each
 # game's own contracts plus its moneyline and most balanced spread/total are quoted two or three
-# times in the last 25 minutes before kickoff (settlement's close; quick 261121-pkc). Offset 5
-# minutes from the NBA capture, which shares the gateway's per-IP rate limit. Off-days are free:
-# a run with no game in its window makes no exchange request.
-$ncaafPrekickoffTrigger = New-ScheduledTaskTrigger -Daily -At '09:05'
-$ncaafPrekickoffTrigger.Repetition = (New-ScheduledTaskTrigger -Once -At '09:05' -RepetitionInterval (New-TimeSpan -Minutes 10) -RepetitionDuration (New-TimeSpan -Hours 16)).Repetition
+# times in the last 25 minutes before kickoff (settlement's close; quick 261121-pkc). The :09 offset
+# keeps it off the minutes that share the gateway's per-IP rate limit when it matters: the NBA capture
+# (every 5 minutes at :00/:05) and the live buyer's even-minute passes (:28/:58 are about 2 minutes
+# before NBA tips). Off-days are free: a run with no game in its window makes no exchange request.
+$ncaafPrekickoffTrigger = New-ScheduledTaskTrigger -Daily -At '09:09'
+$ncaafPrekickoffTrigger.Repetition = (New-ScheduledTaskTrigger -Once -At '09:09' -RepetitionInterval (New-TimeSpan -Minutes 10) -RepetitionDuration (New-TimeSpan -Hours 16)).Repetition
 Register-WorkerTask 'ModelPrediction-NcaafPrekickoffCapture' 'ncaaf-prekickoff-capture' $ncaafPrekickoffTrigger 'model-prediction NCAAF pre-kickoff Polymarket close capture'

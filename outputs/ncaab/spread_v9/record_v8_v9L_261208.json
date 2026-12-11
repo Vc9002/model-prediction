@@ -1,0 +1,871 @@
+{
+  "all_final_games": 1621,
+  "book_gap_0c": {
+    "disagreements_bar": {
+      "both_bet_opposite_sides": {
+        "v8": {
+          "bets": 0,
+          "losses": 0,
+          "pnl_after_fee": 0.0,
+          "pnl_units": 0.0,
+          "pushes": 0,
+          "roi": 0.0,
+          "roi_after_fee": 0.0,
+          "win_rate": 0.0,
+          "wins": 0
+        },
+        "v9": {
+          "bets": 0,
+          "losses": 0,
+          "pnl_after_fee": 0.0,
+          "pnl_units": 0.0,
+          "pushes": 0,
+          "roi": 0.0,
+          "roi_after_fee": 0.0,
+          "win_rate": 0.0,
+          "wins": 0
+        }
+      },
+      "both_bet_same_side": {
+        "bets": 159,
+        "losses": 90,
+        "pnl_after_fee": -23.06566804473828,
+        "pnl_units": -17.38730465473828,
+        "pushes": 0,
+        "roi": -0.10935411732539799,
+        "roi_after_fee": -0.14506709462099548,
+        "win_rate": 0.4339622641509434,
+        "wins": 69
+      },
+      "only_v8_bets": {
+        "bets": 792,
+        "losses": 395,
+        "pnl_after_fee": -33.94101785554716,
+        "pnl_units": -6.480429245547157,
+        "pushes": 0,
+        "roi": -0.008182360158519137,
+        "roi_after_fee": -0.04285482052468076,
+        "win_rate": 0.5012626262626263,
+        "wins": 397
+      },
+      "only_v9_bets": {
+        "bets": 0,
+        "losses": 0,
+        "pnl_after_fee": 0.0,
+        "pnl_units": 0.0,
+        "pushes": 0,
+        "roi": 0.0,
+        "roi_after_fee": 0.0,
+        "win_rate": 0.0,
+        "wins": 0
+      }
+    },
+    "disagreements_every_game": {
+      "games": 53,
+      "v8": {
+        "bets": 53,
+        "losses": 23,
+        "pnl_after_fee": 4.992400024370215,
+        "pnl_units": 6.847633754370215,
+        "pushes": 0,
+        "roi": 0.12920063687490974,
+        "roi_after_fee": 0.09419622687490972,
+        "win_rate": 0.5660377358490566,
+        "wins": 30
+      },
+      "v9": {
+        "bets": 53,
+        "losses": 30,
+        "pnl_after_fee": -9.026845288491126,
+        "pnl_units": -7.172079018491125,
+        "pushes": 0,
+        "roi": -0.13532224563190803,
+        "roi_after_fee": -0.17031783563190803,
+        "win_rate": 0.4339622641509434,
+        "wins": 23
+      }
+    },
+    "edge_at_least_bar": {
+      "pnl_gap_v9_minus_v8_ci95": [
+        -41.46822455219503,
+        50.81972761204035
+      ],
+      "v8": {
+        "bets": 951,
+        "losses": 485,
+        "pnl_after_fee": -57.006685900285426,
+        "pnl_units": -23.867733900285423,
+        "pushes": 0,
+        "roi": -0.02509751198768183,
+        "roi_after_fee": -0.059943938906714435,
+        "win_rate": 0.4900105152471083,
+        "wins": 466
+      },
+      "v9": {
+        "bets": 159,
+        "losses": 90,
+        "pnl_after_fee": -23.06566804473828,
+        "pnl_units": -17.38730465473828,
+        "pushes": 0,
+        "roi": -0.10935411732539799,
+        "roi_after_fee": -0.14506709462099548,
+        "win_rate": 0.4339622641509434,
+        "wins": 69
+      }
+    },
+    "every_game": {
+      "pnl_gap_v9_minus_v8_ci95": [
+        -39.429886418380335,
+        12.006682034243502
+      ],
+      "v8": {
+        "bets": 1420,
+        "losses": 706,
+        "pnl_after_fee": -54.10352401389133,
+        "pnl_units": -4.842897773891323,
+        "pushes": 0,
+        "roi": -0.0034104913900643123,
+        "roi_after_fee": -0.03810107324921925,
+        "win_rate": 0.5028169014084507,
+        "wins": 714
+      },
+      "v9": {
+        "bets": 1420,
+        "losses": 713,
+        "pnl_after_fee": -68.12276932675269,
+        "pnl_units": -18.86261054675267,
+        "pushes": 0,
+        "roi": -0.013283528554051176,
+        "roi_after_fee": -0.04797378121602302,
+        "win_rate": 0.497887323943662,
+        "wins": 707
+      }
+    },
+    "games": 1420
+  },
+  "book_gap_0c_executable_only": {
+    "disagreements_bar": {
+      "both_bet_opposite_sides": {
+        "v8": {
+          "bets": 0,
+          "losses": 0,
+          "pnl_after_fee": 0.0,
+          "pnl_units": 0.0,
+          "pushes": 0,
+          "roi": 0.0,
+          "roi_after_fee": 0.0,
+          "win_rate": 0.0,
+          "wins": 0
+        },
+        "v9": {
+          "bets": 0,
+          "losses": 0,
+          "pnl_after_fee": 0.0,
+          "pnl_units": 0.0,
+          "pushes": 0,
+          "roi": 0.0,
+          "roi_after_fee": 0.0,
+          "win_rate": 0.0,
+          "wins": 0
+        }
+      },
+      "both_bet_same_side": {
+        "bets": 38,
+        "losses": 21,
+        "pnl_after_fee": -3.785687383582599,
+        "pnl_units": -2.4000090335825974,
+        "pushes": 0,
+        "roi": -0.06315813246269993,
+        "roi_after_fee": -0.09962335219954208,
+        "win_rate": 0.4473684210526316,
+        "wins": 17
+      },
+      "only_v8_bets": {
+        "bets": 373,
+        "losses": 184,
+        "pnl_after_fee": -10.253996802972985,
+        "pnl_units": 2.7139407670270135,
+        "pushes": 0,
+        "roi": 0.007275980608651511,
+        "roi_after_fee": -0.027490608050865912,
+        "win_rate": 0.5067024128686327,
+        "wins": 189
+      },
+      "only_v9_bets": {
+        "bets": 0,
+        "losses": 0,
+        "pnl_after_fee": 0.0,
+        "pnl_units": 0.0,
+        "pushes": 0,
+        "roi": 0.0,
+        "roi_after_fee": 0.0,
+        "win_rate": 0.0,
+        "wins": 0
+      }
+    },
+    "disagreements_every_game": {
+      "games": 30,
+      "v8": {
+        "bets": 30,
+        "losses": 12,
+        "pnl_after_fee": 4.853051883168453,
+        "pnl_units": 5.902391993168453,
+        "pushes": 0,
+        "roi": 0.19674639977228175,
+        "roi_after_fee": 0.16176839610561508,
+        "win_rate": 0.6,
+        "wins": 18
+      },
+      "v9": {
+        "bets": 30,
+        "losses": 18,
+        "pnl_after_fee": -7.121657847713948,
+        "pnl_units": -6.0709979577139475,
+        "pushes": 0,
+        "roi": -0.2023665985904649,
+        "roi_after_fee": -0.23738859492379827,
+        "win_rate": 0.4,
+        "wins": 12
+      }
+    },
+    "edge_at_least_bar": {
+      "pnl_gap_v9_minus_v8_ci95": [
+        -40.1206104701377,
+        29.58716760401063
+      ],
+      "v8": {
+        "bets": 411,
+        "losses": 205,
+        "pnl_after_fee": -14.039684186555583,
+        "pnl_units": 0.31393173344442005,
+        "pushes": 0,
+        "roi": 0.0007638241689645256,
+        "roi_after_fee": -0.03415981553906468,
+        "win_rate": 0.5012165450121655,
+        "wins": 206
+      },
+      "v9": {
+        "bets": 38,
+        "losses": 21,
+        "pnl_after_fee": -3.785687383582599,
+        "pnl_units": -2.4000090335825974,
+        "pushes": 0,
+        "roi": -0.06315813246269993,
+        "roi_after_fee": -0.09962335219954208,
+        "win_rate": 0.4473684210526316,
+        "wins": 17
+      }
+    },
+    "every_game": {
+      "pnl_gap_v9_minus_v8_ci95": [
+        -32.334136092180096,
+        10.186576369142621
+      ],
+      "v8": {
+        "bets": 682,
+        "losses": 331,
+        "pnl_after_fee": -9.181809260649223,
+        "pnl_units": 14.48663847935078,
+        "pushes": 0,
+        "roi": 0.021241405394942493,
+        "roi_after_fee": -0.013463063432036983,
+        "win_rate": 0.5146627565982405,
+        "wins": 351
+      },
+      "v9": {
+        "bets": 682,
+        "losses": 337,
+        "pnl_after_fee": -21.156518991531613,
+        "pnl_units": 2.513248528468388,
+        "pushes": 0,
+        "roi": 0.003685115144381801,
+        "roi_after_fee": -0.031021288843887995,
+        "win_rate": 0.5058651026392962,
+        "wins": 345
+      }
+    },
+    "games": 682
+  },
+  "book_gap_2c": {
+    "disagreements_bar": {
+      "both_bet_opposite_sides": {
+        "v8": {
+          "bets": 0,
+          "losses": 0,
+          "pnl_after_fee": 0.0,
+          "pnl_units": 0.0,
+          "pushes": 0,
+          "roi": 0.0,
+          "roi_after_fee": 0.0,
+          "win_rate": 0.0,
+          "wins": 0
+        },
+        "v9": {
+          "bets": 0,
+          "losses": 0,
+          "pnl_after_fee": 0.0,
+          "pnl_units": 0.0,
+          "pushes": 0,
+          "roi": 0.0,
+          "roi_after_fee": 0.0,
+          "win_rate": 0.0,
+          "wins": 0
+        }
+      },
+      "both_bet_same_side": {
+        "bets": 105,
+        "losses": 55,
+        "pnl_after_fee": -7.069243366752905,
+        "pnl_units": -3.361925766752906,
+        "pushes": 0,
+        "roi": -0.03201834063574196,
+        "roi_after_fee": -0.06732612730240861,
+        "win_rate": 0.47619047619047616,
+        "wins": 50
+      },
+      "only_v8_bets": {
+        "bets": 761,
+        "losses": 388,
+        "pnl_after_fee": -55.54546144277314,
+        "pnl_units": -29.38429046277315,
+        "pushes": 0,
+        "roi": -0.038612733853841195,
+        "roi_after_fee": -0.07299009388012238,
+        "win_rate": 0.49014454664914586,
+        "wins": 373
+      },
+      "only_v9_bets": {
+        "bets": 0,
+        "losses": 0,
+        "pnl_after_fee": 0.0,
+        "pnl_units": 0.0,
+        "pushes": 0,
+        "roi": 0.0,
+        "roi_after_fee": 0.0,
+        "win_rate": 0.0,
+        "wins": 0
+      }
+    },
+    "disagreements_every_game": {
+      "games": 53,
+      "v8": {
+        "bets": 53,
+        "losses": 23,
+        "pnl_after_fee": 4.096946255057806,
+        "pnl_units": 5.917179985057808,
+        "pushes": 0,
+        "roi": 0.1116449053784492,
+        "roi_after_fee": 0.07730087273693974,
+        "win_rate": 0.5660377358490566,
+        "wins": 30
+      },
+      "v9": {
+        "bets": 53,
+        "losses": 30,
+        "pnl_after_fee": -9.775437675853288,
+        "pnl_units": -7.9598714058532885,
+        "pushes": 0,
+        "roi": -0.1501862529406281,
+        "roi_after_fee": -0.18444222029911864,
+        "win_rate": 0.4339622641509434,
+        "wins": 23
+      }
+    },
+    "edge_at_least_bar": {
+      "pnl_gap_v9_minus_v8_ci95": [
+        -13.640759080359963,
+        69.29524230936627
+      ],
+      "v8": {
+        "bets": 866,
+        "losses": 443,
+        "pnl_after_fee": -62.61470480952604,
+        "pnl_units": -32.74621622952605,
+        "pushes": 0,
+        "roi": -0.037813182713078576,
+        "roi_after_fee": -0.07230335428351736,
+        "win_rate": 0.4884526558891455,
+        "wins": 423
+      },
+      "v9": {
+        "bets": 105,
+        "losses": 55,
+        "pnl_after_fee": -7.069243366752905,
+        "pnl_units": -3.361925766752906,
+        "pushes": 0,
+        "roi": -0.03201834063574196,
+        "roi_after_fee": -0.06732612730240861,
+        "win_rate": 0.47619047619047616,
+        "wins": 50
+      }
+    },
+    "every_game": {
+      "pnl_gap_v9_minus_v8_ci95": [
+        -39.1678757357644,
+        11.646906252822841
+      ],
+      "v8": {
+        "bets": 1420,
+        "losses": 706,
+        "pnl_after_fee": -69.3755188609278,
+        "pnl_units": -20.666492620927784,
+        "pushes": 0,
+        "roi": -0.01455386804290689,
+        "roi_after_fee": -0.04885599919783648,
+        "win_rate": 0.5028169014084507,
+        "wins": 714
+      },
+      "v9": {
+        "bets": 1420,
+        "losses": 713,
+        "pnl_after_fee": -83.24790279183887,
+        "pnl_units": -34.54354401183888,
+        "pushes": 0,
+        "roi": -0.02432643944495696,
+        "roi_after_fee": -0.058625283656224554,
+        "win_rate": 0.497887323943662,
+        "wins": 707
+      }
+    },
+    "games": 1420
+  },
+  "book_gap_2c_executable_only": {
+    "disagreements_bar": {
+      "both_bet_opposite_sides": {
+        "v8": {
+          "bets": 0,
+          "losses": 0,
+          "pnl_after_fee": 0.0,
+          "pnl_units": 0.0,
+          "pushes": 0,
+          "roi": 0.0,
+          "roi_after_fee": 0.0,
+          "win_rate": 0.0,
+          "wins": 0
+        },
+        "v9": {
+          "bets": 0,
+          "losses": 0,
+          "pnl_after_fee": 0.0,
+          "pnl_units": 0.0,
+          "pushes": 0,
+          "roi": 0.0,
+          "roi_after_fee": 0.0,
+          "win_rate": 0.0,
+          "wins": 0
+        }
+      },
+      "both_bet_same_side": {
+        "bets": 19,
+        "losses": 9,
+        "pnl_after_fee": 1.0530103856061057,
+        "pnl_units": 1.7400017256061067,
+        "pushes": 0,
+        "roi": 0.09157903818979508,
+        "roi_after_fee": 0.055421599242426615,
+        "win_rate": 0.5263157894736842,
+        "wins": 10
+      },
+      "only_v8_bets": {
+        "bets": 356,
+        "losses": 180,
+        "pnl_after_fee": -21.22497671122055,
+        "pnl_units": -8.946848961220553,
+        "pushes": 0,
+        "roi": -0.02513159820567571,
+        "roi_after_fee": -0.059620721098934126,
+        "win_rate": 0.4943820224719101,
+        "wins": 176
+      },
+      "only_v9_bets": {
+        "bets": 0,
+        "losses": 0,
+        "pnl_after_fee": 0.0,
+        "pnl_units": 0.0,
+        "pushes": 0,
+        "roi": 0.0,
+        "roi_after_fee": 0.0,
+        "win_rate": 0.0,
+        "wins": 0
+      }
+    },
+    "disagreements_every_game": {
+      "games": 30,
+      "v8": {
+        "bets": 30,
+        "losses": 12,
+        "pnl_after_fee": 4.337636508847246,
+        "pnl_units": 5.365976618847246,
+        "pushes": 0,
+        "roi": 0.1788658872949082,
+        "roi_after_fee": 0.14458788362824154,
+        "win_rate": 0.6,
+        "wins": 18
+      },
+      "v9": {
+        "bets": 30,
+        "losses": 18,
+        "pnl_after_fee": -7.4054747700734005,
+        "pnl_units": -6.375814880073403,
+        "pushes": 0,
+        "roi": -0.21252716266911342,
+        "roi_after_fee": -0.2468491590024467,
+        "win_rate": 0.4,
+        "wins": 12
+      }
+    },
+    "edge_at_least_bar": {
+      "pnl_gap_v9_minus_v8_ci95": [
+        -22.95463458904314,
+        40.58503801243105
+      ],
+      "v8": {
+        "bets": 375,
+        "losses": 189,
+        "pnl_after_fee": -20.171966325614438,
+        "pnl_units": -7.2068472356144415,
+        "pushes": 0,
+        "roi": -0.019218259294971844,
+        "roi_after_fee": -0.0537919102016385,
+        "win_rate": 0.496,
+        "wins": 186
+      },
+      "v9": {
+        "bets": 19,
+        "losses": 9,
+        "pnl_after_fee": 1.0530103856061057,
+        "pnl_units": 1.7400017256061067,
+        "pushes": 0,
+        "roi": 0.09157903818979508,
+        "roi_after_fee": 0.055421599242426615,
+        "win_rate": 0.5263157894736842,
+        "wins": 10
+      }
+    },
+    "every_game": {
+      "pnl_gap_v9_minus_v8_ci95": [
+        -31.896401253572797,
+        10.297820866432374
+      ],
+      "v8": {
+        "bets": 682,
+        "losses": 331,
+        "pnl_after_fee": -16.9417650540026,
+        "pnl_units": 6.457882685997394,
+        "pushes": 0,
+        "roi": 0.009469036196477118,
+        "roi_after_fee": -0.024841297733141646,
+        "win_rate": 0.5146627565982405,
+        "wins": 351
+      },
+      "v9": {
+        "bets": 682,
+        "losses": 337,
+        "pnl_after_fee": -28.684876332923253,
+        "pnl_units": -5.283908812923244,
+        "pushes": 0,
+        "roi": -0.007747666881119126,
+        "roi_after_fee": -0.04205993597202823,
+        "win_rate": 0.5058651026392962,
+        "wins": 345
+      }
+    },
+    "games": 682
+  },
+  "book_gap_6c": {
+    "disagreements_bar": {
+      "both_bet_opposite_sides": {
+        "v8": {
+          "bets": 0,
+          "losses": 0,
+          "pnl_after_fee": 0.0,
+          "pnl_units": 0.0,
+          "pushes": 0,
+          "roi": 0.0,
+          "roi_after_fee": 0.0,
+          "win_rate": 0.0,
+          "wins": 0
+        },
+        "v9": {
+          "bets": 0,
+          "losses": 0,
+          "pnl_after_fee": 0.0,
+          "pnl_units": 0.0,
+          "pushes": 0,
+          "roi": 0.0,
+          "roi_after_fee": 0.0,
+          "win_rate": 0.0,
+          "wins": 0
+        }
+      },
+      "both_bet_same_side": {
+        "bets": 101,
+        "losses": 53,
+        "pnl_after_fee": -7.128394125464408,
+        "pnl_units": -3.567291615464405,
+        "pushes": 0,
+        "roi": -0.03531971896499411,
+        "roi_after_fee": -0.07057815965806344,
+        "win_rate": 0.4752475247524752,
+        "wins": 48
+      },
+      "only_v8_bets": {
+        "bets": 673,
+        "losses": 344,
+        "pnl_after_fee": -54.66990779847825,
+        "pnl_units": -31.72921715847826,
+        "pushes": 0,
+        "roi": -0.04714593931423219,
+        "roi_after_fee": -0.08123314680308803,
+        "win_rate": 0.4888558692421991,
+        "wins": 329
+      },
+      "only_v9_bets": {
+        "bets": 0,
+        "losses": 0,
+        "pnl_after_fee": 0.0,
+        "pnl_units": 0.0,
+        "pushes": 0,
+        "roi": 0.0,
+        "roi_after_fee": 0.0,
+        "win_rate": 0.0,
+        "wins": 0
+      }
+    },
+    "disagreements_every_game": {
+      "games": 53,
+      "v8": {
+        "bets": 53,
+        "losses": 23,
+        "pnl_after_fee": 2.506298934899604,
+        "pnl_units": 4.256532664899604,
+        "pushes": 0,
+        "roi": 0.08031193707357744,
+        "roi_after_fee": 0.04728865914904913,
+        "win_rate": 0.5660377358490566,
+        "wins": 30
+      },
+      "v9": {
+        "bets": 53,
+        "losses": 30,
+        "pnl_after_fee": -11.10190064542588,
+        "pnl_units": -9.36473437542588,
+        "pushes": 0,
+        "roi": -0.1766931014231298,
+        "roi_after_fee": -0.20946982349860152,
+        "win_rate": 0.4339622641509434,
+        "wins": 23
+      }
+    },
+    "edge_at_least_bar": {
+      "pnl_gap_v9_minus_v8_ci95": [
+        -4.223139664799771,
+        68.96679840432536
+      ],
+      "v8": {
+        "bets": 774,
+        "losses": 397,
+        "pnl_after_fee": -61.79830192394266,
+        "pnl_units": -35.296508773942655,
+        "pushes": 0,
+        "roi": -0.0456027245141378,
+        "roi_after_fee": -0.07984276734359516,
+        "win_rate": 0.4870801033591731,
+        "wins": 377
+      },
+      "v9": {
+        "bets": 101,
+        "losses": 53,
+        "pnl_after_fee": -7.128394125464408,
+        "pnl_units": -3.567291615464405,
+        "pushes": 0,
+        "roi": -0.03531971896499411,
+        "roi_after_fee": -0.07057815965806344,
+        "win_rate": 0.4752475247524752,
+        "wins": 48
+      }
+    },
+    "every_game": {
+      "pnl_gap_v9_minus_v8_ci95": [
+        -37.88220476785938,
+        11.172499443067785
+      ],
+      "v8": {
+        "bets": 1420,
+        "losses": 706,
+        "pnl_after_fee": -96.48913905741168,
+        "pnl_units": -48.88331281741168,
+        "pushes": 0,
+        "roi": -0.03442486818127583,
+        "roi_after_fee": -0.06795009792775471,
+        "win_rate": 0.5028169014084507,
+        "wins": 714
+      },
+      "v9": {
+        "bets": 1420,
+        "losses": 713,
+        "pnl_after_fee": -110.09733863773718,
+        "pnl_units": -62.50457985773716,
+        "pushes": 0,
+        "roi": -0.044017309758969836,
+        "roi_after_fee": -0.077533337068829,
+        "win_rate": 0.497887323943662,
+        "wins": 707
+      }
+    },
+    "games": 1420
+  },
+  "book_gap_6c_executable_only": {
+    "disagreements_bar": {
+      "both_bet_opposite_sides": {
+        "v8": {
+          "bets": 0,
+          "losses": 0,
+          "pnl_after_fee": 0.0,
+          "pnl_units": 0.0,
+          "pushes": 0,
+          "roi": 0.0,
+          "roi_after_fee": 0.0,
+          "win_rate": 0.0,
+          "wins": 0
+        },
+        "v9": {
+          "bets": 0,
+          "losses": 0,
+          "pnl_after_fee": 0.0,
+          "pnl_units": 0.0,
+          "pushes": 0,
+          "roi": 0.0,
+          "roi_after_fee": 0.0,
+          "win_rate": 0.0,
+          "wins": 0
+        }
+      },
+      "both_bet_same_side": {
+        "bets": 18,
+        "losses": 8,
+        "pnl_after_fee": 2.090078885606106,
+        "pnl_units": 2.7400017256061067,
+        "pushes": 0,
+        "roi": 0.15222231808922815,
+        "roi_after_fee": 0.11611549364478366,
+        "win_rate": 0.5555555555555556,
+        "wins": 10
+      },
+      "only_v8_bets": {
+        "bets": 311,
+        "losses": 159,
+        "pnl_after_fee": -23.048304249216464,
+        "pnl_units": -12.378332559216467,
+        "pushes": 0,
+        "roi": -0.03980171240905617,
+        "roi_after_fee": -0.07411030305214297,
+        "win_rate": 0.4887459807073955,
+        "wins": 152
+      },
+      "only_v9_bets": {
+        "bets": 0,
+        "losses": 0,
+        "pnl_after_fee": 0.0,
+        "pnl_units": 0.0,
+        "pushes": 0,
+        "roi": 0.0,
+        "roi_after_fee": 0.0,
+        "win_rate": 0.0,
+        "wins": 0
+      }
+    },
+    "disagreements_every_game": {
+      "games": 30,
+      "v8": {
+        "bets": 30,
+        "losses": 12,
+        "pnl_after_fee": 3.4216360882070336,
+        "pnl_units": 4.4079761982070345,
+        "pushes": 0,
+        "roi": 0.14693253994023447,
+        "roi_after_fee": 0.11405453627356779,
+        "win_rate": 0.6,
+        "wins": 18
+      },
+      "v9": {
+        "bets": 30,
+        "losses": 18,
+        "pnl_after_fee": -7.908063715370851,
+        "pnl_units": -6.920403825370849,
+        "pushes": 0,
+        "roi": -0.23068012751236164,
+        "roi_after_fee": -0.26360212384569504,
+        "win_rate": 0.4,
+        "wins": 12
+      }
+    },
+    "edge_at_least_bar": {
+      "pnl_gap_v9_minus_v8_ci95": [
+        -13.973321426151397,
+        41.83718804652291
+      ],
+      "v8": {
+        "bets": 329,
+        "losses": 167,
+        "pnl_after_fee": -20.95822536361036,
+        "pnl_units": -9.638330833610361,
+        "pushes": 0,
+        "roi": -0.02929583840003149,
+        "roi_after_fee": -0.06370281265535063,
+        "win_rate": 0.49240121580547114,
+        "wins": 162
+      },
+      "v9": {
+        "bets": 18,
+        "losses": 8,
+        "pnl_after_fee": 2.090078885606106,
+        "pnl_units": 2.7400017256061067,
+        "pushes": 0,
+        "roi": 0.15222231808922815,
+        "roi_after_fee": 0.11611549364478366,
+        "win_rate": 0.5555555555555556,
+        "wins": 10
+      }
+    },
+    "every_game": {
+      "pnl_gap_v9_minus_v8_ci95": [
+        -31.409004275088364,
+        10.731463135832351
+      ],
+      "v8": {
+        "bets": 682,
+        "losses": 331,
+        "pnl_after_fee": -30.7213233358806,
+        "pnl_units": -7.859275595880586,
+        "pushes": 0,
+        "roi": -0.011523864510088836,
+        "roi_after_fee": -0.045045928644986216,
+        "win_rate": 0.5146627565982405,
+        "wins": 351
+      },
+      "v9": {
+        "bets": 682,
+        "losses": 337,
+        "pnl_after_fee": -42.051023139458486,
+        "pnl_units": -19.18765561945847,
+        "pushes": 0,
+        "roi": -0.02813439240389805,
+        "roi_after_fee": -0.06165839170008576,
+        "win_rate": 0.5058651026392962,
+        "wins": 345
+      }
+    },
+    "games": 682
+  },
+  "games_with_a_line": 1420,
+  "priced_games": 1420,
+  "winner": {
+    "disagreements": 101,
+    "games": 1420,
+    "v8_right_on_disagreements": 50,
+    "v8_winner_correct": 0.7408450704225352,
+    "v9_right_on_disagreements": 51,
+    "v9_winner_correct": 0.7415492957746479
+  }
+}

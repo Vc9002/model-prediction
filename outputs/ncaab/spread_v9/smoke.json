@@ -1,0 +1,12 @@
+{
+  "cache_sha256": "b388b7af8105222838902f2ee2c213b3d6a3c528be599a4aaf80e5a8ab4ccd52",
+  "date": "2026-12-07",
+  "extractor_fallbacks": 6,
+  "games_on_date": 20,
+  "pit_max_abs_diff": 0.0,
+  "predicted": 14,
+  "prior_2027_finals": 1992,
+  "prior_with_boxscore": 1991,
+  "prior_with_player_box": 1992,
+  "seconds_for_one_day": 2.0
+}

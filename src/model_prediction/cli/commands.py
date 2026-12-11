@@ -227,6 +227,8 @@ def capture_nfl_polymarket_week_ahead(
                 ladder_keep=2,
                 ladder_leagues=frozenset({"NFL"}),
                 ladder_keep_slugs=_ahead_keep_slugs(config, "NFL"),
+                # REST /book alone cost about 230 s here on 2026-12-07: the gateway throttled it.
+                ws_book_fetcher=_capture_ws_fetcher(),
             )
         except Exception as exc:  # noqa: BLE001 -- one date must not stop the rest of the week
             errors[game_date] = f"{type(exc).__name__}: {exc}"[:200]
@@ -235,6 +237,9 @@ def capture_nfl_polymarket_week_ahead(
             "events": len(events),
             "captured": result.get("captured") if isinstance(result, dict) else None,
         }
+        if isinstance(result, dict):
+            ws_keys = ("ws_requested", "ws_captured", "ws_failure", "ws_elapsed_seconds")
+            per_date[game_date].update({key: result[key] for key in ws_keys if key in result})
         # A capture that gave up its queue after repeated 429s still returns normally, with books missing.
         if isinstance(result, dict) and result.get("source_rate_limited"):
             rate_limited.append(game_date)
@@ -404,7 +409,7 @@ def _capture_seconds(name: str, default: float) -> float | None:
 
 
 def _capture_ws_fetcher() -> Callable[..., Any] | None:
-    """The WebSocket book source of the slate capture. On by default, with REST /book as the
+    """The WebSocket book source of the slate and NFL week-ahead captures. On by default, with REST /book as the
     fallback; POLYMARKET_CAPTURE_WS=off, 0 or false returns None (REST only)."""
     if os.environ.get("POLYMARKET_CAPTURE_WS", "").strip().lower() in {"off", "0", "false"}:
         return None
@@ -679,9 +684,7 @@ def _clear_today_open(
     """
     now = utc_now()
     to_remove = []
-    for row in ledger.rows():
-        if row.get("status") != "open":
-            continue
+    for row in _open_rows(ledger):
         if leagues is not None and str(row.get("league", "")).casefold() not in leagues:
             continue
         created = str(row.get("created_at_utc", "") or "")
@@ -719,9 +722,12 @@ def _clear_today_open(
 def _open_rows(ledger: Any, leagues: Collection[str] | None = None) -> list[dict[str, str]]:
     """Open rows (optionally one league set), captured BEFORE a refresh retires them."""
     wanted = {str(name).casefold() for name in leagues} if leagues is not None else None
+    # open_rows() is the open subset of rows() in the same order, without decoding the settled history
+    # (about 27,000 Main and Flat rows for 82 open ones, read four times a daily run, 2026-12-07).
+    read = getattr(ledger, "open_rows", ledger.rows)
     return [
         row
-        for row in ledger.rows()
+        for row in read()
         if row.get("status") == "open" and (wanted is None or str(row.get("league", "")).casefold() in wanted)
     ]
 

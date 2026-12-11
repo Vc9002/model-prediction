@@ -496,6 +496,9 @@ class OrderTicket:
     resting_expires_at_utc: str | None = None
     # B5: refuse when the live ask is more than this far from ``price`` (either way); None skips it.
     max_live_price_deviation: float | None = None
+    # Nothing is sent this close to the start, judged right before the POST: the quote fetch and audit
+    # waits come after the buyer's own check. 0 keeps the plain "not started yet" rule (manual orders).
+    min_submit_lead_seconds: float = 0.0
 
     def describe(self) -> str:
         fallback = (
@@ -835,13 +838,14 @@ class PolymarketExecutor:
         # The intent append can wait on the audit lock; the pregame check above ran before that wait.
         # The earlier of the row's and the exchange's start counts, as it did before the wait.
         earliest_start = _earliest_event_start(pick_row, live_snapshot)
-        if earliest_start is not None and utc_now() >= earliest_start:
+        lead = timedelta(seconds=ticket.min_submit_lead_seconds)
+        if earliest_start is not None and utc_now() + lead >= earliest_start:
             with suppress(*_AUDIT_ERRORS):
                 self.audit.append(
                     "order_rejected", ticket.pick_id, {"intent_id": intent_id, "error": "event started"}
                 )
             raise ExecutionGateError(
-                "REFUSED: the event started while the order intent was being audited; nothing was sent."
+                "REFUSED: the event started, or is about to, before the order could be sent; nothing was sent."
             )
         try:
             submission = self._submit(
@@ -850,7 +854,8 @@ class PolymarketExecutor:
                 idempotency_key=primary_key,
                 fallback_idempotency_key=fallback_key,
                 live_snapshot=live_snapshot,
-                event_start=_earliest_event_start(pick_row, live_snapshot),
+                # Used only to refuse a resend, which must keep the same distance from the start.
+                event_start=earliest_start - lead if earliest_start is not None else None,
             )
         except ExecutionGateError as error:
             with suppress(*_AUDIT_ERRORS), self._stage("audit_outcome"):

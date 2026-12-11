@@ -1,0 +1,2612 @@
+{
+ "spread": [
+  {
+   "name": "ridge a25 decay1.0",
+   "tier": "A",
+   "kind": "ridge",
+   "alpha": 25,
+   "decay": 1.0
+  },
+  {
+   "name": "ridge a25 decay0.85",
+   "tier": "A",
+   "kind": "ridge",
+   "alpha": 25,
+   "decay": 0.85
+  },
+  {
+   "name": "ridge a25 decay0.7",
+   "tier": "A",
+   "kind": "ridge",
+   "alpha": 25,
+   "decay": 0.7
+  },
+  {
+   "name": "ridge a50 decay1.0",
+   "tier": "A",
+   "kind": "ridge",
+   "alpha": 50,
+   "decay": 1.0
+  },
+  {
+   "name": "ridge a50 decay0.85",
+   "tier": "A",
+   "kind": "ridge",
+   "alpha": 50,
+   "decay": 0.85
+  },
+  {
+   "name": "ridge a50 decay0.7",
+   "tier": "A",
+   "kind": "ridge",
+   "alpha": 50,
+   "decay": 0.7
+  },
+  {
+   "name": "ridge a100 decay1.0",
+   "tier": "A",
+   "kind": "ridge",
+   "alpha": 100,
+   "decay": 1.0
+  },
+  {
+   "name": "ridge a100 decay0.85",
+   "tier": "A",
+   "kind": "ridge",
+   "alpha": 100,
+   "decay": 0.85
+  },
+  {
+   "name": "ridge a100 decay0.7",
+   "tier": "A",
+   "kind": "ridge",
+   "alpha": 100,
+   "decay": 0.7
+  },
+  {
+   "name": "ridge a200 decay1.0",
+   "tier": "A",
+   "kind": "ridge",
+   "alpha": 200,
+   "decay": 1.0
+  },
+  {
+   "name": "ridge a200 decay0.85",
+   "tier": "A",
+   "kind": "ridge",
+   "alpha": 200,
+   "decay": 0.85
+  },
+  {
+   "name": "ridge a200 decay0.7",
+   "tier": "A",
+   "kind": "ridge",
+   "alpha": 200,
+   "decay": 0.7
+  },
+  {
+   "name": "ridge a250 decay1.0",
+   "tier": "A",
+   "kind": "ridge",
+   "alpha": 250,
+   "decay": 1.0
+  },
+  {
+   "name": "ridge a250 decay0.85",
+   "tier": "A",
+   "kind": "ridge",
+   "alpha": 250,
+   "decay": 0.85
+  },
+  {
+   "name": "ridge a250 decay0.7",
+   "tier": "A",
+   "kind": "ridge",
+   "alpha": 250,
+   "decay": 0.7
+  },
+  {
+   "name": "ridge a400 decay1.0",
+   "tier": "A",
+   "kind": "ridge",
+   "alpha": 400,
+   "decay": 1.0
+  },
+  {
+   "name": "ridge a400 decay0.85",
+   "tier": "A",
+   "kind": "ridge",
+   "alpha": 400,
+   "decay": 0.85
+  },
+  {
+   "name": "ridge a400 decay0.7",
+   "tier": "A",
+   "kind": "ridge",
+   "alpha": 400,
+   "decay": 0.7
+  },
+  {
+   "name": "ridge a800 decay1.0",
+   "tier": "A",
+   "kind": "ridge",
+   "alpha": 800,
+   "decay": 1.0
+  },
+  {
+   "name": "ridge a800 decay0.85",
+   "tier": "A",
+   "kind": "ridge",
+   "alpha": 800,
+   "decay": 0.85
+  },
+  {
+   "name": "ridge a800 decay0.7",
+   "tier": "A",
+   "kind": "ridge",
+   "alpha": 800,
+   "decay": 0.7
+  },
+  {
+   "name": "ridge a1600 decay1.0",
+   "tier": "A",
+   "kind": "ridge",
+   "alpha": 1600,
+   "decay": 1.0
+  },
+  {
+   "name": "ridge a1600 decay0.85",
+   "tier": "A",
+   "kind": "ridge",
+   "alpha": 1600,
+   "decay": 0.85
+  },
+  {
+   "name": "ridge a1600 decay0.7",
+   "tier": "A",
+   "kind": "ridge",
+   "alpha": 1600,
+   "decay": 0.7
+  },
+  {
+   "name": "ridge a3200 decay1.0",
+   "tier": "A",
+   "kind": "ridge",
+   "alpha": 3200,
+   "decay": 1.0
+  },
+  {
+   "name": "ridge a3200 decay0.85",
+   "tier": "A",
+   "kind": "ridge",
+   "alpha": 3200,
+   "decay": 0.85
+  },
+  {
+   "name": "ridge a3200 decay0.7",
+   "tier": "A",
+   "kind": "ridge",
+   "alpha": 3200,
+   "decay": 0.7
+  },
+  {
+   "name": "ridge-direct a25 decay1.0",
+   "tier": "A",
+   "kind": "ridge",
+   "alpha": 25,
+   "decay": 1.0,
+   "direct": true
+  },
+  {
+   "name": "ridge-direct a25 decay0.85",
+   "tier": "A",
+   "kind": "ridge",
+   "alpha": 25,
+   "decay": 0.85,
+   "direct": true
+  },
+  {
+   "name": "ridge-direct a100 decay1.0",
+   "tier": "A",
+   "kind": "ridge",
+   "alpha": 100,
+   "decay": 1.0,
+   "direct": true
+  },
+  {
+   "name": "ridge-direct a100 decay0.85",
+   "tier": "A",
+   "kind": "ridge",
+   "alpha": 100,
+   "decay": 0.85,
+   "direct": true
+  },
+  {
+   "name": "ridge-direct a250 decay1.0",
+   "tier": "A",
+   "kind": "ridge",
+   "alpha": 250,
+   "decay": 1.0,
+   "direct": true
+  },
+  {
+   "name": "ridge-direct a250 decay0.85",
+   "tier": "A",
+   "kind": "ridge",
+   "alpha": 250,
+   "decay": 0.85,
+   "direct": true
+  },
+  {
+   "name": "ridge-direct a800 decay1.0",
+   "tier": "A",
+   "kind": "ridge",
+   "alpha": 800,
+   "decay": 1.0,
+   "direct": true
+  },
+  {
+   "name": "ridge-direct a800 decay0.85",
+   "tier": "A",
+   "kind": "ridge",
+   "alpha": 800,
+   "decay": 0.85,
+   "direct": true
+  },
+  {
+   "name": "clip12 a100",
+   "tier": "A",
+   "kind": "ridge",
+   "alpha": 100,
+   "decay": 0.85,
+   "clip": 12
+  },
+  {
+   "name": "clip12 a400",
+   "tier": "A",
+   "kind": "ridge",
+   "alpha": 400,
+   "decay": 0.85,
+   "clip": 12
+  },
+  {
+   "name": "clip16 a100",
+   "tier": "A",
+   "kind": "ridge",
+   "alpha": 100,
+   "decay": 0.85,
+   "clip": 16
+  },
+  {
+   "name": "clip16 a400",
+   "tier": "A",
+   "kind": "ridge",
+   "alpha": 400,
+   "decay": 0.85,
+   "clip": 16
+  },
+  {
+   "name": "clip20 a100",
+   "tier": "A",
+   "kind": "ridge",
+   "alpha": 100,
+   "decay": 0.85,
+   "clip": 20
+  },
+  {
+   "name": "clip20 a400",
+   "tier": "A",
+   "kind": "ridge",
+   "alpha": 400,
+   "decay": 0.85,
+   "clip": 20
+  },
+  {
+   "name": "clip25 a100",
+   "tier": "A",
+   "kind": "ridge",
+   "alpha": 100,
+   "decay": 0.85,
+   "clip": 25
+  },
+  {
+   "name": "clip25 a400",
+   "tier": "A",
+   "kind": "ridge",
+   "alpha": 400,
+   "decay": 0.85,
+   "clip": 25
+  },
+  {
+   "name": "huber e1.1 a1.0",
+   "tier": "A",
+   "kind": "huber",
+   "eps": 1.1,
+   "alpha": 1.0
+  },
+  {
+   "name": "huber e1.1 a30.0",
+   "tier": "A",
+   "kind": "huber",
+   "eps": 1.1,
+   "alpha": 30.0
+  },
+  {
+   "name": "huber e1.35 a1.0",
+   "tier": "A",
+   "kind": "huber",
+   "eps": 1.35,
+   "alpha": 1.0
+  },
+  {
+   "name": "huber e1.35 a30.0",
+   "tier": "A",
+   "kind": "huber",
+   "eps": 1.35,
+   "alpha": 30.0
+  },
+  {
+   "name": "huber e1.75 a1.0",
+   "tier": "A",
+   "kind": "huber",
+   "eps": 1.75,
+   "alpha": 1.0
+  },
+  {
+   "name": "huber e1.75 a30.0",
+   "tier": "A",
+   "kind": "huber",
+   "eps": 1.75,
+   "alpha": 30.0
+  },
+  {
+   "name": "enet a0.01 l10.2",
+   "tier": "A",
+   "kind": "enet",
+   "alpha": 0.01,
+   "l1": 0.2
+  },
+  {
+   "name": "enet a0.01 l10.5",
+   "tier": "A",
+   "kind": "enet",
+   "alpha": 0.01,
+   "l1": 0.5
+  },
+  {
+   "name": "enet a0.01 l11.0",
+   "tier": "A",
+   "kind": "enet",
+   "alpha": 0.01,
+   "l1": 1.0
+  },
+  {
+   "name": "enet a0.03 l10.2",
+   "tier": "A",
+   "kind": "enet",
+   "alpha": 0.03,
+   "l1": 0.2
+  },
+  {
+   "name": "enet a0.03 l10.5",
+   "tier": "A",
+   "kind": "enet",
+   "alpha": 0.03,
+   "l1": 0.5
+  },
+  {
+   "name": "enet a0.03 l11.0",
+   "tier": "A",
+   "kind": "enet",
+   "alpha": 0.03,
+   "l1": 1.0
+  },
+  {
+   "name": "enet a0.1 l10.2",
+   "tier": "A",
+   "kind": "enet",
+   "alpha": 0.1,
+   "l1": 0.2
+  },
+  {
+   "name": "enet a0.1 l10.5",
+   "tier": "A",
+   "kind": "enet",
+   "alpha": 0.1,
+   "l1": 0.5
+  },
+  {
+   "name": "enet a0.1 l11.0",
+   "tier": "A",
+   "kind": "enet",
+   "alpha": 0.1,
+   "l1": 1.0
+  },
+  {
+   "name": "hgb d2 lr0.02 n100",
+   "tier": "A",
+   "kind": "hgb",
+   "depth": 2,
+   "lr": 0.02,
+   "n": 100
+  },
+  {
+   "name": "hgb d2 lr0.02 n250",
+   "tier": "A",
+   "kind": "hgb",
+   "depth": 2,
+   "lr": 0.02,
+   "n": 250
+  },
+  {
+   "name": "hgb d2 lr0.05 n100",
+   "tier": "A",
+   "kind": "hgb",
+   "depth": 2,
+   "lr": 0.05,
+   "n": 100
+  },
+  {
+   "name": "hgb d2 lr0.05 n250",
+   "tier": "A",
+   "kind": "hgb",
+   "depth": 2,
+   "lr": 0.05,
+   "n": 250
+  },
+  {
+   "name": "hgb d3 lr0.02 n100",
+   "tier": "A",
+   "kind": "hgb",
+   "depth": 3,
+   "lr": 0.02,
+   "n": 100
+  },
+  {
+   "name": "hgb d3 lr0.02 n250",
+   "tier": "A",
+   "kind": "hgb",
+   "depth": 3,
+   "lr": 0.02,
+   "n": 250
+  },
+  {
+   "name": "hgb d3 lr0.05 n100",
+   "tier": "A",
+   "kind": "hgb",
+   "depth": 3,
+   "lr": 0.05,
+   "n": 100
+  },
+  {
+   "name": "hgb d3 lr0.05 n250",
+   "tier": "A",
+   "kind": "hgb",
+   "depth": 3,
+   "lr": 0.05,
+   "n": 250
+  },
+  {
+   "name": "xgb d2 n250",
+   "tier": "A",
+   "kind": "xgb",
+   "depth": 2,
+   "lr": 0.02,
+   "n": 250
+  },
+  {
+   "name": "xgb d2 n500",
+   "tier": "A",
+   "kind": "xgb",
+   "depth": 2,
+   "lr": 0.02,
+   "n": 500
+  },
+  {
+   "name": "xgb d3 n250",
+   "tier": "A",
+   "kind": "xgb",
+   "depth": 3,
+   "lr": 0.02,
+   "n": 250
+  },
+  {
+   "name": "xgb d3 n500",
+   "tier": "A",
+   "kind": "xgb",
+   "depth": 3,
+   "lr": 0.02,
+   "n": 500
+  },
+  {
+   "name": "xgb d4 n250",
+   "tier": "A",
+   "kind": "xgb",
+   "depth": 4,
+   "lr": 0.02,
+   "n": 250
+  },
+  {
+   "name": "xgb d4 n500",
+   "tier": "A",
+   "kind": "xgb",
+   "depth": 4,
+   "lr": 0.02,
+   "n": 500
+  },
+  {
+   "name": "forest leaf100",
+   "tier": "A",
+   "kind": "forest",
+   "leaf": 100
+  },
+  {
+   "name": "extratrees leaf100",
+   "tier": "A",
+   "kind": "extra",
+   "leaf": 100
+  },
+  {
+   "name": "forest leaf300",
+   "tier": "A",
+   "kind": "forest",
+   "leaf": 300
+  },
+  {
+   "name": "extratrees leaf300",
+   "tier": "A",
+   "kind": "extra",
+   "leaf": 300
+  },
+  {
+   "name": "mlp (16,) wd3.0",
+   "tier": "A",
+   "kind": "mlp",
+   "hidden": [
+    16
+   ],
+   "alpha": 3.0
+  },
+  {
+   "name": "mlp (32,) wd10.0",
+   "tier": "A",
+   "kind": "mlp",
+   "hidden": [
+    32
+   ],
+   "alpha": 10.0
+  },
+  {
+   "name": "mlp (16, 8) wd10.0",
+   "tier": "A",
+   "kind": "mlp",
+   "hidden": [
+    16,
+    8
+   ],
+   "alpha": 10.0
+  },
+  {
+   "name": "ridge+boost w0.25 d2",
+   "tier": "A",
+   "kind": "ridge_boost",
+   "alpha": 250,
+   "decay": 0.85,
+   "w": 0.25,
+   "depth": 2
+  },
+  {
+   "name": "ridge+boost w0.25 d3",
+   "tier": "A",
+   "kind": "ridge_boost",
+   "alpha": 250,
+   "decay": 0.85,
+   "w": 0.25,
+   "depth": 3
+  },
+  {
+   "name": "ridge+boost w0.5 d2",
+   "tier": "A",
+   "kind": "ridge_boost",
+   "alpha": 250,
+   "decay": 0.85,
+   "w": 0.5,
+   "depth": 2
+  },
+  {
+   "name": "ridge+boost w0.5 d3",
+   "tier": "A",
+   "kind": "ridge_boost",
+   "alpha": 250,
+   "decay": 0.85,
+   "w": 0.5,
+   "depth": 3
+  },
+  {
+   "name": "ridge+boost w1.0 d2",
+   "tier": "A",
+   "kind": "ridge_boost",
+   "alpha": 250,
+   "decay": 0.85,
+   "w": 1.0,
+   "depth": 2
+  },
+  {
+   "name": "ridge+boost w1.0 d3",
+   "tier": "A",
+   "kind": "ridge_boost",
+   "alpha": 250,
+   "decay": 0.85,
+   "w": 1.0,
+   "depth": 3
+  },
+  {
+   "name": "drop n8",
+   "tier": "A",
+   "kind": "ridge",
+   "alpha": 200,
+   "decay": 0.85,
+   "drop": [
+    "n8"
+   ]
+  },
+  {
+   "name": "drop n7",
+   "tier": "A",
+   "kind": "ridge",
+   "alpha": 200,
+   "decay": 0.85,
+   "drop": [
+    "n7"
+   ]
+  },
+  {
+   "name": "drop n1_,n2_,n3_,n4_",
+   "tier": "A",
+   "kind": "ridge",
+   "alpha": 200,
+   "decay": 0.85,
+   "drop": [
+    "n1_",
+    "n2_",
+    "n3_",
+    "n4_"
+   ]
+  },
+  {
+   "name": "drop rest,travel,n11",
+   "tier": "A",
+   "kind": "ridge",
+   "alpha": 200,
+   "decay": 0.85,
+   "drop": [
+    "rest",
+    "travel",
+    "n11"
+   ]
+  },
+  {
+   "name": "drop v1,v2,v5",
+   "tier": "A",
+   "kind": "ridge",
+   "alpha": 200,
+   "decay": 0.85,
+   "drop": [
+    "v1",
+    "v2",
+    "v5"
+   ]
+  },
+  {
+   "name": "drop early",
+   "tier": "A",
+   "kind": "ridge",
+   "alpha": 200,
+   "decay": 0.85,
+   "drop": [
+    "early"
+   ]
+  },
+  {
+   "name": "drop neut",
+   "tier": "A",
+   "kind": "ridge",
+   "alpha": 200,
+   "decay": 0.85,
+   "drop": [
+    "neut"
+   ]
+  },
+  {
+   "name": "interact early",
+   "tier": "A",
+   "kind": "ridge",
+   "alpha": 400,
+   "decay": 0.85,
+   "interact": "early"
+  },
+  {
+   "name": "interact late",
+   "tier": "A",
+   "kind": "ridge",
+   "alpha": 400,
+   "decay": 0.85,
+   "interact": "late"
+  },
+  {
+   "name": "interact base",
+   "tier": "A",
+   "kind": "ridge",
+   "alpha": 400,
+   "decay": 0.85,
+   "interact": "base"
+  },
+  {
+   "name": "interact base2",
+   "tier": "A",
+   "kind": "ridge",
+   "alpha": 400,
+   "decay": 0.85,
+   "interact": "base2"
+  },
+  {
+   "name": "weight early1.5",
+   "tier": "A",
+   "kind": "ridge",
+   "alpha": 200,
+   "decay": 0.85,
+   "weight": "early1.5"
+  },
+  {
+   "name": "weight early2",
+   "tier": "A",
+   "kind": "ridge",
+   "alpha": 200,
+   "decay": 0.85,
+   "weight": "early2"
+  },
+  {
+   "name": "weight late",
+   "tier": "A",
+   "kind": "ridge",
+   "alpha": 200,
+   "decay": 0.85,
+   "weight": "late"
+  },
+  {
+   "name": "weight skip_openers",
+   "tier": "A",
+   "kind": "ridge",
+   "alpha": 200,
+   "decay": 0.85,
+   "weight": "skip_openers"
+  },
+  {
+   "name": "placebo 0",
+   "tier": "P",
+   "kind": "ridge",
+   "alpha": 100,
+   "decay": 0.85,
+   "depth": 2,
+   "lr": 0.02,
+   "n": 200,
+   "noise": 10,
+   "seed": 20261208
+  },
+  {
+   "name": "placebo 1",
+   "tier": "P",
+   "kind": "ridge",
+   "alpha": 250,
+   "decay": 0.85,
+   "depth": 2,
+   "lr": 0.02,
+   "n": 200,
+   "noise": 15,
+   "seed": 20261209
+  },
+  {
+   "name": "placebo 2",
+   "tier": "P",
+   "kind": "ridge",
+   "alpha": 800,
+   "decay": 0.85,
+   "depth": 2,
+   "lr": 0.02,
+   "n": 200,
+   "noise": 20,
+   "seed": 20261210
+  },
+  {
+   "name": "placebo 3",
+   "tier": "P",
+   "kind": "xgb",
+   "alpha": 100,
+   "decay": 0.85,
+   "depth": 2,
+   "lr": 0.02,
+   "n": 200,
+   "noise": 25,
+   "seed": 20261211
+  },
+  {
+   "name": "placebo 4",
+   "tier": "P",
+   "kind": "hgb",
+   "alpha": 250,
+   "decay": 0.85,
+   "depth": 2,
+   "lr": 0.02,
+   "n": 200,
+   "noise": 30,
+   "seed": 20261212
+  },
+  {
+   "name": "placebo 5",
+   "tier": "P",
+   "kind": "ridge",
+   "alpha": 800,
+   "decay": 0.85,
+   "depth": 2,
+   "lr": 0.02,
+   "n": 200,
+   "noise": 35,
+   "seed": 20261213
+  },
+  {
+   "name": "placebo 6",
+   "tier": "P",
+   "kind": "ridge",
+   "alpha": 100,
+   "decay": 0.85,
+   "depth": 2,
+   "lr": 0.02,
+   "n": 200,
+   "noise": 10,
+   "seed": 20261214
+  },
+  {
+   "name": "placebo 7",
+   "tier": "P",
+   "kind": "ridge",
+   "alpha": 250,
+   "decay": 0.85,
+   "depth": 2,
+   "lr": 0.02,
+   "n": 200,
+   "noise": 15,
+   "seed": 20261215
+  },
+  {
+   "name": "placebo 8",
+   "tier": "P",
+   "kind": "xgb",
+   "alpha": 800,
+   "decay": 0.85,
+   "depth": 2,
+   "lr": 0.02,
+   "n": 200,
+   "noise": 20,
+   "seed": 20261216
+  },
+  {
+   "name": "placebo 9",
+   "tier": "P",
+   "kind": "hgb",
+   "alpha": 100,
+   "decay": 0.85,
+   "depth": 2,
+   "lr": 0.02,
+   "n": 200,
+   "noise": 25,
+   "seed": 20261217
+  },
+  {
+   "name": "placebo 10",
+   "tier": "P",
+   "kind": "ridge",
+   "alpha": 250,
+   "decay": 0.85,
+   "depth": 2,
+   "lr": 0.02,
+   "n": 200,
+   "noise": 30,
+   "seed": 20261218
+  },
+  {
+   "name": "placebo 11",
+   "tier": "P",
+   "kind": "ridge",
+   "alpha": 800,
+   "decay": 0.85,
+   "depth": 2,
+   "lr": 0.02,
+   "n": 200,
+   "noise": 35,
+   "seed": 20261219
+  },
+  {
+   "name": "placebo 12",
+   "tier": "P",
+   "kind": "ridge",
+   "alpha": 100,
+   "decay": 0.85,
+   "depth": 2,
+   "lr": 0.02,
+   "n": 200,
+   "noise": 10,
+   "seed": 20261220
+  },
+  {
+   "name": "placebo 13",
+   "tier": "P",
+   "kind": "xgb",
+   "alpha": 250,
+   "decay": 0.85,
+   "depth": 2,
+   "lr": 0.02,
+   "n": 200,
+   "noise": 15,
+   "seed": 20261221
+  },
+  {
+   "name": "placebo 14",
+   "tier": "P",
+   "kind": "hgb",
+   "alpha": 800,
+   "decay": 0.85,
+   "depth": 2,
+   "lr": 0.02,
+   "n": 200,
+   "noise": 20,
+   "seed": 20261222
+  },
+  {
+   "name": "placebo 15",
+   "tier": "P",
+   "kind": "ridge",
+   "alpha": 100,
+   "decay": 0.85,
+   "depth": 2,
+   "lr": 0.02,
+   "n": 200,
+   "noise": 25,
+   "seed": 20261223
+  },
+  {
+   "name": "placebo 16",
+   "tier": "P",
+   "kind": "ridge",
+   "alpha": 250,
+   "decay": 0.85,
+   "depth": 2,
+   "lr": 0.02,
+   "n": 200,
+   "noise": 30,
+   "seed": 20261224
+  },
+  {
+   "name": "placebo 17",
+   "tier": "P",
+   "kind": "ridge",
+   "alpha": 800,
+   "decay": 0.85,
+   "depth": 2,
+   "lr": 0.02,
+   "n": 200,
+   "noise": 35,
+   "seed": 20261225
+  },
+  {
+   "name": "placebo 18",
+   "tier": "P",
+   "kind": "xgb",
+   "alpha": 100,
+   "decay": 0.85,
+   "depth": 2,
+   "lr": 0.02,
+   "n": 200,
+   "noise": 10,
+   "seed": 20261226
+  },
+  {
+   "name": "placebo 19",
+   "tier": "P",
+   "kind": "hgb",
+   "alpha": 250,
+   "decay": 0.85,
+   "depth": 2,
+   "lr": 0.02,
+   "n": 200,
+   "noise": 15,
+   "seed": 20261227
+  },
+  {
+   "name": "library +v1",
+   "tier": "B",
+   "kind": "ridge",
+   "alpha": 250,
+   "decay": 0.85,
+   "lib": [
+    "v1"
+   ]
+  },
+  {
+   "name": "library +v2",
+   "tier": "B",
+   "kind": "ridge",
+   "alpha": 250,
+   "decay": 0.85,
+   "lib": [
+    "v2"
+   ]
+  },
+  {
+   "name": "library +v4",
+   "tier": "B",
+   "kind": "ridge",
+   "alpha": 250,
+   "decay": 0.85,
+   "lib": [
+    "v4"
+   ]
+  },
+  {
+   "name": "library +v5",
+   "tier": "B",
+   "kind": "ridge",
+   "alpha": 250,
+   "decay": 0.85,
+   "lib": [
+    "v5"
+   ]
+  },
+  {
+   "name": "library +v6t",
+   "tier": "B",
+   "kind": "ridge",
+   "alpha": 250,
+   "decay": 0.85,
+   "lib": [
+    "v6t"
+   ]
+  },
+  {
+   "name": "library +v7r",
+   "tier": "B",
+   "kind": "ridge",
+   "alpha": 250,
+   "decay": 0.85,
+   "lib": [
+    "v7r"
+   ]
+  },
+  {
+   "name": "library +v8",
+   "tier": "B",
+   "kind": "ridge",
+   "alpha": 250,
+   "decay": 0.85,
+   "lib": [
+    "v8"
+   ]
+  },
+  {
+   "name": "library +v9",
+   "tier": "B",
+   "kind": "ridge",
+   "alpha": 250,
+   "decay": 0.85,
+   "lib": [
+    "v9"
+   ]
+  },
+  {
+   "name": "library +n1_",
+   "tier": "B",
+   "kind": "ridge",
+   "alpha": 250,
+   "decay": 0.85,
+   "lib": [
+    "n1_"
+   ]
+  },
+  {
+   "name": "library +n2_",
+   "tier": "B",
+   "kind": "ridge",
+   "alpha": 250,
+   "decay": 0.85,
+   "lib": [
+    "n2_"
+   ]
+  },
+  {
+   "name": "library +n3_",
+   "tier": "B",
+   "kind": "ridge",
+   "alpha": 250,
+   "decay": 0.85,
+   "lib": [
+    "n3_"
+   ]
+  },
+  {
+   "name": "library +n4_",
+   "tier": "B",
+   "kind": "ridge",
+   "alpha": 250,
+   "decay": 0.85,
+   "lib": [
+    "n4_"
+   ]
+  },
+  {
+   "name": "library +n5",
+   "tier": "B",
+   "kind": "ridge",
+   "alpha": 250,
+   "decay": 0.85,
+   "lib": [
+    "n5"
+   ]
+  },
+  {
+   "name": "library +n6",
+   "tier": "B",
+   "kind": "ridge",
+   "alpha": 250,
+   "decay": 0.85,
+   "lib": [
+    "n6"
+   ]
+  },
+  {
+   "name": "library +n7",
+   "tier": "B",
+   "kind": "ridge",
+   "alpha": 250,
+   "decay": 0.85,
+   "lib": [
+    "n7"
+   ]
+  },
+  {
+   "name": "library +n8",
+   "tier": "B",
+   "kind": "ridge",
+   "alpha": 250,
+   "decay": 0.85,
+   "lib": [
+    "n8"
+   ]
+  },
+  {
+   "name": "library +n9",
+   "tier": "B",
+   "kind": "ridge",
+   "alpha": 250,
+   "decay": 0.85,
+   "lib": [
+    "n9"
+   ]
+  },
+  {
+   "name": "library +n10",
+   "tier": "B",
+   "kind": "ridge",
+   "alpha": 250,
+   "decay": 0.85,
+   "lib": [
+    "n10"
+   ]
+  },
+  {
+   "name": "library +n11",
+   "tier": "B",
+   "kind": "ridge",
+   "alpha": 250,
+   "decay": 0.85,
+   "lib": [
+    "n11"
+   ]
+  },
+  {
+   "name": "library +n12",
+   "tier": "B",
+   "kind": "ridge",
+   "alpha": 250,
+   "decay": 0.85,
+   "lib": [
+    "n12"
+   ]
+  },
+  {
+   "name": "library +n15",
+   "tier": "B",
+   "kind": "ridge",
+   "alpha": 250,
+   "decay": 0.85,
+   "lib": [
+    "n15"
+   ]
+  },
+  {
+   "name": "library +rest",
+   "tier": "B",
+   "kind": "ridge",
+   "alpha": 250,
+   "decay": 0.85,
+   "lib": [
+    "rest"
+   ]
+  },
+  {
+   "name": "library +miss",
+   "tier": "B",
+   "kind": "ridge",
+   "alpha": 250,
+   "decay": 0.85,
+   "lib": [
+    "miss"
+   ]
+  },
+  {
+   "name": "library all a400",
+   "tier": "B",
+   "kind": "ridge",
+   "alpha": 400,
+   "decay": 0.85,
+   "lib": [
+    "*"
+   ]
+  },
+  {
+   "name": "library all a1600",
+   "tier": "B",
+   "kind": "ridge",
+   "alpha": 1600,
+   "decay": 0.85,
+   "lib": [
+    "*"
+   ]
+  },
+  {
+   "name": "library all a6400",
+   "tier": "B",
+   "kind": "ridge",
+   "alpha": 6400,
+   "decay": 0.85,
+   "lib": [
+    "*"
+   ]
+  },
+  {
+   "name": "library all xgb",
+   "tier": "B",
+   "kind": "xgb",
+   "depth": 2,
+   "lr": 0.02,
+   "n": 300,
+   "lib": [
+    "*"
+   ]
+  },
+  {
+   "name": "library all hgb",
+   "tier": "B",
+   "kind": "hgb",
+   "depth": 2,
+   "lr": 0.02,
+   "n": 300,
+   "lib": [
+    "*"
+   ]
+  }
+ ],
+ "total": [
+  {
+   "name": "ridge a25 decay1.0",
+   "tier": "A",
+   "kind": "ridge",
+   "alpha": 25,
+   "decay": 1.0
+  },
+  {
+   "name": "ridge a25 decay0.85",
+   "tier": "A",
+   "kind": "ridge",
+   "alpha": 25,
+   "decay": 0.85
+  },
+  {
+   "name": "ridge a25 decay0.7",
+   "tier": "A",
+   "kind": "ridge",
+   "alpha": 25,
+   "decay": 0.7
+  },
+  {
+   "name": "ridge a50 decay1.0",
+   "tier": "A",
+   "kind": "ridge",
+   "alpha": 50,
+   "decay": 1.0
+  },
+  {
+   "name": "ridge a50 decay0.85",
+   "tier": "A",
+   "kind": "ridge",
+   "alpha": 50,
+   "decay": 0.85
+  },
+  {
+   "name": "ridge a50 decay0.7",
+   "tier": "A",
+   "kind": "ridge",
+   "alpha": 50,
+   "decay": 0.7
+  },
+  {
+   "name": "ridge a100 decay1.0",
+   "tier": "A",
+   "kind": "ridge",
+   "alpha": 100,
+   "decay": 1.0
+  },
+  {
+   "name": "ridge a100 decay0.85",
+   "tier": "A",
+   "kind": "ridge",
+   "alpha": 100,
+   "decay": 0.85
+  },
+  {
+   "name": "ridge a100 decay0.7",
+   "tier": "A",
+   "kind": "ridge",
+   "alpha": 100,
+   "decay": 0.7
+  },
+  {
+   "name": "ridge a200 decay1.0",
+   "tier": "A",
+   "kind": "ridge",
+   "alpha": 200,
+   "decay": 1.0
+  },
+  {
+   "name": "ridge a200 decay0.85",
+   "tier": "A",
+   "kind": "ridge",
+   "alpha": 200,
+   "decay": 0.85
+  },
+  {
+   "name": "ridge a200 decay0.7",
+   "tier": "A",
+   "kind": "ridge",
+   "alpha": 200,
+   "decay": 0.7
+  },
+  {
+   "name": "ridge a250 decay1.0",
+   "tier": "A",
+   "kind": "ridge",
+   "alpha": 250,
+   "decay": 1.0
+  },
+  {
+   "name": "ridge a250 decay0.85",
+   "tier": "A",
+   "kind": "ridge",
+   "alpha": 250,
+   "decay": 0.85
+  },
+  {
+   "name": "ridge a250 decay0.7",
+   "tier": "A",
+   "kind": "ridge",
+   "alpha": 250,
+   "decay": 0.7
+  },
+  {
+   "name": "ridge a400 decay1.0",
+   "tier": "A",
+   "kind": "ridge",
+   "alpha": 400,
+   "decay": 1.0
+  },
+  {
+   "name": "ridge a400 decay0.85",
+   "tier": "A",
+   "kind": "ridge",
+   "alpha": 400,
+   "decay": 0.85
+  },
+  {
+   "name": "ridge a400 decay0.7",
+   "tier": "A",
+   "kind": "ridge",
+   "alpha": 400,
+   "decay": 0.7
+  },
+  {
+   "name": "ridge a800 decay1.0",
+   "tier": "A",
+   "kind": "ridge",
+   "alpha": 800,
+   "decay": 1.0
+  },
+  {
+   "name": "ridge a800 decay0.85",
+   "tier": "A",
+   "kind": "ridge",
+   "alpha": 800,
+   "decay": 0.85
+  },
+  {
+   "name": "ridge a800 decay0.7",
+   "tier": "A",
+   "kind": "ridge",
+   "alpha": 800,
+   "decay": 0.7
+  },
+  {
+   "name": "ridge a1600 decay1.0",
+   "tier": "A",
+   "kind": "ridge",
+   "alpha": 1600,
+   "decay": 1.0
+  },
+  {
+   "name": "ridge a1600 decay0.85",
+   "tier": "A",
+   "kind": "ridge",
+   "alpha": 1600,
+   "decay": 0.85
+  },
+  {
+   "name": "ridge a1600 decay0.7",
+   "tier": "A",
+   "kind": "ridge",
+   "alpha": 1600,
+   "decay": 0.7
+  },
+  {
+   "name": "ridge a3200 decay1.0",
+   "tier": "A",
+   "kind": "ridge",
+   "alpha": 3200,
+   "decay": 1.0
+  },
+  {
+   "name": "ridge a3200 decay0.85",
+   "tier": "A",
+   "kind": "ridge",
+   "alpha": 3200,
+   "decay": 0.85
+  },
+  {
+   "name": "ridge a3200 decay0.7",
+   "tier": "A",
+   "kind": "ridge",
+   "alpha": 3200,
+   "decay": 0.7
+  },
+  {
+   "name": "ridge-direct a25 decay1.0",
+   "tier": "A",
+   "kind": "ridge",
+   "alpha": 25,
+   "decay": 1.0,
+   "direct": true
+  },
+  {
+   "name": "ridge-direct a25 decay0.85",
+   "tier": "A",
+   "kind": "ridge",
+   "alpha": 25,
+   "decay": 0.85,
+   "direct": true
+  },
+  {
+   "name": "ridge-direct a100 decay1.0",
+   "tier": "A",
+   "kind": "ridge",
+   "alpha": 100,
+   "decay": 1.0,
+   "direct": true
+  },
+  {
+   "name": "ridge-direct a100 decay0.85",
+   "tier": "A",
+   "kind": "ridge",
+   "alpha": 100,
+   "decay": 0.85,
+   "direct": true
+  },
+  {
+   "name": "ridge-direct a250 decay1.0",
+   "tier": "A",
+   "kind": "ridge",
+   "alpha": 250,
+   "decay": 1.0,
+   "direct": true
+  },
+  {
+   "name": "ridge-direct a250 decay0.85",
+   "tier": "A",
+   "kind": "ridge",
+   "alpha": 250,
+   "decay": 0.85,
+   "direct": true
+  },
+  {
+   "name": "ridge-direct a800 decay1.0",
+   "tier": "A",
+   "kind": "ridge",
+   "alpha": 800,
+   "decay": 1.0,
+   "direct": true
+  },
+  {
+   "name": "ridge-direct a800 decay0.85",
+   "tier": "A",
+   "kind": "ridge",
+   "alpha": 800,
+   "decay": 0.85,
+   "direct": true
+  },
+  {
+   "name": "clip12 a100",
+   "tier": "A",
+   "kind": "ridge",
+   "alpha": 100,
+   "decay": 0.85,
+   "clip": 12
+  },
+  {
+   "name": "clip12 a400",
+   "tier": "A",
+   "kind": "ridge",
+   "alpha": 400,
+   "decay": 0.85,
+   "clip": 12
+  },
+  {
+   "name": "clip16 a100",
+   "tier": "A",
+   "kind": "ridge",
+   "alpha": 100,
+   "decay": 0.85,
+   "clip": 16
+  },
+  {
+   "name": "clip16 a400",
+   "tier": "A",
+   "kind": "ridge",
+   "alpha": 400,
+   "decay": 0.85,
+   "clip": 16
+  },
+  {
+   "name": "clip20 a100",
+   "tier": "A",
+   "kind": "ridge",
+   "alpha": 100,
+   "decay": 0.85,
+   "clip": 20
+  },
+  {
+   "name": "clip20 a400",
+   "tier": "A",
+   "kind": "ridge",
+   "alpha": 400,
+   "decay": 0.85,
+   "clip": 20
+  },
+  {
+   "name": "clip25 a100",
+   "tier": "A",
+   "kind": "ridge",
+   "alpha": 100,
+   "decay": 0.85,
+   "clip": 25
+  },
+  {
+   "name": "clip25 a400",
+   "tier": "A",
+   "kind": "ridge",
+   "alpha": 400,
+   "decay": 0.85,
+   "clip": 25
+  },
+  {
+   "name": "huber e1.1 a1.0",
+   "tier": "A",
+   "kind": "huber",
+   "eps": 1.1,
+   "alpha": 1.0
+  },
+  {
+   "name": "huber e1.1 a30.0",
+   "tier": "A",
+   "kind": "huber",
+   "eps": 1.1,
+   "alpha": 30.0
+  },
+  {
+   "name": "huber e1.35 a1.0",
+   "tier": "A",
+   "kind": "huber",
+   "eps": 1.35,
+   "alpha": 1.0
+  },
+  {
+   "name": "huber e1.35 a30.0",
+   "tier": "A",
+   "kind": "huber",
+   "eps": 1.35,
+   "alpha": 30.0
+  },
+  {
+   "name": "huber e1.75 a1.0",
+   "tier": "A",
+   "kind": "huber",
+   "eps": 1.75,
+   "alpha": 1.0
+  },
+  {
+   "name": "huber e1.75 a30.0",
+   "tier": "A",
+   "kind": "huber",
+   "eps": 1.75,
+   "alpha": 30.0
+  },
+  {
+   "name": "enet a0.01 l10.2",
+   "tier": "A",
+   "kind": "enet",
+   "alpha": 0.01,
+   "l1": 0.2
+  },
+  {
+   "name": "enet a0.01 l10.5",
+   "tier": "A",
+   "kind": "enet",
+   "alpha": 0.01,
+   "l1": 0.5
+  },
+  {
+   "name": "enet a0.01 l11.0",
+   "tier": "A",
+   "kind": "enet",
+   "alpha": 0.01,
+   "l1": 1.0
+  },
+  {
+   "name": "enet a0.03 l10.2",
+   "tier": "A",
+   "kind": "enet",
+   "alpha": 0.03,
+   "l1": 0.2
+  },
+  {
+   "name": "enet a0.03 l10.5",
+   "tier": "A",
+   "kind": "enet",
+   "alpha": 0.03,
+   "l1": 0.5
+  },
+  {
+   "name": "enet a0.03 l11.0",
+   "tier": "A",
+   "kind": "enet",
+   "alpha": 0.03,
+   "l1": 1.0
+  },
+  {
+   "name": "enet a0.1 l10.2",
+   "tier": "A",
+   "kind": "enet",
+   "alpha": 0.1,
+   "l1": 0.2
+  },
+  {
+   "name": "enet a0.1 l10.5",
+   "tier": "A",
+   "kind": "enet",
+   "alpha": 0.1,
+   "l1": 0.5
+  },
+  {
+   "name": "enet a0.1 l11.0",
+   "tier": "A",
+   "kind": "enet",
+   "alpha": 0.1,
+   "l1": 1.0
+  },
+  {
+   "name": "hgb d2 lr0.02 n100",
+   "tier": "A",
+   "kind": "hgb",
+   "depth": 2,
+   "lr": 0.02,
+   "n": 100
+  },
+  {
+   "name": "hgb d2 lr0.02 n250",
+   "tier": "A",
+   "kind": "hgb",
+   "depth": 2,
+   "lr": 0.02,
+   "n": 250
+  },
+  {
+   "name": "hgb d2 lr0.05 n100",
+   "tier": "A",
+   "kind": "hgb",
+   "depth": 2,
+   "lr": 0.05,
+   "n": 100
+  },
+  {
+   "name": "hgb d2 lr0.05 n250",
+   "tier": "A",
+   "kind": "hgb",
+   "depth": 2,
+   "lr": 0.05,
+   "n": 250
+  },
+  {
+   "name": "hgb d3 lr0.02 n100",
+   "tier": "A",
+   "kind": "hgb",
+   "depth": 3,
+   "lr": 0.02,
+   "n": 100
+  },
+  {
+   "name": "hgb d3 lr0.02 n250",
+   "tier": "A",
+   "kind": "hgb",
+   "depth": 3,
+   "lr": 0.02,
+   "n": 250
+  },
+  {
+   "name": "hgb d3 lr0.05 n100",
+   "tier": "A",
+   "kind": "hgb",
+   "depth": 3,
+   "lr": 0.05,
+   "n": 100
+  },
+  {
+   "name": "hgb d3 lr0.05 n250",
+   "tier": "A",
+   "kind": "hgb",
+   "depth": 3,
+   "lr": 0.05,
+   "n": 250
+  },
+  {
+   "name": "xgb d2 n250",
+   "tier": "A",
+   "kind": "xgb",
+   "depth": 2,
+   "lr": 0.02,
+   "n": 250
+  },
+  {
+   "name": "xgb d2 n500",
+   "tier": "A",
+   "kind": "xgb",
+   "depth": 2,
+   "lr": 0.02,
+   "n": 500
+  },
+  {
+   "name": "xgb d3 n250",
+   "tier": "A",
+   "kind": "xgb",
+   "depth": 3,
+   "lr": 0.02,
+   "n": 250
+  },
+  {
+   "name": "xgb d3 n500",
+   "tier": "A",
+   "kind": "xgb",
+   "depth": 3,
+   "lr": 0.02,
+   "n": 500
+  },
+  {
+   "name": "xgb d4 n250",
+   "tier": "A",
+   "kind": "xgb",
+   "depth": 4,
+   "lr": 0.02,
+   "n": 250
+  },
+  {
+   "name": "xgb d4 n500",
+   "tier": "A",
+   "kind": "xgb",
+   "depth": 4,
+   "lr": 0.02,
+   "n": 500
+  },
+  {
+   "name": "forest leaf100",
+   "tier": "A",
+   "kind": "forest",
+   "leaf": 100
+  },
+  {
+   "name": "extratrees leaf100",
+   "tier": "A",
+   "kind": "extra",
+   "leaf": 100
+  },
+  {
+   "name": "forest leaf300",
+   "tier": "A",
+   "kind": "forest",
+   "leaf": 300
+  },
+  {
+   "name": "extratrees leaf300",
+   "tier": "A",
+   "kind": "extra",
+   "leaf": 300
+  },
+  {
+   "name": "mlp (16,) wd3.0",
+   "tier": "A",
+   "kind": "mlp",
+   "hidden": [
+    16
+   ],
+   "alpha": 3.0
+  },
+  {
+   "name": "mlp (32,) wd10.0",
+   "tier": "A",
+   "kind": "mlp",
+   "hidden": [
+    32
+   ],
+   "alpha": 10.0
+  },
+  {
+   "name": "mlp (16, 8) wd10.0",
+   "tier": "A",
+   "kind": "mlp",
+   "hidden": [
+    16,
+    8
+   ],
+   "alpha": 10.0
+  },
+  {
+   "name": "ridge+boost w0.25 d2",
+   "tier": "A",
+   "kind": "ridge_boost",
+   "alpha": 250,
+   "decay": 0.85,
+   "w": 0.25,
+   "depth": 2
+  },
+  {
+   "name": "ridge+boost w0.25 d3",
+   "tier": "A",
+   "kind": "ridge_boost",
+   "alpha": 250,
+   "decay": 0.85,
+   "w": 0.25,
+   "depth": 3
+  },
+  {
+   "name": "ridge+boost w0.5 d2",
+   "tier": "A",
+   "kind": "ridge_boost",
+   "alpha": 250,
+   "decay": 0.85,
+   "w": 0.5,
+   "depth": 2
+  },
+  {
+   "name": "ridge+boost w0.5 d3",
+   "tier": "A",
+   "kind": "ridge_boost",
+   "alpha": 250,
+   "decay": 0.85,
+   "w": 0.5,
+   "depth": 3
+  },
+  {
+   "name": "ridge+boost w1.0 d2",
+   "tier": "A",
+   "kind": "ridge_boost",
+   "alpha": 250,
+   "decay": 0.85,
+   "w": 1.0,
+   "depth": 2
+  },
+  {
+   "name": "ridge+boost w1.0 d3",
+   "tier": "A",
+   "kind": "ridge_boost",
+   "alpha": 250,
+   "decay": 0.85,
+   "w": 1.0,
+   "depth": 3
+  },
+  {
+   "name": "drop n8",
+   "tier": "A",
+   "kind": "ridge",
+   "alpha": 200,
+   "decay": 0.85,
+   "drop": [
+    "n8"
+   ]
+  },
+  {
+   "name": "drop n7",
+   "tier": "A",
+   "kind": "ridge",
+   "alpha": 200,
+   "decay": 0.85,
+   "drop": [
+    "n7"
+   ]
+  },
+  {
+   "name": "drop n1_,n2_,n3_,n4_",
+   "tier": "A",
+   "kind": "ridge",
+   "alpha": 200,
+   "decay": 0.85,
+   "drop": [
+    "n1_",
+    "n2_",
+    "n3_",
+    "n4_"
+   ]
+  },
+  {
+   "name": "drop rest,travel,n11",
+   "tier": "A",
+   "kind": "ridge",
+   "alpha": 200,
+   "decay": 0.85,
+   "drop": [
+    "rest",
+    "travel",
+    "n11"
+   ]
+  },
+  {
+   "name": "drop v1,v2,v5",
+   "tier": "A",
+   "kind": "ridge",
+   "alpha": 200,
+   "decay": 0.85,
+   "drop": [
+    "v1",
+    "v2",
+    "v5"
+   ]
+  },
+  {
+   "name": "drop early",
+   "tier": "A",
+   "kind": "ridge",
+   "alpha": 200,
+   "decay": 0.85,
+   "drop": [
+    "early"
+   ]
+  },
+  {
+   "name": "drop neut",
+   "tier": "A",
+   "kind": "ridge",
+   "alpha": 200,
+   "decay": 0.85,
+   "drop": [
+    "neut"
+   ]
+  },
+  {
+   "name": "interact early",
+   "tier": "A",
+   "kind": "ridge",
+   "alpha": 400,
+   "decay": 0.85,
+   "interact": "early"
+  },
+  {
+   "name": "interact late",
+   "tier": "A",
+   "kind": "ridge",
+   "alpha": 400,
+   "decay": 0.85,
+   "interact": "late"
+  },
+  {
+   "name": "interact base",
+   "tier": "A",
+   "kind": "ridge",
+   "alpha": 400,
+   "decay": 0.85,
+   "interact": "base"
+  },
+  {
+   "name": "interact base2",
+   "tier": "A",
+   "kind": "ridge",
+   "alpha": 400,
+   "decay": 0.85,
+   "interact": "base2"
+  },
+  {
+   "name": "weight early1.5",
+   "tier": "A",
+   "kind": "ridge",
+   "alpha": 200,
+   "decay": 0.85,
+   "weight": "early1.5"
+  },
+  {
+   "name": "weight early2",
+   "tier": "A",
+   "kind": "ridge",
+   "alpha": 200,
+   "decay": 0.85,
+   "weight": "early2"
+  },
+  {
+   "name": "weight late",
+   "tier": "A",
+   "kind": "ridge",
+   "alpha": 200,
+   "decay": 0.85,
+   "weight": "late"
+  },
+  {
+   "name": "weight skip_openers",
+   "tier": "A",
+   "kind": "ridge",
+   "alpha": 200,
+   "decay": 0.85,
+   "weight": "skip_openers"
+  },
+  {
+   "name": "placebo 0",
+   "tier": "P",
+   "kind": "ridge",
+   "alpha": 100,
+   "decay": 0.85,
+   "depth": 2,
+   "lr": 0.02,
+   "n": 200,
+   "noise": 10,
+   "seed": 20261208
+  },
+  {
+   "name": "placebo 1",
+   "tier": "P",
+   "kind": "ridge",
+   "alpha": 250,
+   "decay": 0.85,
+   "depth": 2,
+   "lr": 0.02,
+   "n": 200,
+   "noise": 15,
+   "seed": 20261209
+  },
+  {
+   "name": "placebo 2",
+   "tier": "P",
+   "kind": "ridge",
+   "alpha": 800,
+   "decay": 0.85,
+   "depth": 2,
+   "lr": 0.02,
+   "n": 200,
+   "noise": 20,
+   "seed": 20261210
+  },
+  {
+   "name": "placebo 3",
+   "tier": "P",
+   "kind": "xgb",
+   "alpha": 100,
+   "decay": 0.85,
+   "depth": 2,
+   "lr": 0.02,
+   "n": 200,
+   "noise": 25,
+   "seed": 20261211
+  },
+  {
+   "name": "placebo 4",
+   "tier": "P",
+   "kind": "hgb",
+   "alpha": 250,
+   "decay": 0.85,
+   "depth": 2,
+   "lr": 0.02,
+   "n": 200,
+   "noise": 30,
+   "seed": 20261212
+  },
+  {
+   "name": "placebo 5",
+   "tier": "P",
+   "kind": "ridge",
+   "alpha": 800,
+   "decay": 0.85,
+   "depth": 2,
+   "lr": 0.02,
+   "n": 200,
+   "noise": 35,
+   "seed": 20261213
+  },
+  {
+   "name": "placebo 6",
+   "tier": "P",
+   "kind": "ridge",
+   "alpha": 100,
+   "decay": 0.85,
+   "depth": 2,
+   "lr": 0.02,
+   "n": 200,
+   "noise": 10,
+   "seed": 20261214
+  },
+  {
+   "name": "placebo 7",
+   "tier": "P",
+   "kind": "ridge",
+   "alpha": 250,
+   "decay": 0.85,
+   "depth": 2,
+   "lr": 0.02,
+   "n": 200,
+   "noise": 15,
+   "seed": 20261215
+  },
+  {
+   "name": "placebo 8",
+   "tier": "P",
+   "kind": "xgb",
+   "alpha": 800,
+   "decay": 0.85,
+   "depth": 2,
+   "lr": 0.02,
+   "n": 200,
+   "noise": 20,
+   "seed": 20261216
+  },
+  {
+   "name": "placebo 9",
+   "tier": "P",
+   "kind": "hgb",
+   "alpha": 100,
+   "decay": 0.85,
+   "depth": 2,
+   "lr": 0.02,
+   "n": 200,
+   "noise": 25,
+   "seed": 20261217
+  },
+  {
+   "name": "placebo 10",
+   "tier": "P",
+   "kind": "ridge",
+   "alpha": 250,
+   "decay": 0.85,
+   "depth": 2,
+   "lr": 0.02,
+   "n": 200,
+   "noise": 30,
+   "seed": 20261218
+  },
+  {
+   "name": "placebo 11",
+   "tier": "P",
+   "kind": "ridge",
+   "alpha": 800,
+   "decay": 0.85,
+   "depth": 2,
+   "lr": 0.02,
+   "n": 200,
+   "noise": 35,
+   "seed": 20261219
+  },
+  {
+   "name": "placebo 12",
+   "tier": "P",
+   "kind": "ridge",
+   "alpha": 100,
+   "decay": 0.85,
+   "depth": 2,
+   "lr": 0.02,
+   "n": 200,
+   "noise": 10,
+   "seed": 20261220
+  },
+  {
+   "name": "placebo 13",
+   "tier": "P",
+   "kind": "xgb",
+   "alpha": 250,
+   "decay": 0.85,
+   "depth": 2,
+   "lr": 0.02,
+   "n": 200,
+   "noise": 15,
+   "seed": 20261221
+  },
+  {
+   "name": "placebo 14",
+   "tier": "P",
+   "kind": "hgb",
+   "alpha": 800,
+   "decay": 0.85,
+   "depth": 2,
+   "lr": 0.02,
+   "n": 200,
+   "noise": 20,
+   "seed": 20261222
+  },
+  {
+   "name": "placebo 15",
+   "tier": "P",
+   "kind": "ridge",
+   "alpha": 100,
+   "decay": 0.85,
+   "depth": 2,
+   "lr": 0.02,
+   "n": 200,
+   "noise": 25,
+   "seed": 20261223
+  },
+  {
+   "name": "placebo 16",
+   "tier": "P",
+   "kind": "ridge",
+   "alpha": 250,
+   "decay": 0.85,
+   "depth": 2,
+   "lr": 0.02,
+   "n": 200,
+   "noise": 30,
+   "seed": 20261224
+  },
+  {
+   "name": "placebo 17",
+   "tier": "P",
+   "kind": "ridge",
+   "alpha": 800,
+   "decay": 0.85,
+   "depth": 2,
+   "lr": 0.02,
+   "n": 200,
+   "noise": 35,
+   "seed": 20261225
+  },
+  {
+   "name": "placebo 18",
+   "tier": "P",
+   "kind": "xgb",
+   "alpha": 100,
+   "decay": 0.85,
+   "depth": 2,
+   "lr": 0.02,
+   "n": 200,
+   "noise": 10,
+   "seed": 20261226
+  },
+  {
+   "name": "placebo 19",
+   "tier": "P",
+   "kind": "hgb",
+   "alpha": 250,
+   "decay": 0.85,
+   "depth": 2,
+   "lr": 0.02,
+   "n": 200,
+   "noise": 15,
+   "seed": 20261227
+  },
+  {
+   "name": "library +v1",
+   "tier": "B",
+   "kind": "ridge",
+   "alpha": 250,
+   "decay": 0.85,
+   "lib": [
+    "v1"
+   ]
+  },
+  {
+   "name": "library +v2",
+   "tier": "B",
+   "kind": "ridge",
+   "alpha": 250,
+   "decay": 0.85,
+   "lib": [
+    "v2"
+   ]
+  },
+  {
+   "name": "library +v4",
+   "tier": "B",
+   "kind": "ridge",
+   "alpha": 250,
+   "decay": 0.85,
+   "lib": [
+    "v4"
+   ]
+  },
+  {
+   "name": "library +v5",
+   "tier": "B",
+   "kind": "ridge",
+   "alpha": 250,
+   "decay": 0.85,
+   "lib": [
+    "v5"
+   ]
+  },
+  {
+   "name": "library +v6t",
+   "tier": "B",
+   "kind": "ridge",
+   "alpha": 250,
+   "decay": 0.85,
+   "lib": [
+    "v6t"
+   ]
+  },
+  {
+   "name": "library +v7r",
+   "tier": "B",
+   "kind": "ridge",
+   "alpha": 250,
+   "decay": 0.85,
+   "lib": [
+    "v7r"
+   ]
+  },
+  {
+   "name": "library +v8",
+   "tier": "B",
+   "kind": "ridge",
+   "alpha": 250,
+   "decay": 0.85,
+   "lib": [
+    "v8"
+   ]
+  },
+  {
+   "name": "library +v9",
+   "tier": "B",
+   "kind": "ridge",
+   "alpha": 250,
+   "decay": 0.85,
+   "lib": [
+    "v9"
+   ]
+  },
+  {
+   "name": "library +n1_",
+   "tier": "B",
+   "kind": "ridge",
+   "alpha": 250,
+   "decay": 0.85,
+   "lib": [
+    "n1_"
+   ]
+  },
+  {
+   "name": "library +n2_",
+   "tier": "B",
+   "kind": "ridge",
+   "alpha": 250,
+   "decay": 0.85,
+   "lib": [
+    "n2_"
+   ]
+  },
+  {
+   "name": "library +n3_",
+   "tier": "B",
+   "kind": "ridge",
+   "alpha": 250,
+   "decay": 0.85,
+   "lib": [
+    "n3_"
+   ]
+  },
+  {
+   "name": "library +n4_",
+   "tier": "B",
+   "kind": "ridge",
+   "alpha": 250,
+   "decay": 0.85,
+   "lib": [
+    "n4_"
+   ]
+  },
+  {
+   "name": "library +n5",
+   "tier": "B",
+   "kind": "ridge",
+   "alpha": 250,
+   "decay": 0.85,
+   "lib": [
+    "n5"
+   ]
+  },
+  {
+   "name": "library +n6",
+   "tier": "B",
+   "kind": "ridge",
+   "alpha": 250,
+   "decay": 0.85,
+   "lib": [
+    "n6"
+   ]
+  },
+  {
+   "name": "library +n7",
+   "tier": "B",
+   "kind": "ridge",
+   "alpha": 250,
+   "decay": 0.85,
+   "lib": [
+    "n7"
+   ]
+  },
+  {
+   "name": "library +n8",
+   "tier": "B",
+   "kind": "ridge",
+   "alpha": 250,
+   "decay": 0.85,
+   "lib": [
+    "n8"
+   ]
+  },
+  {
+   "name": "library +n9",
+   "tier": "B",
+   "kind": "ridge",
+   "alpha": 250,
+   "decay": 0.85,
+   "lib": [
+    "n9"
+   ]
+  },
+  {
+   "name": "library +n10",
+   "tier": "B",
+   "kind": "ridge",
+   "alpha": 250,
+   "decay": 0.85,
+   "lib": [
+    "n10"
+   ]
+  },
+  {
+   "name": "library +n11",
+   "tier": "B",
+   "kind": "ridge",
+   "alpha": 250,
+   "decay": 0.85,
+   "lib": [
+    "n11"
+   ]
+  },
+  {
+   "name": "library +n12",
+   "tier": "B",
+   "kind": "ridge",
+   "alpha": 250,
+   "decay": 0.85,
+   "lib": [
+    "n12"
+   ]
+  },
+  {
+   "name": "library +n15",
+   "tier": "B",
+   "kind": "ridge",
+   "alpha": 250,
+   "decay": 0.85,
+   "lib": [
+    "n15"
+   ]
+  },
+  {
+   "name": "library +rest",
+   "tier": "B",
+   "kind": "ridge",
+   "alpha": 250,
+   "decay": 0.85,
+   "lib": [
+    "rest"
+   ]
+  },
+  {
+   "name": "library +miss",
+   "tier": "B",
+   "kind": "ridge",
+   "alpha": 250,
+   "decay": 0.85,
+   "lib": [
+    "miss"
+   ]
+  },
+  {
+   "name": "library all a400",
+   "tier": "B",
+   "kind": "ridge",
+   "alpha": 400,
+   "decay": 0.85,
+   "lib": [
+    "*"
+   ]
+  },
+  {
+   "name": "library all a1600",
+   "tier": "B",
+   "kind": "ridge",
+   "alpha": 1600,
+   "decay": 0.85,
+   "lib": [
+    "*"
+   ]
+  },
+  {
+   "name": "library all a6400",
+   "tier": "B",
+   "kind": "ridge",
+   "alpha": 6400,
+   "decay": 0.85,
+   "lib": [
+    "*"
+   ]
+  },
+  {
+   "name": "library all xgb",
+   "tier": "B",
+   "kind": "xgb",
+   "depth": 2,
+   "lr": 0.02,
+   "n": 300,
+   "lib": [
+    "*"
+   ]
+  },
+  {
+   "name": "library all hgb",
+   "tier": "B",
+   "kind": "hgb",
+   "depth": 2,
+   "lr": 0.02,
+   "n": 300,
+   "lib": [
+    "*"
+   ]
+  }
+ ]
+}

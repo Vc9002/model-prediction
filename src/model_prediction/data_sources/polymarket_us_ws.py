@@ -1,9 +1,9 @@
 """Polymarket US markets WebSocket: a bounded, one-shot full-book quote source.
 
-This module writes nothing (no snapshot store, no ledger). The daily slate
-capture passes ``fetch_ws_books`` to ``polymarket_us.capture_slate_snapshots``,
-which builds and stores the rows and keeps REST ``/book`` as the fallback; every
-other capture caller is REST only.
+This module writes nothing (no snapshot store, no ledger). The daily run's slate
+and NFL week-ahead captures pass ``fetch_ws_books`` to
+``polymarket_us.capture_slate_snapshots``, which builds and stores the rows and
+keeps REST ``/book`` as the fallback; every other capture caller is REST only.
 
 ``RESPONSE_SOURCE`` has its own entry in
 ``polymarket_us._RECONSTRUCTION_SOURCE_BY_RESPONSE``: the builder labels any

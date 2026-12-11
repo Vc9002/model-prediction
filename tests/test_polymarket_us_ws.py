@@ -334,7 +334,7 @@ def test_imports_and_fails_closed_without_the_websockets_package(monkeypatch):
     assert result.failure == "websockets_not_installed"
 
 
-def test_only_the_daily_slate_capture_wires_the_module_in():
+def test_only_the_daily_run_captures_wire_the_module_in():
     # The auto-buyer, pre-tip workers and dashboard stay on REST: wiring one of them is a separate decision.
     commands = "src/model_prediction/cli/commands.py"
     capture = "src/model_prediction/data_sources/polymarket_us.py"
@@ -351,4 +351,4 @@ def test_only_the_daily_slate_capture_wires_the_module_in():
     }
     assert not re.search(r"(from|import)\s+\S*polymarket_us_ws", texts[capture])
     assert {name for name, text in texts.items() if "ws_book_fetcher" in text} == {commands, capture}
-    assert texts[commands].count("ws_book_fetcher=") == 1  # not the NFL week-ahead or NCAAF day-ahead
+    assert texts[commands].count("ws_book_fetcher=") == 2  # the slate and NFL week-ahead, not NCAAF day-ahead
