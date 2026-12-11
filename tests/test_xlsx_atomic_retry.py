@@ -35,10 +35,13 @@ def test_atomic_write_survives_transient_windows_lock(tmp_path, monkeypatch) -> 
 def test_atomic_write_gives_up_after_persistent_lock(tmp_path, monkeypatch) -> None:
     destination = tmp_path / "ncaaf.xlsx"
 
-    def locked_replace(src, dst):
+    def locked(*_args, **_kwargs):
         raise PermissionError(5, "Access is denied")
 
-    monkeypatch.setattr(xlsx_ledger.os, "replace", locked_replace)
+    # The last attempt falls back to copying over the destination, which works when only a rename is
+    # refused. A truly locked file refuses the copy too, so both must fail for the write to give up.
+    monkeypatch.setattr(xlsx_ledger.os, "replace", locked)
+    monkeypatch.setattr("shutil.copyfile", locked)
     monkeypatch.setattr(xlsx_ledger.time, "sleep", lambda _s: None)
 
     try:
@@ -94,3 +97,18 @@ def test_write_atomic_cleans_up_on_keyboard_interrupt(tmp_path, monkeypatch) -> 
         xlsx_ledger.write_xlsx_rows_atomic(destination, FIELDNAMES, [{field: "" for field in FIELDNAMES}])
 
     assert not [p for p in os.listdir(tmp_path) if p.startswith("picks-")]
+
+
+def test_atomic_write_copies_over_a_destination_that_refuses_only_the_rename(tmp_path, monkeypatch) -> None:
+    destination = tmp_path / "ncaaf.xlsx"
+
+    def locked_replace(src, dst):
+        raise PermissionError(5, "Access is denied")
+
+    monkeypatch.setattr(xlsx_ledger.os, "replace", locked_replace)
+    monkeypatch.setattr(xlsx_ledger.time, "sleep", lambda _s: None)
+
+    xlsx_ledger.write_xlsx_rows_atomic(destination, FIELDNAMES, [{field: "" for field in FIELDNAMES}])
+
+    assert destination.exists()
+    assert not [p for p in tmp_path.iterdir() if p.name.startswith("picks-")]

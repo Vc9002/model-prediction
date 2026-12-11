@@ -27,6 +27,17 @@ FIXTURE = PROJECT_ROOT / "outputs" / "ncaaf" / "cfb_v7_parity_fixture.json"
 SPEC = PROJECT_ROOT / "outputs" / "ncaaf" / "cfb_v7_spec.json"
 
 
+def _spec_sha256_any_eol(path: Path) -> set[str]:
+    """The spec hash as recorded on Windows (CRLF checkout) or on an LF checkout such as CI.
+
+    The artifact froze the hash of the operator's CRLF working copy, while git stores LF, so a
+    byte hash of the Linux checkout never matched and the test failed on every CI run.
+    """
+    raw = path.read_bytes()
+    lf = raw.replace(b"\r\n", b"\n")
+    return {hashlib.sha256(lf).hexdigest(), hashlib.sha256(lf.replace(b"\n", b"\r\n")).hexdigest()}
+
+
 @pytest.fixture(scope="module")
 def model() -> CFBStructuralV7Model:
     return CFBStructuralV7Model(load_cfb_structural_v7_artifact())
@@ -47,7 +58,7 @@ def test_artifact_is_hash_verified_and_matches_the_spec() -> None:
     art = load_cfb_structural_v7_artifact()
     assert art["model_version"] == CFB_V7_MODEL_VERSION
     assert art["artifact_hash"] == compute_artifact_hash(art)
-    assert art["training"]["spec_sha256"] == hashlib.sha256(SPEC.read_bytes()).hexdigest()
+    assert art["training"]["spec_sha256"] in _spec_sha256_any_eol(SPEC)
     spec = json.loads(SPEC.read_text(encoding="utf-8"))
     assert art["stage2"] == spec["stage2"]
     assert art["margin_distribution"]["key_log_multipliers"] == spec["margin_pmf"]["theta"]

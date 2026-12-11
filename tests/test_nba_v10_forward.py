@@ -25,6 +25,14 @@ from model_prediction.features.nba_player_ratings import Candidate, GameBox, Pla
 from model_prediction.nba_v10_g2 import ConsensusCapture
 
 
+@pytest.fixture(autouse=True)
+def _fresh_worker_process(monkeypatch):
+    """Budgets count from the worker module's import time (_PROCESS_START), which in a long pytest run is
+    minutes before these tests, so they saw the budget already spent and reported skipped_budget. A
+    test that wants a spent budget sets _PROCESS_START itself after this."""
+    monkeypatch.setattr(worker, "_PROCESS_START", worker.time.monotonic())
+
+
 def _utc(text: str) -> datetime:
     return datetime.fromisoformat(text).replace(tzinfo=UTC)
 

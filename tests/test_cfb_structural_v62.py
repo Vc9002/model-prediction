@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import hashlib
 import json
 from datetime import UTC, datetime
 from pathlib import Path
@@ -30,6 +31,19 @@ from tests.test_cfb_serving_parity import nb_rollback_model
 
 FIXTURE = PROJECT_ROOT / "outputs" / "ncaaf" / "cfb_v62_parity_fixture.json"
 SPEC = PROJECT_ROOT / "outputs" / "ncaaf" / "cfb_v62_spec.json"
+
+
+def _spec_sha256_any_eol(path: Path) -> set[str]:
+    """The spec hash as recorded on Windows (CRLF checkout) or on an LF checkout such as CI.
+
+    The artifact froze the hash of the operator's CRLF working copy, while git stores LF, so a
+    byte hash of the Linux checkout never matched and the test failed on every CI run.
+    """
+    raw = path.read_bytes()
+    lf = raw.replace(b"\r\n", b"\n")
+    return {hashlib.sha256(lf).hexdigest(), hashlib.sha256(lf.replace(b"\n", b"\r\n")).hexdigest()}
+
+
 DECISION = datetime(2026, 11, 21, 15, 0, tzinfo=UTC)
 
 
@@ -51,8 +65,7 @@ def test_artifact_is_hash_verified_and_built_on_frozen_v6() -> None:
     assert (
         art["v6_frozen_params_sha256"] == "6e38b14ca486acfd836c1259e5c4fd4fb8e9b5894a06f367322b1eb0c7b13e70"
     )
-    spec_sha = __import__("hashlib").sha256(SPEC.read_bytes()).hexdigest()
-    assert art["training"]["spec_sha256"] == spec_sha
+    assert art["training"]["spec_sha256"] in _spec_sha256_any_eol(SPEC)
     spec = json.loads(SPEC.read_text(encoding="utf-8"))
     assert art["blend"]["w_margin"] == spec["blend"]["margin"]["w"]
     assert art["margin_distribution"]["key_log_multipliers"] == spec["margin"]["theta"]

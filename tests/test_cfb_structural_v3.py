@@ -6,6 +6,7 @@ import json
 
 import yaml
 
+from model_prediction.cli.forecast_cfb import NCAAF_MAIN_VERSIONS
 from model_prediction.config import PROJECT_ROOT
 from model_prediction.models.cfb_structural_v3 import (
     CFB_BLOWOUT_SPREAD_THRESHOLD,
@@ -75,4 +76,5 @@ def test_cfb_structural_v3_artifact_and_registry_wiring():
     for market in ["moneyline", "spread", "total"]:
         champ = reg.champion("NCAAF", market)
         assert champ is not None
-        assert champ.model_id in (CFB_V3_MODEL_VERSION, "cfb-structural-v4", "cfb-structural-v5")
+        # Any id on the NCAAF champion line, not a hand list: v5.2 became champion after this was written.
+        assert champ.model_id in NCAAF_MAIN_VERSIONS

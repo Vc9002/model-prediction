@@ -16,6 +16,14 @@ from model_prediction.production_canary import _compute_artifact_hash
 REPO = Path(__file__).resolve().parents[1]
 
 
+def _efficiency_store() -> NFLEfficiencyStore:
+    """The store over the machine-local nflverse team frame (data/ is untracked, so a clean checkout has none)."""
+    store = NFLEfficiencyStore()
+    if store._team_df is None or len(store._team_df) == 0:
+        pytest.skip("machine-local NFL efficiency frame not present (data/ untracked)")
+    return store
+
+
 def test_nfl_spread_v7_contract_and_hash() -> None:
     path = REPO / "config" / "models" / "nfl-spread-structural-v7.json"
     artifact = json.loads(path.read_text(encoding="utf-8"))
@@ -200,7 +208,7 @@ def test_nfl_total_v7_contract_and_hash() -> None:
 
 
 def test_nfl_efficiency_opponent_adjusted_store() -> None:
-    eff = NFLEfficiencyStore()
+    eff = _efficiency_store()
     m = eff.get_matchup_efficiency(
         "Kansas City Chiefs",
         "Baltimore Ravens",
@@ -246,7 +254,7 @@ def test_forecast_from_efficiency_with_qb_injury_penalty() -> None:
     path_tot = REPO / "config" / "models" / "nfl-total-structural-v7.json"
     spread_model = NFLSpreadModelV7.from_artifact(json.loads(path_sp.read_text(encoding="utf-8")))
     total_model = NFLTotalModelV7.from_artifact(json.loads(path_tot.read_text(encoding="utf-8")))
-    eff_store = NFLEfficiencyStore()
+    eff_store = _efficiency_store()
 
     # Healthy matchup
     eff_healthy = eff_store.get_matchup_efficiency(

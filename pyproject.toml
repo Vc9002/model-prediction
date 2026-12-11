@@ -36,7 +36,9 @@ dev = [
   "mypy>=1.11,<2",
   "pytest>=8,<9",
   "pytest-xdist>=3.5,<4",
-  "ruff>=0.6,<1",
+  # Kept on the uv.lock minor: CI pip-installs this range, and ruff 0.17 added checks (RUF100 on noqa
+  # comments) that failed the frozen rebuild tree in CI while the locked 0.16 passed locally.
+  "ruff>=0.6,<0.17",
   "scipy-stubs",
   "types-PyYAML",
   "pandas-stubs",
