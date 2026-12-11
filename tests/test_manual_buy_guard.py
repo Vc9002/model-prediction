@@ -177,9 +177,17 @@ def test_per_game_cap_counts_todays_hand_orders(tmp_path):
 
 
 def test_hand_buyer_rows_in_the_ledger_are_not_double_counted(tmp_path):
-    # The exchange-position import writes hand positions as MANUAL rows; the audit chain counts them.
+    # The exchange-position import writes hand positions as MANUAL rows; the audit chain sees the same
+    # orders. The larger of the two counts: $10 here, not $20.
+    _ledger(tmp_path, {**_settled("MANUAL-x", cost=10.0), "manual": True})
+    assert _refusal(tmp_path, 10.0, events=[_hand_buy(10.0)]) is None
+    assert "per-game cap" in _refusal(tmp_path, 16.0, events=[_hand_buy(10.0)])
+
+
+def test_imported_hand_position_counts_without_an_audit_record(tmp_path):
+    # A hand trade made outside the system reaches the game only through the MANUAL import.
     _ledger(tmp_path, {**_settled("MANUAL-x", cost=20.0), "manual": True})
-    assert _refusal(tmp_path, 10.0) is None
+    assert "per-game cap" in _refusal(tmp_path, 10.0)
 
 
 def test_daily_spend_cap_counts_buyer_and_hand_orders(tmp_path):

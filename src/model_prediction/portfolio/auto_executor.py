@@ -196,6 +196,7 @@ from model_prediction.portfolio.cohort_engine_guard import (
 from model_prediction.portfolio.cohort_engine_guard import (
     load_pick_margin_engines as _load_pick_margin_engines,
 )
+from model_prediction.portfolio.manual_buy_guard import hand_buys_by_event, hand_order_audit_path
 from model_prediction.runtime_paths import RuntimePaths, load_dotenv_into_environ
 
 _paths = RuntimePaths.resolve()
@@ -342,6 +343,15 @@ def _load_pick_calibration_fields(
         logger.warning("auto-buyer could not read pick calibration from %s", db_path, exc_info=True)
         return None
     return fields
+
+
+# The per-game exposure entry for today's hand orders beyond what the MANUAL- import already counts.
+HAND_ORDERS_EXPOSURE_KEY = "hand-orders-today"
+
+
+def _hand_order_audit_path() -> Path:
+    """Where hand orders are audited; a seam so tests never read the repo's real audit chain."""
+    return hand_order_audit_path()
 
 
 def _game_key(row: dict[str, Any]) -> str:
@@ -2802,6 +2812,30 @@ class AutoPolymarketBuyer:
                     exc,
                 )
                 failures.append((source_label, str(exc)))
+
+        # 3c. Today's hand orders (CLI and dashboard) on each game, live book only. Hand orders are
+        # written to the CLI's audit chain, not this book's ledger, so without this a hand buy left the
+        # game's whole cap open to the buyer (ROADMAP section 2, row 3). The exchange-position import
+        # (MANUAL- rows, counted above) sees the same orders later; the larger of the two counts.
+        if self.config.mode == "live" and not paper_book_only:
+            try:
+                hand_path = _hand_order_audit_path()
+                hand_by_event = (
+                    hand_buys_by_event(
+                        AuditLog(hand_path).reversed_events(), utc_now().astimezone(EASTERN).date()
+                    )
+                    if hand_path.exists()
+                    else {}
+                )
+            except (OSError, ValueError, KeyError, TypeError, RuntimeError) as exc:
+                logger.warning("Failed to read hand orders for the per-game cap: %s", exc)
+                failures.append(("hand_order_audit", str(exc)))
+            else:
+                for hand_event, hand_cost in hand_by_event.items():
+                    by_pick = game_exposure.setdefault(f"event:{hand_event}", {})
+                    imported = sum(cost for key, cost in by_pick.items() if key.startswith("MANUAL-"))
+                    if hand_cost > imported:
+                        by_pick[HAND_ORDERS_EXPOSURE_KEY] = hand_cost - imported
 
         # 4. Live Polymarket US account positions
         if self.config.execute_live and os.environ.get("POLYMARKET_KEY_ID") and self._live_quote_fn is None:
