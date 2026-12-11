@@ -428,12 +428,32 @@ def parser() -> argparse.ArgumentParser:
 
     sell_position = commands.add_parser(
         "sell-position",
-        help="place a resting SELL limit against a live exchange position (no model pick)",
+        help="exit a held position: a SELL against a live exchange position, or --paper to close a "
+        "paper auto-buyer row at the live bid",
     )
-    sell_position.add_argument("--market-slug", required=True)
-    sell_position.add_argument("--side", required=True, choices=["long", "short"])
-    sell_position.add_argument("--price", type=float, required=True, help="limit price 0-1")
-    sell_position.add_argument("--size-shares", type=float, required=True)
+    sell_position.add_argument("--market-slug", help="live: the held market slug")
+    sell_position.add_argument("--side", choices=["long", "short"], help="live: the held side")
+    sell_position.add_argument("--price", type=float, help="live: limit price 0-1 (whole cents)")
+    sell_position.add_argument("--size-shares", type=float, help="live: shares to sell")
+    sell_position.add_argument(
+        "--order-type",
+        choices=["gtc", "ioc"],
+        default="gtc",
+        help="live: gtc rests post-only above the bid (default); ioc sells into the bid now",
+    )
+    sell_position.add_argument(
+        "--allow-in-play",
+        action="store_true",
+        help="lift the pre-tip check (the market must still be open and quoted)",
+    )
+    sell_position.add_argument(
+        "--paper", action="store_true", help="close a paper auto-buyer row instead of a live position"
+    )
+    sell_position.add_argument("--order-id", help="paper: the row's order_id")
+    sell_position.add_argument("--pick-id", help="paper: the row's pick_id")
+    sell_position.add_argument(
+        "--min-price", type=float, help="paper: refuse when the live bid is under this limit"
+    )
     sell_position.add_argument("--execute", dest="execute_flag", action="store_true")
 
     research_score = commands.add_parser("score-research")

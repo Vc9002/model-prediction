@@ -169,8 +169,10 @@ from .orders import (  # noqa: F401 -- re-export for compat
     live_portfolio_view,
     open_picks,
     preview_order,
+    preview_paper_position_close,
     preview_position_sell,
     submit_order,
+    submit_paper_position_close,
     submit_position_sell,
     today_picks,
 )

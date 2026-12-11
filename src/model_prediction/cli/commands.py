@@ -1493,6 +1493,10 @@ def cmd_train_residual(args, config, registry, bans, ledger, audit, data_root) -
     return output
 
 
+# The paper buyer holds auto_buyer.lock for 60-460 s; the dashboard's close waits up to 90 s for this.
+PAPER_EXIT_LOCK_WAIT_SECONDS = 45.0
+
+
 def _execute_or_report_unknown(
     executor: PolymarketExecutor, ticket: OrderTicket, row: dict, **kwargs: Any
 ) -> dict:
@@ -1588,35 +1592,65 @@ def cmd_execute(args, config, registry, bans, ledger, audit, data_root) -> dict:
 
 
 def cmd_sell_position(args, config, registry, bans, ledger, audit, data_root) -> dict:
-    # Close a live exchange position you already hold. There is no
-    # model pick and no unit cap (a sell returns capital); the hard
-    # gates (credentials, post-only, confirmation, audit) still apply.
-    ticket = OrderTicket(
-        market_slug=args.market_slug,
-        token_side=args.side,
-        action="sell",
-        order_type="limit_gtc",
-        price=args.price,
-        size_shares=args.size_shares,
-        pick_id=f"live-position:{args.market_slug}:{args.side}",
-        estimated_cost_usd=round(args.price * args.size_shares, 2),
-        maximum_cost_usd=None,
-        authorization_type="live_position_exit",
+    # Exit a held position. There is no model pick and no unit cap (a sell returns capital); the
+    # exit gate in portfolio/position_exit.py checks the held position, the market and the bid.
+    from ..auto_buyer_lock import hold_auto_buyer_lock
+    from ..portfolio.position_exit import build_exit_ticket, close_paper_position, execute_live_exit
+
+    if args.paper:
+        if not (args.order_id or args.pick_id):
+            raise ValueError("--paper needs --order-id or --pick-id")
+        from ..portfolio.auto_executor import PAPER_AUTO_BUYER_DATA_ROOT
+
+        # The paper buyer rewrites this ledger under auto_buyer.lock; a close must not race it.
+        with hold_auto_buyer_lock(PAPER_EXIT_LOCK_WAIT_SECONDS) as held:
+            if held is None:
+                raise ExecutionGateError(
+                    "REFUSED: the auto-buyer holds the paper ledger right now; retry in a minute."
+                )
+            return close_paper_position(
+                PAPER_AUTO_BUYER_DATA_ROOT / "auto_buyer_ledger.jsonl",
+                audit=audit,
+                order_id=args.order_id,
+                pick_id=args.pick_id,
+                min_price=args.min_price,
+                execute_flag=args.execute_flag,
+                user_command=True,
+                allow_in_play=args.allow_in_play,
+            )
+    missing = [
+        flag
+        for flag, value in (
+            ("--market-slug", args.market_slug),
+            ("--side", args.side),
+            ("--price", args.price),
+            ("--size-shares", args.size_shares),
+        )
+        if value is None
+    ]
+    if missing:
+        raise ValueError(f"a live exit needs {', '.join(missing)}")
+    ticket = build_exit_ticket(
+        args.market_slug, args.side, args.price, args.size_shares, ioc=args.order_type == "ioc"
     )
-    synthetic_row = {
-        "record_type": "LIVE_POSITION_EXIT",
-        "status": "open",
-        "reason_code": "LIVE_POSITION_EXIT",
-    }
-    output = _execute_or_report_unknown(
-        PolymarketExecutor(audit),
-        ticket,
-        synthetic_row,
-        execute_flag=args.execute_flag,
-        user_command=True,
-        manual_research_order=True,
-    )
-    return output
+    try:
+        return execute_live_exit(
+            PolymarketExecutor(audit),
+            ticket,
+            execute_flag=args.execute_flag,
+            user_command=True,
+            allow_in_play=args.allow_in_play,
+        )
+    except OrderSubmitUnknownError as error:
+        return {
+            "status": "submit_unknown",
+            "error": str(error),
+            "market_slug": error.market_slug,
+            "idempotency_key": error.idempotency_key,
+            "intent_id": error.intent_id,
+            "note": "Exit outcome unknown: check the exchange (open orders, fills) before any retry. "
+            "Do not resubmit.",
+        }
 
 
 def cmd_exposure(args, config, registry, bans, ledger, audit, data_root) -> dict:
