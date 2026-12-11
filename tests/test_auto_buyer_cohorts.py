@@ -901,6 +901,83 @@ def test_live_per_game_cap_counts_ledger_exposure(tmp_path, decorate):
     assert result.rejected_budget == 1
 
 
+def _hand_intent(cost: float, event_id: str, *, intent: str, authorization: str = "qualified_model"):
+    return {
+        "event_type": "order_intent",
+        "subject_id": f"hand-{intent}",
+        "occurred_at_utc": iso_utc(utc_now()),
+        "payload": {
+            "intent_id": intent,
+            "action": "buy",
+            "price": 0.5,
+            "size_shares": cost / 0.5,
+            "event_id": event_id,
+            "authorization_type": authorization,
+        },
+    }
+
+
+def _hand_audit(monkeypatch, tmp_path, *events: dict[str, Any]) -> None:
+    path = tmp_path / "cli-events.jsonl"
+    path.write_text("".join(json.dumps(event) + "\n" for event in events), encoding="utf-8")
+    monkeypatch.setattr(auto_executor, "_hand_order_audit_path", lambda: path)
+
+
+def test_live_per_game_cap_counts_todays_hand_orders(monkeypatch, tmp_path, decorate):
+    # A $20 hand buy on g1 leaves under the $0.50 minimum of room on the $25 game cap after this
+    # order's sizing; g2 has no hand order and buys. The buyer's own intents are not hand orders.
+    _hand_audit(
+        monkeypatch,
+        tmp_path,
+        _hand_intent(24.8, "g1", intent="h1"),
+        _hand_intent(24.8, "g2", intent="bot", authorization="auto_whitelisted_model"),
+    )
+    rows = [
+        _row(SPREAD_V7, pick_id="s1", event="g1", edge="0.09", model_probability=0.60, ask=0.51),
+        _row(SPREAD_V7, pick_id="s2", event="g2", edge="0.09", model_probability=0.60, ask=0.51),
+    ]
+    result = _live_buyer(tmp_path).evaluate_and_execute(rows)
+    assert [ticket.pick_id for ticket, _ in FakeExecutor.executed] == ["s2"]
+    assert result.rejected_budget == 1
+
+
+def test_hand_orders_shrink_the_game_room(monkeypatch, tmp_path, decorate):
+    _hand_audit(monkeypatch, tmp_path, _hand_intent(20.0, "g1", intent="h1"))
+    row = _row(SPREAD_V7, pick_id="s1", event="g1", edge="0.09", model_probability=0.60, ask=0.51)
+    result = _live_buyer(tmp_path).evaluate_and_execute([row])
+    assert result.submitted_orders[0]["cost_usd"] <= 5.0 + 0.01
+
+
+def test_imported_hand_position_is_not_counted_twice(monkeypatch, tmp_path, decorate):
+    # The MANUAL- import and the audit chain see the same $10 hand order: $10 counts, not $20.
+    _write_ledger(
+        tmp_path / "auto_buyer_ledger.jsonl",
+        [
+            {
+                "pick_id": "MANUAL-asc-g1",
+                "manual": True,
+                "model_id": "manual",
+                "event_id": "g1",
+                "status": "open",
+                "cost_usd": 10.0,
+                "shares": 20,
+            }
+        ],
+    )
+    _hand_audit(monkeypatch, tmp_path, _hand_intent(10.0, "g1", intent="h1"))
+    index = _live_buyer(tmp_path)._build_bought_index()
+    assert sum(index["game_exposure"]["event:g1"].values()) == pytest.approx(10.0)
+
+
+def test_unreadable_hand_audit_blocks_live_buying(monkeypatch, tmp_path, decorate):
+    def broken():
+        raise OSError("config unreadable")
+
+    monkeypatch.setattr(auto_executor, "_hand_order_audit_path", broken)
+    with pytest.raises(auto_executor.BoughtIndexUnavailableError, match="hand_order_audit"):
+        _live_buyer(tmp_path)._build_bought_index()
+
+
 def _caps_state() -> dict[str, Any]:
     return {**_state([OPERATOR_COHORTS_FINAL[0], _entry()], enabled=True), "whitelist_models": []}
 

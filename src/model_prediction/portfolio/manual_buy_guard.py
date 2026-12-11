@@ -128,6 +128,24 @@ def all_in_cost_usd(price: float, size_shares: float, order_type: str) -> float:
     return round(cost, 4)
 
 
+def hand_buys_by_event(events: Iterable[dict[str, Any]], today: date) -> dict[str, float]:
+    """Today's hand-buy dollars per event id (see ``manual_buys_today``). A buy with no event id
+    cannot be keyed to a game and is left out here; the daily totals still count it."""
+    totals: dict[str, float] = {}
+    for buy in manual_buys_today(events, today):
+        if buy["event_id"]:
+            totals[buy["event_id"]] = totals.get(buy["event_id"], 0.0) + buy["cost_usd"]
+    return totals
+
+
+def hand_order_audit_path() -> Path:
+    """The audit chain hand orders are written to: the CLI's ``audit_path`` (the dashboard runs the
+    CLI), which is not the auto-buyer's runtime ``audit.jsonl``."""
+    from model_prediction.config import audit_path, load_config
+
+    return audit_path(load_config())
+
+
 def manual_buy_refusal(
     *,
     cost_usd: float,
@@ -195,12 +213,18 @@ def manual_buy_refusal(
 
     game = _game_key(pick_row)
     auto_game = 0.0
+    imported_hand = 0.0
     for row in read_auto_buyer_ledger(jsonl_path=live_root / "auto_buyer_ledger.jsonl"):
-        if is_manual_auto_buyer_record(row) or _game_key(row) != game:
+        if _game_key(row) != game:
+            continue
+        if is_manual_auto_buyer_record(row):
+            # The exchange-position import (MANUAL- rows) and the audit chain see the same hand orders;
+            # the larger of the two counts, so neither a missed import nor an outside trade hides one.
+            imported_hand += _row_filled_cost(row, True, game_cap)
             continue
         pending, _unreadable = _pending_exposure(row, with_fee=True, unreadable_usd=game_cap)
         auto_game += _row_filled_cost(row, True, game_cap) + pending
-    manual_game = sum(buy["cost_usd"] for buy in manual if buy["event_id"] == event_id)
+    manual_game = max(imported_hand, sum(buy["cost_usd"] for buy in manual if buy["event_id"] == event_id))
     on_game = auto_game + manual_game + cost_usd
     if not math.isfinite(on_game) or on_game > game_cap + GAME_CAP_SLACK_USD:
         return (

@@ -55,6 +55,18 @@ def _live_cash_check_stubbed(monkeypatch: pytest.MonkeyPatch) -> None:
 
 
 @pytest.fixture(autouse=True)
+def _hand_order_audit_isolated(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
+    """A live buyer pass reads today's hand orders from the CLI's audit chain (the repo's
+    data/events.jsonl by default). Every test reads an empty one in its own tmp dir instead; the
+    tests of that read point it at a file of their own."""
+    from model_prediction.portfolio import auto_executor
+
+    monkeypatch.setattr(
+        auto_executor, "_hand_order_audit_path", lambda: tmp_path / "hand-orders-events.jsonl"
+    )
+
+
+@pytest.fixture(autouse=True)
 def _open_picks_refresh_follows_the_stubbed_read(monkeypatch: pytest.MonkeyPatch) -> None:
     """The cycle re-reads the open rows from the canonical ledger right before its live pass
     (``_refresh_open_cohort_picks``). Tests that stub ``_read_cohort_candidate_picks`` hand the cycle
