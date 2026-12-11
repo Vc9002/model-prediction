@@ -434,6 +434,21 @@ def test_live_cohort_keeps_timing_quote_and_market_guards(tmp_path, decorate):
     assert result.rejected_future_slate == 1
 
 
+def test_live_cohort_refuses_a_row_with_no_source_quote_time(tmp_path, decorate):
+    # ROADMAP section 2, row 4: an unknown source-quote age is not a fresh one for real money. Only an
+    # indicative-slate row reaches the cohort without a quote time (archived and decision-time quotes
+    # must carry one to match), and until 2026-12-11 such a row skipped the 6-hour age check.
+    indicative = {"market_quote_provenance": "indicative_slate", "market_quote_timestamp_valid": "False"}
+    rows = [
+        _row(SPREAD_V7, pick_id="undated", event="g1", market_quote_observed_at_utc=None, **indicative),
+        _row(SPREAD_V7, pick_id="blank", event="g2", market_quote_observed_at_utc="", **indicative),
+        _row(SPREAD_V7, pick_id="dated", event="g3", **indicative),
+    ]
+    result = _live_buyer(tmp_path).evaluate_and_execute(rows)
+    assert [ticket.pick_id for ticket, _ in FakeExecutor.executed] == ["dated"]
+    assert result.rejected_stale_quote == 2
+
+
 def test_submission_guard_refuses_whitelisted_row_in_cohort_config(tmp_path, decorate):
     nba = _row(
         NBA_SPREAD, pick_id="nba", event="n1", league="nba", edge="0.07", model_probability=0.58, ask=0.51

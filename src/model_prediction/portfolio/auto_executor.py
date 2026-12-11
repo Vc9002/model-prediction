@@ -3321,6 +3321,12 @@ class AutoPolymarketBuyer:
             # source quote: the model may have selected the wrong main line.
             source_quote_at = row.get("market_quote_observed_at_utc")
             source_quote_age = 0.0
+            if live_cohort and not source_quote_at:
+                # An unknown quote age is not a fresh one (ROADMAP section 2, row 4): real money never
+                # buys a row whose price basis cannot be dated. Paper keeps its old pass-through.
+                result.rejected_stale_quote += 1
+                skip_log.note(detail="the row has no source quote time (market_quote_observed_at_utc)")
+                continue
             if source_quote_at:
                 try:
                     source_quote_age = (
