@@ -580,6 +580,11 @@ class PolymarketExecutor:
     # The caller's live switch, asked again immediately before an IOC buy's resting fallback is placed.
     # None (manual, CLI and dashboard orders, which do not use the buyer's switch) asks nothing.
     fallback_switch_check: Callable[[], bool] | None = None
+    # Hand BUYs only (CLI and dashboard): the live buyer's per-game cap, daily spend cap and daily net
+    # loss stop, checked after the live quote is verified (it needs the exchange's start) and before the
+    # confirmation prompt. Returns a refusal reason or None; see portfolio/manual_buy_guard.py. The
+    # auto-buyer leaves it None because it sizes every order against the same caps itself.
+    buy_limit_check: Callable[..., str | None] | None = None
     # Stage timings and 429 waits of the last execute() call; auto_buyer_tracking copies them into the
     # live fills record. They are in no return value, audit event or ledger row.
     last_execution_timings: dict[str, Any] | None = None
@@ -592,8 +597,10 @@ class PolymarketExecutor:
         environ: dict[str, str] | None = None,
         live_quote: Callable[[str], dict[str, Any]] | None = None,
         fallback_switch_check: Callable[[], bool] | None = None,
+        buy_limit_check: Callable[..., str | None] | None = None,
     ) -> None:
         self.fallback_switch_check = fallback_switch_check
+        self.buy_limit_check = buy_limit_check
         self.audit = audit
         self.confirm = confirm
         self.environ = environ if environ is not None else dict(os.environ)
@@ -790,6 +797,11 @@ class PolymarketExecutor:
         # side, and nothing upstream of here would catch it.
         with self._stage("verify_quote"):
             live_snapshot = self._verify_live_side_and_timing(ticket, pick_row)
+        if ticket.action == "buy" and self.buy_limit_check is not None:
+            with self._stage("buy_limits"):
+                refusal = self.buy_limit_check(ticket=ticket, pick_row=pick_row, live_snapshot=live_snapshot)
+            if refusal:
+                raise ExecutionGateError(f"REFUSED: {refusal}; nothing was sent.")
         # Gate 4: interactive confirmation with exact order details.
         answer = self.confirm(f"{ticket.describe()} Confirm? (Y/N): ").strip().casefold()
         if answer not in {"y", "yes"}:
@@ -823,6 +835,7 @@ class PolymarketExecutor:
                         "token_side": ticket.token_side,
                         "action": ticket.action,
                         "order_type": ticket.order_type,
+                        "authorization_type": ticket.authorization_type,
                         "price": ticket.price,
                         "size_shares": ticket.size_shares,
                         **event_fields,

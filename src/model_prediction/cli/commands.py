@@ -91,6 +91,7 @@ from ..mlb_baseline_refresh import refresh_if_due
 from ..models import MODEL_SPECS
 from ..models.market_residual import MarketResidualModel, ResidualTrainingRow
 from ..models.registry import model_spec
+from ..portfolio.manual_buy_guard import make_manual_buy_check
 from ..runtime_paths import RuntimePaths, rolling_models_root
 from ..total_score import validate_all_total_score_models
 from ..units import edge_scaled_units
@@ -1574,7 +1575,10 @@ def cmd_execute(args, config, registry, bans, ledger, audit, data_root) -> dict:
         maximum_cost_usd=maximum_cost,
         authorization_type=("manual_research_override" if manual else "qualified_model"),
     )
-    executor = PolymarketExecutor(audit)
+    # A hand BUY answers to the live buyer's caps and loss stop too (ROADMAP section 2, row 3).
+    executor = PolymarketExecutor(
+        audit, buy_limit_check=make_manual_buy_check(audit) if args.action == "buy" else None
+    )
     output = _execute_or_report_unknown(
         executor,
         ticket,
