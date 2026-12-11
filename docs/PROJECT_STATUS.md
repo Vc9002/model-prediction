@@ -9,10 +9,10 @@ changes, change it here and write the story in `docs/DEBUG.md`. Open decisions l
 Where this page and a file below disagree, the file wins: `config/production.yaml` and
 `config/model.yaml` for what serves, the runtime `auto_buyer_state.json` for what buys.
 
-**Instruction files that lag this page** (they change only on the operator's word): root `CLAUDE.md`
-still describes NCAAB live cohorts and a $250 loss stop; `.claude/CLAUDE.md` says real orders are never
-run automatically and the buyer runs every 15 minutes; `docs/AGENTS.md` points at a rebuild sprint and a
-Phase F protocol from before the 11-13 and 11-28 directives.
+**Instruction files that lag this page** (they change only on the operator's word): `docs/AGENTS.md`
+points at a rebuild sprint and a Phase F protocol from before the 11-13 and 11-28 directives. Root
+`CLAUDE.md`, `.claude/CLAUDE.md` and `PRODUCT.md` were brought in line with "What buys" on 2026-12-11 and now
+point here for which cohorts are live.
 
 ## Goal and scope
 

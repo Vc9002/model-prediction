@@ -42,10 +42,12 @@ cohorts), and this paragraph is the single place that decision is recorded:
   mark-to-market settlement, and closing-line-value PnL accounting. The
   scheduled auto-buyer buys paper for everything except cohorts the operator
   explicitly sets to `mode: live` in the runtime `auto_buyer_state.json`
-  `cohorts` list (2026-11-25: `ncaab-spread-v7` saved and live-ask edge 5-12%,
-  `ncaab-total-v6` 5-12%; $5 per unit, $25 per game across both, $500 spend and
-  $250 loss per day). Whenever that list exists the legacy whitelist buys
-  paper only; code defaults are never live.
+  `cohorts` list. Which cohorts are live and their limits change often, so
+  `docs/PROJECT_STATUS.md` ("What buys") is the record, not this file (as of
+  2026-12-07: only `nba-anchor-v12-spread` is live; $5 per unit, $25 per game,
+  $500 spend and $50 net loss per day; the NCAAB cohorts are paper). Whenever
+  that list exists the legacy whitelist buys paper only; code defaults are
+  never live.
 - **A real-money execution path exists and stays gated.** Order submission to
   Polymarket (`portfolio/`, `polymarket_execute.py`, the dashboard BUY/SELL
   endpoint) runs on an explicit per-request operator instruction with
@@ -53,7 +55,9 @@ cohorts), and this paragraph is the single place that decision is recorded:
   cohort only, and is held to real-money care: quote freshness, market state,
   game-not-started, idempotent audit, per-book daily caps, a per-game cap
   shared across a game's markets, and the drawdown breaker. `enabled: false`
-  in the state file is the kill switch.
+  in the state file is the kill switch for both books, `live_enabled: false`
+  for the live book only. A hand BUY (CLI or dashboard) does not obey the live
+  switch, the caps, or the loss stop (open item in `docs/ROADMAP.md` section 2).
 
 All models are wired directly to the current champion per sport and market
 (moneyline, spread, total, NRFI). There are no shadow-qualification hurdles

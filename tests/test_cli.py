@@ -35,6 +35,7 @@ from model_prediction.entities import CanonicalTeam
 from model_prediction.forward import MLBForwardCandidate
 from model_prediction.learned_forward import LearnedForwardCandidate
 from model_prediction.ledger import DuplicatePickError, PickLedger
+from model_prediction.production_registry import ProductionModelRegistry
 from model_prediction.units import Exposure
 
 AWAY = CanonicalTeam("mlb-bos", League.MLB, "Boston Red Sox", "BOS", True, None, None, ())
@@ -3304,13 +3305,17 @@ def test_nba_spread_total_fails_closed_without_exact_model_artifact(monkeypatch,
         def scoreboard(self, *_args, **_kwargs):
             raise AssertionError("scoreboard must not be read after artifact preflight fails")
 
+    # Read the routed champion rather than pin an id: a hardcoded "nba-anchor-v10" went stale the
+    # day the spread champion was promoted to v12, though the fail-closed behaviour never changed.
+    champions = ProductionModelRegistry.load(cli_forecast.PROJECT_ROOT).champions["NBA"]
+
     res_spread = cli_forecast._forecast_nba_spread_slate(tmp_path, "2026-10-16", UnexpectedClient())
     assert res_spread["status"] == "blocked"
-    assert "nba-anchor-v12-spread" in res_spread["reason"]
+    assert champions["spread"] in res_spread["reason"]
 
     res_total = cli_forecast._forecast_nba_total_slate(tmp_path, "2026-10-16", UnexpectedClient())
     assert res_total["status"] == "blocked"
-    assert "nba-total-v14" in res_total["reason"]
+    assert champions["total"] in res_total["reason"]
 
 
 def test_nrfi_unregistered_model_is_research_only_paper_call_in_both_ledgers(

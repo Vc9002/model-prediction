@@ -1,5 +1,20 @@
 # DEBUG.md — Current Project Audit and Reproduction Guide
 
+## 2026-12-11 — Stale tests after the scope cut and NBA promotions; instruction files re-synced
+
+The handoff of 12-06 listed 8 failing tests: 5 deterministic, 3 timing-flaky worker waits that pass alone.
+Of the 5, two (`test_cli` NBA spread/total wording, `test_nba_moneyline_challengers` last-field check) were
+already fixed on `main` by 12-11. `test_cli` now reads the routed NBA champions from the registry instead of
+hardcoding ids, so the next promotion cannot stale it again. The 3 darts tests failed because the 11-13 scope
+cut removed darts' champion route, so `_forecast_darts_sport` now fails closed on the registry check by design.
+The code is right and the tests were wrong: they patch `_is_registered_serving_model` to True (they test the
+ledger gating behind it), and a new test pins that the forecast raises with no route. The 3 flaky worker-wait
+tests did not fail in 3 repeated runs of the auto-buyer, daily-lock and pretip files on Linux; they are left as is.
+
+Root `CLAUDE.md` (NCAAB live cohorts, $250 loss stop), `.claude/CLAUDE.md` (real orders never automatic,
+buyer every 15 minutes) and `PRODUCT.md` ("100% paper") were brought in line with `PROJECT_STATUS.md`
+"What buys" and now point to it for the live cohort list.
+
 ## 2026-12-07 — Handoff archive
 
 The handoff as it stood before the 12-07 cleanup, verbatim. Several lines were already out of date; the
