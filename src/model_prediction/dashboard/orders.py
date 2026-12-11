@@ -950,7 +950,8 @@ def submit_position_sell(payload: dict) -> dict:
         input="Y\n",
         capture_output=True,
         text=True,
-        timeout=30,
+        # The exit gate reads the account and a fresh quote before the POST.
+        timeout=60,
         env=_runner_env(),
         check=False,
     )
@@ -974,6 +975,92 @@ def submit_position_sell(payload: dict) -> dict:
         orders = _load_orders()
         orders["orders"].append(record)
         _save_orders(orders)
+    with _CACHE_LOCK:
+        _CACHE.clear()
+    return result
+
+
+def _paper_auto_buyer_ledger_path():
+    from model_prediction.portfolio.auto_executor import PAPER_AUTO_BUYER_DATA_ROOT
+
+    return PAPER_AUTO_BUYER_DATA_ROOT / "auto_buyer_ledger.jsonl"
+
+
+def preview_paper_position_close(payload: dict) -> dict:
+    """Preview closing one open paper auto-buyer row at the live bid (read only)."""
+    from model_prediction.data_sources.polymarket_execute import ExecutionGateError
+    from model_prediction.portfolio.position_exit import close_paper_position
+
+    order_id = str(payload.get("order_id") or "")
+    if not order_id:
+        return {"status": "refused", "error": "order_id is required"}
+    try:
+        result = close_paper_position(
+            _paper_auto_buyer_ledger_path(),
+            audit=None,
+            order_id=order_id,
+            execute_flag=False,
+            user_command=True,
+        )
+    except (ExecutionGateError, KeyError, ValueError, OSError) as error:
+        return {"status": "refused", "error": str(error)}
+    nonce = secrets.token_urlsafe(24)
+    ticket = {
+        "nonce": nonce,
+        "kind": "paper_close",
+        "order_id": order_id,
+        "market_slug": result["market_slug"],
+        "side": result["side"],
+        "exit_price": result["exit_price"],
+        "shares": result["shares"],
+        "proceeds_usd": result["proceeds_usd"],
+        "exit_fee_usd": result["exit_fee_usd"],
+        "pnl_usd": result["pnl_usd"],
+        "created_at": time.time(),
+        "expires_at": time.time() + 120,
+    }
+    with _ORDER_LOCK:
+        _ORDER_PREVIEWS[nonce] = ticket
+    return {"status": "preview", **ticket}
+
+
+def submit_paper_position_close(payload: dict) -> dict:
+    """Close the previewed paper row through ``sell-position --paper`` (lock, quote, audit, ledger).
+
+    The preview's bid is the limit: the CLI refuses when the fresh bid is under it, so the close
+    never books a worse price than the one confirmed here."""
+    nonce = str(payload.get("nonce") or "")
+    with _ORDER_LOCK:
+        ticket = _ORDER_PREVIEWS.pop(nonce, None)
+    if ticket is None or ticket.get("kind") != "paper_close" or time.time() > float(ticket["expires_at"]):
+        return {"status": "refused", "error": "close preview expired; preview it again"}
+    command = _resolve_runner() + [
+        "sell-position",
+        "--paper",
+        "--order-id",
+        ticket["order_id"],
+        "--min-price",
+        f"{float(ticket['exit_price']):.4f}",
+        "--execute",
+    ]
+    try:
+        process = subprocess.run(
+            command,
+            cwd=ROOT,
+            input="Y\n",
+            capture_output=True,
+            text=True,
+            # The CLI waits up to 45 s for auto_buyer.lock, then quotes once.
+            timeout=90,
+            env=_runner_env(),
+            check=False,
+        )
+    except subprocess.TimeoutExpired:
+        return {"status": "refused", "error": "paper close timed out; refresh the ledger before retrying"}
+    raw = process.stdout if process.returncode == 0 else process.stderr
+    result = _decode_command_output(raw)
+    if not result:
+        result = {"status": "refused", "error": raw[-1000:] or "paper close command failed"}
     with _CACHE_LOCK:
         _CACHE.clear()
     return result

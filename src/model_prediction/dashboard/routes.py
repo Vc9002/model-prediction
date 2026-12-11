@@ -83,8 +83,10 @@ from model_prediction.dashboard.orders import (
     live_gateway_slate,
     open_picks,
     preview_order,
+    preview_paper_position_close,
     preview_position_sell,
     submit_order,
+    submit_paper_position_close,
     submit_position_sell,
     today_picks,
 )
@@ -715,6 +717,10 @@ class Handler(BaseHTTPRequestHandler):
             self._send(preview_position_sell(payload))
         elif parsed.path == "/api/order/submit-position":
             self._send(submit_position_sell(payload))
+        elif parsed.path == "/api/order/preview-paper-close":
+            self._send(preview_paper_position_close(payload))
+        elif parsed.path == "/api/order/submit-paper-close":
+            self._send(submit_paper_position_close(payload))
         elif parsed.path == "/api/order/submit":
             self._send(submit_order(payload))
         elif parsed.path == "/api/settings/unit-value":

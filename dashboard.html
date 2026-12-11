@@ -4712,12 +4712,13 @@ function renderAbsPendingTableFor(mode, openRows) {
         <th>Cost ($)</th>
         <th>Model Edge</th>
         <th>Status</th>
+        ${m === "paper" ? "<th>Exit</th>" : ""}
       </tr>
     </thead>
     <tbody>
   `;
   if (!openRows.length) {
-    html += `<tr><td colspan=11 class="dim" style="text-align:center;padding:16px">No pending ${m} positions awaiting settlement.</td></tr>`;
+    html += `<tr><td colspan=${m === "paper" ? 12 : 11} class="dim" style="text-align:center;padding:16px">No pending ${m} positions awaiting settlement.</td></tr>`;
   } else {
     openRows.forEach(r => {
       const dateStr = gameTimeET(r.event_start_utc || r.executed_at_utc);
@@ -4735,6 +4736,7 @@ function renderAbsPendingTableFor(mode, openRows) {
           <td class="mono font-bold">$${Number(r.cost_usd || 0).toFixed(2)}</td>
           <td><b class="green">+${edgePct}%</b></td>
           <td><span class="badge yellow">AWAITING SCORE</span></td>
+          ${m === "paper" ? (r.order_id ? `<td><button class="sell" onclick="previewPaperClose('${escAttr(String(r.order_id))}')">Close (paper)</button></td>` : "<td></td>") : ""}
         </tr>
       `;
     });
@@ -4742,6 +4744,23 @@ function renderAbsPendingTableFor(mode, openRows) {
   html += '</tbody>';
   tableEl.innerHTML = html;
 }
+
+// Close one open PAPER auto-buyer row at the live bid. Never touches the exchange: the server
+// quotes the real book, then the CLI settles the paper row as a sale under the buyer's lock.
+async function previewPaperClose(orderId){
+  const post=(url,body)=>fetch(url,{method:"POST",headers:{"Content-Type":"application/json","X-Dashboard-Token":window._DASHBOARD_TOKEN||""},body:JSON.stringify({confirm:true,...body})}).then(r=>r.json());
+  const preview=await post("/api/order/preview-paper-close",{order_id:orderId});
+  if(preview.status!=="preview"){showModal(`<h2 class="red">Close blocked</h2><pre>${esc(preview.error||JSON.stringify(preview))}</pre>`);return;}
+  const pnl=Number(preview.pnl_usd);
+  const exact=`PAPER close: sell ${Number(preview.shares).toFixed(2)} ${preview.side} shares of ${preview.market_slug} at the live bid ${cents(Number(preview.exit_price))}. Proceeds $${Number(preview.proceeds_usd).toFixed(2)}, modeled fee $${Number(preview.exit_fee_usd).toFixed(2)}, P&L $${pnl>=0?"+":""}${pnl.toFixed(2)}. No real order is placed.`;
+  if(!window.confirm(exact+"\n\nClose this paper position?"))return;
+  showModal("<h2>Closing paper position…</h2>");
+  const result=await post("/api/order/submit-paper-close",{nonce:preview.nonce});
+  if(result.status!=="closed"){showModal(`<h2 class="red">Paper position not closed</h2><pre>${esc(result.error||JSON.stringify(result))}</pre>`);return;}
+  await renderAutoBuyerPaperLedger(true);
+  showModal(`<h2 class="green">Paper position closed</h2><p>${esc(result.market_slug)} at ${cents(Number(result.exit_price))} · P&L <b>$${Number(result.pnl_usd).toFixed(2)}</b> (${esc(result.result)}).</p>`);
+}
+window.previewPaperClose=previewPaperClose;
 
 function renderAutoBuyerPerformanceFor(mode) {
   const m = getAutoBuyerMode(mode);
