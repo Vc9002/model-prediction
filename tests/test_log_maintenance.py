@@ -11,6 +11,19 @@ from model_prediction.log_maintenance import compact_sqlite_databases, prune_sta
 from model_prediction.runtime_paths import RuntimePaths
 
 
+def test_old_settle_logs_are_pruned_by_age_like_daily_logs(tmp_path: Path):
+    import os
+
+    old = tmp_path / "settle_2026-08-01.log"
+    fresh = tmp_path / "settle_2026-10-18.log"
+    for log in (old, fresh):
+        log.write_text("settle\n")
+    os.utime(old, (time.time() - 30 * 86400,) * 2)
+
+    assert prune_stale_logs(logs_dir=tmp_path, max_age_days=14)["deleted_files"] == 1
+    assert not old.exists() and fresh.exists()
+
+
 def test_prune_stale_and_oversized_logs():
     with tempfile.TemporaryDirectory() as tmp_dir:
         logs_dir = Path(tmp_dir)

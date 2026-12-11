@@ -82,6 +82,33 @@ def _not_bought_check(paths: RuntimePaths) -> dict[str, Any]:
         return {"status": "error", "error": error, "consecutive_errors": count}
 
 
+def _health_check(paths: RuntimePaths) -> dict[str, Any]:
+    """Host and scheduler health (killed or failed daily/capture runs, host stalls, free disk, live cash) as
+    alarm rows in the same cycle history the not-bought check writes, plus one morning summary a day.
+
+    Read-only apart from those rows and ``logs/health_watch_status.json``; never touches an order, the
+    ledger, or any database but a read-only ``runs.db``. Bounded (about 0.3 s typical, 5 s budget) and never
+    raises: ``health_watch.run_check`` answers a failure with ``status: error``, and an import failure is
+    caught here, so a broken health check cannot stop the settle or the capture below it."""
+    try:
+        from pathlib import Path
+
+        from .health_watch import run_check
+        from .portfolio.auto_executor import _append_auto_buyer_cycle_history
+        from .portfolio.buyer_reporting import CYCLE_HISTORY
+
+        root = Path(paths.runtime_root)
+        # the supervisor's own runs.db path when the paths object has one (RuntimePaths does)
+        runs_db = getattr(paths, "runs_db", None)
+        return run_check(
+            root, _append_auto_buyer_cycle_history, root.joinpath(*CYCLE_HISTORY), runs_db=runs_db or None
+        )
+    except Exception as exc:  # a reporting failure must not block settlement or capture
+        error = f"{type(exc).__name__}: {exc}"[:200]
+        logging.getLogger(__name__).warning("health watch hook failed: %s", error, exc_info=True)
+        return {"status": "error", "error": error, "consecutive_errors": -1}
+
+
 def main() -> int:
     started = time.monotonic()
     enable_background_priority()
@@ -91,6 +118,7 @@ def main() -> int:
     result: dict[str, Any] = {}
     result["not_bought_check"] = _not_bought_check(paths)
     result["not_bought_check_consecutive_errors"] = result["not_bought_check"].get("consecutive_errors", 0)
+    result["health_watch"] = _health_check(paths)
     try:
         if auto_executor.live_book_settle_wanted(auto_executor.load_auto_buyer_state()):
             result["live_settle"] = auto_executor._settle_live_book_under_lock()

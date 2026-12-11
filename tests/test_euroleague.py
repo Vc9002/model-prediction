@@ -166,7 +166,7 @@ def test_settle_euroleague_pick_from_cached_results(tmp_path):
     from model_prediction.cli.settle import _settle_euroleague_pick
 
     class Ledger:
-        def settle(self, pick_id, away, home, line, odds):
+        def settle(self, pick_id, away, home, line, odds, **_closing):
             self.args = (pick_id, away, home)
             return {"result": "win"}
 

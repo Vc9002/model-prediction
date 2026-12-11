@@ -186,26 +186,30 @@ INPUT_FLAG_FIELDS = ("input_qualified", "weather_inputs_verified")
 LIVE_SERVED_IS_RAW_METHODS: dict[str, str] = {
     "nba-anchor-v10": "anchor_normal",
     "nba-anchor-v12-spread": "anchor_normal",
+    "nba-total-v14": "anchor_normal",
 }
 
 # Ids the isolated NCAAB spread paper trial may name. ncaab-spread-v7 (2026-11-21) is the v6 artifact
 # with the v7 margin engine; the trial's config file picks exactly one, and the buyer's whitelist
 # (set to that one id by run_ncaab_spread_paper_trial) keeps the other out.
-NCAAB_SPREAD_TRIAL_MODEL_IDS: tuple[str, ...] = ("ncaab-spread-v6", "ncaab-spread-v7")
+NCAAB_SPREAD_TRIAL_MODEL_IDS: tuple[str, ...] = ("ncaab-spread-v6", "ncaab-spread-v7", "ncaab-spread-v8")
 
 # D-01 (operator, 2026-11-25): a live IOC remainder rests GOOD_TILL_DATE and expires this long before
 # the event start, so nothing the buyer placed can rest into a live game.
 LIVE_FALLBACK_EXPIRY_LEAD_SECONDS = 90
+# No live order is started this close to the scheduled tip (2026-12-10, when the NBA spread buy moved to
+# about 2 minutes out): a slow submit must not reach the exchange after the game has begun.
+LIVE_MIN_SUBMIT_LEAD_SECONDS = 20
 # B5: a live order is refused when the live ask has moved more than this from the ticket price.
 LIVE_MAX_PRICE_DEVIATION = 0.02
 # D-03 (operator, 2026-11-25): a live cohort buys only a pick whose model timestamp is at most this
 # old. The global max_model_age_minutes (720) still governs paper and legacy passes.
 LIVE_COHORT_MAX_MODEL_AGE_MINUTES = 180.0
 # D-03 overnight extension (operator, 2026-11-25): a live row up to this old is still bought when no
-# daily run that could have re-priced it has started since it was written. The last daily run is
+# daily run that could have re-priced it has started since it was written. The last daily run was then
 # 21:00 ET and tips run past midnight, so late tips otherwise never have a pick under 180 minutes.
 LIVE_COHORT_OVERNIGHT_MAX_MODEL_AGE_MINUTES = 360.0
-# Daily runs read per cycle: about two days of the 11-a-day schedule. The extension also requires a
+# Daily runs read per cycle: about two days of the 18-a-day schedule. The extension also requires a
 # run at or before the pick, so a truncated history fails closed.
 _DAILY_RUN_HISTORY_LIMIT = 40
 # game_exposure key suffix for a pick's still-pending (unfilled) exposure; see _build_bought_index.

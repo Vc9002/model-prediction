@@ -8,6 +8,7 @@ import httpx
 import pytest
 
 from model_prediction.cli.commands import capture_nfl_polymarket_week_ahead
+from model_prediction.data_sources import polymarket_us_ws as ws
 
 
 class _FakePoly:
@@ -41,6 +42,32 @@ def test_week_ahead_captures_each_upcoming_date_under_its_own_dir(tmp_path):
     assert all(s["root"] == tmp_path and s["horizon_hours"] is None for s in seen)
     assert all(s["ladder_leagues"] == frozenset({"NFL"}) and s["ladder_keep"] == 2 for s in seen)
     assert out["status"] == "ok" and out["dates"]["2026-11-15"] == {"events": 2, "captured": 2}
+
+
+@pytest.mark.parametrize("switch, expected", [(None, ws.fetch_ws_books), ("off", None)])
+def test_week_ahead_reads_books_over_the_websocket_unless_switched_off(
+    switch, expected, monkeypatch, tmp_path
+):
+    if switch is None:
+        monkeypatch.delenv("POLYMARKET_CAPTURE_WS", raising=False)
+    else:
+        monkeypatch.setenv("POLYMARKET_CAPTURE_WS", switch)
+    seen: dict = {}
+
+    def fake_capture(client, events_by_league, root, game_date, **kwargs):
+        seen.update(kwargs)
+        return {"captured": 3, "ws_requested": 2, "ws_captured": 2}
+
+    out = capture_nfl_polymarket_week_ahead(
+        {},
+        "2026-11-11",
+        days=1,
+        client=_FakePoly({"2026-11-12": [{"id": "a"}]}),
+        capture_fn=fake_capture,
+        snapshot_root=tmp_path,
+    )
+    assert seen["ws_book_fetcher"] is expected
+    assert out["dates"]["2026-11-12"] == {"events": 1, "captured": 3, "ws_requested": 2, "ws_captured": 2}
 
 
 def test_week_ahead_isolates_a_failing_date(tmp_path):

@@ -1,0 +1,44 @@
+{
+  "artifact_hash": "049a541f80282b7d14bea9f2f1bc927c8a37bfff6ae3c66eae68e3bcf3d7814d",
+  "engine": "model_prediction.models.nba_total_v14",
+  "fee_coefficient": 0.06,
+  "fee_source": "research_incumbent_evaluation.POLICY (Polymarket US taker fee c * p * (1 - p))",
+  "fit": {
+    "note": "Pure-basketball v14 O/U classifier (20%) + anchor normal (80%) fused with pre-tip PM orderbook drift (open -> decision): >= 2.0% override on live ESPN consensus, any non-zero drift when falling back to Polymarket mid.",
+    "train": "2021-10-01 .. < 2025-11-03",
+    "validation": "2025-11-03 .. 2026-02-22"
+  },
+  "market": "total",
+  "markets": {
+    "total": {
+      "corr_val": 0.0656,
+      "corr_val_ci": [
+        -0.0039,
+        0.1318
+      ],
+      "fallback_override_drift": 1e-06,
+      "g1": "BORDERLINE",
+      "lambda": 0.0,
+      "live_override_drift": 0.02,
+      "logit_weight": 0.2,
+      "main_min_edge": -1.0,
+      "sigma": 18.27
+    }
+  },
+  "model_version": "nba-total-v14",
+  "operator_override": {
+    "basis": "operator_override",
+    "decided_on": "2026-12-06",
+    "g1": "BORDERLINE on OOS Val (n=750): Acc 54.00%, Brier 0.2481, G1 corr +0.0656 CI [-0.0039, +0.1318]; 2026-27 PIT pre-freeze n=250: 57.6% Win (144-106), +24.83U net (+9.9% ROI).",
+    "main_threshold": "none (main_min_edge -1.0)",
+    "note": "Explicit operator command 2026-12-06: promotes v14_full as nba-total-v14 for NBA total (superseding nba-anchor-v10) with live auto-buyer cohort enabled."
+  },
+  "serving": "NBA total champion by operator override 2026-12-06 (promotion_basis operator_override, evidence historical_only); served by cli/forecast_nba_anchor_v10.py. Derived from config/models/research/nba-total-v14.json: only status, serving, main_min_edge, and operator_override differ.",
+  "status": "production_operator_override",
+  "underlying_artifact_hash": {
+    "total": "4383ec26fe4cfe26f049436ee983d71fc2a12230935b76a63f334e8270960887"
+  },
+  "underlying_model": {
+    "total": "nba-total-v14-engine"
+  }
+}

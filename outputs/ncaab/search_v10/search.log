@@ -1,0 +1,398 @@
+[spread]   1 ridge a25 decay1.0                 11.2568 +0.0003 0.0s
+[spread]   2 ridge a25 decay0.85                11.2571 -0.0001 0.0s
+[spread]   3 ridge a25 decay0.7                 11.2578 -0.0007 0.0s
+[spread]   4 ridge a50 decay1.0                 11.2558 +0.0012 0.0s
+[spread]   5 ridge a50 decay0.85                11.2562 +0.0009 0.0s
+[spread]   6 ridge a50 decay0.7                 11.2568 +0.0003 0.0s
+[spread]   7 ridge a100 decay1.0                11.2558 +0.0013 0.0s
+[spread]   8 ridge a100 decay0.85               11.2561 +0.0010 0.0s
+[spread]   9 ridge a100 decay0.7                11.2567 +0.0004 0.0s
+[spread]  10 ridge a200 decay1.0                11.2571 +0.0000 0.0s
+[spread]  11 ridge a200 decay0.85               11.2573 -0.0003 0.0s
+[spread]  12 ridge a200 decay0.7                11.2579 -0.0008 0.0s
+[spread]  13 ridge a250 decay1.0                11.2578 -0.0007 0.0s
+[spread]  14 ridge a250 decay0.85               11.2580 -0.0010 0.0s
+[spread]  15 ridge a250 decay0.7                11.2585 -0.0015 0.1s
+[spread]  16 ridge a400 decay1.0                11.2596 -0.0025 0.0s
+[spread]  17 ridge a400 decay0.85               11.2598 -0.0028 0.0s
+[spread]  18 ridge a400 decay0.7                11.2603 -0.0033 0.0s
+[spread]  19 ridge a800 decay1.0                11.2631 -0.0060 0.0s
+[spread]  20 ridge a800 decay0.85               11.2633 -0.0063 0.0s
+[spread]  21 ridge a800 decay0.7                11.2638 -0.0067 0.0s
+[spread]  22 ridge a1600 decay1.0               11.2678 -0.0107 0.0s
+[spread]  23 ridge a1600 decay0.85              11.2679 -0.0109 0.0s
+[spread]  24 ridge a1600 decay0.7               11.2683 -0.0112 0.0s
+[spread]  25 ridge a3200 decay1.0               11.2743 -0.0172 0.0s
+[spread]  26 ridge a3200 decay0.85              11.2744 -0.0173 0.0s
+[spread]  27 ridge a3200 decay0.7               11.2746 -0.0176 0.0s
+[spread]  28 ridge-direct a25 decay1.0          11.2586 -0.0016 0.0s
+[spread]  29 ridge-direct a25 decay0.85         11.2589 -0.0019 0.0s
+[spread]  30 ridge-direct a100 decay1.0         11.2621 -0.0050 0.0s
+[spread]  31 ridge-direct a100 decay0.85        11.2624 -0.0053 0.0s
+[spread]  32 ridge-direct a250 decay1.0         11.2712 -0.0142 0.0s
+[spread]  33 ridge-direct a250 decay0.85        11.2715 -0.0144 0.1s
+[spread]  34 ridge-direct a800 decay1.0         11.2984 -0.0414 0.0s
+[spread]  35 ridge-direct a800 decay0.85        11.2988 -0.0417 0.0s
+[spread]  36 clip12 a100                        11.2650 -0.0079 0.0s
+[spread]  37 clip12 a400                        11.2706 -0.0135 0.0s
+[spread]  38 clip16 a100                        11.2594 -0.0023 0.0s
+[spread]  39 clip16 a400                        11.2645 -0.0074 0.0s
+[spread]  40 clip20 a100                        11.2572 -0.0002 0.0s
+[spread]  41 clip20 a400                        11.2620 -0.0050 0.0s
+[spread]  42 clip25 a100                        11.2567 +0.0004 0.1s
+[spread]  43 clip25 a400                        11.2610 -0.0039 0.0s
+[spread]  44 huber e1.1 a1.0                    11.2941 -0.0370 0.6s
+[spread]  45 huber e1.1 a30.0                   11.2873 -0.0302 0.2s
+[spread]  46 huber e1.35 a1.0                   11.2856 -0.0285 0.5s
+[spread]  47 huber e1.35 a30.0                  11.2817 -0.0246 0.3s
+[spread]  48 huber e1.75 a1.0                   11.2716 -0.0146 0.5s
+[spread]  49 huber e1.75 a30.0                  11.2712 -0.0142 0.3s
+[spread]  50 enet a0.01 l10.2                   11.2603 -0.0032 0.2s
+[spread]  51 enet a0.01 l10.5                   11.2591 -0.0020 0.2s
+[spread]  52 enet a0.01 l11.0                   11.2572 -0.0001 0.2s
+[spread]  53 enet a0.03 l10.2                   11.2615 -0.0044 0.1s
+[spread]  54 enet a0.03 l10.5                   11.2613 -0.0042 0.1s
+[spread]  55 enet a0.03 l11.0                   11.2621 -0.0050 0.1s
+[spread]  56 enet a0.1 l10.2                    11.2689 -0.0118 0.1s
+[spread]  57 enet a0.1 l10.5                    11.2740 -0.0170 0.1s
+[spread]  58 enet a0.1 l11.0                    11.2806 -0.0236 0.1s
+[spread]  59 hgb d2 lr0.02 n100                 11.3219 -0.0648 6.3s
+[spread]  60 hgb d2 lr0.02 n250                 11.3116 -0.0546 4.8s
+[spread]  61 hgb d2 lr0.05 n100                 11.3124 -0.0553 4.7s
+[spread]  62 hgb d2 lr0.05 n250                 11.3213 -0.0643 6.4s
+[spread]  63 hgb d3 lr0.02 n100                 11.3161 -0.0590 4.6s
+[spread]  64 hgb d3 lr0.02 n250                 11.3189 -0.0619 5.8s
+[spread]  65 hgb d3 lr0.05 n100                 11.3220 -0.0649 5.2s
+[spread]  66 hgb d3 lr0.05 n250                 11.3636 -0.1065 6.1s
+[spread]  67 xgb d2 n250                        11.3007 -0.0437 1.0s
+[spread]  68 xgb d2 n500                        11.3054 -0.0484 1.4s
+[spread]  69 xgb d3 n250                        11.3086 -0.0515 1.1s
+[spread]  70 xgb d3 n500                        11.3285 -0.0714 1.7s
+[spread]  71 xgb d4 n250                        11.3185 -0.0615 1.2s
+[spread]  72 xgb d4 n500                        11.3567 -0.0996 2.3s
+[spread]  73 forest leaf100                     11.3136 -0.0565 6.8s
+[spread]  74 extratrees leaf100                 11.3174 -0.0603 1.9s
+[spread]  75 forest leaf300                     11.3104 -0.0533 4.6s
+[spread]  76 extratrees leaf300                 11.3258 -0.0688 1.3s
+[spread]  77 mlp (16,) wd3.0                    11.4604 -0.2034 0.7s
+[spread]  78 mlp (32,) wd10.0                   11.3157 -0.0586 0.9s
+[spread]  79 mlp (16, 8) wd10.0                 11.2982 -0.0411 0.8s
+[spread]  80 ridge+boost w0.25 d2               11.2588 -0.0017 4.4s
+[spread]  81 ridge+boost w0.25 d3               11.2605 -0.0034 4.7s
+[spread]  82 ridge+boost w0.5 d2                11.2607 -0.0036 4.6s
+[spread]  83 ridge+boost w0.5 d3                11.2651 -0.0080 4.8s
+[spread]  84 ridge+boost w1.0 d2                11.2680 -0.0109 4.4s
+[spread]  85 ridge+boost w1.0 d3                11.2806 -0.0235 4.8s
+[spread]  86 drop n8                            11.2689 -0.0118 0.0s
+[spread]  87 drop n7                            11.2626 -0.0055 0.0s
+[spread]  88 drop n1_,n2_,n3_,n4_               11.2688 -0.0117 0.0s
+[spread]  89 drop rest,travel,n11               11.2667 -0.0096 0.0s
+[spread]  90 drop v1,v2,v5                      11.2685 -0.0114 0.0s
+[spread]  91 drop early                         11.2618 -0.0047 0.0s
+[spread]  92 drop neut                          11.2609 -0.0039 0.0s
+[spread]  93 interact early                     11.2833 -0.0262 0.1s
+[spread]  94 interact late                      11.2564 +0.0007 0.1s
+[spread]  95 interact base                      11.2602 -0.0031 0.0s
+[spread]  96 interact base2                     11.2609 -0.0039 0.0s
+[spread]  97 weight early1.5                    11.2576 -0.0006 0.0s
+[spread]  98 weight early2                      11.2594 -0.0023 0.0s
+[spread]  99 weight late                        11.2607 -0.0036 0.0s
+[spread] 100 weight skip_openers                11.2679 -0.0108 0.0s
+[spread] 101 placebo 0                          11.2658 -0.0087 0.0s
+[spread] 102 placebo 1                          11.2656 -0.0085 0.1s
+[spread] 103 placebo 2                          11.2720 -0.0149 0.1s
+[spread] 104 placebo 3                          11.3138 -0.0567 1.0s
+[spread] 105 placebo 4                          11.3150 -0.0580 6.8s
+[spread] 106 placebo 5                          11.2745 -0.0174 0.1s
+[spread] 107 placebo 6                          11.2677 -0.0106 0.0s
+[spread] 108 placebo 7                          11.2670 -0.0099 0.1s
+[spread] 109 placebo 8                          11.3079 -0.0508 1.0s
+[spread] 110 placebo 9                          11.3148 -0.0577 6.5s
+[spread] 111 placebo 10                         11.2708 -0.0138 0.1s
+[spread] 112 placebo 11                         11.2700 -0.0129 0.1s
+[spread] 113 placebo 12                         11.2599 -0.0028 0.1s
+[spread] 114 placebo 13                         11.3086 -0.0516 0.9s
+[spread] 115 placebo 14                         11.3115 -0.0544 7.8s
+[spread] 116 placebo 15                         11.2669 -0.0099 0.1s
+[spread] 117 placebo 16                         11.2677 -0.0107 0.1s
+[spread] 118 placebo 17                         11.2817 -0.0246 0.1s
+[spread] 119 placebo 18                         11.3060 -0.0490 0.8s
+[spread] 120 placebo 19                         11.3130 -0.0559 5.8s
+[spread] 121 library +v1                        11.2570 +0.0000 0.0s
+[spread] 122 library +v2                        11.2579 -0.0009 0.0s
+[spread] 123 library +v4                        11.2604 -0.0033 0.0s
+[spread] 124 library +v5                        11.2649 -0.0078 0.0s
+[spread] 125 library +v6t                       11.2580 -0.0010 0.0s
+[spread] 126 library +v7r                       11.2556 +0.0015 0.0s
+[spread] 127 library +v8                        11.2650 -0.0079 0.0s
+[spread] 128 library +v9                        11.2580 -0.0009 0.0s
+[spread] 129 library +n1_                       11.2522 +0.0049 0.0s
+[spread] 130 library +n2_                       11.2480 +0.0090 0.0s
+[spread] 131 library +n3_                       11.2637 -0.0066 0.0s
+[spread] 132 library +n4_                       11.2513 +0.0058 0.0s
+[spread] 133 library +n5                        11.2612 -0.0041 0.0s
+[spread] 134 library +n6                        11.2622 -0.0051 0.0s
+[spread] 135 library +n7                        11.2624 -0.0053 0.0s
+[spread] 136 library +n8                        11.2547 +0.0023 0.0s
+[spread] 137 library +n9                        11.2621 -0.0050 0.0s
+[spread] 138 library +n10                       11.2594 -0.0023 0.0s
+[spread] 139 library +n11                       11.2600 -0.0029 0.0s
+[spread] 140 library +n12                       11.2549 +0.0022 0.0s
+[spread] 141 library +n15                       11.2477 +0.0094 0.0s
+[spread] 142 library +rest                      11.2581 -0.0011 0.0s
+[spread] 143 library +miss                      11.2936 -0.0366 0.1s
+[spread] 144 library all a400                   11.2815 -0.0245 0.2s
+[spread] 145 library all a1600                  11.2697 -0.0126 0.2s
+[spread] 146 library all a6400                  11.2705 -0.0134 0.2s
+[spread] 147 library all xgb                    11.2984 -0.0414 2.7s
+[spread] 148 library all hgb                    11.3074 -0.0504 16.0s
+[spread] ensemble mean of best 3       11.2558 +0.0013
+[spread] ensemble mean of best 5       11.2533 +0.0037
+[spread] ensemble mean of best 10      11.2546 +0.0025
+[spread] ensemble greedy 10            11.2493 +0.0077
+{
+ "control_rmse_2023_2024": 11.257067812948877,
+ "winner": {
+  "name": "greedy 10",
+  "tier": "A",
+  "rmse": 11.24932167939914,
+  "gain": 0.007746133549737522,
+  "members": [
+   "ridge a100 decay1.0",
+   "interact late",
+   "enet a0.01 l11.0",
+   "weight skip_openers",
+   "forest leaf300",
+   "interact late",
+   "weight early2",
+   "interact late",
+   "interact late",
+   "weight skip_openers"
+  ]
+ },
+ "members": [
+  "ridge a100 decay1.0",
+  "interact late",
+  "enet a0.01 l11.0",
+  "weight skip_openers",
+  "forest leaf300",
+  "interact late",
+  "weight early2",
+  "interact late",
+  "interact late",
+  "weight skip_openers"
+ ],
+ "best_placebo": {
+  "name": "placebo 12",
+  "tier": "P",
+  "rmse": 11.259866954477506,
+  "gain": -0.0027991415286283683
+ },
+ "best_library_lead": {
+  "name": "library +n15",
+  "tier": "B",
+  "rmse": 11.247675811728147,
+  "gain": 0.00939200122073025
+ },
+ "beats_best_placebo": true,
+ "variants_tried": 152
+}
+[total]   1 ridge a25 decay1.0                 16.9594 +0.0079 0.1s
+[total]   2 ridge a25 decay0.85                16.9588 +0.0085 0.1s
+[total]   3 ridge a25 decay0.7                 16.9583 +0.0090 0.1s
+[total]   4 ridge a50 decay1.0                 16.9618 +0.0055 0.1s
+[total]   5 ridge a50 decay0.85                16.9612 +0.0061 0.1s
+[total]   6 ridge a50 decay0.7                 16.9607 +0.0066 0.1s
+[total]   7 ridge a100 decay1.0                16.9645 +0.0028 0.1s
+[total]   8 ridge a100 decay0.85               16.9639 +0.0034 0.1s
+[total]   9 ridge a100 decay0.7                16.9633 +0.0040 0.1s
+[total]  10 ridge a200 decay1.0                16.9671 +0.0002 0.1s
+[total]  11 ridge a200 decay0.85               16.9664 +0.0009 0.1s
+[total]  12 ridge a200 decay0.7                16.9658 +0.0016 0.1s
+[total]  13 ridge a250 decay1.0                16.9680 -0.0007 0.1s
+[total]  14 ridge a250 decay0.85               16.9673 +0.0000 0.1s
+[total]  15 ridge a250 decay0.7                16.9666 +0.0007 0.1s
+[total]  16 ridge a400 decay1.0                16.9703 -0.0030 0.1s
+[total]  17 ridge a400 decay0.85               16.9696 -0.0023 0.1s
+[total]  18 ridge a400 decay0.7                16.9689 -0.0016 0.1s
+[total]  19 ridge a800 decay1.0                16.9750 -0.0077 0.1s
+[total]  20 ridge a800 decay0.85               16.9745 -0.0072 0.1s
+[total]  21 ridge a800 decay0.7                16.9740 -0.0067 0.1s
+[total]  22 ridge a1600 decay1.0               16.9819 -0.0146 0.1s
+[total]  23 ridge a1600 decay0.85              16.9818 -0.0145 0.1s
+[total]  24 ridge a1600 decay0.7               16.9818 -0.0145 0.1s
+[total]  25 ridge a3200 decay1.0               16.9915 -0.0242 0.1s
+[total]  26 ridge a3200 decay0.85              16.9919 -0.0246 0.1s
+[total]  27 ridge a3200 decay0.7               16.9924 -0.0251 0.1s
+[total]  28 ridge-direct a25 decay1.0          16.9583 +0.0090 0.1s
+[total]  29 ridge-direct a25 decay0.85         16.9576 +0.0097 0.1s
+[total]  30 ridge-direct a100 decay1.0         16.9639 +0.0034 0.1s
+[total]  31 ridge-direct a100 decay0.85        16.9633 +0.0040 0.1s
+[total]  32 ridge-direct a250 decay1.0         16.9677 -0.0004 0.1s
+[total]  33 ridge-direct a250 decay0.85        16.9670 +0.0003 0.1s
+[total]  34 ridge-direct a800 decay1.0         16.9750 -0.0077 0.1s
+[total]  35 ridge-direct a800 decay0.85        16.9745 -0.0072 0.1s
+[total]  36 clip12 a100                        17.0096 -0.0423 0.1s
+[total]  37 clip12 a400                        17.0281 -0.0608 0.1s
+[total]  38 clip16 a100                        16.9826 -0.0153 0.1s
+[total]  39 clip16 a400                        17.0014 -0.0341 0.1s
+[total]  40 clip20 a100                        16.9701 -0.0028 0.1s
+[total]  41 clip20 a400                        16.9881 -0.0208 0.1s
+[total]  42 clip25 a100                        16.9665 +0.0008 0.1s
+[total]  43 clip25 a400                        16.9830 -0.0157 0.1s
+[total]  44 huber e1.1 a1.0                    16.9928 -0.0255 1.1s
+[total]  45 huber e1.1 a30.0                   17.0082 -0.0409 0.3s
+[total]  46 huber e1.35 a1.0                   16.9801 -0.0128 1.3s
+[total]  47 huber e1.35 a30.0                  16.9958 -0.0285 0.5s
+[total]  48 huber e1.75 a1.0                   16.9706 -0.0033 1.7s
+[total]  49 huber e1.75 a30.0                  16.9889 -0.0216 0.5s
+[total]  50 enet a0.01 l10.2                   16.9674 -0.0001 2.7s
+[total]  51 enet a0.01 l10.5                   16.9656 +0.0017 1.4s
+[total]  52 enet a0.01 l11.0                   16.9628 +0.0045 1.7s
+[total]  53 enet a0.03 l10.2                   16.9682 -0.0009 0.5s
+[total]  54 enet a0.03 l10.5                   16.9677 -0.0004 0.2s
+[total]  55 enet a0.03 l11.0                   16.9698 -0.0025 0.2s
+[total]  56 enet a0.1 l10.2                    16.9737 -0.0064 0.1s
+[total]  57 enet a0.1 l10.5                    16.9733 -0.0060 0.1s
+[total]  58 enet a0.1 l11.0                    16.9747 -0.0074 0.5s
+[total]  59 hgb d2 lr0.02 n100                 17.1272 -0.1599 7.2s
+[total]  60 hgb d2 lr0.02 n250                 17.0904 -0.1231 7.3s
+[total]  61 hgb d2 lr0.05 n100                 17.0904 -0.1231 6.6s
+[total]  62 hgb d2 lr0.05 n250                 17.1006 -0.1333 7.3s
+[total]  63 hgb d3 lr0.02 n100                 17.1120 -0.1447 6.6s
+[total]  64 hgb d3 lr0.02 n250                 17.0999 -0.1326 7.5s
+[total]  65 hgb d3 lr0.05 n100                 17.1116 -0.1443 6.7s
+[total]  66 hgb d3 lr0.05 n250                 17.1429 -0.1756 7.9s
+[total]  67 xgb d2 n250                        17.0745 -0.1072 1.0s
+[total]  68 xgb d2 n500                        17.0739 -0.1066 1.9s
+[total]  69 xgb d3 n250                        17.0742 -0.1069 1.4s
+[total]  70 xgb d3 n500                        17.0875 -0.1202 2.4s
+[total]  71 xgb d4 n250                        17.0849 -0.1176 1.7s
+[total]  72 xgb d4 n500                        17.1262 -0.1589 3.3s
+[total]  73 forest leaf100                     17.0853 -0.1180 11.6s
+[total]  74 extratrees leaf100                 17.0918 -0.1245 2.7s
+[total]  75 forest leaf300                     17.0980 -0.1307 8.0s
+[total]  76 extratrees leaf300                 17.1214 -0.1541 2.1s
+[total]  77 mlp (16,) wd3.0                    17.1912 -0.2239 0.8s
+[total]  78 mlp (32,) wd10.0                   17.0901 -0.1228 1.0s
+[total]  79 mlp (16, 8) wd10.0                 17.0635 -0.0962 1.0s
+[total]  80 ridge+boost w0.25 d2               16.9718 -0.0045 7.1s
+[total]  81 ridge+boost w0.25 d3               16.9712 -0.0039 7.3s
+[total]  82 ridge+boost w0.5 d2                16.9783 -0.0110 7.2s
+[total]  83 ridge+boost w0.5 d3                16.9787 -0.0114 7.1s
+[total]  84 ridge+boost w1.0 d2                16.9972 -0.0299 7.1s
+[total]  85 ridge+boost w1.0 d3                17.0045 -0.0372 7.8s
+[total]  86 drop n8                            16.9645 +0.0028 0.1s
+[total]  87 drop n7                            16.9634 +0.0039 0.1s
+[total]  88 drop n1_,n2_,n3_,n4_               17.0536 -0.0863 0.1s
+[total]  89 drop rest,travel,n11               16.9593 +0.0080 0.1s
+[total]  90 drop v1,v2,v5                      17.0461 -0.0788 0.1s
+[total]  91 drop early                         16.9690 -0.0017 0.1s
+[total]  92 drop neut                          16.9782 -0.0109 0.1s
+[total]  93 interact early                     16.9392 +0.0281 0.2s
+[total]  94 interact late                      16.9547 +0.0126 0.2s
+[total]  95 interact base                      16.9681 -0.0008 0.1s
+[total]  96 interact base2                     16.9694 -0.0021 0.1s
+[total]  97 weight early1.5                    16.9623 +0.0050 0.1s
+[total]  98 weight early2                      16.9621 +0.0052 0.1s
+[total]  99 weight late                        16.9795 -0.0122 0.1s
+[total] 100 weight skip_openers                16.9864 -0.0191 0.1s
+[total] 101 placebo 0                          16.9706 -0.0033 0.1s
+[total] 102 placebo 1                          16.9801 -0.0128 0.1s
+[total] 103 placebo 2                          16.9878 -0.0205 0.1s
+[total] 104 placebo 3                          17.0857 -0.1184 1.1s
+[total] 105 placebo 4                          17.0882 -0.1209 9.2s
+[total] 106 placebo 5                          17.0090 -0.0417 0.1s
+[total] 107 placebo 6                          16.9745 -0.0072 0.1s
+[total] 108 placebo 7                          16.9881 -0.0208 0.1s
+[total] 109 placebo 8                          17.0790 -0.1117 1.0s
+[total] 110 placebo 9                          17.0902 -0.1229 8.6s
+[total] 111 placebo 10                         16.9923 -0.0250 0.1s
+[total] 112 placebo 11                         16.9934 -0.0261 0.1s
+[total] 113 placebo 12                         16.9664 +0.0009 0.1s
+[total] 114 placebo 13                         17.0805 -0.1131 1.0s
+[total] 115 placebo 14                         17.0870 -0.1197 8.4s
+[total] 116 placebo 15                         17.0049 -0.0376 0.1s
+[total] 117 placebo 16                         16.9912 -0.0239 0.1s
+[total] 118 placebo 17                         16.9884 -0.0211 0.1s
+[total] 119 placebo 18                         17.0830 -0.1157 0.9s
+[total] 120 placebo 19                         17.0873 -0.1199 7.8s
+[total] 121 library +v1                        16.9573 +0.0100 0.1s
+[total] 122 library +v2                        16.9733 -0.0060 0.1s
+[total] 123 library +v4                        16.9662 +0.0011 0.1s
+[total] 124 library +v5                        16.9717 -0.0044 0.1s
+[total] 125 library +v6t                       16.9688 -0.0015 0.1s
+[total] 126 library +v7r                       16.9719 -0.0046 0.1s
+[total] 127 library +v8                        16.9423 +0.0250 0.1s
+[total] 128 library +v9                        16.9666 +0.0007 0.1s
+[total] 129 library +n1_                       16.9735 -0.0062 0.1s
+[total] 130 library +n2_                       16.9736 -0.0063 0.1s
+[total] 131 library +n3_                       16.9788 -0.0115 0.1s
+[total] 132 library +n4_                       16.9634 +0.0039 0.1s
+[total] 133 library +n5                        16.9682 -0.0009 0.1s
+[total] 134 library +n6                        16.9707 -0.0034 0.1s
+[total] 135 library +n7                        16.9828 -0.0155 0.1s
+[total] 136 library +n8                        16.9631 +0.0042 0.1s
+[total] 137 library +n9                        16.9691 -0.0018 0.1s
+[total] 138 library +n10                       16.9656 +0.0017 0.1s
+[total] 139 library +n11                       16.9598 +0.0075 0.1s
+[total] 140 library +n12                       16.9714 -0.0041 0.1s
+[total] 141 library +n15                       16.9780 -0.0107 0.1s
+[total] 142 library +rest                      16.9682 -0.0009 0.1s
+[total] 143 library +miss                      16.9776 -0.0103 0.1s
+[total] 144 library all a400                   16.9992 -0.0319 0.2s
+[total] 145 library all a1600                  16.9764 -0.0091 0.2s
+[total] 146 library all a6400                  16.9713 -0.0040 0.2s
+[total] 147 library all xgb                    17.0442 -0.0769 2.7s
+[total] 148 library all hgb                    17.0692 -0.1019 17.8s
+[total] ensemble mean of best 3       16.9376 +0.0297
+[total] ensemble mean of best 5       16.9416 +0.0257
+[total] ensemble mean of best 10      16.9475 +0.0198
+[total] ensemble greedy 10            16.9236 +0.0437
+{
+ "control_rmse_2023_2024": 16.967301753193386,
+ "winner": {
+  "name": "greedy 10",
+  "tier": "A",
+  "rmse": 16.923574954819046,
+  "gain": 0.04372679837434035,
+  "members": [
+   "interact early",
+   "clip20 a100",
+   "interact early",
+   "ridge-direct a25 decay0.85",
+   "mlp (16, 8) wd10.0",
+   "extratrees leaf300",
+   "interact early",
+   "interact early",
+   "ridge-direct a25 decay0.85",
+   "interact early"
+  ]
+ },
+ "members": [
+  "interact early",
+  "clip20 a100",
+  "interact early",
+  "ridge-direct a25 decay0.85",
+  "mlp (16, 8) wd10.0",
+  "extratrees leaf300",
+  "interact early",
+  "interact early",
+  "ridge-direct a25 decay0.85",
+  "interact early"
+ ],
+ "best_placebo": {
+  "name": "placebo 12",
+  "tier": "P",
+  "rmse": 16.96642974369996,
+  "gain": 0.0008720094934275835
+ },
+ "best_library_lead": {
+  "name": "library +v8",
+  "tier": "B",
+  "rmse": 16.942326023314102,
+  "gain": 0.024975729879283648
+ },
+ "beats_best_placebo": true,
+ "variants_tried": 152
+}

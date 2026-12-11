@@ -126,12 +126,12 @@ def test_nba_v9_production_registry():
     reg = ProductionModelRegistry.load(Path("."))
     champ_sp = reg.champion("NBA", "spread")
     assert champ_sp is not None
-    assert champ_sp.model_id == "nba-spread-margin-v9"
+    assert champ_sp.model_id == "nba-anchor-v12-spread"
     assert champ_sp.serving_status == "production"
 
     champ_tot = reg.champion("NBA", "total")
     assert champ_tot is not None
-    assert champ_tot.model_id == "nba-total-margin-v9"
+    assert champ_tot.model_id == "nba-total-v14"
     assert champ_tot.serving_status == "production"
 
     champ_ml = reg.champion("NBA", "moneyline")

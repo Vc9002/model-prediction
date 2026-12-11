@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import faulthandler
+import importlib
 import json
 import logging
 import os
@@ -128,6 +129,30 @@ from .state import (  # noqa: F401 -- re-export for compat (DD-6 split)
     SPORTS,
 )
 
+# `import model_prediction.cli` no longer loads these (start-up speed, 2026-12-06): each is now imported by the
+# function that needs it. The daily command fans work out to ThreadPoolExecutor pools, and two threads
+# first-importing different submodules of one package (sklearn, scipy, openpyxl) can race into a partially
+# initialised module, so `daily` imports them once, here on the main thread, before any pool starts.
+_POOL_WARMUP_MODULES = (
+    "sklearn.linear_model",
+    "sklearn.isotonic",
+    "sklearn.preprocessing",
+    "sklearn.metrics",
+    "scipy.stats",
+    "scipy.special",
+    "scipy.optimize",
+    "polars",
+    "openpyxl.cell.cell",
+    "openpyxl.styles",
+    "openpyxl.utils",
+    "openpyxl.worksheet.table",
+)
+
+
+def _warm_pool_imports() -> None:
+    for name in _POOL_WARMUP_MODULES:
+        importlib.import_module(name)
+
 
 def _arm_hang_dump() -> None:
     """Print every thread's stack if the command is still running after the configured time, and
@@ -194,6 +219,7 @@ def main(argv: list[str] | None = None) -> None:
         elif args.command == "settle":
             output = run_settle(args, config, registry, bans, ledger, audit, data_root)
         elif args.command == "daily":
+            _warm_pool_imports()
             output = run_daily(args, config, registry, bans, ledger, audit, data_root)
         elif args.command == "ingest":
             output = cmd_ingest(args, config, registry, bans, ledger, audit, data_root)

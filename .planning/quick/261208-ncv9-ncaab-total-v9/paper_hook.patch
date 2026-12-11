@@ -1,0 +1,163 @@
+diff --git a/config/production.yaml b/config/production.yaml
+index 81f345a..710ea88 100644
+--- a/config/production.yaml
++++ b/config/production.yaml
+@@ -986,6 +986,36 @@ prediction_service:
+     evidence_status: predictively_qualified
+     replacement_priority: low
+     rollback_model: ncaab-total-v5
++  - model_id: ncaab-total-v7
++    sport: NCAAB
++    market: total
++    implementation: code_backed_model
++    entry: model_prediction.models.ncaab_total_v7:ncaab_total_v7_model
++    enabled: true
++    serving_status: shadow
++    evidence_status: historical_only
++    replacement_priority: low
++    rollback_model: ncaab-total-v6
++  - model_id: ncaab-total-v8
++    sport: NCAAB
++    market: total
++    implementation: code_backed_model
++    entry: model_prediction.models.ncaab_total_v8:ncaab_total_v8_model
++    enabled: true
++    serving_status: shadow
++    evidence_status: historical_only
++    replacement_priority: low
++    rollback_model: ncaab-total-v6
++  - model_id: ncaab-total-v9
++    sport: NCAAB
++    market: total
++    implementation: code_backed_model
++    entry: model_prediction.models.ncaab_total_v9:ncaab_total_v9_model
++    enabled: true
++    serving_status: shadow
++    evidence_status: historical_only
++    replacement_priority: low
++    rollback_model: ncaab-total-v6
+   - model_id: ncaab-spread-v5
+     sport: NCAAB
+     market: multi
+@@ -1183,6 +1213,11 @@ prediction_service:
+       spread: cfb-structural-v5.2
+       total: cfb-structural-v5.2
+   challengers:
++    NCAAB:
++      total:
++      - ncaab-total-v7
++      - ncaab-total-v8
++      - ncaab-total-v9
+     MLB:
+       moneyline: null
+       prospective_challenger: null
+@@ -1421,6 +1456,9 @@ prediction_service:
+   - ncaab-spread-v7
+   - ncaab-moneyline-v7m
+   - ncaab-total-v6
++  - ncaab-total-v7
++  - ncaab-total-v8
++  - ncaab-total-v9
+   - ncaab-spread-v5
+   - ncaab-total-v5
+   - ncaab-tempo-v1
+diff --git a/src/model_prediction/college_basketball_forward.py b/src/model_prediction/college_basketball_forward.py
+index c0fd9b6..b2c3045 100644
+--- a/src/model_prediction/college_basketball_forward.py
++++ b/src/model_prediction/college_basketball_forward.py
+@@ -1499,4 +1499,25 @@ def forecast_ncaab_sport(
+         "packet_path": str(packet),
+     }
+     result["status"] = "error" if result["errors"] else "ok"
++    # NCAAB total paper challengers (ncaab-total-v7/v8/v9), Flat only, after every champion row and
++    # the champion's evidence packet are written. Nothing here may raise or change them.
++    if flat_ledger is not None:
++        try:
++            from .cli.forecast_ncaab_total_challengers import run_ncaab_total_challengers_best_effort
++
++            result["total_challengers"] = run_ncaab_total_challengers_best_effort(
++                decisions=decisions,
++                upcoming=upcoming_batch,
++                history=history,
++                history_digest=history_digest,
++                args_date=args_date,
++                observed=observed,
++                flat_ledger=flat_ledger,
++                champion_errors=result["errors"],
++                min_edge=min_edge,
++                max_quote_age_seconds=max_quote_age_seconds,
++                feed_donor=spread_model,
++            )
++        except Exception:
++            _logger.warning("NCAAB total challenger hook did not run", exc_info=True)
+     return result
+diff --git a/src/model_prediction/sports/naming.py b/src/model_prediction/sports/naming.py
+index f95bf0b..4abf25e 100644
+--- a/src/model_prediction/sports/naming.py
++++ b/src/model_prediction/sports/naming.py
+@@ -247,6 +247,30 @@ MODEL_CATALOG: dict[str, ModelDescriptor] = {
+         display_name="NCAAB Total (Total v6)",
+         description="NCAAB total champion.",
+     ),
++    "ncaab-total-v7": ModelDescriptor(
++        model_id="ncaab-total-v7",
++        sport="NCAAB",
++        market="total",
++        standard_name="ncaab-total-total-v7",
++        display_name="NCAAB Total (Total v7)",
++        description="NCAAB total paper challenger beside ncaab-total-v6.",
++    ),
++    "ncaab-total-v8": ModelDescriptor(
++        model_id="ncaab-total-v8",
++        sport="NCAAB",
++        market="total",
++        standard_name="ncaab-total-total-v8",
++        display_name="NCAAB Total (Total v8)",
++        description="NCAAB total paper challenger beside ncaab-total-v6.",
++    ),
++    "ncaab-total-v9": ModelDescriptor(
++        model_id="ncaab-total-v9",
++        sport="NCAAB",
++        market="total",
++        standard_name="ncaab-total-total-v9",
++        display_name="NCAAB Total (Total v9)",
++        description="NCAAB total paper challenger beside ncaab-total-v6.",
++    ),
+     "ncaab-spread-v5": ModelDescriptor(
+         model_id="ncaab-spread-v5",
+         sport="NCAAB",
+diff --git a/tests/test_production_registry.py b/tests/test_production_registry.py
+index 309483c..2f64bf3 100644
+--- a/tests/test_production_registry.py
++++ b/tests/test_production_registry.py
+@@ -116,11 +116,13 @@ def test_real_production_yaml_resolves_every_model() -> None:
+     # 2026-12-05: +1 enabled entry, nba-anchor-v12-spread (spread champion, L + nba-player-v10 avail 50/50 tie-breaker).
+     # 2026-12-06: +1 enabled entry, ncaab-spread-v8 (promoted NCAAB spread + moneyline champion; v7 demoted to rollback).
+     # 2026-12-06: +1 enabled entry, nba-total-v14 (NBA total champion, operator override; nba-anchor-v10 is its rollback).
+-    assert len(registry.entries) == 106
++    # 2026-12-08: +3 enabled entries, the NCAAB total paper challengers ncaab-total-v7, v8 and v9
++    # (routed under challengers.NCAAB.total; never champions).
++    assert len(registry.entries) == 109
+     # Scope 2026-11-13: the 40 entries for switched-off sports are enabled: false and
+     # therefore unavailable by decision, not by a failed contract. Every in-scope entry
+     # must still resolve, so a healthy registry has zero *failed* entries.
+-    assert len(registry.available_entries()) == 66
++    assert len(registry.available_entries()) == 69
+     problems = registry.problem_entries()
+     assert len(problems) == 40
+     assert all(not e.enabled and e.load_error is None for e in problems)
+@@ -141,6 +143,14 @@ def test_real_production_yaml_resolves_every_model() -> None:
+     }
+     assert registry.primary.model_id == "wnba-elo-trend-lr-v4"
+     assert registry.primary.artifact_hash
++    assert registry.champion("NCAAB", "total").model_id == "ncaab-total-v6"
++    assert [e.model_id for e in registry.challengers_for("NCAAB", "total")] == [
++        "ncaab-total-v7",
++        "ncaab-total-v8",
++        "ncaab-total-v9",
++    ]
++    assert all(entry.serving_status == "shadow" for entry in registry.challengers_for("NCAAB", "total"))
++    assert not [p for p in registry.challenger_problems if p.startswith("challengers[NCAAB]")]
+     assert registry.champion("NBA", "moneyline").model_id == "nba-elo-trend-lr-v5"
+     assert registry.champion("NBA", "moneyline").rollback_model == "nba-elo-trend-lr-v4"
+     # 2026-11-28: nba-anchor-v10 is registered for the operator-override promotion of both NBA markets. Until

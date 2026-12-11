@@ -41,6 +41,10 @@ CREATE INDEX IF NOT EXISTS idx_market_quotes_pit
 
 CREATE INDEX IF NOT EXISTS idx_market_quotes_sport_time
     ON market_quotes (sport, observed_at_utc DESC);
+
+-- Serves the health monitor's depth-coverage count, which otherwise read the whole table.
+CREATE INDEX IF NOT EXISTS idx_market_quotes_with_depth
+    ON market_quotes (sport) WHERE depth_liquidity_usd > 0;
 """
 
 

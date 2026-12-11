@@ -6,15 +6,12 @@ import time
 from collections.abc import Iterable
 from copy import copy
 from pathlib import Path
-
-from openpyxl import Workbook, load_workbook
-from openpyxl.cell.cell import Cell
-from openpyxl.styles import Alignment, Font, PatternFill
-from openpyxl.styles.numbers import FORMAT_TEXT
-from openpyxl.utils import get_column_letter
-from openpyxl.worksheet.table import Table, TableStyleInfo
+from typing import TYPE_CHECKING
 
 from .domain import legacy_record_type
+
+if TYPE_CHECKING:
+    from openpyxl import Workbook
 
 SHEET_NAME = "Picks"
 TABLE_NAME = "PicksLedger"
@@ -87,6 +84,9 @@ _TIMESTAMP_FIELDS = {
 
 
 def read_xlsx_rows(path: str | Path) -> tuple[list[str], list[dict[str, str]]]:
+    # openpyxl costs 0.3-0.6 s to import; the buyer and ingest processes mostly never open a workbook.
+    from openpyxl import load_workbook
+
     source = Path(path)
     workbook = load_workbook(source, read_only=True, data_only=False)
     try:
@@ -189,6 +189,12 @@ def _sweep_orphaned_temp_files(directory: Path, pattern: str, min_age_seconds: f
 
 
 def _build_workbook(fieldnames: list[str], rows: list[dict[str, str]]) -> Workbook:
+    from openpyxl import Workbook
+    from openpyxl.cell.cell import Cell
+    from openpyxl.styles import Alignment, Font, PatternFill
+    from openpyxl.utils import get_column_letter
+    from openpyxl.worksheet.table import Table, TableStyleInfo
+
     workbook = Workbook()
     summary = workbook.active
     assert summary is not None, "a freshly constructed Workbook always has an active sheet"
@@ -263,6 +269,9 @@ def _build_workbook(fieldnames: list[str], rows: list[dict[str, str]]) -> Workbo
 
 
 def _build_summary(sheet, fieldnames: list[str], row_count: int) -> None:
+    from openpyxl.styles import Alignment, Font, PatternFill
+    from openpyxl.utils import get_column_letter
+
     sheet.sheet_view.showGridLines = False
     sheet.freeze_panes = "A3"
     sheet.merge_cells("A1:H1")
@@ -472,6 +481,8 @@ def _number_format(field: str) -> str:
         return "0.0000"
     if field in _SIX_DECIMAL_RESULT_FIELDS:
         return "0.000000"
+    from openpyxl.styles.numbers import FORMAT_TEXT
+
     if field in _TIMESTAMP_FIELDS:
         return FORMAT_TEXT
     return FORMAT_TEXT

@@ -1,8 +1,9 @@
 # Roadmap and open work
 
-**Revision 2026-12-03.** The previous, longer revision (college football overhaul narrative, dated
+**Revision 2026-12-07.** An earlier, longer revision (college football overhaul narrative, dated
 execution notes from 10-23 to 11-22 and closure detail) is `git show f9026bad:docs/ROADMAP.md`. Add new
-open items here; do not start a second planning document.
+open items here; do not start a second planning document. Dated next actions are in
+`docs/handoffs/HANDOFF.md`. Row numbers and item IDs are cited elsewhere, so closed rows leave gaps.
 
 ## 1. Operating facts
 
@@ -15,21 +16,24 @@ open items here; do not start a second planning document.
 
 ## 2. Needs the operator (recommendation first)
 
+**Soonest:** row 22 (blocked as registered), row 23 (only games after approval count), row 28 (by about 12-31). On
+12-31 the 70% fee rebate also ends.
+
 | # | Decision | Recommendation | Why |
 |---|---|---|---|
-| 1 | Free space on E: and move Windows "Optimize Drives" for E: to 02:00-08:00 ET | **Do it.** | Nearly all recent scheduled-run failures were whole-machine stalls; two on 12-02 line up with drive optimisation, and the storage driver reset once on 11-29. E: was 96% full (the project is about 28 GB of it, mostly research data that must be kept). |
-| 2 | RAM test (MemTest86 overnight, or XMP off for a week) | **Do it.** | Three bugchecks with no driver frame and single-bit flips in a database; detail in `docs/handoffs/HANDOFF.md`. |
+| 1 | Free space on E: and move Windows "Optimize Drives" for E: to 02:00-08:00 ET | **Do it.** | Whole-machine stalls caused nearly all scheduled-run failures looked at through 12-02; two lined up with drive optimisation, and the storage driver reset once on 11-29. E: is 94% full, 64 GB free (12-07). Some cold data already moved to `C:\MP-cold` with junctions, including the offsite backups, which now sit on C:. |
+| 2 | RAM test (MemTest86 overnight or `mdsched.exe`; first cheap test: XMP off for a week) | **Do it.** | Three bugchecks with no driver frame (`0x139` 11-07, `0x133` 11-19, `0x1a` 11-21) and single-bit flips in `market_quotes.db` (11-18). No RAM test has completed; the kits are mixed and run at 1.2 V. After any crash run `PRAGMA integrity_check` on the runtime databases. |
 | 3 | A manual CLI/dashboard BUY ignores the live switch, the per-game and daily caps and the $50 stop | Honour the $50 stop and per-game cap; refuse when the quote has no exchange start. | A hand order can exceed every limit the buyer keeps. |
 | 4 | A live cohort row with no quote time skips the 6-hour quote age check | Refuse for live. | Unknown age is not fresh. |
 | 5 | `sell-position` always refuses, so the system cannot exit a live position | Build a dedicated exit gate (held slug from the account, market open, fresh bid, pre-tip by default). | Exits happen by hand outside the system today. |
 | 6 | `live-on --confirmed` in the repo CLI needs no code (the Telegram bot asks for one) | Require a one-time code there too. | Same switch, weaker lock. |
-| 7 | Root `CLAUDE.md` still describes NCAAB live cohorts and a $250 loss stop (`docs/AGENTS.md` also lags) | Update that paragraph to match section 1. | Instructions disagree with the running state; instruction files change only on your word. |
+| 7 | Root `CLAUDE.md` still describes NCAAB live cohorts and a $250 loss stop (`.claude/CLAUDE.md` and `docs/AGENTS.md` also lag) | Update to match `docs/PROJECT_STATUS.md`. | The only live cohort is NBA spread, with a $50 stop. Instruction files change only on your word. |
 | 8 | Turn on same-key retry of ambiguous order POSTs | Leave off until a real fallback shows the exchange honours `Idempotency-Key`. | A wrong guess is a double order. |
 | 9 | Stop tracking `data/calibration/` (or pin hashes) | Stop tracking. | The tree is permanently dirty, and served calibrators are untracked or modified files, so a git checkout can change what is served. |
 | 10 | Move old ledger snapshots and backups (at least 8.9 GB under the runtime `ledgers/`) off E:; later, archive retired rows out of `ledgers.db` (2.2 GB) | Move the snapshots now. | Space and read times. Nothing was deleted. Manual `ledgers.pre-*` snapshots also use up nightly backup retention slots. |
 | 11 | NCAAB total v6 leans over by about 2 points; read the v6.1 forward test (2027-01-14 at the earliest) | Read it once when due. | v6.1 mostly removes overconfidence; nothing is registered. |
-| 12 | NCAAB: v7m calibrator, `ncaab-moneyline-v7m` `serving_status` label, same-slate direction cap, 12 live closes recorded before the fill | Keep the calibrator; fix the label; leave the closes. | Detail in the 11-26 audit entry in `docs/DEBUG.md`. |
-| 13 | NCAAB player availability (confirmed small accuracy gain): walk-forward ablation toward promotion | Optional; worth one ablation before March. | Margin RMSE 11.276 against 11.286 for v7. |
+| 12 | NCAAB leftovers from the v7 era: v7m calibrator, same-slate direction cap, 12 live closes recorded before the fill | Leave the closes; confirm the other two still matter now that v8 serves. | Detail in the 11-26 audit entry in `docs/DEBUG.md`. The `ncaab-moneyline-v7m` label is now `rollback`. |
+| 13 | NCAAB player availability: walk-forward ablation toward promotion | Probably close: `ncaab-spread-v8` lists availability features. Confirm. | The ablation was framed against v7 (margin RMSE 11.276 against 11.286). |
 | 14 | NCAAF champion: `cfb-structural-v7.2` (the only servable form of v7.1) against v5.2 | Your call, on all three markets together. Compared 12-04 on identical games (4A, NCAAF-3): better on margin and winner chance, total not better and worse on FBS-vs-FCS. | Margin MAE -0.73, about 61% of it from FBS-vs-FCS games; not separated from the research ridge; its preseason inputs are current-revised. It has no registry entry. Not promoted without you. |
 | 15 | Register a free CollegeFootballData key (`CFBD_API_KEY` in `.env`) | Yes if NCAAF work continues. | Returning production and history. An 11-27 report says a key may already be there (not checked; secret files are not read). |
 | 16 | History corrections: 21 ledger rows priced off 5 collided quote records, 8 line-move duplicate pairs, 64 test rows in the runtime buyer cycle history | Remove the test rows by their exact signature; leave the ledger rows. | Governed edits only. |
@@ -37,17 +41,22 @@ open items here; do not start a second planning document.
 | 18 | `watchdog.py` is not wired to anything | Delete. | Health alerts run elsewhere. |
 | 19 | The unused `combo-international` extra is still in `pyproject.toml` and `uv.lock` | Remove at the next lock refresh. | Its adapter is gone. |
 | 20 | Paid data (for example a multi-book odds feed) | Not now. | No accuracy gain shown that needs it. |
-| 22 | NCAAB spread v7 against the research ridge, 11-28 to 12-07: approve the one read | Yes. | Registered and built 12-04 (`docs/research/ncaab_spread_v7_clean_reread_261204.md`); one command on or after 12-08. Without your yes it is never run. |
+| 22 | NCAAB spread v7 against the research ridge, 11-28 to 12-07: approve the one read | Amend or drop. | Registered 12-04 (`docs/research/ncaab_spread_v7_clean_reread_261204.md`) for ten dates of served v7 rows; 12-07 has none because v8 serves, so as written it refuses. A dated change must come before any read. |
 | 23 | NBA moneyline priced from the spread line: approve a season-long forward replay test (scorer built; draft `outputs/nba/ml_line_fwd/PREREG_DRAFT.md`) | Yes, soon; do not switch now. Its section 13 lists 20 choices to confirm; section 11 says how approval is recorded. | History favours the line clearly; the only live-captured window (86 games) does not. Only games after approval count (from 12-05 at the earliest). |
 | 24 | Run `scripts/nba_research/capture_health.py` from the scheduled health check | Yes. | The NBA injury capture can stop with every run green; today the check is manual. |
-| 25 | NCAAB moneyline formula: home is priced as P(margin > 0.5) and away as the rest, so the away side gets the whole tie band (`models/ncaab_spread_v6.py`, about line 632) | Fix as a new versioned rule after the spread read, with its own forward registration and a calibrator refit. | An even neutral-site game prices about 48.1-48.3% home before calibration. The symmetric rule gained 0.0010 log loss on 2022-23 to 2024-25 (found after the read, so post hoc) and nothing measurable on 2025-26 (-0.00003 [-0.0011, +0.0010]). |
+| 25 | NCAAB moneyline formula gave the away side the whole tie band (`models/ncaab_spread_v6.py`, about line 632) | Confirm and close for served games: v8, now the moneyline champion, documents tie-free probabilities (not tested on 12-07). Its fallback for non-Division-I or unmapped games is v6. | An even neutral-site game priced about 48.1-48.3% home under the old rule. |
 | 26 | NCAAF spread picks: the stated cover chance carries no measurable information (4A, NCAAF-5) | Before week 0 of 2027, record a calibrated figure beside each pick as for NCAAB; leave decisions and margins as they are. | Saying 50% scores as well as anything fitted; the margin forecast is the thing to improve. |
 | 27 | NBA forward logger marks upcoming playoff games as regular season (`nba_v10_forward.py`, `_player_record` and `_tc2_for_game`) | Fix before 04-13: carry ESPN's season slug through the pre-tip record, without adding any new no-call path. | Playoff totals are logged about 9 points high. The injury test's margin verdict is unaffected, so it needs no amendment for this. |
 | 28 | NCAAB joint ridge rating: register a forward test for the rest of this season (draft in `outputs/ncaab/candidates_261204/`) | Decide by about 12-31. If yes, the draft's open points are closed and the scorer written first; also say how it relates to the sealed 2026-27 check. | The only NCAAB candidate with a clear margin gain on past seasons; power falls the later it starts. |
 | 29 | NCAAF starting-quarterback capture before 2027 (4A, NCAAF-8) | My judgement: hold, and revisit if the transfer to a pregame-knowable gain can be measured cheaply. | The leaky ceiling passes its bar on margin (totals fail); whether a gain of 0.10 can be reached with what is knowable before kickoff is not established either way. |
 | 30 | NCAAF 2027 accuracy gate (draft `outputs/ncaaf/champions_261204/DRAFT_GATE_2027.md`) | Decide before week 0: whether to register it, A7 approval, whether the FBS-vs-FCS total bias vetoes or is only reported, and what happens to the old v7 gate (A8, which has no scorer). | The old gate cannot be read; the new one has five prerequisites and a short list still to settle. |
 | 31 | When the NCAAB all-games store (NCAAB-1) may be scored | My judgement: from 12-21, after the W3 read, allow margin error, winners, moneyline Brier and cover Brier on games from 12-08, not split by tip time, logged as a partial look at A3; totals figures not before the v6.1 read (01-14 or later). Write that into `docs/research/sealed_tests.md` before the first figure. | The store's games are in the waiting NCAAB tests, so without a rule no figure may be printed from it. Cover and over chances exist only for Polymarket-listed games at forecast-time lines; the past figures were all games at closing lines, and which total they used has to be confirmed before totals are paired. |
-| 32 | NCAAB home and away: **fixed 12-05** (operator "yes fix"; `7cc5c3da`; `docs/DEBUG.md`) | Nothing to decide now. Still open and not looked into: 10 neutral games from 11-07 to 11-11 were served as home games, cause not established (possible lead, unchecked: ESPN changed this game's site flag on game day, `docs/DEBUG.md` 12-05). | A non-neutral game ESPN has the other way round now gets no pick (`NO_CALL_HOME_AWAY_CONFLICT`). It declines; it does not decide which source is right. |
+| 32 | NCAAB home and away: 10 neutral games from 11-07 to 11-11 were served as home games (the main defect was fixed 12-05, `7cc5c3da`) | Look into it or drop it. | Cause not established; unchecked lead: ESPN changed a site flag on game day (`docs/DEBUG.md` 12-05). |
+| 33 | `nba-total-v14`: forward-test its price-move override | Yes, with the rule written first. | Served drift is as of the daily's decision time, not 5 minutes before tip as in the research; replay does not re-derive the side. Its 57.6% is likely in-sample. |
+| 34 | `nba-total-v14` and `ncaab-spread-v8` have no record in the `promotions` table (`runs.db`, checked 12-07) | Record it, or accept it as a one-off. | v14 was hand-written into `config/production.yaml`; its override text cites ROI although promotion is judged on accuracy. |
+| 35 | NBA totals are paper only (live switched off 12-07, your call) | Stays off until you say. | NBA spread is the only live cohort. |
+| 36 | NBA moneyline recalibration study | Yes. | v5 is overconfident this season (`E:\model-prediction-runtime\reports\nba_review_2026-12-07.md`). |
+| 37 | Eight tests fail, all also on `e847a1ff` (last run 12-07 about 04:00 ET) | Fix the code or re-pin, case by case. | 3 darts and 1 Euroleague manual forecast refuse because disabled sports have no champion route, although root `CLAUDE.md` says manual runs work; 2 `test_qualification_integrity` pin retired MLB challengers; `cfb-structural-v2` default `total_sd` 16.0 against 19.2 in the artifact (not served); `write_xlsx_rows_atomic` copies on a locked file where the test expects an error. |
 
 ## 3. Waiting on a date or on data (do not read early)
 
@@ -56,10 +65,11 @@ It also lists the NBA log-odds moneyline test frozen on 12-03 and gaps in severa
 
 | What | When / trigger | How |
 |---|---|---|
-| NCAAB spread v7 re-read (11-28 to 12-07) | on or after 12-08, once, needs your yes (row 22) | `scripts/ncaab_research/focus_261127/spread_reread.py` |
+| NCAAB spread v7 re-read (11-28 to 12-07) | blocked: no v7 rows on 12-07 (row 22) | `scripts/ncaab_research/focus_261127/spread_reread.py` |
+| NCAAB all-games store coverage | about 12-11, counts only | `scripts/ncaab_all_games_coverage.py` (target 98%) |
 | NCAAB W3 read | about 12-20 (700+ games) | `scripts/ncaab_research/challenger_261127/challenger.py`: `w3-coverage`, then `read --window W3 --allow-2027-history --allow-2027-outcomes`; choices in `W3_READ_NOTES_261204.md` |
 | NBA second forward read | not coming: the 200 settled v9 games will not arrive (16 games have v9 rows after 11-26, none created after 11-28) | `outputs/nba/nba_forward_261127.md` |
-| NCAAB spread v7 afternoon cut | 150 afternoon picks, else from 03-01, once | `scripts/ncaab_research/spread_v7_afternoon/afternoon.py` (counts), then `read --allow-outcomes`; registration `docs/research/ncaab_spread_v7_afternoon_test.md` |
+| NCAAB spread v7 afternoon cut | 150 afternoon picks, else from 03-01, once. Stopped at 85 on 12-07 (none open) since v8 serves | `scripts/ncaab_research/spread_v7_afternoon/afternoon.py` (counts), then `read --allow-outcomes`; registration `docs/research/ncaab_spread_v7_afternoon_test.md` |
 | NCAAB total v6.1 forward read | 2027-01-14 at the earliest, 1,263 paired games, once | `scripts/ncaab_research/total_v6_1/forward_read.py` (counts), then `read --allow-forward-outcomes`; rule in `outputs/ncaab/total_v6_1_challenger/REPORT.md` |
 | NBA injury side test | 850 games (mid-April to 05-01), once; counts only before | `scripts/nba_research/injury_side/report.py`, spec `outputs/nba/v10_injury_side/PREREG.md` |
 | NBA moneyline shadows v11 and top band against v5 (study rule 8.5) | 400 settled games after 11-28 and the log-odds test read, once | `scripts/nba_research/ml_rule85/report.py`; its questions are in `outputs/nba/ml_rule85/SCORER_NOTE.md` |
@@ -81,6 +91,19 @@ Money and safety paths:
   resolve command.
 - Honour `Retry-After` on account reads (429s are now logged with it); the outer cash check does not retry.
 - The paper worker's settle of the live book can hold the live lock for over 20 minutes.
+- Decision capture and replay is built and off (`decision_capture` in the buyer state). Fix before turning it
+  on: stub balances written to records, `iter_records` catches no `zlib.error`, `TraceSkipRecorder.reject_all`
+  lacks the base guard, pruning while the dashboard runs can dangle blob refs; measure bytes per pass first.
+- Re-price apply mode, known minors: a journal read error is treated as empty, journal entries have no age
+  bound, no deadline recheck after the 25 s buyer-lock wait, `restore_unreplaced_picks` refuses when another
+  model shares the slot.
+- Reporting tools, false-alarm nits: pass `now=None` to `build_held_index` in live mode, widen
+  `SKIP_CYCLE_SLACK` to about 150 s, let a non-FileNotFound `OSError` raise in `read_live_ledger`, add tests.
+- Buyer: the open-bets loss stop (`loss_stop_counts_open_bets`) is built and off; the top-up fix is held
+  because it touches double-buy dedup; cycle-history rotation and a lock-holder list are not built.
+- Approved 12-05, not seen built (12-07: only per-test stubs found for the first): a fake exchange, splitting decide from execute and then
+  removing unused buy branches (only after replay), and a state-change rehearsal.
+- Model workbooks can show settled games as open while a settle runs (display only).
 - Some pre-tip live passes spend 20-118 s in the live phase (10 of 535 on 12-03/04), each while the paper
   worker or the daily ran. Add per-step times to the pass result before naming a cause (`docs/DEBUG.md` 12-04).
 
@@ -105,7 +128,7 @@ Data and pricing:
 - Pinned-slug resolution for writers that record `market_slug=` without `token_side=` (NBA v10, NCAAF
   v5.1), including `dashboard/backtests._resolve_pick_quote`.
 - NBA v10: spread rows carry no underlying artifact hash; upcoming games are treated as regular season
-  (fix before April, row 27); 99 rows dated 04-13 to 06-14-2026 (UTC) in `nba_games_all.jsonl`, 91 of them
+  (fix before April, row 27; v10 no longer serves); 99 rows dated 04-13 to 06-14-2026 (UTC) in `nba_games_all.jsonl`, 91 of them
   play-in or playoff games, carry no `season_type` or `status`, and those games have no player boxes
   (checked 12-04).
 - `config/model.yaml` NBA `spread_production_artifact` / `total_production_artifact` still name the v9
@@ -144,9 +167,9 @@ Quality and platform:
   filtered in the query (`461fbc40`, 12-04, its own test and review): on a restored backup Flat NCAAB went
   from 1.83 to 0.57 s per read, NCAAF 1.65 to 0.14, NBA 1.03 to 0.07. Reading by pick id is still open; it
   is the settlement path, so change it with its own tests and review.
-- Daily runs sometimes reach the 60-minute limit. Stack dumps now land in the daily log; per-phase timers
-  in the settle row loop are not built. Daily logs stay in `data/logs/` and `httpx` request lines are most
-  of them. None hit it from 12-03 06:00Z to 12-04 06:00Z (11 runs, 10-30 min).
+- Daily run length: one hit the old 60-minute limit on 12-06 (limit now 90; runs on 12-07 took 3-10 minutes
+  with settlement in its own task). Per-phase timers in the settle row loop are not built. Daily logs stay in `data/logs/` and `httpx` request lines are most
+  of them.
 - `production_evidence` still parses every xlsx ledger export (about 16 s unloaded for 27,000 rows
   on 12-03; 43 s and 1 GB traced earlier); the warmed
   `flat-picks` dashboard entry lacks the quote and order fields; re-sample dashboard memory growth.
@@ -170,7 +193,7 @@ operator's yes. Success means more accurate against results than the serving cha
 Effort figures are estimates. "BR" marks ideas already written up in
 `docs/research/roadmap_brainstorm_261203.md`.
 
-**Where each model stands** (settled Flat picks since 08-01, `outputs/accuracy_scorecard/261203.md`; bias is
+**Where each model stood on 12-03** (before NBA anchor-v12 spread, total v14 and NCAAB v8; settled Flat picks since 08-01, `outputs/accuracy_scorecard/261203.md`; bias is
 predicted minus actual):
 
 | Model | Games | Right (stated) | Error |
@@ -182,7 +205,7 @@ predicted minus actual):
 | NCAAB total v6 (logged picks only) | 640 | 51.8% (56.3%) | total MAE 12.96, bias +1.06 |
 | NCAAF v5.2 | 66 (4 days) | winner 69.7% (70.0%) | margin MAE 11.67, bias -2.57; total MAE 11.61 |
 
-**Still to do:** NCAAB-1 coverage check and its all-games report; NCAAB-4 after the 12-06/07 spread read;
+**Still to do:** NCAAB-1 coverage check and its all-games report; NCAAB-4 after the spread re-read (row 22);
 NCAAF-1 by February (needs row 15); NCAAF-2 before week 0 (your call). The decisions the studies raised are
 rows 22 to 30.
 
@@ -196,6 +219,7 @@ rows 22 to 30.
 | NBA-4 | **Studied 12-04, nothing supported** (result below). Open: the forward logger treats upcoming games as regular season (row 27). | Logger fix before 04-13. | study done; decision open |
 | NBA-5 | **Studied 12-04, not established** (result below; exploratory, holdout reused). Injury availability in the moneyline. | None until fresh games exist; no `ELO_CONFIG["nba"]` change before the log-odds read. | done |
 | NBA-6 | **Built 12-04**: `python scripts/nba_research/ml_rule85/report.py` (counts and parity) and `... read` (once) for the v11 and top-band shadows. Choices and seven open questions: `outputs/nba/ml_rule85/SCORER_NOTE.md`. | Read at 400 games and only after the log-odds test is read. | done; questions open |
+| NBA-7 | **Studied 12-07, nothing supported** (operator ask: a better own score forecast; `scripts/nba_research/score_v1/`, result and forward rule in `outputs/nba/score_v1/PREREG.md`). Ridge and boosted models on 69-83 own features did not beat the current player forecast and stayed behind the line (margin by 0.07-0.38 points, total by 0.43-0.92). | A forecast gets weight only after the forward rule in that file and `model_promotion`. | done |
 
 **NBA-2 result** (`scripts/nba_research/ml_line_261204/`, `outputs/nba/ml_line_261204/`; research only,
 latest game scored 12-02). `P(home wins) = Phi(anchor line / 12.48)` against v5 on identical games;
@@ -389,35 +413,10 @@ half-life, caps, garbage-time filter, adaptive home field, an FCS rolling term, 
 
 ## 5. Closed
 
-2026-12-05 (`docs/DEBUG.md` 12-05): a game kicking off during a refresh no longer loses its pregame picks; the 35
-NCAAF rows lost on 11-27 were reopened and settled.
+Traces are in `docs/DEBUG.md`; the previous list is in `git show e6ad0cd6:docs/ROADMAP.md`, section 5.
 
-2026-12-05 (`docs/DEBUG.md` 12-05, "small guards"): a torn quote line, unreadable money in the paper quarantine,
-non-finite dashboard numbers, a malformed tennis settlement and a silent markets socket are handled; the manual
-`polymarket-snapshot` and `polymarket-clv --sport --date` commands use the runtime quote archive.
-
-2026-12-04 (`docs/DEBUG.md` 12-04, "switch-ons"): former rows 0 and 21 are done. NCAAB spread calibration
-switched on as a recorded figure only (operator choice B; decisions unchanged). NFL moneyline champion is now
-`nfl-moneyline-line-lr-v5` (paper only).
-
-2026-12-04 (`docs/DEBUG.md` 12-04): the WebSocket daily capture and the buyer's positions-only dedup read held
-up through a game evening. Two things found on the way are listed in section 4.
-
-2026-12-03 (traces in `docs/DEBUG.md`, "2026-12-03 autonomous run"): the daily job no longer waits on a
-lock it does not need, keeps its logs and backfills missed finals; the run supervisor no longer loses or
-mislabels runs when its database is locked; capture and buyer open-row reads use the open-contract index;
-the NBA ML v6 paper trial is isolated from other books; unused code removed (sport adapter layer,
-two-stage and stream stubs, Kalshi and international combo clients); stale tests re-pinned; four college
-football challengers added to the model name catalog.
-
-Earlier, but still listed as open until this revision: NCAAF groups 80/81 backfill, FCS-vs-FCS append and
-pregame capture wiring (`171f158d`, `a029a071`, `c7c28386`); NCAAF pre-kickoff close, v7 core and 2027
-gate (`55207786`, `86d1c38e`, `b623b8a1`); v7 champion path built as v7.2 (`72d33cd9`); the NCAAB
-replay-versus-served gap, a code change (`9db6bec8`); edge-scanner cross-date fallback (`00ab319e`);
-recapture of unfinished capture files and the dashboard quote cache (`f207373b`, `f0d6ddf8`); the daily job
-no longer runs a second buyer cycle (`080be3667`); hand-sold bets keep their profit and are graded from the
-market (`1e78f705`); buyer cleanup and removals (`3767c9ff`); the first live fallback read-back
-(`order_readback`, 12-01).
+2026-12-06 and 12-07: `nba-total-v14` and `ncaab-spread-v8` serve; the daily run was sped up and settlement
+moved to its own task; the auto-buyer chores task, flip re-price (apply mode) and module split are live.
 
 ## 6. Dropped: judged only against the market or on profit
 

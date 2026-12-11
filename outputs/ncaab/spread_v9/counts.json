@@ -1,0 +1,180 @@
+{
+  "cache_sha256": "b388b7af8105222838902f2ee2c213b3d6a3c528be599a4aaf80e5a8ab4ccd52",
+  "counts": {
+    "dropped_all_games_rows": {
+      "rows_not_before_ledger_start": 0,
+      "rows_not_before_scoreboard_start_only": 0
+    },
+    "dropped_flat_rows": {
+      "moneyline_game_slots_dropped_by_a_void": 0,
+      "rows_after_status_and_void_filter": 13918,
+      "rows_incomplete_or_outside_dates": 62,
+      "rows_not_before_ledger_start": 0,
+      "rows_not_before_scoreboard_start_only": 0,
+      "rows_older_than_a_void_of_their_slot": 6,
+      "spread_game_slots_dropped_by_a_void": 1,
+      "voided_rows_excluded": 1
+    },
+    "extractor_fallbacks_dropped": 391,
+    "finals_2026_27": 2012,
+    "flat_spread_games_without_a_final": 26,
+    "flat_spread_games_without_a_main_line": 2,
+    "line_rows_by_model": {
+      "ncaab-spread-v5": 9,
+      "ncaab-spread-v6": 431,
+      "ncaab-spread-v7": 672,
+      "ncaab-spread-v8": 47,
+      "ncaab-tempo-v2": 86,
+      "ncaab-tempo-v3": 175
+    },
+    "line_rows_reversed_vs_scoreboard": 120,
+    "minutes_to_tip_of_line_row": {
+      "max": 1088.4798502333333,
+      "median": 44.558375383333335,
+      "min": 3.6881245000000002,
+      "p10": 12.382554866666668,
+      "p90": 112.06531798500006
+    },
+    "minutes_to_tip_of_stored_v8_row": {
+      "max": 79.02567421666666,
+      "median": 48.09896541666667,
+      "min": 11.603316716666665,
+      "p10": 19.02567421666667,
+      "p90": 62.552358998333425
+    },
+    "population_RL_with_flat_line": 1420,
+    "population_R_d1_finals": 1621,
+    "population_S_stored_v8_games": 48,
+    "through_day_inclusive": "2026-12-07"
+  },
+  "frozen_hashes_now": {
+    "artifact hash": "9d3bdc7951f76b938ab5e39ee6c3ece137fefe75af82dadc8fd9274275b02187",
+    "eval_spread_v8.py": "27d6bdb7bf124913b1b289533ad9fcaf18f82713c8ae47a3e1e6dbad3c1551eb",
+    "eval_spread_v9.py": "8fa75be1eec4b4fb420c06c727af0d48fa580668f20475ea970897ba73691d72",
+    "evaluate.py": "b3dedf8ea325dba00c6dbac85af24e597bba430ab1294f49d162cfb49460d35a",
+    "lab_common.py": "f2da1a98c1c8b46529a9768848ece17f7b9c7c63f9ed274ba3f857b7749e8e5f",
+    "line_resolutions.json": "370dc7d52a74b65612ac9cce6094e7fe39901471fe4a388d8023dcaade176e1f",
+    "ncaab_spread_v8.py": "68d665b354a2a89800b95ebeb92cb9dd1e22abaed323a2e64b74231d972cedce",
+    "ncaab_spread_v9.py": "d626e33b3de1ebe3864fd0ba7efd2104ae5133746247e7c03efa43cd03902bf8",
+    "ncaab_v7_serving.py": "bcf003632b4952e18fbea25c9136337be5e7e788c0de96ecfe406bc2faad9de8",
+    "v8 artifact file": "fa6a40bb3a20a9534a0981b5c7e74fd23fd904cd6cd07a08727663ef44e8b69d"
+  },
+  "history_source": "feature_store",
+  "line_mismatches": [
+    {
+      "away": "Loyola Chicago Ramblers",
+      "day": "2026-11-11",
+      "event_id": "401911230",
+      "evidence": {
+        "chosen_row": {
+          "created": "2026-11-11T17:14:22.093907Z",
+          "handicap": 10.5,
+          "ledger_home": "Air Force Falcons",
+          "model_id": "ncaab-spread-v6",
+          "selected_team": "Air Force Falcons"
+        },
+        "moneyline_latest_by_selected_team": {
+          "Air Force Falcons": {
+            "market_probability": "0.179856",
+            "model_id": "ncaab-spread-v6"
+          }
+        },
+        "spread_rows_by_favourite": {
+          "Loyola Chicago Ramblers": {
+            "max_abs": 10.5,
+            "min_abs": 10.5,
+            "rows": 3
+          }
+        }
+      },
+      "home": "Air Force Falcons",
+      "line_home_margin": -10.5,
+      "neutral": false,
+      "resolution": {
+        "action": "confirm",
+        "reason": "2026-11-11 Loyola Chicago at Air Force: line orientation is real. All 3 pre-tip Flat spread rows make Loyola Chicago the favourite by 10.5, and the Flat moneyline independently priced Air Force at 18.0%. Ledger and scoreboard agree on the home team. v8's near pick'em (+0.38 Air Force) is a model disagreement, not an orientation error. Evidence is market data only."
+      },
+      "v8_home_margin": 0.38
+    }
+  ],
+  "replay_gate_passed": true,
+  "reproduction": {
+    "feature_store": {
+      "by_source": {
+        "all": {
+          "max": 0.00048788015832945675,
+          "median": 0.00023366603778818273,
+          "n": 95,
+          "p95": 0.0004666420753594025,
+          "share_within_0.01": 1.0
+        },
+        "all_games": {
+          "max": 0.00048788015832945675,
+          "median": 0.00023167082011976703,
+          "n": 48,
+          "p95": 0.0004613808496385374,
+          "share_within_0.01": 1.0
+        },
+        "flat": {
+          "max": 0.00048788015832945675,
+          "median": 0.00023366603778818273,
+          "n": 47,
+          "p95": 0.00046213245331294667,
+          "share_within_0.01": 1.0
+        }
+      },
+      "history_digest_matches_today": "48/48",
+      "margin_scale": {
+        "max": 4.6077136889977055e-05,
+        "median": 4.6077136889977055e-05,
+        "n": 95,
+        "p95": 4.6077136889977055e-05,
+        "passed": true
+      },
+      "passed": true,
+      "stored_rows": 95,
+      "stored_rows_neutral_flag_differs": 0,
+      "stored_rows_reversed_vs_scoreboard": 0,
+      "stored_rows_without_replay": 0
+    },
+    "scoreboard": {
+      "by_source": {
+        "all": {
+          "max": 0.20714782870137682,
+          "median": 0.008193848435309015,
+          "n": 95,
+          "p95": 0.027662344174821385,
+          "share_within_0.01": 0.631578947368421
+        },
+        "all_games": {
+          "max": 0.20714782870137682,
+          "median": 0.008260829940674341,
+          "n": 48,
+          "p95": 0.027575282398389512,
+          "share_within_0.01": 0.625
+        },
+        "flat": {
+          "max": 0.20714782870137682,
+          "median": 0.008193848435309015,
+          "n": 47,
+          "p95": 0.027587719795022635,
+          "share_within_0.01": 0.6382978723404256
+        }
+      },
+      "history_digest_matches_today": "48/48",
+      "margin_scale": {
+        "max": 4.6077136889977055e-05,
+        "median": 4.6077136889977055e-05,
+        "n": 95,
+        "p95": 4.6077136889977055e-05,
+        "passed": true
+      },
+      "passed": true,
+      "stored_rows": 95,
+      "stored_rows_neutral_flag_differs": 0,
+      "stored_rows_reversed_vs_scoreboard": 0,
+      "stored_rows_without_replay": 0
+    }
+  },
+  "unresolved_line_mismatches": []
+}

@@ -566,6 +566,75 @@ def test_not_bought_quiet_cases(tmp_path: Path) -> None:
     assert wide["effective_window_minutes"] == 35.0 and wide["alerts"] == []
 
 
+def narrow_window_state(minutes: float = 3) -> dict[str, Any]:
+    state = state_file()
+    for entry in state["cohorts"]:
+        entry["buy_window_minutes"] = minutes
+    return state
+
+
+@pytest.mark.parametrize(
+    ("minutes_before_tip", "alerts"),
+    [
+        (9, 0),  # the buyer is not due yet
+        (4, 0),
+        (1.5, 0),  # inside the window, but the 2-minute worker may not have passed
+        (0.4, 1),
+        (-1.2, 1),  # the 5-minute chores run just after the tip
+        (-5.9, 1),
+        (-11.2, 1),  # a second chores run, so one failed run cannot lose the miss
+        (-13, 0),
+    ],
+)
+def test_not_bought_waits_for_a_narrow_buy_window(
+    tmp_path: Path, minutes_before_tip: float, alerts: int
+) -> None:
+    now = TIP_A - timedelta(minutes=minutes_before_tip)
+    last_pass = min(now, TIP_A - timedelta(minutes=2))
+    root = not_bought_runtime(tmp_path, state=narrow_window_state(), cycles=[cycle(last_pass)])
+    assert len(check_not_bought(root, now=now)["alerts"]) == alerts
+
+
+def test_not_bought_after_tip_is_judged_on_the_buy_pass(tmp_path: Path) -> None:
+    buy_pass = TIP_A - timedelta(minutes=2)
+    after_tip = TIP_A + timedelta(minutes=1, seconds=12)
+    cycles = [cycle(buy_pass), cycle(TIP_A + timedelta(seconds=3))]
+    skip = {
+        "book": "live",
+        "cycle_at_utc": iso(buy_pass),
+        "pick_id": "n1",
+        "reason": "rejected_budget",
+        "reasons": ["rejected_budget"],
+    }
+    refused = not_bought_runtime(
+        tmp_path / "refused", state=narrow_window_state(), cycles=cycles, skips=[skip]
+    )
+    report = check_not_bought(refused, now=after_tip)
+    assert report["alerts"] == [] and report["intentional"][0]["reason"] == "rejected_budget"
+    bought = not_bought_runtime(tmp_path / "bought", bought=True, state=narrow_window_state(), cycles=cycles)
+    assert check_not_bought(bought, now=after_tip)["checked_game_markets"] == 0
+
+
+def test_not_bought_reads_the_refusals_of_a_slow_buy_pass(tmp_path: Path) -> None:
+    # A cycle is stamped when it ends, its skip records when it started.
+    started = TIP_A - timedelta(minutes=2)
+    skip = {
+        "book": "live",
+        "cycle_at_utc": iso(started),
+        "pick_id": "n1",
+        "reason": "rejected_budget",
+        "reasons": ["rejected_budget"],
+    }
+    root = not_bought_runtime(
+        tmp_path,
+        state=narrow_window_state(),
+        cycles=[cycle(started + timedelta(seconds=80))],
+        skips=[skip],
+    )
+    report = check_not_bought(root, now=TIP_A + timedelta(minutes=1))
+    assert report["alerts"] == [] and report["intentional"][0]["reason"] == "rejected_budget"
+
+
 def test_not_bought_replay_ignores_the_future(tmp_path: Path) -> None:
     root = not_bought_runtime(tmp_path, bought=True)  # bought 30 min before tip
     before = check_not_bought(root, now=TIP_A - timedelta(minutes=31), as_of=True, within_minutes=35)
@@ -1256,7 +1325,37 @@ def test_a_skip_record_older_than_the_newest_cycle_is_ignored(tmp_path: Path) ->
     assert report["rows"][0]["reason"] == "no_decision_logged"  # the newest cycle logged nothing for it
     fresh = {**old, "cycle_at_utc": iso(NB_NOW - timedelta(minutes=1, seconds=20))}
     again = check_not_bought(not_bought_runtime(tmp_path / "ok", cycles=cycles, skips=[fresh]), now=NB_NOW)
-    assert again["intentional"][0]["reason"] == "rejected_budget"  # within the 60 s slack of the newest cycle
+    assert again["intentional"][0]["reason"] == "rejected_budget"  # logged by the newest cycle's pass
+
+
+@pytest.mark.parametrize(
+    ("order_sent", "reason"), [(False, "no_decision_logged"), (True, "order_not_filled")]
+)
+def test_an_earlier_passes_refusal_does_not_hide_a_miss(
+    tmp_path: Path, order_sent: bool, reason: str
+) -> None:
+    # Passes are 2 minutes apart: the first refused the pick, the second said nothing or sent an order
+    # that filled nothing.
+    refusal = {
+        "book": "live",
+        "cycle_at_utc": iso(NB_NOW - timedelta(minutes=3, seconds=5)),
+        "pick_id": "n1",
+        "reason": "rejected_low_edge",
+        "reasons": ["rejected_low_edge"],
+    }
+    fill = {
+        "pick_id": "n1",
+        "outcome": "submitted",
+        "buyer_decision_utc": iso(NB_NOW - timedelta(minutes=1, seconds=5)),
+    }
+    root = not_bought_runtime(
+        tmp_path,
+        cycles=[cycle(NB_NOW - timedelta(minutes=3)), cycle(NB_NOW - timedelta(minutes=1))],
+        skips=[refusal],
+        fills=[fill] if order_sent else [],
+    )
+    report = check_not_bought(root, now=NB_NOW)
+    assert report["intentional"] == [] and report["rows"][0]["reason"] == reason
 
 
 def test_slate_spend_counts_pending_exposure_and_unreadable_costs_like_the_buyer(tmp_path: Path) -> None:

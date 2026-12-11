@@ -1,0 +1,67 @@
+{
+  "artifact_hash": "570c69f4353f95ed5f18c12326a0f91e3997544091a9411fcd33bda561164846",
+  "engine": "scripts.nba_research.total_v14.run_study",
+  "fit": {
+    "note": "Pure basketball NBA total predictor (zero market inputs): 4-layer base (0.20*iso90 + 0.35*iso180 + 0.30*v10_avail + 0.15*v9_1_hl_blend) plus orthogonal nonlinear HistGBR+XGBoost residual over margin/blowout, C9 replacement minutes, Four Factors defense/offense collisions, and fatigue.",
+    "s27_oos": "2026-10-20 .. < 2026-12-04 (n=292)",
+    "train": "2021-10-01 .. < 2025-11-03 (n=5149)",
+    "validation": "2025-11-03 .. 2026-02-22 (n=759)"
+  },
+  "market": "total",
+  "markets": {
+    "total": {
+      "base_weights": {
+        "iso180_avail": 0.35,
+        "iso90_avail": 0.2,
+        "v10_avail": 0.3,
+        "v9_1_hl_blend": 0.15
+      },
+      "oof_sd": 18.2676,
+      "ortho_features": [
+        "inj_delta",
+        "p90_minus_p180",
+        "pts_hl3_25_diff",
+        "fatigue_total",
+        "p_abs_margin",
+        "p_close_game_ot",
+        "p_blowout_risk",
+        "p_margin_inj_shift",
+        "p_repl_c9",
+        "p_box_ts",
+        "p_box_oreb",
+        "p_box_pf",
+        "pace_diff_f",
+        "adj_margin_f",
+        "shoot_3_collision",
+        "efg_collision",
+        "oreb_collision",
+        "ft_foul_collision",
+        "tov_collision",
+        "combined_pf_rate",
+        "combined_disrupt",
+        "combined_ast_rate",
+        "rest_h",
+        "rest_a",
+        "b2b_h",
+        "b2b_a",
+        "both_b2b",
+        "g7_h",
+        "g7_a",
+        "road_streak_a",
+        "alt_away_tired",
+        "sea_progress"
+      ],
+      "residual_models": {
+        "v14_hgbr": 0.5,
+        "v14_xgb": 0.5
+      }
+    }
+  },
+  "model_version": "nba-total-v14-basketball",
+  "serving": "not registered, not whitelisted, not serving; research candidate only",
+  "status": "research",
+  "underlying_artifact_hash": {
+    "nba-player-v10": "945d35a72f2f861bd720edc039df480c30ca0574a39120e46743aa1731a246d0",
+    "nba-total-margin-v9-1": "7364a664cca253d1666a0b2fb15a64515d015af7f8ecb5d1f01d821f6c22a8cd"
+  }
+}

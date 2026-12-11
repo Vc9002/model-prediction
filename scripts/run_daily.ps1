@@ -1,5 +1,5 @@
 # model-prediction daily runner -- Windows port of run_daily.sh.
-# Step 1: Settle ALL open picks from previous days (both ledgers)
+# Settlement is NOT part of this run: scripts/run_settle.ps1 settles at 01:00 and 06:00 ET.
 # Step 2: Unified slate + forecast:
 #   - MLB/WNBA qualified calls -> main
 #   - all learned US-sport candidates -> flat
@@ -12,7 +12,7 @@ Set-Location $RepoRoot
 $Py = Join-Path $RepoRoot '.venv\Scripts\python.exe'
 $ScriptPath = $MyInvocation.MyCommand.Path
 
-# Hold one non-blocking lock for the whole settle/ingest/forecast workflow.
+# Hold one lock for the whole ingest/forecast workflow (the settle run takes the same one).
 # Re-entry runs with the lock-held marker set and skips this wrapper.
 if ($env:MODEL_PREDICTION_DAILY_LOCK_HELD -ne '1') {
     $env:MODEL_PREDICTION_DAILY_LOCK_HELD = '1'
@@ -45,6 +45,14 @@ function Invoke-Step([string[]]$PyArgs, [string]$PythonPath = 'src') {
     $env:PYTHONFAULTHANDLER = '1'
     & $Py @PyArgs 2>&1 | Out-File -FilePath $Log -Append -Encoding utf8
     return $LASTEXITCODE
+}
+
+# The MLB v9 benchmark step cost 35 to 55 s per run in the daily logs even with no MLB game to record.
+# The gate exits 20 to skip it; any other exit code, a crash included, runs it, so only a clean
+# "off season" answer can skip.
+function Test-V9StepSkipped([string]$Mode) {
+    $gateExit = Invoke-Step @('scripts/mlb_v9_step_gate.py', $Mode) 'src;.'
+    return ($gateExit -eq 20)
 }
 
 $RunDate = Get-NewYorkDate
@@ -83,19 +91,10 @@ if ($PreflightExit -ne 0) {
     exit 1
 }
 
-# -- Step 1: Settlement ------------------------------------------------------
-Write-Log '--- Step 1: Settlement ---'
-$Stopwatch.Restart()
-$SettleExit = Invoke-Step @('-m', 'model_prediction.cli', 'settle', '--all-unsettled')
-Write-Log "Settlement exit code: $SettleExit"
-Write-Log ("Settlement took: {0}s" -f [int]$Stopwatch.Elapsed.TotalSeconds)
-
-# -- Step 1c: MLB v9 Flat benchmark settlement -------------------------------
-Write-Log '--- Step 1c: MLB v9 benchmark settlement ---'
-$Stopwatch.Restart()
-$V9SettleExit = Invoke-Step @('scripts/forecast_mlb_v9_benchmark.py', '--settle') 'src;.'
-Write-Log "MLB v9 settlement exit code: $V9SettleExit"
-Write-Log ("MLB v9 settlement took: {0}s" -f [int]$Stopwatch.Elapsed.TotalSeconds)
+# -- Steps 1 and 1c: Settlement moved out (2026-12-06) -----------------------
+# Settlement and the MLB v9 benchmark settlement run in their own scheduled worker, scripts/run_settle.ps1
+# (task ModelPrediction-Settle, 01:00 and 06:00 ET, same daily.lock). The forecast no longer waits for them.
+Write-Log '--- Settlement runs in its own task (run_settle.ps1, 01:00 and 06:00 ET); not part of this run ---'
 
 # -- Step 1b: Historical game ingestion --------------------------------------
 # Yesterday and today are both ingested so a single missed run self-heals.
@@ -175,7 +174,12 @@ Write-Log ("Unified daily took: {0}s" -f [int]$Stopwatch.Elapsed.TotalSeconds)
 # -- Step 2b: MLB v9 Challenger flat forecast --------------------------------
 Write-Log '--- Step 2b: MLB v9 Challenger flat forecast ---'
 $Stopwatch.Restart()
-$V9ForecastExit = Invoke-Step @('scripts/forecast_mlb_v9_benchmark.py') 'src;.'
+if (Test-V9StepSkipped 'forecast') {
+    $V9ForecastExit = 0
+    Write-Log 'MLB v9 forecast skipped by the season gate'
+} else {
+    $V9ForecastExit = Invoke-Step @('scripts/forecast_mlb_v9_benchmark.py') 'src;.'
+}
 Write-Log "MLB v9 forecast exit code: $V9ForecastExit"
 Write-Log ("MLB v9 forecast took: {0}s" -f [int]$Stopwatch.Elapsed.TotalSeconds)
 
@@ -194,9 +198,9 @@ Write-Log "Log maintenance exit code: $MaintenanceExit"
 Write-Log ("Log maintenance took: {0}s" -f [int]$Stopwatch.Elapsed.TotalSeconds)
 
 Write-Log ("Finished: " + (Get-Date -Format o))
-Write-Log "Exit codes -- settle: $SettleExit, v9_settle: $V9SettleExit, ingest: $IngestExit, calibrate: $CalibrateExit, daily: $DailyExit, v9_forecast: $V9ForecastExit, health: $HealthExit, maintenance: $MaintenanceExit"
+Write-Log "Exit codes -- ingest: $IngestExit, calibrate: $CalibrateExit, daily: $DailyExit, v9_forecast: $V9ForecastExit, health: $HealthExit, maintenance: $MaintenanceExit"
 
-if ($SettleExit -ne 0 -or $V9SettleExit -ne 0 -or $IngestExit -ne 0 -or $CalibrateExit -ne 0 -or $DailyExit -ne 0 -or $V9ForecastExit -ne 0 -or $HealthExit -ne 0 -or $MaintenanceExit -ne 0) {
+if ($IngestExit -ne 0 -or $CalibrateExit -ne 0 -or $DailyExit -ne 0 -or $V9ForecastExit -ne 0 -or $HealthExit -ne 0 -or $MaintenanceExit -ne 0) {
     exit 1
 }
 exit 0

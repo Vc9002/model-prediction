@@ -39,14 +39,16 @@ _PAPER_EXECUTION_SANITY_MAX_EDGE = 0.25
 _logger = logging.getLogger(__name__)
 
 # Shown when the runtime config file is absent; the live file names its model explicitly.
-_DEFAULT_TRIAL_MODEL_ID = "ncaab-spread-v7"
+_DEFAULT_TRIAL_MODEL_ID = "ncaab-spread-v8"
 
 
 def _trial_model_id(settings: dict[str, Any]) -> str:
-    """The one spread model the trial trades (ncaab-spread-v6 or ncaab-spread-v7), or raise."""
+    """The one spread model the trial trades (ncaab-spread-v6, v7, or v8), or raise."""
     model_id = settings.get("model_id")
     if model_id not in NCAAB_SPREAD_TRIAL_MODEL_IDS or settings.get("market_type") != "spread":
-        raise ValueError("NCAAB paper trial config must name ncaab-spread-v6 or ncaab-spread-v7, spread")
+        raise ValueError(
+            "NCAAB paper trial config must name ncaab-spread-v6, ncaab-spread-v7 or ncaab-spread-v8, spread"
+        )
     return str(model_id)
 
 

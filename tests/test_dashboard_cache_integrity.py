@@ -94,7 +94,7 @@ def test_sqlite_refresh_skips_pick_rows_when_event_count_unchanged(tmp_path) -> 
         def event_count(self) -> int:
             return self.events
 
-        def pick_rows(self, *, tier: str) -> list[dict]:
+        def pick_rows(self, *, tier: str, exclude_statuses=None) -> list[dict]:
             self.calls.append(tier)
             return []
 

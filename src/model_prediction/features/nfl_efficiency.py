@@ -10,13 +10,18 @@ import logging
 from dataclasses import dataclass
 from datetime import date, datetime
 from pathlib import Path
-from typing import Any, cast
+from typing import TYPE_CHECKING, Any, cast
 
 import numpy as np
-import polars as pl
 
 from model_prediction.data_sources.nfl_efficiency_snapshot import TEAM_COLUMNS, load_efficiency_snapshot
+from model_prediction.lazy_module import LazyModule
 from model_prediction.runtime_paths import RuntimePaths
+
+if TYPE_CHECKING:
+    import polars as pl
+else:
+    pl = LazyModule("polars")  # ~0.3 s to import; most processes never read a parquet frame
 
 logger = logging.getLogger(__name__)
 

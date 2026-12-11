@@ -1,0 +1,131 @@
+{
+  "audit": {
+    "by_class": {
+      "2018": {
+        "appeared": 393,
+        "first_for_committed_team": 382,
+        "mapped_to_espn": 409,
+        "with_athlete_id": 410
+      },
+      "2019": {
+        "appeared": 417,
+        "first_for_committed_team": 399,
+        "mapped_to_espn": 432,
+        "with_athlete_id": 432
+      },
+      "2021": {
+        "appeared": 288,
+        "first_for_committed_team": 275,
+        "mapped_to_espn": 294,
+        "with_athlete_id": 294
+      },
+      "2022": {
+        "appeared": 287,
+        "first_for_committed_team": 276,
+        "mapped_to_espn": 292,
+        "with_athlete_id": 292
+      },
+      "2023": {
+        "appeared": 249,
+        "first_for_committed_team": 236,
+        "mapped_to_espn": 253,
+        "with_athlete_id": 253
+      },
+      "2024": {
+        "appeared": 276,
+        "first_for_committed_team": 262,
+        "mapped_to_espn": 282,
+        "with_athlete_id": 282
+      },
+      "2025": {
+        "appeared": 342,
+        "first_for_committed_team": 342,
+        "mapped_to_espn": 427,
+        "with_athlete_id": 427
+      }
+    },
+    "passed": true,
+    "share_of_all_with_athlete_id": 0.9087866108786611,
+    "share_of_those_who_appeared": 0.9644760213143873,
+    "total": {
+      "appeared": 2252,
+      "first_for_committed_team": 2172,
+      "mapped_to_espn": 2389,
+      "with_athlete_id": 2390
+    }
+  },
+  "label": "line-aware too",
+  "line_aware": {
+    "bar": 0.02,
+    "bias_excess_by_fold": {
+      "2023": -0.0003842875003566282,
+      "2024": 0.0008150711358488397,
+      "2025": -0.002543717445715299,
+      "2026": 0.0011511056151355947
+    },
+    "candidate_rmse": 11.177581234458328,
+    "ci95": [
+      0.00021892102792264723,
+      0.0014501202210475128
+    ],
+    "control_rmse": 11.178419519307944,
+    "gain": 0.0008382848496157891,
+    "gain_2025_2026": 0.0014134481431522516,
+    "gain_by_fold": {
+      "2023": 7.847776624636538e-05,
+      "2024": 0.0004300464746886945,
+      "2025": 0.0017487708515151468,
+      "2026": 0.001079483287194094
+    },
+    "gain_early": 0.001289995730068938,
+    "log_loss_candidate": 0.5219601042498443,
+    "log_loss_control": 0.5219735522277835,
+    "mae_gain": 0.00047102520149499904,
+    "n": 22947,
+    "passed": false,
+    "rules": {
+      "1_gain_at_least_bar": false,
+      "2_lower_bound_above_0": true,
+      "3_folds": true,
+      "4_early_bias_logloss": true
+    }
+  },
+  "market_free": {
+    "bar": 0.02,
+    "bias_excess_by_fold": {
+      "2023": -0.0017301122104451672,
+      "2024": 0.0037259762730726675,
+      "2025": -0.010415127643985111,
+      "2026": 0.005799998866857281
+    },
+    "candidate_rmse": 11.323005941256543,
+    "ci95": [
+      0.002859343868033548,
+      0.008709906780360654
+    ],
+    "control_rmse": 11.328766920798872,
+    "gain": 0.00576097954232857,
+    "gain_2025_2026": 0.009451346537533212,
+    "gain_by_fold": {
+      "2023": -0.0001842108615690563,
+      "2024": 0.0041865132919127745,
+      "2025": 0.008615586813224496,
+      "2026": 0.010282316607641562
+    },
+    "gain_early": 0.012739557331041595,
+    "log_loss_candidate": 0.5279031105151681,
+    "log_loss_control": 0.5280185890249235,
+    "mae_gain": 0.003425496772972259,
+    "n": 22952,
+    "passed": false,
+    "rules": {
+      "1_gain_at_least_bar": false,
+      "2_lower_bound_above_0": true,
+      "3_folds": true,
+      "4_early_bias_logloss": true
+    }
+  },
+  "passed": false,
+  "share_of_games_with_a_nonzero_difference": 0.5619553851516208,
+  "unmapped_games": 0
+}

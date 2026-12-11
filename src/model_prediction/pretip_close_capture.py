@@ -111,6 +111,21 @@ def open_pick_slugs(ledgers_db: Path, sport: str, tiers: tuple[str, ...]) -> fro
     return frozenset(slug for slug in slugs if slug)
 
 
+def open_pick_start_times(ledgers_db: Path, sport: str, tiers: tuple[str, ...]) -> list[str]:
+    """Raw ``event_start_utc`` of the sport's open rows in these tiers (``""`` when a row has none).
+
+    Read-only, through the same indexed query as ``open_pick_slugs``. Raises on any database error, so a
+    caller that skips work on the strength of the answer can tell "no open rows" from "could not read".
+    """
+    key = sport.lower()
+    conn = sqlite3.connect(f"{Path(ledgers_db).resolve().as_uri()}?mode=ro", uri=True, timeout=5.0)
+    try:
+        rows = conn.execute(_open_rows_sql(tiers), (key, key)).fetchall()
+    finally:
+        conn.close()
+    return [str(start or "") for start, _explicit, _snapshot, _rationale in rows]
+
+
 def _wanted_slugs_by_date(
     ledgers_db: Path, sport: str, now: datetime, window_minutes: float
 ) -> tuple[dict[str, dict[str, str]], dict[str, int]]:

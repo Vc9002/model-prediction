@@ -878,7 +878,7 @@ def load_settled_predictions(
     from .model_ledger import model_id_for
 
     root = Path(repo_root) if repo_root is not None else _repo_root()
-    model_id = model_id_for(str(sport).upper(), str(market))
+    model_id = model_id_for(str(sport).upper(), str(market), model_version)
     if model_id is None:
         return []
     ledger_path = root / "data" / "model_ledgers" / f"{model_id}.xlsx"

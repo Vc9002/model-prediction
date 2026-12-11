@@ -1,0 +1,101 @@
+{
+  "finals_sha256": "b6a42f3469ab6d8700325bf88bd2d091c79f2cd0667fd14f07eceeb15b2d50e7",
+  "frame_sha256": "5e4cf50968cd456e4aab1a5a6efa7b8ce1a66302fb89643fed8910cf7afc9501",
+  "hashes": {
+    "artifact hash": "9d3bdc7951f76b938ab5e39ee6c3ece137fefe75af82dadc8fd9274275b02187",
+    "eval_spread_v8.py": "27d6bdb7bf124913b1b289533ad9fcaf18f82713c8ae47a3e1e6dbad3c1551eb",
+    "eval_spread_v9.py": "8fa75be1eec4b4fb420c06c727af0d48fa580668f20475ea970897ba73691d72",
+    "evaluate.py": "b3dedf8ea325dba00c6dbac85af24e597bba430ab1294f49d162cfb49460d35a",
+    "lab_common.py": "f2da1a98c1c8b46529a9768848ece17f7b9c7c63f9ed274ba3f857b7749e8e5f",
+    "line_resolutions.json": "370dc7d52a74b65612ac9cce6094e7fe39901471fe4a388d8023dcaade176e1f",
+    "ncaab_spread_v8.py": "68d665b354a2a89800b95ebeb92cb9dd1e22abaed323a2e64b74231d972cedce",
+    "ncaab_spread_v9.py": "d626e33b3de1ebe3864fd0ba7efd2104ae5133746247e7c03efa43cd03902bf8",
+    "ncaab_v7_serving.py": "bcf003632b4952e18fbea25c9136337be5e7e788c0de96ecfe406bc2faad9de8",
+    "v8 artifact file": "fa6a40bb3a20a9534a0981b5c7e74fd23fd904cd6cd07a08727663ef44e8b69d"
+  },
+  "history_source": "feature_store",
+  "prereg_sha256": "c9443426fdca7ff8f810749a82a8d8b369f991cd8f885610d619e9433ba3c52c",
+  "reproduction": {
+    "feature_store": {
+      "by_source": {
+        "all": {
+          "max": 0.00048788015832945675,
+          "median": 0.00023366603778818273,
+          "n": 95,
+          "p95": 0.0004666420753594025,
+          "share_within_0.01": 1.0
+        },
+        "all_games": {
+          "max": 0.00048788015832945675,
+          "median": 0.00023167082011976703,
+          "n": 48,
+          "p95": 0.0004613808496385374,
+          "share_within_0.01": 1.0
+        },
+        "flat": {
+          "max": 0.00048788015832945675,
+          "median": 0.00023366603778818273,
+          "n": 47,
+          "p95": 0.00046213245331294667,
+          "share_within_0.01": 1.0
+        }
+      },
+      "history_digest_matches_today": "48/48",
+      "margin_scale": {
+        "max": 4.6077136889977055e-05,
+        "median": 4.6077136889977055e-05,
+        "n": 95,
+        "p95": 4.6077136889977055e-05,
+        "passed": true
+      },
+      "passed": true,
+      "stored_rows": 95,
+      "stored_rows_neutral_flag_differs": 0,
+      "stored_rows_reversed_vs_scoreboard": 0,
+      "stored_rows_without_replay": 0
+    },
+    "scoreboard": {
+      "by_source": {
+        "all": {
+          "max": 0.20714782870137682,
+          "median": 0.008193848435309015,
+          "n": 95,
+          "p95": 0.027662344174821385,
+          "share_within_0.01": 0.631578947368421
+        },
+        "all_games": {
+          "max": 0.20714782870137682,
+          "median": 0.008260829940674341,
+          "n": 48,
+          "p95": 0.027575282398389512,
+          "share_within_0.01": 0.625
+        },
+        "flat": {
+          "max": 0.20714782870137682,
+          "median": 0.008193848435309015,
+          "n": 47,
+          "p95": 0.027587719795022635,
+          "share_within_0.01": 0.6382978723404256
+        }
+      },
+      "history_digest_matches_today": "48/48",
+      "margin_scale": {
+        "max": 4.6077136889977055e-05,
+        "median": 4.6077136889977055e-05,
+        "n": 95,
+        "p95": 4.6077136889977055e-05,
+        "passed": true
+      },
+      "passed": true,
+      "stored_rows": 95,
+      "stored_rows_neutral_flag_differs": 0,
+      "stored_rows_reversed_vs_scoreboard": 0,
+      "stored_rows_without_replay": 0
+    }
+  },
+  "sizes": {
+    "population_RL_with_flat_line": 1420,
+    "population_R_d1_finals": 1621,
+    "population_S_stored_v8_games": 48
+  }
+}

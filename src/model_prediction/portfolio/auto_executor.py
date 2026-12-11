@@ -144,6 +144,7 @@ from model_prediction.portfolio.auto_executor_constants import (  # noqa: F401 -
     LIVE_COHORT_OVERNIGHT_MAX_MODEL_AGE_MINUTES,
     LIVE_FALLBACK_EXPIRY_LEAD_SECONDS,
     LIVE_MAX_PRICE_DEVIATION,
+    LIVE_MIN_SUBMIT_LEAD_SECONDS,
     LIVE_ROLE_CAPTURE_MAX_SECONDS,
     LIVE_SERVED_IS_RAW_METHODS,
     LIVE_SETTLE_OK_MARK,
@@ -596,7 +597,7 @@ class _OvernightAgeExtension:
     A row qualifies only when it is the freshest pick the scheduler could have produced: it is the
     newest open row of its (model, event, market) and no daily run that would re-price it has
     started after it was written. Every later run on the row's ET creation date re-prices it, so in
-    practice only a row written by the last run of its date (21:00 ET) qualifies. Such a run counts
+    practice only a row written by the last run of its date (23:02 ET) qualifies. Such a run counts
     whether it finished, failed or is still running; a lock skip never forecast and does not count.
     Neither does a run on a later ET date than the row's slate: the 00:30 run forecasts the next
     date, and when its clear matches a post-midnight tip by event date without re-forecasting it,
@@ -3472,7 +3473,8 @@ class AutoPolymarketBuyer:
                 continue
 
             if self.config.execute_live:
-                tip_refusal = _tip_time_refusal(event_start, quote.get("event_start_utc"), utc_now())
+                latest_send = utc_now() + timedelta(seconds=LIVE_MIN_SUBMIT_LEAD_SECONDS)
+                tip_refusal = _tip_time_refusal(event_start, quote.get("event_start_utc"), latest_send)
                 if tip_refusal is not None:
                     logger.warning("Live buy refused for pick %s: %s", pick_id, tip_refusal)
                     result.rejected_tip_time_mismatch += 1
@@ -3786,6 +3788,7 @@ class AutoPolymarketBuyer:
                     event_start - timedelta(seconds=LIVE_FALLBACK_EXPIRY_LEAD_SECONDS)
                 ),
                 max_live_price_deviation=LIVE_MAX_PRICE_DEVIATION,
+                min_submit_lead_seconds=LIVE_MIN_SUBMIT_LEAD_SECONDS,
             )
 
             order_payload = {

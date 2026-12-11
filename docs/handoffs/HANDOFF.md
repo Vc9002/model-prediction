@@ -1,248 +1,116 @@
-# Handoff — open work (2026-12-04)
+# Handoff — open work (checked 2026-12-07, about 16:30 ET)
 
-**Status: OPEN.** Delete this file when every item is done. Decisions and the full open list are in
-`docs/ROADMAP.md`. The previous handoff is archived verbatim in `docs/DEBUG.md`, "2026-12-03 — Handoff
-archive". Nothing is pushed. Scheduled tasks run the working tree: check `runs.db` for `started` rows
-before editing source in `E:\MP`, and do not create checkouts or large copies on E: (use C:).
+Decisions and engineering backlog: `docs/ROADMAP.md`. What serves and buys: `docs/PROJECT_STATUS.md`. The
+previous handoff is in `docs/DEBUG.md`, "2026-12-07 — Handoff archive". Delete this file when every item is
+done. Scheduled tasks run the working tree in `E:\MP`: check `runs.db` for `started` rows before editing
+source, and do not create checkouts or large copies on E: (use C:).
 
-## Auto-buyer work approved 2026-12-05 about 22:00-22:30 ET (do this first)
+## Next actions
 
-**2026-12-06 02:40 ET addendum (newest).** Applied since: (a) decision capture + replay (OFF by default; flag
-`decision_capture: true` in auto_buyer_state.json; reviewer nits to fix BEFORE turning it on: stub cash_check/
-available_cash_usd balances written to records, iter_records catches no zlib.error, TraceSkipRecorder.reject_all lacks the
-base guard, prune while the dashboard lives can dangle blob refs; also measure real bytes per pass first). Backups
-`backups\decision_capture_20261206`. (b) Telegram `/slate` in TelegramBot.py (backup in backups\reporting_hook_20261206).
-(c) FILE SPLIT applied 02:27 ET: auto_executor.py 5415->4192 lines (+5 auto_executor_*.py modules), forecast.py 7111->4364
-(+7 forecast_*.py + late_bound.py), auto_buyer_ledger.py 3669->2671 (+5 auto_buyer_ledger_*.py), buyer_capture.py
-fingerprints the split parts. Rollback: C:\Users\Vince\AppData\Local\Temp\split_backup_20261206_022656 (restore the
-four files, delete the new modules; exact commands in scratchpad split_plan.md section 10). Tests on the live tree:
-2924 passed, 8 failed: 5 old (test_cli nba v10 vs v12 wording, nba_moneyline_challengers champion, 3 darts champion
-mismatch) and 3 timing-flaky worker-wait tests that pass alone. NOT YET exercised by real workers: buyer workers stop at
-02:00 ET and resume ~08:00 ET, and the 07:00 ET daily is the first run of the split forecast.py: CHECK that daily run
-(runs.db status, log) and the first 08:00 chores/buyer runs. Dashboard restarted 02:36 ET. New files and the modified
-originals must be committed together (nothing is committed).
-Still open: reporting-tool false-alarm nits (pass now=None in live build_held_index, widen SKIP_CYCLE_SLACK ~150 s,
-OSError in read_live_ledger should raise, more tests); released copy (needs B1-B7 fixes, .env copy by operator, admin
-registration, see scratchpad release_plan.md); stale tests: test_cli nba spread/total wording still expects v10.
+00. **Review of the 12-10 buyer changes** (false `not_bought_near_tip` alarms fixed, uncommitted). Open:
+    (a) Fixed 12-10 22:33 ET: the 20 s lead is now also checked right before the POST
+    (`OrderTicket.min_submit_lead_seconds`, auto-buyer only). Uncommitted.
+    Watch: the 12-10 MIN@SAC IOC at 50c, 2 min out, filled nothing and no backup order can rest that late.
+    Third review 12-10: passed. Two nits left, each can only cause a false not-bought alarm: a pass longer
+    than 3 min loses its own refusals (`since` in `_reason_for`), and a `rejected_tip_time_mismatch` in the
+    last 20 s replaces an earlier deliberate refusal.
+    (b) Done 12-10 22:48 ET: NCAAF capture moved to :09 (operator, elevated), off the NBA capture's minutes
+    and the buyer's even-minute passes; `scripts/register_windows_tasks.ps1` matches.
+    (c) Minor: `health_watch.GAP_WATCH` still assumes a 10 min NBA cadence (5 tests pin it) and a 09:05
+    NCAAF window start; "every 10 minutes" comments are stale; the `COHORT_BUY_WINDOW_MIN_MINUTES`
+    comment's "IOC only" holds for even-minute tips only.
+    The buyer was off 12-10 19:05 to 20:34 ET (operator), so the 19:30 and 20:00 tips have no buys.
 
-**2026-12-06 00:45 ET status (newest, read this first).** Applied and live since the lines below were written:
-- Flip fix in **apply mode** (`E:\model-prediction-runtime\nba_pretip_reprice.json` = apply, window 30; delete or set
-  `off` to stop). Live NBA anchor cohorts buy at 15 min (`buy_window_minutes`), paper twins at 35. First real replace
-  waits for a game 2-30 min from tip whose side or line flips; check `nba_pretip_reprice\` journal and the capture log
-  for it. Backups `backups\flip_fix_20261206`. Two research scorers read re-priced rows (`ml_v10/challenger.py` final-row
-  rule, `forward_261127/pnl.py` last-row tally): add the addendum when the first replace happens.
-- Small-bug batch (strict state switches, git timeout, state replace retry, drawdown keeps disabled cohorts, ROI with
-  fee): backups `backups\bugbatch_20261206`. Uncommitted; `auto_buyer_report.py` is on the sealed NCAAB A3 read's clean-file
-  list, so commit before that read. Cycle-history rotation NOT built (design in the bugbatch notes).
-- Reporting tools: modules, scripts, tests in; chores hook (not-bought check first in the 5-min chores worker) and the
-  telegram `slate` CLI command applied 00:41 ET; backups `backups\reporting_hook_20261206`. First hooked run: 0 alerts,
-  0.08 s. NOT applied: `telegram_bot_slate.patch` for `Rainmeter\Skins\BestPickAudit\@Resources\TelegramBot.py`
-  (tell the operator first). Open nits (false-alarm direction): pass `now=None` to build_held_index in live mode, widen
-  SKIP_CYCLE_SLACK to ~150 s, let non-FileNotFound OSError raise in read_live_ledger, add tests for matchup key and
-  audit sell fill.
-- Widget: BestPicks.py ignores `cohort_live_alarms` rows in cycle_signal (backup in backups\buyer_fixes_20261206).
-- Still in scratch, not applied: file splits, decision capture and replay (agents running), released copy plan in
-  `scratchpad\release\release_plan.md` (needs B1-B7 code fixes, operator `.env` copy, admin registration).
-- Dashboard restarted 00:40 ET (PID changes on every restart; reload tabs).
+0. **NBA v12 spread buys about 2 min before tip (12-10, operator).** Live `buy_window_minutes` 3 (paper
+   twin 9; at 3 it would never buy). `ModelPrediction-NbaPretipCapture` runs every 5 min at :00/:05 since
+   12-10 about 20:28 ET (operator ran the elevated change; at :02/:07 the :57 re-price came too late). The
+   first four fills (18:58 ET) were 1.9 min out. Still to check: a :55 or :25 run re-prices a game 5 min
+   out. NCAAF capture shares those minutes on game days. Uncommitted code
+   the state file depends on: `COHORT_BUY_WINDOW_MIN_MINUTES` 3 (reverting it drops the live cohort as
+   invalid), `LIVE_MIN_SUBMIT_LEAD_SECONDS` 20. To undo: set the live window back to 15 first; state backup
+   `auto_buyer_state.pre_v12_window9_20261210T224729Z.json` shows the old value.
 
-Review: `E:\model-prediction-runtime\reports\auto_buyer\review_2026-12-05.md`. Operator said "go for it" on the
-fixes, "do whatever will fix the picks flipping" and "i approve all" for the ten ideas below.
+1. **NCAAB spread re-read (ROADMAP row 22) cannot run as registered.** It scores served `ncaab-spread-v7` Flat
+   rows for ten dates, 11-28 to 12-07, and refuses if a date has none. v8 has served since 12-06: 12-06 has v7
+   rows, 12-07 has none (checked in the ledger, no results read). The operator decides: a dated change to
+   `docs/research/ncaab_spread_v7_clean_reread_261204.md` before any read (nine dates, which also changes its
+   "fewer than ten dates is INSUFFICIENT" rule), or drop it. The same change should settle whether Saint
+   Joseph's at Villanova (12-05, wrong home advantage on its earliest row) is reported with and without.
+   Do not run the focus `daily_report.py` over these dates first.
+2. **Due now:** the NBA re-price journal (`E:\model-prediction-runtime\nba_pretip_reprice\shadow.jsonl`) holds
+   18 `replace` entries from apply mode. Two research scorers read re-priced rows (`ml_v10/challenger.py`
+   final-row rule, `forward_261127/pnl.py` last-row tally), and the note they were owed at the first replace
+   was not found.
+3. **Restart the dashboard.** It has run since 12-06 02:36 ET, so it has not loaded the 12-07 `settle_ok`
+   change. `stop_dashboard.ps1` disables the task: `Enable-ScheduledTask`, then `Start-ScheduledTask`.
+4. **About 12-11:** `.venv\Scripts\python.exe scripts\ncaab_all_games_coverage.py` (counts only, target 98%).
+5. **About 12-20:** NCAAB W3 read (ROADMAP section 3).
 
-**2026-12-05 23:41 ET: operator set `buy_window_minutes: 15` on the two live NBA cohorts (nba-anchor-v12-spread spread, nba-anchor-v10 total); paper twins stay at 35; re-price still OFF (no mode file), so those cohorts now buy the daily-priced row up to 20 min later with no re-price. Backup `auto_buyer_state.json.pre-buy-window-15-20261206T044032Z.bak`. Undo: remove the key from those two entries.**
+## Watch
 
-**State 2026-12-05 23:30 ET:** the fix batch (item 1) is APPLIED and live since 22:42 ET (backups under
-`backups\buyer_fixes_20261206`; all four workers exit 0, `live_settle_ok` mark written). The flip fix (item 2)
-is APPLIED with everything OFF (about 23:25 ET; backups `backups\flip_fix_20261206`; two critical reviews, second
-passed with minors; 259 narrow tests pass). Off means: no `nba_pretip_reprice.json` mode file under the runtime
-root, no `buy_window_minutes` on any cohort. Only the newest-open-row buyer guard is active (no slot holds two open
-rows today). Operator steps still waiting, in order: (a) write
-`E:\model-prediction-runtime\nba_pretip_reprice.json` = `{"mode": "shadow", "window_minutes": 30}` and compare
-`nba_pretip_reprice\shadow.jsonl` with the buyer over a few game nights; (b) with operator go: `"apply"` and
-`"buy_window_minutes": 15` on the two live NBA cohorts in `auto_buyer_state.json` (deploy code first, never the key
-first; paper twins stay at 35 min; rollback while the key is set stops live buys). Known minors left (apply mode
-only): journal read error treated as empty (`_read_journal`), no age bound on journal entries, no recheck of
-deadline after the 25 s buyer-lock wait, `restore_unreplaced_picks` refuses when another model shares the slot.
-Pending scorers `ml_v10/challenger.py` and `forward_261127/pnl.py` last-row tally would read a re-priced row (addendum
-text in the agent report: add to their README when apply goes on). Admin step still open: run
-`scripts\register_auto_buyer_chores_task.ps1` as administrator. Reporting tools (slate cash plan, digest, not-bought
-check) are built in `fix\tools`, not yet applied. Original plan text follows.
+- Daily run length. Four speed changes made the evening of 12-07, uncommitted
+  (`.planning/quick/261207-spd-daily-run-time/SUMMARY.md`). Check on 12-08 07:02: first scheduled NFL far-date
+  capture over the WebSocket (`step1l_nfl_week_ahead_quotes` should show `ws_captured`; it took about 230 s
+  over REST). The long runs on 12-07 blocked no NBA re-price. The 16:02 slowness is unexplained.
+- Health step (26-138 s on 12-07): two indexes added 12-08 01:02 ET so its counts no longer read the ledger or
+  quote tables. Not yet seen cold; `outputs/health/data_gap_monitor_status.json` now reports `audit_seconds`.
+- First live use of `nba-total-v14` `alt_away_tired` (DEN or UTA home against a tired visitor).
+- First daily run that straddles a kickoff: the started game must keep its pregame rows (`docs/DEBUG.md` 12-05).
+- NCAAB player boxes, the W3 read: game `401928625` has no local final. Take the `--accept-*` counts from
+  `w3-coverage` at read time (detail in the archived handoff).
+- Open NFL spread and total picks should have a quote on their own line (not checked since the 12-06 games).
+- Per day on a busy slate: `skipped_run_budget` captures, paper stale and unmapped rejections, buyer durations.
 
-1. **Fix batch (applied, see above).** Built in
-   `C:\Users\Vince\AppData\Local\Temp\claude\s\744180469530\scratchpad\fix\work` (untouched twin `..\base`,
-   widget copy `..\BestPicks.work.py`). Backups: `E:\model-prediction-runtime\backups\buyer_fixes_20261206`.
-   Items: corrupt-ledger-line and stale-settle buy blocks, alarms to cycle history and Telegram, fallback leg
-   rechecks the switch, hand-sale accounting, submit timings, chores task at 08:01:10 (operator re-registers as
-   admin), paper role reads open rows only. Open-bets loss stop is built as `loss_stop_counts_open_bets`,
-   **off** (it stops buying at about 9 unsettled $5 bets). Top-up fix held (touches double-buy dedup). Cash
-   shortfall needs a deposit. Apply as hunks, after tests, critical review and tonight's bets settling.
-2. **Flip fix.** Per-cohort buy window (live NBA anchors about 12-15 min, paper twin stays 35) plus a light
-   NBA spread/total re-price right after the 10-minute capture: unstarted in-window games only, one open row
-   per game-market per tier, never retire without a replacement, no `--replace-today`, dedup tested across a
-   flip, check which row the pending NBA scorers read. Side-file trial and a replay before live follows it.
-3. **Then:** slate cash plan, nightly one-line-per-bet digest, T-10 "not bought" alert (read-only, can run
-   in parallel); per-pass decision capture and replay; fake exchange; split decide from execute and remove
-   unused buy branches only after replay (paper trials use the whitelist pass); state-change rehearsal.
+## Forward tests (collecting; counts only until each read)
 
-Uncommitted and live already: the v12 `KeyError: 'total'` fix in `cli/forecast_nba_anchor_v10.py` and its test.
+Nothing runs these. Registry: `docs/research/sealed_tests.md`.
 
-## Next action
+- `scripts\nba_research\capture_health.py` every day or two (`MODEL_PREDICTION_RUNTIME_ROOT` set). OK on 12-07.
+- `scripts\pending_tests_status.py`: counts for the waiting tests in one go.
+- `scripts\nba_research\ml_logodds_fwd\report.py` and `scripts\nba_research\injury_side\report.py` now and then;
+  backfill any `overdue_dates`. Do not edit either spec or the scorer constants.
+- NCAAB, before tips: `scripts\ncaab_research\focus_261127\shadow_logger.py`.
 
-1. Operator decisions with a date on them (`docs/ROADMAP.md` section 2): row 22 (the NCAAB spread re-read,
-   runnable from 12-08), row 23 (the NBA line-moneyline forward test counts only games after approval), row 28
-   (NCAAB ridge forward test, decide by about 12-31). Then the manual BUY limits (row 3), E: space and
-   drive-optimisation time, RAM test (below). Rows 24-27, 29 and 30 can wait.
-2. First-run checks for the two switch-ons (below).
-3. After Sunday's NFL games (12-06): the week-ahead capture now keeps open-pick lines; check that open NFL
-   spread and total picks have a quote on their own line.
+## Operator-only steps
 
-Code changed in live paths on the morning of 12-04, each reviewed; revert the commit to undo: quote-capture
-empty-run status (`c325c818`), ledger reads drop retired rows in the query (`461fbc40`). The 07:00, 09:00 and
-10:30 daily runs exited 0 on every step (the last two on both changes). The 09:00 and 10:30 runs had nothing
-new to settle, so settlement was rehearsed about 10:55 on two copies of last night's ledger backup, old code
-against new: 18 open picks (Main and Flat; NBA, NCAAB, NCAAF) settled with made-up scores gave identical rows,
-records and event contents apart from random event ids and clock columns.
+- Test Telegram `/slate` from the phone.
+- Released copy: needs the `.env` copy and an admin registration.
+- Approve `ledgers.db` ANALYZE and archive (02:00-08:00 ET only).
+- Check the exchange cash balance: the 12-05 buyer review said a cash shortfall needed a deposit (not re-checked).
+- Hardware: RAM test (ROADMAP row 2). E: space (row 1) was 85% full, 153 GB free, on 12-08 (94% on 12-07).
+- Decide: should the daily run skip its 23 s calibration step when nothing has settled since the last one? Its
+  output was identical between such runs on 12-07 apart from timestamps. It feeds served probabilities.
 
-The WebSocket capture and positions-only read were checked through the 12-03 game evening and are closed
-(`docs/DEBUG.md` 12-04). WebSocket off switch: `POLYMARKET_CAPTURE_WS=off` in `.env`.
+## Git
 
-Checked on 12-03 after the day's changes went live: the 16:30 and 18:00 ET daily runs exited 0 on every
-step with no backfill errors; the first NBA buy window (18:56 ET) bought and filled both v10 orders with
-no alarms. `logs/supervisor/supervisor_errors.log` holds five lines from a 35-second database lock at
-17:05 ET; nothing was lost.
+- Branch `refactor/cleanup-2026-11-11`, 5 commits ahead of origin, not pushed.
+- Uncommitted: these doc edits, NBA-7 (`docs/ROADMAP.md`, `docs/research/sealed_tests.md`,
+  `scripts/nba_research/score_v1/`, `outputs/nba/score_v1/`), and generated files under `data/` and `outputs/`.
+- Keep `data/polymarket_rebates.jsonl` and other account files out of commits (public repo).
 
-Current state (what serves, buys and runs): `docs/PROJECT_STATUS.md`.
+## Unapplied work saved from another session's temp folder
 
-## Switched on 12-04 about 01:03-01:08 ET: check the first runs
+Under `C:\Users\Vince\mp-backups\claude-temp-261210\` (notes, patches and scripts copied 12-10; the rest of
+temp folder `s\744180469530`, which older docs still cite, was deleted):
+`fix_allgames\fix_allgames.patch` (clearer champion-mismatch message and 2 tests; do not weaken the check),
+`health_check\bestpicks_health.patch` (edits the Rainmeter skin outside the repo; tell the operator first),
+`release\release_plan.md` (released copy; needs its B1-B7 code fixes).
 
-- **NFL moneyline** `nfl-moneyline-line-lr-v5` (paper only; promotion `promo-20261204T060238Z-0dd170`, commit
-  `15d48d17`). No NFL moneyline row was open at the switch. On the first run that forecasts the 12-06 games:
-  a v5 row for every game with 10 games of team history, no `NO_CALL_NFL_SPREAD` in the daily log, no
-  reopened v4 row, nothing new in the buyer ledger for NFL moneyline. Rollback:
-  `model_promotion rollback --sport NFL --market moneyline`, which does not edit `config/model.yaml`: set the
-  three `models.NFL` keys and the two registry `serving_status` lines back by hand, then run
-  `tests/test_nfl_moneyline_line.py` (it pins served file against champion).
-- **NCAAB spread calibration, recorded figure only** (operator choice B; commits to `284c1530`). The 07:00 ET
-  daily on 12-04 (its step 1d runs `calibrate --all --update-artifacts`; the separate Calibrate task does not
-  write artifacts) wrote a beta calibrator at 07:03 into
-  `data/calibration/models/ncaab-spread-v7.spread_calibrator.json` (735 rows; a 0.114, b 0.0001, c 0.039, so
-  the recorded figure sits near 49-50% for almost any stated chance). **Checked on the 07:00 daily (exit 0):**
-  all 23 new v7 spread rows (17 Flat, 6 Main) carry `shadow_calibrated_probability` and the
-  "[Calibrated chance ..]" sentence, `calibration_method` is `identity`, the calibration reason is
-  `shadow_only_decisions_use_raw`, edge still uses the model's own figure, and the dashboard's picks
-  endpoints serve the rows. The 09:00 rows carry it too. Still to look at: the NCAAB paper buys around
-  tonight's first tips (18:00 ET). **Rolling back the code must also restore that calibrator file to the
-  committed identity version before the next forecast**, or the older guard applies the map to decisions.
+## Rollback pointers
 
-## Kickoff-during-refresh fix (12-05 about 17:10-17:30 ET): not yet exercised live
-
-In the working tree, not committed (`cli/commands.py`, `domain.py`, `tests/test_ncaab_restore_wiring.py`); to undo,
-restore those three files from HEAD. The 18:00 and 19:30 ET runs exited 0 with no traceback and ran the restore step,
-but no game they had cleared kicked off while they ran. On the first daily run that does straddle a kickoff, check that
-the game still has its pregame rows. The repair of the 11-27 rows and its backup are in `docs/DEBUG.md` 12-05. Also uncommitted from the same session
-(small guards, `docs/DEBUG.md` 12-05): `cli/settle.py`, `dashboard/common.py`, `data_sources/polymarket_us_ws.py`,
-`portfolio/auto_buyer_ledger.py`, `portfolio/auto_executor.py`, the snapshot-root lines in `cli/commands.py`,
-`tests/test_roadmap_small_guards.py`. The dashboard process needs a restart to pick up its change.
-
-## NCAAB all-games store: first live run checked (12-05)
-
-The 00:30 ET run exited 0; `step3c_ncaab_all_games` was `ok`: 121 board games stored in 9.7 s, 107 priced, 13
-unlisted (5 Division I, 8 not), 1 flipped (above), 0 forecast unavailable. Of that run's 189 NCAAB rows for the
-date, 187 (157 spread, 28 total, 2 moneyline) matched the store exactly on margin or total, raw probability,
-line and score history; the other 2 are one game served with home and away reversed (fixed `7cc5c3da`; first
-run checked 12-05 07:00 ET; `docs/DEBUG.md` 12-05).
-
-The 12-05 03:01 backup holds it (`research.20261205T080001Z.db.xz`; restored to a temporary copy:
-integrity `ok`, 121 rows). Still to do, after about a week:
-`.venv\Scripts\python.exe scripts\ncaab_all_games_coverage.py` (counts only, target 98%). A rollback of an
-NCAAB champion turns `tests/test_ncaab_all_games.py::test_real_champions_...` red, because it names v7 and
-v7m. To turn the store off, revert its commits (`6b3aa6f5`, `905ba1a3`, `027d93a2`). **Do not compute accuracy
-from the store** before reading its note in `docs/research/sealed_tests.md`.
-
-## Check the NBA test captures every day or two (added 12-04)
-
-`.venv\Scripts\python.exe scripts\nba_research\capture_health.py` with
-`MODEL_PREDICTION_RUNTIME_ROOT=E:/model-prediction-runtime`: counts and dates only, exit 1 means look.
-Clean on 12-04 at about 06:20, 07:20, 09:15 and 10:09 ET (12-03: 3 of 3 games usable).
-
-For progress of A3, A4, A5, the spread re-read, rule 8.5 and the line moneyline, plus the A1/A2 capture
-check, in one go (counts only, about a minute, nothing scheduled): `.venv\Scripts\python.exe
-scripts\pending_tests_status.py`. A1 and A2 cohort counts are not shown, and exit 0 does not mean no gaps:
-read each block. On 12-04: A3 60 of 150 afternoon picks; W3 191 settled of 700; v6.1 20 paired of 1,263;
-rule 8.5 39 settled of 400.
-
-## NCAAB spread re-read: operator's yes needed (ROADMAP row 22)
-
-Once, on or after 12-08: `scripts\ncaab_research\focus_261127\spread_reread.py read`
-(`status` counts only). Before the read, decide whether to report it with and without Saint Joseph's at
-Villanova (12-05; its earliest row has a wrong home advantage) and write that as a dated addendum line
-(`docs/research/sealed_tests.md`). Do not run the focus `daily_report.py` over 11-28 to 12-07 first. The scorer's last
-fix (empty player boxes kept out of the research history) came after its third and last review.
-
-## NBA log-odds moneyline forward test (frozen 12-03, collecting)
-
-`outputs/nba/ml_logodds_fwd/PREREG.md`, commit `ae4da78f`. Games from 2026-12-04T12:00Z; one read at 820
-games, or all games from 2027-04-16 (near season end either way). Nothing runs it: run
-`.venv\Scripts\python.exe scripts\nba_research\ml_logodds_fwd\report.py` now and then; before the read it
-prints counts only. Look at `overdue_dates` and `empty_scoreboard_dates` and backfill. Do not edit the spec
-or the scorer constants.
-
-## NBA injury side test (collecting)
-
-Games tipping from 2026-12-04T00:00Z (19:00 ET on 12-03); one read at 850 games, likely mid-April to 05-01. Nothing runs it: run
-`scripts/nba_research/injury_side/report.py` now and then (counts only before the read; backfill any
-`overdue_dates`). Spec `outputs/nba/v10_injury_side/PREREG.md`; do not change it or the scorer constants.
-
-## NCAAB
-
-Analyse spread v7 only on `ncaab-spread-v7` rows from 11-21. Forward checks split on
-`COALESCE(json_extract(json_extract(decision_payload_json,'$.model_input_snapshot_json'),'$.features.margin_engine'),'v6')`.
-Rollback order: moneyline, then spread. Research commands, nothing scheduled (run with
-`.venv\Scripts\python.exe` from `E:\MP`): `scripts\ncaab_research\focus_261127\shadow_logger.py` before
-tips (appends a row per pre-tip game-market), `scripts\ncaab_research\focus_261127\daily_report.py` after a
-day settles.
-
-Since 12-04 `daily_report.py` withholds the W3 total accuracy (and the spread re-read window) until those
-reads are logged. Read commands for the afternoon cut, W3 and v6.1 are in `docs/ROADMAP.md` section 3; run
-them from `E:\MP` only, with `scripts\ncaab_research` and `src\model_prediction` committed clean. Operator
-choices still open, each dated before the read: W3 window from 11-27 or 11-28, and the choices listed in the
-three notes files beside the scorers.
-
-### The W3 total read has one game with no local final (looked at 12-04 about 10:05 ET)
-
-ESPN event `401928625` (Lindenwood at Missouri State, 11-30): no team box on disk, and the stored player box
-is an empty "Final" summary. The daily capture on 12-01 failed it with
-`ncaab_home_possession_components_missing`. ESPN's summary on 12-04 is final and lists player stats but still
-no team stats, and the current parser fails the same way, so a backfill would not clear it today. First-seen
-player boxes are never rewritten. Unless ESPN adds the team stats and the date is backfilled
-(`cli ncaab-player-box-backfill --since 2026-11-30 --until 2026-11-30`, which writes into the live box
-tree; not run), the read needs `--accept-events-without-final 1`. Counts on 12-04 also showed 4 games without
-a usable player box (`--accept-player-box-holes 4`); this game is expected to stay among them. Take both
-numbers fresh from `w3-coverage` at read time. The game is also missing from the two teams' box-score history.
-ESPN now has stats for the other three empty boxes (`docs/ROADMAP.md` section 4, NCAAB player boxes).
-
-## Hardware (operator)
-
-- Three bugchecks with no driver frame (`0x139` 11-07, `0x133` 11-19, `0x1a` 11-21) and single-bit flips
-  in `market_quotes.db` (11-18). No RAM test has completed. Run `mdsched.exe` or MemTest86 overnight.
-  First cheap test: XMP off for a week (the kits are mixed and run at 1.2 V). After any crash run
-  `PRAGMA integrity_check` on the runtime databases.
-- E: is nearly full and its stalls stop every worker at once (12-02 lines up with Windows "Optimize
-  Drives"; storage driver reset 11-29). Free space and move optimisation to 02:00-08:00 ET.
-
-## Auto-buyer speed-up and chores split (12-05 evening)
-
-Applied to the working tree 18:58 ET, uncommitted. Notes and undo patch:
-`.planning/quick/261205-abs-auto-buyer-speed/`.
-
-- Operator: register the new task from an administrator PowerShell
-  (`scripts\register_auto_buyer_chores_task.ps1`), then check the first `auto-buyer-chores` run and that the
-  next buyer run reports `delegated_to_chores_worker`.
-- Restart the dashboard (`stop_dashboard.ps1` disables the task: `Enable-ScheduledTask`, then
-  `Start-ScheduledTask`).
-- Watch per day: `skipped_run_budget` captures, paper stale and unmapped rejections, buyer durations in
-  `runs.db`. The new capture bounds had not yet run on a busy slate when applied.
-- Undo: `git apply --reverse --ignore-whitespace <patch>` and delete `auto_buyer_chores.py`,
-  `auto_buyer_chores_worker.py`, `tests/test_auto_buyer_chores.py`, `tests/test_auto_buyer_run_budget.py`,
-  `scripts/register_auto_buyer_chores_task.ps1` (unregister the task first if registered). Do not
-  `git checkout` these files: they also hold other uncommitted edits.
-- Not done: reading only open picks in the paper role; lock-holder list in `auto_buyer_lock.py`.
+- NBA total v14: `backups\production.pre-nba-total-v14.yaml` and `backups\auto_buyer_state.pre-nba-total-v14.json`
+  under the runtime root.
+- NBA totals back to live (only on the operator's word): `auto_buyer_state.pre_nba_total_paper_20261207T100055Z.json`
+  is the state before the switch-off.
+- Pretip re-price off: set `E:\model-prediction-runtime\nba_pretip_reprice.json` to `off` or delete it.
+- NFL moneyline v5: `model_promotion rollback --sport NFL --market moneyline` does not edit `config/model.yaml`.
+  Set the three `models.NFL` keys and the two registry `serving_status` lines back by hand, then run
+  `tests/test_nfl_moneyline_line.py`.
+- WebSocket capture off: `POLYMARKET_CAPTURE_WS=off` in `.env`.
+- NCAAB spread calibration code rollback must also restore
+  `data/calibration/models/ncaab-spread-v7.spread_calibrator.json` to the committed identity version before the
+  next forecast.
+- Indexes of 12-08 (`DROP INDEX` after removing them from the two schemas, or the next open rebuilds them):
+  `idx_ledger_records_model_status` in `ledgers.db`, `idx_market_quotes_with_depth` in `market_quotes.db`.
+- Settle split: restore the settlement steps in `scripts/run_daily.ps1` from before `1ac11e2b` and disable
+  `ModelPrediction-Settle`.

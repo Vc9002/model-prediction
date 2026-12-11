@@ -257,6 +257,18 @@ class TrendEngine:
         return val
 
     def team_trend(self, team: str) -> TeamTrend:
+        """The team's trend vector, computed once per engine (the games are fixed at construction).
+
+        A slate asks for the same team once per priced line and per model; the answer only depends on
+        the indexed games, so repeats return the same frozen object.
+        """
+        cache = self.__dict__.setdefault("_team_trend_cache", {})
+        cached = cache.get(team)
+        if cached is None:
+            cached = cache[team] = self._compute_team_trend(team)
+        return cached
+
+    def _compute_team_trend(self, team: str) -> TeamTrend:
         rows = self._by_team.get(team, [])
         baseline = self.league_baseline
         # Opponent adjustment: scale each scored value by how stingy the opponent

@@ -397,10 +397,45 @@ def test_trial_config_naming_another_model_raises(tmp_path, monkeypatch):
         "AutoPolymarketBuyer",
         lambda **_: SimpleNamespace(evaluate_and_execute=lambda picks: SimpleNamespace(dry_run_orders=[])),
     )
-    with pytest.raises(ValueError, match="ncaab-spread-v6 or ncaab-spread-v7"):
+    with pytest.raises(ValueError, match="ncaab-spread-v6, ncaab-spread-v7 or ncaab-spread-v8"):
         trial.run_ncaab_spread_paper_trial()
-    with pytest.raises(ValueError, match="ncaab-spread-v6 or ncaab-spread-v7"):
+    with pytest.raises(ValueError, match="ncaab-spread-v6, ncaab-spread-v7 or ncaab-spread-v8"):
         trial.paper_trial_status()
+
+
+def test_v8_trial_config_trades_v8_rows_only(tmp_path, monkeypatch):
+    _write_trial_settings(tmp_path, "ncaab-spread-v8")
+    monkeypatch.setattr(trial.RuntimePaths, "resolve", lambda: SimpleNamespace(runtime_root=tmp_path))
+    base = {"sport": "ncaab", "market_type": "spread", "status": "open", "edge": "0.06"}
+    monkeypatch.setattr(
+        trial,
+        "read_picks",
+        lambda: [
+            {**base, "pick_id": "v8", "model_version": "ncaab-spread-v8"},
+            {**base, "pick_id": "v7", "model_version": "ncaab-spread-v7"},
+        ],
+    )
+    monkeypatch.setattr(trial, "read_flat_picks", list)
+    monkeypatch.setattr(trial, "settle_auto_buyer_ledger", lambda **_: None)
+    monkeypatch.setattr(
+        trial, "load_auto_buyer_state", lambda: {"max_event_lookahead_hours": 1.0, "unit_value_usd": 5.0}
+    )
+    monkeypatch.setattr(trial, "PAPER_AUTO_BUYER_DATA_ROOT", tmp_path / "paper_auto_buyer")
+    monkeypatch.setattr(trial, "capture_unmapped_cohort_markets", lambda picks, root: 0)
+    captured = {}
+
+    class PaperBuyer:
+        def __init__(self, *, config, data_root):
+            captured["config"] = config
+
+        def evaluate_and_execute(self, picks):
+            captured["picks"] = picks
+            return SimpleNamespace(dry_run_orders=[])
+
+    monkeypatch.setattr(trial, "AutoPolymarketBuyer", PaperBuyer)
+    assert trial.run_ncaab_spread_paper_trial()["candidates"] == 1
+    assert [p["pick_id"] for p in captured["picks"]] == ["v8"]
+    assert captured["config"].whitelisted_models == ("ncaab-spread-v8",)
 
 
 def test_real_buyer_treats_v6_and_v7_trial_rows_identically(tmp_path):

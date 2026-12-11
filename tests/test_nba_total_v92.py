@@ -401,9 +401,9 @@ def test_real_registry_serves_v92_as_the_nba_total_champion(monkeypatch, tmp_pat
     registry = ProductionModelRegistry.load(REPO)
     champion = registry.champion("NBA", "total")
     assert champion is not None and champion.available, champion and champion.load_error
-    if champion.model_id == "nba-anchor-v10":
-        # Promoted over v9.2 (operator override 2026-11-28): this slate path is the v9.2 engine's, so it
-        # is exercised through the registry entry instead (the v10 serving tests cover the champion path).
+    if champion.model_id in {"nba-anchor-v10", "nba-total-v14"}:
+        # Promoted over v9.2 (operator overrides 2026-11-28 and 2026-12-06): this slate path is the v9.2
+        # engine's, so it is exercised through the registry entry instead (the champion has its own tests).
         entry = registry.entries[NBA_TOTAL_V92_VERSION]
         assert entry.available and entry.artifact_hash == _load(V92_PATH)["artifact_hash"]
         return

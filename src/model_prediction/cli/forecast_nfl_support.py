@@ -62,6 +62,51 @@ NFL_SPREAD_MAX_LINE_GAP = 6.0
 NFL_TOTAL_MAX_LINE_GAP = 7.0
 
 
+def _is_nfl_spread_row(row: dict[str, Any]) -> bool:
+    """The rows the NFL spread slate keeps from a day's snapshot file."""
+    return row.get("market_type") == "spread" or "spread" in str(row.get("market_slug", "")).lower()
+
+
+def _is_nfl_total_row(row: dict[str, Any]) -> bool:
+    """The rows the NFL total slate keeps from a day's snapshot file."""
+    return (
+        row.get("market_type") in ("total", "over_under")
+        or "total" in str(row.get("market_slug", "")).lower()
+        or "over" in str(row.get("market_slug", "")).lower()
+    )
+
+
+def _cached_team_match(match: Callable[[str, str], bool]) -> Callable[[str, str], bool]:
+    """Memoize a pure ``(team, side description) -> bool`` matcher for one slate.
+
+    A day file holds thousands of rows but only a few dozen distinct team strings, and the
+    candidate scan asked the (tokenizing) matcher the same question for every row.
+    """
+    answers: dict[tuple[str, str], bool] = {}
+
+    def cached(team_name: str, side_description: str) -> bool:
+        key = (team_name, side_description)
+        answer = answers.get(key)
+        if answer is None:
+            answer = answers[key] = match(team_name, side_description)
+        return answer
+
+    return cached
+
+
+def _rows_by_start_minute(rows: list[dict[str, Any]]) -> dict[str, list[dict[str, Any]]]:
+    """Group quote rows by the minute-resolution start key the slates match events on.
+
+    The slates asked ``str(row["event_start_utc"])[:16] == str(event["date"])[:16]`` of every
+    row for every event, after paying for team-name matching on each. Grouping once keeps
+    each group in file order, so the per-event candidate list is the same list.
+    """
+    groups: dict[str, list[dict[str, Any]]] = {}
+    for row in rows:
+        groups.setdefault(str(row.get("event_start_utc") or "")[:16], []).append(row)
+    return groups
+
+
 def _nfl_serving_calibrator(model_version: str, market: str, data_root: str | Path) -> Any | None:
     """The fitted calibrator for (model, market) if -- and only if -- its own artifact passes
     the serving guard that calibration_pipeline.calibrate_for_serving applies for the buyer:
@@ -380,24 +425,31 @@ def _load_nfl_injuries_known_at(
             with open(p, encoding="utf-8") as f:
                 data = json.load(f)
             expected_hash = data.pop("snapshot_sha256", None)
-            if (
-                not expected_hash
-                or hashlib.sha256(
-                    json.dumps(data, sort_keys=True, separators=(",", ":")).encode()
-                ).hexdigest()
-                != expected_hash
-            ):
+            if not expected_hash:
                 continue
             obs = parse_utc(data.get("observed_at_utc", ""))
             if obs <= observed_at:
-                candidates.append((obs, data.get("entries", []), expected_hash, str(p)))
+                candidates.append((obs, data, expected_hash, str(p)))
         except (json.JSONDecodeError, KeyError, ValueError, OSError):
             continue
-    if not candidates:
-        return [], None
     candidates.sort(key=lambda c: c[0])
-    obs, entries, digest, path = candidates[-1]
-    return entries, {"observed_at_utc": obs.isoformat(), "sha256": digest, "path": path}
+    # Newest first, and a snapshot is hashed only when it is reached: the answer is the newest
+    # snapshot that verifies, so hashing all ~400 of them (a re-serialisation of ~400 KB each,
+    # the bulk of this function's cost) only to keep the last one verified nothing extra.
+    for obs, data, digest, path in reversed(candidates):
+        try:
+            actual = hashlib.sha256(
+                json.dumps(data, sort_keys=True, separators=(",", ":")).encode()
+            ).hexdigest()
+        except ValueError:
+            continue
+        if actual == digest:
+            return data.get("entries", []), {
+                "observed_at_utc": obs.isoformat(),
+                "sha256": digest,
+                "path": path,
+            }
+    return [], None
 
 
 def _espn_spread_no_vig_ask(first_odds: dict[str, Any], selection: str) -> float:

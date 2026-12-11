@@ -164,6 +164,23 @@ searching or orienting. None entered a fit, a choice or a verdict, and no regist
 - NCAAF studies: aggregates of 2026 windows that end after the A7 cutoff, in existing cards,
   `docs/DEBUG.md` and a recheck script's text; the 2026 forward card's V7 row (through 11-21).
 
+## Incidental look logged 2026-12-07 (A2)
+
+An operator-requested loss review (descriptive; it does not change the A2 read) printed accuracy figures that
+include A2 games. Seen: this season's `nba-anchor-v10` spread and total error for its player forecast against the
+line over 93 games, 7 of them from 12-04 on; per-game player margin and line for the 7 games of 12-06 and one of
+12-05; and `nba-total-v14` / `nba-anchor-v12-spread` records for 12-05 and 12-06. The injury adjustment x, the
+half-adjusted number and the A2 scorer were not computed or run.
+
+The same session also saw:
+- A2: the first `score_v1` run scored margin on a set that included games dated 12-03 ET (evening tips are in
+  the cohort). The cutoff was moved to exclude that day and the study rerun.
+- A1: `nba-elo-trend-lr-v5` record, Brier and calibration by band over settled games through 12-06.
+- Rule 8.5: `nba-elo-logit-v11` and `nba-elo-topband-v5.1` records and Brier for the 12-06 slate.
+
+2026-12-08 00:40 ET, an NBA record query for the operator also returned, and did not report:
+- Rule 8.5: `nba-elo-logit-v11` and `nba-elo-topband-v5.1` Flat win/loss counts, all settled games through 12-06.
+
 ## Gaps found
 
 1. **No way to read:** A6 and A8. (A3, A4, A5 and rule 8.5 got read commands on 12-04. They have run on synthetic or counts-only inputs; none has scored its real sample.)

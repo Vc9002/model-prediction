@@ -309,6 +309,20 @@ class MultiSportPickLedger:
         combined.sort(key=lambda row: row.get("created_at_utc") or "")
         return combined
 
+    def open_rows(self) -> list[dict[str, str]]:
+        """The open rows of ``rows()``, in the same order (a stable sort of a subset is that subset).
+
+        Per allowlisted sport, like rows(), and filling the same pick-to-ledger routing cache, so
+        settling a returned row never falls back to scanning every sport for its ledger.
+        """
+        combined = []
+        for ledger in self._ledgers.values():
+            for row in ledger.open_rows():
+                combined.append(row)
+                self._pick_id_to_ledger[row["pick_id"]] = ledger
+        combined.sort(key=lambda row: row.get("created_at_utc") or "")
+        return combined
+
     def exposure(
         self,
         request: PickRequest,

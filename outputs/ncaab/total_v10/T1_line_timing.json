@@ -1,0 +1,46 @@
+{
+  "180_min_or_more": {
+    "corr_served_close": 0.9826599266901764,
+    "lambda": 0.4551180254622777,
+    "mean_abs_served_minus_close": 1.3146853146853146,
+    "n": 143,
+    "share_open_equals_close": 0.13286713286713286,
+    "var_ratio_served_over_open": 0.4887357683094232
+  },
+  "30_to_60_min": {
+    "corr_served_close": 0.9979658890236915,
+    "lambda": 0.11264290950243702,
+    "mean_abs_served_minus_close": 0.4425287356321839,
+    "n": 174,
+    "share_open_equals_close": 0.16091954022988506,
+    "var_ratio_served_over_open": 0.067666336586976
+  },
+  "60_to_180_min": {
+    "corr_served_close": 0.9947334254299699,
+    "lambda": 0.12149556613009338,
+    "mean_abs_served_minus_close": 0.6195652173913043,
+    "n": 276,
+    "share_open_equals_close": 0.08695652173913043,
+    "var_ratio_served_over_open": 0.11486856108453271
+  },
+  "all": {
+    "corr_served_close": 0.9945609444303126,
+    "lambda": 0.14303179206113903,
+    "mean_abs_served_minus_close": 0.6163742690058479,
+    "n": 855,
+    "share_open_equals_close": 0.13099415204678364,
+    "var_ratio_served_over_open": 0.1396683183812803
+  },
+  "games_with_open_and_close": 855,
+  "games_with_served_line": 855,
+  "games_with_timing": 855,
+  "killed_by_lambda": true,
+  "under_30_min": {
+    "corr_served_close": 0.9982578328278784,
+    "lambda": 0.03892479537928593,
+    "mean_abs_served_minus_close": 0.3473282442748092,
+    "n": 262,
+    "share_open_equals_close": 0.15648854961832062,
+    "var_ratio_served_over_open": 0.04409151179823254
+  }
+}

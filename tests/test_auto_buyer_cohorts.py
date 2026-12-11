@@ -3158,6 +3158,7 @@ def test_the_served_is_raw_exemption_list_is_pinned():
     assert LIVE_SERVED_IS_RAW_METHODS == {
         "nba-anchor-v10": "anchor_normal",
         "nba-anchor-v12-spread": "anchor_normal",
+        "nba-total-v14": "anchor_normal",
     }
 
 

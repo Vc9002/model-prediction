@@ -33,8 +33,10 @@ import bisect
 import json
 import logging
 import math
+import pickle
 from collections import Counter, defaultdict
 from collections.abc import Mapping, Sequence
+from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass, field
 from datetime import date, datetime
 from pathlib import Path
@@ -42,7 +44,7 @@ from typing import Any
 from zoneinfo import ZoneInfo
 
 import numpy as np
-import pandas as pd
+from scipy.linalg import solve as _spd_solve
 
 from ..domain import parse_utc
 from ..features.base import GameRecord
@@ -65,7 +67,7 @@ _LOGGER = logging.getLogger(__name__)
 _EASTERN = ZoneInfo("America/New_York")
 _REPO = Path(__file__).resolve().parents[3]
 
-V8_ARTIFACT_PATH = _REPO / "config" / "models" / "research" / "ncaab-spread-v8.json"
+V8_ARTIFACT_PATH = _REPO / "config" / "models" / "ncaab-spread-v8.json"
 DEFAULT_BOXSCORES_ROOT = _REPO / "data" / "features" / "ncaab" / "boxscores"
 DEFAULT_PLAYER_BOXES_ROOT = _REPO / "data" / "features" / "ncaab" / "player_boxes"
 DEFAULT_ARENAS_PATH = (
@@ -279,14 +281,19 @@ def _game_score(p: Mapping[str, Any]) -> float:
 def _sparse_normal_equations(
     cols: np.ndarray, vals: np.ndarray, w: np.ndarray, Y: np.ndarray, m: int
 ) -> tuple[np.ndarray, np.ndarray]:
-    G = np.zeros((m, m), dtype=float)
-    B = np.zeros((m, Y.shape[1]), dtype=float)
-    for j in range(cols.shape[1]):
+    p = cols.shape[1]
+    k = Y.shape[1]
+    G = np.zeros((m * m,), dtype=float)
+    B = np.zeros((m, k), dtype=float)
+    for j in range(p):
+        cj = cols[:, j]
         wv = w * vals[:, j]
-        np.add.at(B, cols[:, j], wv[:, None] * Y)
-        for k in range(cols.shape[1]):
-            np.add.at(G, (cols[:, j], cols[:, k]), wv * vals[:, k])
-    return G, B
+        for yi in range(k):
+            B[:, yi] += np.bincount(cj, weights=wv * Y[:, yi], minlength=m)
+        base = cj * m
+        for q in range(p):
+            G += np.bincount(base + cols[:, q], weights=wv * vals[:, q], minlength=m * m)
+    return G.reshape(m, m), B
 
 
 def _side_normal_equations(
@@ -305,7 +312,9 @@ def _solve_side_ridge(
     target = np.zeros((2 * n + 2, B.shape[1]), dtype=float)
     target[2 * n] = h0
     target[2 * n + 1] = mu0
-    return np.linalg.solve(G + np.diag(reg), B + reg[:, None] * target)
+    A = G.copy()
+    A[np.diag_indices_from(A)] += reg
+    return _spd_solve(A, B + reg[:, None] * target, assume_a="pos", overwrite_a=True)
 
 
 def _solve_margin_ridge(
@@ -318,7 +327,8 @@ def _solve_margin_ridge(
     reg = np.concatenate([np.full(n, lam), [HCA_LAMBDA]])
     target = np.zeros(n + 1, dtype=float)
     target[n] = h0
-    return np.linalg.solve(G + np.diag(reg), B + (reg * target)[:, None])
+    G[np.diag_indices_from(G)] += reg
+    return _spd_solve(G, B + (reg * target)[:, None], assume_a="pos", overwrite_a=True)
 
 
 def _solve_tempo_ridge(
@@ -331,7 +341,8 @@ def _solve_tempo_ridge(
     reg = np.concatenate([np.full(n, lam), [MU_LAMBDA]])
     target = np.zeros(n + 1, dtype=float)
     target[n] = mu0
-    return np.linalg.solve(G + np.diag(reg), B[:, 0] + reg * target)
+    G[np.diag_indices_from(G)] += reg
+    return _spd_solve(G, B[:, 0] + reg * target, assume_a="pos", overwrite_a=True)
 
 
 # --------------------------------------------------------------------------- local data stores
@@ -377,6 +388,7 @@ class LocalFeedCache:
         )
         self._prior_player_cache: dict[int, PriorPlayerSeason] = {}
         self._arenas: dict[str, tuple[float, float, float | None]] | None = None
+        self._cache_locked = False
 
     def get_stats(self, event_id: str) -> GameStats | None:
         if not self._stats_loaded:
@@ -388,8 +400,18 @@ class LocalFeedCache:
             self._stats_loaded = True
         return self._stats_by_event.get(event_id)
 
+    @staticmethod
+    def _read_json_file(path: Path) -> dict[str, Any] | None:
+        try:
+            return json.loads(path.read_text(encoding="utf-8"))
+        except (OSError, ValueError):
+            return None
+
     def ensure_day_boxes(self, min_day: str, max_day: str) -> None:
         """Load boxscore & player-box folders strictly in ``[min_day, max_day)``."""
+        if self._cache_locked:
+            return
+        box_paths: list[Path] = []
         for root in self._box_roots:
             if not root.exists():
                 continue
@@ -400,9 +422,9 @@ class LocalFeedCache:
                 if key in self._loaded_box_dirs:
                     continue
                 self._loaded_box_dirs.add(key)
-                for path in folder.glob("*.json"):
-                    self._parse_box_file(path)
+                box_paths.extend(folder.glob("*.json"))
 
+        pb_paths: list[Path] = []
         for root in self._pb_roots:
             if not root.exists():
                 continue
@@ -413,12 +435,42 @@ class LocalFeedCache:
                 if key in self._loaded_pb_dirs:
                     continue
                 self._loaded_pb_dirs.add(key)
-                for path in folder.glob("*.json"):
-                    self._parse_player_box_file(path)
+                pb_paths.extend(folder.glob("*.json"))
 
-    def _parse_box_file(self, path: Path) -> None:
+        if box_paths:
+            with ThreadPoolExecutor(max_workers=12) as pool:
+                for payload in pool.map(self._read_json_file, box_paths):
+                    if payload is not None:
+                        self._ingest_box_dict(payload)
+
+        if pb_paths:
+            with ThreadPoolExecutor(max_workers=12) as pool:
+                for payload in pool.map(self._read_json_file, pb_paths):
+                    if payload is not None:
+                        self._ingest_player_box_dict(payload)
+
+    def save_cache(self, path: Path) -> None:
+        """Persist parsed box/player feeds for repeatable offline backtest runs."""
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_bytes(pickle.dumps({"boxes": self._boxes, "player_boxes": self._player_boxes}))
+
+    def load_cache(self, path: Path) -> bool:
+        """Load pre-parsed box/player feeds from an offline backtest cache."""
+        if not path.exists():
+            return False
+        payload = pickle.loads(path.read_bytes())
+        self._boxes.update(payload["boxes"])
+        for eid, pair in payload["player_boxes"].items():
+            if eid in self._player_boxes:
+                continue
+            self._player_boxes[eid] = pair
+            for side_obj in pair:
+                self._pb_by_season_team[side_obj.season_year][side_obj.team_name].append(side_obj)
+        self._cache_locked = True
+        return True
+
+    def _ingest_box_dict(self, d: Mapping[str, Any]) -> None:
         try:
-            d = json.loads(path.read_text(encoding="utf-8"))
             eid = str(d["event_id"])
             if eid in self._boxes:
                 return
@@ -435,12 +487,11 @@ class LocalFeedCache:
                 away_fta=float(a["free_throw_attempts"]),
                 away_pts=float(a["points"]),
             )
-        except (OSError, ValueError, KeyError, TypeError):
+        except (ValueError, KeyError, TypeError):
             return
 
-    def _parse_player_box_file(self, path: Path) -> None:
+    def _ingest_player_box_dict(self, d: Mapping[str, Any]) -> None:
         try:
-            d = json.loads(path.read_text(encoding="utf-8"))
             eid = str(d["event_id"])
             if eid in self._player_boxes:
                 return
@@ -500,7 +551,7 @@ class LocalFeedCache:
             self._player_boxes[eid] = (sides[0], sides[1])
             for side_obj in sides:
                 self._pb_by_season_team[sy][side_obj.team_name].append(side_obj)
-        except (OSError, ValueError, KeyError, TypeError):
+        except (ValueError, KeyError, TypeError):
             return
 
     def get_box(self, event_id: str) -> BoxComponents | None:
@@ -544,6 +595,9 @@ class LocalFeedCache:
         out: dict[str, tuple[float, float, float | None]] = {}
         if self._arenas_path.exists():
             try:
+                # Function-local: pandas is the heaviest import and only this lookup needs it, so `cli` start-up skips it.
+                import pandas as pd
+
                 adf = pd.read_parquet(self._arenas_path)
                 by_disp: dict[str, tuple[float, float, float | None]] = {}
                 for r in adf.itertuples():
@@ -873,12 +927,8 @@ class SeasonV8State:
             self.sched[g.home_team].append(d)
             self.sched[g.away_team].append(d)
 
-        # D1 universe: any known D1 team + any team in 8+ season games observed strictly before query
-        counts: Counter[str] = Counter()
-        for g in ordered:
-            counts[g.home_team] += 1
-            counts[g.away_team] += 1
-        d1_set = set(known_d1) | set(conferences.keys()) | {t for t, c in counts.items() if c >= D1_MIN_GAMES}
+        # Strictly causal D1 universe: prior known D1 teams + season conference map (never future game counts)
+        d1_set = set(known_d1) | set(conferences.keys())
         self.d1 = sorted(d1_set)
         self.idx = {t: i for i, t in enumerate(self.d1)}
         self.n = len(self.d1)
@@ -957,8 +1007,13 @@ class SeasonV8State:
         self._tp: dict[str, list[float]] = defaultdict(lambda: [0.0] * 8)  # 3m,3a,3mo,3ao,ftm,fta,ftmo,ftao
         self._ng: Counter[str] = Counter()
         self._pb_hist: dict[str, list[PlayerBoxTeamSide]] = defaultdict(list)
+        self._pb_mins: dict[str, dict[str, float]] = defaultdict(lambda: defaultdict(float))
+        self._pb_usage: dict[str, dict[str, float]] = defaultdict(lambda: defaultdict(float))
+        self._day_pm_cache: dict[str, dict[str, float]] = {}
 
     def advance_to(self, k: int) -> None:
+        if self._cursor < k:
+            self._day_pm_cache.clear()
         while self._cursor < k:
             i = self._cursor
             g = self.games[i]
@@ -975,10 +1030,15 @@ class SeasonV8State:
                     ta[idx_s + 4] += float(h3[idx_s])
             if self.pb_sides[i] is not None:
                 hp, ap = self.pb_sides[i]
-                if hp.played:
-                    self._pb_hist[g.home_team].append(hp)
-                if ap.played:
-                    self._pb_hist[g.away_team].append(ap)
+                for tname, side_pb in ((g.home_team, hp), (g.away_team, ap)):
+                    if side_pb.played:
+                        self._pb_hist[tname].append(side_pb)
+                        pm = self._pb_mins[tname]
+                        pu = self._pb_usage[tname]
+                        for aid, mn in side_pb.played.items():
+                            pm[aid] += mn
+                        for aid, us in side_pb.usage.items():
+                            pu[aid] += us
             self._cursor += 1
 
     def solve_day_state(self, k: int) -> dict[str, Any]:
@@ -1072,6 +1132,9 @@ class SeasonV8State:
         return float(c_h - c_a)
 
     def _team_player_metrics(self, team: str) -> dict[str, float]:
+        cached = self._day_pm_cache.get(team)
+        if cached is not None:
+            return cached
         hist = self._pb_hist.get(team, ())
         avail = {
             "avail_top7_prev1": 0.0,
@@ -1089,15 +1152,11 @@ class SeasonV8State:
             "has_prior": 0.0,
         }
         if not hist:
+            self._day_pm_cache[team] = avail
             return avail
 
-        season_mins: dict[str, float] = defaultdict(float)
-        usage_tot: dict[str, float] = defaultdict(float)
-        for g in hist:
-            for a, mn in g.played.items():
-                season_mins[a] += mn
-            for a, u in g.usage.items():
-                usage_tot[a] += u
+        season_mins = self._pb_mins[team]
+        usage_tot = self._pb_usage[team]
         total_mn = sum(season_mins.values())
         tu = sum(usage_tot.values())
         if tu > 0.0:
@@ -1167,6 +1226,7 @@ class SeasonV8State:
             avail["ret_min_share_transfer_in"] = t_min
             avail["ret_gmsc_share_transfer_in"] = t_gmsc
             avail["has_prior"] = 1.0
+        self._day_pm_cache[team] = avail
         return avail
 
     def feature_vector(
@@ -1582,6 +1642,8 @@ class NCAABSpreadModelV8:
         self,
         history: Sequence[GameRecord],
         upcoming: Sequence[UpcomingGame],
+        *,
+        v7_overrides: Mapping[str, V7Margin] | None = None,
     ) -> tuple[dict[str, np.ndarray], dict[str, V7Margin]]:
         """Extract canonical PIT feature vectors and Stage-1 v7 predictions per ``event_id``."""
         if not upcoming:
@@ -1621,7 +1683,7 @@ class NCAABSpreadModelV8:
             self._feeds.ensure_day_boxes(f"{sy - 1}-07-01", max_day)
             prior_pb = self._feeds.prior_player_season(sy - 1)
             fin1, fin2 = self._prior_finals_up_to(merged_by_season, sy)
-            confs = self._v7_serving._model.conferences_for(sy)
+            confs = self._v7_serving._model._conf_ids.get(sy, {})
             # Only games in this season strictly before max_day enter SeasonV8State (each day slices k)
             s_games = [
                 g
@@ -1632,10 +1694,17 @@ class NCAABSpreadModelV8:
 
             for day in s_days:
                 games_day = by_day[day]
-                try:
-                    v7_day = self._v7_serving.margins(history, games_day)
-                except ValueError:
-                    v7_day = {}
+                if v7_overrides is not None:
+                    v7_day = {
+                        str(u.event_id): v7_overrides[str(u.event_id)]
+                        for u in games_day
+                        if str(u.event_id) in v7_overrides
+                    }
+                else:
+                    try:
+                        v7_day = self._v7_serving.margins(history, games_day)
+                    except ValueError:
+                        v7_day = {}
                 v7_all.update(v7_day)
                 k = bisect.bisect_left(state.days, day)
                 state.advance_to(k)

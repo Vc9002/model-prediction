@@ -17,12 +17,14 @@ from collections.abc import Callable, Collection, Iterable, Sequence
 from concurrent.futures import ThreadPoolExecutor
 from contextlib import contextmanager
 from dataclasses import asdict
-from datetime import date
+from datetime import date, datetime, timedelta
+from datetime import time as clock_time
 from pathlib import Path
 from typing import Any
 
 import httpx
 
+from ..auto_buyer_chores import chore_done_since, mark_chore_done
 from ..backtester import walk_forward_backtest
 from ..bans import TeamBanList
 from ..champion_challenger import (
@@ -107,6 +109,50 @@ def _ahead_keep_slugs(config: dict, league: str) -> frozenset[str]:
         return frozenset()
 
 
+# Eastern clock times after which one full capture of the week-ahead dates 2 to 7 days out is due, when the
+# daily job asks for the cadence: the first run after 07:00 and the first after 15:00. Tomorrow's games, and
+# every date holding a game with an open pick, are still captured on every run. A run costs about 200 s of
+# the serialized Polymarket chain, nearly all of it on far dates, and a far line moves slowly.
+NFL_WEEK_AHEAD_FAR_SLOTS_ET = (clock_time(7, 0), clock_time(15, 0))
+NFL_WEEK_AHEAD_FAR_CHORE = "nfl_week_ahead_far_capture"
+_NFL_FAR_FIRST_OFFSET = 2  # offset 1 (tomorrow) is always captured
+
+
+def _latest_far_slot_start(now: datetime) -> datetime:
+    """Start of the most recent far-capture slot at or before ``now`` (Eastern wall clock)."""
+    today = now.astimezone(EASTERN).date()
+    starts = [
+        datetime.combine(today + timedelta(days=shift), slot, tzinfo=EASTERN)
+        for shift in (-1, 0)
+        for slot in NFL_WEEK_AHEAD_FAR_SLOTS_ET
+    ]
+    return max(start for start in starts if start <= now)
+
+
+def _open_nfl_pick_dates(config: dict, *, ledgers_db: Path | None = None) -> set[str] | None:
+    """Eastern game dates of every open NFL row in any ledger tier, or None when they cannot be read.
+
+    None is not "no open picks": the caller then captures every date, so a lookup that fails (xlsx
+    authority, a locked or missing database, a row without a parsable start) can only cost time.
+    """
+    try:
+        if ledgers_db is None:
+            from ..main_ledgers import ledger_authority
+
+            if ledger_authority() != "sqlite":
+                return None
+            ledgers_db = RuntimePaths.resolve(repo_root=Path(ledger_path(config)).parent.parent).ledgers_db
+        from ..pretip_close_capture import ALL_LEDGER_TIERS, open_pick_start_times
+
+        return {
+            parse_utc(start).astimezone(EASTERN).date().isoformat()
+            for start in open_pick_start_times(ledgers_db, "nfl", ALL_LEDGER_TIERS)
+        }
+    except Exception:  # losing the lookup must not stop the capture
+        logger.warning("open NFL pick date lookup failed; capturing every week-ahead date", exc_info=True)
+        return None
+
+
 def capture_nfl_polymarket_week_ahead(
     config: dict,
     start_date: str,
@@ -115,6 +161,9 @@ def capture_nfl_polymarket_week_ahead(
     client: Any | None = None,
     capture_fn: Any | None = None,
     snapshot_root: Path | None = None,
+    far_cadence: bool = False,
+    now: datetime | None = None,
+    open_dates_fn: Callable[[dict], set[str] | None] | None = None,
 ) -> dict[str, Any]:
     """Snapshot Polymarket NFL books for every game in the next `days` dates.
 
@@ -123,18 +172,44 @@ def capture_nfl_polymarket_week_ahead(
     "closing" snapshot identical to the decision quote (CLV was zero by construction).
     Dates are filed under each game's own Eastern date, the same layout the forecast
     and settlement readers already use. Fail-soft per date.
-    """
-    from datetime import timedelta
 
+    With ``far_cadence`` the dates 2 or more days out are captured only once per slot of
+    ``NFL_WEEK_AHEAD_FAR_SLOTS_ET`` (marked under the snapshot root after a capture with no
+    errors), plus any date holding a game with an open pick, on every run. Tomorrow is always
+    captured. Without it every date is captured, as before.
+    """
     poly = client or PolymarketUSClient(max_attempts=2)
     capture = capture_fn or capture_slate_snapshots
     root = snapshot_root if snapshot_root is not None else _capture_snapshot_root(config)
     first = date.fromisoformat(start_date)
+    capture_now = now if now is not None else utc_now()
+    # The slot mark follows the wall clock, so a rerun for another day must not read or write it.
+    if far_cadence and first != capture_now.astimezone(EASTERN).date():
+        far_cadence = False
+    far_due = True
+    open_dates: set[str] = set()
+    if far_cadence:
+        slot_start = _latest_far_slot_start(capture_now)
+        far_due = not chore_done_since(root, NFL_WEEK_AHEAD_FAR_CHORE, slot_start, now=capture_now)
+        if not far_due:
+            try:
+                found = (open_dates_fn or _open_nfl_pick_dates)(config)
+            except Exception:  # noqa: BLE001 -- an unreadable answer means "capture every date"
+                found = None
+            if found is None:
+                far_due = True
+            else:
+                open_dates = found
+    skipped_far: list[str] = []
+    rate_limited: list[str] = []
     per_date: dict[str, Any] = {}
     errors: dict[str, str] = {}
     # Offset 0 is the main slate capture's job; start at tomorrow.
     for offset in range(1, max(2, days + 1)):
         game_date = (first + timedelta(days=offset)).isoformat()
+        if offset >= _NFL_FAR_FIRST_OFFSET and not far_due and game_date not in open_dates:
+            skipped_far.append(game_date)
+            continue
         try:
             events = poly.slate("NFL", date.fromisoformat(game_date), "America/New_York")
         except httpx.HTTPError as exc:
@@ -152,6 +227,8 @@ def capture_nfl_polymarket_week_ahead(
                 ladder_keep=2,
                 ladder_leagues=frozenset({"NFL"}),
                 ladder_keep_slugs=_ahead_keep_slugs(config, "NFL"),
+                # REST /book alone cost about 230 s here on 2026-12-07: the gateway throttled it.
+                ws_book_fetcher=_capture_ws_fetcher(),
             )
         except Exception as exc:  # noqa: BLE001 -- one date must not stop the rest of the week
             errors[game_date] = f"{type(exc).__name__}: {exc}"[:200]
@@ -160,12 +237,22 @@ def capture_nfl_polymarket_week_ahead(
             "events": len(events),
             "captured": result.get("captured") if isinstance(result, dict) else None,
         }
+        if isinstance(result, dict):
+            ws_keys = ("ws_requested", "ws_captured", "ws_failure", "ws_elapsed_seconds")
+            per_date[game_date].update({key: result[key] for key in ws_keys if key in result})
+        # A capture that gave up its queue after repeated 429s still returns normally, with books missing.
+        if isinstance(result, dict) and result.get("source_rate_limited"):
+            rate_limited.append(game_date)
+    if far_cadence and far_due and not errors and not rate_limited:
+        mark_chore_done(root, NFL_WEEK_AHEAD_FAR_CHORE, now=capture_now)
     return {
         "status": "ok" if not errors else ("partial" if per_date else "error"),
         "start_date": start_date,
         "days": days,
         "dates": per_date,
         "errors": errors,
+        "far_dates_skipped": skipped_far,
+        "rate_limited_dates": rate_limited,
     }
 
 
@@ -322,7 +409,7 @@ def _capture_seconds(name: str, default: float) -> float | None:
 
 
 def _capture_ws_fetcher() -> Callable[..., Any] | None:
-    """The WebSocket book source of the slate capture. On by default, with REST /book as the
+    """The WebSocket book source of the slate and NFL week-ahead captures. On by default, with REST /book as the
     fallback; POLYMARKET_CAPTURE_WS=off, 0 or false returns None (REST only)."""
     if os.environ.get("POLYMARKET_CAPTURE_WS", "").strip().lower() in {"off", "0", "false"}:
         return None
@@ -597,9 +684,7 @@ def _clear_today_open(
     """
     now = utc_now()
     to_remove = []
-    for row in ledger.rows():
-        if row.get("status") != "open":
-            continue
+    for row in _open_rows(ledger):
         if leagues is not None and str(row.get("league", "")).casefold() not in leagues:
             continue
         created = str(row.get("created_at_utc", "") or "")
@@ -637,9 +722,12 @@ def _clear_today_open(
 def _open_rows(ledger: Any, leagues: Collection[str] | None = None) -> list[dict[str, str]]:
     """Open rows (optionally one league set), captured BEFORE a refresh retires them."""
     wanted = {str(name).casefold() for name in leagues} if leagues is not None else None
+    # open_rows() is the open subset of rows() in the same order, without decoding the settled history
+    # (about 27,000 Main and Flat rows for 82 open ones, read four times a daily run, 2026-12-07).
+    read = getattr(ledger, "open_rows", ledger.rows)
     return [
         row
-        for row in ledger.rows()
+        for row in read()
         if row.get("status") == "open" and (wanted is None or str(row.get("league", "")).casefold() in wanted)
     ]
 

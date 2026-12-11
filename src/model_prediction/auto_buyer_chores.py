@@ -12,6 +12,7 @@ import json
 import logging
 import os
 from collections.abc import Callable
+from datetime import datetime
 from pathlib import Path
 from typing import Any
 
@@ -32,16 +33,33 @@ def _mark_path(data_root: Path | str, name: str) -> Path:
     return Path(data_root) / "logs" / f"auto_buyer_chore_{name}.json"
 
 
-def mark_chore_done(data_root: Path | str, name: str) -> None:
-    """Record that ``name`` just finished. A failed write only means the work is repeated."""
+def mark_chore_done(data_root: Path | str, name: str, *, now: datetime | None = None) -> None:
+    """Record that ``name`` finished at ``now`` (default: just now). A failed write only repeats the work."""
     path = _mark_path(data_root, name)
     try:
         path.parent.mkdir(parents=True, exist_ok=True)
         temporary = path.with_suffix(f".{os.getpid()}.tmp")
-        temporary.write_text(json.dumps({"finished_at_utc": iso_utc(utc_now())}), encoding="utf-8")
+        stamp = iso_utc(now if now is not None else utc_now())
+        temporary.write_text(json.dumps({"finished_at_utc": stamp}), encoding="utf-8")
         os.replace(temporary, path)
     except OSError:
         _logger.warning("Could not record the %s chore", name, exc_info=True)
+
+
+def chore_done_since(
+    data_root: Path | str, name: str, since: datetime, *, now: datetime | None = None
+) -> bool:
+    """True when the mark falls between ``since`` and ``now``.
+
+    A clock boundary (a slot start, midnight) rather than an age: a skipped run cannot drift the cadence,
+    and a test can pass both ends. Unreadable and future-dated marks read as not done, like above.
+    """
+    try:
+        payload = json.loads(_mark_path(data_root, name).read_text(encoding="utf-8"))
+        finished = parse_utc(str(payload["finished_at_utc"]))
+    except (OSError, ValueError, KeyError, TypeError, OverflowError):
+        return False
+    return since <= finished <= (now if now is not None else utc_now())
 
 
 def chore_done_within(data_root: Path | str, name: str, seconds: float) -> bool:

@@ -62,7 +62,7 @@ _SERVED_VALUE_MIN_ROWS = 10
 
 # Consecutive-skip escalation: (min skipped rows in the streak, min hours the
 # streak spans first-to-last skip). BOTH must hold, so ordinary overlap (the
-# daily job fires ~11x/day on purpose; a run that outlives the next trigger
+# daily job fires 18x/day on purpose; a run that outlives the next trigger
 # gives 1-2 skips) can never trip it, while a lock that stays held (hung
 # worker, stale lease) makes every later run skip and is caught within hours.
 # Sized from E:/model-prediction-runtime/runs.db on 2026-11-22: every skip
@@ -81,7 +81,7 @@ CHORES_WORKER_NAME = "auto-buyer-chores"
 _CHORES_TRAIL_DEGRADE_MINUTES = 30.0
 _SKIP_ESCALATION_DEFAULT = (3, 6.0)  # slowest cadences (calibrate 6 h)
 _SKIP_ESCALATION: dict[str, tuple[int, float]] = {
-    "daily": (3, 3.0),  # every 90 min 09:00-21:00 (each skip waits up to 45 min); 60 min timeout
+    "daily": (3, 3.0),  # hourly 07:02-23:02 (each skip waits up to 45 min); 90 min timeout
     "production": (3, 6.0),  # every 3 h; 15 min timeout, no skip ever recorded
     "auto-buyer": (12, 3.0),  # every 5 min (was 15); 25 min timeout; 2026-10-31 hung lease ran >3 h
     "nba-pretip-capture": (6, 1.0),  # every 10 min, takes no lock; 5 min timeout

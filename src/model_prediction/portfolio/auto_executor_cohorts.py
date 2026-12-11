@@ -36,10 +36,12 @@ COHORT_OPTIONAL_KEYS = frozenset(
 )
 # `buy_window_minutes` (optional, per cohort) narrows how close to tip the cohort buys: its rows are
 # bought only inside min(global max_event_lookahead_hours, this) of the start. It can never widen the
-# global window, and absent means exactly the global behaviour. The floor keeps it away from the last
-# minutes, where submit tails reach 43 s and resting fallbacks expire 90 s before the start; the ceiling
-# is a sanity bound (anything above the global lookahead is narrowed to it at use).
-COHORT_BUY_WINDOW_MIN_MINUTES = 10.0
+# global window, and absent means exactly the global behaviour. The ceiling is a sanity bound (anything
+# above the global lookahead is narrowed to it at use).
+# Floor 3 (operator 2026-12-10: buy about 2 minutes before tip, after the last pre-tip re-price; was
+# 10). The live worker runs on even minutes, so a 3-minute window is one pass about 117 s out. Resting
+# fallbacks are never placed that late (they expire 90 s before the start), so the buy is IOC only.
+COHORT_BUY_WINDOW_MIN_MINUTES = 3.0
 COHORT_BUY_WINDOW_MAX_MINUTES = 120.0
 # Phantom-edge guard for every cohort: a live-ask edge above 25% is far more often a bad quote than
 # a mispriced market, and no window may reach above it. Same value as the NCAAB paper trial's sanity

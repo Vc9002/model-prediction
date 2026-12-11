@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import os
 import tempfile
+import threading
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
@@ -25,6 +26,11 @@ class BanEntry:
     review_after: str | None = None
 
 
+# (file bytes, parsed config) per config path; see TeamBanList._load_for_listing.
+_PARSED_CONFIGS: dict[str, tuple[bytes, Any]] = {}
+_PARSED_CONFIGS_LOCK = threading.Lock()
+
+
 class TeamBanList:
     def __init__(
         self,
@@ -40,6 +46,26 @@ class TeamBanList:
     def _load(self) -> dict[str, Any]:
         with self.config_path.open(encoding="utf-8") as handle:
             return yaml.safe_load(handle)
+
+    def _load_for_listing(self) -> dict[str, Any]:
+        """The parsed config for read-only use, reparsed only when the file's bytes change.
+
+        Every ``check()`` re-parsed the whole config (~60 ms of pure-Python YAML) once per team per
+        contract, and the forecast runs those checks while holding the ledger lock. The file is
+        compared by content, not mtime: a coarse timestamp can miss a same-size rewrite. Callers
+        must not mutate the result (``_mutate`` uses ``_load``).
+        """
+        raw = self.config_path.read_bytes()
+        key = str(self.config_path)
+        with _PARSED_CONFIGS_LOCK:
+            cached = _PARSED_CONFIGS.get(key)
+            if cached is not None and cached[0] == raw:
+                return cached[1]
+            # What open(encoding="utf-8") in text mode hands the parser: universal newlines.
+            text = raw.decode("utf-8").replace("\r\n", "\n").replace("\r", "\n")
+            parsed = yaml.safe_load(text)
+            _PARSED_CONFIGS[key] = (raw, parsed)
+            return parsed
 
     def _entries(self, config: dict[str, Any]) -> list[BanEntry]:
         section = config.get("team_ban_list", {})
@@ -89,7 +115,7 @@ class TeamBanList:
         return _deduped
 
     def list(self) -> list[BanEntry]:
-        return self._entries(self._load())
+        return self._entries(self._load_for_listing())
 
     def check(self, league: League | str, team_input: str) -> tuple[CanonicalTeam, bool]:
         try:

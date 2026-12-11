@@ -16,9 +16,7 @@ from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
 from datetime import date, timedelta
 from pathlib import Path
-from typing import Any
-
-from sklearn.linear_model import LogisticRegression
+from typing import TYPE_CHECKING, Any
 
 from .calibration import calibration_metrics
 from .config import PROJECT_ROOT
@@ -37,6 +35,9 @@ from .features.trends import TrendEngine
 from .lifecycle import evaluate_locked_holdout
 from .models.learned_market import build_artifact, learn_confidence_threshold
 from .pricing import american_to_decimal
+
+if TYPE_CHECKING:
+    from sklearn.linear_model import LogisticRegression
 
 logger = logging.getLogger(__name__)
 
@@ -1505,6 +1506,9 @@ def evaluate_variant_3way(
     feature_names: Sequence[str],
 ) -> dict[str, Any]:
     """3-way multinomial LR for soccer (home/draw/away)."""
+    # sklearn costs ~2 s to import (with pandas, joblib, scipy); only the fit paths need it.
+    from sklearn.linear_model import LogisticRegression
+
     model = LogisticRegression(max_iter=2_000, solver="lbfgs")
     X_train = _matrix(train, feature_names)
     y_train = [row.outcome_3way for row in train]
@@ -2098,6 +2102,8 @@ def qualify_tennis_elo_model(data_root: str | Path, minimum_history_matches: int
 
 
 def _fit(rows: Sequence[ValidationRow], feature_names: Sequence[str]) -> LogisticRegression:
+    from sklearn.linear_model import LogisticRegression  # lazy: see evaluate_variant_3way
+
     model = LogisticRegression(max_iter=2_000, solver="lbfgs")
     model.fit(_matrix(rows, feature_names), [row.outcome for row in rows])
     return model

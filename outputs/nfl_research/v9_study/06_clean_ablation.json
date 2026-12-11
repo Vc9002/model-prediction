@@ -1,0 +1,992 @@
+{
+  "meta": {
+    "script": "scripts/nfl_research/v9_study/06_clean_ablation.py",
+    "seasons_built": "2016-2024",
+    "eval_seasons": [
+      2017,
+      2018,
+      2019,
+      2020,
+      2021,
+      2022,
+      2023,
+      2024
+    ],
+    "max_season_assert": 2024,
+    "locked_holdout": "2025-2026 never loaded or evaluated",
+    "n_eval_rows": 2209,
+    "rows_per_season": {
+      "2017": 267,
+      "2018": 267,
+      "2019": 267,
+      "2020": 269,
+      "2021": 285,
+      "2022": 284,
+      "2023": 285,
+      "2024": 285
+    },
+    "bootstrap": {
+      "draws": 5000,
+      "seed": 20261206,
+      "unit": "game (paired resample)"
+    },
+    "joint_ridge_halflife_days": 140,
+    "ridge_alphas": [
+      10.0,
+      30.0,
+      100.0,
+      300.0,
+      1000.0,
+      3000.0
+    ],
+    "dataset": {
+      "dataset_source": "fresh build",
+      "rows_2016_2024": 2476,
+      "dome_live_vs_observed_roof": {
+        "1|dome": 339,
+        "0|outdoors": 1529,
+        "1|open": 46,
+        "1|closed": 295
+      },
+      "n_roof_open_games_2017_2024": 46
+    },
+    "runtime_seconds": 41.0
+  },
+  "margin": {
+    "baseline": "Elo-only",
+    "variants": {
+      "Elo-only": {
+        "n": 2209,
+        "mae": 10.286494922020426,
+        "rmse": 13.315493993857483,
+        "bias": 0.4125017828886399,
+        "n_features": 2,
+        "cols": [
+          "is_home",
+          "elo_diff"
+        ]
+      },
+      "Joint Ridge Full": {
+        "n": 2209,
+        "mae": 10.24567771844067,
+        "rmse": 13.243838949276771,
+        "bias": 0.379687050529118,
+        "n_features": 22,
+        "cols": [
+          "is_home",
+          "elo_diff",
+          "ridge_marg_slow",
+          "ridge_marg_fast",
+          "ridge_net_epa",
+          "ridge_net_sr",
+          "pts_off_def_diff",
+          "pass_diff",
+          "rush_diff",
+          "sr_diff",
+          "exp_diff",
+          "rz_diff",
+          "sack_diff",
+          "qb_epa_diff",
+          "qb_cpoe_diff",
+          "qb_change_diff",
+          "to_luck_diff",
+          "fg_oe_diff",
+          "pen_yds_diff",
+          "rest_diff",
+          "bye_diff",
+          "short_week_diff"
+        ]
+      },
+      "Rich set (05)": {
+        "n": 2209,
+        "mae": 10.242056116776563,
+        "rmse": 13.240590926245575,
+        "bias": 0.368808761795717,
+        "n_features": 32,
+        "cols": [
+          "is_home",
+          "elo_diff",
+          "elo_fast_diff",
+          "ridge_marg_slow",
+          "ridge_marg_fast",
+          "ridge_net_epa",
+          "ridge_net_nypp",
+          "ridge_net_sr",
+          "pts_off_def_diff",
+          "pass_diff",
+          "rush_diff",
+          "nypa_diff",
+          "ypc_diff",
+          "sr_diff",
+          "exp_diff",
+          "rz_diff",
+          "sack_diff",
+          "hits_diff",
+          "funnel_diff",
+          "qb_epa_diff",
+          "qb_cpoe_diff",
+          "qb_change_diff",
+          "to_luck_diff",
+          "int_luck_diff",
+          "scoring_luck_diff",
+          "fg_oe_diff",
+          "pen_yds_diff",
+          "rest_diff",
+          "bye_diff",
+          "short_week_diff",
+          "travel_1000km",
+          "eastbound_tz"
+        ]
+      },
+      "Elo-only + is_home_modern [UNCLEAN, post-hoc feature]": {
+        "n": 2209,
+        "mae": 10.293244725378264,
+        "rmse": 13.338542282434876,
+        "bias": 0.06646784661443886,
+        "n_features": 3,
+        "cols": [
+          "is_home",
+          "elo_diff",
+          "is_home_modern"
+        ]
+      },
+      "Joint Ridge Full + is_home_modern [UNCLEAN, post-hoc feature]": {
+        "n": 2209,
+        "mae": 10.242210819097059,
+        "rmse": 13.260385468158816,
+        "bias": 0.11099139420440222,
+        "n_features": 23,
+        "cols": [
+          "is_home",
+          "elo_diff",
+          "ridge_marg_slow",
+          "ridge_marg_fast",
+          "ridge_net_epa",
+          "ridge_net_sr",
+          "pts_off_def_diff",
+          "pass_diff",
+          "rush_diff",
+          "sr_diff",
+          "exp_diff",
+          "rz_diff",
+          "sack_diff",
+          "qb_epa_diff",
+          "qb_cpoe_diff",
+          "qb_change_diff",
+          "to_luck_diff",
+          "fg_oe_diff",
+          "pen_yds_diff",
+          "rest_diff",
+          "bye_diff",
+          "short_week_diff",
+          "is_home_modern"
+        ]
+      }
+    },
+    "vs_baseline": {
+      "Joint Ridge Full": {
+        "diff": -0.04081720357975838,
+        "ci_lo": -0.1202118463455754,
+        "ci_hi": 0.043628577273680635,
+        "ci_excludes_zero": false,
+        "boot_share_variant_better": 0.8344,
+        "per_season_diff": {
+          "2017": -0.1270680103610677,
+          "2018": -0.15175485046379092,
+          "2019": 0.13510332228680955,
+          "2020": 0.009745214513886186,
+          "2021": -0.07866456936456191,
+          "2022": -0.09501511451301245,
+          "2023": 0.004864148765980047,
+          "2024": -0.022442583263056842
+        },
+        "seasons_variant_better": 5,
+        "n_seasons": 8
+      },
+      "Rich set (05)": {
+        "diff": -0.04443880524386311,
+        "ci_lo": -0.12432273488912642,
+        "ci_hi": 0.04086705192174375,
+        "ci_excludes_zero": false,
+        "boot_share_variant_better": 0.8552,
+        "per_season_diff": {
+          "2017": -0.0960517399378334,
+          "2018": -0.18326685298999662,
+          "2019": 0.05936216711126415,
+          "2020": 0.04615032716368385,
+          "2021": -0.010660421148636781,
+          "2022": -0.14463593209093017,
+          "2023": 0.012502235219708486,
+          "2024": -0.039648089102220056
+        },
+        "seasons_variant_better": 5,
+        "n_seasons": 8
+      },
+      "Elo-only + is_home_modern [UNCLEAN, post-hoc feature]": {
+        "diff": 0.006749803357837608,
+        "ci_lo": -0.01823536692457441,
+        "ci_hi": 0.032848425432046253,
+        "ci_excludes_zero": false,
+        "boot_share_variant_better": 0.2932,
+        "per_season_diff": {
+          "2017": 0.0,
+          "2018": 0.0,
+          "2019": 0.0,
+          "2020": 0.0,
+          "2021": 8.73694094965179e-05,
+          "2022": 0.03843882446087648,
+          "2023": 0.01792288394669758,
+          "2024": -0.003997307845406884
+        },
+        "seasons_variant_better": 1,
+        "n_seasons": 8
+      },
+      "Joint Ridge Full + is_home_modern [UNCLEAN, post-hoc feature]": {
+        "diff": -0.04428410292336795,
+        "ci_lo": -0.12721745159895573,
+        "ci_hi": 0.04263336208401261,
+        "ci_excludes_zero": false,
+        "boot_share_variant_better": 0.8436,
+        "per_season_diff": {
+          "2017": -0.12706801036106796,
+          "2018": -0.15175485046379078,
+          "2019": 0.13510332228680957,
+          "2020": 0.009745214513886259,
+          "2021": -0.10225308976132287,
+          "2022": -0.09961828217203518,
+          "2023": 0.007055154539409003,
+          "2024": -0.02332956349892152
+        },
+        "seasons_variant_better": 5,
+        "n_seasons": 8
+      }
+    },
+    "extra_pairs": [
+      {
+        "variant": "Rich set (05)",
+        "reference": "Joint Ridge Full",
+        "cmp": {
+          "diff": -0.0036216016641047307,
+          "ci_lo": -0.03743155519367698,
+          "ci_hi": 0.030389058903768012,
+          "ci_excludes_zero": false,
+          "boot_share_variant_better": 0.5786,
+          "per_season_diff": {
+            "2017": 0.0310162704232343,
+            "2018": -0.03151200252620574,
+            "2019": -0.07574115517554544,
+            "2020": 0.03640511264979765,
+            "2021": 0.06800414821592513,
+            "2022": -0.04962081757791775,
+            "2023": 0.007638086453728427,
+            "2024": -0.01720550583916323
+          },
+          "seasons_variant_better": 4,
+          "n_seasons": 8
+        }
+      },
+      {
+        "variant": "Joint Ridge Full + is_home_modern [UNCLEAN, post-hoc feature]",
+        "reference": "Joint Ridge Full",
+        "cmp": {
+          "diff": -0.003466899343609569,
+          "ci_lo": -0.02265291423672664,
+          "ci_hi": 0.01665018792935432,
+          "ci_excludes_zero": false,
+          "boot_share_variant_better": 0.6292,
+          "per_season_diff": {
+            "2017": -2.5697296974469914e-16,
+            "2018": 7.858882084425265e-17,
+            "2019": -3.118604001756058e-17,
+            "2020": 7.676635040159075e-17,
+            "2021": -0.023588520396760928,
+            "2022": -0.004603167659022744,
+            "2023": 0.0021910057734289695,
+            "2024": -0.0008869802358646966
+          },
+          "seasons_variant_better": 5,
+          "n_seasons": 8
+        }
+      }
+    ],
+    "winner": {
+      "n": 1935,
+      "seasons": "2018-2024",
+      "variants": {
+        "Elo-only": {
+          "n": 1935,
+          "brier": 0.22250611386597136,
+          "log_loss": 0.6367560450314628,
+          "hit": 0.641343669250646
+        },
+        "Joint Ridge Full": {
+          "n": 1935,
+          "brier": 0.2225898494203324,
+          "log_loss": 0.637234131563809,
+          "hit": 0.6490956072351421
+        },
+        "Rich set (05)": {
+          "n": 1935,
+          "brier": 0.2233230934509879,
+          "log_loss": 0.6387219117514934,
+          "hit": 0.6475452196382429
+        },
+        "Elo-only + is_home_modern [UNCLEAN, post-hoc feature]": {
+          "n": 1935,
+          "brier": 0.2228539663331969,
+          "log_loss": 0.6379597714790156,
+          "hit": 0.6397932816537467
+        },
+        "Joint Ridge Full + is_home_modern [UNCLEAN, post-hoc feature]": {
+          "n": 1935,
+          "brier": 0.22277302070981683,
+          "log_loss": 0.6380898142415103,
+          "hit": 0.6521963824289405
+        }
+      },
+      "vs_baseline": {
+        "Joint Ridge Full": {
+          "brier": {
+            "diff": 8.373555436104424e-05,
+            "ci_lo": -0.0026245475210692373,
+            "ci_hi": 0.0028094280994398805,
+            "ci_excludes_zero": false,
+            "boot_share_variant_better": 0.4786,
+            "per_season_diff": {
+              "2018": -0.00466682961356357,
+              "2019": 0.007161917524736432,
+              "2020": 0.00013226741011883916,
+              "2021": 0.004011584598303442,
+              "2022": -0.00633021238615092,
+              "2023": -0.0008236086876839467,
+              "2024": 0.0011886974061667858
+            },
+            "seasons_variant_better": 3,
+            "n_seasons": 7
+          },
+          "log_loss": {
+            "diff": 0.0004780865323463678,
+            "ci_lo": -0.005708777693143816,
+            "ci_hi": 0.006736210267227055,
+            "ci_excludes_zero": false,
+            "boot_share_variant_better": 0.4438,
+            "per_season_diff": {
+              "2018": -0.008892407412321912,
+              "2019": 0.014956985028269183,
+              "2020": 0.001178442149059643,
+              "2021": 0.00909088074451695,
+              "2022": -0.014247731252824353,
+              "2023": -0.0015089297895976952,
+              "2024": 0.0029940349571120645
+            },
+            "seasons_variant_better": 3,
+            "n_seasons": 7
+          }
+        },
+        "Rich set (05)": {
+          "brier": {
+            "diff": 0.0008169795850165116,
+            "ci_lo": -0.002056236825714549,
+            "ci_hi": 0.0037449395334375247,
+            "ci_excludes_zero": false,
+            "boot_share_variant_better": 0.3034,
+            "per_season_diff": {
+              "2018": -0.004288381541229743,
+              "2019": 0.007301479612684357,
+              "2020": 1.2850593742484271e-05,
+              "2021": 0.006116077545315394,
+              "2022": -0.004994408482192674,
+              "2023": 0.00024388267638628084,
+              "2024": 0.0013108409672788787
+            },
+            "seasons_variant_better": 2,
+            "n_seasons": 7
+          },
+          "log_loss": {
+            "diff": 0.0019658667200306923,
+            "ci_lo": -0.004662867683184856,
+            "ci_hi": 0.008657681265492349,
+            "ci_excludes_zero": false,
+            "boot_share_variant_better": 0.293,
+            "per_season_diff": {
+              "2018": -0.007461693366408197,
+              "2019": 0.015762520110972858,
+              "2020": 0.001643651035600175,
+              "2021": 0.012949622353210219,
+              "2022": -0.012019387130323654,
+              "2023": -0.00026125874656473603,
+              "2024": 0.003277912924591062
+            },
+            "seasons_variant_better": 3,
+            "n_seasons": 7
+          }
+        },
+        "Elo-only + is_home_modern [UNCLEAN, post-hoc feature]": {
+          "brier": {
+            "diff": 0.000347852467225544,
+            "ci_lo": -0.0004906885496413966,
+            "ci_hi": 0.001171303432965074,
+            "ci_excludes_zero": false,
+            "boot_share_variant_better": 0.198,
+            "per_season_diff": {
+              "2018": 0.0,
+              "2019": 0.0,
+              "2020": 0.0,
+              "2021": 0.0009678721885909219,
+              "2022": 0.0015294945891907667,
+              "2023": -0.0002343582571243679,
+              "2024": 0.00011822263736931453
+            },
+            "seasons_variant_better": 1,
+            "n_seasons": 7
+          },
+          "log_loss": {
+            "diff": 0.0012037264475528897,
+            "ci_lo": -0.000700703703589109,
+            "ci_hi": 0.0030676459917316897,
+            "ci_excludes_zero": false,
+            "boot_share_variant_better": 0.104,
+            "per_season_diff": {
+              "2018": 0.0,
+              "2019": 0.0,
+              "2020": 0.0,
+              "2021": 0.005188985266897953,
+              "2022": 0.0035516825760814053,
+              "2023": -0.0006105267286954676,
+              "2024": 9.81210225932469e-05
+            },
+            "seasons_variant_better": 1,
+            "n_seasons": 7
+          }
+        },
+        "Joint Ridge Full + is_home_modern [UNCLEAN, post-hoc feature]": {
+          "brier": {
+            "diff": 0.00026690684384551763,
+            "ci_lo": -0.002544438256875918,
+            "ci_hi": 0.003144743381323752,
+            "ci_excludes_zero": false,
+            "boot_share_variant_better": 0.4272,
+            "per_season_diff": {
+              "2018": -0.004666829613563569,
+              "2019": 0.007161917524736428,
+              "2020": 0.00013226741011883046,
+              "2021": 0.004477712617096278,
+              "2022": -0.0052222753134523354,
+              "2023": -0.001141333791966442,
+              "2024": 0.0011892921010257433
+            },
+            "seasons_variant_better": 3,
+            "n_seasons": 7
+          },
+          "log_loss": {
+            "diff": 0.0013337692100476083,
+            "ci_lo": -0.005052734914237923,
+            "ci_hi": 0.00789621767434746,
+            "ci_excludes_zero": false,
+            "boot_share_variant_better": 0.3422,
+            "per_season_diff": {
+              "2018": -0.008892407412321909,
+              "2019": 0.014956985028269166,
+              "2020": 0.001178442149059633,
+              "2021": 0.013285110388472679,
+              "2022": -0.011574081783983307,
+              "2023": -0.0023914804149559486,
+              "2024": 0.002861201765822265
+            },
+            "seasons_variant_better": 3,
+            "n_seasons": 7
+          }
+        }
+      }
+    }
+  },
+  "total": {
+    "baseline": "pts-only (02 as written, observed is_dome)",
+    "variants": {
+      "pts-only (02 as written, observed is_dome)": {
+        "n": 2209,
+        "mae": 10.937971143567227,
+        "rmse": 13.837039815342376,
+        "bias": -0.08066210515337348,
+        "n_features": 3,
+        "cols": [
+          "league_pts_baseline",
+          "pts_proj_sum",
+          "is_dome"
+        ]
+      },
+      "pts-only, no dome flag": {
+        "n": 2209,
+        "mae": 10.988058970204857,
+        "rmse": 13.906280804211578,
+        "bias": -0.1571992792990103,
+        "n_features": 2,
+        "cols": [
+          "league_pts_baseline",
+          "pts_proj_sum"
+        ]
+      },
+      "Joint Ridge Full, NO weather/dome/Denver (leak-free)": {
+        "n": 2209,
+        "mae": 10.819558222280092,
+        "rmse": 13.748416242005112,
+        "bias": -0.26872798644022183,
+        "n_features": 15,
+        "cols": [
+          "recent_tot_base",
+          "pts_proj_sum_c",
+          "pass_sum",
+          "rush_sum",
+          "sr_sum",
+          "exp_sum",
+          "rz_sum",
+          "sack_sum",
+          "pace_sum",
+          "qb_epa_sum",
+          "abs_marg_struct",
+          "is_div",
+          "is_playoffs",
+          "any_short_week",
+          "any_bye"
+        ]
+      },
+      "Joint Ridge Full + live-style dome flag (retractable = indoor)": {
+        "n": 2209,
+        "mae": 10.779296182890471,
+        "rmse": 13.676554583823412,
+        "bias": -0.13143182426124272,
+        "n_features": 16,
+        "cols": [
+          "recent_tot_base",
+          "pts_proj_sum_c",
+          "pass_sum",
+          "rush_sum",
+          "sr_sum",
+          "exp_sum",
+          "rz_sum",
+          "sack_sum",
+          "pace_sum",
+          "qb_epa_sum",
+          "abs_marg_struct",
+          "is_div",
+          "is_playoffs",
+          "any_short_week",
+          "any_bye",
+          "dome_live"
+        ]
+      },
+      "Joint Ridge Full + observed is_dome only [UNCLEAN]": {
+        "n": 2209,
+        "mae": 10.779768044556388,
+        "rmse": 13.691196616929622,
+        "bias": -0.14608415412233838,
+        "n_features": 16,
+        "cols": [
+          "recent_tot_base",
+          "pts_proj_sum_c",
+          "pass_sum",
+          "rush_sum",
+          "sr_sum",
+          "exp_sum",
+          "rz_sum",
+          "sack_sum",
+          "pace_sum",
+          "qb_epa_sum",
+          "abs_marg_struct",
+          "is_div",
+          "is_playoffs",
+          "any_short_week",
+          "any_bye",
+          "is_dome"
+        ]
+      },
+      "Joint Ridge Full + observed wind/temp/dome [UNCLEAN]": {
+        "n": 2209,
+        "mae": 10.759803523262176,
+        "rmse": 13.658732234779457,
+        "bias": -0.174869937087925,
+        "n_features": 19,
+        "cols": [
+          "recent_tot_base",
+          "pts_proj_sum_c",
+          "pass_sum",
+          "rush_sum",
+          "sr_sum",
+          "exp_sum",
+          "rz_sum",
+          "sack_sum",
+          "pace_sum",
+          "qb_epa_sum",
+          "abs_marg_struct",
+          "is_div",
+          "is_playoffs",
+          "any_short_week",
+          "any_bye",
+          "is_dome",
+          "wind_ex10",
+          "wind_ex15",
+          "cold_ex40"
+        ]
+      },
+      "Rich total (05 cols), leak-free": {
+        "n": 2209,
+        "mae": 10.8263626111384,
+        "rmse": 13.740142384935055,
+        "bias": -0.21009875221801674,
+        "n_features": 19,
+        "cols": [
+          "recent_tot_base",
+          "pts_proj_sum_c",
+          "pass_sum",
+          "rush_sum",
+          "nypa_sum",
+          "ypc_sum",
+          "sr_sum",
+          "exp_sum",
+          "rz_sum",
+          "sack_sum",
+          "pace_sum",
+          "qb_epa_sum",
+          "scoring_luck_sum",
+          "abs_marg_struct",
+          "is_div",
+          "is_playoffs",
+          "any_short_week",
+          "any_bye",
+          "is_turf"
+        ]
+      },
+      "05 pts-only: recent_tot_base + pts_proj_sum_c (diagnostic)": {
+        "n": 2209,
+        "mae": 10.893354326876432,
+        "rmse": 13.79720372211417,
+        "bias": -0.22985844732031596,
+        "n_features": 2,
+        "cols": [
+          "recent_tot_base",
+          "pts_proj_sum_c"
+        ]
+      }
+    },
+    "vs_baseline": {
+      "pts-only, no dome flag": {
+        "diff": 0.05008782663763027,
+        "ci_lo": 0.008945772586204728,
+        "ci_hi": 0.0916979639447052,
+        "ci_excludes_zero": true,
+        "boot_share_variant_better": 0.009,
+        "per_season_diff": {
+          "2017": 0.06696231829276107,
+          "2018": -0.03116392871731754,
+          "2019": 0.021882075533151323,
+          "2020": 0.14478480843510225,
+          "2021": 0.02083222132571259,
+          "2022": 0.17499793731850707,
+          "2023": 0.03101812446305279,
+          "2024": -0.02870368897812705
+        },
+        "seasons_variant_better": 2,
+        "n_seasons": 8
+      },
+      "Joint Ridge Full, NO weather/dome/Denver (leak-free)": {
+        "diff": -0.11841292128713483,
+        "ci_lo": -0.22400988549553116,
+        "ci_hi": -0.011778575284434267,
+        "ci_excludes_zero": true,
+        "boot_share_variant_better": 0.9832,
+        "per_season_diff": {
+          "2017": -0.2394520641532719,
+          "2018": -0.05926203460646382,
+          "2019": -0.1233656971255785,
+          "2020": -0.37142487326463003,
+          "2021": -0.02749290184742709,
+          "2022": 0.09046527243235636,
+          "2023": -0.09356334841387262,
+          "2024": -0.14090053600012392
+        },
+        "seasons_variant_better": 7,
+        "n_seasons": 8
+      },
+      "Joint Ridge Full + live-style dome flag (retractable = indoor)": {
+        "diff": -0.15867496067675707,
+        "ci_lo": -0.2553719752904987,
+        "ci_hi": -0.06109894515922227,
+        "ci_excludes_zero": true,
+        "boot_share_variant_better": 0.9988,
+        "per_season_diff": {
+          "2017": -0.24320121742546758,
+          "2018": -0.0347373094030962,
+          "2019": -0.15234932573367538,
+          "2020": -0.4615318229874461,
+          "2021": -0.0762443113097397,
+          "2022": -0.02885186326261526,
+          "2023": -0.14542894551190644,
+          "2024": -0.14071320616303004
+        },
+        "seasons_variant_better": 8,
+        "n_seasons": 8
+      },
+      "Joint Ridge Full + observed is_dome only [UNCLEAN]": {
+        "diff": -0.15820309901083887,
+        "ci_lo": -0.2554477602383619,
+        "ci_hi": -0.06115756222156083,
+        "ci_excludes_zero": true,
+        "boot_share_variant_better": 0.9992,
+        "per_season_diff": {
+          "2017": -0.24914790840338633,
+          "2018": -0.04626649551584769,
+          "2019": -0.14971002370535208,
+          "2020": -0.45666408714026563,
+          "2021": -0.06691295556466097,
+          "2022": -0.03475434667439046,
+          "2023": -0.12677504388775762,
+          "2024": -0.14985427999642414
+        },
+        "seasons_variant_better": 8,
+        "n_seasons": 8
+      },
+      "Joint Ridge Full + observed wind/temp/dome [UNCLEAN]": {
+        "diff": -0.17816762030505096,
+        "ci_lo": -0.28109380939803724,
+        "ci_hi": -0.07501665459577535,
+        "ci_excludes_zero": true,
+        "boot_share_variant_better": 1.0,
+        "per_season_diff": {
+          "2017": -0.2595597356325165,
+          "2018": -0.048570245895535255,
+          "2019": -0.16657598170049456,
+          "2020": -0.422103739127635,
+          "2021": -0.1369269954915609,
+          "2022": -0.054645241459389995,
+          "2023": -0.15730372355175645,
+          "2024": -0.18913990085856033
+        },
+        "seasons_variant_better": 8,
+        "n_seasons": 8
+      },
+      "Rich total (05 cols), leak-free": {
+        "diff": -0.11160853242882657,
+        "ci_lo": -0.21277817902093343,
+        "ci_hi": -0.007222502001136556,
+        "ci_excludes_zero": true,
+        "boot_share_variant_better": 0.9828,
+        "per_season_diff": {
+          "2017": -0.15173368702524478,
+          "2018": -0.07675793145113632,
+          "2019": -0.08399090792889113,
+          "2020": -0.3513751176413645,
+          "2021": -0.05972335608368132,
+          "2022": 0.0916510437169687,
+          "2023": -0.11600271988420971,
+          "2024": -0.15627183054145022
+        },
+        "seasons_variant_better": 7,
+        "n_seasons": 8
+      },
+      "05 pts-only: recent_tot_base + pts_proj_sum_c (diagnostic)": {
+        "diff": -0.04461681669079526,
+        "ci_lo": -0.13272753466095327,
+        "ci_hi": 0.04363903875922344,
+        "ci_excludes_zero": false,
+        "boot_share_variant_better": 0.8432,
+        "per_season_diff": {
+          "2017": -0.23152339801000765,
+          "2018": 0.09767041734793686,
+          "2019": 0.06319231263631839,
+          "2020": -0.46216877923985933,
+          "2021": 0.06527701314994344,
+          "2022": 0.11659842702188403,
+          "2023": -0.017292923602347625,
+          "2024": -0.0075725153924509955
+        },
+        "seasons_variant_better": 4,
+        "n_seasons": 8
+      }
+    },
+    "extra_pairs": [
+      {
+        "variant": "Joint Ridge Full, NO weather/dome/Denver (leak-free)",
+        "reference": "pts-only, no dome flag",
+        "cmp": {
+          "diff": -0.1685007479247651,
+          "ci_lo": -0.2704589352633387,
+          "ci_hi": -0.06671307535973404,
+          "ci_excludes_zero": true,
+          "boot_share_variant_better": 0.9992,
+          "per_season_diff": {
+            "2017": -0.306414382446033,
+            "2018": -0.028098105889146283,
+            "2019": -0.14524777265872982,
+            "2020": -0.5162096816997322,
+            "2021": -0.04832512317313968,
+            "2022": -0.08453266488615073,
+            "2023": -0.12458147287692542,
+            "2024": -0.11219684702199686
+          },
+          "seasons_variant_better": 8,
+          "n_seasons": 8
+        }
+      },
+      {
+        "variant": "Joint Ridge Full + observed wind/temp/dome [UNCLEAN]",
+        "reference": "Joint Ridge Full, NO weather/dome/Denver (leak-free)",
+        "cmp": {
+          "diff": -0.0597546990179161,
+          "ci_lo": -0.1063564719870634,
+          "ci_hi": -0.012392023146998936,
+          "ci_excludes_zero": true,
+          "boot_share_variant_better": 0.9932,
+          "per_season_diff": {
+            "2017": -0.020107671479244624,
+            "2018": 0.010691788710928565,
+            "2019": -0.04321028457491607,
+            "2020": -0.050678865863005025,
+            "2021": -0.10943409364413383,
+            "2022": -0.14511051389174634,
+            "2023": -0.06374037513788379,
+            "2024": -0.04823936485843642
+          },
+          "seasons_variant_better": 7,
+          "n_seasons": 8
+        }
+      },
+      {
+        "variant": "Joint Ridge Full + observed is_dome only [UNCLEAN]",
+        "reference": "Joint Ridge Full, NO weather/dome/Denver (leak-free)",
+        "cmp": {
+          "diff": -0.039790177723704,
+          "ci_lo": -0.07336333238285112,
+          "ci_hi": -0.006808823517072757,
+          "ci_excludes_zero": true,
+          "boot_share_variant_better": 0.989,
+          "per_season_diff": {
+            "2017": -0.009695844250114462,
+            "2018": 0.012995539090616133,
+            "2019": -0.026344326579773585,
+            "2020": -0.0852392138756357,
+            "2021": -0.03942005371723388,
+            "2022": -0.1252196191067468,
+            "2023": -0.033211695473885,
+            "2024": -0.008953743996300226
+          },
+          "seasons_variant_better": 7,
+          "n_seasons": 8
+        }
+      },
+      {
+        "variant": "Joint Ridge Full + live-style dome flag (retractable = indoor)",
+        "reference": "Joint Ridge Full, NO weather/dome/Denver (leak-free)",
+        "cmp": {
+          "diff": -0.040262039389622174,
+          "ci_lo": -0.07815849760043053,
+          "ci_hi": -0.003342230395439234,
+          "ci_excludes_zero": true,
+          "boot_share_variant_better": 0.9824,
+          "per_season_diff": {
+            "2017": -0.003749153272195667,
+            "2018": 0.02452472520336762,
+            "2019": -0.028983628608096862,
+            "2020": -0.09010694972281603,
+            "2021": -0.048751409462312614,
+            "2022": -0.11931713569497161,
+            "2023": -0.05186559709803381,
+            "2024": 0.00018732983709386636
+          },
+          "seasons_variant_better": 6,
+          "n_seasons": 8
+        }
+      },
+      {
+        "variant": "Rich total (05 cols), leak-free",
+        "reference": "Joint Ridge Full, NO weather/dome/Denver (leak-free)",
+        "cmp": {
+          "diff": 0.006804388858308293,
+          "ci_lo": -0.023842560965767944,
+          "ci_hi": 0.03813958618711895,
+          "ci_excludes_zero": false,
+          "boot_share_variant_better": 0.3356,
+          "per_season_diff": {
+            "2017": 0.08771837712802708,
+            "2018": -0.017495896844672502,
+            "2019": 0.039374789196687375,
+            "2020": 0.020049755623265535,
+            "2021": -0.03223045423625423,
+            "2022": 0.0011857712846123382,
+            "2023": -0.022439371470337064,
+            "2024": -0.015371294541326307
+          },
+          "seasons_variant_better": 4,
+          "n_seasons": 8
+        }
+      },
+      {
+        "variant": "05 pts-only: recent_tot_base + pts_proj_sum_c (diagnostic)",
+        "reference": "pts-only, no dome flag",
+        "cmp": {
+          "diff": -0.09470464332842551,
+          "ci_lo": -0.1742101002656267,
+          "ci_hi": -0.014771884047512476,
+          "ci_excludes_zero": true,
+          "boot_share_variant_better": 0.9898,
+          "per_season_diff": {
+            "2017": -0.2984857163027686,
+            "2018": 0.1288343460652544,
+            "2019": 0.04131023710316706,
+            "2020": -0.6069535876749614,
+            "2021": 0.044444791824230855,
+            "2022": -0.058399510296623054,
+            "2023": -0.048311048065400417,
+            "2024": 0.021131173585676052
+          },
+          "seasons_variant_better": 4,
+          "n_seasons": 8
+        }
+      },
+      {
+        "variant": "05 pts-only: recent_tot_base + pts_proj_sum_c (diagnostic)",
+        "reference": "Joint Ridge Full, NO weather/dome/Denver (leak-free)",
+        "cmp": {
+          "diff": 0.0737961045963396,
+          "ci_lo": -0.01823211754004803,
+          "ci_hi": 0.16067403056820773,
+          "ci_excludes_zero": false,
+          "boot_share_variant_better": 0.057,
+          "per_season_diff": {
+            "2017": 0.007928666143264282,
+            "2018": 0.15693245195440067,
+            "2019": 0.1865580097618969,
+            "2020": -0.09074390597522929,
+            "2021": 0.09276991499737053,
+            "2022": 0.026133154589527672,
+            "2023": 0.076270424811525,
+            "2024": 0.1333280206076729
+          },
+          "seasons_variant_better": 1,
+          "n_seasons": 8
+        }
+      }
+    ]
+  },
+  "forecast_weather_variant": {
+    "weather_file": "data\\weather\\nfl_historical.jsonl",
+    "records_total": 258,
+    "records_by_year": {
+      "2026": 258
+    },
+    "forecast_records_dated_2024_or_earlier": 0,
+    "eval_games_2017_2024": 2209,
+    "eval_games_with_prekickoff_forecast": 0,
+    "built": false,
+    "reason": "The live Open-Meteo forecast capture file only holds 2026-dated records, so no 2016-2024 game has a pre-kickoff forecast. The 2026 games are in the locked holdout and were not loaded. A forecast-vs-no-weather comparison on this window cannot be built without archiving historical forecasts first."
+  },
+  "opener_join_check": {
+    "rows_checked": 2209,
+    "complete_matches_via_espn_id": 476,
+    "complete_matches_via_espn_id_by_season": {
+      "2023": 192,
+      "2024": 284
+    },
+    "complete_matches_via_nflverse_game_id": 0,
+    "note": "openers_parsed.json is keyed by ESPN event id; 04 joined on nflverse game_id. No opener or other market line is used in any model or comparison in this script."
+  }
+}

@@ -175,7 +175,7 @@ def test_ncaab_v5_from_artifact():
 
 
 def test_ncaab_v5_production_registry_and_champions():
-    """The v5 entries stay registered; the NCAAB champions are the ones serving since 2026-11-21."""
+    """The v5 entries stay registered; NCAAB spread/moneyline promoted to ncaab-spread-v8."""
     registry = ProductionModelRegistry.load(PROJECT_ROOT)
     ml_champ = registry.champion("NCAAB", "moneyline")
     spread_champ = registry.champion("NCAAB", "spread")
@@ -184,9 +184,9 @@ def test_ncaab_v5_production_registry_and_champions():
     assert "ncaab-spread-v5" in registry.entries
     assert "ncaab-total-v5" in registry.entries
     assert ml_champ is not None and ml_champ.available
-    assert ml_champ.model_id == "ncaab-moneyline-v7m"
+    assert ml_champ.model_id == "ncaab-spread-v8"
     assert spread_champ is not None and spread_champ.available
-    assert spread_champ.model_id == "ncaab-spread-v7"
+    assert spread_champ.model_id == "ncaab-spread-v8"
     assert total_champ is not None and total_champ.available
     assert total_champ.model_id == "ncaab-total-v6"
 

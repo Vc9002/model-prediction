@@ -1,0 +1,12 @@
+{
+  "max_row_diff_v7_raw": 0.0,
+  "max_row_diff_v9": 0.0,
+  "max_row_diff_v9_raw": 0.0,
+  "n": 22964,
+  "n_lined": 22951,
+  "passed": true,
+  "rmse_v7_line": 16.51875465481765,
+  "rmse_v7_raw": 16.97955587318046,
+  "rmse_v9": 16.506360787832353,
+  "rmse_v9_raw": 16.894022518681822
+}

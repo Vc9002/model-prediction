@@ -38,7 +38,7 @@ import time
 import uuid
 from collections.abc import Iterable, Iterator
 from contextlib import contextmanager, suppress
-from datetime import datetime
+from datetime import datetime, timedelta
 from pathlib import Path
 from typing import Any
 
@@ -706,7 +706,29 @@ class PickLedger:
             # contract _read_unlocked() already uses, and the same one the
             # dashboard's picks reader already relies on post-archival.
             return self._filter_rows([], filters or {})
-        return self._filter_rows(self._read_unlocked(), filters or {})
+        # An event_id filter reads that event's rows through idx_ledger_records_event instead of decoding
+        # the whole sport's slice first (~1 s a read on a busy sport, run once per contract per forecast).
+        # _filter_rows still applies every filter, so the narrowing can only drop rows it would drop, and
+        # stable_order keeps equal-timestamp rows in the order the full read returns them.
+        event_id = (filters or {}).get("event_id")
+        narrowed = event_id if isinstance(event_id, str) and event_id else None
+        return self._filter_rows(
+            self._read_unlocked(event_id=narrowed, stable_order=narrowed is not None), filters or {}
+        )
+
+    def open_rows(self) -> list[dict[str, str]]:
+        """The ``status == "open"`` rows of ``rows()``, in the same order.
+
+        Settlement acts on open rows only; under sqlite authority they are found through the
+        partial index on open contracts instead of decoding every settled row's JSON payload.
+        """
+        if self.authority != "sqlite":
+            return [row for row in self.rows() if row["status"] == PickStatus.OPEN.value]
+        self.initialize()
+        if self.retired and not self.path.exists():
+            # Same "missing means empty" contract as rows().
+            return []
+        return self._read_unlocked(open_only=True)
 
     def export_rows(self) -> list[dict[str, str]]:
         """Read the XLSX projection directly, regardless of ledger authority.
@@ -743,7 +765,7 @@ class PickLedger:
         request_teams = {request.away_team.casefold(), request.home_team.casefold()}
         if canonical_team_ids:
             request_teams.update(team_id.casefold() for team_id in canonical_team_ids)
-        for row in self.rows():
+        for row in self._exposure_rows(request, current):
             if not is_qualified_row(row) or row["decision"] != "CALL":
                 continue
             # An OPEN row for this exact same bet (event + market + selection)
@@ -785,6 +807,25 @@ class PickLedger:
             if row["event_id"] == request.event_id and not is_same_bet:
                 event += units
         return Exposure(daily, league_daily, event, team_daily)
+
+    def _exposure_rows(self, request: PickRequest, current: datetime) -> list[dict[str, str]]:
+        """The rows ``exposure`` can count, in the order ``rows()`` returns them.
+
+        Only rows created on the exposure day (Eastern) and rows of the request's own event add to a
+        total, so under sqlite authority the rest of the tier-and-sport slice is never decoded (every
+        pick re-read all of it, inside the ledger lock). The event's older rows come first and the
+        recent ones after, which is the (created_at_utc, rowid) order the full read has; the cut is
+        two days before the Eastern date so no row that parses to today can fall on the old side.
+        """
+        if self.authority != "sqlite" or not request.event_id:
+            return self.rows()
+        self.initialize()
+        if self.retired and not self.path.exists():
+            return []
+        since = (current.astimezone(EXPOSURE_TIMEZONE).date() - timedelta(days=2)).isoformat()
+        older_event_rows = self._read_unlocked(event_id=request.event_id, created_before=since)
+        recent_rows = self._read_unlocked(created_since=since)
+        return [*older_event_rows, *recent_rows]
 
     def append_evaluated(
         self, request: PickRequest, eligibility: EligibilityResult, now: datetime | None = None
@@ -1250,7 +1291,11 @@ class PickLedger:
             raise ValueError("scores cannot be negative")
         with self._lock():
             self._migrate_if_needed()
-            rows = self._read_unlocked()
+            # Only this pick's row is needed: a full tier-and-sport read decoded every stored row's
+            # payload per settled pick (about 0.5 s on flat/ncaab). The list is otherwise used only to
+            # rebuild the XLSX export, so narrow when that export is deferred (see _append_record).
+            pick_scoped = self.authority == "sqlite" and _sqlite_xlsx_export_deferred()
+            rows = self._read_unlocked(pick_id=pick_id if pick_scoped else None)
             row = self._find(rows, pick_id)
             if row["status"] == PickStatus.SETTLED.value:
                 if row["away_score"] == str(away_score) and row["home_score"] == str(home_score):
@@ -1413,7 +1458,7 @@ class PickLedger:
                     "settle",
                     f"op-settle-{pick_id}-{away_score}-{home_score}-{result.value}",
                 )
-            self._write_rows(rows)
+            self._write_export(rows, pick_scoped)
         # Operator directive, 2026-08-02: settlement also mirrors into the
         # per-model ledger, alongside this real, working write, never
         # instead of it -- same fail-soft contract as _append_record's own
@@ -1586,15 +1631,6 @@ class PickLedger:
         restored: list[str] = []
         with self._lock():
             current = self._read_unlocked()
-            retired_ids = (
-                {
-                    item["pick_id"]
-                    for item in self.mirror.pick_rows(tier=self.tier, sport=self.sport)
-                    if item.get("status") == "superseded"
-                }
-                if self.mirror is not None and self.tier
-                else None
-            )
             active = [row for row in current if row["status"] in ("open", "settled")]
             active_slots = {(row["league"].casefold(), row["event_id"], row["market_type"]) for row in active}
             active_versions = {
@@ -1613,8 +1649,19 @@ class PickLedger:
                         continue
                 elif slot in active_slots:
                     continue
-                # Only the rows this refresh actually retired are eligible.
-                if retired_ids is not None and row["pick_id"] not in retired_ids:
+                # Only the rows this refresh actually retired are eligible. Looked up one candidate at a
+                # time (primary key): reading the sport's whole retired history for an id set cost most of a
+                # 26.6 s restore that reopened nothing (2026-12-07).
+                if (
+                    self.mirror is not None
+                    and self.tier
+                    and not any(
+                        item.get("status") == "superseded"
+                        for item in self.mirror.pick_rows(
+                            tier=self.tier, sport=self.sport, pick_id=row["pick_id"]
+                        )
+                    )
+                ):
                     continue
                 self._mirror_row(
                     {**row, "status": "open"},
@@ -1848,7 +1895,8 @@ class PickLedger:
             raise ValueError("a nonblank correction reason is required")
         with self._lock():
             self._migrate_if_needed()
-            rows = self._read_unlocked()
+            pick_scoped = self.authority == "sqlite" and _sqlite_xlsx_export_deferred()  # as in settle()
+            rows = self._read_unlocked(pick_id=pick_id if pick_scoped else None)
             row = self._find(rows, pick_id)
             if row["status"] == PickStatus.SETTLED.value:
                 if row["void_reason"] == reason:
@@ -1883,7 +1931,7 @@ class PickLedger:
             operation_id = f"op-void-{pick_id}-{operation_suffix}"
             if self.authority == "sqlite":
                 self._mirror_row(row, "void", operation_id, note=correction_reason)
-            self._write_rows(rows)
+            self._write_export(rows, pick_scoped)
         self._mirror_row(row, "void", operation_id, note=correction_reason)
         return row
 
@@ -2227,6 +2275,19 @@ class PickLedger:
             return
         self._write_rows_unchecked(rows)
 
+    def _write_export(self, rows: list[dict[str, str]], pick_scoped: bool) -> None:
+        """``_write_rows(rows)``, where ``rows`` is only the mutated pick when ``pick_scoped``.
+
+        The export needs every row, so a scoped caller leaves it to the deferral's rebuild on exit
+        (registering this ledger for it, as ``_write_rows`` would).
+        """
+        if not pick_scoped:
+            self._write_rows(rows)
+        elif not _defer_sqlite_xlsx_export(self):
+            # The deferral ended between the check and here (another thread's context exited): the
+            # canonical store already holds the mutation, so export every row from it.
+            self._write_rows(self._read_unlocked())
+
     def _write_rows_unchecked(self, rows: list[dict[str, str]]) -> None:
         if self.retired:
             # Silent no-op, not an error: every real caller (initialize's
@@ -2243,11 +2304,22 @@ class PickLedger:
             raise ValueError(f"cannot write picks.xlsx with unknown fields: {unknown}")
         write_xlsx_rows_atomic(self.path, FIELDNAMES, rows)
 
-    def _read_unlocked(self, *, event_id: str | None = None) -> list[dict[str, str]]:
-        """Every live row of this ledger, or only one event's when ``event_id`` is given.
+    def _read_unlocked(
+        self,
+        *,
+        event_id: str | None = None,
+        pick_id: str | None = None,
+        open_only: bool = False,
+        stable_order: bool = False,
+        created_since: str | None = None,
+        created_before: str | None = None,
+    ) -> list[dict[str, str]]:
+        """Every live row of this ledger, or only one event's (``event_id``), one pick's
+        (``pick_id``), the open ones (``open_only``) or those created at or after ``created_since``
+        / before ``created_before`` (text order of created_at_utc).
 
-        ``event_id`` narrows the read under sqlite authority only; the XLSX
-        path has no index to use and always returns every row.
+        The narrowing applies under sqlite authority only; the XLSX path has no index to
+        use and always returns every row.
         """
         if self.authority == "sqlite":
             if self.mirror is None or not self.tier:
@@ -2255,8 +2327,22 @@ class PickLedger:
             canonical_rows: list[dict[str, str]] = []
             # Retired rows are dropped in SQL: settlement reads once per pick, and most stored rows of a
             # busy sport are superseded ones that were decoded only to be thrown away (about 1 s a read).
+            # ``open_only`` rows are never retired and come in the order a full read yields them.
             for projected in self.mirror.pick_rows(
-                tier=self.tier, sport=self.sport, event_id=event_id, exclude_statuses=RETIRED_STATUSES
+                tier=self.tier,
+                sport=self.sport,
+                event_id=event_id,
+                pick_id=pick_id,
+                status="open" if open_only else None,
+                exclude_statuses=None if open_only else RETIRED_STATUSES,
+                # An event or window read takes the (created_at_utc, rowid) order of a full read explicitly.
+                stable_order=open_only
+                or stable_order
+                or event_id is not None
+                or created_since is not None
+                or created_before is not None,
+                created_since=created_since,
+                created_before=created_before,
             ):
                 row = dict.fromkeys(FIELDNAMES, "")
                 row.update(
