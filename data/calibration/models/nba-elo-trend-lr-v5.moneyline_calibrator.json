@@ -1,7 +1,7 @@
 {
-  "baseline_brier": 0.233934,
-  "calibrated_at_utc": "2026-12-11T05:30:37.120165+00:00",
-  "calibrated_oof_brier": 0.23186845789528404,
+  "baseline_brier": 0.239444,
+  "calibrated_at_utc": "2026-12-11T22:03:17.834780+00:00",
+  "calibrated_oof_brier": 0.236533379550581,
   "champion_method": "temperature",
   "fit_model_versions": [
     "nba-elo-trend-lr-v5"
@@ -10,8 +10,8 @@
   "market": "moneyline",
   "model_version": "nba-elo-trend-lr-v5",
   "parameters": {
-    "temperature": 1.5
+    "temperature": 1.7
   },
-  "sample_size": 165,
+  "sample_size": 178,
   "sport": "nba"
 }

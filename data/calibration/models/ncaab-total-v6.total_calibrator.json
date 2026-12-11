@@ -1,15 +1,31 @@
 {
-  "baseline_brier": 0.257078,
-  "calibrated_at_utc": "2026-12-11T05:30:37.120165+00:00",
-  "calibrated_oof_brier": 0.25707793775518206,
-  "champion_method": "identity",
+  "baseline_brier": 0.256814,
+  "calibrated_at_utc": "2026-12-11T22:03:17.834780+00:00",
+  "calibrated_oof_brier": 0.26608755065236633,
+  "champion_method": "isotonic",
   "fit_model_versions": [
     "ncaab-total-v6"
   ],
   "fit_source": "settled_live_rows",
   "market": "total",
   "model_version": "ncaab-total-v6",
-  "parameters": {},
-  "sample_size": 780,
+  "parameters": {
+    "max_val": 0.5217,
+    "min_val": 0.0,
+    "num_thresholds": 4,
+    "thresholds": [
+      0.500015,
+      0.504257,
+      0.52363,
+      0.742735
+    ],
+    "values": [
+      0.0,
+      0.424242,
+      0.49635,
+      0.521669
+    ]
+  },
+  "sample_size": 794,
   "sport": "ncaab"
 }

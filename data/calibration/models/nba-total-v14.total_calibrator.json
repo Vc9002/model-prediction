@@ -1,0 +1,15 @@
+{
+  "baseline_brier": 0.25797,
+  "calibrated_at_utc": "2026-12-11T22:03:17.834780+00:00",
+  "calibrated_oof_brier": 0.25,
+  "champion_method": "identity",
+  "fit_model_versions": [
+    "nba-total-v14"
+  ],
+  "fit_source": "settled_live_rows",
+  "market": "total",
+  "model_version": "nba-total-v14",
+  "parameters": {},
+  "sample_size": 26,
+  "sport": "nba"
+}
