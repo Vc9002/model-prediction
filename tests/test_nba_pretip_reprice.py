@@ -23,6 +23,15 @@ from model_prediction.eligibility import EligibilityResult
 from model_prediction.entities import CanonicalTeam
 from model_prediction.runtime_paths import RuntimePaths
 
+
+@pytest.fixture(autouse=True)
+def _fresh_worker_process(monkeypatch):
+    """Budgets count from the worker module's import time (_PROCESS_START), which in a long pytest run is
+    minutes before these tests, so they saw the budget already spent and reported skipped_budget. A
+    test that wants a spent budget sets _PROCESS_START itself after this."""
+    monkeypatch.setattr(worker, "_PROCESS_START", worker.time.monotonic())
+
+
 NOW = datetime(2026, 12, 6, 0, 0, tzinfo=UTC)
 MODEL = "nba-anchor-v12-spread"
 

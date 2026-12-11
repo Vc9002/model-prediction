@@ -17,8 +17,6 @@ from typing import Any
 
 from ..domain import parse_utc
 from ..features.cfb_features import (
-    CFB_BASELINE_TOTAL_SD,
-    CFB_DEFAULT_HOME_ADVANTAGE_POINTS,
     CFBFeatureExtractor,
     CFBMatchupFeatures,
 )
@@ -30,6 +28,12 @@ from .cfb_distribution import (
 )
 
 CFB_V2_MODEL_VERSION = "cfb-structural-v2"
+# Pinned to the frozen config/models/cfb-structural-v2.json. The defaults used to follow the shared
+# cfb_features baselines, which later moved (total SD 19.2 -> 16.0, home edge 2.8 -> 2.5), so a rollback to
+# v2 would have priced with dispersion its artifact never had.
+CFB_V2_HOME_ADVANTAGE_POINTS = 2.8
+CFB_V2_MARGIN_SD = 14.5
+CFB_V2_TOTAL_SD = 19.2
 STANDARD_LAY_ASK = round(implied_probability(-110), 6)
 
 
@@ -64,9 +68,9 @@ class CFBStructuralV2Model:
 
     def __init__(
         self,
-        home_advantage_points: float = CFB_DEFAULT_HOME_ADVANTAGE_POINTS,
-        margin_sd: float = 14.5,
-        total_sd: float = CFB_BASELINE_TOTAL_SD,
+        home_advantage_points: float = CFB_V2_HOME_ADVANTAGE_POINTS,
+        margin_sd: float = CFB_V2_MARGIN_SD,
+        total_sd: float = CFB_V2_TOTAL_SD,
         distribution_type: CFBDistributionType = CFBDistributionType.NEGATIVE_BINOMIAL,
     ) -> None:
         self.home_advantage_points = home_advantage_points

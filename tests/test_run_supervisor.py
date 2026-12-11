@@ -289,7 +289,9 @@ def test_worker_registry_commands_exist_on_disk() -> None:
         command = WORKERS[worker]
         if worker == "production":
             assert Path(command[0]).as_posix().endswith((".venv/bin/python", ".venv/Scripts/python.exe"))
-            assert Path(command[0]).is_file()
+            # The venv is created per machine, not committed; a pip-installed CI runner has none.
+            if (repo / ".venv").is_dir():
+                assert Path(command[0]).is_file()
             continue
         assert command[0] == shell
         script = command[-1]

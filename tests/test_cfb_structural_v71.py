@@ -43,6 +43,19 @@ from tests.test_cfb_pbp_live import PAD_FBS, _build_store, _cfbd_rows
 
 FIXTURE = PROJECT_ROOT / "outputs" / "ncaaf" / "cfb_v71_parity_fixture.json"
 SPEC = PROJECT_ROOT / "outputs" / "ncaaf" / "cfb_v71_spec.json"
+
+
+def _spec_sha256_any_eol(path: Path) -> set[str]:
+    """The spec hash as recorded on Windows (CRLF checkout) or on an LF checkout such as CI.
+
+    The artifact froze the hash of the operator's CRLF working copy, while git stores LF, so a
+    byte hash of the Linux checkout never matched and the test failed on every CI run.
+    """
+    raw = path.read_bytes()
+    lf = raw.replace(b"\r\n", b"\n")
+    return {hashlib.sha256(lf).hexdigest(), hashlib.sha256(lf.replace(b"\n", b"\r\n")).hexdigest()}
+
+
 V71 = CFB_V71_MODEL_VERSION
 
 
@@ -78,7 +91,7 @@ def test_artifact_is_hash_verified_registered_and_carries_the_v71_switches(
 ) -> None:
     art = load_cfb_structural_v7_artifact(model_version=V71)
     assert art["model_version"] == V71 and art["artifact_hash"] == compute_artifact_hash(art)
-    assert art["training"]["spec_sha256"] == hashlib.sha256(SPEC.read_bytes()).hexdigest()
+    assert art["training"]["spec_sha256"] in _spec_sha256_any_eol(SPEC)
     spec = json.loads(SPEC.read_text(encoding="utf-8"))
     assert art["stage2"] == spec["stage2"]
     assert "neutral_intercept" in art["stage2"]["margin_calibration"]

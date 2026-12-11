@@ -1,5 +1,33 @@
 # DEBUG.md — Current Project Audit and Reproduction Guide
 
+## 2026-12-11 — GitHub CI red since mid-November: 28 test failures and the rebuild ruff gate
+
+CI (Linux, pip install, no `data/`) failed 28 tests that the Windows tree mostly passed. Causes, and which side
+was fixed:
+
+- **Clocks read at import (test bug, 8 tests).** `nba_pretip_capture_worker._PROCESS_START` is set at import,
+  so in a long run the pretip and v10-forward worker tests saw their budget spent (`skipped_budget`); these are
+  the "timing-flaky worker-wait tests that pass alone" from the 12-06 handoff. `test_ncaab_tier1_guardrails`
+  set `NOW` at import, so its 60-second-old quotes were minutes stale. Autouse fixtures refresh both;
+  reproduced by ageing the clock with a pytest plugin, then fixed.
+- **CRLF hashes (test bug, 4 tests).** Artifacts froze raw-byte hashes of the operator's autocrlf checkout
+  (CFB v6.2/v7/v7.1 spec files, the NBA anchor golden `engine_source_sha256`); the tests accept either line
+  ending of the same committed file. Frozen artifacts untouched.
+- **Machine-local data (test bug, 7 tests).** Dashboard quote and export, execution rehearsal, watchdog memory
+  and the supervisor `.venv` check read operator state; they now stub it. NFL efficiency and tennis
+  evaluation skip when the untracked frame or ledger is absent (precedent `test_feature_freezer`).
+- **Stale pins (test bug, 6 tests).** Euroleague champion route (same as darts in PR 40), CFB v3 champion
+  tuple (now `NCAAF_MAIN_VERSIONS`), two retired MLB challengers in `test_qualification_integrity`,
+  xlsx lock test (the copy fallback is deliberate; the test now locks the copy too and a new test pins the
+  fallback), MLB wake planner assumed an Eastern local zone (pinned via `TZ`).
+- **Code bug (1 test).** `CFBStructuralV2Model` defaults followed shared baselines that moved (total SD 19.2 ->
+  16.0, home edge 2.8 -> 2.5), so a rollback to v2 would price off its frozen artifact. Defaults now pinned.
+- **Rebuild ruff gate.** CI pip-installed ruff 0.17.7, which flags unused `noqa` (RUF100) in the frozen tree;
+  `pyproject.toml` now caps ruff below 0.17 to match `uv.lock` (0.16.3).
+
+Root `CLAUDE.md` said a manual `cli forecast --sport <x>` still works for switched-off sports; it refuses
+when the champion route is gone (darts, Euroleague, hockey), and that refusal is kept. The line now says so.
+
 ## 2026-12-11 — Stale tests after the scope cut and NBA promotions; instruction files re-synced
 
 The handoff of 12-06 listed 8 failing tests: 5 deterministic, 3 timing-flaky worker waits that pass alone.

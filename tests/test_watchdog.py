@@ -9,10 +9,13 @@ from pathlib import Path
 from model_prediction.watchdog import ServiceWatchdog
 
 
-def test_watchdog_heartbeat_lifecycle():
+def test_watchdog_heartbeat_lifecycle(monkeypatch):
     with tempfile.TemporaryDirectory() as tmp_dir:
         hb_file = Path(tmp_dir) / "heartbeats.json"
         dog = ServiceWatchdog(heartbeat_file=hb_file)
+        # The memory check reads this process, and a full pytest run passes the 500 MB alert line, which
+        # made the "all healthy" step fail. Heartbeats are what this test covers.
+        monkeypatch.setattr(dog, "get_process_memory_mb", lambda: 100.0)
 
         # 1. Record healthy heartbeat
         dog.beat("dashboard", status="ok", metadata={"port": 8765})

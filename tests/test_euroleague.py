@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import json
 from datetime import UTC, datetime, timedelta
+from types import SimpleNamespace
 
 from model_prediction.data_sources.euroleague import (
     club_names,
@@ -13,6 +14,7 @@ from model_prediction.data_sources.euroleague import (
 )
 from model_prediction.euroleague_forward import _main_line_markets, forecast_euroleague_sport
 from model_prediction.main_ledgers import MultiSportPickLedger
+from model_prediction.models.basketball_leagues import EUROLEAGUE_V2_CONFIG
 
 
 def _api_game(code, home, away, hs, as_, when, played=True, hcode="BAS", acode="MAD"):
@@ -144,6 +146,17 @@ def test_forecast_logs_flat_only_and_dedupes(tmp_path, monkeypatch):
         "model_prediction.euroleague_forward._parse_teams_from_event",
         lambda ev: ("Baskonia Vitoria-Gasteiz", "Real Madrid"),
     )
+
+    # Euroleague is off by scope (2026-11-13) and has no champion route, so the forecast now refuses on
+    # the registry check by design. Stand in a champion for the executable model to reach the ledger logic.
+    class _Registry:
+        @staticmethod
+        def champion(_sport, _market):
+            return SimpleNamespace(available=True, model_id=EUROLEAGUE_V2_CONFIG.model_version)
+
+    monkeypatch.setattr(
+        "model_prediction.euroleague_forward.ProductionModelRegistry.load", lambda *_a: _Registry()
+    )
     flat = MultiSportPickLedger(tmp_path, flat=True)
     main = MultiSportPickLedger(tmp_path)
     kwargs = {
@@ -157,7 +170,7 @@ def test_forecast_logs_flat_only_and_dedupes(tmp_path, monkeypatch):
     report = forecast_euroleague_sport(**kwargs)
     assert not report["errors"], report
     assert report["flat_logged"] == 1 and report["main_logged"] == 0
-    assert flat.rows()[0]["model_version"] == "eurolg-tempo-v1"
+    assert flat.rows()[0]["model_version"] == EUROLEAGUE_V2_CONFIG.model_version
     assert main.rows() == []
     assert forecast_euroleague_sport(**kwargs)["flat_logged"] == 0
 

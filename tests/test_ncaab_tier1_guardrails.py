@@ -27,6 +27,15 @@ NOW = datetime.now(UTC)
 START = (NOW + timedelta(days=1)).isoformat()
 
 
+@pytest.fixture(autouse=True)
+def _fresh_now():
+    """Re-read the clock per test. Set once at import, NOW aged by however long the suite ran before these
+    tests, so in a full run the 60-second-old fixture quotes were minutes stale and failed freshness."""
+    global NOW, START
+    NOW = datetime.now(UTC)
+    START = (NOW + timedelta(days=1)).isoformat()
+
+
 # The served v6 model defines D1 as membership in its conference map (team_priors).
 _D1_TEAMS = {name: 1500.0 for name in ("Away", "Home", "MajorAway", "MajorHome", "SmallCollege")}
 

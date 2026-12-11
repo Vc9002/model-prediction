@@ -8,6 +8,7 @@ real ledgers; the registry is the real one loaded from that copy.
 from __future__ import annotations
 
 import dataclasses
+import hashlib
 import json
 import os
 import shutil
@@ -431,12 +432,27 @@ def test_rollback_state_still_serves_the_old_champion_and_runs_the_side_logger(
 _DEVIG_SNAPSHOT_FIELDS = ("opp_ask", "devig_prob", "devig_edge", "snapshot_hash")
 
 
+def _engine_source_hashes(source: Path) -> set[str]:
+    """Raw-byte hash of an engine file on an LF checkout and on the operator's CRLF (autocrlf) one."""
+    lf = source.read_bytes().replace(b"\r\n", b"\n")
+    return {hashlib.sha256(lf).hexdigest(), hashlib.sha256(lf.replace(b"\n", b"\r\n")).hexdigest()}
+
+
+# The golden rows were captured on Windows, where engine_source_sha256 hashes CRLF bytes, so CI's LF checkout
+# never matched. Either rendering of the same committed file stands for the same engine.
+_SAME_ENGINE = _engine_source_hashes(
+    Path(__file__).resolve().parents[1] / "src" / "model_prediction" / "models" / "basketball.py"
+)
+
+
 def _without_devig_fields(row: dict) -> dict:
     """The row with the additive devig snapshot fields removed, so the rest stays pinned to the baseline."""
     request = dict(row["request"])
     raw = request.get("model_input_snapshot_json")
     if raw:
         snapshot = {k: v for k, v in json.loads(raw).items() if k not in _DEVIG_SNAPSHOT_FIELDS}
+        if snapshot.get("engine_source_sha256") in _SAME_ENGINE:
+            snapshot["engine_source_sha256"] = "basketball.py"
         request["model_input_snapshot_json"] = json.dumps(snapshot, sort_keys=True)
     return {**row, "request": request}
 

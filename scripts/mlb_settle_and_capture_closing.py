@@ -72,7 +72,16 @@ from model_prediction.rebuild.shadow_ledger import ShadowLedger, utc_now
 from model_prediction.rebuild.storage import MarketStore
 from model_prediction.runtime_paths import RuntimePaths
 
-DATA_ROOT = str(RuntimePaths.resolve(require_external_runtime=True).rebuild_root)
+# Resolved on first use, not at import: importing this module (its tests do) must not demand the operational
+# runtime root, which a CI checkout never has. Tests set DATA_ROOT directly.
+DATA_ROOT: str | None = None
+
+
+def _data_root() -> str:
+    global DATA_ROOT
+    if DATA_ROOT is None:
+        DATA_ROOT = str(RuntimePaths.resolve(require_external_runtime=True).rebuild_root)
+    return DATA_ROOT
 SPORT = "mlb"
 
 
@@ -156,7 +165,7 @@ def real_closing_quote(
 
 
 def _run_settlement(ledger: ShadowLedger, run_id: str) -> dict[str, Any]:
-    sb_path = Path(DATA_ROOT) / "normalized/mlb/scoreboard.parquet"
+    sb_path = Path(_data_root()) / "normalized/mlb/scoreboard.parquet"
     if not sb_path.exists():
         raise FileNotFoundError(f"{sb_path} not found; run the MLB scoreboard collector first")
 
@@ -170,9 +179,9 @@ def _run_settlement(ledger: ShadowLedger, run_id: str) -> dict[str, Any]:
     }
     print(f"1. Real completed games available for settlement: {len(final_scores)}")
 
-    meta = MetadataDB(f"{DATA_ROOT}/metadata.db")
-    collector = MLBCollector(DATA_ROOT, meta)
-    market_store = MarketStore(f"{DATA_ROOT}/markets")
+    meta = MetadataDB(f"{_data_root()}/metadata.db")
+    collector = MLBCollector(_data_root(), meta)
+    market_store = MarketStore(f"{_data_root()}/markets")
 
     pending = ledger.conn.execute(
         """SELECT td.id, td.event_id, td.action, td.market_type, td.units,
@@ -338,7 +347,7 @@ def _run_settlement(ledger: ShadowLedger, run_id: str) -> dict[str, Any]:
 
 
 def main() -> None:
-    ledger = ShadowLedger(f"{DATA_ROOT}/shadow.db")
+    ledger = ShadowLedger(f"{_data_root()}/shadow.db")
     run_started = perf_counter()
     run_id = ledger.record_run(SPORT, run_type="settlement", mode="fresh")
     try:

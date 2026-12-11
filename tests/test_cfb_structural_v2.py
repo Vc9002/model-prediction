@@ -42,6 +42,8 @@ def test_cfb_structural_v2_calibrated_dispersion():
     model = CFBStructuralV2Model()
     artifact = json.loads((PROJECT_ROOT / "config/models/cfb-structural-v2.json").read_text())
     assert model.total_sd == artifact["total_sd"]
+    assert model.margin_sd == artifact["margin_sd"]
+    assert model.home_advantage_points == artifact["home_advantage_points"]
     assert model.distribution_engine.score_correlation == 0.20
 
 

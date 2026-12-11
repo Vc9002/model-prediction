@@ -122,6 +122,9 @@ def test_stratified_evaluation_no_collapse():
     from scripts.evaluate_tennis_v2 import run_tennis_v2_stratified_evaluation
 
     res = run_tennis_v2_stratified_evaluation()
+    if res.get("status") == "insufficient_data":
+        # It scores settled picks in the machine-local runtime ledger, which a clean checkout (CI) lacks.
+        pytest.skip("machine-local settled tennis ledger not present (data/ untracked)")
     assert res["n_matches"] >= 800
     assert res["v2_brier_score"] < 0.24  # Well below 0.25 (which represents 0.5000 collapse)
     assert res["v2_log_loss"] < 0.65  # Well below 0.6931 (log(2) collapse)

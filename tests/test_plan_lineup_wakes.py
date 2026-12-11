@@ -1,8 +1,11 @@
 from __future__ import annotations
 
 import importlib.util
+import time
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
+
+import pytest
 
 _SPEC = importlib.util.spec_from_file_location(
     "plan_lineup_wakes",
@@ -16,6 +19,20 @@ WAKE_LEAD_MINUTES = plan_lineup_wakes.WAKE_LEAD_MINUTES
 
 # Fixed reference instant: 2026-08-19 00:00 UTC == 2026-08-18 20:00 EDT.
 NOW = datetime(2026, 8, 19, 0, 0, tzinfo=UTC)
+
+
+@pytest.fixture(autouse=True)
+def _eastern_local_time(monkeypatch):
+    """The planner reads the machine's local zone and these cases are written in EDT (the operator's
+    machine). A UTC runner such as CI shifted every wake by four hours, so pin the zone where we can."""
+    if not hasattr(time, "tzset"):  # Windows: no tzset; the operator's machine is already Eastern
+        yield
+        return
+    monkeypatch.setenv("TZ", "America/New_York")
+    time.tzset()
+    yield
+    monkeypatch.undo()
+    time.tzset()
 
 
 def _game(game_pk: int, start_utc: str, state: str = "Pre-Game") -> dict:

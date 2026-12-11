@@ -20,7 +20,12 @@ def test_execution_rehearsal_empty_directory(tmp_path: Path):
     assert report.compliance_checks["all_prices_bounded"] is True
 
 
-def test_execution_rehearsal_with_mock_snapshots(tmp_path: Path):
+def test_execution_rehearsal_with_mock_snapshots(tmp_path: Path, monkeypatch):
+    # Without a model probability the scanner prices at 50%, which has no edge against a 50% ask. The model
+    # lookup reads the machine-local ledgers, so this passed only where a matching pick happened to exist.
+    monkeypatch.setattr(
+        "model_prediction.portfolio.polymarket_scanner._lookup_model_prob", lambda *_a, **_k: 0.55
+    )
     odds_dir = tmp_path / "mlb" / "2026-08-22"
     odds_dir.mkdir(parents=True, exist_ok=True)
     snap_file = odds_dir / "polymarket_snapshots.jsonl"

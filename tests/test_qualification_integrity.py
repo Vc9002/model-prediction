@@ -22,7 +22,9 @@ def entry(model_id="candidate", **kwargs):
     )
 
 
-@pytest.mark.parametrize("model_id", ["mlb-moneyline-v9-frozen", "wnba-moneyline-v5"])
+# Ids must be live challenger routes in config/production.yaml. mlb-moneyline-v9-frozen was retired from the
+# challenger map, so next() found no summary and the test raised StopIteration.
+@pytest.mark.parametrize("model_id", ["mlb-structural-v11-residual", "wnba-moneyline-v5"])
 def test_names_cannot_claim_prospective_capture(monkeypatch, model_id):
     root = Path(__file__).resolve().parents[1]
 
@@ -80,7 +82,9 @@ def test_module_import_is_implementation_not_validation(monkeypatch):
     summary = next(
         s
         for s in qualification.generate_qualification_registry(root)
-        if s.challenger_model_id == "mlb-structural-runline-v4"
+        # mlb-structural-runline-v4 was promoted to champion and left the challenger map; any challenger
+        # whose module imports serves the same check.
+        if s.challenger_model_id == "wnba-spread-structural-v3"
     )
     assert summary.build_status == "implemented"
     assert summary.verdict == "CONTINUE"

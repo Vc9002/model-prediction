@@ -2316,10 +2316,12 @@ def test_drawdown_endpoint():
     assert "current_drawdown_units" in data
 
 
-def test_export_picks_endpoint():
+def test_export_picks_endpoint(patch_dash):
     from io import BytesIO
     from unittest.mock import Mock
 
+    # Stub the ledger: the real one is machine-local, so a clean checkout exported an empty body.
+    patch_dash("read_picks", lambda: [{"pick_id": "p1", "sport": "NBA"}])
     handler = dashboard_server.Handler.__new__(dashboard_server.Handler)
     handler.path = "/api/export/picks?ledger=main"
     handler.headers = {}
@@ -2330,8 +2332,7 @@ def test_export_picks_endpoint():
 
     handler.do_GET()
 
-    response_bytes = handler.wfile.getvalue()
-    assert len(response_bytes) > 0
+    assert handler.wfile.getvalue().decode("utf-8").splitlines() == ["pick_id,sport", "p1,NBA"]
 
 
 def test_explain_pick_endpoint():
@@ -2392,8 +2393,13 @@ def test_post_loss_review_alerts():
     assert res["alerts"][0]["consecutive_losses"] == 3
 
 
-def test_pick_quote_resolves_inverted_tennis_player_names(tmp_path: Path, patch_dash) -> None:
+def test_pick_quote_resolves_inverted_tennis_player_names(tmp_path: Path, patch_dash, monkeypatch) -> None:
     from model_prediction.dashboard.backtests import _pick_quote
+
+    # The snapshot below is written under tmp_path, so the quote lookup must read there and not the repo's
+    # data/ or the operator's runtime root (it never did, so these passed only where that data existed).
+    patch_dash("DATA", tmp_path / "data")
+    monkeypatch.setenv("MODEL_PREDICTION_RUNTIME_ROOT", str(tmp_path / "runtime"))
 
     day = "2026-09-04"
     event_start = "2026-09-04T17:00:00Z"
@@ -2424,8 +2430,13 @@ def test_pick_quote_resolves_inverted_tennis_player_names(tmp_path: Path, patch_
     assert quote["side"] == "short"
 
 
-def test_pick_quote_resolves_parenthesized_soccer_team_names(tmp_path: Path, patch_dash) -> None:
+def test_pick_quote_resolves_parenthesized_soccer_team_names(tmp_path: Path, patch_dash, monkeypatch) -> None:
     from model_prediction.dashboard.backtests import _pick_quote
+
+    # The snapshot below is written under tmp_path, so the quote lookup must read there and not the repo's
+    # data/ or the operator's runtime root (it never did, so these passed only where that data existed).
+    patch_dash("DATA", tmp_path / "data")
+    monkeypatch.setenv("MODEL_PREDICTION_RUNTIME_ROOT", str(tmp_path / "runtime"))
 
     day = "2026-09-04"
     event_start = "2026-09-04T23:00:00Z"
