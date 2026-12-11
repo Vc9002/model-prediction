@@ -220,6 +220,9 @@ def test_untrained_darts_model_is_flat_only(monkeypatch, tmp_path):
         "executable_ask": 0.4,
         "model_version": "darts-markov-v1",
     }
+    # Darts is off by scope (2026-11-13): its champion route is removed, so the forecast now fails
+    # closed on the registry check. These tests cover the ledger gating behind that check.
+    monkeypatch.setattr(cli_forecast, "_is_registered_serving_model", lambda *_args: True)
     monkeypatch.setattr(
         "model_prediction.darts_forward.build_darts_slate",
         lambda **kwargs: {"priced": [contract], "skipped": []},
@@ -268,6 +271,9 @@ def _trained_darts_forecast(monkeypatch, tmp_path, darts_config):
         kwargs["model"].fit([DartsMatchRecord("m", "2026-01-01", "DARTS_PDC", "A", "B", 6, 3, "A")])
         return {"priced": [contract], "skipped": []}
 
+    # Darts is off by scope (2026-11-13): its champion route is removed, so the forecast now fails
+    # closed on the registry check. These tests cover the ledger gating behind that check.
+    monkeypatch.setattr(cli_forecast, "_is_registered_serving_model", lambda *_args: True)
     monkeypatch.setattr("model_prediction.darts_forward.build_darts_slate", slate)
 
     class Ledger:
@@ -298,3 +304,10 @@ def test_trained_darts_calls_stay_flat_only_until_main_ledger_is_enabled(monkeyp
 def test_trained_darts_calls_reach_main_ledger_only_when_enabled(monkeypatch, tmp_path):
     report, _, main = _trained_darts_forecast(monkeypatch, tmp_path, {"main_ledger_enabled": True})
     assert report["main_logged"] == 1 and len(main.rows) == 1
+
+
+def test_darts_forecast_fails_closed_without_a_champion_route(tmp_path):
+    from model_prediction.cli import forecast as cli_forecast
+
+    with pytest.raises(ValueError, match="champion does not match"):
+        cli_forecast._forecast_darts_sport(data_root=tmp_path, args_date="2026-05-14", config={})

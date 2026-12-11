@@ -4,7 +4,7 @@
 
 **Model Prediction**
 
-A multi-sport event-prediction and paper-trading system: point-in-time feature computation and per-sport models generate forecasts, which are compared against prediction-market prices (Polymarket) and, where edge exists, bought in a simulated paper ledger with full market fidelity. A separate, explicitly gated real-money execution path exists and is never run automatically. Production scope since 2026-11-13 is NBA, NCAAF, NFL, MLB, WNBA and NCAAB. The single statement of scope and of the paper/real-money boundary is the root `CLAUDE.md` ("What this project is" and "Scope"); this file defers to it. Runs on a daily scheduler with a dashboard for monitoring. Built and operated by a single developer (Vincent).
+A multi-sport event-prediction and paper-trading system: point-in-time feature computation and per-sport models generate forecasts, which are compared against prediction-market prices (Polymarket) and, where edge exists, bought in a simulated paper ledger with full market fidelity. A separate, gated real-money execution path exists: it runs on an explicit operator request, or from the scheduled auto-buyer for cohorts the operator sets to `mode: live` (see `docs/PROJECT_STATUS.md` "What buys" for which are live now). Production scope since 2026-11-13 is NBA, NCAAF, NFL, MLB, WNBA and NCAAB. The single statement of scope and of the paper/real-money boundary is the root `CLAUDE.md` ("What this project is" and "Scope"); this file defers to it. Runs on a daily scheduler with a dashboard for monitoring. Built and operated by a single developer (Vincent).
 
 **Core Value:** The system must predict events accurately. Accuracy is judged on the model's own predictions of results (margin and total error, winner-correct rate, Brier/log loss, calibration), not on beating the market: with so many market makers and quants on Polymarket, out-predicting the line is not the goal (operator directive 2026-11-28; see root `CLAUDE.md` "Research objective"). The paper ledger records what the trading layer did, but profit is not a reason to promote or tune a model. If prediction accuracy erodes, everything else (dashboard polish, coverage breadth) is secondary.
 
@@ -28,7 +28,7 @@ Versions and the full dependency list live in `pyproject.toml`; only the non-obv
 - SQLite is the canonical store (`runs.db`, `ledgers/ledgers.db`, `production/production.db`); XLSX via `openpyxl` is a disposable export.
 - Config: `config/production.yaml` (schema v3: model registry + champions), `config/model.yaml` (artifact mappings, features), `config/models/*.json` (frozen promoted artifacts), `.env` (ignored; Polymarket credentials).
 - Env vars: `MODEL_PREDICTION_RUNTIME_ROOT` (mutable state location; required by operational entry points, fail-closed) and `MODEL_PREDICTION_LEDGER_AUTHORITY` (`sqlite` default since 2026-08-16, or `xlsx`).
-- Scheduler: Windows Task Scheduler (`scripts/register_windows_tasks.ps1`, tasks run S4U at BelowNormal priority through `run_supervisor`): daily 18x/day (00:30, then hourly 07:02-23:02 ET), settle 01:00 and 06:00 ET, production every 3 h, calibrate 4x/day, auto-buyer every 15 min, NBA pre-tip and NCAAF pre-kickoff capture every 10 min. `ops/launchd/*.plist` is the older macOS setup.
+- Scheduler: Windows Task Scheduler (`scripts/register_windows_tasks.ps1`, tasks run S4U at BelowNormal priority through `run_supervisor`): daily 18x/day (00:30, then hourly 07:02-23:02 ET), settle 01:00 and 06:00 ET, production every 3 h, calibrate 4x/day, auto-buyer every 5 min with the live book and cancel sweep every 2 min, NBA pre-tip and NCAAF pre-kickoff capture every 10 min. `ops/launchd/*.plist` is the older macOS setup.
 - External services: Polymarket US (`gateway.polymarket.us`, `api.polymarket.us`), ESPN (`site.api.espn.com`), API-Football (`v3.football.api-sports.io`, API key required).
 - CI: `.github/workflows/ci.yml` (ruff + pytest); pre-commit has ruff, mypy, and pytest hooks. `tests/test_validation.py::test_train_serve_parity_for_v9_features` pins training/serving feature parity.
 
@@ -65,7 +65,7 @@ Versions and the full dependency list live in `pyproject.toml`; only the non-obv
 | Data Ingestion | Fetch/normalize from ESPN, Polymarket, API-Football, etc. | `data_sources/` |
 | Dashboard Server | HTTP service: picks, orders, portfolio, health | `dashboard_server.py`, `dashboard/` |
 | Rebuild (Shadow) | Isolated research pipeline, no production write | `rebuild/` |
-| Real-Money Execution | Order submission to Polymarket (gated, explicit per-request approval; never scheduled) | `portfolio/`, `polymarket_execute.py` |
+| Real-Money Execution | Order submission to Polymarket (gated: explicit per-request approval, or the scheduled auto-buyer for operator-set live cohorts only) | `portfolio/`, `polymarket_execute.py` |
 | Scheduler/Supervisor | Job execution, lease management, health check | `run_supervisor.py`, `system_health.py` |
 
 Dependency order is strictly acyclic: CLI → Features/Models → Data sources → Ledger. Rebuild is an isolated tree that shares only data sources with the incumbent system.
