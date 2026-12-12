@@ -1,6 +1,6 @@
 {
-  "baseline_brier": 0.248664,
-  "calibrated_at_utc": "2026-12-12T05:30:43.152025+00:00",
+  "baseline_brier": 0.249102,
+  "calibrated_at_utc": "2026-12-12T19:02:40.936632+00:00",
   "calibrated_oof_brier": 0.25,
   "champion_method": "identity",
   "fit_model_versions": [
@@ -10,6 +10,6 @@
   "market": "spread",
   "model_version": "nba-anchor-v12-spread",
   "parameters": {},
-  "sample_size": 27,
+  "sample_size": 28,
   "sport": "nba"
 }
