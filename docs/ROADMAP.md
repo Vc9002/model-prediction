@@ -23,7 +23,7 @@ open items here; do not start a second planning document. Dated next actions are
 |---|---|---|---|
 | 1 | Free space on E: and move Windows "Optimize Drives" for E: to 02:00-08:00 ET | **Do it.** | Whole-machine stalls caused nearly all scheduled-run failures looked at through 12-02; two lined up with drive optimisation, and the storage driver reset once on 11-29. E: is 94% full, 64 GB free (12-07). Some cold data already moved to `C:\MP-cold` with junctions, including the offsite backups, which now sit on C:. |
 | 2 | RAM test (MemTest86 overnight or `mdsched.exe`; first cheap test: XMP off for a week) | **Do it.** | Three bugchecks with no driver frame (`0x139` 11-07, `0x133` 11-19, `0x1a` 11-21) and single-bit flips in `market_quotes.db` (11-18). No RAM test has completed; the kits are mixed and run at 1.2 V. After any crash run `PRAGMA integrity_check` on the runtime databases. |
-| 3 | A manual CLI/dashboard BUY ignores the live switch, the per-game and daily caps and the $50 stop | **Built 12-11 (branch `claude/project-thread-nu8yyl`, merge pending):** a hand BUY now honours the per-game cap, daily spend cap and daily net loss stop (buyer book plus today's hand orders from the audit chain) and refuses a quote with no exchange start (`portfolio/manual_buy_guard.py`). The buyer also counts today's hand orders on a game against the per-game cap (the larger of the audit chain and the MANUAL- import). Still open: whether the live switch (`enabled`/`live_enabled`) should also stop hand orders. | A hand order could exceed every limit the buyer keeps. |
+| 3 | A manual CLI/dashboard BUY ignores the live switch (it once also ignored the per-game and daily caps and the $50 stop) | **Built 12-11 and merged (`f8f7d4e8`, `16db9dd2`; in `main`):** a hand BUY now honours the per-game cap, daily spend cap and daily net loss stop (buyer book plus today's hand orders from the audit chain) and refuses a quote with no exchange start (`portfolio/manual_buy_guard.py`). The buyer also counts today's hand orders on a game against the per-game cap (the larger of the audit chain and the MANUAL- import). Still open: whether the live switch (`enabled`/`live_enabled`) should also stop hand orders. | A hand order could exceed every limit the buyer keeps. |
 | 4 | A live cohort row with no quote time skips the 6-hour quote age check | **Built 12-11 (same branch):** a live cohort row with no `market_quote_observed_at_utc` (only indicative-slate rows can reach that far) is `rejected_stale_quote`. | Unknown age is not fresh. |
 | 5 | `sell-position` always refused, so the system could not exit a live position | **Built 12-11** (`portfolio/position_exit.py`, PR from thread "Add a live position exit path"): held shares from the account, open market, fresh bid, pre-tip unless `--allow-in-play`, GTC above or IOC into the bid; `--paper` closes a paper row at the live bid. Not yet run against the real exchange. | First real exit: try one small GTC exit and confirm settlement books it as `manual_sell`. |
 | 6 | `live-on --confirmed` in the repo CLI needs no code (the Telegram bot asks for one) | Require a one-time code there too. | Same switch, weaker lock. |
@@ -56,7 +56,6 @@ open items here; do not start a second planning document. Dated next actions are
 | 34 | `nba-total-v14` and `ncaab-spread-v8` have no record in the `promotions` table (`runs.db`, checked 12-07) | Record it, or accept it as a one-off. | v14 was hand-written into `config/production.yaml`; its override text cites ROI although promotion is judged on accuracy. |
 | 35 | NBA totals are paper only (live switched off 12-07, your call) | Stays off until you say. | NBA spread is the only live cohort. |
 | 36 | NBA moneyline recalibration study | Yes. | v5 is overconfident this season (`E:\model-prediction-runtime\reports\nba_review_2026-12-07.md`). |
-| 37 | Eight tests fail, all also on `e847a1ff` (last run 12-07 about 04:00 ET) | Fix the code or re-pin, case by case. | 3 darts and 1 Euroleague manual forecast refuse because disabled sports have no champion route, although root `CLAUDE.md` says manual runs work; 2 `test_qualification_integrity` pin retired MLB challengers; `cfb-structural-v2` default `total_sd` 16.0 against 19.2 in the artifact (not served); `write_xlsx_rows_atomic` copies on a locked file where the test expects an error. |
 
 ## 3. Waiting on a date or on data (do not read early)
 
@@ -417,6 +416,11 @@ Traces are in `docs/DEBUG.md`; the previous list is in `git show e6ad0cd6:docs/R
 
 2026-12-06 and 12-07: `nba-total-v14` and `ncaab-spread-v8` serve; the daily run was sped up and settlement
 moved to its own task; the auto-buyer chores task, flip re-price (apply mode) and module split are live.
+
+2026-12-11: the eight failing tests of the old row 37 (3 darts and 1 Euroleague manual forecast, 2
+`test_qualification_integrity`, `cfb-structural-v2` defaults, the xlsx lock test) were fixed or re-pinned
+(`253d108d`, `63e63e15`; trace in `docs/DEBUG.md`, 12-11). Rechecked 12-12: `test_darts`, `test_euroleague`,
+`test_qualification_integrity`, `test_cfb_structural_v2` and `test_xlsx_atomic_retry` pass (48 tests).
 
 ## 6. Dropped: judged only against the market or on profit
 

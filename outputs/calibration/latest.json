@@ -1,5 +1,5 @@
 {
-  "generated_at_utc": "2026-12-12T04:02:39.499261+00:00",
+  "generated_at_utc": "2026-12-12T06:00:35.278928+00:00",
   "max_calibration_drift": 41.7008,
   "models": [
     {
@@ -420,54 +420,38 @@
       "tier": "flat"
     },
     {
-      "brier_score": 0.256814,
-      "calibrated_brier_score": 0.266088,
-      "calibrated_drift_score": 0.2997,
+      "brier_score": 0.256211,
+      "calibrated_brier_score": 0.256211,
+      "calibrated_drift_score": 0.7414,
       "calibrated_drift_status": "SEVERE_DRIFT",
-      "calibrated_expected_calibration_error": 0.099916,
-      "calibrated_intercept": 0.0,
-      "calibrated_log_loss": 0.737671,
-      "calibrated_slope": 1.0,
-      "calibration_intercept": 0.1669,
-      "calibration_slope": -0.4273,
-      "champion_calibrator_method": "isotonic",
-      "champion_calibrator_params": {
-        "max_val": 0.5217,
-        "min_val": 0.0,
-        "num_thresholds": 4,
-        "thresholds": [
-          0.500015,
-          0.504257,
-          0.52363,
-          0.742735
-        ],
-        "values": [
-          0.0,
-          0.424242,
-          0.49635,
-          0.521669
-        ]
-      },
-      "drift_score": 0.7842,
+      "calibrated_expected_calibration_error": 0.052868,
+      "calibrated_intercept": 0.1511,
+      "calibrated_log_loss": 0.706166,
+      "calibrated_slope": -0.3437,
+      "calibration_intercept": 0.1511,
+      "calibration_slope": -0.3437,
+      "champion_calibrator_method": "identity",
+      "champion_calibrator_params": {},
+      "drift_score": 0.7414,
       "drift_status": "SEVERE_DRIFT",
-      "expected_calibration_error": 0.054418,
-      "log_loss": 0.7074,
+      "expected_calibration_error": 0.052868,
+      "log_loss": 0.706166,
       "market": "total",
       "model_version": "ncaab-total-v6",
-      "recalibrated": true,
+      "recalibrated": false,
       "reliability_buckets": [
         {
-          "count": 604,
-          "hit_rate": 0.5215231788079471,
+          "count": 613,
+          "hit_rate": 0.5220228384991843,
           "lower": 0.5,
-          "mean_p": 0.5467332400662251,
+          "mean_p": 0.5470192691680261,
           "upper": 0.6
         },
         {
-          "count": 186,
-          "hit_rate": 0.4838709677419355,
+          "count": 188,
+          "hit_rate": 0.48936170212765956,
           "lower": 0.6,
-          "mean_p": 0.6294627580645161,
+          "mean_p": 0.6294401063829788,
           "upper": 0.7
         },
         {
@@ -478,42 +462,42 @@
           "upper": 0.8
         }
       ],
-      "sample_size": 794,
+      "sample_size": 805,
       "scorecard": {
         "beta": {
-          "calibration_intercept": 0.11842074619506705,
-          "calibration_slope": -0.9561775234559239,
-          "oof_brier_score": 0.25358283167792905,
-          "oof_ece": 0.04279696810070922,
-          "oof_log_loss": 0.7005813679010214
+          "calibration_intercept": 0.10922552460602031,
+          "calibration_slope": -0.8314032124482484,
+          "oof_brier_score": 0.2530375719367901,
+          "oof_ece": 0.03222647419368672,
+          "oof_log_loss": 0.6994850748402613
         },
         "identity": {
-          "calibration_intercept": 0.1668812667804251,
-          "calibration_slope": -0.4272558472467746,
-          "oof_brier_score": 0.25681408241546344,
-          "oof_ece": 0.05441788916876568,
-          "oof_log_loss": 0.7074002978891832
+          "calibration_intercept": 0.15107591765383868,
+          "calibration_slope": -0.34373612749647336,
+          "oof_brier_score": 0.25621060364491677,
+          "oof_ece": 0.05286758509316777,
+          "oof_log_loss": 0.7061655245292461
         },
         "isotonic": {
-          "calibration_intercept": 0.0,
-          "calibration_slope": 1.0,
-          "oof_brier_score": 0.26608755065236633,
-          "oof_ece": 0.09991637147510979,
-          "oof_log_loss": 0.7376708093982969
+          "calibration_intercept": 0.05349200281653886,
+          "calibration_slope": -0.08271077863363584,
+          "oof_brier_score": 0.26294166611160125,
+          "oof_ece": 0.08319908704525282,
+          "oof_log_loss": 0.7266788223790709
         },
         "platt": {
-          "calibration_intercept": 0.13763546700157028,
-          "calibration_slope": -1.063463753000598,
-          "oof_brier_score": 0.25403347057149345,
-          "oof_ece": 0.04271211103204272,
-          "oof_log_loss": 0.7014858676523512
+          "calibration_intercept": 0.11828774719477064,
+          "calibration_slope": -0.8788962777100587,
+          "oof_brier_score": 0.25355941452255315,
+          "oof_ece": 0.0344772056336482,
+          "oof_log_loss": 0.7005322059567965
         },
         "temperature": {
-          "calibration_intercept": 0.14988133436894996,
-          "calibration_slope": -0.8095348649088621,
-          "oof_brier_score": 0.25272909100141816,
-          "oof_ece": 0.01788609175967695,
-          "oof_log_loss": 0.6988750771042092
+          "calibration_intercept": 0.1496656856508447,
+          "calibration_slope": -0.7532680341998066,
+          "oof_brier_score": 0.25248169140897575,
+          "oof_ece": 0.016160520714356048,
+          "oof_log_loss": 0.6983756897617146
         }
       },
       "sport": "ncaab",
@@ -4319,6 +4303,90 @@
       "tier": "main"
     },
     {
+      "brier_score": 0.261392,
+      "calibrated_brier_score": 0.261392,
+      "calibrated_drift_score": 0.7603,
+      "calibrated_drift_status": "SEVERE_DRIFT",
+      "calibrated_expected_calibration_error": 0.108622,
+      "calibrated_intercept": -0.218,
+      "calibrated_log_loss": 0.716363,
+      "calibrated_slope": 0.0775,
+      "calibration_intercept": -0.218,
+      "calibration_slope": 0.0775,
+      "champion_calibrator_method": "identity",
+      "champion_calibrator_params": {},
+      "drift_score": 0.7603,
+      "drift_status": "SEVERE_DRIFT",
+      "expected_calibration_error": 0.108622,
+      "log_loss": 0.716363,
+      "market": "spread",
+      "model_version": "ncaab-spread-v8",
+      "recalibrated": false,
+      "reliability_buckets": [
+        {
+          "count": 120,
+          "hit_rate": 0.43333333333333335,
+          "lower": 0.5,
+          "mean_p": 0.5388549916666666,
+          "upper": 0.6
+        },
+        {
+          "count": 29,
+          "hit_rate": 0.5172413793103449,
+          "lower": 0.6,
+          "mean_p": 0.6294541724137931,
+          "upper": 0.7
+        },
+        {
+          "count": 2,
+          "hit_rate": 0.5,
+          "lower": 0.7,
+          "mean_p": 0.742553,
+          "upper": 0.8
+        }
+      ],
+      "sample_size": 151,
+      "scorecard": {
+        "beta": {
+          "calibration_intercept": -0.19553680363099438,
+          "calibration_slope": 0.07978006249330309,
+          "oof_brier_score": 0.25209421396076537,
+          "oof_ece": 0.057838797288624684,
+          "oof_log_loss": 0.6974874251633332
+        },
+        "identity": {
+          "calibration_intercept": -0.21795400203623536,
+          "calibration_slope": 0.07748137259315485,
+          "oof_brier_score": 0.26139220501492716,
+          "oof_ece": 0.10862169536423835,
+          "oof_log_loss": 0.7163632072342119
+        },
+        "isotonic": {
+          "calibration_intercept": -0.21795400203623536,
+          "calibration_slope": 0.07748137259315485,
+          "oof_brier_score": 0.26139220501492705,
+          "oof_ece": 0.10862169536423828,
+          "oof_log_loss": 0.7163632072342119
+        },
+        "platt": {
+          "calibration_intercept": -0.19619192173089636,
+          "calibration_slope": -0.037475154566052916,
+          "oof_brier_score": 0.2570509917496235,
+          "oof_ece": 0.0860993305949192,
+          "oof_log_loss": 0.7077576203064214
+        },
+        "temperature": {
+          "calibration_intercept": -0.2051587343230132,
+          "calibration_slope": 0.03182023970680119,
+          "oof_brier_score": 0.25827219892929804,
+          "oof_ece": 0.0946956368621805,
+          "oof_log_loss": 0.7101481691490088
+        }
+      },
+      "sport": "ncaab",
+      "tier": "flat"
+    },
+    {
       "brier_score": 0.280536,
       "calibrated_brier_score": 0.280536,
       "calibrated_drift_score": 1.0119,
@@ -4675,90 +4743,6 @@
         }
       },
       "sport": "wnba",
-      "tier": "flat"
-    },
-    {
-      "brier_score": 0.263357,
-      "calibrated_brier_score": 0.263357,
-      "calibrated_drift_score": 0.8614,
-      "calibrated_drift_status": "SEVERE_DRIFT",
-      "calibrated_expected_calibration_error": 0.119361,
-      "calibrated_intercept": -0.2245,
-      "calibrated_log_loss": 0.720409,
-      "calibrated_slope": -0.09,
-      "calibration_intercept": -0.2245,
-      "calibration_slope": -0.09,
-      "champion_calibrator_method": "identity",
-      "champion_calibrator_params": {},
-      "drift_score": 0.8614,
-      "drift_status": "SEVERE_DRIFT",
-      "expected_calibration_error": 0.119361,
-      "log_loss": 0.720409,
-      "market": "spread",
-      "model_version": "ncaab-spread-v8",
-      "recalibrated": false,
-      "reliability_buckets": [
-        {
-          "count": 111,
-          "hit_rate": 0.42342342342342343,
-          "lower": 0.5,
-          "mean_p": 0.5384413063063063,
-          "upper": 0.6
-        },
-        {
-          "count": 26,
-          "hit_rate": 0.5,
-          "lower": 0.6,
-          "mean_p": 0.628425576923077,
-          "upper": 0.7
-        },
-        {
-          "count": 2,
-          "hit_rate": 0.5,
-          "lower": 0.7,
-          "mean_p": 0.742553,
-          "upper": 0.8
-        }
-      ],
-      "sample_size": 139,
-      "scorecard": {
-        "beta": {
-          "calibration_intercept": -0.2530015391020804,
-          "calibration_slope": 0.2101715180129526,
-          "oof_brier_score": 0.25341796870616706,
-          "oof_ece": 0.07107405360237931,
-          "oof_log_loss": 0.7001964347375256
-        },
-        "identity": {
-          "calibration_intercept": -0.2245096660732399,
-          "calibration_slope": -0.09000279884623004,
-          "oof_brier_score": 0.2633567205446331,
-          "oof_ece": 0.11936083453237409,
-          "oof_log_loss": 0.7204088231604596
-        },
-        "isotonic": {
-          "calibration_intercept": -0.2245096660732399,
-          "calibration_slope": -0.09000279884623004,
-          "oof_brier_score": 0.26335672054463305,
-          "oof_ece": 0.11936083453237398,
-          "oof_log_loss": 0.7204088231604596
-        },
-        "platt": {
-          "calibration_intercept": -0.1950401583683887,
-          "calibration_slope": -0.3383648832760052,
-          "oof_brier_score": 0.2629680828396465,
-          "oof_ece": 0.10716658190816969,
-          "oof_log_loss": 0.7197025007956884
-        },
-        "temperature": {
-          "calibration_intercept": -0.17849703297089925,
-          "calibration_slope": -0.3216158818580366,
-          "oof_brier_score": 0.2626707161451186,
-          "oof_ece": 0.11279103730168862,
-          "oof_log_loss": 0.7190678010446084
-        }
-      },
-      "sport": "ncaab",
       "tier": "flat"
     },
     {
@@ -6816,6 +6800,223 @@
       "tier": "flat"
     },
     {
+      "brier_score": 0.257202,
+      "calibrated_brier_score": 0.257202,
+      "calibrated_drift_score": 0.6397,
+      "calibrated_drift_status": "SEVERE_DRIFT",
+      "calibrated_expected_calibration_error": 0.080227,
+      "calibrated_intercept": -0.1157,
+      "calibrated_log_loss": 0.707926,
+      "calibrated_slope": 0.0894,
+      "calibration_intercept": -0.1157,
+      "calibration_slope": 0.0894,
+      "champion_calibrator_method": "identity",
+      "champion_calibrator_params": {},
+      "drift_score": 0.6397,
+      "drift_status": "SEVERE_DRIFT",
+      "expected_calibration_error": 0.080227,
+      "log_loss": 0.707926,
+      "market": "total",
+      "model_version": "ncaab-total-v7",
+      "recalibrated": false,
+      "reliability_buckets": [
+        {
+          "count": 87,
+          "hit_rate": 0.4827586206896552,
+          "lower": 0.5,
+          "mean_p": 0.5418828505747126,
+          "upper": 0.6
+        },
+        {
+          "count": 18,
+          "hit_rate": 0.4444444444444444,
+          "lower": 0.6,
+          "mean_p": 0.6266653333333333,
+          "upper": 0.7
+        }
+      ],
+      "sample_size": 105,
+      "scorecard": {
+        "beta": {
+          "calibration_intercept": -0.2091284760892923,
+          "calibration_slope": -1.2001824972361088,
+          "oof_brier_score": 0.2707509431415638,
+          "oof_ece": 0.17212403425515987,
+          "oof_log_loss": 0.7353159701327306
+        },
+        "identity": {
+          "calibration_intercept": -0.11573791989737056,
+          "calibration_slope": 0.08937099322852116,
+          "oof_brier_score": 0.2572018454427429,
+          "oof_ece": 0.08022651428571427,
+          "oof_log_loss": 0.7079264172645076
+        },
+        "isotonic": {
+          "calibration_intercept": -0.11573791989737056,
+          "calibration_slope": 0.08937099322852116,
+          "oof_brier_score": 0.25720184544274277,
+          "oof_ece": 0.08022651428571446,
+          "oof_log_loss": 0.7079264172645076
+        },
+        "platt": {
+          "calibration_intercept": -0.11573791989737056,
+          "calibration_slope": 0.08937099322852116,
+          "oof_brier_score": 0.25720184544274277,
+          "oof_ece": 0.08022651428571446,
+          "oof_log_loss": 0.7079264172645076
+        },
+        "temperature": {
+          "calibration_intercept": -0.11573791989737056,
+          "calibration_slope": 0.08937099322852116,
+          "oof_brier_score": 0.25720184544274277,
+          "oof_ece": 0.08022651428571446,
+          "oof_log_loss": 0.7079264172645076
+        }
+      },
+      "sport": "ncaab",
+      "tier": "flat"
+    },
+    {
+      "brier_score": 0.250856,
+      "calibrated_brier_score": 0.250856,
+      "calibrated_drift_score": 0.6404,
+      "calibrated_drift_status": "SEVERE_DRIFT",
+      "calibrated_expected_calibration_error": 0.047977,
+      "calibrated_intercept": -0.2539,
+      "calibrated_log_loss": 0.694859,
+      "calibrated_slope": 2.0506,
+      "calibration_intercept": -0.2539,
+      "calibration_slope": 2.0506,
+      "champion_calibrator_method": "identity",
+      "champion_calibrator_params": {},
+      "drift_score": 0.6404,
+      "drift_status": "SEVERE_DRIFT",
+      "expected_calibration_error": 0.047977,
+      "log_loss": 0.694859,
+      "market": "total",
+      "model_version": "ncaab-total-v8",
+      "recalibrated": false,
+      "reliability_buckets": [
+        {
+          "count": 105,
+          "hit_rate": 0.4666666666666667,
+          "lower": 0.5,
+          "mean_p": 0.5146437619047619,
+          "upper": 0.6
+        }
+      ],
+      "sample_size": 105,
+      "scorecard": {
+        "beta": {
+          "calibration_intercept": -0.27720316410456397,
+          "calibration_slope": -1.3296887000125748,
+          "oof_brier_score": 0.2555395047823265,
+          "oof_ece": 0.09350239185414302,
+          "oof_log_loss": 0.7043001093789997
+        },
+        "identity": {
+          "calibration_intercept": -0.25394855806980143,
+          "calibration_slope": 2.050630522191544,
+          "oof_brier_score": 0.25085629757640954,
+          "oof_ece": 0.047977095238095235,
+          "oof_log_loss": 0.6948593773385887
+        },
+        "isotonic": {
+          "calibration_intercept": -0.25394855806980143,
+          "calibration_slope": 2.050630522191544,
+          "oof_brier_score": 0.25085629757640954,
+          "oof_ece": 0.04797709523809557,
+          "oof_log_loss": 0.6948593773385887
+        },
+        "platt": {
+          "calibration_intercept": -0.25394855806980143,
+          "calibration_slope": 2.050630522191544,
+          "oof_brier_score": 0.25085629757640954,
+          "oof_ece": 0.04797709523809557,
+          "oof_log_loss": 0.6948593773385887
+        },
+        "temperature": {
+          "calibration_intercept": -0.25394855806980143,
+          "calibration_slope": 2.050630522191544,
+          "oof_brier_score": 0.25085629757640954,
+          "oof_ece": 0.04797709523809557,
+          "oof_log_loss": 0.6948593773385887
+        }
+      },
+      "sport": "ncaab",
+      "tier": "flat"
+    },
+    {
+      "brier_score": 0.251008,
+      "calibrated_brier_score": 0.251008,
+      "calibrated_drift_score": 0.2881,
+      "calibrated_drift_status": "MODERATE_DRIFT",
+      "calibrated_expected_calibration_error": 0.053752,
+      "calibrated_intercept": -0.2085,
+      "calibrated_log_loss": 0.695166,
+      "calibrated_slope": 0.8392,
+      "calibration_intercept": -0.2085,
+      "calibration_slope": 0.8392,
+      "champion_calibrator_method": "identity",
+      "champion_calibrator_params": {},
+      "drift_score": 0.2881,
+      "drift_status": "MODERATE_DRIFT",
+      "expected_calibration_error": 0.053752,
+      "log_loss": 0.695166,
+      "market": "total",
+      "model_version": "ncaab-total-v9",
+      "recalibrated": false,
+      "reliability_buckets": [
+        {
+          "count": 105,
+          "hit_rate": 0.45714285714285713,
+          "lower": 0.5,
+          "mean_p": 0.5108944857142858,
+          "upper": 0.6
+        }
+      ],
+      "sample_size": 105,
+      "scorecard": {
+        "beta": {
+          "calibration_intercept": -0.5656790530848549,
+          "calibration_slope": -1.4808069367855454,
+          "oof_brier_score": 0.27257097309074185,
+          "oof_ece": 0.21112953990481864,
+          "oof_log_loss": 0.7398890781783101
+        },
+        "identity": {
+          "calibration_intercept": -0.20846749928984867,
+          "calibration_slope": 0.8391786098623071,
+          "oof_brier_score": 0.251008497697819,
+          "oof_ece": 0.05375162857142862,
+          "oof_log_loss": 0.6951659614592758
+        },
+        "isotonic": {
+          "calibration_intercept": -0.20846749928984867,
+          "calibration_slope": 0.8391786098623071,
+          "oof_brier_score": 0.251008497697819,
+          "oof_ece": 0.05375162857142862,
+          "oof_log_loss": 0.6951659614592758
+        },
+        "platt": {
+          "calibration_intercept": -0.20846749928984867,
+          "calibration_slope": 0.8391786098623071,
+          "oof_brier_score": 0.251008497697819,
+          "oof_ece": 0.05375162857142862,
+          "oof_log_loss": 0.6951659614592758
+        },
+        "temperature": {
+          "calibration_intercept": -0.20846749928984867,
+          "calibration_slope": 0.8391786098623071,
+          "oof_brier_score": 0.251008497697819,
+          "oof_ece": 0.05375162857142862,
+          "oof_log_loss": 0.6951659614592758
+        }
+      },
+      "sport": "ncaab",
+      "tier": "flat"
+    },
+    {
       "brier_score": 0.200126,
       "calibrated_brier_score": 0.200126,
       "calibrated_drift_score": 0.596,
@@ -7699,223 +7900,6 @@
       "tier": "flat"
     },
     {
-      "brier_score": 0.258459,
-      "calibrated_brier_score": 0.258459,
-      "calibrated_drift_score": 0.6697,
-      "calibrated_drift_status": "SEVERE_DRIFT",
-      "calibrated_expected_calibration_error": 0.094219,
-      "calibrated_intercept": -0.1911,
-      "calibrated_log_loss": 0.710457,
-      "calibrated_slope": 0.1757,
-      "calibration_intercept": -0.1911,
-      "calibration_slope": 0.1757,
-      "champion_calibrator_method": "identity",
-      "champion_calibrator_params": {},
-      "drift_score": 0.6697,
-      "drift_status": "SEVERE_DRIFT",
-      "expected_calibration_error": 0.094219,
-      "log_loss": 0.710457,
-      "market": "total",
-      "model_version": "ncaab-total-v7",
-      "recalibrated": false,
-      "reliability_buckets": [
-        {
-          "count": 78,
-          "hit_rate": 0.46153846153846156,
-          "lower": 0.5,
-          "mean_p": 0.5430460641025642,
-          "upper": 0.6
-        },
-        {
-          "count": 15,
-          "hit_rate": 0.4666666666666667,
-          "lower": 0.6,
-          "mean_p": 0.6269854,
-          "upper": 0.7
-        }
-      ],
-      "sample_size": 93,
-      "scorecard": {
-        "beta": {
-          "calibration_intercept": -0.1710184575645623,
-          "calibration_slope": -1.2553261601826131,
-          "oof_brier_score": 0.27185622139912374,
-          "oof_ece": 0.18125918831592158,
-          "oof_log_loss": 0.7375491880212545
-        },
-        "identity": {
-          "calibration_intercept": -0.19110175032535656,
-          "calibration_slope": 0.17566615766982782,
-          "oof_brier_score": 0.25845862105498923,
-          "oof_ece": 0.09421907526881725,
-          "oof_log_loss": 0.7104566459285439
-        },
-        "isotonic": {
-          "calibration_intercept": -0.19110175032535656,
-          "calibration_slope": 0.17566615766982782,
-          "oof_brier_score": 0.2584586210549891,
-          "oof_ece": 0.09421907526881737,
-          "oof_log_loss": 0.7104566459285439
-        },
-        "platt": {
-          "calibration_intercept": -0.19110175032535656,
-          "calibration_slope": 0.17566615766982782,
-          "oof_brier_score": 0.2584586210549891,
-          "oof_ece": 0.09421907526881737,
-          "oof_log_loss": 0.7104566459285439
-        },
-        "temperature": {
-          "calibration_intercept": -0.19110175032535656,
-          "calibration_slope": 0.17566615766982782,
-          "oof_brier_score": 0.2584586210549891,
-          "oof_ece": 0.09421907526881737,
-          "oof_log_loss": 0.7104566459285439
-        }
-      },
-      "sport": "ncaab",
-      "tier": "flat"
-    },
-    {
-      "brier_score": 0.252022,
-      "calibrated_brier_score": 0.252022,
-      "calibrated_drift_score": 0.7255,
-      "calibrated_drift_status": "SEVERE_DRIFT",
-      "calibrated_expected_calibration_error": 0.073404,
-      "calibrated_intercept": -0.2326,
-      "calibrated_log_loss": 0.697193,
-      "calibrated_slope": -0.0888,
-      "calibration_intercept": -0.2326,
-      "calibration_slope": -0.0888,
-      "champion_calibrator_method": "identity",
-      "champion_calibrator_params": {},
-      "drift_score": 0.7255,
-      "drift_status": "SEVERE_DRIFT",
-      "expected_calibration_error": 0.073404,
-      "log_loss": 0.697193,
-      "market": "total",
-      "model_version": "ncaab-total-v8",
-      "recalibrated": false,
-      "reliability_buckets": [
-        {
-          "count": 93,
-          "hit_rate": 0.44086021505376344,
-          "lower": 0.5,
-          "mean_p": 0.5142644946236559,
-          "upper": 0.6
-        }
-      ],
-      "sample_size": 93,
-      "scorecard": {
-        "beta": {
-          "calibration_intercept": -0.3628581973695536,
-          "calibration_slope": -1.918529884286579,
-          "oof_brier_score": 0.25800641904274574,
-          "oof_ece": 0.10481710896601379,
-          "oof_log_loss": 0.7093704146148392
-        },
-        "identity": {
-          "calibration_intercept": -0.2326002705791998,
-          "calibration_slope": -0.08882482704520654,
-          "oof_brier_score": 0.25202174937307525,
-          "oof_ece": 0.07340427956989243,
-          "oof_log_loss": 0.6971925057330332
-        },
-        "isotonic": {
-          "calibration_intercept": -0.2326002705791998,
-          "calibration_slope": -0.08882482704520654,
-          "oof_brier_score": 0.2520217493730753,
-          "oof_ece": 0.07340427956989265,
-          "oof_log_loss": 0.6971925057330332
-        },
-        "platt": {
-          "calibration_intercept": -0.2326002705791998,
-          "calibration_slope": -0.08882482704520654,
-          "oof_brier_score": 0.2520217493730753,
-          "oof_ece": 0.07340427956989265,
-          "oof_log_loss": 0.6971925057330332
-        },
-        "temperature": {
-          "calibration_intercept": -0.2326002705791998,
-          "calibration_slope": -0.08882482704520654,
-          "oof_brier_score": 0.2520217493730753,
-          "oof_ece": 0.07340427956989265,
-          "oof_log_loss": 0.6971925057330332
-        }
-      },
-      "sport": "ncaab",
-      "tier": "flat"
-    },
-    {
-      "brier_score": 0.251308,
-      "calibrated_brier_score": 0.251308,
-      "calibrated_drift_score": 0.4241,
-      "calibrated_drift_status": "SEVERE_DRIFT",
-      "calibrated_expected_calibration_error": 0.070055,
-      "calibrated_intercept": -0.2951,
-      "calibrated_log_loss": 0.695764,
-      "calibrated_slope": 1.3134,
-      "calibration_intercept": -0.2951,
-      "calibration_slope": 1.3134,
-      "champion_calibrator_method": "identity",
-      "champion_calibrator_params": {},
-      "drift_score": 0.4241,
-      "drift_status": "SEVERE_DRIFT",
-      "expected_calibration_error": 0.070055,
-      "log_loss": 0.695764,
-      "market": "total",
-      "model_version": "ncaab-total-v9",
-      "recalibrated": false,
-      "reliability_buckets": [
-        {
-          "count": 93,
-          "hit_rate": 0.44086021505376344,
-          "lower": 0.5,
-          "mean_p": 0.5109153333333334,
-          "upper": 0.6
-        }
-      ],
-      "sample_size": 93,
-      "scorecard": {
-        "beta": {
-          "calibration_intercept": -0.5763934470134865,
-          "calibration_slope": -1.7759184616628412,
-          "oof_brier_score": 0.27259444454765963,
-          "oof_ece": 0.21373842506447302,
-          "oof_log_loss": 0.7397495511597704
-        },
-        "identity": {
-          "calibration_intercept": -0.29514398106604844,
-          "calibration_slope": 1.3134257853597016,
-          "oof_brier_score": 0.25130756713255914,
-          "oof_ece": 0.07005511827956995,
-          "oof_log_loss": 0.6957640851968587
-        },
-        "isotonic": {
-          "calibration_intercept": -0.29514398106604844,
-          "calibration_slope": 1.3134257853597016,
-          "oof_brier_score": 0.2513075671325591,
-          "oof_ece": 0.07005511827956995,
-          "oof_log_loss": 0.6957640851968587
-        },
-        "platt": {
-          "calibration_intercept": -0.29514398106604844,
-          "calibration_slope": 1.3134257853597016,
-          "oof_brier_score": 0.2513075671325591,
-          "oof_ece": 0.07005511827956995,
-          "oof_log_loss": 0.6957640851968587
-        },
-        "temperature": {
-          "calibration_intercept": -0.29514398106604844,
-          "calibration_slope": 1.3134257853597016,
-          "oof_brier_score": 0.2513075671325591,
-          "oof_ece": 0.07005511827956995,
-          "oof_log_loss": 0.6957640851968587
-        }
-      },
-      "sport": "ncaab",
-      "tier": "flat"
-    },
-    {
       "brier_score": 0.312623,
       "calibrated_brier_score": 0.312623,
       "calibrated_drift_score": 0.7492,
@@ -8305,6 +8289,108 @@
         }
       },
       "sport": "ncaaf",
+      "tier": "flat"
+    },
+    {
+      "brier_score": 0.197212,
+      "calibrated_brier_score": 0.201555,
+      "calibrated_drift_score": 0.5016,
+      "calibrated_drift_status": "SEVERE_DRIFT",
+      "calibrated_expected_calibration_error": 0.122542,
+      "calibrated_intercept": -0.0719,
+      "calibrated_log_loss": 0.567842,
+      "calibrated_slope": 0.719,
+      "calibration_intercept": -0.5298,
+      "calibration_slope": 0.9626,
+      "champion_calibrator_method": "beta",
+      "champion_calibrator_params": {
+        "a": 0.0001,
+        "b": 1.2539,
+        "c": -1.28
+      },
+      "drift_score": 0.4609,
+      "drift_status": "SEVERE_DRIFT",
+      "expected_calibration_error": 0.095684,
+      "log_loss": 0.559248,
+      "market": "moneyline",
+      "model_version": "ncaab-spread-v8",
+      "recalibrated": false,
+      "reliability_buckets": [
+        {
+          "count": 18,
+          "hit_rate": 0.4444444444444444,
+          "lower": 0.5,
+          "mean_p": 0.5563797222222222,
+          "upper": 0.6
+        },
+        {
+          "count": 11,
+          "hit_rate": 0.5454545454545454,
+          "lower": 0.6,
+          "mean_p": 0.6318963636363637,
+          "upper": 0.7
+        },
+        {
+          "count": 16,
+          "hit_rate": 0.625,
+          "lower": 0.7,
+          "mean_p": 0.749221625,
+          "upper": 0.8
+        },
+        {
+          "count": 15,
+          "hit_rate": 0.6666666666666666,
+          "lower": 0.8,
+          "mean_p": 0.8492988,
+          "upper": 0.9
+        },
+        {
+          "count": 22,
+          "hit_rate": 0.9545454545454546,
+          "lower": 0.9,
+          "mean_p": 0.961514909090909,
+          "upper": 1.0
+        }
+      ],
+      "sample_size": 82,
+      "scorecard": {
+        "beta": {
+          "calibration_intercept": -0.07191318953866574,
+          "calibration_slope": 0.7190160633004808,
+          "oof_brier_score": 0.20155535547501366,
+          "oof_ece": 0.12254249453658314,
+          "oof_log_loss": 0.5678424195261109
+        },
+        "identity": {
+          "calibration_intercept": -0.5297582490392512,
+          "calibration_slope": 0.9626023331219171,
+          "oof_brier_score": 0.19721170569642682,
+          "oof_ece": 0.0956835487804878,
+          "oof_log_loss": 0.5592484743639932
+        },
+        "isotonic": {
+          "calibration_intercept": -0.5297582490392512,
+          "calibration_slope": 0.9626023331219171,
+          "oof_brier_score": 0.19721170569642682,
+          "oof_ece": 0.09568354878048775,
+          "oof_log_loss": 0.5592484743639932
+        },
+        "platt": {
+          "calibration_intercept": -0.5297582490392512,
+          "calibration_slope": 0.9626023331219171,
+          "oof_brier_score": 0.19721170569642682,
+          "oof_ece": 0.09568354878048775,
+          "oof_log_loss": 0.5592484743639932
+        },
+        "temperature": {
+          "calibration_intercept": -0.5297582490392512,
+          "calibration_slope": 0.9626023331219171,
+          "oof_brier_score": 0.19721170569642682,
+          "oof_ece": 0.09568354878048775,
+          "oof_log_loss": 0.5592484743639932
+        }
+      },
+      "sport": "ncaab",
       "tier": "flat"
     },
     {
@@ -9691,108 +9777,6 @@
       "tier": "flat"
     },
     {
-      "brier_score": 0.196077,
-      "calibrated_brier_score": 0.197552,
-      "calibrated_drift_score": 0.5129,
-      "calibrated_drift_status": "SEVERE_DRIFT",
-      "calibrated_expected_calibration_error": 0.118255,
-      "calibrated_intercept": -0.32,
-      "calibrated_log_loss": 0.558788,
-      "calibrated_slope": 0.8446,
-      "calibration_intercept": -0.5548,
-      "calibration_slope": 0.9775,
-      "champion_calibrator_method": "beta",
-      "champion_calibrator_params": {
-        "a": 0.0001,
-        "b": 1.2566,
-        "c": -1.2915
-      },
-      "drift_score": 0.467,
-      "drift_status": "SEVERE_DRIFT",
-      "expected_calibration_error": 0.097191,
-      "log_loss": 0.557517,
-      "market": "moneyline",
-      "model_version": "ncaab-spread-v8",
-      "recalibrated": false,
-      "reliability_buckets": [
-        {
-          "count": 15,
-          "hit_rate": 0.4,
-          "lower": 0.5,
-          "mean_p": 0.555902,
-          "upper": 0.6
-        },
-        {
-          "count": 10,
-          "hit_rate": 0.6,
-          "lower": 0.6,
-          "mean_p": 0.6326234000000001,
-          "upper": 0.7
-        },
-        {
-          "count": 16,
-          "hit_rate": 0.625,
-          "lower": 0.7,
-          "mean_p": 0.749221625,
-          "upper": 0.8
-        },
-        {
-          "count": 13,
-          "hit_rate": 0.6923076923076923,
-          "lower": 0.8,
-          "mean_p": 0.8531566923076923,
-          "upper": 0.9
-        },
-        {
-          "count": 19,
-          "hit_rate": 0.9473684210526315,
-          "lower": 0.9,
-          "mean_p": 0.9658744210526317,
-          "upper": 1.0
-        }
-      ],
-      "sample_size": 73,
-      "scorecard": {
-        "beta": {
-          "calibration_intercept": -0.3199816730985282,
-          "calibration_slope": 0.844565975417631,
-          "oof_brier_score": 0.1975521866714578,
-          "oof_ece": 0.11825459993902386,
-          "oof_log_loss": 0.5587878779975451
-        },
-        "identity": {
-          "calibration_intercept": -0.5547842956301844,
-          "calibration_slope": 0.9774681619332506,
-          "oof_brier_score": 0.19607674938697262,
-          "oof_ece": 0.09719124657534252,
-          "oof_log_loss": 0.55751723453507
-        },
-        "isotonic": {
-          "calibration_intercept": -0.5547842956301844,
-          "calibration_slope": 0.9774681619332506,
-          "oof_brier_score": 0.1960767493869726,
-          "oof_ece": 0.09719124657534244,
-          "oof_log_loss": 0.55751723453507
-        },
-        "platt": {
-          "calibration_intercept": -0.5547842956301844,
-          "calibration_slope": 0.9774681619332506,
-          "oof_brier_score": 0.1960767493869726,
-          "oof_ece": 0.09719124657534244,
-          "oof_log_loss": 0.55751723453507
-        },
-        "temperature": {
-          "calibration_intercept": -0.5547842956301844,
-          "calibration_slope": 0.9774681619332506,
-          "oof_brier_score": 0.1960767493869726,
-          "oof_ece": 0.09719124657534244,
-          "oof_log_loss": 0.55751723453507
-        }
-      },
-      "sport": "ncaab",
-      "tier": "flat"
-    },
-    {
       "brier_score": 0.247708,
       "calibrated_brier_score": 0.247708,
       "calibrated_drift_score": 0.4399,
@@ -9982,6 +9966,94 @@
       "tier": "flat"
     },
     {
+      "brier_score": 0.261753,
+      "calibrated_brier_score": 0.255476,
+      "calibrated_drift_score": 0.5795,
+      "calibrated_drift_status": "SEVERE_DRIFT",
+      "calibrated_expected_calibration_error": 0.131474,
+      "calibrated_intercept": -0.4918,
+      "calibrated_log_loss": 0.703835,
+      "calibrated_slope": 0.9062,
+      "calibration_intercept": -0.9562,
+      "calibration_slope": 2.1024,
+      "champion_calibrator_method": "beta",
+      "champion_calibrator_params": {
+        "a": 1.0261,
+        "b": 2.682,
+        "c": -2.0519
+      },
+      "drift_score": 1.21,
+      "drift_status": "SEVERE_DRIFT",
+      "expected_calibration_error": 0.16074,
+      "log_loss": 0.716347,
+      "market": "spread",
+      "model_version": "ncaab-spread-v8",
+      "recalibrated": true,
+      "reliability_buckets": [
+        {
+          "count": 54,
+          "hit_rate": 0.37037037037037035,
+          "lower": 0.5,
+          "mean_p": 0.5561505740740741,
+          "upper": 0.6
+        },
+        {
+          "count": 14,
+          "hit_rate": 0.5714285714285714,
+          "lower": 0.6,
+          "mean_p": 0.6291204285714286,
+          "upper": 0.7
+        },
+        {
+          "count": 1,
+          "hit_rate": 1.0,
+          "lower": 0.7,
+          "mean_p": 0.748736,
+          "upper": 0.8
+        }
+      ],
+      "sample_size": 69,
+      "scorecard": {
+        "beta": {
+          "calibration_intercept": -0.49182930285874626,
+          "calibration_slope": 0.9061987070871361,
+          "oof_brier_score": 0.2554756645311248,
+          "oof_ece": 0.13147392075670836,
+          "oof_log_loss": 0.7038350132311239
+        },
+        "identity": {
+          "calibration_intercept": -0.9562066167809852,
+          "calibration_slope": 2.102404515247828,
+          "oof_brier_score": 0.26175259347027535,
+          "oof_ece": 0.16074030434782616,
+          "oof_log_loss": 0.7163468223643381
+        },
+        "isotonic": {
+          "calibration_intercept": -0.9562066167809852,
+          "calibration_slope": 2.102404515247828,
+          "oof_brier_score": 0.26175259347027535,
+          "oof_ece": 0.16074030434782616,
+          "oof_log_loss": 0.7163468223643381
+        },
+        "platt": {
+          "calibration_intercept": -0.9562066167809852,
+          "calibration_slope": 2.102404515247828,
+          "oof_brier_score": 0.26175259347027535,
+          "oof_ece": 0.16074030434782616,
+          "oof_log_loss": 0.7163468223643381
+        },
+        "temperature": {
+          "calibration_intercept": -0.9562066167809852,
+          "calibration_slope": 2.102404515247828,
+          "oof_brier_score": 0.26175259347027535,
+          "oof_ece": 0.16074030434782616,
+          "oof_log_loss": 0.7163468223643381
+        }
+      },
+      "sport": "ncaab",
+      "tier": "main"
+    },
+    {
       "brier_score": 0.17973,
       "calibrated_brier_score": 0.17973,
       "calibrated_drift_score": 1.2969,
@@ -10092,90 +10164,6 @@
       },
       "sport": "ncaab",
       "tier": "flat"
-    },
-    {
-      "brier_score": 0.263975,
-      "calibrated_brier_score": 0.263975,
-      "calibrated_drift_score": 1.0708,
-      "calibrated_drift_status": "SEVERE_DRIFT",
-      "calibrated_expected_calibration_error": 0.167996,
-      "calibrated_intercept": -0.878,
-      "calibrated_log_loss": 0.720934,
-      "calibrated_slope": 1.7585,
-      "calibration_intercept": -0.878,
-      "calibration_slope": 1.7585,
-      "champion_calibrator_method": "identity",
-      "champion_calibrator_params": {},
-      "drift_score": 1.0708,
-      "drift_status": "SEVERE_DRIFT",
-      "expected_calibration_error": 0.167996,
-      "log_loss": 0.720934,
-      "market": "spread",
-      "model_version": "ncaab-spread-v8",
-      "recalibrated": false,
-      "reliability_buckets": [
-        {
-          "count": 54,
-          "hit_rate": 0.37037037037037035,
-          "lower": 0.5,
-          "mean_p": 0.5561505740740741,
-          "upper": 0.6
-        },
-        {
-          "count": 13,
-          "hit_rate": 0.5384615384615384,
-          "lower": 0.6,
-          "mean_p": 0.6261768461538462,
-          "upper": 0.7
-        },
-        {
-          "count": 1,
-          "hit_rate": 1.0,
-          "lower": 0.7,
-          "mean_p": 0.748736,
-          "upper": 0.8
-        }
-      ],
-      "sample_size": 68,
-      "scorecard": {
-        "beta": {
-          "calibration_intercept": -0.5201038403701048,
-          "calibration_slope": 0.8741243376237298,
-          "oof_brier_score": 0.2564768826106894,
-          "oof_ece": 0.13977337460404418,
-          "oof_log_loss": 0.7058443498530619
-        },
-        "identity": {
-          "calibration_intercept": -0.8779924029969318,
-          "calibration_slope": 1.7585168269178986,
-          "oof_brier_score": 0.2639749638482353,
-          "oof_ece": 0.16799550000000002,
-          "oof_log_loss": 0.7209344934075174
-        },
-        "isotonic": {
-          "calibration_intercept": -0.8779924029969318,
-          "calibration_slope": 1.7585168269178986,
-          "oof_brier_score": 0.2639749638482353,
-          "oof_ece": 0.16799550000000002,
-          "oof_log_loss": 0.7209344934075174
-        },
-        "platt": {
-          "calibration_intercept": -0.8779924029969318,
-          "calibration_slope": 1.7585168269178986,
-          "oof_brier_score": 0.2639749638482353,
-          "oof_ece": 0.16799550000000002,
-          "oof_log_loss": 0.7209344934075174
-        },
-        "temperature": {
-          "calibration_intercept": -0.8779924029969318,
-          "calibration_slope": 1.7585168269178986,
-          "oof_brier_score": 0.2639749638482353,
-          "oof_ece": 0.16799550000000002,
-          "oof_log_loss": 0.7209344934075174
-        }
-      },
-      "sport": "ncaab",
-      "tier": "main"
     },
     {
       "brier_score": 0.236613,
@@ -16457,21 +16445,16 @@
       "tier": "flat"
     }
   ],
-  "moderate_drift_count": 14,
+  "moderate_drift_count": 9,
   "moderate_drift_models": [
     "tennis:moneyline:tennis-surface-elo-v1",
-    "mlb:total:measured-edge-totals-v3",
     "mlb:spread:measured-edge-margin-v3",
     "soccer:moneyline:soccer-poisson-dc-v1",
-    "mlb:moneyline:mlb-elo-trend-lr-v8",
     "dota2:moneyline:dota2-tiered-elo-v6",
-    "hockey:moneyline:hockey-poisson-dc-v2",
-    "soccer:double_chance:soccer-poisson-dc-v3",
-    "kbo:moneyline:kbo-tie-aware-elo-v2",
-    "nfl:moneyline:nfl-elo-trend-lr-v4",
-    "ncaaf:spread:cfb-structural-v5",
+    "tennis:moneyline:tennis-surface-elo-v4",
+    "npb:moneyline:npb-tie-aware-elo-v2",
     "soccer:total:soccer-poisson-dc-v3",
-    "ncaaf:moneyline:cfb-structural-v6.2",
+    "ncaab:total:ncaab-total-v9",
     "ncaaf:moneyline:cfb-structural-v2"
   ],
   "raw_max_calibration_drift": 41.7008,
@@ -16483,6 +16466,7 @@
     "tennis:moneyline:tennis-surface-elo-v4",
     "npb:moneyline:npb-tie-aware-elo-v2",
     "soccer:total:soccer-poisson-dc-v3",
+    "ncaab:total:ncaab-total-v9",
     "ncaaf:moneyline:cfb-structural-v2"
   ],
   "raw_severe_drift_models": [
@@ -16511,10 +16495,10 @@
     "soccer:moneyline:soccer-poisson-dc-v3",
     "soccer:double_chance:soccer-poisson-dc-v3",
     "ncaab:total:ncaab-tempo-v2",
+    "ncaab:spread:ncaab-spread-v8",
     "kbo:moneyline:kbo-tie-aware-elo-v2",
     "nba:spread:nba-spread-margin-v9",
     "wnba:moneyline:wnba-elo-trend-lr-v4",
-    "ncaab:spread:ncaab-spread-v8",
     "ncaaf:total:cfb-structural-v5",
     "ncaab:spread:ncaab-tempo-v2",
     "nfl:moneyline:nfl-elo-trend-lr-v4",
@@ -16528,6 +16512,8 @@
     "mlb:nrfi:mlb-nrfi-v1",
     "tennis:moneyline:tennis-learned-v3",
     "nba:total:nba-total-margin-v9",
+    "ncaab:total:ncaab-total-v7",
+    "ncaab:total:ncaab-total-v8",
     "ncaaf:moneyline:cfb-structural-v4",
     "ncaaf:spread:cfb-structural-v6.2",
     "ncaaf:total:cfb-structural-v6.2",
@@ -16535,12 +16521,10 @@
     "nba:moneyline:nba-elo-trend-lr-v4",
     "nba:total:nba-anchor-v10",
     "nba:spread:nba-anchor-v10",
-    "ncaab:total:ncaab-total-v7",
-    "ncaab:total:ncaab-total-v8",
-    "ncaab:total:ncaab-total-v9",
     "tennis:total:tennis-learned-v3",
     "ncaaf:total:cfb-structural-v4",
     "ncaaf:spread:cfb-structural-v4",
+    "ncaab:moneyline:ncaab-spread-v8",
     "rainbow_six:moneyline:rainbow_six-tiered-elo-v6",
     "ncaaf:moneyline:cfb-structural-v5.2",
     "ncaaf:spread:cfb-structural-v5.2",
@@ -16552,7 +16536,6 @@
     "ncaaf:moneyline:cfb-structural-v5.1",
     "ncaaf:spread:cfb-structural-v7.1",
     "ncaaf:total:cfb-structural-v5.1",
-    "ncaab:moneyline:ncaab-spread-v8",
     "ncaaf:total:cfb-structural-v7.1",
     "ncaab:moneyline:ncaab-spread-v7",
     "ncaab:moneyline:ncaab-tempo-v2",
@@ -16600,7 +16583,6 @@
   "recalibrated_count": 17,
   "recalibrated_models": [
     "cs2:moneyline:cs2-tiered-elo-v6",
-    "ncaab:total:ncaab-total-v6",
     "mlb:moneyline:mlb-elo-trend-lr-v8",
     "mlb:total:measured-edge-totals-v3",
     "mlb:spread:measured-edge-margin-v3",
@@ -16615,7 +16597,8 @@
     "ncaaf:moneyline:cfb-structural-v6.2",
     "ncaab:moneyline:ncaab-moneyline-v7m",
     "nba:total:nba-total-margin-v9",
-    "ncaaf:total:cfb-structural-v6.2"
+    "ncaaf:total:cfb-structural-v6.2",
+    "ncaab:spread:ncaab-spread-v8"
   ],
   "severe_drift_count": 108,
   "severe_drift_models": [
@@ -16624,17 +16607,16 @@
     "ncaab:total:ncaab-total-v6",
     "tennis:moneyline:tennis-surface-elo-v1",
     "mlb:moneyline:mlb-elo-trend-lr-v8",
-    "mlb:spread:measured-edge-margin-v3",
     "mlb:total:measured-edge-totals-v3",
+    "mlb:spread:measured-edge-margin-v3",
     "lol:moneyline:lol-tiered-elo-v6",
     "ncaaf:total:cfb-total-v1",
-    "dota2:moneyline:dota2-tiered-elo-v6",
     "ncaaf:spread:cfb-spread-v1",
-    "tennis:moneyline:tennis-surface-elo-v4",
+    "dota2:moneyline:dota2-tiered-elo-v6",
     "ncaaf:moneyline:college-football-v1",
     "ncaab:spread:ncaab-spread-v6",
+    "hockey:moneyline:hockey-poisson-dc-v2",
     "valorant:moneyline:valorant-tiered-elo-v6",
-    "npb:moneyline:npb-tie-aware-elo-v2",
     "nba:moneyline:nba-elo-trend-lr-v5",
     "ncaab:moneyline:ncaab-tempo-v3",
     "soccer:total:soccer-poisson-dc-v1",
@@ -16643,34 +16625,38 @@
     "ncaab:moneyline:ncaab-spread-v6",
     "soccer:total:soccer-poisson-dc-v3",
     "soccer:moneyline:soccer-poisson-dc-v3",
+    "soccer:double_chance:soccer-poisson-dc-v3",
     "ncaab:total:ncaab-tempo-v2",
+    "ncaab:spread:ncaab-spread-v8",
+    "kbo:moneyline:kbo-tie-aware-elo-v2",
     "nba:spread:nba-spread-margin-v9",
     "wnba:moneyline:wnba-elo-trend-lr-v4",
-    "ncaab:spread:ncaab-spread-v8",
     "ncaaf:total:cfb-structural-v5",
     "ncaab:spread:ncaab-tempo-v2",
+    "nfl:moneyline:nfl-elo-trend-lr-v4",
     "ncaaf:moneyline:cfb-structural-v5",
+    "ncaaf:spread:cfb-structural-v5",
+    "npb:moneyline:npb-tie-aware-elo-v2",
+    "ncaaf:moneyline:cfb-structural-v6.2",
     "ncaab:moneyline:ncaab-moneyline-v7m",
     "hockey:spread:hockey-poisson-dc-v2",
     "hockey:total:hockey-poisson-dc-v2",
     "mlb:nrfi:mlb-nrfi-v1",
     "tennis:moneyline:tennis-learned-v3",
     "nba:total:nba-total-margin-v9",
+    "ncaab:total:ncaab-total-v7",
+    "ncaab:total:ncaab-total-v8",
     "ncaaf:moneyline:cfb-structural-v4",
     "ncaaf:spread:cfb-structural-v6.2",
-    "hockey:moneyline:hockey-poisson-dc-v2",
     "ncaaf:total:cfb-structural-v6.2",
-    "kbo:moneyline:kbo-tie-aware-elo-v2",
     "tennis:spread:tennis-learned-v3",
     "nba:moneyline:nba-elo-trend-lr-v4",
     "nba:total:nba-anchor-v10",
     "nba:spread:nba-anchor-v10",
-    "ncaab:total:ncaab-total-v7",
-    "ncaab:total:ncaab-total-v8",
-    "ncaab:total:ncaab-total-v9",
     "tennis:total:tennis-learned-v3",
     "ncaaf:total:cfb-structural-v4",
     "ncaaf:spread:cfb-structural-v4",
+    "ncaab:moneyline:ncaab-spread-v8",
     "rainbow_six:moneyline:rainbow_six-tiered-elo-v6",
     "ncaaf:moneyline:cfb-structural-v5.2",
     "ncaaf:spread:cfb-structural-v5.2",
@@ -16682,7 +16668,6 @@
     "ncaaf:moneyline:cfb-structural-v5.1",
     "ncaaf:spread:cfb-structural-v7.1",
     "ncaaf:total:cfb-structural-v5.1",
-    "ncaab:moneyline:ncaab-spread-v8",
     "ncaaf:total:cfb-structural-v7.1",
     "ncaab:moneyline:ncaab-spread-v7",
     "ncaab:moneyline:ncaab-tempo-v2",
@@ -16698,7 +16683,6 @@
     "nfl:spread:nfl-spread-structural-v7",
     "nfl:total:nfl-total-structural-v7",
     "nfl:spread:nfl-spread-structural-v5",
-    "nfl:moneyline:nfl-elo-trend-lr-v4",
     "wnba:total:wnba-total-margin-v2",
     "tennis:spread:tennis-games-markov-v3",
     "hockey:moneyline:hockey-poisson-dc-v1",
@@ -16713,7 +16697,6 @@
     "ncaaf:total:cfb-structural-v3",
     "nfl:spread:nfl-spread-structural-v7.2",
     "nfl:total:nfl-total-structural-v7.1",
-    "ncaaf:spread:cfb-structural-v5",
     "nba:spread:nba-spread-margin-v5",
     "euroleague:moneyline:eurolg-tempo-v2",
     "euroleague:spread:eurolg-tempo-v2",

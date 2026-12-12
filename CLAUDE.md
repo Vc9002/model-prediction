@@ -56,8 +56,10 @@ cohorts), and this paragraph is the single place that decision is recorded:
   game-not-started, idempotent audit, per-book daily caps, a per-game cap
   shared across a game's markets, and the drawdown breaker. `enabled: false`
   in the state file is the kill switch for both books, `live_enabled: false`
-  for the live book only. A hand BUY (CLI or dashboard) does not obey the live
-  switch, the caps, or the loss stop (open item in `docs/ROADMAP.md` section 2).
+  for the live book only. A hand BUY (CLI or dashboard) honours the per-game
+  cap, the daily spend cap and the net loss stop (`portfolio/manual_buy_guard.py`,
+  2026-12-11) but still does not obey the live switch (open item in
+  `docs/ROADMAP.md` section 2, row 3).
 
 All models are wired directly to the current champion per sport and market
 (moneyline, spread, total, NRFI). There are no shadow-qualification hurdles
