@@ -1,6 +1,6 @@
 {
   "overall_status": "WARNING",
-  "generated_at_utc": "2026-12-11T22:08:18.847124+00:00",
+  "generated_at_utc": "2026-12-12T04:03:24.747510+00:00",
   "odds_freshness": {
     "status": "OK",
     "stale_active_sports": [],
@@ -609,17 +609,17 @@
   "daily_worker": {
     "status": "started",
     "exit_code": null,
-    "started_at_utc": "2026-12-11T22:02:03.217805+00:00"
+    "started_at_utc": "2026-12-12T04:02:01.940964+00:00"
   },
   "self_healing": {
     "healed_actions": [],
     "healing_failures": [],
-    "timestamp_utc": "2026-12-11T22:08:17.412563+00:00"
+    "timestamp_utc": "2026-12-12T04:03:24.191005+00:00"
   },
   "audit_seconds": {
-    "odds": 0.3,
-    "warehouse": 7.3,
-    "models": 1.0,
+    "odds": 0.0,
+    "warehouse": 5.1,
+    "models": 0.2,
     "heal": 0.0
   }
 }

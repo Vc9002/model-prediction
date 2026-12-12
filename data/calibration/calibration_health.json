@@ -1,6 +1,6 @@
 {
   "calibration_drift": 41.7008,
-  "last_checked_utc": "2026-12-11T22:03:17.834780+00:00",
+  "last_checked_utc": "2026-12-12T04:02:39.499261+00:00",
   "models_count": 176,
   "moderate_drift_models": [
     "tennis:moneyline:tennis-surface-elo-v1",
