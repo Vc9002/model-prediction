@@ -921,6 +921,38 @@ def _pm_total_quotes(path: Path) -> list[_PmQuote]:
     return parsed
 
 
+# Quotes this soon after a game's first total quote are its opening prices (one capture spans a few seconds).
+_PM_OPEN_WINDOW = timedelta(minutes=10)
+# Totals are listed 1-2 points apart; across a wider hole a price in between is a guess.
+_PM_OPEN_MAX_LINE_GAP = 4.0
+
+
+def _interpolated_open(game: Sequence[_PmQuote], contract_line: float) -> tuple[datetime, float] | None:
+    """(opening time, opening over probability) of a line that was not listed when the game opened.
+
+    When the main total moves to a new number, that number has no history of its own, so its drift read 0.0
+    however far the market had moved (found 2026-12-11). Its opening price is read off the lines either side
+    of it. ``game`` is one game's quotes in time order; None when the line was there at the open, or has no
+    close neighbour on each side.
+    """
+    if not game:  # the day file was replaced between the two reads
+        return None
+    opened = game[0][0]
+    prices: dict[float, float] = {}
+    for obs, line, _, _, ao, au in game:
+        if obs > opened + _PM_OPEN_WINDOW:
+            break
+        prices.setdefault(line, ao / (ao + au))
+    if any(abs(line - contract_line) <= 1e-6 for line in prices):
+        return None
+    below = max((line for line in prices if line < contract_line), default=None)
+    above = min((line for line in prices if line > contract_line), default=None)
+    if below is None or above is None or above - below > _PM_OPEN_MAX_LINE_GAP:
+        return None
+    weight = (contract_line - below) / (above - below)
+    return opened, prices[below] + weight * (prices[above] - prices[below])
+
+
 def compute_pm_drift(
     data_root: Path | str,
     dates: Sequence[str],
@@ -933,13 +965,13 @@ def compute_pm_drift(
     target_slug = str(market_slug or "").strip()
     target_prefix = target_slug.split("-total-")[0] if "-total-" in target_slug else ""
     quotes: list[tuple[datetime, float, float]] = []
+    events: set[str] = set()
     # The daily passes the checkout's legacy data/ root, but live Polymarket snapshots sit under the runtime root
     # (since 2026-11-04). Reading the legacy root silently gave every game drift 0.0 and the override never fired.
     root = rerouted_data_root(data_root)
-    for day in sorted(set(dates)):
-        path = root / "odds" / "nba" / day / "polymarket_snapshots.jsonl"
-        if not path.is_file():
-            continue
+    paths = [root / "odds" / "nba" / day / "polymarket_snapshots.jsonl" for day in sorted(set(dates))]
+    paths = [path for path in paths if path.is_file()]
+    for path in paths:
         for obs, q_line, r_ms, r_es, ao, au in _pm_total_quotes(path):
             try:
                 if obs > decision_time:
@@ -949,9 +981,27 @@ def compute_pm_drift(
                 if target_slug and r_ms != target_slug and not (target_prefix and r_es == target_prefix):
                     continue
                 quotes.append((obs, ao, au))
+                if r_es:
+                    events.add(r_es)
             except (KeyError, TypeError, ValueError, AttributeError):
                 continue
     quotes.sort(key=lambda t: t[0])
+    # Without a slug the quotes can span games, and no one game's ladder is the right one to read.
+    if target_slug and quotes and len(events) == 1:
+        game = sorted(
+            (q for path in paths for q in _pm_total_quotes(path) if q[3] in events and q[0] <= decision_time),
+            key=lambda q: q[0],
+        )
+        opening = _interpolated_open(game, float(contract_line))
+        if opening is not None:
+            opened, p_open = opening
+            last_obs, ao1, au1 = quotes[-1]
+            return float(ao1 / (ao1 + au1) - p_open), {
+                "n_quotes": len(quotes),
+                "open_observed_at_utc": opened.isoformat(),
+                "latest_observed_at_utc": last_obs.isoformat(),
+                "open_interpolated": True,
+            }
     if len(quotes) < 2:
         return 0.0, {"n_quotes": len(quotes)}
     _, ao0, au0 = quotes[0]
@@ -978,12 +1028,14 @@ def price_v14_total_decision(
     p_cls_over: float,
     pm_drift: float,
     model_mean: float,
+    open_interpolated: bool = False,
 ) -> dict[str, Any]:
     """Compute exact ``nba-total-v14`` decision side and probability."""
     is_live_espn = anchor_source == "espn_consensus_devig"
-    pm_drift_triggered = (is_live_espn and abs(pm_drift) >= live_override_drift) or (
-        not is_live_espn and abs(pm_drift) >= fallback_override_drift
-    )
+    # An opening price estimated from neighbouring lines is good to about a cent, so on any anchor its
+    # drift has to clear the full threshold, or that error alone picks the side.
+    threshold = live_override_drift if is_live_espn or open_interpolated else fallback_override_drift
+    pm_drift_triggered = abs(pm_drift) >= threshold
     if pm_drift_triggered:
         p_over = max(0.01, min(0.99, 0.5 + float(pm_drift)))
         side = "over" if pm_drift > 0.0 else "under"

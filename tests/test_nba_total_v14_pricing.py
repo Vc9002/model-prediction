@@ -60,6 +60,14 @@ def test_polymarket_mid_anchor_follows_any_nonzero_drift_and_the_probability_is_
     assert huge["side"] == "under" and math.isclose(huge["p_over"], 0.01)
 
 
+def test_a_drift_from_an_estimated_open_needs_two_percent_even_on_a_polymarket_mid_anchor():
+    # An opening price read off neighbouring lines is good to about a cent, so a cent of drift is noise.
+    noise = _decide(anchor_source="polymarket_mid", pm_drift=-0.0199, open_interpolated=True)
+    assert noise["pm_drift_triggered"] is False and noise["side"] == "over"
+    real = _decide(anchor_source="polymarket_mid", pm_drift=-0.02, open_interpolated=True)
+    assert real["pm_drift_triggered"] is True and real["side"] == "under"
+
+
 def test_an_exact_coin_flip_goes_to_the_model_mean_side():
     flat = _decide(contract_line=222.0, anchor_line=222.0, p_cls_over=0.5, model_mean=221.0)
     assert flat["side"] == "under"

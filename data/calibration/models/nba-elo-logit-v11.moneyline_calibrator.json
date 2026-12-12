@@ -1,7 +1,7 @@
 {
-  "baseline_brier": 0.24585,
-  "calibrated_at_utc": "2026-12-11T05:30:37.120165+00:00",
-  "calibrated_oof_brier": 0.2458502885432174,
+  "baseline_brier": 0.260431,
+  "calibrated_at_utc": "2026-12-12T04:02:39.499261+00:00",
+  "calibrated_oof_brier": 0.26043136042674575,
   "champion_method": "identity",
   "fit_model_versions": [
     "nba-elo-logit-v11"
@@ -10,6 +10,6 @@
   "market": "moneyline",
   "model_version": "nba-elo-logit-v11",
   "parameters": {},
-  "sample_size": 46,
+  "sample_size": 59,
   "sport": "nba"
 }

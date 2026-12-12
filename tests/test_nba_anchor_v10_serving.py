@@ -945,7 +945,8 @@ def test_v12_spread_production_artifact_and_serving(monkeypatch, tmp_path):
     ) == pytest.approx(float(flat.rows()[0]["model_probability"]))
 
 
-def test_v14_total_production_artifact_and_serving(monkeypatch, tmp_path):
+@pytest.mark.parametrize("estimated_open", [False, True], ids=["same-line", "estimated-open-noise"])
+def test_v14_total_production_artifact_and_serving(monkeypatch, tmp_path, estimated_open):
     research = json.loads((REPO / "config/models/research/nba-total-v14.json").read_text(encoding="utf-8"))
     production = json.loads((REPO / "config/models/nba-total-v14.json").read_text(encoding="utf-8"))
     assert production["artifact_hash"] == compute_artifact_hash(production)
@@ -1027,50 +1028,53 @@ def test_v14_total_production_artifact_and_serving(monkeypatch, tmp_path):
         ),
     )
     # Write a -3.0% pre-tip Polymarket drift under data_root alongside _consensus so the override triggers cleanly.
+    # The estimated-open case lists 197.5 only late: its open (50%) is read off 196.5 and 198.5, it now sits one
+    # point under that, and with no consensus the anchor is the one that follows any same-line drift.
     pm_path = tmp_path / "odds" / "nba" / "2026-11-19" / "polymarket_snapshots.jsonl"
     pm_path.parent.mkdir(parents=True, exist_ok=True)
-    slug = "tsc-nba-lac-sa-2026-11-19-197pt5"
+    early, late = timedelta(hours=2), timedelta(minutes=5)
+    quotes = (
+        [(early, 196.5, 0.52), (early, 198.5, 0.48), (late, 197.5, 0.49)]
+        if estimated_open
+        else [(early, 197.5, 0.52), (late, 197.5, 0.49)]
+    )
     pm_path.write_text(
-        "\n".join(
-            [
-                json.dumps(
-                    {
-                        "observed_at_utc": (NOW - timedelta(hours=2)).isoformat(),
-                        "market_type": "total",
-                        "line": 197.5,
-                        "market_slug": slug,
-                        "event_slug": "nba-lac-sa-2026-11-19",
-                        "long": {"ask": 0.52},
-                        "short": {"ask": 0.48},
-                    }
-                ),
-                json.dumps(
-                    {
-                        "observed_at_utc": (NOW - timedelta(minutes=5)).isoformat(),
-                        "market_type": "total",
-                        "line": 197.5,
-                        "market_slug": slug,
-                        "event_slug": "nba-lac-sa-2026-11-19",
-                        "long": {"ask": 0.49},
-                        "short": {"ask": 0.51},
-                    }
-                ),
-            ]
-        )
-        + "\n",
+        "".join(
+            json.dumps(
+                {
+                    "observed_at_utc": (NOW - age).isoformat(),
+                    "market_type": "total",
+                    "line": line,
+                    "market_slug": f"tsc-nba-lac-sa-2026-11-19-{int(line)}pt5",
+                    "event_slug": "nba-lac-sa-2026-11-19",
+                    "long": {"ask": over},
+                    "short": {"ask": round(1 - over, 2)},
+                }
+            )
+            + "\n"
+            for age, line, over in quotes
+        ),
         encoding="utf-8",
     )
-    _consensus(tmp_path, home_line=-5.5, away_fair=0.5)
+    if not estimated_open:
+        _consensus(tmp_path, home_line=-5.5, away_fair=0.5)
     result, flat, main = _run("total", tmp_path)
     assert result["model_version"] == "nba-total-v14"
     assert result["underlying_model"] == "nba-total-v14-engine"
-    assert len(flat.rows()) == 1 and len(main.rows()) == 1
+    assert len(flat.rows()) == 1
     row = flat.rows()[0]
     assert row["model_version"] == "nba-total-v14"
-    assert main.rows()[0]["model_version"] == "nba-total-v14"
-    assert row["selection"] == "under"
     snap = json.loads(row["model_input_snapshot_json"])
     assert snap["v14_fallback"] is False
+    if estimated_open:
+        assert snap["anchor_source"] == "polymarket_mid"
+        assert snap["pm_drift"] == pytest.approx(-0.01)
+        assert snap["pm_drift_triggered"] is False
+        assert validate_decision_snapshot(snap, row) == pytest.approx(float(row["model_probability"]))
+        return
+    assert len(main.rows()) == 1
+    assert main.rows()[0]["model_version"] == "nba-total-v14"
+    assert row["selection"] == "under"
     assert snap["pm_drift_triggered"] is True
     assert snap["pm_drift_quotes"] == 2
     assert validate_decision_snapshot(snap, row) == pytest.approx(float(row["model_probability"]))

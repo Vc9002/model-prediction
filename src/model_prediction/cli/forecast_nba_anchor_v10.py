@@ -817,6 +817,7 @@ def log_nba_anchor_v10(
                 p_cls_over=p_cls_over,
                 pm_drift=pm_drift,
                 model_mean=float(call.model_mean),
+                open_interpolated=bool(pm_meta.get("open_interpolated")),
             )
             new_side = v14_dec["side"]
             new_prob = v14_dec["probability"]
