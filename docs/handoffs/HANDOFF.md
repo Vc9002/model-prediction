@@ -102,8 +102,10 @@ Nothing runs these. Registry: `docs/research/sealed_tests.md`.
 - Worktrees retired 12-12: `E:\MP-wt\ncaaf-v51` (its v5.1 files are identical on main, landed in `04afc3e2`) and
   `E:\MP-wt\t3fix-scratch` (all 8 edited files' added lines are already on main). Backups, in case:
   `C:\Users\Vince\mp-backups\worktree-retire-20261212\` (`ncaaf-v51.bundle`, the 14 untracked work files, the
-  scratch tree's uncommitted diff and its HEAD). `E:\MP-wt\nba-v91` (340 MB) and `opsfix` (47 MB) are plain
-  folders with no `.git`, not worktrees; not inspected, not removed.
+  scratch tree's uncommitted diff and its HEAD). `E:\MP-wt\nba-v91` and `opsfix` were plain folders with no
+  `.git`: `nba-v91` an 11-23 snapshot (695 of 833 source files identical to main, 137 older versions in history,
+  1 fixture differing only in line endings), `opsfix` only a mypy cache. Deleted 12-12, nothing unique in either.
+  `E:\MP-wt` is now empty (a session cannot remove it).
 - Keep `data/polymarket_rebates.jsonl` and other account files out of commits (public repo).
 
 ## Unapplied work saved from another session's temp folder
