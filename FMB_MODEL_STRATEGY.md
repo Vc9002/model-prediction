@@ -1,7 +1,7 @@
 # FadeMeBets + MP Model Combination Strategy
 **Quick Reference Guide (Updated: October 25, 2026)**
 *Full Quantitative Backtest & Implementation Details: [`docs/FMB_MODEL_COMBINATION_STRATEGY.md`](file:///E:/MP/docs/FMB_MODEL_COMBINATION_STRATEGY.md)*
-*Live Provider Ledger: [`Books_Tracker.md`](file:///E:/MP/Books_Tracker.md)*
+*Live Provider Ledger: `E:\model-prediction-runtime\manual_trackers\Books_Tracker.md` (moved out of the public repo 2026-12-12)*
 
 ---
 
