@@ -99,8 +99,11 @@ Nothing runs these. Registry: `docs/research/sealed_tests.md`.
   it stays in git history of the public repo, so only a history rewrite would remove it.
 - Graphify: `graphify-out/` rebuilt 12-12 (untracked). Three per-game atlas tables
   (`outputs/ncaab/ncaab_atlas_*_games_261128.md`) were left unextracted on purpose.
-- Worktrees `E:\MP-wt\ncaaf-v51` (6 commits not in main, 14 dirty files) and `E:\MP-wt\t3fix-scratch` (10 modified
-  files in buyer code) hold unmerged work; nothing removed. Decide per folder.
+- Worktrees retired 12-12: `E:\MP-wt\ncaaf-v51` (its v5.1 files are identical on main, landed in `04afc3e2`) and
+  `E:\MP-wt\t3fix-scratch` (all 8 edited files' added lines are already on main). Backups, in case:
+  `C:\Users\Vince\mp-backups\worktree-retire-20261212\` (`ncaaf-v51.bundle`, the 14 untracked work files, the
+  scratch tree's uncommitted diff and its HEAD). `E:\MP-wt\nba-v91` (340 MB) and `opsfix` (47 MB) are plain
+  folders with no `.git`, not worktrees; not inspected, not removed.
 - Keep `data/polymarket_rebates.jsonl` and other account files out of commits (public repo).
 
 ## Unapplied work saved from another session's temp folder
