@@ -168,7 +168,9 @@ if ($DryRun) {
     Finish 'dry_run' 'nothing was staged, committed or pushed' 0
 }
 
-$unmerged = @(Invoke-Git diff --name-only --diff-filter=U) | Where-Object { $_ }
+# Invoke-Git folds stderr into its output, and git prints "warning: ... LF will be replaced by CRLF" there for any
+# file written with LF endings; that line is not a path. Drop git's own diagnostics before counting (12-12 run failed on it).
+$unmerged = @(Invoke-Git diff --name-only --diff-filter=U) | Where-Object { $_ -and $_ -notmatch '^(warning|error|fatal|hint):' }
 if ($unmerged.Count -gt 0) { Finish 'failed' 'index has unmerged paths; left untouched' 1 }
 $script:IndexBackup = Join-Path $env:TEMP "git_sync_index_$PID.bak"
 Copy-Item -LiteralPath (Join-Path $GitDir 'index') -Destination $script:IndexBackup -Force

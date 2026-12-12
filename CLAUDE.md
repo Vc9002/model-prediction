@@ -135,11 +135,12 @@ probability cents (52¢), in all user-facing tables, summaries, and reports.
 
 ## Knowledge graph
 
-A graphify graph of the repo lives at `graphify-out/` (graph.json,
-GRAPH_REPORT.md, graph.html). For codebase questions (architecture, what calls
-X), use `/graphify` first; the `graphify` MCP server (query_graph, get_node,
-get_neighbors, shortest_path) is registered. Refresh with
-`/graphify . --update` (code only) or a full `/graphify .`.
+An optional graphify graph of the repo lives at `graphify-out/` (untracked:
+graph.json, GRAPH_REPORT.md, graph.html; rebuilt 2026-12-12 after sitting stale
+since 10-25). `docs/INDEX.md` and a plain search answer most questions faster,
+so it is not a required first step. The code part refreshes free with
+`graphify update .` (no LLM, about 7 minutes). Doc extraction costs millions of
+tokens (45 agents on 12-12), so run `/graphify . --update` only when asked.
 
 ## Read these first, in this order
 

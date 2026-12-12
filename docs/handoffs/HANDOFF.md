@@ -72,20 +72,35 @@ Nothing runs these. Registry: `docs/research/sealed_tests.md`.
 
 - Test Telegram `/slate` from the phone.
 - Released copy: needs the `.env` copy and an admin registration.
-- Approve `ledgers.db` ANALYZE and archive (02:00-08:00 ET only).
-- Check the exchange cash balance: the 12-05 buyer review said a cash shortfall needed a deposit (not re-checked).
-- Hardware: RAM test (ROADMAP row 2). E: space (row 1) was 85% full, 153 GB free, on 12-08 (not rechecked).
+- Approve `ledgers.db` ANALYZE and archive (02:00-08:00 ET only). Not run 12-12: the archive step is not defined
+  anywhere (only "ANALYZE/archive approval" in `docs/DEBUG.md` 12-07), and the ledger is live under the buyer.
+  Say what to archive first.
+- Run from an elevated PowerShell (a session cannot, it is not admin):
+  `powershell -NoProfile -ExecutionPolicy Bypass -File E:\MP\scripts\host_maintenance_elevated.ps1 -ArmMemoryTest`.
+  It disables the daytime `ScheduledDefrag` task (last ran 12-09 10:22 ET), registers a weekly E: re-trim at Sunday
+  03:30, and arms the Windows memory test for the next boot without rebooting (ROADMAP rows 1 and 2). Reboot when
+  the buyer and games are idle. XMP off is a BIOS change and stays yours.
+- Exchange cash: the buyer's own check read `buying_power_usd` 88.72 and `open_orders_usd` 0 at 02:00 ET 12-12
+  (`auto_buyer_state.json`, `last_live_run.live_cash_check`); no shortfall. E: free space was 147 GB on 12-12.
+  The other big folders are `data/research` (9.5 GB, untracked sealed-test evidence) and the runtime `backups`
+  (2.2 GB, mirrored offsite): nothing deleted.
 - Decide: should the daily run skip its 23 s calibration step when nothing has settled since the last one? Its
   output was identical between such runs on 12-07 apart from timestamps. It feeds served probabilities.
 
 ## Git
 
-- Branch `refactor/cleanup-2026-11-11` is level with origin at `6b16e9b6` (PR #45 merged 12-11 23:30 ET).
+- Branch `refactor/cleanup-2026-11-11` was level with `main` at `fe6b5eb7` (PR #46) on 12-12.
   `ModelPrediction-GitSync` commits, pushes and merges at 23:30 ET (status in the runtime `logs/git_sync`).
-- Uncommitted as of 12-12: only generated files. 118 calibrator and health files under `data/calibration/`
-  (timestamps and model-list order), 4 under `outputs/calibration/` and `outputs/health/`, and 12 untracked
-  `features_*.parquet` files (94 MB) under `outputs/ncaab/spread_v9/` and `total_v9/`. The sync skips parquet on
-  purpose ("excluded type"); keep them out of commits (public repo). No source, test or doc changes.
+  Its "unmerged paths" check counted git's CRLF warning line as a path (failed once 12-12 on an LF-written
+  file); fixed in `scripts/daily_git_sync.ps1`, proven only by the next real run.
+- 12 untracked `features_*.parquet` files (94 MB) under `outputs/ncaab/spread_v9/` and `total_v9/`: the sync skips
+  parquet on purpose ("excluded type"); keep them out of commits (public repo).
+- `Books_Tracker.md` (personal wagers) moved to `E:\model-prediction-runtime\manual_trackers\` and untracked 12-12;
+  it stays in git history of the public repo, so only a history rewrite would remove it.
+- Graphify: `graphify-out/` rebuilt 12-12 (untracked). Three per-game atlas tables
+  (`outputs/ncaab/ncaab_atlas_*_games_261128.md`) were left unextracted on purpose.
+- Worktrees `E:\MP-wt\ncaaf-v51` (6 commits not in main, 14 dirty files) and `E:\MP-wt\t3fix-scratch` (10 modified
+  files in buyer code) hold unmerged work; nothing removed. Decide per folder.
 - Keep `data/polymarket_rebates.jsonl` and other account files out of commits (public repo).
 
 ## Unapplied work saved from another session's temp folder
