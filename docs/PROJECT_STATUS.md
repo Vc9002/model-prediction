@@ -60,8 +60,9 @@ Two separate paper trials are also enabled: NBA moneyline (`auto_buyer_nba_ml_v6
 (`nba_pretip_reprice.json`, 30-minute window).
 
 Controls: `enabled: false` stops both books; `live_enabled: false` stops the live book and cancels its
-resting orders; Telegram `/status`, `/orders`, `/liveoff`, `/pause`. A hand BUY (CLI or dashboard) does
-**not** obey the live switch, the caps or the loss stop (`docs/ROADMAP.md` section 2).
+resting orders; Telegram `/status`, `/orders`, `/liveoff`, `/pause`. A hand BUY (CLI or dashboard) honours
+the per-game cap, the daily spend cap and the net loss stop since 12-11 (`portfolio/manual_buy_guard.py`) but
+still does **not** obey the live switch (`docs/ROADMAP.md` section 2, row 3).
 
 ## What runs (Windows Task Scheduler, local time)
 

@@ -1,14 +1,14 @@
 {
   "overall_status": "WARNING",
-  "generated_at_utc": "2026-12-12T04:03:24.747510+00:00",
+  "generated_at_utc": "2026-12-12T05:37:23.520240+00:00",
   "odds_freshness": {
     "status": "OK",
     "stale_active_sports": [],
     "sports": {
       "basketball": {
         "status": "FRESH",
-        "latest_date": "2026-12-11",
-        "file_count": 36
+        "latest_date": "2026-12-12",
+        "file_count": 37
       },
       "darts": {
         "status": "SWITCHED_OFF",
@@ -17,9 +17,10 @@
         "season_state": "Switched off in config/model.yaml (CLAUDE.md Scope)"
       },
       "esports": {
-        "status": "FRESH",
+        "status": "SWITCHED_OFF",
         "latest_date": "2026-12-10",
-        "file_count": 134
+        "file_count": 134,
+        "season_state": "Switched off in config/model.yaml (CLAUDE.md Scope)"
       },
       "hockey": {
         "status": "FRESH",
@@ -40,13 +41,13 @@
       },
       "nba": {
         "status": "FRESH",
-        "latest_date": "2026-12-11",
-        "file_count": 60
+        "latest_date": "2026-12-12",
+        "file_count": 61
       },
       "ncaab": {
         "status": "FRESH",
-        "latest_date": "2026-12-11",
-        "file_count": 40
+        "latest_date": "2026-12-12",
+        "file_count": 41
       },
       "ncaaf": {
         "status": "FRESH",
@@ -66,8 +67,8 @@
       },
       "soccer": {
         "status": "FRESH",
-        "latest_date": "2026-12-11",
-        "file_count": 128
+        "latest_date": "2026-12-12",
+        "file_count": 129
       },
       "tennis": {
         "status": "FRESH",
@@ -82,93 +83,95 @@
       },
       "wncaab": {
         "status": "FRESH",
-        "latest_date": "2026-12-10",
-        "file_count": 32
+        "latest_date": "2026-12-12",
+        "file_count": 33
       }
     },
-    "total_snapshot_files": 1006
+    "total_snapshot_files": 1011
   },
   "market_quotes_warehouse": {
-    "status": "HEALTHY",
-    "stale_active_sports": [],
-    "total_quotes": 3728031,
-    "quotes_with_depth": 1461251,
-    "depth_coverage_pct": 39.2,
+    "status": "STALE",
+    "stale_active_sports": [
+      "wncaab"
+    ],
+    "total_quotes": 3734112,
+    "quotes_with_depth": 1462107,
+    "depth_coverage_pct": 39.16,
     "sports_covered": {
       "basketball": {
-        "count": 1363,
-        "latest_observed": "2026-12-11T05:30:47.543073Z",
+        "count": 1364,
+        "latest_observed": "2026-12-12T05:31:18.155551Z",
         "status": "FRESH"
       },
       "darts": {
-        "count": 1087,
+        "count": 1089,
         "latest_observed": "2026-12-04T00:32:39.890394Z",
         "status": "SWITCHED_OFF"
       },
       "esports": {
-        "count": 158613,
+        "count": 158619,
         "latest_observed": "2026-12-11T04:02:49.834782Z",
         "status": "FRESH"
       },
       "hockey": {
-        "count": 2645,
-        "latest_observed": "2026-12-10T04:02:45.128384Z",
+        "count": 2654,
+        "latest_observed": "2026-12-12T04:02:44.020788Z",
         "status": "FRESH"
       },
       "kbo": {
-        "count": 1543,
+        "count": 1545,
         "latest_observed": "2026-11-08T05:34:18.154302Z",
         "status": "OFF_SEASON"
       },
       "mlb": {
-        "count": 1402178,
+        "count": 1402265,
         "latest_observed": "2026-10-28T20:46:08.589749Z",
         "status": "OFF_SEASON"
       },
       "nba": {
-        "count": 185050,
-        "latest_observed": "2026-12-11T05:30:45.945908Z",
+        "count": 185619,
+        "latest_observed": "2026-12-12T05:31:16.490285Z",
         "status": "FRESH"
       },
       "ncaab": {
-        "count": 897371,
-        "latest_observed": "2026-12-11T05:30:45.953167Z",
+        "count": 902126,
+        "latest_observed": "2026-12-12T05:31:16.490285Z",
         "status": "FRESH"
       },
       "ncaaf": {
-        "count": 379967,
-        "latest_observed": "2026-12-11T05:31:11.867957Z",
+        "count": 380235,
+        "latest_observed": "2026-12-12T05:31:16.460358Z",
         "status": "FRESH"
       },
       "nfl": {
-        "count": 103764,
-        "latest_observed": "2026-12-10T20:03:06.508740Z",
+        "count": 103936,
+        "latest_observed": "2026-12-11T20:02:59.180659Z",
         "status": "FRESH"
       },
       "npb": {
-        "count": 1431,
+        "count": 1432,
         "latest_observed": "2026-10-25T05:48:27.141476Z",
         "status": "OFF_SEASON"
       },
       "soccer": {
-        "count": 156485,
-        "latest_observed": "2026-12-11T05:30:47.046283Z",
+        "count": 156486,
+        "latest_observed": "2026-12-12T05:31:17.656070Z",
         "status": "FRESH"
       },
       "tennis": {
-        "count": 376568,
-        "latest_observed": "2026-12-11T04:02:49.336269Z",
+        "count": 376575,
+        "latest_observed": "2026-12-12T04:02:44.524413Z",
         "status": "FRESH"
       },
       "wnba": {
-        "count": 56966,
+        "count": 57128,
         "latest_observed": "2026-10-31T20:19:47.719775Z",
         "status": "OFF_SEASON"
       },
       "wncaab": {
-        "count": 3000,
+        "count": 3039,
         "latest_observed": "2026-12-10T23:03:19.858441Z",
-        "status": "FRESH"
+        "status": "STALE"
       }
     }
   },
@@ -264,35 +267,35 @@
       "nba-elo-trend-lr-v5": {
         "hash_valid": true,
         "settled_picks": 194,
-        "open_picks": 1,
+        "open_picks": 9,
         "removed_picks": 0,
         "evidence_status": "historical_only"
       },
       "nba-elo-logit-v11": {
         "hash_valid": true,
         "settled_picks": 59,
-        "open_picks": 1,
+        "open_picks": 9,
         "removed_picks": 0,
         "evidence_status": "unverified"
       },
       "nba-elo-topband-v5.1": {
         "hash_valid": true,
         "settled_picks": 59,
-        "open_picks": 1,
+        "open_picks": 9,
         "removed_picks": 0,
         "evidence_status": "unverified"
       },
       "nba-anchor-v12-spread": {
         "hash_valid": true,
         "settled_picks": 54,
-        "open_picks": 2,
+        "open_picks": 18,
         "removed_picks": 0,
         "evidence_status": "historical_only"
       },
       "nba-total-v14": {
         "hash_valid": true,
         "settled_picks": 52,
-        "open_picks": 2,
+        "open_picks": 18,
         "removed_picks": 0,
         "evidence_status": "historical_only"
       },
@@ -523,7 +526,7 @@
       "cfb-structural-v6.2": {
         "hash_valid": true,
         "settled_picks": 321,
-        "open_picks": 0,
+        "open_picks": 1,
         "removed_picks": 0,
         "evidence_status": "unverified"
       },
@@ -537,21 +540,21 @@
       "cfb-structural-v7.1": {
         "hash_valid": true,
         "settled_picks": 222,
-        "open_picks": 0,
+        "open_picks": 3,
         "removed_picks": 0,
         "evidence_status": "unverified"
       },
       "cfb-structural-v5.1": {
         "hash_valid": true,
         "settled_picks": 228,
-        "open_picks": 0,
+        "open_picks": 3,
         "removed_picks": 0,
         "evidence_status": "unverified"
       },
       "cfb-structural-v5.2": {
         "hash_valid": true,
         "settled_picks": 271,
-        "open_picks": 0,
+        "open_picks": 3,
         "removed_picks": 0,
         "evidence_status": "historical_only"
       },
@@ -609,17 +612,20 @@
   "daily_worker": {
     "status": "started",
     "exit_code": null,
-    "started_at_utc": "2026-12-12T04:02:01.940964+00:00"
+    "started_at_utc": "2026-12-12T05:30:01.660388+00:00"
   },
   "self_healing": {
-    "healed_actions": [],
+    "healed_actions": [
+      "Ingested 6081 quotes with depth liquidity",
+      "Auto-captured fresh prospective odds for wncaab: 84 rows"
+    ],
     "healing_failures": [],
-    "timestamp_utc": "2026-12-12T04:03:24.191005+00:00"
+    "timestamp_utc": "2026-12-12T05:37:20.289078+00:00"
   },
   "audit_seconds": {
-    "odds": 0.0,
-    "warehouse": 5.1,
+    "odds": 0.1,
+    "warehouse": 6.4,
     "models": 0.2,
-    "heal": 0.0
+    "heal": 127.6
   }
 }
