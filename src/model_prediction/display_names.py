@@ -57,6 +57,7 @@ _MARKET_NAMES = {
 NBA_DISPLAY_VERSIONS: dict[str, str] = {
     "nba-elo-trend-lr-v5": "v5",
     "nba-moneyline-v9": "v6",
+    "nba-ml-v13": "v13",
 }
 
 # Last version token in an id: v7, v7m, v6.2, v10.

@@ -1241,11 +1241,13 @@ class SeasonV8State:
         th, ta = upcoming.home_team, upcoming.away_team
         ih, ia = self.idx.get(th), self.idx.get(ta)
         if ih is None or ia is None:
+            self.last_n_min = 0.0
             return np.zeros(len(V8_FEATURE_NAMES), dtype=float)
 
         n = self.n
         nh, na = int(st["n_games"][ih]), int(st["n_games"][ia])
         n_min = float(min(nh, na))
+        self.last_n_min = n_min
         early_w = 1.0 / (1.0 + max(n_min, 0.0) / 8.0)
         neut = bool(upcoming.neutral_site)
         v = 0.0 if neut else 1.0
@@ -1577,6 +1579,7 @@ class NCAABSpreadModelV8:
         self.team_priors = self._fallback.team_priors
         self.last_margin_engine_summary: dict[str, Any] = {}
         self._finals_cache: dict[int, dict[str, Any] | None] = {}
+        self._last_n_min_by_id: dict[str, float] = {}
 
     @staticmethod
     def _build_fallback_v6(stats_root: Path | str | None) -> NCAABSpreadModelV6:
@@ -1662,6 +1665,7 @@ class NCAABSpreadModelV8:
 
         v7_all: dict[str, V7Margin] = {}
         feats_out: dict[str, np.ndarray] = {}
+        self._last_n_min_by_id = {}
         arenas = self._feeds.arenas()
 
         # Partition merged history by NCAAB season
@@ -1714,6 +1718,7 @@ class NCAABSpreadModelV8:
                     if vm is None:
                         continue
                     feats_out[str(u.event_id)] = state.feature_vector(u, day, st, vm.mean, arenas)
+                    self._last_n_min_by_id[str(u.event_id)] = float(getattr(state, "last_n_min", 0.0))
 
         return feats_out, v7_all
 

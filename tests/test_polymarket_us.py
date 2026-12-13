@@ -1348,6 +1348,27 @@ def test_priority_league_shortlists_each_game_before_other_sports(tmp_path) -> N
     assert result["nba_missing_quote_event_ids"]["total"] == ["nba-1", "nba-2"]
 
 
+def test_nba_missing_quote_event_ids_ignores_already_started_games(tmp_path) -> None:
+    started = _ladder_event({"close": 0.49})
+    started["event_id"] = "nba-started"
+    started["event_start_utc"] = "2026-10-22T09:00:00Z"
+    upcoming = _ladder_event({"close": 0.49})
+    upcoming["event_id"] = "nba-upcoming"
+    upcoming["event_start_utc"] = "2026-10-22T11:00:00Z"
+    client = _SlateClient()
+    result = capture_slate_snapshots(
+        client,
+        {"NBA": [started, upcoming]},
+        tmp_path,
+        "2026-10-22",
+        now=datetime(2026, 10, 22, 10, tzinfo=UTC),
+        max_workers=1,
+    )
+    assert result["nba_missing_quote_event_ids"]["moneyline"] == ["nba-upcoming"]
+    assert result["nba_missing_quote_event_ids"]["spread"] == []
+    assert result["nba_missing_quote_event_ids"]["total"] == ["nba-upcoming"]
+
+
 def test_ladder_keep_mapping_prices_each_league_its_own_rung_count(tmp_path) -> None:
     # 2026-11-14: one integer chosen first-match (NBA on the slate => 3) gave
     # NCAAB 3 rungs instead of 1 and NCAAF 3 instead of 2.
@@ -1394,6 +1415,7 @@ def test_cli_capture_passes_per_league_ladders_and_scope_priority(monkeypatch, t
         seen.update(kwargs)
         return {"status": "ok"}
 
+    monkeypatch.setenv("MODEL_PREDICTION_LEDGER_AUTHORITY", "xlsx")
     monkeypatch.setattr(commands, "PolymarketUSClient", FakeClient)
     monkeypatch.setattr(commands, "capture_slate_snapshots", fake_capture)
     monkeypatch.setattr(commands, "_open_pick_slugs", lambda root, sport=None: frozenset({"open-pick"}))

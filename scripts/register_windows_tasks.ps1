@@ -38,7 +38,7 @@ function Register-WorkerTask([string]$TaskName, [string]$Worker, $Triggers, [str
 }
 
 # Daily picks: 18x/day (operator 2026-12-07: more runs, once the run was down to ~5 minutes). 00:30 creates the next
-# slate; then hourly 07:02-23:02. Two minutes past the hour because the NBA pre-tip re-price (every 10 minutes)
+# slate; then hourly 07:02-23:02. Two minutes past the hour because the NBA pre-tip re-price (every 5 minutes)
 # skips while a daily holds daily.lock. Settlement is its own task (ModelPrediction-Settle below). If a run outlives
 # the next trigger, the supervisor's lease skips that one (exit 75). Same times as scripts/set_daily_triggers.ps1.
 $dailyTriggers = (@('00:30') + (7..23 | ForEach-Object { '{0:d2}:02' -f $_ })) | ForEach-Object { New-ScheduledTaskTrigger -Daily -At $_ }

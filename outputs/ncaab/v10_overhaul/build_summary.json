@@ -1,0 +1,25 @@
+{
+  "spread_v10": {
+    "artifact_hash": "79f6f4187efe6a8a40d3c52be29f2c05763d037fabc1568e1f20b66f4f6ee2da",
+    "n_oof": 22952,
+    "n_lined_oof": 22947,
+    "raw_rmse_oof": 11.320708772661868,
+    "raw_mae_oof": 8.941821715907665,
+    "line_aware_rmse_oof": 11.177473919814009,
+    "line_w": 0.2153994240915134,
+    "free_scale_mult": 1.0520038393004643,
+    "line_scale_mult": 1.039653776773223
+  },
+  "total_v10": {
+    "artifact_hash": "79cf0b90e7b4d6887684e5e131dd83358c651c33c8b104ecdfb7d5feaceb2155",
+    "n_oof": 22964,
+    "n_lined_oof": 22951,
+    "raw_rmse_oof": 16.863707904056888,
+    "raw_mae_oof": 13.231334160305352,
+    "line_aware_rmse_oof": 16.505108595250036,
+    "line_w": 0.1897105846402212,
+    "line_scale": 15.528576960575327,
+    "free_scale": 15.816359390908945,
+    "tracker_k": 400.0
+  }
+}

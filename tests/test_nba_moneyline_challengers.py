@@ -797,6 +797,7 @@ def _run_champion_flat_pass(
     from model_prediction.cli import forecast as forecast_module
 
     monkeypatch.setattr(forecast_module, "build_learned_moneyline_slate", lambda **kw: ([], [], 0))
+    monkeypatch.setattr(forecast_module, "build_nba_ml_v13_slate", lambda **kw: ([], [], 0))
     monkeypatch.setattr(forecast_module, "_load_market_residual_model", lambda config: None)
     monkeypatch.setattr(forecast_module, "is_sport_daily_enabled", lambda config, name: True)
     monkeypatch.setattr(forecast_module, "ledger_path", lambda config: tmp_path / "ledger.xlsx")
@@ -867,6 +868,7 @@ def test_hook_does_not_run_for_other_sports(monkeypatch, tmp_path) -> None:
     config["models"]["WNBA"] = dict(config["models"]["NBA"])
     config["models"]["WNBA"]["production_artifact"] = "config/models/wnba-elo-trend-lr-v4.json"
     monkeypatch.setattr(forecast_module, "build_learned_moneyline_slate", lambda **kw: ([], [], 0))
+    monkeypatch.setattr(forecast_module, "build_nba_ml_v13_slate", lambda **kw: ([], [], 0))
     monkeypatch.setattr(forecast_module, "_load_market_residual_model", lambda config: None)
     monkeypatch.setattr(forecast_module, "is_sport_daily_enabled", lambda config, name: True)
     monkeypatch.setattr(forecast_module, "ledger_path", lambda config: tmp_path / "ledger.xlsx")

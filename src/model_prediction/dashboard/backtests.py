@@ -9,8 +9,11 @@ from __future__ import annotations
 
 import json
 import re
+from collections.abc import Mapping
 from datetime import UTC, datetime, timedelta
+from functools import lru_cache
 from pathlib import Path
+from typing import Any
 
 try:
     from openpyxl import load_workbook
@@ -29,8 +32,27 @@ from model_prediction.dashboard.common import (
 )
 from model_prediction.polymarket_matching import TIP_TIME_TOLERANCE_SECONDS, match_spread_side
 from model_prediction.polymarket_matching import lines_match as _lines_match
-from model_prediction.polymarket_matching import participant_matches as _participant_matches
+from model_prediction.polymarket_matching import participant_matches as _participant_matches_uncached
 from model_prediction.polymarket_matching import team_matches as _team_matches  # noqa: F401 -- re-export
+
+
+@lru_cache(maxsize=65536)
+def _participant_matches_cached(sport: str, participant: str, exchange_name: str) -> bool:
+    return _participant_matches_uncached({"league": sport}, participant, exchange_name)
+
+
+def _participant_matches(row: Mapping[str, Any], participant: str, exchange_name: str) -> bool:
+    """polymarket_matching.participant_matches, memoized for the dashboard's quote builder.
+
+    _resolve_pick_quote name-matches every unpinned pick against every stored snapshot of its day,
+    and the same (team, event title) pair repeats across thousands of snapshots: 115 picks cost
+    ~3.3M uncached matches (about 70% of the picks cache rebuild's CPU, 2026-12-12). The match is a
+    pure function of the two names and the sport string, the only row field it reads, so the cache
+    cannot go stale. The execution gate keeps calling the uncached matcher in polymarket_matching.
+    """
+    sport = str(row.get("league") or row.get("sport") or "").casefold()
+    return _participant_matches_cached(sport, participant, exchange_name)
+
 
 # ── SECTION: Backtests & Odds ───────────────────────────────────────
 
@@ -231,6 +253,15 @@ def _row_matches_snapshot_event(row: dict, snapshot: dict) -> bool:
     home = str(row.get("home_team") or "")
     if not away or not home:
         return False
+    sport = str(row.get("league") or row.get("sport") or "").casefold()
+    return _teams_on_distinct_title_sides(sport, away, home, title)
+
+
+@lru_cache(maxsize=65536)
+def _teams_on_distinct_title_sides(sport: str, away: str, home: str, title: str) -> bool:
+    """The pure half of _row_matches_snapshot_event, memoized (see _participant_matches): a day's
+    thousands of snapshots repeat a few hundred event titles, and every unpinned pick checks each."""
+    row = {"league": sport}
     away_indexes = _event_participant_indexes(row, away, title)
     home_indexes = _event_participant_indexes(row, home, title)
     return any(away_index != home_index for away_index in away_indexes for home_index in home_indexes)
@@ -451,6 +482,7 @@ def _moneyline_side_by_name(row: dict, snapshot: dict) -> str | None:
 _PARTIAL_GAME_SLUG_MARKERS = ("-f5-", "-f3-", "-f7-", "-1st-", "-h1-", "-h2-", "-fh-", "-sh-")
 
 
+@lru_cache(maxsize=16384)
 def _is_partial_game_slug(slug: str) -> bool:
     return any(marker in slug.casefold() for marker in _PARTIAL_GAME_SLUG_MARKERS)
 

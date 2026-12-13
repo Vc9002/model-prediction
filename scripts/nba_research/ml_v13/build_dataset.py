@@ -67,7 +67,7 @@ CACHE_PATH = OUT_DIR / "dataset_cache.pkl"
 TRAIN_START = "2018-10-16"
 VAL_START = "2025-11-03"
 S27_START = "2026-10-20"
-END_DATE_EXCL = "2026-12-06"
+END_DATE_EXCL = "2026-12-13"
 
 
 def _team_proj_or_fallback(

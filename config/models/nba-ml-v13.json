@@ -1,0 +1,173 @@
+{
+  "artifact_hash": "9b66138b6e3afa37e05ef40454bc0336f50a8e601b213715d9c8f9fc4d8ac7e4",
+  "elo_settings": {
+    "gap_days": 90,
+    "home_advantage": 75.0,
+    "k": 16.0,
+    "offseason_regression": 0.5
+  },
+  "engine": "model_prediction.models.nba_ml_v13",
+  "evaluation_summary": {
+    "Fresh Forward (`2026-12-06..2026-12-12`)": {
+      "brier": 0.2494965447253028,
+      "ece": 0.21843160164552758,
+      "ll": 0.6998647783418704,
+      "n": 27,
+      "slope": 0.48181200742960245,
+      "wc": 0.6666666666666666
+    },
+    "Full S27 (`2026-10-20..2026-12-12`)": {
+      "brier": 0.20879833018831453,
+      "ece": 0.053912268772683396,
+      "ll": 0.6022075589384799,
+      "n": 356,
+      "slope": 1.103367111421343,
+      "wc": 0.6601123595505618
+    },
+    "Holdout26 All (`2026-02-23..2026-06-30`)": {
+      "brier": 0.17873175403869082,
+      "ece": 0.08351595383712328,
+      "ll": 0.535130092339188,
+      "n": 466,
+      "slope": 1.349189696098814,
+      "wc": 0.7618025751072961
+    },
+    "Holdout26 Boxed (`2026-02-23..2026-06-30`)": {
+      "brier": 0.16651504541751122,
+      "ece": 0.08339194571771319,
+      "ll": 0.5069104309551989,
+      "n": 391,
+      "slope": 1.4572072726171652,
+      "wc": 0.782608695652174
+    },
+    "S27 Pre-12/06 (`2026-10-20..2026-12-05`)": {
+      "brier": 0.20545835513512703,
+      "ece": 0.06081184895752896,
+      "ll": 0.5941931366774114,
+      "n": 329,
+      "slope": 1.1535554763906566,
+      "wc": 0.6595744680851063
+    },
+    "Val (`2025-11-03..2026-02-22`)": {
+      "brier": 0.2158607361024704,
+      "ece": 0.032747978485797226,
+      "ll": 0.6230448172336416,
+      "n": 762,
+      "slope": 0.8784586017005191,
+      "wc": 0.6706036745406824
+    }
+  },
+  "features": [
+    "m_v10",
+    "m_c9",
+    "m_c10",
+    "m_90",
+    "m_exavail",
+    "warm_elo_mid_logit"
+  ],
+  "market_type": "moneyline",
+  "method": "l2_logistic_regression",
+  "model_version": "nba-ml-v13",
+  "operator_override": {
+    "basis": "operator_override",
+    "decided_on": "2026-12-12",
+    "evidence": "Pure-basketball 6-feature L2 logistic (C=0.02, zero market inputs): Val n=762 WC 67.06% Brier 0.2159; Holdout26 Boxed n=391 WC 78.26% Brier 0.1665; Full S27 n=356 WC 66.01% Brier 0.2088; Unconditional 295/295 PM +17.33U (+5.87% net ROI) vs nba-elo-trend-lr-v5 -43.78U (-14.84% ROI).",
+    "note": "Explicit operator directive 2026-12-12: promotes nba-ml-v13 as NBA moneyline champion (demoting nba-elo-trend-lr-v5 to rollback) and switches NBA ML paper auto-buy cohort."
+  },
+  "parameters": {
+    "coef": [
+      0.25920042974581525,
+      0.2210441257862311,
+      0.36626836329929185,
+      0.06752164978715104,
+      -0.04695984147436196,
+      0.004662457245601657
+    ],
+    "intercept": 0.26040337682899223,
+    "scaler_mean": [
+      0.06770173357477705,
+      0.05470749529433926,
+      0.06771388986435282,
+      0.03282978619252927,
+      0.037372785241928386,
+      0.43675537474371656
+    ],
+    "scaler_scale": [
+      7.178247149916682,
+      7.137999969966453,
+      7.188835230019704,
+      6.989932721316255,
+      6.941625735448015,
+      0.9139534137950485
+    ]
+  },
+  "player_settings": {
+    "c10_half_life_days": 1095.0,
+    "c9_params": {
+      "deep_weight": 0.7,
+      "max_player_min": 39.0,
+      "max_upscale": 1.65,
+      "replacement_scale": 1.0,
+      "rot_weight": 1.0,
+      "starter_weight": 0.7
+    },
+    "fast_half_life_days": 90.0,
+    "v10_half_life_days": 365.0
+  },
+  "schema_version": "1",
+  "serving": "NBA moneyline champion by operator override 2026-12-12 (promotion_basis operator_override, evidence historical_only); served by cli/forecast.py -> models/nba_ml_v13.py. Derived from config/models/research/nba-ml-v13.json.",
+  "sport": "nba",
+  "status": "production_operator_override",
+  "training": {
+    "holdout_start": "2026-02-23",
+    "market_inputs_used": false,
+    "regularization_c": 0.02,
+    "train_end_exclusive": "2025-11-03",
+    "train_start": "2021-10-19",
+    "val_start": "2025-11-03"
+  },
+  "unconditional_pm_summary": {
+    "ev_all": {
+      "bets": 295,
+      "gross": 27.546554968212888,
+      "l": 149,
+      "net": 17.329983779006234,
+      "roi": 0.05874570772544486,
+      "w": 146,
+      "wp": 0.49491525423728816
+    },
+    "fav_all": {
+      "bets": 295,
+      "gross": 3.1797965670872523,
+      "l": 96,
+      "net": -2.6389047839723876,
+      "roi": -0.00894543994566911,
+      "w": 199,
+      "wp": 0.6745762711864407
+    },
+    "net_ge_0": {
+      "bets": 228,
+      "gross": 21.421819814628687,
+      "l": 121,
+      "net": 13.188519986993462,
+      "roi": 0.057844385907866065,
+      "w": 107,
+      "wp": 0.4692982456140351
+    },
+    "net_ge_2": {
+      "bets": 166,
+      "gross": 17.846562818125232,
+      "l": 87,
+      "net": 11.782445232268238,
+      "roi": 0.07097858573655565,
+      "w": 79,
+      "wp": 0.4759036144578313
+    }
+  },
+  "underlying_artifact_hash": {
+    "moneyline": "61266bf4d0b248b217f9d9f59dd09188051e08c2e79395b010350c5261a78822"
+  },
+  "underlying_model": {
+    "moneyline": "nba-ml-v13-engine"
+  }
+}

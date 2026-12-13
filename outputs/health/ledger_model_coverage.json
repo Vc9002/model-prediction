@@ -1,6 +1,6 @@
 {
   "status": "ok",
-  "generated_at_utc": "2026-12-12T19:05:39.676306+00:00",
+  "generated_at_utc": "2026-12-13T04:03:34.498819+00:00",
   "date_et": "2026-12-12",
   "lanes": [
     {
@@ -11,14 +11,14 @@
       "status": "recorded",
       "ledger_counts": {
         "main": 26,
-        "flat": 49
+        "flat": 48
       },
       "generated_today_ledger_counts": {
         "main": 26,
-        "flat": 49
+        "flat": 48
       },
       "flat_coverage": {
-        "recorded_games": 49,
+        "recorded_games": 48,
         "priced_games": 0,
         "off_date_priced_count": 0,
         "missing_priced_event_ids": [],
@@ -27,498 +27,39 @@
       },
       "reasons": {
         "PAPER_CALL_MODEL_UNVALIDATED": 26,
-        "FLAT_CALL": 49
+        "FLAT_CALL": 48
       },
       "source_exclusions": {
-        "missing_identity_or_event_started": 30,
-        "NO_CALL_NON_D1": 9,
-        "moneyline_nonpositive_edge": 23,
-        "same_slate_same_direction_total_cap": 40
+        "missing_identity_or_event_started": 6
       },
       "forecast": {
         "status": "ok",
         "scheduled_games": 102,
-        "logged": 103,
+        "logged": 0,
         "skipped": [
           {
-            "event_id": "322050",
-            "reason": "missing_identity_or_event_started"
-          },
-          {
-            "event_id": "322052",
-            "reason": "missing_identity_or_event_started"
-          },
-          {
-            "event_id": "322054",
-            "reason": "missing_identity_or_event_started"
-          },
-          {
-            "event_id": "322056",
-            "reason": "missing_identity_or_event_started"
-          },
-          {
-            "event_id": "322058",
-            "reason": "missing_identity_or_event_started"
-          },
-          {
-            "event_id": "322060",
-            "reason": "missing_identity_or_event_started"
-          },
-          {
-            "event_id": "322062",
-            "reason": "missing_identity_or_event_started"
-          },
-          {
-            "event_id": "322064",
-            "reason": "missing_identity_or_event_started"
-          },
-          {
-            "event_id": "322066",
-            "reason": "missing_identity_or_event_started"
-          },
-          {
-            "event_id": "322068",
-            "reason": "missing_identity_or_event_started"
-          },
-          {
-            "event_id": "322071",
-            "reason": "missing_identity_or_event_started"
-          },
-          {
-            "event_id": "322073",
-            "reason": "missing_identity_or_event_started"
-          },
-          {
-            "event_id": "322154",
-            "reason": "missing_identity_or_event_started"
-          },
-          {
-            "event_id": "322075",
-            "reason": "missing_identity_or_event_started"
-          },
-          {
-            "event_id": "322077",
-            "reason": "missing_identity_or_event_started"
-          },
-          {
-            "event_id": "322079",
-            "reason": "missing_identity_or_event_started"
-          },
-          {
-            "event_id": "322081",
-            "reason": "missing_identity_or_event_started"
-          },
-          {
-            "event_id": "322091",
-            "reason": "missing_identity_or_event_started"
-          },
-          {
-            "event_id": "322095",
-            "reason": "missing_identity_or_event_started"
-          },
-          {
-            "event_id": "322099",
-            "reason": "missing_identity_or_event_started"
-          },
-          {
-            "event_id": "322101",
-            "reason": "missing_identity_or_event_started"
-          },
-          {
-            "event_id": "322103",
-            "reason": "missing_identity_or_event_started"
-          },
-          {
-            "event_id": "322107",
-            "reason": "missing_identity_or_event_started"
-          },
-          {
-            "event_id": "322083",
-            "reason": "missing_identity_or_event_started"
-          },
-          {
-            "event_id": "322085",
-            "reason": "missing_identity_or_event_started"
-          },
-          {
-            "event_id": "322087",
-            "reason": "missing_identity_or_event_started"
-          },
-          {
-            "event_id": "322089",
-            "reason": "missing_identity_or_event_started"
-          },
-          {
-            "event_id": "322093",
-            "reason": "missing_identity_or_event_started"
-          },
-          {
-            "event_id": "322097",
-            "reason": "missing_identity_or_event_started"
-          },
-          {
-            "event_id": "322105",
-            "reason": "missing_identity_or_event_started"
-          },
-          {
-            "event_id": "322115",
-            "market_type": "spread",
-            "reason": "NO_CALL_NON_D1"
-          },
-          {
-            "event_id": "322115",
-            "market_type": "total",
-            "reason": "NO_CALL_NON_D1"
-          },
-          {
-            "event_id": "322115",
-            "market_type": "moneyline",
-            "reason": "NO_CALL_NON_D1"
-          },
-          {
-            "event_id": "322127",
-            "market_type": "spread",
-            "reason": "NO_CALL_NON_D1"
-          },
-          {
-            "event_id": "322127",
-            "market_type": "total",
-            "reason": "NO_CALL_NON_D1"
-          },
-          {
-            "event_id": "322127",
-            "market_type": "moneyline",
-            "reason": "NO_CALL_NON_D1"
-          },
-          {
-            "event_id": "322135",
-            "market_type": "spread",
-            "reason": "NO_CALL_NON_D1"
-          },
-          {
-            "event_id": "322135",
-            "market_type": "total",
-            "reason": "NO_CALL_NON_D1"
-          },
-          {
-            "event_id": "322135",
-            "market_type": "moneyline",
-            "reason": "NO_CALL_NON_D1"
-          },
-          {
-            "event_id": "322109",
-            "market_type": "moneyline",
-            "reason": "moneyline_nonpositive_edge"
-          },
-          {
-            "event_id": "322111",
-            "market_type": "total",
-            "reason": "same_slate_same_direction_total_cap"
-          },
-          {
-            "event_id": "322111",
-            "market_type": "moneyline",
-            "reason": "moneyline_nonpositive_edge"
-          },
-          {
-            "event_id": "322113",
-            "market_type": "total",
-            "reason": "same_slate_same_direction_total_cap"
-          },
-          {
-            "event_id": "322117",
-            "market_type": "total",
-            "reason": "same_slate_same_direction_total_cap"
-          },
-          {
-            "event_id": "322119",
-            "market_type": "moneyline",
-            "reason": "moneyline_nonpositive_edge"
-          },
-          {
-            "event_id": "322119",
-            "market_type": "total",
-            "reason": "same_slate_same_direction_total_cap"
-          },
-          {
-            "event_id": "322121",
-            "market_type": "total",
-            "reason": "same_slate_same_direction_total_cap"
-          },
-          {
-            "event_id": "322123",
-            "market_type": "total",
-            "reason": "same_slate_same_direction_total_cap"
-          },
-          {
-            "event_id": "322123",
-            "market_type": "moneyline",
-            "reason": "moneyline_nonpositive_edge"
-          },
-          {
-            "event_id": "322125",
-            "market_type": "total",
-            "reason": "same_slate_same_direction_total_cap"
-          },
-          {
-            "event_id": "322131",
-            "market_type": "total",
-            "reason": "same_slate_same_direction_total_cap"
-          },
-          {
-            "event_id": "322131",
-            "market_type": "moneyline",
-            "reason": "moneyline_nonpositive_edge"
-          },
-          {
-            "event_id": "322133",
-            "market_type": "total",
-            "reason": "same_slate_same_direction_total_cap"
-          },
-          {
-            "event_id": "322138",
-            "market_type": "total",
-            "reason": "same_slate_same_direction_total_cap"
-          },
-          {
-            "event_id": "322138",
-            "market_type": "moneyline",
-            "reason": "moneyline_nonpositive_edge"
-          },
-          {
-            "event_id": "322139",
-            "market_type": "total",
-            "reason": "same_slate_same_direction_total_cap"
-          },
-          {
-            "event_id": "322139",
-            "market_type": "moneyline",
-            "reason": "moneyline_nonpositive_edge"
-          },
-          {
-            "event_id": "322140",
-            "market_type": "total",
-            "reason": "same_slate_same_direction_total_cap"
-          },
-          {
-            "event_id": "322141",
-            "market_type": "total",
-            "reason": "same_slate_same_direction_total_cap"
-          },
-          {
-            "event_id": "322141",
-            "market_type": "moneyline",
-            "reason": "moneyline_nonpositive_edge"
-          },
-          {
-            "event_id": "322142",
-            "market_type": "total",
-            "reason": "same_slate_same_direction_total_cap"
-          },
-          {
-            "event_id": "322143",
-            "market_type": "total",
-            "reason": "same_slate_same_direction_total_cap"
-          },
-          {
-            "event_id": "322143",
-            "market_type": "moneyline",
-            "reason": "moneyline_nonpositive_edge"
-          },
-          {
-            "event_id": "322144",
-            "market_type": "total",
-            "reason": "same_slate_same_direction_total_cap"
-          },
-          {
-            "event_id": "322144",
-            "market_type": "moneyline",
-            "reason": "moneyline_nonpositive_edge"
-          },
-          {
-            "event_id": "322145",
-            "market_type": "total",
-            "reason": "same_slate_same_direction_total_cap"
-          },
-          {
-            "event_id": "322149",
-            "market_type": "total",
-            "reason": "same_slate_same_direction_total_cap"
-          },
-          {
-            "event_id": "322150",
-            "market_type": "total",
-            "reason": "same_slate_same_direction_total_cap"
-          },
-          {
-            "event_id": "322151",
-            "market_type": "moneyline",
-            "reason": "moneyline_nonpositive_edge"
-          },
-          {
-            "event_id": "322152",
-            "market_type": "total",
-            "reason": "same_slate_same_direction_total_cap"
-          },
-          {
-            "event_id": "322152",
-            "market_type": "moneyline",
-            "reason": "moneyline_nonpositive_edge"
-          },
-          {
-            "event_id": "322153",
-            "market_type": "moneyline",
-            "reason": "moneyline_nonpositive_edge"
-          },
-          {
-            "event_id": "322153",
-            "market_type": "total",
-            "reason": "same_slate_same_direction_total_cap"
-          },
-          {
-            "event_id": "322156",
-            "market_type": "moneyline",
-            "reason": "moneyline_nonpositive_edge"
-          },
-          {
-            "event_id": "322157",
-            "market_type": "total",
-            "reason": "same_slate_same_direction_total_cap"
-          },
-          {
-            "event_id": "356929",
-            "market_type": "total",
-            "reason": "same_slate_same_direction_total_cap"
-          },
-          {
-            "event_id": "322159",
-            "market_type": "moneyline",
-            "reason": "moneyline_nonpositive_edge"
-          },
-          {
-            "event_id": "322160",
-            "market_type": "total",
-            "reason": "same_slate_same_direction_total_cap"
-          },
-          {
-            "event_id": "322160",
-            "market_type": "moneyline",
-            "reason": "moneyline_nonpositive_edge"
-          },
-          {
-            "event_id": "322161",
-            "market_type": "total",
-            "reason": "same_slate_same_direction_total_cap"
-          },
-          {
-            "event_id": "322162",
-            "market_type": "total",
-            "reason": "same_slate_same_direction_total_cap"
-          },
-          {
-            "event_id": "322162",
-            "market_type": "moneyline",
-            "reason": "moneyline_nonpositive_edge"
-          },
-          {
-            "event_id": "322164",
-            "market_type": "total",
-            "reason": "same_slate_same_direction_total_cap"
-          },
-          {
-            "event_id": "322165",
-            "market_type": "total",
-            "reason": "same_slate_same_direction_total_cap"
-          },
-          {
-            "event_id": "322165",
-            "market_type": "moneyline",
-            "reason": "moneyline_nonpositive_edge"
-          },
-          {
-            "event_id": "322166",
-            "market_type": "total",
-            "reason": "same_slate_same_direction_total_cap"
-          },
-          {
-            "event_id": "322167",
-            "market_type": "moneyline",
-            "reason": "moneyline_nonpositive_edge"
-          },
-          {
-            "event_id": "322171",
-            "market_type": "total",
-            "reason": "same_slate_same_direction_total_cap"
-          },
-          {
-            "event_id": "322171",
-            "market_type": "moneyline",
-            "reason": "moneyline_nonpositive_edge"
-          },
-          {
-            "event_id": "322172",
-            "market_type": "total",
-            "reason": "same_slate_same_direction_total_cap"
-          },
-          {
-            "event_id": "322172",
-            "market_type": "moneyline",
-            "reason": "moneyline_nonpositive_edge"
-          },
-          {
-            "event_id": "322173",
-            "market_type": "total",
-            "reason": "same_slate_same_direction_total_cap"
-          },
-          {
-            "event_id": "322173",
-            "market_type": "moneyline",
-            "reason": "moneyline_nonpositive_edge"
-          },
-          {
-            "event_id": "322174",
-            "market_type": "total",
-            "reason": "same_slate_same_direction_total_cap"
-          },
-          {
-            "event_id": "322175",
-            "market_type": "total",
-            "reason": "same_slate_same_direction_total_cap"
-          },
-          {
-            "event_id": "322180",
-            "market_type": "total",
-            "reason": "same_slate_same_direction_total_cap"
-          },
-          {
-            "event_id": "322176",
-            "market_type": "total",
-            "reason": "same_slate_same_direction_total_cap"
-          },
-          {
-            "event_id": "322176",
-            "market_type": "moneyline",
-            "reason": "moneyline_nonpositive_edge"
-          },
-          {
             "event_id": "322177",
-            "market_type": "total",
-            "reason": "same_slate_same_direction_total_cap"
+            "reason": "missing_identity_or_event_started"
+          },
+          {
+            "event_id": "322178",
+            "reason": "missing_identity_or_event_started"
           },
           {
             "event_id": "322179",
-            "market_type": "total",
-            "reason": "same_slate_same_direction_total_cap"
+            "reason": "missing_identity_or_event_started"
           },
           {
             "event_id": "322181",
-            "market_type": "total",
-            "reason": "same_slate_same_direction_total_cap"
+            "reason": "missing_identity_or_event_started"
           },
           {
             "event_id": "322182",
-            "market_type": "total",
-            "reason": "same_slate_same_direction_total_cap"
+            "reason": "missing_identity_or_event_started"
+          },
+          {
+            "event_id": "322176",
+            "reason": "missing_identity_or_event_started"
           }
         ],
         "errors": []
@@ -531,11 +72,11 @@
       "route": "ncaab",
       "status": "recorded",
       "ledger_counts": {
-        "main": 46,
+        "main": 47,
         "flat": 84
       },
       "generated_today_ledger_counts": {
-        "main": 46,
+        "main": 47,
         "flat": 84
       },
       "flat_coverage": {
@@ -547,499 +88,40 @@
         "main_without_flat_event_ids": []
       },
       "reasons": {
-        "PAPER_CALL_MODEL_UNVALIDATED": 46,
+        "PAPER_CALL_MODEL_UNVALIDATED": 47,
         "FLAT_CALL": 84
       },
       "source_exclusions": {
-        "missing_identity_or_event_started": 30,
-        "NO_CALL_NON_D1": 9,
-        "moneyline_nonpositive_edge": 23,
-        "same_slate_same_direction_total_cap": 40
+        "missing_identity_or_event_started": 6
       },
       "forecast": {
         "status": "ok",
         "scheduled_games": 102,
-        "logged": 103,
+        "logged": 0,
         "skipped": [
           {
-            "event_id": "322050",
-            "reason": "missing_identity_or_event_started"
-          },
-          {
-            "event_id": "322052",
-            "reason": "missing_identity_or_event_started"
-          },
-          {
-            "event_id": "322054",
-            "reason": "missing_identity_or_event_started"
-          },
-          {
-            "event_id": "322056",
-            "reason": "missing_identity_or_event_started"
-          },
-          {
-            "event_id": "322058",
-            "reason": "missing_identity_or_event_started"
-          },
-          {
-            "event_id": "322060",
-            "reason": "missing_identity_or_event_started"
-          },
-          {
-            "event_id": "322062",
-            "reason": "missing_identity_or_event_started"
-          },
-          {
-            "event_id": "322064",
-            "reason": "missing_identity_or_event_started"
-          },
-          {
-            "event_id": "322066",
-            "reason": "missing_identity_or_event_started"
-          },
-          {
-            "event_id": "322068",
-            "reason": "missing_identity_or_event_started"
-          },
-          {
-            "event_id": "322071",
-            "reason": "missing_identity_or_event_started"
-          },
-          {
-            "event_id": "322073",
-            "reason": "missing_identity_or_event_started"
-          },
-          {
-            "event_id": "322154",
-            "reason": "missing_identity_or_event_started"
-          },
-          {
-            "event_id": "322075",
-            "reason": "missing_identity_or_event_started"
-          },
-          {
-            "event_id": "322077",
-            "reason": "missing_identity_or_event_started"
-          },
-          {
-            "event_id": "322079",
-            "reason": "missing_identity_or_event_started"
-          },
-          {
-            "event_id": "322081",
-            "reason": "missing_identity_or_event_started"
-          },
-          {
-            "event_id": "322091",
-            "reason": "missing_identity_or_event_started"
-          },
-          {
-            "event_id": "322095",
-            "reason": "missing_identity_or_event_started"
-          },
-          {
-            "event_id": "322099",
-            "reason": "missing_identity_or_event_started"
-          },
-          {
-            "event_id": "322101",
-            "reason": "missing_identity_or_event_started"
-          },
-          {
-            "event_id": "322103",
-            "reason": "missing_identity_or_event_started"
-          },
-          {
-            "event_id": "322107",
-            "reason": "missing_identity_or_event_started"
-          },
-          {
-            "event_id": "322083",
-            "reason": "missing_identity_or_event_started"
-          },
-          {
-            "event_id": "322085",
-            "reason": "missing_identity_or_event_started"
-          },
-          {
-            "event_id": "322087",
-            "reason": "missing_identity_or_event_started"
-          },
-          {
-            "event_id": "322089",
-            "reason": "missing_identity_or_event_started"
-          },
-          {
-            "event_id": "322093",
-            "reason": "missing_identity_or_event_started"
-          },
-          {
-            "event_id": "322097",
-            "reason": "missing_identity_or_event_started"
-          },
-          {
-            "event_id": "322105",
-            "reason": "missing_identity_or_event_started"
-          },
-          {
-            "event_id": "322115",
-            "market_type": "spread",
-            "reason": "NO_CALL_NON_D1"
-          },
-          {
-            "event_id": "322115",
-            "market_type": "total",
-            "reason": "NO_CALL_NON_D1"
-          },
-          {
-            "event_id": "322115",
-            "market_type": "moneyline",
-            "reason": "NO_CALL_NON_D1"
-          },
-          {
-            "event_id": "322127",
-            "market_type": "spread",
-            "reason": "NO_CALL_NON_D1"
-          },
-          {
-            "event_id": "322127",
-            "market_type": "total",
-            "reason": "NO_CALL_NON_D1"
-          },
-          {
-            "event_id": "322127",
-            "market_type": "moneyline",
-            "reason": "NO_CALL_NON_D1"
-          },
-          {
-            "event_id": "322135",
-            "market_type": "spread",
-            "reason": "NO_CALL_NON_D1"
-          },
-          {
-            "event_id": "322135",
-            "market_type": "total",
-            "reason": "NO_CALL_NON_D1"
-          },
-          {
-            "event_id": "322135",
-            "market_type": "moneyline",
-            "reason": "NO_CALL_NON_D1"
-          },
-          {
-            "event_id": "322109",
-            "market_type": "moneyline",
-            "reason": "moneyline_nonpositive_edge"
-          },
-          {
-            "event_id": "322111",
-            "market_type": "total",
-            "reason": "same_slate_same_direction_total_cap"
-          },
-          {
-            "event_id": "322111",
-            "market_type": "moneyline",
-            "reason": "moneyline_nonpositive_edge"
-          },
-          {
-            "event_id": "322113",
-            "market_type": "total",
-            "reason": "same_slate_same_direction_total_cap"
-          },
-          {
-            "event_id": "322117",
-            "market_type": "total",
-            "reason": "same_slate_same_direction_total_cap"
-          },
-          {
-            "event_id": "322119",
-            "market_type": "moneyline",
-            "reason": "moneyline_nonpositive_edge"
-          },
-          {
-            "event_id": "322119",
-            "market_type": "total",
-            "reason": "same_slate_same_direction_total_cap"
-          },
-          {
-            "event_id": "322121",
-            "market_type": "total",
-            "reason": "same_slate_same_direction_total_cap"
-          },
-          {
-            "event_id": "322123",
-            "market_type": "total",
-            "reason": "same_slate_same_direction_total_cap"
-          },
-          {
-            "event_id": "322123",
-            "market_type": "moneyline",
-            "reason": "moneyline_nonpositive_edge"
-          },
-          {
-            "event_id": "322125",
-            "market_type": "total",
-            "reason": "same_slate_same_direction_total_cap"
-          },
-          {
-            "event_id": "322131",
-            "market_type": "total",
-            "reason": "same_slate_same_direction_total_cap"
-          },
-          {
-            "event_id": "322131",
-            "market_type": "moneyline",
-            "reason": "moneyline_nonpositive_edge"
-          },
-          {
-            "event_id": "322133",
-            "market_type": "total",
-            "reason": "same_slate_same_direction_total_cap"
-          },
-          {
-            "event_id": "322138",
-            "market_type": "total",
-            "reason": "same_slate_same_direction_total_cap"
-          },
-          {
-            "event_id": "322138",
-            "market_type": "moneyline",
-            "reason": "moneyline_nonpositive_edge"
-          },
-          {
-            "event_id": "322139",
-            "market_type": "total",
-            "reason": "same_slate_same_direction_total_cap"
-          },
-          {
-            "event_id": "322139",
-            "market_type": "moneyline",
-            "reason": "moneyline_nonpositive_edge"
-          },
-          {
-            "event_id": "322140",
-            "market_type": "total",
-            "reason": "same_slate_same_direction_total_cap"
-          },
-          {
-            "event_id": "322141",
-            "market_type": "total",
-            "reason": "same_slate_same_direction_total_cap"
-          },
-          {
-            "event_id": "322141",
-            "market_type": "moneyline",
-            "reason": "moneyline_nonpositive_edge"
-          },
-          {
-            "event_id": "322142",
-            "market_type": "total",
-            "reason": "same_slate_same_direction_total_cap"
-          },
-          {
-            "event_id": "322143",
-            "market_type": "total",
-            "reason": "same_slate_same_direction_total_cap"
-          },
-          {
-            "event_id": "322143",
-            "market_type": "moneyline",
-            "reason": "moneyline_nonpositive_edge"
-          },
-          {
-            "event_id": "322144",
-            "market_type": "total",
-            "reason": "same_slate_same_direction_total_cap"
-          },
-          {
-            "event_id": "322144",
-            "market_type": "moneyline",
-            "reason": "moneyline_nonpositive_edge"
-          },
-          {
-            "event_id": "322145",
-            "market_type": "total",
-            "reason": "same_slate_same_direction_total_cap"
-          },
-          {
-            "event_id": "322149",
-            "market_type": "total",
-            "reason": "same_slate_same_direction_total_cap"
-          },
-          {
-            "event_id": "322150",
-            "market_type": "total",
-            "reason": "same_slate_same_direction_total_cap"
-          },
-          {
-            "event_id": "322151",
-            "market_type": "moneyline",
-            "reason": "moneyline_nonpositive_edge"
-          },
-          {
-            "event_id": "322152",
-            "market_type": "total",
-            "reason": "same_slate_same_direction_total_cap"
-          },
-          {
-            "event_id": "322152",
-            "market_type": "moneyline",
-            "reason": "moneyline_nonpositive_edge"
-          },
-          {
-            "event_id": "322153",
-            "market_type": "moneyline",
-            "reason": "moneyline_nonpositive_edge"
-          },
-          {
-            "event_id": "322153",
-            "market_type": "total",
-            "reason": "same_slate_same_direction_total_cap"
-          },
-          {
-            "event_id": "322156",
-            "market_type": "moneyline",
-            "reason": "moneyline_nonpositive_edge"
-          },
-          {
-            "event_id": "322157",
-            "market_type": "total",
-            "reason": "same_slate_same_direction_total_cap"
-          },
-          {
-            "event_id": "356929",
-            "market_type": "total",
-            "reason": "same_slate_same_direction_total_cap"
-          },
-          {
-            "event_id": "322159",
-            "market_type": "moneyline",
-            "reason": "moneyline_nonpositive_edge"
-          },
-          {
-            "event_id": "322160",
-            "market_type": "total",
-            "reason": "same_slate_same_direction_total_cap"
-          },
-          {
-            "event_id": "322160",
-            "market_type": "moneyline",
-            "reason": "moneyline_nonpositive_edge"
-          },
-          {
-            "event_id": "322161",
-            "market_type": "total",
-            "reason": "same_slate_same_direction_total_cap"
-          },
-          {
-            "event_id": "322162",
-            "market_type": "total",
-            "reason": "same_slate_same_direction_total_cap"
-          },
-          {
-            "event_id": "322162",
-            "market_type": "moneyline",
-            "reason": "moneyline_nonpositive_edge"
-          },
-          {
-            "event_id": "322164",
-            "market_type": "total",
-            "reason": "same_slate_same_direction_total_cap"
-          },
-          {
-            "event_id": "322165",
-            "market_type": "total",
-            "reason": "same_slate_same_direction_total_cap"
-          },
-          {
-            "event_id": "322165",
-            "market_type": "moneyline",
-            "reason": "moneyline_nonpositive_edge"
-          },
-          {
-            "event_id": "322166",
-            "market_type": "total",
-            "reason": "same_slate_same_direction_total_cap"
-          },
-          {
-            "event_id": "322167",
-            "market_type": "moneyline",
-            "reason": "moneyline_nonpositive_edge"
-          },
-          {
-            "event_id": "322171",
-            "market_type": "total",
-            "reason": "same_slate_same_direction_total_cap"
-          },
-          {
-            "event_id": "322171",
-            "market_type": "moneyline",
-            "reason": "moneyline_nonpositive_edge"
-          },
-          {
-            "event_id": "322172",
-            "market_type": "total",
-            "reason": "same_slate_same_direction_total_cap"
-          },
-          {
-            "event_id": "322172",
-            "market_type": "moneyline",
-            "reason": "moneyline_nonpositive_edge"
-          },
-          {
-            "event_id": "322173",
-            "market_type": "total",
-            "reason": "same_slate_same_direction_total_cap"
-          },
-          {
-            "event_id": "322173",
-            "market_type": "moneyline",
-            "reason": "moneyline_nonpositive_edge"
-          },
-          {
-            "event_id": "322174",
-            "market_type": "total",
-            "reason": "same_slate_same_direction_total_cap"
-          },
-          {
-            "event_id": "322175",
-            "market_type": "total",
-            "reason": "same_slate_same_direction_total_cap"
-          },
-          {
-            "event_id": "322180",
-            "market_type": "total",
-            "reason": "same_slate_same_direction_total_cap"
-          },
-          {
-            "event_id": "322176",
-            "market_type": "total",
-            "reason": "same_slate_same_direction_total_cap"
-          },
-          {
-            "event_id": "322176",
-            "market_type": "moneyline",
-            "reason": "moneyline_nonpositive_edge"
-          },
-          {
             "event_id": "322177",
-            "market_type": "total",
-            "reason": "same_slate_same_direction_total_cap"
+            "reason": "missing_identity_or_event_started"
+          },
+          {
+            "event_id": "322178",
+            "reason": "missing_identity_or_event_started"
           },
           {
             "event_id": "322179",
-            "market_type": "total",
-            "reason": "same_slate_same_direction_total_cap"
+            "reason": "missing_identity_or_event_started"
           },
           {
             "event_id": "322181",
-            "market_type": "total",
-            "reason": "same_slate_same_direction_total_cap"
+            "reason": "missing_identity_or_event_started"
           },
           {
             "event_id": "322182",
-            "market_type": "total",
-            "reason": "same_slate_same_direction_total_cap"
+            "reason": "missing_identity_or_event_started"
+          },
+          {
+            "event_id": "322176",
+            "reason": "missing_identity_or_event_started"
           }
         ],
         "errors": []
@@ -1052,15 +134,15 @@
       "route": "ncaab",
       "status": "recorded",
       "ledger_counts": {
-        "flat": 22,
-        "main": 21
+        "flat": 38,
+        "main": 28
       },
       "generated_today_ledger_counts": {
-        "flat": 22,
-        "main": 21
+        "flat": 38,
+        "main": 28
       },
       "flat_coverage": {
-        "recorded_games": 22,
+        "recorded_games": 38,
         "priced_games": 0,
         "off_date_priced_count": 0,
         "missing_priced_event_ids": [],
@@ -1068,499 +150,40 @@
         "main_without_flat_event_ids": []
       },
       "reasons": {
-        "FLAT_CALL": 22,
-        "PAPER_CALL_MODEL_UNVALIDATED": 21
+        "FLAT_CALL": 38,
+        "PAPER_CALL_MODEL_UNVALIDATED": 28
       },
       "source_exclusions": {
-        "missing_identity_or_event_started": 30,
-        "NO_CALL_NON_D1": 9,
-        "moneyline_nonpositive_edge": 23,
-        "same_slate_same_direction_total_cap": 40
+        "missing_identity_or_event_started": 6
       },
       "forecast": {
         "status": "ok",
         "scheduled_games": 102,
-        "logged": 103,
+        "logged": 0,
         "skipped": [
           {
-            "event_id": "322050",
-            "reason": "missing_identity_or_event_started"
-          },
-          {
-            "event_id": "322052",
-            "reason": "missing_identity_or_event_started"
-          },
-          {
-            "event_id": "322054",
-            "reason": "missing_identity_or_event_started"
-          },
-          {
-            "event_id": "322056",
-            "reason": "missing_identity_or_event_started"
-          },
-          {
-            "event_id": "322058",
-            "reason": "missing_identity_or_event_started"
-          },
-          {
-            "event_id": "322060",
-            "reason": "missing_identity_or_event_started"
-          },
-          {
-            "event_id": "322062",
-            "reason": "missing_identity_or_event_started"
-          },
-          {
-            "event_id": "322064",
-            "reason": "missing_identity_or_event_started"
-          },
-          {
-            "event_id": "322066",
-            "reason": "missing_identity_or_event_started"
-          },
-          {
-            "event_id": "322068",
-            "reason": "missing_identity_or_event_started"
-          },
-          {
-            "event_id": "322071",
-            "reason": "missing_identity_or_event_started"
-          },
-          {
-            "event_id": "322073",
-            "reason": "missing_identity_or_event_started"
-          },
-          {
-            "event_id": "322154",
-            "reason": "missing_identity_or_event_started"
-          },
-          {
-            "event_id": "322075",
-            "reason": "missing_identity_or_event_started"
-          },
-          {
-            "event_id": "322077",
-            "reason": "missing_identity_or_event_started"
-          },
-          {
-            "event_id": "322079",
-            "reason": "missing_identity_or_event_started"
-          },
-          {
-            "event_id": "322081",
-            "reason": "missing_identity_or_event_started"
-          },
-          {
-            "event_id": "322091",
-            "reason": "missing_identity_or_event_started"
-          },
-          {
-            "event_id": "322095",
-            "reason": "missing_identity_or_event_started"
-          },
-          {
-            "event_id": "322099",
-            "reason": "missing_identity_or_event_started"
-          },
-          {
-            "event_id": "322101",
-            "reason": "missing_identity_or_event_started"
-          },
-          {
-            "event_id": "322103",
-            "reason": "missing_identity_or_event_started"
-          },
-          {
-            "event_id": "322107",
-            "reason": "missing_identity_or_event_started"
-          },
-          {
-            "event_id": "322083",
-            "reason": "missing_identity_or_event_started"
-          },
-          {
-            "event_id": "322085",
-            "reason": "missing_identity_or_event_started"
-          },
-          {
-            "event_id": "322087",
-            "reason": "missing_identity_or_event_started"
-          },
-          {
-            "event_id": "322089",
-            "reason": "missing_identity_or_event_started"
-          },
-          {
-            "event_id": "322093",
-            "reason": "missing_identity_or_event_started"
-          },
-          {
-            "event_id": "322097",
-            "reason": "missing_identity_or_event_started"
-          },
-          {
-            "event_id": "322105",
-            "reason": "missing_identity_or_event_started"
-          },
-          {
-            "event_id": "322115",
-            "market_type": "spread",
-            "reason": "NO_CALL_NON_D1"
-          },
-          {
-            "event_id": "322115",
-            "market_type": "total",
-            "reason": "NO_CALL_NON_D1"
-          },
-          {
-            "event_id": "322115",
-            "market_type": "moneyline",
-            "reason": "NO_CALL_NON_D1"
-          },
-          {
-            "event_id": "322127",
-            "market_type": "spread",
-            "reason": "NO_CALL_NON_D1"
-          },
-          {
-            "event_id": "322127",
-            "market_type": "total",
-            "reason": "NO_CALL_NON_D1"
-          },
-          {
-            "event_id": "322127",
-            "market_type": "moneyline",
-            "reason": "NO_CALL_NON_D1"
-          },
-          {
-            "event_id": "322135",
-            "market_type": "spread",
-            "reason": "NO_CALL_NON_D1"
-          },
-          {
-            "event_id": "322135",
-            "market_type": "total",
-            "reason": "NO_CALL_NON_D1"
-          },
-          {
-            "event_id": "322135",
-            "market_type": "moneyline",
-            "reason": "NO_CALL_NON_D1"
-          },
-          {
-            "event_id": "322109",
-            "market_type": "moneyline",
-            "reason": "moneyline_nonpositive_edge"
-          },
-          {
-            "event_id": "322111",
-            "market_type": "total",
-            "reason": "same_slate_same_direction_total_cap"
-          },
-          {
-            "event_id": "322111",
-            "market_type": "moneyline",
-            "reason": "moneyline_nonpositive_edge"
-          },
-          {
-            "event_id": "322113",
-            "market_type": "total",
-            "reason": "same_slate_same_direction_total_cap"
-          },
-          {
-            "event_id": "322117",
-            "market_type": "total",
-            "reason": "same_slate_same_direction_total_cap"
-          },
-          {
-            "event_id": "322119",
-            "market_type": "moneyline",
-            "reason": "moneyline_nonpositive_edge"
-          },
-          {
-            "event_id": "322119",
-            "market_type": "total",
-            "reason": "same_slate_same_direction_total_cap"
-          },
-          {
-            "event_id": "322121",
-            "market_type": "total",
-            "reason": "same_slate_same_direction_total_cap"
-          },
-          {
-            "event_id": "322123",
-            "market_type": "total",
-            "reason": "same_slate_same_direction_total_cap"
-          },
-          {
-            "event_id": "322123",
-            "market_type": "moneyline",
-            "reason": "moneyline_nonpositive_edge"
-          },
-          {
-            "event_id": "322125",
-            "market_type": "total",
-            "reason": "same_slate_same_direction_total_cap"
-          },
-          {
-            "event_id": "322131",
-            "market_type": "total",
-            "reason": "same_slate_same_direction_total_cap"
-          },
-          {
-            "event_id": "322131",
-            "market_type": "moneyline",
-            "reason": "moneyline_nonpositive_edge"
-          },
-          {
-            "event_id": "322133",
-            "market_type": "total",
-            "reason": "same_slate_same_direction_total_cap"
-          },
-          {
-            "event_id": "322138",
-            "market_type": "total",
-            "reason": "same_slate_same_direction_total_cap"
-          },
-          {
-            "event_id": "322138",
-            "market_type": "moneyline",
-            "reason": "moneyline_nonpositive_edge"
-          },
-          {
-            "event_id": "322139",
-            "market_type": "total",
-            "reason": "same_slate_same_direction_total_cap"
-          },
-          {
-            "event_id": "322139",
-            "market_type": "moneyline",
-            "reason": "moneyline_nonpositive_edge"
-          },
-          {
-            "event_id": "322140",
-            "market_type": "total",
-            "reason": "same_slate_same_direction_total_cap"
-          },
-          {
-            "event_id": "322141",
-            "market_type": "total",
-            "reason": "same_slate_same_direction_total_cap"
-          },
-          {
-            "event_id": "322141",
-            "market_type": "moneyline",
-            "reason": "moneyline_nonpositive_edge"
-          },
-          {
-            "event_id": "322142",
-            "market_type": "total",
-            "reason": "same_slate_same_direction_total_cap"
-          },
-          {
-            "event_id": "322143",
-            "market_type": "total",
-            "reason": "same_slate_same_direction_total_cap"
-          },
-          {
-            "event_id": "322143",
-            "market_type": "moneyline",
-            "reason": "moneyline_nonpositive_edge"
-          },
-          {
-            "event_id": "322144",
-            "market_type": "total",
-            "reason": "same_slate_same_direction_total_cap"
-          },
-          {
-            "event_id": "322144",
-            "market_type": "moneyline",
-            "reason": "moneyline_nonpositive_edge"
-          },
-          {
-            "event_id": "322145",
-            "market_type": "total",
-            "reason": "same_slate_same_direction_total_cap"
-          },
-          {
-            "event_id": "322149",
-            "market_type": "total",
-            "reason": "same_slate_same_direction_total_cap"
-          },
-          {
-            "event_id": "322150",
-            "market_type": "total",
-            "reason": "same_slate_same_direction_total_cap"
-          },
-          {
-            "event_id": "322151",
-            "market_type": "moneyline",
-            "reason": "moneyline_nonpositive_edge"
-          },
-          {
-            "event_id": "322152",
-            "market_type": "total",
-            "reason": "same_slate_same_direction_total_cap"
-          },
-          {
-            "event_id": "322152",
-            "market_type": "moneyline",
-            "reason": "moneyline_nonpositive_edge"
-          },
-          {
-            "event_id": "322153",
-            "market_type": "moneyline",
-            "reason": "moneyline_nonpositive_edge"
-          },
-          {
-            "event_id": "322153",
-            "market_type": "total",
-            "reason": "same_slate_same_direction_total_cap"
-          },
-          {
-            "event_id": "322156",
-            "market_type": "moneyline",
-            "reason": "moneyline_nonpositive_edge"
-          },
-          {
-            "event_id": "322157",
-            "market_type": "total",
-            "reason": "same_slate_same_direction_total_cap"
-          },
-          {
-            "event_id": "356929",
-            "market_type": "total",
-            "reason": "same_slate_same_direction_total_cap"
-          },
-          {
-            "event_id": "322159",
-            "market_type": "moneyline",
-            "reason": "moneyline_nonpositive_edge"
-          },
-          {
-            "event_id": "322160",
-            "market_type": "total",
-            "reason": "same_slate_same_direction_total_cap"
-          },
-          {
-            "event_id": "322160",
-            "market_type": "moneyline",
-            "reason": "moneyline_nonpositive_edge"
-          },
-          {
-            "event_id": "322161",
-            "market_type": "total",
-            "reason": "same_slate_same_direction_total_cap"
-          },
-          {
-            "event_id": "322162",
-            "market_type": "total",
-            "reason": "same_slate_same_direction_total_cap"
-          },
-          {
-            "event_id": "322162",
-            "market_type": "moneyline",
-            "reason": "moneyline_nonpositive_edge"
-          },
-          {
-            "event_id": "322164",
-            "market_type": "total",
-            "reason": "same_slate_same_direction_total_cap"
-          },
-          {
-            "event_id": "322165",
-            "market_type": "total",
-            "reason": "same_slate_same_direction_total_cap"
-          },
-          {
-            "event_id": "322165",
-            "market_type": "moneyline",
-            "reason": "moneyline_nonpositive_edge"
-          },
-          {
-            "event_id": "322166",
-            "market_type": "total",
-            "reason": "same_slate_same_direction_total_cap"
-          },
-          {
-            "event_id": "322167",
-            "market_type": "moneyline",
-            "reason": "moneyline_nonpositive_edge"
-          },
-          {
-            "event_id": "322171",
-            "market_type": "total",
-            "reason": "same_slate_same_direction_total_cap"
-          },
-          {
-            "event_id": "322171",
-            "market_type": "moneyline",
-            "reason": "moneyline_nonpositive_edge"
-          },
-          {
-            "event_id": "322172",
-            "market_type": "total",
-            "reason": "same_slate_same_direction_total_cap"
-          },
-          {
-            "event_id": "322172",
-            "market_type": "moneyline",
-            "reason": "moneyline_nonpositive_edge"
-          },
-          {
-            "event_id": "322173",
-            "market_type": "total",
-            "reason": "same_slate_same_direction_total_cap"
-          },
-          {
-            "event_id": "322173",
-            "market_type": "moneyline",
-            "reason": "moneyline_nonpositive_edge"
-          },
-          {
-            "event_id": "322174",
-            "market_type": "total",
-            "reason": "same_slate_same_direction_total_cap"
-          },
-          {
-            "event_id": "322175",
-            "market_type": "total",
-            "reason": "same_slate_same_direction_total_cap"
-          },
-          {
-            "event_id": "322180",
-            "market_type": "total",
-            "reason": "same_slate_same_direction_total_cap"
-          },
-          {
-            "event_id": "322176",
-            "market_type": "total",
-            "reason": "same_slate_same_direction_total_cap"
-          },
-          {
-            "event_id": "322176",
-            "market_type": "moneyline",
-            "reason": "moneyline_nonpositive_edge"
-          },
-          {
             "event_id": "322177",
-            "market_type": "total",
-            "reason": "same_slate_same_direction_total_cap"
+            "reason": "missing_identity_or_event_started"
+          },
+          {
+            "event_id": "322178",
+            "reason": "missing_identity_or_event_started"
           },
           {
             "event_id": "322179",
-            "market_type": "total",
-            "reason": "same_slate_same_direction_total_cap"
+            "reason": "missing_identity_or_event_started"
           },
           {
             "event_id": "322181",
-            "market_type": "total",
-            "reason": "same_slate_same_direction_total_cap"
+            "reason": "missing_identity_or_event_started"
           },
           {
             "event_id": "322182",
-            "market_type": "total",
-            "reason": "same_slate_same_direction_total_cap"
+            "reason": "missing_identity_or_event_started"
+          },
+          {
+            "event_id": "322176",
+            "reason": "missing_identity_or_event_started"
           }
         ],
         "errors": []
@@ -1737,35 +360,64 @@
     {
       "sport": "NBA",
       "market": "moneyline",
-      "model_id": "nba-elo-trend-lr-v5",
+      "model_id": "nba-ml-v13",
       "route": "nba",
-      "status": "recorded",
-      "ledger_counts": {
-        "main": 1,
-        "flat": 8
-      },
-      "generated_today_ledger_counts": {
-        "main": 1,
-        "flat": 8
-      },
+      "status": "all_events_started",
+      "ledger_counts": {},
+      "generated_today_ledger_counts": {},
       "flat_coverage": {
-        "recorded_games": 8,
+        "recorded_games": 0,
         "priced_games": 0,
         "off_date_priced_count": 0,
         "missing_priced_event_ids": [],
         "main_only": false,
         "main_without_flat_event_ids": []
       },
-      "reasons": {
-        "PAPER_CALL_MODEL_EVIDENCE_UNVERIFIED": 1,
-        "FLAT_CALL": 8
+      "reasons": {},
+      "source_exclusions": {
+        "event_started": 8
       },
-      "source_exclusions": {},
       "forecast": {
-        "status": "learned_forecast_complete",
+        "status": "no_scheduled_events",
+        "reason": "no_event_after_decision_time",
         "scheduled_games": 8,
-        "logged": 1,
-        "skipped": []
+        "market_candidates": 0,
+        "logged": 0,
+        "unmatched": [],
+        "skipped": [
+          {
+            "event_id": "401910090",
+            "reason": "event_started"
+          },
+          {
+            "event_id": "401910091",
+            "reason": "event_started"
+          },
+          {
+            "event_id": "401910092",
+            "reason": "event_started"
+          },
+          {
+            "event_id": "401910093",
+            "reason": "event_started"
+          },
+          {
+            "event_id": "401910094",
+            "reason": "event_started"
+          },
+          {
+            "event_id": "401910095",
+            "reason": "event_started"
+          },
+          {
+            "event_id": "401910096",
+            "reason": "event_started"
+          },
+          {
+            "event_id": "401910097",
+            "reason": "event_started"
+          }
+        ]
       }
     },
     {
@@ -1784,7 +436,7 @@
       },
       "flat_coverage": {
         "recorded_games": 8,
-        "priced_games": 8,
+        "priced_games": 0,
         "off_date_priced_count": 0,
         "missing_priced_event_ids": [],
         "main_only": false,
@@ -1794,13 +446,50 @@
         "FLAT_CALL": 8,
         "PAPER_CALL_MODEL_UNVALIDATED": 8
       },
-      "source_exclusions": {},
+      "source_exclusions": {
+        "event_started": 8
+      },
       "forecast": {
+        "status": "no_scheduled_events",
+        "reason": "no_event_after_decision_time",
         "scheduled_games": 8,
-        "market_candidates": 8,
-        "logged": 8,
+        "market_candidates": 0,
+        "logged": 0,
         "unmatched": [],
-        "skipped": []
+        "skipped": [
+          {
+            "event_id": "401910090",
+            "reason": "event_started"
+          },
+          {
+            "event_id": "401910091",
+            "reason": "event_started"
+          },
+          {
+            "event_id": "401910092",
+            "reason": "event_started"
+          },
+          {
+            "event_id": "401910093",
+            "reason": "event_started"
+          },
+          {
+            "event_id": "401910094",
+            "reason": "event_started"
+          },
+          {
+            "event_id": "401910095",
+            "reason": "event_started"
+          },
+          {
+            "event_id": "401910096",
+            "reason": "event_started"
+          },
+          {
+            "event_id": "401910097",
+            "reason": "event_started"
+          }
+        ]
       }
     },
     {
@@ -1819,7 +508,7 @@
       },
       "flat_coverage": {
         "recorded_games": 8,
-        "priced_games": 8,
+        "priced_games": 0,
         "off_date_priced_count": 0,
         "missing_priced_event_ids": [],
         "main_only": false,
@@ -1829,13 +518,50 @@
         "FLAT_CALL": 8,
         "PAPER_CALL_MODEL_UNVALIDATED": 8
       },
-      "source_exclusions": {},
+      "source_exclusions": {
+        "event_started": 8
+      },
       "forecast": {
+        "status": "no_scheduled_events",
+        "reason": "no_event_after_decision_time",
         "scheduled_games": 8,
-        "market_candidates": 8,
-        "logged": 8,
+        "market_candidates": 0,
+        "logged": 0,
         "unmatched": [],
-        "skipped": []
+        "skipped": [
+          {
+            "event_id": "401910090",
+            "reason": "event_started"
+          },
+          {
+            "event_id": "401910091",
+            "reason": "event_started"
+          },
+          {
+            "event_id": "401910092",
+            "reason": "event_started"
+          },
+          {
+            "event_id": "401910093",
+            "reason": "event_started"
+          },
+          {
+            "event_id": "401910094",
+            "reason": "event_started"
+          },
+          {
+            "event_id": "401910095",
+            "reason": "event_started"
+          },
+          {
+            "event_id": "401910096",
+            "reason": "event_started"
+          },
+          {
+            "event_id": "401910097",
+            "reason": "event_started"
+          }
+        ]
       }
     },
     {
@@ -1945,10 +671,50 @@
       "reasons": {
         "FLAT_CALL": 1
       },
-      "source_exclusions": {},
+      "source_exclusions": {
+        "event_started": 9
+      },
       "forecast": {
         "status": "research",
-        "logged": 11,
+        "logged": 0,
+        "skipped": [
+          {
+            "event_id": "401862844",
+            "reason": "event_started"
+          },
+          {
+            "event_id": "401862844",
+            "reason": "event_started"
+          },
+          {
+            "event_id": "401862844",
+            "reason": "event_started"
+          },
+          {
+            "event_id": "401862844",
+            "reason": "event_started"
+          },
+          {
+            "event_id": "401862844",
+            "reason": "event_started"
+          },
+          {
+            "event_id": "401862844",
+            "reason": "event_started"
+          },
+          {
+            "event_id": "401862844",
+            "reason": "event_started"
+          },
+          {
+            "event_id": "401862844",
+            "reason": "event_started"
+          },
+          {
+            "event_id": "401862844",
+            "reason": "event_started"
+          }
+        ],
         "errors": []
       }
     },
@@ -1975,10 +741,50 @@
       "reasons": {
         "FLAT_CALL": 1
       },
-      "source_exclusions": {},
+      "source_exclusions": {
+        "event_started": 9
+      },
       "forecast": {
         "status": "research",
-        "logged": 11,
+        "logged": 0,
+        "skipped": [
+          {
+            "event_id": "401862844",
+            "reason": "event_started"
+          },
+          {
+            "event_id": "401862844",
+            "reason": "event_started"
+          },
+          {
+            "event_id": "401862844",
+            "reason": "event_started"
+          },
+          {
+            "event_id": "401862844",
+            "reason": "event_started"
+          },
+          {
+            "event_id": "401862844",
+            "reason": "event_started"
+          },
+          {
+            "event_id": "401862844",
+            "reason": "event_started"
+          },
+          {
+            "event_id": "401862844",
+            "reason": "event_started"
+          },
+          {
+            "event_id": "401862844",
+            "reason": "event_started"
+          },
+          {
+            "event_id": "401862844",
+            "reason": "event_started"
+          }
+        ],
         "errors": []
       }
     },
@@ -2005,10 +811,50 @@
       "reasons": {
         "FLAT_CALL": 1
       },
-      "source_exclusions": {},
+      "source_exclusions": {
+        "event_started": 9
+      },
       "forecast": {
         "status": "research",
-        "logged": 11,
+        "logged": 0,
+        "skipped": [
+          {
+            "event_id": "401862844",
+            "reason": "event_started"
+          },
+          {
+            "event_id": "401862844",
+            "reason": "event_started"
+          },
+          {
+            "event_id": "401862844",
+            "reason": "event_started"
+          },
+          {
+            "event_id": "401862844",
+            "reason": "event_started"
+          },
+          {
+            "event_id": "401862844",
+            "reason": "event_started"
+          },
+          {
+            "event_id": "401862844",
+            "reason": "event_started"
+          },
+          {
+            "event_id": "401862844",
+            "reason": "event_started"
+          },
+          {
+            "event_id": "401862844",
+            "reason": "event_started"
+          },
+          {
+            "event_id": "401862844",
+            "reason": "event_started"
+          }
+        ],
         "errors": []
       }
     }
@@ -2081,8 +927,9 @@
     }
   ],
   "summary": {
-    "recorded": 9,
+    "recorded": 8,
     "off_season": 7,
+    "all_events_started": 1,
     "no_scheduled_events": 3
   },
   "duplicate_active_contract_groups": 0,

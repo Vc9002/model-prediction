@@ -147,6 +147,8 @@ from model_prediction.portfolio.auto_executor_constants import (  # noqa: F401 -
     LIVE_MIN_SUBMIT_LEAD_SECONDS,
     LIVE_ROLE_CAPTURE_MAX_SECONDS,
     LIVE_SERVED_IS_RAW_METHODS,
+    LIVE_SETTLE_FULL_MARK,
+    LIVE_SETTLE_IDLE_FULL_PASS_SECONDS,
     LIVE_SETTLE_OK_MARK,
     LIVE_SETTLE_STALE_SECONDS,
     MAX_AUTO_BUYER_QUOTE_AGE_SECONDS,
@@ -1699,7 +1701,43 @@ def _settle_live_book_under_lock() -> dict[str, Any]:
         logger.warning("Live-book settlement incomplete: %s", reason)
         return {"status": "error", "error": f"settlement incomplete: {reason}"[:200]}
     mark_chore_done(DATA, LIVE_SETTLE_OK_MARK)
+    mark_chore_done(DATA, LIVE_SETTLE_FULL_MARK)
     return {"status": "settled_live_book_only"}
+
+
+def _live_book_idle(ledger_path: Path) -> bool:
+    """True only when every live row is settled and nothing is pending: no open row (hand-placed or not),
+    no resting fallback, no unknown fill, no unreadable line. Anything else, an unreadable ledger or a
+    status this code does not know included, is not idle, so the gate fails open to a real settle."""
+    from model_prediction.portfolio.auto_buyer_ledger import (
+        count_unreadable_ledger_lines,
+        read_auto_buyer_ledger,
+    )
+
+    try:
+        if count_unreadable_ledger_lines(ledger_path):
+            return False
+        rows = read_auto_buyer_ledger(jsonl_path=ledger_path)
+    except (OSError, ValueError):
+        return False
+    return all(str(row.get("status") or "").lower() == "settled" for row in rows) and not (
+        _live_book_has_pending_orders(ledger_path)
+    )
+
+
+def settle_live_book_unless_idle() -> dict[str, Any]:
+    """The chores worker's live settle, skipped while the book is idle and a real pass ran recently.
+
+    A skip refreshes ``LIVE_SETTLE_OK_MARK`` (so ``_live_buy_block`` never sees a stale settle the moment
+    a row opens) and returns ``idle_nothing_open``; the caller refreshes ``LIVE_SETTLE_CHORE`` so the buyer
+    does not take the settle over. A real pass still runs at least every
+    ``LIVE_SETTLE_IDLE_FULL_PASS_SECONDS`` and whenever any row is open or pending."""
+    if _live_book_idle(DATA / "auto_buyer_ledger.jsonl") and chore_done_within(
+        DATA, LIVE_SETTLE_FULL_MARK, LIVE_SETTLE_IDLE_FULL_PASS_SECONDS
+    ):
+        mark_chore_done(DATA, LIVE_SETTLE_OK_MARK)
+        return {"status": "idle_nothing_open"}
+    return _settle_live_book_under_lock()
 
 
 def _settle_paper_ledger() -> bool:

@@ -10,6 +10,8 @@ Closed since 12-07 (checked 12-12, dropped from the list): buyer window and 20 s
 (`register_windows_tasks.ps1:128`); the dashboard restarted 12-09 09:58 ET, after the 12-07 `settle_ok` change;
 `ncaab_all_games_coverage.py` read 12-12: 158 finished games, 158 stored, 143 with a line, target 98% met.
 
+Closed since 12-12 (this session, dropped/noted): `nba_pretip_reprice` journal note written in `docs/DEBUG.md` (12-12 entry: `shadow.jsonl` holds `101` `replace` entries — `73` `nba-total-v14`, `28` `nba-anchor-v12-spread`); `register_windows_tasks.ps1:41` (`every 5 minutes`) and `auto_executor_cohorts.py:43` (`for even-minute tips`) comments updated; `calibration.py` default OOF-vs-identity fallback bug and `polymarket_us.py` started-NBA-event quote-coverage false warning fixed; `ncaab-spread-v10` and `ncaab-total-v10` overhaul implemented (`src/model_prediction/models/ncaab_{spread,total}_v10.py`), hash-verified (`config/models/research/ncaab-{spread,total}-v10.json`), wired as Flat-only shadow challengers (`forecast_ncaab_{spread,total}_challengers.py`), and documented in `outputs/ncaab/v10_overhaul/REPORT.md` (existing champions `ncaab-spread-v8` & `ncaab-total-v6` left active so `A4`/`A5` sealed tests remain clean).
+
 ## Next actions
 
 1. **NCAAB spread re-read (ROADMAP row 22) still cannot run as registered.** It scores served `ncaab-spread-v7`
@@ -19,26 +21,24 @@ Closed since 12-07 (checked 12-12, dropped from the list): buyer window and 20 s
    changes its "fewer than ten dates is INSUFFICIENT" rule), or drop it. The same change should settle whether
    Saint Joseph's at Villanova (12-05, wrong home advantage on its earliest row) is reported with and without.
    Do not run the focus `daily_report.py` over these dates first.
-2. **NBA re-price journal note is still owed.** `E:\model-prediction-runtime\nba_pretip_reprice\shadow.jsonl`
-   holds 83 `replace` entries (18 on 12-07); mode is `apply`, window 30 min
-   (`nba_pretip_reprice.json`). Two research scorers read re-priced rows (`ml_v10/challenger.py` final-row
-   rule, `forward_261127/pnl.py` last-row tally). No note about it exists in ROADMAP, DEBUG or PROJECT_STATUS
-   (searched 12-12); `docs/DEBUG.md` line 256 only describes the plan to go to apply.
-3. **Buyer follow-ups (12-10 review, code committed).**
-   - Still to check: a :55 or :25 run re-prices a game 5 min out, and the 12-10 MIN@SAC case (IOC at 50c,
-     2 min out, filled nothing; no backup order can rest that late). Third review passed; watch missed fills.
-   - Two nits, each can only cause a false not-bought alarm: a pass longer than 3 min loses its own refusals
-     (`since` in `_reason_for`), and a `rejected_tip_time_mismatch` in the last 20 s replaces an earlier
+2. **Buyer & calibration follow-ups (12-10 / 12-12 reviews).**
+   - Still to check: a :55 or :25 run re-prices a game 5 min out, and the 12-10 MIN@SAC (`401937116`) case (IOC at
+     50c, 2 min out, filled nothing; no backup order can rest that late). Watch missed fills and late line flips
+     (`401910090` MIL@MEM: paper won `home -7.5`, live lost `away +8.5`).
+   - Two `not_bought_check` nits, each can only cause a false not-bought alarm: a pass longer than 3 min loses its own
+     refusals (`since` in `_reason_for`), and a `rejected_tip_time_mismatch` in the last 20 s replaces an earlier
      deliberate refusal.
    - Stale: `health_watch.GAP_WATCH` has `nba-pretip-capture` at a 10.0 min cadence (5 tests pin it) but the task
-     runs every 5 min, so a gap alarm fires at 30 min, not 15. The "every 10 minutes" comment at
-     `register_windows_tasks.ps1:41` is stale, and the `COHORT_BUY_WINDOW_MIN_MINUTES` comment's "IOC only"
-     holds for even-minute tips only.
-4. **Hand BUY and the live switch (ROADMAP section 2, row 3).** A hand BUY now honours the per-game cap, daily
+     runs every 5 min, so a gap alarm fires at 30 min, not 15.
+   - Open operator decisions from 12-12 review: whether `ncaab-spread-v8` spread (`35–59` paper, Brier `0.2614`,
+     slope `0.0775`) should join `SHADOW_ONLY_CALIBRATIONS`/`BEST_OOF_FALLBACK_GROUPS` or pause its paper cohort;
+     and whether `nba-elo-trend-lr-v5` (`temperature=1.7` fit on disk, unused because `auto_executor.py` reads
+     `self.data_root` and `forecast.py` leaves NBA ML raw) stays raw until `A1` / ROADMAP row 36 resolves.
+3. **Hand BUY and the live switch (ROADMAP section 2, row 3).** A hand BUY now honours the per-game cap, daily
    spend cap and net loss stop (`f8f7d4e8`, `16db9dd2`); it still ignores `enabled` and `live_enabled`
    (`manual_buy_guard.py` reads the state file for caps only). Decide whether the switch should stop hand orders.
    Root `CLAUDE.md`, `docs/PROJECT_STATUS.md` and ROADMAP rows 3 and 37 were brought in line 12-12.
-5. **About 12-20:** NCAAB W3 read (ROADMAP section 3). **From 12-21:** ROADMAP row 31 (all-games store scoring).
+4. **About 12-20:** NCAAB W3 read (ROADMAP section 3). **From 12-21:** ROADMAP row 31 (all-games store scoring).
    **By about 12-31:** ROADMAP row 28 (NCAAB joint ridge forward test). The 70% fee rebate ends 12-31.
 
 ## Watch
