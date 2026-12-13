@@ -259,6 +259,11 @@ MIN_SLATE_CAPTURE_SECONDS = 5.0
 LIVE_SETTLE_OK_MARK = "live_settle_ok"
 # Six chores runs: long enough that a coalesced or slow run never blocks a buy.
 LIVE_SETTLE_STALE_SECONDS = 1800.0
+# Written only by a settle that really ran. While the live book holds nothing open or pending the chores
+# worker skips the 30 s exchange pass and refreshes the two marks above instead; this one tells it when a
+# real pass is due again (credits, corrections and CLV backfill still ride on a real pass).
+LIVE_SETTLE_FULL_MARK = "live_settle_full"
+LIVE_SETTLE_IDLE_FULL_PASS_SECONDS = 1800.0
 
 # An open row must be this much older than the newest open row of its slot to lose to it.
 OLDER_ROW_MIN_GAP_SECONDS = 60.0

@@ -1,6 +1,6 @@
 {
   "overall_status": "WARNING",
-  "generated_at_utc": "2026-12-12T19:06:28.021545+00:00",
+  "generated_at_utc": "2026-12-13T04:03:39.231776+00:00",
   "odds_freshness": {
     "status": "OK",
     "stale_active_sports": [],
@@ -24,8 +24,8 @@
       },
       "hockey": {
         "status": "FRESH",
-        "latest_date": "2026-12-11",
-        "file_count": 45
+        "latest_date": "2026-12-12",
+        "file_count": 46
       },
       "kbo": {
         "status": "OFF_SEASON",
@@ -87,7 +87,7 @@
         "file_count": 33
       }
     },
-    "total_snapshot_files": 1012
+    "total_snapshot_files": 1013
   },
   "market_quotes_warehouse": {
     "status": "HEALTHY",
@@ -176,7 +176,7 @@
   "models_and_ledgers": {
     "status": "PASS",
     "hash_mismatches": [],
-    "production_models_audited": 61,
+    "production_models_audited": 62,
     "details": {
       "wnba-elo-trend-lr-v4": {
         "hash_valid": true,
@@ -262,6 +262,13 @@
         "removed_picks": 0,
         "evidence_status": "historical_only"
       },
+      "nba-ml-v13": {
+        "hash_valid": true,
+        "settled_picks": 0,
+        "open_picks": 0,
+        "removed_picks": 0,
+        "evidence_status": "historical_only"
+      },
       "nba-elo-trend-lr-v5": {
         "hash_valid": true,
         "settled_picks": 195,
@@ -279,7 +286,7 @@
       "nba-elo-topband-v5.1": {
         "hash_valid": true,
         "settled_picks": 60,
-        "open_picks": 8,
+        "open_picks": 6,
         "removed_picks": 0,
         "evidence_status": "unverified"
       },
@@ -610,17 +617,17 @@
   "daily_worker": {
     "status": "started",
     "exit_code": null,
-    "started_at_utc": "2026-12-12T19:02:01.655349+00:00"
+    "started_at_utc": "2026-12-13T04:02:01.676317+00:00"
   },
   "self_healing": {
     "healed_actions": [],
     "healing_failures": [],
-    "timestamp_utc": "2026-12-12T19:06:27.420873+00:00"
+    "timestamp_utc": "2026-12-13T04:03:38.656679+00:00"
   },
   "audit_seconds": {
     "odds": 0.1,
-    "warehouse": 3.7,
-    "models": 0.3,
+    "warehouse": 3.6,
+    "models": 0.2,
     "heal": 0.0
   }
 }

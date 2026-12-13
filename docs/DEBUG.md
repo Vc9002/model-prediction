@@ -1,5 +1,45 @@
 # DEBUG.md — Current Project Audit and Reproduction Guide
 
+## 2026-12-13 — NCAAB spread & total v10 overhaul (`ncaab-spread-v10`, `ncaab-total-v10`)
+
+Built, hash-verified, unit-tested, and wired `ncaab-spread-v10` and `ncaab-total-v10` as Flat-only shadow challengers alongside `ncaab-spread-v8` and `ncaab-total-v6` (preserving `A4` W3 and `A5` v6.1 sealed tests):
+
+- **Artifacts (2022–2026 only, `< 2026-07-01`):** built via `scripts/ncaab_research/build_v10_artifacts.py`:
+  - `config/models/research/ncaab-spread-v10.json` (`artifact_hash`: `79f6f4187efe6a8a40d3c52be29f2c05763d037fabc1568e1f20b66f4f6ee2da`): collapsed `search_v10` greedy-10 ensemble over 63 `V8_FEATURE_NAMES` + `v7_mean` + exact `n_min` (`NCAABSpreadModelV8._last_n_min_by_id`), antisymmetrized `enet` and 100-tree pure-JSON `forest leaf300`. Moneyline is strictly market-free (`raw_rmse=11.3207`, `mae=8.9418`, `free_scale_mult=1.052004`, Student-t df=18); Spread applies OOF line shrinkage `L + 0.215399 * (raw - L)` (`line_aware_rmse=11.1775`, `line_scale_mult=1.039654`, 2023–2026 OOF cover Brier `0.24968` / slope `0.991` vs. served `v8` `0.25377` / `0.204`).
+  - `config/models/research/ncaab-total-v10.json` (`artifact_hash`: `79cf0b90e7b4d6887684e5e131dd83358c651c33c8b104ecdfb7d5feaceb2155`): collapsed `search_v10` greedy-10 ensemble over 86 `V7_TOTAL_FEATURE_NAMES` (`early_prior_anchor=True`) + 100-tree pure-JSON `extratrees leaf300` + pure-NumPy `mlp (16, 8) wd10.0` + causal strictly prior-day `league_level` tracker (`tracker_k=400.0`) + OOF line layer `L + 0.189711 * (raw - L)` (`raw_rmse=16.8637`, `mae=13.2313`, `line_aware_rmse=16.5051`, `scale=15.5286`, `free_scale=15.8164`, Student-t df=18 vs. served `v6` `16.7483` line-aware RMSE / `0.25412` O/U Brier).
+- **Serving & challenger wiring:**
+  - Models implemented in `src/model_prediction/models/ncaab_spread_v10.py` and `src/model_prediction/models/ncaab_total_v10.py` (with non-D1 `v6` fallbacks and exact neutral-site swap symmetry).
+  - Exposed exact `n_min` per game via `SeasonV8State.last_n_min` and `NCAABSpreadModelV8._last_n_min_by_id` in `src/model_prediction/models/ncaab_spread_v8.py` without changing `v8` predictions.
+  - Added `src/model_prediction/cli/forecast_ncaab_spread_challengers.py` and hooked `run_ncaab_spread_challengers_best_effort` in `src/model_prediction/college_basketball_forward.py` beside `run_ncaab_total_challengers_best_effort`.
+  - Registered `ncaab-spread-v10` and `ncaab-total-v10` in `config/production.yaml` (`serving_status: shadow`, `allowed_models`, `challengers.NCAAB`), `src/model_prediction/production_registry.py`, `src/model_prediction/sports/naming.py`, and `src/model_prediction/model_ledger.py` (`OWN_LEDGER_MODEL_VERSIONS`).
+- **Docs & tests:** Full architecture and OOF summary written in `outputs/ncaab/v10_overhaul/REPORT.md`; unit tests added in `tests/test_ncaab_spread_v10.py` and `tests/test_ncaab_total_v10.py`, and registry counts updated in `tests/test_production_registry.py`.
+
+## 2026-12-12 — NBA & NCAAB review, calibration tournament & quote-coverage fixes, and pre-tip re-price journal note
+
+Read-only review of NBA and NCAAB (no sealed forward tests scored; `pending_tests_status.py` and `ncaab_all_games_coverage.py` ran counts-only) plus targeted bug fixes:
+
+1. **Calibration tournament bug (`src/model_prediction/calibration.py`, fixed).**
+   `run_calibration_tournament` dropped `identity` from `valid_candidates` whenever `identity` exceeded `|intercept| <= 0.5` while a fitted candidate passed it. On `ncaab-spread-v8` flat moneyline (`outputs/calibration/calibration_audit.json`, `n=82`), `identity` had OOF log loss `0.559248`, OOF Brier `0.197212`, ECE `0.095684`, slope `0.9626`, and intercept `-0.5298`, so it was excluded and boundary-clamped `beta` (`a=0.0001, b=1.2539, c=-1.28`) won `champion_method` despite worse OOF log loss (`0.567842`), OOF Brier (`0.201555`), and OOF ECE (`0.122542`). (`serving_guard_reason` still blocked serving because `n=82 < 100` and `no_oof_improvement`.) Added a guard in `run_calibration_tournament` so default mode (`best_oof_when_none_valid=False`) never crowns a non-identity candidate whose `oof_log_loss >= scorecard["identity"]["oof_log_loss"]`. Regression test in `tests/test_calibration_fallback.py`.
+
+2. **NBA pregame quote coverage false warnings (`src/model_prediction/data_sources/polymarket_us.py`, fixed).**
+   `capture_slate_snapshots` built `nba_missing_quote_event_ids` from all `events_by_league["NBA"]` without filtering out games already past `event_start_utc`. Any snapshot fetched after tip carries `timestamp_valid=False`, so hourly daily runs after tip-off logged `NBA pregame executable quote coverage incomplete` for started games (e.g. `322038`, `322039`, `322040` at `20:02 ET` on `2026-12-12` despite 4,344 earlier valid pregame rows). Filtered `nba_events` with `not _has_started(event, capture_now)` while still flagging future-start games that lack valid pregame quotes. Regression test in `tests/test_polymarket_us.py` (also pinned `MODEL_PREDICTION_LEDGER_AUTHORITY=xlsx` in `test_cli_capture_passes_per_league_ladders_and_scope_priority`, which patches `_open_pick_slugs` and failed when the host environment sets `sqlite`).
+
+3. **NBA pre-tip re-price journal note (`HANDOFF.md` item 2).**
+   `E:\model-prediction-runtime\nba_pretip_reprice\shadow.jsonl` runs in `apply` mode (30-minute window, `nba_pretip_reprice.json`) and holds `101` `replace` entries (`reason: side_or_line_changed`): `73` on `nba-total-v14` and `28` on `nba-anchor-v12-spread` across `2026-12-06`..`2026-12-13` UTC. Two research scorers read re-priced rows (`ml_v10/challenger.py` final-row rule and `forward_261127/pnl.py` last-row tally).
+
+4. **NBA review observations (no serving changes made; operator decisions remain open).**
+   - `nba-anchor-v12-spread`: live cohort (`auto_buyer_state.json`) 12–12–0, `+$2.38` (`+1.92%` ROI on `$124.09`), 4 open tonight (`401910091–094`); paper twin 12–13–0, `-$12.47` (`-9.65%` ROI on `$129.24`). Dec 10–12 divergences: `401937116` (paper won `+10.5` at `50.0%`, live missed `IOC` 2 min out), `401937107` (paper lost `-$5.17`, live booked `+$0.73` via `manual_sell` before the 103–114 loss), `401910090` (paper won `home -7.5` at `53.0%`, live lost `away +8.5` at `52.0%` after late line movement).
+   - `nba-total-v14` (paper since 12-07): 10–14–0, `-$26.21` (`-21.12%` ROI on `$124.09`), 4 open; `side_by_side.py` 400-game forward test active since `2026-12-11`.
+   - `nba-elo-trend-lr-v5`: `data/calibration/models/nba-elo-trend-lr-v5.moneyline_calibrator.json` has `temperature=1.7` (`n=179`, OOF Brier `0.2367` vs `0.2400` raw, slope `0.8557 -> 0.9854`), which passes `serving_guard_reason`. However, `cli/forecast.py` does not apply `load_serving_calibrator` for NBA moneyline, and `auto_executor.py:3584` calls `calibrate_for_serving(..., data_root=self.data_root)` pointing at `E:\model-prediction-runtime\calibration\models\` (missing), so paper buys stay `identity`. Left untouched pending `A1` and `ROADMAP.md` row 36.
+   - `Rule 8.5` parity check flagged `401909456` (SAS @ BOS, `2026-12-11` / `2026-12-12T01:00Z`, `competition_type: "CC"`) as `mismatched_NEUTRAL_SITE` (`0.0897` gap on `v5`/`v5.1`, `0.1408` on `v11`) because `data/historical/nba_games_all.jsonl` omits `neutral_site` while `ml_rule85/report.py` reads `neutralSite` from the raw scoreboard.
+   - Ops: `auto-buyer-live` had 12 `exit_code=1` runs on `2026-12-10` 22:58–23:20 UTC and 2 lock-busy skips (`exit 75`) on `2026-12-12` at `20:12Z`/`20:24Z`; the `15:02 ET` daily run took `33.5 min` (`557s` calibration, `1259s` unified forecast). Captures `OK` (`4 USABLE` on `2026-12-12`).
+
+5. **NCAAB review observations (no serving changes made; operator decisions remain open).**
+   - `ncaab-spread-v8` paper auto-buyer (`paper_auto_buyer/auto_buyer_ledger.jsonl`): `99` settled (`39–60–0`, `-$128.34`, `-21.97%` ROI on `$584.19`) — split **moneyline** `4–1–0` (`80.0%` hit, `+$36.65`, `+70.60%` ROI) vs. **spread** `35–59–0` (`37.2%` hit on `57.3%` mean predicted vs. `50.7%` market, `-$164.98`, `-31.00%` ROI).
+   - `ncaab-spread-v8` flat spread (`calibration_audit.json`, `n=151`): raw Brier `0.2614` (worse than `0.2500`), ECE `0.1086`, slope `0.0775`, intercept `-0.2180` (`SEVERE_DRIFT`; `50–60%` hits `43.3%`, `60–70%` hits `51.7%`). Unlike `v7`, `v8` is not in `BEST_OOF_FALLBACK_GROUPS` or `SHADOW_ONLY_CALIBRATIONS`, so `champion_method` stays `identity` and no `shadow_calibrated_probability` is recorded.
+   - `ncaab_all_games_coverage.py`: `158/158` (`100.0%`) finished D1 games stored for Dec 6–11 (`143` with lines).
+   - Stale comments fixed in `scripts/register_windows_tasks.ps1:41` (`every 5 minutes`) and `src/model_prediction/portfolio/auto_executor_cohorts.py:43` (`for even-minute tips`).
+
 ## 2026-12-11 — GitHub CI red since mid-November: 28 test failures and the rebuild ruff gate
 
 CI (Linux, pip install, no `data/`) failed 28 tests that the Windows tree mostly passed. Causes, and which side

@@ -519,6 +519,14 @@ def run_calibration_tournament(
             valid_candidates = [m for m in scorecard if m not in undefined_fit] or ["identity"]
 
     champion_method = min(valid_candidates, key=lambda m: scorecard[m]["oof_log_loss"])
+    # When identity fails the slope/intercept/ECE filter (e.g. an intercept shift on a small slice),
+    # valid_candidates omits it; still refuse any calibrator that degrades OOF log loss vs raw.
+    if (
+        not best_oof_when_none_valid
+        and champion_method != "identity"
+        and scorecard[champion_method]["oof_log_loss"] >= scorecard["identity"]["oof_log_loss"]
+    ):
+        champion_method = "identity"
 
     # Fit final champion on full data
     champion_calibrator: Calibrator

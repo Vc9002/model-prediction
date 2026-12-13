@@ -81,6 +81,7 @@ from ..market_blend import MarketBlendBlockedError, MarketBlendPolicy, canonical
 from ..models.learned_market import LearnedMarketArtifact
 from ..models.mlb import canonical_mlb_artifact_hash, load_formula_spec
 from ..models.nba_anchor_v10 import SERVED_ANCHOR_MODEL_VERSIONS
+from ..models.nba_ml_v13 import NBA_ML_V13_VERSION, build_nba_ml_v13_slate
 from ..models.nba_v91 import NBA_TOTAL_V92_VERSION, NBATotalModelV92
 from ..pricing import implied_probability
 from ..production_registry import ProductionModelRegistry, compute_artifact_hash
@@ -245,6 +246,15 @@ def _nba_anchor_routed_version(market: str, registry: Any = None) -> str | None:
 def _nba_anchor_v10_is_routed(market: str) -> bool:
     """True when the champion map routes the NBA ``market`` to an anchored model, available or not."""
     return _nba_anchor_routed_version(market) is not None
+
+
+def _nba_ml_v13_routed() -> bool:
+    """True when ``champions.NBA.moneyline`` routes to ``nba-ml-v13``."""
+    try:
+        champion = ProductionModelRegistry.load(PROJECT_ROOT).champion("NBA", "moneyline")
+    except (FileNotFoundError, OSError, KeyError, TypeError, ValueError):
+        return False
+    return champion is not None and champion.available and champion.model_id == NBA_ML_V13_VERSION
 
 
 def _nfl_serving_model_version(market: str) -> str:
@@ -3418,7 +3428,12 @@ def _forecast_learned_sport(
         }
     model_config = config["models"][sport.upper()]
     residual_model = _load_market_residual_model(config)
-    artifact_value = model_config.get("production_artifact")
+    use_nba_ml_v13 = sport.lower() == "nba" and _nba_ml_v13_routed()
+    artifact_value = (
+        f"config/models/{NBA_ML_V13_VERSION}.json"
+        if use_nba_ml_v13
+        else model_config.get("production_artifact")
+    )
     if not artifact_value:
         return {
             "sport": sport,
@@ -3431,22 +3446,29 @@ def _forecast_learned_sport(
     if not artifact_path.is_absolute():
         artifact_path = PROJECT_ROOT / artifact_path
     try:
-        # Soccer spans multiple ESPN leagues (EPL, LA_LIGA, ...); every other
-        # learned sport maps 1:1 to a single ESPN league equal to its name and
-        # passes leagues=None. config/model.yaml's models.SOCCER.leagues is
-        # the single source of truth for which competitions are in scope.
-        configured_leagues = model_config.get("leagues")
-        min_team_history = int(model_config.get("minimum_team_history_games", 10))
-        candidates, skipped, scheduled = build_learned_moneyline_slate(
-            sport=sport,
-            game_date=args_date,
-            store=FeatureStore(Path(ledger_path(config)).parent),
-            client=ESPNClient(),
-            artifact_path=artifact_path,
-            observed_at=decision_observed_at,
-            minimum_team_history_games=min_team_history,
-            leagues=tuple(configured_leagues) if configured_leagues else None,
-        )
+        if use_nba_ml_v13:
+            candidates, skipped, scheduled = build_nba_ml_v13_slate(
+                game_date=args_date,
+                client=ESPNClient(),
+                observed_at=decision_observed_at,
+            )
+        else:
+            # Soccer spans multiple ESPN leagues (EPL, LA_LIGA, ...); every other
+            # learned sport maps 1:1 to a single ESPN league equal to its name and
+            # passes leagues=None. config/model.yaml's models.SOCCER.leagues is
+            # the single source of truth for which competitions are in scope.
+            configured_leagues = model_config.get("leagues")
+            min_team_history = int(model_config.get("minimum_team_history_games", 10))
+            candidates, skipped, scheduled = build_learned_moneyline_slate(
+                sport=sport,
+                game_date=args_date,
+                store=FeatureStore(Path(ledger_path(config)).parent),
+                client=ESPNClient(),
+                artifact_path=artifact_path,
+                observed_at=decision_observed_at,
+                minimum_team_history_games=min_team_history,
+                leagues=tuple(configured_leagues) if configured_leagues else None,
+            )
     except ValueError as error:
         return {
             "sport": sport,

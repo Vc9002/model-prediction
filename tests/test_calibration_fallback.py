@@ -60,3 +60,30 @@ def test_only_the_approved_group_takes_the_new_fallback(sport, market, model, sh
     record = evaluate_calibration_for_group(sport, market, model, "flat", probabilities, outcomes)
     assert record is not None
     assert (record.champion_calibrator_method != "identity") is shrinks
+
+
+def test_default_mode_never_crowns_candidate_worse_than_identity_oof_log_loss(monkeypatch):
+    probabilities, outcomes = _uninformative(n=120)
+    real = calibration.calibration_metrics
+
+    def identity_fails_intercept_beta_worse(preds, ys, *args, **kwargs):
+        metrics = real(preds, ys, *args, **kwargs)
+        if list(preds) == probabilities:
+            return {
+                **metrics,
+                "calibration_slope": 0.96,
+                "calibration_intercept": -0.55,
+                "expected_calibration_error": 0.09,
+                "log_loss": 0.56,
+            }
+        return {
+            **metrics,
+            "calibration_slope": 0.72,
+            "calibration_intercept": -0.07,
+            "expected_calibration_error": 0.12,
+            "log_loss": 0.57,
+        }
+
+    monkeypatch.setattr(calibration, "calibration_metrics", identity_fails_intercept_beta_worse)
+    result = run_calibration_tournament(probabilities, outcomes, "m")
+    assert result["champion_method"] == "identity"

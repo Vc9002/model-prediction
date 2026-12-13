@@ -121,12 +121,13 @@ def main() -> int:
     result["health_watch"] = _health_check(paths)
     try:
         if auto_executor.live_book_settle_wanted(auto_executor.load_auto_buyer_state()):
-            result["live_settle"] = auto_executor._settle_live_book_under_lock()
+            result["live_settle"] = auto_executor.settle_live_book_unless_idle()
         else:
             result["live_settle"] = {"status": "idle"}
     except Exception as exc:  # noqa: BLE001 -- the capture below must still run
         result["live_settle"] = {"status": "error", "error": f"{type(exc).__name__}: {exc}"[:200]}
-    if result["live_settle"]["status"] == "settled_live_book_only":
+    # An idle skip counts as a completed chore too, or the buyer would take the settle over.
+    if result["live_settle"]["status"] in ("settled_live_book_only", "idle_nothing_open"):
         mark_chore_done(auto_executor.DATA, LIVE_SETTLE_CHORE)
     result["pretip_close_capture"] = _pretip_close_capture(paths, started)
     if result["pretip_close_capture"].get("status") not in ("error", "skipped"):

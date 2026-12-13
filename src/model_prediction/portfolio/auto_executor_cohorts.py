@@ -40,7 +40,7 @@ COHORT_OPTIONAL_KEYS = frozenset(
 # above the global lookahead is narrowed to it at use).
 # Floor 3 (operator 2026-12-10: buy about 2 minutes before tip, after the last pre-tip re-price; was
 # 10). The live worker runs on even minutes, so a 3-minute window is one pass about 117 s out. Resting
-# fallbacks are never placed that late (they expire 90 s before the start), so the buy is IOC only.
+# fallbacks are never placed that late (they expire 90 s before the start), so the buy is IOC only for even-minute tips.
 COHORT_BUY_WINDOW_MIN_MINUTES = 3.0
 COHORT_BUY_WINDOW_MAX_MINUTES = 120.0
 # Phantom-edge guard for every cohort: a live-ask edge above 25% is far more often a bad quote than

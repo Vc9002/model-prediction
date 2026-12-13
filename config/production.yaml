@@ -184,13 +184,32 @@ prediction_service:
     evidence_status: historical_only
     replacement_priority: medium
     rollback_model: nba-elo-trend-lr-v3
+  - model_id: nba-ml-v13
+    sport: NBA
+    market: moneyline
+    implementation: json_artifact
+    artifact: config/models/nba-ml-v13.json
+    enabled: true
+    serving_status: production
+    evidence_status: historical_only
+    replacement_priority: low
+    rollback_model: nba-elo-trend-lr-v5
+    promotion_basis: operator_override
+    promotion_evidence_level: historical_only
+    promotion_note: 'Operator-confirmed override 2026-12-12: nba-ml-v13 serves the NBA
+      moneyline market in place of nba-elo-trend-lr-v5 (demoted to rollback). Pure-basketball
+      6-feature L2 logistic regression (m_v10, m_c9, m_c10, m_90, m_exavail, warm_elo_mid_logit)
+      with zero market inputs. Val n=762: WC 67.06%, Brier 0.2159; Holdout26 Boxed n=391:
+      WC 78.26%, Brier 0.1665; Full S27 n=356: WC 66.01%, Brier 0.2088; Unconditional
+      295/295 PM +17.33U (+5.87% ROI) vs v5 -43.78U (-14.8% ROI). Also replaces v5 in
+      paper auto-buyer.'
   - model_id: nba-elo-trend-lr-v5
     sport: NBA
     market: moneyline
     implementation: json_artifact
     artifact: config/models/nba-elo-trend-lr-v5.json
     enabled: true
-    serving_status: production
+    serving_status: rollback
     evidence_status: historical_only
     replacement_priority: low
     rollback_model: nba-elo-trend-lr-v4
@@ -200,8 +219,8 @@ prediction_service:
       1%, threshold 0.5254 vs 0.5444. Locked holdout 2026-02-23..2026-11-11 (636 rows)
       qualified: 598 calls, 73.1% hit, Brier 0.1849 on calls. On identical holdout
       rows v4-as-fit scores Brier 0.1892 vs v5 0.1889 -- not a measurable improvement;
-      evidence window is simply current. Challenger only; promotion is an explicit
-      operator command.'
+      evidence window is simply current. Demoted to rollback 2026-12-12 when nba-ml-v13
+      was promoted.'
   - model_id: nba-elo-logit-v11
     sport: NBA
     market: moneyline
@@ -956,6 +975,16 @@ prediction_service:
     evidence_status: predictively_qualified
     replacement_priority: low
     rollback_model: ncaab-spread-v7
+  - model_id: ncaab-spread-v10
+    sport: NCAAB
+    market: multi
+    implementation: code_backed_model
+    entry: model_prediction.models.ncaab_spread_v10:ncaab_spread_v10_model
+    enabled: true
+    serving_status: shadow
+    evidence_status: historical_only
+    replacement_priority: low
+    rollback_model: ncaab-spread-v8
   - model_id: ncaab-spread-v7
     sport: NCAAB
     market: multi
@@ -1011,6 +1040,16 @@ prediction_service:
     market: total
     implementation: code_backed_model
     entry: model_prediction.models.ncaab_total_v9:ncaab_total_v9_model
+    enabled: true
+    serving_status: shadow
+    evidence_status: historical_only
+    replacement_priority: low
+    rollback_model: ncaab-total-v6
+  - model_id: ncaab-total-v10
+    sport: NCAAB
+    market: total
+    implementation: code_backed_model
+    entry: model_prediction.models.ncaab_total_v10:ncaab_total_v10_model
     enabled: true
     serving_status: shadow
     evidence_status: historical_only
@@ -1201,7 +1240,7 @@ prediction_service:
       total: mlb-structural-v10-frozen
       nrfi: mlb-nrfi-v4
     NBA:
-      moneyline: nba-elo-trend-lr-v5
+      moneyline: nba-ml-v13
       spread: nba-anchor-v12-spread
       total: nba-total-v14
     NFL:
@@ -1214,10 +1253,13 @@ prediction_service:
       total: cfb-structural-v5.2
   challengers:
     NCAAB:
+      spread:
+      - ncaab-spread-v10
       total:
       - ncaab-total-v7
       - ncaab-total-v8
       - ncaab-total-v9
+      - ncaab-total-v10
     MLB:
       moneyline: null
       prospective_challenger: null
@@ -1381,6 +1423,7 @@ prediction_service:
   - nba-moneyline-v9
   - nba-moneyline-v7
   - nba-elo-trend-lr-v4
+  - nba-ml-v13
   - nba-elo-trend-lr-v5
   - nba-elo-logit-v11
   - nba-elo-topband-v5.1
@@ -1453,12 +1496,14 @@ prediction_service:
   - ncaab-tempo-v3
   - ncaab-spread-v6
   - ncaab-spread-v8
+  - ncaab-spread-v10
   - ncaab-spread-v7
   - ncaab-moneyline-v7m
   - ncaab-total-v6
   - ncaab-total-v7
   - ncaab-total-v8
   - ncaab-total-v9
+  - ncaab-total-v10
   - ncaab-spread-v5
   - ncaab-total-v5
   - ncaab-tempo-v1
@@ -1490,6 +1535,7 @@ prediction_service:
     nba-moneyline-v7: config/models/nba-moneyline-v7.json
     nba-elo-trend-lr-v4: config/models/nba-elo-trend-lr-v4.json
     nba-elo-trend-lr-v5: config/models/nba-elo-trend-lr-v5.json
+    nba-ml-v13: config/models/nba-ml-v13.json
     nba-elo-logit-v11: config/models/nba-elo-logit-v11.json
     nba-elo-topband-v5.1: config/models/nba-elo-topband-v5.1.json
     nba-anchor-v12-spread: config/models/nba-anchor-v12-spread.json

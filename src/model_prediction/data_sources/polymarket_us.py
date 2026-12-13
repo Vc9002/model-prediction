@@ -2075,7 +2075,7 @@ def capture_slate_snapshots(
     nba_events = {
         str(event.get("event_id"))
         for event in events_by_league.get("NBA", [])
-        if event.get("event_id") is not None
+        if event.get("event_id") is not None and not _has_started(event, capture_now)
     }
     nba_missing_by_market = {
         market: sorted(event_id for event_id in nba_events if market not in nba_captured.get(event_id, set()))
