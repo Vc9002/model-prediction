@@ -31,6 +31,7 @@ from ..config import PROJECT_ROOT
 from ..data_sources import nba_injury_live
 from ..data_sources.nba_injury_report import TEAM_TRICODES
 from ..domain import EASTERN, parse_utc
+from ..feature_capture import build_snapshot as build_capture_snapshot
 from ..features.base import GameRecord
 from ..features.elo_ratings import DEFAULT_ELO, EloBook, _apply_offseason_regression, elo_logit
 from ..features.nba_player_ratings import (
@@ -959,17 +960,28 @@ def build_nba_spread_v13_slate(
                     else observed_at.isoformat()
                 ),
                 "market_lineage": market_lineage,
-                "model_input_snapshot": {
-                    "model_version": NBA_SPREAD_V13_VERSION,
-                    "artifact_hash": str(prod_art["artifact_hash"]),
-                    "contract_line_away": contract_line_away,
-                    "selection": selection,
-                    "line": line,
-                    "p_home": round(p_home, 6),
-                    "p_selected": round(model_probability, 6),
-                    "inj_cov": f"{int(h_inj_ok)}/{int(a_inj_ok)}",
-                    "scored": {k: round(v, 6) for k, v in scored.items()},
-                },
+                # The ledger validates a pick's snapshot by schema; a bare dict matched none and every
+                # row was refused. Not an exact replay (the scorer's state is not stored).
+                "model_input_snapshot": build_capture_snapshot(
+                    sport="nba",
+                    market_type="spread",
+                    model_version=NBA_SPREAD_V13_VERSION,
+                    event_id=str(event_id),
+                    event_start_utc=str(event["date"]),
+                    home_team=home_team,
+                    away_team=away_team,
+                    selection=selection,
+                    line=line,
+                    probability=round(model_probability, 6),
+                    observed_at_utc=observed_at.isoformat(),
+                    artifact_hash=str(prod_art["artifact_hash"]),
+                    features={
+                        "contract_line_away": contract_line_away,
+                        "p_home": round(p_home, 6),
+                        "inj_cov": f"{int(h_inj_ok)}/{int(a_inj_ok)}",
+                        **{f"scored.{k}": round(v, 6) for k, v in scored.items() if math.isfinite(v)},
+                    },
+                ),
             }
         )
 

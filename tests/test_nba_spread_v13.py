@@ -280,6 +280,9 @@ def test_spread_v13_pick_building_uncertainty_validates(
         calibration_artifact_hash=contract["model_artifact_hash"],
         feature_schema_version=contract["model_version"],
         code_revision=contract["model_artifact_hash"],
-        model_input_snapshot_json=None,
+        # What _log_basketball_spread_picks stores; the ledger validates it against the pick row.
+        model_input_snapshot_json=json.dumps(
+            contract["model_input_snapshot"], sort_keys=True, allow_nan=False
+        ),
     )
     req.validate(now=obs)
