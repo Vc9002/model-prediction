@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import json
 import re
+import sys
 from collections.abc import Mapping
 from datetime import UTC, datetime, timedelta
 from functools import lru_cache
@@ -111,31 +112,26 @@ def odds_summary(sport: str | None = None) -> dict:
         if not path.exists():
             result[s] = {"snapshots": 0, "status": "no_data"}
             continue
-        snaps = []
+        # Counted while streaming: the parsed snapshots of one sport's day used to be kept in a
+        # list (a 30 MB NFL or 45 MB NCAAB file is ~130-200 MB of dicts) just to be counted.
+        counts = {"snapshots": 0, "moneyline": 0, "spread": 0, "total": 0, "with_executable_bbo": 0}
         with path.open(encoding="utf-8") as handle:
             for line in handle:
                 if not line.strip():
                     continue
                 try:
-                    snaps.append(json.loads(line))
+                    snap = json.loads(line)
                 except json.JSONDecodeError:
                     continue
-        moneyline = [s for s in snaps if s.get("market_type") == "moneyline"]
-        spread = [s for s in snaps if s.get("market_type") == "spread"]
-        total = [s for s in snaps if s.get("market_type") == "total"]
-        with_bbo = [
-            s
-            for s in snaps
-            if (s.get("long") or {}).get("ask") is not None and (s.get("short") or {}).get("ask") is not None
-        ]
-        result[s] = {
-            "snapshots": len(snaps),
-            "moneyline": len(moneyline),
-            "spread": len(spread),
-            "total": len(total),
-            "with_executable_bbo": len(with_bbo),
-            "date": today,
-        }
+                counts["snapshots"] += 1
+                market_type = snap.get("market_type")
+                if market_type in ("moneyline", "spread", "total"):
+                    counts[market_type] += 1
+                if (snap.get("long") or {}).get("ask") is not None and (snap.get("short") or {}).get(
+                    "ask"
+                ) is not None:
+                    counts["with_executable_bbo"] += 1
+        result[s] = {**counts, "date": today}
     return result if sport is None else result.get(sport, {})
 
 
@@ -339,7 +335,7 @@ from collections import OrderedDict
 # never be resident; evicted files simply re-parse on the next touch.
 _SNAPSHOT_FILE_CACHE: OrderedDict[Path, tuple[float, int, list[dict]]] = OrderedDict()
 _SNAPSHOT_FILE_CACHE_LOCK = threading.Lock()
-_SNAPSHOT_CACHE_MAX_BYTES = 96 * 1024 * 1024  # on-disk bytes; ~400 MB parsed
+_SNAPSHOT_CACHE_MAX_BYTES = 96 * 1024 * 1024  # on-disk bytes; ~140 MB parsed since the records are compacted
 _SNAPSHOT_CACHE_BYTES = 0
 
 
@@ -374,6 +370,25 @@ def _parse_aware(value: object) -> datetime | None:
     return parsed if parsed.tzinfo is not None else None
 
 
+def _compact_snapshot(value: Any, pool: dict[str, str]) -> Any:
+    """The same parsed snapshot with its keys and short strings shared across records.
+
+    A line decodes to a dict whose ~40 key strings (own and the long/short sub-dicts') and
+    repeated values (event title, slug, descriptions, state) are new objects for every one of a
+    day's tens of thousands of lines: a 30 MB file held ~140 MB, ~50 MB shared (same values and
+    key order, so every lookup and the quotes built from them are unchanged). Keys use sys.intern
+    (a fixed vocabulary); values use ``pool``, dropped with the file's parse, because 3.12 interns
+    are immortal and timestamps would never be freed.
+    """
+    if type(value) is dict:
+        return {sys.intern(key): _compact_snapshot(item, pool) for key, item in value.items()}
+    if type(value) is str:
+        return pool.setdefault(value, value) if len(value) <= 64 else value
+    if type(value) is list:
+        return [_compact_snapshot(item, pool) for item in value]
+    return value
+
+
 def _load_snapshot_file(path: Path, *, remember_missing: bool = True) -> list[dict]:
     """Read and parse a polymarket_snapshots.jsonl file with mtime caching.
 
@@ -404,13 +419,14 @@ def _load_snapshot_file(path: Path, *, remember_missing: bool = True) -> list[di
             return cached[2]
 
     records: list[dict] = []
+    pool: dict[str, str] = {}
     try:
         with path.open(encoding="utf-8") as handle:
             for line in handle:
                 if not line.strip():
                     continue
                 try:
-                    snapshot = json.loads(line)
+                    snapshot = _compact_snapshot(json.loads(line), pool)
                     snapshot["_observed_dt"] = _parse_aware(snapshot.get("observed_at_utc"))
                     records.append(snapshot)
                 except json.JSONDecodeError:

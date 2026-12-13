@@ -1,6 +1,6 @@
 {
   "enabled": true,
-  "model_id": "ncaab-spread-v8",
+  "model_id": "ncaab-spread-v11",
   "market_type": "spread",
   "min_saved_edge": 0.035,
   "max_saved_edge_exclusive": 0.12

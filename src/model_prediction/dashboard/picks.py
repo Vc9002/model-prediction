@@ -7,6 +7,8 @@ DD-5 and dashboard/__init__.py for the re-export shim that keeps the old
 
 from __future__ import annotations
 
+import sqlite3
+import sys
 from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
@@ -63,6 +65,61 @@ def _flat_ledger_paths() -> list[Path]:
     return paths
 
 
+_COMPACT_MAX_STR = 64  # longer values are free text (rationale, risks) that rarely repeat across rows
+
+
+def _compact_row(row: dict, pool: dict[str, str]) -> dict:
+    """The same row with its keys and short string values shared across rows.
+
+    Every ledger row is decoded from its own JSON text, so each of the ~60 columns of each of
+    the ~29,000 rows carried its own key string, and categorical values (league, status, model
+    version, team names) were one object per row: 622,630 key objects for the Main tier alone,
+    about 220 MB for Main + Flat in the process. Sharing them keeps the values and the key order
+    identical (so the JSON the API sends does not change) and the same rows measured ~3x smaller,
+    which also shrinks the cache snapshot pickle (pickle memoises shared objects once).
+
+    Keys go through sys.intern (a fixed set of column names). Values do not: 3.12 interns are
+    immortal, and a timestamp or id would never be freed. They use ``pool``, which the caller
+    drops with the read.
+    """
+    intern = sys.intern
+    return {
+        (intern(key) if type(key) is str else key): (
+            pool.setdefault(value, value) if type(value) is str and len(value) <= _COMPACT_MAX_STR else value
+        )
+        for key, value in row.items()
+    }
+
+
+def _read_tier_rows(dc: Any, tier: str) -> list[dict]:
+    """``dc.read_picks(tier)`` with the rows compacted as they are decoded.
+
+    DashboardCache.read_picks fetches every row and its JSON text first and decodes them all
+    after, so the raw text, the raw dicts and (if compacted afterwards) the compact dicts were all
+    alive at once, and the freed raw dicts left the heap fragmented. This reads the same query
+    through a cursor, one row at a time, with identical rows and [] on the same SQLite error. A
+    cache object whose read_picks is not DashboardCache's own (a test double) is read through its
+    own method and compacted afterwards.
+    """
+    from model_prediction.dashboard_cache import DashboardCache, _row_to_dict
+
+    pool: dict[str, str] = {}
+    if getattr(type(dc), "read_picks", None) is not DashboardCache.read_picks or not hasattr(dc, "db_path"):
+        rows = dc.read_picks(tier)
+        for index, row in enumerate(rows):
+            rows[index] = _compact_row(row, pool)
+        return rows
+    conn = sqlite3.connect(str(dc.db_path))
+    conn.row_factory = sqlite3.Row
+    try:
+        cursor = conn.execute("SELECT * FROM picks WHERE tier = ? ORDER BY row_index", (tier,))
+        return [_compact_row(_row_to_dict(row), pool) for row in cursor]
+    except sqlite3.OperationalError:
+        return []
+    finally:
+        conn.close()
+
+
 def _read_split_picks(paths: list[Path], cache: dict[str, object]) -> list[dict]:
     """Aggregate rows across one tier's per-sport files (Main or Flat),
     keyed on the combined mtime of every file that actually exists so any
@@ -90,7 +147,7 @@ def _read_split_picks(paths: list[Path], cache: dict[str, object]) -> list[dict]
     if dc is not None and paths and str(paths[0]).startswith(str(ROOT / "data")) and tier in canonical_tiers:
         try:
             dc.refresh()  # no-op if mtimes unchanged, fast SQLite otherwise
-            rows = dc.read_picks(tier)
+            rows = _read_tier_rows(dc, tier)
             # Under SQLite authority, an empty tier is an authoritative empty
             # result. Falling through would resurrect stale XLSX projection
             # rows precisely when canonical SQLite says the tier has none.

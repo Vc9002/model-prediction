@@ -41,6 +41,7 @@ from collections.abc import Callable, Iterable, Mapping, Sequence
 from dataclasses import dataclass, field
 from datetime import UTC, date, datetime, timedelta
 from pathlib import Path
+from statistics import NormalDist
 from typing import Any
 
 from .data_sources import nba_injury_live
@@ -186,10 +187,14 @@ def _finite(value: Any) -> float | None:
 
 
 def anchor_mean(line: float, p_low: float, sigma: float) -> float:
-    """``cli.forecast_nba_anchor_v10.anchor_mean``: line-space mean implied by P(low side) at a line."""
-    from .cli.forecast_nba_anchor_v10 import anchor_mean as _anchor_mean
+    """``cli.forecast_nba_anchor_v10.anchor_mean``: line-space mean implied by P(low side) at a line.
 
-    return _anchor_mean(line, p_low, sigma)
+    The formula is repeated here, not imported: importing ``cli`` runs ``cli/__init__``, which loads the
+    whole forecast stack (about 1.1 s and 75 MB per process, numpy and scipy included) and this runs in
+    the 10-minute pre-tip capture. ``tests/test_nba_v10_forward.py::test_anchor_mean_matches_cli`` pins it
+    equal to the cli function.
+    """
+    return line - sigma * NormalDist().inv_cdf(p_low)
 
 
 # --------------------------------------------------------------------------- box scores

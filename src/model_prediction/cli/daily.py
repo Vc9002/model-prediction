@@ -28,7 +28,6 @@ from ..auto_buyer_lock import (
     hold_auto_buyer_lock,
     hold_live_book_lock,
 )
-from ..college_basketball_forward import forecast_ncaab_sport
 from ..config import PROJECT_ROOT, is_sport_daily_enabled, ledger_path, polymarket_edge_enabled
 from ..daily_lock import acquire_lock, release_lock
 from ..data_sources.espn_probables import capture_probable_starter_snapshot
@@ -617,6 +616,11 @@ def _with_process_lock(function):
 @_with_process_lock
 @_with_timed_exports
 def run_daily(args, config, registry, bans, ledger, audit, data_root) -> dict:
+    # Imported here, not at module level: this pulls in scipy.stats (0.8 s CPU), which every `cli` process
+    # (14 ingest, calibrate, preflight) used to pay for without ever forecasting NCAAB. It stays on the main
+    # thread, before any pool starts, for the first-import race `main._POOL_WARMUP_MODULES` documents.
+    from ..college_basketball_forward import forecast_ncaab_sport
+
     # Wall-clock markers for the daily-run timing report (2026-08-26 perf
     # instrumentation — additive only, no behavior change; the report dict
     # carries per-phase elapsed seconds so slow phases are visible in the

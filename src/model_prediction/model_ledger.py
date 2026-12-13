@@ -18,9 +18,11 @@ write here are separate, later steps -- see DEBUG.md/docs for status.
 
 from __future__ import annotations
 
+import io
 import json
 import logging
 import os
+import re
 import tempfile
 import threading
 import time
@@ -37,7 +39,7 @@ from model_prediction.filelock import lock_exclusive, unlock
 
 from .clv_exclusions import is_pre_fix_ncaab_close
 from .domain import iso_utc, utc_now
-from .xlsx_ledger import _replace_with_retry, _sweep_orphaned_temp_files
+from .xlsx_ledger import _replace_with_retry, _sweep_orphaned_temp_files, fast_inline_string_cell
 
 MODEL_LEDGER_SCHEMA_VERSION = "1"
 SHEET_NAME = "Predictions"
@@ -182,12 +184,12 @@ MODEL_ID_BY_LEAGUE_AND_MARKET: dict[tuple[str, str], str] = {
     ("CFB", "moneyline"): "ncaaf-moneyline-baseline",
     ("CFB", "spread"): "ncaaf-spread-baseline",
     ("CFB", "total"): "ncaaf-total-baseline",
-    ("NCAAB", "moneyline"): "ncaab-tempo-v2",
-    ("NCAAB", "spread"): "ncaab-spread-v6",
-    ("NCAAB", "total"): "ncaab-total-v6",
-    ("CBB", "moneyline"): "ncaab-tempo-v2",
-    ("CBB", "spread"): "ncaab-spread-v6",
-    ("CBB", "total"): "ncaab-total-v6",
+    ("NCAAB", "moneyline"): "ncaab-spread-v11",
+    ("NCAAB", "spread"): "ncaab-spread-v11",
+    ("NCAAB", "total"): "ncaab-total-v11",
+    ("CBB", "moneyline"): "ncaab-spread-v11",
+    ("CBB", "spread"): "ncaab-spread-v11",
+    ("CBB", "total"): "ncaab-total-v11",
     ("NHL", "moneyline"): "hockey-poisson-dc-v2",
     ("NHL", "spread"): "hockey-poisson-dc-v2",
     ("NHL", "total"): "hockey-poisson-dc-v2",
@@ -207,7 +209,18 @@ MODEL_ID_BY_LEAGUE_AND_MARKET: dict[tuple[str, str], str] = {
 # Paper challengers logged beside a champion. Without their own per-model ledger the league/market map
 # below would file their rows under the champion's id and blend its record.
 OWN_LEDGER_MODEL_VERSIONS = frozenset(
-    {"ncaab-spread-v10", "ncaab-total-v7", "ncaab-total-v8", "ncaab-total-v9", "ncaab-total-v10"}
+    {
+        "ncaab-spread-v10",
+        "ncaab-spread-v12",
+        "ncaab-spread-v13",
+        "ncaab-moneyline-v13",
+        "ncaab-total-v7",
+        "ncaab-total-v8",
+        "ncaab-total-v9",
+        "ncaab-total-v10",
+        "ncaab-total-v12",
+        "ncaab-total-v13",
+    }
 )
 
 
@@ -969,7 +982,144 @@ def _apply_settle_journal(rows: list[dict[str, str]], journal: list[dict[str, An
                 row.update(entry["after"])
 
 
+# ---------------------------------------------------------------------------------------------------------
+# Fast path for the plain single-sheet workbook this module itself writes. Reading one cost about 0.3 ms a row
+# through openpyxl and writing one about 0.4 ms (every cell is an object), 25 to 35 s of a daily run spent in
+# the dozen model workbooks the deferred export rewrites. Both fast paths produce exactly what the openpyxl code
+# below does and refuse anything they cannot prove that for (None / a return to the openpyxl path), so a
+# workbook with a formula, a number cell, shared strings, a control character or a second sheet is handled as
+# before. tests/test_model_ledger_fast_xlsx.py pins this against the openpyxl reader and writer.
+
+_FAST_ROW_OPEN = re.compile(r'<row r="(\d+)">')
+_FAST_CELL = re.compile(
+    r'<c r="([A-Z]{1,3})(\d+)"(?: s="\d+")? t="inlineStr">(?:<is><t(?: xml:space="preserve")?>([^<]*)</t></is>)?</c>'
+)
+_FAST_ENTITY = re.compile(r"&(?:amp|lt|gt|#\d+);")
+_FAST_ENTITY_ANY = re.compile(r"&")
+_FAST_DECODE = {"&amp;": "&", "&lt;": "<", "&gt;": ">"}
+
+
+def _fast_decode_entity(match: re.Match[str]) -> str:
+    text = match.group(0)
+    return _FAST_DECODE[text] if text in _FAST_DECODE else chr(int(text[2:-1]))
+
+
+def _fast_text(raw: str) -> str | None:
+    """The cell text for the XML between ``<t>`` and ``</t>``; None when it holds anything else."""
+    if "&" not in raw:
+        return raw
+    # Every ampersand must start one of the entities the writer emits (&amp; &lt; &gt; and the &#N; that
+    # lxml uses for non-ASCII text and a carriage return); anything else is not ours to decode.
+    if len(_FAST_ENTITY.findall(raw)) != len(_FAST_ENTITY_ANY.findall(raw)):
+        return None
+    try:
+        return _FAST_ENTITY.sub(_fast_decode_entity, raw)
+    except (ValueError, OverflowError):
+        return None
+
+
+def _read_predictions_fast(path: Path) -> list[dict[str, str]] | None:
+    import zipfile
+
+    try:
+        with zipfile.ZipFile(path) as archive:
+            names = archive.namelist()
+            if "xl/sharedStrings.xml" in names:
+                return None
+            if [n for n in names if n.startswith("xl/worksheets/")] != ["xl/worksheets/sheet1.xml"]:
+                return None
+            workbook_xml = archive.read("xl/workbook.xml").decode("utf-8")
+            sheet_xml = archive.read("xl/worksheets/sheet1.xml").decode("utf-8")
+    except Exception:  # noqa: BLE001 -- anything unreadable is the openpyxl reader's to report
+        return None
+    if workbook_xml.count("<sheet ") != 1 or f' name="{SHEET_NAME}"' not in workbook_xml:
+        return None
+    start = sheet_xml.find("<sheetData>")
+    end = sheet_xml.find("</sheetData>")
+    if start < 0 or end < start:
+        return None
+    chunks = sheet_xml[start + len("<sheetData>") : end].split("</row>")
+    if chunks[-1] != "":
+        return None
+    headers: list[str] | None = None
+    rows: list[dict[str, str]] = []
+    from openpyxl.utils import get_column_letter
+
+    letters: list[str] = []
+    for expected_row, chunk in enumerate(chunks[:-1], start=1):
+        opened = _FAST_ROW_OPEN.match(chunk)
+        if opened is None or int(opened.group(1)) != expected_row:
+            return None
+        position = opened.end()
+        values: list[str | None] = []
+        for cell in _FAST_CELL.finditer(chunk, position):
+            if cell.start() != position:
+                return None
+            position = cell.end()
+            index = len(values)
+            while len(letters) <= index:
+                letters.append(get_column_letter(len(letters) + 1))
+            if cell.group(1) != letters[index] or int(cell.group(2)) != expected_row:
+                return None
+            raw = cell.group(3)
+            if raw is None:
+                values.append(None)
+            else:
+                text = _fast_text(raw)
+                if text is None:
+                    return None
+                values.append(text)
+        if position != len(chunk):
+            return None
+        if headers is None:
+            headers = ["" if value is None else value for value in values]
+            continue
+        if len(values) != len(headers):
+            return None
+        if all(value is None for value in values):
+            continue
+        rows.append(
+            {header: "" if value is None else value for header, value in zip(headers, values, strict=True)}
+        )
+    if headers is None:
+        return []
+    return rows
+
+
 def _read_predictions(path: Path) -> list[dict[str, str]]:
+    fast = _read_predictions_fast(path)
+    if fast is not None:
+        return fast
+    return _read_predictions_openpyxl(path)
+
+
+def _fast_body_xml(rows: list[dict[str, str]], style_id: int) -> str | None:
+    """The ``<row>`` elements openpyxl writes for ``rows`` (rows 2..), or None if any value needs openpyxl."""
+    from openpyxl.utils import get_column_letter
+
+    letters = [get_column_letter(index) for index in range(1, len(FIELDNAMES) + 1)]
+    parts: list[str] = []
+    for row_number, row in enumerate(rows, start=2):
+        cells: list[str] = []
+        for letter, field in zip(letters, FIELDNAMES, strict=True):
+            value = row.get(field, "") or ""
+            if type(value) is not str:
+                return None
+            reference = f"{letter}{row_number}"
+            if not value:
+                cells.append(f'<c r="{reference}" s="{style_id}" t="inlineStr"></c>')
+                continue
+            if len(value) > 1 and value[0] == "=":
+                return None  # openpyxl types these as a formula
+            cell = fast_inline_string_cell(reference, style_id, value)
+            if cell is None:
+                return None
+            cells.append(cell)
+        parts.append(f'<row r="{row_number}">{"".join(cells)}</row>')
+    return "".join(parts)
+
+
+def _read_predictions_openpyxl(path: Path) -> list[dict[str, str]]:
     # openpyxl costs ~0.5 s to import and most processes never open a workbook.
     from openpyxl import load_workbook
 
@@ -997,11 +1147,15 @@ def _read_predictions(path: Path) -> list[dict[str, str]]:
         workbook.close()
 
 
-def _write_predictions_atomic(path: Path, rows: list[dict[str, str]]) -> None:
+def _write_predictions_atomic(path: Path, rows: list[dict[str, str]], *, fast: bool = True) -> None:
     """Plain single-sheet writer -- deliberately not xlsx_ledger.py's
     write_xlsx_rows_atomic, which hardcodes PickLedger's own field names
     (record_type, pick_id, research_score_units, ...) into a formula-driven
-    summary sheet and cannot be reused for a differently-shaped schema."""
+    summary sheet and cannot be reused for a differently-shaped schema.
+
+    ``fast`` writes the body rows as XML text instead of one openpyxl cell object per value (see
+    ``_fast_body_xml``): the workbook parts are identical, the cost is about a fifth. A value the fast text
+    cannot reproduce exactly sends the whole workbook down the openpyxl path."""
     from openpyxl import Workbook
     from openpyxl.cell.cell import Cell
     from openpyxl.styles import Font, PatternFill
@@ -1032,24 +1186,80 @@ def _write_predictions_atomic(path: Path, rows: list[dict[str, str]]) -> None:
     prototype = Cell(sheet, row=1, column=1)
     prototype.font = body_font
     body_style = prototype._style  # type: ignore[attr-defined]  # openpyxl compact style array
-    for row_index, row in enumerate(rows, start=2):
-        for column_index, field in enumerate(FIELDNAMES, start=1):
-            cell = sheet.cell(row=row_index, column=column_index, value=row.get(field, "") or "")
-            cell._style = copy(body_style)
-    sheet.auto_filter.ref = f"A1:{get_column_letter(len(FIELDNAMES))}{max(1, len(rows) + 1)}"
+    body_xml: str | None = None
+    if fast and rows:
+        # The ids openpyxl would hand out while saving: the header style first (row 1 is written first), the
+        # body style second. With no rows it never reaches the body style, so neither may this.
+        try:
+            workbook._cell_styles.add(sheet.cell(row=1, column=1)._style)  # type: ignore[attr-defined,union-attr]
+            body_xml = _fast_body_xml(rows, workbook._cell_styles.add(body_style))  # type: ignore[attr-defined]
+        except AttributeError:
+            # A private openpyxl attribute moved: write the whole workbook the old way instead of failing the export.
+            body_xml = None
+    if body_xml is None:
+        for row_index, row in enumerate(rows, start=2):
+            for column_index, field in enumerate(FIELDNAMES, start=1):
+                cell = sheet.cell(row=row_index, column=column_index, value=row.get(field, "") or "")
+                cell._style = copy(body_style)  # type: ignore[attr-defined]
+    last_column = get_column_letter(len(FIELDNAMES))
+    sheet.auto_filter.ref = f"A1:{last_column}{max(1, len(rows) + 1)}"
     descriptor, temporary = tempfile.mkstemp(prefix=f".{path.name}.", dir=path.parent)
     os.close(descriptor)
     try:
-        workbook.save(temporary)
+        if body_xml:
+            _save_with_body_xml(
+                workbook, temporary, body_xml, f"A1:{last_column}1", f"A1:{last_column}{len(rows) + 1}"
+            )
+        else:
+            workbook.save(temporary)
         os.chmod(temporary, 0o644)
         workbook.close()
         _replace_with_retry(temporary, path)
+    except _FastBodyUnavailableError:
+        with suppress(FileNotFoundError):
+            os.unlink(temporary)
+        workbook.close()
+        _write_predictions_atomic(path, rows, fast=False)
     except BaseException:
         with suppress(FileNotFoundError):
             os.unlink(temporary)
         raise
     finally:
         workbook.close()
+
+
+class _FastBodyUnavailableError(Exception):
+    """The saved header-only sheet is not the shape the fast body splice expects."""
+
+
+def _save_with_body_xml(
+    workbook: Any, destination: str, body_xml: str, empty_ref: str, full_ref: str
+) -> None:
+    """Save ``workbook`` (header row only) to ``destination`` with ``body_xml`` spliced into its sheet."""
+    import zipfile
+
+    buffer = io.BytesIO()
+    workbook.save(buffer)
+    buffer.seek(0)
+    with (
+        zipfile.ZipFile(buffer) as source,
+        zipfile.ZipFile(destination, "w", zipfile.ZIP_DEFLATED, allowZip64=True) as target,
+    ):
+        spliced = False
+        for info in source.infolist():
+            data = source.read(info)
+            if info.filename == "xl/worksheets/sheet1.xml":
+                xml = data.decode("utf-8")
+                dimension = f'<dimension ref="{empty_ref}"/>'
+                if xml.count(dimension) != 1 or xml.count("</sheetData>") != 1:
+                    raise _FastBodyUnavailableError(info.filename)
+                xml = xml.replace(dimension, f'<dimension ref="{full_ref}"/>', 1)
+                xml = xml.replace("</sheetData>", body_xml + "</sheetData>", 1)
+                data = xml.encode("utf-8")
+                spliced = True
+            target.writestr(info, data)
+        if not spliced:
+            raise _FastBodyUnavailableError("sheet1.xml missing")
 
 
 def compute_model_evidence(ledger: ModelLedger) -> dict[str, Any]:

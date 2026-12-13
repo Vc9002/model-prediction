@@ -8,6 +8,7 @@ DD-5 and dashboard/__init__.py for the re-export shim that keeps the old
 from __future__ import annotations
 
 import gzip
+import io
 import json
 import secrets
 from collections.abc import Callable
@@ -45,6 +46,7 @@ from model_prediction.dashboard.common import (
     ROOT,
     _cached,
     _inject_dashboard_token,
+    _note_view,
     _set_unit_value_usd,
     _today,
     rebuild_view,
@@ -194,18 +196,64 @@ def _run_under_auto_buyer_lock(action: Callable[[], Any]) -> tuple[int, Any]:
         lock.close()
 
 
+_JSON_LIST_CHUNK = 256  # rows per json.dumps call when a list payload is serialised in pieces
+_GZIP_MIN_BYTES = 1024
+
+
+def _json_pieces(payload: Any):
+    """The compact JSON of ``payload`` as byte pieces; their concatenation is exactly
+    ``json.dumps(payload, default=str, separators=(",", ":")).encode()``.
+
+    The Main/Flat pick lists are 24-33 MB of JSON, and one dumps() of them is that whole str plus a
+    second bytes copy from .encode() at once (plus the gzip input), per request and per concurrent
+    tab. Serialised a slice at a time the C encoder is still used and only a slice is ever a str. Only a list is
+    cut up: an object's key coercion and ordering are left to dumps().
+    """
+    if type(payload) is list and len(payload) > _JSON_LIST_CHUNK:
+        yield b"["
+        for start in range(0, len(payload), _JSON_LIST_CHUNK):
+            piece = json.dumps(payload[start : start + _JSON_LIST_CHUNK], default=str, separators=(",", ":"))
+            yield (b"," if start else b"") + piece[1:-1].encode()
+        yield b"]"
+    else:
+        yield json.dumps(payload, default=str, separators=(",", ":")).encode()
+
+
+def _encode_body(payload: Any, accept_gzip: bool) -> tuple[bytes, bool]:
+    """The response body and whether it is gzipped. Bytes payloads pass through unchanged.
+
+    Ledger payloads are multi-MB JSON that compress ~8-10x; any body over 1 KB is gzipped when the
+    client advertises support. A gzipped body is compressed piece by piece, so the uncompressed
+    text never exists whole.
+    """
+    if isinstance(payload, bytes):
+        if accept_gzip and len(payload) > _GZIP_MIN_BYTES:
+            return gzip.compress(payload, compresslevel=5), True
+        return payload, False
+    pieces = _json_pieces(payload)
+    head: list[bytes] = []
+    size = 0
+    for piece in pieces:
+        head.append(piece)
+        size += len(piece)
+        if size > _GZIP_MIN_BYTES:
+            break
+    else:
+        return b"".join(head), False  # whole body is within the limit: never worth compressing
+    if not accept_gzip:
+        return b"".join([*head, *pieces]), False
+    buffer = io.BytesIO()
+    with gzip.GzipFile(fileobj=buffer, mode="wb", compresslevel=5) as compressor:
+        for piece in head:
+            compressor.write(piece)
+        for piece in pieces:
+            compressor.write(piece)
+    return buffer.getvalue(), True
+
+
 class Handler(BaseHTTPRequestHandler):
     def _send(self, payload, content_type="application/json", code=200) -> None:
-        body = (
-            payload
-            if isinstance(payload, bytes)
-            else json.dumps(payload, default=str, separators=(",", ":")).encode()
-        )
-        # Ledger payloads are multi-MB JSON that compress ~8-10x; gzip any body
-        # worth compressing when the client advertises support.
-        gzipped = len(body) > 1024 and "gzip" in (self.headers.get("Accept-Encoding") or "")
-        if gzipped:
-            body = gzip.compress(body, compresslevel=5)
+        body, gzipped = _encode_body(payload, "gzip" in (self.headers.get("Accept-Encoding") or ""))
         try:
             self.send_response(code)
             self.send_header("Content-Type", content_type)
@@ -238,6 +286,8 @@ class Handler(BaseHTTPRequestHandler):
         query = {key: values[0] for key, values in params.items()}
         sport_filter = query.get("sport")
         route = parsed.path
+        if route != "/api/ping":  # dash.ps1 health probes are not viewers
+            _note_view()
         try:
             if route in ("/", "/dashboard.html"):
                 page = ROOT / "dashboard.html"
@@ -338,13 +388,14 @@ class Handler(BaseHTTPRequestHandler):
                 )
             elif route == "/api/flat-performance":
                 sport = str(query.get("sport") or "").strip()
-                flat = read_flat_picks()
                 archived = set(_load_archive().get("pick_ids", []))
+                # Read inside the builder: it used to be read here, before the cache was consulted,
+                # so every poll decoded the whole Flat tier (18,000+ rows) only to throw it away on a hit.
                 self._send(
                     _cached(
                         f"flat-performance:{sport.casefold() or 'all'}",
                         30,
-                        lambda: performance_for_sport(flat, sport, archived_ids=archived),
+                        lambda: performance_for_sport(read_flat_picks(), sport, archived_ids=archived),
                     )
                 )
             elif route == "/api/backtests":
@@ -647,6 +698,7 @@ class Handler(BaseHTTPRequestHandler):
 
     def do_HEAD(self) -> None:
         route = urlparse(self.path).path
+        _note_view()
         if route.startswith("/api/data/"):
             self._send_head({"ok": True})
             return
@@ -682,6 +734,7 @@ class Handler(BaseHTTPRequestHandler):
         )
 
     def do_POST(self) -> None:
+        _note_view()
         if self._reject_rebuild_mutation():
             return
         if not self._local_origin_ok():

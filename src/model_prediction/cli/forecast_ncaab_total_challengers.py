@@ -162,9 +162,10 @@ def ncaab_total_challenger_predictions(
     from ..models.ncaab_spread_v8 import NCAABSpreadModelV8
 
     engine = _extraction_engine()
-    if isinstance(feed_donor, NCAABSpreadModelV8):
-        engine._feeds = feed_donor._feeds
-        engine._prior_finals_cache = feed_donor._finals_cache
+    donor_v8 = getattr(feed_donor, "_v8", feed_donor)
+    if isinstance(donor_v8, NCAABSpreadModelV8):
+        engine._feeds = donor_v8._feeds
+        engine._prior_finals_cache = donor_v8._finals_cache
     packs = extract_variants(engine, history, upcoming)
     slate_ids = frozenset(str(u.event_id) for u in upcoming)
 

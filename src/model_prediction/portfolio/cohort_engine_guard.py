@@ -22,6 +22,8 @@ ENGINE_TAGGED_COHORT_MODELS: dict[str, str] = {
     "ncaab-spread-v7": "v7",
     "ncaab-moneyline-v7m": "v7",
     "ncaab-spread-v8": "v8",
+    "ncaab-spread-v10": "v10",
+    "ncaab-spread-v11": "v11",
 }
 
 

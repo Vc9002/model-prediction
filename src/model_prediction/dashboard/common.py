@@ -259,6 +259,36 @@ _WARMING: dict[str, bool] = {"on": False}
 _TTL_OVERRIDE: dict[str, float] = {}
 _REFRESHING: set[str] = set()
 
+# Viewer activity. The cache warmer rebuilds on a clock (300 s for the live-quote
+# views, 1800 s for the rest) even when nobody has the dashboard open, which was
+# the largest idle CPU cost on this host. Age-only rebuilds now pause once no
+# viewer request has arrived for VIEW_IDLE_SECONDS; a change in the watched
+# source files still rebuilds. "wake" counts idle -> active transitions so the
+# warmers (which poll every 30 s) can react at once to the first request.
+VIEW_IDLE_SECONDS = 900.0
+# Views that carry quote.fresh / game-started / buy_ready computed at build time.
+# After an idle spell they must not be served from a stale cache, so the first
+# request after the wake rebuilds them synchronously instead of showing an old
+# BUY-ready flag (see _cached).
+LIVE_QUOTE_KEYS = frozenset({"picks", "flat-picks", "status"})
+_VIEW: dict[str, float] = {"last": 0.0, "wake": 0.0, "woke_at": 0.0}
+
+
+def _note_view() -> None:
+    """Record a real viewer request (not a health ping)."""
+    now = time.monotonic()
+    with _CACHE_LOCK:
+        was_idle = _viewers_idle(now)
+        _VIEW["last"] = now
+        if was_idle:
+            _VIEW["wake"] += 1
+            _VIEW["woke_at"] = now
+
+
+def _viewers_idle(now: float | None = None) -> bool:
+    last = _VIEW["last"]
+    return last <= 0.0 or (time.monotonic() if now is None else now) - last > VIEW_IDLE_SECONDS
+
 
 def _refresh_in_background(key: str, ttl: float, builder) -> None:
     if _WARMING.get("on"):
@@ -305,7 +335,11 @@ def _cache_snapshot_save(keys) -> None:
             payload = {k: (now_w - (now_m - _CACHE[k][0]), _CACHE[k][1]) for k in keys if k in _CACHE}
         tmp = _SNAPSHOT_FILE.with_suffix(f".{os.getpid()}_{threading.get_ident()}.tmp")
         try:
-            tmp.write_bytes(pickle.dumps(payload, protocol=pickle.HIGHEST_PROTOCOL))
+            # Streamed to the file: pickle.dumps first built the whole snapshot (tens of MB) as one
+            # bytes object next to the pickler's own buffers, on every one of the warmers' saves.
+            # The bytes written are the same.
+            with tmp.open("wb") as handle:
+                pickle.dump(payload, handle, protocol=pickle.HIGHEST_PROTOCOL)
             for attempt in range(5):
                 try:
                     os.replace(tmp, _SNAPSHOT_FILE)
@@ -326,7 +360,10 @@ def _cache_snapshot_load() -> int:
     import pickle
 
     try:
-        payload = pickle.loads(_SNAPSHOT_FILE.read_bytes())
+        # Read through the file, not read_bytes() + loads(): the latter holds the whole file
+        # (tens of MB) beside the objects it is turned into.
+        with _SNAPSHOT_FILE.open("rb") as handle:
+            payload = pickle.load(handle)
     except (OSError, pickle.UnpicklingError, EOFError, AttributeError, ValueError):
         return 0
     now_m, now_w = time.monotonic(), time.time()
@@ -345,6 +382,13 @@ def _cached(key: str, ttl: float, builder):
         if hit and now - hit[0] < ttl:
             return hit[1]
         serve_stale = bool(hit) and _SWR["on"]
+        # An expired live-quote entry built before the viewers came back from an idle
+        # spell (the warmer had paused) is rebuilt before answering rather than
+        # served with an old buy_ready / quote.fresh. While the startup snapshot is
+        # still being replaced the page already shows the "warming" banner, so
+        # stale is served then, as before.
+        if serve_stale and key in LIVE_QUOTE_KEYS and not _WARMING.get("on") and hit[0] < _VIEW["woke_at"]:
+            serve_stale = False
         if not serve_stale:
             build_lock = _CACHE_BUILD_LOCKS.setdefault(key, threading.RLock())
     if serve_stale and hit is not None:
@@ -357,10 +401,19 @@ def _cached(key: str, ttl: float, builder):
             hit = _CACHE.get(key)
             if hit and time.monotonic() - hit[0] < ttl:
                 return hit[1]
-        value = builder()
-        with _CACHE_LOCK:
-            _CACHE[key] = (time.monotonic(), value)
-        return value
+            # Tell the warmer a build is in flight, as the background refresh does,
+            # so a wake does not queue a second identical build behind this one.
+            claimed = key not in _REFRESHING
+            _REFRESHING.add(key)
+        try:
+            value = builder()
+            with _CACHE_LOCK:
+                _CACHE[key] = (time.monotonic(), value)
+            return value
+        finally:
+            if claimed:
+                with _CACHE_LOCK:
+                    _REFRESHING.discard(key)
 
 
 # ---------------------------------------------------------------------------

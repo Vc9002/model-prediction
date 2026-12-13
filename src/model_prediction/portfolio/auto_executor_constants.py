@@ -120,6 +120,7 @@ EXPLICIT_BLACKLIST_MODELS: tuple[str, ...] = (
     # Esports underperformer pulled:
     "rainbow_six-tiered-elo-v6",  # 2W-8L (-68.1% ROI) in production ledgers
     # NCAAB decommissioned per operator directive 2026-11-09:
+    "ncaab-spread-v8",
     "ncaab-spread-v6",
     "ncaab-spread-v7",
     "ncaab-moneyline-v7m",
@@ -187,12 +188,18 @@ LIVE_SERVED_IS_RAW_METHODS: dict[str, str] = {
     "nba-anchor-v10": "anchor_normal",
     "nba-anchor-v12-spread": "anchor_normal",
     "nba-total-v14": "anchor_normal",
+    "nba-spread-v13": "margin_normal",
 }
 
 # Ids the isolated NCAAB spread paper trial may name. ncaab-spread-v7 (2026-11-21) is the v6 artifact
 # with the v7 margin engine; the trial's config file picks exactly one, and the buyer's whitelist
 # (set to that one id by run_ncaab_spread_paper_trial) keeps the other out.
-NCAAB_SPREAD_TRIAL_MODEL_IDS: tuple[str, ...] = ("ncaab-spread-v6", "ncaab-spread-v7", "ncaab-spread-v8")
+NCAAB_SPREAD_TRIAL_MODEL_IDS: tuple[str, ...] = (
+    "ncaab-spread-v6",
+    "ncaab-spread-v7",
+    "ncaab-spread-v8",
+    "ncaab-spread-v11",
+)
 
 # D-01 (operator, 2026-11-25): a live IOC remainder rests GOOD_TILL_DATE and expires this long before
 # the event start, so nothing the buyer placed can rest into a live game.

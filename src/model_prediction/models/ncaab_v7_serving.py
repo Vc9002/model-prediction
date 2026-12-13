@@ -29,6 +29,7 @@ import gzip
 import hashlib
 import json
 import logging
+import threading
 from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
 from datetime import datetime
@@ -129,9 +130,42 @@ def _team_stats(row: Mapping[str, Any], side: str) -> TeamGameStats | None:
     )
 
 
+_ARCHIVE_CACHE_LOCK = threading.Lock()
+_ARCHIVE_CACHE: dict[tuple[str, int, int], Archive] = {}
+
+
 def load_archive(path: Path | str | None = None) -> Archive:
-    """Read and verify the frozen archive (games sha256 must match the meta line)."""
+    """Read and verify the frozen archive (games sha256 must match the meta line).
+
+    Every v7/v8 spread and total model instance loads it, eight times in one NCAAB slate with the routed
+    challengers, about 1.2 s CPU each (hash, gunzip, 8,000+ JSON lines). The parse is keyed by the file's
+    (path, mtime, size), so a replaced archive is read and verified again; each caller still gets its own
+    stats and conference dicts, which models are free to edit. The games are frozen records and shared.
+    """
     path = ARCHIVE_PATH if path is None else path  # resolved at call time so tests can repoint it
+    try:
+        info = Path(path).stat()
+        key: tuple[str, int, int] | None = (str(Path(path).resolve()), info.st_mtime_ns, info.st_size)
+    except OSError:
+        key = None  # unreadable: let the read below raise exactly as before
+    if key is None:
+        return _read_archive(path)
+    with _ARCHIVE_CACHE_LOCK:
+        cached = _ARCHIVE_CACHE.get(key)
+        if cached is None:
+            cached = _read_archive(path)
+            # One entry: a long-lived process never keeps a superseded archive.
+            _ARCHIVE_CACHE.clear()
+            _ARCHIVE_CACHE[key] = cached
+    return Archive(
+        cached.games,
+        dict(cached.stats),
+        {season: dict(teams) for season, teams in cached.conferences.items()},
+        cached.max_season_year,
+    )
+
+
+def _read_archive(path: Path | str) -> Archive:
     with gzip.open(path, "rb") as fh:
         raw = fh.read().decode("utf-8")
     head, _, body = raw.partition("\n")

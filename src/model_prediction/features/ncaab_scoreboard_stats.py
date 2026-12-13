@@ -17,6 +17,7 @@ attached to the team's most recent game in the caller's history.
 from __future__ import annotations
 
 import json
+import threading
 from collections.abc import Iterable
 from dataclasses import dataclass
 from pathlib import Path
@@ -102,6 +103,56 @@ def _parse_competitor(comp: dict[str, Any]) -> TeamGameStats | None:
     )
 
 
+_PARSE_CACHE_LOCK = threading.Lock()
+_PARSE_CACHE: dict[str, tuple[tuple[tuple[str, int, int], ...], dict[str, GameStats]]] = {}
+
+
+def _fingerprint(paths: Iterable[Path]) -> tuple[tuple[str, int, int], ...]:
+    """(path, mtime_ns, size) of each file; an unreadable one is keyed (-1, -1) and parsed away below."""
+    out: list[tuple[str, int, int]] = []
+    for path in paths:
+        try:
+            info = path.stat()
+        except OSError:
+            out.append((str(path), -1, -1))
+            continue
+        out.append((str(path), info.st_mtime_ns, info.st_size))
+    return tuple(out)
+
+
+def _parse_scoreboards(paths: Iterable[Path]) -> dict[str, GameStats]:
+    out: dict[str, GameStats] = {}
+    for path in paths:
+        try:
+            payload = json.loads(path.read_text(encoding="utf-8"))
+        except (OSError, json.JSONDecodeError):
+            continue
+        for event in payload.get("events", []):
+            comp = (event.get("competitions") or [{}])[0]
+            if not ((comp.get("status") or {}).get("type") or {}).get("completed"):
+                continue
+            sides: dict[str, TeamGameStats] = {}
+            for c in comp.get("competitors", []):
+                parsed = _parse_competitor(c)
+                if parsed is not None and c.get("homeAway") in ("home", "away"):
+                    sides[str(c["homeAway"])] = parsed
+            if "home" not in sides or "away" not in sides:
+                continue
+            event_id = str(event.get("id"))
+            # Later files re-emit the same final game; the content is identical, keep the first.
+            out.setdefault(
+                event_id,
+                GameStats(
+                    event_id=event_id,
+                    home=sides["home"],
+                    away=sides["away"],
+                    conference_game=bool(comp.get("conferenceCompetition", False)),
+                    neutral_site=bool(comp.get("neutralSite", False)),
+                ),
+            )
+    return out
+
+
 class NCAABScoreboardStats:
     """Loads every archived scoreboard once and serves per-event stats by ESPN event id."""
 
@@ -114,37 +165,24 @@ class NCAABScoreboardStats:
     def _load(self) -> dict[str, GameStats]:
         if self._by_event is not None:
             return self._by_event
-        out: dict[str, GameStats] = {}
-        for path in sorted(self.raw_root.glob("*/scores_ncaab.json")):
-            try:
-                payload = json.loads(path.read_text(encoding="utf-8"))
-            except (OSError, json.JSONDecodeError):
-                continue
-            for event in payload.get("events", []):
-                comp = (event.get("competitions") or [{}])[0]
-                if not ((comp.get("status") or {}).get("type") or {}).get("completed"):
-                    continue
-                sides: dict[str, TeamGameStats] = {}
-                for c in comp.get("competitors", []):
-                    parsed = _parse_competitor(c)
-                    if parsed is not None and c.get("homeAway") in ("home", "away"):
-                        sides[str(c["homeAway"])] = parsed
-                if "home" not in sides or "away" not in sides:
-                    continue
-                event_id = str(event.get("id"))
-                # Later files re-emit the same final game; the content is identical, keep the first.
-                out.setdefault(
-                    event_id,
-                    GameStats(
-                        event_id=event_id,
-                        home=sides["home"],
-                        away=sides["away"],
-                        conference_game=bool(comp.get("conferenceCompetition", False)),
-                        neutral_site=bool(comp.get("neutralSite", False)),
-                    ),
-                )
-        self._by_event = out
-        return out
+        paths = sorted(self.raw_root.glob("*/scores_ncaab.json"))
+        # Every model instance (the champion pair plus each routed challenger, a dozen per daily run) used to
+        # re-parse the same ~150 MB of archived scoreboards for its own copy, about 2 s CPU each. The parse is
+        # keyed by the files it read, so an ingest that rewrites a scoreboard still gives the next instance a
+        # fresh parse, exactly as before.
+        key = _fingerprint(paths)
+        root_key = str(self.raw_root.resolve())
+        with _PARSE_CACHE_LOCK:
+            cached = _PARSE_CACHE.get(root_key)
+            if cached is None or cached[0] != key:
+                cached = (key, _parse_scoreboards(paths))
+                # One entry per root: a long-lived process never accumulates old parses.
+                _PARSE_CACHE[root_key] = cached
+        # A private copy per instance: _ServingStats._load adds the frozen archive's rows to the table it is
+        # handed, and that must never reach another instance. The GameStats values are frozen, so sharing
+        # them is safe.
+        self._by_event = dict(cached[1])
+        return self._by_event
 
     def get(self, event_id: str) -> GameStats | None:
         return self._load().get(str(event_id))

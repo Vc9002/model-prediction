@@ -1,6 +1,9 @@
 from __future__ import annotations
 
+import io
+import math
 import os
+import re
 import tempfile
 import time
 from collections.abc import Iterable
@@ -117,19 +120,33 @@ def write_xlsx_rows_atomic(
     path: str | Path,
     fieldnames: list[str],
     rows: Iterable[dict[str, str]],
+    *,
+    fast: bool = False,
 ) -> None:
+    """Write ``rows`` as the Picks workbook, replacing ``path`` atomically.
+
+    ``fast`` writes rows 3.. as XML text (see ``_fast_workbook_bytes``): the same workbook parts for about a
+    third of the CPU. It is opt-in so only the daily ledger export (``PickLedger``) uses it; every other
+    caller keeps the all-openpyxl write."""
     destination = Path(path)
     destination.parent.mkdir(parents=True, exist_ok=True)
     _sweep_orphaned_temp_files(destination.parent, "picks-*.xlsx")
     materialized = list(rows)
-    workbook = _build_workbook(fieldnames, materialized)
+    payload = _fast_workbook_bytes(fieldnames, materialized) if fast else None
+    workbook = None if payload is not None else _build_workbook(fieldnames, materialized)
     descriptor, temporary = tempfile.mkstemp(prefix="picks-", suffix=".xlsx", dir=destination.parent)
     os.close(descriptor)
     try:
-        workbook.save(temporary)
-        with open(temporary, "r+b") as handle:
-            os.fsync(handle.fileno())
-        workbook.close()
+        if workbook is None:
+            with open(temporary, "wb") as handle:
+                handle.write(payload or b"")
+                handle.flush()
+                os.fsync(handle.fileno())
+        else:
+            workbook.save(temporary)
+            with open(temporary, "r+b") as handle:
+                os.fsync(handle.fileno())
+            workbook.close()
         _replace_with_retry(temporary, destination)
     # 261112-2s7: widened from `except Exception` -- confirmed asymmetry with
     # model_ledger.py::_write_predictions_atomic's equivalent (already-correct)
@@ -143,7 +160,8 @@ def write_xlsx_rows_atomic(
             os.unlink(temporary)
         raise
     finally:
-        workbook.close()
+        if workbook is not None:
+            workbook.close()
 
 
 def _replace_with_retry(temporary: str | Path, destination: Path, attempts: int = 10) -> None:
@@ -188,7 +206,9 @@ def _sweep_orphaned_temp_files(directory: Path, pattern: str, min_age_seconds: f
             continue
 
 
-def _build_workbook(fieldnames: list[str], rows: list[dict[str, str]]) -> Workbook:
+def _build_workbook(
+    fieldnames: list[str], rows: list[dict[str, str]], *, cell_rows: int | None = None
+) -> Workbook:
     from openpyxl import Workbook
     from openpyxl.cell.cell import Cell
     from openpyxl.styles import Alignment, Font, PatternFill
@@ -232,7 +252,9 @@ def _build_workbook(fieldnames: list[str], rows: list[dict[str, str]]) -> Workbo
         sheet.column_dimensions[get_column_letter(column_index)].width = _column_width(field)
     sheet.row_dimensions[1].height = 32
 
-    for row_index, row in enumerate(rows, start=2):
+    # ``cell_rows`` limits how many rows get cell objects; the table, filter and summary formulas still
+    # describe all of ``rows`` (the fast writer supplies the rest as XML).
+    for row_index, row in enumerate(rows if cell_rows is None else rows[:cell_rows], start=2):
         for column_index, field in enumerate(fieldnames, start=1):
             cell = sheet.cell(row=row_index, column=column_index)
             text = row.get(field, "") or ""
@@ -266,6 +288,121 @@ def _build_workbook(fieldnames: list[str], rows: list[dict[str, str]]) -> Workbo
     workbook.properties.subject = "Shadow-only sports forecasting research ledger"
     workbook.properties.creator = "Model Prediction"
     return workbook
+
+
+# ----------------------------------------------------------------------------------------------------------
+# Fast body writer. openpyxl builds one Cell per value (about 530,000 for the 4,400-row NCAAB Flat ledger, 5 s
+# of CPU); the body rows are plain XML, so every row after the first is written as text and spliced into the
+# sheet openpyxl produced for the first one. The first row still goes through openpyxl, which is what hands out
+# the style ids in the order a full write would, so styles.xml, the table, the summary formulas and every
+# other part are the ones the all-openpyxl write produces. Anything the text cannot reproduce exactly (a
+# non-string value, an error-code string, a control character, NaN) returns None and the caller writes
+# the whole workbook the old way. tests/test_xlsx_ledger_fast_write.py compares the parts.
+
+try:
+    from openpyxl import LXML as _OPENPYXL_LXML
+except ImportError:  # pragma: no cover - openpyxl always exports it in 3.x
+    _OPENPYXL_LXML = False
+
+_FAST_UNWRITABLE = re.compile("[\\x00-\\x08\\x0b\\x0c\\x0e-\\x1f\\ufffe\\uffff\\ud800-\\udfff]")
+_FAST_MARKUP = re.compile(r"[&<>\r]")
+_FAST_MAX_CELL = 32767  # openpyxl truncates longer strings
+_FAST_ERROR_CODES = frozenset(("#NULL!", "#DIV/0!", "#VALUE!", "#REF!", "#NAME?", "#NUM!", "#N/A"))
+_FAST_MIN_ROWS = 8  # below this the openpyxl write is already cheap
+_FAST_FIRST_ROW_STYLE = re.compile(r'<c r="([A-Z]+)2" s="(\d+)"')
+
+
+def fast_inline_string_cell(reference: str, style_id: int, value: str) -> str | None:
+    """The ``<c>`` openpyxl writes for the non-empty string ``value``; None when it would write another kind."""
+    # The escaping below copies openpyxl's lxml writer (character references, &#13;); its stdlib writer escapes
+    # differently, so without lxml every row goes through openpyxl.
+    if not _OPENPYXL_LXML:
+        return None
+    if len(value) > _FAST_MAX_CELL or value in _FAST_ERROR_CODES or _FAST_UNWRITABLE.search(value):
+        return None
+    if value.isascii() and not _FAST_MARKUP.search(value):
+        text = value
+    else:
+        # lxml writes non-ASCII text as decimal character references and a carriage return as &#13;.
+        text = (
+            value.replace("&", "&amp;")
+            .replace("<", "&lt;")
+            .replace(">", "&gt;")
+            .replace("\r", "&#13;")
+            .encode("ascii", "xmlcharrefreplace")
+            .decode("ascii")
+        )
+    space = ' xml:space="preserve"' if value != value.strip() else ""
+    return f'<c r="{reference}" s="{style_id}" t="inlineStr"><is><t{space}>{text}</t></is></c>'
+
+
+def _fast_workbook_bytes(fieldnames: list[str], rows: list[dict[str, str]]) -> bytes | None:
+    """The finished .xlsx bytes with rows 3.. written as XML, or None to use the all-openpyxl write."""
+    if len(rows) < _FAST_MIN_ROWS:
+        return None
+    import zipfile
+
+    from openpyxl.utils import get_column_letter
+
+    workbook = _build_workbook(fieldnames, rows, cell_rows=1)
+    try:
+        buffer = io.BytesIO()
+        workbook.save(buffer)
+    finally:
+        workbook.close()
+    last_column = get_column_letter(len(fieldnames))
+    sheet_part = "xl/worksheets/sheet2.xml"
+    with zipfile.ZipFile(io.BytesIO(buffer.getvalue())) as source:
+        names = source.namelist()
+        if sheet_part not in names or "xl/worksheets/sheet3.xml" in names:
+            return None
+        sheet_xml = source.read(sheet_part).decode("utf-8")
+    dimension = f'<dimension ref="A1:{last_column}2"/>'
+    if sheet_xml.count(dimension) != 1 or sheet_xml.count("</sheetData>") != 1:
+        return None
+    styles = _FAST_FIRST_ROW_STYLE.findall(sheet_xml)
+    letters = [get_column_letter(index) for index in range(1, len(fieldnames) + 1)]
+    if [letter for letter, _ in styles] != letters:
+        return None
+    style_ids = [int(style) for _, style in styles]
+    kinds = [
+        "integer" if f in _INTEGER_FIELDS else "number" if _is_numeric(f) else "text" for f in fieldnames
+    ]
+
+    parts: list[str] = []
+    for row_number, row in enumerate(rows[1:], start=3):
+        height = 36 if any(row.get(name) for name in _NARRATIVE_FIELDS) else 18
+        cells: list[str] = []
+        for letter, field, style_id, kind in zip(letters, fieldnames, style_ids, kinds, strict=True):
+            text = row.get(field, "") or ""
+            if type(text) is not str:
+                return None
+            reference = f"{letter}{row_number}"
+            if text == "":
+                cells.append(f'<c r="{reference}" s="{style_id}" t="n"></c>')
+            elif kind == "text":
+                cell = fast_inline_string_cell(reference, style_id, text)
+                if cell is None:
+                    return None
+                cells.append(cell)
+            else:
+                number = _excel_value(text, field)  # raises exactly what the openpyxl write would
+                if isinstance(number, float) and not math.isfinite(number):
+                    return None  # openpyxl writes these as an empty <v>
+                cells.append(f'<c r="{reference}" s="{style_id}" t="n"><v>{number:.16g}</v></c>')
+        parts.append(f'<row r="{row_number}" ht="{height}" customHeight="1">{"".join(cells)}</row>')
+    sheet_xml = sheet_xml.replace(dimension, f'<dimension ref="A1:{last_column}{len(rows) + 1}"/>', 1)
+    sheet_xml = sheet_xml.replace("</sheetData>", "".join(parts) + "</sheetData>", 1)
+
+    output = io.BytesIO()
+    with (
+        zipfile.ZipFile(io.BytesIO(buffer.getvalue())) as source,
+        zipfile.ZipFile(output, "w", zipfile.ZIP_DEFLATED, allowZip64=True) as target,
+    ):
+        for info in source.infolist():
+            data = sheet_xml.encode("utf-8") if info.filename == sheet_part else source.read(info)
+            target.writestr(info, data)
+    return output.getvalue()
 
 
 def _build_summary(sheet, fieldnames: list[str], row_count: int) -> None:

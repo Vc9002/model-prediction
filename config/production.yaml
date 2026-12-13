@@ -260,13 +260,33 @@ prediction_service:
       shadow challenger, never champion, never Main, never the auto-buyer; promotion
       is a separate governed model_promotion decision. Research: docs/research/nba-moneyline-accuracy-2026-11-29.md
       section 8.'
+  - model_id: nba-spread-v13
+    sport: NBA
+    market: spread
+    implementation: json_artifact
+    artifact: config/models/nba-spread-v13.json
+    enabled: true
+    serving_status: production
+    evidence_status: historical_only
+    replacement_priority: low
+    rollback_model: nba-anchor-v12-spread
+    promotion_basis: operator_override
+    promotion_evidence_level: historical_only
+    promotion_note: 'Operator-confirmed override 2026-12-13 (Option 1): nba-spread-v13
+      serves the NBA spread market in place of nba-anchor-v12-spread (demoted to
+      rollback; live real-money spread disabled). Pure-basketball ensemble
+      (0.20*P_ridge_6_dyn + 0.55*ATS_Res_Ridge + 0.25*ATS_L2_C02, zero market inputs
+      in margin layer) with dynamic sigma [11.5, 17.5]. S27 n=308 PM execution:
+      174-134 (56.49% ATS, +24.08U / +7.82% ROI MajAll; 236 Raw>=0% 136-100 57.63%
+      +26.30U / +11.14% ROI) vs v12 157-151 (-12.78U). Runs in paper auto-buyer
+      ([0.0, 0.25), buy_window_minutes=9).'
   - model_id: nba-anchor-v12-spread
     sport: NBA
     market: spread
     implementation: json_artifact
     artifact: config/models/nba-anchor-v12-spread.json
     enabled: true
-    serving_status: production
+    serving_status: rollback
     evidence_status: historical_only
     replacement_priority: high
     rollback_model: nba-anchor-v10
@@ -276,7 +296,9 @@ prediction_service:
       serves the NBA spread market (keeping nba-anchor-v10 on NBA total). Anchor lambda
       is 0.0 (served price is devigged sportsbook consensus, else Polymarket mid)
       with nba-player-v10 (avail) breaking exact 50.0% coin-flip ties. Main takes
-      every priced call with an anchor (main_min_edge -1.0, no edge floor).'
+      every priced call with an anchor (main_min_edge -1.0, no edge floor). Demoted
+      to rollback 2026-12-13 (Option 1) when nba-spread-v13 became champion and live
+      spread trading was turned off.'
   - model_id: nba-total-v14
     sport: NBA
     market: total
@@ -971,7 +993,7 @@ prediction_service:
     implementation: code_backed_model
     entry: model_prediction.models.ncaab_spread_v8:ncaab_spread_v8_model
     enabled: true
-    serving_status: production
+    serving_status: rollback
     evidence_status: predictively_qualified
     replacement_priority: low
     rollback_model: ncaab-spread-v7
@@ -985,6 +1007,46 @@ prediction_service:
     evidence_status: historical_only
     replacement_priority: low
     rollback_model: ncaab-spread-v8
+  - model_id: ncaab-spread-v11
+    sport: NCAAB
+    market: multi
+    implementation: code_backed_model
+    entry: model_prediction.models.ncaab_spread_v11:ncaab_spread_v11_model
+    enabled: true
+    serving_status: production
+    evidence_status: predictively_qualified
+    replacement_priority: low
+    rollback_model: ncaab-spread-v8
+  - model_id: ncaab-spread-v12
+    sport: NCAAB
+    market: multi
+    implementation: code_backed_model
+    entry: model_prediction.models.ncaab_spread_v12:ncaab_spread_v12_model
+    enabled: true
+    serving_status: shadow
+    evidence_status: historical_only
+    replacement_priority: low
+    rollback_model: ncaab-spread-v11
+  - model_id: ncaab-spread-v13
+    sport: NCAAB
+    market: multi
+    implementation: code_backed_model
+    entry: model_prediction.models.ncaab_spread_v13:ncaab_spread_v13_model
+    enabled: true
+    serving_status: shadow
+    evidence_status: historical_only
+    replacement_priority: low
+    rollback_model: ncaab-spread-v11
+  - model_id: ncaab-moneyline-v13
+    sport: NCAAB
+    market: moneyline
+    implementation: code_backed_model
+    entry: model_prediction.models.ncaab_moneyline_v13:ncaab_moneyline_v13_model
+    enabled: true
+    serving_status: shadow
+    evidence_status: historical_only
+    replacement_priority: low
+    rollback_model: ncaab-spread-v11
   - model_id: ncaab-spread-v7
     sport: NCAAB
     market: multi
@@ -1011,7 +1073,7 @@ prediction_service:
     implementation: code_backed_model
     entry: model_prediction.models.ncaab_total_v6:ncaab_total_v6_model
     enabled: true
-    serving_status: production
+    serving_status: rollback
     evidence_status: predictively_qualified
     replacement_priority: low
     rollback_model: ncaab-total-v5
@@ -1055,6 +1117,36 @@ prediction_service:
     evidence_status: historical_only
     replacement_priority: low
     rollback_model: ncaab-total-v6
+  - model_id: ncaab-total-v11
+    sport: NCAAB
+    market: total
+    implementation: code_backed_model
+    entry: model_prediction.models.ncaab_total_v11:ncaab_total_v11_model
+    enabled: true
+    serving_status: production
+    evidence_status: predictively_qualified
+    replacement_priority: low
+    rollback_model: ncaab-total-v6
+  - model_id: ncaab-total-v12
+    sport: NCAAB
+    market: total
+    implementation: code_backed_model
+    entry: model_prediction.models.ncaab_total_v12:ncaab_total_v12_model
+    enabled: true
+    serving_status: shadow
+    evidence_status: historical_only
+    replacement_priority: low
+    rollback_model: ncaab-total-v11
+  - model_id: ncaab-total-v13
+    sport: NCAAB
+    market: total
+    implementation: code_backed_model
+    entry: model_prediction.models.ncaab_total_v13:ncaab_total_v13_model
+    enabled: true
+    serving_status: shadow
+    evidence_status: historical_only
+    replacement_priority: low
+    rollback_model: ncaab-total-v11
   - model_id: ncaab-spread-v5
     sport: NCAAB
     market: multi
@@ -1227,9 +1319,9 @@ prediction_service:
     rollback_model: null
   champions:
     NCAAB:
-      moneyline: ncaab-spread-v8
-      spread: ncaab-spread-v8
-      total: ncaab-total-v6
+      moneyline: ncaab-spread-v11
+      spread: ncaab-spread-v11
+      total: ncaab-total-v11
     WNBA:
       moneyline: wnba-elo-trend-lr-v4
       spread: wnba-spread-margin-v2
@@ -1241,7 +1333,7 @@ prediction_service:
       nrfi: mlb-nrfi-v4
     NBA:
       moneyline: nba-ml-v13
-      spread: nba-anchor-v12-spread
+      spread: nba-spread-v13
       total: nba-total-v14
     NFL:
       moneyline: nfl-moneyline-line-lr-v5
@@ -1253,13 +1345,19 @@ prediction_service:
       total: cfb-structural-v5.2
   challengers:
     NCAAB:
+      moneyline:
+      - ncaab-moneyline-v13
       spread:
       - ncaab-spread-v10
+      - ncaab-spread-v12
+      - ncaab-spread-v13
       total:
       - ncaab-total-v7
       - ncaab-total-v8
       - ncaab-total-v9
       - ncaab-total-v10
+      - ncaab-total-v12
+      - ncaab-total-v13
     MLB:
       moneyline: null
       prospective_challenger: null
@@ -1427,6 +1525,7 @@ prediction_service:
   - nba-elo-trend-lr-v5
   - nba-elo-logit-v11
   - nba-elo-topband-v5.1
+  - nba-spread-v13
   - nba-anchor-v12-spread
   - nba-total-v14
   - nba-anchor-v10
@@ -1497,6 +1596,10 @@ prediction_service:
   - ncaab-spread-v6
   - ncaab-spread-v8
   - ncaab-spread-v10
+  - ncaab-spread-v11
+  - ncaab-spread-v12
+  - ncaab-spread-v13
+  - ncaab-moneyline-v13
   - ncaab-spread-v7
   - ncaab-moneyline-v7m
   - ncaab-total-v6
@@ -1504,6 +1607,9 @@ prediction_service:
   - ncaab-total-v8
   - ncaab-total-v9
   - ncaab-total-v10
+  - ncaab-total-v11
+  - ncaab-total-v12
+  - ncaab-total-v13
   - ncaab-spread-v5
   - ncaab-total-v5
   - ncaab-tempo-v1
@@ -1538,6 +1644,7 @@ prediction_service:
     nba-ml-v13: config/models/nba-ml-v13.json
     nba-elo-logit-v11: config/models/nba-elo-logit-v11.json
     nba-elo-topband-v5.1: config/models/nba-elo-topband-v5.1.json
+    nba-spread-v13: config/models/nba-spread-v13.json
     nba-anchor-v12-spread: config/models/nba-anchor-v12-spread.json
     nba-anchor-v10: config/models/nba-anchor-v10.json
     nba-total-v14: config/models/nba-total-v14.json
