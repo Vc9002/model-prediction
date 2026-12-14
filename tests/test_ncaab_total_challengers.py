@@ -261,10 +261,10 @@ def test_unrouted_or_no_ledger_does_nothing(tmp_path: Path) -> None:
 def test_challenger_rows_never_file_under_the_champion_ledger():
     from model_prediction.model_ledger import model_id_for
 
-    for version in ("ncaab-total-v7", "ncaab-total-v8", "ncaab-total-v9"):
+    for version in ("ncaab-total-v7", "ncaab-total-v8", "ncaab-total-v9", "ncaab-total-v10"):
         assert model_id_for("NCAAB", "total", version) == version
-    assert model_id_for("NCAAB", "total", "ncaab-total-v6") == "ncaab-total-v6"
-    assert model_id_for("NCAAB", "total") == "ncaab-total-v6"
+    assert model_id_for("NCAAB", "total", "ncaab-total-v11") == "ncaab-total-v11"
+    assert model_id_for("NCAAB", "total") == "ncaab-total-v11"
 
 
 def test_best_pick_audit_keeps_challengers_out_of_pooled_buckets():

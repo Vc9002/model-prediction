@@ -1,0 +1,25 @@
+{
+  "model_id": "nba-total-v15-deep",
+  "sport": "nba",
+  "market_type": "total",
+  "version": "15.2.0",
+  "created_at": "2026-12-13T21:26:10.791928+00:00",
+  "train_window": "< 2025-11-03",
+  "val_window": "2025-11-03 .. 2026-02-22",
+  "holdout26_window": "2026-02-23 .. 2026-06-30",
+  "s27_window": "2026-10-20 .. 2026-12-11",
+  "uses_market_anchor": false,
+  "uses_espn_anchor": false,
+  "uses_pm_anchor": false,
+  "uses_line_L": false,
+  "bundle_path": "outputs\\nba\\pure_v14\\nba_total_v15_deep_bundle.pkl",
+  "shrink_s": 1.0,
+  "blind_alpha": 2.0,
+  "sig_mult": 1.2,
+  "oos_metrics": {
+    "val_rmse_pure": 18.703,
+    "h26_rmse_pure": 18.337,
+    "s27_rmse_pure": 18.142
+  },
+  "artifact_hash": "13e3cc64d3387b1accb1d5b89e699d33a63ea8b2218b57b6e5019ee19c19c672"
+}

@@ -415,7 +415,7 @@ def test_real_champions_give_the_same_margin_alone_and_inside_a_batch(tmp_path, 
 
     alone = run(tmp_path / "alone", [pair])
     batched = run(tmp_path / "batched", [other, pair])
-    assert alone["margin_engine"] == batched["margin_engine"] == "v8"
+    assert alone["margin_engine"] == batched["margin_engine"] == "v11"
     for key in ("margin_mean", "margin_scale", "home_win_probability_raw", "total_mean", "total_raw_mean"):
         assert alone[key] == batched[key], key
-    assert alone["moneyline_model_id"] == "ncaab-spread-v8"
+    assert alone["moneyline_model_id"] == "ncaab-spread-v11"

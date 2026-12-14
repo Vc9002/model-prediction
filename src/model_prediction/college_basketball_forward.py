@@ -43,8 +43,12 @@ from .models.ncaab_spread_v6 import (
     ncaab_spread_v7_model,
 )
 from .models.ncaab_spread_v8 import NCAAB_SPREAD_V8_VERSION, ncaab_spread_v8_model
+from .models.ncaab_spread_v10 import NCAAB_SPREAD_V10_VERSION, ncaab_spread_v10_model
+from .models.ncaab_spread_v11 import NCAAB_SPREAD_V11_VERSION, ncaab_spread_v11_model
 from .models.ncaab_total_v5 import ncaab_total_v5_model
 from .models.ncaab_total_v6 import ncaab_total_v6_model
+from .models.ncaab_total_v10 import NCAAB_TOTAL_V10_VERSION, ncaab_total_v10_model
+from .models.ncaab_total_v11 import NCAAB_TOTAL_V11_VERSION, ncaab_total_v11_model
 from .production_registry import ProductionModelRegistry
 
 _logger = logging.getLogger(__name__)
@@ -105,6 +109,10 @@ def _ncaab_serving_spread_model(registry: ProductionModelRegistry) -> Any:
     moneyline_champion_id, spread_champion_id = _ncaab_champion_ids(registry)
     if moneyline_champion_id == NCAAB_MONEYLINE_V7M_VERSION:
         return ncaab_moneyline_v7m_model()
+    if spread_champion_id == NCAAB_SPREAD_V11_VERSION:
+        return ncaab_spread_v11_model()
+    if spread_champion_id == NCAAB_SPREAD_V10_VERSION:
+        return ncaab_spread_v10_model()
     if spread_champion_id == NCAAB_SPREAD_V8_VERSION:
         return ncaab_spread_v8_model()
     if spread_champion_id == NCAAB_SPREAD_V7_VERSION:
@@ -125,6 +133,10 @@ def _ncaab_serving_total_model(
 ) -> Any:
     """The instance that prices NCAAB totals, chosen by the champion map."""
     total_champion_id = getattr(registry.champion("NCAAB", "total"), "model_id", None)
+    if total_champion_id == NCAAB_TOTAL_V11_VERSION:
+        return ncaab_total_v11_model()
+    if total_champion_id == NCAAB_TOTAL_V10_VERSION:
+        return ncaab_total_v10_model()
     if total_champion_id == "ncaab-total-v5":
         return ncaab_total_v5_model()
     if total_champion_id in ("ncaab-tempo-v1", "ncaab-tempo-v2", "ncaab-tempo-v3"):
@@ -815,7 +827,7 @@ def forecast_ncaab_sport(
     if "margin_engine" in policy:
         raise ValueError(
             "models.NCAAB.margin_engine is retired: the NCAAB spread champion in config/production.yaml "
-            "selects the engine (ncaab-spread-v8 = v8, ncaab-spread-v7 = v7, ncaab-spread-v6 = v6)"
+            "selects the engine (ncaab-spread-v11 = v11, ncaab-spread-v8 = v8, ncaab-spread-v7 = v7, ncaab-spread-v6 = v6)"
         )
     min_edge = float(policy.get("min_edge", 0.035))
     min_team_games = int(policy.get("min_team_games", 0))

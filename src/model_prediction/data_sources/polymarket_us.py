@@ -7,8 +7,8 @@ import os
 import random
 import time
 from collections import Counter
-from collections.abc import Callable, Iterable, Iterator, Mapping
-from concurrent.futures import Future, ThreadPoolExecutor, as_completed
+from collections.abc import Callable, Iterable, Iterator, Mapping, Sequence
+from concurrent.futures import FIRST_COMPLETED, Future, ThreadPoolExecutor, wait
 from contextlib import contextmanager, suppress
 from contextvars import ContextVar
 from dataclasses import dataclass, field
@@ -984,7 +984,11 @@ def _slug_prefilter(slug: str) -> bool:
 
 
 def _ends_mid_line(path: Path) -> bool:
-    """True when ``path`` holds data that does not end with a newline."""
+    """True when ``path`` holds data that does not end with a newline.
+
+    Opening a file for reading right after it was written took ~25 ms on this host (about 0.1 ms
+    for a write-only open), so the append path asks only when the size is not the one it left.
+    """
     try:
         with path.open("rb") as handle:
             handle.seek(-1, os.SEEK_END)
@@ -1070,6 +1074,8 @@ class PolymarketSnapshotStore:
 
     def __init__(self, path: str | Path) -> None:
         self.path = Path(path)
+        # Size of the file as this store's last append left it, newline-terminated; see append_many.
+        self._clean_size: int | None = None
 
     @classmethod
     def for_sport_date(cls, data_root: str | Path, sport: str, game_date: str) -> PolymarketSnapshotStore:
@@ -1082,18 +1088,38 @@ class PolymarketSnapshotStore:
         (``INCOMPLETE_CAPTURE_MTIME_NS`` when this write creates it); ``mark_captured`` moves it
         once the capture completes. Any other append is complete in itself and advances it.
         """
+        self.append_many([snapshot], capture_in_progress=capture_in_progress)
+
+    def append_many(self, snapshots: Sequence[dict[str, Any]], *, capture_in_progress: bool = False) -> None:
+        """Append rows in order with one lock, one open and one write; same mtime rules as ``append``."""
+        if not snapshots:
+            return
         self.path.parent.mkdir(parents=True, exist_ok=True)
-        line = json.dumps(snapshot, sort_keys=True, separators=(",", ":")) + "\n"
+        lines = "".join(json.dumps(item, sort_keys=True, separators=(",", ":")) + "\n" for item in snapshots)
+        # Text mode on Windows wrote CRLF; encoding by hand keeps the files byte-for-byte as before.
+        payload = lines.replace("\n", os.linesep).encode("utf-8")
         with _snapshot_writer_lock(self.path) as locked:
             # Read under the lock and just before the write, never once per run: another
             # capture may have completed since, and its mtime must not be rewound.
             keep = _mtime_to_keep(self.path) if capture_in_progress and locked else None
+            try:
+                size = self.path.stat().st_size
+            except OSError:
+                size = 0
             # A run killed mid-write leaves a partial last line. Start on a new line so that
             # fragment stays the only unreadable one instead of swallowing this row as well.
-            if _ends_mid_line(self.path):
-                line = "\n" + line
-            with self.path.open("a", encoding="utf-8") as handle:
-                handle.write(line)
+            # A file still the size this store left it ends in a newline, so only the first
+            # append, or one after another writer, reads the tail.
+            if size and size != self._clean_size and _ends_mid_line(self.path):
+                payload = os.linesep.encode() + payload
+            with self.path.open("ab") as handle:
+                handle.write(payload)
+                handle.flush()
+                # Without the lock another writer may have appended since: trust nothing then.
+                try:
+                    self._clean_size = os.fstat(handle.fileno()).st_size if locked else None
+                except OSError:
+                    self._clean_size = None
             if keep is not None:  # after the close, which would otherwise stamp the write time
                 _set_mtime(self.path, keep)
 
@@ -1745,13 +1771,15 @@ def _uncovered_first(entries: list[_CaptureEntry], covered: set[str]) -> list[_C
 
 
 def _persist_as_completed(
-    futures: list[Future[_CaptureResult]], persist: Callable[[_CaptureResult], None]
+    futures: list[Future[_CaptureResult]], persist_batch: Callable[[list[_CaptureResult]], None]
 ) -> list[_CaptureResult]:
-    """Persist each result as its request finishes; return them all in submission order.
+    """Persist results as their requests finish; return them all in submission order.
 
     ``pool.map`` yields in submission order, so one slow request kept every later finished
-    row in memory only. On an error the queued requests are cancelled (as ``pool.map``
-    did), the ones already running are still drained to disk, then the first error is raised.
+    row in memory only. Requests that finished together are saved in one write, but a row never
+    waits for a request still running: the batch is whatever is done when the last one is saved.
+    On an error the queued requests are cancelled (as ``pool.map`` did), the ones already
+    running are still drained to disk, then the first error is raised.
     """
 
     def _cancel_queued() -> None:
@@ -1759,12 +1787,23 @@ def _persist_as_completed(
             future.cancel()
 
     errors: list[Exception] = []
+    pending = set(futures)
     try:
-        for future in as_completed(futures):
-            if future.cancelled():
+        while pending:
+            done, pending = wait(pending, return_when=FIRST_COMPLETED)
+            batch: list[_CaptureResult] = []
+            for future in sorted(done, key=futures.index):
+                if future.cancelled():
+                    continue
+                try:
+                    batch.append(future.result())
+                except Exception as error:  # noqa: BLE001 - re-raised once the running requests are saved
+                    errors.append(error)
+                    _cancel_queued()
+            if not batch:
                 continue
             try:
-                persist(future.result())
+                persist_batch(batch)
             except Exception as error:  # noqa: BLE001 - re-raised once the running requests are saved
                 errors.append(error)
                 _cancel_queued()
@@ -1939,14 +1978,31 @@ def capture_slate_snapshots(
 
     stores: dict[str, PolymarketSnapshotStore] = {}
 
+    def _persist_batch(batch: list[_CaptureResult]) -> None:
+        """Append fetched rows, one write per sport. Called from the main thread only."""
+        by_sport: dict[str, list[dict[str, Any]]] = {}
+        for _league, sport, _slug, snapshot, _error in batch:
+            if snapshot is not None:
+                by_sport.setdefault(sport, []).append(snapshot)
+        first_error: Exception | None = None
+        for sport, rows in by_sport.items():
+            try:
+                if sport not in stores:
+                    stores[sport] = PolymarketSnapshotStore.for_sport_date(data_root, sport, game_date)
+                stores[sport].append_many(rows, capture_in_progress=True)
+            except Exception as error:  # noqa: BLE001 - re-raised below, after every row has had its try
+                first_error = first_error or error
+                # One bad row or sport must not cost the rest of the batch what a per-row save kept.
+                for row in rows:
+                    # The batch error above is the one reported.
+                    with suppress(Exception):
+                        stores[sport].append(row, capture_in_progress=True)
+        if first_error is not None:
+            raise first_error
+
     def _persist(result: _CaptureResult) -> None:
-        """Append one fetched row. Called from the main thread only."""
-        _league, sport, _slug, snapshot, _error = result
-        if snapshot is None:
-            return
-        if sport not in stores:
-            stores[sport] = PolymarketSnapshotStore.for_sport_date(data_root, sport, game_date)
-        stores[sport].append(snapshot, capture_in_progress=True)
+        """Append one row now: the sequential passes save each before their next request."""
+        _persist_batch([result])
 
     detail_pass = _capture_event_detail_quotes(
         client,
@@ -2031,7 +2087,7 @@ def capture_slate_snapshots(
             deadline = tier_deadline if deadline is None else min(deadline, tier_deadline)
         with ThreadPoolExecutor(max_workers=min(max_workers, len(tier_contracts))) as pool:
             futures = [pool.submit(_fetch, entry, deadline) for entry in tier_contracts]
-            results.extend(_persist_as_completed(futures, _persist))
+            results.extend(_persist_as_completed(futures, _persist_batch))
 
     nba_captured: dict[str, set[str]] = {}
     captured_by_league: dict[str, int] = {}

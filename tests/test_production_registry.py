@@ -120,11 +120,15 @@ def test_real_production_yaml_resolves_every_model() -> None:
     # (routed under challengers.NCAAB.total; never champions).
     # 2026-12-12: +1 enabled entry, nba-ml-v13 (NBA moneyline champion, operator override;
     # nba-elo-trend-lr-v5 demoted to rollback).
-    assert len(registry.entries) == 112
+    # 2026-12-13: +1 enabled entry, nba-spread-v13 (NBA spread champion, operator override Option 1;
+    # nba-anchor-v12-spread demoted to rollback, paper auto-buyer only).
+    # 2026-12-13: +2 enabled shadow challengers, ncaab-spread-v12 & ncaab-total-v12.
+    # 2026-12-13: +3 enabled shadow challengers, ncaab-spread-v13, ncaab-moneyline-v13 & ncaab-total-v13.
+    assert len(registry.entries) == 120
     # Scope 2026-11-13: the 40 entries for switched-off sports are enabled: false and
     # therefore unavailable by decision, not by a failed contract. Every in-scope entry
     # must still resolve, so a healthy registry has zero *failed* entries.
-    assert len(registry.available_entries()) == 72
+    assert len(registry.available_entries()) == 80
     problems = registry.problem_entries()
     assert len(problems) == 40
     assert all(not e.enabled and e.load_error is None for e in problems)
@@ -145,15 +149,22 @@ def test_real_production_yaml_resolves_every_model() -> None:
     }
     assert registry.primary.model_id == "wnba-elo-trend-lr-v4"
     assert registry.primary.artifact_hash
-    assert registry.champion("NCAAB", "total").model_id == "ncaab-total-v6"
+    assert registry.champion("NCAAB", "total").model_id == "ncaab-total-v11"
+    assert [e.model_id for e in registry.challengers_for("NCAAB", "moneyline")] == [
+        "ncaab-moneyline-v13",
+    ]
     assert [e.model_id for e in registry.challengers_for("NCAAB", "spread")] == [
         "ncaab-spread-v10",
+        "ncaab-spread-v12",
+        "ncaab-spread-v13",
     ]
     assert [e.model_id for e in registry.challengers_for("NCAAB", "total")] == [
         "ncaab-total-v7",
         "ncaab-total-v8",
         "ncaab-total-v9",
         "ncaab-total-v10",
+        "ncaab-total-v12",
+        "ncaab-total-v13",
     ]
     assert all(entry.serving_status == "shadow" for entry in registry.challengers_for("NCAAB", "total"))
     assert not [p for p in registry.challenger_problems if p.startswith("challengers[NCAAB]")]
@@ -163,7 +174,15 @@ def test_real_production_yaml_resolves_every_model() -> None:
     # 2026-11-28: nba-anchor-v10 is registered for the operator-override promotion of both NBA markets. Until
     # model_promotion routes it, v9 / v9.2 serve; after it, v10 serves and the old champion is its rollback.
     spread = registry.champion("NBA", "spread")
-    assert spread.model_id in {"nba-spread-margin-v9", "nba-anchor-v10", "nba-anchor-v12-spread"}
+    assert spread.model_id in {
+        "nba-spread-margin-v9",
+        "nba-anchor-v10",
+        "nba-anchor-v12-spread",
+        "nba-spread-v13",
+    }
+    if spread.model_id == "nba-spread-v13":
+        assert spread.rollback_model == "nba-anchor-v12-spread"
+        assert registry.entries["nba-anchor-v12-spread"].serving_status == "rollback"
     if spread.model_id == "nba-spread-margin-v9":
         assert spread.rollback_model == "nba-spread-margin-v7"
     # 2026-11-23 (quick-261123-h40): v9.2 = v9.1 bias-fixed total engine with an honest shrink.
@@ -274,10 +293,11 @@ def test_real_production_yaml_resolves_every_model() -> None:
     ncaab = registry.entries["ncaab-tempo-v1"]
     assert ncaab.implementation == IMPLEMENTATION_CODE_BACKED
     assert ncaab.entry == "model_prediction.models.basketball_leagues:ncaab_model"
-    # Spread & moneyline promoted to ncaab-spread-v8 (2026-12-06; rollback ncaab-spread-v7).
-    assert registry.champion("NCAAB", "moneyline").model_id == "ncaab-spread-v8"
-    assert registry.champion("NCAAB", "spread").model_id == "ncaab-spread-v8"
-    assert registry.champion("NCAAB", "total").model_id == "ncaab-total-v6"
+    # Spread & moneyline promoted to ncaab-spread-v11 (2026-12-13; rollback ncaab-spread-v8);
+    # total promoted to ncaab-total-v11 (rollback ncaab-total-v6).
+    assert registry.champion("NCAAB", "moneyline").model_id == "ncaab-spread-v11"
+    assert registry.champion("NCAAB", "spread").model_id == "ncaab-spread-v11"
+    assert registry.champion("NCAAB", "total").model_id == "ncaab-total-v11"
 
     config = yaml.safe_load((REPO / "config/production.yaml").read_text(encoding="utf-8"))
     service = config["prediction_service"]
@@ -567,17 +587,19 @@ def test_ncaab_moneyline_v7m_entry_is_moneyline_only() -> None:
 
 def test_ncaab_v8_champions_and_v7_rollback() -> None:
     registry = ProductionModelRegistry.load(REPO)
-    v8 = registry.entries["ncaab-spread-v8"]
-    assert v8.implementation == IMPLEMENTATION_CODE_BACKED
-    assert v8.entry == "model_prediction.models.ncaab_spread_v8:ncaab_spread_v8_model"
-    assert v8.serving_status == "production"
-    assert v8.enabled and v8.load_error is None
-    assert v8.rollback_model == "ncaab-spread-v7"
-    assert CODE_BACKED_ENTRYPOINTS["ncaab-spread-v8"] == v8.entry
-    assert registry.champion("NCAAB", "moneyline").model_id == "ncaab-spread-v8"
-    assert registry.rollback("NCAAB", "moneyline").model_id == "ncaab-spread-v7"
-    assert registry.champion("NCAAB", "spread").model_id == "ncaab-spread-v8"
-    assert registry.rollback("NCAAB", "spread").model_id == "ncaab-spread-v7"
+    v11 = registry.entries["ncaab-spread-v11"]
+    assert v11.implementation == IMPLEMENTATION_CODE_BACKED
+    assert v11.entry == "model_prediction.models.ncaab_spread_v11:ncaab_spread_v11_model"
+    assert v11.serving_status == "production"
+    assert v11.enabled and v11.load_error is None
+    assert v11.rollback_model == "ncaab-spread-v8"
+    assert CODE_BACKED_ENTRYPOINTS["ncaab-spread-v11"] == v11.entry
+    assert registry.champion("NCAAB", "moneyline").model_id == "ncaab-spread-v11"
+    assert registry.rollback("NCAAB", "moneyline").model_id == "ncaab-spread-v8"
+    assert registry.champion("NCAAB", "spread").model_id == "ncaab-spread-v11"
+    assert registry.rollback("NCAAB", "spread").model_id == "ncaab-spread-v8"
+    assert registry.champion("NCAAB", "total").model_id == "ncaab-total-v11"
+    assert registry.rollback("NCAAB", "total").model_id == "ncaab-total-v6"
 
 
 def test_nfl_serving_follows_the_real_champion_map() -> None:

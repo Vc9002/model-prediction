@@ -48,19 +48,29 @@ def ncaab_spread_challenger_predictions(
     registry = registry or ProductionModelRegistry.load(PROJECT_ROOT)
     out: dict[str, dict[str, Any]] = {}
     models: dict[str, Any] = {}
-    for entry in registry.challengers_for(SPORT, MARKET):
-        out[entry.model_id] = {"model": None, "predictions": {}, "dropped": {}, "reason": None}
-        try:
-            models[entry.model_id] = _resolve_entrypoint(entry.entry)()
-        except Exception as error:
-            _logger.warning("NCAAB spread challenger %s did not load", entry.model_id, exc_info=True)
-            out[entry.model_id]["reason"] = f"load: {type(error).__name__}: {str(error)[:200]}"
+    allowed_markets: dict[str, set[str]] = {}
+    for route_market in ("spread", "moneyline"):
+        for entry in registry.challengers_for(SPORT, route_market):
+            if entry.model_id not in out:
+                out[entry.model_id] = {"model": None, "predictions": {}, "dropped": {}, "reason": None}
+                allowed_markets[entry.model_id] = set()
+                try:
+                    models[entry.model_id] = _resolve_entrypoint(entry.entry)()
+                except Exception as error:
+                    _logger.warning(
+                        "NCAAB %s challenger %s did not load", route_market, entry.model_id, exc_info=True
+                    )
+                    out[entry.model_id]["reason"] = f"load: {type(error).__name__}: {str(error)[:200]}"
+            allowed_markets[entry.model_id].update(
+                HANDLED_MARKETS if route_market == "spread" else {"moneyline"}
+            )
     if not models or not upcoming:
         return out
 
     for model_id, model in models.items():
         result = out[model_id]
         dropped: Counter[str] = Counter()
+        mkts = allowed_markets.get(model_id, set(HANDLED_MARKETS))
         try:
             v8 = getattr(model, "_v8", model)
             if isinstance(feed_donor, NCAABSpreadModelV8) and isinstance(v8, NCAABSpreadModelV8):
@@ -75,6 +85,8 @@ def ncaab_spread_challenger_predictions(
                 basis = getattr(prediction, "feature_basis", None) or {}
                 if prediction.model_version != model_id or basis.get("margin_engine") == "v6":
                     dropped["other_model_version"] += 1
+                    continue
+                if str(prediction.market_type) not in mkts:
                     continue
                 result["predictions"][(str(prediction.event_id), str(prediction.market_type))] = prediction
             result["model"] = model
@@ -306,7 +318,7 @@ def log_ncaab_spread_challengers(
     if flat_ledger is None:
         return {"status": "no_flat_ledger"}
     registry = registry or ProductionModelRegistry.load(PROJECT_ROOT)
-    if not registry.challengers_for(SPORT, MARKET):
+    if not registry.challengers_for(SPORT, MARKET) and not registry.challengers_for(SPORT, "moneyline"):
         return {"status": "no_challengers_routed"}
     unwritten = {str(e.get("event_id")) for e in champion_errors if e.get("ledger") == "flat_logged"}
     slots = [d for d in decisions if d["kind"] in HANDLED_MARKETS and str(d["identity"]) not in unwritten]

@@ -898,6 +898,14 @@ def test_v12_spread_production_artifact_and_serving(monkeypatch, tmp_path):
 
     target = tmp_path / "repo_v12"
     shutil.copytree(REPO / "config", target / "config")
+    # Pin v12 as spread champion inside this temp checkout regardless of live champion updates.
+    prod_yaml = target / "config" / "production.yaml"
+    prod_yaml.write_text(
+        prod_yaml.read_text(encoding="utf-8").replace(
+            "spread: nba-spread-v13", "spread: nba-anchor-v12-spread"
+        ),
+        encoding="utf-8",
+    )
     _slate_env(
         monkeypatch,
         target,

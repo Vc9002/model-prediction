@@ -82,6 +82,7 @@ from ..models.learned_market import LearnedMarketArtifact
 from ..models.mlb import canonical_mlb_artifact_hash, load_formula_spec
 from ..models.nba_anchor_v10 import SERVED_ANCHOR_MODEL_VERSIONS
 from ..models.nba_ml_v13 import NBA_ML_V13_VERSION, build_nba_ml_v13_slate
+from ..models.nba_spread_v13 import NBA_SPREAD_V13_VERSION, build_nba_spread_v13_slate
 from ..models.nba_v91 import NBA_TOTAL_V92_VERSION, NBATotalModelV92
 from ..pricing import implied_probability
 from ..production_registry import ProductionModelRegistry, compute_artifact_hash
@@ -255,6 +256,16 @@ def _nba_ml_v13_routed() -> bool:
     except (FileNotFoundError, OSError, KeyError, TypeError, ValueError):
         return False
     return champion is not None and champion.available and champion.model_id == NBA_ML_V13_VERSION
+
+
+def _nba_spread_v13_routed(registry: ProductionModelRegistry | None = None) -> bool:
+    """True when ``champions.NBA.spread`` routes to ``nba-spread-v13``."""
+    try:
+        reg = registry or ProductionModelRegistry.load(PROJECT_ROOT)
+        champion = reg.champion("NBA", "spread")
+    except (FileNotFoundError, OSError, KeyError, TypeError, ValueError):
+        return False
+    return champion is not None and champion.available and champion.model_id == NBA_SPREAD_V13_VERSION
 
 
 def _nfl_serving_model_version(market: str) -> str:
@@ -1567,6 +1578,22 @@ def _forecast_nba_spread_slate(data_root, args_date: str, client) -> dict:
         champion = loaded_registry.champion("NBA", "spread")
     except (FileNotFoundError, OSError, KeyError, TypeError, ValueError):
         champion = None
+    if _nba_spread_v13_routed(loaded_registry):
+        snapshot_path = Path(data_root) / "odds" / "nba" / args_date / "polymarket_snapshots.jsonl"
+        snapshot_rows = _quotes_known_at(_read_polymarket_snapshot_rows(snapshot_path), observed_at)
+        return build_nba_spread_v13_slate(
+            data_root=Path(data_root),
+            game_date=args_date,
+            client=client,
+            observed_at=observed_at,
+            snapshot_rows=snapshot_rows,
+            select_market_fn=lambda cands: _select_nba_spread_market(cands, as_of=observed_at),
+            team_matches_fn=_nba_team_matches,
+            same_start_fn=_nba_same_start_minute,
+            teams_fn=_teams,
+            season_types_fn=_nba_season_types,
+            repo_root=PROJECT_ROOT,
+        )
     model_version = champion.model_id if champion and champion.available else "nba-spread-margin-v3"
     routed_anchor = _nba_anchor_routed_version("spread", loaded_registry)
     anchor_v10 = routed_anchor is not None
@@ -1904,12 +1931,13 @@ def _forecast_nba_spread_sport(
             main_ledger=main_ledger,
             flat_ledger=flat_ledger,
         )
+    is_spread_v13 = forecast.get("model_version") == NBA_SPREAD_V13_VERSION
     model_config = config.get("models", {}).get("NBA", {})
     result = _log_basketball_spread_picks(
         league=League.NBA,
         forecast=forecast,
         tag="nba_spread",
-        edge_gated=True,
+        edge_gated=not is_spread_v13,
         min_edge=float(model_config.get("min_edge", 0.05)),
         max_disagreement=float(config["project"]["maximum_unreviewed_market_disagreement"]),
         config=config,
@@ -1918,6 +1946,8 @@ def _forecast_nba_spread_sport(
         main_ledger=main_ledger,
         flat_ledger=flat_ledger,
     )
+    if is_spread_v13:
+        return result
     return _with_nba_anchor_v10(
         result,
         "spread",

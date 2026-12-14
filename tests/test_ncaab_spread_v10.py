@@ -152,7 +152,18 @@ def test_spread_challenger_runner_logs_v10_only_and_is_best_effort(
 ) -> None:
     from model_prediction import production_registry
 
-    monkeypatch.setattr(production_registry, "_resolve_entrypoint", lambda _ep: lambda: model)
+    class _SkipSpread:
+        def extract_features(self, _h: Any, _u: Any) -> tuple[dict, dict]:
+            return {}, {}
+
+        def predict_spreads(self, _h: Any, _u: Any) -> list[Any]:
+            return []
+
+    monkeypatch.setattr(
+        production_registry,
+        "_resolve_entrypoint",
+        lambda ep: (lambda: model) if "v10" in ep else (lambda: _SkipSpread()),
+    )
     targets = [_target("g1__ml", DUKE, KANSAS), _target("g1__sp", DUKE, KANSAS, spread_away_line=2.5)]
     priced = ncaab_spread_challenger_predictions(_history(), targets, feed_donor=model._v8)
     assert "ncaab-spread-v10" in priced

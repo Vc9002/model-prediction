@@ -10,7 +10,6 @@ from __future__ import annotations
 import hashlib
 import json
 import math
-from concurrent.futures import ThreadPoolExecutor
 from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
@@ -981,16 +980,18 @@ def production_evidence() -> dict:
     main_sources = _sources_by_sport(main_paths)
     flat_sources = _sources_by_sport(flat_paths)
     research_sources = _sources_by_sport(research_paths)
-    # openpyxl parsing is pure Python and GIL-bound, so 8 threads bought little
-    # speed while multiplying the transient peak (989 MB traced in a 43 s status()
-    # build); 2 keeps some I/O overlap.
-    with ThreadPoolExecutor(max_workers=max(1, min(len(ledger_paths), 2))) as _pool:
-        rows_by_source = dict(
-            _pool.map(
-                lambda p: (p.relative_to(ROOT).as_posix(), _read_evidence_ledger(p)),
-                ledger_paths,
-            )
-        )
+    # Every ledger used to be parsed up front and all of them held until the last model was built
+    # (29,838 rows in 47 workbooks, ~245 MB at once, most of it for sports no configured model
+    # reads). A model now parses just its own three workbooks when it needs them and drops them
+    # when it returns. openpyxl parsing is pure Python and GIL-bound, so the models are built one
+    # at a time: more threads bought little speed (989 MB traced in a 43 s status() build) and only
+    # held several sports' rows at once.
+    ledger_by_source = {path.relative_to(ROOT).as_posix(): path for path in ledger_paths}
+
+    def _ledger_rows(source: str) -> list[dict]:
+        path = ledger_by_source.get(source)
+        return _read_evidence_ledger(path) if path is not None else []
+
     feature_registry = _feature_registry_evidence()
     registry_by_name = {str(item.get("name")): item for item in feature_registry["features"]}
     ablation_by_identity = {
@@ -1048,7 +1049,7 @@ def production_evidence() -> dict:
             model_config,
             version,
             main_source,
-            rows_by_source.get(main_source, []),
+            _ledger_rows(main_source),
             artifact,
             feature_names,
         )
@@ -1058,7 +1059,7 @@ def production_evidence() -> dict:
             model_config,
             version,
             flat_source,
-            rows_by_source.get(flat_source, []),
+            _ledger_rows(flat_source),
             artifact,
             feature_names,
         )
@@ -1069,7 +1070,7 @@ def production_evidence() -> dict:
             model_config,
             version,
             research_source,
-            rows_by_source.get(research_source, []),
+            _ledger_rows(research_source),
             artifact,
             feature_names,
         )
@@ -1190,9 +1191,7 @@ def production_evidence() -> dict:
             "issues": warnings,
         }
 
-    _workers = max(1, min(len(configured_models), 8))
-    with ThreadPoolExecutor(max_workers=_workers) as _pool:
-        models = [m for m in _pool.map(_build_model, configured_models.items()) if m is not None]
+    models = [m for m in map(_build_model, configured_models.items()) if m is not None]
 
     generated_at = datetime.now(UTC).isoformat()
     return {
@@ -1210,7 +1209,7 @@ def production_evidence() -> dict:
         "sources": {
             "config": str(CONFIG_FILE.relative_to(ROOT)),
             "feature_registry": feature_registry["path"],
-            "ledgers": list(rows_by_source),
+            "ledgers": list(ledger_by_source),
             "esports_validation": "outputs/latest/esports-baseline-validation.json",
             "international_validation": "outputs/latest/international-baseball-baseline-validation.json",
         },

@@ -573,3 +573,16 @@ def test_box_catch_up_fetches_recent_missing_games_only(tmp_path):
     }
     assert not (caps / "2.json").exists()
     assert json.loads((caps / "4.json").read_text(encoding="utf-8"))["payload"] == {"kept": True}
+
+
+def test_anchor_mean_matches_cli() -> None:
+    # The forward module repeats the formula to avoid importing the whole cli package in the pre-tip capture.
+    from model_prediction.cli.forecast_nba_anchor_v10 import anchor_mean as cli_anchor_mean
+
+    for line, p_low, sigma in (
+        (220.5, 0.5, 12.0),
+        (-4.5, 0.489166, 11.3),
+        (7.0, 0.01, 2.0),
+        (0.0, 0.99, 15.0),
+    ):
+        assert fwd.anchor_mean(line, p_low, sigma) == cli_anchor_mean(line, p_low, sigma)

@@ -1315,6 +1315,7 @@ def test_nba_total_margin_v2_model_and_forecast():
         "nba-total-margin-v9",
         "nba-total-margin-v9.2",
         "nba-anchor-v10",
+        "nba-anchor-v12-spread",
         "nba-total-v14",
     }
     assert champ.available is True
@@ -1402,6 +1403,7 @@ def test_nba_spread_margin_v2_model_and_forecast():
         "nba-spread-margin-v9",
         "nba-anchor-v10",  # operator-override promotion 2026-11-28
         "nba-anchor-v12-spread",  # operator-override promotion 2026-12-05
+        "nba-spread-v13",  # operator-override promotion 2026-12-13 (Option 1 paper)
     }
     assert champ.available is True
     assert "nba-spread-margin-v2" not in registry.blocked_workflows
@@ -1421,6 +1423,7 @@ def test_nba_spread_margin_v2_model_and_forecast():
         "nba-spread-margin-v9",
         "nba-total-margin-v9.2",
         "nba-anchor-v10",
+        "nba-anchor-v12-spread",
         "nba-total-v14",
     }
 
@@ -1455,10 +1458,11 @@ def test_nba_spread_margin_v2_model_and_forecast():
     # 4. Auto-buyer Whitelist/Blacklist
     # 2026-11-13 operator directive ("keep nba spread"): the spread champion
     # stays buyable; the loss-review pull of the same day was overridden.
-    # nba-anchor-v10 / nba-anchor-v12-spread are bought through their own cohorts, never the whitelist.
+    # nba-anchor-v10 / nba-anchor-v12-spread / nba-spread-v13 are bought through their own cohorts, never the whitelist.
     assert champ.model_id in DEFAULT_WHITELIST_MODELS or champ.model_id in {
         "nba-anchor-v10",
         "nba-anchor-v12-spread",
+        "nba-spread-v13",
     }
     assert "nba-spread-margin-v1" in EXPLICIT_BLACKLIST_MODELS
 

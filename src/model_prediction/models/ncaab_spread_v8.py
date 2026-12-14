@@ -292,7 +292,12 @@ def _sparse_normal_equations(
             B[:, yi] += np.bincount(cj, weights=wv * Y[:, yi], minlength=m)
         base = cj * m
         for q in range(p):
-            G += np.bincount(base + cols[:, q], weights=wv * vals[:, q], minlength=m * m)
+            # Only the cells a row touches can be non-zero. A dense bincount over m*m cells (500,000+ for a
+            # 365-team season) plus a dense add of it cost 19 ms a call, ~1,100 calls per NCAAB slate. The
+            # per-cell sums here add the same weights in the same row order as that bincount, and the cells
+            # it left at +0.0 would only have had 0.0 added, so G is bit-for-bit the same.
+            cells, slot = np.unique(base + cols[:, q], return_inverse=True)
+            G[cells] += np.bincount(slot, weights=wv * vals[:, q], minlength=len(cells))
     return G.reshape(m, m), B
 
 

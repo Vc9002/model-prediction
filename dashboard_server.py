@@ -73,9 +73,11 @@ from model_prediction.dashboard.common import (  # noqa: F401 -- re-export for c
     _ORDER_LOCK,
     _ORDER_PREVIEWS,
     _PICKS_CACHE,
+    _REFRESHING,
     _RUNNER,
     _SWR,
     _TTL_OVERRIDE,
+    _VIEW,
     _WARMING,
     ARCHIVE_FILE,
     CONFIG_FILE,
@@ -86,6 +88,7 @@ from model_prediction.dashboard.common import (  # noqa: F401 -- re-export for c
     FEATURE_REGISTRY_FILE,
     GATEWAY,
     JOBS_FILE,
+    LIVE_QUOTE_KEYS,
     LOG_FILE,
     ORDERS_FILE,
     OUTPUTS,
@@ -112,6 +115,7 @@ from model_prediction.dashboard.common import (  # noqa: F401 -- re-export for c
     _set_unit_value_usd,
     _today,
     _unit_value_usd,
+    _viewers_idle,
     rebuild_view,
 )
 from model_prediction.dashboard.evidence import (  # noqa: F401 -- re-export for compat
@@ -309,12 +313,36 @@ def _warm_fingerprint() -> tuple:
 # reconciliation; "status" reads the daily pipeline logs. Only the heavy,
 # ledger-and-artifact-driven views (production evidence is the 43 s xlsx parse)
 # wait 1800 s when nothing they watch has changed.
-_WARM_FAST_KEYS = frozenset({"picks", "flat-picks", "status"})
+_WARM_FAST_KEYS = LIVE_QUOTE_KEYS
 _WARM_CHANGE_MAX_DELAY = 300.0
 
 
 def _warm_max_age(key: str) -> float:
     return 300.0 if key in _WARM_FAST_KEYS else 1800.0
+
+
+def _warm_age_due(entry_age: float, since_built: float, max_age: float, refreshing: bool, idle: bool) -> bool:
+    """Whether the age-only rebuild is due.
+
+    Paused while nobody is viewing (a source-file change still rebuilds, and the
+    first request after an idle spell wakes the warmers at once). entry_age is
+    measured from the cache entry, not this loop's last build, so a request-path
+    refresh counts; since_built is the error backoff, and an in-flight request
+    refresh is not duplicated.
+    """
+    return not idle and not refreshing and entry_age > max_age and since_built > max_age
+
+
+def _warm_sleep(seconds: float, seen_wake: float | None = None) -> None:
+    """The warmers' poll interval, cut short when a viewer wakes an idle dashboard.
+
+    seen_wake is the wake count read before the loop's idle check, so a wake that
+    lands during a long build is not swallowed.
+    """
+    woke_at = _VIEW["wake"] if seen_wake is None else seen_wake
+    end = time.monotonic() + seconds
+    while time.monotonic() < end and _VIEW["wake"] == woke_at:
+        cooperative_sleep(0.5)
 
 
 def _warm_caches(forever: bool = False) -> None:
@@ -358,10 +386,17 @@ def _warm_caches(forever: bool = False) -> None:
         pending_fp, pending_n = None, 0
         pending_since: float | None = None  # first poll that differed from the built fingerprint
         while True:
+            seen_wake = _VIEW["wake"]
             try:
                 fp = _warm_fingerprint()
                 with _CACHE_LOCK:
-                    present = key in _CACHE
+                    entry = _CACHE.get(key)
+                    present = entry is not None
+                    refreshing = key in _REFRESHING
+                now = time.monotonic()
+                aged = present and _warm_age_due(
+                    now - entry[0], now - built_at, max_age, refreshing, _viewers_idle(now)
+                )
                 if fp != built_fp:
                     if pending_since is None:
                         pending_since = time.monotonic()
@@ -378,7 +413,7 @@ def _warm_caches(forever: bool = False) -> None:
                     pending_since is not None and time.monotonic() - pending_since >= _WARM_CHANGE_MAX_DELAY
                 )
                 changed = fp != built_fp and (built_fp is None or pending_n >= 2 or stale_change)
-                if not present or changed or time.monotonic() - built_at > max_age:
+                if not present or changed or aged:
                     with _WARM_BUILD_LOCK:
                         _cache_rebuild(key, builder)
                     built_at, built_fp = time.monotonic(), fp
@@ -399,7 +434,7 @@ def _warm_caches(forever: bool = False) -> None:
                     _WARMING["on"] = False
             if not forever:
                 return
-            cooperative_sleep(30)
+            _warm_sleep(30, seen_wake)
 
     # concurrent.futures registers an atexit hook (threading._register_atexit)
     # that joins every executor worker at interpreter shutdown. The forever loops

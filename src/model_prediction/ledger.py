@@ -2302,7 +2302,7 @@ class PickLedger:
         unknown = sorted({key for row in rows for key in row} - set(FIELDNAMES))
         if unknown:
             raise ValueError(f"cannot write picks.xlsx with unknown fields: {unknown}")
-        write_xlsx_rows_atomic(self.path, FIELDNAMES, rows)
+        write_xlsx_rows_atomic(self.path, FIELDNAMES, rows, fast=True)
 
     def _read_unlocked(
         self,

@@ -38,9 +38,31 @@ from typing import Any
 
 from model_prediction.filelock import lock_exclusive, unlock
 
-from .config import PROJECT_ROOT
 from .runtime_paths import RuntimePaths, migrate_legacy_state
 from .stealth_runtime import enable_background_priority
+
+
+def _project_root() -> Path:
+    """The repo root, resolved exactly as ``config._project_root`` does.
+
+    Copied rather than imported: ``config`` pulls in yaml, units, pricing and domain (about 40 ms
+    of every supervised run's start, and this process starts for every scheduled task fire, about
+    2,000 a day).``tests/test_run_supervisor_project_root.py`` pins the two resolvers equal.
+    """
+    configured = os.getenv("MODEL_PREDICTION_ROOT")
+    if configured:
+        return Path(configured).expanduser().resolve()
+    source_root = Path(__file__).resolve().parents[2]
+    if (source_root / "config/model.yaml").exists():
+        return source_root
+    current = Path.cwd().resolve()
+    for candidate in (current, *current.parents):
+        if (candidate / "config/model.yaml").exists() and (candidate / "src/model_prediction").exists():
+            return candidate
+    return source_root
+
+
+PROJECT_ROOT = _project_root()
 
 # Longest ``git rev-parse HEAD`` the supervisor waits for; it runs before every worker starts.
 GIT_SHA_TIMEOUT_SECONDS = 5.0

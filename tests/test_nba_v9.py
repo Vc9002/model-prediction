@@ -126,8 +126,11 @@ def test_nba_v9_production_registry():
     reg = ProductionModelRegistry.load(Path("."))
     champ_sp = reg.champion("NBA", "spread")
     assert champ_sp is not None
-    assert champ_sp.model_id == "nba-anchor-v12-spread"
+    # nba-spread-v13 promoted 2026-12-13 (operator override Option 1); nba-anchor-v12-spread is its rollback.
+    assert champ_sp.model_id == "nba-spread-v13"
     assert champ_sp.serving_status == "production"
+    assert champ_sp.rollback_model == "nba-anchor-v12-spread"
+    assert reg.entries["nba-anchor-v12-spread"].serving_status == "rollback"
 
     champ_tot = reg.champion("NBA", "total")
     assert champ_tot is not None
