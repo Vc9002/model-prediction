@@ -1,0 +1,37 @@
+{
+  "model_id": "nba-total-v16-pure-prob",
+  "sport": "nba",
+  "market_type": "total",
+  "version": "16.0.0",
+  "created_at": "2026-12-14T03:55:41.479688+00:00",
+  "objective": "pure_event_probability_zero_edge_chasing",
+  "train_window": "< 2025-11-03",
+  "val_window": "2025-11-03 .. 2026-02-22",
+  "holdout26_window": "2026-02-23 .. 2026-06-30",
+  "s27_window": "2026-10-20 .. 2026-12-13",
+  "uses_market_anchor": false,
+  "uses_espn_anchor": false,
+  "uses_pm_anchor": false,
+  "uses_line_L": false,
+  "uses_target_b_blindspot": false,
+  "bundle_path": "outputs\\nba\\pure_v14\\nba_total_v16_pure_prob_bundle.pkl",
+  "distribution": {
+    "family": "student_t",
+    "df": 8.0,
+    "sig_mult": 1.32,
+    "median_shift": -0.5,
+    "temp_tau": 1.65
+  },
+  "w_mean_oof": [
+    0.4044,
+    0.1924,
+    0.1853,
+    0.2178
+  ],
+  "oos_metrics": {
+    "val_rmse": 18.767,
+    "h26_rmse": 18.417,
+    "s27_rmse": 18.226
+  },
+  "artifact_hash": "e590d5ce114c76a8b8241849ce5424a52ffc4af8dc84eb2fefc7a0711df5fbeb"
+}
