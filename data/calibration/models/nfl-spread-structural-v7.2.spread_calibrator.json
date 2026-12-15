@@ -1,7 +1,7 @@
 {
-  "baseline_brier": 0.250979,
-  "calibrated_at_utc": "2026-12-14T04:02:54.534745+00:00",
-  "calibrated_oof_brier": 0.25097862269959376,
+  "baseline_brier": 0.250504,
+  "calibrated_at_utc": "2026-12-15T04:02:48.283661+00:00",
+  "calibrated_oof_brier": 0.2505043484988667,
   "champion_method": "identity",
   "fit_model_versions": [
     "nfl-spread-structural-v7.2"
@@ -10,6 +10,6 @@
   "market": "spread",
   "model_version": "nfl-spread-structural-v7.2",
   "parameters": {},
-  "sample_size": 32,
+  "sample_size": 45,
   "sport": "nfl"
 }
