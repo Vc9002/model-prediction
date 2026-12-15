@@ -1,7 +1,7 @@
 {
-  "baseline_brier": 0.254243,
-  "calibrated_at_utc": "2026-12-14T04:02:54.534745+00:00",
-  "calibrated_oof_brier": 0.2542429230495312,
+  "baseline_brier": 0.256144,
+  "calibrated_at_utc": "2026-12-15T04:02:48.283661+00:00",
+  "calibrated_oof_brier": 0.2561442630294889,
   "champion_method": "identity",
   "fit_model_versions": [
     "nfl-total-structural-v7.1"
@@ -10,6 +10,6 @@
   "market": "total",
   "model_version": "nfl-total-structural-v7.1",
   "parameters": {},
-  "sample_size": 32,
+  "sample_size": 45,
   "sport": "nfl"
 }
