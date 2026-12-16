@@ -397,9 +397,9 @@ def test_trial_config_naming_another_model_raises(tmp_path, monkeypatch):
         "AutoPolymarketBuyer",
         lambda **_: SimpleNamespace(evaluate_and_execute=lambda picks: SimpleNamespace(dry_run_orders=[])),
     )
-    with pytest.raises(ValueError, match="ncaab-spread-v6, ncaab-spread-v7 or ncaab-spread-v8"):
+    with pytest.raises(ValueError, match="ncaab-spread-v6, ncaab-spread-v7, ncaab-spread-v8 or ncaab-spread-v11"):
         trial.run_ncaab_spread_paper_trial()
-    with pytest.raises(ValueError, match="ncaab-spread-v6, ncaab-spread-v7 or ncaab-spread-v8"):
+    with pytest.raises(ValueError, match="ncaab-spread-v6, ncaab-spread-v7, ncaab-spread-v8 or ncaab-spread-v11"):
         trial.paper_trial_status()
 
 
