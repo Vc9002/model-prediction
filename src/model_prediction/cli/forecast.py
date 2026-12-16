@@ -130,9 +130,11 @@ from .forecast_nba_anchor_v10 import _season_types as _nba_season_types
 from .forecast_nba_anchor_v10 import engine_for as nba_anchor_v10_engine
 from .forecast_nba_anchor_v10 import load_serving_artifacts as nba_anchor_v10_serving_artifacts
 from .forecast_nba_anchor_v10 import log_nba_anchor_v10, log_nba_anchor_v10_serving
+from .forecast_nba_anchor_v10 import log_total_shadow as log_nba_anchor_v10_total_shadow
 from .forecast_nba_anchor_v10 import serving_slate as nba_anchor_v10_serving_slate
 from .forecast_nba_anchor_v10 import spread_inputs as nba_anchor_v10_spread_inputs
 from .forecast_nba_anchor_v10 import total_inputs as nba_anchor_v10_total_inputs
+from .forecast_nba_anchor_v10 import total_shadow_inputs as nba_anchor_v10_total_shadow_inputs
 from .forecast_nba_helpers import (  # noqa: F401 -- re-export for compat
     _NBA_TEAM_ALIASES,
     NBA_TOTAL_AVAILABILITY_VERSIONS,
@@ -2380,7 +2382,7 @@ def _forecast_nba_total_slate(data_root, args_date: str, client) -> dict:
             )
             if p.market_type == "total"
         ]
-        return nba_anchor_v10_serving_slate(
+        slate = nba_anchor_v10_serving_slate(
             "total",
             predictions=predictions,
             market_by_event_id=market_by_event_id,
@@ -2391,6 +2393,10 @@ def _forecast_nba_total_slate(data_root, args_date: str, client) -> dict:
             underlying=underlying,
             model_version=model_version,
         )
+        shadow_inputs = nba_anchor_v10_total_shadow_inputs(history, upcoming, market_by_event_id, events)
+        if shadow_inputs:
+            slate["anchor_v10_shadow_inputs"] = shadow_inputs
+        return slate
 
     if model_version == NBA_TOTAL_V92_VERSION:
         # Season types come from the scoreboard (schedule information known before tip); without
@@ -2571,7 +2577,9 @@ def _forecast_nba_total_sport(
     """Log NBA total picks to Main (CALL only) + Flat (every candidate)."""
     forecast = _forecast_nba_total_slate(data_root, args_date, ESPNClient())
     if forecast.get("anchor_v10_serving"):
-        return log_nba_anchor_v10_serving(
+        # Popped first: the champion logger copies every other forecast key into its result.
+        shadow_inputs = forecast.pop("anchor_v10_shadow_inputs", None)
+        result = log_nba_anchor_v10_serving(
             forecast=forecast,
             market="total",
             data_root=data_root,
@@ -2582,6 +2590,17 @@ def _forecast_nba_total_sport(
             main_ledger=main_ledger,
             flat_ledger=flat_ledger,
         )
+        if shadow_inputs and flat_ledger is not None:
+            result["anchor_v10_shadow"] = log_nba_anchor_v10_total_shadow(
+                shadow_inputs,
+                data_root=data_root,
+                args_date=args_date,
+                config=config,
+                registry=registry,
+                bans=bans,
+                flat_ledger=flat_ledger,
+            )
+        return result
     model_config = config.get("models", {}).get("NBA", {})
     result = _log_basketball_total_picks(
         league=League.NBA,

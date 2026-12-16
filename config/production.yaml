@@ -1442,6 +1442,7 @@ prediction_service:
       - nba-anchor-v11-spread
       - nba-spread-margin-v9-1
       - nba-spread-v13-engine
+      - nba-anchor-v10
     NFL:
       moneyline: null
       spread: null

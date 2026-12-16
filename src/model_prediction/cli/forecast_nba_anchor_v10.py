@@ -486,6 +486,85 @@ def serving_slate(
     }
 
 
+def total_shadow_inputs(
+    history: list, upcoming: list, market_by_event_id: dict[str, dict], events: list[dict]
+) -> list[dict]:
+    """``nba-anchor-v10`` total inputs for its Flat rows beside another anchored total champion.
+
+    Switched by v10's place in ``challengers.NBA.spread``: it has no total key of its own, because the
+    only entry in a new list would become the primary total challenger. Returns no inputs on any
+    failure, so the champion's slate is never affected.
+    """
+    try:
+        from ..production_registry import ProductionModelRegistry
+        from .forecast_nba_spread_challengers import _load_exact
+
+        registry = ProductionModelRegistry.load(PROJECT_ROOT)
+        routed = {entry.model_id for entry in registry.challengers_for("NBA", "spread")}
+        champion = registry.champion("NBA", "total")
+        if NBA_ANCHOR_V10_VERSION not in routed or (
+            champion is not None and champion.model_id == NBA_ANCHOR_V10_VERSION
+        ):
+            return []
+        artifact, underlying, error = load_serving_artifacts("total", _load_exact)
+        if artifact is None or underlying is None:
+            _logger.warning("nba-anchor-v10 total shadow unavailable: %s", error)
+            return []
+        predictions = [
+            prediction
+            for prediction in engine_for(underlying).predict_games(
+                history, upcoming, season_types=_season_types(events)
+            )
+            if prediction.market_type == "total"
+        ]
+        return serving_inputs(
+            "total",
+            predictions,
+            market_by_event_id,
+            events,
+            model_source=str(underlying.get("model_version")),
+            model_artifact_hash=str(underlying.get("artifact_hash")),
+        )
+    except Exception:  # shadow logging is best-effort by design
+        _logger.warning("nba-anchor-v10 total shadow inputs not built", exc_info=True)
+        return []
+
+
+def log_total_shadow(
+    inputs: list[dict],
+    *,
+    data_root: Any,
+    args_date: str,
+    config: dict,
+    registry: Any,
+    bans: Any,
+    flat_ledger: Any,
+) -> dict[str, Any]:
+    """Append the Flat-only ``nba-anchor-v10`` total rows. Never raises, never reaches Main."""
+    try:
+        summary = log_nba_anchor_v10(
+            forecast={"anchor_v10_inputs": inputs},
+            market="total",
+            data_root=data_root,
+            args_date=args_date,
+            config=config,
+            registry=registry,
+            bans=bans,
+            flat_ledger=flat_ledger,
+            artifact_rel=SERVING_ARTIFACT,
+        )
+    except Exception as error:
+        _logger.warning("nba-anchor-v10 total shadow did not log", exc_info=True)
+        return {"status": "unavailable", "logged": 0, "reason": type(error).__name__}
+    return {
+        "status": "ok",
+        "games": summary.get("games", len(inputs)),
+        "logged": summary.get("logged", 0),
+        "anchor_sources": summary.get("anchor_sources", {}),
+        "skip_counts": summary.get("skip_counts", {}),
+    }
+
+
 def anchor_mean(line: float, p_low: float, sigma: float) -> float:
     """Line-space mean implied by a fair probability at a quoted line.
 

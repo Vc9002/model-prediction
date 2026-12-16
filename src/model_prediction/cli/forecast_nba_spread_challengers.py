@@ -7,13 +7,17 @@ history cutoff, same matched main line, same pre-tip quotes) and writes one Flat
 under its own model id. Nothing here changes a champion row, Main, or the auto-buyer: every row is
 downgraded to a paper call (``PAPER_CALL_MODEL_UNVALIDATED``) and is never Main-eligible.
 
-Routed challengers (all three already have production inference code):
+Routed challengers (all already have production inference code):
 
 - ``nba-anchor-v11-spread`` -- ``nba-player-v10`` (avail) margins anchored to the devigged consensus /
   Polymarket-mid line at lambda 0.283, sigma 13.398 (artifact ``config/models/research/``); priced and
   logged by the existing ``forecast_nba_anchor_v10`` machinery, Flat path.
 - ``nba-spread-margin-v9-1`` -- ``NBAStructuralV91Engine`` from its research artifact; the engine's own
   normal-CDF cover probability at the matched line.
+- ``nba-anchor-v10`` -- the retired champion, priced from its production artifact through the same
+  anchor machinery, Flat path (operator 2026-12-16). This route also switches on its NBA total Flat
+  rows (``forecast_nba_anchor_v10.total_shadow_inputs``): a ``challengers.NBA.total`` key would make
+  it the primary total challenger.
 - ``nba-spread-v13-engine`` -- the frozen engine the live champion already loads. This one is a
   *control*: it repeats the champion's own probability under its own id so any divergence between the
   served ``nba-spread-v13`` row and the pinned engine is visible. It is not an independent challenger.
@@ -55,7 +59,11 @@ MARKET = "spread"
 ANCHOR_V11 = "nba-anchor-v11-spread"
 MARGIN_V91 = "nba-spread-margin-v9-1"
 V13_ENGINE = "nba-spread-v13-engine"
-WIRED_MODELS = (ANCHOR_V11, MARGIN_V91, V13_ENGINE)
+ANCHOR_V10 = "nba-anchor-v10"
+# Under any other champion v10 is already logged, as the champion itself or by the older side logger
+# (``forecast._with_nba_anchor_v10``), and routing it here too would write its Flat row twice.
+ANCHOR_V10_BESIDE = frozenset({"nba-spread-v13", "nba-anchor-v12-spread"})
+WIRED_MODELS = (ANCHOR_V11, MARGIN_V91, V13_ENGINE, ANCHOR_V10)
 RESEARCH_DIR = Path("config/models/research")
 RISKS = (
     "Shadow challenger, Flat only; accuracy evidence for a possible future operator decision; "
@@ -340,9 +348,11 @@ def _v91_contracts(slate: dict[str, Any]) -> tuple[list[dict[str, Any]], dict[st
     return contracts, artifact, None
 
 
-def _anchor_v11_summary(
+def _anchor_summary(
     slate: dict[str, Any],
     *,
+    model_id: str,
+    artifact_rel: Path,
     data_root: Any,
     args_date: str,
     config: dict,
@@ -350,7 +360,7 @@ def _anchor_v11_summary(
     bans: Any,
     flat_ledger: Any,
 ) -> dict[str, Any]:
-    """``nba-anchor-v11-spread`` through the existing anchor scaffold, Flat path only."""
+    """One market-anchored challenger through the existing anchor scaffold, Flat path only."""
     from .forecast_nba_anchor_v10 import (
         engine_for,
         load_serving_artifacts,
@@ -358,7 +368,7 @@ def _anchor_v11_summary(
         serving_inputs,
     )
 
-    artifact, underlying, error = load_serving_artifacts(MARKET, _load_exact, model_version=ANCHOR_V11)
+    artifact, underlying, error = load_serving_artifacts(MARKET, _load_exact, model_version=model_id)
     if artifact is None or underlying is None:
         return {"status": "unavailable", "logged": 0, "reason": error}
     engine = engine_for(underlying)
@@ -389,8 +399,8 @@ def _anchor_v11_summary(
         bans=bans,
         flat_ledger=flat_ledger,
         serving=False,
-        model_version=ANCHOR_V11,
-        artifact_rel=RESEARCH_DIR / f"{ANCHOR_V11}.json",
+        model_version=model_id,
+        artifact_rel=artifact_rel,
     )
     return {
         "status": "ok",
@@ -492,6 +502,10 @@ def log_nba_spread_challengers(
         for entry in production_registry.challengers_for(SPORT, MARKET)
         if entry.model_id in WIRED_MODELS
     ]
+    if ANCHOR_V10 in routed:
+        champion = production_registry.champion(SPORT, MARKET)
+        if champion is None or champion.model_id not in ANCHOR_V10_BESIDE:
+            routed.remove(ANCHOR_V10)
     if not routed:
         return {"status": "no_challengers_routed"}
 
@@ -500,10 +514,18 @@ def log_nba_spread_challengers(
     decision_time = utc_now()
     summaries: dict[str, Any] = {}
 
-    if ANCHOR_V11 in routed:
+    anchors = {
+        ANCHOR_V11: RESEARCH_DIR / f"{ANCHOR_V11}.json",
+        ANCHOR_V10: Path("config/models") / f"{ANCHOR_V10}.json",
+    }
+    for model_id, artifact_rel in anchors.items():
+        if model_id not in routed:
+            continue
         try:
-            summaries[ANCHOR_V11] = _anchor_v11_summary(
+            summaries[model_id] = _anchor_summary(
                 slate,
+                model_id=model_id,
+                artifact_rel=artifact_rel,
                 data_root=data_root,
                 args_date=args_date,
                 config=config,
@@ -512,8 +534,8 @@ def log_nba_spread_challengers(
                 flat_ledger=flat_ledger,
             )
         except Exception as error:
-            _logger.warning("nba-anchor-v11-spread shadow did not price", exc_info=True)
-            summaries[ANCHOR_V11] = {
+            _logger.warning("%s shadow did not price", model_id, exc_info=True)
+            summaries[model_id] = {
                 "status": "unavailable",
                 "logged": 0,
                 "reason": f"{type(error).__name__}: {str(error)[:200]}",
