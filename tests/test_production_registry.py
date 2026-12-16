@@ -154,11 +154,13 @@ def test_real_production_yaml_resolves_every_model() -> None:
         "ncaab-moneyline-v13",
     ]
     assert [e.model_id for e in registry.challengers_for("NCAAB", "spread")] == [
+        "ncaab-spread-v8",
         "ncaab-spread-v10",
         "ncaab-spread-v12",
         "ncaab-spread-v13",
     ]
     assert [e.model_id for e in registry.challengers_for("NCAAB", "total")] == [
+        "ncaab-total-v6",
         "ncaab-total-v7",
         "ncaab-total-v8",
         "ncaab-total-v9",
@@ -166,7 +168,11 @@ def test_real_production_yaml_resolves_every_model() -> None:
         "ncaab-total-v12",
         "ncaab-total-v13",
     ]
-    assert all(entry.serving_status == "shadow" for entry in registry.challengers_for("NCAAB", "total"))
+    # v6 is v11's rollback model, routed as a paper baseline; every other total challenger is shadow.
+    assert {e.model_id: e.serving_status for e in registry.challengers_for("NCAAB", "total")} == {
+        "ncaab-total-v6": "rollback",
+        **{f"ncaab-total-v{n}": "shadow" for n in (7, 8, 9, 10, 12, 13)},
+    }
     assert not [p for p in registry.challenger_problems if p.startswith("challengers[NCAAB]")]
     assert registry.champion("NBA", "moneyline").model_id == "nba-ml-v13"
     assert registry.champion("NBA", "moneyline").rollback_model == "nba-elo-trend-lr-v5"

@@ -205,7 +205,10 @@ def _row(
             "away_team": away,
             "feature_basis": {
                 **(prediction.feature_basis or {}),
-                "raw_model_margin": prediction.inference_inputs["raw_model_mean"],
+                # v8 is line-free and reports only ``mean``; later models blend the line into it.
+                "raw_model_margin": prediction.inference_inputs.get(
+                    "raw_model_mean", prediction.inference_inputs["mean"]
+                ),
                 "expected_margin": prediction.inference_inputs["mean"],
                 "model_probability_raw": round(probability, 6),
                 "history_games": history_games,
