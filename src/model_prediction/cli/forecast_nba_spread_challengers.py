@@ -71,9 +71,14 @@ RISKS = (
 )
 
 
-def _load_exact(model_id: str) -> tuple[dict[str, Any] | None, str | None]:
+def _load_exact(model_id: str, path: Path | None = None) -> tuple[dict[str, Any] | None, str | None]:
     """The artifact whose own identity matches ``model_id``, checked in ``config/models`` then research."""
-    for relative in (Path("config/models") / f"{model_id}.json", RESEARCH_DIR / f"{model_id}.json"):
+    candidates = (
+        (path,)
+        if path is not None
+        else (Path("config/models") / f"{model_id}.json", RESEARCH_DIR / f"{model_id}.json")
+    )
+    for relative in candidates:
         path = PROJECT_ROOT / relative
         if not path.is_file():
             continue
@@ -182,6 +187,7 @@ def _request(
     calibration_method: str,
     rationale: str,
     snapshot_json: str,
+    market_type: MarketType,
 ) -> PickRequest:
     return PickRequest(
         event_start_utc=contract["event_start_utc"],
@@ -189,7 +195,7 @@ def _request(
         league=League.NBA,
         away_team=contract["away_team"],
         home_team=contract["home_team"],
-        market_type=MarketType.SPREAD,
+        market_type=market_type,
         selection=contract["selection"],
         line=contract["line"],
         sportsbook="polymarket_us",
@@ -226,6 +232,7 @@ def _log_contracts(
     bans: Any,
     flat_ledger: Any,
     decision_time: datetime,
+    market_type: MarketType = MarketType.SPREAD,
 ) -> dict[str, Any]:
     """Append one Flat paper row per contract under ``model_id``; never raises past a single row."""
     from . import forecast as _forecast
@@ -240,6 +247,7 @@ def _log_contracts(
                 calibration_method=calibration_method,
                 rationale=rationale_for(contract),
                 snapshot_json=snapshot_for(contract),
+                market_type=market_type,
             )
             request.validate(now=decision_time)
             away = registry.resolve(request.league, request.away_team, request.event_start_utc)

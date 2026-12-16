@@ -61,14 +61,12 @@ class _OnlineRidge30:
         self.last_season: int | None = None
         self.coef = np.zeros(self.dim, dtype=float)
 
-    def _idx(self, tid: str) -> int:
+    def _idx(self, tid: str) -> int | None:
+        # A 31st id gets no slot: `hash(tid) % 30` differed per process and aliased it onto a
+        # real team, so the same replay could give different ratings on two runs.
         i = self.t2i.get(tid)
-        if i is None:
-            if len(self.t2i) < 30:
-                i = len(self.t2i)
-                self.t2i[tid] = i
-            else:
-                i = hash(tid) % 30
+        if i is None and len(self.t2i) < 30:
+            i = self.t2i[tid] = len(self.t2i)
         return i
 
     def decay_to(self, today: date, season_year: int, *, season_retain: float = 0.40) -> None:
@@ -101,6 +99,8 @@ class _OnlineRidge30:
 
     def add_diff_obs(self, hid: str, aid: str, y: float, weight: float = 1.0) -> None:
         ih, ia = self._idx(hid), self._idx(aid)
+        if ih is None or ia is None:
+            return
         x = np.zeros(self.dim, dtype=float)
         x[ih] = 1.0
         x[ia] = -1.0
@@ -111,6 +111,8 @@ class _OnlineRidge30:
 
     def add_sum_obs(self, hid: str, aid: str, y: float, weight: float = 1.0) -> None:
         ih, ia = self._idx(hid), self._idx(aid)
+        if ih is None or ia is None:
+            return
         x = np.zeros(self.dim, dtype=float)
         x[ih] = 1.0
         x[ia] = 1.0
@@ -152,14 +154,12 @@ class _OnlineRidgeOffDef:
         self.last_season: int | None = None
         self.coef = np.zeros(self.dim, dtype=float)
 
-    def _idx(self, tid: str) -> int:
+    def _idx(self, tid: str) -> int | None:
+        # A 31st id gets no slot: `hash(tid) % 30` differed per process and aliased it onto a
+        # real team, so the same replay could give different ratings on two runs.
         i = self.t2i.get(tid)
-        if i is None:
-            if len(self.t2i) < 30:
-                i = len(self.t2i)
-                self.t2i[tid] = i
-            else:
-                i = hash(tid) % 30
+        if i is None and len(self.t2i) < 30:
+            i = self.t2i[tid] = len(self.t2i)
         return i
 
     def decay_to(self, today: date, season_year: int, *, season_retain: float = 0.40) -> None:
@@ -185,6 +185,8 @@ class _OnlineRidgeOffDef:
 
     def add_matchup(self, off_id: str, def_id: str, is_home_off: bool, y: float, weight: float = 1.0) -> None:
         io, idf = self._idx(off_id), self._idx(def_id)
+        if io is None or idf is None:
+            return
         x = np.zeros(self.dim, dtype=float)
         x[io] = 1.0
         x[30 + idf] = 1.0

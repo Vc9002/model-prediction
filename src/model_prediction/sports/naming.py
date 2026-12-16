@@ -215,6 +215,14 @@ MODEL_CATALOG: dict[str, ModelDescriptor] = {
         display_name="NBA Total (v14 Total)",
         description="NBA total champion by operator override 2026-12-06: 20% pure-basketball v14 O/U classifier + 80% Normal(anchor, sigma=18.27) fused with pre-tip Polymarket orderbook drift override (>=2.0% live ESPN, any non-zero drift pre-live).",
     ),
+    "nba-total-v15-deep": ModelDescriptor(
+        model_id="nba-total-v15-deep",
+        sport="NBA",
+        market="total",
+        standard_name="nba-total-v15-deep",
+        display_name="NBA Total (v15 Deep)",
+        description="NBA total challenger registered 2026-12-16: frozen research ensemble over pregame team, schedule, lineup and player-availability features, no market input to the mean. Flat paper rows only.",
+    ),
     "nba-anchor-v11-spread": ModelDescriptor(
         model_id="nba-anchor-v11-spread",
         sport="NBA",

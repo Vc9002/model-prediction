@@ -126,6 +126,13 @@ WORKERS: dict[str, list[str]] = {
         "-m",
         "model_prediction.nba_pretip_capture_worker",
     ],
+    # Twice an hour: the nba-total-v15-deep feature rows for today. Minutes of replay, so it stays
+    # out of the daily run; a pass with unchanged inputs exits early. Takes no daily lock.
+    "nba-total-v15-deep-day": [
+        _VENV_PYTHON,
+        "-m",
+        "model_prediction.nba_total_v15_deep_day",
+    ],
     # Every 10 minutes 09:05-01:05 ET: Polymarket closes for NCAAF games kicking off within 25
     # minutes, so settlement has a pre-kickoff close after the decision. No daily lock; appends only.
     "ncaaf-prekickoff-capture": [
@@ -169,6 +176,8 @@ DEFAULT_WORKER_TIMEOUTS: dict[str, float] = {
     "calibrate": 1800.0,  # 30 minutes max
     # Polymarket capture is budgeted at 180 s; the rest covers ESPN and slow starts.
     "nba-pretip-capture": 300.0,
+    # A full rebuild of a 13-game day took 383 s; IgnoreNew drops triggers while one runs.
+    "nba-total-v15-deep-day": 1500.0,
     # Capture is budgeted at 240 s and writes only at the end; under the 10-minute cadence.
     "ncaaf-prekickoff-capture": 360.0,
     # Under the 2-minute cadence. The worker stops starting cancels at 90 s
