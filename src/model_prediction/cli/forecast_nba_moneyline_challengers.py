@@ -44,15 +44,15 @@ RISKS = (
 )
 
 
-def _champion_artifact_hash(production_registry: Any, forecast_module: Any) -> tuple[str | None, str | None]:
-    """Hash of the exact artifact the champion serves, or (None, reason)."""
-    champion = production_registry.champion(SPORT, MARKET)
-    if champion is None:
-        return None, "no available NBA moneyline champion"
-    payload, error = forecast_module._load_exact_artifact_contract(champion.model_id)
-    if payload is None:
+def _parent_artifact_hash(payload: dict[str, Any], forecast_module: Any) -> tuple[str | None, str | None]:
+    """Hash of the exact artifact the child extends, named by the child's parent_model_version."""
+    parent_model = payload.get("parent_model_version")
+    if not parent_model:
+        return None, "child artifact names no parent model"
+    parent_payload, error = forecast_module._load_exact_artifact_contract(str(parent_model))
+    if parent_payload is None:
         return None, error
-    return str(payload["artifact_hash"]), None
+    return str(parent_payload["artifact_hash"]), None
 
 
 def nba_moneyline_challenger_slates(
@@ -93,10 +93,10 @@ def nba_moneyline_challenger_slates(
             if parent_hash is not None:
                 # The evidence for a recalibrated child belongs to one exact parent artifact; a changed
                 # parent is a different model, so the child declines rather than log under the old name.
-                champion_hash, champion_error = _champion_artifact_hash(production_registry, _forecast)
-                if champion_hash is None or champion_hash != parent_hash:
+                parent_artifact_hash, parent_error = _parent_artifact_hash(payload, _forecast)
+                if parent_artifact_hash is None or parent_artifact_hash != parent_hash:
                     result["reason"] = PARENT_HASH_MISMATCH + (
-                        f": {champion_error}" if champion_error else ""
+                        f": {parent_error}" if parent_error else ""
                     )
                     continue
             candidates, skipped, scheduled = build_learned_moneyline_slate(

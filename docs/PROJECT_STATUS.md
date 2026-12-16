@@ -53,15 +53,18 @@ never Main, never the auto-buyer — and removing the route turns them off. The 
 
 ## What buys
 
-Auto-buyer: enabled, top-level `mode: paper`, and `live_enabled: true`, but **no live cohort has been enabled
-since 2026-12-13** (that day the last live cohort, `nba-anchor-v12-spread` spread, was disabled under Option 1
-and `nba-spread-v13` was enabled as paper only). Every enabled cohort is paper. Unit $5. Limits: $25 a game,
-$500 spend and $50 net loss a day (hand sales not counted). Buy windows: `nba-total-v14` 15 minutes,
-`nba-spread-v13` 9 minutes, everything else within 35 minutes (state `max_event_lookahead_hours: 0.583333`).
-The state file's top-level `mode: paper` covers everything outside the cohorts; a cohort's own `mode` decides.
+Auto-buyer: enabled, top-level `mode: paper`, and `live_enabled: true`. One live cohort is enabled: the
+operator put `nba-anchor-v10` total back live on 2026-12-16 (it is every pick, no edge floor, flat $5 a bet,
+15-minute buy window, $50 net daily loss stop). No live cohort was enabled from 2026-12-13 until then;
+`nba-anchor-v10` spread stays off, and every other enabled cohort is paper (`nba-total-v14` total is now paper
+only). Unit $5. Limits: $25 a game, $500 spend and $50 net loss a day (hand sales not counted). Buy windows:
+`nba-anchor-v10` total and `nba-total-v14` total 15 minutes, `nba-spread-v13` 9 minutes, everything else
+within 35 minutes (state `max_event_lookahead_hours: 0.583333`). The state file's top-level `mode: paper`
+covers everything outside the cohorts; a cohort's own `mode` decides.
 
 | Cohort | Book | Saved edge | Sizing |
 |---|---|---|---|
+| `nba-anchor-v10` total | **live** (since 12-16) | every pick (no edge floor) | flat 1U ($5) |
 | `nba-total-v14` total | paper | -25% to under 25% | flat 1U |
 | `nba-ml-v13` moneyline | paper | 1.5% to under 25% | flat 1U |
 | `ncaab-spread-v11` moneyline | paper | 12% and up | edge-scaled |
@@ -147,5 +150,5 @@ modes of the NCAAB tests, the NBA shadows and the unapproved line moneyline.
 
 ## Release verdict
 
-Paper operation with no live cohort enabled (the last live NBA spread cohort stopped 2026-12-13). Older status
+Paper operation with one live NBA cohort (`nba-anchor-v10` total, live since 2026-12-16). Older status
 sections and verdicts are in `docs/DEBUG.md`, "PROJECT_STATUS archive".
