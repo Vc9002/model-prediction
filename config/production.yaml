@@ -1397,10 +1397,12 @@ prediction_service:
       moneyline:
       - ncaab-moneyline-v13
       spread:
+      - ncaab-spread-v8
       - ncaab-spread-v10
       - ncaab-spread-v12
       - ncaab-spread-v13
       total:
+      - ncaab-total-v6
       - ncaab-total-v7
       - ncaab-total-v8
       - ncaab-total-v9
