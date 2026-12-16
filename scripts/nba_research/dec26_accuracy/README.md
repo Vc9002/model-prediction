@@ -92,3 +92,17 @@ Holdout, read once per model on Dec 16 (claims in holdout_reads/, full output in
 | Bias | +1.06 | +0.77 |
 
 Neither result is evidence either way (see "Known limits of the replay"). No retuning follows from them.
+
+The same comparison on validation, where the parameters were selected. The winner challenger was already behind its base on Brier there; `fit` takes the best of the five weights and has no gate against the base.
+
+| Validation | Base | Challenger |
+| --- | ---: | ---: |
+| Winner correct, n = 56 | 62.5% | 62.5% |
+| Winner Brier | 0.2228 | 0.2257 |
+| Margin MAE | 9.34 | 9.34 |
+| Totals MAE, n = 134 | 14.86 | 14.82 |
+| Totals bias | +2.48 | +1.54 |
+
+Denominators: the winner holdout dates held 52 games (2 without a usable spread) and the totals holdout dates held 148 (17 without a v14 row, 9 of them on Nov 20). Copies of the packet manifests, with the excluded ids, are committed here as `*-manifest.json`.
+
+All SHA-256 values above and inside the specs are of the Windows working-copy bytes (CRLF, `core.autocrlf=true`). A git blob or an LF checkout of the same files hashes differently.
