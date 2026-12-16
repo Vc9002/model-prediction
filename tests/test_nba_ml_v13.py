@@ -187,3 +187,75 @@ def test_nba_ml_v13_production_serving_and_fail_closed(tmp_path, monkeypatch) ->
     }
     p_home = score_v13_ml_home(prod_art, sample)
     assert 0.5 < p_home < 1.0
+
+
+def test_nba_ml_v13_slate_picks_pass_ledger_snapshot_validation(tmp_path, monkeypatch) -> None:
+    """2026-12-12..16: the slate's snapshot had no schema, so every v13 pick was refused at validate()."""
+    from datetime import UTC, datetime, timedelta
+    from types import SimpleNamespace
+
+    import pytest
+
+    from model_prediction.domain import League, MarketType, ModelOrigin, PickRequest
+    from model_prediction.learned_replay import validate_decision_snapshot
+    from model_prediction.models import nba_ml_v13
+
+    monkeypatch.setattr(
+        nba_ml_v13,
+        "_load_or_build_day_state",
+        lambda *_: SimpleNamespace(
+            elo_book=SimpleNamespace(expected_home_win=lambda home, away: 0.6), team_ids={}
+        ),
+    )
+    observed = datetime.now(UTC)
+    start = (observed + timedelta(hours=6)).strftime("%Y-%m-%dT%H:%MZ")
+    event = {
+        "id": "401910117",
+        "date": start,
+        "competitions": [
+            {
+                "competitors": [
+                    {"homeAway": "home", "team": {"displayName": "Boston Celtics"}},
+                    {"homeAway": "away", "team": {"displayName": "Miami Heat"}},
+                ]
+            }
+        ],
+    }
+    client = SimpleNamespace(scoreboard=lambda league, day: {"events": [event]})
+    candidates, skipped, _ = nba_ml_v13.build_nba_ml_v13_slate(
+        game_date=observed.date().isoformat(),
+        client=client,
+        observed_at=observed,
+        data_root=tmp_path,
+        repo_root=REPO,
+    )
+    assert skipped == []
+    (candidate,) = candidates
+
+    request = PickRequest(
+        event_start_utc=candidate.event_start_utc,
+        event_id=candidate.event_id,
+        league=League.NBA,
+        away_team=candidate.away_team,
+        home_team=candidate.home_team,
+        market_type=MarketType.MONEYLINE,
+        selection=candidate.selection,
+        line=None,
+        sportsbook="espn",
+        american_odds=-110,
+        model_probability=candidate.model_probability,
+        model_uncertainty=None,
+        model_version=candidate.model_version,
+        rationale="regression",
+        risks="none",
+        model_origin=ModelOrigin.STATISTICAL_MODEL,
+        model_enabled=True,
+        model_artifact_hash=candidate.model_artifact_hash,
+        model_input_snapshot_json=json.dumps(candidate.model_input_snapshot, sort_keys=True),
+    )
+    request.validate(now=observed + timedelta(seconds=1))
+
+    # The snapshot stays bound to this decision: the other side must not validate against it.
+    other = "away" if candidate.selection == "home" else "home"
+    with pytest.raises(ValueError, match="feature_capture_identity_mismatch"):
+        validate_decision_snapshot(candidate.model_input_snapshot, {**request.as_dict(), "selection": other})

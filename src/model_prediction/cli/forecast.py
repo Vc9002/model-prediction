@@ -3587,6 +3587,9 @@ def _forecast_learned_sport(
     gated_duplicates: list[str] = []
     unmatched: list[dict] = []
     edge_blocked: list[dict] = []
+    # Picks refused by an exception. They stay in `unmatched`, but the note names the reason:
+    # nba-ml-v13 lost every row for four days while the note said "without a matched quote".
+    refused: list[str] = []
     if log and to_log and registry is not None and bans is not None and ledger is not None:
         data_root = Path(ledger_path(config)).parent
         # --force is meant for backfilling a past date's picks using genuinely
@@ -4006,23 +4009,36 @@ def _forecast_learned_sport(
             except DuplicatePickError as error:
                 duplicates.append(error.pick_id)
             except (EntityResolutionError, ValueError) as error:
-                unmatched.append({"event_id": candidate.event_id, "reason": str(error)[:200]})
+                reason = str(error)[:200]
+                refused.append(reason)
+                unmatched.append({"event_id": candidate.event_id, "reason": reason})
+                logger.warning(
+                    "%s moneyline pick %s not logged: %s", sport.upper(), candidate.event_id, reason
+                )
+    without_quote = len(unmatched) - len(refused)
+    refused_note = ""
+    if refused:
+        refused_note = (
+            " Refused: "
+            + "; ".join(f"{refused.count(reason)}x {reason}" for reason in dict.fromkeys(refused))
+            + "."
+        )
     if not log:
         logging_note = "Logging not requested."
     elif flat_mode:
         logging_note = (
             f"Flat mode: logged {len(logged)} of {len(candidates)} games "
             f"({len(calls)} above threshold); "
-            f"{len(duplicates)} duplicates, {len(unmatched)} without a matched quote, "
-            f"{len(edge_blocked)} below min-edge (logged anyway, operator review)."
+            f"{len(duplicates)} duplicates, {without_quote} without a matched quote, "
+            f"{len(edge_blocked)} below min-edge (logged anyway, operator review).{refused_note}"
         )
     elif not calls:
         logging_note = "No calls above the learned confidence threshold."
     else:
         logging_note = (
             f"Logged {len(logged)} of {len(calls)} calls against stored executable asks; "
-            f"{len(duplicates)} duplicates, {len(unmatched)} without a matched quote, "
-            f"{len(edge_blocked)} below min-edge (logged anyway, operator review)."
+            f"{len(duplicates)} duplicates, {without_quote} without a matched quote, "
+            f"{len(edge_blocked)} below min-edge (logged anyway, operator review).{refused_note}"
         )
     result = {
         "sport": sport,
