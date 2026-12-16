@@ -351,6 +351,9 @@ def settle_v9_flat_ledger() -> dict[str, Any]:
 
     settled_count = 0
     now = datetime.now(UTC)
+    # Multiple picks can share a game date. Fetch each ESPN scoreboard once per
+    # date so a large open ledger does not repeat the same provider request.
+    scoreboards: dict[str, dict[str, Any]] = {}
 
     for r in open_rows:
         event_id = str(r.get("event_id", ""))
@@ -366,7 +369,9 @@ def settle_v9_flat_ledger() -> dict[str, Any]:
             continue
 
         game_date = start_dt.astimezone(EASTERN).strftime("%Y%m%d")
-        sb = client.scoreboard(game_date)
+        if game_date not in scoreboards:
+            scoreboards[game_date] = client.scoreboard(game_date)
+        sb = scoreboards[game_date]
         for ev in sb.get("events", []):
             if str(ev.get("id")) == event_id:
                 status_type = ev.get("status", {}).get("type", {})
