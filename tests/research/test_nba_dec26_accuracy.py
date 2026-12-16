@@ -144,3 +144,67 @@ def test_pregame_cli_writes_only_research_and_refuses_changed_spec(tmp_path, mon
     spec.write_text("{}", encoding="utf-8")
     with pytest.raises(ValueError, match="SHA-256 mismatch"):
         study.main()
+
+
+def test_replay_producer_spread_rule_final_time_and_split(tmp_path, monkeypatch):
+    spec = importlib.util.spec_from_file_location("nba_dec26_packets", MODULE.with_name("produce_packets.py"))
+    packets = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(packets)
+    match = {"id": "1", "tip": "2026-11-10T00:30:00+00:00", "home": "New York Knicks", "away": "Milwaukee Bucks"}
+
+    def rung(slug, team, line, mid, observed):
+        return {"market_type": "spread", "market_slug": slug, "team": team, "line": line,
+                "long": {"midpoint": mid, "bid": mid - .01, "ask": mid + .01}, "observed_at_utc": observed,
+                "event_start_utc": "2026-11-10T00:30:00Z"}
+
+    book = [
+        rung("a", "Milwaukee Bucks", 6.5, .51, "2026-11-09T23:20:00Z"),
+        rung("b", "Knicks", -9.5, .40, "2026-11-09T23:25:00Z"),
+        rung("late", "Knicks", -12.5, .50, "2026-11-09T23:31:00Z"),
+        rung("old", "Knicks", -3.5, .50, "2026-11-09T22:00:00Z"),
+    ]
+    wide = rung("wide", "Knicks", -24.5, .50, "2026-11-09T23:25:00Z")
+    wide["long"] |= {"bid": .05, "ask": .95}
+    closed = rung("closed", "Knicks", -15.5, .50, "2026-11-09T23:25:00Z") | {"market_state": "MARKET_STATE_HALTED"}
+    invalid = rung("invalid", "Knicks", -18.5, .50, "2026-11-09T23:25:00Z") | {"timestamp_valid": False}
+    quote = packets.main_spread(book + [wide, closed, invalid], match)
+    assert quote["line"] == 6.5
+    tied = [rung("z", "Knicks", -3.5, .55, "2026-11-09T23:25:00Z"),
+            rung("y", "Knicks", -9.5, .45, "2026-11-09T23:25:00Z")]
+    assert packets.main_spread(tied, match)["line"] == 3.5
+    edge = [rung("new", "Knicks", -9.5, .40, "2026-11-09T17:35:00Z"),
+            rung("aged", "Knicks", -3.5, .50, "2026-11-09T17:25:00Z")]
+    assert packets.main_spread(edge, match)["line"] == 9.5
+    cache = {"rows": [
+        {"event_id": key, "start_utc": tip, "home_team": "H", "away_team": "A",
+         "home_score": 1, "away_score": 0, "pure": {}}
+        for key, tip in (("open", "2026-12-03T00:30:00+00:00"), ("sealed", "2026-12-04T00:00:00+00:00"))
+    ]}
+    monkeypatch.setattr(packets, "V13_CACHE", tmp_path / "cache.pkl")
+    monkeypatch.setattr(packets, "LAST_DATE", packets.date(2030, 1, 1))
+    packets.V13_CACHE.write_bytes(packets.pickle.dumps(cache))
+    assert list(packets.load_games()) == ["open"]
+    assert quote["observed"] == "2026-11-09T23:20:00+00:00"
+    assert packets.main_spread([rung("b", "Knicks", -9.5, .4, "2026-11-09T23:25:00Z")], match)["line"] == 9.5
+    assert packets.main_spread([rung("a", "Knicks", -9.5, .5, "2026-11-09T17:29:00Z")], match) is None
+    assert packets.main_spread([rung("a", "Lakers", -9.5, .5, "2026-11-09T23:25:00Z")], match) is None
+    # 00:30Z on Nov 10 is the evening of Nov 9 in New York, so the final is known at noon ET Nov 10.
+    assert packets.final_known(study.timestamp(match["tip"])) == "2026-11-10T17:00:00+00:00"
+
+    def nights(first, days, per_day):
+        start = study.datetime.fromisoformat(first + "T23:30:00+00:00")
+        return [{"id": f"{first}-{d}-{i}", "tip": (start + study.timedelta(days=d)).isoformat()}
+                for d in range(days) for i in range(per_day)]
+
+    rows = nights("2025-12-01", 70, 6) + nights("2026-10-20", 40, 6)
+    parts = packets.split_total(rows)
+    study.chronology(parts["train"], parts["validation"])
+    study.chronology(parts["validation"], parts["holdout"])
+    size = {name: len(part) for name, part in parts.items()}
+    assert abs(size["train"] / sum(size.values()) - .6) <= .02
+    first_validation = packets.et_day(parts["validation"][0])
+    known = [row for row in parts["train"]
+             if packets.date(2026, 10, 1) <= packets.et_day(row) < first_validation - packets.timedelta(days=1)]
+    assert len(known) >= 20
+    parts = packets.split_winner(nights("2026-10-20", 40, 6))
+    assert [len(part) for part in parts.values()] == [144, 48, 48]

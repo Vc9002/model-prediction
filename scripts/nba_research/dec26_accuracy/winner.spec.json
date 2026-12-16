@@ -1,0 +1,150 @@
+{
+  "base_sha256": "fc2bc1616403e9933f6f2d442534b4ca7b41267f1580664641ac0ca1235fc8e0",
+  "code_sha256": "f5bf94093abf5971b8a3d03b5fddb16d2ac20239338f32fe694263d7b655401a",
+  "coefficients": [
+    0.03742595804307456,
+    1.0019462277320277
+  ],
+  "frozen_at": "2026-12-16T21:47:40.048448+00:00",
+  "holdout_count": 50,
+  "holdout_out": "E:\\MP\\scripts\\nba_research\\dec26_accuracy\\winner.holdout.json",
+  "holdout_sha256": "2f3064453bdf1a2a0fe18837b29c8140524000f7b8aba37127b4b122210cf31c",
+  "intercept": -0.19972219133288902,
+  "issue_minutes": 15,
+  "lead_minutes": 60,
+  "model": "winner",
+  "producer_sha256": "4c04d8c86af2153442723bb972ab9d88ccf57bb6a0b3f214c9ec525ae5e8f6e7",
+  "prospective_start": "2026-12-31T12:00:00-05:00",
+  "spread_rule": "Polymarket US spread records for the game's ET date, observed at or before tip - 60 min, no older than 6 h before that cutoff, market open, not marked timestamp-invalid, with a resolvable team, line, long midpoint, and long bid and ask no more than 0.10 apart. Decline if none remain. Keep the latest record per market_slug. Among records within 15 min of the newest, take the long midpoint nearest 0.50 (distance rounded to 6 decimals); break ties by smaller |line|, then market_slug. Home-margin line = +line if the long team is away, -line if home.",
+  "train_sha256": "23e2abb8a7647a21ebee06836d4ed7339ed79d4d4fd7d1aa8b6c672a4ee8fecc",
+  "validation": {
+    "base": {
+      "bias": -0.9151666605081916,
+      "brier": 0.2228476526910905,
+      "calibration": [
+        {
+          "bin": 1,
+          "forecast_pct": 18.9088631325172,
+          "n": 1,
+          "observed_pct": 0.0
+        },
+        {
+          "bin": 2,
+          "forecast_pct": 25.68558649421767,
+          "n": 7,
+          "observed_pct": 28.57142857142857
+        },
+        {
+          "bin": 3,
+          "forecast_pct": 35.716450395357505,
+          "n": 7,
+          "observed_pct": 28.57142857142857
+        },
+        {
+          "bin": 4,
+          "forecast_pct": 44.89611392680533,
+          "n": 8,
+          "observed_pct": 50.0
+        },
+        {
+          "bin": 5,
+          "forecast_pct": 53.72500096345092,
+          "n": 9,
+          "observed_pct": 44.44444444444444
+        },
+        {
+          "bin": 6,
+          "forecast_pct": 65.49175003694015,
+          "n": 9,
+          "observed_pct": 66.66666666666666
+        },
+        {
+          "bin": 7,
+          "forecast_pct": 74.07045064962765,
+          "n": 7,
+          "observed_pct": 42.857142857142854
+        },
+        {
+          "bin": 8,
+          "forecast_pct": 82.89836236109348,
+          "n": 8,
+          "observed_pct": 87.5
+        }
+      ],
+      "correct_pct": 62.5,
+      "ece_pct": 8.560027018273143,
+      "log_loss": 0.6358977507953271,
+      "mae": 9.343850428646773
+    },
+    "binary": 56,
+    "candidate": {
+      "bias": 0.9642857142857143,
+      "brier": 0.22571710872478684,
+      "calibration": [
+        {
+          "bin": 1,
+          "forecast_pct": 15.843892306099649,
+          "n": 8,
+          "observed_pct": 25.0
+        },
+        {
+          "bin": 2,
+          "forecast_pct": 25.44958375711782,
+          "n": 5,
+          "observed_pct": 40.0
+        },
+        {
+          "bin": 3,
+          "forecast_pct": 33.52700552503494,
+          "n": 6,
+          "observed_pct": 33.33333333333333
+        },
+        {
+          "bin": 4,
+          "forecast_pct": 45.56939192692483,
+          "n": 8,
+          "observed_pct": 50.0
+        },
+        {
+          "bin": 5,
+          "forecast_pct": 54.27399989278952,
+          "n": 6,
+          "observed_pct": 50.0
+        },
+        {
+          "bin": 6,
+          "forecast_pct": 64.36232937019625,
+          "n": 6,
+          "observed_pct": 50.0
+        },
+        {
+          "bin": 7,
+          "forecast_pct": 74.71826540166069,
+          "n": 9,
+          "observed_pct": 55.55555555555556
+        },
+        {
+          "bin": 8,
+          "forecast_pct": 84.52405673292152,
+          "n": 6,
+          "observed_pct": 83.33333333333334
+        },
+        {
+          "bin": 9,
+          "forecast_pct": 91.87333253828884,
+          "n": 2,
+          "observed_pct": 100.0
+        }
+      ],
+      "correct_pct": 62.5,
+      "ece_pct": 8.755140714539944,
+      "log_loss": 0.644536704219518,
+      "mae": 9.339285714285714
+    },
+    "paired": 56,
+    "pushes": 0,
+    "slate": 56
+  },
+  "validation_sha256": "369cbbc11a21150f90518a0838abe8339494ed42fdf6cb508faef111f7351605",
+  "weight": 1.0
+}

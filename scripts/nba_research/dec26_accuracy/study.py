@@ -18,6 +18,16 @@ BASE = {
     "total": "v14_hgbr",
 }
 EPS = 1e-9
+# Frozen into the winner spec; produce_packets.main_spread() is the implementation.
+SPREAD_RULE = (
+    "Polymarket US spread records for the game's ET date, observed at or before tip - 60 min, "
+    "no older than 6 h before that cutoff, market open, not marked timestamp-invalid, with a resolvable "
+    "team, line, long midpoint, and long bid and ask no more than 0.10 apart. Decline if none remain. "
+    "Keep the latest record per market_slug. "
+    "Among records within 15 min of the newest, take the long midpoint nearest 0.50 (distance rounded "
+    "to 6 decimals); break ties by "
+    "smaller |line|, then market_slug. Home-margin line = +line if the long team is away, -line if home."
+)
 # Fixed location: a caller-chosen claim path would let a refit read the same holdout again.
 CLAIMS = Path(__file__).resolve().parent / "holdout_reads"
 
@@ -306,11 +316,22 @@ def main():
         if n <= 0 or any(abs(count / n - target) > .02 for count, target in
                          zip((len(train), len(val), args.holdout_count), (.6, .2, .2))):
             raise ValueError("Expected a 60/20/20 chronological split, with whole-date rounding")
+        producer_sha = sha(Path(__file__).with_name("produce_packets.py"))
+        packets = read(Path(args.train).with_name(f"{args.model}-manifest.json"))
+        hashes = {"train": sha(args.train), "validation": sha(args.validation), "holdout": args.holdout_sha256}
+        if packets["producer_sha256"] != producer_sha or hashes != {
+            name: part["sha256"] for name, part in packets["splits"].items()
+        }:
+            raise ValueError("Packets do not match their manifest or the current producer")
         freeze = datetime(2026, 12, 31, 12, tzinfo=ET)
         if datetime.now(UTC) >= freeze:
             raise ValueError("Freeze deadline has passed")
         spec = fit(train, val, args.model, sha(args.base_artifact))
-        spec |= {"code_sha256": sha(__file__), "train_sha256": sha(args.train),
+        if args.model == "winner":
+            spec["spread_rule"] = SPREAD_RULE
+        spec |= {"code_sha256": sha(__file__),
+                 "producer_sha256": producer_sha,
+                 "train_sha256": sha(args.train),
                  "validation_sha256": sha(args.validation), "holdout_sha256": args.holdout_sha256,
                  "holdout_count": args.holdout_count, "frozen_at": datetime.now(UTC).isoformat(),
                  "holdout_out": str(Path(args.holdout_out).resolve()),
