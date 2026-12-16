@@ -1397,18 +1397,18 @@ prediction_service:
       moneyline:
       - ncaab-moneyline-v13
       spread:
-      - ncaab-spread-v8
       - ncaab-spread-v10
       - ncaab-spread-v12
       - ncaab-spread-v13
+      - ncaab-spread-v8
       total:
-      - ncaab-total-v6
       - ncaab-total-v7
       - ncaab-total-v8
       - ncaab-total-v9
       - ncaab-total-v10
       - ncaab-total-v12
       - ncaab-total-v13
+      - ncaab-total-v6
     MLB:
       moneyline: null
       prospective_challenger: null
