@@ -67,3 +67,28 @@ Run with the verified as-of packets immediately before each game’s T−60 cuto
 Count every standard NBA regular-season and playoff completed game whose scheduled tip and decision cutoff both follow the freeze and whose outcome falls within the approved test scope. Include overtime and neutral courts. Omit canceled games and treat rescheduled events once at their actual played schedule. Finish the ET slate containing the 500th completed game. Respect all sealed research scopes, including the unresolved April NBA seal, before starting or reading. Retain schedule denominators and one paired immutable pre-tip forecast per event; no backfill. Missing any pair fails the all-games coverage requirement. Publish the count and causes even when coverage fails. Score push-free binary totals only against identical, timestamped exact lines, with push and no-line counts separate.
 
 Resample complete ET date clusters with replacement, keeping base and candidate paired. Run 20,000 bootstrap draws with seed 20261216. Compute the game-weighted mean candidate-minus-base per-game squared winner probability error for model 1, and absolute point error for model 2. Use a two-sided percentile interval with endpoints 1.25% and 98.75% for each. Each model passes only with complete paired all-game coverage and its upper bound strictly below zero. Otherwise it fails to establish improvement. Report the paired metrics, counts, and interval even when the uncertainty spans zero. Do not retune during the 500-game read. There is no prospective scoring command in this patch.
+
+## Frozen specs and the one holdout read
+
+Frozen Dec 16, 2026 in commit d69b87ca, before the read. Packets and their manifests (with the excluded game ids) are in the runtime root under research/nba_dec26_accuracy_packets/, not in git.
+
+| Model | Spec | Spec SHA-256 | Selected on validation |
+| --- | --- | --- | --- |
+| Winner and margin | winner.spec.json | c80bf491482d7c6e6f10f06347eb1f8b3bd1d3502837a78862680f0877a4cd2a | weight 100% (margin is the spread) |
+| Totals | total.spec.json | 1a5716bf1872c1dfc1feb35fd647e7ce3f3d27b74b63e6948ec6926b071d8f66 | 28-day lookback, 25% of the recent mean miss |
+
+Holdout, read once per model on Dec 16 (claims in holdout_reads/, full output in the `.holdout.json` files). Bias is forecast minus result.
+
+| Winner, Nov 27–Dec 2, n = 50 | v13 base | Challenger |
+| --- | ---: | ---: |
+| Winner correct | 54.0% | 58.0% |
+| Brier | 0.2519 | 0.2598 |
+| Log loss | 0.6936 | 0.7165 |
+| Margin MAE (base is m_v10) | 9.86 | 10.38 |
+
+| Totals, Nov 13–Dec 2, n = 131 | v14 HGBR base | Challenger |
+| --- | ---: | ---: |
+| MAE | 14.62 | 14.63 |
+| Bias | +1.06 | +0.77 |
+
+Neither result is evidence either way (see "Known limits of the replay"). No retuning follows from them.
