@@ -56,6 +56,7 @@ open items here; do not start a second planning document. Dated next actions are
 | 34 | `nba-total-v14` and `ncaab-spread-v8` have no record in the `promotions` table (`runs.db`, checked 12-07) | Record it, or accept it as a one-off. | v14 was hand-written into `config/production.yaml`; its override text cites ROI although promotion is judged on accuracy. |
 | 35 | NBA totals are paper only (live switched off 12-07, your call) | Stays off until you say. | NBA spread is the only live cohort. |
 | 36 | NBA moneyline recalibration study | Yes. | v5 is overconfident this season (`E:\model-prediction-runtime\reports\nba_review_2026-12-07.md`). |
+| 37 | NBA spread shadows `nba-anchor-v11-spread`, `nba-spread-margin-v9-1` and the `nba-spread-v13-engine` control have logged Flat rows since 12-15 with no agreed read rule; the v14/v15 spread bundles are not registered because their artifacts carry `model_id`, not the `model_version` the registry checks | Set a read rule (rows or a date) before the first read, and decide whether the bundles gain a `model_version` field when they are ported | Reading them without a rule would repeat the moneyline-shadow problem, and the three bundles have no reviewed serving path yet. |
 
 ## 3. Waiting on a date or on data (do not read early)
 

@@ -226,7 +226,19 @@ def test_promoted_temp_config_routes_v10_and_records_each_old_champion(promoted_
     for market in ("spread", "total"):
         contract = registry.lifecycle_contract("NBA", market)
         assert contract.serving_status == "production"
-        assert validate_lifecycle_contract(contract, entries_by_id=registry.entries) == []
+        errors = validate_lifecycle_contract(contract, entries_by_id=registry.entries)
+        challenger = contract.challenger_model_id
+        if challenger is None:
+            assert errors == []
+            continue
+        # 2026-12-15: NBA spread gained three Flat-only shadows (like the moneyline shadows already
+        # there), so the contract now names the first routed shadow. A research artifact is registered
+        # without a promotion freeze timestamp/protocol hash by design; the freeze gate reports exactly
+        # those two gaps and nothing about the champion, sport/market or artifact hash.
+        assert errors == [
+            f"({contract.sport}, {market}): challenger '{challenger}' has no valid artifact-bound freeze timestamp",
+            f"({contract.sport}, {market}): challenger '{challenger}' has no artifact-bound promotion protocol hash",
+        ]
 
 
 def test_checked_in_registry_has_v10_registered_and_never_as_a_routed_challenger():
@@ -239,10 +251,12 @@ def test_checked_in_registry_has_v10_registered_and_never_as_a_routed_challenger
     config = yaml.safe_load((REPO / "config/production.yaml").read_text(encoding="utf-8"))
     # 2026-11-29 (quick-261129-mfu): NBA moneyline gained two shadow challengers, so the NBA route is no longer
     # empty; the invariant that matters is that v10 itself is never routed as a challenger.
+    # 2026-12-15: NBA spread gained three Flat-only shadows (anchor v11, margin v9.1, engine control).
     nba_routes = config["prediction_service"]["challengers"]["NBA"]
     routed_ids = {model_id for ids in nba_routes.values() for model_id in ids}
     assert V10 not in routed_ids
-    assert set(nba_routes) <= {"moneyline"}
+    assert set(nba_routes) <= {"moneyline", "spread"}
+    assert routed_ids.isdisjoint({V10, "nba-anchor-v12-spread", "nba-spread-v13"})
 
 
 def test_production_artifact_derives_from_the_research_artifact():

@@ -672,12 +672,17 @@ def log_nba_anchor_v10(
     main_ledger: Any = None,
     serving: bool = False,
     model_version: str = NBA_ANCHOR_V10_VERSION,
+    artifact_rel: Path | None = None,
 ) -> dict[str, Any]:
     """Price every collected game with the anchor scaffold and append one Flat row per game.
 
     ``serving`` is the champion path (``nba-anchor-v10`` or ``nba-anchor-v12-spread``): the
     production artifact prices, and a call that clears ``main_min_edge`` with a servable anchor also
     goes to Main. Otherwise this is the Flat-only challenger logger behind the champion.
+
+    ``artifact_rel`` names the hash-verified artifact to price with when it is neither the serving
+    artifact nor the research ``nba-anchor-v10`` one (the ``nba-anchor-v11-spread`` shadow passes its
+    own research artifact); ``None`` keeps the historical default for the given ``serving`` flag.
     """
     from . import forecast as _forecast
 
@@ -699,8 +704,13 @@ def log_nba_anchor_v10(
     exposure_ledger = flat_ledger if flat_ledger is not None else main_ledger if serving else None
     if exposure_ledger is None:
         return {**summary, "status": "no_flat_ledger"}
-    artifact_rel = SERVING_ARTIFACTS.get(model_version, SERVING_ARTIFACT) if serving else ANCHOR_ARTIFACT
-    artifact = _load_verified(artifact_rel)
+    if artifact_rel is not None:
+        chosen_artifact = Path(artifact_rel)
+    elif serving:
+        chosen_artifact = SERVING_ARTIFACTS.get(model_version, SERVING_ARTIFACT)
+    else:
+        chosen_artifact = ANCHOR_ARTIFACT
+    artifact = _load_verified(chosen_artifact)
     if artifact.get("model_version") != model_version:
         raise ValueError(f"{model_version} artifact carries {artifact.get('model_version')!r}")
     params = AnchorParams.from_artifact(artifact)

@@ -1,7 +1,7 @@
 {
   "status": "ok",
-  "generated_at_utc": "2026-12-15T04:03:29.235206+00:00",
-  "date_et": "2026-12-14",
+  "generated_at_utc": "2026-12-16T04:04:07.367335+00:00",
+  "date_et": "2026-12-15",
   "lanes": [
     {
       "sport": "NCAAB",
@@ -10,15 +10,15 @@
       "route": "ncaab",
       "status": "recorded",
       "ledger_counts": {
-        "flat": 8,
-        "main": 6
+        "flat": 9,
+        "main": 1
       },
       "generated_today_ledger_counts": {
-        "flat": 8,
-        "main": 6
+        "flat": 9,
+        "main": 1
       },
       "flat_coverage": {
-        "recorded_games": 8,
+        "recorded_games": 9,
         "priced_games": 0,
         "off_date_priced_count": 0,
         "missing_priced_event_ids": [],
@@ -26,27 +26,43 @@
         "main_without_flat_event_ids": []
       },
       "reasons": {
-        "FLAT_CALL": 8,
-        "PAPER_CALL_MODEL_UNVALIDATED": 6
+        "FLAT_CALL": 9,
+        "PAPER_CALL_MODEL_UNVALIDATED": 1
       },
       "source_exclusions": {
-        "missing_identity_or_event_started": 3
+        "missing_identity_or_event_started": 7
       },
       "forecast": {
         "status": "ok",
-        "scheduled_games": 16,
+        "scheduled_games": 45,
         "logged": 0,
         "skipped": [
           {
-            "event_id": "329971",
+            "event_id": "334237",
             "reason": "missing_identity_or_event_started"
           },
           {
-            "event_id": "329977",
+            "event_id": "334240",
             "reason": "missing_identity_or_event_started"
           },
           {
-            "event_id": "329979",
+            "event_id": "334241",
+            "reason": "missing_identity_or_event_started"
+          },
+          {
+            "event_id": "334242",
+            "reason": "missing_identity_or_event_started"
+          },
+          {
+            "event_id": "334245",
+            "reason": "missing_identity_or_event_started"
+          },
+          {
+            "event_id": "334238",
+            "reason": "missing_identity_or_event_started"
+          },
+          {
+            "event_id": "334244",
             "reason": "missing_identity_or_event_started"
           }
         ],
@@ -60,15 +76,15 @@
       "route": "ncaab",
       "status": "recorded",
       "ledger_counts": {
-        "flat": 10,
-        "main": 1
+        "main": 4,
+        "flat": 35
       },
       "generated_today_ledger_counts": {
-        "flat": 10,
-        "main": 1
+        "main": 4,
+        "flat": 35
       },
       "flat_coverage": {
-        "recorded_games": 10,
+        "recorded_games": 35,
         "priced_games": 0,
         "off_date_priced_count": 0,
         "missing_priced_event_ids": [],
@@ -76,27 +92,43 @@
         "main_without_flat_event_ids": []
       },
       "reasons": {
-        "FLAT_CALL": 10,
-        "PAPER_CALL_MODEL_UNVALIDATED": 1
+        "PAPER_CALL_MODEL_UNVALIDATED": 4,
+        "FLAT_CALL": 35
       },
       "source_exclusions": {
-        "missing_identity_or_event_started": 3
+        "missing_identity_or_event_started": 7
       },
       "forecast": {
         "status": "ok",
-        "scheduled_games": 16,
+        "scheduled_games": 45,
         "logged": 0,
         "skipped": [
           {
-            "event_id": "329971",
+            "event_id": "334237",
             "reason": "missing_identity_or_event_started"
           },
           {
-            "event_id": "329977",
+            "event_id": "334240",
             "reason": "missing_identity_or_event_started"
           },
           {
-            "event_id": "329979",
+            "event_id": "334241",
+            "reason": "missing_identity_or_event_started"
+          },
+          {
+            "event_id": "334242",
+            "reason": "missing_identity_or_event_started"
+          },
+          {
+            "event_id": "334245",
+            "reason": "missing_identity_or_event_started"
+          },
+          {
+            "event_id": "334238",
+            "reason": "missing_identity_or_event_started"
+          },
+          {
+            "event_id": "334244",
             "reason": "missing_identity_or_event_started"
           }
         ],
@@ -110,15 +142,13 @@
       "route": "ncaab",
       "status": "recorded",
       "ledger_counts": {
-        "main": 1,
-        "flat": 10
+        "flat": 21
       },
       "generated_today_ledger_counts": {
-        "main": 1,
-        "flat": 10
+        "flat": 21
       },
       "flat_coverage": {
-        "recorded_games": 10,
+        "recorded_games": 21,
         "priced_games": 0,
         "off_date_priced_count": 0,
         "missing_priced_event_ids": [],
@@ -126,27 +156,42 @@
         "main_without_flat_event_ids": []
       },
       "reasons": {
-        "PAPER_CALL_MODEL_UNVALIDATED": 1,
-        "FLAT_CALL": 10
+        "FLAT_CALL": 21
       },
       "source_exclusions": {
-        "missing_identity_or_event_started": 3
+        "missing_identity_or_event_started": 7
       },
       "forecast": {
         "status": "ok",
-        "scheduled_games": 16,
+        "scheduled_games": 45,
         "logged": 0,
         "skipped": [
           {
-            "event_id": "329971",
+            "event_id": "334237",
             "reason": "missing_identity_or_event_started"
           },
           {
-            "event_id": "329977",
+            "event_id": "334240",
             "reason": "missing_identity_or_event_started"
           },
           {
-            "event_id": "329979",
+            "event_id": "334241",
+            "reason": "missing_identity_or_event_started"
+          },
+          {
+            "event_id": "334242",
+            "reason": "missing_identity_or_event_started"
+          },
+          {
+            "event_id": "334245",
+            "reason": "missing_identity_or_event_started"
+          },
+          {
+            "event_id": "334238",
+            "reason": "missing_identity_or_event_started"
+          },
+          {
+            "event_id": "334244",
             "reason": "missing_identity_or_event_started"
           }
         ],
@@ -339,58 +384,22 @@
       },
       "reasons": {},
       "source_exclusions": {
-        "event_started": 11
+        "event_started": 2
       },
       "forecast": {
         "status": "no_scheduled_events",
         "reason": "no_event_after_decision_time",
-        "scheduled_games": 11,
+        "scheduled_games": 2,
         "market_candidates": 0,
         "logged": 0,
         "unmatched": [],
         "skipped": [
           {
-            "event_id": "401910104",
+            "event_id": "401910115",
             "reason": "event_started"
           },
           {
-            "event_id": "401910105",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401910106",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401910107",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401910108",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401910109",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401910110",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401910111",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401910112",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401910113",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401910114",
+            "event_id": "401910116",
             "reason": "event_started"
           }
         ]
@@ -403,15 +412,15 @@
       "route": "nba_spread",
       "status": "recorded",
       "ledger_counts": {
-        "flat": 11,
-        "main": 11
+        "flat": 2,
+        "main": 2
       },
       "generated_today_ledger_counts": {
-        "flat": 11,
-        "main": 11
+        "flat": 2,
+        "main": 2
       },
       "flat_coverage": {
-        "recorded_games": 11,
+        "recorded_games": 2,
         "priced_games": 0,
         "off_date_priced_count": 0,
         "missing_priced_event_ids": [],
@@ -419,62 +428,26 @@
         "main_without_flat_event_ids": []
       },
       "reasons": {
-        "FLAT_CALL": 11,
-        "PAPER_CALL_MODEL_UNVALIDATED": 11
+        "FLAT_CALL": 2,
+        "PAPER_CALL_MODEL_UNVALIDATED": 2
       },
       "source_exclusions": {
-        "event_started": 11
+        "event_started": 2
       },
       "forecast": {
         "status": "no_scheduled_events",
         "reason": "no_event_after_decision_time",
-        "scheduled_games": 11,
+        "scheduled_games": 2,
         "market_candidates": 0,
         "logged": 0,
         "unmatched": [],
         "skipped": [
           {
-            "event_id": "401910104",
+            "event_id": "401910115",
             "reason": "event_started"
           },
           {
-            "event_id": "401910105",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401910106",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401910107",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401910108",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401910109",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401910110",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401910111",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401910112",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401910113",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401910114",
+            "event_id": "401910116",
             "reason": "event_started"
           }
         ]
@@ -487,15 +460,15 @@
       "route": "nba_total",
       "status": "recorded",
       "ledger_counts": {
-        "flat": 11,
-        "main": 11
+        "flat": 2,
+        "main": 2
       },
       "generated_today_ledger_counts": {
-        "flat": 11,
-        "main": 11
+        "flat": 2,
+        "main": 2
       },
       "flat_coverage": {
-        "recorded_games": 11,
+        "recorded_games": 2,
         "priced_games": 0,
         "off_date_priced_count": 0,
         "missing_priced_event_ids": [],
@@ -503,62 +476,26 @@
         "main_without_flat_event_ids": []
       },
       "reasons": {
-        "FLAT_CALL": 11,
-        "PAPER_CALL_MODEL_UNVALIDATED": 11
+        "FLAT_CALL": 2,
+        "PAPER_CALL_MODEL_UNVALIDATED": 2
       },
       "source_exclusions": {
-        "event_started": 11
+        "event_started": 2
       },
       "forecast": {
         "status": "no_scheduled_events",
         "reason": "no_event_after_decision_time",
-        "scheduled_games": 11,
+        "scheduled_games": 2,
         "market_candidates": 0,
         "logged": 0,
         "unmatched": [],
         "skipped": [
           {
-            "event_id": "401910104",
+            "event_id": "401910115",
             "reason": "event_started"
           },
           {
-            "event_id": "401910105",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401910106",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401910107",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401910108",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401910109",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401910110",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401910111",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401910112",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401910113",
-            "reason": "event_started"
-          },
-          {
-            "event_id": "401910114",
+            "event_id": "401910116",
             "reason": "event_started"
           }
         ]
@@ -569,40 +506,27 @@
       "market": "moneyline",
       "model_id": "nfl-moneyline-line-lr-v5",
       "route": "nfl",
-      "status": "recorded",
-      "ledger_counts": {
-        "flat": 1
-      },
-      "generated_today_ledger_counts": {
-        "flat": 1
-      },
+      "status": "no_scheduled_events",
+      "ledger_counts": {},
+      "generated_today_ledger_counts": {},
       "flat_coverage": {
-        "recorded_games": 1,
+        "recorded_games": 0,
         "priced_games": 0,
         "off_date_priced_count": 0,
         "missing_priced_event_ids": [],
         "main_only": false,
         "main_without_flat_event_ids": []
       },
-      "reasons": {
-        "FLAT_CALL": 1
-      },
-      "source_exclusions": {
-        "event_started": 1
-      },
+      "reasons": {},
+      "source_exclusions": {},
       "forecast": {
         "status": "no_scheduled_events",
         "reason": "no_event_after_decision_time",
-        "scheduled_games": 1,
+        "scheduled_games": 0,
         "market_candidates": 0,
         "logged": 0,
         "unmatched": [],
-        "skipped": [
-          {
-            "event_id": "401873123",
-            "reason": "event_started"
-          }
-        ]
+        "skipped": []
       }
     },
     {
@@ -610,93 +534,9 @@
       "market": "spread",
       "model_id": "nfl-spread-structural-v7.2",
       "route": "nfl_spread",
-      "status": "recorded",
-      "ledger_counts": {
-        "flat": 1
-      },
-      "generated_today_ledger_counts": {
-        "flat": 1
-      },
-      "flat_coverage": {
-        "recorded_games": 1,
-        "priced_games": 0,
-        "off_date_priced_count": 0,
-        "missing_priced_event_ids": [],
-        "main_only": false,
-        "main_without_flat_event_ids": []
-      },
-      "reasons": {
-        "QUALIFIED": 1
-      },
-      "source_exclusions": {
-        "event_started": 1
-      },
-      "forecast": {
-        "status": "no_scheduled_events",
-        "reason": "no_event_after_decision_time",
-        "scheduled_games": 1,
-        "market_candidates": 0,
-        "logged": 0,
-        "unmatched": [],
-        "skipped": [
-          {
-            "event_id": "401873123",
-            "reason": "event_started"
-          }
-        ]
-      }
-    },
-    {
-      "sport": "NFL",
-      "market": "total",
-      "model_id": "nfl-total-structural-v7.1",
-      "route": "nfl_total",
-      "status": "recorded",
-      "ledger_counts": {
-        "flat": 1
-      },
-      "generated_today_ledger_counts": {
-        "flat": 1
-      },
-      "flat_coverage": {
-        "recorded_games": 1,
-        "priced_games": 0,
-        "off_date_priced_count": 0,
-        "missing_priced_event_ids": [],
-        "main_only": false,
-        "main_without_flat_event_ids": []
-      },
-      "reasons": {
-        "QUALIFIED": 1
-      },
-      "source_exclusions": {
-        "event_started": 1
-      },
-      "forecast": {
-        "status": "no_scheduled_events",
-        "reason": "no_event_after_decision_time",
-        "scheduled_games": 1,
-        "market_candidates": 0,
-        "logged": 0,
-        "unmatched": [],
-        "skipped": [
-          {
-            "event_id": "401873123",
-            "reason": "event_started"
-          }
-        ]
-      }
-    },
-    {
-      "sport": "NCAAF",
-      "market": "moneyline",
-      "model_id": "cfb-structural-v5.2",
-      "route": "ncaaf",
-      "status": "recorded_for_other_event_date",
+      "status": "no_scheduled_events",
       "ledger_counts": {},
-      "generated_today_ledger_counts": {
-        "main": 1
-      },
+      "generated_today_ledger_counts": {},
       "flat_coverage": {
         "recorded_games": 0,
         "priced_games": 0,
@@ -708,8 +548,147 @@
       "reasons": {},
       "source_exclusions": {},
       "forecast": {
+        "status": "no_scheduled_events",
+        "reason": "no_event_after_decision_time",
+        "scheduled_games": 0,
+        "market_candidates": 0,
+        "logged": 0,
+        "unmatched": [],
+        "skipped": []
+      }
+    },
+    {
+      "sport": "NFL",
+      "market": "total",
+      "model_id": "nfl-total-structural-v7.1",
+      "route": "nfl_total",
+      "status": "no_scheduled_events",
+      "ledger_counts": {},
+      "generated_today_ledger_counts": {},
+      "flat_coverage": {
+        "recorded_games": 0,
+        "priced_games": 0,
+        "off_date_priced_count": 0,
+        "missing_priced_event_ids": [],
+        "main_only": false,
+        "main_without_flat_event_ids": []
+      },
+      "reasons": {},
+      "source_exclusions": {},
+      "forecast": {
+        "status": "no_scheduled_events",
+        "reason": "no_event_after_decision_time",
+        "scheduled_games": 0,
+        "market_candidates": 0,
+        "logged": 0,
+        "unmatched": [],
+        "skipped": []
+      }
+    },
+    {
+      "sport": "NCAAF",
+      "market": "moneyline",
+      "model_id": "cfb-structural-v5.2",
+      "route": "ncaaf",
+      "status": "recorded",
+      "ledger_counts": {
+        "flat": 2
+      },
+      "generated_today_ledger_counts": {
+        "flat": 2
+      },
+      "flat_coverage": {
+        "recorded_games": 2,
+        "priced_games": 2,
+        "off_date_priced_count": 0,
+        "missing_priced_event_ids": [],
+        "main_only": false,
+        "main_without_flat_event_ids": []
+      },
+      "reasons": {
+        "QUALIFIED": 1,
+        "FLAT_CALL": 1
+      },
+      "source_exclusions": {
+        "event_started": 18
+      },
+      "forecast": {
         "status": "research",
         "logged": 0,
+        "skipped": [
+          {
+            "event_id": "401874404",
+            "reason": "event_started"
+          },
+          {
+            "event_id": "401874404",
+            "reason": "event_started"
+          },
+          {
+            "event_id": "401874404",
+            "reason": "event_started"
+          },
+          {
+            "event_id": "401874403",
+            "reason": "event_started"
+          },
+          {
+            "event_id": "401874403",
+            "reason": "event_started"
+          },
+          {
+            "event_id": "401874403",
+            "reason": "event_started"
+          },
+          {
+            "event_id": "401874404",
+            "reason": "event_started"
+          },
+          {
+            "event_id": "401874404",
+            "reason": "event_started"
+          },
+          {
+            "event_id": "401874404",
+            "reason": "event_started"
+          },
+          {
+            "event_id": "401874403",
+            "reason": "event_started"
+          },
+          {
+            "event_id": "401874403",
+            "reason": "event_started"
+          },
+          {
+            "event_id": "401874403",
+            "reason": "event_started"
+          },
+          {
+            "event_id": "401874404",
+            "reason": "event_started"
+          },
+          {
+            "event_id": "401874404",
+            "reason": "event_started"
+          },
+          {
+            "event_id": "401874404",
+            "reason": "event_started"
+          },
+          {
+            "event_id": "401874403",
+            "reason": "event_started"
+          },
+          {
+            "event_id": "401874403",
+            "reason": "event_started"
+          },
+          {
+            "event_id": "401874403",
+            "reason": "event_started"
+          }
+        ],
         "errors": []
       }
     },
@@ -718,22 +697,104 @@
       "market": "spread",
       "model_id": "cfb-structural-v5.2",
       "route": "ncaaf",
-      "status": "no_scheduled_events",
-      "ledger_counts": {},
-      "generated_today_ledger_counts": {},
+      "status": "recorded",
+      "ledger_counts": {
+        "flat": 2
+      },
+      "generated_today_ledger_counts": {
+        "flat": 2
+      },
       "flat_coverage": {
-        "recorded_games": 0,
-        "priced_games": 0,
+        "recorded_games": 2,
+        "priced_games": 2,
         "off_date_priced_count": 0,
         "missing_priced_event_ids": [],
         "main_only": false,
         "main_without_flat_event_ids": []
       },
-      "reasons": {},
-      "source_exclusions": {},
+      "reasons": {
+        "FLAT_CALL": 2
+      },
+      "source_exclusions": {
+        "event_started": 18
+      },
       "forecast": {
         "status": "research",
         "logged": 0,
+        "skipped": [
+          {
+            "event_id": "401874404",
+            "reason": "event_started"
+          },
+          {
+            "event_id": "401874404",
+            "reason": "event_started"
+          },
+          {
+            "event_id": "401874404",
+            "reason": "event_started"
+          },
+          {
+            "event_id": "401874403",
+            "reason": "event_started"
+          },
+          {
+            "event_id": "401874403",
+            "reason": "event_started"
+          },
+          {
+            "event_id": "401874403",
+            "reason": "event_started"
+          },
+          {
+            "event_id": "401874404",
+            "reason": "event_started"
+          },
+          {
+            "event_id": "401874404",
+            "reason": "event_started"
+          },
+          {
+            "event_id": "401874404",
+            "reason": "event_started"
+          },
+          {
+            "event_id": "401874403",
+            "reason": "event_started"
+          },
+          {
+            "event_id": "401874403",
+            "reason": "event_started"
+          },
+          {
+            "event_id": "401874403",
+            "reason": "event_started"
+          },
+          {
+            "event_id": "401874404",
+            "reason": "event_started"
+          },
+          {
+            "event_id": "401874404",
+            "reason": "event_started"
+          },
+          {
+            "event_id": "401874404",
+            "reason": "event_started"
+          },
+          {
+            "event_id": "401874403",
+            "reason": "event_started"
+          },
+          {
+            "event_id": "401874403",
+            "reason": "event_started"
+          },
+          {
+            "event_id": "401874403",
+            "reason": "event_started"
+          }
+        ],
         "errors": []
       }
     },
@@ -742,22 +803,104 @@
       "market": "total",
       "model_id": "cfb-structural-v5.2",
       "route": "ncaaf",
-      "status": "no_scheduled_events",
-      "ledger_counts": {},
-      "generated_today_ledger_counts": {},
+      "status": "recorded",
+      "ledger_counts": {
+        "flat": 2
+      },
+      "generated_today_ledger_counts": {
+        "flat": 2
+      },
       "flat_coverage": {
-        "recorded_games": 0,
-        "priced_games": 0,
+        "recorded_games": 2,
+        "priced_games": 2,
         "off_date_priced_count": 0,
         "missing_priced_event_ids": [],
         "main_only": false,
         "main_without_flat_event_ids": []
       },
-      "reasons": {},
-      "source_exclusions": {},
+      "reasons": {
+        "FLAT_CALL": 2
+      },
+      "source_exclusions": {
+        "event_started": 18
+      },
       "forecast": {
         "status": "research",
         "logged": 0,
+        "skipped": [
+          {
+            "event_id": "401874404",
+            "reason": "event_started"
+          },
+          {
+            "event_id": "401874404",
+            "reason": "event_started"
+          },
+          {
+            "event_id": "401874404",
+            "reason": "event_started"
+          },
+          {
+            "event_id": "401874403",
+            "reason": "event_started"
+          },
+          {
+            "event_id": "401874403",
+            "reason": "event_started"
+          },
+          {
+            "event_id": "401874403",
+            "reason": "event_started"
+          },
+          {
+            "event_id": "401874404",
+            "reason": "event_started"
+          },
+          {
+            "event_id": "401874404",
+            "reason": "event_started"
+          },
+          {
+            "event_id": "401874404",
+            "reason": "event_started"
+          },
+          {
+            "event_id": "401874403",
+            "reason": "event_started"
+          },
+          {
+            "event_id": "401874403",
+            "reason": "event_started"
+          },
+          {
+            "event_id": "401874403",
+            "reason": "event_started"
+          },
+          {
+            "event_id": "401874404",
+            "reason": "event_started"
+          },
+          {
+            "event_id": "401874404",
+            "reason": "event_started"
+          },
+          {
+            "event_id": "401874404",
+            "reason": "event_started"
+          },
+          {
+            "event_id": "401874403",
+            "reason": "event_started"
+          },
+          {
+            "event_id": "401874403",
+            "reason": "event_started"
+          },
+          {
+            "event_id": "401874403",
+            "reason": "event_started"
+          }
+        ],
         "errors": []
       }
     }
@@ -833,8 +976,7 @@
     "recorded": 8,
     "off_season": 7,
     "all_events_started": 1,
-    "recorded_for_other_event_date": 1,
-    "no_scheduled_events": 2
+    "no_scheduled_events": 3
   },
   "duplicate_active_contract_groups": 0,
   "main_non_call_records": 0,
