@@ -37,6 +37,14 @@ fit on closing lines and has no untouched holdout. Rollback target `nfl-elo-tren
 `nba-total-v14` and `ncaab-spread-v8` serve from 12-06; the NCAAB spread v7 tests still read
 `ncaab-spread-v7` rows from 2026-11-21 only.
 
+**NBA spread shadows (2026-12-15).** Three Flat-only research challengers log beside the spread champion
+under `challengers.NBA.spread`: `nba-anchor-v11-spread` (gate G1 failed, so accuracy evidence only, its
+`main_min_edge` is null), `nba-spread-margin-v9-1`, and the `nba-spread-v13-engine` control, which repeats
+the champion's own engine probability so any divergence is visible. They write Flat paper rows only —
+never Main, never the auto-buyer — and removing the route turns them off. The `nba-spread-v14-*` and
+`nba-spread-v15-*` bundles are not registered yet: their artifacts carry `model_id` rather than the
+`model_version` the registry checks, and neither has a reviewed serving path.
+
 ## What buys
 
 Auto-buyer: enabled, **live ON** (off 2026-12-10 19:05 to 20:34 ET on operator order). Unit $5. Limits: $25 a game, $500 spend and $50 net loss a day (hand

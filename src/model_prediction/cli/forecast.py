@@ -86,7 +86,7 @@ from ..models.nba_spread_v13 import NBA_SPREAD_V13_VERSION, build_nba_spread_v13
 from ..models.nba_v91 import NBA_TOTAL_V92_VERSION, NBATotalModelV92
 from ..pricing import implied_probability
 from ..production_registry import ProductionModelRegistry, compute_artifact_hash
-from ..runtime_paths import RuntimePaths
+from ..runtime_paths import RuntimePaths, rerouted_data_root
 from ..soccer_forward import build_soccer_total_slate  # noqa: F401 -- re-export for compat
 from ..tennis_forward import build_tennis_slate  # noqa: F401 -- re-export for compat
 from .commands import (
@@ -148,6 +148,7 @@ from .forecast_nba_helpers import (  # noqa: F401 -- re-export for compat
     _snapshot_season_games_min,
 )
 from .forecast_nba_moneyline_challengers import run_nba_moneyline_challengers_best_effort
+from .forecast_nba_spread_challengers import run_nba_spread_challengers_best_effort
 from .forecast_nfl import (  # noqa: F401 -- re-export for compat
     _forecast_nfl_spread_sport,
     _forecast_nfl_total_sport,
@@ -1579,7 +1580,9 @@ def _forecast_nba_spread_slate(data_root, args_date: str, client) -> dict:
     except (FileNotFoundError, OSError, KeyError, TypeError, ValueError):
         champion = None
     if _nba_spread_v13_routed(loaded_registry):
-        snapshot_path = Path(data_root) / "odds" / "nba" / args_date / "polymarket_snapshots.jsonl"
+        snapshot_path = (
+            rerouted_data_root(Path(data_root)) / "odds" / "nba" / args_date / "polymarket_snapshots.jsonl"
+        )
         snapshot_rows = _quotes_known_at(_read_polymarket_snapshot_rows(snapshot_path), observed_at)
         return build_nba_spread_v13_slate(
             data_root=Path(data_root),
@@ -1698,7 +1701,9 @@ def _forecast_nba_spread_slate(data_root, args_date: str, client) -> dict:
     scoreboard = client.scoreboard("NBA", args_date)
     events = scoreboard.get("events", [])
 
-    snapshot_path = Path(data_root) / "odds" / "nba" / args_date / "polymarket_snapshots.jsonl"
+    snapshot_path = (
+        rerouted_data_root(Path(data_root)) / "odds" / "nba" / args_date / "polymarket_snapshots.jsonl"
+    )
     snapshot_rows = _read_polymarket_snapshot_rows(snapshot_path)
     snapshot_rows = _quotes_known_at(snapshot_rows, observed_at)
     spread_rows = [row for row in snapshot_rows if row.get("market_type") == "spread"]
@@ -1920,15 +1925,24 @@ def _forecast_nba_spread_sport(
     """Log NBA spread picks to Main (CALL only) + Flat (every candidate)."""
     forecast = _forecast_nba_spread_slate(data_root, args_date, ESPNClient())
     if forecast.get("anchor_v10_serving"):
-        return log_nba_anchor_v10_serving(
+        return _with_nba_spread_challengers(
+            log_nba_anchor_v10_serving(
+                forecast=forecast,
+                market="spread",
+                data_root=data_root,
+                args_date=args_date,
+                config=config,
+                registry=registry,
+                bans=bans,
+                main_ledger=main_ledger,
+                flat_ledger=flat_ledger,
+            ),
             forecast=forecast,
-            market="spread",
             data_root=data_root,
             args_date=args_date,
             config=config,
             registry=registry,
             bans=bans,
-            main_ledger=main_ledger,
             flat_ledger=flat_ledger,
         )
     is_spread_v13 = forecast.get("model_version") == NBA_SPREAD_V13_VERSION
@@ -1946,11 +1960,20 @@ def _forecast_nba_spread_sport(
         main_ledger=main_ledger,
         flat_ledger=flat_ledger,
     )
-    if is_spread_v13:
-        return result
-    return _with_nba_anchor_v10(
+    if not is_spread_v13:
+        result = _with_nba_anchor_v10(
+            result,
+            "spread",
+            data_root=data_root,
+            args_date=args_date,
+            config=config,
+            registry=registry,
+            bans=bans,
+            flat_ledger=flat_ledger,
+        )
+    return _with_nba_spread_challengers(
         result,
-        "spread",
+        forecast=forecast,
         data_root=data_root,
         args_date=args_date,
         config=config,
@@ -1958,6 +1981,34 @@ def _forecast_nba_spread_sport(
         bans=bans,
         flat_ledger=flat_ledger,
     )
+
+
+def _with_nba_spread_challengers(
+    result: dict, *, forecast: dict, data_root, args_date: str, config: dict, registry, bans, flat_ledger
+) -> dict:
+    """Log the routed NBA spread shadow challengers AFTER the champion's own rows (Flat only).
+
+    ``challengers.NBA.spread`` routes them; an empty route logs nothing. Contained: a challenger
+    failure is reported in the result and never reaches the champion's rows or Main.
+    """
+    if flat_ledger is None:
+        return result
+    observed = forecast.get("observed_at_utc")
+    try:
+        result["spread_challengers"] = run_nba_spread_challengers_best_effort(
+            args_date=args_date,
+            config=config,
+            registry=registry,
+            bans=bans,
+            flat_ledger=flat_ledger,
+            data_root=data_root,
+            champion_forecast=forecast,
+            observed_at=parse_utc(str(observed)) if observed else None,
+        )
+    except Exception:  # challenger logging is best-effort by design
+        logger.warning("NBA spread challengers did not run", exc_info=True)
+        result["spread_challengers"] = {"status": "unavailable"}
+    return result
 
 
 def _with_nba_anchor_v10(
@@ -2230,7 +2281,9 @@ def _forecast_nba_total_slate(data_root, args_date: str, client) -> dict:
     scoreboard = client.scoreboard("NBA", args_date)
     events = scoreboard.get("events", [])
 
-    snapshot_path = Path(data_root) / "odds" / "nba" / args_date / "polymarket_snapshots.jsonl"
+    snapshot_path = (
+        rerouted_data_root(Path(data_root)) / "odds" / "nba" / args_date / "polymarket_snapshots.jsonl"
+    )
     snapshot_rows = _read_polymarket_snapshot_rows(snapshot_path)
     snapshot_rows = _quotes_known_at(snapshot_rows, observed_at)
     total_rows = [

@@ -280,6 +280,55 @@ prediction_service:
       174-134 (56.49% ATS, +24.08U / +7.82% ROI MajAll; 236 Raw>=0% 136-100 57.63%
       +26.30U / +11.14% ROI) vs v12 157-151 (-12.78U). Runs in paper auto-buyer
       ([0.0, 0.25), buy_window_minutes=9).'
+  - model_id: nba-anchor-v11-spread
+    sport: NBA
+    market: spread
+    implementation: json_artifact
+    artifact: config/models/research/nba-anchor-v11-spread.json
+    enabled: true
+    serving_status: shadow
+    evidence_status: historical_only
+    replacement_priority: low
+    rollback_model: null
+    note: 'Shadow challenger (operator request 2026-12-15). nba-player-v10 (avail) home-margin
+      means blended into the devigged-consensus / Polymarket-mid anchor line at lambda 0.283
+      (sigma 13.398, main_min_edge null = no Main floor). Gate G1 failed on the 2025-11-03..2026-02-22
+      validation window (corr_val 0.0092, 95% interval -0.0471..+0.0691), so this is accuracy
+      evidence only. Flat-only rows written by forecast_nba_spread_challengers beside
+      nba-spread-v13; never champion, never Main, never the auto-buyer. Removing
+      challengers.NBA.spread turns it off.'
+  - model_id: nba-spread-margin-v9-1
+    sport: NBA
+    market: spread
+    implementation: json_artifact
+    artifact: config/models/research/nba-spread-margin-v9-1.json
+    enabled: true
+    serving_status: shadow
+    evidence_status: historical_only
+    replacement_priority: low
+    rollback_model: null
+    note: 'Shadow challenger (operator request 2026-12-15). NBAStructuralV91Engine from
+      config/models/research/nba-spread-margin-v9-1.json (margin_sd 14.0, logistic_scale 11.8,
+      moneyline_margin_weight 0.3, market_blend_weight 0.0). The research artifact itself says
+      "not registered, not whitelisted; research challenger to nba-spread-margin-v9". Flat-only
+      rows written by forecast_nba_spread_challengers beside nba-spread-v13; never champion,
+      never Main, never the auto-buyer. Removing challengers.NBA.spread turns it off.'
+  - model_id: nba-spread-v13-engine
+    sport: NBA
+    market: spread
+    implementation: json_artifact
+    artifact: config/models/research/nba-spread-v13-engine.json
+    enabled: true
+    serving_status: shadow
+    evidence_status: historical_only
+    replacement_priority: low
+    rollback_model: null
+    note: 'Engine control (operator request 2026-12-15), not an independent challenger.
+      config/models/research/nba-spread-v13-engine.json is the frozen ensemble engine that
+      nba-spread-v13 loads (pinned by nba-spread-v13.json underlying_artifact_hash), so its
+      probability repeats the champion own by construction. The shadow rows exist so a divergence
+      between the served champion row and the pinned engine is visible. Flat-only paper rows,
+      never champion, never Main, never the auto-buyer. Removing challengers.NBA.spread turns it off.'
   - model_id: nba-anchor-v12-spread
     sport: NBA
     market: spread
@@ -1387,6 +1436,10 @@ prediction_service:
       moneyline:
       - nba-elo-logit-v11
       - nba-elo-topband-v5.1
+      spread:
+      - nba-anchor-v11-spread
+      - nba-spread-margin-v9-1
+      - nba-spread-v13-engine
     NFL:
       moneyline: null
       spread: null
@@ -1526,6 +1579,9 @@ prediction_service:
   - nba-elo-logit-v11
   - nba-elo-topband-v5.1
   - nba-spread-v13
+  - nba-anchor-v11-spread
+  - nba-spread-margin-v9-1
+  - nba-spread-v13-engine
   - nba-anchor-v12-spread
   - nba-total-v14
   - nba-anchor-v10
@@ -1645,6 +1701,9 @@ prediction_service:
     nba-elo-logit-v11: config/models/nba-elo-logit-v11.json
     nba-elo-topband-v5.1: config/models/nba-elo-topband-v5.1.json
     nba-spread-v13: config/models/nba-spread-v13.json
+    nba-anchor-v11-spread: config/models/research/nba-anchor-v11-spread.json
+    nba-spread-margin-v9-1: config/models/research/nba-spread-margin-v9-1.json
+    nba-spread-v13-engine: config/models/research/nba-spread-v13-engine.json
     nba-anchor-v12-spread: config/models/nba-anchor-v12-spread.json
     nba-anchor-v10: config/models/nba-anchor-v10.json
     nba-total-v14: config/models/nba-total-v14.json
