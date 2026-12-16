@@ -26,6 +26,8 @@ DRAWS = 20_000
 SEED = 20261216
 # Two challengers are read, so each gets a 97.5% interval.
 PERCENTILES = (1.25, 98.75)
+# Pre-cohort amendment of Dec 16: a pass needs paired records on this share of cohort games.
+MIN_PAIRED_PCT = 90
 
 
 def cohort_records(root: Path, model: str) -> dict[str, dict]:
@@ -70,18 +72,20 @@ def interval(differences: Sequence[float], days: Sequence[date]) -> tuple[float,
 
 
 def summarise(model: str, rows: Mapping[str, Mapping[str, Any]], finals: Mapping[str, int]) -> dict[str, Any]:
-    """Compare candidate and base on every population game. ``finals`` defines the population."""
+    """Compare candidate and base on the paired games. ``finals`` defines the population for coverage."""
     reasons: dict[str, int] = {}
+    misses: dict[str, str] = {}
     paired = []
     for key in sorted(finals):
         row = rows.get(key)
         if row is None or row["status"] != "PREDICTION":
             label = "no_record" if row is None else row["reason"]
             reasons[label] = reasons.get(label, 0) + 1
+            misses[key] = label
         else:
             paired.append((row, finals[key]))
     out: dict[str, Any] = {"model": model, "games": len(finals), "paired": len(paired),
-                           "unpaired": reasons, "pass": False}
+                           "unpaired": reasons, "unpaired_games": misses, "pass": False}
     if not paired:
         return out
     days = [pp.utc(row["tip"]).astimezone(pp.ET).date() for row, _ in paired]
@@ -109,10 +113,11 @@ def summarise(model: str, rows: Mapping[str, Mapping[str, Any]], finals: Mapping
         out[label] = stats
     difference = errors["candidate"] - errors["base"]
     low, high = interval(difference, days)
+    covered = 100 * len(paired) >= MIN_PAIRED_PCT * len(finals)
     out |= {
         "metric": "squared probability error" if model == "winner" else "absolute point error",
         "mean_difference": float(difference.mean()), "interval_97_5": [low, high],
-        "complete_coverage": not reasons, "pass": not reasons and high < 0,
+        "paired_pct": 100 * len(paired) / len(finals), "coverage_met": covered, "pass": covered and high < 0,
     }
     return out
 

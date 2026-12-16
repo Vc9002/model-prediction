@@ -292,7 +292,7 @@ def test_a_game_replayed_on_another_date_is_unpaired(root, monkeypatch, tmp_path
         record(root, "total", key, "2027-01-02T22:00:00+00:00", status="PREDICTION", point=221.0, base_point=230.0)
     board = scoreboards(monkeypatch, {"2027-01-02": ["a"], "2027-01-09": ["postponed"]})
     out = score.read(root, "total", datetime(2027, 2, 1, tzinfo=UTC), board)
-    assert out["read"] and out["unpaired"] == {"rescheduled_after_record": 1} and not out["pass"]
+    assert out["read"] and out["unpaired"] == {"rescheduled_after_record": 1} and not out["coverage_met"]
 
 
 def predictions(count, candidate, base):
@@ -303,12 +303,14 @@ def predictions(count, candidate, base):
     return rows
 
 
-def test_a_better_candidate_passes_only_with_complete_coverage():
-    rows = predictions(100, 221.0, 230.0)
-    finals = dict.fromkeys(rows, 220)
-    assert score.summarise("total", rows, finals)["pass"]
-    short = score.summarise("total", rows, finals | {"unlogged": 220})
-    assert short["unpaired"] == {"no_record": 1} and not short["pass"]
+@pytest.mark.parametrize(("paired", "passes"), [(100, True), (91, True), (90, True), (89, False)])
+def test_a_better_candidate_passes_from_90_percent_paired_coverage(paired, passes):
+    rows = predictions(paired, 221.0, 230.0)
+    finals = dict.fromkeys(map(str, range(100)), 220)
+    out = score.summarise("total", rows, finals)
+    assert out["paired"] == paired and out["mean_difference"] == pytest.approx(-9.0)
+    assert out["coverage_met"] is passes and out["pass"] is passes
+    assert out["unpaired_games"] == dict.fromkeys(sorted(set(finals) - set(rows)), "no_record")
 
 
 def test_a_worse_candidate_fails():
