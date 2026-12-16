@@ -34,6 +34,7 @@ test's window; if it was run, date it and say so before that test's read.
 - **Fails silently:** research runs in a thread after the capture's exit code is fixed (`nba_pretip_capture_worker.py:9-16`); it is skipped in memory or blackout windows, on short budget or a cold state build (`:145-151`; `nba_v10_forward.py:1458,1468`), and a step error is only a warning (`:1397`). No `system_health.py` check names this log. A stale box feed turns records into NO_CALLs (`nba_v10_forward.py:789-793`).
 - Run: `MODEL_PREDICTION_RUNTIME_ROOT=E:/model-prediction-runtime .venv/Scripts/python.exe scripts/nba_research/injury_side/report.py`
 - Contamination: deleting `nba_v10_forward.py` (proposed, brainstorm section 8, line 639) would end the capture. Changing the research anchor sigma would change logged consensus means mid-cohort `[I]` (`nba_v10_forward.py:479`).
+- Incidental look 12-16: while inspecting the columns of `outputs/nba/spread_v13/dataset_cache.pkl` for a pre-12-04 replay comparison, an agent printed one row and saw one cohort game's final score (San Antonio at Boston, tipped 12-12T01:00Z, 12-11 ET, ESPN 401909456). Nothing was computed, selected or changed from it, and it is in none of the comparison tables.
 
 **A3. NCAAB spread v7, tips before against after 17:00 ET**
 - Spec `docs/research/ncaab_spread_v7_afternoon_test.md` (registered 11-25).
