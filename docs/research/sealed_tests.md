@@ -78,6 +78,15 @@ test's window; if it was run, date it and say so before that test's read.
 - Run: **no scorer** (no `.py` file names the gate id).
 - Contamination: any v7 refit after week 0 restarts the count; the gate's primary is a market test that ROADMAP section 6 dropped (`docs/ROADMAP.md:162`), and changing it voids this gate id.
 
+**A9. NBA December challengers (winner: v13 plus the pregame spread; totals: v14 HGBR corrected for recent misses)**
+- Spec `scripts/nba_research/dec26_accuracy/winner.spec.json` and `total.spec.json` (frozen in `d69b87ca`, 12-16; hashes in that directory's `README.md`). Scorer `score.py` beside them. Registered 12-16.
+- Population: regular-season and postseason games with a final whose T-60 cutoff is at or after 2026-12-31T17:00Z. Each model is read against its own unchanged base (nba-ml-v13; the v14 HGBR leg) from one immutable pre-tip record per game.
+- Read once per model: when 500 cohort games have a record and the ET date holding the 500th is over. Winner: squared home-win probability error. Totals: absolute point error. Pass needs a paired record for every game and the upper end of the 97.5% date-cluster bootstrap interval below zero. A missing final blocks the read.
+- Before: record counts and NO_CALL reasons only. **No error, correction value or outcome figure for any game tipping from 2026-12-04T00:00Z.** The totals correction reads finals from that date on as its trailing lookback at forecast time, machine-only (allowed 12-16). The record files under `<runtime>/research/nba_dec26_accuracy/` hold forecasts and the correction, and `<runtime>/research/nba_dec26_accuracy_forward/` holds finals: do not open or summarise either. Fitting and the frozen splits use earlier games only. Lookback base forecasts for 12-03 to the first live day are a marked replay.
+- Feed: `ModelPrediction-NbaPretipCapture` starts `forward.py tick` while `<runtime>/research/nba_dec26_accuracy_forward/enabled` exists; Polymarket spread captures under `<runtime>/odds/nba/`. A game with no record, no base forecast or (winner) no usable spread is a coverage gap. No `system_health.py` check names this job.
+- Run: counts `.venv/Scripts/python.exe scripts/nba_research/dec26_accuracy/forward.py counts`; read `.venv/Scripts/python.exe scripts/nba_research/dec26_accuracy/score.py --model winner` (or `total`), with `MODEL_PREDICTION_RUNTIME_ROOT` set. Below the trigger `score.py` prints counts only.
+- Contamination: the cohort overlaps A2's and A1's. **Each read prints outcome figures on games that are also in A2's cohort** (v13 and v14 both sit on v10 basketball features), and the winner read scores moneyline accuracy on games also in A1's; date and log whichever read comes first for the other. A change to nba-ml-v13, the v14 engine, or the shared v10 state mid-cohort changes a base.
+
 ## B. Dropped, superseded or dormant, never finally read (running one is still a look)
 
 | Test and spec | Trigger | State, command, hazard |
@@ -145,6 +154,7 @@ still applies.
 | 02-28 | A3 deadline (`afternoon.py`; its inconclusive read opens 03-01) |
 | March `[I]` | MLB spring gate |
 | about April | A1 at 820 games, else 04-16; C: NCAAB totals re-read; A6 not before 04-15 |
+| about mid-March `[I]` | A9 at 500 games from 12-31, one read per model |
 | mid-April to 05-01 `[I]` | A2 at 850 games, else on or after 05-01 |
 | after the last 2027 bowl | A8 |
 | about 2030 | A7 |

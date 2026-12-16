@@ -1,6 +1,6 @@
 # NBA December accuracy research
 
-**Freeze status: both specs are fitted on labelled walk-forward replay packets** (see "Replay packets"). The coverage section below describes why contemporaneous packets could not be used; it is kept as written before the replay was approved. No daily capture or scoring job is registered.
+**Freeze status: both specs are fitted on labelled walk-forward replay packets** (see "Replay packets"). The coverage section below describes why contemporaneous packets could not be used; it is kept as written before the replay was approved. Forward logging runs from the existing pre-tip capture task (see "Forward logging").
 
 ## Comparator reproduction and coverage
 
@@ -43,7 +43,7 @@ Known limits of the replay:
 - The v9-1 component inside the v14 blend and features has a rolling-window length tuned on Nov 2025–Feb 2026, the dates that supply most totals train rows. Those rows set the totals residual SD. Validation and holdout dates are later.
 - v13 and v14 model selection (features, variants, promotion) looked at 2025-26 validation and at 2026-27 games that overlap these holdouts. The +1.85-point bias that motivated the totals challenger was measured on these same 2026-27 games. The holdouts are therefore not independent evidence; the 500-game prospective read is the test.
 - The winner holdout is about 50 games. It is a sanity check and is not evidence either way.
-- From Dec 31 the totals correction needs finals from the previous 14 or 28 days. While the injury-side test is sealed, those finals belong to its scope, so the prospective totals read needs that conflict settled before it starts.
+- From Dec 31 the totals correction needs finals from the previous 28 days, which are inside the injury-side test's sealed scope. Decided Dec 16: finals from games tipping on or after Dec 4 are allowed as that lookback at forecast time, machine-only, with no error, correction value or outcome figure printed or reported for them before the 500-game read. Fitting and the frozen splits stay pre-seal.
 
 ## Input and commands
 
@@ -66,7 +66,7 @@ Run with the verified as-of packets immediately before each game’s T−60 cuto
 
 Count every standard NBA regular-season and playoff completed game whose scheduled tip and decision cutoff both follow the freeze and whose outcome falls within the approved test scope. Include overtime and neutral courts. Omit canceled games and treat rescheduled events once at their actual played schedule. Finish the ET slate containing the 500th completed game. Respect all sealed research scopes, including the unresolved April NBA seal, before starting or reading. Retain schedule denominators and one paired immutable pre-tip forecast per event; no backfill. Missing any pair fails the all-games coverage requirement. Publish the count and causes even when coverage fails. Score push-free binary totals only against identical, timestamped exact lines, with push and no-line counts separate.
 
-Resample complete ET date clusters with replacement, keeping base and candidate paired. Run 20,000 bootstrap draws with seed 20261216. Compute the game-weighted mean candidate-minus-base per-game squared winner probability error for model 1, and absolute point error for model 2. Use a two-sided percentile interval with endpoints 1.25% and 98.75% for each. Each model passes only with complete paired all-game coverage and its upper bound strictly below zero. Otherwise it fails to establish improvement. Report the paired metrics, counts, and interval even when the uncertainty spans zero. Do not retune during the 500-game read. There is no prospective scoring command in this patch.
+Resample complete ET date clusters with replacement, keeping base and candidate paired. Run 20,000 bootstrap draws with seed 20261216. Compute the game-weighted mean candidate-minus-base per-game squared winner probability error for model 1, and absolute point error for model 2. Use a two-sided percentile interval with endpoints 1.25% and 98.75% for each. Each model passes only with complete paired all-game coverage and its upper bound strictly below zero. Otherwise it fails to establish improvement. Report the paired metrics, counts, and interval even when the uncertainty spans zero. Do not retune during the 500-game read. The scoring command is `score.py` (see "Forward logging"); the registered test is docs/research/sealed_tests.md, A9.
 
 ## Frozen specs and the one holdout read
 
@@ -105,4 +105,34 @@ The same comparison on validation, where the parameters were selected. The winne
 
 Denominators: the winner holdout dates held 52 games (2 without a usable spread) and the totals holdout dates held 148 (17 without a v14 row, 9 of them on Nov 20). Copies of the packet manifests, with the excluded ids, are committed here as `*-manifest.json`.
 
-All SHA-256 values above and inside the specs are of the Windows working-copy bytes (CRLF, `core.autocrlf=true`). A git blob or an LF checkout of the same files hashes differently.
+All SHA-256 values above and inside the specs are of the Windows working-copy bytes (CRLF, `core.autocrlf=true`). `.gitattributes` here pins those line endings, so a fresh checkout reproduces them under `core.autocrlf` true or false (checked Dec 16 on both). The base artifact config/models/nba-ml-v13.json is outside this directory, so `forward.py` accepts its pinned hash with either line ending.
+
+## Forward logging
+
+`ModelPrediction-NbaPretipCapture` (every 5 minutes, 11:00-02:00 ET) starts `forward.py tick` as a separate below-normal-priority process after its own capture and re-price, and does not wait for it. No task was added. The switch is one file: the logger runs while `<runtime>/research/nba_dec26_accuracy_forward/enabled` exists, and deleting it stops the logger. `--no-forward` on the worker also skips it, and so does the worker's 00:15-01:20 memory window.
+
+A tick with no game near its cutoff does nothing. In the three hours before a cutoff it builds the day's player states. From 10 minutes before a game's cutoff it builds that game's base packet (and, for the winner, the spread under the frozen `spread_rule`) and calls the frozen `study.py predict-date`. A totals game is recorded as soon as its packet exists; a winner game waits for the last tick before the cutoff, so `spread_rule` sees the newest book. If something is missing it retries on the next tick, and with 5.5 minutes or less left it sends the game as it is, which records a NO_CALL with its reason. A game played on a different ET date from the one it was recorded for is scored as unpaired (`rescheduled_after_record`).
+
+| What | Where, under the runtime root |
+| --- | --- |
+| One permanent record per game and model (sealed) | research/nba_dec26_accuracy/ |
+| Totals base packets and finals for the lookback (sealed) | research/nba_dec26_accuracy_forward/packets/, finals.json |
+| Ticks that did something: counts and error names, no values | research/nba_dec26_accuracy_forward/tick.log |
+| Failures | research/nba_dec26_accuracy_forward/errors.log, stderr.log |
+
+From the project root, with `MODEL_PREDICTION_RUNTIME_ROOT` set:
+
+```powershell
+.venv/Scripts/python.exe scripts/nba_research/dec26_accuracy/forward.py counts   # records by status and NO_CALL reason
+.venv/Scripts/python.exe scripts/nba_research/dec26_accuracy/score.py --model winner   # counts until n=500, then the one read
+.venv/Scripts/python.exe scripts/nba_research/dec26_accuracy/score.py --model total
+```
+
+`counts` reports records before the cohort (dry running) separately from the cohort, which starts with cutoffs at or after Dec 31 12:00 ET. `score.py` loads no score until 500 cohort games have a record and the ET date of the 500th is over. Then it claims the read in `forward_reads/`, writes the result there, and refuses a second run; keep those files.
+
+Parity, checked Dec 16 before switching it on:
+
+- nba-ml-v13: the 13 games on Dec 16, built through `forward.py` and through production's `build_nba_ml_v13_slate` at the same observation time, gave identical probabilities and `m_v10` (largest difference 0). A packet is refused when v13 reports a team or player-rating fallback.
+- v14 HGBR: the leg is fitted once from the pinned cache and persisted; its predictions equal the frozen refit exactly. Daily features come from the production v14 engine; for the 11 games on Dec 2, computed at T-60, every component matched the replay packets and the point forecast was identical. A game where the engine falls back gets no packet.
+
+Before live logging began there are no contemporaneous v14 packets, so `forward.py backfill` recomputed them from Dec 3 at each game's cutoff. They are marked `replay`, feed the totals lookback only, and are never records or scored.
