@@ -119,6 +119,13 @@ $nbaPretipTrigger = New-ScheduledTaskTrigger -Daily -At '11:00'
 $nbaPretipTrigger.Repetition = (New-ScheduledTaskTrigger -Once -At '11:00' -RepetitionInterval (New-TimeSpan -Minutes 5) -RepetitionDuration (New-TimeSpan -Hours 15)).Repetition
 Register-WorkerTask 'ModelPrediction-NbaPretipCapture' 'nba-pretip-capture' $nbaPretipTrigger 'model-prediction NBA pre-tip ESPN odds and Polymarket quote capture'
 
+# nba-total-v15-deep day features (Flat paper challenger): :12 and :42 from 07:12 to 23:42 local, so a
+# rebuild after new injury news is on disk before the next hourly daily run at :02. Exits in seconds
+# when nothing changed or there are no games.
+$nbaV15DeepTrigger = New-ScheduledTaskTrigger -Daily -At '07:12'
+$nbaV15DeepTrigger.Repetition = (New-ScheduledTaskTrigger -Once -At '07:12' -RepetitionInterval (New-TimeSpan -Minutes 30) -RepetitionDuration (New-TimeSpan -Hours 17)).Repetition
+Register-WorkerTask 'ModelPrediction-NbaTotalV15DeepDay' 'nba-total-v15-deep-day' $nbaV15DeepTrigger 'model-prediction NBA total v15-deep pregame feature build (paper challenger)'
+
 # NCAAF pre-kickoff close capture: every 10 minutes from 09:09 to 01:09 local (Eastern), so each
 # game's own contracts plus its moneyline and most balanced spread/total are quoted two or three
 # times in the last 25 minutes before kickoff (settlement's close; quick 261121-pkc). The :09 offset

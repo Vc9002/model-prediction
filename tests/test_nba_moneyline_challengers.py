@@ -588,11 +588,12 @@ def challenger_env(monkeypatch, tmp_path):
             "market_slug": "nba-bos-mia",
             "no_vig_probability": 0.57,
         },
-        "champion_hash_override": None,
+        "champion_id": "nba-ml-v13",
+        "parent_hash_override": None,
     }
 
     def fake_load(_cls, _root):
-        return _FakeProductionRegistry(state["routed"])
+        return _FakeProductionRegistry(state["routed"], state["champion_id"])
 
     def fake_slate(**kwargs):
         model_id = Path(kwargs["artifact_path"]).stem
@@ -608,8 +609,8 @@ def challenger_env(monkeypatch, tmp_path):
 
     def fake_exact(model_id):
         payload, error = real_load_exact(model_id)
-        if model_id == "nba-elo-trend-lr-v5" and state["champion_hash_override"] and payload is not None:
-            payload = dict(payload, artifact_hash=state["champion_hash_override"])
+        if model_id == "nba-elo-trend-lr-v5" and state["parent_hash_override"] and payload is not None:
+            payload = dict(payload, artifact_hash=state["parent_hash_override"])
         return payload, error
 
     def fake_eligibility(request, registry, bans, exposure, policy, **kwargs):
@@ -731,10 +732,21 @@ def test_a_rerun_is_a_duplicate_skip_and_is_not_counted_as_logged(challenger_env
         )
 
 
+def test_topband_parent_hash_is_checked_against_v5_not_the_current_champion(challenger_env) -> None:
+    # The NBA moneyline champion moved to nba-ml-v13 on 2026-12-12; topband still extends v5's
+    # artifact, so a different serving champion must not block it.
+    challenger_env["champion_id"] = "nba-ml-v13"
+    ledger = _FakeFlatLedger()
+    result = _log(challenger_env, ledger)
+    entry = result["challengers"]["nba-elo-topband-v5.1"]
+    assert entry["status"] == "ok" and entry["logged"] == 1
+    assert "nba-elo-topband-v5.1" in challenger_env["slate_calls"]
+
+
 def test_a_parent_hash_mismatch_blocks_the_child_and_still_logs_the_independent_challenger(
     challenger_env,
 ) -> None:
-    challenger_env["champion_hash_override"] = "0" * 64
+    challenger_env["parent_hash_override"] = "0" * 64
     ledger = _FakeFlatLedger()
     result = _log(challenger_env, ledger)
     blocked = result["challengers"]["nba-elo-topband-v5.1"]

@@ -31,6 +31,7 @@ import argparse
 import json
 import logging
 import os
+import subprocess
 import sys
 import threading
 import time
@@ -98,6 +99,33 @@ def _open_nba_pick_slugs(paths) -> frozenset[str]:
         return frozenset()
 
 
+def start_dec26_forward_logger(paths: RuntimePaths) -> None:
+    """Start the December NBA challengers' forward logger as its own low-priority process. Never raises.
+
+    Off unless the ``enabled`` file exists in its work directory. It is not waited for: it has its own
+    lock and a 240 s deadline, so it cannot hold up the capture or change the exit code.
+    """
+    try:
+        work = Path(paths.runtime_root) / "research" / "nba_dec26_accuracy_forward"
+        if not (work / "enabled").exists() or _in_memory_pressure_window(datetime.now(_ET)):
+            return
+        script = Path(paths.repo_root) / "scripts" / "nba_research" / "dec26_accuracy" / "forward.py"
+        flags = 0
+        if sys.platform == "win32":
+            flags = subprocess.CREATE_NO_WINDOW | subprocess.BELOW_NORMAL_PRIORITY_CLASS
+        with (work / "stderr.log").open("ab") as errors:
+            subprocess.Popen(
+                [sys.executable, "-W", "ignore", str(script), "tick"],
+                cwd=paths.repo_root,
+                stdin=subprocess.DEVNULL,
+                stdout=subprocess.DEVNULL,
+                stderr=errors,
+                creationflags=flags,
+            )
+    except Exception:  # research must never stop or change the capture
+        _logger.warning("NBA December forward logger failed to start", exc_info=True)
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(prog="nba-pretip-capture", description=__doc__.splitlines()[0])
     parser.add_argument(
@@ -152,6 +180,9 @@ def main(argv: list[str] | None = None) -> int:
         timed_out = reprice.get("status") == "timeout"
         if reprice.get("status") != "off":  # a switched-off step leaves the printed result unchanged
             result = {**result, "nba_pretip_reprice": reprice}
+    if not args.no_forward:
+        # After the capture and the re-price, so it competes with neither and sees this run's quotes.
+        start_dec26_forward_logger(paths)
     if reprice_still_writing(reprice if not args.no_reprice else {}):
         # The thread is mid-write: no further step, and the status above says what already landed.
         result = {**result, "nba_v10_forward": {"status": "skipped_reprice_busy"}}

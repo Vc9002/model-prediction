@@ -1,0 +1,33 @@
+{
+  "base_sha256": "f0be7cc4a20a1e33effcf76d29f5fdb825acb102044f93efe3409a76640af00e",
+  "code_sha256": "f5bf94093abf5971b8a3d03b5fddb16d2ac20239338f32fe694263d7b655401a",
+  "fraction": 0.25,
+  "frozen_at": "2026-12-16T21:47:43.201078+00:00",
+  "holdout_count": 131,
+  "holdout_out": "E:\\MP\\scripts\\nba_research\\dec26_accuracy\\total.holdout.json",
+  "holdout_sha256": "3e7ccf362635f7ef8941a9690bd7f7aeb1e8900117ec5e3241ebcf495b49c2a2",
+  "issue_minutes": 15,
+  "lead_minutes": 60,
+  "lookback": 28,
+  "min_history": 20,
+  "model": "total",
+  "producer_sha256": "4c04d8c86af2153442723bb972ab9d88ccf57bb6a0b3f214c9ec525ae5e8f6e7",
+  "prospective_start": "2026-12-31T12:00:00-05:00",
+  "sigma": 18.777580810687205,
+  "train_sha256": "d76d39d3c983458bbd6a50260c64bf5419f128668d1a537f0f91e6be08462394",
+  "validation": {
+    "base": {
+      "bias": 2.478738443991115,
+      "mae": 14.863102112629338
+    },
+    "binary": 0,
+    "candidate": {
+      "bias": 1.541839295934932,
+      "mae": 14.819582902744097
+    },
+    "paired": 134,
+    "pushes": 0,
+    "slate": 134
+  },
+  "validation_sha256": "e1e038e0538de82b7f70e52666297ec22d1c5fc11bc69e1267417f3f9b1370c0"
+}

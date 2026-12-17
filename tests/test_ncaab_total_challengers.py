@@ -182,6 +182,40 @@ def test_hook_predictions_equal_standalone_models_with_v9_loaded_first(
             assert got.feature_basis == expected.feature_basis
 
 
+def test_v6_routed_first_matches_standalone_and_leaves_the_others_unchanged(
+    wired: SimpleNamespace, roots: dict[str, object], monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    from model_prediction.models.ncaab_total_v6 import ncaab_total_v6_model
+
+    monkeypatch.setattr(
+        production_registry,
+        "_resolve_entrypoint",
+        lambda name: ncaab_total_v6_model if name == "ncaab-total-v6" else (lambda: _model(name, roots)),
+    )
+    ids = ("ncaab-total-v6", *IDS)
+    entries = [SimpleNamespace(model_id=i, entry=i) for i in ids]
+    registry = SimpleNamespace(challengers_for=lambda sport, market: entries)
+
+    priced = challengers.ncaab_total_challenger_predictions(_history(), _upcoming(), registry=registry)
+    assert list(priced) == list(ids)
+    for model_id in ids:
+        model = ncaab_total_v6_model() if model_id == "ncaab-total-v6" else _model(model_id, roots)
+        alone = [p for p in model.predict_totals(_history(), _upcoming()) if p.market_type == "total"]
+        assert priced[model_id]["reason"] is None
+        assert priced[model_id]["dropped"] == {}
+        assert len(priced[model_id]["predictions"]) == len(alone) == 3
+        for expected in alone:
+            got = priced[model_id]["predictions"][str(expected.event_id)]
+            assert got.model_version == model_id
+            assert got.probabilities == expected.probabilities
+            assert got.inference_inputs == expected.inference_inputs
+
+    ledger = MultiSportPickLedger(tmp_path / "data", flat=True)
+    result = _log(ledger, registry)
+    assert result["challengers"]["ncaab-total-v6"]["logged"] == 3
+    assert [r["model_version"] for r in ledger.rows()].count("ncaab-total-v6") == 3
+
+
 def test_flat_rows_per_model_are_idempotent_and_respect_champion_slots(
     wired: SimpleNamespace, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
@@ -261,7 +295,7 @@ def test_unrouted_or_no_ledger_does_nothing(tmp_path: Path) -> None:
 def test_challenger_rows_never_file_under_the_champion_ledger():
     from model_prediction.model_ledger import model_id_for
 
-    for version in ("ncaab-total-v7", "ncaab-total-v8", "ncaab-total-v9", "ncaab-total-v10"):
+    for version in ("ncaab-total-v6", "ncaab-total-v7", "ncaab-total-v8", "ncaab-total-v9", "ncaab-total-v10"):
         assert model_id_for("NCAAB", "total", version) == version
     assert model_id_for("NCAAB", "total", "ncaab-total-v11") == "ncaab-total-v11"
     assert model_id_for("NCAAB", "total") == "ncaab-total-v11"

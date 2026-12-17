@@ -130,9 +130,11 @@ from .forecast_nba_anchor_v10 import _season_types as _nba_season_types
 from .forecast_nba_anchor_v10 import engine_for as nba_anchor_v10_engine
 from .forecast_nba_anchor_v10 import load_serving_artifacts as nba_anchor_v10_serving_artifacts
 from .forecast_nba_anchor_v10 import log_nba_anchor_v10, log_nba_anchor_v10_serving
+from .forecast_nba_anchor_v10 import log_total_shadow as log_nba_anchor_v10_total_shadow
 from .forecast_nba_anchor_v10 import serving_slate as nba_anchor_v10_serving_slate
 from .forecast_nba_anchor_v10 import spread_inputs as nba_anchor_v10_spread_inputs
 from .forecast_nba_anchor_v10 import total_inputs as nba_anchor_v10_total_inputs
+from .forecast_nba_anchor_v10 import total_shadow_inputs as nba_anchor_v10_total_shadow_inputs
 from .forecast_nba_helpers import (  # noqa: F401 -- re-export for compat
     _NBA_TEAM_ALIASES,
     NBA_TOTAL_AVAILABILITY_VERSIONS,
@@ -2380,7 +2382,7 @@ def _forecast_nba_total_slate(data_root, args_date: str, client) -> dict:
             )
             if p.market_type == "total"
         ]
-        return nba_anchor_v10_serving_slate(
+        slate = nba_anchor_v10_serving_slate(
             "total",
             predictions=predictions,
             market_by_event_id=market_by_event_id,
@@ -2391,6 +2393,10 @@ def _forecast_nba_total_slate(data_root, args_date: str, client) -> dict:
             underlying=underlying,
             model_version=model_version,
         )
+        shadow_inputs = nba_anchor_v10_total_shadow_inputs(history, upcoming, market_by_event_id, events)
+        if shadow_inputs:
+            slate["anchor_v10_shadow_inputs"] = shadow_inputs
+        return slate
 
     if model_version == NBA_TOTAL_V92_VERSION:
         # Season types come from the scoreboard (schedule information known before tip); without
@@ -2571,7 +2577,9 @@ def _forecast_nba_total_sport(
     """Log NBA total picks to Main (CALL only) + Flat (every candidate)."""
     forecast = _forecast_nba_total_slate(data_root, args_date, ESPNClient())
     if forecast.get("anchor_v10_serving"):
-        return log_nba_anchor_v10_serving(
+        # Popped first: the champion logger copies every other forecast key into its result.
+        shadow_inputs = forecast.pop("anchor_v10_shadow_inputs", None)
+        result = log_nba_anchor_v10_serving(
             forecast=forecast,
             market="total",
             data_root=data_root,
@@ -2582,6 +2590,17 @@ def _forecast_nba_total_sport(
             main_ledger=main_ledger,
             flat_ledger=flat_ledger,
         )
+        if shadow_inputs and flat_ledger is not None:
+            result["anchor_v10_shadow"] = log_nba_anchor_v10_total_shadow(
+                shadow_inputs,
+                data_root=data_root,
+                args_date=args_date,
+                config=config,
+                registry=registry,
+                bans=bans,
+                flat_ledger=flat_ledger,
+            )
+        return result
     model_config = config.get("models", {}).get("NBA", {})
     result = _log_basketball_total_picks(
         league=League.NBA,
@@ -3587,6 +3606,9 @@ def _forecast_learned_sport(
     gated_duplicates: list[str] = []
     unmatched: list[dict] = []
     edge_blocked: list[dict] = []
+    # Picks refused by an exception. They stay in `unmatched`, but the note names the reason:
+    # nba-ml-v13 lost every row for four days while the note said "without a matched quote".
+    refused: list[str] = []
     if log and to_log and registry is not None and bans is not None and ledger is not None:
         data_root = Path(ledger_path(config)).parent
         # --force is meant for backfilling a past date's picks using genuinely
@@ -4006,23 +4028,36 @@ def _forecast_learned_sport(
             except DuplicatePickError as error:
                 duplicates.append(error.pick_id)
             except (EntityResolutionError, ValueError) as error:
-                unmatched.append({"event_id": candidate.event_id, "reason": str(error)[:200]})
+                reason = str(error)[:200]
+                refused.append(reason)
+                unmatched.append({"event_id": candidate.event_id, "reason": reason})
+                logger.warning(
+                    "%s moneyline pick %s not logged: %s", sport.upper(), candidate.event_id, reason
+                )
+    without_quote = len(unmatched) - len(refused)
+    refused_note = ""
+    if refused:
+        refused_note = (
+            " Refused: "
+            + "; ".join(f"{refused.count(reason)}x {reason}" for reason in dict.fromkeys(refused))
+            + "."
+        )
     if not log:
         logging_note = "Logging not requested."
     elif flat_mode:
         logging_note = (
             f"Flat mode: logged {len(logged)} of {len(candidates)} games "
             f"({len(calls)} above threshold); "
-            f"{len(duplicates)} duplicates, {len(unmatched)} without a matched quote, "
-            f"{len(edge_blocked)} below min-edge (logged anyway, operator review)."
+            f"{len(duplicates)} duplicates, {without_quote} without a matched quote, "
+            f"{len(edge_blocked)} below min-edge (logged anyway, operator review).{refused_note}"
         )
     elif not calls:
         logging_note = "No calls above the learned confidence threshold."
     else:
         logging_note = (
             f"Logged {len(logged)} of {len(calls)} calls against stored executable asks; "
-            f"{len(duplicates)} duplicates, {len(unmatched)} without a matched quote, "
-            f"{len(edge_blocked)} below min-edge (logged anyway, operator review)."
+            f"{len(duplicates)} duplicates, {without_quote} without a matched quote, "
+            f"{len(edge_blocked)} below min-edge (logged anyway, operator review).{refused_note}"
         )
     result = {
         "sport": sport,

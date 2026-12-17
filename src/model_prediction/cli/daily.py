@@ -1502,6 +1502,16 @@ def run_daily(args, config, registry, bans, ledger, audit, data_root) -> dict:
                 main_ledger=ledger,
                 flat_ledger=flat_ledger,
             )
+            from .forecast_nba_total_v15_deep import run_nba_total_v15_deep_best_effort
+
+            forecast_result["nba_total"]["v15_deep"] = run_nba_total_v15_deep_best_effort(
+                data_root=data_directory,
+                args_date=args.date,
+                config=config,
+                registry=registry,
+                bans=bans,
+                flat_ledger=flat_ledger,
+            )
             _priced_nba_total = forecast_result["nba_total"].get("priced_contracts") or []
             if _priced_nba_total and not forecast_result["nba_total"].get("logged"):
                 logger.warning(

@@ -32,6 +32,8 @@ from ..config import PROJECT_ROOT
 from ..data_sources import nba_injury_live
 from ..data_sources.nba_injury_report import TEAM_TRICODES
 from ..domain import EASTERN, parse_utc
+from ..feature_capture import build_snapshot as build_capture_snapshot
+from ..feature_capture import flatten_features
 from ..features.base import GameRecord
 from ..features.elo_ratings import DEFAULT_ELO, EloBook, _apply_offseason_regression, elo_logit
 from ..features.nba_player_ratings import (
@@ -616,23 +618,25 @@ def build_nba_ml_v13_slate(
                     feature_snapshot_hash=snap_hash,
                     unavailable_features=tuple(unavailable),
                     consensus_odds=extract_espn_moneyline_odds(event),
-                    model_input_snapshot={
-                        "sport": "nba",
-                        "game_date": game_date,
-                        "event_id": event_id,
-                        "event_start_utc": str(event["date"]),
-                        "observed_at_utc": observed_at.isoformat(),
-                        "home_team": home_team,
-                        "away_team": away_team,
-                        "features": dict(features),
-                        "unavailable_features": list(unavailable),
-                        "feature_basis": basis,
-                        "selection": selection,
-                        "home_probability": float(home_probability),
-                        "selected_probability": float(model_probability),
-                        "model_version": NBA_ML_V13_VERSION,
-                        "artifact_hash": str(prod_art["artifact_hash"]),
-                    },
+                    # The ledger validates a pick's snapshot by schema; a bare dict matches none and
+                    # every row is refused. Not an exact replay (the scorer's state is not stored).
+                    model_input_snapshot=build_capture_snapshot(
+                        sport="nba",
+                        market_type="moneyline",
+                        model_version=NBA_ML_V13_VERSION,
+                        event_id=event_id,
+                        event_start_utc=str(event["date"]),
+                        home_team=home_team,
+                        away_team=away_team,
+                        selection=selection,
+                        line=None,
+                        probability=float(model_probability),
+                        observed_at_utc=observed_at.isoformat(),
+                        artifact_hash=str(prod_art["artifact_hash"]),
+                        features=flatten_features(
+                            basis, {"game_date": game_date, "unavailable_features": list(unavailable)}
+                        ),
+                    ),
                 )
             )
         except (OSError, ValueError, KeyError, TypeError, AttributeError) as error:

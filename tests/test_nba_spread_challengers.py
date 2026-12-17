@@ -1,6 +1,9 @@
 """Pins for the three NBA spread shadows wired on 2026-12-15.
 
-All three are Flat-only challengers beside the ``nba-spread-v13`` champion: ``nba-anchor-v11-spread``,
+``nba-anchor-v10`` joined the end of the route on 2026-12-16 (operator: log it again for paper); its registry
+entry stays the two-market rollback one.
+
+The three are Flat-only challengers beside the ``nba-spread-v13`` champion: ``nba-anchor-v11-spread``,
 ``nba-spread-margin-v9-1`` and the ``nba-spread-v13-engine`` control. These tests keep the route, the
 artifact identities and the "never an error status" rule in place without needing a live slate.
 """
@@ -8,7 +11,9 @@ artifact identities and the "never an error status" rule in place without needin
 from __future__ import annotations
 
 import json
+from collections import defaultdict
 from pathlib import Path
+from types import SimpleNamespace
 
 import pytest
 
@@ -21,6 +26,7 @@ ROUTED = (
     "nba-spread-margin-v9-1",
     "nba-spread-v13-engine",
 )
+V10 = "nba-anchor-v10"
 
 
 @pytest.fixture(scope="module")
@@ -28,9 +34,9 @@ def registry() -> ProductionModelRegistry:
     return ProductionModelRegistry.load(REPO)
 
 
-def test_spread_route_names_the_three_shadows_in_order(registry: ProductionModelRegistry) -> None:
+def test_spread_route_names_the_shadows_in_order_with_v10_last(registry: ProductionModelRegistry) -> None:
     routed = [entry.model_id for entry in registry.challengers_for("NBA", "spread")]
-    assert routed == list(ROUTED)
+    assert routed == [*ROUTED, V10]
     # The champion is untouched and never one of its own shadows.
     assert registry.champion("NBA", "spread").model_id == "nba-spread-v13"
     for model_id in ROUTED:
@@ -92,3 +98,35 @@ def test_best_effort_wrapper_never_raises_and_never_says_error() -> None:
     )
     assert result.get("status") not in {"error", "failed"}
     assert json.dumps(result).casefold().count("error") == 0
+
+
+@pytest.mark.parametrize(
+    ("champion_id", "priced"),
+    [
+        ("nba-spread-v13", True),
+        ("nba-anchor-v12-spread", True),
+        ("nba-anchor-v10", False),
+        ("nba-spread-margin-v9", False),
+        (None, False),
+    ],
+)
+def test_v10_is_priced_here_only_beside_a_champion_that_does_not_log_it(
+    monkeypatch, champion_id: str | None, priced: bool
+) -> None:
+    fake = SimpleNamespace(
+        challengers_for=lambda sport, market: [SimpleNamespace(model_id=V10)],
+        champion=lambda sport, market: SimpleNamespace(model_id=champion_id) if champion_id else None,
+    )
+    monkeypatch.setattr(challengers.ProductionModelRegistry, "load", lambda root: fake)
+    monkeypatch.setattr(challengers, "_spread_slate", lambda *args: defaultdict(list))
+    seen: list[str] = []
+
+    def summary(slate, *, model_id, **kwargs):
+        seen.append(model_id)
+        return {"status": "ok", "logged": 0}
+
+    monkeypatch.setattr(challengers, "_anchor_summary", summary)
+    challengers.log_nba_spread_challengers(
+        args_date="2026-12-16", config={}, registry=None, bans=None, flat_ledger=object(), data_root=REPO
+    )
+    assert seen == ([V10] if priced else [])

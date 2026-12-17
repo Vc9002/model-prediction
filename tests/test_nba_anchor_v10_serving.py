@@ -22,6 +22,7 @@ import yaml
 from model_prediction import calibration_pipeline, model_promotion
 from model_prediction.cli import forecast as forecast_cli
 from model_prediction.cli import forecast_nba_anchor_v10 as v10
+from model_prediction.cli import forecast_nba_spread_challengers as spread_challengers
 from model_prediction.config import load_config
 from model_prediction.domain import League
 from model_prediction.entities import CanonicalTeam
@@ -44,6 +45,16 @@ REPO = Path(__file__).resolve().parents[1]
 V10 = "nba-anchor-v10"
 GOLDEN = REPO / "tests" / "fixtures" / "nba_anchor_v10_serving" / "rollback_baseline.json"
 AVAILABILITY = {"availability_points_gap": 2.0, "availability_total_loss": 6.0}
+
+
+def _copy_config_without_v10_route(target: Path) -> None:
+    """``config/`` without v10's Flat route, for tests that count another champion's own Flat rows."""
+    shutil.copytree(REPO / "config", target / "config")
+    path = target / "config" / "production.yaml"
+    config = yaml.safe_load(path.read_text(encoding="utf-8"))
+    routes = config["prediction_service"]["challengers"]["NBA"]
+    routes["spread"] = [model_id for model_id in routes["spread"] if model_id != V10]
+    path.write_text(yaml.dump(config, default_flow_style=False, sort_keys=False), encoding="utf-8")
 
 
 def _baseline_config(target: Path) -> None:
@@ -122,6 +133,7 @@ def _slate_env(monkeypatch, repo: Path, tmp_path: Path, *, market: str, rows: li
         monkeypatch.setenv("MODEL_PREDICTION_LEDGER_MIRROR", "0")
     monkeypatch.setattr(forecast_cli, "PROJECT_ROOT", repo)
     monkeypatch.setattr(v10, "PROJECT_ROOT", repo)
+    monkeypatch.setattr(spread_challengers, "PROJECT_ROOT", repo)
     monkeypatch.setattr(forecast_cli, "utc_now", lambda: NOW)
     monkeypatch.setattr(forecast_cli.FeatureStore, "games_before", lambda *args: list(HISTORY))
     archive = tmp_path / "polymarket_snapshots.jsonl"
@@ -241,7 +253,7 @@ def test_promoted_temp_config_routes_v10_and_records_each_old_champion(promoted_
         ]
 
 
-def test_checked_in_registry_has_v10_registered_and_never_as_a_routed_challenger():
+def test_checked_in_registry_routes_v10_last_on_spread_and_nowhere_else():
     registry = ProductionModelRegistry.load(REPO)
     entry = registry.entries[V10]
     assert entry.available and entry.market == "spread,total" and entry.implementation == "json_artifact"
@@ -254,9 +266,14 @@ def test_checked_in_registry_has_v10_registered_and_never_as_a_routed_challenger
     # 2026-12-15: NBA spread gained three Flat-only shadows (anchor v11, margin v9.1, engine control).
     nba_routes = config["prediction_service"]["challengers"]["NBA"]
     routed_ids = {model_id for ids in nba_routes.values() for model_id in ids}
-    assert V10 not in routed_ids
+    # 2026-12-16 operator ask: v10 logs paper picks again. It is last on spread, so it is never a primary, and
+    # there is no total key (v10 would be its primary); the total Flat rows are switched on by the spread route.
+    assert nba_routes["spread"][-1] == V10 and len(nba_routes["spread"]) > 1
+    assert V10 not in nba_routes["moneyline"]
     assert set(nba_routes) <= {"moneyline", "spread"}
-    assert routed_ids.isdisjoint({V10, "nba-anchor-v12-spread", "nba-spread-v13"})
+    champions = config["prediction_service"]["champions"]["NBA"]
+    assert V10 not in {champions["spread"], champions["total"], champions["moneyline"]}
+    assert routed_ids.isdisjoint({"nba-anchor-v12-spread", "nba-spread-v13"})
 
 
 def test_production_artifact_derives_from_the_research_artifact():
@@ -911,7 +928,7 @@ def test_v12_spread_production_artifact_and_serving(monkeypatch, tmp_path):
     }
 
     target = tmp_path / "repo_v12"
-    shutil.copytree(REPO / "config", target / "config")
+    _copy_config_without_v10_route(target)
     # Pin v12 as spread champion inside this temp checkout regardless of live champion updates.
     prod_yaml = target / "config" / "production.yaml"
     prod_yaml.write_text(
@@ -986,7 +1003,7 @@ def test_v14_total_production_artifact_and_serving(monkeypatch, tmp_path, estima
     }
 
     target = tmp_path / "repo_v14"
-    shutil.copytree(REPO / "config", target / "config")
+    _copy_config_without_v10_route(target)
     _slate_env(
         monkeypatch,
         target,
@@ -1100,3 +1117,36 @@ def test_v14_total_production_artifact_and_serving(monkeypatch, tmp_path, estima
     assert snap["pm_drift_triggered"] is True
     assert snap["pm_drift_quotes"] == 2
     assert validate_decision_snapshot(snap, row) == pytest.approx(float(row["model_probability"]))
+
+
+def _checked_in_config(tmp_path: Path, *, route_v10: bool) -> Path:
+    target = tmp_path / "repo_checked_in"
+    shutil.copytree(REPO / "config", target / "config")
+    path = target / "config" / "production.yaml"
+    config = yaml.safe_load(path.read_text(encoding="utf-8"))
+    service = config["prediction_service"]
+    service["champions"]["NBA"]["total"] = "nba-total-v14"
+    spread = [m for m in service["challengers"]["NBA"]["spread"] if m != V10]
+    service["challengers"]["NBA"]["spread"] = [*spread, V10] if route_v10 else spread
+    path.write_text(yaml.dump(config, default_flow_style=False, sort_keys=False), encoding="utf-8")
+    return target
+
+
+@pytest.mark.parametrize("route_v10", [True, False], ids=["routed", "unrouted"])
+def test_routed_v10_logs_total_flat_rows_beside_the_v14_champion(monkeypatch, tmp_path, route_v10):
+    target = _checked_in_config(tmp_path, route_v10=route_v10)
+    result, flat, main = _serve(monkeypatch, target, tmp_path, "total")
+    assert result["model_version"] == "nba-total-v14"
+    v10_flat = [row for row in flat.rows() if row["model_version"] == V10]
+    assert not [row for row in main.rows() if row["model_version"] == V10]
+    if not route_v10:
+        assert not v10_flat and "anchor_v10_shadow" not in result
+        return
+    assert result["anchor_v10_shadow"]["status"] == "ok", result["anchor_v10_shadow"]
+    assert len(v10_flat) == 1
+    assert v10_flat[0]["market_type"] == "total"
+    assert v10_flat[0]["reason_code"] == "FLAT_CALL"
+    snapshot = json.loads(v10_flat[0]["model_input_snapshot_json"])
+    assert validate_decision_snapshot(snapshot, v10_flat[0]) == pytest.approx(
+        float(v10_flat[0]["model_probability"])
+    )

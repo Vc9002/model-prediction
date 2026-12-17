@@ -1,0 +1,59 @@
+{
+  "version": "v14_hgbr",
+  "source": "scripts/nba_research/total_v14/run_study.py::fit_and_evaluate (HistGradientBoosting leg, p_h = 4-layer blend + HGBR residual)",
+  "train_window": "2021-10-01 .. < 2025-11-03 (tr_rows)",
+  "cache": "outputs/nba/total_v14/dataset_cache.json",
+  "cache_sha256": "a5d883ff35b83f269df3b37fd0b44a94d5bcf1f359ce0ed894a082b35e7b993b",
+  "base_weights": {
+    "iso90_avail": 0.2,
+    "iso180_avail": 0.35,
+    "v10_avail": 0.3,
+    "v9_1_hl_blend": 0.15
+  },
+  "hgbr": {
+    "max_depth": 2,
+    "learning_rate": 0.02,
+    "max_iter": 80,
+    "min_samples_leaf": 120,
+    "l2_regularization": 60.0,
+    "random_state": 20261206
+  },
+  "feature_keys": [
+    "inj_delta",
+    "p90_minus_p180",
+    "pts_hl3_25_diff",
+    "fatigue_total",
+    "p_abs_margin",
+    "p_close_game_ot",
+    "p_blowout_risk",
+    "p_margin_inj_shift",
+    "p_repl_c9",
+    "p_box_ts",
+    "p_box_oreb",
+    "p_box_pf",
+    "pace_diff_f",
+    "adj_margin_f",
+    "shoot_3_collision",
+    "efg_collision",
+    "oreb_collision",
+    "ft_foul_collision",
+    "tov_collision",
+    "combined_pf_rate",
+    "combined_disrupt",
+    "combined_ast_rate",
+    "rest_h",
+    "rest_a",
+    "b2b_h",
+    "b2b_a",
+    "both_b2b",
+    "g7_h",
+    "g7_a",
+    "road_streak_a",
+    "alt_away_tired",
+    "sea_progress"
+  ],
+  "versions": {
+    "scikit-learn": "1.9.0",
+    "numpy": "2.5.2"
+  }
+}

@@ -173,6 +173,15 @@ def ncaab_total_challenger_predictions(
         result = out[model_id]
         dropped: Counter[str] = Counter()
         try:
+            if model_id == "ncaab-total-v6":
+                for prediction in model.predict_totals(history, upcoming):
+                    if prediction.model_version == model_id:
+                        result["predictions"][str(prediction.event_id)] = prediction
+                    else:
+                        dropped["other_model_version"] += 1
+                result["model"] = model
+                result["dropped"] = dict(dropped)
+                continue
             core = _core_of(model)
             core._feeds = engine._feeds
             variant = packs[bool(core.early_prior_anchor)]

@@ -366,6 +366,21 @@ prediction_service:
       (>= 2.0% on a live ESPN consensus anchor, any non-zero drift on a Polymarket-mid anchor).
       Gate G1 was BORDERLINE (Val n=750 corr +0.0656, CI -0.0039..+0.1318). Main takes every
       priced call with an anchor (main_min_edge -1.0, no edge floor).'
+  - model_id: nba-total-v15-deep
+    sport: NBA
+    market: total
+    implementation: json_artifact
+    artifact: config/models/research/nba-total-v15-deep-serve.json
+    enabled: true
+    serving_status: shadow
+    evidence_status: historical_only
+    replacement_priority: low
+    rollback_model: null
+    note: 'Flat-only paper challenger (operator request 2026-12-16), never champion, never Main,
+      never the auto-buyer. The fitted bundle lives in the runtime models root; its sha256 is
+      pinned in the artifact. Features are built by the nba-total-v15-deep-day worker. It has no
+      challengers.NBA.total route, because the only entry would become the primary total
+      challenger: set enabled: false to turn it off.'
   - model_id: nba-anchor-v10
     sport: NBA
     market: spread,total
@@ -1400,6 +1415,7 @@ prediction_service:
       - ncaab-spread-v10
       - ncaab-spread-v12
       - ncaab-spread-v13
+      - ncaab-spread-v8
       total:
       - ncaab-total-v7
       - ncaab-total-v8
@@ -1407,6 +1423,7 @@ prediction_service:
       - ncaab-total-v10
       - ncaab-total-v12
       - ncaab-total-v13
+      - ncaab-total-v6
     MLB:
       moneyline: null
       prospective_challenger: null
@@ -1440,6 +1457,7 @@ prediction_service:
       - nba-anchor-v11-spread
       - nba-spread-margin-v9-1
       - nba-spread-v13-engine
+      - nba-anchor-v10
     NFL:
       moneyline: null
       spread: null
@@ -1584,6 +1602,7 @@ prediction_service:
   - nba-spread-v13-engine
   - nba-anchor-v12-spread
   - nba-total-v14
+  - nba-total-v15-deep
   - nba-anchor-v10
   - nba-spread-margin-v9
   - nba-spread-margin-v7
@@ -1707,6 +1726,7 @@ prediction_service:
     nba-anchor-v12-spread: config/models/nba-anchor-v12-spread.json
     nba-anchor-v10: config/models/nba-anchor-v10.json
     nba-total-v14: config/models/nba-total-v14.json
+    nba-total-v15-deep: config/models/research/nba-total-v15-deep-serve.json
     nba-spread-margin-v9: config/models/nba-spread-margin-v9.json
     nba-spread-margin-v7: config/models/nba-spread-margin-v7.json
     nba-spread-margin-v6: config/models/nba-spread-margin-v6.json

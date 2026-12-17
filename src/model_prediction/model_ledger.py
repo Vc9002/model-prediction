@@ -210,10 +210,12 @@ MODEL_ID_BY_LEAGUE_AND_MARKET: dict[tuple[str, str], str] = {
 # below would file their rows under the champion's id and blend its record.
 OWN_LEDGER_MODEL_VERSIONS = frozenset(
     {
+        "ncaab-spread-v8",
         "ncaab-spread-v10",
         "ncaab-spread-v12",
         "ncaab-spread-v13",
         "ncaab-moneyline-v13",
+        "ncaab-total-v6",
         "ncaab-total-v7",
         "ncaab-total-v8",
         "ncaab-total-v9",

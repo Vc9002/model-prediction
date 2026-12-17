@@ -360,6 +360,143 @@ def test_unresolved_market_is_asked_again_only_after_the_recheck_interval(tmp_pa
     assert _read(tmp_path)["pick_result"] == "win"
 
 
+# 6b. the final score grades the pick while the market is still open
+
+
+def _final(start: str, completed: bool = True) -> _Espn:
+    return _Espn(
+        [
+            {
+                "id": "401910083",
+                "date": start,
+                "competitions": [
+                    {
+                        "status": {"type": {"completed": completed}},
+                        "competitors": [
+                            {"homeAway": "away", "team": {"displayName": AWAY}, "score": "100"},
+                            {"homeAway": "home", "team": {"displayName": HOME}, "score": "117"},
+                        ],
+                    }
+                ],
+            }
+        ]
+    )
+
+
+@pytest.mark.parametrize(
+    ("overrides", "expected"),
+    [
+        ({}, "win"),
+        (
+            {"selection": "over", "token_side": "long", "result": "win", "pnl_usd": 4.48, "pnl_units": 0.896},
+            "loss",
+        ),
+        ({"market_type": "spread", "selection": "home", "line": -17.0}, "push"),
+        ({"market_type": "moneyline", "selection": "away", "line": None}, "loss"),
+    ],
+    ids=["sale-loss-pick-win", "sale-win-pick-loss", "spread", "moneyline"],
+)
+def test_open_market_sold_pick_is_graded_from_the_final_score(tmp_path, clock, overrides, expected):
+    start = _iso(NOW - timedelta(hours=3))
+    _write(tmp_path, _sold(start, **overrides))
+    before = _read(tmp_path)
+    market = _Market(("0", "1"), status="MARKET_STATUS_OPEN")
+
+    _settle(tmp_path, market, espn=_final(start))
+    first = _read(tmp_path)
+
+    assert first["pick_result"] == expected
+    assert first["pick_result_checked_at_utc"] == _iso(NOW)
+    assert _money(first) == _money(before)
+
+    clock.now = NOW + timedelta(minutes=30)
+    _settle(tmp_path, market, espn=_final(start))
+
+    assert _read(tmp_path) == first
+    assert market.calls == 1
+
+
+def test_sold_pick_waits_for_the_game_to_be_final(tmp_path, clock):
+    start = _iso(NOW - timedelta(hours=1))
+    _write(tmp_path, _sold(start))
+    market = _Market(status="MARKET_STATUS_OPEN")
+
+    _settle(tmp_path, market, espn=_final(start, completed=False))
+    assert "pick_result" not in _read(tmp_path)
+
+    clock.now = NOW + timedelta(minutes=10)
+    _settle(tmp_path, market, espn=_final(start))
+    assert "pick_result" not in _read(tmp_path)
+
+    clock.now = NOW + timedelta(minutes=16)
+    _settle(tmp_path, market, espn=_final(start))
+    assert _read(tmp_path)["pick_result"] == "win"
+
+
+def test_failed_market_read_still_grades_from_the_final_score(tmp_path):
+    start = _iso(NOW - timedelta(hours=3))
+    _write(tmp_path, _sold(start))
+
+    _settle(tmp_path, _Market(error=httpx.HTTPError("throttled")), espn=_final(start))
+
+    assert _read(tmp_path)["pick_result"] == "win"
+
+
+@pytest.mark.parametrize(
+    "overrides",
+    [
+        {"line": None, "market_slug": "tsc-nba-sac-pho"},
+        {"selection": ""},
+        {
+            "market_type": "spread",
+            "selection": "home",
+            "line": None,
+            "market_slug": "asc-nba-sac-pho-2026-12-02-pos-2pt5",
+        },
+    ],
+    ids=["no-line", "no-selection", "home-spread-slug-line-only"],
+)
+def test_sold_pick_is_not_graded_from_a_score_without_its_line_or_side(tmp_path, overrides):
+    start = _iso(NOW - timedelta(hours=3))
+    _write(tmp_path, _sold(start, **overrides))
+
+    _settle(tmp_path, _Market(status="MARKET_STATUS_OPEN"), espn=_final(start))
+
+    assert "pick_result" not in _read(tmp_path)
+
+
+def test_first_settlement_of_a_sale_grades_the_pick_from_the_final_score(tmp_path):
+    start = _iso(NOW - timedelta(hours=3))
+    _write(tmp_path, _row(start))
+    sale = {
+        "type": "ACTIVITY_TYPE_TRADE",
+        "trade": {
+            "marketSlug": SLUG,
+            "updateTime": _iso(NOW - timedelta(hours=2)),
+            "price": {"value": "0.6800"},
+            "qtyDecimal": "9.6200",
+            "isAggressor": True,
+            "realizedPnl": {"value": "-2.33"},
+            "aggressorExecution": {
+                "order": {
+                    "side": "ORDER_SIDE_BUY",
+                    "intent": "ORDER_INTENT_SELL_SHORT",
+                    "price": {"value": "0.68"},
+                }
+            },
+            "passiveExecution": {"order": {"side": "ORDER_SIDE_SELL"}},
+        },
+    }
+
+    _settle(tmp_path, _Market(status="MARKET_STATUS_OPEN"), espn=_final(start), executor=_executor(sale))
+    row = _read(tmp_path)
+
+    assert (row["settlement_source"], row["result"], row["pnl_usd"]) == ("manual_sell", "loss", -2.33)
+    assert (row["away_score"], row["home_score"]) == (100, 117)
+    assert row["pick_result"] == "win"
+    assert row["pick_result_checked_at_utc"] == _iso(NOW)
+
+
 # 7. grading window
 
 

@@ -1,0 +1,7 @@
+# The frozen specs pin SHA-256 of these files' bytes as they were on disk when they were frozen.
+# Without these lines a checkout's core.autocrlf setting decides the bytes and the pins fail.
+study.py text eol=crlf
+produce_packets.py text eol=crlf
+winner.spec.json text eol=crlf
+total.spec.json text eol=crlf
+base_v14_hgbr.json -text

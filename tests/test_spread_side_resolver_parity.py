@@ -100,7 +100,10 @@ def test_gate_does_not_need_an_event_title() -> None:
 def test_both_modules_run_the_one_shared_matcher() -> None:
     assert backtests._team_matches is polymarket_matching.team_matches
     assert pe._team_name_matches is polymarket_matching.team_matches
-    assert backtests._participant_matches is pe._participant_matches
+    # dashboard/backtests memoizes the shared matcher over the row's sport (2026-12-12); the gate
+    # calls the shared matcher directly. Both still delegate to polymarket_matching.participant_matches.
+    assert backtests._participant_matches_uncached is polymarket_matching.participant_matches
+    assert pe._participant_matches is polymarket_matching.participant_matches
     assert not hasattr(pe, "_TEAM_NAME_ALIASES")
     assert not hasattr(backtests, "_TEAM_NAME_ALIASES")
 

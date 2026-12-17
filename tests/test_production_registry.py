@@ -124,11 +124,14 @@ def test_real_production_yaml_resolves_every_model() -> None:
     # nba-anchor-v12-spread demoted to rollback, paper auto-buyer only).
     # 2026-12-13: +2 enabled shadow challengers, ncaab-spread-v12 & ncaab-total-v12.
     # 2026-12-13: +3 enabled shadow challengers, ncaab-spread-v13, ncaab-moneyline-v13 & ncaab-total-v13.
-    assert len(registry.entries) == 120
+    # 2026-12-15: +3 enabled shadow challengers under challengers.NBA.spread (operator request):
+    # nba-anchor-v11-spread, nba-spread-margin-v9-1 & nba-spread-v13-engine.
+    # 2026-12-16: +1 enabled shadow challenger, nba-total-v15-deep (Flat paper, no challengers route).
+    assert len(registry.entries) == 124
     # Scope 2026-11-13: the 40 entries for switched-off sports are enabled: false and
     # therefore unavailable by decision, not by a failed contract. Every in-scope entry
     # must still resolve, so a healthy registry has zero *failed* entries.
-    assert len(registry.available_entries()) == 80
+    assert len(registry.available_entries()) == 84
     problems = registry.problem_entries()
     assert len(problems) == 40
     assert all(not e.enabled and e.load_error is None for e in problems)
@@ -157,6 +160,7 @@ def test_real_production_yaml_resolves_every_model() -> None:
         "ncaab-spread-v10",
         "ncaab-spread-v12",
         "ncaab-spread-v13",
+        "ncaab-spread-v8",
     ]
     assert [e.model_id for e in registry.challengers_for("NCAAB", "total")] == [
         "ncaab-total-v7",
@@ -165,8 +169,17 @@ def test_real_production_yaml_resolves_every_model() -> None:
         "ncaab-total-v10",
         "ncaab-total-v12",
         "ncaab-total-v13",
+        "ncaab-total-v6",
     ]
-    assert all(entry.serving_status == "shadow" for entry in registry.challengers_for("NCAAB", "total"))
+    # The first id is the primary challenger qualification tracks, so the rollback baselines
+    # (spread-v8, total-v6) are listed last.
+    assert registry.challenger("NCAAB", "spread").model_id == "ncaab-spread-v10"
+    assert registry.challenger("NCAAB", "total").model_id == "ncaab-total-v7"
+    # v6 is v11's rollback model, routed as a paper baseline; every other total challenger is shadow.
+    assert {e.model_id: e.serving_status for e in registry.challengers_for("NCAAB", "total")} == {
+        "ncaab-total-v6": "rollback",
+        **{f"ncaab-total-v{n}": "shadow" for n in (7, 8, 9, 10, 12, 13)},
+    }
     assert not [p for p in registry.challenger_problems if p.startswith("challengers[NCAAB]")]
     assert registry.champion("NBA", "moneyline").model_id == "nba-ml-v13"
     assert registry.champion("NBA", "moneyline").rollback_model == "nba-elo-trend-lr-v5"
