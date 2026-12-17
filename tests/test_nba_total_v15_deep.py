@@ -360,3 +360,113 @@ def test_build_day_applies_the_injury_guard_and_rebuilds_on_freshness(monkeypatc
     assert build()["result"] == "unchanged"
     state["fresh_at_tip"] = [True, True]
     assert build()["result"] == "built"
+
+
+def _flat(*rows: dict) -> SimpleNamespace:
+    return SimpleNamespace(open_rows=lambda: list(rows))
+
+
+@pytest.mark.parametrize(
+    "rows, logged",
+    [
+        ([], 1),
+        # The line is part of the ledger's duplicate key: a moved line must not add a second row.
+        ([{"event_id": "1", "model_version": hook.MODEL_ID, "line": "199.5"}], 0),
+        ([{"event_id": "1", "model_version": "nba-anchor-v10", "line": "199.5"}], 1),
+    ],
+)
+def test_only_missing_skips_games_that_already_have_an_open_row(slate, rows: list, logged: int) -> None:
+    slate.run()
+    slate.logged = []
+    summary = hook.log_nba_total_v15_deep(
+        args_date=DAY,
+        config={},
+        registry=None,
+        bans=None,
+        flat_ledger=_flat(*rows),
+        data_root=".",
+        only_missing=True,
+    )
+    assert len(slate.logged) == logged
+    assert summary.get("logged", 0) == logged
+
+
+@pytest.fixture
+def after_build(tmp_path: Path, monkeypatch):
+    """``log_after_day_build`` with the ledger, pricing context and logger replaced."""
+    from model_prediction import main_ledgers, nba_pretip_reprice
+
+    calls: list[dict] = []
+    lock_path = tmp_path / "daily.lock"
+    monkeypatch.setattr(hook.RuntimePaths, "resolve", lambda **_kw: SimpleNamespace(daily_lock=lock_path))
+    monkeypatch.setattr(hook, "LOCK_WAIT_SECONDS", 0.0)
+    monkeypatch.setattr(hook, "is_sport_daily_enabled", lambda *_a: True)
+    monkeypatch.setattr(nba_pretip_reprice, "_load_pricing_context", lambda: ({}, "registry", "bans"))
+    monkeypatch.setattr(nba_pretip_reprice, "forecast_data_root", lambda: tmp_path)
+    monkeypatch.setattr(main_ledgers, "flat_ledger", lambda root, sport: (root, sport, "flat"))
+    monkeypatch.setattr(
+        hook, "log_nba_total_v15_deep", lambda **kwargs: calls.append(kwargs) or {"logged": 1}
+    )
+    return SimpleNamespace(calls=calls, lock_path=lock_path, root=tmp_path)
+
+
+def test_after_a_build_missing_games_go_to_the_flat_ledger_only(after_build) -> None:
+    from model_prediction.daily_lock import acquire_lock, release_lock
+
+    assert hook.log_after_day_build(DAY) == {"logged": 1}
+    (call,) = after_build.calls
+    assert call["only_missing"] is True
+    assert call["flat_ledger"] == (after_build.root, "nba", "flat")
+    assert call["args_date"] == DAY
+    lock = acquire_lock(after_build.lock_path)
+    assert lock is not None, "the daily lock was not released"
+    release_lock(lock)
+
+
+def test_after_a_build_nothing_is_written_while_the_daily_lock_is_held(after_build) -> None:
+    from model_prediction.daily_lock import acquire_lock, release_lock
+
+    held = acquire_lock(after_build.lock_path)
+    try:
+        assert hook.log_after_day_build(DAY)["status"] == "daily_lock_busy"
+    finally:
+        release_lock(held)
+    assert after_build.calls == []
+
+
+def test_after_a_build_a_failure_does_not_reach_the_worker(after_build, monkeypatch) -> None:
+    from model_prediction import nba_pretip_reprice
+
+    def boom() -> None:
+        raise OSError("config unreadable")
+
+    monkeypatch.setattr(nba_pretip_reprice, "_load_pricing_context", boom)
+    assert hook.log_after_day_build(DAY)["status"] == "unavailable"
+
+
+@pytest.mark.parametrize(
+    "argv, result, logs",
+    [
+        ([], "built", True),
+        ([], "unchanged", True),
+        ([], "no_games", False),
+        (["--date", DAY], "built", False),
+        (["--as-of", "2030-01-10T18:00:00Z"], "built", False),
+        (["--out-dir", "replay"], "built", False),
+    ],
+)
+def test_only_a_scheduled_day_build_logs_rows(
+    tmp_path: Path, monkeypatch, argv: list, result: str, logs: bool
+) -> None:
+    from model_prediction import nba_total_v15_deep_day as day_builder
+    from model_prediction.data_sources import espn
+
+    logged: list[str] = []
+    monkeypatch.setattr(
+        day_builder.RuntimePaths, "resolve", lambda **_kw: SimpleNamespace(runtime_root=tmp_path)
+    )
+    monkeypatch.setattr(espn, "ESPNClient", lambda: None)
+    monkeypatch.setattr(day_builder, "build_day", lambda *_a, **_k: {"result": result})
+    monkeypatch.setattr(hook, "log_after_day_build", lambda day: logged.append(day) or {})
+    assert day_builder.main(argv) == 0
+    assert bool(logged) is logs

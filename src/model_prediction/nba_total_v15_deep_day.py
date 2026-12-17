@@ -4,6 +4,8 @@ The research pipeline (``scripts/nba_research/pure_v14``) builds its rows from c
 from a cache that only exists after the fact. This runs the same code with today's games as
 score-less stubs and everything dated today or later removed, and writes one JSON file per ET day.
 The replay takes minutes, so it runs as its own worker and the hourly forecast only reads the file.
+A scheduled run (no ``--date``, ``--as-of`` or ``--out-dir``) then logs the Flat paper row of any
+pre-tip game that has none, so a rebuild after the last daily run before tip is not lost.
 
     python -m model_prediction.nba_total_v15_deep_day [--date YYYY-MM-DD] [--as-of ISO] [--out-dir DIR]
 """
@@ -438,6 +440,11 @@ def main(argv: Sequence[str] | None = None) -> int:
         force=args.force,
     )
     _logger.info("%s", json.dumps(result))
+    # A replay must never write the ledger.
+    if not (args.date or args.as_of or args.out_dir) and result["result"] != "no_games":
+        from .cli.forecast_nba_total_v15_deep import log_after_day_build
+
+        _logger.info("%s", json.dumps({"flat_log": log_after_day_build(day)}))
     return 0
 
 

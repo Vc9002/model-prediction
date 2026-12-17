@@ -1,7 +1,8 @@
 """``nba-total-v15-deep``: Flat-only paper rows beside the NBA total champion.
 
-Called from the daily job only, after the champion's total rows are written; the pre-tip re-price
-never runs it. Features come from the day file that ``model_prediction.nba_total_v15_deep_day``
+Called by the daily job after the champion's total rows are written, and by the day-file worker
+(``log_after_day_build``) so a game whose features were rebuilt after the last daily run before tip
+is still logged; the pre-tip re-price never runs it. Features come from the day file that ``model_prediction.nba_total_v15_deep_day``
 builds in its own worker, so this pass only reads that file, checks that the listed injuries have
 not changed since it was built, and prices the matched Polymarket main line.
 
@@ -21,7 +22,7 @@ from datetime import datetime
 from pathlib import Path
 from typing import Any
 
-from ..config import PROJECT_ROOT
+from ..config import PROJECT_ROOT, is_sport_daily_enabled
 from ..data_sources.espn import ESPNClient
 from ..domain import MarketType, parse_utc, utc_now
 from ..feature_capture import build_snapshot as build_capture_snapshot
@@ -43,6 +44,10 @@ NO_CALL_GAME_MISMATCH = "NO_CALL_GAME_MISMATCH"
 NO_CALL_INJURY_CHANGED_SINCE_BUILD = "NO_CALL_INJURY_CHANGED_SINCE_BUILD"
 NO_CALL_NO_MARKET = "NO_CALL_NO_MARKET"
 NO_CALL_NO_ASK = "NO_CALL_NO_ASK"
+
+# How long the day-file worker waits for a daily run; with a ~400 s build this stays inside its
+# 1500 s supervisor timeout.
+LOCK_WAIT_SECONDS = 420.0
 
 
 def _load_day(path: Path, day: str) -> Mapping[str, Any]:
@@ -136,7 +141,10 @@ def log_nba_total_v15_deep(
     bans: Any,
     flat_ledger: Any,
     data_root: Any,
+    only_missing: bool = False,
 ) -> dict[str, Any]:
+    """``only_missing`` skips games that already have an open row: the ledger's duplicate key includes
+    the line, so a caller that did not clear today's rows first would add a second one when it moves."""
     started = time.monotonic()
     if flat_ledger is None:
         return {"status": "no_flat_ledger"}
@@ -170,6 +178,9 @@ def log_nba_total_v15_deep(
             upcoming.append((str(event["id"]), start, away_team, home_team))
         except (KeyError, TypeError, ValueError):
             continue
+    if only_missing:
+        have = {row["event_id"] for row in flat_ledger.open_rows() if row["model_version"] == MODEL_ID}
+        upcoming = [game for game in upcoming if game[0] not in have]
     if not upcoming:
         return {"status": "ok", "games": 0, "logged": 0}
 
@@ -281,4 +292,41 @@ def run_nba_total_v15_deep_best_effort(**kwargs: Any) -> dict[str, Any]:
         }
 
 
-__all__ = ["MODEL_ID", "log_nba_total_v15_deep", "run_nba_total_v15_deep_best_effort"]
+def log_after_day_build(day: str) -> dict[str, Any]:
+    """Log today's games that have no open row, under the daily lock; never raises."""
+    try:
+        from ..daily_lock import acquire_lock, release_lock
+        from ..main_ledgers import flat_ledger
+        from ..nba_pretip_reprice import _load_pricing_context, forecast_data_root
+
+        paths = RuntimePaths.resolve(repo_root=PROJECT_ROOT, require_external_runtime=True)
+        lock = acquire_lock(paths.daily_lock, wait_seconds=LOCK_WAIT_SECONDS)
+        if lock is None:
+            return {"status": "daily_lock_busy", "logged": 0}
+        try:
+            config, registry, bans = _load_pricing_context()
+            if not is_sport_daily_enabled(config, "NBA"):
+                return {"status": "off"}
+            root = forecast_data_root()
+            return run_nba_total_v15_deep_best_effort(
+                args_date=day,
+                config=config,
+                registry=registry,
+                bans=bans,
+                flat_ledger=flat_ledger(root, "nba"),
+                data_root=root,
+                only_missing=True,
+            )
+        finally:
+            release_lock(lock)
+    except Exception as problem:
+        _logger.warning("%s logging after the day build did not run", MODEL_ID, exc_info=True)
+        return {"status": "unavailable", "logged": 0, "reason": f"{type(problem).__name__}: {problem}"[:200]}
+
+
+__all__ = [
+    "MODEL_ID",
+    "log_after_day_build",
+    "log_nba_total_v15_deep",
+    "run_nba_total_v15_deep_best_effort",
+]
