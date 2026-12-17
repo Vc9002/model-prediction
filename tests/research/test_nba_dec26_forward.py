@@ -165,6 +165,13 @@ def test_a_malformed_capture_line_does_not_blank_the_spreads(tmp_path, monkeypat
     assert fw.spread_quotes(tmp_path, [g], datetime(2027, 1, 6, tzinfo=UTC)) == {"a": {"used": 1}}
 
 
+def test_a_spread_quoted_under_polymarkets_clippers_name_reaches_the_game(tmp_path):
+    # The frozen side_of expects ESPN's "LA Clippers" but Polymarket's capture says "Los Angeles Clippers".
+    capture = {"market_type": "spread", "observed_at_utc": "2027-01-04T22:00:00+00:00",
+               "event_start_utc": g["tip"], "team": "Los Angeles Clippers", "line": 4.5, "market_slug": "x",
+               "long": {"bid": 0.49, "ask": 0.51, "midpoint": 0.5}}
+    (folder / "polymarket_snapshots.jsonl").write_text(json.dumps(capture))
+    assert fw.team_name_alias("Los Angeles Clippers") == "LA Clippers"
 def test_backfill_cannot_fill_a_gap_in_live_logging():
     with pytest.raises(ValueError, match="replay packets stop"):
         fw.backfill(date(2027, 1, 10))

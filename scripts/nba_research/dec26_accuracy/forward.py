@@ -294,6 +294,14 @@ def total_packets(work: Path, day: str, games: list[dict], digest: str) -> dict[
     return out
 
 
+# Polymarket's full team names occasionally differ from ESPN's, which the frozen side_of matches on.
+TEAM_NAME_ALIASES = {"Los Angeles Clippers": "LA Clippers"}
+
+
+def team_name_alias(name: object) -> str | None:
+    return TEAM_NAME_ALIASES.get(name) if isinstance(name, str) else None
+
+
 def spread_quotes(root: Path, games: list[dict], now: datetime) -> dict[str, dict]:
     records = []
     days = {pp.et_day(g) for g in games}
@@ -311,6 +319,9 @@ def spread_quotes(root: Path, games: list[dict], now: datetime) -> dict[str, dic
                 except (ValueError, KeyError, TypeError):
                     continue  # a half-written last line while the capture is appending
                 if known and rec.get("market_type") == "spread":
+                    alias = team_name_alias(rec.get("team"))
+                    if alias is not None:
+                        rec["team"] = alias
                     records.append(rec)
     def parses(rec: dict) -> bool:
         try:
