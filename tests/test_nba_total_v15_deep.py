@@ -398,12 +398,17 @@ def after_build(tmp_path: Path, monkeypatch):
 
     calls: list[dict] = []
     lock_path = tmp_path / "daily.lock"
-    monkeypatch.setattr(hook.RuntimePaths, "resolve", lambda **_kw: SimpleNamespace(daily_lock=lock_path))
+    monkeypatch.setattr(
+        hook.RuntimePaths,
+        "resolve",
+        lambda **_kw: SimpleNamespace(daily_lock=lock_path, runtime_root=tmp_path),
+    )
     monkeypatch.setattr(hook, "LOCK_WAIT_SECONDS", 0.0)
     monkeypatch.setattr(hook, "is_sport_daily_enabled", lambda *_a: True)
     monkeypatch.setattr(nba_pretip_reprice, "_load_pricing_context", lambda: ({}, "registry", "bans"))
     monkeypatch.setattr(nba_pretip_reprice, "forecast_data_root", lambda: tmp_path)
     monkeypatch.setattr(main_ledgers, "flat_ledger", lambda root, sport: (root, sport, "flat"))
+    monkeypatch.setattr(hook, "_every_game_has_a_row", lambda *_a: False)
     monkeypatch.setattr(
         hook, "log_nba_total_v15_deep", lambda **kwargs: calls.append(kwargs) or {"logged": 1}
     )
@@ -470,3 +475,19 @@ def test_only_a_scheduled_day_build_logs_rows(
     monkeypatch.setattr(hook, "log_after_day_build", lambda day: logged.append(day) or {})
     assert day_builder.main(argv) == 0
     assert bool(logged) is logs
+
+
+@pytest.mark.parametrize(
+    "rows, start, done",
+    [
+        ([], "2030-01-11T00:30Z", False),
+        ([{"event_id": "1", "model_version": hook.MODEL_ID}], "2030-01-11T00:30Z", True),
+        ([], "2030-01-10T17:00Z", True),
+    ],
+)
+def test_the_daily_lock_is_only_needed_while_a_pre_tip_game_has_no_row(
+    slate, tmp_path: Path, rows: list, start: str, done: bool
+) -> None:
+    slate.game["start_utc"] = start
+    slate.run()
+    assert hook._every_game_has_a_row(DAY, tmp_path, _flat(*rows)) is done

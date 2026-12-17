@@ -292,6 +292,19 @@ def run_nba_total_v15_deep_best_effort(**kwargs: Any) -> dict[str, Any]:
         }
 
 
+def _every_game_has_a_row(day: str, runtime_root: Path, ledger: Any) -> bool:
+    """Checked before the daily lock, which the live pre-tip re-price gives up on rather than waits for."""
+    from .. import nba_total_v15_deep_day as day_builder
+
+    try:
+        games = _load_day(day_builder.day_file_path(day_builder.work_dir(runtime_root), day), day)["games"]
+    except scoring.NoCall:
+        return False
+    have = {row["event_id"] for row in ledger.open_rows() if row["model_version"] == MODEL_ID}
+    now = utc_now()
+    return all(event_id in have or parse_utc(game["start_utc"]) <= now for event_id, game in games.items())
+
+
 def log_after_day_build(day: str) -> dict[str, Any]:
     """Log today's games that have no open row, under the daily lock; never raises."""
     try:
@@ -300,6 +313,10 @@ def log_after_day_build(day: str) -> dict[str, Any]:
         from ..nba_pretip_reprice import _load_pricing_context, forecast_data_root
 
         paths = RuntimePaths.resolve(repo_root=PROJECT_ROOT, require_external_runtime=True)
+        root = forecast_data_root()
+        ledger = flat_ledger(root, "nba")
+        if _every_game_has_a_row(day, paths.runtime_root, ledger):
+            return {"status": "ok", "games": 0, "logged": 0}
         lock = acquire_lock(paths.daily_lock, wait_seconds=LOCK_WAIT_SECONDS)
         if lock is None:
             return {"status": "daily_lock_busy", "logged": 0}
@@ -307,13 +324,12 @@ def log_after_day_build(day: str) -> dict[str, Any]:
             config, registry, bans = _load_pricing_context()
             if not is_sport_daily_enabled(config, "NBA"):
                 return {"status": "off"}
-            root = forecast_data_root()
             return run_nba_total_v15_deep_best_effort(
                 args_date=day,
                 config=config,
                 registry=registry,
                 bans=bans,
-                flat_ledger=flat_ledger(root, "nba"),
+                flat_ledger=ledger,
                 data_root=root,
                 only_missing=True,
             )

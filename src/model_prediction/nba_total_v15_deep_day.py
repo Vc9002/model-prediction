@@ -444,7 +444,7 @@ def main(argv: Sequence[str] | None = None) -> int:
     if not (args.date or args.as_of or args.out_dir) and result["result"] != "no_games":
         from .cli.forecast_nba_total_v15_deep import log_after_day_build
 
-        _logger.info("%s", json.dumps({"flat_log": log_after_day_build(day)}))
+        _logger.info("%s", json.dumps({"flat_log": log_after_day_build(day)}, default=str))
     return 0
 
 
