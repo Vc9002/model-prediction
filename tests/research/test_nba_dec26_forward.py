@@ -176,7 +176,10 @@ def test_a_spread_quoted_under_polymarkets_clippers_name_reaches_the_game(tmp_pa
                "long": {"bid": 0.49, "ask": 0.51, "midpoint": 0.5}}
     (capture_dir / "polymarket_snapshots.jsonl").write_text(json.dumps(capture))
     assert fw.team_name_alias("Los Angeles Clippers") == "LA Clippers"
-    assert fw.spread_quotes(tmp_path, [game], datetime(2027, 1, 6, tzinfo=UTC))["a"]["line"] == 4.5
+    quote = fw.spread_quotes(tmp_path, [game], datetime(2027, 1, 6, tzinfo=UTC))
+    assert quote["a"]["line"] == 4.5
+
+
 def test_backfill_cannot_fill_a_gap_in_live_logging():
     with pytest.raises(ValueError, match="replay packets stop"):
         fw.backfill(date(2027, 1, 10))
