@@ -1606,6 +1606,146 @@ def settle_auto_buyer_ledger(
                 _espn_scoreboard_cache[k] = {}
         return _espn_scoreboard_cache[k]
 
+    def _espn_final_scores(sport: str, away: str, home: str, start_dt: datetime) -> tuple[int, int] | None:
+        """(away, home) final score of the row's own game in the ledger's orientation, else None."""
+        if sport not in (
+            "MLB",
+            "WNBA",
+            "NBA",
+            "NFL",
+            "SOCCER",
+            "NCAAF",
+            "CFB",
+            "NCAAB",
+            "CBB",
+            "NHL",
+            "HOCKEY",
+        ):
+            return None
+        game_day = start_dt.strftime("%Y%m%d")
+        prev_day = (start_dt - timedelta(days=1)).strftime("%Y%m%d")
+        next_day = (start_dt + timedelta(days=1)).strftime("%Y%m%d")
+        if sport == "SOCCER":
+            espn_lg = "soccer_all"
+        elif sport in ("NCAAF", "CFB"):
+            espn_lg = "ncaaf"
+        elif sport in ("NCAAB", "CBB"):
+            espn_lg = "ncaab"
+        elif sport in ("NHL", "HOCKEY"):
+            espn_lg = "nhl"
+        else:
+            espn_lg = sport.lower()
+
+        away_key = _scoreboard_team_key(away, espn_lg.upper())
+        home_key = _scoreboard_team_key(home, espn_lg.upper())
+        candidates: dict[str, tuple[float, float]] = {}
+        undated_candidates: dict[str, tuple[float, float]] = {}
+        reversed_candidates: dict[str, tuple[float, float]] = {}
+        for d_check in (game_day, prev_day, next_day):
+            sb = _get_scoreboard(espn_lg, d_check)
+            for ev in sb.get("events", []):
+                comp = (ev.get("competitions") or [{}])[0]
+                if not comp.get("status", {}).get("type", {}).get("completed"):
+                    continue
+                comps = comp.get("competitors", [])
+                if len(comps) != 2:
+                    continue
+                c_map = {c.get("homeAway"): c for c in comps}
+                a_c, h_c = c_map.get("away"), c_map.get("home")
+                if not a_c or not h_c:
+                    continue
+                a_team = str((a_c.get("team") or {}).get("displayName", ""))
+                h_team = str((h_c.get("team") or {}).get("displayName", ""))
+                if not a_team or not h_team or not home_key or not away_key:
+                    continue
+                espn_away = _scoreboard_team_key(a_team, espn_lg.upper())
+                espn_home = _scoreboard_team_key(h_team, espn_lg.upper())
+                event_key = str(ev.get("id") or f"{a_team}:{h_team}")
+                if espn_away == away_key and espn_home == home_key:
+                    # A series meets in the same orientation on consecutive days, so an
+                    # exact pairing must also be at this row's own tip time: yesterday's
+                    # final must never settle today's game. An undated event keeps the old
+                    # behaviour, but only when no dated match exists.
+                    scores = (float(a_c["score"]), float(h_c["score"]))
+                    if _espn_event_start(ev) is None:
+                        undated_candidates[event_key] = scores
+                    elif _espn_event_near_start(ev, start_dt):
+                        candidates[event_key] = scores
+                elif espn_away == home_key and espn_home == away_key and _espn_event_near_start(ev, start_dt):
+                    # Neutral-site games often carry the opposite designation on ESPN
+                    # (2026-11-25: ledger Liberty @ Princeton, ESPN Princeton @ Liberty),
+                    # which left them unsettled. Scores are swapped back into the
+                    # ledger's own orientation so spread sides grade against the right team.
+                    # Only the event at this row's own tip time counts: in a home-and-home
+                    # on consecutive days the other meeting is also a reversed pairing, and
+                    # a final from yesterday must never settle today's game.
+                    reversed_candidates[event_key] = (float(h_c["score"]), float(a_c["score"]))
+        if not candidates:
+            candidates = undated_candidates
+        if not candidates:
+            candidates = reversed_candidates
+        if len(candidates) != 1:
+            return None
+        a_sc, h_sc = next(iter(candidates.values()))
+        return int(a_sc), int(h_sc)
+
+    def _result_from_scores(
+        row: dict[str, Any], sport: str, sel: str, a_sc: float, h_sc: float
+    ) -> str | None:
+        mtype = str(row.get("market_type") or "moneyline").lower()
+        if mtype == "total":
+            line = _extract_line_from_record(row) or 0.0
+            row["line"] = line
+            tot = a_sc + h_sc
+            if tot > line:
+                return "win" if sel == "over" else "loss"
+            if tot < line:
+                return "win" if sel == "under" else "loss"
+            return "push"
+        if mtype == "spread":
+            line = _extract_line_from_record(row) or 0.0
+            row["line"] = line
+            raw_margin = (a_sc - h_sc) if sel in ("away", "short") else (h_sc - a_sc)
+            margin = raw_margin + line
+            if margin > 0:
+                return "win"
+            if margin < 0:
+                return "loss"
+            return "push"
+        if mtype == "moneyline":
+            if a_sc > h_sc:
+                return "win" if sel in ("away", "short") else "loss"
+            if h_sc > a_sc:
+                return "win" if sel in ("home", "long") else "loss"
+            if a_sc == h_sc:
+                if sel in ("draw", "tie"):
+                    return "win"
+                return "loss" if sport == "SOCCER" else "push"
+        return None
+
+    def _sold_pick_from_scores(
+        row: dict[str, Any], sport: str, sel: str, a_sc: float, h_sc: float
+    ) -> str | None:
+        """A hand-sold row's own outcome from a final score, or None when it cannot be told.
+
+        Stricter than a held row: a missing line or an unknown side would put a guess into the
+        win-loss record, and the market can still grade it later.
+        """
+        mtype = str(row.get("market_type") or "moneyline").lower()
+        sides = {
+            "total": ("over", "under"),
+            "spread": ("home", "away"),
+            "moneyline": ("home", "away", "draw", "tie"),
+        }
+        if sel not in sides.get(mtype, ()):
+            return None
+        if mtype == "total" and _extract_line_from_record(row) is None:
+            return None
+        # A spread slug carries the first-listed team's line, so it cannot stand in for this side's.
+        if mtype == "spread" and row.get("line") in (None, ""):
+            return None
+        return _result_from_scores(dict(row), sport, sel, a_sc, h_sc)
+
     def _backfill_settled_clv(
         row: dict[str, Any], sport: str, slug: str, sel: str, home: str, away: str, price: float
     ) -> None:
@@ -1813,6 +1953,17 @@ def settle_auto_buyer_ledger(
                             r["pick_result"] = pick
                     except (httpx.HTTPError, OSError, ValueError, KeyError, TypeError, RuntimeError):
                         pass
+                    # A market can stay open long after the game ends; the final score does not.
+                    if str(r.get("pick_result") or "").lower() not in AUTO_BUYER_TERMINAL_RESULTS:
+                        try:
+                            finals = _espn_final_scores(
+                                sport, away, home, parse_utc(str(r.get("event_start_utc") or ""))
+                            )
+                            pick = _sold_pick_from_scores(r, sport, sel, *finals) if finals else None
+                            if pick is not None:
+                                r["pick_result"] = pick
+                        except (httpx.HTTPError, OSError, ValueError, KeyError, TypeError, RuntimeError):
+                            pass
                 _backfill_settled_clv(r, sport, slug, sel, home, away, price)
                 settled_count += 1
                 updated_records.append(r)
@@ -2228,126 +2379,13 @@ def settle_auto_buyer_ledger(
                         break
             except (httpx.HTTPError, OSError, ValueError, KeyError, TypeError, RuntimeError):
                 pass
-        if (result is None or home_score is None or away_score is None) and sport in (
-            "MLB",
-            "WNBA",
-            "NBA",
-            "NFL",
-            "SOCCER",
-            "NCAAF",
-            "CFB",
-            "NCAAB",
-            "CBB",
-            "NHL",
-            "HOCKEY",
-        ):
+        if result is None or home_score is None or away_score is None:
             try:
-                game_day = start_dt.strftime("%Y%m%d")
-                prev_day = (start_dt - timedelta(days=1)).strftime("%Y%m%d")
-                next_day = (start_dt + timedelta(days=1)).strftime("%Y%m%d")
-                if sport == "SOCCER":
-                    espn_lg = "soccer_all"
-                elif sport in ("NCAAF", "CFB"):
-                    espn_lg = "ncaaf"
-                elif sport in ("NCAAB", "CBB"):
-                    espn_lg = "ncaab"
-                elif sport in ("NHL", "HOCKEY"):
-                    espn_lg = "nhl"
-                else:
-                    espn_lg = sport.lower()
-
-                away_key = _scoreboard_team_key(away, espn_lg.upper())
-                home_key = _scoreboard_team_key(home, espn_lg.upper())
-                candidates: dict[str, tuple[float, float]] = {}
-                undated_candidates: dict[str, tuple[float, float]] = {}
-                reversed_candidates: dict[str, tuple[float, float]] = {}
-                for d_check in (game_day, prev_day, next_day):
-                    sb = _get_scoreboard(espn_lg, d_check)
-                    for ev in sb.get("events", []):
-                        comp = (ev.get("competitions") or [{}])[0]
-                        if not comp.get("status", {}).get("type", {}).get("completed"):
-                            continue
-                        comps = comp.get("competitors", [])
-                        if len(comps) != 2:
-                            continue
-                        c_map = {c.get("homeAway"): c for c in comps}
-                        a_c, h_c = c_map.get("away"), c_map.get("home")
-                        if not a_c or not h_c:
-                            continue
-                        a_team = str((a_c.get("team") or {}).get("displayName", ""))
-                        h_team = str((h_c.get("team") or {}).get("displayName", ""))
-                        if not a_team or not h_team or not home_key or not away_key:
-                            continue
-                        espn_away = _scoreboard_team_key(a_team, espn_lg.upper())
-                        espn_home = _scoreboard_team_key(h_team, espn_lg.upper())
-                        event_key = str(ev.get("id") or f"{a_team}:{h_team}")
-                        if espn_away == away_key and espn_home == home_key:
-                            # A series meets in the same orientation on consecutive days, so an
-                            # exact pairing must also be at this row's own tip time: yesterday's
-                            # final must never settle today's game. An undated event keeps the old
-                            # behaviour, but only when no dated match exists.
-                            scores = (float(a_c["score"]), float(h_c["score"]))
-                            if _espn_event_start(ev) is None:
-                                undated_candidates[event_key] = scores
-                            elif _espn_event_near_start(ev, start_dt):
-                                candidates[event_key] = scores
-                        elif (
-                            espn_away == home_key
-                            and espn_home == away_key
-                            and _espn_event_near_start(ev, start_dt)
-                        ):
-                            # Neutral-site games often carry the opposite designation on ESPN
-                            # (2026-11-25: ledger Liberty @ Princeton, ESPN Princeton @ Liberty),
-                            # which left them unsettled. Scores are swapped back into the
-                            # ledger's own orientation so spread sides grade against the right team.
-                            # Only the event at this row's own tip time counts: in a home-and-home
-                            # on consecutive days the other meeting is also a reversed pairing, and
-                            # a final from yesterday must never settle today's game.
-                            reversed_candidates[event_key] = (float(h_c["score"]), float(a_c["score"]))
-                if not candidates:
-                    candidates = undated_candidates
-                if not candidates:
-                    candidates = reversed_candidates
-                if len(candidates) == 1:
-                    a_sc, h_sc = next(iter(candidates.values()))
-                    away_score = int(a_sc)
-                    home_score = int(h_sc)
-
+                finals = _espn_final_scores(sport, away, home, start_dt)
+                if finals is not None:
+                    away_score, home_score = finals
                     if result is None:
-                        mtype = str(r.get("market_type") or "moneyline").lower()
-                        if mtype == "total":
-                            line = _extract_line_from_record(r) or 0.0
-                            r["line"] = line
-                            tot = a_sc + h_sc
-                            if tot > line:
-                                result = "win" if sel == "over" else "loss"
-                            elif tot < line:
-                                result = "win" if sel == "under" else "loss"
-                            else:
-                                result = "push"
-                        elif mtype == "spread":
-                            line = _extract_line_from_record(r) or 0.0
-                            r["line"] = line
-                            raw_margin = (a_sc - h_sc) if sel in ("away", "short") else (h_sc - a_sc)
-                            margin = raw_margin + line
-                            if margin > 0:
-                                result = "win"
-                            elif margin < 0:
-                                result = "loss"
-                            else:
-                                result = "push"
-                        elif mtype == "moneyline":
-                            if a_sc > h_sc:
-                                result = "win" if sel in ("away", "short") else "loss"
-                            elif h_sc > a_sc:
-                                result = "win" if sel in ("home", "long") else "loss"
-                            elif a_sc == h_sc:
-                                if sel in ("draw", "tie"):
-                                    result = "win"
-                                elif sport == "SOCCER":
-                                    result = "loss"
-                                else:
-                                    result = "push"
+                        result = _result_from_scores(r, sport, sel, away_score, home_score)
             except (httpx.HTTPError, OSError, ValueError, KeyError, TypeError, RuntimeError):
                 pass
 
@@ -2418,8 +2456,11 @@ def settle_auto_buyer_ledger(
                 r["settlement_source"] = "manual_sell"
                 if sell_trade is not None and sell_trade.get("derived_pnl_shares"):
                     r["settlement_pnl_derived_shares"] = sell_trade["derived_pnl_shares"]
-                if market_result in AUTO_BUYER_TERMINAL_RESULTS:
-                    r["pick_result"] = market_result
+                pick = market_result if market_result in AUTO_BUYER_TERMINAL_RESULTS else None
+                if pick is None and away_score is not None and home_score is not None:
+                    pick = _sold_pick_from_scores(r, sport, sel, away_score, home_score)
+                if pick is not None:
+                    r["pick_result"] = pick
                     r["pick_result_checked_at_utc"] = iso_utc(now)
             else:
                 exchange_resolution = pm_resolutions.get(slug)
