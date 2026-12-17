@@ -442,9 +442,12 @@ def main(argv: Sequence[str] | None = None) -> int:
     _logger.info("%s", json.dumps(result))
     # A replay must never write the ledger.
     if not (args.date or args.as_of or args.out_dir) and result["result"] != "no_games":
-        from .cli.forecast_nba_total_v15_deep import log_after_day_build
+        try:
+            from .cli.forecast_nba_total_v15_deep import log_after_day_build
 
-        _logger.info("%s", json.dumps({"flat_log": log_after_day_build(day)}, default=str))
+            _logger.info("%s", json.dumps({"flat_log": log_after_day_build(day)}, default=str))
+        except Exception:  # the day file is written; logging must not fail the worker
+            _logger.warning("flat logging after the day build did not run", exc_info=True)
     return 0
 
 

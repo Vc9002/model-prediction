@@ -302,16 +302,27 @@ def _every_game_has_a_row(day: str, runtime_root: Path, ledger: Any) -> bool:
         return False
     have = {row["event_id"] for row in ledger.open_rows() if row["model_version"] == MODEL_ID}
     now = utc_now()
-    return all(event_id in have or parse_utc(game["start_utc"]) <= now for event_id, game in games.items())
+    return all(
+        event_id in have or game.get("no_call") or parse_utc(game["start_utc"]) <= now
+        for event_id, game in games.items()
+    )
 
 
 def log_after_day_build(day: str) -> dict[str, Any]:
     """Log today's games that have no open row, under the daily lock; never raises."""
     try:
+        from ..config import load_config
         from ..daily_lock import acquire_lock, release_lock
         from ..main_ledgers import flat_ledger
         from ..nba_pretip_reprice import _load_pricing_context, forecast_data_root
 
+        # The off switches come before the lock: a pass that can never log must not hold it.
+        entry = ProductionModelRegistry.load(PROJECT_ROOT).entries.get(MODEL_ID)
+        if entry is None or not entry.available or not is_sport_daily_enabled(load_config(), "NBA"):
+            return {"status": "off"}
+        artifact, artifact_problem = _load_exact(MODEL_ID, ARTIFACT_PATH)
+        if artifact is None:
+            return {"status": "unavailable", "logged": 0, "reason": artifact_problem}
         paths = RuntimePaths.resolve(repo_root=PROJECT_ROOT, require_external_runtime=True)
         root = forecast_data_root()
         ledger = flat_ledger(root, "nba")
@@ -322,8 +333,6 @@ def log_after_day_build(day: str) -> dict[str, Any]:
             return {"status": "daily_lock_busy", "logged": 0}
         try:
             config, registry, bans = _load_pricing_context()
-            if not is_sport_daily_enabled(config, "NBA"):
-                return {"status": "off"}
             return run_nba_total_v15_deep_best_effort(
                 args_date=day,
                 config=config,

@@ -394,6 +394,7 @@ def test_only_missing_skips_games_that_already_have_an_open_row(slate, rows: lis
 @pytest.fixture
 def after_build(tmp_path: Path, monkeypatch):
     """``log_after_day_build`` with the ledger, pricing context and logger replaced."""
+    from model_prediction import config as config_module
     from model_prediction import main_ledgers, nba_pretip_reprice
 
     calls: list[dict] = []
@@ -404,6 +405,12 @@ def after_build(tmp_path: Path, monkeypatch):
         lambda **_kw: SimpleNamespace(daily_lock=lock_path, runtime_root=tmp_path),
     )
     monkeypatch.setattr(hook, "LOCK_WAIT_SECONDS", 0.0)
+    entry = SimpleNamespace(available=True)
+    monkeypatch.setattr(
+        hook.ProductionModelRegistry, "load", lambda _root: SimpleNamespace(entries={hook.MODEL_ID: entry})
+    )
+    monkeypatch.setattr(hook, "_load_exact", lambda _id, _path: ({}, None))
+    monkeypatch.setattr(config_module, "load_config", dict)
     monkeypatch.setattr(hook, "is_sport_daily_enabled", lambda *_a: True)
     monkeypatch.setattr(nba_pretip_reprice, "_load_pricing_context", lambda: ({}, "registry", "bans"))
     monkeypatch.setattr(nba_pretip_reprice, "forecast_data_root", lambda: tmp_path)
@@ -412,7 +419,7 @@ def after_build(tmp_path: Path, monkeypatch):
     monkeypatch.setattr(
         hook, "log_nba_total_v15_deep", lambda **kwargs: calls.append(kwargs) or {"logged": 1}
     )
-    return SimpleNamespace(calls=calls, lock_path=lock_path, root=tmp_path)
+    return SimpleNamespace(calls=calls, lock_path=lock_path, root=tmp_path, entry=entry)
 
 
 def test_after_a_build_missing_games_go_to_the_flat_ledger_only(after_build) -> None:
@@ -491,3 +498,30 @@ def test_the_daily_lock_is_only_needed_while_a_pre_tip_game_has_no_row(
     slate.game["start_utc"] = start
     slate.run()
     assert hook._every_game_has_a_row(DAY, tmp_path, _flat(*rows)) is done
+
+
+def test_a_game_the_day_file_refused_needs_no_lock(slate, tmp_path: Path) -> None:
+    slate.game["no_call"] = "NO_CALL_LINEUP_MISSING"
+    slate.run()
+    assert hook._every_game_has_a_row(DAY, tmp_path, _flat()) is True
+
+
+@pytest.mark.parametrize("off", ["rows", "registry", "sport", "artifact"])
+def test_a_pass_with_nothing_to_log_never_waits_for_the_daily_lock(after_build, monkeypatch, off) -> None:
+    from model_prediction.daily_lock import acquire_lock, release_lock
+
+    if off == "rows":
+        monkeypatch.setattr(hook, "_every_game_has_a_row", lambda *_a: True)
+    elif off == "registry":
+        after_build.entry.available = False
+    elif off == "sport":
+        monkeypatch.setattr(hook, "is_sport_daily_enabled", lambda *_a: False)
+    else:
+        monkeypatch.setattr(hook, "_load_exact", lambda _id, _path: (None, "missing"))
+    held = acquire_lock(after_build.lock_path)
+    try:
+        status = hook.log_after_day_build(DAY)["status"]
+    finally:
+        release_lock(held)
+    assert status == {"rows": "ok", "artifact": "unavailable"}.get(off, "off")
+    assert after_build.calls == []
