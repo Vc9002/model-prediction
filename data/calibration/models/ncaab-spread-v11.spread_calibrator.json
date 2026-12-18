@@ -1,6 +1,6 @@
 {
   "baseline_brier": 0.250066,
-  "calibrated_at_utc": "2026-12-18T04:03:08.394616+00:00",
+  "calibrated_at_utc": "2026-12-18T05:31:34.245937+00:00",
   "calibrated_oof_brier": 0.2500655180940796,
   "champion_method": "identity",
   "fit_model_versions": [
