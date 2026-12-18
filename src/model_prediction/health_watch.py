@@ -55,7 +55,7 @@ HISTORY_PASS = "cohort_live_alarms"  # the pass the widget's cycle clock ignores
 ALARM_PREFIX = "host_health_"
 MAX_ALARMS_PER_CHECK = 5  # more new findings than this collapse into one burst alarm
 CHECK_ERRORS_PAGE_AT = 6  # consecutive failed checks (30 min at the 5 minute cadence) before it pages
-TIME_BUDGET_SECONDS = 5.0  # sections after this are skipped, never waited for
+TIME_BUDGET_SECONDS = 5.0  # per read of runs.db; the other sections have no deadline
 DB_TIMEOUT_SECONDS = 2.0  # sqlite busy timeout for the read-only runs.db open
 
 # Heartbeat is written every 15 s by the supervisor; ten minutes silent means the supervisor is gone or the
@@ -816,8 +816,8 @@ def build_report(
     """Everything this module looks at, as typed findings plus the figures behind them. Pure and read-only.
 
     Each section is its own try block: one failing source (a locked runs.db, an unreadable state file) is
-    named in ``errors`` and never hides the others. ``budget_seconds`` is per section, not shared: a slow
-    runs.db must not use up the time of the disk, cash and WAL checks. A budget of zero or less skips them all.
+    named in ``errors`` and never hides the others. ``budget_seconds`` is the deadline of the runs section alone:
+    a slow runs.db must not use up the time of the disk, cash and WAL checks. A budget of zero or less skips them all.
     ``as_of_replay`` judges ``now`` as a past moment (``read_runs(until=...)``): later runs are left out and
     runs that had not finished yet are shown open. Production passes the real clock and leaves it off."""
     started = time.monotonic()

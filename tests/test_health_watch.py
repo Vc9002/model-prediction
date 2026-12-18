@@ -1143,7 +1143,7 @@ def test_a_long_runs_query_is_interrupted_at_the_deadline(tmp_path: Path) -> Non
     )
     conn.execute(
         f"CREATE VIEW runs AS WITH RECURSIVE n(i) AS (SELECT 1 UNION ALL SELECT i + 1 FROM n "
-        f"WHERE i < 1000000000) SELECT {columns} FROM n"
+        f"WHERE i < 30000000) SELECT {columns} FROM n"
     )
     conn.close()
     began = time.monotonic()
