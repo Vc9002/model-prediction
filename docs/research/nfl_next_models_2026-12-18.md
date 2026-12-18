@@ -135,3 +135,29 @@ go-ahead.
 Only a candidate that passes its replay rule **and** its forward read (E3, pre-set count, same pass
 rule against the serving champion on identical games) is proposed for promotion, through
 `model_promotion promote` with the operator's approval. Until then nothing is registered.
+
+## 5. Results (2026-12-18, appended after scoring)
+
+**E1: negative (INCONCLUSIVE under the rule; C2 REJECTED).** `outputs/nfl_research/next_models_261218/e1_ml_line_total.md`.
+2,201 games 2017-2024, seasons 2015-2024 loaded only. Against BASE (line-only logistic, log loss 0.6070):
+C1 (heteroscedastic Normal) -0.0004 [-0.0016, +0.0008], Holm p 0.52, 5 of 8 seasons; N0 (homoscedastic
+Normal, reference) -0.0003; C2 (logistic with spread x log total) +0.0017 [+0.0006, +0.0032], 2 of 8.
+The fitted elasticity of margin sd with the total is about zero (-0.5 to +0.01 across fits, recent
+seasons -0.01 to -0.06): given the spread, the total does not widen the margin. This also removes the
+premise of E2's "scale from the other line"; E2 drops to a push-mass-only idea, low priority.
+
+**E0: archive built.** `e0_v7x_replay_2021_2024.{parquet,csv,md}`, 1,139 games, 0 failures, 2025-2026
+never priced; per-season Brier reproduces `outputs/nfl/nfl_v7_replay.json` to 1e-9. Served transforms
+read from the artifacts (clamp first, slope last, as `nfl_spread_v7.py:287` / `nfl_total_v7.py:263`).
+
+**E0b: served forms against a constant 50% (design-informed: v7.x were fitted on these seasons).**
+`e0b_served_vs_coinflip.md`. Log-loss difference vs 50%: v7.2 spread -0.0008 [-0.0020, +0.0004], 2 of 4
+seasons; v7.1 total without weather +0.0010 [-0.0017, +0.0037] (worse than 50%), with recorded weather
+(leak) -0.0005. In-sample, neither served probability is distinguishable from a coin flip; the total's
+only apparent signal comes from observed weather that live does not have.
+
+**E3: scorer built** (`e3_forward_scorer.{md,json}`); forward window opens 2026-12-19. Re-run at the
+end of the 2026 season (sanity check) and at 250 forward games per market (2027, decides).
+
+**Next:** E4 forecast-weather accumulation check (confirm the runtime capture covers every outdoor NFL
+game at least 1 h before kickoff); E5 dated QB-change logging. No candidate qualifies for registration.
