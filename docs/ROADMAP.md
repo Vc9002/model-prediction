@@ -73,6 +73,7 @@ It also lists the NBA log-odds moneyline test frozen on 12-03 and gaps in severa
 | NCAAB total v6.1 forward read | 2027-01-14 at the earliest, 1,263 paired games, once | `scripts/ncaab_research/total_v6_1/forward_read.py` (counts), then `read --allow-forward-outcomes`; rule in `outputs/ncaab/total_v6_1_challenger/REPORT.md` |
 | NBA injury side test | 850 games (mid-April to 05-01), once; counts only before | `scripts/nba_research/injury_side/report.py`, spec `outputs/nba/v10_injury_side/PREREG.md` |
 | NBA moneyline shadows v11 and top band against v5 (study rule 8.5) | 400 settled games after 11-28 and the log-odds test read, once | `scripts/nba_research/ml_rule85/report.py`; its questions are in `outputs/nba/ml_rule85/SCORER_NOTE.md` |
+| NFL next models E3 paired forward read (all served NFL models, games from 2026-12-19) | end of 2026 season (sanity check only), then 250 forward games per market (2027 season, decides); E4 forecast-weather total read at 250 outdoor games | `scripts/nfl_research/next_models_261218/e3_forward_scorer.py`; plan `docs/research/nfl_next_models_2026-12-18.md` |
 | Sealed 2026-27 NBA check | 2027-04-15 | pre-registration in `outputs/nba/` |
 | NCAAF lopsided / FBS-vs-FCS tilt | 704 qualifying games (about 2030) | `python scripts/cfb_lopsided_prereg.py evaluate` |
 | MLB offseason rebuild and hourly weather, judged on result accuracy | before April 2027 | `docs/MLB_OFFSEASON_ROADMAP_2027.md` |

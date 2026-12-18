@@ -1,6 +1,7 @@
 {
-  "generated_at_utc": "2026-12-18T07:48:09.548069+00:00",
+  "generated_at_utc": "2026-12-18T08:00:26.260881+00:00",
   "forward_start_utc": "2026-12-19T05:00:00+00:00",
+  "settled_rows_dropped_created_after_kickoff": 0,
   "seen": {
     "window": "seen (descriptive only)",
     "markets": {

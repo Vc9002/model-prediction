@@ -37,11 +37,13 @@ coin-flip Brier (0.25) as every replay has shown. Profit is not reported here (d
 
 ### Season status
 
-As of 2026-12-18 the game store holds 222 completed 2026 games (through week 15 and the 12-17
-Thursday game). About 50 regular-season games plus 13 playoff games remain (season ends with the
-Super Bowl in February 2027): **about 60 games**. That is a sanity check, not a test: at a per-game
-log-loss difference SD of about 0.05 (12-03 study), 60 games detect only differences above about
-0.018. Forward evidence that decides anything needs the 2027 season.
+As of 2026-12-18 the game store holds 209 unique completed 2026 games (deduplicated by event id;
+the raw file has 222 lines). Of 272 regular-season games about 63 remain, plus 13 playoff games
+(season ends with the Super Bowl in February 2027): **about 75 games**. That is a sanity check, not a
+test. The per-game log-loss difference SD depends on the pair: about 0.026 for two near-identical line
+models (E1), about 0.10 for structurally different models (implied by the 12-03 study's 0.0058
+detectable effect on 2,132 games). With 75 games that detects differences above roughly 0.006 to 0.023.
+Forward evidence that decides anything needs the 2027 season.
 
 ### Data available point in time
 
@@ -143,8 +145,10 @@ rule against the serving champion on identical games) is proposed for promotion,
 C1 (heteroscedastic Normal) -0.0004 [-0.0016, +0.0008], Holm p 0.52, 5 of 8 seasons; N0 (homoscedastic
 Normal, reference) -0.0003; C2 (logistic with spread x log total) +0.0017 [+0.0006, +0.0032], 2 of 8.
 The fitted elasticity of margin sd with the total is about zero (-0.5 to +0.01 across fits, recent
-seasons -0.01 to -0.06): given the spread, the total does not widen the margin. This also removes the
-premise of E2's "scale from the other line"; E2 drops to a push-mass-only idea, low priority.
+seasons -0.01 to -0.06): given the spread, the total does not widen the margin. The C1 interval rules
+out a log-loss gain larger than 0.0016. Only margin sd against the total was tested, not a total-side
+scale from the spread; E2 stays low priority anyway, because a scale change barely moves a probability
+priced at the line.
 
 **E0: archive built.** `e0_v7x_replay_2021_2024.{parquet,csv,md}`, 1,139 games, 0 failures, 2025-2026
 never priced; per-season Brier reproduces `outputs/nfl/nfl_v7_replay.json` to 1e-9. Served transforms
@@ -156,7 +160,10 @@ seasons; v7.1 total without weather +0.0010 [-0.0017, +0.0037] (worse than 50%),
 (leak) -0.0005. In-sample, neither served probability is distinguishable from a coin flip; the total's
 only apparent signal comes from observed weather that live does not have.
 
-**E3: scorer built** (`e3_forward_scorer.{md,json}`); forward window opens 2026-12-19. Re-run at the
+**E3: scorer built** (`e3_forward_scorer.{md,json}`); forward window opens 2026-12-19. Amendment to row
+4 of the plan: the ledger has no line-only reference row, so E3 pairs the served models with each other
+only; the line-only logistic is scored against them offline at the read. Settled rows created after
+kickoff are dropped and counted in the report (0 on 2026-12-18). Re-run at the
 end of the 2026 season (sanity check) and at 250 forward games per market (2027, decides).
 
 **Next:** E4 forecast-weather accumulation check (confirm the runtime capture covers every outdoor NFL

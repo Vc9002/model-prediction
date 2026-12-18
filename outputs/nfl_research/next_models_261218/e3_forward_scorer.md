@@ -1,6 +1,7 @@
 # E3: NFL paired scorer from the ledger
 
-Generated 2026-12-18T07:48:09.548069+00:00. Forward window starts 2026-12-19T05:00:00+00:00.
+Generated 2026-12-18T08:00:26.260881+00:00. Forward window starts 2026-12-19T05:00:00+00:00.
+Settled rows dropped because they were created after kickoff: 0.
 
 ## seen (descriptive only)
 

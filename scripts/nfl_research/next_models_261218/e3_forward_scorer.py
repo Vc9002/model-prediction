@@ -47,7 +47,7 @@ def _parse(ts: str) -> datetime:
     return dt if dt.tzinfo else dt.replace(tzinfo=UTC)
 
 
-def load(ledger: Path) -> list[dict[str, object]]:
+def load(ledger: Path) -> tuple[list[dict[str, object]], int]:
     con = sqlite3.connect(f"file:{ledger.as_posix()}?mode=ro", uri=True)
     q = (
         "select ledger_tier, event_id, model_id, market_type, selection, line, model_probability, result, "
@@ -55,11 +55,15 @@ def load(ledger: Path) -> list[dict[str, object]]:
         "and result in ('win','loss')"
     )
     out: dict[tuple[str, str, str], dict[str, object]] = {}
+    n_post_kickoff = 0
     for tier, ev, model, market, sel, line, p, result, created, start in con.execute(q):
         if market not in HOME_SIDE or p is None:
             continue
         kick, made = _parse(start), _parse(created)
-        if made > kick or kick < SEEN_START:
+        if kick < SEEN_START:
+            continue
+        if made > kick:
+            n_post_kickoff += 1
             continue
         if sel == HOME_SIDE[market]:
             p_home, y_home = float(p), int(result == "win")
@@ -78,7 +82,7 @@ def load(ledger: Path) -> list[dict[str, object]]:
         # Flat and Main can both hold the game; keep the latest pre-kickoff row.
         if key not in out or made > out[key]["created"]:  # type: ignore[operator]
             out[key] = row
-    return list(out.values())
+    return list(out.values()), n_post_kickoff
 
 
 def _ll(p: np.ndarray, y: np.ndarray) -> np.ndarray:
@@ -123,15 +127,17 @@ def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--ledger")
     args = ap.parse_args()
-    rows = load(_ledger_path(args.ledger))
+    rows, n_post_kickoff = load(_ledger_path(args.ledger))
     seen = [r for r in rows if r["kickoff"] < FORWARD_START]  # type: ignore[operator]
     fwd = [r for r in rows if r["kickoff"] >= FORWARD_START]  # type: ignore[operator]
     report = {"generated_at_utc": datetime.now(UTC).isoformat(), "forward_start_utc": FORWARD_START.isoformat(),
+              "settled_rows_dropped_created_after_kickoff": n_post_kickoff,
               "seen": summarise(seen, "seen (descriptive only)"), "forward": summarise(fwd, "forward")}
     OUT.mkdir(parents=True, exist_ok=True)
     (OUT / "e3_forward_scorer.json").write_text(json.dumps(report, indent=2), encoding="utf-8")
     lines = ["# E3: NFL paired scorer from the ledger", "",
-             f"Generated {report['generated_at_utc']}. Forward window starts {FORWARD_START.isoformat()}.", ""]
+             f"Generated {report['generated_at_utc']}. Forward window starts {FORWARD_START.isoformat()}.",
+             f"Settled rows dropped because they were created after kickoff: {n_post_kickoff}.", ""]
     for key in ("seen", "forward"):
         block = report[key]
         lines += [f"## {block['window']}", ""]
