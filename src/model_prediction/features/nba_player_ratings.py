@@ -204,12 +204,16 @@ def load_serving_box_games(path: Path) -> list[GameBox]:
     checkout does not have it; without that history a model must not price anything."""
     try:
         games = load_box_games(path)
-    except (OSError, ValueError, KeyError, TypeError) as exc:
+    except (OSError, ValueError, KeyError, TypeError, IndexError) as exc:
         problem = f"{type(exc).__name__}: {exc}"
     else:
         if games:
             return games
-        problem = "no games in the file"
+        problem = (
+            f"every row is on or after the holdout start {HOLDOUT_START}"
+            if path.stat().st_size
+            else "no games in the file"
+        )
     raise BoxGamesUnavailableError(
         f"NBA box history unusable at {path} ({problem}). "
         "Build it with: python scripts/nba_v10/player_build_data.py box"

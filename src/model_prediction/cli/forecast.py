@@ -3589,6 +3589,8 @@ def _forecast_learned_sport(
                 leagues=tuple(configured_leagues) if configured_leagues else None,
             )
     except ValueError as error:
+        if use_nba_ml_v13:
+            logger.warning("nba-ml-v13 moneyline blocked: %s", error)
         return {
             "sport": sport,
             "status": "forecast_unavailable",

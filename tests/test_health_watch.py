@@ -1165,7 +1165,8 @@ def test_a_locked_runs_db_waits_no_longer_than_its_budget(tmp_path: Path) -> Non
 
 
 def test_a_summary_read_that_fails_drops_only_the_summary(tmp_path: Path, monkeypatch) -> None:
-    healthy(tmp_path)
+    runs = healthy(tmp_path)
+    runs.killed("daily", NOON - timedelta(minutes=30), 3600.0)
     real = hw.read_runs
     calls: list[int] = []
 
@@ -1178,4 +1179,8 @@ def test_a_summary_read_that_fails_drops_only_the_summary(tmp_path: Path, monkey
     monkeypatch.setattr(hw, "read_runs", second_call_locked)
     first = check(tmp_path)
     assert first["status"] == "ok" and not first["summary_sent"] and len(calls) == 2
+    assert first["new_alarms"] == 1 and history(tmp_path)
+    status = json.loads(tmp_path.joinpath(*hw.STATUS_FILE).read_text(encoding="utf-8"))
+    assert status["last_report_errors"] == ["summary: OperationalError: database is locked"]
+    assert status["consecutive_errors"] == 0 and "summary_date" not in status
     assert check(tmp_path, NOON + timedelta(minutes=5))["summary_sent"]

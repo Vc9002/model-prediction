@@ -53,7 +53,10 @@ def test_present_box_file_loads(tmp_path: Path) -> None:
     assert [g.event_id for g in load_serving_box_games(path)] == ["1"]
 
 
-@pytest.mark.parametrize("content", [None, "", "not json\n", '{"date": "2025-11-01"}\n'])
+SHORT_PLAYER = json.dumps({**ROW, "players": [["7", "A"]]}) + "\n"
+
+
+@pytest.mark.parametrize("content", [None, "", "not json\n", '{"date": "2025-11-01"}\n', SHORT_PLAYER])
 def test_unusable_box_file_names_path_and_build_command(tmp_path: Path, content: str | None) -> None:
     path = tmp_path / "box_games.jsonl"
     if content is not None:
@@ -63,11 +66,18 @@ def test_unusable_box_file_names_path_and_build_command(tmp_path: Path, content:
     assert str(path) in str(err.value) and BUILD in str(err.value)
 
 
+def test_box_file_with_only_holdout_rows_says_so(tmp_path: Path) -> None:
+    path = tmp_path / "box_games.jsonl"
+    path.write_text(json.dumps({**ROW, "date": "2099-01-01"}) + "\n", encoding="utf-8")
+    with pytest.raises(BoxGamesUnavailableError, match="on or after the holdout start"):
+        load_serving_box_games(path)
+
+
 def test_moneyline_without_box_file_is_unavailable_and_logs_nothing(
-    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path, caplog: pytest.LogCaptureFixture
 ) -> None:
     _without_box_file(monkeypatch, nba_ml_v13, tmp_path)
-    monkeypatch.setattr(forecast_cli, "_nba_ml_v13_routed", lambda *_: True)
+    monkeypatch.setattr(forecast_cli, "_nba_ml_v13_routed", lambda: True)
     monkeypatch.setattr(
         forecast_cli, "ESPNClient", lambda: SimpleNamespace(scoreboard=lambda *_: {"events": []})
     )
@@ -88,6 +98,7 @@ def test_moneyline_without_box_file_is_unavailable_and_logs_nothing(
     assert result["status"] == "forecast_unavailable"
     assert "box_games.jsonl" in result["reason"] and BUILD in result["reason"]
     assert result["candidates"] == [] and result["logged"] == 0
+    assert "nba-ml-v13 moneyline blocked" in caplog.text and BUILD in caplog.text
 
 
 def test_spread_without_box_file_is_blocked_with_no_contracts(

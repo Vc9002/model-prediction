@@ -262,8 +262,10 @@ def read_runs(
 ) -> dict[str, list[dict[str, Any]]]:
     """Runs started at or after ``since``, per worker, oldest first, through the (worker, started) index.
     Rows still ``started`` from before ``since`` are added: a run that never closed is the stalled one.
-    ``deadline`` (a ``time.monotonic`` value) bounds the whole read: past it, a running query is interrupted
-    and no further one starts (``TimeoutError``), and a lock wait never outlasts the time that was left. ``until`` reads the table as it stood then:
+    ``deadline`` (a ``time.monotonic`` value) limits the read: past it no further query starts and a running
+    one is interrupted between SQLite steps (``TimeoutError``). It is not exact: the busy wait is set once,
+    from the time left at the start, so a later lock wait can overrun by up to that much, and stalled disk
+    I/O cannot be interrupted. ``until`` reads the table as it stood then:
     later runs are left out and runs still open then are shown open."""
     out: dict[str, list[dict[str, Any]]] = {}
     conn = _open_ro(db_path)
@@ -283,6 +285,8 @@ def read_runs(
             rows = [dict(r) for r in cur.fetchall()]
             if until is not None:
                 rows = [_as_of(r, until) for r in rows]
+            if deadline is not None and time.monotonic() > deadline:
+                raise TimeoutError("runs.db read exceeded the time budget")
             old = conn.execute(
                 f"SELECT {_RUN_COLUMNS} FROM runs WHERE worker = ? AND status = 'started' "
                 "AND started_at_utc >= ? AND started_at_utc < ?",
@@ -903,8 +907,9 @@ def morning_summary(
             low,
             time.monotonic() + TIME_BUDGET_SECONDS,
         )
-    except (sqlite3.Error, TimeoutError):
+    except (sqlite3.Error, TimeoutError) as exc:
         # the alarms matter more than the summary: drop it (unmarked, so a later check sends it)
+        report.errors.append(f"summary: {type(exc).__name__}: {exc}")
         _logger.warning("morning summary skipped: runs.db unreadable", exc_info=True)
         return None
     parts = []
