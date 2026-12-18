@@ -127,7 +127,8 @@ WORKERS: dict[str, list[str]] = {
         "model_prediction.nba_pretip_capture_worker",
     ],
     # Twice an hour: the nba-total-v15-deep feature rows for today. Minutes of replay, so it stays
-    # out of the daily run; a pass with unchanged inputs exits early. Takes no daily lock.
+    # out of the daily run; a pass with unchanged inputs skips the replay. The build takes no daily
+    # lock; the Flat paper log of games that have no row yet, run after it, does.
     "nba-total-v15-deep-day": [
         _VENV_PYTHON,
         "-m",

@@ -1,7 +1,7 @@
 {
-  "baseline_brier": 0.252359,
-  "calibrated_at_utc": "2026-12-17T04:02:44.816593+00:00",
-  "calibrated_oof_brier": 0.25235891696092105,
+  "baseline_brier": 0.252311,
+  "calibrated_at_utc": "2026-12-18T04:03:08.394616+00:00",
+  "calibrated_oof_brier": 0.25231106907807693,
   "champion_method": "identity",
   "fit_model_versions": [
     "ncaab-spread-v10"
@@ -10,6 +10,6 @@
   "market": "spread",
   "model_version": "ncaab-spread-v10",
   "parameters": {},
-  "sample_size": 76,
+  "sample_size": 117,
   "sport": "ncaab"
 }
