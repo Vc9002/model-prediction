@@ -168,3 +168,25 @@ end of the 2026 season (sanity check) and at 250 forward games per market (2027,
 
 **Next:** E4 forecast-weather accumulation check (confirm the runtime capture covers every outdoor NFL
 game at least 1 h before kickoff); E5 dated QB-change logging. No candidate qualifies for registration.
+
+**E4: capture coverage confirmed, no fix needed** (`scripts/nfl_research/next_models_261218/e4_weather_coverage.py`,
+`e4_weather_coverage.{md,json}`). 73 games from 2026-11-12 (capture live) to 2026-12-18: all 45 outdoor games
+have an `open_meteo:forecast` row containing the kickoff hour captured at least 1 h before kickoff (latest
+qualifying capture 1.02 to 5.25 h before, median 2.2 h); 28 not expected (indoor or retractable as live
+treats them, and the 11-22 Mexico City game, a neutral site the game store does not flag; the script checks
+ESPN's summary for each apparent miss). The 1.02 h minimum comes from the hourly :02 daily run before a 13:00
+ET kickoff; the margin is thin but the rule holds. Capture runs from the daily for the forecast date only,
+so it keeps working for Saturday, holiday and playoff games. 250 outdoor games is still about mid-2027.
+
+**E5: QB-change log started** (`scripts/nfl_research/next_models_261218/e5_qb_change_log.py`,
+`e5_qb_change_log.{csv,md}`). No new capture was needed: the daily already archives the nflverse depth chart
+hourly inside `data/processed/nfl/efficiency_snapshots/` (since 2026-10-27, about 2.5 GB, no pruning) and ESPN
+injury reports in `data/availability/nfl/espn_injury_snapshots/`, each with its capture time. For each team in
+each game, at kickoff - 24 h and kickoff - 1 h, the log takes the latest snapshot captured at or before that time
+and records projected QB1 (depth-chart rows with `dt` at or before it), last game's starter (most attempts in
+the team's previous game in that snapshot's stats), both players' injury status, and a `qb_change` flag. No
+outcome or line is read. First build: 836 rows, 408 usable (428 are games before the first snapshot); 39
+team-horizon rows flag a change. Caveat seen in the data: the depth chart lags injuries (several projected
+QB1s are listed Out on the injury report at decision time, e.g. SEA 11-15, ARI 11-29, NO 12-13), so a
+read must combine the two sources rather than trust depth-chart QB1 alone. Re-run the script any time; it
+rebuilds from the archives. No read rule is set; that comes before any use with outcomes.
