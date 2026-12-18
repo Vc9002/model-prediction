@@ -493,17 +493,14 @@ def test_nba_moneyline_forecast_surfaces_unverified_evidence(monkeypatch, tmp_pa
         call=True,
         action="QUALIFIED_SHADOW_CALL",
         reason="above threshold",
-        model_version="nba-elo-trend-lr-v4",
+        model_version="nba-ml-v13",
         model_artifact_hash="hash",
         model_qualified=True,
         feature_basis={},
         feature_snapshot_hash="snapshot",
     )
-    monkeypatch.setattr(
-        forecast_cli,
-        "build_learned_moneyline_slate",
-        lambda **kwargs: ([candidate], [], 1),
-    )
+    for builder in ("build_learned_moneyline_slate", "build_nba_ml_v13_slate"):  # whichever NBA routes
+        monkeypatch.setattr(forecast_cli, builder, lambda **kwargs: ([candidate], [], 1))
     result = forecast_cli._forecast_learned_sport(
         "nba",
         "2026-10-31",
@@ -548,7 +545,8 @@ def _run_nba_learned_main_write(monkeypatch, tmp_path, *, predictively_qualified
         feature_basis={},
         feature_snapshot_hash="snapshot" * 10,
     )
-    monkeypatch.setattr(forecast_cli, "build_learned_moneyline_slate", lambda **kwargs: ([candidate], [], 1))
+    for builder in ("build_learned_moneyline_slate", "build_nba_ml_v13_slate"):  # whichever NBA routes
+        monkeypatch.setattr(forecast_cli, builder, lambda **kwargs: ([candidate], [], 1))
     monkeypatch.setattr(
         forecast_cli,
         "match_executable_quote",

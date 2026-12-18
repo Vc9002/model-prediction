@@ -8,6 +8,7 @@ from datetime import UTC, datetime, timedelta
 from pathlib import Path
 
 import pytest
+import yaml
 
 from model_prediction.features.base import GameRecord
 from model_prediction.models.basketball import UpcomingGame
@@ -165,5 +166,11 @@ def test_research_artifacts_load_and_are_not_served(name: str) -> None:
     engine = NBAStructuralV91Engine.from_artifact(artifact)
     assert engine.market_blend_weight == 0.0
     assert engine.rolling_baseline_games == 300
-    production = (ROOT / "config/production.yaml").read_text(encoding="utf-8")
-    assert "v9-1" not in production
+    # The spread v9-1 is registered as a Flat-only shadow challenger (2026-12-15); neither may serve.
+    service = yaml.safe_load((ROOT / "config/production.yaml").read_text(encoding="utf-8"))[
+        "prediction_service"
+    ]
+    assert "v9-1" not in json.dumps(service["champions"])
+    assert "v9-1" not in json.dumps(service["primary"])
+    registered = {m["model_id"]: m["serving_status"] for m in service["models"] if "v9-1" in m["model_id"]}
+    assert registered == {"nba-spread-margin-v9-1": "shadow"}

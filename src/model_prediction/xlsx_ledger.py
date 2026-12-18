@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import functools
 import io
 import math
 import os
@@ -299,10 +300,15 @@ def _build_workbook(
 # non-string value, an error-code string, a control character, NaN) returns None and the caller writes
 # the whole workbook the old way. tests/test_xlsx_ledger_fast_write.py compares the parts.
 
-try:
-    from openpyxl import LXML as _OPENPYXL_LXML
-except ImportError:  # pragma: no cover - openpyxl always exports it in 3.x
-    _OPENPYXL_LXML = False
+@functools.cache
+def _openpyxl_uses_lxml() -> bool:
+    # Asked on first use: a module-level import loads openpyxl on every CLI start.
+    try:
+        from openpyxl import LXML
+    except ImportError:  # pragma: no cover - openpyxl always exports it in 3.x
+        return False
+    return bool(LXML)
+
 
 _FAST_UNWRITABLE = re.compile("[\\x00-\\x08\\x0b\\x0c\\x0e-\\x1f\\ufffe\\uffff\\ud800-\\udfff]")
 _FAST_MARKUP = re.compile(r"[&<>\r]")
@@ -316,7 +322,7 @@ def fast_inline_string_cell(reference: str, style_id: int, value: str) -> str | 
     """The ``<c>`` openpyxl writes for the non-empty string ``value``; None when it would write another kind."""
     # The escaping below copies openpyxl's lxml writer (character references, &#13;); its stdlib writer escapes
     # differently, so without lxml every row goes through openpyxl.
-    if not _OPENPYXL_LXML:
+    if not _openpyxl_uses_lxml():
         return None
     if len(value) > _FAST_MAX_CELL or value in _FAST_ERROR_CODES or _FAST_UNWRITABLE.search(value):
         return None

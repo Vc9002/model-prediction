@@ -1582,6 +1582,21 @@ def _forecast_nba_spread_slate(data_root, args_date: str, client) -> dict:
     except (FileNotFoundError, OSError, KeyError, TypeError, ValueError):
         champion = None
     if _nba_spread_v13_routed(loaded_registry):
+        # The same exact-artifact preflight as every other route: block before any provider call.
+        artifact, artifact_error = _load_exact_artifact_contract(NBA_SPREAD_V13_VERSION)
+        if artifact is None:
+            return {
+                "status": "blocked",
+                "reason": artifact_error,
+                "sport": "nba_spread",
+                "model_version": NBA_SPREAD_V13_VERSION,
+                "game_date": args_date,
+                "scheduled_games": 0,
+                "market_candidates": 0,
+                "priced_contracts": [],
+                "unmatched": [],
+                "observed_at_utc": observed_at.isoformat(),
+            }
         snapshot_path = (
             rerouted_data_root(Path(data_root)) / "odds" / "nba" / args_date / "polymarket_snapshots.jsonl"
         )
@@ -2393,7 +2408,9 @@ def _forecast_nba_total_slate(data_root, args_date: str, client) -> dict:
             underlying=underlying,
             model_version=model_version,
         )
-        shadow_inputs = nba_anchor_v10_total_shadow_inputs(history, upcoming, market_by_event_id, events)
+        shadow_inputs = nba_anchor_v10_total_shadow_inputs(
+            history, upcoming, market_by_event_id, events, registry=loaded_registry
+        )
         if shadow_inputs:
             slate["anchor_v10_shadow_inputs"] = shadow_inputs
         return slate

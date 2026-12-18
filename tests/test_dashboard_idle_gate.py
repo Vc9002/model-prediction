@@ -12,6 +12,10 @@ from model_prediction.dashboard import common
 
 @pytest.fixture(autouse=True)
 def _isolated_view_state(monkeypatch):
+    # A monotonic clock counts from boot: on a fresh runner an entry aged 400 s gets a negative stamp,
+    # older than the zeroed woke_at. Offset it, still advancing, so the tests ignore host uptime.
+    real_monotonic = time.monotonic
+    monkeypatch.setattr(time, "monotonic", lambda: real_monotonic() + 1_000_000.0)
     monkeypatch.setitem(common._VIEW, "last", 0.0)
     monkeypatch.setitem(common._VIEW, "wake", 0.0)
     monkeypatch.setitem(common._VIEW, "woke_at", 0.0)

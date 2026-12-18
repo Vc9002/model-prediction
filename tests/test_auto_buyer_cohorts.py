@@ -3251,6 +3251,7 @@ def test_the_served_is_raw_exemption_list_is_pinned():
         "nba-anchor-v10": "anchor_normal",
         "nba-anchor-v12-spread": "anchor_normal",
         "nba-total-v14": "anchor_normal",
+        "nba-spread-v13": "margin_normal",
     }
 
 

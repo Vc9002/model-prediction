@@ -7,6 +7,7 @@ import json
 import random
 import sqlite3
 import sys
+from dataclasses import replace
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
 
@@ -141,10 +142,23 @@ def test_a_calibrated_probability_stays_identity_under_the_paired_rule(tmp_path)
     assert result["paired"].served == "identity_champion"
 
 
-def test_the_current_rule_reads_an_undefined_slope_as_perfect(tmp_path):
+def test_the_current_rule_reads_an_undefined_slope_as_perfect(tmp_path, monkeypatch):
     # Seed 3: the isotonic fit's own calibration regression is singular, so it passes the slope check
-    # that every other method, identity included, fails.
-    result = _only(tmp_path, _slate(lambda stated: 0.5, seed=3))
+    # that every other method, identity included, fails. Its OOF log loss is worse than identity's, so
+    # the tournament no longer crowns it; the pick is forced here to keep the report's note covered.
+    rows = _slate(lambda stated: 0.5, seed=3)
+    real_dir, forced_dir = tmp_path / "real", tmp_path / "forced"
+    real_dir.mkdir()
+    forced_dir.mkdir()
+    assert _only(real_dir, rows)["current"].method == "identity"
+
+    real = audit_script.pipeline.evaluate_calibration_for_group
+
+    def crown_isotonic(*args, **kwargs):
+        return replace(real(*args, **kwargs), champion_calibrator_method="isotonic")
+
+    monkeypatch.setattr(audit_script.pipeline, "evaluate_calibration_for_group", crown_isotonic)
+    result = _only(forced_dir, rows)
 
     assert result["current"].method == "isotonic"
     assert "slope undefined" in result["current"].note
