@@ -13,10 +13,12 @@ priced it on the same home-oriented line. Spread and total have one served model
 with an explicit constant reference, `reference:coin-flip-50` (50% on its own line); moneyline pairs the
 served line-only model (`nfl-moneyline-line-lr-v5`) with the others.
 
-Default run: counts only, no outcome metric for forward games. `--read` applies the written forward-read
-rule (section 6 of the plan) once per pair, only for pairs with at least READ_MIN_PAIRED graded games, and
-records the read in `e3_reads.json` so a pair can never be read twice. `--seen-metrics` prints descriptive
-metrics for the pre-FORWARD_START window, which was already looked at.
+Default run: counts only, no outcome metric for forward games; the scheduled daily task runs only this.
+`--read` applies the written forward-read rule (section 6 of the plan): one read of the declared three-pair
+FAMILY, refused until every family pair has READ_MIN_PAIRED graded paired games, each pair scored on its
+first READ_MIN_PAIRED games in kickoff order. The read goes to the fixed READS_PATH, whose existence refuses
+any later read; the snapshot also has a fixed path, and --out only moves the reports. `--seen-metrics`
+prints descriptive metrics for the pre-FORWARD_START window, which was already looked at.
 
 Usage: python scripts/nfl_research/next_models_261218/e3_forward_scorer.py
        [--ledger PATH] [--games PATH] [--out DIR] [--read] [--seen-metrics]
@@ -53,6 +55,17 @@ BOOT_DRAWS = 5000
 SEED = 261218
 ALPHA = 0.05
 CAL_SLOPE_BAND = (0.8, 1.2)
+# The Holm family, fixed 2026-12-18 by the lead (decision #10): read only when all three have
+# READ_MIN_PAIRED graded paired games, all three in one run. A is the first id in sorted order.
+FAMILY = (
+    ("moneyline", "nfl-moneyline-line-lr-v5", "nfl-moneyline-margin-v1"),
+    ("spread", "nfl-spread-structural-v7.2", COIN),
+    ("total", "nfl-total-structural-v7.1", COIN),
+)
+# Fixed paths, whatever --out says: a report written elsewhere must not bypass read-once, and the
+# snapshot must stay one file. --out only moves the reports.
+READS_PATH = DEFAULT_OUT / "e3_reads.json"
+SNAPSHOT_PATH = DEFAULT_OUT / "e3_prediction_rows.csv"
 SNAPSHOT_FIELDS = ("model", "market", "event_id", "tier", "status", "line", "p", "kickoff", "created")
 
 
@@ -217,54 +230,68 @@ def build_pairs(
             if r["market"] != market or (kick >= FORWARD_START) != forward:
                 continue
             by_model.setdefault(str(r["model"]), {})[str(r["event_id"])] = r
-        if market in COIN_MARKETS and by_model:
-            # One served model logs this market, so the only honest pair is a 50% reference on the
-            # same line (the first served model, by name, that priced the game).
-            refs: dict[str, dict[str, object]] = {}
-            for m in sorted(by_model):
-                for ev, r in by_model[m].items():
-                    refs.setdefault(ev, dict(r, model=COIN, p=0.5))
-            by_model[COIN] = refs
         pairs = []
-        for a, b in combinations(sorted(by_model), 2):
-            common = sorted(set(by_model[a]) & set(by_model[b]))
-            pair = {
-                "a": a,
-                "b": b,
-                "n_common": len(common),
-                "n_line_mismatch": 0,
-                "n_ungraded": 0,
-                "n_push": 0,
-                "games": [],
-            }
-            for ev in common:
-                ra, rb = by_model[a][ev], by_model[b][ev]
-                if ra["line"] != rb["line"]:
-                    pair["n_line_mismatch"] += 1  # type: ignore[operator]
-                    continue
-                if ev not in scores:
-                    pair["n_ungraded"] += 1  # type: ignore[operator]
-                    continue
-                y = grade(market, ra["line"], scores[ev])  # type: ignore[arg-type]
-                if y is None:
-                    pair["n_push"] += 1  # type: ignore[operator]
-                    continue
-                kick = datetime.fromisoformat(str(ra["kickoff"]))
-                pair["games"].append(
-                    {
-                        "event_id": ev,
-                        "week": week_block(kick),
-                        "kickoff": kick.isoformat(),  # type: ignore[union-attr]
-                        "pa": float(ra["p"]),
-                        "pb": float(rb["p"]),
-                        "y": y,
-                    }
-                )  # type: ignore[arg-type]
-            pair["n_paired"] = len(pair["games"])  # type: ignore[arg-type]
+        candidates = [(a, b, by_model[a], by_model[b]) for a, b in combinations(sorted(by_model), 2)]
+        if market in COIN_MARKETS:
+            # One served model logs this market, so its honest pair is a 50% reference on that
+            # model's own line for each game.
+            candidates += [
+                (m, COIN, rows_m, {ev: dict(r, model=COIN, p=0.5) for ev, r in rows_m.items()})
+                for m, rows_m in sorted(by_model.items())
+            ]
+        for a, b, rows_a, rows_b in candidates:
+            pair = _pair(market, a, b, rows_a, rows_b, scores)
             if pair["n_common"]:
                 pairs.append(pair)
         out[market] = pairs
     return out
+
+
+def _pair(
+    market: str,
+    a: str,
+    b: str,
+    rows_a: dict[str, dict[str, object]],
+    rows_b: dict[str, dict[str, object]],
+    scores: dict[str, tuple[float, float]],
+) -> dict[str, object]:
+    common = sorted(set(rows_a) & set(rows_b))
+    games: list[dict[str, object]] = []
+    n_mismatch = n_ungraded = n_push = 0
+    for ev in common:
+        ra, rb = rows_a[ev], rows_b[ev]
+        if ra["line"] != rb["line"]:
+            n_mismatch += 1
+            continue
+        if ev not in scores:
+            n_ungraded += 1
+            continue
+        y = grade(market, ra["line"], scores[ev])  # type: ignore[arg-type]
+        if y is None:
+            n_push += 1
+            continue
+        kick = datetime.fromisoformat(str(ra["kickoff"]))
+        games.append(
+            {
+                "event_id": ev,
+                "week": week_block(kick),
+                "kickoff": kick.isoformat(),
+                "pa": float(ra["p"]),  # type: ignore[arg-type]
+                "pb": float(rb["p"]),  # type: ignore[arg-type]
+                "y": y,
+            }
+        )
+    games.sort(key=lambda g: (str(g["kickoff"]), str(g["event_id"])))
+    return {
+        "a": a,
+        "b": b,
+        "n_common": len(common),
+        "n_line_mismatch": n_mismatch,
+        "n_ungraded": n_ungraded,
+        "n_push": n_push,
+        "n_paired": len(games),
+        "games": games,
+    }
 
 
 def calibration_slope(p: np.ndarray, y: np.ndarray) -> float | None:
@@ -355,27 +382,42 @@ def verdict(s: dict[str, object]) -> str:
     return "INCONCLUSIVE"
 
 
+def family_status(pairs: dict[str, list[dict[str, object]]]) -> list[tuple[str, str, str, int]]:
+    """(market, a, b, graded paired games) for each declared family pair; 0 when it has no forward games."""
+    found = {(m, p["a"], p["b"]): int(p["n_paired"]) for m, ps in pairs.items() for p in ps}  # type: ignore[call-overload]
+    return [(m, a, b, found.get((m, a, b), 0)) for m, a, b in FAMILY]
+
+
+class ReadRefusedError(RuntimeError):
+    pass
+
+
 def run_read(pairs: dict[str, list[dict[str, object]]], reads_path: Path) -> list[dict[str, object]]:
-    done = json.loads(reads_path.read_text(encoding="utf-8")) if reads_path.exists() else []
-    read_keys = {(r["market"], r["a"], r["b"]) for r in done}
-    ready = [
-        (m, p)
-        for m, ps in pairs.items()
-        for p in ps
-        if p["n_paired"] >= READ_MIN_PAIRED and (m, p["a"], p["b"]) not in read_keys
-    ]  # type: ignore[operator]
-    if not ready:
-        return []
-    rng = np.random.default_rng(SEED)
+    """The single family read of plan section 6; raises ReadRefusedError unless every condition holds."""
+    if reads_path.exists():
+        raise ReadRefusedError(f"the E3 family was already read ({reads_path}); a second read is not allowed")
+    status = family_status(pairs)
+    short = [f"{m} {a} vs {b}: {n}" for m, a, b, n in status if n < READ_MIN_PAIRED]
+    if short:
+        raise ReadRefusedError(
+            f"every family pair needs {READ_MIN_PAIRED} graded paired games; short: {short}"
+        )
+    by_key = {(m, p["a"], p["b"]): p for m, ps in pairs.items() for p in ps}
     results = []
-    for market, p in ready:
-        s = pair_stats(p["games"], rng)  # type: ignore[arg-type]
-        results.append({"market": market, "a": p["a"], "b": p["b"], **s})
+    for i, (market, a, b) in enumerate(FAMILY):
+        # First READ_MIN_PAIRED games in kickoff order, so the read moment cannot pick the sample;
+        # a per-pair seed keeps each pair's draws independent of the others.
+        games = by_key[(market, a, b)]["games"][:READ_MIN_PAIRED]  # type: ignore[index]
+        s = pair_stats(games, np.random.default_rng([SEED, i]))  # type: ignore[arg-type]
+        results.append({"market": market, "a": a, "b": b, **s})
+    read_at = datetime.now(UTC).isoformat()
     for r, adj in zip(results, holm([float(r["p_boot"]) for r in results]), strict=True):  # type: ignore[arg-type]
         r["p_holm"] = adj
         r["verdict"] = verdict(r)
-        r["read_at_utc"] = datetime.now(UTC).isoformat()
-    reads_path.write_text(json.dumps(done + results, indent=2), encoding="utf-8")
+        r["read_at_utc"] = read_at
+    reads_path.parent.mkdir(parents=True, exist_ok=True)
+    with reads_path.open("x", encoding="utf-8") as fh:  # "x": never overwrite an existing read
+        fh.write(json.dumps(results, indent=2))
     return results
 
 
@@ -412,7 +454,7 @@ def main(argv: list[str] | None = None) -> int:
     out = Path(args.out)
     ledger = Path(args.ledger) if args.ledger else _default_ledger()
     fresh, counts = load_predictions(ledger)
-    rows = merge_snapshot(fresh, out / "e3_prediction_rows.csv")
+    rows = merge_snapshot(fresh, SNAPSHOT_PATH)
     scores = load_scores(Path(args.games))
     fwd = build_pairs(rows, scores, forward=True)
     now = datetime.now(UTC)
@@ -421,7 +463,8 @@ def main(argv: list[str] | None = None) -> int:
         "",
         (
             f"Generated {now.isoformat()}. Forward window starts {FORWARD_START.isoformat()}; read rule: "
-            f"plan section 6 (at least {READ_MIN_PAIRED} graded paired games per pair, read once)."
+            f"plan section 6 (one family read once all three declared pairs have {READ_MIN_PAIRED} graded "
+            "paired games; each pair scored on its first games in kickoff order)."
         ),
         f"Ledger rows: {counts}. Prediction rows kept (merged snapshot): {len(rows)}.",
         "",
@@ -433,10 +476,13 @@ def main(argv: list[str] | None = None) -> int:
         if not ps:
             lines.append(f"| {market} | none | none | 0 | 0 | 0 | 0 | 0 | no forward pair yet |")
         for p in ps:
-            ready = p["n_paired"] >= READ_MIN_PAIRED  # type: ignore[operator]
+            if (market, p["a"], p["b"]) not in FAMILY:
+                ready = "not in family"
+            else:
+                ready = "yes" if p["n_paired"] >= READ_MIN_PAIRED else "no"  # type: ignore[operator]
             lines.append(
                 f"| {market} | {p['a']} | {p['b']} | {p['n_common']} | {p['n_paired']} | "
-                f"{p['n_line_mismatch']} | {p['n_ungraded']} | {p['n_push']} | {'yes' if ready else 'no'} |"
+                f"{p['n_line_mismatch']} | {p['n_ungraded']} | {p['n_push']} | {ready} |"
             )
             count_json.append({k: v for k, v in p.items() if k != "games"} | {"market": market})
     lines.append("")
@@ -448,11 +494,17 @@ def main(argv: list[str] | None = None) -> int:
         "ledger_counts": counts,
         "forward_pairs": count_json,
     }
+    report["family"] = [
+        {"market": m, "a": a, "b": b, "n_paired": n, "ready": n >= READ_MIN_PAIRED}
+        for m, a, b, n in family_status(fwd)
+    ]
     if args.read:
-        results = run_read(fwd, out / "e3_reads.json")
-        if not results:
-            print("No pair is ready for a read (or every ready pair was already read).", file=sys.stderr)
-        else:
+        try:
+            results = run_read(fwd, READS_PATH)
+        except ReadRefusedError as exc:
+            print(f"read refused: {exc}", file=sys.stderr)
+            results = []
+        if results:
             report["reads"] = results
             lines += [
                 "## Forward read (plan section 6)",

@@ -127,7 +127,7 @@ def test_pairs_need_the_same_line_and_spread_gets_a_coin_reference(tmp_path: Pat
     pairs = e3.build_pairs(rows, {"1": (24, 17), "2": (20, 17)}, forward=True)
     assert [(p["a"], p["b"], p["n_paired"]) for p in pairs["moneyline"]] == [("a", "b", 1)]
     (sp,) = pairs["spread"]
-    assert (sp["a"], sp["b"]) == (e3.COIN, "s")
+    assert (sp["a"], sp["b"]) == ("s", e3.COIN)
     assert sp["n_paired"] == 1 and sp["n_push"] == 1  # game 2: 20 - 3 = 17, a push
     assert pairs["total"] == []
 
@@ -186,23 +186,121 @@ def test_bootstrap_is_deterministic_and_slope_near_one() -> None:
     assert 0.6 < s1["slope_a"] < 1.4
 
 
-def test_read_runs_once_per_pair_and_counts_only_by_default(tmp_path: Path, monkeypatch) -> None:
-    games = _games_list(260, 2)
-    pairs = {
-        "moneyline": [{"a": "a", "b": "b", "n_paired": 260, "games": games}],
-        "spread": [{"a": e3.COIN, "b": "s", "n_paired": 10, "games": games[:10]}],
-        "total": [],
+def test_coin_reference_uses_each_models_own_line() -> None:
+    kick = "2026-12-21T18:00:00+00:00"
+    rows = {
+        ("s1", "spread", "1"): {
+            "model": "s1",
+            "market": "spread",
+            "event_id": "1",
+            "line": -3.0,
+            "p": 0.6,
+            "kickoff": kick,
+        },
+        ("s2", "spread", "1"): {
+            "model": "s2",
+            "market": "spread",
+            "event_id": "1",
+            "line": -4.5,
+            "p": 0.4,
+            "kickoff": kick,
+        },
     }
-    reads = tmp_path / "reads.json"
-    first = e3.run_read(pairs, reads)
-    assert len(first) == 1 and first[0]["verdict"] in {"A_BETTER", "B_BETTER", "INCONCLUSIVE"}
-    assert e3.run_read(pairs, reads) == []  # a second read of the same pair is refused
-    assert len(json.loads(reads.read_text())) == 1
+    pairs = {(p["a"], p["b"]): p for p in e3.build_pairs(rows, {"1": (24, 20)}, forward=True)["spread"]}
+    assert pairs[("s1", "s2")]["n_line_mismatch"] == 1
+    assert pairs[("s1", e3.COIN)]["n_paired"] == 1 and pairs[("s1", e3.COIN)]["games"][0]["y"] == 1
+    assert pairs[("s2", e3.COIN)]["n_paired"] == 1 and pairs[("s2", e3.COIN)]["games"][0]["y"] == 0
 
+
+def _stats(**kw: object) -> dict[str, object]:
+    base: dict[str, object] = {
+        "ci95": [-0.02, -0.005],
+        "p_holm": 0.01,
+        "brier_diff": -0.003,
+        "halves_log_loss_diff": [-0.01, -0.01],
+        "slope_a": 1.0,
+        "slope_b": None,
+    }
+    return base | kw
+
+
+@pytest.mark.parametrize(
+    ("change", "expected"),
+    [
+        ({}, "A_BETTER"),
+        ({"ci95": [-0.02, 0.001]}, "INCONCLUSIVE"),
+        ({"p_holm": 0.06}, "INCONCLUSIVE"),
+        ({"brier_diff": 0.001}, "INCONCLUSIVE"),
+        ({"halves_log_loss_diff": [-0.02, 0.001]}, "INCONCLUSIVE"),
+        ({"slope_a": 1.25}, "INCONCLUSIVE"),
+        ({"slope_a": 0.79}, "INCONCLUSIVE"),
+        ({"slope_a": None}, "INCONCLUSIVE"),
+        ({"ci95": [0.005, 0.02], "brier_diff": 0.003, "halves_log_loss_diff": [0.01, 0.01]}, "B_BETTER"),
+        (
+            {
+                "ci95": [0.005, 0.02],
+                "brier_diff": 0.003,
+                "halves_log_loss_diff": [0.01, 0.01],
+                "slope_b": 1.3,
+            },
+            "INCONCLUSIVE",
+        ),
+    ],
+)
+def test_verdict_needs_every_condition(change: dict[str, object], expected: str) -> None:
+    assert e3.verdict(_stats(**change)) == expected
+
+
+def _family(n_ml: int, n_sp: int, n_to: int) -> dict[str, list[dict[str, object]]]:
+    out: dict[str, list[dict[str, object]]] = {}
+    for (market, a, b), n, seed in zip(e3.FAMILY, (n_ml, n_sp, n_to), (3, 4, 5), strict=True):
+        games = _games_list(n, seed)
+        out[market] = [{"a": a, "b": b, "n_paired": n, "games": games}]
+    return out
+
+
+def test_read_refused_until_all_three_family_pairs_are_ready(tmp_path: Path) -> None:
+    reads = tmp_path / "reads.json"
+    with pytest.raises(e3.ReadRefusedError, match="short"):
+        e3.run_read(_family(400, 400, 249), reads)
+    missing = _family(400, 400, 400)
+    missing["total"] = []
+    with pytest.raises(e3.ReadRefusedError, match="short"):
+        e3.run_read(missing, reads)
+    assert not reads.exists()
+
+
+def test_family_read_uses_first_250_holm_over_three_and_runs_once(tmp_path: Path) -> None:
+    reads = tmp_path / "reads.json"
+    pairs = _family(300, 260, 250)
+    results = e3.run_read(pairs, reads)
+    assert [r["n"] for r in results] == [250, 250, 250]
+    raw = [r["p_boot"] for r in results]
+    assert [r["p_holm"] for r in results] == pytest.approx(e3.holm(raw))
+    # The first 250 in kickoff order, whatever extra games had arrived by read time.
+    first = e3.pair_stats(pairs["moneyline"][0]["games"][:250], np.random.default_rng([e3.SEED, 0]))
+    assert results[0]["log_loss_diff"] == pytest.approx(first["log_loss_diff"])
+    assert results[0]["ci95"] == pytest.approx(first["ci95"])
+    with pytest.raises(e3.ReadRefusedError, match="already read"):
+        e3.run_read(_family(400, 400, 400), reads)
+    assert len(json.loads(reads.read_text())) == 3
+
+
+def test_default_run_is_counts_only_and_out_cannot_bypass_read_once(tmp_path: Path, monkeypatch) -> None:
+    canon = tmp_path / "canonical"
+    monkeypatch.setattr(e3, "READS_PATH", canon / "e3_reads.json")
+    monkeypatch.setattr(e3, "SNAPSHOT_PATH", canon / "e3_prediction_rows.csv")
     ledger = _ledger(tmp_path, [_row("9", "m", "moneyline", "home", None, 0.6, "2026-12-21T10:00:00Z", KICK)])
+    games = str(_games(tmp_path, {"9": (21, 7)}))
     out = tmp_path / "out"
-    e3.main(["--ledger", str(ledger), "--games", str(_games(tmp_path, {"9": (21, 7)})), "--out", str(out)])
+    e3.main(["--ledger", str(ledger), "--games", games, "--out", str(out)])
     report = json.loads((out / "e3_forward_scorer.json").read_text())
-    assert "reads" not in report
-    assert not (out / "e3_reads.json").exists()
-    assert (out / "e3_prediction_rows.csv").exists()
+    assert "reads" not in report and [f["ready"] for f in report["family"]] == [False, False, False]
+    assert (canon / "e3_prediction_rows.csv").exists() and not (out / "e3_prediction_rows.csv").exists()
+
+    (canon / "e3_reads.json").write_text("[]", encoding="utf-8")  # a read already happened
+    other = tmp_path / "other"
+    e3.main(["--ledger", str(ledger), "--games", games, "--out", str(other), "--read"])
+    assert "reads" not in json.loads((other / "e3_forward_scorer.json").read_text())
+    assert not (other / "e3_reads.json").exists()
+    assert (canon / "e3_reads.json").read_text(encoding="utf-8") == "[]"

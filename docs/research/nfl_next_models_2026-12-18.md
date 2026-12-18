@@ -203,24 +203,32 @@ rebuilds from the archives. No read rule is set; that comes before any use with 
 **Population.** Games with kickoff at or after 2026-12-19 05:00 UTC (00:00 ET). Per model and game, the
 latest ledger row of any status created at or before kickoff (Flat and Main collapsed; a row re-priced
 after kickoff falls back to the model's last pre-kickoff row). Each run merges these prediction rows into
-`e3_prediction_rows.csv`, so the read does not depend on the ledger keeping retired rows. Outcomes come
+`outputs/nfl_research/next_models_261218/e3_prediction_rows.csv` (a fixed path, whatever `--out` says), so
+the read does not depend on the ledger keeping retired rows. The opt-in task `ModelPrediction-NflE3Snapshot`
+(`scripts/register_nfl_e3_snapshot_task.ps1`, daily 06:30, after the 06:00 settle) runs the counts-only
+mode to keep that file current; it never passes `--read`. Outcomes come
 from final scores in the game store, never from the ledger result column (on 2026-12-18 the score grading
 agreed with all 574 settled win/loss ledger rows). Probabilities are oriented to home win, home cover or
 over. Two models are paired on a game only when both priced the same home-oriented line. Pushes and ties
 are counted and excluded; games without a final score are counted as not yet graded.
 
-**Pairs.** Moneyline: every pair of moneyline models logging forward (today v5 line-only against
-margin-v1). Spread and total: the one logging model against `reference:coin-flip-50`.
+**Family (decided by the lead 2026-12-18, before any forward outcome).** Exactly three pairs, the Holm
+family: moneyline `nfl-moneyline-line-lr-v5` vs `nfl-moneyline-margin-v1`; spread
+`nfl-spread-structural-v7.2` vs `reference:coin-flip-50`; total `nfl-total-structural-v7.1` vs
+`reference:coin-flip-50`. The coin reference takes the served model's own line for each game. Other
+pairs (a later Flat model) appear in the counts as "not in family" and are never read by this rule.
 
-**Trigger.** One read per pair, the first run with `--read` after the pair has at least 250 graded
-paired games. Earlier runs print counts only; outcome metrics print only with `--read`. The read is
-written to `e3_reads.json` and a pair already read is never read again. Pairs reaching 250 in the same
-run are read together.
+**Trigger.** One read of the whole family, by a manual run with `--read`, refused until all three pairs
+have at least 250 graded paired games. Each pair is scored on its first 250 graded paired games in kickoff
+order; games beyond 250 at read time are ignored, so the read moment cannot choose the sample. Earlier
+runs print counts only. The read is written to the fixed `outputs/nfl_research/next_models_261218/e3_reads.json`
+(created exclusively, never overwritten); while it exists any further `--read` is refused, whatever
+`--out` says. There is no end-of-season outcome look.
 
 **Statistics.** Per-game log-loss difference A minus B (A is the first id in sorted order). 95%
 percentile interval from a block bootstrap over NFL weeks (week = the Tuesday-to-Monday ET slate),
-5,000 draws, seed 261218, ratio-of-sums mean per draw; two-sided bootstrap p (twice the smaller tail
-share, floored at 1/5000); Holm correction over the pairs read in that run. Brier difference. Calibration
+5,000 draws, generator seeded with (261218, pair index in the family order above), ratio-of-sums mean per draw; two-sided bootstrap p (twice the smaller tail
+share, floored at 1/5000); Holm correction over the three family pairs. Brier difference. Calibration
 slope of each model (logistic fit of the outcome on logit p; a constant reference has none).
 
 **Verdict.** A BETTER only if all hold: interval upper bound below zero, Holm p below 0.05, Brier

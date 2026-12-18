@@ -7,7 +7,9 @@
 # (checked 2026-11-25), so S4U is the default: the old Interactive default silently switched them
 # to run only while the user is logged on. Pass -LogonType Interactive only on purpose. Registering
 # S4U tasks may need an elevated shell. To add one task without touching the others, use its own
-# script (scripts/register_auto_buyer_cancel_task.ps1 for the cancel backstop).
+# script (scripts/register_auto_buyer_cancel_task.ps1 for the cancel backstop). Research tasks that are not
+# supervisor workers have their own opt-in scripts and are not registered here: register_cfbd_snapshot_task.ps1,
+# register_nfl_e3_snapshot_task.ps1 (NFL E3 forward snapshot, counts only).
 param(
     [ValidateSet('Interactive', 'S4U')]
     [string]$LogonType = 'S4U',
