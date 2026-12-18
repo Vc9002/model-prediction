@@ -49,7 +49,7 @@ from ..features.nba_player_ratings import (
     TeamReport,
     _role_mpg,
     by_date,
-    load_box_games,
+    load_serving_box_games,
     season_year_of,
 )
 from ..features.nba_player_ratings import decision_time as injury_decision_time
@@ -271,7 +271,7 @@ def _load_or_build_day_state(cfg: ForwardConfig, day: str, engine_art: Mapping[s
     except (OSError, EOFError, pickle.UnpicklingError, AttributeError, KeyError, TypeError):
         pass
 
-    raw_games = load_box_games(cfg.repo_data / "research" / "nba_v10" / "player" / "box_games.jsonl")
+    raw_games = load_serving_box_games(cfg.repo_data / "research" / "nba_v10" / "player" / "box_games.jsonl")
     schedule = _schedule_after_holdout(cfg.repo_data, day)
     boxes = _capture_boxes(cfg.repo_data, cfg.out_root, schedule)
     raw_games.extend(_game_box(row, boxes.get(row["event_id"])) for row in schedule)
