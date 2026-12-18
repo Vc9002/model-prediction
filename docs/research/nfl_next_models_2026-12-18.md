@@ -31,7 +31,9 @@ champion, rollback). Rollback artifacts v5-v8 (spread), v5-v7 (total) remain on 
 | `nfl-spread-structural-v7.2` | spread | 47 | 0.2503 | 11-24 on |
 | `nfl-total-structural-v7.1` | total | 49 | 0.2572 | 11-24 on |
 
-The windows differ, so these rows are not comparable with each other; the ledger keeps many unsettled
+Correction (2026-12-18, reviewer): the counts are ledger rows, Flat and Main together, so a game a
+model logged on both tiers counts twice (the v7.2 spread has 3 Main rows since 12-10). E3 collapses them
+to one row per model and game. The windows differ, so these rows are not comparable with each other; the ledger keeps many unsettled
 re-priced rows per game (411 Flat rows against 47 settled for v7.2). Spread and total sit at the
 coin-flip Brier (0.25) as every replay has shown. Profit is not reported here (directive).
 
@@ -95,7 +97,8 @@ Not on the list: anything whose gain is structural-over-line (rejected above).
 ## 3. Experiment E1 (fixed before scoring)
 
 **Data.** `schedule_2015_2026.parquet`, filtered to `season <= 2024` at load (2025-2026 never loaded).
-Games with a closing spread, total and both scores; ties excluded (no two-way winner). Regular season
+Games with a closing spread, total, both moneylines and both scores (a game missing either moneyline
+is dropped, because the moneylines fix the home line's sign); ties excluded (no two-way winner). Regular season
 and playoffs. Home line sign checked against the schedule's own moneylines (favourite has the higher
 moneyline price as implied probability), not against outcomes.
 
@@ -135,7 +138,7 @@ go-ahead.
 ## 4. What becomes the next registered version
 
 Only a candidate that passes its replay rule **and** its forward read (E3, pre-set count, same pass
-rule against the serving champion on identical games) is proposed for promotion, through
+rule as written in section 6, against the serving champion on identical games) is proposed for promotion, through
 `model_promotion promote` with the operator's approval. Until then nothing is registered.
 
 ## 5. Results (2026-12-18, appended after scoring)
@@ -160,11 +163,15 @@ seasons; v7.1 total without weather +0.0010 [-0.0017, +0.0037] (worse than 50%),
 (leak) -0.0005. In-sample, neither served probability is distinguishable from a coin flip; the total's
 only apparent signal comes from observed weather that live does not have.
 
-**E3: scorer built** (`e3_forward_scorer.{md,json}`); forward window opens 2026-12-19. Amendment to row
-4 of the plan: the ledger has no line-only reference row, so E3 pairs the served models with each other
-only; the line-only logistic is scored against them offline at the read. Settled rows created after
-kickoff are dropped and counted in the report (0 on 2026-12-18). Re-run at the
-end of the 2026 season (sanity check) and at 250 forward games per market (2027, decides).
+**E3: scorer built** (`e3_forward_scorer.{md,json}`); forward window opens 2026-12-19. Reworked the
+same day after an independent review; the rule it encodes is section 6. Correction to the first
+version of this paragraph: the moneyline does have a line-only reference in the ledger, the served
+`nfl-moneyline-line-lr-v5`, so the moneyline pairs are v5 against `nfl-moneyline-margin-v1` (and any
+later Flat moneyline model). Spread and total each have one logging model since 12-10 (v7.2, v7.1), so
+there is **no model pair** for them; E3 pairs each with a declared constant 50% reference on the same
+line (`reference:coin-flip-50`, as E0b did in replay) and says so in its output. The first version's
+end-of-season "sanity check" outcome look is withdrawn: until a pair reaches its read count, E3 prints
+counts only.
 
 **Next:** E4 forecast-weather accumulation check (confirm the runtime capture covers every outdoor NFL
 game at least 1 h before kickoff); E5 dated QB-change logging. No candidate qualifies for registration.
@@ -190,3 +197,38 @@ team-horizon rows flag a change. Caveat seen in the data: the depth chart lags i
 QB1s are listed Out on the injury report at decision time, e.g. SEA 11-15, ARI 11-29, NO 12-13), so a
 read must combine the two sources rather than trust depth-chart QB1 alone. Re-run the script any time; it
 rebuilds from the archives. No read rule is set; that comes before any use with outcomes.
+
+## 6. E3 forward-read rule (fixed 2026-12-18, before any forward outcome; encoded in `e3_forward_scorer.py`)
+
+**Population.** Games with kickoff at or after 2026-12-19 05:00 UTC (00:00 ET). Per model and game, the
+latest ledger row of any status created at or before kickoff (Flat and Main collapsed; a row re-priced
+after kickoff falls back to the model's last pre-kickoff row). Each run merges these prediction rows into
+`e3_prediction_rows.csv`, so the read does not depend on the ledger keeping retired rows. Outcomes come
+from final scores in the game store, never from the ledger result column (on 2026-12-18 the score grading
+agreed with all 574 settled win/loss ledger rows). Probabilities are oriented to home win, home cover or
+over. Two models are paired on a game only when both priced the same home-oriented line. Pushes and ties
+are counted and excluded; games without a final score are counted as not yet graded.
+
+**Pairs.** Moneyline: every pair of moneyline models logging forward (today v5 line-only against
+margin-v1). Spread and total: the one logging model against `reference:coin-flip-50`.
+
+**Trigger.** One read per pair, the first run with `--read` after the pair has at least 250 graded
+paired games. Earlier runs print counts only; outcome metrics print only with `--read`. The read is
+written to `e3_reads.json` and a pair already read is never read again. Pairs reaching 250 in the same
+run are read together.
+
+**Statistics.** Per-game log-loss difference A minus B (A is the first id in sorted order). 95%
+percentile interval from a block bootstrap over NFL weeks (week = the Tuesday-to-Monday ET slate),
+5,000 draws, seed 261218, ratio-of-sums mean per draw; two-sided bootstrap p (twice the smaller tail
+share, floored at 1/5000); Holm correction over the pairs read in that run. Brier difference. Calibration
+slope of each model (logistic fit of the outcome on logit p; a constant reference has none).
+
+**Verdict.** A BETTER only if all hold: interval upper bound below zero, Holm p below 0.05, Brier
+difference below zero, log-loss difference below zero in both chronological halves, and A's calibration
+slope between 0.8 and 1.2. B BETTER is the mirror image (B's slope checked when B has one). Anything else
+is INCONCLUSIVE. The halves condition replaces E1's "6 of 8 seasons", which cannot apply to 250 games in
+one or two seasons.
+
+**What a verdict means.** For a candidate that also passed its replay rule, A BETTER against the serving
+champion is the forward evidence section 4 asks for; a promotion still needs the operator. For spread and
+total, a verdict only says whether the served probability beats a coin flip on its own line.
