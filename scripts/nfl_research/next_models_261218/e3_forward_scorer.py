@@ -421,6 +421,37 @@ def run_read(pairs: dict[str, list[dict[str, object]]], reads_path: Path) -> lis
     return results
 
 
+def load_recorded_reads(reads_path: Path) -> list[dict[str, object]]:
+    """The family read already recorded at reads_path, or [] when none has happened."""
+    if not reads_path.exists():
+        return []
+    data = json.loads(reads_path.read_text(encoding="utf-8"))
+    return data if isinstance(data, list) else []
+
+
+def read_table(results: list[dict[str, object]], title: str) -> list[str]:
+    lines = [
+        title,
+        "",
+        (
+            "| Market | A | B | n | Weeks | Log-loss A-B [95% CI] | Holm p | Brier A-B | Halves | "
+            "Slope A | Slope B | Verdict |"
+        ),
+        "|---|---|---|---|---|---|---|---|---|---|---|---|",
+    ]
+    for r in results:
+        lo, hi = r["ci95"]  # type: ignore[misc]
+        h1, h2 = r["halves_log_loss_diff"]  # type: ignore[misc]
+        sa = "" if r["slope_a"] is None else f"{r['slope_a']:.2f}"
+        sb = "" if r["slope_b"] is None else f"{r['slope_b']:.2f}"
+        lines.append(
+            f"| {r['market']} | {r['a']} | {r['b']} | {r['n']} | {r['weeks']} | "
+            f"{r['log_loss_diff']:+.4f} [{lo:+.4f}, {hi:+.4f}] | {r['p_holm']:.3f} | "
+            f"{r['brier_diff']:+.4f} | {h1:+.4f} / {h2:+.4f} | {sa} | {sb} | {r['verdict']} |"
+        )
+    return lines
+
+
 def seen_metrics(pairs: dict[str, list[dict[str, object]]]) -> list[str]:
     lines = [
         "## Seen window (kickoff before FORWARD_START, already looked at; descriptive only)",
@@ -506,25 +537,17 @@ def main(argv: list[str] | None = None) -> int:
             results = []
         if results:
             report["reads"] = results
-            lines += [
-                "## Forward read (plan section 6)",
-                "",
-                (
-                    "| Market | A | B | n | Weeks | Log-loss A-B [95% CI] | Holm p | Brier A-B | Halves | "
-                    "Slope A | Slope B | Verdict |"
-                ),
-                "|---|---|---|---|---|---|---|---|---|---|---|---|",
-            ]
-            for r in results:
-                lo, hi = r["ci95"]  # type: ignore[misc]
-                h1, h2 = r["halves_log_loss_diff"]  # type: ignore[misc]
-                sa = "" if r["slope_a"] is None else f"{r['slope_a']:.2f}"
-                sb = "" if r["slope_b"] is None else f"{r['slope_b']:.2f}"
-                lines.append(
-                    f"| {r['market']} | {r['a']} | {r['b']} | {r['n']} | {r['weeks']} | "
-                    f"{r['log_loss_diff']:+.4f} [{lo:+.4f}, {hi:+.4f}] | {r['p_holm']:.3f} | "
-                    f"{r['brier_diff']:+.4f} | {h1:+.4f} / {h2:+.4f} | {sa} | {sb} | {r['verdict']} |"
-                )
+            lines += read_table(results, "## Forward read (plan section 6)")
+    if "reads" not in report:
+        # The daily counts-only run (and a refused --read) rewrites these reports, so carry any
+        # recorded read forward instead of dropping its verdicts once the read has happened.
+        recorded = load_recorded_reads(READS_PATH)
+        if recorded:
+            report["reads"] = recorded
+            report["reads_source"] = str(READS_PATH)
+            lines += read_table(
+                recorded, f"## Recorded forward read (plan section 6, from {READS_PATH.name})"
+            )
     out.mkdir(parents=True, exist_ok=True)
     (out / "e3_forward_scorer.json").write_text(json.dumps(report, indent=2), encoding="utf-8")
     (out / "e3_forward_scorer.md").write_text("\n".join(lines) + "\n", encoding="utf-8")

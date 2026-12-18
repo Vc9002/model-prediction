@@ -217,13 +217,18 @@ family: moneyline `nfl-moneyline-line-lr-v5` vs `nfl-moneyline-margin-v1`; sprea
 `nfl-spread-structural-v7.2` vs `reference:coin-flip-50`; total `nfl-total-structural-v7.1` vs
 `reference:coin-flip-50`. The coin reference takes the served model's own line for each game. Other
 pairs (a later Flat model) appear in the counts as "not in family" and are never read by this rule.
+The family names exact model ids and is frozen. If margin-v1, spread v7.2 or total v7.1 stops logging
+before its pair reaches 250 (for example a 2027 retrain under a new id), the family is not silently
+changed and no pair is dropped: the read stays refused until the operator or the lead explicitly amends
+the family, and the amendment is recorded in this section, with its date and reason, before any read.
 
 **Trigger.** One read of the whole family, by a manual run with `--read`, refused until all three pairs
 have at least 250 graded paired games. Each pair is scored on its first 250 graded paired games in kickoff
 order; games beyond 250 at read time are ignored, so the read moment cannot choose the sample. Earlier
 runs print counts only. The read is written to the fixed `outputs/nfl_research/next_models_261218/e3_reads.json`
 (created exclusively, never overwritten); while it exists any further `--read` is refused, whatever
-`--out` says. There is no end-of-season outcome look.
+`--out` says. Every later report (the daily counts-only run included) reprints the recorded read from
+that file, so rewriting the reports never drops the verdicts. There is no end-of-season outcome look.
 
 **Statistics.** Per-game log-loss difference A minus B (A is the first id in sorted order). 95%
 percentile interval from a block bootstrap over NFL weeks (week = the Tuesday-to-Monday ET slate),

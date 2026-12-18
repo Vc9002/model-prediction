@@ -304,3 +304,40 @@ def test_default_run_is_counts_only_and_out_cannot_bypass_read_once(tmp_path: Pa
     assert "reads" not in json.loads((other / "e3_forward_scorer.json").read_text())
     assert not (other / "e3_reads.json").exists()
     assert (canon / "e3_reads.json").read_text(encoding="utf-8") == "[]"
+
+
+def test_counts_only_run_carries_recorded_read_forward(tmp_path: Path, monkeypatch) -> None:
+    canon = tmp_path / "canonical"
+    canon.mkdir()
+    monkeypatch.setattr(e3, "READS_PATH", canon / "e3_reads.json")
+    monkeypatch.setattr(e3, "SNAPSHOT_PATH", canon / "e3_prediction_rows.csv")
+    recorded = [
+        {
+            "market": "moneyline",
+            "a": "nfl-moneyline-line-lr-v5",
+            "b": "nfl-moneyline-margin-v1",
+            "n": 250,
+            "weeks": 14,
+            "log_loss_diff": -0.0123,
+            "ci95": [-0.02, -0.004],
+            "p_holm": 0.012,
+            "brier_diff": -0.003,
+            "halves_log_loss_diff": [-0.01, -0.014],
+            "slope_a": 1.02,
+            "slope_b": None,
+            "verdict": "A better",
+            "read_at_utc": "2027-01-10T00:00:00+00:00",
+        }
+    ]
+    text = json.dumps(recorded, indent=2)
+    (canon / "e3_reads.json").write_text(text, encoding="utf-8")
+    ledger = _ledger(tmp_path, [_row("9", "m", "moneyline", "home", None, 0.6, "2026-12-21T10:00:00Z", KICK)])
+    games = str(_games(tmp_path, {"9": (21, 7)}))
+    for argv_extra in ([], ["--read"]):  # the daily run, and a refused second read
+        out = tmp_path / f"out{len(argv_extra)}"
+        e3.main(["--ledger", str(ledger), "--games", games, "--out", str(out), *argv_extra])
+        report = json.loads((out / "e3_forward_scorer.json").read_text())
+        assert report["reads"] == recorded
+        md = (out / "e3_forward_scorer.md").read_text(encoding="utf-8")
+        assert "Recorded forward read" in md and "A better" in md and "-0.0123" in md
+    assert (canon / "e3_reads.json").read_text(encoding="utf-8") == text
