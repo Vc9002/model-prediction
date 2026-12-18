@@ -1,7 +1,7 @@
 {
-  "baseline_brier": 0.249955,
-  "calibrated_at_utc": "2026-12-18T05:31:34.245937+00:00",
-  "calibrated_oof_brier": 0.24731487005309122,
+  "baseline_brier": 0.249629,
+  "calibrated_at_utc": "2026-12-18T19:02:44.131376+00:00",
+  "calibrated_oof_brier": 0.24896888242444365,
   "champion_method": "isotonic",
   "fit_model_versions": [
     "ncaab-total-v9"
@@ -12,16 +12,18 @@
   "parameters": {
     "max_val": 0.8,
     "min_val": 0.0,
-    "num_thresholds": 13,
+    "num_thresholds": 15,
     "thresholds": [
       0.500108,
       0.500137,
       0.500205,
       0.500287,
+      0.500346,
       0.500618,
       0.501026,
       0.502978,
       0.503502,
+      0.516866,
       0.517067,
       0.517853,
       0.524045,
@@ -33,17 +35,19 @@
       0.0,
       0.0,
       0.0,
+      0.0,
       0.333333,
       0.333333,
-      0.382353,
+      0.388889,
       0.4,
-      0.457143,
+      0.472527,
+      0.5,
       0.5,
       0.589744,
-      0.666667,
+      0.727273,
       0.8
     ]
   },
-  "sample_size": 302,
+  "sample_size": 316,
   "sport": "ncaab"
 }

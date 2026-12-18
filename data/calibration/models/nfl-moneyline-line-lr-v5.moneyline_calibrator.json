@@ -1,6 +1,6 @@
 {
-  "baseline_brier": 0.205954,
-  "calibrated_at_utc": "2026-12-18T05:31:34.245937+00:00",
+  "baseline_brier": 0.200161,
+  "calibrated_at_utc": "2026-12-18T19:02:44.131376+00:00",
   "calibrated_oof_brier": 0.25,
   "champion_method": "identity",
   "fit_model_versions": [
@@ -10,6 +10,6 @@
   "market": "moneyline",
   "model_version": "nfl-moneyline-line-lr-v5",
   "parameters": {},
-  "sample_size": 28,
+  "sample_size": 29,
   "sport": "nfl"
 }

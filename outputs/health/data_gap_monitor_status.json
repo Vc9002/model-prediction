@@ -1,6 +1,6 @@
 {
   "overall_status": "WARNING",
-  "generated_at_utc": "2026-12-18T05:46:48.242632+00:00",
+  "generated_at_utc": "2026-12-18T19:07:23.286539+00:00",
   "odds_freshness": {
     "status": "OK",
     "stale_active_sports": [],
@@ -56,8 +56,8 @@
       },
       "nfl": {
         "status": "FRESH",
-        "latest_date": "2026-12-24",
-        "file_count": 49
+        "latest_date": "2026-12-25",
+        "file_count": 50
       },
       "npb": {
         "status": "OFF_SEASON",
@@ -87,7 +87,7 @@
         "file_count": 36
       }
     },
-    "total_snapshot_files": 1050
+    "total_snapshot_files": 1051
   },
   "market_quotes_warehouse": {
     "status": "HEALTHY",
@@ -264,8 +264,8 @@
       },
       "nba-ml-v13": {
         "hash_valid": true,
-        "settled_picks": 14,
-        "open_picks": 18,
+        "settled_picks": 18,
+        "open_picks": 12,
         "removed_picks": 0,
         "evidence_status": "historical_only"
       },
@@ -278,43 +278,43 @@
       },
       "nba-elo-logit-v11": {
         "hash_valid": true,
-        "settled_picks": 100,
-        "open_picks": 15,
+        "settled_picks": 103,
+        "open_picks": 12,
         "removed_picks": 0,
         "evidence_status": "unverified"
       },
       "nba-elo-topband-v5.1": {
         "hash_valid": true,
-        "settled_picks": 79,
-        "open_picks": 15,
+        "settled_picks": 82,
+        "open_picks": 12,
         "removed_picks": 0,
         "evidence_status": "unverified"
       },
       "nba-spread-v13": {
         "hash_valid": true,
-        "settled_picks": 56,
-        "open_picks": 30,
+        "settled_picks": 62,
+        "open_picks": 24,
         "removed_picks": 0,
         "evidence_status": "historical_only"
       },
       "nba-anchor-v11-spread": {
         "hash_valid": true,
-        "settled_picks": 15,
-        "open_picks": 15,
+        "settled_picks": 18,
+        "open_picks": 12,
         "removed_picks": 0,
         "evidence_status": "historical_only"
       },
       "nba-spread-margin-v9-1": {
         "hash_valid": true,
-        "settled_picks": 15,
-        "open_picks": 15,
+        "settled_picks": 18,
+        "open_picks": 12,
         "removed_picks": 0,
         "evidence_status": "historical_only"
       },
       "nba-spread-v13-engine": {
         "hash_valid": true,
-        "settled_picks": 15,
-        "open_picks": 15,
+        "settled_picks": 18,
+        "open_picks": 12,
         "removed_picks": 0,
         "evidence_status": "historical_only"
       },
@@ -327,22 +327,22 @@
       },
       "nba-total-v14": {
         "hash_valid": true,
-        "settled_picks": 134,
-        "open_picks": 30,
+        "settled_picks": 140,
+        "open_picks": 24,
         "removed_picks": 0,
         "evidence_status": "historical_only"
       },
       "nba-total-v15-deep": {
         "hash_valid": true,
-        "settled_picks": 12,
-        "open_picks": 3,
+        "settled_picks": 15,
+        "open_picks": 11,
         "removed_picks": 0,
         "evidence_status": "historical_only"
       },
       "nba-anchor-v10": {
         "hash_valid": true,
-        "settled_picks": 308,
-        "open_picks": 30,
+        "settled_picks": 314,
+        "open_picks": 24,
         "removed_picks": 0,
         "evidence_status": "historical_only"
       },
@@ -460,8 +460,8 @@
       },
       "nfl-moneyline-line-lr-v5": {
         "hash_valid": true,
-        "settled_picks": 29,
-        "open_picks": 1,
+        "settled_picks": 30,
+        "open_picks": 0,
         "removed_picks": 0,
         "evidence_status": "historical_only"
       },
@@ -474,8 +474,8 @@
       },
       "nfl-spread-structural-v7.2": {
         "hash_valid": true,
-        "settled_picks": 46,
-        "open_picks": 1,
+        "settled_picks": 47,
+        "open_picks": 0,
         "removed_picks": 0,
         "evidence_status": "historical_only"
       },
@@ -502,8 +502,8 @@
       },
       "nfl-total-structural-v7.1": {
         "hash_valid": true,
-        "settled_picks": 48,
-        "open_picks": 1,
+        "settled_picks": 49,
+        "open_picks": 0,
         "removed_picks": 0,
         "evidence_status": "historical_only"
       },
@@ -566,7 +566,7 @@
       "cfb-structural-v6.2": {
         "hash_valid": true,
         "settled_picks": 329,
-        "open_picks": 6,
+        "open_picks": 5,
         "removed_picks": 0,
         "evidence_status": "unverified"
       },
@@ -580,7 +580,7 @@
       "cfb-structural-v7.1": {
         "hash_valid": true,
         "settled_picks": 232,
-        "open_picks": 9,
+        "open_picks": 8,
         "removed_picks": 0,
         "evidence_status": "unverified"
       },
@@ -594,7 +594,7 @@
       "cfb-structural-v5.2": {
         "hash_valid": true,
         "settled_picks": 283,
-        "open_picks": 121,
+        "open_picks": 122,
         "removed_picks": 0,
         "evidence_status": "historical_only"
       },
@@ -652,19 +652,17 @@
   "daily_worker": {
     "status": "started",
     "exit_code": null,
-    "started_at_utc": "2026-12-18T05:30:03.107049+00:00"
+    "started_at_utc": "2026-12-18T19:02:01.901178+00:00"
   },
   "self_healing": {
-    "healed_actions": [
-      "Ingested 3198 quotes with depth liquidity"
-    ],
+    "healed_actions": [],
     "healing_failures": [],
-    "timestamp_utc": "2026-12-18T05:46:47.539965+00:00"
+    "timestamp_utc": "2026-12-18T19:07:22.551395+00:00"
   },
   "audit_seconds": {
-    "odds": 0.3,
-    "warehouse": 19.9,
-    "models": 1.0,
-    "heal": 1.0
+    "odds": 0.2,
+    "warehouse": 4.2,
+    "models": 0.4,
+    "heal": 0.0
   }
 }
