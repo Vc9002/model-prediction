@@ -97,6 +97,7 @@ def test_w3_gate():
     assert ch.w3_allowed(date(2026, 12, 20), 700)
 
 
+@pytest.mark.needs_data("data/research/ncaab_market/forward_261127/challenger_key_features.parquet")
 def test_w2_needs_opt_in_and_w3_refused():
     with pytest.raises(SystemExit) as ei:
         ch.main(["read", "--window", "W2"])

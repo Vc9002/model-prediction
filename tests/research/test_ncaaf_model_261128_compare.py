@@ -9,6 +9,7 @@ Synthetic data only: no real ledger outcome, 2025 or 2026 score or close is read
 
 from __future__ import annotations
 
+import ast
 import json
 import sqlite3
 import sys
@@ -799,10 +800,32 @@ def test_report_check_rejects_american_odds_and_missing_sections(tmp_path: Path)
     assert any("missing section" in f for f in nf_report.check(p))
 
 
+# The later 2026 comparison harness (261129) reuses this one's read guards. It is outside the pinned closure.
+LATER_HARNESSES = ("nf_fable26", "nf_fable26_pin")
+
+
+def _local_import_closure(*roots: str) -> set[str]:
+    seen: set[str] = set()
+    todo = list(roots)
+    while todo:
+        stem = todo.pop()
+        path = SCRIPTS / f"{stem}.py"
+        if stem in seen or not path.exists():
+            continue
+        seen.add(stem)
+        for node in ast.walk(ast.parse(path.read_text(encoding="utf-8"))):
+            if isinstance(node, ast.Import):
+                todo += [alias.name for alias in node.names]
+            elif isinstance(node, ast.ImportFrom) and node.module:
+                todo.append(node.module)
+    return seen
+
+
 def test_no_pinned_module_imports_the_harness() -> None:
     """The spec pins the import closure of nf_predict / nf_spec / nf_fit: a harness import from there would invalidate it."""
+    assert not _local_import_closure("nf_predict", "nf_spec", "nf_fit") & set(LATER_HARNESSES)
     for path in SCRIPTS.glob("nf_*.py"):
-        if path.stem in (*cmp.HARNESS_MODULES, *cmp.INFORMATIONAL_MODULES):
+        if path.stem in (*cmp.HARNESS_MODULES, *cmp.INFORMATIONAL_MODULES, *LATER_HARNESSES):
             continue
         text = path.read_text(encoding="utf-8")
         for name in (*cmp.HARNESS_MODULES, *cmp.INFORMATIONAL_MODULES):

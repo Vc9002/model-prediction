@@ -16,6 +16,20 @@ import pytest
 
 _SCRIPTS = str(Path(__file__).resolve().parents[2] / "scripts")
 _IMPORTS: dict[Path, tuple[dict[str, ModuleType], list[str]]] = {}
+_REPO = Path(__file__).resolve().parents[2]
+
+
+def pytest_configure(config):
+    config.addinivalue_line(
+        "markers", "needs_data(*paths): skip when an untracked research data file is absent from the checkout"
+    )
+
+
+def pytest_runtest_setup(item):
+    paths = [path for mark in item.iter_markers("needs_data") for path in mark.args]
+    missing = [path for path in paths if not (_REPO / path).is_file()]
+    if missing:
+        pytest.skip(f"untracked research data absent: {', '.join(missing)}")
 
 
 def _script_modules() -> dict[str, ModuleType]:

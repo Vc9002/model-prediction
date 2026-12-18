@@ -50,6 +50,7 @@ def test_frozen_calibrator_is_the_pinned_one():
 
 
 # ------------------------------------------------------------------------------------------------ phase-1 guard
+@pytest.mark.needs_data("data/research/ncaaf_v7_work/v5_replay_rows.jsonl")
 def test_phase1_guard_still_refuses_2026():
     assert nc.CURRENT_SEASON == 2026
     assert not nc.is_prior_season(2026, "2026-10-03T19:00:00Z")
@@ -61,6 +62,7 @@ def test_phase1_guard_still_refuses_2026():
         nc.join_outcomes([two_026])
 
 
+@pytest.mark.needs_data("data/research/ncaaf_v7_work/v5_replay_rows.jsonl")
 def test_forward_meta_and_walk_are_outcome_free():
     meta = fc.forward_meta()
     assert meta and not any(set(m) & fc.OUTCOME_KEYS for m in meta.values())
