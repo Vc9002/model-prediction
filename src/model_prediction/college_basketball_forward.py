@@ -1530,6 +1530,7 @@ def forecast_ncaab_sport(
                 min_edge=min_edge,
                 max_quote_age_seconds=max_quote_age_seconds,
                 feed_donor=spread_model,
+                registry=registry,
             )
         except Exception:
             _logger.warning("NCAAB total challenger hook did not run", exc_info=True)
@@ -1548,6 +1549,7 @@ def forecast_ncaab_sport(
                 min_edge=min_edge,
                 max_quote_age_seconds=max_quote_age_seconds,
                 feed_donor=spread_model,
+                registry=registry,
             )
         except Exception:
             _logger.warning("NCAAB spread challenger hook did not run", exc_info=True)

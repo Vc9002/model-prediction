@@ -77,6 +77,8 @@ def _validate_v10_spread_artifact(artifact: Mapping[str, Any]) -> None:
 
 
 class NCAABSpreadModelV10:
+    FEATURE_VARIANT = "v8_base"
+
     """NCAAB v10 spread/moneyline ensemble backed by a hash-verified JSON artifact."""
 
     def __init__(self, artifact: Mapping[str, Any], **extractor_kwargs: Any) -> None:
@@ -181,11 +183,18 @@ class NCAABSpreadModelV10:
         return v7_mean + linear_part + enet_part + forest_part
 
     def predict_spreads(
-        self, history: Sequence[GameRecord], upcoming: Sequence[UpcomingGame]
+        self,
+        history: Sequence[GameRecord],
+        upcoming: Sequence[UpcomingGame],
+        *,
+        precomputed: tuple[Mapping[str, Any], Mapping[str, Any]] | None = None,
     ) -> list[GamePrediction]:
         if not upcoming:
             return []
-        feats, v7_by_id = self.extract_features(history, upcoming)
+        if precomputed is not None:
+            feats, v7_by_id = precomputed
+        else:
+            feats, v7_by_id = self.extract_features(history, upcoming)
         missing = [g for g in upcoming if str(g.event_id) not in feats or str(g.event_id) not in v7_by_id]
         fallback = self._v8._fallback.predict_spreads(history, missing) if missing else []
         fallback_by_key = {(p.event_id, p.market_type): p for p in fallback}

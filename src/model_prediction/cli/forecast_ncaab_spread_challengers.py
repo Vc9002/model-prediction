@@ -67,21 +67,43 @@ def ncaab_spread_challenger_predictions(
     if not models or not upcoming:
         return out
 
+    # The champion may itself be a wrapper over the shared v8 extractor (v11, v13); its inner v8 owns the
+    # warm box/player feeds, finals cache and v7 serving that every challenger reads identically.
+    donor_v8 = getattr(feed_donor, "_v8", feed_donor)
+    # One extraction per feature variant per call: all base-v8 models read the same features, and both
+    # v13-family models read the same v8+v13 add-on features. Kept local to this call, never process-wide.
+    extractions: dict[str, tuple[dict[str, Any], dict[str, Any], dict[str, float]]] = {}
+
     for model_id, model in models.items():
         result = out[model_id]
         dropped: Counter[str] = Counter()
         mkts = allowed_markets.get(model_id, set(HANDLED_MARKETS))
         try:
             v8 = getattr(model, "_v8", model)
-            if isinstance(feed_donor, NCAABSpreadModelV8) and isinstance(v8, NCAABSpreadModelV8):
-                v8._feeds = feed_donor._feeds
-                v8._finals_cache = feed_donor._finals_cache
-                v8._v7_serving = feed_donor._v7_serving
-            feats, v7_by_id = model.extract_features(history, upcoming)
+            shares_donor = isinstance(donor_v8, NCAABSpreadModelV8) and isinstance(v8, NCAABSpreadModelV8)
+            if shares_donor:
+                v8._feeds = donor_v8._feeds
+                v8._finals_cache = donor_v8._finals_cache
+                v8._v7_serving = donor_v8._v7_serving
+            variant = getattr(model, "FEATURE_VARIANT", None)
+            cache_key = str(variant) if shares_donor and variant else None
+            if cache_key is not None and cache_key in extractions:
+                feats, v7_by_id, n_min_by_id = extractions[cache_key]
+                if isinstance(v8, NCAABSpreadModelV8):
+                    v8._last_n_min_by_id.update(n_min_by_id)
+            else:
+                feats, v7_by_id = model.extract_features(history, upcoming)
+                if cache_key is not None and isinstance(v8, NCAABSpreadModelV8):
+                    extractions[cache_key] = (feats, v7_by_id, dict(v8._last_n_min_by_id))
             priced = [u for u in upcoming if str(u.event_id) in feats and str(u.event_id) in v7_by_id]
             if len(priced) < len(upcoming):
                 dropped["no_v8_features"] = len(upcoming) - len(priced)
-            for prediction in model.predict_spreads(history, priced):
+            predictions = (
+                model.predict_spreads(history, priced, precomputed=(feats, v7_by_id))
+                if cache_key is not None
+                else model.predict_spreads(history, priced)
+            )
+            for prediction in predictions:
                 basis = getattr(prediction, "feature_basis", None) or {}
                 if prediction.model_version != model_id or basis.get("margin_engine") == "v6":
                     dropped["other_model_version"] += 1

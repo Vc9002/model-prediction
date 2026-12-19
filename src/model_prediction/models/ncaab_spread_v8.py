@@ -1516,6 +1516,8 @@ class SeasonV8State:
 class NCAABSpreadModelV8:
     """NCAAB Spread & Coherent Moneyline Model v8 (residual ridge + calibrated Student-t scale)."""
 
+    FEATURE_VARIANT = "v8_base"
+
     def __init__(
         self,
         *,
@@ -1734,12 +1736,17 @@ class NCAABSpreadModelV8:
         self,
         history: Sequence[GameRecord],
         upcoming: Sequence[UpcomingGame],
+        *,
+        precomputed: tuple[Mapping[str, Any], Mapping[str, Any]] | None = None,
     ) -> list[GamePrediction]:
         if not upcoming:
             self.last_margin_engine_summary = {"configured_engine": "v8", "games": 0, "v8_served": 0}
             return []
 
-        feats_by_id, v7_by_id = self.extract_features(history, upcoming)
+        if precomputed is not None:
+            feats_by_id, v7_by_id = precomputed
+        else:
+            feats_by_id, v7_by_id = self.extract_features(history, upcoming)
         missing_games = [g for g in upcoming if str(g.event_id) not in v7_by_id]
         fallback_preds = self._fallback.predict_spreads(history, missing_games) if missing_games else []
         fb_by_key = {(p.event_id, p.market_type): p for p in fallback_preds}

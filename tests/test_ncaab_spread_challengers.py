@@ -176,3 +176,79 @@ def test_baseline_rows_never_file_under_the_champion_ledger() -> None:
         assert model_id_for("NCAAB", market, "ncaab-spread-v8") == "ncaab-spread-v8"
     assert model_id_for("NCAAB", "total", "ncaab-total-v6") == "ncaab-total-v6"
     assert model_id_for("NCAAB", "spread") == "ncaab-spread-v11"
+
+
+def _bare_v8(variant: str) -> NCAABSpreadModelV8:
+    model = object.__new__(NCAABSpreadModelV8)
+    model.FEATURE_VARIANT = variant
+    model._feeds = object()
+    model._finals_cache = {}
+    model._v7_serving = object()
+    model._last_n_min_by_id = {}
+    return model
+
+
+def test_challengers_share_the_donor_feeds_and_one_extraction_per_feature_variant(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    donor = _bare_v8("v8_base")
+    base_one, base_two, addon = _bare_v8("v8_base"), _bare_v8("v8_base"), _bare_v8("v13_addon")
+    models = {"m-base-1": base_one, "m-base-2": base_two, "m-addon": addon}
+    extracted: list[str] = []
+    predicted: list[tuple[str, bool]] = []
+
+    def wire(model_id: str, model: NCAABSpreadModelV8) -> None:
+        def extract_features(_history, upcoming):
+            extracted.append(model_id)
+            model._last_n_min_by_id = {str(u.event_id): 7.0 for u in upcoming}
+            return {str(u.event_id): object() for u in upcoming}, {
+                str(u.event_id): object() for u in upcoming
+            }
+
+        def predict_spreads(_history, upcoming, *, precomputed=None):
+            predicted.append((model_id, precomputed is not None))
+            return []
+
+        model.extract_features = extract_features
+        model.predict_spreads = predict_spreads
+
+    for model_id, model in models.items():
+        wire(model_id, model)
+    entries = [SimpleNamespace(model_id=model_id, entry=model_id) for model_id in models]
+    monkeypatch.setattr(
+        production_registry, "_resolve_entrypoint", lambda name: (lambda: models[name])
+    )
+    registry = SimpleNamespace(
+        challengers_for=lambda sport, market: entries if market == "spread" else []
+    )
+    upcoming = [SimpleNamespace(event_id="e1"), SimpleNamespace(event_id="e2")]
+
+    priced = challengers.ncaab_spread_challenger_predictions(
+        [], upcoming, feed_donor=donor, registry=registry
+    )
+
+    assert extracted == ["m-base-1", "m-addon"]  # m-base-2 reuses the base-v8 features
+    assert predicted == [("m-base-1", True), ("m-base-2", True), ("m-addon", True)]
+    assert priced["m-base-2"]["reason"] is None
+    for model in models.values():
+        assert model._feeds is donor._feeds
+        assert model._finals_cache is donor._finals_cache
+        assert model._v7_serving is donor._v7_serving
+    assert base_two._last_n_min_by_id == {"e1": 7.0, "e2": 7.0}
+
+
+def test_v8_predict_spreads_with_precomputed_features_matches_recomputing(tmp_path: Path) -> None:
+    model = _model(tmp_path)
+    history = [_game("g_cur_1", "2026-11-15T23:00:00Z", 2027)]
+    target = UpcomingGame(
+        event_id="100_0",
+        event_start_utc=START,
+        away_team=DUKE,
+        home_team=UNC,
+        league="NCAAB",
+        spread_away_line=LINE,
+    )
+    expected = model.predict_spreads(history, [target])
+    extracted = model.extract_features(history, [target])
+    got = model.predict_spreads(history, [target], precomputed=extracted)
+    assert got == expected

@@ -53,6 +53,8 @@ def _validate_v13_moneyline_artifact(artifact: Mapping[str, Any]) -> None:
 
 
 class NCAABMoneylineModelV13:
+    FEATURE_VARIANT = "v13_addon"
+
     """Dedicated NCAAB Moneyline Model v13 (`market='moneyline'` only)."""
 
     def __init__(self, artifact: Mapping[str, Any], **extractor_kwargs: Any) -> None:
@@ -150,11 +152,18 @@ class NCAABMoneylineModelV13:
         return mf_13 + ml_shift, mf_13, mf_hub
 
     def predict_spreads(
-        self, history: Sequence[GameRecord], upcoming: Sequence[UpcomingGame]
+        self,
+        history: Sequence[GameRecord],
+        upcoming: Sequence[UpcomingGame],
+        *,
+        precomputed: tuple[Mapping[str, Any], Mapping[str, Any]] | None = None,
     ) -> list[GamePrediction]:
         if not upcoming:
             return []
-        feats, v7_by_id = self.extract_features(history, upcoming)
+        if precomputed is not None:
+            feats, v7_by_id = precomputed
+        else:
+            feats, v7_by_id = self.extract_features(history, upcoming)
         missing = [g for g in upcoming if str(g.event_id) not in feats or str(g.event_id) not in v7_by_id]
         fallback = self._v8._fallback.predict_spreads(history, missing) if missing else []
         fb_ml = {p.event_id: p for p in fallback if p.market_type == "moneyline"}
