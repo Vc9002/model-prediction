@@ -689,6 +689,78 @@ def test_a_disk_error_while_recording_never_escapes_the_run(tmp_path, monkeypatc
     sup.close()
 
 
+def test_supervisor_connections_enable_wal_and_the_configured_busy_timeout(tmp_path, monkeypatch) -> None:
+    monkeypatch.setattr(run_supervisor, "DB_BUSY_TIMEOUT_MS", 250)
+    sup = _supervisor(tmp_path)
+    conn = sup._connect()
+    try:
+        assert conn.execute("PRAGMA journal_mode").fetchone()[0].lower() == "wal"
+        assert conn.execute("PRAGMA busy_timeout").fetchone()[0] == 250
+    finally:
+        conn.close()
+        sup.close()
+
+
+def test_locked_writer_is_retried_until_it_releases(tmp_path, monkeypatch) -> None:
+    import sqlite3
+    import threading
+    from contextlib import suppress
+
+    monkeypatch.setattr(run_supervisor, "DB_BUSY_TIMEOUT_MS", 100)
+    monkeypatch.setattr(run_supervisor, "WRITE_RETRY_PAUSE_SECONDS", 0.05)
+    sup = _supervisor(tmp_path)
+    # Create the schema and hold the one SQLite writer lock in another connection while a worker starts.
+    sup.conn.execute("SELECT 1").fetchone()
+    blocker = sqlite3.connect(sup.db_path, isolation_level=None, check_same_thread=False)
+    blocker.execute("BEGIN IMMEDIATE")
+    release = threading.Timer(0.5, lambda: (blocker.execute("ROLLBACK"), blocker.close()))
+    release.start()
+    try:
+        code = sup.run_worker("daily", command=[sys.executable, "-c", "pass"])
+    finally:
+        release.join(timeout=5)
+        with suppress(sqlite3.Error):
+            blocker.close()
+    assert code == 0
+    assert sup.latest_runs()[0]["status"] == "completed"
+    sup.close()
+
+
+def test_concurrent_supervisor_inserts_complete_without_lock_errors(tmp_path) -> None:
+    from concurrent.futures import ThreadPoolExecutor
+    from datetime import UTC, datetime
+
+    sup = _supervisor(tmp_path)
+    db_path = sup.db_path
+    repo = sup.repo_root
+    # Touch the connection so the schema exists before the writers race.
+    sup.conn.execute("SELECT 1").fetchone()
+
+    def insert(index: int) -> None:
+        writer = RunSupervisor(repo_root=repo, db_path=db_path, heartbeat_interval_seconds=0.05)
+        try:
+            writer._insert_run(
+                {
+                    "run_id": f"daily-concurrent-{index}",
+                    "worker": "daily",
+                    "command": "[]",
+                    "status": "completed",
+                    "started_at_utc": datetime.now(UTC).isoformat(),
+                    "git_sha": "unknown",
+                }
+            )
+        finally:
+            writer.close()
+
+    with ThreadPoolExecutor(max_workers=8) as pool:
+        list(pool.map(insert, range(24)))
+    rows = sup.latest_runs(worker="daily", limit=100)
+    assert {row["run_id"] for row in rows} == {f"daily-concurrent-{i}" for i in range(24)}
+    error_log = sup.log_dir / "supervisor_errors.log"
+    assert not error_log.exists() or "database is locked" not in error_log.read_text(encoding="utf-8")
+    sup.close()
+
+
 def test_an_unreadable_saved_outcome_is_set_aside_and_a_locked_database_stops_the_replay(
     tmp_path, monkeypatch
 ) -> None:

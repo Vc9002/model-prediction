@@ -79,7 +79,11 @@ def compact_sqlite_databases(data_dir: Path | str | None = None) -> list[str]:
         conn = None
         try:
             conn = sqlite3.connect(str(db_path), timeout=5.0)
-            conn.execute("PRAGMA wal_checkpoint(TRUNCATE);")
+            # PASSIVE checkpoints every frame it can copy without waiting for readers or taking the
+            # writer lock away from the live supervisors. TRUNCATE would hold writers behind any
+            # active reader (a dashboard or long-lived worker connection) during the daily maintenance
+            # window, which is one of the runs.db "database is locked" sources.
+            conn.execute("PRAGMA wal_checkpoint(PASSIVE);")
             # VACUUM rewrites the whole file; on a database with little to reclaim that is minutes of
             # disk traffic beside the live jobs for nothing.
             pages = conn.execute("PRAGMA page_count;").fetchone()[0]

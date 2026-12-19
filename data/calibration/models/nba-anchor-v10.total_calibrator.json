@@ -1,7 +1,7 @@
 {
-  "baseline_brier": 0.248463,
-  "calibrated_at_utc": "2026-12-19T04:02:49.256296+00:00",
-  "calibrated_oof_brier": 0.24846267874033637,
+  "baseline_brier": 0.249469,
+  "calibrated_at_utc": "2026-12-19T22:02:51.613115+00:00",
+  "calibrated_oof_brier": 0.24946932232030328,
   "champion_method": "identity",
   "fit_model_versions": [
     "nba-anchor-v10"
@@ -10,6 +10,6 @@
   "market": "total",
   "model_version": "nba-anchor-v10",
   "parameters": {},
-  "sample_size": 110,
+  "sample_size": 122,
   "sport": "nba"
 }
