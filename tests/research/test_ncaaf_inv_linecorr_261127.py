@@ -17,6 +17,7 @@ sys.path.insert(0, str(REPO / "scripts" / "ncaaf_research" / "inv_linecorr_26112
 import linecorr as lc
 
 
+@pytest.mark.needs_data("data/research/ncaaf_inv_linecorr_261127/f2026_frame.parquet")
 def test_discovery_and_addendum_pins_verify():
     ok, _ = lc._sha_ok(lc.RULE_DISC, lc.RULE_DISC_SHA)
     assert ok
@@ -104,6 +105,7 @@ def test_second_read_is_refused(tmp_path):
     assert len(log.read_text(encoding="utf-8").splitlines()) == 1
 
 
+@pytest.mark.needs_data("data/research/ncaaf_inv_linecorr_261127/f2026_frame.parquet")
 def test_forward_join_works_with_opt_in():
     import pandas as pd
 

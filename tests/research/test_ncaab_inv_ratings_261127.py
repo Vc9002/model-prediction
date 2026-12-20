@@ -170,6 +170,10 @@ def test_one_read_guard(tmp_path):
     inv.append_read_line("other", log)  # a different addendum sha is a different read
 
 
+@pytest.mark.needs_data(
+    "data/research/ncaab_market/inv_ratings_261127/features_2027_served.parquet",
+    "data/research/ncaab_market/forward_261127/challenger_key_features.parquet",
+)
 @pytest.mark.skipif(not inv.ADD_PATH.exists(), reason="addendum not pinned yet")
 def test_addendum_pin_and_artifact():
     import lab_common as lc

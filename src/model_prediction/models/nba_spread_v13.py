@@ -36,11 +36,12 @@ from ..features.base import GameRecord
 from ..features.elo_ratings import DEFAULT_ELO, EloBook, _apply_offseason_regression, elo_logit
 from ..features.nba_player_ratings import (
     STAT_KEYS,
+    BoxGamesUnavailableError,
     BoxPrior,
     GameBox,
     MinutesModel,
     RatingParams,
-    load_box_games,
+    load_serving_box_games,
     season_year_of,
 )
 from ..features.nba_player_ratings import decision_time as injury_decision_time
@@ -476,7 +477,7 @@ def _load_or_build_day_state(
     except (OSError, EOFError, pickle.UnpicklingError, AttributeError, KeyError, TypeError):
         pass
 
-    raw_games = load_box_games(cfg.repo_data / "research" / "nba_v10" / "player" / "box_games.jsonl")
+    raw_games = load_serving_box_games(cfg.repo_data / "research" / "nba_v10" / "player" / "box_games.jsonl")
     schedule = _schedule_after_holdout(cfg.repo_data, day)
     boxes = _capture_boxes(cfg.repo_data, cfg.out_root, schedule)
     raw_games.extend(_game_box(row, boxes.get(row["event_id"])) for row in schedule)
@@ -716,9 +717,8 @@ def build_nba_spread_v13_slate(
 ) -> dict[str, Any]:
     """Price tonight's NBA spread slate with ``nba-spread-v13`` strictly PIT before today."""
     root = Path(repo_root) if repo_root is not None else PROJECT_ROOT
-    try:
-        prod_art, eng_art = load_spread_v13_artifacts(root)
-    except ValueError as err:
+
+    def blocked(err: ValueError) -> dict[str, Any]:
         return {
             "status": "blocked",
             "reason": str(err),
@@ -732,6 +732,11 @@ def build_nba_spread_v13_slate(
             "observed_at_utc": observed_at.isoformat(),
         }
 
+    try:
+        prod_art, eng_art = load_spread_v13_artifacts(root)
+    except ValueError as err:
+        return blocked(err)
+
     rt_root = rerouted_data_root(Path(data_root))
     paths = RuntimePaths.resolve(repo_root=root)
     if data_root is not None and Path(data_root) != root / "data":
@@ -739,7 +744,11 @@ def build_nba_spread_v13_slate(
     else:
         cfg = ForwardConfig.default(paths.runtime_root, root, paths.research_root)
 
-    ds = _load_or_build_day_state(cfg, game_date, eng_art)
+    try:
+        ds = _load_or_build_day_state(cfg, game_date, eng_art)
+    except BoxGamesUnavailableError as err:
+        _logger.warning("nba-spread-v13 blocked: %s", err)
+        return blocked(err)
     events = list(client.scoreboard("NBA", game_date).get("events", []))
     season_types = season_types_fn(events)
     spread_rows = [dict(row) for row in snapshot_rows if row.get("market_type") == "spread"]

@@ -62,11 +62,18 @@ def test_ingestor_parallel_league_fetching_when_rate_limit_zero(tmp_path: Path, 
     monkeypatch.setattr("model_prediction.ingest.SPORT_LEAGUES", {"test_sport": ("L1", "L2")})
     active_threads = set()
     thread_lock = threading.Lock()
+    # Both league fetches must be in flight together: a serial implementation times out here
+    # instead of passing or failing on thread-scheduling luck under parallel CI load.
+    two_started = threading.Barrier(2)
 
     class FakeESPN:
         def scoreboard(self, league: str, game_date: str):
             with thread_lock:
                 active_threads.add(threading.current_thread().ident)
+            try:
+                two_started.wait(timeout=5)
+            except threading.BrokenBarrierError:
+                pass
             time.sleep(0.02)
             return {
                 "events": [

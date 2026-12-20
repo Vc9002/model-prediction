@@ -1,7 +1,7 @@
 # Testing Architecture & Performance Optimization Guide
 
 **Authoritative Reference**: `CLAUDE.md`, `AGENTS.md`  
-**Last Updated**: October 18, 2026
+**Last Updated**: December 19, 2026
 
 ---
 
@@ -104,3 +104,70 @@ markers = [
    - If core mathematical formulas change, run only the single corresponding test file (target < 0.5s).
 3. **Batch Modifications Before Verification**:
    - Complete all edits across all files in a single pass before running any test or linter.
+
+---
+
+## 6. Local Affected-Tests Runner (pre-push helper)
+
+For a fast local check before pushing, map changed files to the tests that
+import or reference them instead of running the full suite:
+
+```powershell
+# Branch changes vs origin/main + staged/unstaged + untracked files
+python scripts/fast_tests.py
+
+# Only working-tree changes against HEAD
+python scripts/fast_tests.py --base HEAD
+
+# Inspect the selected test files without running pytest
+python scripts/fast_tests.py --list
+
+# Optional pytest flags after `--` (e.g. stop on first failure)
+python scripts/fast_tests.py -- -x
+
+# Escape hatch: run pytest's default full suite
+python scripts/fast_tests.py --full
+```
+
+The runner uses `git diff` against `origin/main` (falling back to `HEAD` when
+that ref is absent) plus the working tree and untracked files. It matches
+changed tests directly, parses test imports for changed
+`src/model_prediction/` modules, and checks literal paths/basenames for
+scripts, configs, and outputs. `tests/research` and `tests/rebuild` files are
+passed explicitly when matched, so they run even though `norecursedirs` keeps
+them out of default collection. If a code change maps to no tests, it falls
+back to `tests/test_ci_contracts.py`; docs-only changes skip pytest.
+Matched tests use the normal pytest configuration, so pytest-xdist can still
+be added explicitly with `-- -n 4 --dist loadfile`.
+
+An optional `pre-push` hook lives at `scripts/git-hooks/pre-push`. It is not
+installed automatically; enable it manually from the repo root:
+
+```powershell
+cp scripts/git-hooks/pre-push .git/hooks/pre-push
+# Git Bash: chmod +x .git/hooks/pre-push
+# Or track the hooks directory for this checkout:
+git config core.hooksPath scripts/git-hooks
+```
+
+Use `git push --no-verify` to bypass it for a single push.
+
+---
+
+## 7. Parallel CI with pytest-xdist
+
+CI keeps the default local pytest configuration serial (`pyproject.toml` does
+not force `-n auto`, so single-file micro-tests stay at ~0.5s), but the full
+suites run in parallel on the CI runner:
+
+```bash
+python -m pytest -q -n auto --dist loadfile --junitxml=full-compat.xml
+python -m pytest -q -n auto --dist loadfile tests/research --junitxml=research-compat.xml
+python -m pytest -q -n auto --dist loadfile tests/rebuild --junitxml=rebuild-py314.xml
+```
+
+`pytest-xdist` is already in the `dev` extra. `--dist loadfile` sends every
+test file to one worker, preserving module-scoped state and the
+`tests/research/conftest.py` script-import isolation while still spreading
+files across Python workers. CI also cancels superseded runs on the same
+workflow/ref so a newer push gets feedback without waiting on old commits.

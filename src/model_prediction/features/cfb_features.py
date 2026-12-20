@@ -12,11 +12,13 @@ Implements research-grounded point-in-time features for College Football:
 
 from __future__ import annotations
 
+import bisect
 import logging
 import math
 from collections.abc import Callable, Sequence
 from dataclasses import dataclass
 from datetime import datetime
+from itertools import pairwise
 from typing import Any
 
 from ..data_sources.cfb_data import (
@@ -343,6 +345,48 @@ class CFBFeatureExtractor:
         self.home_advantage_points = home_advantage_points
         self.margin_sd = margin_sd
         self.total_sd = total_sd
+        # Per-instance snapshot of one history list: its row start times and the identity/keyed rows/classes
+        # built for each strict past prefix. A slate asks for the same history once per game; without this,
+        # every game rebuilt the team identity, keyed rows and division classes for all ~16k history rows.
+        self._history_contexts: dict[int, tuple[Sequence[Any], int, list[datetime | None], bool, dict[Any, tuple[Any, list[KeyedRow], CFBTeamClasses]]]] = {}
+        self._epa_reader_cache: tuple[list[KeyedRow], EpaReader | None] | None = None
+
+    def _past_context(
+        self, history: Sequence[Any], start_dt: datetime
+    ) -> tuple[CFBTeamIdentity, list[KeyedRow], CFBTeamClasses]:
+        """Identity, keyed rows and classes for rows strictly before ``start_dt`` (cached per past prefix)."""
+        entry = self._history_contexts.get(id(history))
+        if entry is None or entry[0] is not history or entry[1] != len(history):
+            starts = [row_start(g) for g in history]
+            monotonic = all(start is not None for start in starts) and all(
+                left <= right for left, right in pairwise(starts)
+            )
+            entry = (history, len(history), starts, monotonic, {})
+            self._history_contexts[id(history)] = entry
+        _, _, starts, monotonic, cache = entry
+        if monotonic:
+            key: Any = ("prefix", bisect.bisect_left(starts, start_dt))
+            if key not in cache:
+                past = list(history[: key[1]])
+                identity = CFBTeamIdentity.from_rows(past)
+                keyed_rows = [(g, *identity.row_keys(g)) for g in past]
+                cache[key] = (identity, keyed_rows, CFBTeamClasses.from_keyed_rows(keyed_rows))
+        else:
+            key = ("as_of", start_dt)
+            if key not in cache:
+                past = [g for g in history if (dt := row_start(g)) is not None and dt < start_dt]
+                identity = CFBTeamIdentity.from_rows(past)
+                keyed_rows = [(g, *identity.row_keys(g)) for g in past]
+                cache[key] = (identity, keyed_rows, CFBTeamClasses.from_keyed_rows(keyed_rows))
+        return cache[key]
+
+    def _cached_epa_reader(self, keyed_rows: list[KeyedRow]) -> EpaReader | None:
+        cached = self._epa_reader_cache
+        if cached is not None and cached[0] is keyed_rows:
+            return cached[1]
+        reader = self._epa_reader(keyed_rows)
+        self._epa_reader_cache = (keyed_rows, reader)
+        return reader
 
     # Seams for cfb-structural-v5.1 (features/cfb_features_v51.py). The defaults are v2-v5's behaviour and must
     # stay bit-identical: the static team table for the conference flag, the stored per-row "EPA" fields.
@@ -606,11 +650,10 @@ class CFBFeatureExtractor:
 
         # 1. State Computation. Identity is built from rows before kickoff only; a slate team resolves by name,
         # else by the event's ESPN team id.
-        identity, keyed_rows = _keyed_past_rows(history, start_dt)
-        epa_of = self._epa_reader(keyed_rows)
+        identity, keyed_rows, classes = self._past_context(history, start_dt)
+        epa_of = self._cached_epa_reader(keyed_rows)
         away_key = identity.key(away_team, str(away_team_id) if away_team_id else None)
         home_key = identity.key(home_team, str(home_team_id) if home_team_id else None)
-        classes = CFBTeamClasses.from_keyed_rows(keyed_rows)
         for name, key in ((away_team, away_key), (home_team, home_key)):
             label, source = classes.classify(key, resolved_season_year)
             if label == UNKNOWN:

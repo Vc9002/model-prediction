@@ -12,6 +12,7 @@ import os
 import sqlite3
 import subprocess
 import sys
+import time
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
 from types import SimpleNamespace
@@ -1114,3 +1115,72 @@ def test_the_widget_pages_a_health_alarm_once_per_incident_per_day(tmp_path: Pat
     events = widget.alarm_events({}, {}, rows)
     assert events and all(kind == "buyer_alarm" for _, kind, _, _ in events)
     assert len({key for key, *_ in events}) == 1  # both rows collapse to one key, so Telegram sends once
+
+
+# ------------------------------------------------------------------------- a slow or locked runs.db
+def _assert_only_runs_failed(rep: hw.HealthReport) -> None:
+    assert len(rep.errors) == 1 and rep.errors[0].startswith("runs: "), rep.errors
+    assert not rep.runs_db_readable and rep.workers == {}
+    assert rep.disk and rep.live_cash
+
+
+def test_a_slow_runs_read_does_not_use_up_the_other_sections(tmp_path: Path, monkeypatch) -> None:
+    healthy(tmp_path)
+
+    def slow(*_args, **_kwargs):
+        time.sleep(0.3)
+        raise TimeoutError("runs.db read exceeded the time budget")
+
+    monkeypatch.setattr(hw, "read_runs", slow)
+    _assert_only_runs_failed(report(tmp_path, budget_seconds=0.2))
+
+
+def test_a_long_runs_query_is_interrupted_at_the_deadline(tmp_path: Path) -> None:
+    conn = sqlite3.connect(tmp_path / "runs.db")
+    # every column depends on i, so SQLite cannot rule rows out without walking the whole recursion
+    columns = ", ".join(
+        f"CASE WHEN i < 0 THEN 'x' END AS {name.strip()}" for name in hw._RUN_COLUMNS.split(",")
+    )
+    conn.execute(
+        f"CREATE VIEW runs AS WITH RECURSIVE n(i) AS (SELECT 1 UNION ALL SELECT i + 1 FROM n "
+        f"WHERE i < 30000000) SELECT {columns} FROM n"
+    )
+    conn.close()
+    began = time.monotonic()
+    with pytest.raises(TimeoutError, match="time budget"):
+        hw.read_runs(tmp_path / "runs.db", ["daily"], NOON, time.monotonic() + 0.2)
+    assert time.monotonic() - began < 5
+
+
+def test_a_locked_runs_db_waits_no_longer_than_its_budget(tmp_path: Path) -> None:
+    healthy(tmp_path)
+    writer = sqlite3.connect(tmp_path / "runs.db", isolation_level=None)
+    writer.execute("BEGIN EXCLUSIVE")  # rollback journal here, so readers are locked out
+    try:
+        rep = report(tmp_path, budget_seconds=0.3)
+    finally:
+        writer.close()
+    _assert_only_runs_failed(rep)
+    assert rep.elapsed_seconds < hw.DB_TIMEOUT_SECONDS
+
+
+def test_a_summary_read_that_fails_drops_only_the_summary(tmp_path: Path, monkeypatch) -> None:
+    runs = healthy(tmp_path)
+    runs.killed("daily", NOON - timedelta(minutes=30), 3600.0)
+    real = hw.read_runs
+    calls: list[int] = []
+
+    def second_call_locked(*args, **kwargs):
+        calls.append(1)
+        if len(calls) == 2:
+            raise sqlite3.OperationalError("database is locked")
+        return real(*args, **kwargs)
+
+    monkeypatch.setattr(hw, "read_runs", second_call_locked)
+    first = check(tmp_path)
+    assert first["status"] == "ok" and not first["summary_sent"] and len(calls) == 2
+    assert first["new_alarms"] == 1 and history(tmp_path)
+    status = json.loads(tmp_path.joinpath(*hw.STATUS_FILE).read_text(encoding="utf-8"))
+    assert status["last_report_errors"] == ["summary: OperationalError: database is locked"]
+    assert status["consecutive_errors"] == 0 and "summary_date" not in status
+    assert check(tmp_path, NOON + timedelta(minutes=5))["summary_sent"]

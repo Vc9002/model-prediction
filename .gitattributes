@@ -2,3 +2,17 @@
 # The two formerly-LFS files (data/events.jsonl, data/mlb_statsapi/game_snapshots.jsonl)
 # are now gitignored — they're daily pipeline outputs that grow indefinitely
 # and should never have been tracked.
+
+# Research pins taken over CRLF bytes on Windows (tests/research). Git stores LF, so check these
+# files out as CRLF everywhere or a fresh Linux clone reads them as drifted. Do not re-pin them.
+outputs/ncaab/challenger_261127/total_v6_bc_candidate.json text eol=crlf
+outputs/ncaab/challenger_261127/spread_v7_bc_exploratory.json text eol=crlf
+outputs/ncaab/inv_calibration_261127/frozen_calibrators.json text eol=crlf
+outputs/ncaab/inv_ensemble_261127/frozen_fits.json text eol=crlf
+outputs/ncaab/inv_segments_261127/segcorr_spread.json text eol=crlf
+outputs/ncaab/inv_segments_261127/segcorr_total.json text eol=crlf
+outputs/ncaab/inv_ratings_261127/inv_ratings_candidate.json text eol=crlf
+scripts/ncaab_research/inv_ratings_261127/engine.py text eol=crlf
+outputs/ncaab/inv_ratings_261127/discovery.json text eol=crlf
+outputs/ncaab/inv_ratings_261127/features_2027_manifest.json text eol=crlf
+scripts/ncaaf_research/inv_weekly_261127/read.py text eol=crlf

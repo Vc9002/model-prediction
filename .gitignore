@@ -152,3 +152,14 @@ skill-observations/
 # large regenerable research caches (GitHub rejects >100 MB, warns >50 MB)
 outputs/**/*.pkl
 outputs/ncaaf/cfb_v6_base_rows.jsonl
+
+# Daily-scheduled mutable runtime outputs: rewritten by the daily/calibrate/health
+# jobs and the NFL E3 snapshot task. They used to dirty ~137 tracked files every
+# run and were merged nightly. Keep local files on disk (serving/tests still read
+# them where present); git no longer tracks or re-stages them.
+data/calibration/
+outputs/calibration/
+outputs/health/
+outputs/nfl_research/next_models_261218/e3_forward_scorer.json
+outputs/nfl_research/next_models_261218/e3_forward_scorer.md
+outputs/nfl_research/next_models_261218/e3_prediction_rows.csv

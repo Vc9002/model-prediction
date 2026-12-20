@@ -21,7 +21,9 @@ dependencies = [
   "pydantic>=2.8,<3",
   "pypdf>=5,<6",
   "PyYAML>=6,<7",
-  "scikit-learn>=1.5,<2",
+  # 1.10 removed LogisticRegression(penalty=...), used by research scripts whose sources are
+  # hash-pinned, so they cannot be edited in place. Stay on the uv.lock minor.
+  "scikit-learn>=1.5,<1.10",
   "scipy>=1.13,<2",
   # Polymarket US markets WebSocket (data_sources/polymarket_us_ws.py). The floor
   # admits 15.0.1, which polymarket-client already locks.

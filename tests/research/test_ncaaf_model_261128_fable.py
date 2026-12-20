@@ -259,6 +259,7 @@ def test_mutation_no_date_check_is_detected(season2024: Any) -> None:
 
 
 # ================================================================================================ parity
+@pytest.mark.needs_data("data/research/ncaaf_lab_261127/inputs/espn_lines.jsonl")
 def test_close_parse_parity_with_nf_lines(table_rows: list[dict[str, Any]]) -> None:
     ref, _ = nf_lines.load_closes(2024)
     mine = fable._parse_closes(range(2016, 2025))
@@ -273,6 +274,7 @@ def test_close_parse_parity_with_nf_lines(table_rows: list[dict[str, Any]]) -> N
     }
 
 
+@pytest.mark.needs_data("data/research/ncaaf_lab_261127/inputs/espn_lines.jsonl")
 def test_training_path_equals_read_path_2024(table_rows: list[dict[str, Any]]) -> None:
     t24 = [r for r in table_rows if r["season"] == 2024]
     base = fable.to_base_rows(t24)

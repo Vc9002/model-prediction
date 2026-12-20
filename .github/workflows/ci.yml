@@ -8,6 +8,10 @@ on:
 permissions:
   contents: read
 
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   incumbent-compatibility:
     name: Incumbent system (Python ${{ matrix.python-version }})
@@ -41,11 +45,11 @@ jobs:
       - name: Full repository tests
         env:
           PYTHONPATH: src:.
-        run: python -m pytest -q --junitxml=full-compat.xml
+        run: python -m pytest -q -n auto --dist loadfile --junitxml=full-compat.xml
       - name: Research-tooling tests (excluded from the default run)
         env:
           PYTHONPATH: src:.
-        run: python -m pytest -q tests/research --junitxml=research-compat.xml
+        run: python -m pytest -q -n auto --dist loadfile tests/research --junitxml=research-compat.xml
       - name: Upload compatibility test evidence
         if: always()
         uses: actions/upload-artifact@v4
@@ -117,7 +121,7 @@ jobs:
       - name: Rebuild tests
         env:
           PYTHONPATH: src:.
-        run: python -m pytest -q tests/rebuild --junitxml=rebuild-py314.xml
+        run: python -m pytest -q -n auto --dist loadfile tests/rebuild --junitxml=rebuild-py314.xml
       - name: Dashboard no-data and HTTP smoke
         env:
           PYTHONPATH: src:.
@@ -148,7 +152,7 @@ jobs:
       - name: Full repository tests on acceptance Python
         env:
           PYTHONPATH: src:.
-        run: python -m pytest -q --junitxml=full-py314.xml
+        run: python -m pytest -q -n auto --dist loadfile --junitxml=full-py314.xml
       - name: Generate machine-derived verification artifact
         run: |
           python scripts/generate_rebuild_verification.py \

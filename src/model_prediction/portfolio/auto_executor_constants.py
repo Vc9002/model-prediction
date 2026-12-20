@@ -184,6 +184,8 @@ INPUT_FLAG_FIELDS = ("input_qualified", "weather_inputs_verified")
 # the live B7 gate reads that method as identity for this id only (any other method is still refused).
 # Its payload ``model_probability_raw`` is also written empty, so for these ids the ledger column copy
 # is accepted as the raw evidence when it equals the served value and a copy carries that method.
+# nba-spread-v13 is the same case under "margin_normal": its forecast logger writes that label and
+# applies no calibrator to the ensemble probability.
 LIVE_SERVED_IS_RAW_METHODS: dict[str, str] = {
     "nba-anchor-v10": "anchor_normal",
     "nba-anchor-v12-spread": "anchor_normal",

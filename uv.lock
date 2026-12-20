@@ -1621,7 +1621,7 @@ requires-dist = [
     { name = "pytest-xdist", marker = "extra == 'dev'", specifier = ">=3.5,<4" },
     { name = "pyyaml", specifier = ">=6,<7" },
     { name = "ruff", marker = "extra == 'dev'", specifier = ">=0.6,<0.17" },
-    { name = "scikit-learn", specifier = ">=1.5,<2" },
+    { name = "scikit-learn", specifier = ">=1.5,<1.10" },
     { name = "scipy", specifier = ">=1.13,<2" },
     { name = "scipy-stubs", marker = "extra == 'dev'" },
     { name = "types-openpyxl", marker = "extra == 'dev'" },

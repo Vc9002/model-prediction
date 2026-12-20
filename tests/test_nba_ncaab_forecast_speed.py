@@ -526,6 +526,10 @@ def test_an_nba_slate_loads_the_registry_once(tmp_path, monkeypatch, market):
     monkeypatch.setattr(
         forecast_cli.ProductionModelRegistry, "load", lambda root: (loads.append(1), real(root))[1]
     )
+    # v13 builds its player state from untracked box scores, absent in a fresh checkout; no games use it here.
+    from model_prediction.models import nba_spread_v13
+
+    monkeypatch.setattr(nba_spread_v13, "_load_or_build_day_state", lambda *args: None)
     slate = getattr(forecast_cli, f"_forecast_nba_{market}_slate")
     result = slate(tmp_path, "2026-12-06", SimpleNamespace(scoreboard=lambda league, day: {"events": []}))
     assert result["sport"] == f"nba_{market}" and result["scheduled_games"] == 0

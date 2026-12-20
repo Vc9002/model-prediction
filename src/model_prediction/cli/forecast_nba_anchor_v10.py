@@ -487,7 +487,12 @@ def serving_slate(
 
 
 def total_shadow_inputs(
-    history: list, upcoming: list, market_by_event_id: dict[str, dict], events: list[dict]
+    history: list,
+    upcoming: list,
+    market_by_event_id: dict[str, dict],
+    events: list[dict],
+    *,
+    registry: Any | None = None,
 ) -> list[dict]:
     """``nba-anchor-v10`` total inputs for its Flat rows beside another anchored total champion.
 
@@ -499,7 +504,8 @@ def total_shadow_inputs(
         from ..production_registry import ProductionModelRegistry
         from .forecast_nba_spread_challengers import _load_exact
 
-        registry = ProductionModelRegistry.load(PROJECT_ROOT)
+        if registry is None:
+            registry = ProductionModelRegistry.load(PROJECT_ROOT)
         routed = {entry.model_id for entry in registry.challengers_for("NBA", "spread")}
         champion = registry.champion("NBA", "total")
         if NBA_ANCHOR_V10_VERSION not in routed or (

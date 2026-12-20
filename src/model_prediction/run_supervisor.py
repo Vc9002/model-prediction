@@ -229,6 +229,15 @@ FINAL_RECORD_PAUSE_SECONDS = 5.0
 OUTCOME_SUFFIX = ".outcome.json"
 _OUTCOME_FIELDS = ("status", "finished_at_utc", "exit_code", "note", "counters")
 
+# runs.db is WAL, but a writer can still hold the single SQLite writer lock across a slow disk fsync or
+# a checkpoint (lock windows of ~5-10 s were observed on this host). A 5 s busy timeout expired inside
+# those windows and turned every competing start/heartbeat/outcome into a logged "database is locked".
+# Wait long enough for a normal window, and retry the short lifecycle writes once after a second window.
+DB_TIMEOUT_SECONDS = 15.0
+DB_BUSY_TIMEOUT_MS = 15000
+WRITE_RETRY_ATTEMPTS = 2
+WRITE_RETRY_PAUSE_SECONDS = 0.25
+
 
 class RunSupervisor:
     """Lease + heartbeat + outcome recording for one scheduled worker."""
@@ -265,19 +274,48 @@ class RunSupervisor:
 
     # ------------------------------------------------------------- database
 
+    def _connect(self, *, timeout: float = DB_TIMEOUT_SECONDS) -> sqlite3.Connection:
+        """Open a supervisor connection with WAL and a busy timeout that covers transient writer locks.
+
+        The busy timeout is installed before any other statement so a connection opening while another
+        writer holds the lock waits instead of failing immediately in PRAGMA/schema setup.
+        """
+        self.db_path.parent.mkdir(parents=True, exist_ok=True)
+        conn = sqlite3.connect(self.db_path, timeout=timeout)
+        conn.execute(f"PRAGMA busy_timeout={DB_BUSY_TIMEOUT_MS}")
+        # WAL is persistent in the database header. Read it instead of re-issuing the mode pragma on
+        # every connection (which is an unnecessary write-path lock request when another writer is active).
+        mode = conn.execute("PRAGMA journal_mode").fetchone()
+        if not mode or str(mode[0]).lower() != "wal":
+            conn.execute("PRAGMA journal_mode=WAL")
+        return conn
+
+    @staticmethod
+    def _ensure_schema(conn: sqlite3.Connection) -> None:
+        """Create/migrate the runs table only when the database does not already have it.
+
+        Every supervisor invocation used to run executescript(_SCHEMA) (CREATE TABLE/INDEX IF NOT
+        EXISTS) on connect, including read-only callers such as the auto-buyer's daily-run-history
+        read. Skip that DDL when both objects exist; a live database's schema never changes.
+        """
+        table = conn.execute("SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = 'runs'").fetchone()
+        index = conn.execute(
+            "SELECT 1 FROM sqlite_master WHERE type = 'index' AND name = 'idx_runs_worker_started'"
+        ).fetchone()
+        if table is None or index is None:
+            conn.executescript(_SCHEMA)
+        # Existing run-state DBs predate the counters column; add it
+        # (CREATE TABLE IF NOT EXISTS won't touch a live table).
+        columns = {row[1] for row in conn.execute("PRAGMA table_info(runs)")}
+        if "counters" not in columns:
+            with conn:
+                conn.execute("ALTER TABLE runs ADD COLUMN counters TEXT")
+
     @property
     def conn(self) -> sqlite3.Connection:
         if self._conn is None:
-            self.db_path.parent.mkdir(parents=True, exist_ok=True)
-            conn = sqlite3.connect(self.db_path, timeout=10.0)
-            conn.execute("PRAGMA journal_mode=WAL")
-            conn.execute("PRAGMA busy_timeout=5000")
-            conn.executescript(_SCHEMA)
-            # Existing run-state DBs predate the counters column; add it
-            # (CREATE TABLE IF NOT EXISTS won't touch a live table).
-            columns = {row[1] for row in conn.execute("PRAGMA table_info(runs)")}
-            if "counters" not in columns:
-                conn.execute("ALTER TABLE runs ADD COLUMN counters TEXT")
+            conn = self._connect()
+            self._ensure_schema(conn)
             self._conn = conn
         return self._conn
 
@@ -478,12 +516,22 @@ class RunSupervisor:
                 "git_sha": self._git_sha(),
                 "note": f"lease held by another {worker} run",
             }
-            self._try_record("record a skipped run", lambda: self._insert_run(skipped))
+            self._try_record(
+                "record a skipped run",
+                lambda: self._insert_run(skipped),
+                attempts=WRITE_RETRY_ATTEMPTS,
+                pause=WRITE_RETRY_PAUSE_SECONDS,
+            )
             return _LOCK_BUSY_EXIT
 
         # A killed supervisor can never write its own row: close what it left before starting fresh.
         # A stalled database must not stop the worker itself from running.
-        self._try_record("close orphaned rows", lambda: self._close_orphans(worker))
+        self._try_record(
+            "close orphaned rows",
+            lambda: self._close_orphans(worker),
+            attempts=WRITE_RETRY_ATTEMPTS,
+            pause=WRITE_RETRY_PAUSE_SECONDS,
+        )
         run_id = self._new_run_id(worker)
         started_at = datetime.now(UTC).isoformat()
         self.log_dir.mkdir(parents=True, exist_ok=True)
@@ -513,7 +561,12 @@ class RunSupervisor:
                 }
                 # The child is already running: whatever happens to this write, it keeps its lease and
                 # its time limit (an unrecorded run once ran 21 minutes against a 5 minute limit).
-                self._try_record("record the run start", lambda: self._insert_run(row))
+                self._try_record(
+                    "record the run start",
+                    lambda: self._insert_run(row),
+                    attempts=WRITE_RETRY_ATTEMPTS,
+                    pause=WRITE_RETRY_PAUSE_SECONDS,
+                )
                 stop_heartbeat = threading.Event()
 
                 def _heartbeat() -> None:
@@ -523,8 +576,8 @@ class RunSupervisor:
                     while not stop_heartbeat.wait(self.heartbeat_interval_seconds):
                         try:
                             if conn is None:
-                                conn = sqlite3.connect(self.db_path, timeout=10.0)
-                                conn.execute("PRAGMA busy_timeout=5000")
+                                conn = sqlite3.connect(self.db_path, timeout=DB_TIMEOUT_SECONDS)
+                                conn.execute(f"PRAGMA busy_timeout={DB_BUSY_TIMEOUT_MS}")
                             with conn:
                                 conn.execute(
                                     "UPDATE runs SET heartbeat_at_utc = ? WHERE run_id = ?",

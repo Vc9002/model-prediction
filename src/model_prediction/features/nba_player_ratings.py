@@ -195,6 +195,31 @@ def load_box_games(path: Path, end_date: str = HOLDOUT_START) -> list[GameBox]:
     return games
 
 
+class BoxGamesUnavailableError(ValueError):
+    """Serving cannot build its rating state: the untracked box-games file is missing or unusable."""
+
+
+def load_serving_box_games(path: Path) -> list[GameBox]:
+    """``load_box_games`` for live serving. The file is gitignored (``data/research/``), so a fresh
+    checkout does not have it; without that history a model must not price anything."""
+    try:
+        games = load_box_games(path)
+    except (OSError, ValueError, KeyError, TypeError, IndexError) as exc:
+        problem = f"{type(exc).__name__}: {exc}"
+    else:
+        if games:
+            return games
+        problem = (
+            f"every row is on or after the holdout start {HOLDOUT_START}"
+            if path.stat().st_size
+            else "no games in the file"
+        )
+    raise BoxGamesUnavailableError(
+        f"NBA box history unusable at {path} ({problem}). "
+        "Build it with: python scripts/nba_v10/player_build_data.py box"
+    )
+
+
 # ---------------------------------------------------------------- fitted inputs
 
 

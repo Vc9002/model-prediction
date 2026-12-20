@@ -257,6 +257,7 @@ def test_pin_verifies_if_present():
     assert set(add["confirm_family"]["members"]) >= set(add["pinned_picks"])
 
 
+@pytest.mark.needs_data("data/research/ncaab_market/daily_261127/inputs_2027.parquet")
 def test_guard_refuses_uncommitted_pin(monkeypatch):
     if not daily.ADD_PATH.exists():
         pytest.skip("pin not written yet")
@@ -356,6 +357,7 @@ def test_players_read_refuses_without_opt_in():
         pl.cmd_read(argparse.Namespace(allow_second_look=False))
 
 
+@pytest.mark.needs_data("data/research/ncaab_market/daily_261127/players_inputs_2027.parquet")
 def test_players_guard_refuses_uncommitted():
     if not pl.ADD2_PATH.exists():
         pytest.skip("addendum-2 not written yet")

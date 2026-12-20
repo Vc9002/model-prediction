@@ -52,6 +52,7 @@ def test_outcomes_refused_without_opt_in(tmp_path, monkeypatch):
         ic.inv_outcomes_2026(["E1"], opt_in="wrong-token")
 
 
+@pytest.mark.needs_data("data/research/ncaaf_v7_work/v5_replay_rows.jsonl")
 def test_outcome_join_works_with_opt_in(tmp_path, monkeypatch):
     import forward_core as fc
 
@@ -68,6 +69,7 @@ def test_outcome_join_works_with_opt_in(tmp_path, monkeypatch):
     }
 
 
+@pytest.mark.needs_data("data/research/ncaaf_v7_work/v5_replay_rows.jsonl")
 def test_phase1_guard_still_refuses_2026():
     import forward_core as fc
 

@@ -284,6 +284,7 @@ def test_cumulative_handles_a_full_scored_day(tmp_path: Path, monkeypatch: pytes
     assert "research_fixed_rule" in dr.render(cum)
 
 
+@pytest.mark.needs_data("data/research/ncaab_market/focus_261127/frame_le_20261126.parquet")
 def test_predict_called_path_equals_the_frame() -> None:
     """predict() on one called decision point of the gate frame returns the frame's own research probability."""
     import gate
@@ -313,6 +314,7 @@ def test_full_cohort_csv_drops_nothing() -> None:
         assert int(settled["has_served_row"].sum()) == v["settled_d1_games_with_served_row"]
 
 
+@pytest.mark.needs_data("data/research/ncaab_market/focus_261127/full/full_frame.parquet")
 def test_full_cohort_one_read_guard(tmp_path: Path) -> None:
     import fullcohort as fc
 

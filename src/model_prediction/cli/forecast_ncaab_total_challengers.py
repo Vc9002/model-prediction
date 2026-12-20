@@ -109,18 +109,34 @@ def extract_variants(
     return out
 
 
-def _serve_packs(core: Any, engine: Any, packs: dict[str, Any], slate_ids: frozenset[str]) -> None:
+def _serve_packs(
+    core: Any,
+    engine: Any,
+    packs: dict[str, Any],
+    slate_ids: frozenset[str],
+    attempted: set[str] | None = None,
+) -> None:
     """Replace ``core.extract_features`` (this instance only) with a lookup of the shared packs.
 
     v9's league tracker also asks for this season's completed games; those are extracted on request
-    by the real method, with this core's anchor setting.
+    by the real method, with this core's anchor setting. ``attempted`` remembers ids the extractor
+    already tried and did not produce a pack for (non-D1 games), so each tracker's request for the
+    previous games does not re-solve the season for the same unpriceable rows again.
     """
     flag = bool(core.early_prior_anchor)
+    tried = set() if attempted is None else attempted
 
     def extract_features(history: Sequence[Any], upcoming: Sequence[Any]) -> dict[str, Any]:
         wanted = [str(u.event_id) for u in upcoming]
-        missing = [u for u in upcoming if str(u.event_id) not in packs and str(u.event_id) not in slate_ids]
+        missing = [
+            u
+            for u in upcoming
+            if str(u.event_id) not in packs
+            and str(u.event_id) not in slate_ids
+            and str(u.event_id) not in tried
+        ]
         if missing:
+            tried.update(str(u.event_id) for u in missing)
             engine.early_prior_anchor = flag
             packs.update(engine.extract_features(history, missing))
         return {eid: packs[eid] for eid in wanted if eid in packs}
@@ -168,6 +184,7 @@ def ncaab_total_challenger_predictions(
         engine._prior_finals_cache = donor_v8._finals_cache
     packs = extract_variants(engine, history, upcoming)
     slate_ids = frozenset(str(u.event_id) for u in upcoming)
+    attempted_by_flag: dict[bool, set[str]] = {False: set(), True: set()}
 
     for model_id, model in models.items():
         result = out[model_id]
@@ -184,8 +201,9 @@ def ncaab_total_challenger_predictions(
                 continue
             core = _core_of(model)
             core._feeds = engine._feeds
-            variant = packs[bool(core.early_prior_anchor)]
-            _serve_packs(core, engine, variant, slate_ids)
+            flag = bool(core.early_prior_anchor)
+            variant = packs[flag]
+            _serve_packs(core, engine, variant, slate_ids, attempted_by_flag[flag])
             priced = [u for u in upcoming if str(u.event_id) in variant]
             if len(priced) < len(upcoming):
                 dropped["no_v7_features"] = len(upcoming) - len(priced)

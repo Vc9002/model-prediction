@@ -277,6 +277,7 @@ def test_compare_one_read_guard(tmp_path: Path) -> None:
     fc.append_read_line("def", log)  # a different addendum is a different read
 
 
+@pytest.mark.needs_data("data/research/ncaab_market/total_261128/compare_atlas_frame.parquet")
 def test_compare_guard_refuses_an_uncommitted_or_changed_pin(
     monkeypatch: pytest.MonkeyPatch, tmp_path: Path
 ) -> None:

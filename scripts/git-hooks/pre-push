@@ -1,0 +1,17 @@
+#!/bin/sh
+# Optional local pre-push hook -- NOT installed automatically.
+#
+# From the repo root, either copy it:
+#   cp scripts/git-hooks/pre-push .git/hooks/pre-push
+#   chmod +x .git/hooks/pre-push
+# or enable the tracked hooks directory:
+#   git config core.hooksPath scripts/git-hooks
+#
+# Undo a checkout-level hooksPath with:
+#   git config --unset core.hooksPath
+#
+# Bypass for a single push with: git push --no-verify
+set -e
+REPO_ROOT="$(git rev-parse --show-toplevel)"
+cd "$REPO_ROOT"
+exec "${PYTHON:-python}" scripts/fast_tests.py

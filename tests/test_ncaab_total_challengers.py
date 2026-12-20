@@ -155,6 +155,40 @@ def _log(ledger, registry, **overrides):
     return challengers.run_ncaab_total_challengers_best_effort(**{**kwargs, **overrides})
 
 
+def test_serve_packs_does_not_re_extract_ids_without_a_pack_for_another_tracker() -> None:
+    calls: list[list[str]] = []
+
+    class _Engine:
+        early_prior_anchor = False
+
+        def extract_features(self, _history, upcoming):
+            calls.append([str(u.event_id) for u in upcoming])
+            return {"a": "pack-a"}
+
+    class _Core:
+        early_prior_anchor = True
+
+        def extract_features(self, _history, _upcoming):  # replaced by _serve_packs
+            raise AssertionError("unpatched")
+
+    upcoming = [SimpleNamespace(event_id="a"), SimpleNamespace(event_id="b")]
+    packs: dict[str, object] = {}
+    attempted: set[str] = set()
+    engine = _Engine()
+    core = _Core()
+    challengers._serve_packs(core, engine, packs, frozenset(), attempted)
+    assert core.extract_features([], upcoming) == {"a": "pack-a"}
+    assert packs == {"a": "pack-a"}
+    assert calls == [["a", "b"]]
+
+    # A second tracker with the same anchor setting asks for the same games: "a" is already served and
+    # "b" was already tried (a non-D1 game with no pack), so the season is not re-extracted.
+    core2 = _Core()
+    challengers._serve_packs(core2, engine, packs, frozenset(), attempted)
+    assert core2.extract_features([], upcoming) == {"a": "pack-a"}
+    assert calls == [["a", "b"]]
+
+
 @pytest.mark.parametrize("flag", [False, True])
 def test_shared_extraction_equals_each_setting_alone(flag: bool, roots: dict[str, object]) -> None:
     shared = challengers.extract_variants(NCAABTotalModelV7(**roots), _history(), _upcoming())[flag]

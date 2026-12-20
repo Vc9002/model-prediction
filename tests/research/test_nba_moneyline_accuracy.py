@@ -331,6 +331,14 @@ def test_holdout_runs_end_to_end_on_synthetic_rows_and_then_refuses(
     monkeypatch.setattr(challengers, "OUT", tmp_path)
     monkeypatch.setattr(challengers, "load_games", lambda: games)
     monkeypatch.setattr(challengers, "load_rows", lambda _games=None: [dict(r) for r in rows])
+    # run_holdout also reads the earlier study's recorded files, which live on the research machine.
+    study_frozen, study_results = tmp_path / "frozen.json", tmp_path / "holdout_results.json"
+    study_frozen.write_text(json.dumps({"elo_params": [0.0, 0.0, 0.0]}), encoding="utf-8")
+    study_results.write_text(
+        json.dumps({"holdout": {name: {} for name in ("C0_ELO", "C1_TUNED", "A1_PLATT")}}), encoding="utf-8"
+    )
+    monkeypatch.setattr(challengers.study, "FROZEN", study_frozen)
+    monkeypatch.setattr(challengers.study, "HOLDOUT_RESULTS", study_results)
     frozen = challengers.freeze(rows, games, grid=SMALL_GRID, thresholds=(0.62, 0.66))
     a, b = frozen["a"], frozen["b"]
     challengers.frozen_path().write_text(

@@ -55,7 +55,7 @@ HISTORY_PASS = "cohort_live_alarms"  # the pass the widget's cycle clock ignores
 ALARM_PREFIX = "host_health_"
 MAX_ALARMS_PER_CHECK = 5  # more new findings than this collapse into one burst alarm
 CHECK_ERRORS_PAGE_AT = 6  # consecutive failed checks (30 min at the 5 minute cadence) before it pages
-TIME_BUDGET_SECONDS = 5.0  # sections after this are skipped, never waited for
+TIME_BUDGET_SECONDS = 5.0  # per read of runs.db; the other sections have no deadline
 DB_TIMEOUT_SECONDS = 2.0  # sqlite busy timeout for the read-only runs.db open
 
 # Heartbeat is written every 15 s by the supervisor; ten minutes silent means the supervisor is gone or the
@@ -262,12 +262,18 @@ def read_runs(
 ) -> dict[str, list[dict[str, Any]]]:
     """Runs started at or after ``since``, per worker, oldest first, through the (worker, started) index.
     Rows still ``started`` from before ``since`` are added: a run that never closed is the stalled one.
-    ``deadline`` (a ``time.monotonic`` value) bounds the whole read: past it, the next query raises
-    ``TimeoutError`` instead of waiting out another busy timeout. ``until`` reads the table as it stood then:
+    ``deadline`` (a ``time.monotonic`` value) limits the read: past it no further query starts and a running
+    one is interrupted between SQLite steps (``TimeoutError``). It is not exact: the busy wait is set once,
+    from the time left at the start, so a later lock wait can overrun by up to that much, and stalled disk
+    I/O cannot be interrupted. ``until`` reads the table as it stood then:
     later runs are left out and runs still open then are shown open."""
     out: dict[str, list[dict[str, Any]]] = {}
     conn = _open_ro(db_path)
     try:
+        if deadline is not None:
+            left = max(0.0, min(DB_TIMEOUT_SECONDS, deadline - time.monotonic()))
+            conn.execute(f"PRAGMA busy_timeout={int(left * 1000)}")
+            conn.set_progress_handler(lambda: time.monotonic() > deadline, 1000)
         for worker in workers:
             if deadline is not None and time.monotonic() > deadline:
                 raise TimeoutError("runs.db read exceeded the time budget")
@@ -279,12 +285,18 @@ def read_runs(
             rows = [dict(r) for r in cur.fetchall()]
             if until is not None:
                 rows = [_as_of(r, until) for r in rows]
+            if deadline is not None and time.monotonic() > deadline:
+                raise TimeoutError("runs.db read exceeded the time budget")
             old = conn.execute(
                 f"SELECT {_RUN_COLUMNS} FROM runs WHERE worker = ? AND status = 'started' "
                 "AND started_at_utc >= ? AND started_at_utc < ?",
                 (worker, _sql_bound(since - timedelta(days=7)), _sql_bound(since)),
             ).fetchall()
             out[worker] = [dict(r) for r in old] + rows
+    except sqlite3.OperationalError as exc:
+        if deadline is not None and time.monotonic() > deadline:
+            raise TimeoutError("runs.db read exceeded the time budget") from exc
+        raise
     finally:
         conn.close()
     return out
@@ -808,7 +820,8 @@ def build_report(
     """Everything this module looks at, as typed findings plus the figures behind them. Pure and read-only.
 
     Each section is its own try block: one failing source (a locked runs.db, an unreadable state file) is
-    named in ``errors`` and never hides the others. Sections that start after ``budget_seconds`` are skipped.
+    named in ``errors`` and never hides the others. ``budget_seconds`` is the deadline of the runs section alone:
+    a slow runs.db must not use up the time of the disk, cash and WAL checks. A budget of zero or less skips them all.
     ``as_of_replay`` judges ``now`` as a past moment (``read_runs(until=...)``): later runs are left out and
     runs that had not finished yet are shown open. Production passes the real clock and leaves it off."""
     started = time.monotonic()
@@ -818,7 +831,7 @@ def build_report(
     drive = system_drive or os.environ.get("SystemDrive") or "C:"
 
     def section(name: str, work: Callable[[], None]) -> None:
-        if time.monotonic() - started > budget_seconds:
+        if budget_seconds <= 0:
             report.errors.append(f"{name}: skipped, time budget of {budget_seconds:g}s used")
             return
         try:
@@ -832,7 +845,7 @@ def build_report(
             Path(runs_db) if runs_db else root / RUNS_DB,
             workers,
             moment - timedelta(hours=lookback_hours),
-            started + budget_seconds,
+            time.monotonic() + budget_seconds,
             moment if as_of_replay else None,
         )
         for worker, rows in rows_by_worker.items():
@@ -887,12 +900,18 @@ def morning_summary(
         return None
     yesterday = now.astimezone(ET).date() - timedelta(days=1)
     low, high = _et_day_bounds(yesterday)
-    rows_by_worker = read_runs(
-        Path(runs_db) if runs_db else root / RUNS_DB,
-        watched_workers(),
-        low,
-        time.monotonic() + TIME_BUDGET_SECONDS,
-    )
+    try:
+        rows_by_worker = read_runs(
+            Path(runs_db) if runs_db else root / RUNS_DB,
+            watched_workers(),
+            low,
+            time.monotonic() + TIME_BUDGET_SECONDS,
+        )
+    except (sqlite3.Error, TimeoutError) as exc:
+        # the alarms matter more than the summary: drop it (unmarked, so a later check sends it)
+        report.errors.append(f"summary: {type(exc).__name__}: {exc}")
+        _logger.warning("morning summary skipped: runs.db unreadable", exc_info=True)
+        return None
     parts = []
     daily_minutes: list[float] = []
     for worker, rows in rows_by_worker.items():
