@@ -1,6 +1,6 @@
 # Project status: the current state, in one place
 
-**Serving, buying, host and release lines checked 2026-12-16; the other sections date from 12-04
+**Serving, buying, host and release lines checked 2026-12-21; the other sections date from 12-04
 and 12-05.** This page says what is running now. It holds no history: when a fact
 changes, change it here and write the story in `docs/DEBUG.md`. Open decisions live in
 `docs/ROADMAP.md`, next actions in `docs/handoffs/HANDOFF.md`, and every other document is mapped in
@@ -12,7 +12,8 @@ Where this page and a file below disagree, the file wins: `config/production.yam
 **Instruction files that lag this page** (they change only on the operator's word): `docs/AGENTS.md`
 points at a rebuild sprint and a Phase F protocol from before the 11-13 and 11-28 directives. Root
 `CLAUDE.md`, `.claude/CLAUDE.md` and `PRODUCT.md` were brought in line with "What buys" on 2026-12-11 and now
-point here for which cohorts are live.
+point here for which cohorts are live. Root `CLAUDE.md` still names one live cohort "as of 2026-12-07";
+no cohort is live now.
 
 ## Goal and scope
 
@@ -53,23 +54,20 @@ never Main, never the auto-buyer — and removing the route turns them off. The 
 
 ## What buys
 
-Auto-buyer: enabled, top-level `mode: paper`, and `live_enabled: true`. One live cohort is enabled: the
-operator put `nba-anchor-v10` total back live on 2026-12-16 (it is every pick, no edge floor, flat $5 a bet,
-15-minute buy window, $50 net daily loss stop). No live cohort was enabled from 2026-12-13 until then;
-`nba-anchor-v10` spread stays off, and every other enabled cohort is paper (`nba-total-v14` total is now paper
-only). Unit $5. Limits: $25 a game, $500 spend and $50 net loss a day (hand sales not counted). Buy windows:
-`nba-anchor-v10` total and `nba-total-v14` total 15 minutes, `nba-spread-v13` 9 minutes, everything else
-within 35 minutes (state `max_event_lookahead_hours: 0.583333`). The state file's top-level `mode: paper`
-covers everything outside the cohorts; a cohort's own `mode` decides.
+Auto-buyer: enabled, **paper only. No cohort is live**: `live_enabled: false` and top-level `mode: paper`.
+Live buying has been off since 2026-12-17 (`nba-anchor-v10` total was live for part of 12-16). Unit $5.
+Limits: $25 a game, $500 spend and $50 net loss a day (hand sales not counted). Buy windows:
+`nba-total-v14` total 15 minutes, `nba-spread-v13` 9 minutes, everything else within 35 minutes (state
+`max_event_lookahead_hours: 0.583333`).
 
-| Cohort | Book | Saved edge | Sizing |
+| Cohort (enabled) | Book | Saved edge | Sizing |
 |---|---|---|---|
-| `nba-anchor-v10` total | **live** (since 12-16) | every pick (no edge floor) | flat 1U ($5) |
 | `nba-total-v14` total | paper | -25% to under 25% | flat 1U |
 | `nba-ml-v13` moneyline | paper | 1.5% to under 25% | flat 1U |
 | `ncaab-spread-v11` moneyline | paper | 12% and up | edge-scaled |
 | `ncaab-spread-v11` spread | paper | 3.5% to under 12% | edge-scaled |
 | `ncaab-total-v11` total | paper | 0% to under 12% | edge-scaled |
+| `ncaab-total-v12` total (challenger, from 12-19) | paper | -25% to -0.5% | flat 1U |
 | `nba-spread-v13` spread | paper | 0% to under 25% | flat 1U |
 
 Two separate paper trials are also enabled: NBA moneyline (`auto_buyer_nba_ml_v6_paper_trial.json`, model
@@ -142,7 +140,7 @@ modes of the NCAAB tests, the NBA shadows and the unapproved line moneyline.
 - **NCAAB home and away.** The forecast takes both from Polymarket. From 12-05 03:36 ET a non-neutral game that
   ESPN has the other way round gets no pick (`7cc5c3da`; first run checked 07:00 ET); 10 early-November neutral
   games served as home games are unexplained (ROADMAP row 32).
-- **Host.** E: is about 92% full, about 78 GB free (12-16; 147 GB free on 12-12); no RAM test has completed after three bugchecks and one database bit flip
+- **Host.** E: is 86% full, 139 GB free (12-21); no RAM test has completed after three bugchecks and one database bit flip
   (ROADMAP section 2 rows 1 and 2).
 - **Live safety.** The system cannot sell a position; a live row with no quote time skips the quote age
   check; the buyer looks for calibrators in a folder that does not exist (ROADMAP section 2;
@@ -150,5 +148,5 @@ modes of the NCAAB tests, the NBA shadows and the unapproved line moneyline.
 
 ## Release verdict
 
-Paper operation with one live NBA cohort (`nba-anchor-v10` total, live since 2026-12-16). Older status
+Paper operation; no live cohort since 2026-12-17. Older status
 sections and verdicts are in `docs/DEBUG.md`, "PROJECT_STATUS archive".
