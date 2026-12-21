@@ -179,7 +179,46 @@ are involved. No result from 2026-12-04 on is read in this study.
 
 ## 11. Amendments
 
-None yet.
+All of these were written on 2026-12-21 between 18:50 and 19:10 local time, before any candidate was
+fitted or scored on any window. They come from prices, input coverage and code only. One look at
+results had happened by then: a descriptive look at how fit-season results (2007-08 to 2020-21)
+scatter around the closing line, which is where the shape in W2 comes from.
+
+1. **Price rule frozen as written in section 5.** Checked on 151 games (2026-10-21 to 11-21) against
+   one-minute mid prices. Typical gap to the mid: moneyline 0.40 cents, spread 1.49, total 1.75, with
+   mean gaps of at most 0.13.
+2. **Several quotes, one centre.** Each quote is turned into a centre through the forecast's own
+   table. The centres are averaged with weight `(4p(1-p))^6 / (1 + age_minutes/30)`. Spread and total
+   rungs count only between 15% and 85%. The moneyline counts as one more margin quote at 0, with the
+   same weight and no 15-85% cut. A sportsbook line with its two prices is one quote. In 2024-25 the
+   moneyline is the only margin quote, so the forecast's win probability equals the quoted one there.
+3. **Spread lines are read from the contract title.** The venue's `line` field had lost its sign from
+   May to November 2025.
+4. **Thunder moneylines** had been filed as totals ("Thunder" contains "under"). Fixed in
+   `prices_t60.py`: a contract without a line is the moneyline.
+5. **Which rung the baselines use.** With several rungs, baselines 2 and 3 use the one priced nearest
+   50%; for sportsbooks the quoted line. The anchor's moneyline is `Phi(anchor centre / 12.48)`; in
+   2024-25 its margin is `12.48 * Phi^-1(moneyline)`. "The line itself" has a moneyline only where one
+   was quoted, so none in 2016-17 to 2022-23.
+6. **Line used for cover and over scores:** sportsbook line, else the Polymarket rung nearest 50%, else
+   the opener. Every forecaster is scored at the same number.
+7. **No 60-minute line:** the main forecast uses the own view. Such games count against the champion but
+   not against the line or the anchor. The final window has 1,550 games; 1,547 have a moneyline quote,
+   1,543 a spread and 1,546 a total.
+8. **Champion totals exist for 1,439 of those 1,550 games** (its inputs stop in the 2026 playoffs and
+   miss some early-season games). The total verdict against the champion uses those games; the other
+   games are reported against the line only.
+9. **Overtime counts stop after 2023-24**, so the overtime part is fitted on 2016-17 to 2023-24.
+10. **Past line used by the ratings:** the close; if missing, the 60-minute centre; if missing, none.
+11. **Input definition corrected in code.** The cached `inj_delta` for totals is not an injury effect: it
+    is the 180-day rating with injuries minus another rating without. `data.py` now recovers the real
+    one, player total with injuries minus the same total without.
+12. **Ratings settings** (noise sizes, carry-over between seasons) are tuned once on 2018-19 to 2020-21
+    and used unchanged for 2021-22 to 2024-25. The frozen final version is tuned again on everything
+    before 2025-11-03. The rest of the state is learned game by game.
+13. **Groups for rule 7, fixed now:** season part, month, phase (early, mid, late, playoffs), absolute
+    margin line (0-3, 3.5-6.5, 7-10, over 10), total line (under 225, 225-235, over 235), home favourite
+    or not, any back-to-back or none, both injury reports in or not, line source.
 
 ## 12. What I had already seen
 

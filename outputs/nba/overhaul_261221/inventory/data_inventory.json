@@ -1,0 +1,3964 @@
+{
+ "A_games_all": {
+  "file": "E:\\MP\\data\\historical\\nba_games_all.jsonl",
+  "keys": {
+   "away_score": 4114,
+   "away_team": 4114,
+   "away_team_id": 3518,
+   "competition_type": 3518,
+   "event_id": 4114,
+   "event_start_utc": 4114,
+   "home_score": 4114,
+   "home_team": 4114,
+   "home_team_id": 3518,
+   "league": 3518,
+   "season_type": 3518,
+   "season_year": 3518,
+   "status": 3518,
+   "home_winner": 596,
+   "parser_version": 481,
+   "raw_hash": 481,
+   "raw_source": 481
+  },
+  "n_rows": 4114,
+  "unique_event_ids": 4114,
+  "duplicate_event_ids": 0,
+  "duplicate_event_ids_identical_text": 0,
+  "duplicate_event_ids_conflicting": 0,
+  "duplicate_event_id_examples": [],
+  "unparsed_event_start": 0,
+  "first_tip_utc": "2024-01-01T20:00:00+00:00",
+  "last_tip_utc": "2026-12-21T03:00:00+00:00",
+  "season_type_by_season": {
+   "2023-24": {
+    "regular-season": 751,
+    "play-in-season": 6,
+    "post-season": 82
+   },
+   "2024-25": {
+    "preseason": 73,
+    "regular-season": 1234,
+    "play-in-season": 6,
+    "post-season": 84
+   },
+   "2025-26": {
+    "preseason": 71,
+    "regular-season": 730,
+    "null": 596
+   },
+   "2026-27": {
+    "preseason": 56,
+    "regular-season": 425
+   }
+  },
+  "status_counts": {
+   "completed": 3518,
+   "null": 596
+  },
+  "competition_type_counts": {
+   "STD": 3345,
+   "CC": 3,
+   "ALLSTAR": 4,
+   "RD16": 86,
+   "QTR": 48,
+   "SEMI": 20,
+   "FINAL": 12,
+   "null": 596
+  },
+  "league_counts": {
+   "NBA": 3518,
+   "null": 596
+  },
+  "distinct_team_names": 46,
+  "all_star_like_team_names": {
+   "Team Chuck": 2,
+   "Team Kenny": 1,
+   "Team Shaq": 2,
+   "Team Candace": 1,
+   "Team Stars": 3,
+   "World": 2,
+   "Team Stripes": 3,
+   "Eastern Conf All-Stars": 1,
+   "Western Conf All-Stars": 1
+  },
+  "season_year_field_not_start_plus_1_count": 0,
+  "per_season": {
+   "unsealed": {
+    "2025-26": {
+     "rows": 1397,
+     "has_final_score": 1397
+    },
+    "2024-25": {
+     "rows": 1397,
+     "has_final_score": 1397
+    },
+    "2023-24": {
+     "rows": 839,
+     "has_final_score": 839
+    },
+    "2026-27": {
+     "rows": 378,
+     "has_final_score": 378
+    }
+   },
+   "sealed_rows": {
+    "2026-27": {
+     "rows": 103
+    }
+   }
+  }
+ },
+ "B_closing": {
+  "closing_lines_2007_2026": {
+   "file": "E:\\MP\\data\\research\\nba_v10\\closing_lines\\nba_closing_lines_2007_2026.jsonl",
+   "rows": 24440,
+   "keys": {
+    "event_id": 24440,
+    "date": 24440,
+    "date_et": 24440,
+    "away_team": 24440,
+    "home_team": 24440,
+    "spread": 24440,
+    "total": 24440,
+    "moneyline_away": 24440,
+    "moneyline_home": 24440,
+    "whos_favored": 24440,
+    "season": 24440,
+    "regular": 24440,
+    "playoffs": 24440,
+    "source_away_code": 24440,
+    "source_home_code": 24440,
+    "away_score": 24440,
+    "home_score": 24440,
+    "home_spread": 24440,
+    "total_line": 24440,
+    "ml_implied_prob_away": 24440,
+    "ml_implied_prob_home": 24440,
+    "ml_devig_prob_home": 24440,
+    "h2_spread": 24440,
+    "h2_total": 24440,
+    "match_method": 24440,
+    "source": 24440
+   },
+   "timestamp_like_fields": [
+    "date",
+    "date_et"
+   ],
+   "sources": {
+    "kaggle:cviaxmiwnptr/nba-betting-data-october-2007-to-june-2024": 24440
+   },
+   "match_methods": {
+    "date_scores": 24311,
+    "date_team_ids": 129
+   },
+   "season_type_or_regular": {
+    "other": 24440
+   },
+   "date_vs_date_et_differs": 19014,
+   "per_season": {
+    "unsealed": {
+     "2007-08": {
+      "rows": 1316,
+      "spread_home_spread": 1316,
+      "total_total_line": 1316,
+      "moneyline_devig_home": 1314,
+      "moneyline_raw_home": 0
+     },
+     "2008-09": {
+      "rows": 1315,
+      "spread_home_spread": 1315,
+      "total_total_line": 1315,
+      "moneyline_devig_home": 1315,
+      "moneyline_raw_home": 0
+     },
+     "2009-10": {
+      "rows": 1312,
+      "spread_home_spread": 1312,
+      "total_total_line": 1312,
+      "moneyline_devig_home": 1311,
+      "moneyline_raw_home": 0
+     },
+     "2010-11": {
+      "rows": 1311,
+      "spread_home_spread": 1311,
+      "total_total_line": 1311,
+      "moneyline_devig_home": 1310,
+      "moneyline_raw_home": 0
+     },
+     "2011-12": {
+      "rows": 1074,
+      "spread_home_spread": 1074,
+      "total_total_line": 1074,
+      "moneyline_devig_home": 1074,
+      "moneyline_raw_home": 0
+     },
+     "2012-13": {
+      "rows": 1314,
+      "spread_home_spread": 1314,
+      "total_total_line": 1314,
+      "moneyline_devig_home": 1307,
+      "moneyline_raw_home": 0
+     },
+     "2013-14": {
+      "rows": 1319,
+      "spread_home_spread": 1319,
+      "total_total_line": 1319,
+      "moneyline_devig_home": 1318,
+      "moneyline_raw_home": 0
+     },
+     "2014-15": {
+      "rows": 1311,
+      "spread_home_spread": 1311,
+      "total_total_line": 1311,
+      "moneyline_devig_home": 1311,
+      "moneyline_raw_home": 0
+     },
+     "2015-16": {
+      "rows": 1316,
+      "spread_home_spread": 1316,
+      "total_total_line": 1316,
+      "moneyline_devig_home": 1316,
+      "moneyline_raw_home": 0
+     },
+     "2016-17": {
+      "rows": 1309,
+      "spread_home_spread": 1309,
+      "total_total_line": 1309,
+      "moneyline_devig_home": 1309,
+      "moneyline_raw_home": 0
+     },
+     "2017-18": {
+      "rows": 1312,
+      "spread_home_spread": 1312,
+      "total_total_line": 1312,
+      "moneyline_devig_home": 1312,
+      "moneyline_raw_home": 0
+     },
+     "2018-19": {
+      "rows": 1312,
+      "spread_home_spread": 1312,
+      "total_total_line": 1312,
+      "moneyline_devig_home": 1312,
+      "moneyline_raw_home": 0
+     },
+     "2019-20": {
+      "rows": 1137,
+      "spread_home_spread": 1136,
+      "total_total_line": 1137,
+      "moneyline_devig_home": 1137,
+      "moneyline_raw_home": 0
+     },
+     "2020-21": {
+      "rows": 1177,
+      "spread_home_spread": 1177,
+      "total_total_line": 1177,
+      "moneyline_devig_home": 1177,
+      "moneyline_raw_home": 0
+     },
+     "2021-22": {
+      "rows": 1323,
+      "spread_home_spread": 1321,
+      "total_total_line": 1323,
+      "moneyline_devig_home": 1323,
+      "moneyline_raw_home": 0
+     },
+     "2022-23": {
+      "rows": 1320,
+      "spread_home_spread": 1320,
+      "total_total_line": 1320,
+      "moneyline_devig_home": 664,
+      "moneyline_raw_home": 0
+     },
+     "2023-24": {
+      "rows": 1319,
+      "spread_home_spread": 1319,
+      "total_total_line": 1319,
+      "moneyline_devig_home": 0,
+      "moneyline_raw_home": 0
+     },
+     "2024-25": {
+      "rows": 1321,
+      "spread_home_spread": 1321,
+      "total_total_line": 1321,
+      "moneyline_devig_home": 0,
+      "moneyline_raw_home": 0
+     },
+     "2025-26": {
+      "rows": 1322,
+      "spread_home_spread": 1322,
+      "total_total_line": 1322,
+      "moneyline_devig_home": 0,
+      "moneyline_raw_home": 0
+     }
+    },
+    "sealed_rows": {}
+   }
+  },
+  "open_close_2025_26": {
+   "file": "E:\\MP\\data\\research\\nba_v10\\closing_lines\\nba_open_close_2025_26.jsonl",
+   "rows": 1315,
+   "keys": {
+    "event_id": 1315,
+    "date": 1315,
+    "start_time_utc": 1315,
+    "season_type": 1315,
+    "away_team": 1315,
+    "home_team": 1315,
+    "bookmakers": 1315,
+    "open_home_spread": 1315,
+    "close_home_spread": 1315,
+    "open_total": 1315,
+    "close_total": 1315,
+    "open_home_win_prob": 1315,
+    "close_home_win_prob": 1315,
+    "close_home_cover_prob": 1315,
+    "close_over_prob": 1315,
+    "source": 1315
+   },
+   "timestamp_like_fields": [
+    "date",
+    "start_time_utc"
+   ],
+   "sources": {
+    "kaggle:minmaxer/nba-closing-lines-ats-2025-26": 1315
+   },
+   "match_methods": {},
+   "season_type_or_regular": {
+    "regular": 1224,
+    "postseason": 91
+   },
+   "date_vs_date_et_differs": 0,
+   "per_season": {
+    "unsealed": {
+     "2025-26": {
+      "rows": 1315,
+      "spread_close_home_spread": 1315,
+      "spread_open_home_spread": 1315,
+      "total_close_total": 1315,
+      "total_open_total": 1315,
+      "moneyline_close_home_win_prob": 1315,
+      "moneyline_open_home_win_prob": 1315
+     }
+    },
+    "sealed_rows": {}
+   }
+  }
+ },
+ "C_D_espn_lines": {
+  "file": "E:\\MP\\data\\research\\nba_v10\\espn_odds\\espn_lines.jsonl",
+  "rows": 13081,
+  "keys": {
+   "away_team": 13081,
+   "event_id": 13081,
+   "event_start_utc": 13081,
+   "fetched_at_utc": 13081,
+   "home_team": 13081,
+   "http_status": 13081,
+   "providers": 13081,
+   "season_type": 13081,
+   "season_year": 13081,
+   "selected": 13081,
+   "tr_spread_movement": 8889,
+   "tr_spread_movement_status": 8889,
+   "tr_spread_summary": 8889,
+   "tr_total_movement": 8889,
+   "tr_total_movement_status": 8889,
+   "tr_total_summary": 8889
+  },
+  "unparsed_event_start": 0,
+  "tip_range_utc": [
+   "2016-10-25T23:30:00+00:00",
+   "2026-11-20T01:00:00+00:00"
+  ],
+  "fetched_range_utc": [
+   "2026-11-21T04:50:25+00:00",
+   "2026-11-21T17:38:29+00:00"
+  ],
+  "season_type_counts": {
+   "regular-season": 12211,
+   "post-season": 833,
+   "play-in-season": 37
+  },
+  "provider_name_counts_all_records": {
+   "teamrankings": 8889,
+   "Unibet": 8808,
+   "accuscore": 8700,
+   "consensus": 8433,
+   "Caesars Sportsbook": 7489,
+   "Westgate": 7449,
+   "DraftKings": 7365,
+   "numberfire": 6115,
+   "SugarHouse": 5799,
+   "Caesars Sportsbook (New Jersey)": 5061,
+   "MGM": 4917,
+   "Caesars Sportsbook (New Jersey) - Live Odds": 4650,
+   "ESPN BET": 4255,
+   "Titanbets": 3884,
+   "Caesars Sportsbook (Colorado)": 3738,
+   "Caesars": 3624,
+   "BetfairSportsbook": 3616,
+   "PointsBet": 3209,
+   "Wynn": 2643,
+   "Caesars Sportsbook (Pennsylvania)": 2641,
+   "Holland Casino": 2539,
+   "Caesar's": 2538,
+   "ESPN Bet - Live Odds": 2246,
+   "CG Technology": 2014,
+   "Caesars Sportsbook (Tennessee)": 1753,
+   "Opening": 1274,
+   "Sportsbook.com": 1270,
+   "BETONLINE.ag": 1269,
+   "SportsBetting.ag": 1269,
+   "5Dimes.eu": 1267,
+   "BETNOW.eu": 1267,
+   "BetUS.COM": 1264,
+   "SportsInteraction.com": 1264,
+   "BOVADA.lv": 1242,
+   "Caesars (New Jersey) - Live Odds": 1030,
+   "Bet 365": 505,
+   "Betradar": 151,
+   "betegy": 25,
+   "BetStars": 16,
+   "DraftKings - Live Odds": 12
+  },
+  "provider_id_name_pairs": {
+   "1002|teamrankings": 8889,
+   "36|Unibet": 8808,
+   "1001|accuscore": 8700,
+   "1004|consensus": 8433,
+   "31|Caesars Sportsbook": 7489,
+   "25|Westgate": 7449,
+   "1003|numberfire": 6115,
+   "40|DraftKings": 6068,
+   "41|SugarHouse": 5799,
+   "45|Caesars Sportsbook (New Jersey)": 5061,
+   "47|MGM": 4917,
+   "46|Caesars Sportsbook (New Jersey) - Live Odds": 4650,
+   "58|ESPN BET": 4255,
+   "53|Titanbets": 3884,
+   "52|Caesars Sportsbook (Colorado)": 3738,
+   "38|Caesars": 3624,
+   "50|BetfairSportsbook": 3616,
+   "48|PointsBet": 3209,
+   "32|Wynn": 2643,
+   "43|Caesars Sportsbook (Pennsylvania)": 2641,
+   "55|Holland Casino": 2539,
+   "28|Caesar's": 2538,
+   "59|ESPN Bet - Live Odds": 2246,
+   "35|CG Technology": 2014,
+   "57|Caesars Sportsbook (Tennessee)": 1753,
+   "100|DraftKings": 1297,
+   "23|Opening": 1274,
+   "3|Sportsbook.com": 1270,
+   "19|BETONLINE.ag": 1269,
+   "15|SportsBetting.ag": 1269
+  },
+  "tr_status_pairs_spread_total": {
+   "None|None": 4192,
+   "200|200": 8889
+  },
+  "tr_keys_counts": {
+   "tr_spread_movement": 8889,
+   "tr_spread_movement_status": 8889,
+   "tr_spread_summary": 8889,
+   "tr_total_movement": 8889,
+   "tr_total_movement_status": 8889,
+   "tr_total_summary": 8889
+  },
+  "unverified_clock_items": {},
+  "t60_by_season": {
+   "spread": {
+    "2016-17": {
+     "events": 1309,
+     "stamped_any": 1309,
+     "stamped_T60": 1309,
+     "stamped_T60_priced": 1309
+    },
+    "2017-18": {
+     "events": 1313,
+     "stamped_any": 1312,
+     "stamped_T60": 1312,
+     "stamped_T60_priced": 1312
+    },
+    "2018-19": {
+     "events": 1313,
+     "stamped_any": 1312,
+     "stamped_T60": 1312,
+     "stamped_T60_priced": 1312
+    },
+    "2019-20": {
+     "events": 1139,
+     "stamped_any": 1138,
+     "stamped_T60": 1138,
+     "stamped_T60_priced": 1138
+    },
+    "2020-21": {
+     "events": 1176,
+     "stamped_any": 1175,
+     "stamped_T60": 1175,
+     "stamped_T60_priced": 1175
+    },
+    "2021-22": {
+     "events": 1323,
+     "stamped_any": 1323,
+     "stamped_T60": 1323,
+     "stamped_T60_priced": 1323
+    },
+    "2022-23": {
+     "events": 1320,
+     "stamped_any": 1320,
+     "stamped_T60": 1320,
+     "stamped_T60_priced": 1320
+    },
+    "2023-24": {
+     "events": 1319,
+     "stamped_any": 0,
+     "stamped_T60": 0,
+     "stamped_T60_priced": 0
+    },
+    "2024-25": {
+     "events": 1321,
+     "stamped_any": 0,
+     "stamped_T60": 0,
+     "stamped_T60_priced": 0
+    },
+    "2025-26": {
+     "events": 1322,
+     "stamped_any": 0,
+     "stamped_T60": 0,
+     "stamped_T60_priced": 0
+    },
+    "2026-27": {
+     "events": 226,
+     "stamped_any": 0,
+     "stamped_T60": 0,
+     "stamped_T60_priced": 0
+    }
+   },
+   "total": {
+    "2016-17": {
+     "events": 1309,
+     "stamped_any": 1309,
+     "stamped_T60": 1309,
+     "stamped_T60_priced": 1309
+    },
+    "2017-18": {
+     "events": 1313,
+     "stamped_any": 1312,
+     "stamped_T60": 1312,
+     "stamped_T60_priced": 1312
+    },
+    "2018-19": {
+     "events": 1313,
+     "stamped_any": 1312,
+     "stamped_T60": 1312,
+     "stamped_T60_priced": 1312
+    },
+    "2019-20": {
+     "events": 1139,
+     "stamped_any": 1138,
+     "stamped_T60": 1138,
+     "stamped_T60_priced": 1138
+    },
+    "2020-21": {
+     "events": 1176,
+     "stamped_any": 1174,
+     "stamped_T60": 1174,
+     "stamped_T60_priced": 1174
+    },
+    "2021-22": {
+     "events": 1323,
+     "stamped_any": 1323,
+     "stamped_T60": 1323,
+     "stamped_T60_priced": 1323
+    },
+    "2022-23": {
+     "events": 1320,
+     "stamped_any": 1320,
+     "stamped_T60": 1320,
+     "stamped_T60_priced": 1320
+    },
+    "2023-24": {
+     "events": 1319,
+     "stamped_any": 0,
+     "stamped_T60": 0,
+     "stamped_T60_priced": 0
+    },
+    "2024-25": {
+     "events": 1321,
+     "stamped_any": 0,
+     "stamped_T60": 0,
+     "stamped_T60_priced": 0
+    },
+    "2025-26": {
+     "events": 1322,
+     "stamped_any": 0,
+     "stamped_T60": 0,
+     "stamped_T60_priced": 0
+    },
+    "2026-27": {
+     "events": 226,
+     "stamped_any": 0,
+     "stamped_T60": 0,
+     "stamped_T60_priced": 0
+    }
+   }
+  },
+  "per_season": {
+   "unsealed": {
+    "2026-27": {
+     "rows": 226,
+     "open_spread": 226,
+     "open_total": 226,
+     "close_spread": 226,
+     "close_total": 226,
+     "close_moneyline_devig_home": 226,
+     "http_200": 226
+    },
+    "2025-26": {
+     "rows": 1322,
+     "open_spread": 1322,
+     "open_total": 1322,
+     "close_spread": 1322,
+     "close_total": 1322,
+     "close_moneyline_devig_home": 1322,
+     "http_200": 1322
+    },
+    "2024-25": {
+     "rows": 1321,
+     "open_spread": 1320,
+     "open_total": 1321,
+     "close_spread": 1320,
+     "close_total": 1321,
+     "close_moneyline_devig_home": 1321,
+     "http_200": 1321
+    },
+    "2023-24": {
+     "rows": 1319,
+     "open_spread": 1314,
+     "open_total": 1318,
+     "close_spread": 1319,
+     "close_total": 1319,
+     "close_moneyline_devig_home": 1319,
+     "http_200": 1319
+    },
+    "2022-23": {
+     "rows": 1320,
+     "open_spread": 0,
+     "open_total": 0,
+     "close_spread": 1320,
+     "close_total": 1320,
+     "close_moneyline_devig_home": 1320,
+     "http_200": 1320
+    },
+    "2021-22": {
+     "rows": 1323,
+     "open_spread": 0,
+     "open_total": 0,
+     "close_spread": 1323,
+     "close_total": 1323,
+     "close_moneyline_devig_home": 1323,
+     "http_200": 1323
+    },
+    "2020-21": {
+     "rows": 1176,
+     "open_spread": 0,
+     "open_total": 0,
+     "close_spread": 1176,
+     "close_total": 1176,
+     "close_moneyline_devig_home": 1176,
+     "http_200": 1176
+    },
+    "2019-20": {
+     "rows": 1139,
+     "open_spread": 0,
+     "open_total": 0,
+     "close_spread": 1138,
+     "close_total": 1138,
+     "close_moneyline_devig_home": 1138,
+     "http_200": 1139
+    },
+    "2018-19": {
+     "rows": 1313,
+     "open_spread": 0,
+     "open_total": 0,
+     "close_spread": 1312,
+     "close_total": 1312,
+     "close_moneyline_devig_home": 1312,
+     "http_200": 1313
+    },
+    "2017-18": {
+     "rows": 1313,
+     "open_spread": 0,
+     "open_total": 0,
+     "close_spread": 1312,
+     "close_total": 1312,
+     "close_moneyline_devig_home": 1312,
+     "http_200": 1313
+    },
+    "2016-17": {
+     "rows": 1309,
+     "open_spread": 0,
+     "open_total": 0,
+     "close_spread": 1274,
+     "close_total": 1274,
+     "close_moneyline_devig_home": 1265,
+     "http_200": 1309
+    }
+   },
+   "sealed_rows": {}
+  },
+  "samples_trimmed": {
+   "2025-26": {
+    "away_team": "New York Knicks",
+    "event_id": "401859967",
+    "event_start_utc": "2026-06-14T00:30Z",
+    "fetched_at_utc": "2026-11-21T04:51:55Z",
+    "home_team": "San Antonio Spurs",
+    "http_status": 200,
+    "providers": [
+     {
+      "away_favorite": false,
+      "details": "SA -5.5",
+      "home_favorite": true,
+      "home_ps_close": -5.5,
+      "home_ps_current": -5.5,
+      "home_ps_open": -5.5,
+      "home_spread_line": -5.5,
+      "initial_over_under": null,
+      "initial_spread_raw": null,
+      "is_live": false,
+      "ml_implied_away": 0.384615,
+      "ml_implied_away_close": 0.384615,
+      "ml_implied_away_open": 0.357143,
+      "ml_implied_home": 0.657534,
+      "ml_implied_home_close": 0.657895,
+      "ml_implied_home_open": 0.689655,
+      "orientation_source": "details_flags",
+      "provider_id": "100",
+      "provider_name": "DraftKings",
+      "raw_spread": -5.5,
+      "total_close": 216.5,
+      "total_current": 216.5,
+      "total_line": 216.5,
+      "total_open": 217.5
+     }
+    ],
+    "season_type": "post-season",
+    "season_year": 2026,
+    "selected": {
+     "close_home_spread": -5.5,
+     "close_ml_devig_home": 0.631068,
+     "close_spread_range": 0.0,
+     "close_total": 216.5,
+     "close_total_range": 0.0,
+     "espn_consensus_home_spread": null,
+     "espn_consensus_total": null,
+     "initial_over_under_median": null,
+     "n_books": 1,
+     "n_close_spread": 1,
+     "n_close_total": 1,
+     "n_open_spread_books": 1,
+     "open_home_spread_books": -5.5,
+     "open_ml_devig_home_books": 0.658823,
+     "open_total_books": 217.5,
+     "opening_provider_home_spread": null,
+     "opening_provider_total": null
+    }
+   },
+   "2021-22": {
+    "away_team": "Golden State Warriors",
+    "event_id": "401442535",
+    "event_start_utc": "2022-06-17T01:00Z",
+    "fetched_at_utc": "2026-11-21T06:45:05Z",
+    "home_team": "Boston Celtics",
+    "http_status": 200,
+    "providers": [
+     {
+      "away_favorite": false,
+      "details": "BOS -3.5",
+      "home_favorite": true,
+      "home_ps_close": null,
+      "home_ps_current": -3.5,
+      "home_ps_open": null,
+      "home_spread_line": -3.5,
+      "initial_over_under": null,
+      "initial_spread_raw": null,
+      "is_live": false,
+      "ml_implied_away": 0.420168,
+      "ml_implied_away_close": null,
+      "ml_implied_away_open": null,
+      "ml_implied_home": 0.636364,
+      "ml_implied_home_close": null,
+      "ml_implied_home_open": null,
+      "orientation_source": "details_flags",
+      "provider_id": "50",
+      "provider_name": "BetfairSportsbook",
+      "raw_spread": -3.5,
+      "total_close": null,
+      "total_current": 211.0,
+      "total_line": 211.0,
+      "total_open": null
+     },
+     {
+      "away_favorite": false,
+      "details": "BOS -4",
+      "home_favorite": true,
+      "home_ps_close": null,
+      "home_ps_current": -4.0,
+      "home_ps_open": null,
+      "home_spread_line": -4.0,
+      "initial_over_under": null,
+      "initial_spread_raw": null,
+      "is_live": false,
+      "ml_implied_away": 0.487805,
+      "ml_implied_away_close": null,
+      "ml_implied_away_open": null,
+      "ml_implied_home": 0.555556,
+      "ml_implied_home_close": null,
+      "ml_implied_home_open": null,
+      "orientation_source": "details_flags",
+      "provider_id": "31",
+      "provider_name": "Caesars Sportsbook",
+      "raw_spread": -4.0,
+      "total_close": null,
+      "total_current": 212.0,
+      "total_line": 212.0,
+      "total_open": null
+     },
+     {
+      "away_favorite": false,
+      "details": "BOS -4",
+      "home_favorite": true,
+      "home_ps_close": null,
+      "home_ps_current": -4.0,
+      "home_ps_open": null,
+      "home_spread_line": -4.0,
+      "initial_over_under": null,
+      "initial_spread_raw": null,
+      "is_live": false,
+      "ml_implied_away": 0.4,
+      "ml_implied_away_close": null,
+      "ml_implied_away_open": null,
+      "ml_implied_home": 0.636364,
+      "ml_implied_home_close": null,
+      "ml_implied_home_open": null,
+      "orientation_source": "details_flags",
+      "provider_id": "52",
+      "provider_name": "Caesars Sportsbook (Colorado)",
+      "raw_spread": -4.0,
+      "total_close": null,
+      "total_current": 211.5,
+      "total_line": 211.5,
+      "total_open": null
+     },
+     {
+      "away_favorite": false,
+      "details": "BOS -4",
+      "home_favorite": true,
+      "home_ps_close": null,
+      "home_ps_current": -4.0,
+      "home_ps_open": null,
+      "home_spread_line": -4.0,
+      "initial_over_under": null,
+      "initial_spread_raw": null,
+      "is_live": false,
+      "ml_implied_away": 0.4,
+      "ml_implied_away_close": null,
+      "ml_implied_away_open": null,
+      "ml_implied_home": 0.636364,
+      "ml_implied_home_close": null,
+      "ml_implied_home_open": null,
+      "orientation_source": "details_flags",
+      "provider_id": "45",
+      "provider_name": "Caesars Sportsbook (New Jersey)",
+      "raw_spread": -4.0,
+      "total_close": null,
+      "total_current": 211.5,
+      "total_line": 211.5,
+      "total_open": null
+     },
+     {
+      "away_favorite": true,
+      "details": "GS -11.5",
+      "home_favorite": false,
+      "home_ps_close": null,
+      "home_ps_current": 11.5,
+      "home_ps_open": null,
+      "home_spread_line": 11.5,
+      "initial_over_under": null,
+      "initial_spread_raw": null,
+      "is_live": true,
+      "ml_implied_away": 0.999001,
+      "ml_implied_away_close": null,
+      "ml_implied_away_open": null,
+      "ml_implied_home": 0.016393,
+      "ml_implied_home_close": null,
+      "ml_implied_home_open": null,
+      "orientation_source": "details_flags",
+      "provider_id": "46",
+      "provider_name": "Caesars Sportsbook (New Jersey) - Live Odds",
+      "raw_spread": 11.5,
+      "total_close": null,
+      "total_current": 196.5,
+      "total_line": 196.5,
+      "total_open": null
+     },
+     {
+      "away_favorite": false,
+      "details": "BOS -4",
+      "home_favorite": true,
+      "home_ps_close": null,
+      "home_ps_current": -4.0,
+      "home_ps_open": null,
+      "home_spread_line": -4.0,
+      "initial_over_under": null,
+      "initial_spread_raw": null,
+      "is_live": false,
+      "ml_implied_away": 0.4,
+      "ml_implied_away_close": null,
+      "ml_implied_away_open": null,
+      "ml_implied_home": 0.62963,
+      "ml_implied_home_close": null,
+      "ml_implied_home_open": null,
+      "orientation_source": "details_flags",
+      "provider_id": "43",
+      "provider_name": "Caesars Sportsbook (Pennsylvania)",
+      "raw_spread": -4.0,
+      "total_close": null,
+      "total_current": 212.0,
+      "total_line": 212.0,
+      "total_open": null
+     },
+     {
+      "away_favorite": false,
+      "details": "BOS -4",
+      "home_favorite": true,
+      "home_ps_close": null,
+      "home_ps_current": -4.0,
+      "home_ps_open": null,
+      "home_spread_line": -4.0,
+      "initial_over_under": null,
+      "initial_spread_raw": null,
+      "is_live": false,
+      "ml_implied_away": 0.4,
+      "ml_implied_away_close": null,
+      "ml_implied_away_open": null,
+      "ml_implied_home": 0.636364,
+      "ml_implied_home_close": null,
+      "ml_implied_home_open": null,
+      "orientation_source": "details_flags",
+      "provider_id": "40",
+      "provider_name": "DraftKings",
+      "raw_spread": -4.0,
+      "total_close": null,
+      "total_current": 211.5,
+      "total_line": 211.5,
+      "total_open": null
+     },
+     {
+      "away_favorite": false,
+      "details": "BOS -4",
+      "home_favorite": true,
+      "home_ps_close": null,
+      "home_ps_current": -4.0,
+      "home_ps_open": null,
+      "home_spread_line": -4.0,
+      "initial_over_under": null,
+      "initial_spread_raw": null,
+      "is_live": false,
+      "ml_implied_away": 0.4,
+      "ml_implied_away_close": null,
+      "ml_implied_away_open": null,
+      "ml_implied_home": 0.64539,
+      "ml_implied_home_close": null,
+      "ml_implied_home_open": null,
+      "orientation_source": "details_flags",
+      "provider_id": "55",
+      "provider_name": "Holland Casino",
+      "raw_spread": -4.0,
+      "total_close": null,
+      "total_current": 211.5,
+      "total_line": 211.5,
+      "total_open": null
+     },
+     {
+      "away_favorite": false,
+      "details": "BOS -3.5",
+      "home_favorite": true,
+      "home_ps_close": null,
+      "home_ps_current": -3.5,
+      "home_ps_open": null,
+      "home_spread_line": -3.5,
+      "initial_over_under": null,
+      "initial_spread_raw": null,
+      "is_live": false,
+      "ml_implied_away": 0.408163,
+      "ml_implied_away_close": null,
+      "ml_implied_away_open": null,
+      "ml_implied_home": 0.607843,
+      "ml_implied_home_close": null,
+      "ml_implied_home_open": null,
+      "orientation_source": "details_flags",
+      "provider_id": "47",
+      "provider_name": "MGM",
+      "raw_spread": -3.5,
+      "total_close": null,
+      "total_current": 211.5,
+      "total_line": 211.5,
+      "total_open": null
+     },
+     {
+      "away_favorite": false,
+      "details": "BOS -3.5",
+      "home_favorite": true,
+      "home_ps_close": null,
+      "home_ps_current": -3.5,
+      "home_ps_open": null,
+      "home_spread_line": -3.5,
+      "initial_over_under": null,
+      "initial_spread_raw": null,
+      "is_live": false,
+      "ml_implied_away": 0.416667,
+      "ml_implied_away_close": null,
+      "ml_implied_away_open": null,
+      "ml_implied_home": 0.628253,
+      "ml_implied_home_close": null,
+      "ml_implied_home_open": null,
+      "orientation_source": "details_flags",
+      "provider_id": "48",
+      "provider_name": "PointsBet",
+      "raw_spread": -3.5,
+      "total_close": null,
+      "total_current": 211.5,
+      "total_line": 211.5,
+      "total_open": null
+     },
+     {
+      "away_favorite": false,
+      "details": "BOS -3.5",
+      "home_favorite": true,
+      "home_ps_close": null,
+      "home_ps_current": -3.5,
+      "home_ps_open": null,
+      "home_spread_line": -3.5,
+      "initial_over_under": null,
+      "initial_spread_raw": null,
+      "is_live": false,
+      "ml_implied_away": 0.408163,
+      "ml_implied_away_close": null,
+      "ml_implied_away_open": null,
+      "ml_implied_home": 0.636364,
+      "ml_implied_home_close": null,
+      "ml_implied_home_open": null,
+      "orientation_source": "details_flags",
+      "provider_id": "41",
+      "provider_name": "SugarHouse",
+      "raw_spread": -3.5,
+      "total_close": null,
+      "total_current": 211.5,
+      "total_line": 211.5,
+      "total_open": null
+     },
+     {
+      "away_favorite": false,
+      "details": "BOS -4",
+      "home_favorite": true,
+      "home_ps_close": null,
+      "home_ps_current": -4.0,
+      "home_ps_open": null,
+      "home_spread_line": -4.0,
+      "initial_over_under": null,
+      "initial_spread_raw": null,
+      "is_live": false,
+      "ml_implied_away": 0.4,
+      "ml_implied_away_close": null,
+      "ml_implied_away_open": null,
+      "ml_implied_home": 0.64539,
+      "ml_implied_home_close": null,
+      "ml_implied_home_open": null,
+      "orientation_source": "details_flags",
+      "provider_id": "53",
+      "provider_name": "Titanbets",
+      "raw_spread": -4.0,
+      "total_close": null,
+      "total_current": 211.5,
+      "total_line": 211.5,
+      "total_open": null
+     },
+     {
+      "away_favorite": false,
+      "details": "BOS -3.5",
+      "home_favorite": true,
+      "home_ps_close": null,
+      "home_ps_current": -3.5,
+      "home_ps_open": null,
+      "home_spread_line": -3.5,
+      "initial_over_under": null,
+      "initial_spread_raw": null,
+      "is_live": false,
+      "ml_implied_away": 0.408163,
+      "ml_implied_away_close": null,
+      "ml_implied_away_open": null,
+      "ml_implied_home": 0.636364,
+      "ml_implied_home_close": null,
+      "ml_implied_home_open": null,
+      "orientation_source": "details_flags",
+      "provider_id": "36",
+      "provider_name": "Unibet",
+      "raw_spread": -3.5,
+      "total_close": null,
+      "total_current": 212.5,
+      "total_line": 212.5,
+      "total_open": null
+     },
+     {
+      "away_favorite": false,
+      "details": "BOS -4",
+      "home_favorite": true,
+      "home_ps_close": null,
+      "home_ps_current": -4.0,
+      "home_ps_open": null,
+      "home_spread_line": -4.0,
+      "initial_over_under": null,
+      "initial_spread_raw": null,
+      "is_live": false,
+      "ml_implied_away": 0.392157,
+      "ml_implied_away_close": null,
+      "ml_implied_away_open": null,
+      "ml_implied_home": 0.636364,
+      "ml_implied_home_close": null,
+      "ml_implied_home_open": null,
+      "orientation_source": "details_flags",
+      "provider_id": "25",
+      "provider_name": "Westgate",
+      "raw_spread": -4.0,
+      "total_close": null,
+      "total_current": 211.5,
+      "total_line": 211.5,
+      "total_open": null
+     },
+     {
+      "away_favorite": false,
+      "details": "BOS -4",
+      "home_favorite": true,
+      "home_ps_close": null,
+      "home_ps_current": -4.0,
+      "home_ps_open": null,
+      "home_spread_line": -4.0,
+      "initial_over_under": null,
+      "initial_spread_raw": null,
+      "is_live": false,
+      "ml_implied_away": 0.392157,
+      "ml_implied_away_close": null,
+      "ml_implied_away_open": null,
+      "ml_implied_home": 0.636364,
+      "ml_implied_home_close": null,
+      "ml_implied_home_open": null,
+      "orientation_source": "details_flags",
+      "provider_id": "1001",
+      "provider_name": "accuscore",
+      "raw_spread": -4.0,
+      "total_close": null,
+      "total_current": 211.5,
+      "total_line": 211.5,
+      "total_open": null
+     },
+     {
+      "away_favorite": false,
+      "details": "BOS -3.5",
+      "home_favorite": true,
+      "home_ps_close": null,
+      "home_ps_current": -3.5,
+      "home_ps_open": null,
+      "home_spread_line": -3.5,
+      "initial_over_under": null,
+      "initial_spread_raw": null,
+      "is_live": false,
+      "ml_implied_away": 0.404858,
+      "ml_implied_away_close": null,
+      "ml_implied_away_open": null,
+      "ml_implied_home": 0.635036,
+      "ml_implied_home_close": null,
+      "ml_implied_home_open": null,
+      "orientation_source": "details_flags",
+      "provider_id": "1004",
+      "provider_name": "consensus",
+      "raw_spread": -3.5,
+      "total_close": null,
+      "total_current": 211.5,
+      "total_line": 211.5,
+      "total_open": null
+     },
+     {
+      "away_favorite": false,
+      "details": "BOS -3.5",
+      "home_favorite": true,
+      "home_ps_close": null,
+      "home_ps_current": -3.5,
+      "home_ps_open": null,
+      "home_spread_line": -3.5,
+      "initial_over_under": null,
+      "initial_spread_raw": null,
+      "is_live": false,
+      "ml_implied_away": 0.4,
+      "ml_implied_away_close": null,
+      "ml_implied_away_open": null,
+      "ml_implied_home": 0.62963,
+      "ml_implied_home_close": null,
+      "ml_implied_home_open": null,
+      "orientation_source": "details_flags",
+      "provider_id": "1002",
+      "provider_name": "teamrankings",
+      "raw_spread": -3.5,
+      "total_close": null,
+      "total_current": 211.5,
+      "total_line": 211.5,
+      "total_open": null
+     }
+    ],
+    "season_type": "post-season",
+    "season_year": 2022,
+    "selected": {
+     "close_home_spread": -4.0,
+     "close_ml_devig_home": 0.611511,
+     "close_spread_range": 0.5,
+     "close_total": 211.5,
+     "close_total_range": 1.5,
+     "espn_consensus_home_spread": -3.5,
+     "espn_consensus_total": 211.5,
+     "initial_over_under_median": null,
+     "n_books": 13,
+     "n_close_spread": 13,
+     "n_close_total": 13,
+     "n_open_spread_books": 0,
+     "open_home_spread_books": null,
+     "open_ml_devig_home_books": null,
+     "open_total_books": null,
+     "opening_provider_home_spread": null,
+     "opening_provider_total": null
+    },
+    "tr_spread_movement": [
+     {
+      "away_implied": 0.545455,
+      "home_implied": 0.545455,
+      "line": 3.5,
+      "line_date_raw": "2022-06-11T12:58Z",
+      "line_date_utc": "2022-06-11T05:58Z",
+      "over_implied": null,
+      "under_implied": null
+     },
+     {
+      "away_implied": 0.521531,
+      "home_implied": 0.49505,
+      "line": 3.5,
+      "line_date_raw": "2022-06-13T14:38Z",
+      "line_date_utc": "2022-06-13T07:38Z",
+      "over_implied": null,
+      "under_implied": null
+     },
+     "...22 more"
+    ],
+    "tr_spread_movement_status": 200,
+    "tr_spread_summary": {
+     "first_pre_tip_line": 3.5,
+     "first_pre_tip_utc": "2022-06-11T05:58Z",
+     "last_pre_tip_line": 3.5,
+     "last_pre_tip_utc": "2022-06-16T23:46Z",
+     "n_items": 24,
+     "n_pre_tip": 24
+    },
+    "tr_total_movement": [
+     {
+      "away_implied": null,
+      "home_implied": null,
+      "line": 212.5,
+      "line_date_raw": "2022-06-11T12:58Z",
+      "line_date_utc": "2022-06-11T05:58Z",
+      "over_implied": 0.545455,
+      "under_implied": 0.545455
+     },
+     {
+      "away_implied": null,
+      "home_implied": null,
+      "line": 212.5,
+      "line_date_raw": "2022-06-13T14:38Z",
+      "line_date_utc": "2022-06-13T07:38Z",
+      "over_implied": 0.507389,
+      "under_implied": 0.507389
+     },
+     "...17 more"
+    ],
+    "tr_total_movement_status": 200,
+    "tr_total_summary": {
+     "first_pre_tip_line": 212.5,
+     "first_pre_tip_utc": "2022-06-11T05:58Z",
+     "last_pre_tip_line": 211.0,
+     "last_pre_tip_utc": "2022-06-16T22:51Z",
+     "n_items": 19,
+     "n_pre_tip": 19
+    }
+   },
+   "2016-17": {
+    "away_team": "Cleveland Cavaliers",
+    "event_id": "400954514",
+    "event_start_utc": "2017-06-13T01:00Z",
+    "fetched_at_utc": "2026-11-21T08:50:56Z",
+    "home_team": "Golden State Warriors",
+    "http_status": 200,
+    "providers": [
+     {
+      "away_favorite": false,
+      "details": "GS -9",
+      "home_favorite": true,
+      "home_ps_close": null,
+      "home_ps_current": -9.0,
+      "home_ps_open": null,
+      "home_spread_line": -9.0,
+      "initial_over_under": 226.0,
+      "initial_spread_raw": -6.5,
+      "is_live": false,
+      "ml_implied_away": 0.233645,
+      "ml_implied_away_close": null,
+      "ml_implied_away_open": null,
+      "ml_implied_home": 0.784946,
+      "ml_implied_home_close": null,
+      "ml_implied_home_open": null,
+      "orientation_source": "details_flags",
+      "provider_id": "18",
+      "provider_name": "5Dimes.eu",
+      "raw_spread": -9.0,
+      "total_close": null,
+      "total_current": 230.0,
+      "total_line": 230.0,
+      "total_open": null
+     },
+     {
+      "away_favorite": false,
+      "details": "GS -9",
+      "home_favorite": true,
+      "home_ps_close": null,
+      "home_ps_current": -9.0,
+      "home_ps_open": null,
+      "home_spread_line": -9.0,
+      "initial_over_under": 226.0,
+      "initial_spread_raw": -6.5,
+      "is_live": false,
+      "ml_implied_away": 0.233645,
+      "ml_implied_away_close": null,
+      "ml_implied_away_open": null,
+      "ml_implied_home": 0.784946,
+      "ml_implied_home_close": null,
+      "ml_implied_home_open": null,
+      "orientation_source": "details_flags",
+      "provider_id": "26",
+      "provider_name": "BETNOW.eu",
+      "raw_spread": -9.0,
+      "total_close": null,
+      "total_current": 230.0,
+      "total_line": 230.0,
+      "total_open": null
+     },
+     {
+      "away_favorite": false,
+      "details": "GS -9",
+      "home_favorite": true,
+      "home_ps_close": null,
+      "home_ps_current": -9.0,
+      "home_ps_open": null,
+      "home_spread_line": -9.0,
+      "initial_over_under": 226.0,
+      "initial_spread_raw": -6.5,
+      "is_live": false,
+      "ml_implied_away": 0.28169,
+      "ml_implied_away_close": null,
+      "ml_implied_away_open": null,
+      "ml_implied_home": 0.756098,
+      "ml_implied_home_close": null,
+      "ml_implied_home_open": null,
+      "orientation_source": "details_flags",
+      "provider_id": "20",
+      "provider_name": "BOVADA.lv",
+      "raw_spread": -9.0,
+      "total_close": null,
+      "total_current": 231.0,
+      "total_line": 231.0,
+      "total_open": null
+     },
+     {
+      "away_favorite": false,
+      "details": "GS -9",
+      "home_favorite": true,
+      "home_ps_close": null,
+      "home_ps_current": -9.0,
+      "home_ps_open": null,
+      "home_spread_line": -9.0,
+      "initial_over_under": 226.0,
+      "initial_spread_raw": -6.5,
+      "is_live": false,
+      "ml_implied_away": 0.243902,
+      "ml_implied_away_close": null,
+      "ml_implied_away_open": null,
+      "ml_implied_home": 0.787234,
+      "ml_implied_home_close": null,
+      "ml_implied_home_open": null,
+      "orientation_source": "details_flags",
+      "provider_id": "4",
+      "provider_name": "BetUS.COM",
+      "raw_spread": -9.0,
+      "total_close": null,
+      "total_current": 230.0,
+      "total_line": 230.0,
+      "total_open": null
+     },
+     {
+      "away_favorite": false,
+      "details": "GS -6.5",
+      "home_favorite": true,
+      "home_ps_close": null,
+      "home_ps_current": -6.5,
+      "home_ps_open": null,
+      "home_spread_line": -6.5,
+      "initial_over_under": 226.0,
+      "initial_spread_raw": -6.5,
+      "is_live": false,
+      "ml_implied_away": 0.297619,
+      "ml_implied_away_close": null,
+      "ml_implied_away_open": null,
+      "ml_implied_home": 0.725275,
+      "ml_implied_home_close": null,
+      "ml_implied_home_open": null,
+      "orientation_source": "details_flags",
+      "provider_id": "23",
+      "provider_name": "Opening",
+      "raw_spread": -6.5,
+      "total_close": null,
+      "total_current": 226.0,
+      "total_line": 226.0,
+      "total_open": null
+     },
+     {
+      "away_favorite": false,
+      "details": "GS -9",
+      "home_favorite": true,
+      "home_ps_close": null,
+      "home_ps_current": -9.0,
+      "home_ps_open": null,
+      "home_spread_line": -9.0,
+      "initial_over_under": 226.0,
+      "initial_spread_raw": -6.5,
+      "is_live": false,
+      "ml_implied_away": 0.277778,
+      "ml_implied_away_close": null,
+      "ml_implied_away_open": null,
+      "ml_implied_home": 0.761905,
+      "ml_implied_home_close": null,
+      "ml_implied_home_open": null,
+      "orientation_source": "details_flags",
+      "provider_id": "1",
+      "provider_name": "SportsInteraction.com",
+      "raw_spread": -9.0,
+      "total_close": null,
+      "total_current": 230.0,
+      "total_line": 230.0,
+      "total_open": null
+     },
+     {
+      "away_favorite": false,
+      "details": "GS -9",
+      "home_favorite": true,
+      "home_ps_close": null,
+      "home_ps_current": -9.0,
+      "home_ps_open": null,
+      "home_spread_line": -9.0,
+      "initial_over_under": 226.0,
+      "initial_spread_raw": -6.5,
+      "is_live": false,
+      "ml_implied_away": 0.27027,
+      "ml_implied_away_close": null,
+      "ml_implied_away_open": null,
+      "ml_implied_home": 0.772727,
+      "ml_implied_home_close": null,
+      "ml_implied_home_open": null,
+      "orientation_source": "details_flags",
+      "provider_id": "3",
+      "provider_name": "Sportsbook.com",
+      "raw_spread": -9.0,
+      "total_close": null,
+      "total_current": 231.0,
+      "total_line": 231.0,
+      "total_open": null
+     },
+     {
+      "away_favorite": false,
+      "details": "GS -9",
+      "home_favorite": true,
+      "home_ps_close": null,
+      "home_ps_current": -9.0,
+      "home_ps_open": null,
+      "home_spread_line": -9.0,
+      "initial_over_under": 226.0,
+      "initial_spread_raw": -6.5,
+      "is_live": false,
+      "ml_implied_away": 0.263158,
+      "ml_implied_away_close": null,
+      "ml_implied_away_open": null,
+      "ml_implied_home": 0.772727,
+      "ml_implied_home_close": null,
+      "ml_implied_home_open": null,
+      "orientation_source": "details_flags",
+      "provider_id": "25",
+      "provider_name": "Westgate",
+      "raw_spread": -9.0,
+      "total_close": null,
+      "total_current": 230.0,
+      "total_line": 230.0,
+      "total_open": null
+     },
+     {
+      "away_favorite": false,
+      "details": "GS -6.5",
+      "home_favorite": true,
+      "home_ps_close": null,
+      "home_ps_current": -6.5,
+      "home_ps_open": null,
+      "home_spread_line": -6.5,
+      "initial_over_under": 226.0,
+      "initial_spread_raw": -6.5,
+      "is_live": false,
+      "ml_implied_away": null,
+      "ml_implied_away_close": null,
+      "ml_implied_away_open": null,
+      "ml_implied_home": null,
+      "ml_implied_home_close": null,
+      "ml_implied_home_open": null,
+      "orientation_source": "details_flags",
+      "provider_id": "1004",
+      "provider_name": "consensus",
+      "raw_spread": -6.5,
+      "total_close": null,
+      "total_current": null,
+      "total_line": null,
+      "total_open": null
+     },
+     {
+      "away_favorite": false,
+      "details": "GS -9",
+      "home_favorite": true,
+      "home_ps_close": null,
+      "home_ps_current": -9.0,
+      "home_ps_open": null,
+      "home_spread_line": -9.0,
+      "initial_over_under": 226.0,
+      "initial_spread_raw": -6.5,
+      "is_live": false,
+      "ml_implied_away": 0.232558,
+      "ml_implied_away_close": null,
+      "ml_implied_away_open": null,
+      "ml_implied_home": 0.8,
+      "ml_implied_home_close": null,
+      "ml_implied_home_open": null,
+      "orientation_source": "details_flags",
+      "provider_id": "1003",
+      "provider_name": "numberfire",
+      "raw_spread": -9.0,
+      "total_close": null,
+      "total_current": 231.0,
+      "total_line": 231.0,
+      "total_open": null
+     },
+     {
+      "away_favorite": false,
+      "details": "GS -9.5",
+      "home_favorite": true,
+      "home_ps_close": null,
+      "home_ps_current": -9.5,
+      "home_ps_open": null,
+      "home_spread_line": -9.5,
+      "initial_over_under": 226.0,
+      "initial_spread_raw": -6.5,
+      "is_live": false,
+      "ml_implied_away": 0.234742,
+      "ml_implied_away_close": null,
+      "ml_implied_away_open": null,
+      "ml_implied_home": 0.789474,
+      "ml_implied_home_close": null,
+      "ml_implied_home_open": null,
+      "orientation_source": "details_flags",
+      "provider_id": "1002",
+      "provider_name": "teamrankings",
+      "raw_spread": -9.5,
+      "total_close": null,
+      "total_current": 231.0,
+      "total_line": 231.0,
+      "total_open": null
+     }
+    ],
+    "season_type": "post-season",
+    "season_year": 2017,
+    "selected": {
+     "close_home_spread": -9.0,
+     "close_ml_devig_home": 0.745958,
+     "close_spread_range": 0.0,
+     "close_total": 230.0,
+     "close_total_range": 1.0,
+     "espn_consensus_home_spread": -6.5,
+     "espn_consensus_total": null,
+     "initial_over_under_median": 226.0,
+     "n_books": 7,
+     "n_close_spread": 7,
+     "n_close_total": 7,
+     "n_open_spread_books": 0,
+     "open_home_spread_books": null,
+     "open_ml_devig_home_books": null,
+     "open_total_books": null,
+     "opening_provider_home_spread": -6.5,
+     "opening_provider_total": 226.0
+    },
+    "tr_spread_movement": [
+     {
+      "away_implied": 0.512195,
+      "home_implied": 0.534884,
+      "line": 9.0,
+      "line_date_raw": "2017-06-10T05:35Z",
+      "line_date_utc": "2017-06-10T05:35Z",
+      "over_implied": null,
+      "under_implied": null
+     },
+     {
+      "away_implied": 0.516908,
+      "home_implied": 0.507389,
+      "line": 9.0,
+      "line_date_raw": "2017-06-10T06:53Z",
+      "line_date_utc": "2017-06-10T06:53Z",
+      "over_implied": null,
+      "under_implied": null
+     },
+     "...39 more"
+    ],
+    "tr_spread_movement_status": 200,
+    "tr_spread_summary": {
+     "first_pre_tip_line": 9.0,
+     "first_pre_tip_utc": "2017-06-10T05:35Z",
+     "last_pre_tip_line": 9.5,
+     "last_pre_tip_utc": "2017-06-13T00:13Z",
+     "n_items": 41,
+     "n_pre_tip": 40
+    },
+    "tr_total_movement": [
+     {
+      "away_implied": null,
+      "home_implied": null,
+      "line": 231.0,
+      "line_date_raw": "2017-06-10T04:08Z",
+      "line_date_utc": "2017-06-10T04:08Z",
+      "over_implied": 0.52381,
+      "under_implied": 0.52381
+     },
+     {
+      "away_implied": null,
+      "home_implied": null,
+      "line": 231.0,
+      "line_date_raw": "2017-06-10T06:53Z",
+      "line_date_utc": "2017-06-10T06:53Z",
+      "over_implied": 0.512195,
+      "under_implied": 0.512195
+     },
+     "...27 more"
+    ],
+    "tr_total_movement_status": 200,
+    "tr_total_summary": {
+     "first_pre_tip_line": 231.0,
+     "first_pre_tip_utc": "2017-06-10T04:08Z",
+     "last_pre_tip_line": 231.5,
+     "last_pre_tip_utc": "2017-06-13T00:53Z",
+     "n_items": 29,
+     "n_pre_tip": 28
+    }
+   }
+  },
+  "samples_season_role": {
+   "2016-17": "early",
+   "2021-22": "middle",
+   "2025-26": "late"
+  }
+ },
+ "E_games_dir": {
+  "scoreboard_index": {
+   "keys": [
+    "away_score",
+    "away_team",
+    "away_team_id",
+    "competition_type",
+    "event_id",
+    "event_start_utc",
+    "home_score",
+    "home_team",
+    "home_team_id",
+    "league",
+    "scoreboard_date",
+    "season_type",
+    "season_year",
+    "status"
+   ],
+   "season_types": {
+    "preseason": 1768,
+    "regular-season": 23064,
+    "post-season": 1592,
+    "play-in-season": 37
+   },
+   "per_season": {
+    "unsealed": {
+     "2016-17": {
+      "events": 1414,
+      "events_preseason": 104,
+      "completed": 1414,
+      "with_score": 1414,
+      "events_regular-season": 1231,
+      "events_post-season": 79
+     },
+     "2017-18": {
+      "events": 1401,
+      "events_preseason": 87,
+      "completed": 1401,
+      "with_score": 1401,
+      "events_regular-season": 1232,
+      "events_post-season": 82
+     },
+     "2018-19": {
+      "events": 1383,
+      "events_preseason": 69,
+      "completed": 1383,
+      "with_score": 1383,
+      "events_regular-season": 1232,
+      "events_post-season": 82
+     },
+     "2019-20": {
+      "events": 1218,
+      "events_preseason": 78,
+      "completed": 1218,
+      "with_score": 1218,
+      "events_regular-season": 1061,
+      "events_play-in-season": 1,
+      "events_post-season": 78
+     },
+     "2020-21": {
+      "events": 1226,
+      "events_post-season": 90,
+      "completed": 1226,
+      "with_score": 1226,
+      "events_preseason": 49,
+      "events_regular-season": 1081,
+      "events_play-in-season": 6
+     },
+     "2021-22": {
+      "events": 1392,
+      "events_preseason": 68,
+      "completed": 1392,
+      "with_score": 1392,
+      "events_regular-season": 1231,
+      "events_play-in-season": 6,
+      "events_post-season": 87
+     },
+     "2022-23": {
+      "events": 1389,
+      "events_preseason": 68,
+      "completed": 1389,
+      "with_score": 1389,
+      "events_regular-season": 1231,
+      "events_play-in-season": 6,
+      "events_post-season": 84
+     },
+     "2023-24": {
+      "events": 1393,
+      "events_preseason": 73,
+      "completed": 1393,
+      "with_score": 1393,
+      "events_regular-season": 1232,
+      "events_play-in-season": 6,
+      "events_post-season": 82
+     },
+     "2024-25": {
+      "events": 1397,
+      "events_preseason": 73,
+      "completed": 1397,
+      "with_score": 1397,
+      "events_regular-season": 1234,
+      "events_play-in-season": 6,
+      "events_post-season": 84
+     },
+     "2025-26": {
+      "events": 1397,
+      "events_preseason": 71,
+      "completed": 1397,
+      "with_score": 1397,
+      "events_regular-season": 1235,
+      "events_play-in-season": 6,
+      "events_post-season": 85
+     },
+     "2026-27": {
+      "events": 293,
+      "events_preseason": 67,
+      "completed": 293,
+      "with_score": 293,
+      "events_regular-season": 226
+     },
+     "2007-08": {
+      "events": 1437,
+      "events_preseason": 120,
+      "completed": 1437,
+      "with_score": 1437,
+      "events_regular-season": 1231,
+      "events_post-season": 86
+     },
+     "2008-09": {
+      "events": 1431,
+      "events_preseason": 115,
+      "completed": 1431,
+      "with_score": 1431,
+      "events_regular-season": 1231,
+      "events_post-season": 85
+     },
+     "2009-10": {
+      "events": 1432,
+      "events_preseason": 119,
+      "completed": 1432,
+      "with_score": 1432,
+      "events_regular-season": 1231,
+      "events_post-season": 82
+     },
+     "2010-11": {
+      "events": 1431,
+      "events_preseason": 119,
+      "completed": 1431,
+      "with_score": 1431,
+      "events_regular-season": 1231,
+      "events_post-season": 81
+     },
+     "2011-12": {
+      "events": 1105,
+      "events_preseason": 30,
+      "completed": 1105,
+      "with_score": 1105,
+      "events_regular-season": 991,
+      "events_post-season": 84
+     },
+     "2012-13": {
+      "events": 1431,
+      "events_preseason": 116,
+      "completed": 1431,
+      "with_score": 1431,
+      "events_regular-season": 1230,
+      "events_post-season": 85
+     },
+     "2013-14": {
+      "events": 1435,
+      "events_preseason": 115,
+      "completed": 1435,
+      "with_score": 1435,
+      "events_regular-season": 1231,
+      "events_post-season": 89
+     },
+     "2014-15": {
+      "events": 1430,
+      "events_preseason": 118,
+      "completed": 1430,
+      "with_score": 1430,
+      "events_regular-season": 1231,
+      "events_post-season": 81
+     },
+     "2015-16": {
+      "events": 1426,
+      "events_preseason": 109,
+      "completed": 1426,
+      "with_score": 1426,
+      "events_regular-season": 1231,
+      "events_post-season": 86
+     }
+    },
+    "sealed_rows": {}
+   }
+  },
+  "team_box": {
+   "keys": [
+    "assists",
+    "blocks",
+    "defensiveRebounds",
+    "event_id",
+    "fastBreakPoints",
+    "fieldGoalPct",
+    "fieldGoalsAttempted",
+    "fieldGoalsMade",
+    "flagrantFouls",
+    "fouls",
+    "freeThrowPct",
+    "freeThrowsAttempted",
+    "freeThrowsMade",
+    "home_away",
+    "largestLead",
+    "linescores",
+    "offensiveRebounds",
+    "points",
+    "pointsInPaint",
+    "steals",
+    "team",
+    "teamTurnovers",
+    "team_abbreviation",
+    "team_id",
+    "technicalFouls",
+    "threePointFieldGoalPct",
+    "threePointFieldGoalsAttempted",
+    "threePointFieldGoalsMade",
+    "totalRebounds",
+    "totalTechnicalFouls",
+    "totalTurnovers",
+    "turnoverPoints",
+    "turnovers",
+    "winner"
+   ],
+   "rows_unsealed_per_season": {
+    "2016-17": 2618,
+    "2017-18": 2626,
+    "2018-19": 2626,
+    "2019-20": 2278,
+    "2020-21": 2352,
+    "2021-22": 2646,
+    "2022-23": 2640,
+    "2023-24": 2638
+   },
+   "rows_sealed_per_season_count_only": {},
+   "distinct_events_unsealed_per_season": {
+    "2016-17": 1309,
+    "2017-18": 1313,
+    "2018-19": 1313,
+    "2019-20": 1139,
+    "2020-21": 1176,
+    "2021-22": 1323,
+    "2022-23": 1320,
+    "2023-24": 1319
+   },
+   "rows_unmapped_to_scoreboard": 0
+  },
+  "player_box": {
+   "keys": [
+    "active",
+    "assists",
+    "blocks",
+    "did_not_play",
+    "dnp_reason",
+    "dreb",
+    "ejected",
+    "event_id",
+    "fg3a",
+    "fg3m",
+    "fga",
+    "fgm",
+    "fouls",
+    "fta",
+    "ftm",
+    "home_away",
+    "minutes",
+    "name",
+    "oreb",
+    "player_id",
+    "plus_minus",
+    "points",
+    "position",
+    "rebounds",
+    "starter",
+    "steals",
+    "team",
+    "team_abbreviation",
+    "team_id",
+    "turnovers"
+   ],
+   "rows_unsealed_per_season": {
+    "2016-17": 33632,
+    "2017-18": 33120,
+    "2018-19": 32983,
+    "2019-20": 28609,
+    "2020-21": 31701,
+    "2021-22": 33857,
+    "2022-23": 34033,
+    "2023-24": 35004
+   },
+   "rows_sealed_per_season_count_only": {},
+   "distinct_events_unsealed_per_season": {
+    "2016-17": 1309,
+    "2017-18": 1313,
+    "2018-19": 1313,
+    "2019-20": 1139,
+    "2020-21": 1176,
+    "2021-22": 1323,
+    "2022-23": 1320,
+    "2023-24": 1319
+   },
+   "rows_unmapped_to_scoreboard": 0
+  },
+  "provenance_keys": [
+   "boxscores",
+   "code",
+   "dataset",
+   "files",
+   "generated_at_utc",
+   "license",
+   "pit_note",
+   "scoreboard",
+   "sources"
+  ],
+  "provenance_boxscores_stored_by_season": {
+   "2016-17": 1309,
+   "2017-18": 1313,
+   "2018-19": 1313,
+   "2019-20": 1144,
+   "2020-21": 1171,
+   "2021-22": 1323,
+   "2022-23": 1320,
+   "2023-24": 1319
+  },
+  "provenance_pit_note": "Box scores are post-game facts; use a game's rows only for decisions after it ended. The summary 'injuries' block is a hindsight snapshot, not a PIT availability source.",
+  "espn_boxscores": {
+   "file_count_listing": 10212,
+   "sample_names": [
+    "400899364.json",
+    "400899365.json",
+    "400899366.json"
+   ],
+   "sample_top_level_keys": {
+    "400899364.json": [
+     "event_id",
+     "fetched_at_utc",
+     "payload"
+    ],
+    "400899365.json": [
+     "event_id",
+     "fetched_at_utc",
+     "payload"
+    ],
+    "400899366.json": [
+     "event_id",
+     "fetched_at_utc",
+     "payload"
+    ]
+   }
+  },
+  "espn_plays": {
+   "file_count_listing": 10212,
+   "sample_names": [
+    "400899364.json.gz",
+    "400899365.json.gz",
+    "400899366.json.gz"
+   ],
+   "sample_top_level_keys": {
+    "400899364.json.gz": [
+     "event_id",
+     "plays"
+    ],
+    "400899365.json.gz": [
+     "event_id",
+     "plays"
+    ],
+    "400899366.json.gz": [
+     "event_id",
+     "plays"
+    ]
+   }
+  }
+ },
+ "F_player": {
+  "injury_index": {
+   "rows": 1033,
+   "keys": {
+    "game_date": 1033,
+    "reports": 1033,
+    "teams": 1033
+   },
+   "first_game_date": "2021-10-03",
+   "last_game_date": "2026-02-22",
+   "reports_total": 56762,
+   "team_entries_total": 38503
+  },
+  "injury_index_season_cover": {
+   "2021-22": 240,
+   "2022-23": 226,
+   "2023-24": 222,
+   "2024-25": 228,
+   "2025-26": 117
+  },
+  "box_games": {
+   "rows": 12386,
+   "keys": {
+    "event_id": 12386,
+    "date": 12386,
+    "start_utc": 12386,
+    "season_year": 12386,
+    "season_type": 12386,
+    "home_id": 12386,
+    "away_id": 12386,
+    "home_name": 12386,
+    "away_name": 12386,
+    "home_score": 12386,
+    "away_score": 12386,
+    "box_source": 12386,
+    "players": 12386
+   },
+   "box_source_counts": {
+    "research_backfill": 9863,
+    "null": 436,
+    "live_capture": 2087
+   },
+   "season_type_counts": {
+    "regular-season": 11607,
+    "post-season": 748,
+    "play-in-season": 31
+   },
+   "first_date_unsealed": "2016-10-25",
+   "last_date_unsealed": "2026-02-22",
+   "distinct_games_unsealed_per_season": {
+    "2016-17": 1309,
+    "2017-18": 1312,
+    "2018-19": 1312,
+    "2019-20": 1138,
+    "2020-21": 1176,
+    "2021-22": 1323,
+    "2022-23": 1320,
+    "2023-24": 1319,
+    "2024-25": 1321,
+    "2025-26": 856
+   },
+   "per_season_rows": {
+    "unsealed": {
+     "2016-17": {
+      "rows": 1309
+     },
+     "2017-18": {
+      "rows": 1312
+     },
+     "2018-19": {
+      "rows": 1312
+     },
+     "2019-20": {
+      "rows": 1138
+     },
+     "2020-21": {
+      "rows": 1176
+     },
+     "2021-22": {
+      "rows": 1323
+     },
+     "2022-23": {
+      "rows": 1320
+     },
+     "2023-24": {
+      "rows": 1319
+     },
+     "2024-25": {
+      "rows": 1321
+     },
+     "2025-26": {
+      "rows": 856
+     }
+    },
+    "sealed_rows": {}
+   },
+   "injury_pit_coverage_unsealed_per_season": {
+    "2016-17": {
+     "games": 1309,
+     "matchup_in_injury_index": 0,
+     "report_known_T60": 0,
+     "date_in_index": 0
+    },
+    "2017-18": {
+     "games": 1312,
+     "matchup_in_injury_index": 0,
+     "report_known_T60": 0,
+     "date_in_index": 0
+    },
+    "2018-19": {
+     "games": 1312,
+     "matchup_in_injury_index": 0,
+     "report_known_T60": 0,
+     "date_in_index": 0
+    },
+    "2019-20": {
+     "games": 1138,
+     "matchup_in_injury_index": 0,
+     "report_known_T60": 0,
+     "date_in_index": 0
+    },
+    "2020-21": {
+     "games": 1176,
+     "matchup_in_injury_index": 0,
+     "report_known_T60": 0,
+     "date_in_index": 0
+    },
+    "2021-22": {
+     "games": 1323,
+     "matchup_in_injury_index": 1323,
+     "report_known_T60": 1323,
+     "date_in_index": 1323
+    },
+    "2022-23": {
+     "games": 1320,
+     "matchup_in_injury_index": 1320,
+     "report_known_T60": 1320,
+     "date_in_index": 1320
+    },
+    "2023-24": {
+     "games": 1319,
+     "matchup_in_injury_index": 1318,
+     "report_known_T60": 1318,
+     "date_in_index": 1319
+    },
+    "2024-25": {
+     "games": 1321,
+     "matchup_in_injury_index": 1321,
+     "report_known_T60": 1321,
+     "date_in_index": 1321
+    },
+    "2025-26": {
+     "games": 856,
+     "matchup_in_injury_index": 856,
+     "report_known_T60": 856,
+     "date_in_index": 856
+    }
+   }
+  },
+  "features": {
+   "rows": 11077,
+   "keys": {
+    "actual_poss": 11077,
+    "away_3in4": 11077,
+    "away_b2b": 11077,
+    "away_id": 11077,
+    "away_score": 11077,
+    "date": 11077,
+    "eff_base": 11077,
+    "event_id": 11077,
+    "home_3in4": 11077,
+    "home_b2b": 11077,
+    "home_id": 11077,
+    "home_score": 11077,
+    "pace_base": 11077,
+    "playoff": 11077,
+    "poss_hat": 11077,
+    "season_type": 11077,
+    "season_year": 11077,
+    "total_const": 11077,
+    "variants": 11077
+   },
+   "variant_keys": {
+    "exavail": 11077,
+    "oracle": 10809,
+    "avail": 6139
+   },
+   "first_date_unsealed": "2017-10-17",
+   "last_date_unsealed": "2026-02-22",
+   "distinct_events_unsealed_per_season": {
+    "2017-18": 1312,
+    "2018-19": 1312,
+    "2019-20": 1138,
+    "2020-21": 1176,
+    "2021-22": 1323,
+    "2022-23": 1320,
+    "2023-24": 1319,
+    "2024-25": 1321,
+    "2025-26": 856
+   },
+   "per_season": {
+    "unsealed": {
+     "2017-18": {
+      "rows": 1312,
+      "exavail_reason_null": 1056
+     },
+     "2018-19": {
+      "rows": 1312,
+      "exavail_reason_null": 1303
+     },
+     "2019-20": {
+      "rows": 1138,
+      "exavail_reason_null": 1138
+     },
+     "2020-21": {
+      "rows": 1176,
+      "exavail_reason_null": 1168
+     },
+     "2021-22": {
+      "rows": 1323,
+      "exavail_reason_null": 1323
+     },
+     "2022-23": {
+      "rows": 1320,
+      "exavail_reason_null": 1320
+     },
+     "2023-24": {
+      "rows": 1319,
+      "exavail_reason_null": 1319
+     },
+     "2024-25": {
+      "rows": 1321,
+      "exavail_reason_null": 1247
+     },
+     "2025-26": {
+      "rows": 856,
+      "exavail_reason_null": 849
+     }
+    },
+    "sealed_rows": {}
+   }
+  },
+  "box_games_provenance_keys": [
+   "built_at_utc",
+   "builder",
+   "cutoff",
+   "player_columns",
+   "sources",
+   "pit_note",
+   "games_by_season_type",
+   "sha256"
+  ],
+  "injury_provenance_keys": [
+   "built_at_utc",
+   "builder",
+   "source_files",
+   "first_game_date",
+   "last_game_date",
+   "tricode_names",
+   "observed_time",
+   "sha256"
+  ],
+  "features_meta": {
+   "rows": 11077,
+   "through_exclusive": "2026-02-23",
+   "choice": {
+    "margin": {
+     "half_life_days": 730.0,
+     "ridge": "30.0"
+    },
+    "total": {
+     "half_life_days": 365.0,
+     "ridge": "30.0"
+    }
+   }
+  }
+ },
+ "G_caches": {
+  "ml_v13_dataset": {
+   "name": "ml_v13_dataset",
+   "file": "outputs/nba/ml_v13/dataset_cache.pkl",
+   "container": "dict",
+   "structure": {
+    "dict_len": 2,
+    "keys": {
+     "rows": {
+      "list_len": 10587,
+      "first_element": {
+       "dict_len": 15,
+       "keys": {
+        "event_id": {
+         "type": "str"
+        },
+        "date": {
+         "type": "str"
+        },
+        "start_utc": {
+         "type": "str"
+        },
+        "season_year": {
+         "type": "int"
+        },
+        "season_type": {
+         "type": "str"
+        },
+        "is_playoff": {
+         "type": "bool"
+        },
+        "home_team": {
+         "type": "str"
+        },
+        "away_team": {
+         "type": "str"
+        },
+        "home_score": {
+         "type": "int"
+        },
+        "away_score": {
+         "type": "int"
+        },
+        "margin": {
+         "type": "float"
+        },
+        "y": {
+         "type": "int"
+        },
+        "pure": {
+         "dict_len": 83,
+         "keys": {
+          "adj_margin_f": "...",
+          "adj_margin_s": "...",
+          "adj_margin_sea": "...",
+          "raw_margin_f": "...",
+          "efg_match_diff": "...",
+          "tov_match_diff": "...",
+          "oreb_match_diff": "...",
+          "ft_match_diff": "...",
+          "fg3_match_diff": "...",
+          "disrupt_diff": "...",
+          "ast_diff": "...",
+          "fg3_total_rate": "...",
+          "pace_mean_f": "...",
+          "pace_mean_s": "...",
+          "mult_total_fast": "...",
+          "rest_h": "...",
+          "rest_a": "...",
+          "rest_diff": "...",
+          "b2b_h": "...",
+          "b2b_a": "...",
+          "b2b_diff": "...",
+          "both_b2b": "...",
+          "g7_h": "...",
+          "g7_a": "...",
+          "g7_diff": "...",
+          "road_streak_h": "...",
+          "road_streak_a": "...",
+          "road_streak_diff": "...",
+          "alt_away_tired": "...",
+          "sea_progress": "...",
+          "is_playoff": "...",
+          "lg_pace": "...",
+          "fg3_hot_hand_diff": "...",
+          "ts_hot_hand_diff": "...",
+          "rested_vs_b2b": "...",
+          "b2b_away_road": "...",
+          "sea_games_min": "...",
+          "tm_hl5_diff": "...",
+          "tm_hl12_diff": "...",
+          "tm_hl30_diff": "...",
+          "tm_trend_gap": "...",
+          "tm_sea_diff": "...",
+          "travel_miles_1g_diff": "...",
+          "travel_miles_3g_diff": "...",
+          "tz_east_diff": "...",
+          "jet_lag_diff": "...",
+          "homestand_h": "...",
+          "venue_split_margin": "...",
+          "warm_elo_slow_p": "...",
+          "warm_elo_slow_logit": "...",
+          "warm_elo_mid_logit": "...",
+          "warm_elo_fast_logit": "...",
+          "warm_elo_fast_minus_slow": "...",
+          "pythag_minus_elo_diff": "...",
+          "inj_lost_pts_diff": "...",
+          "inj_lost_ast_diff": "...",
+          "inj_lost_def_diff": "...",
+          "inj_lost_ts_diff": "...",
+          "m_exavail": "...",
+          "m_v10": "..."
+         }
+        },
+        "baselines": {
+         "dict_len": 3,
+         "keys": {
+          "v5": "...",
+          "v11": "...",
+          "v51": "..."
+         }
+        },
+        "market": {
+         "dict_len": 2,
+         "keys": {
+          "hist": "...",
+          "live": "..."
+         }
+        }
+       }
+      }
+     },
+     "splits": {
+      "dict_len": 4,
+      "keys": {
+       "train": {
+        "type": "int"
+       },
+       "val": {
+        "type": "int"
+       },
+       "holdout26": {
+        "type": "int"
+       },
+       "s27": {
+        "type": "int"
+       }
+      }
+     }
+    }
+   },
+   "top_keys": [
+    "rows",
+    "splits"
+   ],
+   "frames": {
+    "rows": {
+     "rows": 10587,
+     "columns": [
+      "event_id",
+      "date",
+      "start_utc",
+      "season_year",
+      "season_type",
+      "is_playoff",
+      "home_team",
+      "away_team",
+      "home_score",
+      "away_score",
+      "margin",
+      "y",
+      "pure",
+      "baselines",
+      "market"
+     ],
+     "date_column": "date",
+     "first_date": "2018-10-16",
+     "last_date_unsealed": "2026-12-03",
+     "rows_on_or_after_2026_12_04_count_only": 31,
+     "rows_per_season_unsealed": {
+      "2018-19": {
+       "rows": 1312
+      },
+      "2019-20": {
+       "rows": 1138
+      },
+      "2020-21": {
+       "rows": 1176
+      },
+      "2021-22": {
+       "rows": 1323
+      },
+      "2022-23": {
+       "rows": 1320
+      },
+      "2023-24": {
+       "rows": 1319
+      },
+      "2024-25": {
+       "rows": 1321
+      },
+      "2025-26": {
+       "rows": 1322
+      },
+      "2026-27": {
+       "rows": 325
+      }
+     },
+     "sealed_rows_by_season_count_only": {
+      "2026-27": 31
+     },
+     "line_field_pct_nonnull_per_season_unsealed": {
+      "baselines": {
+       "2018-19": 100.0,
+       "2019-20": 100.0,
+       "2020-21": 100.0,
+       "2021-22": 100.0,
+       "2022-23": 100.0,
+       "2023-24": 100.0,
+       "2024-25": 100.0,
+       "2025-26": 100.0,
+       "2026-27": 100.0
+      }
+     }
+    }
+   }
+  },
+  "ml_v13_stage3": {
+   "name": "ml_v13_stage3",
+   "file": "outputs/nba/ml_v13/stage3_rows_cache.pkl",
+   "container": "list",
+   "structure": {
+    "list_len": 10587,
+    "first_element": {
+     "dict_len": 13,
+     "keys": {
+      "event_id": {
+       "type": "str"
+      },
+      "date": {
+       "type": "str"
+      },
+      "start_utc": {
+       "type": "str"
+      },
+      "season_year": {
+       "type": "int"
+      },
+      "season_type": {
+       "type": "str"
+      },
+      "is_playoff": {
+       "type": "bool"
+      },
+      "home_team": {
+       "type": "str"
+      },
+      "away_team": {
+       "type": "str"
+      },
+      "home_score": {
+       "type": "int"
+      },
+      "away_score": {
+       "type": "int"
+      },
+      "margin": {
+       "type": "float"
+      },
+      "y": {
+       "type": "int"
+      },
+      "pure": {
+       "dict_len": 83,
+       "keys": {
+        "adj_margin_f": {
+         "type": "float"
+        },
+        "adj_margin_s": {
+         "type": "float"
+        },
+        "adj_margin_sea": {
+         "type": "float"
+        },
+        "raw_margin_f": {
+         "type": "float"
+        },
+        "efg_match_diff": {
+         "type": "float"
+        },
+        "tov_match_diff": {
+         "type": "float"
+        },
+        "oreb_match_diff": {
+         "type": "float"
+        },
+        "ft_match_diff": {
+         "type": "float"
+        },
+        "fg3_match_diff": {
+         "type": "float"
+        },
+        "disrupt_diff": {
+         "type": "float"
+        },
+        "ast_diff": {
+         "type": "float"
+        },
+        "fg3_total_rate": {
+         "type": "float"
+        },
+        "pace_mean_f": {
+         "type": "float"
+        },
+        "pace_mean_s": {
+         "type": "float"
+        },
+        "mult_total_fast": {
+         "type": "float"
+        },
+        "rest_h": {
+         "type": "float"
+        },
+        "rest_a": {
+         "type": "float"
+        },
+        "rest_diff": {
+         "type": "float"
+        },
+        "b2b_h": {
+         "type": "float"
+        },
+        "b2b_a": {
+         "type": "float"
+        },
+        "b2b_diff": {
+         "type": "float"
+        },
+        "both_b2b": {
+         "type": "float"
+        },
+        "g7_h": {
+         "type": "float"
+        },
+        "g7_a": {
+         "type": "float"
+        },
+        "g7_diff": {
+         "type": "float"
+        },
+        "road_streak_h": {
+         "type": "float"
+        },
+        "road_streak_a": {
+         "type": "float"
+        },
+        "road_streak_diff": {
+         "type": "float"
+        },
+        "alt_away_tired": {
+         "type": "float"
+        },
+        "sea_progress": {
+         "type": "float"
+        },
+        "is_playoff": {
+         "type": "float"
+        },
+        "lg_pace": {
+         "type": "float"
+        },
+        "fg3_hot_hand_diff": {
+         "type": "float"
+        },
+        "ts_hot_hand_diff": {
+         "type": "float"
+        },
+        "rested_vs_b2b": {
+         "type": "float"
+        },
+        "b2b_away_road": {
+         "type": "float"
+        },
+        "sea_games_min": {
+         "type": "float"
+        },
+        "tm_hl5_diff": {
+         "type": "float"
+        },
+        "tm_hl12_diff": {
+         "type": "float"
+        },
+        "tm_hl30_diff": {
+         "type": "float"
+        },
+        "tm_trend_gap": {
+         "type": "float"
+        },
+        "tm_sea_diff": {
+         "type": "float"
+        },
+        "travel_miles_1g_diff": {
+         "type": "float"
+        },
+        "travel_miles_3g_diff": {
+         "type": "float"
+        },
+        "tz_east_diff": {
+         "type": "float"
+        },
+        "jet_lag_diff": {
+         "type": "float"
+        },
+        "homestand_h": {
+         "type": "float"
+        },
+        "venue_split_margin": {
+         "type": "float"
+        },
+        "warm_elo_slow_p": {
+         "type": "float"
+        },
+        "warm_elo_slow_logit": {
+         "type": "float"
+        },
+        "warm_elo_mid_logit": {
+         "type": "float"
+        },
+        "warm_elo_fast_logit": {
+         "type": "float"
+        },
+        "warm_elo_fast_minus_slow": {
+         "type": "float"
+        },
+        "pythag_minus_elo_diff": {
+         "type": "float"
+        },
+        "inj_lost_pts_diff": {
+         "type": "float"
+        },
+        "inj_lost_ast_diff": {
+         "type": "float"
+        },
+        "inj_lost_def_diff": {
+         "type": "float"
+        },
+        "inj_lost_ts_diff": {
+         "type": "float"
+        },
+        "m_exavail": {
+         "type": "float"
+        },
+        "m_v10": {
+         "type": "float"
+        }
+       }
+      }
+     }
+    }
+   },
+   "frames": {
+    "_root": {
+     "rows": 10587,
+     "columns": [
+      "event_id",
+      "date",
+      "start_utc",
+      "season_year",
+      "season_type",
+      "is_playoff",
+      "home_team",
+      "away_team",
+      "home_score",
+      "away_score",
+      "margin",
+      "y",
+      "pure"
+     ],
+     "date_column": "date",
+     "first_date": "2018-10-16",
+     "last_date_unsealed": "2026-12-03",
+     "rows_on_or_after_2026_12_04_count_only": 31,
+     "rows_per_season_unsealed": {
+      "2018-19": {
+       "rows": 1312
+      },
+      "2019-20": {
+       "rows": 1138
+      },
+      "2020-21": {
+       "rows": 1176
+      },
+      "2021-22": {
+       "rows": 1323
+      },
+      "2022-23": {
+       "rows": 1320
+      },
+      "2023-24": {
+       "rows": 1319
+      },
+      "2024-25": {
+       "rows": 1321
+      },
+      "2025-26": {
+       "rows": 1322
+      },
+      "2026-27": {
+       "rows": 325
+      }
+     },
+     "sealed_rows_by_season_count_only": {
+      "2026-27": 31
+     },
+     "line_field_pct_nonnull_per_season_unsealed": {}
+    }
+   }
+  },
+  "spread_v13_dataset": {
+   "name": "spread_v13_dataset",
+   "file": "outputs/nba/spread_v13/dataset_cache.pkl",
+   "container": "dict",
+   "structure": {
+    "dict_len": 2,
+    "keys": {
+     "rows": {
+      "list_len": 10587,
+      "first_element": {
+       "dict_len": 17,
+       "keys": {
+        "event_id": {
+         "type": "str"
+        },
+        "date": {
+         "type": "str"
+        },
+        "start_utc": {
+         "type": "str"
+        },
+        "season_year": {
+         "type": "int"
+        },
+        "season_type": {
+         "type": "str"
+        },
+        "is_playoff": {
+         "type": "bool"
+        },
+        "home_team": {
+         "type": "str"
+        },
+        "away_team": {
+         "type": "str"
+        },
+        "home_score": {
+         "type": "int"
+        },
+        "away_score": {
+         "type": "int"
+        },
+        "margin": {
+         "type": "float"
+        },
+        "y": {
+         "type": "int"
+        },
+        "pure": {
+         "dict_len": 83,
+         "keys": {
+          "adj_margin_f": "...",
+          "adj_margin_s": "...",
+          "adj_margin_sea": "...",
+          "raw_margin_f": "...",
+          "efg_match_diff": "...",
+          "tov_match_diff": "...",
+          "oreb_match_diff": "...",
+          "ft_match_diff": "...",
+          "fg3_match_diff": "...",
+          "disrupt_diff": "...",
+          "ast_diff": "...",
+          "fg3_total_rate": "...",
+          "pace_mean_f": "...",
+          "pace_mean_s": "...",
+          "mult_total_fast": "...",
+          "rest_h": "...",
+          "rest_a": "...",
+          "rest_diff": "...",
+          "b2b_h": "...",
+          "b2b_a": "...",
+          "b2b_diff": "...",
+          "both_b2b": "...",
+          "g7_h": "...",
+          "g7_a": "...",
+          "g7_diff": "...",
+          "road_streak_h": "...",
+          "road_streak_a": "...",
+          "road_streak_diff": "...",
+          "alt_away_tired": "...",
+          "sea_progress": "...",
+          "is_playoff": "...",
+          "lg_pace": "...",
+          "fg3_hot_hand_diff": "...",
+          "ts_hot_hand_diff": "...",
+          "rested_vs_b2b": "...",
+          "b2b_away_road": "...",
+          "sea_games_min": "...",
+          "tm_hl5_diff": "...",
+          "tm_hl12_diff": "...",
+          "tm_hl30_diff": "...",
+          "tm_trend_gap": "...",
+          "tm_sea_diff": "...",
+          "travel_miles_1g_diff": "...",
+          "travel_miles_3g_diff": "...",
+          "tz_east_diff": "...",
+          "jet_lag_diff": "...",
+          "homestand_h": "...",
+          "venue_split_margin": "...",
+          "warm_elo_slow_p": "...",
+          "warm_elo_slow_logit": "...",
+          "warm_elo_mid_logit": "...",
+          "warm_elo_fast_logit": "...",
+          "warm_elo_fast_minus_slow": "...",
+          "pythag_minus_elo_diff": "...",
+          "inj_lost_pts_diff": "...",
+          "inj_lost_ast_diff": "...",
+          "inj_lost_def_diff": "...",
+          "inj_lost_ts_diff": "...",
+          "m_exavail": "...",
+          "m_v10": "..."
+         }
+        },
+        "baselines": {
+         "dict_len": 3,
+         "keys": {
+          "v5": "...",
+          "v11": "...",
+          "v51": "..."
+         }
+        },
+        "market": {
+         "dict_len": 2,
+         "keys": {
+          "hist": "...",
+          "live": "..."
+         }
+        },
+        "v10_avail_m": {
+         "type": "float"
+        },
+        "v10_exavail_m": {
+         "type": "float"
+        }
+       }
+      }
+     },
+     "s27_counts": {
+      "dict_len": 4,
+      "keys": {
+       "pm_spread": {
+        "type": "int"
+       },
+       "live_espn": {
+        "type": "int"
+       },
+       "pm_drift_15m": {
+        "type": "int"
+       },
+       "pm_drift_60m": {
+        "type": "int"
+       }
+      }
+     }
+    }
+   },
+   "top_keys": [
+    "rows",
+    "s27_counts"
+   ],
+   "frames": {
+    "rows": {
+     "rows": 10587,
+     "columns": [
+      "event_id",
+      "date",
+      "start_utc",
+      "season_year",
+      "season_type",
+      "is_playoff",
+      "home_team",
+      "away_team",
+      "home_score",
+      "away_score",
+      "margin",
+      "y",
+      "pure",
+      "baselines",
+      "market",
+      "v10_avail_m",
+      "v10_exavail_m",
+      "spread_mkt"
+     ],
+     "date_column": "date",
+     "first_date": "2018-10-16",
+     "last_date_unsealed": "2026-12-03",
+     "rows_on_or_after_2026_12_04_count_only": 31,
+     "rows_per_season_unsealed": {
+      "2018-19": {
+       "rows": 1312
+      },
+      "2019-20": {
+       "rows": 1138
+      },
+      "2020-21": {
+       "rows": 1176
+      },
+      "2021-22": {
+       "rows": 1323
+      },
+      "2022-23": {
+       "rows": 1320
+      },
+      "2023-24": {
+       "rows": 1319
+      },
+      "2024-25": {
+       "rows": 1321
+      },
+      "2025-26": {
+       "rows": 1322
+      },
+      "2026-27": {
+       "rows": 325
+      }
+     },
+     "sealed_rows_by_season_count_only": {
+      "2026-27": 31
+     },
+     "line_field_pct_nonnull_per_season_unsealed": {
+      "baselines": {
+       "2018-19": 100.0,
+       "2019-20": 100.0,
+       "2020-21": 100.0,
+       "2021-22": 100.0,
+       "2022-23": 100.0,
+       "2023-24": 100.0,
+       "2024-25": 100.0,
+       "2025-26": 100.0,
+       "2026-27": 100.0
+      },
+      "spread_mkt": {
+       "2018-19": 0.0,
+       "2019-20": 0.0,
+       "2020-21": 0.0,
+       "2021-22": 0.0,
+       "2022-23": 0.0,
+       "2023-24": 0.0,
+       "2024-25": 0.0,
+       "2025-26": 0.0,
+       "2026-27": 85.2
+      }
+     }
+    }
+   }
+  },
+  "total_v14_dataset": {
+   "name": "total_v14_dataset",
+   "file": "outputs/nba/total_v14/dataset_cache.json",
+   "container": "dict",
+   "structure": {
+    "dict_len": 4,
+    "keys": {
+     "feat_names": {
+      "list_len": 63,
+      "first_element": {
+       "type": "str"
+      }
+     },
+     "tr_rows": {
+      "list_len": 5149,
+      "first_element": {
+       "dict_len": 15,
+       "keys": {
+        "event_id": {
+         "type": "str"
+        },
+        "date": {
+         "type": "str"
+        },
+        "actual": {
+         "type": "float"
+        },
+        "v9_1": {
+         "type": "float"
+        },
+        "v9_1_hl_blend": {
+         "type": "float"
+        },
+        "v10_avail": {
+         "type": "float"
+        },
+        "iso180_avail": {
+         "type": "float"
+        },
+        "iso90_avail": {
+         "type": "float"
+        },
+        "matchup_ridge": {
+         "type": "float"
+        },
+        "base_anchor": {
+         "type": "float"
+        },
+        "lg_tot_45": {
+         "type": "float"
+        },
+        "abs_margin": {
+         "type": "float"
+        },
+        "pace_geo": {
+         "type": "float"
+        },
+        "shoot3": {
+         "type": "float"
+        },
+        "feat": {
+         "list_len": 63,
+         "first_element": "..."
+        }
+       }
+      }
+     },
+     "va_rows": {
+      "list_len": 759,
+      "first_element": {
+       "dict_len": 15,
+       "keys": {
+        "event_id": {
+         "type": "str"
+        },
+        "date": {
+         "type": "str"
+        },
+        "actual": {
+         "type": "float"
+        },
+        "v9_1": {
+         "type": "float"
+        },
+        "v9_1_hl_blend": {
+         "type": "float"
+        },
+        "v10_avail": {
+         "type": "float"
+        },
+        "iso180_avail": {
+         "type": "float"
+        },
+        "iso90_avail": {
+         "type": "float"
+        },
+        "matchup_ridge": {
+         "type": "float"
+        },
+        "base_anchor": {
+         "type": "float"
+        },
+        "lg_tot_45": {
+         "type": "float"
+        },
+        "abs_margin": {
+         "type": "float"
+        },
+        "pace_geo": {
+         "type": "float"
+        },
+        "shoot3": {
+         "type": "float"
+        },
+        "feat": {
+         "list_len": 63,
+         "first_element": "..."
+        }
+       }
+      }
+     },
+     "s27_rows": {
+      "list_len": 292,
+      "first_element": {
+       "dict_len": 15,
+       "keys": {
+        "event_id": {
+         "type": "str"
+        },
+        "date": {
+         "type": "str"
+        },
+        "actual": {
+         "type": "float"
+        },
+        "v9_1": {
+         "type": "float"
+        },
+        "v9_1_hl_blend": {
+         "type": "float"
+        },
+        "v10_avail": {
+         "type": "float"
+        },
+        "iso180_avail": {
+         "type": "float"
+        },
+        "iso90_avail": {
+         "type": "float"
+        },
+        "matchup_ridge": {
+         "type": "float"
+        },
+        "base_anchor": {
+         "type": "float"
+        },
+        "lg_tot_45": {
+         "type": "float"
+        },
+        "abs_margin": {
+         "type": "float"
+        },
+        "pace_geo": {
+         "type": "float"
+        },
+        "shoot3": {
+         "type": "float"
+        },
+        "feat": {
+         "list_len": 63,
+         "first_element": "..."
+        }
+       }
+      }
+     }
+    }
+   },
+   "top_keys": [
+    "feat_names",
+    "tr_rows",
+    "va_rows",
+    "s27_rows"
+   ],
+   "frames": {
+    "tr_rows": {
+     "rows": 5149,
+     "columns": [
+      "event_id",
+      "date",
+      "actual",
+      "v9_1",
+      "v9_1_hl_blend",
+      "v10_avail",
+      "iso180_avail",
+      "iso90_avail",
+      "matchup_ridge",
+      "base_anchor",
+      "lg_tot_45",
+      "abs_margin",
+      "pace_geo",
+      "shoot3",
+      "feat"
+     ],
+     "date_column": "date",
+     "first_date": "2021-10-19",
+     "last_date_unsealed": "2025-11-02",
+     "rows_on_or_after_2026_12_04_count_only": 0,
+     "rows_per_season_unsealed": {
+      "2021-22": {
+       "rows": 1298
+      },
+      "2022-23": {
+       "rows": 1273
+      },
+      "2023-24": {
+       "rows": 1264
+      },
+      "2024-25": {
+       "rows": 1231
+      },
+      "2025-26": {
+       "rows": 83
+      }
+     },
+     "sealed_rows_by_season_count_only": {},
+     "line_field_pct_nonnull_per_season_unsealed": {}
+    },
+    "va_rows": {
+     "rows": 759,
+     "columns": [
+      "event_id",
+      "date",
+      "actual",
+      "v9_1",
+      "v9_1_hl_blend",
+      "v10_avail",
+      "iso180_avail",
+      "iso90_avail",
+      "matchup_ridge",
+      "base_anchor",
+      "lg_tot_45",
+      "abs_margin",
+      "pace_geo",
+      "shoot3",
+      "feat"
+     ],
+     "date_column": "date",
+     "first_date": "2025-11-03",
+     "last_date_unsealed": "2026-02-22",
+     "rows_on_or_after_2026_12_04_count_only": 0,
+     "rows_per_season_unsealed": {
+      "2025-26": {
+       "rows": 759
+      }
+     },
+     "sealed_rows_by_season_count_only": {},
+     "line_field_pct_nonnull_per_season_unsealed": {}
+    },
+    "s27_rows": {
+     "rows": 292,
+     "columns": [
+      "event_id",
+      "date",
+      "actual",
+      "v9_1",
+      "v9_1_hl_blend",
+      "v10_avail",
+      "iso180_avail",
+      "iso90_avail",
+      "matchup_ridge",
+      "base_anchor",
+      "lg_tot_45",
+      "abs_margin",
+      "pace_geo",
+      "shoot3",
+      "feat"
+     ],
+     "date_column": "date",
+     "first_date": "2026-10-21",
+     "last_date_unsealed": "2026-12-02",
+     "rows_on_or_after_2026_12_04_count_only": 0,
+     "rows_per_season_unsealed": {
+      "2026-27": {
+       "rows": 292
+      }
+     },
+     "sealed_rows_by_season_count_only": {},
+     "line_field_pct_nonnull_per_season_unsealed": {}
+    }
+   }
+  },
+  "pure_v14_unified": {
+   "name": "pure_v14_unified",
+   "file": "outputs/nba/pure_v14/unified_deep_ref_cache.pkl",
+   "container": "dict",
+   "structure": {
+    "dict_len": 1,
+    "keys": {
+     "rows": {
+      "list_len": 10601,
+      "first_element": {
+       "dict_len": 26,
+       "keys": {
+        "event_id": {
+         "type": "str"
+        },
+        "date": {
+         "type": "str"
+        },
+        "start_utc": {
+         "type": "str"
+        },
+        "season_year": {
+         "type": "int"
+        },
+        "season_type": {
+         "type": "str"
+        },
+        "is_playoff": {
+         "type": "bool"
+        },
+        "home_team": {
+         "type": "str"
+        },
+        "away_team": {
+         "type": "str"
+        },
+        "home_score": {
+         "type": "int"
+        },
+        "away_score": {
+         "type": "int"
+        },
+        "margin": {
+         "type": "float"
+        },
+        "y": {
+         "type": "int"
+        },
+        "pure": {
+         "dict_len": 99,
+         "keys": {
+          "adj_margin_f": "...",
+          "adj_margin_s": "...",
+          "adj_margin_sea": "...",
+          "raw_margin_f": "...",
+          "efg_match_diff": "...",
+          "tov_match_diff": "...",
+          "oreb_match_diff": "...",
+          "ft_match_diff": "...",
+          "fg3_match_diff": "...",
+          "disrupt_diff": "...",
+          "ast_diff": "...",
+          "fg3_total_rate": "...",
+          "pace_mean_f": "...",
+          "pace_mean_s": "...",
+          "mult_total_fast": "...",
+          "rest_h": "...",
+          "rest_a": "...",
+          "rest_diff": "...",
+          "b2b_h": "...",
+          "b2b_a": "...",
+          "b2b_diff": "...",
+          "both_b2b": "...",
+          "g7_h": "...",
+          "g7_a": "...",
+          "g7_diff": "...",
+          "road_streak_h": "...",
+          "road_streak_a": "...",
+          "road_streak_diff": "...",
+          "alt_away_tired": "...",
+          "sea_progress": "...",
+          "is_playoff": "...",
+          "lg_pace": "...",
+          "fg3_hot_hand_diff": "...",
+          "ts_hot_hand_diff": "...",
+          "rested_vs_b2b": "...",
+          "b2b_away_road": "...",
+          "sea_games_min": "...",
+          "tm_hl5_diff": "...",
+          "tm_hl12_diff": "...",
+          "tm_hl30_diff": "...",
+          "tm_trend_gap": "...",
+          "tm_sea_diff": "...",
+          "travel_miles_1g_diff": "...",
+          "travel_miles_3g_diff": "...",
+          "tz_east_diff": "...",
+          "jet_lag_diff": "...",
+          "homestand_h": "...",
+          "venue_split_margin": "...",
+          "warm_elo_slow_p": "...",
+          "warm_elo_slow_logit": "...",
+          "warm_elo_mid_logit": "...",
+          "warm_elo_fast_logit": "...",
+          "warm_elo_fast_minus_slow": "...",
+          "pythag_minus_elo_diff": "...",
+          "inj_lost_pts_diff": "...",
+          "inj_lost_ast_diff": "...",
+          "inj_lost_def_diff": "...",
+          "inj_lost_ts_diff": "...",
+          "m_exavail": "...",
+          "m_v10": "..."
+         }
+        },
+        "baselines": {
+         "dict_len": 3,
+         "keys": {
+          "v5": "...",
+          "v11": "...",
+          "v51": "..."
+         }
+        },
+        "market": {
+         "dict_len": 2,
+         "keys": {
+          "hist": "...",
+          "live": "..."
+         }
+        },
+        "v10_avail_m": {
+         "type": "float"
+        },
+        "v10_exavail_m": {
+         "type": "float"
+        },
+        "actual_total": {
+         "type": "float"
+        },
+        "tot_pure": {
+         "type": "NoneType"
+        },
+        "tot_close_hist": {
+         "type": "float"
+        },
+        "pm_tot_mkt": {
+         "type": "NoneType"
+        },
+        "espn_tot_27": {
+         "type": "NoneType"
+        },
+        "deep": {
+         "dict_len": 63,
+         "keys": {
+          "sos_sp_f": "...",
+          "sos_sp_m": "...",
+          "sos_sp_f_minus_m": "...",
+          "sos_ng_sp_f": "...",
+          "sos_sp_od_f": "...",
+          "sos_sp_od_m": "...",
+          "sos_pace_f": "...",
+          "sos_pace_m": "...",
+          "sos_tot_f": "...",
+          "sos_tot_m": "...",
+          "sos_tot_f_minus_m": "...",
+          "reg_lg_tot": "...",
+          "reg_lg_pace": "...",
+          "reg_lg_ortg": "...",
+          "reg_lg_ortg_trend": "...",
+          "reg_lg_pace_trend": "...",
+          "sos_efg_diff": "...",
+          "sos_efg_sum": "...",
+          "sos_tov_diff": "...",
+          "sos_tov_sum": "...",
+          "sos_orb_diff": "...",
+          "sos_orb_sum": "...",
+          "sos_ftr_diff": "...",
+          "sos_ftr_sum": "...",
+          "sos_3pr_diff": "...",
+          "sos_3pr_sum": "...",
+          "sos_2pp_diff": "...",
+          "sos_2pp_sum": "...",
+          "sos_3pr_collision_sum": "...",
+          "sos_ftr_collision_sum": "...",
+          "lk_3p_off_diff": "...",
+          "lk_3p_off_sum": "...",
+          "lk_3p_def_luck_diff": "...",
+          "lk_3p_def_luck_sum": "...",
+          "lk_ft_diff": "...",
+          "lk_ft_sum": "...",
+          "lk_2p_def_luck_diff": "...",
+          "lk_2p_def_luck_sum": "...",
+          "pyth_luck_diff": "...",
+          "close_luck_diff": "...",
+          "pts_sd_sum": "...",
+          "tot_sd_mean": "...",
+          "mar_sd_mean": "...",
+          "starter_min_sum": "...",
+          "starter_min_diff": "...",
+          "rot_churn_diff": "...",
+          "rot_churn_sum": "...",
+          "lost_usg_diff": "...",
+          "lost_usg_sum": "...",
+          "lost_usg_x_dtov_diff": "...",
+          "rem_top1_share_diff": "...",
+          "rem_top1_share_sum": "...",
+          "onoff_net_diff": "...",
+          "onoff_pace_sum": "...",
+          "is_3in4_h": "...",
+          "is_3in4_a": "...",
+          "is_3in4_diff": "...",
+          "is_4in6_sum": "...",
+          "is_4in6_diff": "...",
+          "first_home_trip_h": "..."
+         }
+        },
+        "is_final": {
+         "type": "bool"
+        },
+        "status_str": {
+         "type": "str"
+        },
+        "ref": {
+         "dict_len": 28,
+         "keys": {
+          "ref_pf_ex_f": "...",
+          "ref_pf_ex_l": "...",
+          "ref_chief_pf_ex": "...",
+          "ref_fta_ex_f": "...",
+          "ref_fta_ex_l": "...",
+          "ref_chief_fta_ex": "...",
+          "ref_poss_ex_f": "...",
+          "ref_poss_ex_l": "...",
+          "ref_tot_ex_f": "...",
+          "ref_tot_ex_l": "...",
+          "ref_chief_tot_ex": "...",
+          "ref_tot_sd_ex": "...",
+          "ref_ot_ex": "...",
+          "ref_home_mar_ex_f": "...",
+          "ref_home_mar_ex_l": "...",
+          "ref_chief_mar_ex": "...",
+          "ref_home_fta_ex": "...",
+          "ref_home_pf_ex": "...",
+          "ref_home_win_ex": "...",
+          "ref_crew_tot_disp": "...",
+          "ref_has_crew": "...",
+          "ref_n_games_avg": "...",
+          "ref_fta_x_ftr": "...",
+          "ref_pf_x_ftr": "...",
+          "ref_pace_x_pace": "...",
+          "ref_tot_x_3pr": "...",
+          "ref_hw_x_ftr_diff": "...",
+          "ref_home_whistle": "..."
+         }
+        }
+       }
+      }
+     }
+    }
+   },
+   "top_keys": [
+    "rows"
+   ],
+   "frames": {
+    "rows": {
+     "rows": 10601,
+     "columns": [
+      "event_id",
+      "date",
+      "start_utc",
+      "season_year",
+      "season_type",
+      "is_playoff",
+      "home_team",
+      "away_team",
+      "home_score",
+      "away_score",
+      "margin",
+      "y",
+      "pure",
+      "baselines",
+      "market",
+      "v10_avail_m",
+      "v10_exavail_m",
+      "actual_total",
+      "tot_pure",
+      "tot_close_hist",
+      "pm_tot_mkt",
+      "espn_tot_27",
+      "deep",
+      "is_final",
+      "status_str",
+      "ref",
+      "spread_mkt"
+     ],
+     "date_column": "date",
+     "first_date": "2018-10-16",
+     "last_date_unsealed": "2026-12-03",
+     "rows_on_or_after_2026_12_04_count_only": 45,
+     "rows_per_season_unsealed": {
+      "2018-19": {
+       "rows": 1312
+      },
+      "2019-20": {
+       "rows": 1138
+      },
+      "2020-21": {
+       "rows": 1176
+      },
+      "2021-22": {
+       "rows": 1323
+      },
+      "2022-23": {
+       "rows": 1320
+      },
+      "2023-24": {
+       "rows": 1319
+      },
+      "2024-25": {
+       "rows": 1321
+      },
+      "2025-26": {
+       "rows": 1322
+      },
+      "2026-27": {
+       "rows": 325
+      }
+     },
+     "sealed_rows_by_season_count_only": {
+      "2026-27": 45
+     },
+     "line_field_pct_nonnull_per_season_unsealed": {
+      "baselines": {
+       "2018-19": 100.0,
+       "2019-20": 100.0,
+       "2020-21": 100.0,
+       "2021-22": 100.0,
+       "2022-23": 100.0,
+       "2023-24": 100.0,
+       "2024-25": 100.0,
+       "2025-26": 100.0,
+       "2026-27": 100.0
+      },
+      "tot_close_hist": {
+       "2018-19": 100.0,
+       "2019-20": 100.0,
+       "2020-21": 100.0,
+       "2021-22": 100.0,
+       "2022-23": 100.0,
+       "2023-24": 100.0,
+       "2024-25": 100.0,
+       "2025-26": 64.4,
+       "2026-27": 0.0
+      },
+      "spread_mkt": {
+       "2018-19": 0.0,
+       "2019-20": 0.0,
+       "2020-21": 0.0,
+       "2021-22": 0.0,
+       "2022-23": 0.0,
+       "2023-24": 0.0,
+       "2024-25": 0.0,
+       "2025-26": 0.0,
+       "2026-27": 85.2
+      }
+     }
+    }
+   }
+  }
+ },
+ "H_market": {
+  "market_quotes_columns": [
+   "quote_id",
+   "event_id",
+   "sport",
+   "market_type",
+   "selection",
+   "source",
+   "observed_at_utc",
+   "best_bid",
+   "best_ask",
+   "last_price",
+   "american_odds",
+   "decimal_odds",
+   "raw_implied_probability",
+   "no_vig_probability",
+   "depth_liquidity_usd",
+   "line",
+   "is_executable",
+   "created_at_utc"
+  ],
+  "nba_rows_by_month_market": [
+   {
+    "month": "2026-10",
+    "market": "moneyline",
+    "rows": 568,
+    "distinct_event_ids": 99,
+    "min_observed": "2026-10-04T20:21:29.878977Z",
+    "max_observed": "2026-10-24T20:51:45.244246Z"
+   },
+   {
+    "month": "2026-10",
+    "market": "spread",
+    "rows": 3416,
+    "distinct_event_ids": 76,
+    "min_observed": "2026-10-04T20:21:29.942159Z",
+    "max_observed": "2026-10-24T20:56:26.116665Z"
+   },
+   {
+    "month": "2026-10",
+    "market": "total",
+    "rows": 3724,
+    "distinct_event_ids": 76,
+    "min_observed": "2026-10-04T20:21:29.908603Z",
+    "max_observed": "2026-10-24T20:56:26.105031Z"
+   },
+   {
+    "month": "2026-11",
+    "market": "moneyline",
+    "rows": 3392,
+    "distinct_event_ids": 106,
+    "min_observed": "2026-11-10T05:31:24.677721Z",
+    "max_observed": "2026-11-30T05:37:36.932186Z"
+   },
+   {
+    "month": "2026-11",
+    "market": "spread",
+    "rows": 48393,
+    "distinct_event_ids": 107,
+    "min_observed": "2026-11-10T05:31:24.643808Z",
+    "max_observed": "2026-11-30T05:40:29.991007Z"
+   },
+   {
+    "month": "2026-11",
+    "market": "total",
+    "rows": 44736,
+    "distinct_event_ids": 107,
+    "min_observed": "2026-11-10T05:31:24.656675Z",
+    "max_observed": "2026-11-30T05:40:19.761415Z"
+   },
+   {
+    "month": "2026-12",
+    "market": "moneyline",
+    "rows": 2547,
+    "distinct_event_ids": 104,
+    "min_observed": "2026-12-01T05:36:36.314123Z",
+    "max_observed": "2026-12-21T12:02:57.552516Z"
+   },
+   {
+    "month": "2026-12",
+    "market": "spread",
+    "rows": 46043,
+    "distinct_event_ids": 102,
+    "min_observed": "2026-12-01T05:36:36.314123Z",
+    "max_observed": "2026-12-21T12:02:57.631451Z"
+   },
+   {
+    "month": "2026-12",
+    "market": "total",
+    "rows": 42730,
+    "distinct_event_ids": 102,
+    "min_observed": "2026-12-01T05:36:36.314123Z",
+    "max_observed": "2026-12-21T12:02:57.632569Z"
+   }
+  ],
+  "nba_min_max_observed": [
+   "2026-10-04T20:21:29.878977Z",
+   "2026-12-21T12:02:57.632569Z",
+   195549
+  ],
+  "nba_distinct_event_ids_total": 313,
+  "market_event_ids_matching_espn_archive": 0,
+  "market_event_ids_matching_snapshot_tips": {
+   "distinct_market_ids": 313,
+   "with_tip": 137
+  },
+  "snapshot_file_names_counts": {
+   "polymarket_snapshots.jsonl": 70,
+   "espn_odds.jsonl": 29,
+   "_espn_odds_rows_with_slug": 624
+  },
+  "games_with_capture_T60_T90_by_tip_month": {
+   "2026-11": {
+    "games_spread": 2,
+    "games_total": 2,
+    "games_moneyline": 2,
+    "games_all_three": 2,
+    "games_tip_sealed_count_only": 0
+   },
+   "2026-12": {
+    "games_spread": 2,
+    "games_total": 2,
+    "games_moneyline": 2,
+    "games_all_three": 2,
+    "games_tip_sealed_count_only": 1
+   }
+  },
+  "espn_tip_games_in_archive": 13081,
+  "espn_tip_games_2026_27": 226,
+  "espn_consensus_capture_folders": {
+   "model-prediction-runtime/odds/nba": {
+    "exists": true,
+    "day_folders": 70,
+    "first_day_folder": "2026-10-04",
+    "last_day_folder": "2026-12-21",
+    "files": 118,
+    "sample_file": "E:\\model-prediction-runtime\\odds\\nba\\2026-10-04\\polymarket_snapshots.jsonl",
+    "sample_top_keys": [
+     "event_id",
+     "event_slug",
+     "event_start_utc",
+     "event_title",
+     "league",
+     "line",
+     "long",
+     "market_id",
+     "market_slug",
+     "market_state",
+     "market_type",
+     "observed_at_utc",
+     "provider",
+     "reconstructed",
+     "reconstruction_status_source",
+     "short",
+     "team",
+     "timestamp_valid",
+     "transact_time_utc",
+     "usage"
+    ]
+   },
+   "E:/MP/data/odds/nba": {
+    "exists": true,
+    "day_folders": 26,
+    "first_day_folder": "2026-10-04",
+    "last_day_folder": "historical_closing_lines",
+    "files": 27,
+    "sample_file": "E:\\MP\\data\\odds\\nba\\2026-10-04\\polymarket_snapshots.jsonl",
+    "sample_top_keys": [
+     "event_id",
+     "event_slug",
+     "event_start_utc",
+     "event_title",
+     "league",
+     "line",
+     "long",
+     "market_id",
+     "market_slug",
+     "market_state",
+     "market_type",
+     "observed_at_utc",
+     "provider",
+     "reconstructed",
+     "reconstruction_status_source",
+     "short",
+     "team",
+     "timestamp_valid",
+     "transact_time_utc",
+     "usage"
+    ]
+   }
+  }
+ },
+ "scope": {
+  "season": "start year, Oct 1 boundary",
+  "sealed": "tips >= 2026-12-04T00:00Z: counts only"
+ }
+}
