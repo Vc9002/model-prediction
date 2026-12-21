@@ -184,6 +184,11 @@ fitted or scored on any window. They come from prices, input coverage and code o
 results had happened by then: a descriptive look at how fit-season results (2007-08 to 2020-21)
 scatter around the closing line, which is where the shape in W2 comes from.
 
+*Correction, 2026-12-21 18:56 local: the times in the paragraph above are wrong. The amendments were
+saved at 18:49:31 and committed at 18:49:37 (`50812cf7`). The final window had been opened once before
+that, at 18:47:24, for counts only with scores dropped (`read_log.jsonl`); the counts in amendments 7
+and 8 come from it. The amendments themselves are unchanged.*
+
 1. **Price rule frozen as written in section 5.** Checked on 151 games (2026-10-21 to 11-21) against
    one-minute mid prices. Typical gap to the mid: moneyline 0.40 cents, spread 1.49, total 1.75, with
    mean gaps of at most 0.13.
