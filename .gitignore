@@ -139,6 +139,8 @@ scratch/
 data/market_quotes.db
 data/ledger.db
 dashboard/cache_snapshot.pkl
+# Its in-flight copy (dashboard/common.py writes then renames); the nightly sync could otherwise commit one.
+dashboard/cache_snapshot.*.tmp
 
 # task-observer log; belongs to the agent workspace, not the project
 skill-observations/
