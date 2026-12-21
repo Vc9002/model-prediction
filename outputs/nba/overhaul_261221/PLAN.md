@@ -1,0 +1,190 @@
+# NBA joint model (`nba-joint-v1`): plan written before any candidate is scored
+
+Written 2026-12-21. At this point no candidate has been fitted or scored, and no result has been
+compared with the newly collected pre-game prices. Changes after this point go in section 11 with a
+time and a reason, and none may be made after the final window has been read.
+
+## 1. What is being built
+
+One model family for all three markets. Every probability is read off a single table of
+P(home margin, game total) on whole-number scores, so moneyline, spread and total cannot disagree.
+
+Two forecasts come out of that table:
+
+- **Main forecast.** Centred on the line known 60 minutes before tip, blended with our own view if
+  past seasons show the blend helps. If a game has no line, it uses the own view.
+- **Own view.** Uses nothing from today's market. It learns team strength from earlier games'
+  scores and earlier games' closing lines, plus the existing player and injury layer and schedule.
+  Because it uses past lines it is labelled *market-informed*, not independent. A scores-only
+  version is reported next to it as the independent layer that `docs/ARCHITECTURE.md` asks for.
+
+Why this shape: every line-free NBA model on record trails the pre-game line, and all three current
+champions have a line-free centre. A final margin carries about 13 points of noise, a closing line
+about 2, so one past line says far more about team strength than one past score. Earlier studies
+trained on final scores. I found none that trained on past lines.
+
+## 2. Candidates (this list is closed)
+
+| Id | Idea | Main or own |
+|---|---|---|
+| W1 | Line-centred joint table, normal shape, ties removed, one width for all three markets | main |
+| W2 | Line-centred joint table with NBA shape: peaked centre, key-number weights, overtime lump in totals | main |
+| W3 | W1 or W2 with the centre moved toward the own view by a weight learned on earlier seasons | main |
+| O1 | Moving team ratings from scores only, plus player layer, injuries and schedule | own |
+| O2 | O1 plus earlier closing lines as a second, much less noisy, observation | own |
+| O3 | O2 plus a small ridge or boosted correction trained to predict the *line* from our features | own |
+| O4 | Player values learned from lines. Built only if O2 and O3 both stay more than 2.0 points (RMS) from the 60-minute line on 2021-23 | own |
+
+Up to seven tries. Hyperparameters are set on fit seasons only and are not counted separately.
+
+Considered, not built:
+
+- *Boosted correction on top of today's line.* Already tried: spread v13's `ATS_Res_Ridge` and
+  `ATS_L2_C02` and total v14's classifier do this, and landed at 49.7% and 54.0% on their own
+  validation with Brier near 0.25.
+- *Possession-by-possession simulation.* The player layer is already possession-based; a simulation
+  adds shape, which W2 fits directly from results.
+- *Neural or embedding model.* About 10,000 games. Ridge and boosted models on the same data were
+  already 0.45 to 0.55 points worse than the line.
+
+W2 has limited novelty. NBA-3 (`dist_261204`) tested Student-t, an empirical residual shape, tie
+removal and several widths, and scored lines 4 and 8 points (margin) and 6 and 12 points (total)
+away from the consensus. Only tie removal helped. What is new here is that margin, total and
+moneyline share one table.
+
+## 3. Windows
+
+| Window | Role | Already used by earlier studies? |
+|---|---|---|
+| 2007-08 to 2020-21 | fit: result shape (closing lines); ratings from 2017-18; 60-minute lines from 2016-17 | yes, training |
+| 2021-22 and 2022-23 | **choose** | yes: closing lines, NBA-2 final read, champion training |
+| 2023-24, 2024-25, 2025-10-21 to 11-02 | later walk-forward evidence, shown but not used to choose; joins the fit for the frozen final version | yes, champion training |
+| 2025-11-03 to tips before 2026-12-04T00:00Z | **final, read once** | yes: champion validation, several reads |
+| tips from 2026-12-04T00:00Z | sealed by tests A1, A2 and A9; never loaded | reserved |
+
+**No window is untouched.** Every finished season has been used by an earlier study, and later games
+belong to sealed tests. The final window is new to these candidates and is after every champion's
+fit cutoff, but its results have been seen. I have already read closing line against champion there
+(margin MAE 10.894 vs 11.019, 11.092 vs 11.356; total 14.458 vs 15.100). So "a line-centred forecast
+beats the champion" is a repeat of a known result, not a discovery. The untouched check is forward
+paper results (section 10).
+
+Every season is forecast with parameters fitted on earlier seasons only. Ratings move forward one ET
+date at a time. The version read on the final window is refitted on all games before 2025-11-03 and
+then frozen, which is the champions' own cutoff.
+
+The player layer (`m_v10`, `v10_avail`) has a box prior and a play-probability table fitted on all
+games before 2025-11-03. Its numbers for earlier seasons are therefore slightly flattered, for the
+champion and for the candidates alike.
+
+## 4. Information rule
+
+- Decision time T = min(ESPN tip, venue start) minus 60 minutes.
+- Injury reports, lines and trades count only if stamped at or before T.
+- Scores and closing lines count only from games on a strictly earlier ET date.
+- Closing lines of the game being forecast are a reference column, never an input.
+- `tests` must show that changing any later record leaves a forecast unchanged.
+
+## 5. The 60-minute line, by season
+
+| Seasons | Source | Margin | Total | Moneyline |
+|---|---|---|---|---|
+| 2016-17 to 2022-23 | stamped sportsbook line history | yes | yes | no |
+| 2023-24 | none with a usable stamp | opener only | opener only | opener only |
+| 2024-25 | Polymarket trades stamped before T | from moneyline | opener only | yes |
+| 2025-26 and 2026-27 | Polymarket trades stamped before T | yes | yes | yes |
+
+These instruments are not equally sharp: the sportsbook history is 0.31 to 0.44 points from the
+close on average, trades about 0.77. Every table is split by source. Openers are shown separately
+and never pooled with 60-minute lines.
+
+Turning trades into a price: newest fill on the ask side and newest on the bid side at or before T,
+averaged; if one is more than 60 minutes older than the other, the newer one alone. Rungs priced
+between 15% and 85% only. This rule is checked against one-minute mid prices (prices only, no
+results) and then frozen in section 11.
+
+## 6. Baselines, on identical games
+
+1. Current champion: `nba-ml-v13`, `nba-spread-v13`, `nba-total-v14`, run through their serving
+   functions on the cached 60-minute inputs. v14's late price-move override needs a price history
+   that does not exist for most of the window, so its probability is scored without it. Its total
+   forecast is unaffected.
+2. Existing anchor on the same 60-minute line: `anchor_mean` with widths 13.792 and 17.615, and
+   `Phi(line / 12.48)` for the moneyline.
+3. The 60-minute line itself.
+4. Closing line, reference only.
+
+For seasons before 2025-11-03 the champions are scored in-sample, which favours them. Those rows are
+labelled.
+
+## 7. Metrics
+
+| Market | Primary | Also reported |
+|---|---|---|
+| Moneyline | Brier | log loss, winner-correct rate, ECE (10 bins), calibration slope |
+| Spread | margin MAE | RMSE, bias, cover Brier and side accuracy at the 60-minute line, calibration 4 and 8 points either side |
+| Total | total MAE | RMSE, bias, over Brier and side accuracy, calibration 6 and 12 points either side |
+
+The point forecast is the median of the distribution. Differences are paired by game with 95%
+intervals from resampling whole ET dates (5,000 draws). They are shown by season, month, phase, line
+size, home favourite or not, back-to-back or not, and line source.
+
+## 8. Choosing (2021-22 and 2022-23)
+
+- **Main.** Start at W1. Take W2 if its log loss on the actual (margin, total) is lower with the 95%
+  interval clear of zero, lower in both seasons, and neither moneyline Brier (by 0.0005) nor either
+  MAE (by 0.02) is worse. Take W3 if at least one primary metric improves with the interval clear of
+  zero and none gets worse. Otherwise the blend weight is zero and the report says so.
+- **Own view.** Lowest mean squared distance to the 60-minute line, in both seasons; otherwise the
+  simpler candidate. The line is used here as a low-noise stand-in for the expected result, because
+  1,300 games of final scores cannot separate models this close. The chosen one must not be worse on
+  results than O1.
+- One version serves all three markets. No market gets its own pick.
+
+## 9. Pass rule (final window)
+
+**Verdict 1, against the champion, per market.** Pass needs all of:
+
+1. The primary metric is better, and the interval is clear of zero after Holm correction over the
+   three markets.
+2. Better in both season parts, and in at least 6 of the 8 months that have 60 or more games.
+3. Calibrated: moneyline slope interval contains 1 or ECE is lower than the champion's; every
+   ladder step within 3 percentage points of the observed rate.
+4. Mean error no larger than 1.0 point (margin) or 1.5 points (total).
+5. Cover or over Brier not worse than the champion's by more than 0.001.
+6. Main forecast only: not worse than the 60-minute line it was given by more than 0.001 Brier, 0.05
+   margin MAE or 0.07 total MAE. This catches a broken use of the input.
+7. No group with 150 or more games where the candidate is worse with the interval clear of zero.
+
+The own view is judged separately on rules 1 to 5 and 7. Neither it nor the champion sees today's
+line, so that is the like-for-like comparison of modelling skill.
+
+**Verdict 2, what the main forecast adds over the existing anchor, per market.** "Adds" needs an
+interval clear of zero on 2021-23 and the same direction on the final window. Otherwise the report
+says "equal to the anchor".
+
+One final read, by me, through a loader that refuses the final window without an explicit flag and
+logs every use with the plan and code hashes. If a market fails, that is the result. No second read.
+
+Expected before looking: main forecast better than the champions by about 0.15 margin MAE, 0.5 total
+MAE and 0.005 to 0.010 Brier, and equal to the anchor. Own view: a clear gain on totals (about 0.4
+MAE), and a margin gain too small to be sure of on about 1,550 games.
+
+## 10. Forward check (proposed, not started)
+
+Flat paper from the day it is wired, both forecasts logged for every game with their 60-minute
+inputs. One read at 500 games: same primary metrics and rule 1 against the champions. The overlap with
+sealed tests A1, A2 and A9 needs a line in `docs/research/sealed_tests.md`, because the same games
+are involved. No result from 2026-12-04 on is read in this study.
+
+## 11. Amendments
+
+None yet.
+
+## 12. What I had already seen
+
+- Closing line against champion on the final window, from the spread v13 and total v14 reports.
+- The spread v13 "2026-27 (308)" column runs to 2026-12-12, so that pooled figure includes about 16
+  games from the sealed period. I saw no figure for those games alone.
+- The brief states that `nba-total-v14` went 11-23 on Flat paper for Dec 15 to 19.
+- NBA-3's result that only removing ties improved the distribution.
