@@ -94,8 +94,10 @@ def scoring_lines(games: pd.DataFrame, pm: Mapping[str, Mapping[str, Any]]) -> p
     """Per game: `x_*` the number cover and over are scored at, `p_*` its quoted chance of the result
     being above it, `x_src_*` and `x_age_*`, and the quoted moneyline where one existed.
 
-    An opener is a legitimate number to score at, but it is not a 60-minute line, so the source column
-    must be used to keep it out of comparisons with "the line" and "the anchor".
+    Rungs priced outside 15% to 85% are not used, as in `game_quotes`: a far rung says little about the
+    centre, and a poor "line itself" would flatter whatever is compared with it. An opener is a
+    legitimate number to score at, but it is not a 60-minute line, so the source column must be used to
+    keep it out of comparisons with "the line" and "the anchor".
     """
     rows = []
     for game in games.to_dict("records"):
@@ -103,7 +105,7 @@ def scoring_lines(games: pd.DataFrame, pm: Mapping[str, Mapping[str, Any]]) -> p
         row: dict[str, Any] = {"event_id": game["event_id"]}
         for kind, market in (("margin", "spread"), ("total", "total")):
             x, p, age, source = math.nan, math.nan, math.nan, "none"
-            rung = _nearest_even(quotes.get(market, []))
+            rung = _nearest_even([q for q in quotes.get(market, []) if RUNG_LOW <= q[1] <= RUNG_HIGH])
             if _finite(game.get(f"book_{kind}_line")):
                 x, p, age = (
                     game[f"book_{kind}_line"],

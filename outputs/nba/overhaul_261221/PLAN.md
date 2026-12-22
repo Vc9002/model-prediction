@@ -264,6 +264,36 @@ helper's output file and before any candidate was scored.
     and so the primary metric (total MAE), stays its own four-part total. This makes rule 5 stricter, not
     looser.
 
+**Fourth set, written 19:50 local on 2026-12-21**, after the leak tests of the shared table and before any
+candidate was scored. Findings 21 and 22 are fixed in code; 23 to 25 are limits the report states.
+
+21. **Scoring lines use the 15% to 85% cut too.** The anchor, "the line itself" and the number used for
+    cover and over take the rung nearest 50% among rungs priced 15% to 85%, as the main forecast already
+    does. A worse line would flatter the candidate in rule 6. This changes three games before 2025-11-03
+    (totals of 401767913 and 401809937, spread of 401809939) and no game in the final window.
+22. **Four wrong dates fixed.** The scoreboard gives 401161490, 401161528, 401161530 and 401161536
+    (February 2020) a morning time on the next day. Their lines stop the evening before and the closing
+    line file has the earlier date, so the tip is moved back twelve hours. Fit seasons only. Shapes,
+    ratings settings, own view, baselines and leak screen were run again on the corrected table.
+23. **Injury inputs stay as they are.** They are linked to the later line move (about 0.04 points of move
+    per point of injury effect, 2,643 games of 2021-22 and 2022-23). That is not an early report: the
+    stamps equal the creation times inside the report files (at most 0.7 minutes apart on 1,500 sampled
+    files), and the link is as strong for reports more than 30 minutes old as for new ones. The recorded
+    sportsbook line was older than the newest report in 2,131 of the 2,643 games. This slightly favours
+    the own view and W3 in the choosing window. The main forecast uses no injury input.
+24. **Tip time of the cached player inputs.** They were built for the ESPN tip minus 60 minutes. In 10
+    final-window games and 11 earlier ones the venue start was earlier (12 to 300 minutes in the final
+    window), so an injury report may be that much too new for the own view and the champions alike. Prices
+    already use the earlier time. Stated, not changed.
+25. **Smallest trade kept.** The price collector drops very small trades, and its floor depends on the
+    contract's lifetime volume, which includes later trading. Every trade kept is a real earlier trade and
+    the effect has no direction toward the result. The check against one-minute prices (amendment 1)
+    bounds the noise. Stated, not changed.
+26. **O4 is not built.** Its trigger is narrowly met: the margin distance to the 60-minute line over
+    2021-22 and 2022-23 together is 2.05 points for O2 and 2.03 for O3. A distance of 2.0 points costs
+    about 0.12 points of margin MAE, and reaching 1.8 would save about 0.02, too little for any window
+    here to confirm. The tries are therefore six: W1, W2, W3, O1, O2 and O3.
+
 ## 12. What I had already seen
 
 - Closing line against champion on the final window, from the spread v13 and total v14 reports.

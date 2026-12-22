@@ -1,6 +1,6 @@
 """Tries to get later information into an earlier forecast through the `nba-joint-v1` loader and price
-code. Made-up records, plus read-only checks of the real training files. The four strict xfails at the
-top are proven defects, not accepted behaviour."""
+code. Made-up records, plus read-only checks of the real training files. The one strict xfail at
+the top is a known limit of the price collection that the report states."""
 
 from __future__ import annotations
 
@@ -68,13 +68,8 @@ def _jsonl(path: Path, rows: list[dict[str, Any]]) -> Path:
 # --- proven defects -------------------------------------------------------------------------------------
 
 
-@pytest.mark.xfail(
-    strict=True,
-    reason="401161490, 401161528, 401161530, 401161536 (2020) carry a tip one ET day late: the Kaggle file "
-    "dates each a day earlier, their line movement stops the previous evening, and GSW appears twice "
-    "on 2020-03-01, so 401161543 loses its back-to-back",
-)
 def test_no_team_plays_twice_on_one_date(training: tuple) -> None:
+    """Four games of February 2020 carry a wrong morning time in the scoreboard (`data.LATE_TIPS`)."""
     games = training[0]
     played = Counter(
         (day, team)
@@ -84,9 +79,6 @@ def test_no_team_plays_twice_on_one_date(training: tuple) -> None:
     assert not [key for key, n in played.items() if n > 1]
 
 
-@pytest.mark.xfail(
-    strict=True, reason="the same four 2020 games, each dated one ET day after the Kaggle file"
-)
 def test_game_dates_agree_with_the_kaggle_file(training: tuple) -> None:
     ours = dict(zip(training[0]["event_id"], training[0]["date_et"], strict=True))
     with data.KAGGLE.open(encoding="utf-8") as handle:
@@ -94,28 +86,29 @@ def test_game_dates_agree_with_the_kaggle_file(training: tuple) -> None:
     assert not sorted(e for e, day in theirs.items() if e in ours and ours[e] != day)
 
 
-@pytest.mark.xfail(
-    strict=True,
-    reason="two entries with the same newest stamp: the later one in the list wins (26 real training games)",
-)
 @pytest.mark.parametrize("kind,first,second", [("margin", -4.0, -4.5), ("total", 233.5, 234.0)])
-def test_movement_order_does_not_matter(kind: str, first: float, second: float) -> None:
+def test_later_entry_wins_when_stamps_are_equal(kind: str, first: float, second: float) -> None:
     items = [_entry(T - timedelta(hours=1), first), _entry(T - timedelta(hours=1), second)]
-    assert data._movement_at(items, T.timestamp(), kind) == data._movement_at(
-        items[::-1], T.timestamp(), kind
-    )
+    assert data._movement_at(items, T.timestamp(), kind)["line"] == second
 
 
-@pytest.mark.xfail(
-    strict=True,
-    reason="scoring_lines takes the rung nearest 50% without the 15-85% cut of PLAN section 5 (3 real games: "
-    "401767913 total 95%, 401809937 total 96%, 401809939 spread 92%); a bug only if that cut covers "
-    "scoring lines",
-)
+def test_the_archive_lists_line_moves_oldest_first() -> None:
+    """The reason the rule above is right: the order inside a list is the order in time."""
+    lists = 0
+    for row in data._lines(data.ESPN_LINES):
+        for key in ("tr_spread_movement", "tr_total_movement"):
+            stamps = [data.parse(i["line_date_utc"]) for i in row.get(key) or [] if i.get("line_date_utc")]
+            assert stamps == sorted(stamps)
+            lists += len(stamps) > 1
+    assert lists > 17_000
+
+
 def test_scoring_line_is_a_rung_inside_15_to_85() -> None:
     games = pd.DataFrame([{"event_id": "a"}])
     pm = {"a": {"spread": [[-8.5, 0.92, 30.0, None, 0]], "total": [], "ml": []}}
     assert lines.scoring_lines(games, pm)["x_src_margin"].iloc[0] == "none"
+    pm["a"]["spread"].append([-2.5, 0.80, 30.0, None, 0])
+    assert lines.scoring_lines(games, pm)["x_margin"].iloc[0] == -2.5
 
 
 class _Feed:
@@ -134,7 +127,8 @@ class _Feed:
 @pytest.mark.xfail(
     strict=True,
     reason="fetch_intl_prices.cash_floor sets the smallest fill kept from the market's lifetime volume, which "
-    "includes trading after the decision time",
+    "includes trading after the decision time. Every fill kept is still a real earlier trade, and the prices were "
+    "within 0.4 to 1.8 cents of one-minute mids (check_prices.py), so this is stated, not repaired",
 )
 def test_fill_filter_ignores_volume_traded_later() -> None:
     game = {"event_id": "a", "tip": T.isoformat(), "home": HOME, "away": AWAY}

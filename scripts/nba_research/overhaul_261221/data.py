@@ -26,7 +26,7 @@ import tempfile
 import time
 from collections import defaultdict
 from collections.abc import Iterator
-from datetime import UTC, date, datetime
+from datetime import UTC, date, datetime, timedelta
 from pathlib import Path
 from typing import Any
 from zoneinfo import ZoneInfo
@@ -67,6 +67,10 @@ HIGH_ALTITUDE = {"Denver Nuggets", "Utah Jazz"}
 # Played away from the home team's arena: the 2020 restart and the NBA Cup rounds in Las Vegas.
 BUBBLE = ("2020-07-30", "2020-10-12")
 CUP_DATES = {"2023-12-07", "2023-12-09", "2024-12-14", "2024-12-17", "2025-12-13", "2025-12-16"}
+# The scoreboard gives these four games of February 2020 a morning time on the next day. Their lines stop
+# the evening before and the closing-line file dates them a day earlier. Twelve hours back gives the
+# right date and a decision time before the real one.
+LATE_TIPS = {"401161490", "401161528", "401161530", "401161536"}
 
 STUDY_CHAMPION_TOTAL = {"iso90_avail": 0.20, "iso180_avail": 0.35, "v10_avail": 0.30, "v9_1_hl_blend": 0.15}
 
@@ -104,10 +108,12 @@ def _games() -> dict[str, dict[str, Any]]:
     games: dict[str, dict[str, Any]] = {}
     for path in (SCOREBOARD, STORE):
         for r in _lines(path):
+            event_id = str(r["event_id"])
             tip = parse(r["event_start_utc"])
+            if event_id in LATE_TIPS:
+                tip -= timedelta(hours=12)
             if tip >= SEAL_UTC or r["season_type"] == "preseason" or r["competition_type"] == "ALLSTAR":
                 continue
-            event_id = str(r["event_id"])
             if event_id in games or r["status"] != "completed":
                 continue
             day = tip.astimezone(ET).date().isoformat()
@@ -160,7 +166,8 @@ def _add_schedule(games: dict[str, dict[str, Any]]) -> None:
 
 def _movement_at(items: list[dict[str, Any]], cutoff: float, kind: str) -> dict[str, float]:
     """Newest stamped sportsbook line at or before `cutoff`. An entry without a corrected stamp or
-    without both prices is skipped, never guessed."""
+    without both prices is skipped, never guessed. The archive lists entries oldest first, so of two
+    with the same stamp the later one in the list is the newer."""
     best: dict[str, float] = {}
     low, high = ("away_implied", "home_implied") if kind == "margin" else ("under_implied", "over_implied")
     sigma = ANCHOR_SIGMA_SPREAD if kind == "margin" else ANCHOR_SIGMA_TOTAL
