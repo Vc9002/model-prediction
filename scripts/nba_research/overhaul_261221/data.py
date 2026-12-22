@@ -19,9 +19,11 @@ from __future__ import annotations
 import hashlib
 import json
 import math
+import msvcrt
 import os
 import pickle
 import tempfile
+import time
 from collections import defaultdict
 from collections.abc import Iterator
 from datetime import UTC, date, datetime
@@ -354,16 +356,27 @@ def load_training() -> tuple[pd.DataFrame, dict[str, dict[str, Any]]]:
         stat = path.stat()
         digest.update(f"{path}|{stat.st_size}|{stat.st_mtime_ns}".encode())
     path = SCRATCH / f"training_{digest.hexdigest()[:16]}.pkl"
-    if path.exists():
-        with path.open("rb") as handle:
-            frame, inputs = pickle.load(handle)
-    else:
-        frame, inputs = load_games()
-        SCRATCH.mkdir(parents=True, exist_ok=True)
-        partial = path.with_suffix(f".{os.getpid()}.tmp")
-        with partial.open("wb") as handle:
-            pickle.dump((frame, inputs), handle, protocol=5)
-        partial.replace(path)
+    SCRATCH.mkdir(parents=True, exist_ok=True)
+    # One rebuild at a time: the live game store changes hourly, and several scripts rebuilding at once
+    # would each load the large input cache.
+    with (SCRATCH / "training.lock").open("a+b") as lock:
+        while not path.exists():
+            try:
+                msvcrt.locking(lock.fileno(), msvcrt.LK_NBLCK, 1)
+            except OSError:
+                time.sleep(1.0)
+                continue
+            try:
+                if not path.exists():
+                    partial = path.with_suffix(f".{os.getpid()}.tmp")
+                    with partial.open("wb") as handle:
+                        pickle.dump(load_games(), handle, protocol=5)
+                    partial.replace(path)
+            finally:
+                lock.seek(0)
+                msvcrt.locking(lock.fileno(), msvcrt.LK_UNLCK, 1)
+    with path.open("rb") as handle:
+        frame, inputs = pickle.load(handle)
     if frame["date_et"].max() >= FINAL_FROM_ET:
         raise AssertionError("the training cache holds a final-window game")
     return frame, inputs

@@ -15,7 +15,7 @@ import time
 from collections.abc import Iterator
 from contextlib import contextmanager
 
-from data import SCRATCH
+from scripts.nba_research.overhaul_261221.data import SCRATCH
 
 _logger = logging.getLogger(__name__)
 
