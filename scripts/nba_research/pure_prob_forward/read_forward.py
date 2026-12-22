@@ -28,6 +28,13 @@ Final-read rules added before any test forecast existed (project decision #39):
 Added from the runner's review, also before any test forecast existed (not in decision #39):
 - the log must hold every head in the runner's --heads file, so lines cut from its end are caught, after
   trying the second copy of the log; a missing or lagging heads file is only reported.
+Added from the review of this reader, also before any test forecast existed (not in decision #39):
+- a log or a needed save that cannot be opened (other than not found), a damaged save while the second
+  copy's folder is absent, and two sound logs that disagree all refuse before the marker;
+- a resume also needs the same scored games, the same dropped games with their reasons and the same scored
+  files, all recorded in the marker;
+- a heads row older than the log that names no line of it shows another log was there: that refuses;
+- the report names the log copy used, both lengths, what was wrong with either, and the older heads.
 """
 
 from __future__ import annotations
@@ -38,10 +45,9 @@ os.environ.setdefault("OPENBLAS_NUM_THREADS", "1")
 
 import argparse
 import hashlib
+import io
 import json
 import sys
-import zipfile
-import zlib
 from collections import Counter
 from collections.abc import Callable, Mapping, Sequence
 from datetime import UTC, datetime, timedelta
@@ -199,8 +205,10 @@ def read_heads(path: Path) -> tuple[list[tuple[datetime, int, str]], int] | None
         if fields == [""] or fields[0] == "utc" or (len(fields) == 6 and fields[3] == "broken"):
             continue
         try:
+            if len(fields) != 6:  # a cut row must not be taken for a head
+                raise ValueError
             utc, length, head = _utc(fields[0]), int(fields[4]), fields[3]
-        except (ValueError, IndexError):
+        except (ValueError, Refused):
             unreadable += 1
             continue
         if length > 0:
@@ -209,36 +217,64 @@ def read_heads(path: Path) -> tuple[list[tuple[datetime, int, str]], int] | None
 
 
 def _holds(records: Sequence[Mapping[str, Any]], rows: Sequence[tuple[datetime, int, str]]) -> bool:
-    """Every head recorded since this log began is a line of it, so nothing was cut or rewritten."""
-    began = _utc(records[0]["utc"])
-    return all(
-        length <= len(records) and records[length - 1]["hash"] == head
-        for utc, length, head in rows
-        if utc >= began
-    )
+    """Every recorded head is a line of this log, so nothing was cut, rewritten or started over."""
+    return all(length <= len(records) and records[length - 1]["hash"] == head for _, length, head in rows)
 
 
-def load_chain(root: Path, copy: Path, rows: Sequence[tuple[datetime, int, str]]) -> list[dict[str, Any]]:
+def load_chain(
+    root: Path, copy: Path, rows: Sequence[tuple[datetime, int, str]]
+) -> tuple[list[dict[str, Any]], dict[str, Any]]:
     """The log, or its second copy when the first is broken, shorter or does not hold the recorded heads."""
-    usable, faults = [], []
-    for base in (root, copy):
+    logs: dict[str, list[dict[str, Any]]] = {}
+    problems = []
+    for name, base in (("root", root), ("copy", copy)):
         try:
             if records := chainlog.verify(base):
-                usable.append(records)
-        except (chainlog.ChainError, OSError) as error:
-            faults.append(error)
-    if not usable:
-        raise Refused(f"both copies of the log are unusable: {faults}")
-    if len(usable) == 2 and len(usable[1]) > len(usable[0]) and usable[1][: len(usable[0])] == usable[0]:
-        usable.reverse()
-    for records in usable:
-        if _holds(records, rows):
-            return records
+                logs[name] = records
+            else:
+                problems.append(f"{name}: no log")
+        except chainlog.ChainError as error:
+            problems.append(f"{name}: {error}")
+        except FileNotFoundError:
+            problems.append(f"{name}: no log")
+        except OSError as error:  # it may hold lines the other copy lacks
+            raise Refused(f"the log under {base} cannot be opened: {error}") from error
+    if not logs:
+        raise Refused(f"both copies of the log are unusable: {problems}")
+    order = list(logs)
+    if len(logs) == 2:
+        short, long = sorted(order, key=lambda name: len(logs[name]))
+        if logs[long][: len(logs[short])] != logs[short]:
+            raise Refused("the two copies of the log disagree")
+        if len(logs[short]) < len(logs[long]):
+            problems.append(f"{short}: {len(logs[long]) - len(logs[short])} lines short")
+            order = [long, short]
+    for name in order:
+        if _holds(logs[name], rows):
+            lines = {base: len(logs[base]) if base in logs else None for base in ("root", "copy")}
+            return logs[name], {"used": name, "lines": lines, "problems": problems}
+    for name in order:
+        began = _utc(logs[name][0]["utc"])
+        if _holds(logs[name], [row for row in rows if row[0] >= began]):
+            raise Refused("the chain heads file shows another log before this one's start line")
     raise Refused("the chain heads file is ahead of the log: lines were cut or rewritten")
 
 
+def _unopenable(folder: Path) -> OSError | None:
+    """Why a file of a save cannot be read now, if it is not simply gone. A later try might succeed."""
+    try:
+        for path in folder.iterdir():
+            path.read_bytes()
+    except FileNotFoundError:
+        return None
+    except OSError as error:
+        return error
+    return None
+
+
 def saved_folder(root: Path, copy: Path, record: Mapping[str, Any], expected: str) -> Path | None:
-    """The first copy of a saved game that is what the log says; None when neither is."""
+    """The first copy of a saved game that is what the log says; None when both are damaged or gone."""
+    blocked = None
     for base in (root, copy):
         try:
             folder = chainlog.verify_game(base, record)
@@ -247,26 +283,37 @@ def saved_folder(root: Path, copy: Path, record: Mapping[str, Any], expected: st
                 record["event_id"]
             ):
                 return folder
-        except (chainlog.ChainError, OSError, ValueError, KeyError, AttributeError):
+        except FileNotFoundError:
             continue
+        except OSError as error:
+            blocked = error
+        except (chainlog.ChainError, ValueError, KeyError, AttributeError):
+            blocked = _unopenable(base / chainlog.GAMES / str(record["event_id"])) or blocked
+    if blocked:
+        raise Refused(f"saved game {record['event_id']} cannot be opened: {blocked}")
+    if not (copy / chainlog.GAMES).is_dir():
+        raise Refused(
+            f"saved game {record['event_id']} is damaged and the second copy's folder is absent: {copy} "
+            "(give its place with --copy)"
+        )
     return None
 
 
 def check_log(
     root: Path, copy: Path, expected: str, rows: Sequence[tuple[datetime, int, str]]
-) -> tuple[list[dict[str, Any]], dict[str, Path | None]]:
-    """The chain, its start line, and where each saved game can be read from (None: nowhere)."""
+) -> tuple[list[dict[str, Any]], dict[str, Path | None], dict[str, Any]]:
+    """The chain, where each saved game can be read from (None: nowhere) and which copy of the log it is."""
     if (root / "HALT.txt").exists():
         raise Refused("the runner halted the test (HALT.txt): the person decides first")
-    records = load_chain(root, copy, rows)
-    if records and records[0]["data"].get("in_test") is not True:
+    records, used = load_chain(root, copy, rows)
+    if records[0]["data"].get("in_test") is not True:
         raise Refused("this log is a dry run, not the test")
-    if not records or records[0]["data"].get("freeze_manifest_sha256") != expected:
+    if records[0]["data"].get("freeze_manifest_sha256") != expected:
         raise Refused("the log does not start with this freeze manifest")
     saves = {
         str(r["event_id"]): saved_folder(root, copy, r, expected) for r in records if r["kind"] == "saved"
     }
-    return records, saves
+    return records, saves, used
 
 
 def check_playoffs_over(results: Sequence[Mapping[str, Any]]) -> None:
@@ -308,13 +355,20 @@ def _lines_by_game(records: Sequence[Mapping[str, Any]]) -> dict[str, dict[str, 
     return out
 
 
-def _joints(folder: Path, event_id: str) -> dict[str, np.ndarray] | str:
-    """The three saved joint distributions (INTERFACE.md "Joint file"), or why the game cannot be scored.
+def _joints(folder: Path, event_id: str) -> tuple[dict[str, np.ndarray], str] | str:
+    """The three saved joint distributions (INTERFACE.md "Joint file") and their file's hash, or why the game
+    cannot be scored.
 
     A file that was saved wrong can never be mended, so it costs its game, not the whole read.
     """
     try:
-        with np.load(folder / "distribution.npz", allow_pickle=False) as blob:
+        content = (folder / "distribution.npz").read_bytes()
+    except FileNotFoundError:
+        return "BAD_DISTRIBUTION"
+    except OSError as error:
+        raise Refused(f"saved game {event_id} cannot be opened: {error}") from error
+    try:
+        with np.load(io.BytesIO(content), allow_pickle=False) as blob:
             names = [str(n) for n in blob["model"]]
             if not set(MODELS) <= set(names):
                 return "MODEL_MISSING"
@@ -323,8 +377,10 @@ def _joints(folder: Path, event_id: str) -> dict[str, np.ndarray] | str:
             if [str(e) for e in blob["event_id"]] != [event_id]:
                 return "BAD_DISTRIBUTION"
             stack = np.asarray(blob["joint"], dtype=float)
-    except (EOFError, KeyError, ValueError, TypeError, zipfile.BadZipFile, zlib.error):
-        return "BAD_DISTRIBUTION"  # the hashes match, so it was saved unreadable and can never be read
+    except MemoryError:
+        raise
+    except Exception:  # noqa: BLE001 - the hashes match and these are bytes in memory: saved unreadable, for good
+        return "BAD_DISTRIBUTION"
     if stack.shape != (len(names), len(MARGINS), len(TOTALS)):
         return "BAD_DISTRIBUTION"
     for joint in stack:
@@ -336,7 +392,7 @@ def _joints(folder: Path, event_id: str) -> dict[str, np.ndarray] | str:
         )
         if not good:
             return "BAD_DISTRIBUTION"
-    return {name: stack[names.index(name)] for name in MODELS}
+    return {name: stack[names.index(name)] for name in MODELS}, hashlib.sha256(content).hexdigest()
 
 
 def _final(game: Mapping[str, Any] | None) -> bool:
@@ -405,8 +461,9 @@ def collect(
     saves: Mapping[str, Path | None],
     results: Sequence[Mapping[str, Any]],
     listed: Mapping[str, str],
-) -> tuple[pd.DataFrame, dict[str, Saved], dict[str, Any]]:
-    """The games all three forecast before tip, their saved distributions, and the counts of the rest."""
+) -> tuple[pd.DataFrame, dict[str, Saved], dict[str, Any], dict[str, Any]]:
+    """The games all three forecast before tip, their saved distributions, the counts of the rest and what a
+    resumed read must find again."""
     lines = _lines_by_game(records)
     saved_at = [_utc(r["utc"]) for r in records if r["kind"] == "saved"]
     if not saved_at:
@@ -425,13 +482,25 @@ def collect(
     }
     # A logged game with no final result (cancelled, or never ingested) is counted, not forgotten.
     finished = set(named) | out_of_play
-    unplayed = 0
+    unplayed = []
     for event_id, kinds in lines.items():
         tips = [r["data"]["tip_utc"] for r in kinds.values() if "tip_utc" in r["data"]]
         if event_id not in finished and (not tips or _utc(tips[-1]) > first):
-            unplayed += 1
-    counted = {"NO_FINAL_RESULT": unplayed, "DAMAGED_SAVE": len(damaged), "LISTED_NO_RESULT": len(listed)}
+            unplayed.append(event_id)
+    dropped = dict.fromkeys(unplayed, "NO_FINAL_RESULT")
+    dropped |= dict.fromkeys(listed, "LISTED_NO_RESULT") | dict.fromkeys(damaged, "DAMAGED_SAVE")
+    files: dict[str, str] = {}
+    counted = {
+        "NO_FINAL_RESULT": len(unplayed),
+        "DAMAGED_SAVE": len(damaged),
+        "LISTED_NO_RESULT": len(listed),
+    }
     excluded: Counter[str] = Counter({reason: n for reason, n in counted.items() if n})
+
+    def drop(event_id: str, reason: str) -> None:
+        excluded[reason] += 1
+        dropped[event_id] = reason
+
     flags: Counter[str] = Counter()
     rows: list[dict[str, Any]] = []
     parts: dict[str, list[tuple[np.ndarray, np.ndarray, float]]] = {name: [] for name in MODELS}
@@ -439,31 +508,33 @@ def collect(
         kinds = lines.get(event_id, {})
         if "saved" not in kinds:
             if "excluded" in kinds:
-                excluded[str(kinds["excluded"]["data"]["reason"])] += 1
+                drop(event_id, str(kinds["excluded"]["data"]["reason"]))
             else:
-                excluded["SEEN_NEVER_SAVED" if kinds else "NOT_IN_LOG"] += 1
+                drop(event_id, "SEEN_NEVER_SAVED" if kinds else "NOT_IN_LOG")
             continue
         record = kinds["saved"]
         tip, start = _utc(record["data"]["tip_utc"]), _utc(game["start_utc"])
         written = max(_utc(record["data"]["saved_utc"]), _utc(record["utc"]))
         if written >= min(tip, start):
-            excluded["SAVED_AFTER_TIP"] += 1
+            drop(event_id, "SAVED_AFTER_TIP")
             continue
         if abs(start - tip) > MOVED:
-            excluded["TIP_MOVED"] += 1
+            drop(event_id, "TIP_MOVED")
             continue
         home, away = int(game["home_score"]), int(game["away_score"])
         if home == away:
-            excluded["NO_FINAL_RESULT"] += 1
+            drop(event_id, "NO_FINAL_RESULT")
             continue
         joints = _joints(saves[event_id], event_id)
         if isinstance(joints, str):
-            excluded[joints] += 1
+            drop(event_id, joints)
             continue
+        joints, content = joints
         row, column = home - away + MARGIN_MAX, home + away - TOTAL_MIN
         if not (0 <= row < len(MARGINS) and 0 <= column < len(TOTALS)):
-            excluded["OFF_LATTICE"] += 1  # no model has a probability for it
+            drop(event_id, "OFF_LATTICE")  # no model has a probability for it
             continue
+        files[event_id] = content
         for name, joint in joints.items():
             parts[name].append((joint.sum(axis=1), joint.sum(axis=0), float(joint[row, column])))
         flags.update(record["data"].get("flags") or ())
@@ -493,7 +564,12 @@ def collect(
         "listed_without_result": dict(sorted(listed.items())),
         "clock_steps_back": clock_steps_back(records),
     }
-    return frame, distributions, counts
+    fingerprint = {
+        "scored_games": sorted(files),
+        "dropped_games": dict(sorted(dropped.items())),
+        "scored_files_sha256": hashlib.sha256(json.dumps(sorted(files.items())).encode()).hexdigest(),
+    }
+    return frame, distributions, counts, fingerprint
 
 
 def _identity(event_id: str, record: Mapping[str, Any], game: Mapping[str, Any] | None) -> dict[str, str]:
@@ -568,12 +644,17 @@ def _checked(
     check_snapshot(root, repo)
     recorded = read_heads(heads)
     rows, unreadable = recorded or ([], 0)
-    records, saves = check_log(root, copy, manifest_sha256, rows)
-    last = max((length for utc, length, _ in rows if utc >= _utc(records[0]["utc"])), default=0)
+    records, saves, used = check_log(root, copy, manifest_sha256, rows)
+    began = _utc(records[0]["utc"])
+    last = max((length for utc, length, _ in rows if utc >= began), default=0)
     state = {
-        "file_found": recorded is not None,
-        "log_lines_after_last_head": len(records) - last,
-        "unreadable_rows": unreadable,
+        "chain_heads": {
+            "file_found": recorded is not None,
+            "log_lines_after_last_head": len(records) - last,
+            "rows_before_log_start": sum(utc < began for utc, _, _ in rows),
+            "unreadable_rows": unreadable,
+        },
+        "log_copy": used,
     }
     games = results(data)
     check_code(repo, manifest)
@@ -599,7 +680,7 @@ def list_missing(
         "saved_games": len(saves),
         "without_result": gaps,
         "damaged_saves": damaged,
-        "chain_heads": state,
+        **state,
     }
 
 
@@ -625,15 +706,16 @@ def read(
     records, saves, games, state = _checked(manifest_sha256, root, copy, heads, data, results, manifest, repo)
     check_playoffs_over(games)
     listed, listed_sha256 = read_missing(missing, missing_results(records, saves, games))
-    frame, distributions, counts = collect(records, saves, games, listed)
+    frame, distributions, counts, fingerprint = collect(records, saves, games, listed)
     inputs = {
         "freeze_manifest_sha256": manifest_sha256,
         "chain_head": records[-1]["hash"],
         "results_sha256": results_hash(saves, games),
         "missing_list_sha256": listed_sha256,
+        **fingerprint,
     }
     started = _started(marker, now, inputs)
-    report = {**started, "time_witness": WITNESS, "chain_heads": state, **counts}
+    report = {**started, "time_witness": WITNESS, **state, **counts}
     report |= score(frame, distributions)
     blob = json.dumps(report, indent=2).encode()
     _write_once(result, blob)

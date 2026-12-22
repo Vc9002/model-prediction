@@ -480,6 +480,7 @@ def test_reads_what_the_runner_writes(tmp_path: Path, monkeypatch: pytest.Monkey
     assert report["chain_heads"] == {
         "file_found": True,
         "log_lines_after_last_head": 0,
+        "rows_before_log_start": 0,
         "unreadable_rows": 0,
     }
     assert report["flags_on_scored_games"] == {"form stale: 1 earlier games": 1}
@@ -727,8 +728,10 @@ def test_list_missing_shows_ids_and_no_figure(world: World) -> None:
         "chain_heads": {
             "file_found": False,
             "log_lines_after_last_head": 7,
+            "rows_before_log_start": 0,
             "unreadable_rows": 0,
         },
+        "log_copy": {"used": "root", "lines": {"root": 7, "copy": None}, "problems": ["copy: no log"]},
     }
     assert not (world.root / rf.MARKER).exists()
 
@@ -782,14 +785,15 @@ def test_a_missing_or_lagging_heads_file_is_only_reported(
     world: World, lines: tuple[int, ...] | None, behind: int
 ) -> None:
     if lines:
-        # A pass before the test began, the runner's mark for a broken log, a spoiled and an unfinished row.
-        extra = _row(40, "0" * 64, TIP - timedelta(days=9)) + f"{TIP.isoformat()},tip,1,broken,,\nspoiled\n"
+        # The runner's mark for a broken log, a spoiled and an unfinished row.
+        extra = f"{TIP.isoformat()},tip,1,broken,,\nspoiled\n"
         _record_heads(world, *lines, extra=extra + f"{TIP.isoformat()},tip,0,abc,9")
     report = world.read()
     assert report["games_scored"] == 6
     assert report["chain_heads"] == {
         "file_found": lines is not None,
         "log_lines_after_last_head": behind,
+        "rows_before_log_start": 0,
         "unreadable_rows": 1 if lines else 0,
     }
 
@@ -797,3 +801,142 @@ def test_a_missing_or_lagging_heads_file_is_only_reported(
 def test_a_broken_log_leaves_the_usual_place_for_the_copy(world: World) -> None:
     _change_log(world)
     assert rf.logged_copy(world.root) == chainlog.copy_root(world.root, world.root) == chainlog.COPY_ROOT
+
+
+@pytest.mark.parametrize("when", ["damaged", "restored"])
+def test_no_resume_when_the_games_read_would_differ(
+    world: World, monkeypatch: pytest.MonkeyPatch, when: str
+) -> None:
+    copies = world.second_copy()
+    _damage(copies, "g0")
+    kept = (world.root / chainlog.GAMES / "g0" / "distribution.npz").read_bytes()
+    if when == "restored":
+        _damage(world.root, "g0")
+    _stops_after_marker(world, monkeypatch)
+    if when == "restored":
+        (world.root / chainlog.GAMES / "g0" / "distribution.npz").write_bytes(kept)
+    else:
+        _damage(world.root, "g0")
+    with pytest.raises(rf.Refused, match="cannot resume"):
+        world.read()
+
+
+def _locked(monkeypatch: pytest.MonkeyPatch, *paths: Path) -> None:
+    """Those files, or any file under those folders, are held by something else."""
+    real_bytes, real_text = Path.read_bytes, Path.read_text
+
+    def held(path: Path) -> None:
+        if any(path == p or p in path.parents for p in paths):
+            raise PermissionError(f"held: {path}")
+
+    def read_bytes(self: Path) -> bytes:
+        held(self)
+        return real_bytes(self)
+
+    def read_text(self: Path, *args: Any, **kwargs: Any) -> str:
+        held(self)
+        return real_text(self, *args, **kwargs)
+
+    monkeypatch.setattr(Path, "read_bytes", read_bytes)
+    monkeypatch.setattr(Path, "read_text", read_text)
+
+
+@pytest.mark.parametrize("name", ["distribution.npz", "SHA256SUMS", "meta.json"])
+def test_a_save_that_cannot_be_opened_refuses(
+    world: World, monkeypatch: pytest.MonkeyPatch, name: str
+) -> None:
+    _locked(monkeypatch, world.root / chainlog.GAMES / "g0" / name)
+    _refuses(world, "g0 cannot be opened")
+
+
+def test_a_held_save_with_a_sound_second_copy_is_read(world: World, monkeypatch: pytest.MonkeyPatch) -> None:
+    world.second_copy()
+    _locked(monkeypatch, world.root / chainlog.GAMES / "g0")
+    assert world.read()["games_scored"] == 6
+
+
+def test_a_damaged_save_with_no_copy_folder_refuses(world: World) -> None:
+    _damage(world.root, "g0")
+    _refuses(world, "second copy's folder is absent", copy=world.copy.parent / "not_there")
+
+
+@pytest.mark.parametrize("base", ["root", "copy"])
+def test_a_log_that_cannot_be_opened_refuses(
+    world: World, monkeypatch: pytest.MonkeyPatch, base: str
+) -> None:
+    world.second_copy()
+    _locked(monkeypatch, getattr(world, base) / chainlog.CHAIN)
+    _refuses(world, "cannot be opened")
+
+
+def test_two_sound_logs_that_disagree_refuse(world: World) -> None:
+    copies = world.second_copy()
+    chainlog.append(world.root, "versions", None, {"a": 1}, now=TIP)
+    chainlog.append(copies, "versions", None, {"a": 2}, now=TIP)
+    _refuses(world, "disagree")
+
+
+@pytest.mark.parametrize(
+    ("damage", "used", "problem"),
+    [("cut", "copy", "root: 1 lines short"), ("broken", "copy", "root: log chain broken")],
+)
+def test_the_report_names_the_log_copy_used(world: World, damage: str, used: str, problem: str) -> None:
+    world.second_copy()
+    _cut_last_line(world.root) if damage == "cut" else _change_log(world)
+    report = world.read()
+    assert report["log_copy"]["used"] == used
+    assert report["log_copy"]["lines"] == {"root": 6 if damage == "cut" else None, "copy": 7}
+    assert report["log_copy"]["problems"][0].startswith(problem)
+
+
+def test_an_older_head_of_this_log_is_counted(world: World) -> None:
+    head = chainlog.verify(world.root)[2]["hash"]  # a clock that stepped back, not another log
+    _record_heads(world, 7, extra=_row(3, head, TIP - timedelta(days=9)))
+    assert world.read()["chain_heads"]["rows_before_log_start"] == 1
+
+
+@pytest.mark.parametrize("length", [1, 40])
+def test_heads_of_an_earlier_log_refuse(world: World, length: int) -> None:
+    _record_heads(world, 7, extra=_row(length, "0" * 64, TIP - timedelta(days=9)))
+    _refuses(world, "another log before")
+
+
+def test_the_marker_records_what_was_read(world: World) -> None:
+    world.second_copy()
+    _damage(world.root, "g0")
+    _damage(world.copy, "g0")
+    report = world.read()
+    marker = json.loads((world.root / rf.MARKER).read_text())
+    assert marker["scored_games"] == ["g1", "g2", "g3", "g4", "g5"]
+    assert marker["dropped_games"]["g0"] == "DAMAGED_SAVE"
+    assert len(marker["dropped_games"]) == report["games_excluded"]
+    assert len(marker["scored_files_sha256"]) == 64
+
+
+@pytest.mark.parametrize(
+    "row",
+    ["2027-01-05T00:00:00,tip,0," + "0" * 64 + ",3,0", "2027-01-05T00:00:00+00:00,tip,0,abc,9"],
+    ids=["no-zone", "cut-length"],
+)
+def test_a_heads_row_the_runner_would_skip_is_skipped(world: World, row: str) -> None:
+    _record_heads(world, 7, extra=row + "\n")
+    assert world.read()["chain_heads"]["unreadable_rows"] == 1
+
+
+@pytest.mark.parametrize("error", [NotImplementedError, OSError, RuntimeError])
+def test_any_parse_failure_costs_only_its_game(
+    world: World, monkeypatch: pytest.MonkeyPatch, error: type[Exception]
+) -> None:
+    real = np.load
+    loads = []
+
+    def load(*args: Any, **kwargs: Any) -> Any:
+        loads.append(1)
+        if len(loads) == 1:
+            raise error("corrupt header")
+        return real(*args, **kwargs)
+
+    monkeypatch.setattr(rf.np, "load", load)
+    report = world.read()
+    assert report["excluded_by_reason"]["BAD_DISTRIBUTION"] == 1
+    assert report["games_scored"] == 5
