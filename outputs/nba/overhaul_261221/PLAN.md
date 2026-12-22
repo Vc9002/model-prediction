@@ -225,6 +225,34 @@ and 8 come from it. The amendments themselves are unchanged.*
     margin line (0-3, 3.5-6.5, 7-10, over 10), total line (under 225, 225-235, over 235), home favourite
     or not, any back-to-back or none, both injury reports in or not, line source.
 
+*Second set, 2026-12-21 19:16 local, still before any candidate was fitted or scored and before any
+helper had reported a number. These only settle wording that could be read two ways.*
+
+14. **Choosing, exact reading.**
+    - Main: the comparison games are those of 2021-22 and 2022-23 with a stamped line in both markets.
+      For W3, "none gets worse" means that no primary metric has a higher mean loss.
+    - Own view: O2 replaces O1, and O3 replaces the winner of that, only if its mean squared distance to
+      the 60-minute line is lower in both seasons for the margin **and** for the total. "Not worse on
+      results than O1" means: no primary metric worse with its interval clear of zero, and at most one of
+      the three with a higher mean loss. If a version fails that, the next simpler one is taken.
+    - O4's trigger is read on the margin. It is a condition for building it, not a duty to.
+15. **Widths of the own view.** The table of the chosen main shape, widened by the own view's mean squared
+    gap to the closing line in earlier seasons (from 2018-19). The main forecast adds nothing for the
+    distance between the 60-minute line and the close, which is negligible (0.6 to 1.7 points against 13
+    to 18).
+16. **Weight in W3.** Regression through the origin of (result - line) on (own view - line), prior mean 0
+    and SD 0.1, separately for margin and total, on earlier seasons with stamped lines (from 2018-19).
+17. **Rule 2, months:** "6 of the 8" is applied as at least 75% of the months with 60 or more comparison
+    games.
+18. **What is scored on the final window:** the chosen main forecast, the chosen own view, O1 as the
+    independent layer (reported, no verdict), and the four baselines. No other candidate.
+19. **The final read has two steps.** Step one freezes every parameter in a file, loads the window once,
+    writes all forecasts and results per game to one file and prints counts only. Step two scores that
+    file. It first checks that the champions' figures match the published ones for the same dates (spread
+    margin MAE 11.019 on 762 games and 11.356 on 466; moneyline Brier 0.2159 and 0.1787; total MAE 15.100
+    on 759) and stops before computing any candidate figure if they do not. The same code is rehearsed on
+    earlier seasons first.
+
 ## 12. What I had already seen
 
 - Closing line against champion on the final window, from the spread v13 and total v14 reports.
