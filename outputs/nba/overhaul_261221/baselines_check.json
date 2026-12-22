@@ -5,7 +5,7 @@
   "margin_vs_close": {
    "n": 9003,
    "correlation": 0.9124395698440858,
-   "slope_on_line": 0.8590409755285953,
+   "slope_on_line": 0.8590409755285948,
    "mean_abs_gap": 2.1707446568640947,
    "mean_gap": -0.03232468172212384
   },
@@ -23,16 +23,16 @@
    "largest_rise": 0.0
   },
   "total_ladder": {
-   "n": 2648,
+   "n": 2647,
    "share_games_never_rising": 1.0,
    "share_games_lowest_above_highest": 1.0,
    "largest_rise": 0.0
   },
-  "p_cover_mean": 0.49743160664169644,
-  "p_cover_sd": 0.03159562298312567,
-  "p_cover_corr_with_margin_minus_x": 0.9145967325353377,
-  "p_over_mean": 0.501832806680648,
-  "p_over_sd": 0.011335197884268504
+  "p_cover_mean": 0.49741994037659565,
+  "p_cover_sd": 0.03154988423543734,
+  "p_cover_corr_with_margin_minus_x": 0.9143948361943991,
+  "p_over_mean": 0.5016791036866891,
+  "p_over_sd": 0.008121185827464865
  },
  "champion_total_mean_vs_games_column": {
   "n": 5149,
@@ -46,12 +46,12 @@
   "v9_1_hl_blend": 0.15
  },
  "total_over_served_vs_own_centre": {
-  "n": 2648,
-  "mean_abs": 0.051543962887922554,
-  "max_abs": 0.29489835833759415
+  "n": 2647,
+  "mean_abs": 0.05145202696217656,
+  "max_abs": 0.19985387949794114
  },
  "total_over_missing": {
-  "champion": 20567,
+  "champion": 20568,
   "champion_own_centre": 18067
  },
  "moneyline_vs_spread_champion": {
@@ -298,18 +298,18 @@
    "games": 1321,
    "no_margin_number": 1,
    "no_total_number": 0,
-   "opener_total": 1287
+   "opener_total": 1288
   },
   "2026": {
    "p_home": 0,
    "margin_point": 0,
    "p_cover": 0,
    "total_point": 11,
-   "p_over": 17,
+   "p_over": 18,
    "games": 94,
    "no_margin_number": 0,
    "no_total_number": 0,
-   "opener_total": 7
+   "opener_total": 8
   }
  },
  "stored_inputs_comparison": {
@@ -373,7 +373,7 @@
    },
    "p_cls_over": {
     "n": 5148,
-    "mean_abs": 0.0007749954208699049,
+    "mean_abs": 0.0007749896352051955,
     "max_abs": 0.027328606233189667
    },
    "features_differing": {
@@ -387,5 +387,5 @@
    }
   }
  },
- "run_seconds": 44.0
+ "run_seconds": 42.3
 }
