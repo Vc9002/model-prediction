@@ -3,7 +3,7 @@
 # and `run_forward.py start` has opened the test. Needs an elevated shell (S4U), like the other worker tasks.
 # It adds its own two tasks and replaces nothing else.
 # Health, read-only, for an alert (exit 1 and one line when something is wrong):
-#   $env:MODEL_PREDICTION_RUNTIME_ROOT='E:\model-prediction-runtime'; python <snapshot>\scripts\nba_research\pure_prob_forward\run_forward.py check
+#   $env:MODEL_PREDICTION_RUNTIME_ROOT='E:\model-prediction-runtime'; & 'E:\model-prediction-runtime\research\nba_pure_forward\venv\Scripts\python.exe' -I -B <snapshot>\scripts\nba_research\pure_prob_forward\run_forward.py check --heads E:\MP\outputs\nba\pure_prob_forward\chain_heads.csv
 [CmdletBinding()]
 param(
     # The frozen copy of the code the test runs from, never the working tree.
@@ -11,7 +11,8 @@ param(
     # In the working tree, so the nightly git sync takes the chain heads off the runtime root.
     [string]$HeadsFile = 'E:\MP\outputs\nba\pure_prob_forward\chain_heads.csv',
     [string]$RuntimeRoot = 'E:\model-prediction-runtime',
-    [string]$Py = 'C:\Users\Vince\AppData\Local\Programs\Python\Python312\python.exe',
+    # The test's own venv: every pass refuses any other python.
+    [string]$Py = 'E:\model-prediction-runtime\research\nba_pure_forward\venv\Scripts\python.exe',
     [string]$User = "$env:USERDOMAIN\$env:USERNAME"
 )
 $ErrorActionPreference = 'Stop'
@@ -20,6 +21,8 @@ if (-not (Test-Path -LiteralPath (Join-Path $SnapshotRoot 'scripts\nba_research\
 }
 
 $vbs = Join-Path $SnapshotRoot 'scripts\run_silent.vbs'
+if (-not (Test-Path -LiteralPath $vbs)) { throw "no run_silent.vbs at $vbs" }
+if (-not (Test-Path -LiteralPath $Py)) { throw "no python at $Py" }
 $script = Join-Path $SnapshotRoot 'scripts\nba_research\pure_prob_forward\run_forward.py'
 
 function Register-ForwardTask([string]$TaskName, [string]$Pass, $Triggers, [timespan]$Limit, [string]$Description) {
@@ -27,7 +30,7 @@ function Register-ForwardTask([string]$TaskName, [string]$Pass, $Triggers, [time
     # IgnoreNew plus the pass's own lock stop passes overlapping. It takes no lock the daily run takes.
     $settings = New-ScheduledTaskSettingsSet -AllowStartIfOnBatteries -DontStopIfGoingOnBatteries -Hidden `
         -StartWhenAvailable -MultipleInstances IgnoreNew -Priority 7 -ExecutionTimeLimit $Limit
-    $psArgs = "-WindowStyle Hidden -NoProfile -ExecutionPolicy Bypass -Command `"& { `$env:MODEL_PREDICTION_RUNTIME_ROOT = '$RuntimeRoot'; `$env:OPENBLAS_NUM_THREADS = '1'; & '$Py' '$script' $Pass --heads '$HeadsFile'; exit `$LASTEXITCODE }`""
+    $psArgs = "-WindowStyle Hidden -NoProfile -ExecutionPolicy Bypass -Command `"& { `$env:MODEL_PREDICTION_RUNTIME_ROOT = '$RuntimeRoot'; `$env:OPENBLAS_NUM_THREADS = '1'; & '$Py' -I -B '$script' $Pass --heads '$HeadsFile'; exit `$LASTEXITCODE }`""
     $action = New-ScheduledTaskAction -Execute 'wscript.exe' -Argument "`"$vbs`" powershell.exe $psArgs" -WorkingDirectory $SnapshotRoot
     $principal = New-ScheduledTaskPrincipal -UserId $User -LogonType S4U
     Register-ScheduledTask -TaskName $TaskName -Action $action -Trigger $Triggers -Settings $settings `

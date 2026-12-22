@@ -12,7 +12,7 @@ import platform
 import re
 import sys
 import sysconfig
-from collections.abc import Mapping
+from collections.abc import Mapping, Sequence
 from pathlib import Path
 from typing import Any
 
@@ -28,16 +28,24 @@ def on_test_venv(root: Path, prefix: str | None = None) -> bool:
     return Path(prefix or sys.prefix).resolve() == (root / "venv").resolve()
 
 
-def strays(modules: Mapping[str, Any], repo: Path, listed: set[str]) -> list[str]:
-    """Loaded project modules that are not the frozen copy's own."""
+def strays(
+    modules: Mapping[str, Any], repo: Path, listed: set[str], libraries: Sequence[Path] | None = None
+) -> list[str]:
+    """Loaded code that is neither an installed library's nor a listed file of the frozen copy.
+
+    Judged by where the file is, not by the module's name: a top-level ``player_fit`` from another folder is
+    as much stray code as anything under ``scripts``. ``libraries`` defaults to the interpreter's own folders.
+    """
+    repo = repo.resolve()
+    libraries = [Path(p).resolve() for p in libraries or (sys.prefix, sys.base_prefix)]
     found = []
     for name, module in list(modules.items()):
-        if name.split(".")[0] not in ("scripts", "model_prediction"):
-            continue
         file = getattr(module, "__file__", None)
-        if file is None:  # a namespace package has no code of its own
+        if file is None:  # built in, or a namespace package: no file of its own
             continue
         path = Path(file).resolve()
+        if any(path.is_relative_to(library) for library in libraries):
+            continue
         if not path.is_relative_to(repo) or path.relative_to(repo).as_posix() not in listed:
             found.append(name)
     return sorted(found)

@@ -6,12 +6,16 @@
 ``python run_forward.py status``                     counts and reasons only
 ``python run_forward.py check``                      read-only: exit 0 healthy, 1 with a one-line reason
 
-``--heads FILE`` gets one line a pass with the chain's head hash, so the nightly git sync records it off this
-folder. It is a .csv because the sync leaves new .jsonl and .log files untracked.
+``--heads FILE`` gets one line a pass on the real folder with the chain's head hash, so the nightly git sync
+records it off this folder. It is a .csv because the sync leaves new .jsonl and .log files untracked. A pass
+halts when the file names a line the log no longer has.
 
 The real test runs from its frozen copy of the code (a snapshot under the runtime root with this file's repo
 layout) on its own venv, ``<root>/venv``, as ``python -I -B``: every pass checks the manifest's hashes and
-halts if project code loaded from anywhere else or Python or any package differs from ``pip_freeze.txt``.
+halts if code loaded from anywhere but the listed files and the interpreter's own folders, or Python or any
+package differs from ``pip_freeze.txt``. ``--working-tree`` turns these guards off for a dry run from the
+repo, and is refused for the real folder. A second ``start``, another ``--freeze``/``--manifest`` path and a
+``--copy`` holding another log are refused without a halt.
 
 Every save and the log are written a second time on another drive (``chainlog.COPY_ROOT``). A failed copy
 never costs the first save: ``check`` reports it and the morning pass writes a missing game copy again.
@@ -20,7 +24,8 @@ A clock more than 5 minutes behind the last log line saves and logs nothing (exi
 Each pass appends to ``run.log`` under the root and leaves ``last_<pass>.json`` (time, exit code, seconds,
 peak memory), which ``status`` shows.
 
-``--root DIR`` runs against a separate folder (a dry run): its lines are marked as not part of the test.
+``--root DIR`` runs against a separate folder (a dry run): its lines are marked as not part of the test, and
+its history is built under it.
 A hash mismatch writes ``HALT.txt`` and every later pass refuses; only the person removes it.
 Exit 75 is a skip because another pass holds the lock. Touches no ledger, config or schedule.
 """
@@ -40,6 +45,7 @@ from collections.abc import Callable, Iterator, Mapping, Sequence
 from contextlib import contextmanager
 from dataclasses import dataclass, field
 from datetime import UTC, datetime, timedelta
+from functools import partial
 from pathlib import Path
 from typing import Any, Protocol
 from zoneinfo import ZoneInfo
@@ -83,6 +89,10 @@ HALT = "HALT.txt"
 PASSES = "passes.jsonl"
 MORNING_DUE_HOUR = 13  # ET; earlier if the first game's window opens first
 CANCELLED_STATUS = ("STATUS_POSTPONED", "STATUS_CANCELED")
+LOOKBACK = timedelta(days=7)  # how far back ``check`` looks
+HEADS_FAILED = "heads_failed"  # when a chain head was last not written
+KNOWN_SEASON_TYPES = (1, 2, 3, 4, 5)  # ESPN's: preseason, regular, post, off and play-in
+SCHEDULED_SEASON_TYPES = (2, 3, 5)  # the ones inputs.espn_schedule keeps
 EXIT_HALTED = 2
 EXIT_CLOCK = 3
 EXIT_LOCKED = 75
@@ -96,6 +106,10 @@ class Halt(Exception):
 
 class Locked(Exception):
     pass
+
+
+class ScheduleError(Exception):
+    """The scoreboard payload is not one."""
 
 
 class TooLate(Exception):
@@ -198,10 +212,40 @@ def behind(records: Sequence[Mapping[str, Any]], now: datetime) -> timedelta | N
     return lag if lag > CLOCK_SLACK else None
 
 
+def _first_line(folder: Path) -> bytes:
+    try:
+        with open(folder / chainlog.CHAIN, "rb") as handle:
+            line = handle.readline()
+    except OSError:
+        return b""
+    return line if line.endswith(b"\n") else b""
+
+
+def another_log(root: Path, copy: Path) -> bool:
+    """The copy folder holds some other test's log: its first line is not this one's."""
+    theirs = _first_line(copy)
+    return bool(theirs) and theirs != _first_line(root)
+
+
+def choose_copy(root: Path, records: Sequence[Mapping[str, Any]], override: Path | None) -> Path:
+    if override is None:
+        return Path(records[0]["data"]["copy_root"])
+    if another_log(root, override):
+        raise SystemExit(f"--copy {override} holds another log")
+    return override
+
+
 def mirror(root: Path, copy: Path) -> None:
-    """Copy the log. A copy that cannot be written is logged; one with more lines than the log halts."""
+    """Copy the log. A copy that cannot be written is logged.
+
+    One with more lines of this log than the log itself has means lines were lost, and halts.
+    """
     try:
         chainlog.mirror_log(root, copy)
+    except chainlog.CopyAhead:
+        if not another_log(root, copy):
+            raise
+        _logger.warning("the second copy folder holds another log: not written")
     except OSError as error:
         _logger.warning("second copy of the log not written: %s", type(error).__name__)
 
@@ -213,18 +257,52 @@ def mirror_save(root: Path, copy: Path, event_id: str, files_sha256: str) -> Non
         _logger.warning("second copy of game %s not written: %s", event_id, type(error).__name__)
 
 
-def open_log(root: Path, freeze: Path, manifest: Path, clock: Clock) -> list[dict[str, Any]]:
+def head_rows(heads: Path, records: Sequence[Mapping[str, Any]]) -> list[tuple[str, int]]:
+    """``(chain_head, chain_length)`` of every chain-head row written since the log started."""
+    started, found = datetime.fromisoformat(records[0]["utc"]), []
+    text = heads.read_bytes().decode("utf-8", errors="replace")
+    for line in text[: text.rfind("\n") + 1].splitlines()[1:]:  # a row cut off by a crash is dropped
+        fields = line.split(",")
+        try:
+            if len(fields) != 6 or fields[3] == "broken" or datetime.fromisoformat(fields[0]) < started:
+                continue
+            found.append((fields[3], int(fields[4])))
+        except ValueError:
+            continue
+    return found
+
+
+def cut_log(records: Sequence[Mapping[str, Any]], rows: Sequence[tuple[str, int]]) -> bool:
+    """A chain-head row names a line the log does not have: lines were removed or rewritten."""
+    return any(not 0 < n <= len(records) or records[n - 1]["hash"] != head for head, n in rows)
+
+
+def open_log(
+    root: Path, freeze: Path, manifest: Path, clock: Clock, heads: Path | None = None
+) -> list[dict[str, Any]]:
     """The checked log of a started, unhalted, unread test whose frozen files are unchanged."""
     if (root / HALT).exists():
         raise Halt(f"halted earlier: {(root / HALT).read_text(encoding='utf-8').strip()}")
     records = chainlog.verify(root)
     if not records:
         raise SystemExit(f"{root} is not started: run `start` first")
-    check_frozen(freeze, manifest, records[0]["data"])
+    first = records[0]["data"]
+    # A mistyped path says nothing about the test, so it is refused. A changed file at the same path halts.
+    for path, key in ((freeze, "freeze_path"), (manifest, "manifest_path")):
+        if path.resolve() != Path(first[key]):
+            raise SystemExit(f"the test was started with {first[key]}, not {path}")
+    check_frozen(freeze, manifest, first)
     if (root / chainlog.READ_STARTED).exists():
         raise ReadStarted
     if behind(records, clock()):
         raise ClockBehind
+    if heads is not None:
+        try:
+            rows = head_rows(heads, records)
+        except OSError:  # a missing outside record is for ``check`` to report
+            rows = []
+        if cut_log(records, rows):
+            raise Halt(f"{heads.name} has a line the log does not have: the log was cut or rewritten")
     return records
 
 
@@ -238,19 +316,31 @@ def start(
     copy: Path | None = None,
     clock: Clock = utc_now,
 ) -> dict[str, Any]:
+    """Every refusal here is without a halt: nothing that goes wrong before the start line ends the test."""
     copy = copy or root.with_name(f"{root.name}_copy")
     with pass_lock(root):
+        if (root / HALT).exists():
+            raise SystemExit(f"{root} is halted")
+        if chainlog.verify(root):
+            raise SystemExit(f"{root} is already started")
+        if _first_line(copy):
+            raise SystemExit(f"the second copy folder {copy} already holds a log")
         listed = json.loads(manifest.read_text(encoding="utf-8"))["files"]
         if absent := sorted(set(GUARDED) - set(listed)):
             raise SystemExit(f"the manifest does not list {absent}")
         data = {
             "freeze_sha256": chainlog.sha256_file(freeze),
             "freeze_manifest_sha256": chainlog.sha256_file(manifest),
+            "freeze_path": str(freeze.resolve()),
+            "manifest_path": str(manifest.resolve()),
             "approved_by": approved_by,
             "in_test": in_test,
             "copy_root": str(copy),
         }
-        check_frozen(freeze, manifest, data)
+        try:
+            check_frozen(freeze, manifest, data)
+        except Halt as error:
+            raise SystemExit(str(error)) from None
         line = chainlog.append(root, "start", None, data, now=clock())
         mirror(root, copy)
         return line
@@ -327,12 +417,19 @@ def _csv(frame: pd.DataFrame) -> bytes:
     return frame.to_csv(index=False, lineterminator="\n").encode()
 
 
+def tip_passed_in_log(game: Game, records: Sequence[Mapping[str, Any]]) -> bool:
+    """Some line was already written at or after this tip, whatever the clock says now."""
+    return game.tip_utc <= max(datetime.fromisoformat(r["utc"]) for r in records)
+
+
 def save_game(root: Path, copy: Path, game: Game, made: Made, *, freeze_sha256: str, clock: Clock) -> None:
     """Write one game's folder twice and its ``saved`` line, once and only while the clock is before tip."""
     final = root / chainlog.GAMES / game.event_id
     records = chainlog.verify(root)
     if final.exists() or game.event_id in read_state(records).saved:
         raise AlreadySaved(game.event_id)
+    if tip_passed_in_log(game, records):
+        raise TooLate(game.event_id)
     if any(sorted(t["model"]) != sorted(MODELS) for t in (made.rows, made.forms, made.forecasts)):
         raise ValueError("a save needs all three models")
     temp = final.with_name(f".tmp-{game.event_id}")
@@ -394,12 +491,13 @@ def morning_pass(
     schedule: Callable[[str], list[Game]],
     *,
     copy: Path | None = None,
+    heads: Path | None = None,
     clock: Clock = utc_now,
 ) -> None:
     """Check every past save, record today's slate, and build the history the tip passes read."""
     with pass_lock(root):
-        records = open_log(root, freeze, manifest, clock)
-        copy = copy or Path(records[0]["data"]["copy_root"])
+        records = open_log(root, freeze, manifest, clock, heads)
+        copy = choose_copy(root, records, copy)
         mirror(root, copy)  # before any new line: a longer copy means lines were lost
         for line in read_state(records).saved.values():
             chainlog.verify_game(root, line)
@@ -431,12 +529,13 @@ def tip_pass(
     schedule: Callable[[str], list[Game]],
     *,
     copy: Path | None = None,
+    heads: Path | None = None,
     clock: Clock = utc_now,
 ) -> None:
     with pass_lock(root):
-        records = open_log(root, freeze, manifest, clock)
+        records = open_log(root, freeze, manifest, clock, heads)
         freeze_sha256 = records[0]["data"]["freeze_manifest_sha256"]
-        copy = copy or Path(records[0]["data"]["copy_root"])
+        copy = choose_copy(root, records, copy)
         mirror(root, copy)
         now = clock()
         games = [g for d in sorted({_et(now), _et(now + WINDOW_MAX)}) for g in schedule(d)]
@@ -453,6 +552,11 @@ def tip_pass(
             if not WINDOW_MIN <= lead <= WINDOW_MAX:
                 continue
             if game.state != "pre" or game.status in CANCELLED_STATUS:
+                continue
+            if tip_passed_in_log(game, chainlog.verify(root)):
+                chainlog.append(
+                    root, "excluded", game.event_id, {"reason": "TIP_BEFORE_LOG_TIME"}, now=clock()
+                )
                 continue
             built = state.morning.get(game.date_et)
             if built is None:  # never build inside the window: it takes longer than a pass has
@@ -532,8 +636,11 @@ def record_pass(root: Path, command: str, began_utc: datetime, code: int, heads:
     except chainlog.ChainError:
         head, length, saved = "broken", "", ""
     line = {"utc": began_utc.isoformat(), "pass": command, "exit": code}
-    with open(root / PASSES, "a", encoding="utf-8", newline="\n") as handle:
-        handle.write(json.dumps(line) + "\n")
+    try:
+        with open(root / PASSES, "a", encoding="utf-8", newline="\n") as handle:
+            handle.write(json.dumps(line) + "\n")
+    except OSError as error:
+        _logger.warning("pass history not written: %s", type(error).__name__)
     if heads is None:
         return
     try:
@@ -545,6 +652,10 @@ def record_pass(root: Path, command: str, began_utc: datetime, code: int, heads:
             handle.write(f"{line['utc']},{command},{code},{head},{length},{saved}\n")
     except OSError as error:  # an outside record only: never a reason to stop the test
         _logger.warning("chain head not written: %s", type(error).__name__)
+        try:
+            (root / HEADS_FAILED).write_text(line["utc"], encoding="utf-8")
+        except OSError:
+            _logger.warning("nor could that failure be recorded")
 
 
 def _ran(root: Path) -> list[datetime]:
@@ -580,10 +691,108 @@ def copy_problem(root: Path, copy: Path, records: Sequence[Mapping[str, Any]], n
     return f"the second copy of {bad} saved game(s) is missing or changed" if bad else None
 
 
+def heads_problem(
+    root: Path, heads: Path | None, records: Sequence[Mapping[str, Any]], now: datetime
+) -> list[str]:
+    found = []
+    try:
+        failed = datetime.fromisoformat((root / HEADS_FAILED).read_text(encoding="utf-8").strip())
+        if now - failed <= LOOKBACK:
+            found.append(f"a chain head could not be written on {failed.date()}")
+    except FileNotFoundError:
+        pass
+    except (OSError, ValueError):
+        found.append("the record of a failed chain-head write cannot be read")
+    if heads is None:
+        if records[0]["data"]["in_test"]:
+            found.append("no chain-head file was given (--heads)")
+        return found
+    try:
+        rows = head_rows(heads, records)
+    except OSError as error:
+        return [*found, f"the chain-head file cannot be read: {type(error).__name__}"]
+    if cut_log(records, rows):
+        return [*found, "the chain-head file has a line the log does not have: the log was cut or rewritten"]
+    covered = max((n for _, n in rows), default=0)
+    if covered < len(records) and now - datetime.fromisoformat(records[covered]["utc"]) > COPY_LAG:
+        found.append(f"the chain-head file is {len(records) - covered} line(s) behind")
+    return found
+
+
+def saved_problem(root: Path, state: State, now: datetime) -> list[str]:
+    changed, flagged, kinds = 0, 0, Counter()
+    for line in state.saved.values():
+        try:
+            chainlog.verify_game(root, line)
+        except (OSError, chainlog.ChainError):
+            changed += 1
+        data = line["data"]
+        if data["flags"] and now - datetime.fromisoformat(data["saved_utc"]) <= LOOKBACK:
+            flagged += 1
+            kinds.update(f.split(":")[0] for f in data["flags"])
+    found = [f"{changed} saved game(s) in the log folder are missing or changed"] if changed else []
+    if flagged:
+        named = ", ".join(f"{kind} x{n}" for kind, n in sorted(kinds.items()))
+        found.append(f"{flagged} save(s) of the last {LOOKBACK.days} days have missing inputs: {named}")
+    return found
+
+
+def slate_problems(
+    root: Path,
+    state: State,
+    schedule: Callable[[str], list[Game]],
+    started: datetime,
+    now: datetime,
+) -> list[str]:
+    """Every game the schedule or the log knows of, over the lookback: the log's games are checked even
+    when the schedule no longer shows them."""
+    found, ran = [], _ran(root)
+    today = now.astimezone(EASTERN).date()
+    days = [today - timedelta(days=back) for back in range(LOOKBACK.days, -1, -1)]
+    slate = {event_id: (tip, False) for event_id, tip in state.tips.items()}
+    for day in days:
+        try:
+            for game in schedule(day.isoformat()):
+                slate[game.event_id] = (game.tip_utc, game.status in CANCELLED_STATUS)
+        except Exception as error:  # noqa: BLE001 - an unreadable schedule is the finding
+            found.append(f"cannot read the schedule of {day}: {type(error).__name__}")
+    for day in days:
+        date_et = day.isoformat()
+        games = {
+            event_id: tip
+            for event_id, (tip, cancelled) in slate.items()
+            if _et(tip) == date_et
+            and tip - WINDOW_MAX >= started
+            and not cancelled
+            and "CANCELLED" not in (state.failed.get(event_id), state.excluded.get(event_id))
+        }
+        if not games:
+            continue
+        noon = datetime(day.year, day.month, day.day, MORNING_DUE_HOUR, tzinfo=EASTERN)
+        if date_et not in state.morning and now >= min(noon, min(games.values()) - WINDOW_MAX):
+            found.append(f"no completed morning pass for {date_et}")
+        closed = {i: tip for i, tip in games.items() if now > tip - WINDOW_MIN}
+        unseen = sum(not any(tip - WINDOW_MAX <= t <= tip for t in ran) for tip in closed.values())
+        if unseen:
+            found.append(f"no tip pass inside the window of {unseen} game(s) on {date_et}")
+        if unsaved := len(closed.keys() - state.saved.keys()):
+            found.append(f"{unsaved} game(s) on {date_et} were not saved")
+    return found
+
+
 def health(
-    root: Path, schedule: Callable[[str], list[Game]], *, copy: Path | None = None, clock: Clock = utc_now
+    root: Path,
+    schedule: Callable[[str], list[Game]],
+    *,
+    copy: Path | None = None,
+    heads: Path | None = None,
+    unknown: set[str] | None = None,
+    clock: Clock = utc_now,
 ) -> str | None:
-    """None when healthy, else one line. Looks at yesterday and today (ET). Writes nothing."""
+    """None when healthy, else one line naming every problem found. Writes nothing.
+
+    ``unknown`` is the set the schedule fills with season types it does not know.
+    """
     if (root / HALT).exists():
         return f"HALT: {(root / HALT).read_text(encoding='utf-8').strip()}"
     try:
@@ -594,47 +803,69 @@ def health(
         return f"the test is not started under {root}"
     if (root / chainlog.READ_STARTED).exists():
         return None  # the test is over: there is nothing left to watch
+    first = records[0]["data"]
     state, started = read_state(records), datetime.fromisoformat(records[0]["utc"])
-    now, ran = clock(), _ran(root)
+    now, found = clock(), []
     if lag := behind(records, now):
-        return f"the clock is {int(lag.total_seconds() // 60)} minutes behind the last log line"
-    if problem := copy_problem(root, copy or Path(records[0]["data"]["copy_root"]), records, now):
-        return problem
-    today = now.astimezone(EASTERN)
-    for day in (today.date() - timedelta(days=1), today.date()):
-        date_et = day.isoformat()
-        try:
-            games = schedule(date_et)
-        except Exception as error:  # noqa: BLE001 - an unreadable schedule is the finding
-            return f"cannot read the schedule of {date_et}: {type(error).__name__}"
-        games = [g for g in games if g.status not in CANCELLED_STATUS and g.tip_utc - WINDOW_MAX >= started]
-        if not games:
-            continue
-        noon = datetime(day.year, day.month, day.day, MORNING_DUE_HOUR, tzinfo=EASTERN)
-        if date_et not in state.morning and now >= min(noon, min(g.tip_utc for g in games) - WINDOW_MAX):
-            return f"no completed morning pass for {date_et}"
-        closed = [g for g in games if now > g.tip_utc - WINDOW_MIN]
-        unseen = [g for g in closed if not any(g.tip_utc - WINDOW_MAX <= t <= g.tip_utc for t in ran)]
-        if unseen:
-            return f"no tip pass inside the window of {len(unseen)} game(s) on {date_et}"
-        if unsaved := [g for g in closed if g.event_id not in state.saved]:
-            return f"{len(unsaved)} game(s) on {date_et} were not saved"
-    return None
+        found.append(f"the clock is {int(lag.total_seconds() // 60)} minutes behind the last log line")
+    try:
+        check_frozen(Path(first["freeze_path"]), Path(first["manifest_path"]), first)
+    except (Halt, OSError, ValueError) as error:
+        found.append(f"frozen files: {error}")
+    found += saved_problem(root, state, now)
+    if problem := copy_problem(root, copy or Path(first["copy_root"]), records, now):
+        found.append(problem)
+    found += heads_problem(root, heads, records, now)
+    found += slate_problems(root, state, schedule, started, now)
+    if unknown:
+        found.append(f"unknown season type: {', '.join(sorted(unknown))}")
+    return "; ".join(found) or None
 
 
 # ------------------------------------------------------------------ the real sources
 
 
-def espn_games(date_et: str) -> list[Game]:
-    """Identity, tip time and status only: the same payload carries odds and scores."""
+def _eligible(events: Sequence[dict], date_et: str) -> set[str]:
+    """The ids espn_schedule must return for this scoreboard: its season types, ET date and 30 teams."""
+    found = set()
+    for event in events:
+        competitors = (event.get("competitions") or [{}])[0].get("competitors") or []
+        teams = [str((c.get("team") or {}).get("id")) for c in competitors]
+        if (
+            (event.get("season") or {}).get("type") in SCHEDULED_SEASON_TYPES
+            and len(teams) == 2
+            and all(t.isdigit() and int(t) <= 30 for t in teams)
+            and _et(datetime.fromisoformat(str(event["date"]))) == date_et
+        ):
+            found.add(str(event["id"]))
+    return found
+
+
+def espn_games(date_et: str, unknown: set[str] | None = None) -> list[Game]:
+    """Identity, tip time and status only: the same payload carries odds and scores.
+
+    A payload without an events list is an error, never an empty slate.
+    """
     from model_prediction.data_sources.espn import ESPNClient
     from scripts.nba_research.pure_prob_v1 import inputs
 
-    scheduled, _ = inputs.espn_schedule(date_et)
+    payload = ESPNClient().scoreboard("NBA", date_et)
+    events = payload.get("events") if isinstance(payload, dict) else None
+    if not isinstance(events, list):
+        raise ScheduleError(f"no events list in the scoreboard of {date_et}")
     states = {}
-    for event in ESPNClient().scoreboard("NBA", date_et).get("events") or []:
+    for event in events:
         kind = (event.get("status") or {}).get("type") or {}
         states[str(event.get("id"))] = (str(kind.get("state")), str(kind.get("name")))
+        season = (event.get("season") or {}).get("type")
+        if season not in KNOWN_SEASON_TYPES:
+            _logger.warning("unknown season type %s on %s", season, date_et)
+            if unknown is not None:
+                unknown.add(f"{season} on {date_et}")
+    # espn_schedule asks ESPN again, and reads a bad second answer as a day without games.
+    scheduled, _ = inputs.espn_schedule(date_et)
+    if missing := _eligible(events, date_et) - {g.event_id for g in scheduled}:
+        raise ScheduleError(f"{len(missing)} game(s) of {date_et} missing from the second scoreboard")
     return [
         Game(g.event_id, date_et, inputs.tip_of(g), *states.get(g.event_id, ("unknown", "unknown")))
         for g in scheduled
@@ -644,11 +875,12 @@ def espn_games(date_et: str) -> list[Game]:
 class Candidates:
     """The one place that knows the candidates module (INTERFACE.md)."""
 
-    def __init__(self, freeze: Path, listed: set[str] | None = None) -> None:
+    def __init__(self, freeze: Path, listed: set[str] | None, history: Path) -> None:
         from scripts.nba_research.pure_prob_forward import candidates
 
         self.cd, self.freeze, self._report = candidates, freeze, None
         self.listed = listed  # the manifest's files; None for a dry run from the working tree
+        candidates.HISTORY = history  # under this run's root, so a dry run never touches the test's
 
     def _check_code(self) -> None:
         if self.listed is not None and (outside := guard.strays(sys.modules, REPO, self.listed)):
@@ -738,14 +970,29 @@ def main(argv: Sequence[str] | None = None) -> int:
     parser.add_argument("--freeze", type=Path, default=FREEZE, help="a trial freeze for a dry run")
     parser.add_argument("--manifest", type=Path, default=MANIFEST)
     parser.add_argument("--approved-by", help="required by start")
+    parser.add_argument(
+        "--working-tree", action="store_true", help="dry run from the repo: no copy or environment guards"
+    )
     args = parser.parse_args(argv)
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(message)s")
     from model_prediction.stealth_runtime import enable_background_priority
 
+    guarded = not args.working_tree
     if args.command == "check":
         logging.getLogger().setLevel(logging.ERROR)  # one line out
+        unknown: set[str] = set()
         try:
-            reason = environment_problem() or health(args.root or default_root(), espn_games, copy=args.copy)
+            root = args.root or default_root()
+            if not guarded and root.resolve() == default_root().resolve():
+                reason = "--working-tree cannot check the real test"
+            else:
+                reason = (environment_problem() if guarded else None) or health(
+                    root,
+                    partial(espn_games, unknown=unknown),
+                    copy=args.copy,
+                    heads=args.heads,
+                    unknown=unknown,
+                )
         except Exception as error:  # noqa: BLE001 - a check that cannot run is not healthy
             reason = f"the check failed: {type(error).__name__}"
         print(reason or "healthy")
@@ -765,35 +1012,38 @@ def main(argv: Sequence[str] | None = None) -> int:
 
     # Both resolved: a junction must not turn the check off. A working-tree pass on the real folder would
     # halt the test for good after the first edit of a live file, so only the frozen copy may write there.
-    if root.resolve() == real.resolve() and not REPO.is_relative_to(real.resolve()):
+    is_real = root.resolve() == real.resolve()
+    if is_real and (not guarded or not REPO.is_relative_to(real.resolve())):
         parser.error(f"the real test runs only from the frozen copy under {real}")
     # Refused, not halted: a pass started with the wrong python says nothing about the test itself.
-    if guard.in_snapshot(REPO) and not guard.on_test_venv(real):
+    if guarded and not guard.on_test_venv(real):
         parser.error(f"run this with the test's own python under {real / 'venv'}")
+    # A dry run's chain heads would be read as lines the real log had lost.
+    heads = args.heads.resolve() if args.heads and is_real else None
 
     def work() -> None:
         freeze, manifest = args.freeze.resolve(), args.manifest.resolve()
-        if guard.in_snapshot(REPO) and (differs := guard.env_differences(REPO / guard.PIP_FREEZE)):
-            raise Halt(f"the environment is not the frozen one: {', '.join(differs[:5])}")
+        if guarded and (differs := guard.env_differences(REPO / guard.PIP_FREEZE)):
+            reason = f"the environment is not the frozen one: {', '.join(differs[:5])}"
+            if args.command == "start" or not chainlog.verify(root):
+                raise SystemExit(reason)  # nothing is started, so there is nothing to halt
+            raise Halt(reason)
         if args.command == "start":
-            in_test = root.resolve() == real.resolve()
             copy = args.copy or chainlog.copy_root(root, real)
-            start(root, freeze, manifest, approved_by=args.approved_by, in_test=in_test, copy=copy)
+            start(root, freeze, manifest, approved_by=args.approved_by, in_test=is_real, copy=copy)
         else:
             run = morning_pass if args.command == "morning" else tip_pass
-            # Any copy that is not a git working tree is a frozen copy, a trial one included.
             listed = None
-            if guard.in_snapshot(REPO):
-                listed = set(json.loads(manifest.read_text(encoding="utf-8"))["files"])
-            run(root, freeze, manifest, Candidates(freeze, listed), espn_games, copy=args.copy)
+            if guarded:
+                listed = set(json.loads(manifest.read_text(encoding="utf-8")).get("files", {}))
+            forecaster = Candidates(freeze, listed, root / "history")
+            run(root, freeze, manifest, forecaster, espn_games, copy=args.copy, heads=heads)
 
-    return run_logged(root, args.command, work, args.heads.resolve() if args.heads else None)
+    return run_logged(root, args.command, work, heads)
 
 
 def environment_problem() -> str | None:
     """For ``check``: the frozen copy's python and packages, read without writing anything."""
-    if not guard.in_snapshot(REPO):
-        return None
     if not guard.on_test_venv(default_root()):
         return "not running on the test's own python"
     differs = guard.env_differences(REPO / guard.PIP_FREEZE)
@@ -839,8 +1089,11 @@ def run_logged(root: Path, command: str, work: Callable[[], None], heads: Path |
         _logger.info("%s pass ended: exit %s, %ss, peak MB %s", command, code, seconds, peak)
         if code != EXIT_LOCKED:  # a skipped pass must not hide the last one that ran
             last = {"utc": utc_now().isoformat(), "exit": code, "seconds": seconds, "peak_mb": peak}
-            (root / f"last_{command}.json").write_text(json.dumps(last), encoding="utf-8")
-            record_pass(root, command, began_utc, code, heads)
+            try:  # bookkeeping must not fail a pass that has finished
+                (root / f"last_{command}.json").write_text(json.dumps(last), encoding="utf-8")
+                record_pass(root, command, began_utc, code, heads)
+            except OSError as error:
+                _logger.warning("the pass outcome was not recorded: %s", type(error).__name__)
         _logger.removeHandler(handler)
         handler.close()
     return code

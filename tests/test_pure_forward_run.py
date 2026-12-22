@@ -30,6 +30,7 @@ class Clock:
 class Stub:
     def __init__(self, clock: Clock, takes: timedelta = timedelta(seconds=5)) -> None:
         self.clock, self.takes, self.calls = clock, takes, 0
+        self.flags = ["no injury report: made up"]
 
     def build(self, date_et: str) -> dict[str, str]:
         return {"history_sha256": date_et}
@@ -53,7 +54,7 @@ class Stub:
             forms=table(games=1),
             forecasts=table(margin_centre=1.0, total_centre=220.0),
             write_joint=write_joint,
-            flags=["no injury report: made up"],
+            flags=list(self.flags),
         )
 
 
@@ -238,10 +239,11 @@ def test_changed_frozen_file_halts_and_stays_halted(run, monkeypatch):
     with pytest.raises(rf.Halt):
         run.tip(TIP - timedelta(minutes=40))
     monkeypatch.setattr(rf, "default_root", lambda: run.root.with_name("real"))
-    monkeypatch.setattr(rf, "Candidates", lambda freeze, listed: run.stub)
+    monkeypatch.setattr(rf, "Candidates", lambda freeze, listed, history: run.stub)
     monkeypatch.setattr(rf, "espn_games", run.schedule)
     monkeypatch.setattr("model_prediction.stealth_runtime.enable_background_priority", lambda: True)
-    argv = ["tip", "--root", str(run.root), "--freeze", str(run.freeze), "--manifest", str(run.manifest)]
+    argv = ["tip", "--working-tree", "--root", str(run.root)]
+    argv += ["--freeze", str(run.freeze), "--manifest", str(run.manifest)]
     assert rf.main(argv) == rf.EXIT_HALTED
     run.frozen.write_text("v1")  # putting it back does not lift the halt
     assert rf.main(argv) == rf.EXIT_HALTED
@@ -373,7 +375,7 @@ def test_code_outside_the_frozen_copy_is_found(tmp_path):
         "scripts.a": SimpleNamespace(__file__=str(inside)),
         "scripts.unlisted": SimpleNamespace(__file__=str(tmp_path / "scripts" / "b.py")),
         "model_prediction.live": SimpleNamespace(__file__=str(tmp_path.parent / "live.py")),
-        "numpy": SimpleNamespace(__file__=str(tmp_path.parent / "numpy.py")),
+        "numpy": SimpleNamespace(__file__=np.__file__),  # an installed library
     }
     assert guard.strays(modules, tmp_path, {"scripts/a.py"}) == ["model_prediction.live", "scripts.unlisted"]
 
@@ -387,23 +389,33 @@ def test_any_environment_difference_is_named(tmp_path):
     assert guard.env_differences(listed, other) == ["extra", "numpy", "python", "pyyaml"]
 
 
-@pytest.mark.parametrize("differs", [True, False])
-def test_a_snapshot_pass_needs_its_own_python_and_packages(tmp_path, monkeypatch, differs):
-    real = tmp_path / "real"
-    root = tmp_path / "dry"
-    monkeypatch.setattr(rf, "default_root", lambda: real)
-    monkeypatch.setattr("model_prediction.stealth_runtime.enable_background_priority", lambda: True)
-    monkeypatch.setattr(guard, "in_snapshot", lambda repo: True)
-    monkeypatch.setattr(guard, "on_test_venv", lambda folder: differs)
+@pytest.mark.parametrize("right_python", [True, False])
+def test_a_guarded_pass_needs_its_own_python_and_packages(run, monkeypatch, right_python):
+    argv = main_argv(run, monkeypatch, "morning")
+    argv.remove("--working-tree")
+    monkeypatch.setattr(guard, "on_test_venv", lambda folder: right_python)
     monkeypatch.setattr(guard, "env_differences", lambda listed: ["numpy"])
-    argv = ["start", "--root", str(root), "--approved-by", "x"]
-    if differs:  # the right python with a changed package halts
+    if right_python:  # the right python with a changed package halts a started test
         assert rf.main(argv) == rf.EXIT_HALTED
-        assert "numpy" in (root / rf.HALT).read_text()
-    else:  # the wrong python is refused and leaves nothing
-        with pytest.raises(SystemExit):
-            rf.main(argv)
-        assert not root.exists()
+        assert "numpy" in (run.root / rf.HALT).read_text()
+    else:  # the wrong python is refused and halts nothing
+        refused_by_parser(argv)
+        assert not (run.root / rf.HALT).exists()
+
+
+def refused_by_parser(argv: list[str]) -> None:
+    with pytest.raises(SystemExit):
+        rf.main(argv)
+
+
+def test_a_changed_package_at_start_refuses_without_a_halt(run, monkeypatch, tmp_path):
+    argv = main_argv(run, monkeypatch, "start", "--approved-by", "x")
+    argv.remove("--working-tree")
+    argv[argv.index("--root") + 1] = str(tmp_path / "new")
+    monkeypatch.setattr(guard, "on_test_venv", lambda folder: True)
+    monkeypatch.setattr(guard, "env_differences", lambda listed: ["numpy"])
+    refused(argv)
+    assert not (tmp_path / "new" / rf.HALT).exists() and not (tmp_path / "new" / chainlog.CHAIN).exists()
 
 
 def saved_line(run) -> dict:
@@ -502,13 +514,13 @@ def ran(run, at: datetime) -> None:
 
 def test_health(tmp_path):
     run = Test(tmp_path, TIP - timedelta(hours=12))
+    run.stub.flags = []  # a save with missing inputs is a finding of its own
     assert check(run, TIP - timedelta(hours=11)) is None  # before the morning is due
     assert "no completed morning pass" in check(run, TIP - timedelta(minutes=30))
     run.clock.now = TIP - timedelta(hours=9)
     run.morning()
-    assert (
-        check(run, TIP - timedelta(minutes=2)) == "no tip pass inside the window of 1 game(s) on 2027-01-04"
-    )
+    found = check(run, TIP - timedelta(minutes=2))
+    assert "no tip pass inside the window of 1 game(s) on 2027-01-04" in found
     ran(run, TIP - timedelta(minutes=30))
     assert check(run, TIP + timedelta(minutes=30)) is None
     run.slate = games() + [rf.Game("402", "2027-01-04", TIP)]
@@ -517,3 +529,205 @@ def test_health(tmp_path):
     assert check(run, TIP + timedelta(minutes=30)) is None
     (run.root / rf.HALT).write_text("made up")
     assert check(run, TIP + timedelta(minutes=30)) == "HALT: made up"
+
+
+@pytest.fixture
+def past(tmp_path) -> Test:
+    """``main`` reads the real clock, so its log has to start behind it."""
+    return Test(tmp_path, datetime.now(UTC) - timedelta(days=1))
+
+
+def main_argv(run, monkeypatch, command: str, *extra: str) -> list[str]:
+    monkeypatch.setattr(rf, "default_root", lambda: run.root.with_name("real"))
+    monkeypatch.setattr(rf, "Candidates", lambda freeze, listed, history: run.stub)
+    monkeypatch.setattr(rf, "espn_games", run.schedule)
+    monkeypatch.setattr("model_prediction.stealth_runtime.enable_background_priority", lambda: True)
+    paths = ["--freeze", str(run.freeze), "--manifest", str(run.manifest)]
+    return [command, "--working-tree", "--root", str(run.root), *paths, *extra]
+
+
+def refused(argv: list[str]) -> None:
+    with pytest.raises(SystemExit) as stop:
+        rf.main(argv)
+    assert isinstance(stop.value.code, str)  # the runner's own refusal, not argparse
+
+
+def test_a_second_start_is_refused_without_a_halt(run, monkeypatch):
+    refused(main_argv(run, monkeypatch, "start", "--approved-by", "x"))
+    assert not (run.root / rf.HALT).exists() and run.kinds().count("start") == 1
+
+
+@pytest.mark.parametrize("option", ["--manifest", "--freeze"])
+def test_another_path_than_the_one_started_with_is_refused_without_a_halt(run, monkeypatch, option):
+    other = run.root.with_name("other.json")
+    other.write_text("{}")
+    refused(main_argv(run, monkeypatch, "tip", option, str(other)))
+    assert not (run.root / rf.HALT).exists()
+
+
+def test_a_copy_of_another_log_is_refused_without_a_halt(past, monkeypatch, tmp_path):
+    chainlog.append(tmp_path / "other", "start", None, {"n": 1}, now=TIP)
+    refused(main_argv(past, monkeypatch, "tip", "--copy", str(tmp_path / "other")))
+    assert not (past.root / rf.HALT).exists()
+
+
+@pytest.mark.parametrize("payload", [{}, {"events": None}, {"code": 500, "message": "made up"}, []])
+def test_a_scoreboard_without_events_is_an_error(monkeypatch, payload):
+    from model_prediction.data_sources.espn import ESPNClient
+
+    monkeypatch.setattr(ESPNClient, "scoreboard", lambda *args: payload)
+    with pytest.raises(rf.ScheduleError):
+        rf.espn_games("2027-01-04")
+
+
+def test_an_unknown_season_type_is_reported(monkeypatch):
+    from model_prediction.data_sources.espn import ESPNClient
+
+    event = {"id": "1", "season": {"type": 9, "year": 2027}, "date": "2027-01-05T00:30Z"}
+    monkeypatch.setattr(ESPNClient, "scoreboard", lambda *args: {"events": [event]})
+    unknown: set[str] = set()
+    assert rf.espn_games("2027-01-04", unknown) == []
+    assert unknown == {"9 on 2027-01-04"}
+
+
+def test_check_reports_a_logged_game_the_schedule_no_longer_shows(run):
+    ran(run, TIP - timedelta(minutes=70))  # seen, never saved
+    run.slate = []
+    assert "were not saved" in check(run, TIP + timedelta(minutes=30))
+
+
+HEADER = "utc,pass,exit,chain_head,chain_length,saved_rows\n"
+
+
+def saved_run(run) -> Test:
+    ran(run, TIP - timedelta(minutes=40))
+    return run
+
+
+def heads_of(run, length: int, head: str | None = None) -> object:
+    records = chainlog.verify(run.root)
+    path = run.root.with_name("heads.csv")
+    utc = (datetime.fromisoformat(records[0]["utc"]) + timedelta(seconds=1)).isoformat()
+    path.write_text(f"{HEADER}{utc},tip,0,{head or records[length - 1]['hash']},{length},0\n")
+    return path
+
+
+def test_check_names_every_problem_not_only_the_first(run):
+    saved_run(run).frozen.write_text("v2")
+    (run.root / "games" / "401" / "rows.csv").write_text("edited")
+    found = check(run, TIP)
+    assert "changed after the freeze" in found and "saved game(s) in the log folder" in found
+    assert "missing inputs" in found  # the stub's flag
+    assert not (run.root / rf.HALT).exists()  # check writes nothing
+
+
+def test_check_looks_back_a_week(run):
+    ran(run, TIP - timedelta(minutes=70))  # seen, never saved
+    assert "were not saved" in check(run, TIP + timedelta(days=6))
+
+
+def test_check_reports_a_failed_chain_head_write(run, tmp_path):
+    saved_run(run)
+    (tmp_path / "a_file").write_text("")
+    rf.record_pass(run.root, "tip", run.clock.now, 0, tmp_path / "a_file" / "heads.csv")
+    assert "chain head could not be written" in check(run, run.clock.now)
+
+
+def test_heads_ahead_of_the_log_halt_a_pass(run):
+    path = heads_of(run, 1, head="f" * 64)
+    run.clock.now = TIP - timedelta(minutes=40)
+    with pytest.raises(rf.Halt):
+        rf.tip_pass(run.root, run.freeze, run.manifest, run.stub, run.schedule, heads=path, clock=run.clock)
+
+
+def test_lagging_heads_are_only_reported(run):
+    saved_run(run)
+    path = heads_of(run, 1)
+    run.clock.now = TIP - timedelta(minutes=10)
+    rf.tip_pass(run.root, run.freeze, run.manifest, run.stub, run.schedule, heads=path, clock=run.clock)
+    run.clock.now = TIP
+    assert "chain-head file is" in rf.health(run.root, run.schedule, heads=path, clock=run.clock)
+
+
+def test_no_save_for_a_tip_already_passed_in_the_log(run):
+    chainlog.append(run.root, "note", None, {}, now=TIP + timedelta(minutes=1))
+    chainlog.append(run.root, "note", None, {}, now=TIP - timedelta(hours=1))
+    run.tip(TIP - timedelta(minutes=40))
+    assert run.stub.calls == 0 and "saved" not in run.kinds()
+    assert rf.status(run.root)["games_excluded"] == {"TIP_BEFORE_LOG_TIME": 1}
+
+
+def test_a_module_outside_the_copy_is_a_stray_whatever_its_name(tmp_path):
+    outside = tmp_path / "elsewhere" / "player_fit.py"
+    outside.parent.mkdir()
+    outside.write_text("")
+    modules = {"player_fit": SimpleNamespace(__file__=str(outside))}
+    assert guard.strays(modules, tmp_path / "copy", set()) == ["player_fit"]
+
+
+def test_the_guards_are_on_without_the_working_tree_flag(run, monkeypatch):
+    argv = main_argv(run, monkeypatch, "tip")
+    argv.remove("--working-tree")
+    with pytest.raises(SystemExit):
+        rf.main(argv)
+
+
+def test_a_dry_run_writes_no_chain_heads(past, monkeypatch):
+    path = past.root.with_name("heads.csv")
+    assert rf.main(main_argv(past, monkeypatch, "morning", "--heads", str(path))) == 0
+    assert not path.exists()
+
+
+def test_a_dry_run_keeps_its_history_under_its_own_root(tmp_path, monkeypatch):
+    from scripts.nba_research.pure_prob_forward import candidates
+
+    monkeypatch.setattr(candidates, "HISTORY", candidates.HISTORY)
+    rf.Candidates(tmp_path / "FROZEN.json", None, tmp_path / "history")
+    assert candidates.HISTORY == tmp_path / "history"
+
+
+def test_an_unwritable_pass_history_does_not_fail_the_pass(tmp_path):
+    (tmp_path / "root" / rf.PASSES).mkdir(parents=True)
+    assert rf.run_logged(tmp_path / "root", "tip", lambda: None) == 0
+
+
+def test_a_pass_on_the_real_folder_writes_chain_heads(past, monkeypatch):
+    path = past.root.with_name("heads.csv")
+    argv = main_argv(past, monkeypatch, "morning", "--heads", str(path))
+    argv.remove("--working-tree")
+    monkeypatch.setattr(rf, "default_root", lambda: past.root)
+    monkeypatch.setattr(rf, "REPO", past.root / "snapshot")  # the listed names here are absolute
+    monkeypatch.setattr(guard, "on_test_venv", lambda folder: True)
+    monkeypatch.setattr(guard, "env_differences", lambda listed: [])
+    assert rf.main(argv) == 0
+    assert chainlog.verify(past.root)[-1]["hash"] in path.read_text()
+
+
+def test_the_working_tree_flag_is_refused_for_the_real_folder(past, monkeypatch):
+    """Everything else that could refuse the real folder is satisfied, so only the flag can."""
+    argv = main_argv(past, monkeypatch, "tip")
+    monkeypatch.setattr(rf, "default_root", lambda: past.root)
+    monkeypatch.setattr(rf, "REPO", past.root / "snapshot")
+    monkeypatch.setattr(guard, "on_test_venv", lambda folder: True)
+    monkeypatch.setattr(guard, "env_differences", lambda listed: [])
+    refused_by_parser(argv)
+
+
+def test_heads_longer_than_the_log_halt_a_pass(run):
+    path = heads_of(run, len(chainlog.verify(run.root)) + 1, head="f" * 64)
+    run.clock.now = TIP - timedelta(minutes=40)
+    with pytest.raises(rf.Halt):
+        rf.tip_pass(run.root, run.freeze, run.manifest, run.stub, run.schedule, heads=path, clock=run.clock)
+
+
+def test_a_bad_second_scoreboard_is_not_an_empty_slate(monkeypatch):
+    """The slate comes from a second request of its own."""
+    from model_prediction.data_sources.espn import ESPNClient
+
+    team = [{"homeAway": "home", "team": {"id": "1"}}, {"homeAway": "away", "team": {"id": "2"}}]
+    event = {"id": "7", "season": {"type": 2, "year": 2027}, "date": "2027-01-05T00:30Z"}
+    event["competitions"] = [{"competitors": team}]
+    answers = iter([{"events": [event]}, {"code": 500}])
+    monkeypatch.setattr(ESPNClient, "scoreboard", lambda *args: next(answers))
+    with pytest.raises(rf.ScheduleError):
+        rf.espn_games("2027-01-04")
