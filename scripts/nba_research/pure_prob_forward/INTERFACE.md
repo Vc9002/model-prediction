@@ -114,3 +114,34 @@ Row, form and table hashes use v1's `fit.rows_digest` (values, not bytes).
 | `NotReady` | earlier games not finished | try later |
 | `UnknownGame` | id not on that date's schedule | |
 | `CannotForecast` | the model refuses the row | log the game, save nothing |
+
+## Saved forecasts and the chained log (written by `run_forward.py`, read by `read_forward.py`)
+
+Root: `<runtime_root>/research/nba_pure_forward/`. `chainlog.py` is the only code for the log.
+
+- `chain.jsonl`: one JSON record a line, `{seq, utc, kind, event_id, data, prev, hash}`. `hash` is SHA256 of the
+  record without it; `prev` of the first line is 64 zeros. An unterminated last line is a crash cut-off.
+- Kinds: `start` (freeze_sha256, freeze_manifest_sha256, approved_by, in_test, versions), `seen`, `tip_changed`
+  (tip_utc, date_et, old_tip_utc), `morning` (date_et, history_sha256, history_flags, results_through, seconds), `saved` (tip_utc, saved_utc,
+  files_sha256, flags), `failed` (reason), `excluded` (reason), `versions` (a change of Python or a package).
+  `start` also records freeze_path, manifest_path and copy_root.
+- `games/<event_id>/`: `rows.csv` (no score columns), `form.csv`, `forecasts.csv` (model, event_id, centres,
+  vars, p_home, means, sds, facts as JSON), `distribution.npz` (the `write_joint` layout), `meta.json`,
+  `SHA256SUMS`. A folder is renamed into place once; `chainlog.verify_game` checks it against its `saved` line.
+- Exclusion reasons: `MISSED_WINDOW`, `FORECAST_FAILED`, `CANCELLED`, `TIP_PASSED_AT_SAVE`, `INTERRUPTED_SAVE`,
+  `TIP_BEFORE_LOG_TIME` (a line of the log is already at or after the tip).
+- Second copy of the log and the saves: `chainlog.COPY_ROOT` for the real root, else `<root>_copy`.
+- Beside them: `HALT.txt` (written on any hash mismatch; only the person removes it), `run.log`,
+  `last_morning.json` / `last_tip.json`, `lock`.
+- `passes.jsonl` (runner only): start time, pass and exit code, read by `check`. With `--heads FILE` each pass
+  also appends `utc,pass,exit,chain_head,chain_length,saved_rows` to
+  `outputs/nba/pure_prob_forward/chain_heads.csv` in the working tree, for the nightly git sync. Only a pass
+  on the real root writes it. A row dated after the start line that is not a line of the log means the log
+  was cut: passes halt and the read refuses.
+- A clock more than 5 minutes behind the last line, or behind a pass time in `passes.jsonl` or the chain-head
+  file: exit 3, nothing saved or logged.
+- `confirmed_no_games.txt` (in the root, UTF-8, one `YYYY-MM-DD` first on each line): days `check` no longer
+  reports as "no games listed". Add a date only after confirming it against a source other than ESPN's
+  scoreboard. Nothing else reads it.
+- Frozen code runs on `<root>/venv`; `--working-tree` (dry run only) turns the code and environment guards off.
+- `heads_failed`: time of the last chain-head write that failed.
