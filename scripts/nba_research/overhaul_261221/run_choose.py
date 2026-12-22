@@ -203,10 +203,34 @@ def decide(g: pd.DataFrame, views: dict, by_shape: dict, pm: dict, s: pd.DataFra
     }
 
 
+CAVEATS = """## Caveats
+
+- Injury inputs remain unchanged. They correlate with later line movement, but their timestamps match
+  report creation times. Older sportsbook quotes may favour the own view and W3 during choosing.
+- Cached player inputs use ESPN tip minus 60 minutes. The venue start was earlier in 10 final-window
+  games and 11 earlier games. Injury inputs may be too recent for both the own view and champions.
+  Prices already use the earlier start.
+- The minimum trade size depends on lifetime contract volume, including later trading. Retained trades
+  occurred before the cutoff. The one-minute midpoint comparison bounds the observed pricing noise.
+- The 2021 rehearsal checks the pipeline. Settings were tuned through 2021, so it provides no independent
+  validation.
+
+Pooled tables require stamped scoring lines and forecast centres in both markets. Source tables retain
+other games separately. Verdicts use the comparison games specified in the plan.
+
+"""
+
+
 def tables(g: pd.DataFrame, f: pd.DataFrame, *, in_sample: bool) -> dict[str, pd.DataFrame]:
     """Summary on available rows, differences always on the intersection for that reference."""
+    main = f[f.name == ("main" if "main" in set(f.name) else "W1")]
+    centres = aligned(main, g)
+    stamped = g[["x_src_margin", "x_src_total"]].isin(["books", "pm"]).all(axis=1)
+    stamped &= centres.centre_src_margin.isin(["books", "pm", "pm_ml"])
+    stamped &= centres.centre_src_total.isin(["books", "pm"])
+    pooled = g[stamped]
     agreement = []
-    for name, part in f.groupby("name"):
+    for name, part in f[f.event_id.isin(pooled.event_id)].groupby("name"):
         have = part.dropna(subset=["p_home", "margin_point"])
         agreement.append(
             {
@@ -221,7 +245,7 @@ def tables(g: pd.DataFrame, f: pd.DataFrame, *, in_sample: bool) -> dict[str, pd
     ladders = []
     loss = ev.losses(g, f)
     matrices = {m: loss.pivot(index="event_id", columns="name", values=col) for m, col in ev.PRIMARY.items()}
-    subsets = [("all", "all", g)]
+    subsets = [("all", "all", pooled)]
     for group, labels in ev.groups(g).items():
         subsets.extend(
             (group, str(value), g.loc[idx]) for value, idx in labels.groupby(labels).groups.items()
@@ -230,14 +254,29 @@ def tables(g: pd.DataFrame, f: pd.DataFrame, *, in_sample: bool) -> dict[str, pd
         for sources, part in year.groupby(["x_src_margin", "x_src_total"]):
             subsets.append(("season_sources", f"{season} / {' / '.join(sources)}", part))
     # An opener used for scoring can coexist with a stamped moneyline-only forecast.
-    main = f[f.name == ("main" if "main" in set(f.name) else "W1")]
-    centres = aligned(main, g)
     for season, year in g.groupby("season"):
         for sources, idx in (
             centres.loc[year.index].groupby(["centre_src_margin", "centre_src_total"]).groups.items()
         ):
             subsets.append(("season_centres", f"{season} / {' / '.join(sources)}", g.loc[idx]))
+    # A single-source label can hide an opener in the other market.
+    split = []
     for group, value, part in subsets:
+        if group in {"source_margin", "source_total", "season_sources", "season_centres"}:
+            for flags, idx in part.groupby(
+                [
+                    part.x_src_margin.eq("opener")
+                    | centres.loc[part.index, "centre_src_margin"].eq("opener"),
+                    part.x_src_total.eq("opener") | centres.loc[part.index, "centre_src_total"].eq("opener"),
+                ]
+            ).groups.items():
+                suffix = "".join(f" / {m} opener" for m, flag in zip(MARKETS, flags, strict=True) if flag)
+                split.append((group, value + suffix, g.loc[idx]))
+        else:
+            part = part[stamped.loc[part.index]]
+            if not part.empty:
+                split.append((group, value, part))
+    for group, value, part in split:
         subset = f[f.event_id.isin(part.event_id)]
         summary = ev.summary(part, subset)
         summary["in_sample_champion"] = summary.name.str.startswith("champion") & in_sample
@@ -359,6 +398,7 @@ def run() -> dict:
         f"# Choosing {choice['main']} and {choice['own']}\n\nChampions are in sample. "
         "Joint comparisons use negative log probability.\n\n"
     )
+    md += CAVEATS
     md += "## Choosing comparisons\n\n"
     comparisons = []
     for trial in [report["shape"], *report["own_checks"].values(), report["blend_test"]]:

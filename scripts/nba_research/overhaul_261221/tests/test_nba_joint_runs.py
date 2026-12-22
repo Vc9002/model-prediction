@@ -132,6 +132,7 @@ def test_rehearsal(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
         report = rf.score(run)
         assert set(report["verdict_1"]) == {"main", "own"}
         assert run.path("final_tables.md").stat().st_size > 100
+        assert rc.CAVEATS in run.path("final_tables.md").read_text(encoding="utf8")
         assert json.loads(run.path("final.json").read_text())["reproduction"] == []
 
 
@@ -173,3 +174,89 @@ def test_mechanical_choice(monkeypatch: pytest.MonkeyPatch) -> None:
     assert not result["choice"]["blend"]
     assert not result["o4_trigger"]
     assert json.loads(rc.encode(result))["verdict_2"]["home"]["n"] == 4
+
+
+@pytest.mark.parametrize(
+    "quotes",
+    [
+        {},
+        {"a": {"ml": []}},
+        {"a": {"decision_utc": "2025-11-03T01:00:00+00:00", "ml": [[0, 0.55, 1]]}},
+        {"a": {"date_et": "2021-02-01", "total": [[220, 0.5, 1]]}},
+    ],
+)
+def test_quotes_before_reservation(quotes: dict, tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    def sealed(**kwargs: object) -> None:
+        pytest.fail("opened final window before checking quotes")
+
+    monkeypatch.setattr(data, "OUT", tmp_path)
+    monkeypatch.setattr(data, "load_games", sealed)
+    monkeypatch.setattr(data, "load_polymarket_quotes", lambda: quotes)
+    run = rf.Run()
+    choice = {**rc.identity(), "shape": "W2"}
+    run.path("choice.json").write_text(json.dumps(choice))
+    fixed = a.Frozen("final", {"W2": load_shapes("W2")["2021"]}, {"O1": (2.0, 3.0)}, {})
+    payload = {"choice": choice, "fixed": rf.asdict(fixed)}
+    payload["sha256"] = rf.digest(payload)
+    run.path("frozen_final.json").write_text(rc.encode(payload))
+    with pytest.raises(ValueError, match="Polymarket"):
+        rf.forecast(run, "synthetic guard check")
+    assert not run.path("final_rows.csv.gz").exists()
+    rf.check_quotes({"a": {"decision_utc": "2025-11-03T05:00:00+00:00", "ml": [[0, 0.55, 1]]}})
+
+
+def test_total_only_preserves_fair_line() -> None:
+    g = pd.DataFrame({"event_id": ["a", "b"], "season": 2021})
+    pm = {key: {"total": [[220.5, 0.5, 0]]} for key in g.event_id}
+    own = g[["event_id"]].assign(own_margin=[18.0, np.nan], own_total=230.0)
+    fixed = a.Frozen("2021", {"W2": load_shapes("W2")["2021"]}, {"O1": (3.0, 4.0)}, {})
+    out = a.main_forecast(
+        "main", {2021: fixed}, "W2", g, pm, scoring_lines(g, pm), own, blend=False, allow_opener=False
+    )
+    assert out.loc[0, "centre_src_margin"] == "own"
+    assert out.loc[0, "centre_src_total"] == "pm"
+    assert out.loc[0, "total_point"] == pytest.approx(220.5, abs=1e-6)
+    assert out.loc[0, "p_over"] == pytest.approx(0.5, abs=1e-6)
+    assert np.isnan(out.loc[1, "p_over"])
+
+
+def test_pooled_tables_keep_openers_separate() -> None:
+    g = pd.DataFrame(
+        {
+            "event_id": list("abcd"),
+            "season": 2021,
+            "date_et": "2021-01-01",
+            "phase": "mid",
+            "margin": 3,
+            "total": 221,
+            "x_margin": 2.5,
+            "x_total": 220.5,
+            "b2b_any": 0,
+            "injury_covered": 1,
+            "x_src_margin": "books",
+            "x_src_total": ["books", "opener", "books", "books"],
+        }
+    )
+    row = g[["event_id"]].assign(
+        p_home=0.6,
+        margin_point=2.0,
+        total_point=222.0,
+        p_cover=0.5,
+        p_over=0.5,
+        centre_src_margin=["books", "books", "opener", "own"],
+        centre_src_total="books",
+    )
+    f = pd.concat([row.assign(name=name) for name in ("W1", "champion", "line")], ignore_index=True)
+    tables = rc.tables(g, f, in_sample=True)
+    assert tables["Agreement"].n.eq(1).all()
+    for title in ("Summary", "Paired differences", "Ladder"):
+        frame = tables[title]
+        for group in ("all", "month", "season_part"):
+            if title == "Ladder" and group == "month":
+                continue
+            assert frame.loc[frame.group == group, "n"].max() == 1
+        for group in ("source_margin", "source_total", "season_sources", "season_centres"):
+            assert frame.loc[frame.group == group, "value"].str.contains("opener").any()
+    summary = tables["Summary"]
+    home = summary[(summary.name == "W1") & (summary.market == "home")]
+    assert home.loc[home.group == "source_margin", "n"].sum() == 4

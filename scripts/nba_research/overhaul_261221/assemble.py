@@ -128,7 +128,9 @@ def _forecast(
             if not wm:
                 a = np.where(changed, a, block.a_line)
             c = table.total_centre(fair["total"], 0.5, a)
-            if not wt:
+            # A total-only quote was inverted at a=0. Preserve its fair line under
+            # the overtime mix implied by the replacement margin.
+            if not wt and not wm:
                 c = np.where(changed, c, block.c_line)
             parts.append(read_offs(name, table, scoring, g.loc[idx], a, c).assign(**sources))
     return pd.concat(parts).sort_index()

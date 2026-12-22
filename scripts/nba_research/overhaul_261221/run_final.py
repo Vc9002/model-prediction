@@ -148,6 +148,23 @@ def apply_views(games: pd.DataFrame, inputs: dict, payload: dict) -> dict:
     return views
 
 
+def check_quotes(pm: dict) -> None:
+    """Reject missing, empty or stale input before spending the single final read."""
+    dates = []
+    for row in pm.values():
+        if not any(row.get(k) for k in ("spread", "total", "ml")):
+            continue
+        day = row.get("date_et") or row.get("date")
+        stamp = row.get("decision_utc") or row.get("tip")
+        if not day and stamp:
+            day = data.parse(stamp).astimezone(data.ET).date().isoformat()
+        dates.append(day)
+    if not dates:
+        raise ValueError("Polymarket quote table missing or empty")
+    if any(dates) and not any(day and day >= data.FINAL_FROM_ET for day in dates):
+        raise ValueError("Polymarket quotes end before the final window")
+
+
 def forecast(run: Run, reason: str = "") -> dict:
     path = run.path("final_rows.csv.gz")
     if path.exists():
@@ -165,9 +182,11 @@ def forecast(run: Run, reason: str = "") -> dict:
     version = choice["shape"]
     shape = shape_from_dict(row["shapes"][version])
     fixed = Frozen(row["label"], {version: shape}, row["own_extra_sd"], row["blend_weight"])
+    pm = data.load_polymarket_quotes()
     if run.season is None:
         if not reason.strip():
             raise ValueError("final forecast requires --reason")
+        check_quotes(pm)
         # Reserve the path before opening the window. A failed read must not be silently retried.
         path.touch(exist_ok=False)
         games, inputs = data.load_games(final=True, reason=reason)
@@ -176,7 +195,6 @@ def forecast(run: Run, reason: str = "") -> dict:
     else:
         games, inputs = run.history()
         keep = games.season == run.season
-    pm = data.load_polymarket_quotes()
     history = rc.prepare_history(games, pm, dict.fromkeys(games.season.unique(), shape))
     views = apply_views(history, inputs, payload)
     window = history[keep]
@@ -261,6 +279,7 @@ def score(run: Run) -> dict:
         "frozen_sha256": rows.frozen_sha256.iloc[0],
     }
     md = f"# {'Rehearsal ' + str(run.season) if run.season else 'Final window'}\n\n"
+    md += rc.CAVEATS
     for name, v in verdicts.items():
         md += f"## {name}\n\n" + ev.verdict_markdown(v) + "\n"
     md += "## Against the anchor\n\n" + ev.to_markdown(
