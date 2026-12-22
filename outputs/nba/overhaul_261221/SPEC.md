@@ -368,3 +368,89 @@ z = r * sqrt(n). Write all of them sorted by |z| to `leak_screen.json` with n an
 print how many features exceed |z| of 2, 3 and 4 next to what chance would give. This one screen may use
 results of 2024 and 2025, because it decides nothing except whether a field is broken. Do not drop or
 rank features for modelling; the lead reads the list.
+
+## 9. Part F: putting it together (second wave, starts when parts A to D are done)
+
+Files: `assemble.py`, `run_choose.py`, `run_final.py`, `tests/test_nba_joint_runs.py`. The helper writes and tests
+them on seasons up to 2021 and on made-up data. **The lead runs `run_choose.py` and `run_final.py`.**
+
+### 9.1 `assemble.py` (library, no printing, no file writes)
+
+```python
+@dataclass(frozen=True)
+class Frozen:                         # everything fixed before the first game that is forecast
+    label: str                        # "2022", "2023", ... or "final"
+    shapes: dict[str, JointShape]     # by version "W1", "W2"
+    own_extra_sd: dict[str, tuple[float, float]]   # O1..O3: RMS gap (margin, total) to the close, earlier seasons
+    blend_weight: dict[str, dict[str, float]]      # own version -> {"margin": w, "total": w}
+
+def own_gap(own: pd.DataFrame, games: pd.DataFrame, before_season: int | None) -> tuple[float, float]
+def blend_weight(own_fair, line_fair, result, prior_sd=0.1) -> tuple[float, float]      # weight, standard error
+def read_offs(name, table, scoring, games, a, c) -> pd.DataFrame                        # forecast frame of section 2
+def main_forecast(name, frozen_by_season, version, games, pm, scoring, own, *, blend: bool, allow_opener: bool) -> pd.DataFrame
+def own_forecast(name, frozen_by_season, version, games, scoring, own) -> pd.DataFrame
+```
+
+- `frozen_by_season` maps each season in `games` to its `Frozen`. For the final window every season maps to
+  the one labelled `"final"`.
+- **Fair lines first.** `line_centres` gives `a_line, c_line, L_margin, L_total`. The own view's `own_margin`,
+  `own_total` are fair lines. Blend in fair-line units: `L + w * (own - L)`, where own is missing keep `L`, then
+  invert at 50% in the main table (`margin_centre(x, 0.5)`, then `total_centre(x, 0.5, a)`). Without a blend
+  use `a_line`, `c_line` as they are.
+- **No 60-minute line in a market:** that market's fair line is the own view's, and only that market's width is
+  widened (`widen(shape, extra_margin or 0, extra_total or 0)`). Add columns `centre_src_margin`,
+  `centre_src_total` (`books`, `pm`, `pm_ml`, `opener`, `own`, `none`).
+- Own forecast: fair lines `own_margin`, `own_total` inverted in the widened table.
+- `blend_weight`: x = own - line, y = result - line, s2 = mean(y^2), `w = sum(xy) / (sum(x^2) + s2 / prior_sd^2)`,
+  standard error `sqrt(s2 / (sum(x^2) + s2 / prior_sd^2))`. Only rows whose line is stamped (never openers).
+- `log_pmf` is filled only when the frame has results; forecasts must not depend on the results of the same
+  or a later date (test: scramble `margin` and `total` of the scored games; every other column is unchanged).
+
+### 9.2 `run_choose.py`
+
+Applies PLAN section 8 with amendment 14, mechanically, on seasons 2022 and 2023, in this order:
+1. Own view by distance: mean squared distance of O1, O2, O3 to the 60-minute fair line of the main table W1
+   (`L_margin`, `L_total`), by season and market, on games where all three exist.
+2. W1 against W2: joint log likelihood difference with interval, by season; moneyline Brier; both MAEs.
+3. Own view against O1 on results, read through the chosen main shape; step down if it fails.
+4. W3 (weights from earlier seasons only) against the winner of step 2.
+5. Chosen main against the anchor on the same games: the first half of verdict 2.
+6. O4 trigger: margin RMS of O2 and O3 over both seasons, against 2.0.
+
+Then, shown but not used: every forecaster (champion, anchor, line, close, W1, W2, W3, O1, O2, O3) on seasons
+2022 to 2026 (rows up to 2025-11-02) with `allow_opener=True` for 2024 and 2025, split by season and by line source.
+Champion rows here are in-sample; label the column.
+
+Writes `choose.json` (every number and every yes or no with the numbers behind it), `choice.json`
+(`{"main": ..., "own": ..., "blend": bool, "decided_utc": ..., "plan_sha256": ..., "code_sha256": ...}`) and
+`choose_tables.md`. Forecast rows go to `SCRATCH/choose_rows.pkl`.
+
+### 9.3 `run_final.py`
+
+`freeze`: from `load_training()` and `choice.json`, write `frozen_final.json`: shape `"final"`, own-view settings
+`"final"`, the O3 correction if chosen, own-view widths, blend weights (0 if W3 was not chosen), and the hash of
+all of it.
+`forecast --reason "..."`: refuses without `choice.json` and `frozen_final.json` and refuses if the forecast
+file exists. Loads the final window through `load_games(final=True, reason=...)`, once. Runs the own view over
+the whole history with the past line = close, else the 60-minute fair line, else none; keeps every frozen
+parameter fixed. Writes `final_rows.csv.gz`: one row per game with date, teams, results, reference lines and
+sources, group columns, and the forecast columns of champion, anchor, line, close, main, own and O1 as
+`<name>.<column>`. Prints only counts of rows and of missing forecasts by forecaster and market.
+`score`: reads only `final_rows.csv.gz`. First the reproduction check of amendment 19 (tolerance 0.002 points and
+0.0002 Brier, equal n); on failure it exits before any candidate figure is computed. Then all tables and
+both verdicts, to `final.json` and `final_tables.md`.
+`--rehearse SEASON` on every step (2022 to 2025): the same code path with that season as the window, parameters
+frozen before it, games from `load_training()`, and files named `rehearsal_<season>_*` in `SCRATCH`. No
+reproduction check there. It must not call `load_games(final=True)`.
+
+Tables in both runs, per market: one row per forecaster with n, primary metric, the other metrics, calibration,
+difference to the champion and to the line with interval; by season; by month; by group; the ladder; and the
+agreement table: how often the moneyline favourite differs from the side of the margin forecast, and the mean
+gap between the win chance and the one the margin forecast implies (`Phi(margin_point / 12.48)`), for the
+champions and for ours.
+
+**Tests**: scrambling results changes nothing but `log_pmf`; the blend with weight 0 equals the unblended forecast;
+a game without a line gets the own view and is marked; the rehearsal on season 2021 runs end to end (the
+helper may run this one, results up to 2021 are allowed); `score` refuses on a tampered champion column;
+`forecast` refuses to overwrite and refuses without a frozen file; `run_final.py` never touches the final window
+in rehearsal (patch `load_games` to raise).
