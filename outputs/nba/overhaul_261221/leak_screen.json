@@ -1,0 +1,9562 @@
+{
+ "results_summary": {
+  "features": 241,
+  "tests": 482,
+  "with_z": 464,
+  "over_2": {
+   "seen": 25,
+   "by_chance": 21.11
+  },
+  "over_3": {
+   "seen": 1,
+   "by_chance": 1.25
+  },
+  "over_4": {
+   "seen": 0,
+   "by_chance": 0.03
+  }
+ },
+ "line_move_summary": {
+  "features": 241,
+  "tests": 482,
+  "with_z": 482,
+  "over_2": {
+   "seen": 36,
+   "by_chance": 21.93
+  },
+  "over_3": {
+   "seen": 14,
+   "by_chance": 1.3
+  },
+  "over_4": {
+   "seen": 5,
+   "by_chance": 0.03
+  }
+ },
+ "results": [
+  {
+   "feature": "deep.is_4in6_diff",
+   "target": "total",
+   "seasons": [
+    2019,
+    2020,
+    2021
+   ],
+   "n": 3626,
+   "missing_share": 0.0006,
+   "r": -0.050646744684497716,
+   "z": -3.049758400450381
+  },
+  {
+   "feature": "deep.pts_sd_sum",
+   "target": "total",
+   "seasons": [
+    2019,
+    2020,
+    2021
+   ],
+   "n": 3626,
+   "missing_share": 0.0006,
+   "r": -0.049050496732228104,
+   "z": -2.9536382918044635
+  },
+  {
+   "feature": "pure.inj_lost_fg3_sum",
+   "target": "margin",
+   "seasons": [
+    2019,
+    2020,
+    2021
+   ],
+   "n": 3626,
+   "missing_share": 0.0006,
+   "r": -0.04880018102202223,
+   "z": -2.9385652116939713
+  },
+  {
+   "feature": "pure.rest_diff",
+   "target": "total",
+   "seasons": [
+    2019,
+    2020,
+    2021
+   ],
+   "n": 3626,
+   "missing_share": 0.0006,
+   "r": -0.04740849689964514,
+   "z": -2.854763175266306
+  },
+  {
+   "feature": "deep.is_3in4_diff",
+   "target": "total",
+   "seasons": [
+    2019,
+    2020,
+    2021
+   ],
+   "n": 3626,
+   "missing_share": 0.0006,
+   "r": -0.046195102720367795,
+   "z": -2.7816970954153466
+  },
+  {
+   "feature": "tot_pure.feats.rim_loss_vs_opp_fta_sum",
+   "target": "margin",
+   "seasons": [
+    2024,
+    2025
+   ],
+   "n": 2495,
+   "missing_share": 0.0549,
+   "r": 0.05322820370721622,
+   "z": 2.6587474431379863
+  },
+  {
+   "feature": "pure.inj_lost_pts_diff",
+   "target": "total",
+   "seasons": [
+    2019,
+    2020,
+    2021
+   ],
+   "n": 3626,
+   "missing_share": 0.0006,
+   "r": 0.041774125939126786,
+   "z": 2.5154823335233982
+  },
+  {
+   "feature": "deep.sos_tot_f_minus_m",
+   "target": "total",
+   "seasons": [
+    2019,
+    2020,
+    2021
+   ],
+   "n": 3626,
+   "missing_share": 0.0006,
+   "r": 0.0407936569067533,
+   "z": 2.4564421388082236
+  },
+  {
+   "feature": "pure.inj_delta_m",
+   "target": "total",
+   "seasons": [
+    2019,
+    2020,
+    2021
+   ],
+   "n": 3626,
+   "missing_share": 0.0006,
+   "r": -0.039982362002862995,
+   "z": -2.407588980252914
+  },
+  {
+   "feature": "pure.c9_shift_m",
+   "target": "total",
+   "seasons": [
+    2019,
+    2020,
+    2021
+   ],
+   "n": 3626,
+   "missing_share": 0.0006,
+   "r": -0.039982362002862995,
+   "z": -2.407588980252914
+  },
+  {
+   "feature": "deep.is_3in4_a",
+   "target": "total",
+   "seasons": [
+    2019,
+    2020,
+    2021
+   ],
+   "n": 3626,
+   "missing_share": 0.0006,
+   "r": -0.039027131698861905,
+   "z": -2.3500685677932402
+  },
+  {
+   "feature": "pure.travel_miles_1g_diff",
+   "target": "total",
+   "seasons": [
+    2019,
+    2020,
+    2021
+   ],
+   "n": 3626,
+   "missing_share": 0.0006,
+   "r": 0.03893297801445978,
+   "z": 2.3443989834650174
+  },
+  {
+   "feature": "tot_pure.feats.rim_loss_vs_opp_fta_sum",
+   "target": "total",
+   "seasons": [
+    2024,
+    2025
+   ],
+   "n": 2495,
+   "missing_share": 0.0549,
+   "r": 0.046486587497830016,
+   "z": 2.3220038821883024
+  },
+  {
+   "feature": "deep.sos_tot_m",
+   "target": "total",
+   "seasons": [
+    2019,
+    2020,
+    2021
+   ],
+   "n": 3626,
+   "missing_share": 0.0006,
+   "r": -0.0380412902221354,
+   "z": -2.2907048644814387
+  },
+  {
+   "feature": "deep.sos_efg_sum",
+   "target": "total",
+   "seasons": [
+    2019,
+    2020,
+    2021
+   ],
+   "n": 3626,
+   "missing_share": 0.0006,
+   "r": -0.03744809907319018,
+   "z": -2.2549851020201364
+  },
+  {
+   "feature": "pure.inj_lost_ts_diff",
+   "target": "total",
+   "seasons": [
+    2019,
+    2020,
+    2021
+   ],
+   "n": 3626,
+   "missing_share": 0.0006,
+   "r": 0.037317805420068774,
+   "z": 2.2471393033294653
+  },
+  {
+   "feature": "tot_pure.feats.p_repl_c9",
+   "target": "total",
+   "seasons": [
+    2024,
+    2025
+   ],
+   "n": 2495,
+   "missing_share": 0.0549,
+   "r": 0.044343822610858834,
+   "z": 2.2149728297068503
+  },
+  {
+   "feature": "pure.g7_diff",
+   "target": "total",
+   "seasons": [
+    2019,
+    2020,
+    2021
+   ],
+   "n": 3626,
+   "missing_share": 0.0006,
+   "r": -0.03589915236786733,
+   "z": -2.161713298356628
+  },
+  {
+   "feature": "deep.pyth_luck_diff",
+   "target": "total",
+   "seasons": [
+    2019,
+    2020,
+    2021
+   ],
+   "n": 3626,
+   "missing_share": 0.0006,
+   "r": 0.03554753650594402,
+   "z": 2.140540300263417
+  },
+  {
+   "feature": "tot_pure.feats.lg_tot_45",
+   "target": "total",
+   "seasons": [
+    2024,
+    2025
+   ],
+   "n": 2495,
+   "missing_share": 0.0549,
+   "r": -0.042614483069025745,
+   "z": -2.1285923628690635
+  },
+  {
+   "feature": "pure.player_usable",
+   "target": "total",
+   "seasons": [
+    2019,
+    2020,
+    2021
+   ],
+   "n": 3626,
+   "missing_share": 0.0006,
+   "r": -0.03470078783539313,
+   "z": -2.0895522478788147
+  },
+  {
+   "feature": "pure.g7_a",
+   "target": "total",
+   "seasons": [
+    2019,
+    2020,
+    2021
+   ],
+   "n": 3626,
+   "missing_share": 0.0006,
+   "r": -0.03451990577970835,
+   "z": -2.0786602039330115
+  },
+  {
+   "feature": "tot_pure.feats.g7_a",
+   "target": "total",
+   "seasons": [
+    2024,
+    2025
+   ],
+   "n": 2495,
+   "missing_share": 0.0549,
+   "r": 0.0409719786360978,
+   "z": 2.0465493075480374
+  },
+  {
+   "feature": "pure.lg_pace",
+   "target": "total",
+   "seasons": [
+    2019,
+    2020,
+    2021
+   ],
+   "n": 3626,
+   "missing_share": 0.0006,
+   "r": -0.033862680147614115,
+   "z": -2.0390845233052257
+  },
+  {
+   "feature": "deep.lk_ft_sum",
+   "target": "margin",
+   "seasons": [
+    2019,
+    2020,
+    2021
+   ],
+   "n": 3626,
+   "missing_share": 0.0006,
+   "r": 0.03369801963277082,
+   "z": 2.0291692801539805
+  },
+  {
+   "feature": "tot_pure.feats.p_repl_tot",
+   "target": "total",
+   "seasons": [
+    2024,
+    2025
+   ],
+   "n": 2495,
+   "missing_share": 0.0549,
+   "r": 0.03916957754995208,
+   "z": 1.9565194184002024
+  },
+  {
+   "feature": "tot_pure.feats.shoot_3_collision",
+   "target": "margin",
+   "seasons": [
+    2024,
+    2025
+   ],
+   "n": 2495,
+   "missing_share": 0.0549,
+   "r": -0.038731418366609885,
+   "z": -1.934633378157207
+  },
+  {
+   "feature": "tot_pure.feats.g7_h",
+   "target": "total",
+   "seasons": [
+    2024,
+    2025
+   ],
+   "n": 2495,
+   "missing_share": 0.0549,
+   "r": 0.03797979227731806,
+   "z": 1.8970896738065468
+  },
+  {
+   "feature": "tot_pure.feats.p_close_game_ot",
+   "target": "margin",
+   "seasons": [
+    2024,
+    2025
+   ],
+   "n": 2495,
+   "missing_share": 0.0549,
+   "r": -0.03794331038081066,
+   "z": -1.8952674039889628
+  },
+  {
+   "feature": "pure.mult_total_fast",
+   "target": "total",
+   "seasons": [
+    2019,
+    2020,
+    2021
+   ],
+   "n": 3626,
+   "missing_share": 0.0006,
+   "r": -0.03140860210037449,
+   "z": -1.891309080153777
+  },
+  {
+   "feature": "deep.sos_3pr_sum",
+   "target": "total",
+   "seasons": [
+    2019,
+    2020,
+    2021
+   ],
+   "n": 3626,
+   "missing_share": 0.0006,
+   "r": -0.031172851378171003,
+   "z": -1.877113049393435
+  },
+  {
+   "feature": "tot_pure.feats.p_c9_abs_margin",
+   "target": "margin",
+   "seasons": [
+    2024,
+    2025
+   ],
+   "n": 2495,
+   "missing_share": 0.0549,
+   "r": 0.03598202438178007,
+   "z": 1.797301217418628
+  },
+  {
+   "feature": "tot_pure.feats.p_abs_margin",
+   "target": "margin",
+   "seasons": [
+    2024,
+    2025
+   ],
+   "n": 2495,
+   "missing_share": 0.0549,
+   "r": 0.035505974531785875,
+   "z": 1.7735225393245806
+  },
+  {
+   "feature": "pure.av_box_pts_sum",
+   "target": "total",
+   "seasons": [
+    2019,
+    2020,
+    2021
+   ],
+   "n": 3626,
+   "missing_share": 0.0006,
+   "r": -0.029346951472796624,
+   "z": -1.7671641551557857
+  },
+  {
+   "feature": "tot_pure.feats.lg_ortg_45",
+   "target": "total",
+   "seasons": [
+    2024,
+    2025
+   ],
+   "n": 2495,
+   "missing_share": 0.0549,
+   "r": -0.03514925315395954,
+   "z": -1.7557043154291188
+  },
+  {
+   "feature": "tot_pure.feats.combined_pf_rate",
+   "target": "total",
+   "seasons": [
+    2024,
+    2025
+   ],
+   "n": 2495,
+   "missing_share": 0.0549,
+   "r": -0.03507785405767595,
+   "z": -1.7521379323565183
+  },
+  {
+   "feature": "deep.reg_lg_tot",
+   "target": "total",
+   "seasons": [
+    2019,
+    2020,
+    2021
+   ],
+   "n": 3626,
+   "missing_share": 0.0006,
+   "r": -0.028656263653464308,
+   "z": -1.725573506196619
+  },
+  {
+   "feature": "deep.sos_tov_diff",
+   "target": "total",
+   "seasons": [
+    2019,
+    2020,
+    2021
+   ],
+   "n": 3626,
+   "missing_share": 0.0006,
+   "r": 0.02823633358027628,
+   "z": 1.700286880643784
+  },
+  {
+   "feature": "deep.tot_sd_mean",
+   "target": "total",
+   "seasons": [
+    2019,
+    2020,
+    2021
+   ],
+   "n": 3626,
+   "missing_share": 0.0006,
+   "r": -0.028014238085654532,
+   "z": -1.686913116848217
+  },
+  {
+   "feature": "pure.rest_a",
+   "target": "total",
+   "seasons": [
+    2019,
+    2020,
+    2021
+   ],
+   "n": 3626,
+   "missing_share": 0.0006,
+   "r": 0.027984197952598065,
+   "z": 1.6851042118788981
+  },
+  {
+   "feature": "deep.sos_sp_f_minus_m",
+   "target": "margin",
+   "seasons": [
+    2019,
+    2020,
+    2021
+   ],
+   "n": 3626,
+   "missing_share": 0.0006,
+   "r": -0.027876853143907306,
+   "z": -1.6786403071582936
+  },
+  {
+   "feature": "tot_pure.feats.p_repl_c9",
+   "target": "margin",
+   "seasons": [
+    2024,
+    2025
+   ],
+   "n": 2495,
+   "missing_share": 0.0549,
+   "r": 0.03347711301748286,
+   "z": 1.6721809574574678
+  },
+  {
+   "feature": "deep.lk_3p_def_luck_diff",
+   "target": "margin",
+   "seasons": [
+    2019,
+    2020,
+    2021
+   ],
+   "n": 3626,
+   "missing_share": 0.0006,
+   "r": 0.027492147242139123,
+   "z": 1.6554747500641676
+  },
+  {
+   "feature": "deep.is_4in6_sum",
+   "target": "total",
+   "seasons": [
+    2019,
+    2020,
+    2021
+   ],
+   "n": 3626,
+   "missing_share": 0.0006,
+   "r": -0.027406871096264666,
+   "z": -1.6503397380538447
+  },
+  {
+   "feature": "pure.inj_lost_def_diff",
+   "target": "margin",
+   "seasons": [
+    2019,
+    2020,
+    2021
+   ],
+   "n": 3626,
+   "missing_share": 0.0006,
+   "r": -0.02736775081333375,
+   "z": -1.6479840602656712
+  },
+  {
+   "feature": "deep.sos_3pr_diff",
+   "target": "total",
+   "seasons": [
+    2019,
+    2020,
+    2021
+   ],
+   "n": 3626,
+   "missing_share": 0.0006,
+   "r": 0.027018721128891702,
+   "z": 1.626966792151705
+  },
+  {
+   "feature": "pure.star_creator_lost_diff",
+   "target": "total",
+   "seasons": [
+    2019,
+    2020,
+    2021
+   ],
+   "n": 3626,
+   "missing_share": 0.0006,
+   "r": 0.02700173124929433,
+   "z": 1.6259437248578936
+  },
+  {
+   "feature": "tot_pure.feats.p_s_margin",
+   "target": "margin",
+   "seasons": [
+    2024,
+    2025
+   ],
+   "n": 2495,
+   "missing_share": 0.0549,
+   "r": 0.03254818804108421,
+   "z": 1.625781178132732
+  },
+  {
+   "feature": "tot_pure.feats.road_streak_a",
+   "target": "margin",
+   "seasons": [
+    2024,
+    2025
+   ],
+   "n": 2495,
+   "missing_share": 0.0549,
+   "r": 0.03253042922054838,
+   "z": 1.6248941254913822
+  },
+  {
+   "feature": "pure.road_streak_h",
+   "target": "total",
+   "seasons": [
+    2019,
+    2020,
+    2021
+   ],
+   "n": 3626,
+   "missing_share": 0.0006,
+   "r": -0.0266149235331583,
+   "z": -1.6026516043278656
+  },
+  {
+   "feature": "pure.lost_bh_vs_stl_diff",
+   "target": "total",
+   "seasons": [
+    2019,
+    2020,
+    2021
+   ],
+   "n": 3626,
+   "missing_share": 0.0006,
+   "r": 0.026456294408844016,
+   "z": 1.5930995490586222
+  },
+  {
+   "feature": "pure.elo_early_boost",
+   "target": "margin",
+   "seasons": [
+    2019,
+    2020,
+    2021
+   ],
+   "n": 3626,
+   "missing_share": 0.0006,
+   "r": -0.02613710106562812,
+   "z": -1.5738789143286969
+  },
+  {
+   "feature": "tot_pure.feats.p_repl_tot",
+   "target": "margin",
+   "seasons": [
+    2024,
+    2025
+   ],
+   "n": 2495,
+   "missing_share": 0.0549,
+   "r": 0.031453030559380424,
+   "z": 1.571078089327978
+  },
+  {
+   "feature": "pure.av_foul_fta_collision_sum",
+   "target": "total",
+   "seasons": [
+    2019,
+    2020,
+    2021
+   ],
+   "n": 3626,
+   "missing_share": 0.0006,
+   "r": -0.02572646816092108,
+   "z": -1.5491521296472135
+  },
+  {
+   "feature": "deep.sos_orb_sum",
+   "target": "total",
+   "seasons": [
+    2019,
+    2020,
+    2021
+   ],
+   "n": 3626,
+   "missing_share": 0.0006,
+   "r": 0.0256999031565858,
+   "z": 1.547552483991126
+  },
+  {
+   "feature": "pure.is_playoff",
+   "target": "total",
+   "seasons": [
+    2019,
+    2020,
+    2021
+   ],
+   "n": 3626,
+   "missing_share": 0.0006,
+   "r": -0.025682657890191144,
+   "z": -1.5465140382552207
+  },
+  {
+   "feature": "pure.pace_mean_f",
+   "target": "total",
+   "seasons": [
+    2019,
+    2020,
+    2021
+   ],
+   "n": 3626,
+   "missing_share": 0.0006,
+   "r": -0.02553084691849245,
+   "z": -1.537372546751615
+  },
+  {
+   "feature": "deep.sos_tot_f_minus_m",
+   "target": "margin",
+   "seasons": [
+    2019,
+    2020,
+    2021
+   ],
+   "n": 3626,
+   "missing_share": 0.0006,
+   "r": -0.025454849176652687,
+   "z": -1.5327962456875504
+  },
+  {
+   "feature": "pure.rest_h",
+   "target": "margin",
+   "seasons": [
+    2019,
+    2020,
+    2021
+   ],
+   "n": 3626,
+   "missing_share": 0.0006,
+   "r": -0.025084565535319885,
+   "z": -1.5104991434208823
+  },
+  {
+   "feature": "deep.lk_2p_def_luck_sum",
+   "target": "margin",
+   "seasons": [
+    2019,
+    2020,
+    2021
+   ],
+   "n": 3626,
+   "missing_share": 0.0006,
+   "r": -0.024977153832429003,
+   "z": -1.5040312105806022
+  },
+  {
+   "feature": "deep.sos_3pr_collision_sum",
+   "target": "margin",
+   "seasons": [
+    2019,
+    2020,
+    2021
+   ],
+   "n": 3626,
+   "missing_share": 0.0006,
+   "r": 0.02468149786973778,
+   "z": 1.4862279092731285
+  },
+  {
+   "feature": "deep.sos_pace_m",
+   "target": "total",
+   "seasons": [
+    2019,
+    2020,
+    2021
+   ],
+   "n": 3626,
+   "missing_share": 0.0006,
+   "r": -0.024189851340477297,
+   "z": -1.4566227857453498
+  },
+  {
+   "feature": "pure.disrupt_diff",
+   "target": "margin",
+   "seasons": [
+    2019,
+    2020,
+    2021
+   ],
+   "n": 3626,
+   "missing_share": 0.0006,
+   "r": 0.02401622353769033,
+   "z": 1.4461675659005218
+  },
+  {
+   "feature": "tot_pure.feats.pts_hl3_25_diff",
+   "target": "margin",
+   "seasons": [
+    2024,
+    2025
+   ],
+   "n": 2495,
+   "missing_share": 0.0549,
+   "r": 0.028950601757825906,
+   "z": 1.446081833313689
+  },
+  {
+   "feature": "tot_pure.feats.adj_margin_f",
+   "target": "margin",
+   "seasons": [
+    2024,
+    2025
+   ],
+   "n": 2495,
+   "missing_share": 0.0549,
+   "r": 0.028809254934886053,
+   "z": 1.439021563045052
+  },
+  {
+   "feature": "tot_pure.feats.p_box_blk",
+   "target": "margin",
+   "seasons": [
+    2024,
+    2025
+   ],
+   "n": 2495,
+   "missing_share": 0.0549,
+   "r": 0.028468496855882066,
+   "z": 1.4220007055262844
+  },
+  {
+   "feature": "deep.sos_efg_diff",
+   "target": "total",
+   "seasons": [
+    2019,
+    2020,
+    2021
+   ],
+   "n": 3626,
+   "missing_share": 0.0006,
+   "r": 0.02347298858885318,
+   "z": 1.413455979816265
+  },
+  {
+   "feature": "tot_pure.feats.shoot_3_collision",
+   "target": "total",
+   "seasons": [
+    2024,
+    2025
+   ],
+   "n": 2495,
+   "missing_share": 0.0549,
+   "r": -0.02811379893371012,
+   "z": -1.4042835531901223
+  },
+  {
+   "feature": "pure.rim_loss_vs_opp_fta_sum",
+   "target": "total",
+   "seasons": [
+    2019,
+    2020,
+    2021
+   ],
+   "n": 3626,
+   "missing_share": 0.0006,
+   "r": 0.023288259232054413,
+   "z": 1.4023322657213828
+  },
+  {
+   "feature": "tot_pure.feats.both_b2b",
+   "target": "margin",
+   "seasons": [
+    2024,
+    2025
+   ],
+   "n": 2495,
+   "missing_share": 0.0549,
+   "r": 0.027977741278002254,
+   "z": 1.3974874766923615
+  },
+  {
+   "feature": "deep.reg_lg_pace_trend",
+   "target": "total",
+   "seasons": [
+    2019,
+    2020,
+    2021
+   ],
+   "n": 3626,
+   "missing_share": 0.0006,
+   "r": -0.02316553617747656,
+   "z": -1.394942340288677
+  },
+  {
+   "feature": "deep.sos_tov_sum",
+   "target": "total",
+   "seasons": [
+    2019,
+    2020,
+    2021
+   ],
+   "n": 3626,
+   "missing_share": 0.0006,
+   "r": -0.02314185763471939,
+   "z": -1.3935165066021495
+  },
+  {
+   "feature": "deep.is_3in4_a",
+   "target": "margin",
+   "seasons": [
+    2019,
+    2020,
+    2021
+   ],
+   "n": 3626,
+   "missing_share": 0.0006,
+   "r": 0.022920634512392707,
+   "z": 1.3801952738182353
+  },
+  {
+   "feature": "tot_pure.feats.p_box_pf",
+   "target": "total",
+   "seasons": [
+    2024,
+    2025
+   ],
+   "n": 2495,
+   "missing_share": 0.0549,
+   "r": -0.027562463312135653,
+   "z": -1.376744352689669
+  },
+  {
+   "feature": "pure.fg3_match_diff",
+   "target": "total",
+   "seasons": [
+    2019,
+    2020,
+    2021
+   ],
+   "n": 3626,
+   "missing_share": 0.0006,
+   "r": 0.022698411314534536,
+   "z": 1.3668138202092268
+  },
+  {
+   "feature": "deep.lk_3p_off_diff",
+   "target": "total",
+   "seasons": [
+    2019,
+    2020,
+    2021
+   ],
+   "n": 3626,
+   "missing_share": 0.0006,
+   "r": 0.02261873852560702,
+   "z": 1.3620162214922182
+  },
+  {
+   "feature": "pure.warm_elo_fast_minus_slow",
+   "target": "margin",
+   "seasons": [
+    2019,
+    2020,
+    2021
+   ],
+   "n": 3626,
+   "missing_share": 0.0006,
+   "r": -0.022580658701722957,
+   "z": -1.3597231962740814
+  },
+  {
+   "feature": "pure.b2b_diff",
+   "target": "total",
+   "seasons": [
+    2019,
+    2020,
+    2021
+   ],
+   "n": 3626,
+   "missing_share": 0.0006,
+   "r": -0.022003046364568235,
+   "z": -1.3249415318568503
+  },
+  {
+   "feature": "pure.rested_vs_b2b",
+   "target": "total",
+   "seasons": [
+    2019,
+    2020,
+    2021
+   ],
+   "n": 3626,
+   "missing_share": 0.0006,
+   "r": -0.022003046364568235,
+   "z": -1.3249415318568503
+  },
+  {
+   "feature": "deep.lk_3p_def_luck_sum",
+   "target": "total",
+   "seasons": [
+    2019,
+    2020,
+    2021
+   ],
+   "n": 3626,
+   "missing_share": 0.0006,
+   "r": -0.02195324935856833,
+   "z": -1.3219429415562978
+  },
+  {
+   "feature": "tot_pure.feats.inj_lost_pts_sum",
+   "target": "total",
+   "seasons": [
+    2024,
+    2025
+   ],
+   "n": 2495,
+   "missing_share": 0.0549,
+   "r": 0.02616978500356689,
+   "z": 1.3071801060284776
+  },
+  {
+   "feature": "pure.cont_min",
+   "target": "total",
+   "seasons": [
+    2019,
+    2020,
+    2021
+   ],
+   "n": 3626,
+   "missing_share": 0.0006,
+   "r": -0.021631596210386395,
+   "z": -1.302574186529493
+  },
+  {
+   "feature": "pure.venue_split_gated",
+   "target": "total",
+   "seasons": [
+    2019,
+    2020,
+    2021
+   ],
+   "n": 3626,
+   "missing_share": 0.0006,
+   "r": 0.021556334993104064,
+   "z": 1.2980422362320998
+  },
+  {
+   "feature": "tot_pure.feats.sea_progress",
+   "target": "margin",
+   "seasons": [
+    2024,
+    2025
+   ],
+   "n": 2495,
+   "missing_share": 0.0549,
+   "r": -0.025852048684648365,
+   "z": -1.2913091848498583
+  },
+  {
+   "feature": "deep.reg_lg_pace",
+   "target": "total",
+   "seasons": [
+    2019,
+    2020,
+    2021
+   ],
+   "n": 3626,
+   "missing_share": 0.0006,
+   "r": -0.02137767437609574,
+   "z": -1.2872839590526868
+  },
+  {
+   "feature": "tot_pure.feats.exp_ortg_sum_f",
+   "target": "total",
+   "seasons": [
+    2024,
+    2025
+   ],
+   "n": 2495,
+   "missing_share": 0.0549,
+   "r": -0.025768910214550075,
+   "z": -1.2871564203489916
+  },
+  {
+   "feature": "deep.sos_orb_sum",
+   "target": "margin",
+   "seasons": [
+    2019,
+    2020,
+    2021
+   ],
+   "n": 3626,
+   "missing_share": 0.0006,
+   "r": 0.021307215473438088,
+   "z": 1.2830411862623468
+  },
+  {
+   "feature": "deep.sos_tot_f",
+   "target": "total",
+   "seasons": [
+    2019,
+    2020,
+    2021
+   ],
+   "n": 3626,
+   "missing_share": 0.0006,
+   "r": -0.021293627760896463,
+   "z": -1.2822229848019198
+  },
+  {
+   "feature": "deep.reg_lg_tot",
+   "target": "margin",
+   "seasons": [
+    2019,
+    2020,
+    2021
+   ],
+   "n": 3626,
+   "missing_share": 0.0006,
+   "r": -0.02122985059931923,
+   "z": -1.2783825615824471
+  },
+  {
+   "feature": "deep.pyth_luck_diff",
+   "target": "margin",
+   "seasons": [
+    2019,
+    2020,
+    2021
+   ],
+   "n": 3626,
+   "missing_share": 0.0006,
+   "r": -0.020973304495117553,
+   "z": -1.2629343103420991
+  },
+  {
+   "feature": "deep.sos_sp_f_minus_m",
+   "target": "total",
+   "seasons": [
+    2019,
+    2020,
+    2021
+   ],
+   "n": 3626,
+   "missing_share": 0.0006,
+   "r": 0.020900269711736582,
+   "z": 1.2585364276049413
+  },
+  {
+   "feature": "deep.is_3in4_h",
+   "target": "total",
+   "seasons": [
+    2019,
+    2020,
+    2021
+   ],
+   "n": 3626,
+   "missing_share": 0.0006,
+   "r": 0.020770976020950644,
+   "z": 1.2507508429231218
+  },
+  {
+   "feature": "pure.sea_w",
+   "target": "margin",
+   "seasons": [
+    2019,
+    2020,
+    2021
+   ],
+   "n": 3626,
+   "missing_share": 0.0006,
+   "r": 0.020750215184041028,
+   "z": 1.249500702619734
+  },
+  {
+   "feature": "deep.lk_ft_diff",
+   "target": "total",
+   "seasons": [
+    2019,
+    2020,
+    2021
+   ],
+   "n": 3626,
+   "missing_share": 0.0006,
+   "r": 0.0205736276239835,
+   "z": 1.2388672572116362
+  },
+  {
+   "feature": "pure.cont_min",
+   "target": "margin",
+   "seasons": [
+    2019,
+    2020,
+    2021
+   ],
+   "n": 3626,
+   "missing_share": 0.0006,
+   "r": 0.020306523851817818,
+   "z": 1.2227832625140733
+  },
+  {
+   "feature": "tot_pure.feats.exp_ortg_sum_s",
+   "target": "total",
+   "seasons": [
+    2024,
+    2025
+   ],
+   "n": 2495,
+   "missing_share": 0.0549,
+   "r": -0.024427792724986963,
+   "z": -1.2201676353068214
+  },
+  {
+   "feature": "tot_pure.feats.tov_collision",
+   "target": "margin",
+   "seasons": [
+    2024,
+    2025
+   ],
+   "n": 2495,
+   "missing_share": 0.0549,
+   "r": -0.024370967266934766,
+   "z": -1.217329205099173
+  },
+  {
+   "feature": "pure.inj_lost_ast_diff",
+   "target": "total",
+   "seasons": [
+    2019,
+    2020,
+    2021
+   ],
+   "n": 3626,
+   "missing_share": 0.0006,
+   "r": 0.020201266074376775,
+   "z": 1.2164450310450365
+  },
+  {
+   "feature": "deep.close_luck_diff",
+   "target": "margin",
+   "seasons": [
+    2019,
+    2020,
+    2021
+   ],
+   "n": 3626,
+   "missing_share": 0.0006,
+   "r": -0.020170518515870914,
+   "z": -1.2145935275489925
+  },
+  {
+   "feature": "tot_pure.feats.both_b2b",
+   "target": "total",
+   "seasons": [
+    2024,
+    2025
+   ],
+   "n": 2495,
+   "missing_share": 0.0549,
+   "r": -0.02424425331779179,
+   "z": -1.2109998465105019
+  },
+  {
+   "feature": "deep.lk_3p_off_diff",
+   "target": "margin",
+   "seasons": [
+    2019,
+    2020,
+    2021
+   ],
+   "n": 3626,
+   "missing_share": 0.0006,
+   "r": 0.020038966065020286,
+   "z": 1.2066719287457364
+  },
+  {
+   "feature": "deep.sos_ftr_sum",
+   "target": "margin",
+   "seasons": [
+    2019,
+    2020,
+    2021
+   ],
+   "n": 3626,
+   "missing_share": 0.0006,
+   "r": 0.02000845589457037,
+   "z": 1.2048347198745948
+  },
+  {
+   "feature": "pure.m_90_minus_c10",
+   "target": "margin",
+   "seasons": [
+    2019,
+    2020,
+    2021
+   ],
+   "n": 3626,
+   "missing_share": 0.0006,
+   "r": -0.019969778571854176,
+   "z": -1.2025057155013532
+  },
+  {
+   "feature": "pure.cont_a",
+   "target": "total",
+   "seasons": [
+    2019,
+    2020,
+    2021
+   ],
+   "n": 3626,
+   "missing_share": 0.0006,
+   "r": -0.019743651227992855,
+   "z": -1.1888891687556808
+  },
+  {
+   "feature": "deep.is_3in4_h",
+   "target": "margin",
+   "seasons": [
+    2019,
+    2020,
+    2021
+   ],
+   "n": 3626,
+   "missing_share": 0.0006,
+   "r": 0.019734046760684198,
+   "z": 1.1883108234930406
+  },
+  {
+   "feature": "deep.sos_ng_sp_f",
+   "target": "total",
+   "seasons": [
+    2019,
+    2020,
+    2021
+   ],
+   "n": 3626,
+   "missing_share": 0.0006,
+   "r": 0.01928988735967845,
+   "z": 1.1615651980279769
+  },
+  {
+   "feature": "pure.sea_progress",
+   "target": "total",
+   "seasons": [
+    2019,
+    2020,
+    2021
+   ],
+   "n": 3626,
+   "missing_share": 0.0006,
+   "r": 0.01907309608690599,
+   "z": 1.1485108347238628
+  },
+  {
+   "feature": "tot_pure.feats.oreb_collision",
+   "target": "total",
+   "seasons": [
+    2024,
+    2025
+   ],
+   "n": 2495,
+   "missing_share": 0.0549,
+   "r": 0.022952520533731573,
+   "z": 1.1464778262723474
+  },
+  {
+   "feature": "deep.lk_2p_def_luck_sum",
+   "target": "total",
+   "seasons": [
+    2019,
+    2020,
+    2021
+   ],
+   "n": 3626,
+   "missing_share": 0.0006,
+   "r": -0.018934070821153,
+   "z": -1.140139250829453
+  },
+  {
+   "feature": "tot_pure.feats.efg_collision",
+   "target": "total",
+   "seasons": [
+    2024,
+    2025
+   ],
+   "n": 2495,
+   "missing_share": 0.0549,
+   "r": 0.02276765966595736,
+   "z": 1.1372440305531746
+  },
+  {
+   "feature": "tot_pure.feats.b2b_a",
+   "target": "margin",
+   "seasons": [
+    2024,
+    2025
+   ],
+   "n": 2495,
+   "missing_share": 0.0549,
+   "r": 0.0227404221187981,
+   "z": 1.1358835157541898
+  },
+  {
+   "feature": "deep.sos_pace_f",
+   "target": "margin",
+   "seasons": [
+    2019,
+    2020,
+    2021
+   ],
+   "n": 3626,
+   "missing_share": 0.0006,
+   "r": -0.01874961293969584,
+   "z": -1.1290318839689044
+  },
+  {
+   "feature": "pure.jet_lag_diff",
+   "target": "total",
+   "seasons": [
+    2019,
+    2020,
+    2021
+   ],
+   "n": 3626,
+   "missing_share": 0.0006,
+   "r": -0.018618432240855232,
+   "z": -1.1211326706876104
+  },
+  {
+   "feature": "pure.tz_east_diff",
+   "target": "margin",
+   "seasons": [
+    2019,
+    2020,
+    2021
+   ],
+   "n": 3626,
+   "missing_share": 0.0006,
+   "r": 0.01861071211177569,
+   "z": 1.12066779325749
+  },
+  {
+   "feature": "pure.road_streak_a",
+   "target": "margin",
+   "seasons": [
+    2019,
+    2020,
+    2021
+   ],
+   "n": 3626,
+   "missing_share": 0.0006,
+   "r": 0.01855744900863429,
+   "z": 1.1174604874918095
+  },
+  {
+   "feature": "deep.lk_ft_sum",
+   "target": "total",
+   "seasons": [
+    2019,
+    2020,
+    2021
+   ],
+   "n": 3626,
+   "missing_share": 0.0006,
+   "r": -0.018539116260581228,
+   "z": -1.116356557659271
+  },
+  {
+   "feature": "pure.sea_games_min",
+   "target": "total",
+   "seasons": [
+    2019,
+    2020,
+    2021
+   ],
+   "n": 3626,
+   "missing_share": 0.0006,
+   "r": 0.01838190601336544,
+   "z": 1.1068899418862344
+  },
+  {
+   "feature": "pure.fg3_total_rate",
+   "target": "total",
+   "seasons": [
+    2019,
+    2020,
+    2021
+   ],
+   "n": 3626,
+   "missing_share": 0.0006,
+   "r": -0.01835022099197801,
+   "z": -1.1049819878657592
+  },
+  {
+   "feature": "deep.is_4in6_sum",
+   "target": "margin",
+   "seasons": [
+    2019,
+    2020,
+    2021
+   ],
+   "n": 3626,
+   "missing_share": 0.0006,
+   "r": 0.017954122254933872,
+   "z": 1.0811303966483299
+  },
+  {
+   "feature": "deep.sos_sp_f",
+   "target": "total",
+   "seasons": [
+    2019,
+    2020,
+    2021
+   ],
+   "n": 3626,
+   "missing_share": 0.0006,
+   "r": 0.017850493332187262,
+   "z": 1.074890248744553
+  },
+  {
+   "feature": "pure.ts_hot_hand_diff",
+   "target": "total",
+   "seasons": [
+    2019,
+    2020,
+    2021
+   ],
+   "n": 3626,
+   "missing_share": 0.0006,
+   "r": -0.01779413283957022,
+   "z": -1.0714964297166352
+  },
+  {
+   "feature": "pure.fg3_hot_hand_diff",
+   "target": "margin",
+   "seasons": [
+    2019,
+    2020,
+    2021
+   ],
+   "n": 3626,
+   "missing_share": 0.0006,
+   "r": 0.01774544843965984,
+   "z": 1.068564836412416
+  },
+  {
+   "feature": "tot_pure.feats.b2b_h",
+   "target": "margin",
+   "seasons": [
+    2024,
+    2025
+   ],
+   "n": 2495,
+   "missing_share": 0.0549,
+   "r": -0.021338313841101984,
+   "z": -1.0658482423710725
+  },
+  {
+   "feature": "tot_pure.feats.p90_minus_p180",
+   "target": "total",
+   "seasons": [
+    2024,
+    2025
+   ],
+   "n": 2495,
+   "missing_share": 0.0549,
+   "r": -0.021164965275076334,
+   "z": -1.0571894858361446
+  },
+  {
+   "feature": "tot_pure.feats.rest_a",
+   "target": "margin",
+   "seasons": [
+    2024,
+    2025
+   ],
+   "n": 2495,
+   "missing_share": 0.0549,
+   "r": -0.021101401049560452,
+   "z": -1.0540144543623229
+  },
+  {
+   "feature": "pure.venue_split_margin",
+   "target": "total",
+   "seasons": [
+    2019,
+    2020,
+    2021
+   ],
+   "n": 3626,
+   "missing_share": 0.0006,
+   "r": 0.01748945744663552,
+   "z": 1.053150011900417
+  },
+  {
+   "feature": "tot_pure.feats.mult_total_slow",
+   "target": "total",
+   "seasons": [
+    2024,
+    2025
+   ],
+   "n": 2495,
+   "missing_share": 0.0549,
+   "r": -0.021018998739094935,
+   "z": -1.0498984610166908
+  },
+  {
+   "feature": "tot_pure.feats.av_reb_battle_diff",
+   "target": "total",
+   "seasons": [
+    2024,
+    2025
+   ],
+   "n": 2495,
+   "missing_share": 0.0549,
+   "r": -0.020941987439830705,
+   "z": -1.0460517485456526
+  },
+  {
+   "feature": "deep.sos_3pr_collision_sum",
+   "target": "total",
+   "seasons": [
+    2019,
+    2020,
+    2021
+   ],
+   "n": 3626,
+   "missing_share": 0.0006,
+   "r": 0.0173574385296051,
+   "z": 1.0452003242405281
+  },
+  {
+   "feature": "pure.tov_match_diff",
+   "target": "total",
+   "seasons": [
+    2019,
+    2020,
+    2021
+   ],
+   "n": 3626,
+   "missing_share": 0.0006,
+   "r": 0.01734654579442228,
+   "z": 1.0445444042828955
+  },
+  {
+   "feature": "deep.close_luck_diff",
+   "target": "total",
+   "seasons": [
+    2019,
+    2020,
+    2021
+   ],
+   "n": 3626,
+   "missing_share": 0.0006,
+   "r": 0.01731707426601191,
+   "z": 1.0427697385683754
+  },
+  {
+   "feature": "tot_pure.feats.mult_total_fast",
+   "target": "total",
+   "seasons": [
+    2024,
+    2025
+   ],
+   "n": 2495,
+   "missing_share": 0.0549,
+   "r": -0.020830579586515383,
+   "z": -1.0404869290605374
+  },
+  {
+   "feature": "tot_pure.feats.av_spacing_3pt_diff",
+   "target": "total",
+   "seasons": [
+    2024,
+    2025
+   ],
+   "n": 2495,
+   "missing_share": 0.0549,
+   "r": 0.020806099811774715,
+   "z": 1.039264164924848
+  },
+  {
+   "feature": "deep.sos_ftr_diff",
+   "target": "margin",
+   "seasons": [
+    2019,
+    2020,
+    2021
+   ],
+   "n": 3626,
+   "missing_share": 0.0006,
+   "r": -0.01721623454778214,
+   "z": -1.0366975461760295
+  },
+  {
+   "feature": "pure.b2b_h",
+   "target": "margin",
+   "seasons": [
+    2019,
+    2020,
+    2021
+   ],
+   "n": 3626,
+   "missing_share": 0.0006,
+   "r": 0.017169730238981218,
+   "z": 1.0338972298416578
+  },
+  {
+   "feature": "pure.av_tov_stl_pressure_sum",
+   "target": "margin",
+   "seasons": [
+    2019,
+    2020,
+    2021
+   ],
+   "n": 3626,
+   "missing_share": 0.0006,
+   "r": -0.017165509195867703,
+   "z": -1.0336430543408572
+  },
+  {
+   "feature": "tot_pure.feats.inj_delta",
+   "target": "margin",
+   "seasons": [
+    2024,
+    2025
+   ],
+   "n": 2495,
+   "missing_share": 0.0549,
+   "r": 0.020687023478328605,
+   "z": 1.0333163050491039
+  },
+  {
+   "feature": "deep.sos_sp_od_f",
+   "target": "total",
+   "seasons": [
+    2019,
+    2020,
+    2021
+   ],
+   "n": 3626,
+   "missing_share": 0.0006,
+   "r": 0.017107791854697844,
+   "z": 1.0301675309448133
+  },
+  {
+   "feature": "tot_pure.feats.p_c9_u_sum",
+   "target": "margin",
+   "seasons": [
+    2024,
+    2025
+   ],
+   "n": 2495,
+   "missing_share": 0.0549,
+   "r": 0.020583876694131042,
+   "z": 1.0281641257596872
+  },
+  {
+   "feature": "tot_pure.feats.av_reb_chaos_sum",
+   "target": "margin",
+   "seasons": [
+    2024,
+    2025
+   ],
+   "n": 2495,
+   "missing_share": 0.0549,
+   "r": 0.02056854148076117,
+   "z": 1.0273981322356263
+  },
+  {
+   "feature": "pure.road_streak_diff",
+   "target": "margin",
+   "seasons": [
+    2019,
+    2020,
+    2021
+   ],
+   "n": 3626,
+   "missing_share": 0.0006,
+   "r": 0.017036139011075528,
+   "z": 1.0258528634747792
+  },
+  {
+   "feature": "deep.sos_orb_diff",
+   "target": "margin",
+   "seasons": [
+    2019,
+    2020,
+    2021
+   ],
+   "n": 3626,
+   "missing_share": 0.0006,
+   "r": 0.01700425462275177,
+   "z": 1.0239329043196677
+  },
+  {
+   "feature": "tot_pure.feats.av_reb_chaos_sum",
+   "target": "total",
+   "seasons": [
+    2024,
+    2025
+   ],
+   "n": 2495,
+   "missing_share": 0.0549,
+   "r": 0.02045175324587933,
+   "z": 1.0215645628259076
+  },
+  {
+   "feature": "tot_pure.feats.rest_h",
+   "target": "total",
+   "seasons": [
+    2024,
+    2025
+   ],
+   "n": 2495,
+   "missing_share": 0.0549,
+   "r": -0.02032245807252935,
+   "z": -1.0151062721526918
+  },
+  {
+   "feature": "pure.disrupt_diff",
+   "target": "total",
+   "seasons": [
+    2019,
+    2020,
+    2021
+   ],
+   "n": 3626,
+   "missing_share": 0.0006,
+   "r": -0.016844186367350085,
+   "z": -1.0142941899344142
+  },
+  {
+   "feature": "pure.b2b_away_road",
+   "target": "total",
+   "seasons": [
+    2019,
+    2020,
+    2021
+   ],
+   "n": 3626,
+   "missing_share": 0.0006,
+   "r": -0.016727430333030084,
+   "z": -1.0072635762456397
+  },
+  {
+   "feature": "pure.av_box_pts_sum",
+   "target": "margin",
+   "seasons": [
+    2019,
+    2020,
+    2021
+   ],
+   "n": 3626,
+   "missing_share": 0.0006,
+   "r": 0.01670970531543231,
+   "z": 1.0061962416784591
+  },
+  {
+   "feature": "tot_pure.feats.p_box_stl",
+   "target": "margin",
+   "seasons": [
+    2024,
+    2025
+   ],
+   "n": 2495,
+   "missing_share": 0.0549,
+   "r": -0.019913772282998895,
+   "z": -0.9946924271930202
+  },
+  {
+   "feature": "tot_pure.feats.p90_rel",
+   "target": "margin",
+   "seasons": [
+    2024,
+    2025
+   ],
+   "n": 2495,
+   "missing_share": 0.0549,
+   "r": 0.01963851007145623,
+   "z": 0.9809430866149096
+  },
+  {
+   "feature": "tot_pure.feats.av_rim_prot_diff",
+   "target": "total",
+   "seasons": [
+    2024,
+    2025
+   ],
+   "n": 2495,
+   "missing_share": 0.0549,
+   "r": -0.019580469396686322,
+   "z": -0.9780439563626223
+  },
+  {
+   "feature": "tot_pure.feats.p_blowout_risk",
+   "target": "margin",
+   "seasons": [
+    2024,
+    2025
+   ],
+   "n": 2495,
+   "missing_share": 0.0549,
+   "r": 0.019440246199415527,
+   "z": 0.9710398111680361
+  },
+  {
+   "feature": "tot_pure.feats.p_box_pts_raw",
+   "target": "margin",
+   "seasons": [
+    2024,
+    2025
+   ],
+   "n": 2495,
+   "missing_share": 0.0549,
+   "r": 0.019400004916462977,
+   "z": 0.9690297600915955
+  },
+  {
+   "feature": "pure.tm_hl5_gated",
+   "target": "total",
+   "seasons": [
+    2019,
+    2020,
+    2021
+   ],
+   "n": 3626,
+   "missing_share": 0.0006,
+   "r": 0.015925050161826958,
+   "z": 0.9589472297020373
+  },
+  {
+   "feature": "pure.cont_h",
+   "target": "margin",
+   "seasons": [
+    2019,
+    2020,
+    2021
+   ],
+   "n": 3626,
+   "missing_share": 0.0006,
+   "r": 0.01586784342420329,
+   "z": 0.9555024529505012
+  },
+  {
+   "feature": "tot_pure.feats.inj_delta",
+   "target": "total",
+   "seasons": [
+    2024,
+    2025
+   ],
+   "n": 2495,
+   "missing_share": 0.0549,
+   "r": 0.019123660881207698,
+   "z": 0.9552263824461125
+  },
+  {
+   "feature": "pure.tm_hl30_diff",
+   "target": "total",
+   "seasons": [
+    2019,
+    2020,
+    2021
+   ],
+   "n": 3626,
+   "missing_share": 0.0006,
+   "r": 0.015841584947033124,
+   "z": 0.9539212652190563
+  },
+  {
+   "feature": "tot_pure.feats.av_star_top2_pts_sum",
+   "target": "margin",
+   "seasons": [
+    2024,
+    2025
+   ],
+   "n": 2495,
+   "missing_share": 0.0549,
+   "r": 0.018947059410383115,
+   "z": 0.9464051433978818
+  },
+  {
+   "feature": "tot_pure.feats.p180_rel",
+   "target": "margin",
+   "seasons": [
+    2024,
+    2025
+   ],
+   "n": 2495,
+   "missing_share": 0.0549,
+   "r": 0.018705781256888605,
+   "z": 0.9343533056688245
+  },
+  {
+   "feature": "tot_pure.feats.fatigue_total",
+   "target": "margin",
+   "seasons": [
+    2024,
+    2025
+   ],
+   "n": 2495,
+   "missing_share": 0.0549,
+   "r": -0.01867214007188293,
+   "z": -0.9326729293196627
+  },
+  {
+   "feature": "pure.adj_margin_s",
+   "target": "total",
+   "seasons": [
+    2019,
+    2020,
+    2021
+   ],
+   "n": 3626,
+   "missing_share": 0.0006,
+   "r": 0.015471270449569854,
+   "z": 0.9316223049110929
+  },
+  {
+   "feature": "deep.pts_sd_sum",
+   "target": "margin",
+   "seasons": [
+    2019,
+    2020,
+    2021
+   ],
+   "n": 3626,
+   "missing_share": 0.0006,
+   "r": 0.01541430692974284,
+   "z": 0.9281921738297396
+  },
+  {
+   "feature": "pure.tm_hl5_diff",
+   "target": "total",
+   "seasons": [
+    2019,
+    2020,
+    2021
+   ],
+   "n": 3626,
+   "missing_share": 0.0006,
+   "r": 0.015410756121849062,
+   "z": 0.9279783573984982
+  },
+  {
+   "feature": "pure.both_b2b",
+   "target": "total",
+   "seasons": [
+    2019,
+    2020,
+    2021
+   ],
+   "n": 3626,
+   "missing_share": 0.0006,
+   "r": 0.015391882829584789,
+   "z": 0.9268418780060775
+  },
+  {
+   "feature": "tot_pure.feats.p_box_pts_raw",
+   "target": "total",
+   "seasons": [
+    2024,
+    2025
+   ],
+   "n": 2495,
+   "missing_share": 0.0549,
+   "r": 0.018443530354341552,
+   "z": 0.9212538796494362
+  },
+  {
+   "feature": "pure.b2b_h",
+   "target": "total",
+   "seasons": [
+    2019,
+    2020,
+    2021
+   ],
+   "n": 3626,
+   "missing_share": 0.0006,
+   "r": 0.015294800512105869,
+   "z": 0.9209959422976538
+  },
+  {
+   "feature": "deep.sos_orb_diff",
+   "target": "total",
+   "seasons": [
+    2019,
+    2020,
+    2021
+   ],
+   "n": 3626,
+   "missing_share": 0.0006,
+   "r": 0.015201847629248455,
+   "z": 0.9153986657677123
+  },
+  {
+   "feature": "tot_pure.feats.star_conc_diff",
+   "target": "margin",
+   "seasons": [
+    2024,
+    2025
+   ],
+   "n": 2495,
+   "missing_share": 0.0549,
+   "r": 0.018314308991444938,
+   "z": 0.914799275806519
+  },
+  {
+   "feature": "pure.av_reb_battle_diff",
+   "target": "total",
+   "seasons": [
+    2019,
+    2020,
+    2021
+   ],
+   "n": 3626,
+   "missing_share": 0.0006,
+   "r": 0.015060062725718686,
+   "z": 0.9068609067608769
+  },
+  {
+   "feature": "deep.reg_lg_pace",
+   "target": "margin",
+   "seasons": [
+    2019,
+    2020,
+    2021
+   ],
+   "n": 3626,
+   "missing_share": 0.0006,
+   "r": -0.014907853082550899,
+   "z": -0.8976954087457084
+  },
+  {
+   "feature": "pure.av_rim_prot_diff",
+   "target": "total",
+   "seasons": [
+    2019,
+    2020,
+    2021
+   ],
+   "n": 3626,
+   "missing_share": 0.0006,
+   "r": 0.014888548236047586,
+   "z": 0.8965329427637456
+  },
+  {
+   "feature": "deep.sos_tot_f",
+   "target": "margin",
+   "seasons": [
+    2019,
+    2020,
+    2021
+   ],
+   "n": 3626,
+   "missing_share": 0.0006,
+   "r": -0.014855932427193765,
+   "z": -0.8945689401874878
+  },
+  {
+   "feature": "pure.pace_mean_s",
+   "target": "total",
+   "seasons": [
+    2019,
+    2020,
+    2021
+   ],
+   "n": 3626,
+   "missing_share": 0.0006,
+   "r": -0.014733405168190687,
+   "z": -0.8871908048353222
+  },
+  {
+   "feature": "tot_pure.feats.pace_max_f",
+   "target": "margin",
+   "seasons": [
+    2024,
+    2025
+   ],
+   "n": 2495,
+   "missing_share": 0.0549,
+   "r": 0.017737756046635172,
+   "z": 0.8860004706415266
+  },
+  {
+   "feature": "pure.tm_hl12_diff",
+   "target": "total",
+   "seasons": [
+    2019,
+    2020,
+    2021
+   ],
+   "n": 3626,
+   "missing_share": 0.0006,
+   "r": 0.014637000376509241,
+   "z": 0.8813856672079052
+  },
+  {
+   "feature": "pure.av_foul_fta_collision_sum",
+   "target": "margin",
+   "seasons": [
+    2019,
+    2020,
+    2021
+   ],
+   "n": 3626,
+   "missing_share": 0.0006,
+   "r": 0.014610462657154107,
+   "z": 0.8797876645517367
+  },
+  {
+   "feature": "deep.sos_pace_f",
+   "target": "total",
+   "seasons": [
+    2019,
+    2020,
+    2021
+   ],
+   "n": 3626,
+   "missing_share": 0.0006,
+   "r": -0.014569585777298898,
+   "z": -0.8773262110368225
+  },
+  {
+   "feature": "tot_pure.feats.lg_pace_45",
+   "target": "total",
+   "seasons": [
+    2024,
+    2025
+   ],
+   "n": 2495,
+   "missing_share": 0.0549,
+   "r": -0.017524708484090514,
+   "z": -0.8753587502239429
+  },
+  {
+   "feature": "pure.rest_a",
+   "target": "margin",
+   "seasons": [
+    2019,
+    2020,
+    2021
+   ],
+   "n": 3626,
+   "missing_share": 0.0006,
+   "r": -0.014426209963567346,
+   "z": -0.8686926533408024
+  },
+  {
+   "feature": "pure.m_90_minus_c10",
+   "target": "total",
+   "seasons": [
+    2019,
+    2020,
+    2021
+   ],
+   "n": 3626,
+   "missing_share": 0.0006,
+   "r": -0.014412366168508587,
+   "z": -0.8678590315446223
+  },
+  {
+   "feature": "pure.both_b2b",
+   "target": "margin",
+   "seasons": [
+    2019,
+    2020,
+    2021
+   ],
+   "n": 3626,
+   "missing_share": 0.0006,
+   "r": 0.014310333896012902,
+   "z": 0.8617150279744185
+  },
+  {
+   "feature": "pure.b2b_away_road",
+   "target": "margin",
+   "seasons": [
+    2019,
+    2020,
+    2021
+   ],
+   "n": 3626,
+   "missing_share": 0.0006,
+   "r": -0.014227476215656386,
+   "z": -0.8567256469533227
+  },
+  {
+   "feature": "pure.m_c10",
+   "target": "margin",
+   "seasons": [
+    2019,
+    2020,
+    2021
+   ],
+   "n": 3626,
+   "missing_share": 0.0006,
+   "r": 0.014160349513864095,
+   "z": 0.8526835268928752
+  },
+  {
+   "feature": "pure.rest_h",
+   "target": "total",
+   "seasons": [
+    2019,
+    2020,
+    2021
+   ],
+   "n": 3626,
+   "missing_share": 0.0006,
+   "r": -0.01412715383230537,
+   "z": -0.85068460654127
+  },
+  {
+   "feature": "pure.b2b_a",
+   "target": "total",
+   "seasons": [
+    2019,
+    2020,
+    2021
+   ],
+   "n": 3626,
+   "missing_share": 0.0006,
+   "r": -0.014106250270651611,
+   "z": -0.8494258718851728
+  },
+  {
+   "feature": "deep.sos_sp_m",
+   "target": "total",
+   "seasons": [
+    2019,
+    2020,
+    2021
+   ],
+   "n": 3626,
+   "missing_share": 0.0006,
+   "r": 0.014087211106379829,
+   "z": 0.8482794042980231
+  },
+  {
+   "feature": "pure.road_streak_diff",
+   "target": "total",
+   "seasons": [
+    2019,
+    2020,
+    2021
+   ],
+   "n": 3626,
+   "missing_share": 0.0006,
+   "r": 0.01407935554445897,
+   "z": 0.8478063716064327
+  },
+  {
+   "feature": "tot_pure.feats.mult_total_raw",
+   "target": "total",
+   "seasons": [
+    2024,
+    2025
+   ],
+   "n": 2495,
+   "missing_share": 0.0549,
+   "r": -0.016885879833474372,
+   "z": -0.8434492751123736
+  },
+  {
+   "feature": "deep.mar_sd_mean",
+   "target": "total",
+   "seasons": [
+    2019,
+    2020,
+    2021
+   ],
+   "n": 3626,
+   "missing_share": 0.0006,
+   "r": -0.013963546316753127,
+   "z": -0.840832771086878
+  },
+  {
+   "feature": "tot_pure.feats.ft_foul_collision",
+   "target": "total",
+   "seasons": [
+    2024,
+    2025
+   ],
+   "n": 2495,
+   "missing_share": 0.0549,
+   "r": -0.016745439985016708,
+   "z": -0.8364343081964248
+  },
+  {
+   "feature": "tot_pure.feats.lg_pace_45",
+   "target": "margin",
+   "seasons": [
+    2024,
+    2025
+   ],
+   "n": 2495,
+   "missing_share": 0.0549,
+   "r": 0.016711659870880684,
+   "z": 0.8347469923406788
+  },
+  {
+   "feature": "tot_pure.feats.pace_diff_f",
+   "target": "margin",
+   "seasons": [
+    2024,
+    2025
+   ],
+   "n": 2495,
+   "missing_share": 0.0549,
+   "r": 0.016686357336071236,
+   "z": 0.8334831313601436
+  },
+  {
+   "feature": "tot_pure.feats.poss_hl10_rel",
+   "target": "total",
+   "seasons": [
+    2024,
+    2025
+   ],
+   "n": 2495,
+   "missing_share": 0.0549,
+   "r": 0.016686149984303365,
+   "z": 0.8334727741445276
+  },
+  {
+   "feature": "tot_pure.feats.p180_rel",
+   "target": "total",
+   "seasons": [
+    2024,
+    2025
+   ],
+   "n": 2495,
+   "missing_share": 0.0549,
+   "r": 0.016654716732637687,
+   "z": 0.831902684010445
+  },
+  {
+   "feature": "tot_pure.feats.lg_ortg_45",
+   "target": "margin",
+   "seasons": [
+    2024,
+    2025
+   ],
+   "n": 2495,
+   "missing_share": 0.0549,
+   "r": -0.016545487652717992,
+   "z": -0.8264466942019174
+  },
+  {
+   "feature": "tot_pure.feats.pv10_rel",
+   "target": "margin",
+   "seasons": [
+    2024,
+    2025
+   ],
+   "n": 2495,
+   "missing_share": 0.0549,
+   "r": 0.016541478825874062,
+   "z": 0.8262464534013841
+  },
+  {
+   "feature": "pure.venue_split_gated",
+   "target": "margin",
+   "seasons": [
+    2019,
+    2020,
+    2021
+   ],
+   "n": 3626,
+   "missing_share": 0.0006,
+   "r": 0.0137076183588021,
+   "z": 0.8254217423123049
+  },
+  {
+   "feature": "pure.travel_miles_3g_diff",
+   "target": "margin",
+   "seasons": [
+    2019,
+    2020,
+    2021
+   ],
+   "n": 3626,
+   "missing_share": 0.0006,
+   "r": 0.013671345144573152,
+   "z": 0.8232375044013551
+  },
+  {
+   "feature": "tot_pure.feats.pv10_rel",
+   "target": "total",
+   "seasons": [
+    2024,
+    2025
+   ],
+   "n": 2495,
+   "missing_share": 0.0549,
+   "r": 0.016330406205576752,
+   "z": 0.8157033812996324
+  },
+  {
+   "feature": "tot_pure.feats.p_box_ast",
+   "target": "margin",
+   "seasons": [
+    2024,
+    2025
+   ],
+   "n": 2495,
+   "missing_share": 0.0549,
+   "r": -0.016214227248333917,
+   "z": -0.8099002452927349
+  },
+  {
+   "feature": "pure.fg3_match_diff",
+   "target": "margin",
+   "seasons": [
+    2019,
+    2020,
+    2021
+   ],
+   "n": 3626,
+   "missing_share": 0.0006,
+   "r": -0.013384401721802533,
+   "z": -0.8059588398099754
+  },
+  {
+   "feature": "deep.wp_diff",
+   "target": "total",
+   "seasons": [
+    2019,
+    2020,
+    2021
+   ],
+   "n": 3626,
+   "missing_share": 0.0006,
+   "r": 0.013362030184537781,
+   "z": 0.8046117091280494
+  },
+  {
+   "feature": "pure.pace_mean_f",
+   "target": "margin",
+   "seasons": [
+    2019,
+    2020,
+    2021
+   ],
+   "n": 3626,
+   "missing_share": 0.0006,
+   "r": -0.013323116580620506,
+   "z": -0.8022684767805844
+  },
+  {
+   "feature": "tot_pure.feats.poss_iso_rel",
+   "target": "total",
+   "seasons": [
+    2024,
+    2025
+   ],
+   "n": 2495,
+   "missing_share": 0.0549,
+   "r": 0.015988981218498517,
+   "z": 0.7986492117392455
+  },
+  {
+   "feature": "pure.warm_elo_slow_logit",
+   "target": "total",
+   "seasons": [
+    2019,
+    2020,
+    2021
+   ],
+   "n": 3626,
+   "missing_share": 0.0006,
+   "r": 0.01322480550734943,
+   "z": 0.7963485499731755
+  },
+  {
+   "feature": "pure.warm_elo_mid_logit",
+   "target": "total",
+   "seasons": [
+    2019,
+    2020,
+    2021
+   ],
+   "n": 3626,
+   "missing_share": 0.0006,
+   "r": 0.013111609933338628,
+   "z": 0.7895323339481618
+  },
+  {
+   "feature": "deep.is_4in6_diff",
+   "target": "margin",
+   "seasons": [
+    2019,
+    2020,
+    2021
+   ],
+   "n": 3626,
+   "missing_share": 0.0006,
+   "r": 0.01301474474703807,
+   "z": 0.7836994730708913
+  },
+  {
+   "feature": "pure.inj_lost_ts_diff",
+   "target": "margin",
+   "seasons": [
+    2019,
+    2020,
+    2021
+   ],
+   "n": 3626,
+   "missing_share": 0.0006,
+   "r": 0.01282329847971983,
+   "z": 0.7721712916324625
+  },
+  {
+   "feature": "pure.ft_match_diff",
+   "target": "margin",
+   "seasons": [
+    2019,
+    2020,
+    2021
+   ],
+   "n": 3626,
+   "missing_share": 0.0006,
+   "r": -0.012800941603876617,
+   "z": -0.770825043806755
+  },
+  {
+   "feature": "pure.fg3_hot_hand_diff",
+   "target": "total",
+   "seasons": [
+    2019,
+    2020,
+    2021
+   ],
+   "n": 3626,
+   "missing_share": 0.0006,
+   "r": 0.01278889193976576,
+   "z": 0.7700994578964736
+  },
+  {
+   "feature": "pure.warm_elo_fast_logit",
+   "target": "total",
+   "seasons": [
+    2019,
+    2020,
+    2021
+   ],
+   "n": 3626,
+   "missing_share": 0.0006,
+   "r": 0.012788731488720416,
+   "z": 0.7700897961319032
+  },
+  {
+   "feature": "deep.sos_sp_od_m",
+   "target": "total",
+   "seasons": [
+    2019,
+    2020,
+    2021
+   ],
+   "n": 3626,
+   "missing_share": 0.0006,
+   "r": 0.012768506253116792,
+   "z": 0.7688719077450485
+  },
+  {
+   "feature": "tot_pure.feats.poss_hl10_rel",
+   "target": "margin",
+   "seasons": [
+    2024,
+    2025
+   ],
+   "n": 2495,
+   "missing_share": 0.0549,
+   "r": 0.015296866527160712,
+   "z": 0.764078100227114
+  },
+  {
+   "feature": "deep.lk_3p_def_luck_sum",
+   "target": "margin",
+   "seasons": [
+    2019,
+    2020,
+    2021
+   ],
+   "n": 3626,
+   "missing_share": 0.0006,
+   "r": -0.012674210588568307,
+   "z": -0.7631937739010225
+  },
+  {
+   "feature": "pure.inj_lost_pts_sum",
+   "target": "margin",
+   "seasons": [
+    2019,
+    2020,
+    2021
+   ],
+   "n": 3626,
+   "missing_share": 0.0006,
+   "r": -0.012570067350955458,
+   "z": -0.756922655870862
+  },
+  {
+   "feature": "tot_pure.feats.g7_a",
+   "target": "margin",
+   "seasons": [
+    2024,
+    2025
+   ],
+   "n": 2495,
+   "missing_share": 0.0549,
+   "r": 0.014996733864133706,
+   "z": 0.7490864812197443
+  },
+  {
+   "feature": "tot_pure.feats.p_margin_inj_shift",
+   "target": "total",
+   "seasons": [
+    2024,
+    2025
+   ],
+   "n": 2495,
+   "missing_share": 0.0549,
+   "r": 0.014950187004375734,
+   "z": 0.7467614667396703
+  },
+  {
+   "feature": "pure.is_playoff",
+   "target": "margin",
+   "seasons": [
+    2019,
+    2020,
+    2021
+   ],
+   "n": 3626,
+   "missing_share": 0.0006,
+   "r": 0.01239630103218862,
+   "z": 0.7464590951094393
+  },
+  {
+   "feature": "deep.sos_3pr_sum",
+   "target": "margin",
+   "seasons": [
+    2019,
+    2020,
+    2021
+   ],
+   "n": 3626,
+   "missing_share": 0.0006,
+   "r": 0.012367952541776734,
+   "z": 0.7447520545619706
+  },
+  {
+   "feature": "pure.rest_diff",
+   "target": "margin",
+   "seasons": [
+    2019,
+    2020,
+    2021
+   ],
+   "n": 3626,
+   "missing_share": 0.0006,
+   "r": -0.012307380724149738,
+   "z": -0.7411046452212667
+  },
+  {
+   "feature": "deep.lk_2p_def_luck_diff",
+   "target": "total",
+   "seasons": [
+    2019,
+    2020,
+    2021
+   ],
+   "n": 3626,
+   "missing_share": 0.0006,
+   "r": -0.01229326138198896,
+   "z": -0.740254431004501
+  },
+  {
+   "feature": "tot_pure.feats.av_spacing_3pt_diff",
+   "target": "margin",
+   "seasons": [
+    2024,
+    2025
+   ],
+   "n": 2495,
+   "missing_share": 0.0549,
+   "r": 0.014620249309519806,
+   "z": 0.7302810871383177
+  },
+  {
+   "feature": "tot_pure.feats.rim_loss_vs_opp_fta_diff",
+   "target": "total",
+   "seasons": [
+    2024,
+    2025
+   ],
+   "n": 2495,
+   "missing_share": 0.0549,
+   "r": -0.014475371560564183,
+   "z": -0.7230444472035547
+  },
+  {
+   "feature": "pure.m_c9",
+   "target": "margin",
+   "seasons": [
+    2019,
+    2020,
+    2021
+   ],
+   "n": 3626,
+   "missing_share": 0.0006,
+   "r": 0.011925017975027858,
+   "z": 0.7180801840556376
+  },
+  {
+   "feature": "deep.tank_diff",
+   "target": "margin",
+   "seasons": [
+    2019,
+    2020,
+    2021
+   ],
+   "n": 3626,
+   "missing_share": 0.0006,
+   "r": 0.011870012889983985,
+   "z": 0.7147679826254164
+  },
+  {
+   "feature": "deep.starter_min_sum",
+   "target": "margin",
+   "seasons": [
+    2019,
+    2020,
+    2021
+   ],
+   "n": 3626,
+   "missing_share": 0.0006,
+   "r": 0.011806152848843137,
+   "z": 0.7109225687071943
+  },
+  {
+   "feature": "tot_pure.feats.b2b_a",
+   "target": "total",
+   "seasons": [
+    2024,
+    2025
+   ],
+   "n": 2495,
+   "missing_share": 0.0549,
+   "r": -0.014193192221644349,
+   "z": -0.7089495962860557
+  },
+  {
+   "feature": "pure.m_exavail",
+   "target": "margin",
+   "seasons": [
+    2019,
+    2020,
+    2021
+   ],
+   "n": 3626,
+   "missing_share": 0.0006,
+   "r": 0.01175611472368064,
+   "z": 0.7079094591083888
+  },
+  {
+   "feature": "pure.m_v10",
+   "target": "margin",
+   "seasons": [
+    2019,
+    2020,
+    2021
+   ],
+   "n": 3626,
+   "missing_share": 0.0006,
+   "r": 0.01175611472368064,
+   "z": 0.7079094591083888
+  },
+  {
+   "feature": "deep.lk_3p_off_sum",
+   "target": "total",
+   "seasons": [
+    2019,
+    2020,
+    2021
+   ],
+   "n": 3626,
+   "missing_share": 0.0006,
+   "r": -0.011735042748829541,
+   "z": -0.7066405832365721
+  },
+  {
+   "feature": "tot_pure.feats.p_box_blk",
+   "target": "total",
+   "seasons": [
+    2024,
+    2025
+   ],
+   "n": 2495,
+   "missing_share": 0.0549,
+   "r": -0.014127205265020355,
+   "z": -0.7056535494540128
+  },
+  {
+   "feature": "pure.av_reb_battle_diff",
+   "target": "margin",
+   "seasons": [
+    2019,
+    2020,
+    2021
+   ],
+   "n": 3626,
+   "missing_share": 0.0006,
+   "r": -0.011705360328788545,
+   "z": -0.7048532184132327
+  },
+  {
+   "feature": "tot_pure.feats.p90_rel",
+   "target": "total",
+   "seasons": [
+    2024,
+    2025
+   ],
+   "n": 2495,
+   "missing_share": 0.0549,
+   "r": 0.014058922179461805,
+   "z": 0.7022428110391497
+  },
+  {
+   "feature": "tot_pure.feats.av_foul_fta_collision_sum",
+   "target": "margin",
+   "seasons": [
+    2024,
+    2025
+   ],
+   "n": 2495,
+   "missing_share": 0.0549,
+   "r": 0.014036341012041022,
+   "z": 0.7011148822915759
+  },
+  {
+   "feature": "pure.ast_diff",
+   "target": "margin",
+   "seasons": [
+    2019,
+    2020,
+    2021
+   ],
+   "n": 3626,
+   "missing_share": 0.0006,
+   "r": 0.011627013997801638,
+   "z": 0.7001354940548314
+  },
+  {
+   "feature": "pure.m_c9_pace",
+   "target": "margin",
+   "seasons": [
+    2019,
+    2020,
+    2021
+   ],
+   "n": 3626,
+   "missing_share": 0.0006,
+   "r": 0.01161589584512311,
+   "z": 0.6994660002948659
+  },
+  {
+   "feature": "pure.pace_mean_s",
+   "target": "margin",
+   "seasons": [
+    2019,
+    2020,
+    2021
+   ],
+   "n": 3626,
+   "missing_share": 0.0006,
+   "r": -0.011605111756188896,
+   "z": -0.6988166226098202
+  },
+  {
+   "feature": "deep.sos_efg_sum",
+   "target": "margin",
+   "seasons": [
+    2019,
+    2020,
+    2021
+   ],
+   "n": 3626,
+   "missing_share": 0.0006,
+   "r": 0.01137716914152257,
+   "z": 0.6850907670147609
+  },
+  {
+   "feature": "pure.inj_lost_pts_sum",
+   "target": "total",
+   "seasons": [
+    2019,
+    2020,
+    2021
+   ],
+   "n": 3626,
+   "missing_share": 0.0006,
+   "r": 0.011362310870462971,
+   "z": 0.6841960572508371
+  },
+  {
+   "feature": "pure.star_conc_diff",
+   "target": "margin",
+   "seasons": [
+    2019,
+    2020,
+    2021
+   ],
+   "n": 3626,
+   "missing_share": 0.0006,
+   "r": 0.011161525988969538,
+   "z": 0.6721055392356593
+  },
+  {
+   "feature": "pure.adj_margin_f_gated",
+   "target": "total",
+   "seasons": [
+    2019,
+    2020,
+    2021
+   ],
+   "n": 3626,
+   "missing_share": 0.0006,
+   "r": 0.011028113172966208,
+   "z": 0.66407191616929
+  },
+  {
+   "feature": "pure.raw_margin_f",
+   "target": "total",
+   "seasons": [
+    2019,
+    2020,
+    2021
+   ],
+   "n": 3626,
+   "missing_share": 0.0006,
+   "r": 0.010968531569972314,
+   "z": 0.660484133867093
+  },
+  {
+   "feature": "tot_pure.feats.av_star_top2_pts_sum",
+   "target": "total",
+   "seasons": [
+    2024,
+    2025
+   ],
+   "n": 2495,
+   "missing_share": 0.0549,
+   "r": 0.013218805698548055,
+   "z": 0.660279013841449
+  },
+  {
+   "feature": "tot_pure.feats.av_foul_fta_collision_sum",
+   "target": "total",
+   "seasons": [
+    2024,
+    2025
+   ],
+   "n": 2495,
+   "missing_share": 0.0549,
+   "r": -0.013050673181704962,
+   "z": -0.651880798832658
+  },
+  {
+   "feature": "tot_pure.feats.oreb_collision",
+   "target": "margin",
+   "seasons": [
+    2024,
+    2025
+   ],
+   "n": 2495,
+   "missing_share": 0.0549,
+   "r": -0.012839381224197683,
+   "z": -0.6413267708427574
+  },
+  {
+   "feature": "pure.inj_lost_def_diff",
+   "target": "total",
+   "seasons": [
+    2019,
+    2020,
+    2021
+   ],
+   "n": 3626,
+   "missing_share": 0.0006,
+   "r": -0.010618460796365458,
+   "z": -0.639404175239733
+  },
+  {
+   "feature": "tot_pure.feats.rest_a",
+   "target": "total",
+   "seasons": [
+    2024,
+    2025
+   ],
+   "n": 2495,
+   "missing_share": 0.0549,
+   "r": -0.012799505722824941,
+   "z": -0.6393349905470745
+  },
+  {
+   "feature": "pure.repl_sum",
+   "target": "margin",
+   "seasons": [
+    2019,
+    2020,
+    2021
+   ],
+   "n": 3626,
+   "missing_share": 0.0006,
+   "r": -0.0105647709838485,
+   "z": -0.6361711746241513
+  },
+  {
+   "feature": "tot_pure.feats.lost_bh_vs_stl_diff",
+   "target": "total",
+   "seasons": [
+    2024,
+    2025
+   ],
+   "n": 2495,
+   "missing_share": 0.0549,
+   "r": 0.012723361824972695,
+   "z": 0.6355316047548583
+  },
+  {
+   "feature": "deep.reg_lg_ortg",
+   "target": "total",
+   "seasons": [
+    2019,
+    2020,
+    2021
+   ],
+   "n": 3626,
+   "missing_share": 0.0006,
+   "r": -0.010479603472219505,
+   "z": -0.6310427041636305
+  },
+  {
+   "feature": "pure.av_tov_stl_pressure_sum",
+   "target": "total",
+   "seasons": [
+    2019,
+    2020,
+    2021
+   ],
+   "n": 3626,
+   "missing_share": 0.0006,
+   "r": -0.010364456009149989,
+   "z": -0.6241089526466392
+  },
+  {
+   "feature": "tot_pure.feats.pace_mean_f",
+   "target": "margin",
+   "seasons": [
+    2024,
+    2025
+   ],
+   "n": 2495,
+   "missing_share": 0.0549,
+   "r": 0.012353505227239301,
+   "z": 0.6170572769537481
+  },
+  {
+   "feature": "tot_pure.feats.pace_geo_f",
+   "target": "margin",
+   "seasons": [
+    2024,
+    2025
+   ],
+   "n": 2495,
+   "missing_share": 0.0549,
+   "r": 0.012322700733720961,
+   "z": 0.6155185932733905
+  },
+  {
+   "feature": "tot_pure.feats.star_conc_diff",
+   "target": "total",
+   "seasons": [
+    2024,
+    2025
+   ],
+   "n": 2495,
+   "missing_share": 0.0549,
+   "r": -0.012276085919730027,
+   "z": -0.6131901844810805
+  },
+  {
+   "feature": "deep.rot_churn_diff",
+   "target": "total",
+   "seasons": [
+    2019,
+    2020,
+    2021
+   ],
+   "n": 3626,
+   "missing_share": 0.0006,
+   "r": -0.010167084626594387,
+   "z": -0.6122239828285949
+  },
+  {
+   "feature": "deep.sos_pace_m",
+   "target": "margin",
+   "seasons": [
+    2019,
+    2020,
+    2021
+   ],
+   "n": 3626,
+   "missing_share": 0.0006,
+   "r": -0.010159036961869965,
+   "z": -0.6117393824213978
+  },
+  {
+   "feature": "deep.revenge_spot",
+   "target": "margin",
+   "seasons": [
+    2019,
+    2020,
+    2021
+   ],
+   "n": 3626,
+   "missing_share": 0.0006,
+   "r": -0.010086722199806811,
+   "z": -0.6073848566872655
+  },
+  {
+   "feature": "pure.m_c10",
+   "target": "total",
+   "seasons": [
+    2019,
+    2020,
+    2021
+   ],
+   "n": 3626,
+   "missing_share": 0.0006,
+   "r": 0.010081592326198653,
+   "z": 0.6070759547977721
+  },
+  {
+   "feature": "pure.oreb_match_diff",
+   "target": "total",
+   "seasons": [
+    2019,
+    2020,
+    2021
+   ],
+   "n": 3626,
+   "missing_share": 0.0006,
+   "r": 0.010080037531430833,
+   "z": 0.6069823308455582
+  },
+  {
+   "feature": "tot_pure.feats.pts_hl3_25_diff",
+   "target": "total",
+   "seasons": [
+    2024,
+    2025
+   ],
+   "n": 2495,
+   "missing_share": 0.0549,
+   "r": 0.01215016405604599,
+   "z": 0.6069003905412614
+  },
+  {
+   "feature": "deep.tot_sd_mean",
+   "target": "margin",
+   "seasons": [
+    2019,
+    2020,
+    2021
+   ],
+   "n": 3626,
+   "missing_share": 0.0006,
+   "r": 0.010054700361350918,
+   "z": 0.6054566207969414
+  },
+  {
+   "feature": "pure.sea_progress",
+   "target": "margin",
+   "seasons": [
+    2019,
+    2020,
+    2021
+   ],
+   "n": 3626,
+   "missing_share": 0.0006,
+   "r": 0.009905811183756111,
+   "z": 0.5964910688560504
+  },
+  {
+   "feature": "tot_pure.feats.hl_blend_rel",
+   "target": "total",
+   "seasons": [
+    2024,
+    2025
+   ],
+   "n": 2495,
+   "missing_share": 0.0549,
+   "r": 0.011889710621383066,
+   "z": 0.5938907479977037
+  },
+  {
+   "feature": "pure.efg_match_diff",
+   "target": "margin",
+   "seasons": [
+    2019,
+    2020,
+    2021
+   ],
+   "n": 3626,
+   "missing_share": 0.0006,
+   "r": 0.009860797230286695,
+   "z": 0.5937804961709544
+  },
+  {
+   "feature": "pure.homestand_h",
+   "target": "total",
+   "seasons": [
+    2019,
+    2020,
+    2021
+   ],
+   "n": 3626,
+   "missing_share": 0.0006,
+   "r": 0.009711558932093137,
+   "z": 0.5847939214874281
+  },
+  {
+   "feature": "deep.lk_3p_def_luck_diff",
+   "target": "total",
+   "seasons": [
+    2019,
+    2020,
+    2021
+   ],
+   "n": 3626,
+   "missing_share": 0.0006,
+   "r": -0.009698220096520438,
+   "z": -0.5839907064714684
+  },
+  {
+   "feature": "pure.m_exavail",
+   "target": "total",
+   "seasons": [
+    2019,
+    2020,
+    2021
+   ],
+   "n": 3626,
+   "missing_share": 0.0006,
+   "r": 0.00968329479836632,
+   "z": 0.5830919605854632
+  },
+  {
+   "feature": "pure.m_v10",
+   "target": "total",
+   "seasons": [
+    2019,
+    2020,
+    2021
+   ],
+   "n": 3626,
+   "missing_share": 0.0006,
+   "r": 0.00968329479836632,
+   "z": 0.5830919605854632
+  },
+  {
+   "feature": "pure.jet_lag_diff",
+   "target": "margin",
+   "seasons": [
+    2019,
+    2020,
+    2021
+   ],
+   "n": 3626,
+   "missing_share": 0.0006,
+   "r": 0.009604927489541679,
+   "z": 0.5783729730197769
+  },
+  {
+   "feature": "tot_pure.feats.p_s_margin",
+   "target": "total",
+   "seasons": [
+    2024,
+    2025
+   ],
+   "n": 2495,
+   "missing_share": 0.0549,
+   "r": 0.011573913145346837,
+   "z": 0.5781166719725358
+  },
+  {
+   "feature": "tot_pure.feats.p_star_top2_pts",
+   "target": "margin",
+   "seasons": [
+    2024,
+    2025
+   ],
+   "n": 2495,
+   "missing_share": 0.0549,
+   "r": 0.011548599864295434,
+   "z": 0.5768522742174839
+  },
+  {
+   "feature": "tot_pure.feats.sea_progress",
+   "target": "total",
+   "seasons": [
+    2024,
+    2025
+   ],
+   "n": 2495,
+   "missing_share": 0.0549,
+   "r": -0.011506426809704658,
+   "z": -0.5747457311960567
+  },
+  {
+   "feature": "deep.starter_min_diff",
+   "target": "total",
+   "seasons": [
+    2019,
+    2020,
+    2021
+   ],
+   "n": 3626,
+   "missing_share": 0.0006,
+   "r": 0.009519944680523959,
+   "z": 0.5732556246628351
+  },
+  {
+   "feature": "tot_pure.feats.p_c9_u_sum",
+   "target": "total",
+   "seasons": [
+    2024,
+    2025
+   ],
+   "n": 2495,
+   "missing_share": 0.0549,
+   "r": 0.011353634317243164,
+   "z": 0.5671137500212419
+  },
+  {
+   "feature": "pure.warm_elo_fast_minus_slow",
+   "target": "total",
+   "seasons": [
+    2019,
+    2020,
+    2021
+   ],
+   "n": 3626,
+   "missing_share": 0.0006,
+   "r": 0.009406526552611214,
+   "z": 0.5664260072704438
+  },
+  {
+   "feature": "pure.repl_diff",
+   "target": "total",
+   "seasons": [
+    2019,
+    2020,
+    2021
+   ],
+   "n": 3626,
+   "missing_share": 0.0006,
+   "r": -0.009397924874025234,
+   "z": -0.5659080462111697
+  },
+  {
+   "feature": "pure.pythag_minus_elo_diff",
+   "target": "total",
+   "seasons": [
+    2019,
+    2020,
+    2021
+   ],
+   "n": 3626,
+   "missing_share": 0.0006,
+   "r": -0.009385693301720698,
+   "z": -0.5651715064667329
+  },
+  {
+   "feature": "tot_pure.feats.fatigue_total",
+   "target": "total",
+   "seasons": [
+    2024,
+    2025
+   ],
+   "n": 2495,
+   "missing_share": 0.0549,
+   "r": 0.011287209719905007,
+   "z": 0.5637958430464786
+  },
+  {
+   "feature": "pure.sea_w",
+   "target": "total",
+   "seasons": [
+    2019,
+    2020,
+    2021
+   ],
+   "n": 3626,
+   "missing_share": 0.0006,
+   "r": 0.00929319072913689,
+   "z": 0.559601345944904
+  },
+  {
+   "feature": "pure.warm_elo_fast_logit",
+   "target": "margin",
+   "seasons": [
+    2019,
+    2020,
+    2021
+   ],
+   "n": 3626,
+   "missing_share": 0.0006,
+   "r": -0.009183704794694745,
+   "z": -0.5530085106032419
+  },
+  {
+   "feature": "pure.adj_margin_f",
+   "target": "total",
+   "seasons": [
+    2019,
+    2020,
+    2021
+   ],
+   "n": 3626,
+   "missing_share": 0.0006,
+   "r": 0.009150187584263565,
+   "z": 0.5509902289800315
+  },
+  {
+   "feature": "tot_pure.feats.b2b_h",
+   "target": "total",
+   "seasons": [
+    2024,
+    2025
+   ],
+   "n": 2495,
+   "missing_share": 0.0549,
+   "r": 0.010904258206380146,
+   "z": 0.5446674245292854
+  },
+  {
+   "feature": "tot_pure.feats.p_box_ast",
+   "target": "total",
+   "seasons": [
+    2024,
+    2025
+   ],
+   "n": 2495,
+   "missing_share": 0.0549,
+   "r": 0.010779891534598239,
+   "z": 0.538455312386059
+  },
+  {
+   "feature": "pure.pythag_minus_elo_diff",
+   "target": "margin",
+   "seasons": [
+    2019,
+    2020,
+    2021
+   ],
+   "n": 3626,
+   "missing_share": 0.0006,
+   "r": 0.00887395037531387,
+   "z": 0.5343562527243144
+  },
+  {
+   "feature": "tot_pure.feats.poss_iso_rel",
+   "target": "margin",
+   "seasons": [
+    2024,
+    2025
+   ],
+   "n": 2495,
+   "missing_share": 0.0549,
+   "r": 0.010647890180368587,
+   "z": 0.5318618480456259
+  },
+  {
+   "feature": "deep.sos_ftr_collision_sum",
+   "target": "total",
+   "seasons": [
+    2019,
+    2020,
+    2021
+   ],
+   "n": 3626,
+   "missing_share": 0.0006,
+   "r": -0.008807484531938782,
+   "z": -0.5303539270972887
+  },
+  {
+   "feature": "pure.fg3_total_rate",
+   "target": "margin",
+   "seasons": [
+    2019,
+    2020,
+    2021
+   ],
+   "n": 3626,
+   "missing_share": 0.0006,
+   "r": 0.008800159673259882,
+   "z": 0.5299128513790515
+  },
+  {
+   "feature": "pure.road_streak_a",
+   "target": "total",
+   "seasons": [
+    2019,
+    2020,
+    2021
+   ],
+   "n": 3626,
+   "missing_share": 0.0006,
+   "r": -0.008797664664885244,
+   "z": -0.5297626112639731
+  },
+  {
+   "feature": "tot_pure.feats.av_tov_stl_pressure_sum",
+   "target": "total",
+   "seasons": [
+    2024,
+    2025
+   ],
+   "n": 2495,
+   "missing_share": 0.0549,
+   "r": 0.010570387722302262,
+   "z": 0.5279906022047144
+  },
+  {
+   "feature": "pure.adj_margin_sea_gated",
+   "target": "total",
+   "seasons": [
+    2019,
+    2020,
+    2021
+   ],
+   "n": 3626,
+   "missing_share": 0.0006,
+   "r": 0.008717098494583195,
+   "z": 0.5249112164467659
+  },
+  {
+   "feature": "pure.m_c9_pace",
+   "target": "total",
+   "seasons": [
+    2019,
+    2020,
+    2021
+   ],
+   "n": 3626,
+   "missing_share": 0.0006,
+   "r": 0.008703751428601754,
+   "z": 0.5241075058262347
+  },
+  {
+   "feature": "pure.player_usable",
+   "target": "margin",
+   "seasons": [
+    2019,
+    2020,
+    2021
+   ],
+   "n": 3626,
+   "missing_share": 0.0006,
+   "r": 0.008672819680086753,
+   "z": 0.5222449110936038
+  },
+  {
+   "feature": "tot_pure.feats.combined_disrupt",
+   "target": "margin",
+   "seasons": [
+    2024,
+    2025
+   ],
+   "n": 2495,
+   "missing_share": 0.0549,
+   "r": -0.010429457640051697,
+   "z": -0.5209511481230784
+  },
+  {
+   "feature": "tot_pure.feats.av_box_pts_sum",
+   "target": "margin",
+   "seasons": [
+    2024,
+    2025
+   ],
+   "n": 2495,
+   "missing_share": 0.0549,
+   "r": 0.010428970961924477,
+   "z": 0.5209268385628029
+  },
+  {
+   "feature": "pure.m_c9",
+   "target": "total",
+   "seasons": [
+    2019,
+    2020,
+    2021
+   ],
+   "n": 3626,
+   "missing_share": 0.0006,
+   "r": 0.008622088748410495,
+   "z": 0.5191900832659488
+  },
+  {
+   "feature": "pure.cont_h",
+   "target": "total",
+   "seasons": [
+    2019,
+    2020,
+    2021
+   ],
+   "n": 3626,
+   "missing_share": 0.0006,
+   "r": -0.008543884070499724,
+   "z": -0.5144808887283995
+  },
+  {
+   "feature": "deep.starter_min_diff",
+   "target": "margin",
+   "seasons": [
+    2019,
+    2020,
+    2021
+   ],
+   "n": 3626,
+   "missing_share": 0.0006,
+   "r": -0.008469434539547037,
+   "z": -0.5099978151597631
+  },
+  {
+   "feature": "pure.cont_a",
+   "target": "margin",
+   "seasons": [
+    2019,
+    2020,
+    2021
+   ],
+   "n": 3626,
+   "missing_share": 0.0006,
+   "r": -0.00846055792008207,
+   "z": -0.5094632981843973
+  },
+  {
+   "feature": "deep.rot_churn_sum",
+   "target": "margin",
+   "seasons": [
+    2019,
+    2020,
+    2021
+   ],
+   "n": 3626,
+   "missing_share": 0.0006,
+   "r": -0.008338076074517491,
+   "z": -0.5020878974604179
+  },
+  {
+   "feature": "deep.reg_lg_ortg",
+   "target": "margin",
+   "seasons": [
+    2019,
+    2020,
+    2021
+   ],
+   "n": 3626,
+   "missing_share": 0.0006,
+   "r": -0.008282227683071616,
+   "z": -0.4987249152584082
+  },
+  {
+   "feature": "deep.revenge_spot",
+   "target": "total",
+   "seasons": [
+    2019,
+    2020,
+    2021
+   ],
+   "n": 3626,
+   "missing_share": 0.0006,
+   "r": -0.008212049759679634,
+   "z": -0.49449906199332416
+  },
+  {
+   "feature": "pure.rim_loss_vs_opp_fta_diff",
+   "target": "total",
+   "seasons": [
+    2019,
+    2020,
+    2021
+   ],
+   "n": 3626,
+   "missing_share": 0.0006,
+   "r": 0.008072852666915093,
+   "z": 0.48611713131601314
+  },
+  {
+   "feature": "pure.ast_diff",
+   "target": "total",
+   "seasons": [
+    2019,
+    2020,
+    2021
+   ],
+   "n": 3626,
+   "missing_share": 0.0006,
+   "r": -0.00803451820774949,
+   "z": -0.4838087729092624
+  },
+  {
+   "feature": "pure.b2b_a",
+   "target": "margin",
+   "seasons": [
+    2019,
+    2020,
+    2021
+   ],
+   "n": 3626,
+   "missing_share": 0.0006,
+   "r": 0.007964420575775856,
+   "z": 0.47958775449445584
+  },
+  {
+   "feature": "pure.oreb_match_diff",
+   "target": "margin",
+   "seasons": [
+    2019,
+    2020,
+    2021
+   ],
+   "n": 3626,
+   "missing_share": 0.0006,
+   "r": 0.007956923045126598,
+   "z": 0.47913628111304407
+  },
+  {
+   "feature": "deep.lk_3p_off_sum",
+   "target": "margin",
+   "seasons": [
+    2019,
+    2020,
+    2021
+   ],
+   "n": 3626,
+   "missing_share": 0.0006,
+   "r": 0.007951957064852964,
+   "z": 0.47883724826995944
+  },
+  {
+   "feature": "pure.lost_bh_vs_stl_diff",
+   "target": "margin",
+   "seasons": [
+    2019,
+    2020,
+    2021
+   ],
+   "n": 3626,
+   "missing_share": 0.0006,
+   "r": -0.007942809554845373,
+   "z": -0.4782864192746777
+  },
+  {
+   "feature": "pure.m_90",
+   "target": "margin",
+   "seasons": [
+    2019,
+    2020,
+    2021
+   ],
+   "n": 3626,
+   "missing_share": 0.0006,
+   "r": 0.007934358193972495,
+   "z": 0.4777775097884341
+  },
+  {
+   "feature": "tot_pure.feats.p_box_dreb",
+   "target": "total",
+   "seasons": [
+    2024,
+    2025
+   ],
+   "n": 2495,
+   "missing_share": 0.0549,
+   "r": 0.00946151441035004,
+   "z": 0.47260240802229025
+  },
+  {
+   "feature": "pure.warm_elo_slow_p",
+   "target": "total",
+   "seasons": [
+    2019,
+    2020,
+    2021
+   ],
+   "n": 3626,
+   "missing_share": 0.0006,
+   "r": 0.007803644002835677,
+   "z": 0.4699063878641931
+  },
+  {
+   "feature": "pure.ft_match_diff",
+   "target": "total",
+   "seasons": [
+    2019,
+    2020,
+    2021
+   ],
+   "n": 3626,
+   "missing_share": 0.0006,
+   "r": 0.007607598118177702,
+   "z": 0.45810123459454194
+  },
+  {
+   "feature": "tot_pure.feats.p_box_stl",
+   "target": "total",
+   "seasons": [
+    2024,
+    2025
+   ],
+   "n": 2495,
+   "missing_share": 0.0549,
+   "r": 0.009145227582710054,
+   "z": 0.45680388889676077
+  },
+  {
+   "feature": "tot_pure.feats.alt_away_tired",
+   "target": "margin",
+   "seasons": [
+    2024,
+    2025
+   ],
+   "n": 2495,
+   "missing_share": 0.0549,
+   "r": 0.009108414068115805,
+   "z": 0.45496505476403737
+  },
+  {
+   "feature": "tot_pure.feats.p_blowout_risk",
+   "target": "total",
+   "seasons": [
+    2024,
+    2025
+   ],
+   "n": 2495,
+   "missing_share": 0.0549,
+   "r": 0.009107411052877925,
+   "z": 0.45491495417800576
+  },
+  {
+   "feature": "pure.tz_east_diff",
+   "target": "total",
+   "seasons": [
+    2019,
+    2020,
+    2021
+   ],
+   "n": 3626,
+   "missing_share": 0.0006,
+   "r": -0.00751816432221308,
+   "z": -0.4527158643752639
+  },
+  {
+   "feature": "tot_pure.feats.pace_mean_s",
+   "target": "margin",
+   "seasons": [
+    2024,
+    2025
+   ],
+   "n": 2495,
+   "missing_share": 0.0549,
+   "r": 0.008927359789603384,
+   "z": 0.4459213980832309
+  },
+  {
+   "feature": "tot_pure.feats.p_star_top2_pts",
+   "target": "total",
+   "seasons": [
+    2024,
+    2025
+   ],
+   "n": 2495,
+   "missing_share": 0.0549,
+   "r": 0.008791794690338918,
+   "z": 0.4391499247674917
+  },
+  {
+   "feature": "tot_pure.feats.inj_lost_fg3_sum",
+   "target": "margin",
+   "seasons": [
+    2024,
+    2025
+   ],
+   "n": 2495,
+   "missing_share": 0.0549,
+   "r": -0.008632690971360825,
+   "z": -0.4312026979861115
+  },
+  {
+   "feature": "tot_pure.feats.is_playoff",
+   "target": "margin",
+   "seasons": [
+    2024,
+    2025
+   ],
+   "n": 2495,
+   "missing_share": 0.0549,
+   "r": 0.008576298030755823,
+   "z": 0.4283858720141267
+  },
+  {
+   "feature": "tot_pure.feats.star_conc_sum",
+   "target": "total",
+   "seasons": [
+    2024,
+    2025
+   ],
+   "n": 2495,
+   "missing_share": 0.0549,
+   "r": 0.008557612530295789,
+   "z": 0.42745253173375325
+  },
+  {
+   "feature": "deep.sos_ng_sp_f",
+   "target": "margin",
+   "seasons": [
+    2019,
+    2020,
+    2021
+   ],
+   "n": 3626,
+   "missing_share": 0.0006,
+   "r": -0.007093253661348878,
+   "z": -0.4271293263759486
+  },
+  {
+   "feature": "pure.repl_diff",
+   "target": "margin",
+   "seasons": [
+    2019,
+    2020,
+    2021
+   ],
+   "n": 3626,
+   "missing_share": 0.0006,
+   "r": 0.007082508777124017,
+   "z": 0.4264823094525358
+  },
+  {
+   "feature": "pure.repl_sum",
+   "target": "total",
+   "seasons": [
+    2019,
+    2020,
+    2021
+   ],
+   "n": 3626,
+   "missing_share": 0.0006,
+   "r": 0.006974855952748617,
+   "z": 0.41999985717418475
+  },
+  {
+   "feature": "pure.road_streak_h",
+   "target": "margin",
+   "seasons": [
+    2019,
+    2020,
+    2021
+   ],
+   "n": 3626,
+   "missing_share": 0.0006,
+   "r": -0.006909829645914245,
+   "z": -0.41608421507805826
+  },
+  {
+   "feature": "tot_pure.feats.av_rim_prot_diff",
+   "target": "margin",
+   "seasons": [
+    2024,
+    2025
+   ],
+   "n": 2495,
+   "missing_share": 0.0549,
+   "r": 0.008312652583904897,
+   "z": 0.41521678854165855
+  },
+  {
+   "feature": "tot_pure.feats.hl_blend_rel",
+   "target": "margin",
+   "seasons": [
+    2024,
+    2025
+   ],
+   "n": 2495,
+   "missing_share": 0.0549,
+   "r": 0.008301054629337657,
+   "z": 0.4146374710012641
+  },
+  {
+   "feature": "deep.sos_tot_m",
+   "target": "margin",
+   "seasons": [
+    2019,
+    2020,
+    2021
+   ],
+   "n": 3626,
+   "missing_share": 0.0006,
+   "r": -0.0067796353865681065,
+   "z": -0.4082444015104779
+  },
+  {
+   "feature": "tot_pure.feats.is_playoff",
+   "target": "total",
+   "seasons": [
+    2024,
+    2025
+   ],
+   "n": 2495,
+   "missing_share": 0.0549,
+   "r": 0.008018585584271891,
+   "z": 0.40052814926902575
+  },
+  {
+   "feature": "tot_pure.feats.exp_ortg_sum_s",
+   "target": "margin",
+   "seasons": [
+    2024,
+    2025
+   ],
+   "n": 2495,
+   "missing_share": 0.0549,
+   "r": -0.008014698037083325,
+   "z": -0.4003339663842429
+  },
+  {
+   "feature": "deep.rem_top1_share_sum",
+   "target": "total",
+   "seasons": [
+    2019,
+    2020,
+    2021
+   ],
+   "n": 3626,
+   "missing_share": 0.0006,
+   "r": 0.0065892577940634325,
+   "z": 0.396780571690506
+  },
+  {
+   "feature": "deep.sos_efg_diff",
+   "target": "margin",
+   "seasons": [
+    2019,
+    2020,
+    2021
+   ],
+   "n": 3626,
+   "missing_share": 0.0006,
+   "r": -0.006571118914926902,
+   "z": -0.39568831592232195
+  },
+  {
+   "feature": "tot_pure.feats.road_streak_a",
+   "target": "total",
+   "seasons": [
+    2024,
+    2025
+   ],
+   "n": 2495,
+   "missing_share": 0.0549,
+   "r": -0.007856958768814374,
+   "z": -0.3924548938816389
+  },
+  {
+   "feature": "tot_pure.feats.ft_foul_collision",
+   "target": "margin",
+   "seasons": [
+    2024,
+    2025
+   ],
+   "n": 2495,
+   "missing_share": 0.0549,
+   "r": 0.007809096384107548,
+   "z": 0.3900641689632906
+  },
+  {
+   "feature": "tot_pure.feats.mult_total_raw",
+   "target": "margin",
+   "seasons": [
+    2024,
+    2025
+   ],
+   "n": 2495,
+   "missing_share": 0.0549,
+   "r": 0.00778679786600193,
+   "z": 0.3889503585419361
+  },
+  {
+   "feature": "pure.adj_margin_sea",
+   "target": "total",
+   "seasons": [
+    2019,
+    2020,
+    2021
+   ],
+   "n": 3626,
+   "missing_share": 0.0006,
+   "r": 0.006413697824057363,
+   "z": 0.3862090039294548
+  },
+  {
+   "feature": "deep.tank_diff",
+   "target": "total",
+   "seasons": [
+    2019,
+    2020,
+    2021
+   ],
+   "n": 3626,
+   "missing_share": 0.0006,
+   "r": 0.0064120852483796915,
+   "z": 0.38611190062597545
+  },
+  {
+   "feature": "pure.tm_hl5_gated",
+   "target": "margin",
+   "seasons": [
+    2019,
+    2020,
+    2021
+   ],
+   "n": 3626,
+   "missing_share": 0.0006,
+   "r": 0.006336906437690372,
+   "z": 0.38158491254680277
+  },
+  {
+   "feature": "tot_pure.feats.inj_lost_fg3_sum",
+   "target": "total",
+   "seasons": [
+    2024,
+    2025
+   ],
+   "n": 2495,
+   "missing_share": 0.0549,
+   "r": 0.007576511012643539,
+   "z": 0.37844653547911955
+  },
+  {
+   "feature": "pure.tm_sea_diff",
+   "target": "margin",
+   "seasons": [
+    2019,
+    2020,
+    2021
+   ],
+   "n": 3626,
+   "missing_share": 0.0006,
+   "r": 0.006104353813332501,
+   "z": 0.3675814593317873
+  },
+  {
+   "feature": "pure.mult_total_fast",
+   "target": "margin",
+   "seasons": [
+    2019,
+    2020,
+    2021
+   ],
+   "n": 3626,
+   "missing_share": 0.0006,
+   "r": -0.006012325248034306,
+   "z": -0.3620398417639069
+  },
+  {
+   "feature": "pure.inj_lost_pts_diff",
+   "target": "margin",
+   "seasons": [
+    2019,
+    2020,
+    2021
+   ],
+   "n": 3626,
+   "missing_share": 0.0006,
+   "r": -0.005950706627900687,
+   "z": -0.35832939787363677
+  },
+  {
+   "feature": "pure.star_conc_sum",
+   "target": "total",
+   "seasons": [
+    2019,
+    2020,
+    2021
+   ],
+   "n": 3626,
+   "missing_share": 0.0006,
+   "r": 0.005923099786737765,
+   "z": 0.35666701668268347
+  },
+  {
+   "feature": "pure.b2b_diff",
+   "target": "margin",
+   "seasons": [
+    2019,
+    2020,
+    2021
+   ],
+   "n": 3626,
+   "missing_share": 0.0006,
+   "r": -0.005748596470035624,
+   "z": -0.34615907664953655
+  },
+  {
+   "feature": "pure.rested_vs_b2b",
+   "target": "margin",
+   "seasons": [
+    2019,
+    2020,
+    2021
+   ],
+   "n": 3626,
+   "missing_share": 0.0006,
+   "r": -0.005748596470035624,
+   "z": -0.34615907664953655
+  },
+  {
+   "feature": "pure.sea_games_min",
+   "target": "margin",
+   "seasons": [
+    2019,
+    2020,
+    2021
+   ],
+   "n": 3626,
+   "missing_share": 0.0006,
+   "r": 0.005720048253879135,
+   "z": 0.3444400093613328
+  },
+  {
+   "feature": "tot_pure.feats.exp_ortg_sum_f",
+   "target": "margin",
+   "seasons": [
+    2024,
+    2025
+   ],
+   "n": 2495,
+   "missing_share": 0.0549,
+   "r": -0.006801297186454805,
+   "z": -0.33972462426074257
+  },
+  {
+   "feature": "pure.m_90",
+   "target": "total",
+   "seasons": [
+    2019,
+    2020,
+    2021
+   ],
+   "n": 3626,
+   "missing_share": 0.0006,
+   "r": 0.005590272702125517,
+   "z": 0.33662540880607095
+  },
+  {
+   "feature": "pure.homestand_h",
+   "target": "margin",
+   "seasons": [
+    2019,
+    2020,
+    2021
+   ],
+   "n": 3626,
+   "missing_share": 0.0006,
+   "r": -0.005567037613212211,
+   "z": -0.3352262782589846
+  },
+  {
+   "feature": "pure.warm_elo_mid_logit",
+   "target": "margin",
+   "seasons": [
+    2019,
+    2020,
+    2021
+   ],
+   "n": 3626,
+   "missing_share": 0.0006,
+   "r": -0.005565503635507421,
+   "z": -0.3351339078328016
+  },
+  {
+   "feature": "tot_pure.feats.star_conc_sum",
+   "target": "margin",
+   "seasons": [
+    2024,
+    2025
+   ],
+   "n": 2495,
+   "missing_share": 0.0549,
+   "r": 0.00666268288381112,
+   "z": 0.3328008433125178
+  },
+  {
+   "feature": "deep.lk_ft_diff",
+   "target": "margin",
+   "seasons": [
+    2019,
+    2020,
+    2021
+   ],
+   "n": 3626,
+   "missing_share": 0.0006,
+   "r": 0.0054972184788260195,
+   "z": 0.3310220299320109
+  },
+  {
+   "feature": "tot_pure.feats.lost_bh_vs_stl_diff",
+   "target": "margin",
+   "seasons": [
+    2024,
+    2025
+   ],
+   "n": 2495,
+   "missing_share": 0.0549,
+   "r": 0.0066228212488910415,
+   "z": 0.3308097556457985
+  },
+  {
+   "feature": "deep.reg_lg_ortg_trend",
+   "target": "total",
+   "seasons": [
+    2019,
+    2020,
+    2021
+   ],
+   "n": 3626,
+   "missing_share": 0.0006,
+   "r": -0.005487233249671593,
+   "z": -0.33042075660864456
+  },
+  {
+   "feature": "deep.sos_2pp_diff",
+   "target": "total",
+   "seasons": [
+    2019,
+    2020,
+    2021
+   ],
+   "n": 3626,
+   "missing_share": 0.0006,
+   "r": -0.005483210149101877,
+   "z": -0.33017850047086555
+  },
+  {
+   "feature": "deep.sos_2pp_diff",
+   "target": "margin",
+   "seasons": [
+    2019,
+    2020,
+    2021
+   ],
+   "n": 3626,
+   "missing_share": 0.0006,
+   "r": -0.005482464544161225,
+   "z": -0.33013360291732413
+  },
+  {
+   "feature": "tot_pure.feats.p_box_ts",
+   "target": "total",
+   "seasons": [
+    2024,
+    2025
+   ],
+   "n": 2495,
+   "missing_share": 0.0549,
+   "r": -0.006508767411716346,
+   "z": -0.32511276933312333
+  },
+  {
+   "feature": "deep.first_home_trip_h",
+   "target": "total",
+   "seasons": [
+    2019,
+    2020,
+    2021
+   ],
+   "n": 3626,
+   "missing_share": 0.0006,
+   "r": -0.00535920323087462,
+   "z": -0.32271126554918456
+  },
+  {
+   "feature": "pure.tm_hl12_diff",
+   "target": "margin",
+   "seasons": [
+    2019,
+    2020,
+    2021
+   ],
+   "n": 3626,
+   "missing_share": 0.0006,
+   "r": 0.005231456734338021,
+   "z": 0.31501884714465384
+  },
+  {
+   "feature": "tot_pure.feats.combined_ast_rate",
+   "target": "total",
+   "seasons": [
+    2024,
+    2025
+   ],
+   "n": 2495,
+   "missing_share": 0.0549,
+   "r": 0.006291895418375577,
+   "z": 0.31428001869298033
+  },
+  {
+   "feature": "pure.venue_split_margin",
+   "target": "margin",
+   "seasons": [
+    2019,
+    2020,
+    2021
+   ],
+   "n": 3626,
+   "missing_share": 0.0006,
+   "r": 0.005174484956165765,
+   "z": 0.311588218776497
+  },
+  {
+   "feature": "tot_pure.feats.combined_ast_rate",
+   "target": "margin",
+   "seasons": [
+    2024,
+    2025
+   ],
+   "n": 2495,
+   "missing_share": 0.0549,
+   "r": -0.00616790104054287,
+   "z": -0.3080865026231998
+  },
+  {
+   "feature": "tot_pure.feats.adj_margin_f",
+   "target": "total",
+   "seasons": [
+    2024,
+    2025
+   ],
+   "n": 2495,
+   "missing_share": 0.0549,
+   "r": 0.006122072686871574,
+   "z": 0.3057973775041745
+  },
+  {
+   "feature": "pure.tm_hl5_diff",
+   "target": "margin",
+   "seasons": [
+    2019,
+    2020,
+    2021
+   ],
+   "n": 3626,
+   "missing_share": 0.0006,
+   "r": 0.004996376254062525,
+   "z": 0.30086317585781697
+  },
+  {
+   "feature": "deep.reg_lg_pace_trend",
+   "target": "margin",
+   "seasons": [
+    2019,
+    2020,
+    2021
+   ],
+   "n": 3626,
+   "missing_share": 0.0006,
+   "r": 0.004840301597180958,
+   "z": 0.2914649411067558
+  },
+  {
+   "feature": "deep.sos_sp_f",
+   "target": "margin",
+   "seasons": [
+    2019,
+    2020,
+    2021
+   ],
+   "n": 3626,
+   "missing_share": 0.0006,
+   "r": -0.004788992947498789,
+   "z": -0.28837532525170445
+  },
+  {
+   "feature": "deep.starter_min_sum",
+   "target": "total",
+   "seasons": [
+    2019,
+    2020,
+    2021
+   ],
+   "n": 3626,
+   "missing_share": 0.0006,
+   "r": 0.0047286323346484825,
+   "z": 0.2847406338763099
+  },
+  {
+   "feature": "pure.raw_margin_f",
+   "target": "margin",
+   "seasons": [
+    2019,
+    2020,
+    2021
+   ],
+   "n": 3626,
+   "missing_share": 0.0006,
+   "r": 0.004688288384974224,
+   "z": 0.28231127143272366
+  },
+  {
+   "feature": "pure.g7_a",
+   "target": "margin",
+   "seasons": [
+    2019,
+    2020,
+    2021
+   ],
+   "n": 3626,
+   "missing_share": 0.0006,
+   "r": 0.004657641838162868,
+   "z": 0.2804658504848431
+  },
+  {
+   "feature": "pure.elo_early_boost",
+   "target": "total",
+   "seasons": [
+    2019,
+    2020,
+    2021
+   ],
+   "n": 3626,
+   "missing_share": 0.0006,
+   "r": -0.00464919756198677,
+   "z": -0.27995736761266243
+  },
+  {
+   "feature": "tot_pure.feats.rim_loss_vs_opp_fta_diff",
+   "target": "margin",
+   "seasons": [
+    2024,
+    2025
+   ],
+   "n": 2495,
+   "missing_share": 0.0549,
+   "r": 0.005592743887710685,
+   "z": 0.2793574172325579
+  },
+  {
+   "feature": "tot_pure.feats.pace_mean_s",
+   "target": "total",
+   "seasons": [
+    2024,
+    2025
+   ],
+   "n": 2495,
+   "missing_share": 0.0549,
+   "r": -0.005522046859212411,
+   "z": -0.2758261024282645
+  },
+  {
+   "feature": "pure.rim_loss_vs_opp_fta_sum",
+   "target": "margin",
+   "seasons": [
+    2019,
+    2020,
+    2021
+   ],
+   "n": 3626,
+   "missing_share": 0.0006,
+   "r": -0.00456101060581391,
+   "z": -0.2746470774434968
+  },
+  {
+   "feature": "pure.g7_diff",
+   "target": "margin",
+   "seasons": [
+    2019,
+    2020,
+    2021
+   ],
+   "n": 3626,
+   "missing_share": 0.0006,
+   "r": 0.0045423881951237,
+   "z": 0.2735257052054013
+  },
+  {
+   "feature": "pure.rim_loss_vs_opp_fta_diff",
+   "target": "margin",
+   "seasons": [
+    2019,
+    2020,
+    2021
+   ],
+   "n": 3626,
+   "missing_share": 0.0006,
+   "r": 0.004533131171806852,
+   "z": 0.27296828172636844
+  },
+  {
+   "feature": "pure.tm_trend_gap",
+   "target": "margin",
+   "seasons": [
+    2019,
+    2020,
+    2021
+   ],
+   "n": 3626,
+   "missing_share": 0.0006,
+   "r": 0.004501129915663318,
+   "z": 0.2710412852262641
+  },
+  {
+   "feature": "tot_pure.feats.efg_collision",
+   "target": "margin",
+   "seasons": [
+    2024,
+    2025
+   ],
+   "n": 2495,
+   "missing_share": 0.0549,
+   "r": 0.005371847794173439,
+   "z": 0.2683236628883041
+  },
+  {
+   "feature": "pure.inj_lost_ast_diff",
+   "target": "margin",
+   "seasons": [
+    2019,
+    2020,
+    2021
+   ],
+   "n": 3626,
+   "missing_share": 0.0006,
+   "r": -0.004337089552898974,
+   "z": -0.26116338532430616
+  },
+  {
+   "feature": "tot_pure.feats.pace_diff_f",
+   "target": "total",
+   "seasons": [
+    2024,
+    2025
+   ],
+   "n": 2495,
+   "missing_share": 0.0549,
+   "r": 0.005152600280017176,
+   "z": 0.2573722550428747
+  },
+  {
+   "feature": "pure.ts_hot_hand_diff",
+   "target": "margin",
+   "seasons": [
+    2019,
+    2020,
+    2021
+   ],
+   "n": 3626,
+   "missing_share": 0.0006,
+   "r": 0.0041708953488669865,
+   "z": 0.25115578912024333
+  },
+  {
+   "feature": "tot_pure.feats.p_box_ts",
+   "target": "margin",
+   "seasons": [
+    2024,
+    2025
+   ],
+   "n": 2495,
+   "missing_share": 0.0549,
+   "r": 0.004998404434257438,
+   "z": 0.24967017640593162
+  },
+  {
+   "feature": "pure.travel_miles_3g_diff",
+   "target": "total",
+   "seasons": [
+    2019,
+    2020,
+    2021
+   ],
+   "n": 3626,
+   "missing_share": 0.0006,
+   "r": 0.004086313505225536,
+   "z": 0.2460625854054141
+  },
+  {
+   "feature": "deep.rot_churn_sum",
+   "target": "total",
+   "seasons": [
+    2019,
+    2020,
+    2021
+   ],
+   "n": 3626,
+   "missing_share": 0.0006,
+   "r": -0.0040785895494533245,
+   "z": -0.24559747754610836
+  },
+  {
+   "feature": "tot_pure.feats.p_box_pf",
+   "target": "margin",
+   "seasons": [
+    2024,
+    2025
+   ],
+   "n": 2495,
+   "missing_share": 0.0549,
+   "r": 0.00490659422604684,
+   "z": 0.24508425880336562
+  },
+  {
+   "feature": "deep.mar_sd_mean",
+   "target": "margin",
+   "seasons": [
+    2019,
+    2020,
+    2021
+   ],
+   "n": 3626,
+   "missing_share": 0.0006,
+   "r": -0.0040589379980686255,
+   "z": -0.24441413428701608
+  },
+  {
+   "feature": "deep.sos_2pp_sum",
+   "target": "total",
+   "seasons": [
+    2019,
+    2020,
+    2021
+   ],
+   "n": 3626,
+   "missing_share": 0.0006,
+   "r": 0.004017022536191037,
+   "z": 0.2418901412294907
+  },
+  {
+   "feature": "tot_pure.feats.av_tov_stl_pressure_sum",
+   "target": "margin",
+   "seasons": [
+    2024,
+    2025
+   ],
+   "n": 2495,
+   "missing_share": 0.0549,
+   "r": 0.004729816404091477,
+   "z": 0.23625421102056574
+  },
+  {
+   "feature": "pure.warm_elo_slow_p",
+   "target": "margin",
+   "seasons": [
+    2019,
+    2020,
+    2021
+   ],
+   "n": 3626,
+   "missing_share": 0.0006,
+   "r": -0.003920676015103951,
+   "z": -0.236088512440317
+  },
+  {
+   "feature": "pure.travel_miles_1g_diff",
+   "target": "margin",
+   "seasons": [
+    2019,
+    2020,
+    2021
+   ],
+   "n": 3626,
+   "missing_share": 0.0006,
+   "r": 0.0036060558407496304,
+   "z": 0.21714325691273034
+  },
+  {
+   "feature": "tot_pure.feats.inj_lost_pts_sum",
+   "target": "margin",
+   "seasons": [
+    2024,
+    2025
+   ],
+   "n": 2495,
+   "missing_share": 0.0549,
+   "r": 0.004331171437745116,
+   "z": 0.21634190492766778
+  },
+  {
+   "feature": "deep.sos_sp_od_f",
+   "target": "margin",
+   "seasons": [
+    2019,
+    2020,
+    2021
+   ],
+   "n": 3626,
+   "missing_share": 0.0006,
+   "r": -0.0035921443934248355,
+   "z": -0.2163055613489678
+  },
+  {
+   "feature": "deep.lk_2p_def_luck_diff",
+   "target": "margin",
+   "seasons": [
+    2019,
+    2020,
+    2021
+   ],
+   "n": 3626,
+   "missing_share": 0.0006,
+   "r": 0.0035036930223177796,
+   "z": 0.2109793490969163
+  },
+  {
+   "feature": "tot_pure.feats.rest_h",
+   "target": "margin",
+   "seasons": [
+    2024,
+    2025
+   ],
+   "n": 2495,
+   "missing_share": 0.0549,
+   "r": 0.004160856271174247,
+   "z": 0.20783466661959524
+  },
+  {
+   "feature": "tot_pure.feats.av_reb_battle_diff",
+   "target": "margin",
+   "seasons": [
+    2024,
+    2025
+   ],
+   "n": 2495,
+   "missing_share": 0.0549,
+   "r": -0.004120291450962446,
+   "z": -0.20580845486515167
+  },
+  {
+   "feature": "tot_pure.feats.pace_min_f",
+   "target": "margin",
+   "seasons": [
+    2024,
+    2025
+   ],
+   "n": 2495,
+   "missing_share": 0.0549,
+   "r": 0.0040281417115881095,
+   "z": 0.20120557768945366
+  },
+  {
+   "feature": "pure.inj_lost_fg3_sum",
+   "target": "total",
+   "seasons": [
+    2019,
+    2020,
+    2021
+   ],
+   "n": 3626,
+   "missing_share": 0.0006,
+   "r": 0.0032961284246343834,
+   "z": 0.19848058181454836
+  },
+  {
+   "feature": "tot_pure.feats.p_margin_inj_shift",
+   "target": "margin",
+   "seasons": [
+    2024,
+    2025
+   ],
+   "n": 2495,
+   "missing_share": 0.0549,
+   "r": 0.0039506673105060555,
+   "z": 0.1973357332942044
+  },
+  {
+   "feature": "tot_pure.feats.star_creator_lost_diff",
+   "target": "total",
+   "seasons": [
+    2024,
+    2025
+   ],
+   "n": 2495,
+   "missing_share": 0.0549,
+   "r": 0.0038211180070293997,
+   "z": 0.1908647488275208
+  },
+  {
+   "feature": "tot_pure.feats.star_creator_lost_diff",
+   "target": "margin",
+   "seasons": [
+    2024,
+    2025
+   ],
+   "n": 2495,
+   "missing_share": 0.0549,
+   "r": 0.0037905618405229694,
+   "z": 0.18933846907519364
+  },
+  {
+   "feature": "pure.lg_pace",
+   "target": "margin",
+   "seasons": [
+    2019,
+    2020,
+    2021
+   ],
+   "n": 3626,
+   "missing_share": 0.0006,
+   "r": -0.003134427238398491,
+   "z": -0.18874353841407387
+  },
+  {
+   "feature": "tot_pure.feats.tov_collision",
+   "target": "total",
+   "seasons": [
+    2024,
+    2025
+   ],
+   "n": 2495,
+   "missing_share": 0.0549,
+   "r": 0.003768265658900277,
+   "z": 0.1882247753611028
+  },
+  {
+   "feature": "tot_pure.feats.p_box_tov",
+   "target": "margin",
+   "seasons": [
+    2024,
+    2025
+   ],
+   "n": 2495,
+   "missing_share": 0.0549,
+   "r": 0.0037249760280842676,
+   "z": 0.1860624593851675
+  },
+  {
+   "feature": "pure.av_star_top2_pts_sum",
+   "target": "margin",
+   "seasons": [
+    2019,
+    2020,
+    2021
+   ],
+   "n": 3626,
+   "missing_share": 0.0006,
+   "r": 0.002979791952835173,
+   "z": 0.17943197724483012
+  },
+  {
+   "feature": "deep.is_3in4_diff",
+   "target": "margin",
+   "seasons": [
+    2019,
+    2020,
+    2021
+   ],
+   "n": 3626,
+   "missing_share": 0.0006,
+   "r": 0.002935872401228164,
+   "z": 0.176787305365287
+  },
+  {
+   "feature": "tot_pure.feats.lg_tot_45",
+   "target": "margin",
+   "seasons": [
+    2024,
+    2025
+   ],
+   "n": 2495,
+   "missing_share": 0.0549,
+   "r": -0.0034123902338853884,
+   "z": -0.17044880678740276
+  },
+  {
+   "feature": "pure.av_spacing_3pt_diff",
+   "target": "margin",
+   "seasons": [
+    2019,
+    2020,
+    2021
+   ],
+   "n": 3626,
+   "missing_share": 0.0006,
+   "r": 0.002739762364582832,
+   "z": 0.16497828910180345
+  },
+  {
+   "feature": "tot_pure.feats.combined_pf_rate",
+   "target": "margin",
+   "seasons": [
+    2024,
+    2025
+   ],
+   "n": 2495,
+   "missing_share": 0.0549,
+   "r": 0.0032464367409235054,
+   "z": 0.16215943396694804
+  },
+  {
+   "feature": "deep.sos_sp_od_m",
+   "target": "margin",
+   "seasons": [
+    2019,
+    2020,
+    2021
+   ],
+   "n": 3626,
+   "missing_share": 0.0006,
+   "r": 0.002674328309571118,
+   "z": 0.16103809392853718
+  },
+  {
+   "feature": "pure.alt_away_tired",
+   "target": "total",
+   "seasons": [
+    2019,
+    2020,
+    2021
+   ],
+   "n": 3626,
+   "missing_share": 0.0006,
+   "r": -0.0026528367006165665,
+   "z": -0.15974394925336322
+  },
+  {
+   "feature": "pure.g7_h",
+   "target": "total",
+   "seasons": [
+    2019,
+    2020,
+    2021
+   ],
+   "n": 3626,
+   "missing_share": 0.0006,
+   "r": -0.0026423526924483727,
+   "z": -0.15911264131480726
+  },
+  {
+   "feature": "pure.star_conc_sum",
+   "target": "margin",
+   "seasons": [
+    2019,
+    2020,
+    2021
+   ],
+   "n": 3626,
+   "missing_share": 0.0006,
+   "r": -0.0025950628955461684,
+   "z": -0.15626502581145124
+  },
+  {
+   "feature": "pure.tm_hl30_diff",
+   "target": "margin",
+   "seasons": [
+    2019,
+    2020,
+    2021
+   ],
+   "n": 3626,
+   "missing_share": 0.0006,
+   "r": 0.0024937091853680622,
+   "z": 0.15016188273763578
+  },
+  {
+   "feature": "deep.sos_tov_diff",
+   "target": "margin",
+   "seasons": [
+    2019,
+    2020,
+    2021
+   ],
+   "n": 3626,
+   "missing_share": 0.0006,
+   "r": -0.00246470527856895,
+   "z": -0.1484153754555291
+  },
+  {
+   "feature": "pure.inj_delta_m",
+   "target": "margin",
+   "seasons": [
+    2019,
+    2020,
+    2021
+   ],
+   "n": 3626,
+   "missing_share": 0.0006,
+   "r": 0.0024604201711456667,
+   "z": 0.148157342240514
+  },
+  {
+   "feature": "pure.c9_shift_m",
+   "target": "margin",
+   "seasons": [
+    2019,
+    2020,
+    2021
+   ],
+   "n": 3626,
+   "missing_share": 0.0006,
+   "r": 0.0024604201711456667,
+   "z": 0.148157342240514
+  },
+  {
+   "feature": "pure.adj_margin_sea",
+   "target": "margin",
+   "seasons": [
+    2019,
+    2020,
+    2021
+   ],
+   "n": 3626,
+   "missing_share": 0.0006,
+   "r": -0.002392260303980282,
+   "z": -0.1440530088079086
+  },
+  {
+   "feature": "pure.alt_away_tired",
+   "target": "margin",
+   "seasons": [
+    2019,
+    2020,
+    2021
+   ],
+   "n": 3626,
+   "missing_share": 0.0006,
+   "r": -0.002356363783527197,
+   "z": -0.14189145399366118
+  },
+  {
+   "feature": "pure.adj_margin_f",
+   "target": "margin",
+   "seasons": [
+    2019,
+    2020,
+    2021
+   ],
+   "n": 3626,
+   "missing_share": 0.0006,
+   "r": -0.0022931246952226795,
+   "z": -0.13808343154335434
+  },
+  {
+   "feature": "deep.sos_sp_m",
+   "target": "margin",
+   "seasons": [
+    2019,
+    2020,
+    2021
+   ],
+   "n": 3626,
+   "missing_share": 0.0006,
+   "r": 0.0022290793034851234,
+   "z": 0.134226856502283
+  },
+  {
+   "feature": "deep.rem_top1_share_diff",
+   "target": "total",
+   "seasons": [
+    2019,
+    2020,
+    2021
+   ],
+   "n": 3626,
+   "missing_share": 0.0006,
+   "r": -0.0022048284553657597,
+   "z": -0.1327665607176121
+  },
+  {
+   "feature": "pure.av_reb_chaos_sum",
+   "target": "margin",
+   "seasons": [
+    2019,
+    2020,
+    2021
+   ],
+   "n": 3626,
+   "missing_share": 0.0006,
+   "r": 0.0021555343815559016,
+   "z": 0.12979825512106205
+  },
+  {
+   "feature": "deep.sos_3pr_diff",
+   "target": "margin",
+   "seasons": [
+    2019,
+    2020,
+    2021
+   ],
+   "n": 3626,
+   "missing_share": 0.0006,
+   "r": -0.00199764151475988,
+   "z": -0.12029053453838558
+  },
+  {
+   "feature": "deep.reg_lg_ortg_trend",
+   "target": "margin",
+   "seasons": [
+    2019,
+    2020,
+    2021
+   ],
+   "n": 3626,
+   "missing_share": 0.0006,
+   "r": 0.001997328833984694,
+   "z": 0.12027170606625524
+  },
+  {
+   "feature": "tot_pure.feats.pace_min_f",
+   "target": "total",
+   "seasons": [
+    2024,
+    2025
+   ],
+   "n": 2495,
+   "missing_share": 0.0549,
+   "r": -0.0022630835784244,
+   "z": -0.1130409681085614
+  },
+  {
+   "feature": "tot_pure.feats.pace_max_f",
+   "target": "total",
+   "seasons": [
+    2024,
+    2025
+   ],
+   "n": 2495,
+   "missing_share": 0.0549,
+   "r": 0.002218457570853723,
+   "z": 0.11081190014717332
+  },
+  {
+   "feature": "pure.av_spacing_3pt_diff",
+   "target": "total",
+   "seasons": [
+    2019,
+    2020,
+    2021
+   ],
+   "n": 3626,
+   "missing_share": 0.0006,
+   "r": 0.0017431239525211163,
+   "z": 0.10496443454251728
+  },
+  {
+   "feature": "pure.tov_match_diff",
+   "target": "margin",
+   "seasons": [
+    2019,
+    2020,
+    2021
+   ],
+   "n": 3626,
+   "missing_share": 0.0006,
+   "r": -0.001740065632435563,
+   "z": -0.10478027389349066
+  },
+  {
+   "feature": "pure.av_star_top2_pts_sum",
+   "target": "total",
+   "seasons": [
+    2019,
+    2020,
+    2021
+   ],
+   "n": 3626,
+   "missing_share": 0.0006,
+   "r": 0.001669360379419276,
+   "z": 0.10052266680174814
+  },
+  {
+   "feature": "tot_pure.feats.av_box_pts_sum",
+   "target": "total",
+   "seasons": [
+    2024,
+    2025
+   ],
+   "n": 2495,
+   "missing_share": 0.0549,
+   "r": 0.0019691723133979746,
+   "z": 0.09836010777563006
+  },
+  {
+   "feature": "pure.tm_sea_diff",
+   "target": "total",
+   "seasons": [
+    2019,
+    2020,
+    2021
+   ],
+   "n": 3626,
+   "missing_share": 0.0006,
+   "r": 0.0015839476926371185,
+   "z": 0.09537943280632308
+  },
+  {
+   "feature": "pure.star_creator_lost_diff",
+   "target": "margin",
+   "seasons": [
+    2019,
+    2020,
+    2021
+   ],
+   "n": 3626,
+   "missing_share": 0.0006,
+   "r": -0.0014646643987198176,
+   "z": -0.088196636953917
+  },
+  {
+   "feature": "deep.rem_top1_share_diff",
+   "target": "margin",
+   "seasons": [
+    2019,
+    2020,
+    2021
+   ],
+   "n": 3626,
+   "missing_share": 0.0006,
+   "r": 0.001370186418187669,
+   "z": 0.08250752472014095
+  },
+  {
+   "feature": "pure.efg_match_diff",
+   "target": "total",
+   "seasons": [
+    2019,
+    2020,
+    2021
+   ],
+   "n": 3626,
+   "missing_share": 0.0006,
+   "r": 0.0013630376395837721,
+   "z": 0.08207705188845137
+  },
+  {
+   "feature": "pure.adj_margin_s",
+   "target": "margin",
+   "seasons": [
+    2019,
+    2020,
+    2021
+   ],
+   "n": 3626,
+   "missing_share": 0.0006,
+   "r": -0.0013492423484201294,
+   "z": -0.08124635081624888
+  },
+  {
+   "feature": "tot_pure.feats.alt_away_tired",
+   "target": "total",
+   "seasons": [
+    2024,
+    2025
+   ],
+   "n": 2495,
+   "missing_share": 0.0549,
+   "r": 0.0015981439219885944,
+   "z": 0.07982724890972863
+  },
+  {
+   "feature": "deep.sos_2pp_sum",
+   "target": "margin",
+   "seasons": [
+    2019,
+    2020,
+    2021
+   ],
+   "n": 3626,
+   "missing_share": 0.0006,
+   "r": -0.0012968505462179877,
+   "z": -0.0780915115491632
+  },
+  {
+   "feature": "pure.adj_margin_f_gated",
+   "target": "margin",
+   "seasons": [
+    2019,
+    2020,
+    2021
+   ],
+   "n": 3626,
+   "missing_share": 0.0006,
+   "r": 0.0012093831017495626,
+   "z": 0.07282454769600252
+  },
+  {
+   "feature": "pure.warm_elo_slow_logit",
+   "target": "margin",
+   "seasons": [
+    2019,
+    2020,
+    2021
+   ],
+   "n": 3626,
+   "missing_share": 0.0006,
+   "r": -0.0011689041693939055,
+   "z": -0.07038705709790068
+  },
+  {
+   "feature": "tot_pure.feats.mult_total_slow",
+   "target": "margin",
+   "seasons": [
+    2024,
+    2025
+   ],
+   "n": 2495,
+   "missing_share": 0.0549,
+   "r": -0.0013560986032007086,
+   "z": -0.0677370912934654
+  },
+  {
+   "feature": "tot_pure.feats.p_c9_abs_margin",
+   "target": "total",
+   "seasons": [
+    2024,
+    2025
+   ],
+   "n": 2495,
+   "missing_share": 0.0549,
+   "r": 0.0012700728995671876,
+   "z": 0.06344010954976696
+  },
+  {
+   "feature": "tot_pure.feats.mult_total_fast",
+   "target": "margin",
+   "seasons": [
+    2024,
+    2025
+   ],
+   "n": 2495,
+   "missing_share": 0.0549,
+   "r": 0.0010908223832680768,
+   "z": 0.05448655074637616
+  },
+  {
+   "feature": "tot_pure.feats.g7_h",
+   "target": "margin",
+   "seasons": [
+    2024,
+    2025
+   ],
+   "n": 2495,
+   "missing_share": 0.0549,
+   "r": -0.0010384240408505662,
+   "z": -0.05186925485389166
+  },
+  {
+   "feature": "tot_pure.feats.p90_minus_p180",
+   "target": "margin",
+   "seasons": [
+    2024,
+    2025
+   ],
+   "n": 2495,
+   "missing_share": 0.0549,
+   "r": 0.0010316931824358405,
+   "z": 0.05153304864451606
+  },
+  {
+   "feature": "pure.av_rim_prot_diff",
+   "target": "margin",
+   "seasons": [
+    2019,
+    2020,
+    2021
+   ],
+   "n": 3626,
+   "missing_share": 0.0006,
+   "r": -0.0008534179403047993,
+   "z": -0.05138965097862016
+  },
+  {
+   "feature": "deep.rem_top1_share_sum",
+   "target": "margin",
+   "seasons": [
+    2019,
+    2020,
+    2021
+   ],
+   "n": 3626,
+   "missing_share": 0.0006,
+   "r": -0.0008430370162516076,
+   "z": -0.05076455038167401
+  },
+  {
+   "feature": "pure.star_conc_diff",
+   "target": "total",
+   "seasons": [
+    2019,
+    2020,
+    2021
+   ],
+   "n": 3626,
+   "missing_share": 0.0006,
+   "r": -0.0008185880098777974,
+   "z": -0.049292322244689414
+  },
+  {
+   "feature": "pure.adj_margin_sea_gated",
+   "target": "margin",
+   "seasons": [
+    2019,
+    2020,
+    2021
+   ],
+   "n": 3626,
+   "missing_share": 0.0006,
+   "r": 0.000813298077617423,
+   "z": 0.048973782219078874
+  },
+  {
+   "feature": "deep.sos_ftr_sum",
+   "target": "total",
+   "seasons": [
+    2019,
+    2020,
+    2021
+   ],
+   "n": 3626,
+   "missing_share": 0.0006,
+   "r": -0.000812024690608928,
+   "z": -0.04889710359441357
+  },
+  {
+   "feature": "pure.tm_trend_gap",
+   "target": "total",
+   "seasons": [
+    2019,
+    2020,
+    2021
+   ],
+   "n": 3626,
+   "missing_share": 0.0006,
+   "r": 0.0007860217997987698,
+   "z": 0.04733130632198695
+  },
+  {
+   "feature": "deep.sos_tov_sum",
+   "target": "margin",
+   "seasons": [
+    2019,
+    2020,
+    2021
+   ],
+   "n": 3626,
+   "missing_share": 0.0006,
+   "r": 0.0007562950674975202,
+   "z": 0.04554127317931539
+  },
+  {
+   "feature": "pure.av_reb_chaos_sum",
+   "target": "total",
+   "seasons": [
+    2019,
+    2020,
+    2021
+   ],
+   "n": 3626,
+   "missing_share": 0.0006,
+   "r": -0.0006749092094341274,
+   "z": -0.04064051981692471
+  },
+  {
+   "feature": "tot_pure.feats.p_box_tov",
+   "target": "total",
+   "seasons": [
+    2024,
+    2025
+   ],
+   "n": 2495,
+   "missing_share": 0.0549,
+   "r": -0.0007806294621286109,
+   "z": -0.038992422098047395
+  },
+  {
+   "feature": "deep.first_home_trip_h",
+   "target": "margin",
+   "seasons": [
+    2019,
+    2020,
+    2021
+   ],
+   "n": 3626,
+   "missing_share": 0.0006,
+   "r": -0.0006368863540310979,
+   "z": -0.038350925028614584
+  },
+  {
+   "feature": "pure.g7_h",
+   "target": "margin",
+   "seasons": [
+    2019,
+    2020,
+    2021
+   ],
+   "n": 3626,
+   "missing_share": 0.0006,
+   "r": 0.000623978302989248,
+   "z": 0.037573650253235516
+  },
+  {
+   "feature": "tot_pure.feats.p_box_oreb",
+   "target": "margin",
+   "seasons": [
+    2024,
+    2025
+   ],
+   "n": 2495,
+   "missing_share": 0.0549,
+   "r": 0.0006303895585283831,
+   "z": 0.031487942672974306
+  },
+  {
+   "feature": "tot_pure.feats.p_box_oreb",
+   "target": "total",
+   "seasons": [
+    2024,
+    2025
+   ],
+   "n": 2495,
+   "missing_share": 0.0549,
+   "r": -0.0006181719752175496,
+   "z": -0.030877674692343576
+  },
+  {
+   "feature": "deep.rot_churn_diff",
+   "target": "margin",
+   "seasons": [
+    2019,
+    2020,
+    2021
+   ],
+   "n": 3626,
+   "missing_share": 0.0006,
+   "r": -0.00038773415973453114,
+   "z": -0.023347907514259296
+  },
+  {
+   "feature": "deep.sos_ftr_collision_sum",
+   "target": "margin",
+   "seasons": [
+    2019,
+    2020,
+    2021
+   ],
+   "n": 3626,
+   "missing_share": 0.0006,
+   "r": 0.0003120127777855792,
+   "z": 0.01878824781389531
+  },
+  {
+   "feature": "tot_pure.feats.p_abs_margin",
+   "target": "total",
+   "seasons": [
+    2024,
+    2025
+   ],
+   "n": 2495,
+   "missing_share": 0.0549,
+   "r": 0.0003652537968345352,
+   "z": 0.018244418011397336
+  },
+  {
+   "feature": "tot_pure.feats.p_close_game_ot",
+   "target": "total",
+   "seasons": [
+    2024,
+    2025
+   ],
+   "n": 2495,
+   "missing_share": 0.0549,
+   "r": -0.00011280444439671208,
+   "z": -0.005634579174681017
+  },
+  {
+   "feature": "tot_pure.feats.combined_disrupt",
+   "target": "total",
+   "seasons": [
+    2024,
+    2025
+   ],
+   "n": 2495,
+   "missing_share": 0.0549,
+   "r": -0.00011250563556458944,
+   "z": -0.005619653680994191
+  },
+  {
+   "feature": "deep.sos_ftr_diff",
+   "target": "total",
+   "seasons": [
+    2019,
+    2020,
+    2021
+   ],
+   "n": 3626,
+   "missing_share": 0.0006,
+   "r": -8.186628244445065e-05,
+   "z": -0.004929682729935222
+  },
+  {
+   "feature": "deep.wp_diff",
+   "target": "margin",
+   "seasons": [
+    2019,
+    2020,
+    2021
+   ],
+   "n": 3626,
+   "missing_share": 0.0006,
+   "r": 5.5392538250200305e-05,
+   "z": 0.003335532419767263
+  },
+  {
+   "feature": "tot_pure.feats.pace_mean_f",
+   "target": "total",
+   "seasons": [
+    2024,
+    2025
+   ],
+   "n": 2495,
+   "missing_share": 0.0549,
+   "r": 6.642215872761143e-05,
+   "z": 0.00331778516622759
+  },
+  {
+   "feature": "tot_pure.feats.pace_geo_f",
+   "target": "total",
+   "seasons": [
+    2024,
+    2025
+   ],
+   "n": 2495,
+   "missing_share": 0.0549,
+   "r": 4.356486275923368e-05,
+   "z": 0.0021760638046116683
+  },
+  {
+   "feature": "tot_pure.feats.p_box_dreb",
+   "target": "margin",
+   "seasons": [
+    2024,
+    2025
+   ],
+   "n": 2495,
+   "missing_share": 0.0549,
+   "r": 1.8138058987688822e-06,
+   "z": 9.059955925295629e-05
+  },
+  {
+   "feature": "pure.u_sum",
+   "target": "margin",
+   "seasons": [
+    2019,
+    2020,
+    2021
+   ],
+   "n": 3626,
+   "missing_share": 0.0006,
+   "r": null,
+   "z": null
+  },
+  {
+   "feature": "pure.u_sum",
+   "target": "total",
+   "seasons": [
+    2019,
+    2020,
+    2021
+   ],
+   "n": 3626,
+   "missing_share": 0.0006,
+   "r": null,
+   "z": null
+  },
+  {
+   "feature": "pure.u_diff",
+   "target": "margin",
+   "seasons": [
+    2019,
+    2020,
+    2021
+   ],
+   "n": 3626,
+   "missing_share": 0.0006,
+   "r": null,
+   "z": null
+  },
+  {
+   "feature": "pure.u_diff",
+   "target": "total",
+   "seasons": [
+    2019,
+    2020,
+    2021
+   ],
+   "n": 3626,
+   "missing_share": 0.0006,
+   "r": null,
+   "z": null
+  },
+  {
+   "feature": "pure.inj_cov_sides",
+   "target": "margin",
+   "seasons": [
+    2019,
+    2020,
+    2021
+   ],
+   "n": 3626,
+   "missing_share": 0.0006,
+   "r": null,
+   "z": null
+  },
+  {
+   "feature": "pure.inj_cov_sides",
+   "target": "total",
+   "seasons": [
+    2019,
+    2020,
+    2021
+   ],
+   "n": 3626,
+   "missing_share": 0.0006,
+   "r": null,
+   "z": null
+  },
+  {
+   "feature": "pure.inj_covered",
+   "target": "margin",
+   "seasons": [
+    2019,
+    2020,
+    2021
+   ],
+   "n": 3626,
+   "missing_share": 0.0006,
+   "r": null,
+   "z": null
+  },
+  {
+   "feature": "pure.inj_covered",
+   "target": "total",
+   "seasons": [
+    2019,
+    2020,
+    2021
+   ],
+   "n": 3626,
+   "missing_share": 0.0006,
+   "r": null,
+   "z": null
+  },
+  {
+   "feature": "deep.lost_usg_diff",
+   "target": "margin",
+   "seasons": [
+    2019,
+    2020,
+    2021
+   ],
+   "n": 3626,
+   "missing_share": 0.0006,
+   "r": null,
+   "z": null
+  },
+  {
+   "feature": "deep.lost_usg_diff",
+   "target": "total",
+   "seasons": [
+    2019,
+    2020,
+    2021
+   ],
+   "n": 3626,
+   "missing_share": 0.0006,
+   "r": null,
+   "z": null
+  },
+  {
+   "feature": "deep.lost_usg_sum",
+   "target": "margin",
+   "seasons": [
+    2019,
+    2020,
+    2021
+   ],
+   "n": 3626,
+   "missing_share": 0.0006,
+   "r": null,
+   "z": null
+  },
+  {
+   "feature": "deep.lost_usg_sum",
+   "target": "total",
+   "seasons": [
+    2019,
+    2020,
+    2021
+   ],
+   "n": 3626,
+   "missing_share": 0.0006,
+   "r": null,
+   "z": null
+  },
+  {
+   "feature": "deep.lost_usg_x_dtov_diff",
+   "target": "margin",
+   "seasons": [
+    2019,
+    2020,
+    2021
+   ],
+   "n": 3626,
+   "missing_share": 0.0006,
+   "r": null,
+   "z": null
+  },
+  {
+   "feature": "deep.lost_usg_x_dtov_diff",
+   "target": "total",
+   "seasons": [
+    2019,
+    2020,
+    2021
+   ],
+   "n": 3626,
+   "missing_share": 0.0006,
+   "r": null,
+   "z": null
+  },
+  {
+   "feature": "deep.onoff_net_diff",
+   "target": "margin",
+   "seasons": [
+    2019,
+    2020,
+    2021
+   ],
+   "n": 3626,
+   "missing_share": 0.0006,
+   "r": null,
+   "z": null
+  },
+  {
+   "feature": "deep.onoff_net_diff",
+   "target": "total",
+   "seasons": [
+    2019,
+    2020,
+    2021
+   ],
+   "n": 3626,
+   "missing_share": 0.0006,
+   "r": null,
+   "z": null
+  },
+  {
+   "feature": "deep.onoff_pace_sum",
+   "target": "margin",
+   "seasons": [
+    2019,
+    2020,
+    2021
+   ],
+   "n": 3626,
+   "missing_share": 0.0006,
+   "r": null,
+   "z": null
+  },
+  {
+   "feature": "deep.onoff_pace_sum",
+   "target": "total",
+   "seasons": [
+    2019,
+    2020,
+    2021
+   ],
+   "n": 3626,
+   "missing_share": 0.0006,
+   "r": null,
+   "z": null
+  }
+ ],
+ "line_move": [
+  {
+   "feature": "pure.inj_delta_m",
+   "target": "margin",
+   "n": 6268,
+   "r": 0.06627977841313637,
+   "z": 5.247416562277791
+  },
+  {
+   "feature": "pure.inj_lost_ast_diff",
+   "target": "margin",
+   "n": 6268,
+   "r": -0.05832009629384625,
+   "z": -4.617242943970232
+  },
+  {
+   "feature": "tot_pure.feats.inj_delta",
+   "target": "total",
+   "n": 2571,
+   "r": 0.08878628028225455,
+   "z": 4.50191094637701
+  },
+  {
+   "feature": "pure.lost_bh_vs_stl_diff",
+   "target": "margin",
+   "n": 6268,
+   "r": -0.05561008283945514,
+   "z": -4.402689277300926
+  },
+  {
+   "feature": "deep.onoff_pace_sum",
+   "target": "total",
+   "n": 6267,
+   "r": 0.052257256056353674,
+   "z": 4.136913586195616
+  },
+  {
+   "feature": "tot_pure.feats.lost_bh_vs_stl_diff",
+   "target": "margin",
+   "n": 2571,
+   "r": -0.07869614396776088,
+   "z": -3.99029028854285
+  },
+  {
+   "feature": "deep.lost_usg_diff",
+   "target": "margin",
+   "n": 6268,
+   "r": -0.04876223862780083,
+   "z": -3.860540646263694
+  },
+  {
+   "feature": "pure.inj_lost_ts_diff",
+   "target": "margin",
+   "n": 6268,
+   "r": -0.048123417848762624,
+   "z": -3.8099647569576445
+  },
+  {
+   "feature": "deep.rot_churn_diff",
+   "target": "margin",
+   "n": 6268,
+   "r": -0.04655650933102997,
+   "z": -3.6859115101849476
+  },
+  {
+   "feature": "pure.inj_lost_pts_diff",
+   "target": "margin",
+   "n": 6268,
+   "r": -0.040946136505406495,
+   "z": -3.2417343570535033
+  },
+  {
+   "feature": "pure.rim_loss_vs_opp_fta_diff",
+   "target": "margin",
+   "n": 6268,
+   "r": -0.0399339139948975,
+   "z": -3.1615959906690043
+  },
+  {
+   "feature": "deep.pyth_luck_diff",
+   "target": "total",
+   "n": 6267,
+   "r": 0.03979082341711652,
+   "z": 3.1500161015470276
+  },
+  {
+   "feature": "deep.reg_lg_pace_trend",
+   "target": "total",
+   "n": 6267,
+   "r": 0.038379217338989476,
+   "z": 3.038267173194138
+  },
+  {
+   "feature": "pure.star_creator_lost_diff",
+   "target": "margin",
+   "n": 6268,
+   "r": -0.03815573537986531,
+   "z": -3.0208163420551104
+  },
+  {
+   "feature": "pure.repl_diff",
+   "target": "margin",
+   "n": 6268,
+   "r": -0.037017050088440105,
+   "z": -2.9306658285726686
+  },
+  {
+   "feature": "tot_pure.feats.combined_ast_rate",
+   "target": "margin",
+   "n": 2571,
+   "r": -0.05601893985485228,
+   "z": -2.840441988731448
+  },
+  {
+   "feature": "pure.ts_hot_hand_diff",
+   "target": "margin",
+   "n": 6268,
+   "r": -0.035692566203200445,
+   "z": -2.8258055100520627
+  },
+  {
+   "feature": "pure.inj_lost_def_diff",
+   "target": "margin",
+   "n": 6268,
+   "r": -0.03517759880799876,
+   "z": -2.7850351800462705
+  },
+  {
+   "feature": "pure.tov_match_diff",
+   "target": "margin",
+   "n": 6268,
+   "r": -0.03487525795942802,
+   "z": -2.7610986429269975
+  },
+  {
+   "feature": "pure.av_rim_prot_diff",
+   "target": "margin",
+   "n": 6268,
+   "r": 0.03473576188591567,
+   "z": 2.7500546409093873
+  },
+  {
+   "feature": "tot_pure.feats.star_creator_lost_diff",
+   "target": "margin",
+   "n": 2571,
+   "r": -0.05272004064365158,
+   "z": -2.673171207449858
+  },
+  {
+   "feature": "pure.inj_lost_pts_sum",
+   "target": "total",
+   "n": 6267,
+   "r": -0.033467897512505285,
+   "z": -2.6494655550145696
+  },
+  {
+   "feature": "tot_pure.feats.inj_lost_pts_sum",
+   "target": "total",
+   "n": 2571,
+   "r": -0.05193904957076217,
+   "z": -2.633571032187574
+  },
+  {
+   "feature": "tot_pure.feats.rim_loss_vs_opp_fta_diff",
+   "target": "margin",
+   "n": 2571,
+   "r": -0.05144256104017495,
+   "z": -2.6083965666789886
+  },
+  {
+   "feature": "pure.av_reb_battle_diff",
+   "target": "margin",
+   "n": 6268,
+   "r": 0.03153705242977705,
+   "z": 2.4968105688874194
+  },
+  {
+   "feature": "tot_pure.feats.av_rim_prot_diff",
+   "target": "margin",
+   "n": 2571,
+   "r": 0.04649486225698379,
+   "z": 2.3575233547298633
+  },
+  {
+   "feature": "tot_pure.feats.fatigue_total",
+   "target": "total",
+   "n": 2571,
+   "r": -0.04439379364340636,
+   "z": -2.2509886090407374
+  },
+  {
+   "feature": "pure.road_streak_diff",
+   "target": "margin",
+   "n": 6268,
+   "r": -0.027472634794585876,
+   "z": -2.1750277729043686
+  },
+  {
+   "feature": "tot_pure.feats.both_b2b",
+   "target": "total",
+   "n": 2571,
+   "r": 0.04264616634953842,
+   "z": 2.1623751158361597
+  },
+  {
+   "feature": "pure.road_streak_h",
+   "target": "margin",
+   "n": 6268,
+   "r": 0.026671014676298097,
+   "z": 2.11156294568152
+  },
+  {
+   "feature": "tot_pure.feats.p_c9_u_sum",
+   "target": "total",
+   "n": 2571,
+   "r": 0.040762575336361226,
+   "z": 2.066867578255327
+  },
+  {
+   "feature": "pure.is_playoff",
+   "target": "total",
+   "n": 6267,
+   "r": 0.025777009505166634,
+   "z": 2.0406211286413676
+  },
+  {
+   "feature": "tot_pure.feats.p_repl_tot",
+   "target": "margin",
+   "n": 2571,
+   "r": -0.04021788039228353,
+   "z": -2.0392488051365065
+  },
+  {
+   "feature": "pure.m_90_minus_c10",
+   "target": "margin",
+   "n": 6268,
+   "r": -0.02571433811886056,
+   "z": -2.035822191375593
+  },
+  {
+   "feature": "tot_pure.feats.combined_pf_rate",
+   "target": "total",
+   "n": 2571,
+   "r": 0.03995228950601606,
+   "z": 2.0257820114568474
+  },
+  {
+   "feature": "pure.inj_lost_fg3_sum",
+   "target": "total",
+   "n": 6267,
+   "r": -0.02550290317251758,
+   "z": -2.0189216691371166
+  },
+  {
+   "feature": "pure.rest_a",
+   "target": "total",
+   "n": 6267,
+   "r": -0.025144272199685323,
+   "z": -1.9905308683966338
+  },
+  {
+   "feature": "tot_pure.feats.av_reb_battle_diff",
+   "target": "margin",
+   "n": 2571,
+   "r": 0.039245874792087874,
+   "z": 1.9899632326634904
+  },
+  {
+   "feature": "pure.travel_miles_3g_diff",
+   "target": "margin",
+   "n": 6268,
+   "r": -0.024587745844444318,
+   "z": -1.946629090534835
+  },
+  {
+   "feature": "tot_pure.feats.inj_lost_fg3_sum",
+   "target": "total",
+   "n": 2571,
+   "r": -0.03810784110118386,
+   "z": -1.9322592009804491
+  },
+  {
+   "feature": "deep.tot_sd_mean",
+   "target": "total",
+   "n": 6267,
+   "r": 0.024300336814556425,
+   "z": 1.923721241866569
+  },
+  {
+   "feature": "deep.is_3in4_a",
+   "target": "total",
+   "n": 6267,
+   "r": 0.023811183263245737,
+   "z": 1.8849977013505723
+  },
+  {
+   "feature": "tot_pure.feats.av_tov_stl_pressure_sum",
+   "target": "total",
+   "n": 2571,
+   "r": -0.036556268584148226,
+   "z": -1.8535866709866844
+  },
+  {
+   "feature": "pure.inj_covered",
+   "target": "total",
+   "n": 6267,
+   "r": 0.0232994250789819,
+   "z": 1.8444846789476201
+  },
+  {
+   "feature": "tot_pure.feats.rest_h",
+   "target": "margin",
+   "n": 2571,
+   "r": -0.03628275190037316,
+   "z": -1.8397179995118889
+  },
+  {
+   "feature": "pure.both_b2b",
+   "target": "total",
+   "n": 6267,
+   "r": 0.022719995226562414,
+   "z": 1.798614470490128
+  },
+  {
+   "feature": "pure.rim_loss_vs_opp_fta_sum",
+   "target": "total",
+   "n": 6267,
+   "r": 0.022612104364552594,
+   "z": 1.79007335665144
+  },
+  {
+   "feature": "tot_pure.feats.av_rim_prot_diff",
+   "target": "total",
+   "n": 2571,
+   "r": 0.03519397606915796,
+   "z": 1.7845115890494145
+  },
+  {
+   "feature": "tot_pure.feats.b2b_a",
+   "target": "margin",
+   "n": 2571,
+   "r": -0.03500134701244037,
+   "z": -1.7747443270775158
+  },
+  {
+   "feature": "pure.efg_match_diff",
+   "target": "margin",
+   "n": 6268,
+   "r": -0.022288293801141456,
+   "z": -1.7645798588524386
+  },
+  {
+   "feature": "tot_pure.feats.lg_tot_45",
+   "target": "margin",
+   "n": 2571,
+   "r": -0.03418829692562897,
+   "z": -1.7335185985738228
+  },
+  {
+   "feature": "pure.tz_east_diff",
+   "target": "margin",
+   "n": 6268,
+   "r": -0.021835817774313333,
+   "z": -1.728757014327947
+  },
+  {
+   "feature": "tot_pure.feats.lg_ortg_45",
+   "target": "margin",
+   "n": 2571,
+   "r": -0.03406939985789388,
+   "z": -1.7274899192663093
+  },
+  {
+   "feature": "tot_pure.feats.p_repl_c9",
+   "target": "margin",
+   "n": 2571,
+   "r": -0.03385665789034145,
+   "z": -1.7167028315604909
+  },
+  {
+   "feature": "pure.fg3_hot_hand_diff",
+   "target": "margin",
+   "n": 6268,
+   "r": -0.021600406814116676,
+   "z": -1.7101193634327108
+  },
+  {
+   "feature": "pure.rest_h",
+   "target": "margin",
+   "n": 6268,
+   "r": -0.02145586916185488,
+   "z": -1.6986762160880753
+  },
+  {
+   "feature": "tot_pure.feats.mult_total_slow",
+   "target": "margin",
+   "n": 2571,
+   "r": -0.03337320929407091,
+   "z": -1.6921895563039762
+  },
+  {
+   "feature": "pure.av_rim_prot_diff",
+   "target": "total",
+   "n": 6267,
+   "r": 0.02113103212703774,
+   "z": 1.6728251824475557
+  },
+  {
+   "feature": "pure.g7_diff",
+   "target": "total",
+   "n": 6267,
+   "r": 0.02089320135884128,
+   "z": 1.653997455727533
+  },
+  {
+   "feature": "deep.sos_sp_f_minus_m",
+   "target": "total",
+   "n": 6267,
+   "r": 0.020884073939279324,
+   "z": 1.6532748891627667
+  },
+  {
+   "feature": "tot_pure.feats.p_c9_u_sum",
+   "target": "margin",
+   "n": 2571,
+   "r": 0.03220471140635775,
+   "z": 1.632940836628019
+  },
+  {
+   "feature": "tot_pure.feats.mult_total_fast",
+   "target": "margin",
+   "n": 2571,
+   "r": -0.03210094270621319,
+   "z": -1.6276792416429944
+  },
+  {
+   "feature": "pure.inj_cov_sides",
+   "target": "total",
+   "n": 6267,
+   "r": 0.020405365356294544,
+   "z": 1.6153782181503704
+  },
+  {
+   "feature": "deep.is_4in6_sum",
+   "target": "margin",
+   "n": 6268,
+   "r": -0.02011029119961517,
+   "z": -1.592145864690684
+  },
+  {
+   "feature": "tot_pure.feats.p_box_blk",
+   "target": "total",
+   "n": 2571,
+   "r": 0.0313051580214707,
+   "z": 1.587328955857709
+  },
+  {
+   "feature": "tot_pure.feats.av_box_pts_sum",
+   "target": "total",
+   "n": 2571,
+   "r": 0.03129681729649682,
+   "z": 1.586906039153222
+  },
+  {
+   "feature": "deep.sos_tot_f_minus_m",
+   "target": "total",
+   "n": 6267,
+   "r": -0.01998090718427695,
+   "z": -1.5817762476087531
+  },
+  {
+   "feature": "tot_pure.feats.mult_total_raw",
+   "target": "margin",
+   "n": 2571,
+   "r": -0.030813320470714674,
+   "z": -1.5623903184179069
+  },
+  {
+   "feature": "pure.ft_match_diff",
+   "target": "margin",
+   "n": 6268,
+   "r": -0.019345801284547114,
+   "z": -1.531620661709206
+  },
+  {
+   "feature": "tot_pure.feats.av_foul_fta_collision_sum",
+   "target": "total",
+   "n": 2571,
+   "r": 0.03013116693232032,
+   "z": 1.5278017032417268
+  },
+  {
+   "feature": "pure.cont_a",
+   "target": "margin",
+   "n": 6268,
+   "r": -0.019280764826595305,
+   "z": -1.5264716797002293
+  },
+  {
+   "feature": "deep.sos_ftr_diff",
+   "target": "margin",
+   "n": 6268,
+   "r": -0.019276889746682287,
+   "z": -1.5261648869045599
+  },
+  {
+   "feature": "pure.fg3_total_rate",
+   "target": "margin",
+   "n": 6268,
+   "r": 0.019208857257382226,
+   "z": 1.520778706991572
+  },
+  {
+   "feature": "tot_pure.feats.p_box_ast",
+   "target": "margin",
+   "n": 2571,
+   "r": -0.029589046282150415,
+   "z": -1.5003134597710213
+  },
+  {
+   "feature": "pure.g7_a",
+   "target": "total",
+   "n": 6267,
+   "r": 0.01891264876176892,
+   "z": 1.4972082255741548
+  },
+  {
+   "feature": "pure.m_c10",
+   "target": "margin",
+   "n": 6268,
+   "r": 0.018855443913680478,
+   "z": 1.4927987245976813
+  },
+  {
+   "feature": "deep.pyth_luck_diff",
+   "target": "margin",
+   "n": 6268,
+   "r": -0.01884554254672957,
+   "z": -1.4920148264288684
+  },
+  {
+   "feature": "tot_pure.feats.rim_loss_vs_opp_fta_sum",
+   "target": "total",
+   "n": 2571,
+   "r": 0.029334001524091984,
+   "z": 1.4873814078315866
+  },
+  {
+   "feature": "tot_pure.feats.av_foul_fta_collision_sum",
+   "target": "margin",
+   "n": 2571,
+   "r": 0.029239012956220372,
+   "z": 1.4825650097110388
+  },
+  {
+   "feature": "pure.jet_lag_diff",
+   "target": "margin",
+   "n": 6268,
+   "r": -0.018675060751445954,
+   "z": -1.4785176630774473
+  },
+  {
+   "feature": "tot_pure.feats.inj_lost_fg3_sum",
+   "target": "margin",
+   "n": 2571,
+   "r": -0.029043229939887474,
+   "z": -1.4726378261243203
+  },
+  {
+   "feature": "tot_pure.feats.alt_away_tired",
+   "target": "total",
+   "n": 2571,
+   "r": -0.028846006055897686,
+   "z": -1.4626375833007894
+  },
+  {
+   "feature": "tot_pure.feats.b2b_h",
+   "target": "margin",
+   "n": 2571,
+   "r": 0.02881659536210735,
+   "z": 1.461146313209348
+  },
+  {
+   "feature": "deep.is_4in6_diff",
+   "target": "margin",
+   "n": 6268,
+   "r": -0.018386367583739904,
+   "z": -1.4556616224281484
+  },
+  {
+   "feature": "deep.mar_sd_mean",
+   "target": "total",
+   "n": 6267,
+   "r": -0.01834492192392647,
+   "z": -1.4522644790792076
+  },
+  {
+   "feature": "deep.sos_pace_m",
+   "target": "total",
+   "n": 6267,
+   "r": 0.018110426756584804,
+   "z": 1.433700813152569
+  },
+  {
+   "feature": "pure.road_streak_diff",
+   "target": "total",
+   "n": 6267,
+   "r": 0.01804083967826668,
+   "z": 1.4281919948287085
+  },
+  {
+   "feature": "tot_pure.feats.inj_lost_pts_sum",
+   "target": "margin",
+   "n": 2571,
+   "r": -0.027778091769740554,
+   "z": -1.408488958092486
+  },
+  {
+   "feature": "pure.elo_early_boost",
+   "target": "total",
+   "n": 6267,
+   "r": 0.017790479511925993,
+   "z": 1.4083723859985
+  },
+  {
+   "feature": "deep.sos_2pp_diff",
+   "target": "margin",
+   "n": 6268,
+   "r": -0.01767177864647754,
+   "z": -1.3990871148726458
+  },
+  {
+   "feature": "pure.tm_trend_gap",
+   "target": "total",
+   "n": 6267,
+   "r": 0.017644455758118755,
+   "z": 1.3968125051968558
+  },
+  {
+   "feature": "deep.is_3in4_diff",
+   "target": "total",
+   "n": 6267,
+   "r": 0.017564978977759497,
+   "z": 1.3905207746838582
+  },
+  {
+   "feature": "tot_pure.feats.pace_geo_f",
+   "target": "margin",
+   "n": 2571,
+   "r": -0.02730607261532482,
+   "z": -1.3845552130205176
+  },
+  {
+   "feature": "tot_pure.feats.pace_mean_f",
+   "target": "margin",
+   "n": 2571,
+   "r": -0.027299953474076582,
+   "z": -1.3842449417840124
+  },
+  {
+   "feature": "pure.av_tov_stl_pressure_sum",
+   "target": "total",
+   "n": 6267,
+   "r": -0.01745735413945473,
+   "z": -1.3820007204484241
+  },
+  {
+   "feature": "tot_pure.feats.poss_iso_rel",
+   "target": "margin",
+   "n": 2571,
+   "r": -0.027182099260258608,
+   "z": -1.3782691404149596
+  },
+  {
+   "feature": "tot_pure.feats.pace_max_f",
+   "target": "margin",
+   "n": 2571,
+   "r": -0.027026130452367233,
+   "z": -1.3703607374352722
+  },
+  {
+   "feature": "tot_pure.feats.p180_rel",
+   "target": "total",
+   "n": 2571,
+   "r": 0.02687889043544607,
+   "z": 1.3628949280578002
+  },
+  {
+   "feature": "deep.sos_ng_sp_f",
+   "target": "total",
+   "n": 6267,
+   "r": 0.017210553999518232,
+   "z": 1.362462938922405
+  },
+  {
+   "feature": "deep.is_4in6_diff",
+   "target": "total",
+   "n": 6267,
+   "r": 0.017096428114969878,
+   "z": 1.3534282333531813
+  },
+  {
+   "feature": "deep.sos_ftr_sum",
+   "target": "total",
+   "n": 6267,
+   "r": 0.017023660891887404,
+   "z": 1.3476676608218763
+  },
+  {
+   "feature": "pure.mult_total_fast",
+   "target": "total",
+   "n": 6267,
+   "r": -0.01701518072817094,
+   "z": -1.346996333868659
+  },
+  {
+   "feature": "tot_pure.feats.pv10_rel",
+   "target": "total",
+   "n": 2571,
+   "r": 0.026516479854174817,
+   "z": 1.344518888902638
+  },
+  {
+   "feature": "tot_pure.feats.b2b_h",
+   "target": "total",
+   "n": 2571,
+   "r": 0.02648197592411172,
+   "z": 1.3427693661165692
+  },
+  {
+   "feature": "pure.rest_h",
+   "target": "total",
+   "n": 6267,
+   "r": -0.01684769965107853,
+   "z": -1.3337377972453983
+  },
+  {
+   "feature": "pure.av_box_pts_sum",
+   "target": "margin",
+   "n": 6268,
+   "r": 0.016720830561784587,
+   "z": 1.3237998877732995
+  },
+  {
+   "feature": "deep.onoff_net_diff",
+   "target": "margin",
+   "n": 6268,
+   "r": 0.016712992390419082,
+   "z": 1.3231793342466274
+  },
+  {
+   "feature": "tot_pure.feats.exp_ortg_sum_s",
+   "target": "margin",
+   "n": 2571,
+   "r": -0.02600868360275265,
+   "z": -1.318771065077389
+  },
+  {
+   "feature": "deep.close_luck_diff",
+   "target": "total",
+   "n": 6267,
+   "r": 0.0166287283150203,
+   "z": 1.3164030658896262
+  },
+  {
+   "feature": "pure.pace_mean_s",
+   "target": "total",
+   "n": 6267,
+   "r": -0.016553498303582097,
+   "z": -1.310447528230459
+  },
+  {
+   "feature": "pure.m_c9",
+   "target": "margin",
+   "n": 6268,
+   "r": 0.016030545679916703,
+   "z": 1.2691495493363565
+  },
+  {
+   "feature": "pure.cont_h",
+   "target": "margin",
+   "n": 6268,
+   "r": 0.016019986122694587,
+   "z": 1.2683135417819518
+  },
+  {
+   "feature": "pure.m_v10",
+   "target": "margin",
+   "n": 6268,
+   "r": 0.0160189237811037,
+   "z": 1.2682294354528076
+  },
+  {
+   "feature": "pure.road_streak_a",
+   "target": "total",
+   "n": 6267,
+   "r": 0.015942083163987587,
+   "z": 1.2620452241548954
+  },
+  {
+   "feature": "tot_pure.feats.pace_mean_s",
+   "target": "margin",
+   "n": 2571,
+   "r": -0.024841314596508436,
+   "z": -1.2595795853694316
+  },
+  {
+   "feature": "pure.m_c9_pace",
+   "target": "margin",
+   "n": 6268,
+   "r": 0.015908167881236394,
+   "z": 1.2594608131482632
+  },
+  {
+   "feature": "tot_pure.feats.p_close_game_ot",
+   "target": "margin",
+   "n": 2571,
+   "r": -0.02478736127397835,
+   "z": -1.2568438805677502
+  },
+  {
+   "feature": "tot_pure.feats.p90_rel",
+   "target": "total",
+   "n": 2571,
+   "r": 0.02476530418800788,
+   "z": 1.255725475376543
+  },
+  {
+   "feature": "tot_pure.feats.p_box_pf",
+   "target": "total",
+   "n": 2571,
+   "r": 0.02463187522841237,
+   "z": 1.2489599560659344
+  },
+  {
+   "feature": "deep.onoff_pace_sum",
+   "target": "margin",
+   "n": 6268,
+   "r": 0.01571920425195758,
+   "z": 1.2445004300316347
+  },
+  {
+   "feature": "tot_pure.feats.ft_foul_collision",
+   "target": "total",
+   "n": 2571,
+   "r": 0.024444808282604806,
+   "z": 1.2394747210909005
+  },
+  {
+   "feature": "deep.lk_ft_sum",
+   "target": "margin",
+   "n": 6268,
+   "r": 0.015628415333928593,
+   "z": 1.237312607689094
+  },
+  {
+   "feature": "pure.b2b_h",
+   "target": "margin",
+   "n": 6268,
+   "r": 0.015546044831283152,
+   "z": 1.2307912771992628
+  },
+  {
+   "feature": "pure.cont_a",
+   "target": "total",
+   "n": 6267,
+   "r": 0.015349753550820718,
+   "z": 1.2151538140591662
+  },
+  {
+   "feature": "pure.lg_pace",
+   "target": "margin",
+   "n": 6268,
+   "r": -0.015234481542277058,
+   "z": -1.2061245929997833
+  },
+  {
+   "feature": "tot_pure.feats.exp_ortg_sum_f",
+   "target": "margin",
+   "n": 2571,
+   "r": -0.023702583891100453,
+   "z": -1.2018402115455187
+  },
+  {
+   "feature": "pure.ft_match_diff",
+   "target": "total",
+   "n": 6267,
+   "r": 0.015161826196958524,
+   "z": 1.2002766604908288
+  },
+  {
+   "feature": "tot_pure.feats.av_box_pts_sum",
+   "target": "margin",
+   "n": 2571,
+   "r": 0.023658659947897037,
+   "z": 1.1996130467168213
+  },
+  {
+   "feature": "deep.onoff_net_diff",
+   "target": "total",
+   "n": 6267,
+   "r": -0.01481111829647986,
+   "z": -1.1725130849079137
+  },
+  {
+   "feature": "deep.lk_3p_off_sum",
+   "target": "total",
+   "n": 6267,
+   "r": -0.014772814000547238,
+   "z": -1.1694807488418477
+  },
+  {
+   "feature": "deep.wp_diff",
+   "target": "margin",
+   "n": 6268,
+   "r": -0.014633388930227928,
+   "z": -1.158535669146286
+  },
+  {
+   "feature": "deep.is_3in4_diff",
+   "target": "margin",
+   "n": 6268,
+   "r": -0.014595152767006816,
+   "z": -1.155508485275607
+  },
+  {
+   "feature": "pure.tz_east_diff",
+   "target": "total",
+   "n": 6267,
+   "r": -0.014578553234691063,
+   "z": -1.1541022146021522
+  },
+  {
+   "feature": "tot_pure.feats.p_star_top2_pts",
+   "target": "total",
+   "n": 2571,
+   "r": -0.022751693669662624,
+   "z": -1.1536252949718662
+  },
+  {
+   "feature": "pure.disrupt_diff",
+   "target": "margin",
+   "n": 6268,
+   "r": 0.014568430991641129,
+   "z": 1.1533929035705304
+  },
+  {
+   "feature": "deep.starter_min_diff",
+   "target": "margin",
+   "n": 6268,
+   "r": 0.014568277963651594,
+   "z": 1.1533807882372265
+  },
+  {
+   "feature": "tot_pure.feats.pace_min_f",
+   "target": "margin",
+   "n": 2571,
+   "r": -0.022731790233688886,
+   "z": -1.1526160906669238
+  },
+  {
+   "feature": "deep.is_3in4_a",
+   "target": "margin",
+   "n": 6268,
+   "r": -0.014451099634880995,
+   "z": -1.1441036977301013
+  },
+  {
+   "feature": "deep.lk_ft_diff",
+   "target": "margin",
+   "n": 6268,
+   "r": -0.01443751361840247,
+   "z": -1.1430280832728468
+  },
+  {
+   "feature": "tot_pure.feats.p_s_margin",
+   "target": "margin",
+   "n": 2571,
+   "r": 0.02241982586971541,
+   "z": 1.1367979284397534
+  },
+  {
+   "feature": "tot_pure.feats.combined_disrupt",
+   "target": "total",
+   "n": 2571,
+   "r": 0.022322289686513435,
+   "z": 1.1318523534091416
+  },
+  {
+   "feature": "deep.sos_3pr_collision_sum",
+   "target": "total",
+   "n": 6267,
+   "r": -0.014254693510503555,
+   "z": -1.128464058408722
+  },
+  {
+   "feature": "pure.b2b_diff",
+   "target": "margin",
+   "n": 6268,
+   "r": -0.014156037940401565,
+   "z": -1.1207434563476673
+  },
+  {
+   "feature": "pure.rested_vs_b2b",
+   "target": "margin",
+   "n": 6268,
+   "r": -0.014156037940401565,
+   "z": -1.1207434563476673
+  },
+  {
+   "feature": "pure.b2b_a",
+   "target": "total",
+   "n": 6267,
+   "r": 0.014098941473968283,
+   "z": 1.1161340440787397
+  },
+  {
+   "feature": "deep.lk_2p_def_luck_diff",
+   "target": "total",
+   "n": 6267,
+   "r": -0.014049930182255322,
+   "z": -1.112254095266546
+  },
+  {
+   "feature": "deep.sos_efg_sum",
+   "target": "margin",
+   "n": 6268,
+   "r": 0.013878615127545542,
+   "z": 1.098779697599707
+  },
+  {
+   "feature": "pure.cont_min",
+   "target": "total",
+   "n": 6267,
+   "r": 0.013713086289274229,
+   "z": 1.0855880553237336
+  },
+  {
+   "feature": "pure.star_conc_diff",
+   "target": "margin",
+   "n": 6268,
+   "r": 0.013577854259042052,
+   "z": 1.0749682486109537
+  },
+  {
+   "feature": "pure.u_diff",
+   "target": "margin",
+   "n": 6268,
+   "r": 0.01357526020345368,
+   "z": 1.0747628754098992
+  },
+  {
+   "feature": "tot_pure.feats.g7_a",
+   "target": "total",
+   "n": 2571,
+   "r": 0.021192150139871246,
+   "z": 1.0745485945424813
+  },
+  {
+   "feature": "pure.oreb_match_diff",
+   "target": "margin",
+   "n": 6268,
+   "r": 0.013541580684611459,
+   "z": 1.0720964442718737
+  },
+  {
+   "feature": "tot_pure.feats.av_tov_stl_pressure_sum",
+   "target": "margin",
+   "n": 2571,
+   "r": -0.021001998718992096,
+   "z": -1.0649069611684556
+  },
+  {
+   "feature": "tot_pure.feats.p_abs_margin",
+   "target": "margin",
+   "n": 2571,
+   "r": 0.0207352572771639,
+   "z": 1.051381828535337
+  },
+  {
+   "feature": "pure.elo_early_boost",
+   "target": "margin",
+   "n": 6268,
+   "r": 0.01319302402333571,
+   "z": 1.0445009688333482
+  },
+  {
+   "feature": "deep.sos_3pr_sum",
+   "target": "margin",
+   "n": 6268,
+   "r": 0.013066681637965859,
+   "z": 1.0344983535352856
+  },
+  {
+   "feature": "deep.sos_sp_f",
+   "target": "total",
+   "n": 6267,
+   "r": 0.013043079696360912,
+   "z": 1.0325473948253197
+  },
+  {
+   "feature": "tot_pure.feats.combined_ast_rate",
+   "target": "total",
+   "n": 2571,
+   "r": -0.020318000318270205,
+   "z": -1.0302248021938365
+  },
+  {
+   "feature": "tot_pure.feats.p_margin_inj_shift",
+   "target": "total",
+   "n": 2571,
+   "r": -0.020316991321117188,
+   "z": -1.0301736409635924
+  },
+  {
+   "feature": "deep.lk_3p_def_luck_diff",
+   "target": "total",
+   "n": 6267,
+   "r": -0.012958286333328529,
+   "z": -1.025834780309747
+  },
+  {
+   "feature": "pure.rest_diff",
+   "target": "margin",
+   "n": 6268,
+   "r": -0.012922730872071717,
+   "z": -1.0231016703961673
+  },
+  {
+   "feature": "pure.fg3_total_rate",
+   "target": "total",
+   "n": 6267,
+   "r": -0.012898286369744608,
+   "z": -1.02108492003668
+  },
+  {
+   "feature": "tot_pure.feats.pts_hl3_25_diff",
+   "target": "margin",
+   "n": 2571,
+   "r": -0.019950695562230423,
+   "z": -1.0116006037634588
+  },
+  {
+   "feature": "pure.travel_miles_3g_diff",
+   "target": "total",
+   "n": 6267,
+   "r": -0.01269550561983817,
+   "z": -1.0050319064914943
+  },
+  {
+   "feature": "pure.alt_away_tired",
+   "target": "margin",
+   "n": 6268,
+   "r": 0.012688304671854823,
+   "z": 1.004541983639487
+  },
+  {
+   "feature": "deep.sos_ftr_collision_sum",
+   "target": "margin",
+   "n": 6268,
+   "r": 0.012683191452378926,
+   "z": 1.0041371664658818
+  },
+  {
+   "feature": "tot_pure.feats.p_c9_abs_margin",
+   "target": "margin",
+   "n": 2571,
+   "r": 0.01979736579839235,
+   "z": 1.003826013589914
+  },
+  {
+   "feature": "deep.sos_pace_f",
+   "target": "total",
+   "n": 6267,
+   "r": 0.01260006448196251,
+   "z": 0.9974763674189107
+  },
+  {
+   "feature": "deep.starter_min_sum",
+   "target": "total",
+   "n": 6267,
+   "r": -0.012461438868455486,
+   "z": -0.9865021558511722
+  },
+  {
+   "feature": "pure.homestand_h",
+   "target": "margin",
+   "n": 6268,
+   "r": -0.012357408768017978,
+   "z": -0.9783447227590976
+  },
+  {
+   "feature": "pure.repl_sum",
+   "target": "margin",
+   "n": 6268,
+   "r": -0.01227792254408845,
+   "z": -0.972051742638964
+  },
+  {
+   "feature": "pure.inj_cov_sides",
+   "target": "margin",
+   "n": 6268,
+   "r": 0.012160495964068117,
+   "z": 0.9627549979062114
+  },
+  {
+   "feature": "pure.travel_miles_1g_diff",
+   "target": "margin",
+   "n": 6268,
+   "r": -0.012004249065864388,
+   "z": -0.9503848213445427
+  },
+  {
+   "feature": "tot_pure.feats.p_box_dreb",
+   "target": "margin",
+   "n": 2571,
+   "r": 0.0184057138214487,
+   "z": 0.9332622592729983
+  },
+  {
+   "feature": "deep.sos_tot_f_minus_m",
+   "target": "margin",
+   "n": 6268,
+   "r": 0.01171775108242249,
+   "z": 0.9277025749736911
+  },
+  {
+   "feature": "pure.warm_elo_fast_minus_slow",
+   "target": "total",
+   "n": 6267,
+   "r": 0.011660946447556523,
+   "z": 0.9231316649074384
+  },
+  {
+   "feature": "pure.pace_mean_f",
+   "target": "margin",
+   "n": 6268,
+   "r": -0.011633876190089125,
+   "z": -0.9210621408967098
+  },
+  {
+   "feature": "deep.reg_lg_tot",
+   "target": "total",
+   "n": 6267,
+   "r": -0.01163284787212273,
+   "z": -0.9209072584376565
+  },
+  {
+   "feature": "pure.road_streak_a",
+   "target": "margin",
+   "n": 6268,
+   "r": -0.011604268414285223,
+   "z": -0.9187180725119729
+  },
+  {
+   "feature": "tot_pure.feats.star_conc_sum",
+   "target": "total",
+   "n": 2571,
+   "r": -0.017773821867384094,
+   "z": -0.9012221592047496
+  },
+  {
+   "feature": "tot_pure.feats.fatigue_total",
+   "target": "margin",
+   "n": 2571,
+   "r": -0.017764233988920727,
+   "z": -0.9007360055459912
+  },
+  {
+   "feature": "deep.lost_usg_x_dtov_diff",
+   "target": "margin",
+   "n": 6268,
+   "r": -0.011178740723697152,
+   "z": -0.8850287466759482
+  },
+  {
+   "feature": "deep.sos_efg_diff",
+   "target": "margin",
+   "n": 6268,
+   "r": -0.01115509874726414,
+   "z": -0.883156994813317
+  },
+  {
+   "feature": "tot_pure.feats.p90_minus_p180",
+   "target": "total",
+   "n": 2571,
+   "r": -0.017393166377700872,
+   "z": -0.8819210114333196
+  },
+  {
+   "feature": "tot_pure.feats.p_box_ts",
+   "target": "margin",
+   "n": 2571,
+   "r": -0.01737260636492836,
+   "z": -0.8808785153825337
+  },
+  {
+   "feature": "pure.jet_lag_diff",
+   "target": "total",
+   "n": 6267,
+   "r": -0.011103672151342003,
+   "z": -0.8790153874518956
+  },
+  {
+   "feature": "deep.pts_sd_sum",
+   "target": "total",
+   "n": 6267,
+   "r": 0.01104095860525239,
+   "z": 0.8740507080860893
+  },
+  {
+   "feature": "tot_pure.feats.p_box_ast",
+   "target": "total",
+   "n": 2571,
+   "r": -0.017187210830755858,
+   "z": -0.8714780293834888
+  },
+  {
+   "feature": "tot_pure.feats.g7_a",
+   "target": "margin",
+   "n": 2571,
+   "r": 0.01716971765839418,
+   "z": 0.8705910375657042
+  },
+  {
+   "feature": "tot_pure.feats.p_box_pf",
+   "target": "margin",
+   "n": 2571,
+   "r": 0.01701511965460441,
+   "z": 0.862752141248203
+  },
+  {
+   "feature": "tot_pure.feats.rest_a",
+   "target": "total",
+   "n": 2571,
+   "r": -0.016949442201988196,
+   "z": -0.8594219640865611
+  },
+  {
+   "feature": "pure.inj_covered",
+   "target": "margin",
+   "n": 6268,
+   "r": 0.010842220367760804,
+   "z": 0.8583861939764356
+  },
+  {
+   "feature": "pure.av_reb_battle_diff",
+   "target": "total",
+   "n": 6267,
+   "r": 0.01076827430900493,
+   "z": 0.8524638232203435
+  },
+  {
+   "feature": "pure.m_90",
+   "target": "margin",
+   "n": 6268,
+   "r": 0.010575071065266676,
+   "z": 0.8372357962522511
+  },
+  {
+   "feature": "tot_pure.feats.p_box_pts_raw",
+   "target": "total",
+   "n": 2571,
+   "r": -0.01641498548686669,
+   "z": -0.8323223206673165
+  },
+  {
+   "feature": "tot_pure.feats.lg_pace_45",
+   "target": "total",
+   "n": 2571,
+   "r": 0.01613881956705135,
+   "z": 0.8183193196013798
+  },
+  {
+   "feature": "pure.road_streak_h",
+   "target": "total",
+   "n": 6267,
+   "r": -0.010283135107113194,
+   "z": -0.814058076211015
+  },
+  {
+   "feature": "pure.inj_delta_m",
+   "target": "total",
+   "n": 6267,
+   "r": -0.010070776410118477,
+   "z": -0.797246830366096
+  },
+  {
+   "feature": "tot_pure.feats.p90_minus_p180",
+   "target": "margin",
+   "n": 2571,
+   "r": -0.01560953574016761,
+   "z": -0.7914819676319849
+  },
+  {
+   "feature": "pure.rest_a",
+   "target": "margin",
+   "n": 6268,
+   "r": -0.009945140013769137,
+   "z": -0.7873637129130873
+  },
+  {
+   "feature": "deep.wp_diff",
+   "target": "total",
+   "n": 6267,
+   "r": 0.009921024090162503,
+   "z": 0.7853917799148801
+  },
+  {
+   "feature": "tot_pure.feats.star_creator_lost_diff",
+   "target": "total",
+   "n": 2571,
+   "r": 0.015328952720254642,
+   "z": 0.7772549973760164
+  },
+  {
+   "feature": "pure.b2b_diff",
+   "target": "total",
+   "n": 6267,
+   "r": 0.009798268345381637,
+   "z": 0.7756738967596702
+  },
+  {
+   "feature": "pure.rested_vs_b2b",
+   "target": "total",
+   "n": 6267,
+   "r": 0.009798268345381637,
+   "z": 0.7756738967596702
+  },
+  {
+   "feature": "pure.av_star_top2_pts_sum",
+   "target": "margin",
+   "n": 6268,
+   "r": 0.00966774920060742,
+   "z": 0.7654024876033778
+  },
+  {
+   "feature": "pure.rim_loss_vs_opp_fta_diff",
+   "target": "total",
+   "n": 6267,
+   "r": -0.009662106317134234,
+   "z": -0.7648947134062009
+  },
+  {
+   "feature": "pure.av_star_top2_pts_sum",
+   "target": "total",
+   "n": 6267,
+   "r": 0.009648760473705593,
+   "z": 0.7638381979064272
+  },
+  {
+   "feature": "pure.u_sum",
+   "target": "total",
+   "n": 6267,
+   "r": 0.009639494242638996,
+   "z": 0.7631046424141354
+  },
+  {
+   "feature": "pure.av_box_pts_sum",
+   "target": "total",
+   "n": 6267,
+   "r": 0.009628956780207492,
+   "z": 0.7622704506714633
+  },
+  {
+   "feature": "tot_pure.feats.p_box_tov",
+   "target": "total",
+   "n": 2571,
+   "r": 0.01498430527908497,
+   "z": 0.7597796387608107
+  },
+  {
+   "feature": "pure.player_usable",
+   "target": "total",
+   "n": 6267,
+   "r": -0.00959019335953732,
+   "z": -0.759201768277483
+  },
+  {
+   "feature": "tot_pure.feats.sea_progress",
+   "target": "total",
+   "n": 2571,
+   "r": -0.01493483988133625,
+   "z": -0.7572714943168277
+  },
+  {
+   "feature": "deep.reg_lg_tot",
+   "target": "margin",
+   "n": 6268,
+   "r": -0.009553171427336303,
+   "z": -0.7563312848998304
+  },
+  {
+   "feature": "deep.lost_usg_diff",
+   "target": "total",
+   "n": 6267,
+   "r": 0.009515023323629513,
+   "z": 0.7532509785443506
+  },
+  {
+   "feature": "deep.starter_min_sum",
+   "target": "margin",
+   "n": 6268,
+   "r": -0.00939525008372743,
+   "z": -0.7438285413205592
+  },
+  {
+   "feature": "deep.starter_min_diff",
+   "target": "total",
+   "n": 6267,
+   "r": -0.009392887819228988,
+   "z": -0.7435821963379807
+  },
+  {
+   "feature": "tot_pure.feats.av_star_top2_pts_sum",
+   "target": "total",
+   "n": 2571,
+   "r": 0.014565593548702484,
+   "z": 0.7385488481882934
+  },
+  {
+   "feature": "pure.inj_lost_pts_sum",
+   "target": "margin",
+   "n": 6268,
+   "r": -0.009318601040498257,
+   "z": -0.7377601827871849
+  },
+  {
+   "feature": "tot_pure.feats.lg_ortg_45",
+   "target": "total",
+   "n": 2571,
+   "r": -0.014530417692673646,
+   "z": -0.7367652553764199
+  },
+  {
+   "feature": "tot_pure.feats.oreb_collision",
+   "target": "total",
+   "n": 2571,
+   "r": -0.014397908393530964,
+   "z": -0.7300463674760512
+  },
+  {
+   "feature": "tot_pure.feats.shoot_3_collision",
+   "target": "total",
+   "n": 2571,
+   "r": -0.014387985749551377,
+   "z": -0.7295432395219721
+  },
+  {
+   "feature": "deep.lk_2p_def_luck_sum",
+   "target": "margin",
+   "n": 6268,
+   "r": 0.009170247021119777,
+   "z": 0.7260148909801619
+  },
+  {
+   "feature": "deep.first_home_trip_h",
+   "target": "total",
+   "n": 6267,
+   "r": 0.009100907473185073,
+   "z": 0.7204677515391841
+  },
+  {
+   "feature": "deep.reg_lg_pace",
+   "target": "margin",
+   "n": 6268,
+   "r": -0.009085758678378093,
+   "z": -0.7193258896039254
+  },
+  {
+   "feature": "pure.oreb_match_diff",
+   "target": "total",
+   "n": 6267,
+   "r": 0.008919044757532493,
+   "z": 0.7060707013306109
+  },
+  {
+   "feature": "tot_pure.feats.star_conc_sum",
+   "target": "margin",
+   "n": 2571,
+   "r": 0.013891754713437699,
+   "z": 0.7043818302782212
+  },
+  {
+   "feature": "deep.sos_ftr_collision_sum",
+   "target": "total",
+   "n": 6267,
+   "r": 0.0088930576901543,
+   "z": 0.7040134510994411
+  },
+  {
+   "feature": "tot_pure.feats.ft_foul_collision",
+   "target": "margin",
+   "n": 2571,
+   "r": 0.013878458761925545,
+   "z": 0.7037076586667428
+  },
+  {
+   "feature": "tot_pure.feats.combined_pf_rate",
+   "target": "margin",
+   "n": 2571,
+   "r": 0.01383939317646821,
+   "z": 0.701726837010087
+  },
+  {
+   "feature": "deep.tot_sd_mean",
+   "target": "margin",
+   "n": 6268,
+   "r": 0.008853229629177081,
+   "z": 0.7009164016243117
+  },
+  {
+   "feature": "pure.g7_a",
+   "target": "margin",
+   "n": 6268,
+   "r": -0.00883270574694097,
+   "z": -0.6992915114670649
+  },
+  {
+   "feature": "pure.av_foul_fta_collision_sum",
+   "target": "margin",
+   "n": 6268,
+   "r": 0.00880365909512422,
+   "z": 0.6969918676621042
+  },
+  {
+   "feature": "deep.lost_usg_x_dtov_diff",
+   "target": "total",
+   "n": 6267,
+   "r": 0.00875277894294995,
+   "z": 0.6929083702176904
+  },
+  {
+   "feature": "pure.adj_margin_sea_gated",
+   "target": "margin",
+   "n": 6268,
+   "r": -0.008730764244804927,
+   "z": -0.6912207312155405
+  },
+  {
+   "feature": "tot_pure.feats.sea_progress",
+   "target": "margin",
+   "n": 2571,
+   "r": -0.013490750564562027,
+   "z": -0.6840489031454826
+  },
+  {
+   "feature": "pure.star_creator_lost_diff",
+   "target": "total",
+   "n": 6267,
+   "r": 0.008603717350023759,
+   "z": 0.6811080007476338
+  },
+  {
+   "feature": "deep.sos_sp_m",
+   "target": "total",
+   "n": 6267,
+   "r": 0.0085794582042589,
+   "z": 0.6791875403699225
+  },
+  {
+   "feature": "pure.rest_diff",
+   "target": "total",
+   "n": 6267,
+   "r": 0.008564954610825013,
+   "z": 0.6780393723019206
+  },
+  {
+   "feature": "pure.adj_margin_sea",
+   "target": "margin",
+   "n": 6268,
+   "r": -0.008437188142472102,
+   "z": -0.6679781052057212
+  },
+  {
+   "feature": "deep.revenge_spot",
+   "target": "total",
+   "n": 6267,
+   "r": -0.008435695815779265,
+   "z": -0.667806679165806
+  },
+  {
+   "feature": "pure.star_conc_sum",
+   "target": "margin",
+   "n": 6268,
+   "r": 0.008423826011070288,
+   "z": 0.6669202158870792
+  },
+  {
+   "feature": "tot_pure.feats.poss_hl10_rel",
+   "target": "total",
+   "n": 2571,
+   "r": 0.012936410983755846,
+   "z": 0.655941098438406
+  },
+  {
+   "feature": "tot_pure.feats.oreb_collision",
+   "target": "margin",
+   "n": 2571,
+   "r": -0.012913279854587806,
+   "z": -0.6547682338553577
+  },
+  {
+   "feature": "deep.sos_sp_od_f",
+   "target": "total",
+   "n": 6267,
+   "r": 0.008241235530933972,
+   "z": 0.652412350127855
+  },
+  {
+   "feature": "tot_pure.feats.p_box_oreb",
+   "target": "total",
+   "n": 2571,
+   "r": -0.01284737003437435,
+   "z": -0.6514262744878808
+  },
+  {
+   "feature": "tot_pure.feats.adj_margin_f",
+   "target": "margin",
+   "n": 2571,
+   "r": -0.01278123441775777,
+   "z": -0.6480728661071596
+  },
+  {
+   "feature": "pure.inj_lost_fg3_sum",
+   "target": "margin",
+   "n": 6268,
+   "r": -0.00815949734750261,
+   "z": -0.6459931301258076
+  },
+  {
+   "feature": "pure.sea_progress",
+   "target": "total",
+   "n": 6267,
+   "r": -0.008036097024332226,
+   "z": -0.6361726862217082
+  },
+  {
+   "feature": "pure.pace_mean_f",
+   "target": "total",
+   "n": 6267,
+   "r": -0.008002589607049783,
+   "z": -0.6335200921083743
+  },
+  {
+   "feature": "tot_pure.feats.b2b_a",
+   "target": "total",
+   "n": 2571,
+   "r": 0.012408078220299436,
+   "z": 0.6291519701679944
+  },
+  {
+   "feature": "pure.tm_sea_diff",
+   "target": "margin",
+   "n": 6268,
+   "r": -0.007885877473571425,
+   "z": -0.6243304527208648
+  },
+  {
+   "feature": "tot_pure.feats.is_playoff",
+   "target": "total",
+   "n": 2571,
+   "r": -0.012269373141961127,
+   "z": -0.6221189251017499
+  },
+  {
+   "feature": "deep.reg_lg_ortg",
+   "target": "total",
+   "n": 6267,
+   "r": -0.007835003479006966,
+   "z": -0.6202532391911333
+  },
+  {
+   "feature": "tot_pure.feats.p_box_ts",
+   "target": "total",
+   "n": 2571,
+   "r": -0.01221965767723218,
+   "z": -0.6195981010041984
+  },
+  {
+   "feature": "tot_pure.feats.exp_ortg_sum_f",
+   "target": "total",
+   "n": 2571,
+   "r": -0.012021404482842248,
+   "z": -0.609545666966632
+  },
+  {
+   "feature": "tot_pure.feats.p_abs_margin",
+   "target": "total",
+   "n": 2571,
+   "r": -0.011966595574361189,
+   "z": -0.6067665796542067
+  },
+  {
+   "feature": "tot_pure.feats.p_margin_inj_shift",
+   "target": "margin",
+   "n": 2571,
+   "r": 0.011938576173286744,
+   "z": 0.60534585510074
+  },
+  {
+   "feature": "deep.is_4in6_sum",
+   "target": "total",
+   "n": 6267,
+   "r": 0.00763385861302273,
+   "z": 0.6043297293921049
+  },
+  {
+   "feature": "tot_pure.feats.pace_min_f",
+   "target": "total",
+   "n": 2571,
+   "r": 0.01189660011140629,
+   "z": 0.6032174576516672
+  },
+  {
+   "feature": "pure.travel_miles_1g_diff",
+   "target": "total",
+   "n": 6267,
+   "r": -0.0075724540140945495,
+   "z": -0.5994686720245511
+  },
+  {
+   "feature": "deep.lk_3p_off_sum",
+   "target": "margin",
+   "n": 6268,
+   "r": -0.007529819764364203,
+   "z": -0.5961411140544827
+  },
+  {
+   "feature": "pure.u_diff",
+   "target": "total",
+   "n": 6267,
+   "r": 0.00747364232935149,
+   "z": 0.5916463056789546
+  },
+  {
+   "feature": "tot_pure.feats.lg_pace_45",
+   "target": "margin",
+   "n": 2571,
+   "r": -0.011637917698666,
+   "z": -0.5901009583248733
+  },
+  {
+   "feature": "tot_pure.feats.av_reb_battle_diff",
+   "target": "total",
+   "n": 2571,
+   "r": 0.011599272474411596,
+   "z": 0.588141451095344
+  },
+  {
+   "feature": "pure.efg_match_diff",
+   "target": "total",
+   "n": 6267,
+   "r": -0.0074143598635246334,
+   "z": -0.5869532456752332
+  },
+  {
+   "feature": "deep.sos_tot_m",
+   "target": "total",
+   "n": 6267,
+   "r": 0.007404260708798141,
+   "z": 0.5861537522928776
+  },
+  {
+   "feature": "pure.inj_lost_ts_diff",
+   "target": "total",
+   "n": 6267,
+   "r": 0.007330836138181618,
+   "z": 0.5803411412476955
+  },
+  {
+   "feature": "pure.star_conc_sum",
+   "target": "total",
+   "n": 6267,
+   "r": -0.007296999540062707,
+   "z": -0.577662487735582
+  },
+  {
+   "feature": "tot_pure.feats.p_star_top2_pts",
+   "target": "margin",
+   "n": 2571,
+   "r": 0.011382367808778493,
+   "z": 0.5771432936612265
+  },
+  {
+   "feature": "tot_pure.feats.shoot_3_collision",
+   "target": "margin",
+   "n": 2571,
+   "r": 0.011379722152463623,
+   "z": 0.5770091455801671
+  },
+  {
+   "feature": "deep.sos_efg_diff",
+   "target": "total",
+   "n": 6267,
+   "r": 0.0072768104811378785,
+   "z": 0.5760642332832518
+  },
+  {
+   "feature": "deep.sos_orb_diff",
+   "target": "margin",
+   "n": 6268,
+   "r": 0.007250003243391973,
+   "z": 0.5739878437554133
+  },
+  {
+   "feature": "tot_pure.feats.p_c9_abs_margin",
+   "target": "total",
+   "n": 2571,
+   "r": -0.011249642330872316,
+   "z": -0.5704134444103129
+  },
+  {
+   "feature": "pure.fg3_hot_hand_diff",
+   "target": "total",
+   "n": 6267,
+   "r": 0.007191055929102885,
+   "z": 0.5692755268305227
+  },
+  {
+   "feature": "pure.u_sum",
+   "target": "margin",
+   "n": 6268,
+   "r": 0.007185252021664514,
+   "z": 0.5688614440984548
+  },
+  {
+   "feature": "pure.tm_trend_gap",
+   "target": "margin",
+   "n": 6268,
+   "r": -0.0071818462930117975,
+   "z": -0.5685918101713845
+  },
+  {
+   "feature": "tot_pure.feats.p_box_dreb",
+   "target": "total",
+   "n": 2571,
+   "r": 0.011209110424514635,
+   "z": 0.5683582729093886
+  },
+  {
+   "feature": "pure.is_playoff",
+   "target": "margin",
+   "n": 6268,
+   "r": -0.007075076916420942,
+   "z": -0.560138803711787
+  },
+  {
+   "feature": "pure.adj_margin_s",
+   "target": "margin",
+   "n": 6268,
+   "r": 0.006994922844106625,
+   "z": 0.5537929495664328
+  },
+  {
+   "feature": "pure.tm_hl30_diff",
+   "target": "margin",
+   "n": 6268,
+   "r": 0.006931811565442596,
+   "z": 0.5487963853524747
+  },
+  {
+   "feature": "deep.reg_lg_ortg_trend",
+   "target": "margin",
+   "n": 6268,
+   "r": -0.006873457705486329,
+   "z": -0.5441764693156602
+  },
+  {
+   "feature": "pure.pythag_minus_elo_diff",
+   "target": "total",
+   "n": 6267,
+   "r": -0.006845979219920911,
+   "z": -0.541957741048676
+  },
+  {
+   "feature": "deep.rem_top1_share_diff",
+   "target": "total",
+   "n": 6267,
+   "r": -0.006842828769993615,
+   "z": -0.541708337614772
+  },
+  {
+   "feature": "pure.lg_pace",
+   "target": "total",
+   "n": 6267,
+   "r": -0.006831757168813148,
+   "z": -0.5408318611060356
+  },
+  {
+   "feature": "tot_pure.feats.av_spacing_3pt_diff",
+   "target": "margin",
+   "n": 2571,
+   "r": 0.01055884669808719,
+   "z": 0.5353866315845214
+  },
+  {
+   "feature": "tot_pure.feats.efg_collision",
+   "target": "total",
+   "n": 2571,
+   "r": -0.01055817974607268,
+   "z": -0.5353528137630598
+  },
+  {
+   "feature": "tot_pure.feats.p_close_game_ot",
+   "target": "total",
+   "n": 2571,
+   "r": 0.010478749153850817,
+   "z": 0.5313252832542465
+  },
+  {
+   "feature": "pure.av_spacing_3pt_diff",
+   "target": "margin",
+   "n": 6268,
+   "r": 0.0066757121077723434,
+   "z": 0.5285208115961373
+  },
+  {
+   "feature": "deep.sos_3pr_sum",
+   "target": "total",
+   "n": 6267,
+   "r": -0.006664592453145469,
+   "z": -0.5275983690406965
+  },
+  {
+   "feature": "deep.lost_usg_sum",
+   "target": "total",
+   "n": 6267,
+   "r": -0.00662347053422411,
+   "z": -0.5243429775809392
+  },
+  {
+   "feature": "tot_pure.feats.rim_loss_vs_opp_fta_diff",
+   "target": "total",
+   "n": 2571,
+   "r": -0.01028022206170995,
+   "z": -0.5212589612231839
+  },
+  {
+   "feature": "pure.sea_progress",
+   "target": "margin",
+   "n": 6268,
+   "r": 0.006507801973718975,
+   "z": 0.5152272484687249
+  },
+  {
+   "feature": "deep.sos_orb_sum",
+   "target": "margin",
+   "n": 6268,
+   "r": 0.006407091197018482,
+   "z": 0.5072539056134736
+  },
+  {
+   "feature": "deep.sos_ftr_sum",
+   "target": "margin",
+   "n": 6268,
+   "r": 0.006305906099818487,
+   "z": 0.4992430104714688
+  },
+  {
+   "feature": "pure.disrupt_diff",
+   "target": "total",
+   "n": 6267,
+   "r": 0.0060420718678819985,
+   "z": 0.4783169091782478
+  },
+  {
+   "feature": "deep.rot_churn_sum",
+   "target": "margin",
+   "n": 6268,
+   "r": -0.006015022395541215,
+   "z": -0.4762135435048329
+  },
+  {
+   "feature": "pure.tm_hl5_diff",
+   "target": "total",
+   "n": 6267,
+   "r": 0.005922413167198509,
+   "z": 0.46884420161721135
+  },
+  {
+   "feature": "deep.lk_3p_off_diff",
+   "target": "total",
+   "n": 6267,
+   "r": -0.0058262596571248835,
+   "z": -0.4612322680370207
+  },
+  {
+   "feature": "tot_pure.feats.pace_mean_f",
+   "target": "total",
+   "n": 2571,
+   "r": 0.009070851520185176,
+   "z": 0.4599377924366541
+  },
+  {
+   "feature": "tot_pure.feats.pace_geo_f",
+   "target": "total",
+   "n": 2571,
+   "r": 0.00904666165568419,
+   "z": 0.4587112446474893
+  },
+  {
+   "feature": "tot_pure.feats.pace_mean_s",
+   "target": "total",
+   "n": 2571,
+   "r": 0.009039500406776231,
+   "z": 0.45834813331152635
+  },
+  {
+   "feature": "pure.tm_sea_diff",
+   "target": "total",
+   "n": 6267,
+   "r": -0.005776695678400958,
+   "z": -0.4573085660969915
+  },
+  {
+   "feature": "tot_pure.feats.pts_hl3_25_diff",
+   "target": "total",
+   "n": 2571,
+   "r": -0.009015278377854381,
+   "z": -0.4571199546244581
+  },
+  {
+   "feature": "pure.repl_diff",
+   "target": "total",
+   "n": 6267,
+   "r": 0.005760547594957657,
+   "z": 0.45603021298722296
+  },
+  {
+   "feature": "tot_pure.feats.is_playoff",
+   "target": "margin",
+   "n": 2571,
+   "r": 0.008928282367332929,
+   "z": 0.4527088193588225
+  },
+  {
+   "feature": "deep.reg_lg_ortg_trend",
+   "target": "total",
+   "n": 6267,
+   "r": -0.005708518917732782,
+   "z": -0.45191139470385844
+  },
+  {
+   "feature": "pure.av_reb_chaos_sum",
+   "target": "margin",
+   "n": 6268,
+   "r": 0.0057031233088914845,
+   "z": 0.4515202739702937
+  },
+  {
+   "feature": "tot_pure.feats.pace_diff_f",
+   "target": "total",
+   "n": 2571,
+   "r": -0.008805269770144845,
+   "z": -0.44647146200966026
+  },
+  {
+   "feature": "pure.adj_margin_f_gated",
+   "target": "margin",
+   "n": 6268,
+   "r": -0.005591908633802986,
+   "z": -0.44271533010958725
+  },
+  {
+   "feature": "tot_pure.feats.p_blowout_risk",
+   "target": "total",
+   "n": 2571,
+   "r": -0.008711987702518983,
+   "z": -0.44174159203413565
+  },
+  {
+   "feature": "deep.rem_top1_share_sum",
+   "target": "margin",
+   "n": 6268,
+   "r": 0.005540154364788565,
+   "z": 0.43861790831825204
+  },
+  {
+   "feature": "tot_pure.feats.road_streak_a",
+   "target": "total",
+   "n": 2571,
+   "r": 0.008502065757940842,
+   "z": 0.43109749367595757
+  },
+  {
+   "feature": "pure.av_spacing_3pt_diff",
+   "target": "total",
+   "n": 6267,
+   "r": -0.005423813928349539,
+   "z": -0.42937289904754056
+  },
+  {
+   "feature": "pure.g7_diff",
+   "target": "margin",
+   "n": 6268,
+   "r": -0.00540623666467268,
+   "z": -0.4280155500365145
+  },
+  {
+   "feature": "pure.m_90_minus_c10",
+   "target": "total",
+   "n": 6267,
+   "r": 0.0053502937067375625,
+   "z": 0.4235527158500395
+  },
+  {
+   "feature": "tot_pure.feats.exp_ortg_sum_s",
+   "target": "total",
+   "n": 2571,
+   "r": -0.00832653416348129,
+   "z": -0.4221971590294299
+  },
+  {
+   "feature": "pure.b2b_away_road",
+   "target": "total",
+   "n": 6267,
+   "r": 0.005280388487723411,
+   "z": 0.4180187121133381
+  },
+  {
+   "feature": "tot_pure.feats.rim_loss_vs_opp_fta_sum",
+   "target": "margin",
+   "n": 2571,
+   "r": -0.008206104046767379,
+   "z": -0.41609074642847116
+  },
+  {
+   "feature": "pure.venue_split_margin",
+   "target": "margin",
+   "n": 6268,
+   "r": 0.005156302554823771,
+   "z": 0.40822809119311876
+  },
+  {
+   "feature": "tot_pure.feats.p_box_blk",
+   "target": "margin",
+   "n": 2571,
+   "r": -0.008044821894806774,
+   "z": -0.40791293018187924
+  },
+  {
+   "feature": "pure.warm_elo_fast_logit",
+   "target": "total",
+   "n": 6267,
+   "r": 0.00511805155418828,
+   "z": 0.40516740845593596
+  },
+  {
+   "feature": "deep.sos_tov_sum",
+   "target": "margin",
+   "n": 6268,
+   "r": -0.005051260493419036,
+   "z": -0.3999118374887799
+  },
+  {
+   "feature": "tot_pure.feats.tov_collision",
+   "target": "margin",
+   "n": 2571,
+   "r": -0.007804337047030824,
+   "z": -0.3957191389204523
+  },
+  {
+   "feature": "deep.rot_churn_diff",
+   "target": "total",
+   "n": 6267,
+   "r": -0.004970391949570848,
+   "z": -0.3934780265294264
+  },
+  {
+   "feature": "deep.sos_efg_sum",
+   "target": "total",
+   "n": 6267,
+   "r": -0.004970010578415759,
+   "z": -0.39344783551612156
+  },
+  {
+   "feature": "tot_pure.feats.mult_total_fast",
+   "target": "total",
+   "n": 2571,
+   "r": -0.007708164218086092,
+   "z": -0.39084269280744993
+  },
+  {
+   "feature": "pure.tm_hl30_diff",
+   "target": "total",
+   "n": 6267,
+   "r": -0.004918530502566344,
+   "z": -0.38937244692376677
+  },
+  {
+   "feature": "deep.reg_lg_pace",
+   "target": "total",
+   "n": 6267,
+   "r": -0.004912263869403209,
+   "z": -0.38887635275754573
+  },
+  {
+   "feature": "tot_pure.feats.efg_collision",
+   "target": "margin",
+   "n": 2571,
+   "r": -0.007665686505638007,
+   "z": -0.3886888591516288
+  },
+  {
+   "feature": "tot_pure.feats.inj_delta",
+   "target": "margin",
+   "n": 2571,
+   "r": 0.007662059702744578,
+   "z": 0.38850496200452034
+  },
+  {
+   "feature": "tot_pure.feats.lg_tot_45",
+   "target": "total",
+   "n": 2571,
+   "r": -0.0076028007670069665,
+   "z": -0.38550023592950394
+  },
+  {
+   "feature": "deep.sos_2pp_sum",
+   "target": "total",
+   "n": 6267,
+   "r": 0.004802486403282896,
+   "z": 0.38018588706295364
+  },
+  {
+   "feature": "tot_pure.feats.mult_total_raw",
+   "target": "total",
+   "n": 2571,
+   "r": -0.007460272301279705,
+   "z": -0.37827332589353835
+  },
+  {
+   "feature": "deep.reg_lg_pace_trend",
+   "target": "margin",
+   "n": 6268,
+   "r": -0.004754782655993664,
+   "z": -0.37643947907567665
+  },
+  {
+   "feature": "pure.tm_hl12_diff",
+   "target": "margin",
+   "n": 6268,
+   "r": 0.004704561085625446,
+   "z": 0.3724634021115818
+  },
+  {
+   "feature": "deep.sos_ng_sp_f",
+   "target": "margin",
+   "n": 6268,
+   "r": -0.004677719221916388,
+   "z": -0.37033831292810016
+  },
+  {
+   "feature": "tot_pure.feats.av_spacing_3pt_diff",
+   "target": "total",
+   "n": 2571,
+   "r": 0.007234311339752777,
+   "z": 0.36681596871044586
+  },
+  {
+   "feature": "deep.sos_pace_m",
+   "target": "margin",
+   "n": 6268,
+   "r": -0.004631058427643688,
+   "z": -0.3666441451059115
+  },
+  {
+   "feature": "tot_pure.feats.hl_blend_rel",
+   "target": "total",
+   "n": 2571,
+   "r": 0.0071989400238564065,
+   "z": 0.36502246510025516
+  },
+  {
+   "feature": "tot_pure.feats.star_conc_diff",
+   "target": "margin",
+   "n": 2571,
+   "r": -0.007182062739830611,
+   "z": -0.3641667019186093
+  },
+  {
+   "feature": "pure.pace_mean_s",
+   "target": "margin",
+   "n": 6268,
+   "r": -0.004589641527527833,
+   "z": -0.3633651400635068
+  },
+  {
+   "feature": "tot_pure.feats.p_box_stl",
+   "target": "total",
+   "n": 2571,
+   "r": 0.007163714199943131,
+   "z": 0.36323633866533545
+  },
+  {
+   "feature": "deep.is_3in4_h",
+   "target": "margin",
+   "n": 6268,
+   "r": 0.004586127867314015,
+   "z": 0.36308696111901356
+  },
+  {
+   "feature": "tot_pure.feats.p_repl_tot",
+   "target": "total",
+   "n": 2571,
+   "r": -0.007147911318360908,
+   "z": -0.36243505309110996
+  },
+  {
+   "feature": "pure.player_usable",
+   "target": "margin",
+   "n": 6268,
+   "r": 0.004401949301579751,
+   "z": 0.3485054148406544
+  },
+  {
+   "feature": "pure.c9_shift_m",
+   "target": "total",
+   "n": 6267,
+   "r": 0.004356849626097621,
+   "z": 0.34490732524833956
+  },
+  {
+   "feature": "pure.fg3_match_diff",
+   "target": "margin",
+   "n": 6268,
+   "r": 0.0043366045919610175,
+   "z": 0.3433320283309219
+  },
+  {
+   "feature": "tot_pure.feats.p90_rel",
+   "target": "margin",
+   "n": 2571,
+   "r": -0.006509470530213345,
+   "z": -0.3300628941985661
+  },
+  {
+   "feature": "tot_pure.feats.alt_away_tired",
+   "target": "margin",
+   "n": 2571,
+   "r": 0.006452748668066318,
+   "z": 0.32718681051438875
+  },
+  {
+   "feature": "pure.b2b_a",
+   "target": "margin",
+   "n": 6268,
+   "r": -0.004098156784070645,
+   "z": -0.3244539480729652
+  },
+  {
+   "feature": "deep.lk_2p_def_luck_diff",
+   "target": "margin",
+   "n": 6268,
+   "r": -0.004088233494624908,
+   "z": -0.3236683142848547
+  },
+  {
+   "feature": "pure.venue_split_gated",
+   "target": "margin",
+   "n": 6268,
+   "r": 0.004080365151812843,
+   "z": 0.3230453720635886
+  },
+  {
+   "feature": "deep.sos_tot_f",
+   "target": "margin",
+   "n": 6268,
+   "r": 0.004054603011341988,
+   "z": 0.3210057653264649
+  },
+  {
+   "feature": "pure.ast_diff",
+   "target": "total",
+   "n": 6267,
+   "r": -0.004008756486329024,
+   "z": -0.31735074559139614
+  },
+  {
+   "feature": "deep.rem_top1_share_diff",
+   "target": "margin",
+   "n": 6268,
+   "r": 0.003998943994761424,
+   "z": 0.316599201930546
+  },
+  {
+   "feature": "tot_pure.feats.rest_h",
+   "target": "total",
+   "n": 2571,
+   "r": -0.0062398213675368235,
+   "z": -0.31639032549453117
+  },
+  {
+   "feature": "deep.tank_diff",
+   "target": "total",
+   "n": 6267,
+   "r": -0.003954855245894765,
+   "z": -0.31308368699144173
+  },
+  {
+   "feature": "pure.av_foul_fta_collision_sum",
+   "target": "total",
+   "n": 6267,
+   "r": 0.003949177311718976,
+   "z": 0.31263419681905275
+  },
+  {
+   "feature": "deep.sos_3pr_diff",
+   "target": "margin",
+   "n": 6268,
+   "r": 0.003941530790911525,
+   "z": 0.31205375829768556
+  },
+  {
+   "feature": "pure.g7_h",
+   "target": "margin",
+   "n": 6268,
+   "r": -0.003914740594102885,
+   "z": -0.3099327596189622
+  },
+  {
+   "feature": "deep.sos_2pp_diff",
+   "target": "total",
+   "n": 6267,
+   "r": 0.003760758727010158,
+   "z": 0.29771815526239154
+  },
+  {
+   "feature": "tot_pure.feats.hl_blend_rel",
+   "target": "margin",
+   "n": 2571,
+   "r": -0.005807331680027762,
+   "z": -0.29446092320171585
+  },
+  {
+   "feature": "pure.inj_lost_ast_diff",
+   "target": "total",
+   "n": 6267,
+   "r": 0.0036816868364092687,
+   "z": 0.29145847759848514
+  },
+  {
+   "feature": "tot_pure.feats.tov_collision",
+   "target": "total",
+   "n": 2571,
+   "r": 0.005726428889803598,
+   "z": 0.2903587448500072
+  },
+  {
+   "feature": "tot_pure.feats.rest_a",
+   "target": "margin",
+   "n": 2571,
+   "r": -0.005720198490828415,
+   "z": -0.29004283228719335
+  },
+  {
+   "feature": "pure.warm_elo_fast_minus_slow",
+   "target": "margin",
+   "n": 6268,
+   "r": 0.003659581534069455,
+   "z": 0.2897316378033636
+  },
+  {
+   "feature": "deep.sos_3pr_diff",
+   "target": "total",
+   "n": 6267,
+   "r": 0.003614765862509807,
+   "z": 0.2861607197937589
+  },
+  {
+   "feature": "pure.alt_away_tired",
+   "target": "total",
+   "n": 6267,
+   "r": -0.0035675024037587883,
+   "z": -0.2824191371047093
+  },
+  {
+   "feature": "pure.both_b2b",
+   "target": "margin",
+   "n": 6268,
+   "r": 0.0035667595284380495,
+   "z": 0.28238285448882033
+  },
+  {
+   "feature": "deep.reg_lg_ortg",
+   "target": "margin",
+   "n": 6268,
+   "r": -0.0035547963672824335,
+   "z": -0.28143572262615957
+  },
+  {
+   "feature": "pure.venue_split_gated",
+   "target": "total",
+   "n": 6267,
+   "r": -0.0035301879522049036,
+   "z": -0.2794651614610545
+  },
+  {
+   "feature": "pure.raw_margin_f",
+   "target": "total",
+   "n": 6267,
+   "r": 0.0034887938063960094,
+   "z": 0.27618821932691123
+  },
+  {
+   "feature": "tot_pure.feats.av_star_top2_pts_sum",
+   "target": "margin",
+   "n": 2571,
+   "r": 0.005408426309705687,
+   "z": 0.27423441469710796
+  },
+  {
+   "feature": "pure.cont_min",
+   "target": "margin",
+   "n": 6268,
+   "r": 0.0034585155861771365,
+   "z": 0.2738131056304931
+  },
+  {
+   "feature": "tot_pure.feats.star_conc_diff",
+   "target": "total",
+   "n": 2571,
+   "r": 0.005363236482889774,
+   "z": 0.2719430632027025
+  },
+  {
+   "feature": "tot_pure.feats.pace_diff_f",
+   "target": "margin",
+   "n": 2571,
+   "r": -0.0052437359427976145,
+   "z": -0.26588378481162006
+  },
+  {
+   "feature": "pure.m_exavail",
+   "target": "margin",
+   "n": 6268,
+   "r": 0.0033418852887326317,
+   "z": 0.2645794031479818
+  },
+  {
+   "feature": "deep.sos_sp_od_m",
+   "target": "total",
+   "n": 6267,
+   "r": 0.003322496185228966,
+   "z": 0.26302337026526007
+  },
+  {
+   "feature": "pure.b2b_away_road",
+   "target": "margin",
+   "n": 6268,
+   "r": -0.0032794465903009853,
+   "z": -0.2596360875829383
+  },
+  {
+   "feature": "pure.cont_h",
+   "target": "total",
+   "n": 6267,
+   "r": 0.003275723974700589,
+   "z": 0.2593206769400961
+  },
+  {
+   "feature": "deep.sos_tov_diff",
+   "target": "margin",
+   "n": 6268,
+   "r": -0.0032443573806868577,
+   "z": -0.2568580502373892
+  },
+  {
+   "feature": "deep.first_home_trip_h",
+   "target": "margin",
+   "n": 6268,
+   "r": 0.003243629611841662,
+   "z": 0.25680043226727495
+  },
+  {
+   "feature": "deep.sos_tov_diff",
+   "target": "total",
+   "n": 6267,
+   "r": -0.0032368946225059063,
+   "z": -0.2562467751174644
+  },
+  {
+   "feature": "pure.warm_elo_mid_logit",
+   "target": "total",
+   "n": 6267,
+   "r": 0.0032222877167668216,
+   "z": 0.25509042839426227
+  },
+  {
+   "feature": "pure.av_tov_stl_pressure_sum",
+   "target": "margin",
+   "n": 6268,
+   "r": -0.0032045365646607357,
+   "z": -0.25370540829226357
+  },
+  {
+   "feature": "pure.warm_elo_fast_logit",
+   "target": "margin",
+   "n": 6268,
+   "r": 0.003151219314756831,
+   "z": 0.24948424420723994
+  },
+  {
+   "feature": "pure.tm_hl5_gated",
+   "target": "total",
+   "n": 6267,
+   "r": 0.00311219650313056,
+   "z": 0.2463751250702325
+  },
+  {
+   "feature": "pure.adj_margin_f",
+   "target": "total",
+   "n": 6267,
+   "r": 0.0030285527015465946,
+   "z": 0.23975351488081487
+  },
+  {
+   "feature": "tot_pure.feats.av_reb_chaos_sum",
+   "target": "margin",
+   "n": 2571,
+   "r": -0.004690134595513444,
+   "z": -0.23781341225693395
+  },
+  {
+   "feature": "tot_pure.feats.pace_max_f",
+   "target": "total",
+   "n": 2571,
+   "r": 0.004640208481748654,
+   "z": 0.23528190719384035
+  },
+  {
+   "feature": "pure.adj_margin_f",
+   "target": "margin",
+   "n": 6268,
+   "r": -0.0028431620669420606,
+   "z": -0.2250951357488967
+  },
+  {
+   "feature": "pure.warm_elo_mid_logit",
+   "target": "margin",
+   "n": 6268,
+   "r": 0.002835285061167314,
+   "z": 0.22447150767479665
+  },
+  {
+   "feature": "tot_pure.feats.mult_total_slow",
+   "target": "total",
+   "n": 2571,
+   "r": -0.004420209610340428,
+   "z": -0.2241268579651226
+  },
+  {
+   "feature": "tot_pure.feats.p180_rel",
+   "target": "margin",
+   "n": 2571,
+   "r": -0.004313055366199214,
+   "z": -0.21869359887242806
+  },
+  {
+   "feature": "tot_pure.feats.g7_h",
+   "target": "total",
+   "n": 2571,
+   "r": 0.004277256719462595,
+   "z": 0.2168784274394462
+  },
+  {
+   "feature": "pure.raw_margin_f",
+   "target": "margin",
+   "n": 6268,
+   "r": -0.0026973218761056133,
+   "z": -0.21354886551137806
+  },
+  {
+   "feature": "tot_pure.feats.g7_h",
+   "target": "margin",
+   "n": 2571,
+   "r": 0.004201165072481858,
+   "z": 0.21302019824703683
+  },
+  {
+   "feature": "pure.fg3_match_diff",
+   "target": "total",
+   "n": 6267,
+   "r": -0.0026355021343016176,
+   "z": -0.20863790808461877
+  },
+  {
+   "feature": "tot_pure.feats.poss_iso_rel",
+   "target": "total",
+   "n": 2571,
+   "r": 0.004068670141416947,
+   "z": 0.206302038880473
+  },
+  {
+   "feature": "tot_pure.feats.both_b2b",
+   "target": "margin",
+   "n": 2571,
+   "r": 0.0040406546554924705,
+   "z": 0.20488151284480036
+  },
+  {
+   "feature": "pure.warm_elo_slow_logit",
+   "target": "margin",
+   "n": 6268,
+   "r": 0.002533814540821659,
+   "z": 0.20060387505177085
+  },
+  {
+   "feature": "deep.sos_ftr_diff",
+   "target": "total",
+   "n": 6267,
+   "r": 0.002408517150576392,
+   "z": 0.19066878123221284
+  },
+  {
+   "feature": "pure.warm_elo_slow_p",
+   "target": "total",
+   "n": 6267,
+   "r": 0.002346847212685667,
+   "z": 0.18578671846862535
+  },
+  {
+   "feature": "tot_pure.feats.p_blowout_risk",
+   "target": "margin",
+   "n": 2571,
+   "r": 0.003646851377753682,
+   "z": 0.18491370609430474
+  },
+  {
+   "feature": "pure.lost_bh_vs_stl_diff",
+   "target": "total",
+   "n": 6267,
+   "r": 0.0023344542344654025,
+   "z": 0.18480563595794874
+  },
+  {
+   "feature": "pure.tm_hl5_diff",
+   "target": "margin",
+   "n": 6268,
+   "r": 0.002230400028077689,
+   "z": 0.1765823351865652
+  },
+  {
+   "feature": "pure.mult_total_fast",
+   "target": "margin",
+   "n": 6268,
+   "r": -0.002207305207413275,
+   "z": -0.17475390203004662
+  },
+  {
+   "feature": "pure.sea_w",
+   "target": "margin",
+   "n": 6268,
+   "r": 0.002198714505940463,
+   "z": 0.17407377016676504
+  },
+  {
+   "feature": "pure.repl_sum",
+   "target": "total",
+   "n": 6267,
+   "r": -0.0021952917388823657,
+   "z": -0.17378892245034475
+  },
+  {
+   "feature": "deep.lk_3p_off_diff",
+   "target": "margin",
+   "n": 6268,
+   "r": -0.002166722895770064,
+   "z": -0.17154097194261142
+  },
+  {
+   "feature": "pure.ast_diff",
+   "target": "margin",
+   "n": 6268,
+   "r": -0.002151330930160055,
+   "z": -0.17032237922547036
+  },
+  {
+   "feature": "tot_pure.feats.combined_disrupt",
+   "target": "margin",
+   "n": 2571,
+   "r": -0.0033516729165964407,
+   "z": -0.16994667356186852
+  },
+  {
+   "feature": "pure.b2b_h",
+   "target": "total",
+   "n": 6267,
+   "r": 0.002097592581255124,
+   "z": 0.16605462863070472
+  },
+  {
+   "feature": "pure.c9_shift_m",
+   "target": "margin",
+   "n": 6268,
+   "r": -0.002088055998772932,
+   "z": -0.16531285851059765
+  },
+  {
+   "feature": "pure.sea_w",
+   "target": "total",
+   "n": 6267,
+   "r": -0.0020193994686421874,
+   "z": -0.15986451888658523
+  },
+  {
+   "feature": "deep.revenge_spot",
+   "target": "margin",
+   "n": 6268,
+   "r": 0.0019701642340482395,
+   "z": 0.15597928477840337
+  },
+  {
+   "feature": "pure.ts_hot_hand_diff",
+   "target": "total",
+   "n": 6267,
+   "r": -0.001968512562633068,
+   "z": -0.1558360882203909
+  },
+  {
+   "feature": "deep.lk_ft_sum",
+   "target": "total",
+   "n": 6267,
+   "r": -0.0019659019759344165,
+   "z": -0.15562942272746974
+  },
+  {
+   "feature": "pure.tm_hl5_gated",
+   "target": "margin",
+   "n": 6268,
+   "r": -0.0019201279283214527,
+   "z": -0.15201787534596178
+  },
+  {
+   "feature": "deep.sos_sp_f",
+   "target": "margin",
+   "n": 6268,
+   "r": -0.001908324391543866,
+   "z": -0.15108338105731026
+  },
+  {
+   "feature": "deep.lk_3p_def_luck_sum",
+   "target": "total",
+   "n": 6267,
+   "r": -0.0018383848238505735,
+   "z": -0.14553460568694732
+  },
+  {
+   "feature": "pure.m_exavail",
+   "target": "total",
+   "n": 6267,
+   "r": 0.0018297343410521689,
+   "z": 0.14484979552819577
+  },
+  {
+   "feature": "pure.av_reb_chaos_sum",
+   "target": "total",
+   "n": 6267,
+   "r": -0.0018108978928912682,
+   "z": -0.14335861967639701
+  },
+  {
+   "feature": "deep.sos_sp_m",
+   "target": "margin",
+   "n": 6268,
+   "r": -0.0018013776467334785,
+   "z": -0.14261633223132178
+  },
+  {
+   "feature": "pure.m_90",
+   "target": "total",
+   "n": 6267,
+   "r": 0.0017848905518963966,
+   "z": 0.14129976449681234
+  },
+  {
+   "feature": "deep.pts_sd_sum",
+   "target": "margin",
+   "n": 6268,
+   "r": 0.0017058723985130875,
+   "z": 0.13505511471830722
+  },
+  {
+   "feature": "deep.lk_3p_def_luck_diff",
+   "target": "margin",
+   "n": 6268,
+   "r": 0.0016967174667043596,
+   "z": 0.13433031234343806
+  },
+  {
+   "feature": "deep.lk_ft_diff",
+   "target": "total",
+   "n": 6267,
+   "r": 0.001593375996786776,
+   "z": 0.12613863234450773
+  },
+  {
+   "feature": "deep.sos_2pp_sum",
+   "target": "margin",
+   "n": 6268,
+   "r": -0.0015893735478793164,
+   "z": -0.12583181897203152
+  },
+  {
+   "feature": "deep.rot_churn_sum",
+   "target": "total",
+   "n": 6267,
+   "r": 0.001584796077779504,
+   "z": 0.12545940832495023
+  },
+  {
+   "feature": "deep.tank_diff",
+   "target": "margin",
+   "n": 6268,
+   "r": 0.0015689256799949886,
+   "z": 0.12421294692435092
+  },
+  {
+   "feature": "deep.lost_usg_sum",
+   "target": "margin",
+   "n": 6268,
+   "r": 0.001534522346079595,
+   "z": 0.12148921083911637
+  },
+  {
+   "feature": "pure.pythag_minus_elo_diff",
+   "target": "margin",
+   "n": 6268,
+   "r": 0.0015294606584825485,
+   "z": 0.12108847348051721
+  },
+  {
+   "feature": "tot_pure.feats.p_box_tov",
+   "target": "margin",
+   "n": 2571,
+   "r": -0.0023568351500754176,
+   "z": -0.11950339542551225
+  },
+  {
+   "feature": "deep.sos_tov_sum",
+   "target": "total",
+   "n": 6267,
+   "r": 0.0015067313963777781,
+   "z": 0.11927946575880077
+  },
+  {
+   "feature": "pure.warm_elo_slow_p",
+   "target": "margin",
+   "n": 6268,
+   "r": -0.0014479594896625095,
+   "z": -0.11463596875961264
+  },
+  {
+   "feature": "deep.sos_pace_f",
+   "target": "margin",
+   "n": 6268,
+   "r": -0.0014270834184299196,
+   "z": -0.1129831955524006
+  },
+  {
+   "feature": "deep.lk_2p_def_luck_sum",
+   "target": "total",
+   "n": 6267,
+   "r": -0.0014245203120156977,
+   "z": -0.11277127574846796
+  },
+  {
+   "feature": "tot_pure.feats.adj_margin_f",
+   "target": "total",
+   "n": 2571,
+   "r": 0.0021153729262014483,
+   "z": 0.10726004628036259
+  },
+  {
+   "feature": "deep.sos_sp_od_f",
+   "target": "margin",
+   "n": 6268,
+   "r": -0.001311468614767785,
+   "z": -0.10382989042516229
+  },
+  {
+   "feature": "deep.sos_tot_f",
+   "target": "total",
+   "n": 6267,
+   "r": 0.001305715399753819,
+   "z": 0.10336615782354418
+  },
+  {
+   "feature": "tot_pure.feats.lost_bh_vs_stl_diff",
+   "target": "total",
+   "n": 2571,
+   "r": 0.0019057395078107091,
+   "z": 0.09663057765098107
+  },
+  {
+   "feature": "pure.rim_loss_vs_opp_fta_sum",
+   "target": "margin",
+   "n": 6268,
+   "r": 0.0011708689185677278,
+   "z": 0.09269851382500788
+  },
+  {
+   "feature": "deep.sos_sp_f_minus_m",
+   "target": "margin",
+   "n": 6268,
+   "r": -0.0011420278479456552,
+   "z": -0.09041514602747626
+  },
+  {
+   "feature": "deep.is_3in4_h",
+   "target": "total",
+   "n": 6267,
+   "r": 0.001120701463319482,
+   "z": 0.08871964315684687
+  },
+  {
+   "feature": "pure.warm_elo_slow_logit",
+   "target": "total",
+   "n": 6267,
+   "r": 0.0011149476100454556,
+   "z": 0.0882641428956654
+  },
+  {
+   "feature": "tot_pure.feats.pv10_rel",
+   "target": "margin",
+   "n": 2571,
+   "r": -0.0017086982288872575,
+   "z": -0.08663959382269575
+  },
+  {
+   "feature": "pure.adj_margin_sea",
+   "target": "total",
+   "n": 6267,
+   "r": 0.0010832931605331364,
+   "z": 0.08575823783800529
+  },
+  {
+   "feature": "pure.sea_games_min",
+   "target": "margin",
+   "n": 6268,
+   "r": 0.001081853886973098,
+   "z": 0.08565113131612544
+  },
+  {
+   "feature": "deep.mar_sd_mean",
+   "target": "margin",
+   "n": 6268,
+   "r": 0.001043851150588061,
+   "z": 0.08264242801184286
+  },
+  {
+   "feature": "deep.sos_sp_od_m",
+   "target": "margin",
+   "n": 6268,
+   "r": -0.001034870722441217,
+   "z": -0.08193144121432581
+  },
+  {
+   "feature": "tot_pure.feats.p_repl_c9",
+   "target": "total",
+   "n": 2571,
+   "r": -0.001612284903310275,
+   "z": -0.08175095332089989
+  },
+  {
+   "feature": "pure.homestand_h",
+   "target": "total",
+   "n": 6267,
+   "r": 0.0010117434883781802,
+   "z": 0.08009405197821802
+  },
+  {
+   "feature": "pure.adj_margin_s",
+   "target": "total",
+   "n": 6267,
+   "r": -0.000978703043522663,
+   "z": -0.07747842545030895
+  },
+  {
+   "feature": "deep.sos_3pr_collision_sum",
+   "target": "margin",
+   "n": 6268,
+   "r": 0.0008953452174673546,
+   "z": 0.0708851090872572
+  },
+  {
+   "feature": "pure.sea_games_min",
+   "target": "total",
+   "n": 6267,
+   "r": -0.0008656266059424,
+   "z": -0.06852679870588262
+  },
+  {
+   "feature": "deep.close_luck_diff",
+   "target": "margin",
+   "n": 6268,
+   "r": -0.0008608567349888625,
+   "z": -0.06815463173053753
+  },
+  {
+   "feature": "deep.sos_orb_diff",
+   "target": "total",
+   "n": 6267,
+   "r": 0.0008027546635893975,
+   "z": 0.06354957999715136
+  },
+  {
+   "feature": "pure.inj_lost_pts_diff",
+   "target": "total",
+   "n": 6267,
+   "r": -0.0007711011505871216,
+   "z": -0.06104374907773373
+  },
+  {
+   "feature": "pure.tm_hl12_diff",
+   "target": "total",
+   "n": 6267,
+   "r": 0.0007270323922185094,
+   "z": 0.05755507288269425
+  },
+  {
+   "feature": "tot_pure.feats.p_box_oreb",
+   "target": "margin",
+   "n": 2571,
+   "r": 0.0010572442068278558,
+   "z": 0.05360759852289132
+  },
+  {
+   "feature": "deep.rem_top1_share_sum",
+   "target": "total",
+   "n": 6267,
+   "r": 0.0006473841651393262,
+   "z": 0.05124976989539352
+  },
+  {
+   "feature": "deep.sos_orb_sum",
+   "target": "total",
+   "n": 6267,
+   "r": -0.000598116450734405,
+   "z": -0.04734952153825186
+  },
+  {
+   "feature": "tot_pure.feats.poss_hl10_rel",
+   "target": "margin",
+   "n": 2571,
+   "r": -0.0008472455547499882,
+   "z": -0.042959610708689325
+  },
+  {
+   "feature": "tot_pure.feats.road_streak_a",
+   "target": "margin",
+   "n": 2571,
+   "r": -0.0008323841323857136,
+   "z": -0.04220606185172891
+  },
+  {
+   "feature": "pure.adj_margin_sea_gated",
+   "target": "total",
+   "n": 6267,
+   "r": -0.0005039138667834216,
+   "z": -0.03989203182655901
+  },
+  {
+   "feature": "tot_pure.feats.p_box_pts_raw",
+   "target": "margin",
+   "n": 2571,
+   "r": -0.0007285643635483645,
+   "z": -0.03694187742713816
+  },
+  {
+   "feature": "deep.sos_tot_m",
+   "target": "margin",
+   "n": 6268,
+   "r": 0.0004548306666918242,
+   "z": 0.03600926301463761
+  },
+  {
+   "feature": "tot_pure.feats.p_box_stl",
+   "target": "margin",
+   "n": 2571,
+   "r": 0.0006806438055023263,
+   "z": 0.03451206412559959
+  },
+  {
+   "feature": "deep.lk_3p_def_luck_sum",
+   "target": "margin",
+   "n": 6268,
+   "r": -0.00040209083674234514,
+   "z": -0.0318338136725535
+  },
+  {
+   "feature": "pure.inj_lost_def_diff",
+   "target": "total",
+   "n": 6267,
+   "r": 0.00039427023122061276,
+   "z": 0.031212160745870774
+  },
+  {
+   "feature": "pure.tov_match_diff",
+   "target": "total",
+   "n": 6267,
+   "r": -0.0003539187886390994,
+   "z": -0.028017763572432523
+  },
+  {
+   "feature": "pure.m_v10",
+   "target": "total",
+   "n": 6267,
+   "r": -0.00032024497483885213,
+   "z": -0.025351996780945452
+  },
+  {
+   "feature": "tot_pure.feats.av_reb_chaos_sum",
+   "target": "total",
+   "n": 2571,
+   "r": -0.0004133105842809118,
+   "z": -0.020956925300987125
+  },
+  {
+   "feature": "pure.star_conc_diff",
+   "target": "total",
+   "n": 6267,
+   "r": -0.00022709980827674596,
+   "z": -0.017978216867516952
+  },
+  {
+   "feature": "pure.adj_margin_f_gated",
+   "target": "total",
+   "n": 6267,
+   "r": -0.0001691695746056036,
+   "z": -0.01339220549204027
+  },
+  {
+   "feature": "pure.venue_split_margin",
+   "target": "total",
+   "n": 6267,
+   "r": 0.00015950153135260036,
+   "z": 0.012626840784751682
+  },
+  {
+   "feature": "pure.m_c9",
+   "target": "total",
+   "n": 6267,
+   "r": -0.00011370861395771529,
+   "z": -0.009001672599148098
+  },
+  {
+   "feature": "tot_pure.feats.p_s_margin",
+   "target": "total",
+   "n": 2571,
+   "r": 0.00015717084806323337,
+   "z": 0.00796935246186508
+  },
+  {
+   "feature": "pure.m_c10",
+   "target": "total",
+   "n": 6267,
+   "r": 5.0211721997274234e-05,
+   "z": 0.00397498013850548
+  },
+  {
+   "feature": "pure.g7_h",
+   "target": "total",
+   "n": 6267,
+   "r": -2.3918160413985504e-05,
+   "z": -0.0018934664817976475
+  },
+  {
+   "feature": "pure.m_c9_pace",
+   "target": "total",
+   "n": 6267,
+   "r": -1.0436219357067812e-05,
+   "z": -0.0008261768968545421
+  }
+ ],
+ "book_recount_300_games": {
+  "compared": 600,
+  "match": 600,
+  "tie_only": 0,
+  "differ": 0,
+  "tied": 2,
+  "worst": 0.0,
+  "examples": []
+ },
+ "book_recount_all": {
+  "compared": 17777,
+  "match": 17777,
+  "tie_only": 0,
+  "differ": 0,
+  "tied": 26,
+  "worst": 0.0,
+  "examples": []
+ },
+ "pm_recount_200_quotes": {
+  "compared": 200,
+  "match": 200,
+  "tie_only": 0,
+  "differ": 0,
+  "tied": 3,
+  "worst": 4.926135000005161e-05,
+  "examples": []
+ },
+ "pm_recount_all": {
+  "compared": 24522,
+  "match": 24522,
+  "tie_only": 0,
+  "differ": 0,
+  "tied": 549,
+  "worst": 4.999999999999449e-05,
+  "examples": []
+ },
+ "pm_contract_counts": {
+  "in_fills_not_in_table": 0,
+  "in_table_not_in_fills": 0
+ }
+}
