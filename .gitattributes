@@ -16,3 +16,12 @@ scripts/ncaab_research/inv_ratings_261127/engine.py text eol=crlf
 outputs/ncaab/inv_ratings_261127/discovery.json text eol=crlf
 outputs/ncaab/inv_ratings_261127/features_2027_manifest.json text eol=crlf
 scripts/ncaaf_research/inv_weekly_261127/read.py text eol=crlf
+
+# The line-free NBA models are locked by SHA256 over the exact bytes on disk. Never convert line
+# endings here, or a fresh checkout on Windows reads every locked file as changed.
+scripts/nba_research/pure_prob_v1/** -text
+scripts/nba_research/pure_prob_v2/** -text
+scripts/nba_research/pure_prob_forward/** -text
+outputs/nba/pure_prob_v1/** -text
+outputs/nba/pure_prob_v2/** -text
+outputs/nba/pure_prob_forward/** -text
