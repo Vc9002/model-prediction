@@ -253,6 +253,17 @@ helper had reported a number. These only settle wording that could be read two w
     on 759) and stops before computing any candidate figure if they do not. The same code is rehearsed on
     earlier seasons first.
 
+**Third set, written 19:27 local on 2026-12-21**, after reading the serving code, before opening any
+helper's output file and before any candidate was scored.
+
+20. **The champion's over chance is read as it is served.** `cli/forecast_nba_anchor_v10.py` passes the
+    60-minute market quote to `price_v14_total_decision` as the centre, so 80% of the served chance is the
+    quote and 20% the classifier. Rule 5 and the champion's calibration and ladder for totals use that
+    chance, on games with a stamped total line. SPEC.md section 6 had centred it on the champion's own
+    four-part total; that version is shown next to it and decides nothing. The champion's point forecast,
+    and so the primary metric (total MAE), stays its own four-part total. This makes rule 5 stricter, not
+    looser.
+
 ## 12. What I had already seen
 
 - Closing line against champion on the final window, from the spread v13 and total v14 reports.

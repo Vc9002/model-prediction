@@ -288,6 +288,9 @@ correction for season Y does not change when seasons from Y on are altered (feat
   the serving code reads them, **without** the late price-move override, falling back exactly as the
   serving engine does when classifier features are missing. Show in a test that your number equals the serving
   function's own number when the price move is absent.
+  **Corrected 19:27 (PLAN.md amendment 20):** serving passes the 60-minute anchor as the centre, not the
+  blend. The rows named `champion` carry the served chance; the formula above is kept as
+  `champion_own_centre`, shown only.
 - NaN for a champion market whose cached inputs are missing. No filling.
 - **Anchor**: `anchor_lines` centres; `Phi((centre - x) / sigma)` with 13.792 and 17.615 at every ladder number;
   moneyline `Phi(anchor_margin / 12.48)`.
