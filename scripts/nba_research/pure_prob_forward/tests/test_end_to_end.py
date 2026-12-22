@@ -5,6 +5,8 @@ from __future__ import annotations
 import contextlib
 import json
 import math
+import shutil
+from dataclasses import replace
 from datetime import UTC, date, datetime, timedelta
 
 import numpy as np
@@ -102,11 +104,22 @@ def world():
             "shots": [shot_game(g, rng) for g in warm + games]}  # fmt: skip
 
 
-def report_for(slate_games, published: str) -> dict:
-    """One official report listing every slate game, one player of each home team out."""
+EARLY_REPORT = f"{SLATE_DAY}T20:00:00+00:00"
+LATE_REPORT = f"{SLATE_DAY}T21:45:00+00:00"  # after the moved tip's cutoff, before the scheduled one's
+
+
+def report_for(slate_games) -> dict:
+    """Two official reports of every slate game: one home player out, then two."""
     matchups = [f"{g.away_name}@{g.home_name}" for g in slate_games]
-    teams = {g.home_name: [[published, [[f"Player {g.home_id}-1", "Out"]]]] for g in slate_games}
-    return {"game_date": SLATE_DAY, "reports": [[published, matchups]], "teams": teams}
+    teams = {
+        g.home_name: [
+            [EARLY_REPORT, [[f"Player {g.home_id}-1", "Out"]]],
+            [LATE_REPORT, [[f"Player {g.home_id}-0", "Out"], [f"Player {g.home_id}-1", "Out"]]],
+        ]
+        for g in slate_games
+    }
+    reports = [[EARLY_REPORT, matchups], [LATE_REPORT, matchups]]
+    return {"game_date": SLATE_DAY, "reports": reports, "teams": teams}
 
 
 @pytest.fixture
@@ -126,8 +139,7 @@ def stubbed(world, monkeypatch, tmp_path):
         "form": {"v1_tuning": {"grid": []}, "combined_settings": {"2025": list(shot_form.DEFAULT)}},
         "past_rows_sha256": {m: "same" for m in cd.MODELS},
     }
-    published = f"{SLATE_DAY}T20:00:00+00:00"
-    reports = inputs.Reports([report_for(world["slate"], published)])
+    reports = inputs.Reports([report_for(world["slate"])])
     neutral = {g.event_id: False for g in world["games"] + world["slate"]}
 
     def walked(games):
@@ -155,7 +167,8 @@ def stubbed(world, monkeypatch, tmp_path):
     monkeypatch.setattr(inputs, "build_history", lambda _through: later_rows.copy())
     monkeypatch.setattr(player_refit.pf, "_injuries", lambda: None)
     monkeypatch.setattr(slate, "missing_boxes", lambda *_a, **_k: {})
-    monkeypatch.setattr(slate, "fetched_times", lambda _day: {parse_utc(published): parse_utc(published)})
+    fetched = {parse_utc(t): parse_utc(t) for t in (EARLY_REPORT, LATE_REPORT)}
+    monkeypatch.setattr(slate, "fetched_times", lambda _day: fetched)
     freeze = tmp_path / "FROZEN.json"
     freeze.write_text("{}", encoding="utf-8")
     return freeze
@@ -182,9 +195,42 @@ def test_the_morning_states_give_what_walking_everything_again_gives(stubbed, wo
         fast = cd.forecast_game(game_id, history, tip_utc=tip)
         slow = cd.forecast_game(game_id, history, tip_utc=tip, walked=True)
         assert fast.report_published_utc == slow.report_published_utc
+        assert parse_utc(fast.as_of_utc) == parse_utc(tip or fast.tip_utc) - cd.BEFORE_TIP
+        assert parse_utc(fast.report_published_utc) == parse_utc(EARLY_REPORT if tip else LATE_REPORT)
         assert fast.flags == slow.flags
         for model in cd.MODELS:
             a, b = fast.models[model], slow.models[model]
             assert fit.rows_digest(a.row, None) == fit.rows_digest(b.row, None)
             assert fit.rows_digest(a.form, None) == fit.rows_digest(b.form, None)
             assert np.array_equal(a.joint, b.joint)
+
+
+@pytest.mark.parametrize("walked", [False, True])
+def test_a_tip_moved_to_another_eastern_date_is_refused(stubbed, walked):
+    history = cd.build_history(SLATE_DAY, freeze=stubbed)
+    next_day = datetime(2026, 11, 26, 5, 30, tzinfo=UTC).isoformat()  # 00:30 ET on the 26th
+    with pytest.raises(cd.CannotForecast, match="2026-11-26"):
+        cd.forecast_game("9000", history, tip_utc=next_day, walked=walked)
+
+
+def test_results_on_the_slate_are_not_saved(stubbed, world, monkeypatch):
+    played = [replace(g, home_score=101, away_score=99) for g in world["slate"]]
+    monkeypatch.setattr(cd, "_schedule", lambda _day: (played, {g.event_id: False for g in played}))
+    cd.build_history(SLATE_DAY, freeze=stubbed)
+    saved = cd.build_history(SLATE_DAY, freeze=stubbed)  # read back from disk
+    assert [(g.home_score, g.away_score, g.players) for g in saved._slate] == [(0, 0, None)] * 3
+
+
+def test_a_cut_off_first_copy_is_made_again(tmp_path):
+    source, target = tmp_path / "source", tmp_path / "target"
+    source.write_bytes(b"whole")
+
+    def cut_off(_source, part):
+        part.write_bytes(b"wh")
+        raise OSError("disk full")
+
+    with pytest.raises(OSError, match="disk full"):
+        cd._copy_whole(source, target, cut_off)
+    assert not target.exists()
+    cd._copy_whole(source, target, shutil.copyfile)
+    assert target.read_bytes() == b"whole"

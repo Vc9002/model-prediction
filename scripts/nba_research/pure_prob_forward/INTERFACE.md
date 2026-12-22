@@ -127,7 +127,7 @@ Row, form and table hashes use v1's `fit.rows_digest` (values, not bytes).
 | `FrozenMismatch` | code, settings or shape hash differs | stop and tell the person |
 | `NotReady` | earlier games not finished | try later |
 | `UnknownGame` | id not on that date's schedule | |
-| `CannotForecast` | the model refuses the row | log the game, save nothing |
+| `CannotForecast` | the model refuses the row, or the moved tip is on another ET date | log the game, save nothing |
 
 ## Saved forecasts and the chained log (written by `run_forward.py`, read by `read_forward.py`)
 

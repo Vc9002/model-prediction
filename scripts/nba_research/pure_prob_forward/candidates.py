@@ -104,6 +104,13 @@ def guarded(*also: Path) -> Iterator[None]:
             regulation.CACHE_DIR, shot_form.ProcessPoolExecutor = theirs, pool
 
 
+def _copy_whole(source: Path, target: Path, copier: Any) -> None:
+    """A copy cut off part way never sits under the final name, where it would not be made again."""
+    part = target.with_name(f"{target.name}.tmp")
+    copier(source, part)
+    part.replace(target)
+
+
 @contextlib.contextmanager
 def kept_caches() -> Iterator[None]:
     """Inside `guarded`: parsed captures stay parsed from one morning to the next.
@@ -118,10 +125,10 @@ def kept_caches() -> Iterator[None]:
         # history-*.pkl is keyed by a digest of all its inputs, so an old copy is never read again.
         wanted = path.is_file() and not path.name.startswith("history-") and path.suffix != ".tmp"
         if wanted and not (mine / path.name).exists():
-            shutil.copy2(path, mine / path.name)
+            _copy_whole(path, mine / path.name, shutil.copy2)
     own = CACHE / "shot_capture_cache.jsonl"
     if not own.exists() and shots.exists():
-        shutil.copyfile(shots, own)
+        _copy_whole(shots, own, shutil.copyfile)
     inputs.CACHE, shot_form.CACHE = mine, own
     try:
         yield
@@ -535,7 +542,7 @@ def _build(as_of_date: str, frozen: dict[str, Any], freeze_sha: str, stored: pd.
         missing_boxes=missing,
         _frozen=frozen,
         _sources=sources,
-        _slate=list(schedule),
+        _slate=[inputs._unplayed(g) for g in schedule],  # a past date's list carries its results
         _neutral=neutral,
         _shot_games=known,
         _models=models,
@@ -642,8 +649,9 @@ def forecast_game(
 ) -> GameForecast:
     """All three models for one game, as it stood 60 minutes before its tip.
 
-    `tip_utc` is the live tip when it has moved since the history was built. `walked` takes the slow route
-    that walks every earlier game again, to check the fast one.
+    `tip_utc` is the live tip when it has moved since the history was built; a tip moved to another ET date
+    is refused, since the ratings and rest days are those of the old one. `walked` takes the slow route that
+    walks every earlier game again, to check the fast one.
     """
     game = next((g for g in history._slate if str(g.event_id) == str(game_id)), None)
     if game is None:
@@ -656,6 +664,9 @@ def forecast_game(
         if tip.tzinfo is None:
             raise ValueError(f"tip_utc {tip_utc!r} has no time zone")
         tip = tip.astimezone(UTC)
+        moved_to = tip.astimezone(inputs.EASTERN).date().isoformat()
+        if moved_to != day:
+            raise CannotForecast(f"{game_id}: the tip moved to {moved_to}, this history is for {day}")
         game = replace(game, start_utc=tip.isoformat())
     as_of = tip - BEFORE_TIP
     with guarded(), kept_caches():
