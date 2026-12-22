@@ -5,6 +5,11 @@
 There is no override. It refuses before the fixed date below, before the 2027-28 playoffs are over, on any
 changed file or log line, and after it has been started once. Refusals name no figure. Order: marker, date,
 freeze manifest, chained log and saved files, results, every check that can fail, the started marker, figures.
+
+Additions to the plan (neither looks at a result):
+- the earliest date the read may run, 2028-06-01 (NOT_BEFORE);
+- a saved game whose final start is more than 6 hours from the tip it was saved against is excluded as
+  TIP_MOVED (MOVED).
 """
 
 from __future__ import annotations
