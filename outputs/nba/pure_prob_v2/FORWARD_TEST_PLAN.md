@@ -6,6 +6,7 @@ Written 2026-12-22. **Approved by the person 2026-12-22:** idea 2 − v1 is the 
 
 ## 1. Models
 
+Three models forecast the same games from the same data, with no line or price in any: **v1** as frozen 2026-12-22 (manifest `0e6fe582efaa`, 55 files); **idea 2** (v1 with ratings learning from regulation scores, overtime out of pace); and the **combination** (ideas 2 + 8, faster shot-form ratings, + 7, player settings from earlier seasons).
 
 ## 2. What is frozen first
 
