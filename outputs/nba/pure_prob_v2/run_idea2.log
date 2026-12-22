@@ -1,0 +1,5 @@
+E:\MP\scripts\nba_research\pure_prob_v1\shape.py:335: RuntimeWarning: divide by zero encountered in log1p
+  np.log1p(-late) + _log_normal(error, _hypot(width, total_var)),
+E:\MP\scripts\nba_research\pure_prob_v1\shape.py:335: RuntimeWarning: divide by zero encountered in log1p
+  np.log1p(-late) + _log_normal(error, _hypot(width, total_var)),
+wrote E:\MP\outputs\nba\pure_prob_v2\rows_idea2.csv.gz; v1 rows are E:\MP\outputs\nba\pure_prob_v1\choose_rows_C4.csv.gz

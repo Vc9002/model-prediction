@@ -1,0 +1,13 @@
+{
+ "made_utc": "2026-12-22T07:53:05.743507+00:00",
+ "games": 10,
+ "version": "nba-pure-v1",
+ "as_of": "each game 60 minutes before its tip",
+ "ratings_through": "2026-12-20",
+ "frozen_sha256": "7930dd466765a881af76df351e5692333e4d34bcead9cd6250ce3c499b8494f6",
+ "rows_sha256": "ca782f596fdb1f2b26065209114d59f1d4038b6812ec4aebab2abebc3d7cfe16",
+ "approval": {
+  "route": "manifest",
+  "manifest_sha256": "0e6fe582efaa066f3091e42239a26126d08b6b761ff0e86d6096ff9340efabbd"
+ }
+}

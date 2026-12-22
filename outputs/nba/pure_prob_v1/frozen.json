@@ -1,0 +1,124 @@
+{
+ "version": "nba-pure-v1",
+ "frozen_utc": "2026-12-22T07:38:45.523372+00:00",
+ "fitted_through_season": 2025,
+ "games": 10221,
+ "games_per_season": {
+  "2018": {
+   "games": 1312,
+   "unusable": 171
+  },
+  "2019": {
+   "games": 1312,
+   "unusable": 9
+  },
+  "2020": {
+   "games": 1143,
+   "unusable": 0
+  },
+  "2021": {
+   "games": 1171,
+   "unusable": 0
+  },
+  "2022": {
+   "games": 1323,
+   "unusable": 0
+  },
+  "2023": {
+   "games": 1320,
+   "unusable": 0
+  },
+  "2024": {
+   "games": 1319,
+   "unusable": 0
+  },
+  "2025": {
+   "games": 1321,
+   "unusable": 0
+  }
+ },
+ "rows_sha256": "8ef200686d79b156f606eec0b32da31ee3ac62a1d8dd16f888dc697dd45f9987",
+ "code_sha256": {
+  "scripts/nba_research/pure_prob_v1/centres.py": "f604835bb00464ab712a776a3860093ed0ac07b9e585cb79e0bc0900907724b0",
+  "scripts/nba_research/pure_prob_v1/shape.py": "d8b139dfe36a7687c0aaddfdc35dad1bdb9918722d7b1749b3c5c24a78c458f8",
+  "scripts/nba_research/pure_prob_v1/model.py": "2fa67cbb765c8de76e169bf5df273f81de5d7348984cbbb4ba3bf3ae12e215f5",
+  "scripts/nba_research/pure_prob_v1/fit.py": "84611e0f78b0246e20c1bc954786375d759497b71659a6a02a0878a4a3330a9c",
+  "scripts/nba_research/pure_prob_v1/evaluate.py": "a89c4877a2dec889cfd7255e4b6d37ca208811bd5a519407039e06e3bca3a6cf",
+  "scripts/nba_research/pure_prob_v1/inputs.py": "360a4049cf0a47eb08a885d16785cab0b9783fdefcc2498e071d69fdae14029a",
+  "scripts/nba_research/pure_prob_v1/player_refit.py": "3d8cff50ad44b4059e24f1b643aaa8cbf3fe601482d784a42a04209606014064",
+  "scripts/nba_research/pure_prob_v1/shot_form.py": "3dc6a934c6ba3ae86813fdda16f77f35e8b7f23fb0d489fc43269c531657ad7e",
+  "scripts/nba_research/overhaul_261221/joint.py": "cc6dfc349ae4283b4fe5cb41c83d14a016125f12c48007c96ef2a54b3a2f93b0",
+  "scripts/nba_v10/player_fit.py": "c6c74c4243a24c1f0f6f63b8eff307d08623b940d2661bff357f22faf8ad6e95",
+  "src/model_prediction/features/nba_player_ratings.py": "21c2712c5ab0109ea42d941178e964dcddca28b288bd888a69fd33faa2cf72eb",
+  "src/model_prediction/nba_v10_forward.py": "f1ea2d216f33cd3ef44d97b4a93810e48a0a023de287e5ca6bf7fd08a69e00bb",
+  "src/model_prediction/data_sources/nba_backfill_box.py": "9d102d5ffd1d39384fbb97ff126fa4f2932fc2017b13ec9c91939fc0ee281c53",
+  "config/models/research/nba-player-v10.json": "2eb9abf396fad1ab04c5f433c4af79d70db0f754ed12404cfd9f4dfec9a9cfbf"
+ },
+ "width_trial": {
+  "constant": -7.652239821552421,
+  "per_game": -7.65573207718862
+ },
+ "spec": {
+  "candidate": "C4",
+  "settings": {
+   "C4": {
+    "q_attack": 0.038160500217465865,
+    "q_defence": 0.03896913359274354,
+    "tau_attack": 0.6675467419954948,
+    "tau_defence": 0.6785843155569198,
+    "rho": 0.5804721134254518,
+    "r_margin": 13.163312909673058,
+    "r_total": 18.198312761538894,
+    "q_level": 0.2621645832987421,
+    "tau_level": 3.816297714585431
+   }
+  },
+  "c1_share": [
+   1.0,
+   1.0
+  ],
+  "form": [
+   "shots",
+   "pace"
+  ]
+ },
+ "shape": {
+  "margin_level": 2.3399610392538563,
+  "margin_slopes": [
+   0.0,
+   0.0,
+   0.0,
+   0.0
+  ],
+  "wide_share": 0.5,
+  "wide_ratio": 1.5234500162440685,
+  "log_g": [
+   -0.2392835662602656,
+   -0.03715036103212958,
+   0.043654439050325275,
+   0.03909074662929711,
+   0.12580519559283643,
+   0.16324993765556536,
+   0.14418996905091716,
+   0.240449100688096,
+   0.21779649374013568,
+   0.09427661757479197,
+   0.04950773077379175,
+   0.0801362313660501,
+   -0.009372909902354757,
+   0.05308844709812295,
+   0.058969156721236274
+  ],
+  "total_level": 2.874232294661015,
+  "total_slopes": [
+   0.0,
+   0.0,
+   0.0,
+   0.0
+  ],
+  "total_shift": -0.9770982662509301,
+  "ot_alpha": -1.1693693364289441,
+  "ot_beta": -0.2469927171109253,
+  "ot_points": 23.41388456674191
+ }
+}

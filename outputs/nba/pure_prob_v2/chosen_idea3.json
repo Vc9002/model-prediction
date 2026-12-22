@@ -1,0 +1,34 @@
+{
+ "candidate": "C4",
+ "chosen": {
+  "2023": {
+   "C4": {
+    "q_home": 0.02,
+    "step": 1.0
+   }
+  },
+  "2024": {
+   "C4": {
+    "q_home": 0.0,
+    "step": 1.0
+   }
+  },
+  "2025": {
+   "C4": {
+    "q_home": 0.0,
+    "step": 1.0
+   }
+  }
+ },
+ "sha256": {
+  "RULES_V2.md": "474028b529a366d55f0892af42bcb95cf541134bfe6cb4d38aea4a0d2455643c",
+  "RULES_V2_AVAILABILITY.md": "cd37f0cef9cfaea8eb241cef193c2e19caf225b0ecfe823a4ab38bb0dbf7e85a",
+  "RULES_V2_REGULATION.md": "5bf9c1a2bd7ace0baf39ab4ee3a378bad7e9f0e2107be33f7378c44a32375564",
+  "availability.py": "ee99c2a92775123eb464dfcb6a78452372cffe4863fa48cca89b73504a3fe1e2",
+  "common.py": "d064501f8a2475c885ef0d57699d92acd1a44c8902e6bb6f6ac1958d0b920244",
+  "compare.py": "2858d4cd74ab61dad6845ce42992f0105a871ceb4a3ec1971652409ef7cfff74",
+  "home.py": "acab77498f5b77bd60f2dd42e0ef5a7b6c5acf64d56b2d93d111974eb19e83ab",
+  "regulation.py": "2b7ea46cd1ffedd74261674aa71c420abecdf354d0e61703f33793bd99f69a4b",
+  "shape_link.py": "81047de5f8cf83241462d1537077d2b5e7de010f53addc4cfa3ea3775ea1d957"
+ }
+}

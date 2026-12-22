@@ -1,0 +1,165 @@
+{
+ "candidate": "C4",
+ "ideas": [
+  2,
+  7,
+  8
+ ],
+ "chosen": {
+  "2023": {
+   "shape": {
+    "margin_level": 2.3827413735565064,
+    "margin_slopes": [
+     0.04079805489978004,
+     -0.33644999426426647,
+     0.03483430177484924,
+     0.0
+    ],
+    "wide_share": 0.4189995017826428,
+    "wide_ratio": 1.482199819314342,
+    "log_g": [
+     -0.2694098279406909,
+     -0.0977264092992324,
+     0.03999582465796227,
+     0.05799887823439038,
+     0.12650703144791642,
+     0.11532059101206783,
+     0.1159949921454235,
+     0.19716221354663904,
+     0.1733367149513388,
+     0.10992367592302645,
+     -0.031851816509876854,
+     0.041541089637116974,
+     -0.03977214564001252,
+     -0.010999218151699441,
+     0.08770830390740536
+    ],
+    "total_level": 2.8554047688222464,
+    "total_slopes": [
+     0.12834377435376668,
+     1.1924299393697577,
+     0.10137750050473068,
+     0.0
+    ],
+    "total_shift": 0.38401051371641565,
+    "ot_alpha": -1.1024409029040934,
+    "ot_beta": -0.2518867882223289,
+    "ot_points": 23.714872035524557
+   }
+  },
+  "2024": {
+   "shape": {
+    "margin_level": 2.352483962431587,
+    "margin_slopes": [
+     0.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "wide_share": 0.469477866128512,
+    "wide_ratio": 1.4897071179585144,
+    "log_g": [
+     -0.2637232114448542,
+     -0.0871238777159076,
+     0.040134050617058374,
+     0.06132246584619074,
+     0.14433312208237886,
+     0.1484936936788886,
+     0.10949223667956912,
+     0.23783120382442305,
+     0.20908999857329472,
+     0.09953477555463071,
+     0.02990015134107495,
+     0.040104847870852604,
+     -0.027886414361190034,
+     0.02473133114811668,
+     0.05324746437298653
+    ],
+    "total_level": 2.8827884363397573,
+    "total_slopes": [
+     0.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "total_shift": 0.27304925193309065,
+    "ot_alpha": -1.1175303666027976,
+    "ot_beta": -0.2543462773868596,
+    "ot_points": 23.4831895181303
+   }
+  },
+  "2025": {
+   "shape": {
+    "margin_level": 2.336739698731901,
+    "margin_slopes": [
+     0.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "wide_share": 0.5,
+    "wide_ratio": 1.5165155414153013,
+    "log_g": [
+     -0.26920065517930375,
+     -0.07490028284554447,
+     0.042542590797309356,
+     0.046089975027394495,
+     0.1279235973392752,
+     0.15959578238648192,
+     0.15258792096297433,
+     0.24211246808435744,
+     0.22360919267832585,
+     0.08985108189050146,
+     0.039264596517648916,
+     0.08712657790506118,
+     -0.027332098382965665,
+     0.040159677533726894,
+     0.04077260032342353
+    ],
+    "total_level": 2.8674894186673985,
+    "total_slopes": [
+     0.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "total_shift": 0.2840380638414679,
+    "ot_alpha": -1.4321159753226986,
+    "ot_beta": -0.2501192230499148,
+    "ot_points": 29.312910295143755
+   }
+  }
+ },
+ "inputs_sha256": {
+  "chosen_idea2.json": "ebf81dc6994b78a7c31c918bfbabbe95d33bc66fe94ce8f92751cec83ddd3978",
+  "rows_idea2.csv.gz": "58ac784656c9a285763884541a60d748be4090dfe82c4623f24a0cdcf1ef1bf3",
+  "chosen_idea7.json": "9cc83b61a9a018b895a5af30ed42d56b397e310e5e75069554901e6c88c3d762",
+  "rows_idea7.csv.gz": "7a2c7c41788a4a6941949fca6e598addf232d7f566f9ccddf545dd7c963db48b",
+  "chosen_idea8.json": "c17418f460b2284671c0340aa054d98fbff2bc831ce391e611556bd3cb9da7ce",
+  "rows_idea8.csv.gz": "f07e5aa4af7c048a9d171163520297092af80d0ef1241ff17f83429e2be49066"
+ },
+ "sha256": {
+  "RULES_V2.md": "474028b529a366d55f0892af42bcb95cf541134bfe6cb4d38aea4a0d2455643c",
+  "RULES_V2_AVAILABILITY.md": "cd37f0cef9cfaea8eb241cef193c2e19caf225b0ecfe823a4ab38bb0dbf7e85a",
+  "RULES_V2_COMBINED.md": "a7f0cf3e6300a975e2498529c9bbcd5e77c481c13ab6881baee2e6a7d4d1762b",
+  "RULES_V2_GARBAGE.md": "bf6f80d3b11d98bc83309e11ea07a6ff4905830187638c6c87bb607eab1bc479",
+  "RULES_V2_PLAYER_SETTINGS.md": "ba5ceb9e81eb200420d8b81387992f2445b6035325bfc44c37a355fb42938703",
+  "RULES_V2_REGULATION.md": "5bf9c1a2bd7ace0baf39ab4ee3a378bad7e9f0e2107be33f7378c44a32375564",
+  "RULES_V2_RETURNING.md": "6edc6fe5cef63f0660b88e1326242a3cdd59a40ed470e21a5e4406f4f3574668",
+  "RULES_V2_SHOTGRID.md": "3d40adbea12e1817f381a5a3d66e114c26174ea486f4a75d7e5ce7bc13cfc9ec",
+  "availability.py": "ee99c2a92775123eb464dfcb6a78452372cffe4863fa48cca89b73504a3fe1e2",
+  "combined.py": "e0014da7deaf7ad74e30990934c258dc39facb03015d86e0e3d314a028f653f6",
+  "combined_player_settings.py": "e8dbc40daded4cc06c2ee7b6d6f27fdd22930c136ba0840b33f5092f7f9cbf21",
+  "common.py": "d064501f8a2475c885ef0d57699d92acd1a44c8902e6bb6f6ac1958d0b920244",
+  "compare.py": "2858d4cd74ab61dad6845ce42992f0105a871ceb4a3ec1971652409ef7cfff74",
+  "garbage.py": "9289774b6918ac2fee114d7d73d805bd97df013a258c0484c723a65f06c43352",
+  "home.py": "acab77498f5b77bd60f2dd42e0ef5a7b6c5acf64d56b2d93d111974eb19e83ab",
+  "player_settings.py": "e7927739f185ebd34fa8ebddd6241f06f0f62a551aad5a2e157fd326527b628a",
+  "regulation.py": "2b7ea46cd1ffedd74261674aa71c420abecdf354d0e61703f33793bd99f69a4b",
+  "returning.py": "8e30063d7352bcc977a93ff2d9f4a990a02a6bbf43bfe829426f572e021645f2",
+  "selection_idea5.py": "494b2c0f68c48fce402c5fefe55cfe9b1b4860faf5e9c416b1f3687229a1cd64",
+  "selection_idea6.py": "c34245a8d3daf75afeb8b7c9849a03aa8039e630e9ad0a2aacf289c0e94d6816",
+  "shape_link.py": "81047de5f8cf83241462d1537077d2b5e7de010f53addc4cfa3ea3775ea1d957",
+  "shot_grid.py": "5a04267cc1f5e16542e2fe0dfa08da163ed5719bfdf9ac27ba5f2c11426d9f37"
+ }
+}
