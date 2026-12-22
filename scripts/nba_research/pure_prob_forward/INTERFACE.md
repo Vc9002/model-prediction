@@ -1,0 +1,116 @@
+# nba-pure forward test: interface of `candidates.py`
+
+Owner: candidates.py and freeze_candidates.py builder. Users: `run_forward.py` (@Ywach), `read_forward.py`
+(@Kuroro). Changes are agreed with both first. Items marked PROVISIONAL may move while the code is written.
+
+Model keys everywhere, in this order: `MODELS = ("v1", "idea2", "combined")`. `combined` is ideas 2+8+7.
+
+## Calls
+
+```python
+from scripts.nba_research.pure_prob_forward import candidates as cd
+
+history = cd.build_history(as_of_date, *, freeze=None, rebuild=False)   # -> cd.History
+one = cd.forecast_game(game_id, history, report, tip_utc=None)          # -> cd.GameForecast; tip_utc = live tip if moved (as_of = tip-60)
+cd.write_joint(path, one)                                               # -> dict of hashes
+cd.load_joint(path)                                                     # -> dict, checks sums
+```
+
+- `as_of_date`: str `YYYY-MM-DD`, the ET date of the games to forecast. Scores through the day before.
+  Raises if the earlier days' games have not finished (v1's rule).
+- `freeze`: path of a freeze file. Default `outputs/nba/pure_prob_forward/FROZEN.json` (does not exist
+  until review and go). For a dry run pass the trial file written by `freeze_candidates.py --trial`.
+- `rebuild=False`: a history already saved for this date and freeze is loaded, not rebuilt. It is saved at
+  `<RUNTIME>/research/nba_pure_forward/history/<as_of_date>_<freeze sha256[:12]>/history.pkl` with its SHA256 beside it, so the
+  morning pass and each tip pass (separate processes) see the same one. `RUNTIME` is
+  `$MODEL_PREDICTION_RUNTIME_ROOT`, else `E:/model-prediction-runtime`.
+- `game_id`: str, ESPN event id, one of `history.game_ids()`.
+- `report`: `v1 inputs.Reports` (normally `inputs.injury_reports()`), or `None` to load it here.
+  `forecast_game` itself clamps it to tip minus 60 minutes, so passing a fresh one cannot leak.
+- All three models come back, or the call raises. Never a partial result. All three get the same report.
+- The caller enforces "saved before tip" and "saved once". `forecast_game` writes nothing.
+- Run both on one thread. `forecast_game` fits nothing (it walks with the frozen fits), so it works at any hour. `build_history` also fits no player model.
+
+## `History`
+
+| field | type | meaning |
+|---|---|---|
+| `as_of_date` | str | |
+| `built_utc` | str ISO | |
+| `season` | int | ending year, 2026 = 2025-26 |
+| `schedule` | list[dict] | `event_id, date_et, tip_utc, home_id, away_id, home_team, away_team, neutral` |
+| `results_through` | str | last ET date whose scores are inside |
+| `freeze_sha256` | str | of the freeze file |
+| `sha256` | dict[str,str] | `past_rows_<model>`, `history_rows_<model>` for the three models |
+| `flags` | list[str] | history-wide notes (see Flags) |
+| `missing_boxes` | dict[str, list[str]] | team_id -> recent event ids with no local box |
+
+`history.game_ids() -> list[str]`, in tip order. Other attributes are private.
+
+## `GameForecast`
+
+| field | type |
+|---|---|
+| `game_id`, `date_et`, `home_id`, `away_id` | str |
+| `tip_utc` | str ISO |
+| `as_of_utc` | str ISO, always tip minus 60 min |
+| `made_utc` | str ISO |
+| `report_published_utc`, `report_fetched_utc` | str ISO or None |
+| `flags` | list[str] |
+| `input_sha256` | dict[str,str] |
+| `models` | dict[str, `ModelForecast`], keys `MODELS` |
+
+`one.as_dict()` -> JSON-safe dict of everything except the arrays and frames.
+
+## `ModelForecast`
+
+| field | type | meaning |
+|---|---|---|
+| `margin_centre`, `total_centre` | float | the filter's centre (home minus away; home plus away) |
+| `margin_var`, `total_var` | float | centre variance |
+| `facts` | list[float] | width facts in `centres.WIDTH_COLUMNS` order |
+| `p_home`, `margin_mean`, `total_mean`, `margin_sd`, `total_sd` | float | of the joint distribution |
+| `joint` | float64 (161, 331) | P(margin, final total), margins -80..80, totals 90..420, sums to 1 within 1e-9 |
+| `row` | 1-row DataFrame | the input row used |
+| `form` | 1-row DataFrame | the form row used |
+
+With the freeze file's shape for a model, `ScoreDistribution(shape, centre, centre, var, var, facts)`
+rebuilds `joint` exactly (for scoring with v1's `evaluate.game_rows`).
+
+## Joint file (`write_joint`)
+
+One `.npz` per saved game (`np.savez_compressed`), v1's slate layout plus a model axis:
+
+| array | dtype, shape |
+|---|---|
+| `event_id` | str, (1,) |
+| `model` | str, (3,) = MODELS |
+| `margins` | int, (161,) |
+| `totals` | int, (331,) |
+| `joint` | float64, (3, 161, 331) |
+
+`write_joint` refuses to overwrite and returns `{"file": sha256 of the file, "joint": sha256 of
+joint.tobytes()}`. Keep both: compare the array hash, since compressed bytes need not repeat.
+
+## Flags (strings in `flags`)
+
+- `no injury report: <reason>` / `no player strengths: <reason>` (v1's notes)
+- `box score missing: <event ids>` (recent games of either team)
+- `form stale: <n> earlier games`
+- `linescore missing: <n> games` (idea2 and combined learn those from the minutes fallback; history-wide)
+
+## `input_sha256` keys
+
+`freeze`, `past_rows_<model>`, `history_rows_<model>`, `row_<model>`, `form_<model>`, `report`.
+Row, form and table hashes use v1's `fit.rows_digest` (values, not bytes).
+
+## Errors (all subclass `cd.ForwardError`)
+
+| class | when | runner should |
+|---|---|---|
+| `NotFrozen` | no freeze file | stop |
+| `PastRowsChanged` | past-rows digest differs from the freeze | stop and tell the person; never bypass |
+| `FrozenMismatch` | code, settings or shape hash differs | stop and tell the person |
+| `NotReady` | earlier games not finished | try later |
+| `UnknownGame` | id not on that date's schedule | |
+| `CannotForecast` | the model refuses the row | log the game, save nothing |
