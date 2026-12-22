@@ -238,7 +238,9 @@ def reproduce(rows: pd.DataFrame) -> list[dict]:
             "home": ((part["champion.p_home"] - (part.margin > 0).astype(float)) ** 2, n, brier, 0.0002),
         }
         if start == data.FINAL_FROM_ET:
-            losses["total"] = ((part.total - part["champion.total_point"]).abs(), 759, 15.100, 0.002)
+            # 15.161 is `base_4layer`, the four-part total production serves. PLAN amendment 19 quotes 15.100,
+            # which is `v14_blend`, a research variant never served (DEVIATIONS.md, deviation 1).
+            losses["total"] = ((part.total - part["champion.total_point"]).abs(), 759, 15.161, 0.002)
         for m, (values, size, target, tol) in losses.items():
             check = {
                 "start": start,
