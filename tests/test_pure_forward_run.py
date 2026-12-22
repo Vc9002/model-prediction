@@ -731,3 +731,19 @@ def test_a_bad_second_scoreboard_is_not_an_empty_slate(monkeypatch):
     monkeypatch.setattr(ESPNClient, "scoreboard", lambda *args: next(answers))
     with pytest.raises(rf.ScheduleError):
         rf.espn_games("2027-01-04")
+
+
+@pytest.mark.parametrize("row", ["2027-01-04T12:00:00,tip,0,abc,3,0", "2027-01-04T12:00:00+00:00,tip,0,,0,0"])
+def test_a_row_without_a_zone_or_a_line_is_ignored(run, row):
+    path = run.root.parent / "heads.csv"
+    path.write_text(f"{HEADER}\n{row}\n", encoding="utf-8")
+    assert rf.head_rows(path, chainlog.verify(run.root)) == []
+
+
+def test_start_refuses_heads_left_by_an_earlier_log(run, tmp_path):
+    path = tmp_path / "old_heads.csv"
+    path.write_text(f"{HEADER}\n2026-01-01T00:00:00+00:00,tip,0,{'a' * 64},3,0\n", encoding="utf-8")
+    fresh = tmp_path / "fresh"
+    with pytest.raises(SystemExit, match="earlier log"):
+        rf.start(fresh, run.freeze, run.manifest, approved_by="t", in_test=False, heads=path, clock=run.clock)
+    assert not (fresh / rf.HALT).exists() and not chainlog.verify(fresh)

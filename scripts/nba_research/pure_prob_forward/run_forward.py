@@ -257,17 +257,28 @@ def mirror_save(root: Path, copy: Path, event_id: str, files_sha256: str) -> Non
         _logger.warning("second copy of game %s not written: %s", event_id, type(error).__name__)
 
 
-def head_rows(heads: Path, records: Sequence[Mapping[str, Any]]) -> list[tuple[str, int]]:
-    """``(chain_head, chain_length)`` of every chain-head row written since the log started."""
-    started, found = datetime.fromisoformat(records[0]["utc"]), []
+def _head_fields(heads: Path) -> Iterator[tuple[str, str, int]]:
+    """``(utc, chain_head, chain_length)`` of every chain-head row that names a line of a log."""
     text = heads.read_bytes().decode("utf-8", errors="replace")
     for line in text[: text.rfind("\n") + 1].splitlines()[1:]:  # a row cut off by a crash is dropped
         fields = line.split(",")
+        if len(fields) != 6 or fields[3] == "broken":
+            continue
         try:
-            if len(fields) != 6 or fields[3] == "broken" or datetime.fromisoformat(fields[0]) < started:
-                continue
-            found.append((fields[3], int(fields[4])))
+            if (length := int(fields[4])) > 0:  # zero: a pass before any start
+                yield fields[0], fields[3], length
         except ValueError:
+            continue
+
+
+def head_rows(heads: Path, records: Sequence[Mapping[str, Any]]) -> list[tuple[str, int]]:
+    """``(chain_head, chain_length)`` of every chain-head row written since the log started."""
+    started, found = datetime.fromisoformat(records[0]["utc"]), []
+    for utc, head, length in _head_fields(heads):
+        try:
+            if datetime.fromisoformat(utc) >= started:
+                found.append((head, length))
+        except (ValueError, TypeError):  # TypeError: a time without a zone
             continue
     return found
 
@@ -314,6 +325,7 @@ def start(
     approved_by: str,
     in_test: bool,
     copy: Path | None = None,
+    heads: Path | None = None,
     clock: Clock = utc_now,
 ) -> dict[str, Any]:
     """Every refusal here is without a halt: nothing that goes wrong before the start line ends the test."""
@@ -325,6 +337,9 @@ def start(
             raise SystemExit(f"{root} is already started")
         if _first_line(copy):
             raise SystemExit(f"the second copy folder {copy} already holds a log")
+        # The sealed read refuses rows of an earlier log, and there is no removing them once it has.
+        if heads is not None and heads.is_file() and next(_head_fields(heads), None):
+            raise SystemExit(f"{heads} holds the rows of an earlier log: move it aside before the start")
         listed = json.loads(manifest.read_text(encoding="utf-8"))["files"]
         if absent := sorted(set(GUARDED) - set(listed)):
             raise SystemExit(f"the manifest does not list {absent}")
@@ -1030,7 +1045,9 @@ def main(argv: Sequence[str] | None = None) -> int:
             raise Halt(reason)
         if args.command == "start":
             copy = args.copy or chainlog.copy_root(root, real)
-            start(root, freeze, manifest, approved_by=args.approved_by, in_test=is_real, copy=copy)
+            start(
+                root, freeze, manifest, approved_by=args.approved_by, in_test=is_real, copy=copy, heads=heads
+            )
         else:
             run = morning_pass if args.command == "morning" else tip_pass
             listed = None
