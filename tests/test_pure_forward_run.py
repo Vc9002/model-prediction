@@ -2,11 +2,13 @@
 
 from __future__ import annotations
 
+import importlib
 import json
+import sys
 from datetime import UTC, datetime, timedelta
 from functools import partial
 from pathlib import Path
-from types import SimpleNamespace
+from types import ModuleType, SimpleNamespace
 
 import numpy as np
 import pandas as pd
@@ -16,6 +18,16 @@ from scripts.nba_research.pure_prob_forward import chainlog, guard
 from scripts.nba_research.pure_prob_forward import run_forward as rf
 
 TIP = datetime(2027, 1, 5, 0, 30, tzinfo=UTC)  # 19:30 ET on the 4th
+
+
+@pytest.fixture
+def lock_module(monkeypatch):
+    """The model's code is hash-locked and imports the Windows file lock, which CI's Linux lacks. An empty
+    stand-in lets it import there; anything that really tried to take a lock would still fail."""
+    try:
+        importlib.import_module("msvcrt")
+    except ModuleNotFoundError:
+        monkeypatch.setitem(sys.modules, "msvcrt", ModuleType("msvcrt"))
 
 
 class Clock:
@@ -680,6 +692,7 @@ def test_a_dry_run_writes_no_chain_heads(past, monkeypatch):
     assert not path.exists()
 
 
+@pytest.mark.usefixtures("lock_module")
 def test_a_dry_run_keeps_its_history_under_its_own_root(tmp_path, monkeypatch):
     from scripts.nba_research.pure_prob_forward import candidates
 
@@ -869,6 +882,7 @@ def test_the_start_line_is_covered_by_its_own_row(tmp_path):
     assert "behind" not in (rf.health(run.root, run.schedule, heads=heads, clock=run.clock) or "")
 
 
+@pytest.mark.usefixtures("lock_module")
 def test_the_morning_log_says_what_the_history_lacked(tmp_path):
     history = SimpleNamespace(sha256={"a": "b"}, flags=["no box score"], results_through="2027-01-03")
     candidates = rf.Candidates(tmp_path / "FROZEN.json", None, tmp_path / "history")
