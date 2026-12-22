@@ -52,6 +52,13 @@ never Main, never the auto-buyer — and removing the route turns them off. The 
 `nba-spread-v15-*` bundles are not registered yet: their artifacts carry `model_id` rather than the
 `model_version` the registry checks, and neither has a reviewed serving path.
 
+**NBA joint model study (`nba-joint-v1`, 2026-12-21).** The one final read is done. **The main forecast is
+equal to the existing anchor on moneyline, margin and total.** It also passed every rule against the current
+champions on all three, but it takes the 60-minute market line as an input and their forecast centres do not
+use today's line. Our own view (no line input) failed on all three. Nothing is promoted, registered, served or
+bought. A forward check is proposed, not started, and waits for the operator's decision (`docs/ROADMAP.md`
+NBA-8).
+
 ## What buys
 
 Auto-buyer: enabled, **paper only. No cohort is live**: `live_enabled: false` and top-level `mode: paper`.
