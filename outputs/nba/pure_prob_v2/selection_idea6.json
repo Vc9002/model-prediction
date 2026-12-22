@@ -1,0 +1,134 @@
+{
+ "note": "made after the verdict (idea 6 not adopted); for information only",
+ "seasons": "each fold uses only seasons before its target",
+ "loss": "garbage.loss: one-day-ahead Gaussian loss against final scores, lower is better",
+ "folds": {
+  "2023": {
+   "C4": {
+    "loss": {
+     "1.0": 41418.4853564489,
+     "0.75": 41420.42094500584,
+     "0.5": 41425.55501856296,
+     "0.25": 41434.57219569586,
+     "0.0": 41448.11326531853
+    },
+    "best_other_weight": 0.75,
+    "best_other_minus_off": 1.9355885569384554,
+    "any_tie": false,
+    "chosen": 1.0,
+    "markets": [
+     "margin",
+     "total"
+    ],
+    "games_before_target": 6261,
+    "games_with_learned_scores_changed_at_0": 1947,
+    "mean_absolute_change_in_filter_units": [
+     7.004573288820307,
+     4.603202826428299
+    ],
+    "games_with_decided_time": 1947,
+    "mean_absolute_change_in_points_home_away": [
+     4.167968970471787,
+     4.159207339310417
+    ],
+    "largest_change_in_forecast_mean_off_to_0": [
+     5.098332467311412,
+     1.4990306198589565
+    ],
+    "control_path_at_1_minus_v1_walk": 0.0
+   }
+  },
+  "2024": {
+   "C4": {
+    "loss": {
+     "1.0": 52392.08971741208,
+     "0.75": 52395.17890902265,
+     "0.5": 52402.3615328551,
+     "0.25": 52414.52691673711,
+     "0.0": 52432.486319155854
+    },
+    "best_other_weight": 0.75,
+    "best_other_minus_off": 3.0891916105756536,
+    "any_tie": false,
+    "chosen": 1.0,
+    "markets": [
+     "margin",
+     "total"
+    ],
+    "games_before_target": 7581,
+    "games_with_learned_scores_changed_at_0": 2320,
+    "mean_absolute_change_in_filter_units": [
+     6.977449315251465,
+     4.621465355088622
+    ],
+    "games_with_decided_time": 2320,
+    "mean_absolute_change_in_points_home_away": [
+     4.173976804080298,
+     4.155096733352282
+    ],
+    "largest_change_in_forecast_mean_off_to_0": [
+     5.103043532823214,
+     1.4918046296430703
+    ],
+    "control_path_at_1_minus_v1_walk": 0.0
+   }
+  },
+  "2025": {
+   "C4": {
+    "loss": {
+     "1.0": 63409.17843487639,
+     "0.75": 63412.21777000092,
+     "0.5": 63420.18069447946,
+     "0.25": 63434.13764490507,
+     "0.0": 63455.14857215257
+    },
+    "best_other_weight": 0.75,
+    "best_other_minus_off": 3.039335124529316,
+    "any_tie": false,
+    "chosen": 1.0,
+    "markets": [
+     "margin",
+     "total"
+    ],
+    "games_before_target": 8900,
+    "games_with_learned_scores_changed_at_0": 2786,
+    "mean_absolute_change_in_filter_units": [
+     6.955023590169036,
+     4.622864481467101
+    ],
+    "games_with_decided_time": 2786,
+    "mean_absolute_change_in_points_home_away": [
+     4.153309467048529,
+     4.143192314655796
+    ],
+    "largest_change_in_forecast_mean_off_to_0": [
+     5.100970810262325,
+     1.4947961986469238
+    ],
+    "control_path_at_1_minus_v1_walk": 0.0
+   }
+  }
+ },
+ "sha256": {
+  "RULES_V2.md": "474028b529a366d55f0892af42bcb95cf541134bfe6cb4d38aea4a0d2455643c",
+  "RULES_V2_AVAILABILITY.md": "cd37f0cef9cfaea8eb241cef193c2e19caf225b0ecfe823a4ab38bb0dbf7e85a",
+  "RULES_V2_COMBINED.md": "6c6bed555d37f895566584733666557c1237e59809deb6acd4d741e009d046c3",
+  "RULES_V2_GARBAGE.md": "bf6f80d3b11d98bc83309e11ea07a6ff4905830187638c6c87bb607eab1bc479",
+  "RULES_V2_PLAYER_SETTINGS.md": "ba5ceb9e81eb200420d8b81387992f2445b6035325bfc44c37a355fb42938703",
+  "RULES_V2_REGULATION.md": "5bf9c1a2bd7ace0baf39ab4ee3a378bad7e9f0e2107be33f7378c44a32375564",
+  "RULES_V2_RETURNING.md": "6edc6fe5cef63f0660b88e1326242a3cdd59a40ed470e21a5e4406f4f3574668",
+  "RULES_V2_SHOTGRID.md": "3d40adbea12e1817f381a5a3d66e114c26174ea486f4a75d7e5ce7bc13cfc9ec",
+  "availability.py": "ee99c2a92775123eb464dfcb6a78452372cffe4863fa48cca89b73504a3fe1e2",
+  "combined.py": "88eb740b68753a9a7c43d108473ba793468be6dc8ceac0badb428a986ffd3069",
+  "common.py": "d064501f8a2475c885ef0d57699d92acd1a44c8902e6bb6f6ac1958d0b920244",
+  "compare.py": "2858d4cd74ab61dad6845ce42992f0105a871ceb4a3ec1971652409ef7cfff74",
+  "garbage.py": "9289774b6918ac2fee114d7d73d805bd97df013a258c0484c723a65f06c43352",
+  "home.py": "acab77498f5b77bd60f2dd42e0ef5a7b6c5acf64d56b2d93d111974eb19e83ab",
+  "player_settings.py": "e7927739f185ebd34fa8ebddd6241f06f0f62a551aad5a2e157fd326527b628a",
+  "regulation.py": "2b7ea46cd1ffedd74261674aa71c420abecdf354d0e61703f33793bd99f69a4b",
+  "returning.py": "8e30063d7352bcc977a93ff2d9f4a990a02a6bbf43bfe829426f572e021645f2",
+  "selection_idea6.py": "c34245a8d3daf75afeb8b7c9849a03aa8039e630e9ad0a2aacf289c0e94d6816",
+  "shape_link.py": "81047de5f8cf83241462d1537077d2b5e7de010f53addc4cfa3ea3775ea1d957",
+  "shot_grid.py": "5a04267cc1f5e16542e2fe0dfa08da163ed5719bfdf9ac27ba5f2c11426d9f37"
+ }
+}
