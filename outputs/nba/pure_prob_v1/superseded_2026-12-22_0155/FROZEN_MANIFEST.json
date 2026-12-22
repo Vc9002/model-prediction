@@ -1,0 +1,225 @@
+{
+ "made_utc": "2026-12-22T06:55:26.334322+00:00",
+ "files": {
+  "E:/model-prediction-runtime/research/nba_pure_v1/slates/2026-12-21/rows.csv": {
+   "sha256": "ca782f596fdb1f2b26065209114d59f1d4038b6812ec4aebab2abebc3d7cfe16",
+   "bytes": 4781
+  },
+  "config/models/research/nba-player-v10.json": {
+   "sha256": "2eb9abf396fad1ab04c5f433c4af79d70db0f754ed12404cfd9f4dfec9a9cfbf",
+   "bytes": 7762
+  },
+  "outputs/nba/overhaul_261221/final_rows.csv.gz": {
+   "sha256": "cfb7d64b8a4720a99a981c9ef11ea6c6bd787cb19d7a218a80f2c3fd9d916cd7",
+   "bytes": 1345657
+  },
+  "outputs/nba/pure_prob_v1/choose.json": {
+   "sha256": "03c2ce728b266ac7502a1d8e06d7888ab7d647adbc95946866233c1cad41ce85",
+   "bytes": 59598
+  },
+  "outputs/nba/pure_prob_v1/DESIGN.md": {
+   "sha256": "b001126ec680799cc2ea3facd9dfc3485fde5b8c94bf66edfba526c795536e03",
+   "bytes": 6467
+  },
+  "outputs/nba/pure_prob_v1/frozen.json": {
+   "sha256": "d00a2fdafeec97b9f72b8dac208081a8176ca23b398ee8c4bb017353668fe781",
+   "bytes": 3788
+  },
+  "outputs/nba/pure_prob_v1/frozen_rows.csv.gz": {
+   "sha256": "13313a435ad757c25f9ce8d402af6622276d3c174c6ebe97981dd5acca091759",
+   "bytes": 2119428
+  },
+  "outputs/nba/pure_prob_v1/later_form.csv.gz": {
+   "sha256": "f0198ad638ae43905950dfe623978ffc96e6c530785b0267269f67cd050a3334",
+   "bytes": 213090
+  },
+  "outputs/nba/pure_prob_v1/later_rows.csv.gz": {
+   "sha256": "43b2ccca0d04b3647cb87b63a19eeab4f1d4688df1cd94a0b9448863716f4c1f",
+   "bytes": 189664
+  },
+  "outputs/nba/pure_prob_v1/RULES.md": {
+   "sha256": "773a114cbcb17ba41239f8e64903149531335cef78c7a4e0f1ff63f96f1eb3c7",
+   "bytes": 5636
+  },
+  "scripts/nba_research/overhaul_261221/common.py": {
+   "sha256": "318f0d1d0b89a307ea2e9d2c9c32f0d9a616d29de25f568c120000ad1d82d1a8",
+   "bytes": 3296
+  },
+  "scripts/nba_research/overhaul_261221/data.py": {
+   "sha256": "867fd660c151951527043e85f0309f92096a9da5a79f30e5c222257eb1a18441",
+   "bytes": 19876
+  },
+  "scripts/nba_research/overhaul_261221/joint.py": {
+   "sha256": "cc6dfc349ae4283b4fe5cb41c83d14a016125f12c48007c96ef2a54b3a2f93b0",
+   "bytes": 23268
+  },
+  "scripts/nba_research/pure_prob_v1/centres.py": {
+   "sha256": "f604835bb00464ab712a776a3860093ed0ac07b9e585cb79e0bc0900907724b0",
+   "bytes": 21774
+  },
+  "scripts/nba_research/pure_prob_v1/evaluate.py": {
+   "sha256": "be73cb32b12fe0fc3b15cb2e409749f14bd87c880d36fc434519778b7ec6b41b",
+   "bytes": 16954
+  },
+  "scripts/nba_research/pure_prob_v1/fit.py": {
+   "sha256": "84611e0f78b0246e20c1bc954786375d759497b71659a6a02a0878a4a3330a9c",
+   "bytes": 18398
+  },
+  "scripts/nba_research/pure_prob_v1/forecast_slate.py": {
+   "sha256": "46f781de8d55d8fecf4a8adbaf09d24a6a451704bb8af8a2e68fbedb09a8221c",
+   "bytes": 8131
+  },
+  "scripts/nba_research/pure_prob_v1/freeze_manifest.py": {
+   "sha256": "d9ee4308ab1b59d06fb94adb8f1f2079a8ced00af95e6dbb47739bd8867a19f9",
+   "bytes": 5012
+  },
+  "scripts/nba_research/pure_prob_v1/grade_slate.py": {
+   "sha256": "106e031a6fe00f7d933f9655541c4554d4bbe464b564999cc2ee1c0a371ecfe8",
+   "bytes": 16838
+  },
+  "scripts/nba_research/pure_prob_v1/inputs.py": {
+   "sha256": "360a4049cf0a47eb08a885d16785cab0b9783fdefcc2498e071d69fdae14029a",
+   "bytes": 24747
+  },
+  "scripts/nba_research/pure_prob_v1/model.py": {
+   "sha256": "2fa67cbb765c8de76e169bf5df273f81de5d7348984cbbb4ba3bf3ae12e215f5",
+   "bytes": 11983
+  },
+  "scripts/nba_research/pure_prob_v1/player_refit.py": {
+   "sha256": "3d8cff50ad44b4059e24f1b643aaa8cbf3fe601482d784a42a04209606014064",
+   "bytes": 20238
+  },
+  "scripts/nba_research/pure_prob_v1/shape.py": {
+   "sha256": "d8b139dfe36a7687c0aaddfdc35dad1bdb9918722d7b1749b3c5c24a78c458f8",
+   "bytes": 16055
+  },
+  "scripts/nba_research/pure_prob_v1/shot_form.py": {
+   "sha256": "3dc6a934c6ba3ae86813fdda16f77f35e8b7f23fb0d489fc43269c531657ad7e",
+   "bytes": 28807
+  },
+  "scripts/nba_research/pure_prob_v1/slate.py": {
+   "sha256": "b5ab7d77b11e4ff921224faaadbf1b278297a458086a37e211c2e2b63e2aae34",
+   "bytes": 7325
+  },
+  "scripts/nba_v10/player_fit.py": {
+   "sha256": "c6c74c4243a24c1f0f6f63b8eff307d08623b940d2661bff357f22faf8ad6e95",
+   "bytes": 32980
+  },
+  "src/model_prediction/__init__.py": {
+   "sha256": "8bc08cb0a7ca184a77239efebd3a994b066ec5c8c267cba76053f87abd131cae",
+   "bytes": 746
+  },
+  "src/model_prediction/data_sources/__init__.py": {
+   "sha256": "0ddfe6d081458f561fdba67c8b99d2c8b05ac311890980482488a75c1f0f59cd",
+   "bytes": 79
+  },
+  "src/model_prediction/data_sources/nba_backfill_box.py": {
+   "sha256": "9d102d5ffd1d39384fbb97ff126fa4f2932fc2017b13ec9c91939fc0ee281c53",
+   "bytes": 6635
+  },
+  "src/model_prediction/data_sources/nba_injury_live.py": {
+   "sha256": "6d7c2cac315d6f754bb9cfd784bcd12dad54affa8dafd7b38cab07d109a053e2",
+   "bytes": 10969
+  },
+  "src/model_prediction/data_sources/nba_injury_report.py": {
+   "sha256": "cdcec50c36203170b888f60a3c74454e282740488d8fd8406769d318e2cf55c7",
+   "bytes": 14997
+  },
+  "src/model_prediction/data_sources/nba_pretip_capture.py": {
+   "sha256": "975fc5c1480046e717b1bb3a25623d0bfbd48f1174a0f55f8067f81bfc13893d",
+   "bytes": 34748
+  },
+  "src/model_prediction/data_sources/provider_capture.py": {
+   "sha256": "6de7e8065ddeb709e3539ea68ce5f959a7ca673150b754789fa5b8eebab4e8e8",
+   "bytes": 6399
+  },
+  "src/model_prediction/data_sources/sportsdataio.py": {
+   "sha256": "6c7ab2495d64a2de06002240cc4ef5b7e7f7cf448e6cc5128aefe8fc29fbf519",
+   "bytes": 762
+  },
+  "src/model_prediction/devig.py": {
+   "sha256": "dc2df196d94d5cc8612473bc0609662c3a059c1b0bea690dc02c9de072c9a362",
+   "bytes": 4178
+  },
+  "src/model_prediction/display_names.py": {
+   "sha256": "f0d39c4609e74b4086bf07a73b65abdde878d7fb0331e77ee41d68b9d73db7e1",
+   "bytes": 5161
+  },
+  "src/model_prediction/domain.py": {
+   "sha256": "04cdf66f146a3aec3157dc53d18c139f6a0eebc9670da6e9ccd9fd4dba48ba86",
+   "bytes": 23491
+  },
+  "src/model_prediction/features/__init__.py": {
+   "sha256": "2f543d2dfcc243d2bd5ca52fae56989e41d480ca9cac7b6cf96507df5ce9ce91",
+   "bytes": 433
+  },
+  "src/model_prediction/features/base.py": {
+   "sha256": "cf15c7157d43bac8d4f578cf4914edfe107dd2c47bc121544355f028e7ce8fb3",
+   "bytes": 16107
+  },
+  "src/model_prediction/features/elo_ratings.py": {
+   "sha256": "7335235d94c585dbda7d16b6d7f96b81e0824133daaed0c0be8f102e36540f39",
+   "bytes": 11705
+  },
+  "src/model_prediction/features/head_to_head.py": {
+   "sha256": "9cb532a831f5c1bcb46555cce279367301e5d6fe8ce1dcf94f2ef7bbdcb40b4a",
+   "bytes": 1931
+  },
+  "src/model_prediction/features/lineup_strength.py": {
+   "sha256": "9c7e282ec0cd603a32aaeeb5e39d44f016d0c1e159c102c2429146b765047ddc",
+   "bytes": 1741
+  },
+  "src/model_prediction/features/nba_player_ratings.py": {
+   "sha256": "21c2712c5ab0109ea42d941178e964dcddca28b288bd888a69fd33faa2cf72eb",
+   "bytes": 39928
+  },
+  "src/model_prediction/features/tennis_surface.py": {
+   "sha256": "36ce330d0e7c89f71445a406e4978c98b58d1fa413bd8028674c23b984e8c531",
+   "bytes": 2454
+  },
+  "src/model_prediction/features/trends.py": {
+   "sha256": "8ecf7f0c61848fa11455ddc77b6b2b1f5d7f47fcc6c194463cfd17245041f5da",
+   "bytes": 20042
+  },
+  "src/model_prediction/lifecycle.py": {
+   "sha256": "29b9fdf17c05e448d6c08f554b9e973cbc838eb94e85596fa1d30720b95d483a",
+   "bytes": 4732
+  },
+  "src/model_prediction/models/__init__.py": {
+   "sha256": "01bc494129f700639174e6d7e9bc5a7c4804827d54801f928ccdf09d25fec0b9",
+   "bytes": 197
+  },
+  "src/model_prediction/models/base.py": {
+   "sha256": "da20aa36c1ce92e3fd57813cd86628e7e88cc8851bdab9ea7ad207bb090c9316",
+   "bytes": 4140
+  },
+  "src/model_prediction/models/basketball.py": {
+   "sha256": "d1d1a6cd66bc9fd2fbe523d774eb86e346503369900431c02296273695d91023",
+   "bytes": 23600
+  },
+  "src/model_prediction/models/nba_player_v10.py": {
+   "sha256": "9cf19d7ff23acea5ad65f1261f162be1c172a5be101d9fe6f94c9385f7d99c9b",
+   "bytes": 5342
+  },
+  "src/model_prediction/models/registry.py": {
+   "sha256": "707130b710eb0f25a676d42c538125681db646a93452cb42c4d7790e44003be5",
+   "bytes": 10864
+  },
+  "src/model_prediction/nba_replay_harness.py": {
+   "sha256": "3d3665a36833bc05e1e83ed96fe62e9089bcd636a29cf4fd7a4aaa6de6351f9e",
+   "bytes": 25069
+  },
+  "src/model_prediction/nba_v10_forward.py": {
+   "sha256": "f1ea2d216f33cd3ef44d97b4a93810e48a0a023de287e5ca6bf7fd08a69e00bb",
+   "bytes": 69514
+  },
+  "src/model_prediction/pricing.py": {
+   "sha256": "05043d73cbcfc59308761255f934b87cf92b205156ba53434cd22b77eb951f4d",
+   "bytes": 5522
+  },
+  "src/model_prediction/runtime_paths.py": {
+   "sha256": "bdee71e685c33b580e6f78ec65a2b360d26d43d9229cee632a8136cbaa32e164",
+   "bytes": 15094
+  }
+ }
+}

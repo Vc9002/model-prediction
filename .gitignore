@@ -139,6 +139,8 @@ scratch/
 data/market_quotes.db
 data/ledger.db
 dashboard/cache_snapshot.pkl
+# Its in-flight copy (dashboard/common.py writes then renames); the nightly sync could otherwise commit one.
+dashboard/cache_snapshot.*.tmp
 
 # task-observer log; belongs to the agent workspace, not the project
 skill-observations/
@@ -163,3 +165,10 @@ outputs/health/
 outputs/nfl_research/next_models_261218/e3_forward_scorer.json
 outputs/nfl_research/next_models_261218/e3_forward_scorer.md
 outputs/nfl_research/next_models_261218/e3_prediction_rows.csv
+
+# NCAAB research tables, rebuilt by scripts/ncaab_research (eval_spread_v9, eval_total_v9,
+# compare_v10/v11_day_by_day, extract_and_ablate_v13). Kept on disk; bulk, never published.
+outputs/ncaab/spread_v9/features_*.parquet
+outputs/ncaab/total_v9/features_*.parquet
+outputs/ncaab/v1[01]_overhaul/*_game_by_game_*.csv
+outputs/ncaab/v13_research/v13_extra_*.parquet

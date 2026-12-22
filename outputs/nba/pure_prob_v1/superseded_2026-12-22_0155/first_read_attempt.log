@@ -1,0 +1,13 @@
+Traceback (most recent call last):
+  File "<frozen runpy>", line 198, in _run_module_as_main
+  File "<frozen runpy>", line 88, in _run_code
+  File "E:\MP\scripts\nba_research\pure_prob_v1\evaluate.py", line 371, in <module>
+    main()
+  File "E:\MP\scripts\nba_research\pure_prob_v1\evaluate.py", line 365, in main
+    read_window(args.manifest_sha256)
+  File "E:\MP\scripts\nba_research\pure_prob_v1\evaluate.py", line 334, in read_window
+    bars = check_bars(table)
+           ^^^^^^^^^^^^^^^^^
+  File "E:\MP\scripts\nba_research\pure_prob_v1\evaluate.py", line 201, in check_bars
+    raise ValueError(f"{name} {measure} does not give back its published value and game count")
+ValueError: O1 brier does not give back its published value and game count

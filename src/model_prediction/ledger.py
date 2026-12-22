@@ -1630,7 +1630,14 @@ class PickLedger:
             declined[key] = version if declined.get(key, version) == version else None
         restored: list[str] = []
         with self._lock():
-            current = self._read_unlocked()
+            # Only the prior rows' own slots are tested, so a run that defers the export (the daily run)
+            # reads only their events: decoding a sport's whole live history cost seconds per restore
+            # (2026-12-21). A blank event_id is stored as NULL, which a per-event read cannot match.
+            event_ids = list(dict.fromkeys(row["event_id"] for row in prior_rows))
+            if self.authority == "sqlite" and _sqlite_xlsx_export_deferred() and all(event_ids):
+                current = [item for event_id in event_ids for item in self._read_unlocked(event_id=event_id)]
+            else:
+                current = self._read_unlocked()
             active = [row for row in current if row["status"] in ("open", "settled")]
             active_slots = {(row["league"].casefold(), row["event_id"], row["market_type"]) for row in active}
             active_versions = {
@@ -1674,7 +1681,8 @@ class PickLedger:
                 if self.authority != "sqlite":
                     current.append({**row, "status": "open"})
             if restored:
-                self._write_rows(self._read_unlocked() if self.authority == "sqlite" else current)
+                # Under sqlite authority `current` lacks the restored rows: export from the store.
+                self._write_export(current, self.authority == "sqlite")
         return restored
 
     def _retire_open_rows(
@@ -1690,7 +1698,10 @@ class PickLedger:
         removed: list[dict[str, str]] = []
         with self._lock():
             self._migrate_if_needed()
-            rows = self._read_unlocked()
+            # Only open rows can be retired, so a run that defers the export (the daily run) reads only
+            # those. Any other caller writes the workbook here and needs every row, read before the commit.
+            scoped = self.authority == "sqlite" and _sqlite_xlsx_export_deferred()
+            rows = self._read_unlocked(open_only=scoped)
             keep: list[dict[str, str]] = []
             for row in rows:
                 if row["pick_id"] in requested and row["status"] == PickStatus.OPEN.value:
@@ -1723,7 +1734,7 @@ class PickLedger:
                             event_type,
                             f"op-{event_type}-{row['pick_id']}",
                         )
-                self._write_rows(keep)
+                self._write_export(keep, scoped)
         for row in removed:
             self._mirror_row(
                 {**row, "status": retired_status},

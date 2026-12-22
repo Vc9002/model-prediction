@@ -1,0 +1,75 @@
+{
+ "idea": 7,
+ "verdict": "adopt (research baseline)",
+ "test": "log likelihood not worse than v1 by more than 0.002",
+ "games": 3960,
+ "log_likelihood_difference": -0.0005089099102933691,
+ "interval_99": [
+  -0.0025521617009757573,
+  0.001462640413462458
+ ],
+ "difference": {
+  "brier": {
+   "games": 3960,
+   "ours": 0.21034522673634837,
+   "other": 0.21035331590964626,
+   "difference": -8.089173297914598e-06,
+   "low": -0.0001685101280708492,
+   "high": 0.00014861718329350305
+  },
+  "log_loss": {
+   "games": 3960,
+   "ours": 0.6074235957695958,
+   "other": 0.6074428211685842,
+   "difference": -1.9225398988357716e-05,
+   "low": -0.00040551195576239376,
+   "high": 0.0003518610050856133
+  },
+  "winner_right": {
+   "games": 3960,
+   "ours": 0.6646464646464646,
+   "other": 0.6618686868686868,
+   "difference": 0.002777777777777778,
+   "low": -0.0005054782738942746,
+   "high": 0.006094662330094779
+  },
+  "margin_mae": {
+   "games": 3960,
+   "ours": 10.551688890846386,
+   "other": 10.55080564731801,
+   "difference": 0.0008832435283758735,
+   "low": -0.005620099927394679,
+   "high": 0.0071618937256930785
+  },
+  "total_mae": {
+   "games": 3960,
+   "ours": 14.539138644745364,
+   "other": 14.509857420318488,
+   "difference": 0.02928122442687412,
+   "low": 0.0032472234969239573,
+   "high": 0.056298942742597266
+  },
+  "log_likelihood": {
+   "games": 3960,
+   "ours": -7.616216844707002,
+   "other": -7.615707934796708,
+   "difference": -0.0005089099102933691,
+   "low": -0.0020404442944982237,
+   "high": 0.0009727546986930952
+  }
+ },
+ "log_likelihood_gain_by_season": {
+  "2023": -0.0011274674740208695,
+  "2024": -0.002008064011926957,
+  "2025": 0.0016060637794681775
+ },
+ "general_rule_information_only": {
+  "log_likelihood_gain": false,
+  "lower_bound_above_zero": false,
+  "seasons_up": false,
+  "margin_mae_not_worse": true,
+  "total_mae_not_worse": false,
+  "brier_not_worse": true
+ },
+ "season_market_picks_moved_from_off": 12
+}

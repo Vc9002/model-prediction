@@ -1,0 +1,391 @@
+{
+ "games": 23215,
+ "champion_rows_are_in_sample": true,
+ "orientation": {
+  "margin_vs_close": {
+   "n": 9003,
+   "correlation": 0.9124395698440858,
+   "slope_on_line": 0.8590409755285948,
+   "mean_abs_gap": 2.1707446568640947,
+   "mean_gap": -0.03232468172212384
+  },
+  "total_vs_close": {
+   "n": 5149,
+   "correlation": 0.9052955769500711,
+   "slope_on_line": 0.7751170851987013,
+   "mean_abs_gap": 3.2422315393145995,
+   "mean_gap": 0.27403440383795447
+  },
+  "margin_ladder": {
+   "n": 8996,
+   "share_games_never_rising": 1.0,
+   "share_games_lowest_above_highest": 1.0,
+   "largest_rise": 0.0
+  },
+  "total_ladder": {
+   "n": 2647,
+   "share_games_never_rising": 1.0,
+   "share_games_lowest_above_highest": 1.0,
+   "largest_rise": 0.0
+  },
+  "p_cover_mean": 0.49741994037659565,
+  "p_cover_sd": 0.03154988423543734,
+  "p_cover_corr_with_margin_minus_x": 0.9143948361943991,
+  "p_over_mean": 0.5016791036866891,
+  "p_over_sd": 0.008121185827464865
+ },
+ "champion_total_mean_vs_games_column": {
+  "n": 5149,
+  "mean_abs": 8.715843695981342e-15,
+  "max_abs": 5.684341886080802e-14
+ },
+ "study_total_weights": {
+  "iso90_avail": 0.2,
+  "iso180_avail": 0.35,
+  "v10_avail": 0.3,
+  "v9_1_hl_blend": 0.15
+ },
+ "total_over_served_vs_own_centre": {
+  "n": 2647,
+  "mean_abs": 0.05145202696217656,
+  "max_abs": 0.19985387949794114
+ },
+ "total_over_missing": {
+  "champion": 20568,
+  "champion_own_centre": 18067
+ },
+ "moneyline_vs_spread_champion": {
+  "all": {
+   "n": 9003,
+   "share_favourite_differs": 0.03332222592469177,
+   "mean_abs_p_home_gap": 0.017039297083459377
+  },
+  "2019": {
+   "n": 1312,
+   "share_favourite_differs": 0.026676829268292682,
+   "mean_abs_p_home_gap": 0.016070667184009336
+  },
+  "2020": {
+   "n": 1143,
+   "share_favourite_differs": 0.03412073490813648,
+   "mean_abs_p_home_gap": 0.01545455885353339
+  },
+  "2021": {
+   "n": 1171,
+   "share_favourite_differs": 0.034158838599487616,
+   "mean_abs_p_home_gap": 0.016064076627152
+  },
+  "2022": {
+   "n": 1323,
+   "share_favourite_differs": 0.034013605442176874,
+   "mean_abs_p_home_gap": 0.017546472053444916
+  },
+  "2023": {
+   "n": 1320,
+   "share_favourite_differs": 0.04318181818181818,
+   "mean_abs_p_home_gap": 0.0183731127614233
+  },
+  "2024": {
+   "n": 1319,
+   "share_favourite_differs": 0.03184230477634572,
+   "mean_abs_p_home_gap": 0.017615296738082535
+  },
+  "2025": {
+   "n": 1321,
+   "share_favourite_differs": 0.028009084027252083,
+   "mean_abs_p_home_gap": 0.017899578365142138
+  },
+  "2026": {
+   "n": 94,
+   "share_favourite_differs": 0.05319148936170213,
+   "mean_abs_p_home_gap": 0.01593692560969001
+  }
+ },
+ "champion_missing_by_season": {
+  "2008": {
+   "p_home": 1316,
+   "margin_point": 1316,
+   "p_cover": 1316,
+   "total_point": 1316,
+   "p_over": 1316,
+   "games": 1316,
+   "no_margin_number": 1316,
+   "no_total_number": 1316,
+   "opener_total": 0
+  },
+  "2009": {
+   "p_home": 1315,
+   "margin_point": 1315,
+   "p_cover": 1315,
+   "total_point": 1315,
+   "p_over": 1315,
+   "games": 1315,
+   "no_margin_number": 1315,
+   "no_total_number": 1315,
+   "opener_total": 0
+  },
+  "2010": {
+   "p_home": 1312,
+   "margin_point": 1312,
+   "p_cover": 1312,
+   "total_point": 1312,
+   "p_over": 1312,
+   "games": 1312,
+   "no_margin_number": 1312,
+   "no_total_number": 1312,
+   "opener_total": 0
+  },
+  "2011": {
+   "p_home": 1311,
+   "margin_point": 1311,
+   "p_cover": 1311,
+   "total_point": 1311,
+   "p_over": 1311,
+   "games": 1311,
+   "no_margin_number": 1311,
+   "no_total_number": 1311,
+   "opener_total": 0
+  },
+  "2012": {
+   "p_home": 1074,
+   "margin_point": 1074,
+   "p_cover": 1074,
+   "total_point": 1074,
+   "p_over": 1074,
+   "games": 1074,
+   "no_margin_number": 1074,
+   "no_total_number": 1074,
+   "opener_total": 0
+  },
+  "2013": {
+   "p_home": 1314,
+   "margin_point": 1314,
+   "p_cover": 1314,
+   "total_point": 1314,
+   "p_over": 1314,
+   "games": 1314,
+   "no_margin_number": 1314,
+   "no_total_number": 1314,
+   "opener_total": 0
+  },
+  "2014": {
+   "p_home": 1319,
+   "margin_point": 1319,
+   "p_cover": 1319,
+   "total_point": 1319,
+   "p_over": 1319,
+   "games": 1319,
+   "no_margin_number": 1319,
+   "no_total_number": 1319,
+   "opener_total": 0
+  },
+  "2015": {
+   "p_home": 1311,
+   "margin_point": 1311,
+   "p_cover": 1311,
+   "total_point": 1311,
+   "p_over": 1311,
+   "games": 1311,
+   "no_margin_number": 1311,
+   "no_total_number": 1311,
+   "opener_total": 0
+  },
+  "2016": {
+   "p_home": 1316,
+   "margin_point": 1316,
+   "p_cover": 1316,
+   "total_point": 1316,
+   "p_over": 1316,
+   "games": 1316,
+   "no_margin_number": 1316,
+   "no_total_number": 1316,
+   "opener_total": 0
+  },
+  "2017": {
+   "p_home": 1309,
+   "margin_point": 1309,
+   "p_cover": 1309,
+   "total_point": 1309,
+   "p_over": 1309,
+   "games": 1309,
+   "no_margin_number": 0,
+   "no_total_number": 0,
+   "opener_total": 0
+  },
+  "2018": {
+   "p_home": 1313,
+   "margin_point": 1313,
+   "p_cover": 1313,
+   "total_point": 1313,
+   "p_over": 1313,
+   "games": 1313,
+   "no_margin_number": 1,
+   "no_total_number": 1,
+   "opener_total": 0
+  },
+  "2019": {
+   "p_home": 1,
+   "margin_point": 1,
+   "p_cover": 1,
+   "total_point": 1313,
+   "p_over": 1313,
+   "games": 1313,
+   "no_margin_number": 1,
+   "no_total_number": 1,
+   "opener_total": 0
+  },
+  "2020": {
+   "p_home": 1,
+   "margin_point": 1,
+   "p_cover": 1,
+   "total_point": 1144,
+   "p_over": 1144,
+   "games": 1144,
+   "no_margin_number": 1,
+   "no_total_number": 1,
+   "opener_total": 0
+  },
+  "2021": {
+   "p_home": 0,
+   "margin_point": 0,
+   "p_cover": 1,
+   "total_point": 1171,
+   "p_over": 1171,
+   "games": 1171,
+   "no_margin_number": 1,
+   "no_total_number": 2,
+   "opener_total": 0
+  },
+  "2022": {
+   "p_home": 0,
+   "margin_point": 0,
+   "p_cover": 0,
+   "total_point": 25,
+   "p_over": 25,
+   "games": 1323,
+   "no_margin_number": 0,
+   "no_total_number": 0,
+   "opener_total": 0
+  },
+  "2023": {
+   "p_home": 0,
+   "margin_point": 0,
+   "p_cover": 0,
+   "total_point": 47,
+   "p_over": 47,
+   "games": 1320,
+   "no_margin_number": 0,
+   "no_total_number": 0,
+   "opener_total": 0
+  },
+  "2024": {
+   "p_home": 0,
+   "margin_point": 0,
+   "p_cover": 5,
+   "total_point": 55,
+   "p_over": 1319,
+   "games": 1319,
+   "no_margin_number": 5,
+   "no_total_number": 1,
+   "opener_total": 1318
+  },
+  "2025": {
+   "p_home": 0,
+   "margin_point": 0,
+   "p_cover": 1,
+   "total_point": 90,
+   "p_over": 1321,
+   "games": 1321,
+   "no_margin_number": 1,
+   "no_total_number": 0,
+   "opener_total": 1288
+  },
+  "2026": {
+   "p_home": 0,
+   "margin_point": 0,
+   "p_cover": 0,
+   "total_point": 11,
+   "p_over": 18,
+   "games": 94,
+   "no_margin_number": 0,
+   "no_total_number": 0,
+   "opener_total": 8
+  }
+ },
+ "stored_inputs_comparison": {
+  "note": "No study file holds champion predictions. The input cache was built from the spread_v13 cache, so zero gaps on moneyline and spread are identity, not independent agreement. The total_v14 cache is an independent build.",
+  "moneyline": {
+   "p_home": {
+    "n": 9003,
+    "mean_abs": 0.0,
+    "max_abs": 0.0
+   },
+   "features": {
+    "m_v10": {
+     "n": 9003,
+     "mean_abs": 0.0,
+     "max_abs": 0.0
+    },
+    "m_c9": {
+     "n": 9003,
+     "mean_abs": 0.0,
+     "max_abs": 0.0
+    },
+    "m_c10": {
+     "n": 9003,
+     "mean_abs": 0.0,
+     "max_abs": 0.0
+    },
+    "m_90": {
+     "n": 9003,
+     "mean_abs": 0.0,
+     "max_abs": 0.0
+    },
+    "m_exavail": {
+     "n": 9003,
+     "mean_abs": 0.0,
+     "max_abs": 0.0
+    },
+    "warm_elo_mid_logit": {
+     "n": 9003,
+     "mean_abs": 0.0,
+     "max_abs": 0.0
+    }
+   }
+  },
+  "spread": {
+   "margin_point": {
+    "n": 9003,
+    "mean_abs": 0.0,
+    "max_abs": 0.0
+   },
+   "p_cover": {
+    "n": 8996,
+    "mean_abs": 0.0,
+    "max_abs": 0.0
+   }
+  },
+  "total": {
+   "total_point": {
+    "n": 5149,
+    "mean_abs": 0.0,
+    "max_abs": 0.0
+   },
+   "p_cls_over": {
+    "n": 5148,
+    "mean_abs": 0.0007749896352051955,
+    "max_abs": 0.027328606233189667
+   },
+   "features_differing": {
+    "p_repl_c9": {
+     "n": 5149,
+     "mean_abs": 0.4782572935412239,
+     "max_abs": 19.03466406819018,
+     "games_differing": 401,
+     "share_stored_larger": 1.0
+    }
+   }
+  }
+ },
+ "run_seconds": 42.3
+}

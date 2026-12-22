@@ -1,0 +1,78 @@
+{
+ "idea": 6,
+ "verdict": "not adopted",
+ "checks": {
+  "log_likelihood_gain": false,
+  "lower_bound_above_zero": false,
+  "seasons_up": false,
+  "margin_mae_not_worse": true,
+  "total_mae_not_worse": true,
+  "brier_not_worse": true,
+  "extra_bar": true
+ },
+ "games": 3960,
+ "difference": {
+  "brier": {
+   "games": 3960,
+   "ours": 0.21035331590964626,
+   "other": 0.21035331590964626,
+   "difference": 0.0,
+   "low": 0.0,
+   "high": 0.0
+  },
+  "log_loss": {
+   "games": 3960,
+   "ours": 0.6074428211685842,
+   "other": 0.6074428211685842,
+   "difference": 0.0,
+   "low": 0.0,
+   "high": 0.0
+  },
+  "winner_right": {
+   "games": 3960,
+   "ours": 0.6618686868686868,
+   "other": 0.6618686868686868,
+   "difference": 0.0,
+   "low": 0.0,
+   "high": 0.0
+  },
+  "margin_mae": {
+   "games": 3960,
+   "ours": 10.55080564731801,
+   "other": 10.55080564731801,
+   "difference": 0.0,
+   "low": 0.0,
+   "high": 0.0
+  },
+  "total_mae": {
+   "games": 3960,
+   "ours": 14.509857420318488,
+   "other": 14.509857420318488,
+   "difference": 0.0,
+   "low": 0.0,
+   "high": 0.0
+  },
+  "log_likelihood": {
+   "games": 3960,
+   "ours": -7.615707934796708,
+   "other": -7.615707934796708,
+   "difference": 0.0,
+   "low": 0.0,
+   "high": 0.0
+  }
+ },
+ "log_likelihood_gain_by_season": {
+  "2023": 0.0,
+  "2024": 0.0,
+  "2025": 0.0
+ },
+ "log_likelihood_gain_99": {
+  "low": 0.0,
+  "high": 0.0
+ },
+ "extra_bar": {
+  "name": "margin MAE does not rise",
+  "new_minus_v1": 0.0,
+  "passed": true
+ }
+}

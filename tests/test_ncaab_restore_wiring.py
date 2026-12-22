@@ -85,6 +85,54 @@ def test_declined_slot_is_not_resurrected_by_restore(flat_ledger):
     assert row["pick_id"] not in [r["pick_id"] for r in flat_ledger.rows()]
 
 
+@pytest.mark.parametrize("deferred", [False, True])
+def test_retire_and_restore_still_export_every_row(flat_ledger, deferred):
+    """Both read only the rows they need; the workbook must still hold all the others."""
+    from contextlib import nullcontext
+
+    from model_prediction.ledger import defer_sqlite_xlsx_exports
+
+    voided = _log_league(flat_ledger, League.NCAAB, "g0")
+    flat_ledger.void(voided["pick_id"], "test")  # a non-open row on an event neither call touches
+    _log_league(flat_ledger, League.NCAAB, "g2")
+    row = _log_league(flat_ledger, League.NCAAB, "g1")
+    sport_ledger = flat_ledger._ledger_for_pick_id(row["pick_id"])
+    scope = defer_sqlite_xlsx_exports if deferred else nullcontext
+
+    def states(rows):
+        return sorted((item["event_id"], item["status"]) for item in rows)
+
+    with scope():
+        assert flat_ledger.supersede_open_rows([row["pick_id"]], "test", True) == [row["pick_id"]]
+    assert (
+        states(sport_ledger.export_rows())
+        == states(sport_ledger.rows())
+        == [("g0", "settled"), ("g2", "open")]
+    )
+    with scope():
+        assert flat_ledger.restore_unreplaced_picks([row]) == [row["pick_id"]]
+    expected = [("g0", "settled"), ("g1", "open"), ("g2", "open")]
+    assert states(sport_ledger.export_rows()) == states(sport_ledger.rows()) == expected
+
+
+def test_deferred_restore_leaves_a_replaced_slot_retired(flat_ledger):
+    """The per-event read must see a replacement on any of the prior rows' events, not only the first."""
+    from model_prediction.ledger import defer_sqlite_xlsx_exports
+
+    first = _log_league(flat_ledger, League.NCAAB, "g1")
+    second = _log_league(flat_ledger, League.NCAAB, "g2")
+    with defer_sqlite_xlsx_exports():
+        flat_ledger.supersede_open_rows([first["pick_id"], second["pick_id"]], "test", True)
+        # A newer model version takes g2's slot: the unique index alone would let the old row reopen.
+        request, eligibility = _ncaab_request("g2")
+        flat_ledger.append_evaluated(
+            dataclasses.replace(request, model_version="challenger"),
+            eligibility,
+            now=datetime(2026, 11, 14, 11, tzinfo=UTC),
+        )
+        assert flat_ledger.restore_unreplaced_picks([first, second]) == [first["pick_id"]]
+
+
 def test_scheduled_daily_path_captures_before_clearing_and_restores_after_forecasts():
     """run_daily is too heavy to execute here; pin the wiring that was missing.
 

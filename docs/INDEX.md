@@ -59,6 +59,8 @@ page only says where everything else is.
   [cover chance and margins](../outputs/ncaaf/spread_261204/),
   [total term and ceilings](../outputs/ncaaf/total_261204/),
   [champion comparison and 2027 gate draft](../outputs/ncaaf/champions_261204/).
+- 12-21: [NBA joint model study](../outputs/nba/overhaul_261221/) (`nba-joint-v1`; [results](../outputs/nba/overhaul_261221/RESULTS.md), plan, final tables,
+  deviation, proposed forward check; main forecast equal to the anchor).
 - Reviews: [NBA and others 11-11](MODEL_REVIEW_2026-11-11.md), [NBA v10 plan](NBA_REVIEW_AND_V10_PLAN_2026-11-20.md),
   [NBA v5 refit](NBA_LR_V5_REFIT_2026-11-12.md), [NFL losses](NFL_LOSS_INVESTIGATION_2026-11-12.md),
   [NCAAB losses](NCAAB_LOSS_AUDIT_2026-11-10.md), [NCAAB v6 fixes](NCAAB_V6_REVIEW_FIXES_2026-11-12.md),

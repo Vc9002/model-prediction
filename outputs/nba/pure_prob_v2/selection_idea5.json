@@ -1,0 +1,181 @@
+{
+ "note": "Made after idea 5's verdict. For information only; it changes no choice or verdict.",
+ "loss": "summed one-day-ahead Gaussian negative log likelihood of margin and total; lower is better",
+ "shares": {
+  "active_team_games": 3318,
+  "no_last_season": 42,
+  "report_used": 1648,
+  "listed_only": 1681,
+  "no_box": 268,
+  "mean_share": 0.3574798616400934
+ },
+ "folds": {
+  "2023": {
+   "C4": {
+    "seasons_read": [
+     2019,
+     2020,
+     2021,
+     2022
+    ],
+    "games_scored": 4940,
+    "loss": {
+     "0.0": 41418.48535644897,
+     "0.25": 41419.43431033952,
+     "0.5": 41420.41360074666,
+     "1.0": 41422.420079930234,
+     "2.0": 41426.46683689371,
+     "4.0": 41434.247739914565,
+     "8.0": 41448.088164950736
+    },
+    "loss_minus_off": {
+     "0.0": 0.0,
+     "0.25": 0.9489538905545487,
+     "0.5": 1.9282442976909806,
+     "1.0": 3.934723481266701,
+     "2.0": 7.981480444745102,
+     "4.0": 15.76238346559694,
+     "8.0": 29.602808501767868
+    },
+    "chosen_K": 0.0,
+    "best_other_K": 0.25,
+    "best_other_minus_off": 0.9489538905545487,
+    "tied_with_off": [],
+    "team_games_given_variance": 2011,
+    "team_games_given_variance_in_scored_seasons": 1644,
+    "games_given_variance": 1053,
+    "mean_share_given": 0.38213708558088505,
+    "moves_at_K8": {
+     "margin": {
+      "mean_abs_move_points": 0.46905724325053594,
+      "p95_abs_move_points": 1.2364373268897337,
+      "max_abs_move_points": 2.772607194842604,
+      "mean_added_forecast_variance_points2": 6.452180410810983,
+      "games_with_more_variance": 1053
+     },
+     "total": {
+      "mean_abs_move_points": 0.5239664769356596,
+      "p95_abs_move_points": 1.3602995362130796,
+      "max_abs_move_points": 2.749060431916405,
+      "mean_added_forecast_variance_points2": 7.098245288668226,
+      "games_with_more_variance": 1053
+     }
+    }
+   }
+  },
+  "2024": {
+   "C4": {
+    "seasons_read": [
+     2019,
+     2020,
+     2021,
+     2022,
+     2023
+    ],
+    "games_scored": 6260,
+    "loss": {
+     "0.0": 52392.089717412106,
+     "0.25": 52393.20235133417,
+     "0.5": 52394.36382581106,
+     "1.0": 52396.76653794217,
+     "2.0": 52401.65487409803,
+     "4.0": 52411.11010497894,
+     "8.0": 52428.02296559786
+    },
+    "loss_minus_off": {
+     "0.0": 0.0,
+     "0.25": 1.1126339220645605,
+     "0.5": 2.2741083989531035,
+     "1.0": 4.676820530061377,
+     "2.0": 9.565156685923284,
+     "4.0": 19.0203875668376,
+     "8.0": 35.93324818575638
+    },
+    "chosen_K": 0.0,
+    "best_other_K": 0.25,
+    "best_other_minus_off": 1.1126339220645605,
+    "tied_with_off": [],
+    "team_games_given_variance": 2431,
+    "team_games_given_variance_in_scored_seasons": 2064,
+    "games_given_variance": 1270,
+    "mean_share_given": 0.3708088890862015,
+    "moves_at_K8": {
+     "margin": {
+      "mean_abs_move_points": 0.49073405006433213,
+      "p95_abs_move_points": 1.2872176958450747,
+      "max_abs_move_points": 2.8236096516138485,
+      "mean_added_forecast_variance_points2": 6.274777167905923,
+      "games_with_more_variance": 1270
+     },
+     "total": {
+      "mean_abs_move_points": 0.5517035790607273,
+      "p95_abs_move_points": 1.4847558924522701,
+      "max_abs_move_points": 2.7631382125972266,
+      "mean_added_forecast_variance_points2": 6.957056410961748,
+      "games_with_more_variance": 1270
+     }
+    }
+   }
+  },
+  "2025": {
+   "C4": {
+    "seasons_read": [
+     2019,
+     2020,
+     2021,
+     2022,
+     2023,
+     2024
+    ],
+    "games_scored": 7579,
+    "loss": {
+     "0.0": 63409.17843487634,
+     "0.25": 63410.5932108806,
+     "0.5": 63412.06001043257,
+     "1.0": 63415.07494253955,
+     "2.0": 63421.16492552716,
+     "4.0": 63432.87671530162,
+     "8.0": 63453.74546289995
+    },
+    "loss_minus_off": {
+     "0.0": 0.0,
+     "0.25": 1.4147760042615118,
+     "0.5": 2.8815755562318373,
+     "1.0": 5.896507663208467,
+     "2.0": 11.986490650822816,
+     "4.0": 23.698280425283883,
+     "8.0": 44.567028023608145
+    },
+    "chosen_K": 0.0,
+    "best_other_K": 0.25,
+    "best_other_minus_off": 1.4147760042615118,
+    "tied_with_off": [],
+    "team_games_given_variance": 2851,
+    "team_games_given_variance_in_scored_seasons": 2484,
+    "games_given_variance": 1487,
+    "mean_share_given": 0.3636641247044029,
+    "moves_at_K8": {
+     "margin": {
+      "mean_abs_move_points": 0.5002664364673349,
+      "p95_abs_move_points": 1.2925469065332928,
+      "max_abs_move_points": 2.959049025359907,
+      "mean_added_forecast_variance_points2": 6.191110538538119,
+      "games_with_more_variance": 1487
+     },
+     "total": {
+      "mean_abs_move_points": 0.5591383766091426,
+      "p95_abs_move_points": 1.4838336936553305,
+      "max_abs_move_points": 2.7906968105677095,
+      "mean_added_forecast_variance_points2": 6.829373618830357,
+      "games_with_more_variance": 1487
+     }
+    }
+   }
+  }
+ },
+ "sha256": {
+  "returning.py": "8e30063d7352bcc977a93ff2d9f4a990a02a6bbf43bfe829426f572e021645f2",
+  "selection_idea5.py": "494b2c0f68c48fce402c5fefe55cfe9b1b4860faf5e9c416b1f3687229a1cd64",
+  "RULES_V2_RETURNING.md": "6edc6fe5cef63f0660b88e1326242a3cdd59a40ed470e21a5e4406f4f3574668"
+ }
+}
