@@ -4,6 +4,8 @@ from __future__ import annotations
 
 import json
 from datetime import UTC, datetime, timedelta
+from functools import partial
+from pathlib import Path
 from types import SimpleNamespace
 
 import numpy as np
@@ -272,7 +274,7 @@ def fake_candidates(tmp_path, monkeypatch):
     def build_history(date_et, *, freeze):
         if cd.raises:
             raise getattr(cd, cd.raises)("made up")
-        return SimpleNamespace(sha256={"past_rows_v1": "a"})
+        return SimpleNamespace(sha256={"past_rows_v1": "a"}, flags=[], results_through="2027-01-03")
 
     def forecast_game(game_id, history, report, tip_utc=None):
         if cd.raises:
@@ -463,7 +465,7 @@ def test_a_clock_behind_the_log_saves_and_logs_nothing(run):
     with pytest.raises(rf.ClockBehind):
         run.tip(TIP - timedelta(minutes=30))
     assert run.stub.calls == 0 and (run.root / chainlog.CHAIN).read_bytes() == after
-    assert "behind the last log line" in check(run, TIP - timedelta(minutes=30))
+    assert "minutes behind the latest recorded time" in check(run, TIP - timedelta(minutes=30))
     assert rf.run_logged(run.root, "tip", lambda: run.tip(TIP - timedelta(minutes=30))) == rf.EXIT_CLOCK
     assert not (run.root / rf.HALT).exists()
 
@@ -720,6 +722,44 @@ def test_heads_longer_than_the_log_halt_a_pass(run):
         rf.tip_pass(run.root, run.freeze, run.manifest, run.stub, run.schedule, heads=path, clock=run.clock)
 
 
+def test_an_earlier_pass_time_past_the_tip_stops_the_game(run, monkeypatch):
+    """A pass that may run still knows the game's tip has already been seen."""
+    monkeypatch.setattr(rf, "CLOCK_SLACK", timedelta(hours=1))  # so only the tip check can refuse
+    rf.record_pass(run.root, "tip", TIP, 0, None)
+    run.tip(TIP - timedelta(minutes=30))
+    assert "saved" not in run.kinds() and "excluded" in run.kinds() and run.stub.calls == 0
+
+
+def test_the_last_look_before_saving_reads_the_recorded_time(run):
+    run.clock.now = TIP - timedelta(minutes=40)
+    made = run.stub.forecast(run.slate[0], {})
+    with pytest.raises(rf.TooLate):
+        rf.save_game(run.root, run.copy, run.slate[0], made, freeze_sha256="x", clock=run.clock, recorded=TIP)
+    assert not (run.root / "games" / "401").exists()
+
+
+def test_an_unreadable_outside_record_does_not_stop_the_clock_check(run, tmp_path):
+    assert rf.recorded_time(run.root, tmp_path) is None  # a folder where the heads file should be
+
+
+def test_a_scoreboard_of_another_day_is_an_empty_slate(monkeypatch):
+    from model_prediction.data_sources.espn import ESPNClient
+
+    stale = {"id": "7", "season": {"type": 2, "year": 2027}, "date": "2027-01-02T00:30Z"}
+    stale["competitions"] = [{"competitors": []}]
+    monkeypatch.setattr(ESPNClient, "scoreboard", lambda *args: {"events": [stale]})
+    empty: set = set()
+    assert rf.espn_games("2027-01-04", empty=empty) == [] and empty == {"2027-01-04"}
+
+
+def test_a_confirmed_day_without_games_is_not_reported_again(tmp_path):
+    run = Test(tmp_path, datetime.fromisoformat("2026-12-01T12:00:00+00:00"))
+    at = datetime.fromisoformat("2027-01-04T20:00:00+00:00")
+    assert rf.CONFIRMED_NO_GAMES in empty_check(run, at, "2027-01-04")
+    (run.root / rf.CONFIRMED_NO_GAMES).write_text("2027-01-04 All-Star break\n\n", encoding="utf-8")
+    assert "no games listed" not in empty_check(run, at, "2027-01-04")
+
+
 def test_a_bad_second_scoreboard_is_not_an_empty_slate(monkeypatch):
     """The slate comes from a second request of its own."""
     from model_prediction.data_sources.espn import ESPNClient
@@ -747,3 +787,91 @@ def test_start_refuses_heads_left_by_an_earlier_log(run, tmp_path):
     with pytest.raises(SystemExit, match="earlier log"):
         rf.start(fresh, run.freeze, run.manifest, approved_by="t", in_test=False, heads=path, clock=run.clock)
     assert not (fresh / rf.HALT).exists() and not chainlog.verify(fresh)
+
+
+@pytest.mark.parametrize("record", ["passes", "heads"])
+def test_a_clock_set_back_behind_an_earlier_pass_saves_nothing(run, record):
+    """A pass that wrote no log line is still evidence of the time."""
+    later, heads = TIP + timedelta(hours=1), None
+    if record == "passes":
+        rf.record_pass(run.root, "tip", later, 0, None)
+    else:
+        heads = run.root.with_name("heads.csv")
+        rf.record_pass(run.root, "tip", later, 0, heads)
+        (run.root / rf.PASSES).unlink()
+    run.clock.now = TIP - timedelta(minutes=30)
+    with pytest.raises(rf.ClockBehind):
+        rf.tip_pass(run.root, run.freeze, run.manifest, run.stub, run.schedule, heads=heads, clock=run.clock)
+    assert "saved" not in run.kinds()
+    found = rf.health(run.root, run.schedule, heads=heads, clock=run.clock)
+    assert "minutes behind" in found
+
+
+def empty_check(run, at: datetime, day: str) -> str:
+    def schedule(date_et: str, empty: set) -> list:
+        if date_et == day:
+            empty.add(date_et)
+        return []
+
+    run.clock.now, empty = at, set()
+    return rf.health(run.root, partial(schedule, empty=empty), empty=empty, clock=run.clock) or ""
+
+
+@pytest.mark.parametrize(
+    ("day", "expected"),
+    [("2027-01-04", True), ("2027-04-20", True), ("2027-08-10", False), ("2026-12-24", False)],
+)
+def test_an_empty_scoreboard_in_season_is_to_be_confirmed(tmp_path, day, expected):
+    run = Test(tmp_path, datetime.fromisoformat("2026-12-01T12:00:00+00:00"))
+    found = empty_check(run, datetime.fromisoformat(f"{day}T20:00:00+00:00"), day)
+    assert (f"no games listed, confirm: {day}" in found) is expected
+
+
+def test_the_real_schedule_names_an_empty_day(monkeypatch):
+    from model_prediction.data_sources.espn import ESPNClient
+
+    monkeypatch.setattr(ESPNClient, "scoreboard", lambda *args: {"events": []})
+    empty: set = set()
+    assert rf.espn_games("2027-01-04", empty=empty) == [] and empty == {"2027-01-04"}
+
+
+@pytest.mark.parametrize("name", ["head_rows", "read_bytes"])
+def test_a_pass_finishing_during_a_check_is_not_a_cut_log(run, monkeypatch, name):
+    ran(run, TIP - timedelta(minutes=30))
+    heads = run.root.with_name("heads.csv")
+    rf.record_pass(run.root, "tip", run.clock.now, 0, heads)
+    owner = rf if name == "head_rows" else Path
+    real, done = getattr(owner, name), []
+
+    def finishing(*args):
+        copy_read = name == "read_bytes" and args[0] != run.copy / chainlog.CHAIN
+        early = real(*args) if name == "read_bytes" else None
+        if not done and not copy_read:
+            done.append(1)
+            chainlog.append(run.root, "tip_changed", "999", {"tip_utc": TIP.isoformat()}, now=run.clock.now)
+            rf.mirror(run.root, run.copy)
+            rf.record_pass(run.root, "tip", run.clock.now, 0, heads)
+        return early if name == "read_bytes" else real(*args)
+
+    monkeypatch.setattr(owner, name, finishing)
+    run.clock.now = TIP + timedelta(minutes=30)
+    found = rf.health(run.root, run.schedule, copy=run.copy, heads=heads, clock=run.clock) or ""
+    assert done and "chain-head file" not in found and "second copy" not in found
+
+
+def test_the_start_line_is_covered_by_its_own_row(tmp_path):
+    run = Test(tmp_path, TIP - timedelta(hours=9))
+    start = chainlog.verify(run.root)[0]
+    utc = (datetime.fromisoformat(start["utc"]) - timedelta(seconds=2)).isoformat()
+    heads = run.root.with_name("heads.csv")
+    heads.write_text(f"{HEADER}{utc},start,0,{start['hash']},1,0\n")
+    run.clock.now = TIP - timedelta(hours=7)
+    assert "behind" not in (rf.health(run.root, run.schedule, heads=heads, clock=run.clock) or "")
+
+
+def test_the_morning_log_says_what_the_history_lacked(tmp_path):
+    history = SimpleNamespace(sha256={"a": "b"}, flags=["no box score"], results_through="2027-01-03")
+    candidates = rf.Candidates(tmp_path / "FROZEN.json", None, tmp_path / "history")
+    candidates._history = lambda date_et: history
+    built = candidates.build("2027-01-04")
+    assert built["history_flags"] == ["no box score"] and built["results_through"] == "2027-01-03"

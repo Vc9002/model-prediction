@@ -19,7 +19,7 @@ repo, and is refused for the real folder. A second ``start``, another ``--freeze
 
 Every save and the log are written a second time on another drive (``chainlog.COPY_ROOT``). A failed copy
 never costs the first save: ``check`` reports it and the morning pass writes a missing game copy again.
-A clock more than 5 minutes behind the last log line saves and logs nothing (exit 3).
+A clock more than 5 minutes behind the last log line or pass saves and logs nothing (exit 3).
 
 Each pass appends to ``run.log`` under the root and leaves ``last_<pass>.json`` (time, exit code, seconds,
 peak memory), which ``status`` shows.
@@ -93,6 +93,10 @@ LOOKBACK = timedelta(days=7)  # how far back ``check`` looks
 HEADS_FAILED = "heads_failed"  # when a chain head was last not written
 KNOWN_SEASON_TYPES = (1, 2, 3, 4, 5)  # ESPN's: preseason, regular, post, off and play-in
 SCHEDULED_SEASON_TYPES = (2, 3, 5)  # the ones inputs.espn_schedule keeps
+SEASON_DAYS = ((10, 19), (6, 22))  # month and day: opening night to the last possible Finals game
+NO_GAME_DATES = frozenset({"2026-11-26", "2026-12-24", "2027-11-25", "2027-12-24"})  # Thanksgiving, Dec 24
+# In the test folder, one date a line: days a person confirmed had no games. It only quiets ``check``.
+CONFIRMED_NO_GAMES = "confirmed_no_games.txt"
 EXIT_HALTED = 2
 EXIT_CLOCK = 3
 EXIT_LOCKED = 75
@@ -206,9 +210,33 @@ def check_frozen(freeze: Path, manifest: Path, first: Mapping[str, Any]) -> None
             raise Halt(f"{name} changed after the freeze")
 
 
-def behind(records: Sequence[Mapping[str, Any]], now: datetime) -> timedelta | None:
-    """How far the clock is behind the last log line, once that is more than the slack."""
-    lag = datetime.fromisoformat(records[-1]["utc"]) - now
+def recorded_time(root: Path, heads: Path | None) -> datetime | None:
+    """The latest pass time outside the log: a pass that wrote no log line still saw that time."""
+    texts = []
+    for path in (root / PASSES, heads):
+        try:
+            if path is not None:
+                lines = path.read_text(encoding="utf-8", errors="replace").split("\n")[:-1]
+                texts += [(path == heads, line) for line in lines]
+        except OSError:  # missing or held open: the log's own time still guards the pass
+            continue
+    found = []
+    for is_head, line in texts:
+        try:
+            moment = datetime.fromisoformat(line.split(",")[0] if is_head else json.loads(line)["utc"])
+        except (ValueError, KeyError, TypeError):
+            continue
+        if moment.tzinfo is not None:
+            found.append(moment)
+    return max(found, default=None)
+
+
+def behind(
+    records: Sequence[Mapping[str, Any]], now: datetime, recorded: datetime | None = None
+) -> timedelta | None:
+    """How far the clock is behind the latest recorded time, once that is more than the slack."""
+    latest = datetime.fromisoformat(records[-1]["utc"])
+    lag = max(latest, recorded or latest) - now
     return lag if lag > CLOCK_SLACK else None
 
 
@@ -276,7 +304,8 @@ def head_rows(heads: Path, records: Sequence[Mapping[str, Any]]) -> list[tuple[s
     started, found = datetime.fromisoformat(records[0]["utc"]), []
     for utc, head, length in _head_fields(heads):
         try:
-            if datetime.fromisoformat(utc) >= started:
+            # The start row carries its pass's start time, which is before the start line's.
+            if head == records[0]["hash"] or datetime.fromisoformat(utc) >= started:
                 found.append((head, length))
         except (ValueError, TypeError):  # TypeError: a time without a zone
             continue
@@ -305,7 +334,7 @@ def open_log(
     check_frozen(freeze, manifest, first)
     if (root / chainlog.READ_STARTED).exists():
         raise ReadStarted
-    if behind(records, clock()):
+    if behind(records, clock(), recorded_time(root, heads)):
         raise ClockBehind
     if heads is not None:
         try:
@@ -432,18 +461,30 @@ def _csv(frame: pd.DataFrame) -> bytes:
     return frame.to_csv(index=False, lineterminator="\n").encode()
 
 
-def tip_passed_in_log(game: Game, records: Sequence[Mapping[str, Any]]) -> bool:
-    """Some line was already written at or after this tip, whatever the clock says now."""
-    return game.tip_utc <= max(datetime.fromisoformat(r["utc"]) for r in records)
+def tip_passed_in_log(
+    game: Game, records: Sequence[Mapping[str, Any]], recorded: datetime | None = None
+) -> bool:
+    """A line or a pass already saw a time at or after this tip, whatever the clock says now."""
+    latest = max(datetime.fromisoformat(r["utc"]) for r in records)
+    return game.tip_utc <= max(latest, recorded or latest)
 
 
-def save_game(root: Path, copy: Path, game: Game, made: Made, *, freeze_sha256: str, clock: Clock) -> None:
+def save_game(
+    root: Path,
+    copy: Path,
+    game: Game,
+    made: Made,
+    *,
+    freeze_sha256: str,
+    clock: Clock,
+    recorded: datetime | None = None,
+) -> None:
     """Write one game's folder twice and its ``saved`` line, once and only while the clock is before tip."""
     final = root / chainlog.GAMES / game.event_id
     records = chainlog.verify(root)
     if final.exists() or game.event_id in read_state(records).saved:
         raise AlreadySaved(game.event_id)
-    if tip_passed_in_log(game, records):
+    if tip_passed_in_log(game, records, recorded):
         raise TooLate(game.event_id)
     if any(sorted(t["model"]) != sorted(MODELS) for t in (made.rows, made.forms, made.forecasts)):
         raise ValueError("a save needs all three models")
@@ -550,6 +591,7 @@ def tip_pass(
     with pass_lock(root):
         records = open_log(root, freeze, manifest, clock, heads)
         freeze_sha256 = records[0]["data"]["freeze_manifest_sha256"]
+        recorded = recorded_time(root, heads)
         copy = choose_copy(root, records, copy)
         mirror(root, copy)
         now = clock()
@@ -568,7 +610,7 @@ def tip_pass(
                 continue
             if game.state != "pre" or game.status in CANCELLED_STATUS:
                 continue
-            if tip_passed_in_log(game, chainlog.verify(root)):
+            if tip_passed_in_log(game, chainlog.verify(root), recorded):
                 chainlog.append(
                     root, "excluded", game.event_id, {"reason": "TIP_BEFORE_LOG_TIME"}, now=clock()
                 )
@@ -581,7 +623,7 @@ def tip_pass(
                 if game.date_et not in histories:
                     histories[game.date_et] = forecaster.load(game.date_et, built)
                 made = forecaster.forecast(game, histories[game.date_et])
-                save_game(root, copy, game, made, freeze_sha256=freeze_sha256, clock=clock)
+                save_game(root, copy, game, made, freeze_sha256=freeze_sha256, clock=clock, recorded=recorded)
             except (Halt, ClockBehind, chainlog.ChainError):
                 raise
             except TooLate:
@@ -688,7 +730,8 @@ def _ran(root: Path) -> list[datetime]:
 
 def copy_problem(root: Path, copy: Path, records: Sequence[Mapping[str, Any]], now: datetime) -> str | None:
     try:
-        first, second = (root / chainlog.CHAIN).read_bytes(), (copy / chainlog.CHAIN).read_bytes()
+        # The copy first: a pass running now only appends, so the log read after holds all of it.
+        second, first = (copy / chainlog.CHAIN).read_bytes(), (root / chainlog.CHAIN).read_bytes()
         whole = first[: first.rfind(b"\n") + 1]
         have = second.count(b"\n")
         if not whole.startswith(second) or (second and not second.endswith(b"\n")):
@@ -726,6 +769,7 @@ def heads_problem(
         rows = head_rows(heads, records)
     except OSError as error:
         return [*found, f"the chain-head file cannot be read: {type(error).__name__}"]
+    records = chainlog.verify(root)  # after the rows: a pass that just finished is not a cut log
     if cut_log(records, rows):
         return [*found, "the chain-head file has a line the log does not have: the log was cut or rewritten"]
     covered = max((n for _, n in rows), default=0)
@@ -795,6 +839,22 @@ def slate_problems(
     return found
 
 
+def _confirmed_no_games(root: Path) -> set[str]:
+    try:
+        text = (root / CONFIRMED_NO_GAMES).read_text(encoding="utf-8-sig", errors="replace")
+    except OSError:
+        return set()
+    return {line.split()[0] for line in text.splitlines() if line.split()}
+
+
+def _expects_games(date_et: str) -> bool:
+    """A date in the season or playoffs that is not a known day off."""
+    day = datetime.fromisoformat(date_et)
+    opening, end = SEASON_DAYS
+    in_season = (day.month, day.day) >= opening or (day.month, day.day) <= end
+    return in_season and date_et not in NO_GAME_DATES
+
+
 def health(
     root: Path,
     schedule: Callable[[str], list[Game]],
@@ -802,11 +862,13 @@ def health(
     copy: Path | None = None,
     heads: Path | None = None,
     unknown: set[str] | None = None,
+    empty: set[str] | None = None,
     clock: Clock = utc_now,
 ) -> str | None:
     """None when healthy, else one line naming every problem found. Writes nothing.
 
-    ``unknown`` is the set the schedule fills with season types it does not know.
+    ``unknown`` is the set the schedule fills with season types it does not know, ``empty`` the one it
+    fills with the dates ESPN lists no game on.
     """
     if (root / HALT).exists():
         return f"HALT: {(root / HALT).read_text(encoding='utf-8').strip()}"
@@ -821,8 +883,8 @@ def health(
     first = records[0]["data"]
     state, started = read_state(records), datetime.fromisoformat(records[0]["utc"])
     now, found = clock(), []
-    if lag := behind(records, now):
-        found.append(f"the clock is {int(lag.total_seconds() // 60)} minutes behind the last log line")
+    if lag := behind(records, now, recorded_time(root, heads)):
+        found.append(f"the clock is {int(lag.total_seconds() // 60)} minutes behind the latest recorded time")
     try:
         check_frozen(Path(first["freeze_path"]), Path(first["manifest_path"]), first)
     except (Halt, OSError, ValueError) as error:
@@ -832,6 +894,9 @@ def health(
         found.append(problem)
     found += heads_problem(root, heads, records, now)
     found += slate_problems(root, state, schedule, started, now)
+    days = set(empty or ()) - _confirmed_no_games(root)
+    if days := sorted(d for d in days if d >= _et(started) and _expects_games(d)):
+        found.append(f"no games listed, confirm: {', '.join(days)} (then add to {root / CONFIRMED_NO_GAMES})")
     if unknown:
         found.append(f"unknown season type: {', '.join(sorted(unknown))}")
     return "; ".join(found) or None
@@ -856,7 +921,7 @@ def _eligible(events: Sequence[dict], date_et: str) -> set[str]:
     return found
 
 
-def espn_games(date_et: str, unknown: set[str] | None = None) -> list[Game]:
+def espn_games(date_et: str, unknown: set[str] | None = None, empty: set[str] | None = None) -> list[Game]:
     """Identity, tip time and status only: the same payload carries odds and scores.
 
     A payload without an events list is an error, never an empty slate.
@@ -881,6 +946,8 @@ def espn_games(date_et: str, unknown: set[str] | None = None) -> list[Game]:
     scheduled, _ = inputs.espn_schedule(date_et)
     if missing := _eligible(events, date_et) - {g.event_id for g in scheduled}:
         raise ScheduleError(f"{len(missing)} game(s) of {date_et} missing from the second scoreboard")
+    if not scheduled and empty is not None:  # no events, or none of them this day's games
+        empty.add(date_et)
     return [
         Game(g.event_id, date_et, inputs.tip_of(g), *states.get(g.event_id, ("unknown", "unknown")))
         for g in scheduled
@@ -915,7 +982,11 @@ class Candidates:
     def build(self, date_et: str) -> Mapping[str, Any]:
         history = self._history(date_et)
         self._check_code()
-        return {"history_sha256": dict(history.sha256)}
+        return {
+            "history_sha256": dict(history.sha256),
+            "history_flags": list(history.flags),
+            "results_through": history.results_through,
+        }
 
     def load(self, date_et: str, built: Mapping[str, Any]) -> Any:
         saved = self._history_file(date_et)
@@ -996,6 +1067,7 @@ def main(argv: Sequence[str] | None = None) -> int:
     if args.command == "check":
         logging.getLogger().setLevel(logging.ERROR)  # one line out
         unknown: set[str] = set()
+        empty: set[str] = set()
         try:
             root = args.root or default_root()
             if not guarded and root.resolve() == default_root().resolve():
@@ -1003,10 +1075,11 @@ def main(argv: Sequence[str] | None = None) -> int:
             else:
                 reason = (environment_problem() if guarded else None) or health(
                     root,
-                    partial(espn_games, unknown=unknown),
+                    partial(espn_games, unknown=unknown, empty=empty),
                     copy=args.copy,
                     heads=args.heads,
                     unknown=unknown,
+                    empty=empty,
                 )
         except Exception as error:  # noqa: BLE001 - a check that cannot run is not healthy
             reason = f"the check failed: {type(error).__name__}"
@@ -1086,7 +1159,7 @@ def run_logged(root: Path, command: str, work: Callable[[], None], heads: Path |
         _logger.info("the sealed read has started: nothing more is saved or logged")
     except ClockBehind:
         code = EXIT_CLOCK
-        _logger.error("the clock is behind the last log line: nothing saved, tell the person")
+        _logger.error("the clock is behind a time already recorded: nothing saved, tell the person")
     except (Halt, chainlog.ChainError) as error:
         code = EXIT_HALTED
         if not (root / HALT).exists():
