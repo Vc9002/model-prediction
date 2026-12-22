@@ -2,9 +2,13 @@
 
 from __future__ import annotations
 
+import io
 import itertools
 import json
+import os
 import shutil
+import subprocess
+import sys
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
 from typing import Any
@@ -18,6 +22,7 @@ from scripts.nba_research.pure_prob_forward import read_forward as rf
 from scripts.nba_research.pure_prob_forward import run_forward as run
 from scripts.nba_research.pure_prob_v1.shape import MARGINS, TOTALS, ScoreDistribution, Shape
 
+STRAYS = rf.guard.strays
 NOW = datetime(2028, 7, 1, tzinfo=UTC)
 TIP = datetime(2027, 1, 5, 0, 0, tzinfo=UTC)
 
@@ -76,7 +81,9 @@ class World:
     """A frozen repo, a log with saved games and the results to read them against."""
 
     def __init__(self, tmp: Path) -> None:
-        self.repo, self.root, self.out = tmp / "repo", tmp / "root", tmp / "out"
+        self.root, self.data, self.copy = tmp / "root", tmp / "data", tmp / "other_drive"
+        self.heads = tmp / "chain_heads.csv"
+        self.repo = self.root / "snapshot"
         files = {}
         for name in rf.REQUIRED:
             path = self.repo / name
@@ -97,6 +104,7 @@ class World:
         lead: timedelta = timedelta(minutes=30),
         tip: datetime | None = None,
         joints: dict[str, np.ndarray] | None = None,
+        blob: bytes | None = None,
     ) -> None:
         event = game["event_id"]
         tip = tip or datetime.fromisoformat(game["start_utc"])
@@ -111,6 +119,8 @@ class World:
             totals=TOTALS,
             joint=np.stack(list(joints.values())),
         )
+        if blob is not None:
+            (folder / "distribution.npz").write_bytes(blob)  # hashed as it is, so the hash is right
         meta = {"event_id": event, "freeze_manifest_sha256": self.frozen}
         (folder / "meta.json").write_text(json.dumps(meta))
         at = tip - lead
@@ -125,17 +135,33 @@ class World:
     def note(self, kind: str, event: str, data: dict[str, Any]) -> None:
         chainlog.append(self.root, kind, event, data, now=TIP)
 
-    def read(self, **change: Any) -> dict[str, Any]:
-        args: dict[str, Any] = {
+    def second_copy(self) -> Path:
+        shutil.copytree(self.root / chainlog.GAMES, self.copy / chainlog.GAMES)
+        shutil.copy(self.root / chainlog.CHAIN, self.copy / chainlog.CHAIN)
+        return self.copy
+
+    def args(self) -> dict[str, Any]:
+        return {
             "manifest_sha256": self.frozen,
-            "now": NOW,
             "root": self.root,
-            "results": lambda: self.results,
+            "copy": self.copy,
+            "heads": self.heads,
+            "data": self.data,
+            "results": lambda data: self.results,
             "manifest": self.manifest,
             "repo": self.repo,
-            "out": self.out,
         }
-        return rf.read(**args | change)
+
+    def read(self, **change: Any) -> dict[str, Any]:
+        return rf.read(**self.args() | {"now": NOW} | change)
+
+
+@pytest.fixture(autouse=True)
+def as_snapshot(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
+    """The tests run from the working tree: stand in for the snapshot's Python and its stray check."""
+    monkeypatch.setattr(sys, "prefix", str(tmp_path / "root" / "venv"))
+    monkeypatch.setattr(rf.guard, "strays", lambda modules, repo, listed: [])
+    monkeypatch.setattr(rf.guard, "env_differences", lambda freeze_list: [])
 
 
 @pytest.fixture
@@ -149,7 +175,7 @@ def world(tmp_path: Path) -> World:
 def _refuses(world: World, match: str | None, error: type[Exception] = rf.Refused, **change: Any) -> None:
     with pytest.raises(error, match=match):
         world.read(**change)
-    assert not (world.out / rf.MARKER).exists()
+    assert not (world.root / rf.MARKER).exists()
 
 
 def test_read_reports_and_runs_once(world: World) -> None:
@@ -163,9 +189,9 @@ def test_read_reports_and_runs_once(world: World) -> None:
     measures = report["comparisons"][0]["measures"]
     assert {"log_likelihood", "total_mae", "margin_mae", "brier", "winner_right"} <= set(measures)
     assert measures["log_likelihood"]["games"] == 6
-    saved = json.loads((world.out / rf.RESULT).read_text())
+    saved = json.loads((world.root / rf.RESULT).read_text())
     assert saved["verdict"] == report["verdict"]
-    with pytest.raises(rf.Refused, match="already started"):
+    with pytest.raises(rf.Refused, match="already made"):
         world.read()
 
 
@@ -226,7 +252,7 @@ def test_score_takes_the_outcome_of_its_three_tests(
 
 
 def test_refuses_before_the_date_without_touching_anything(world: World) -> None:
-    def never() -> list[dict[str, Any]]:
+    def never(data: Path) -> list[dict[str, Any]]:
         raise AssertionError("results were loaded")
 
     shutil.rmtree(world.root)
@@ -258,13 +284,9 @@ def _change_log(world: World) -> None:
     log.write_text(log.read_text().replace('"flags":[]', '"flags":["x"]', 1))
 
 
-def _change_saved_file(world: World) -> None:
-    (world.root / chainlog.GAMES / "g0" / "meta.json").write_text("{}")
-
-
-@pytest.mark.parametrize("tamper", [_change_manifest, _change_frozen_file, _change_log, _change_saved_file])
+@pytest.mark.parametrize("tamper", [_change_manifest, _change_frozen_file, _change_log])
 def test_any_changed_file_stops_before_results(world: World, tamper: Any) -> None:
-    def never() -> list[dict[str, Any]]:
+    def never(data: Path) -> list[dict[str, Any]]:
         raise AssertionError("results were loaded")
 
     tamper(world)
@@ -298,13 +320,9 @@ def test_a_baseline_that_called_the_result_impossible_is_reported(world: World) 
     assert first["measures"]["log_likelihood"]["games"] == 6
 
 
-def test_real_results_and_root_are_the_ones_the_runner_uses(
-    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
-) -> None:
-    """A made-up schedule file through the real loader; no real game is read."""
-    from scripts.nba_research.pure_prob_v1 import inputs
-
-    index = tmp_path / "research" / "nba_v10" / "games" / "scoreboard_index.jsonl"
+def _schedule(data: Path) -> dict[str, Any]:
+    """A made-up results folder for the real loader; no real game is read."""
+    index = data / "research" / "nba_v10" / "games" / "scoreboard_index.jsonl"
     index.parent.mkdir(parents=True)
     row = {
         "event_id": "1", "scoreboard_date": "2028-05-01", "event_start_utc": "2028-05-02T00:00:00+00:00",
@@ -312,8 +330,14 @@ def test_real_results_and_root_are_the_ones_the_runner_uses(
         "away_team_id": "2", "home_team": "A", "away_team": "B", "home_score": 101, "away_score": 99,
     }  # fmt: skip
     index.write_text(json.dumps(row) + "\n")
-    monkeypatch.setattr(inputs, "DATA", tmp_path)
-    (game,) = rf.load_results()
+    (data / "historical").mkdir()
+    (data / "historical" / "nba_games_all.jsonl").write_text("{}\n")
+    return row
+
+
+def test_real_results_and_root_are_the_ones_the_runner_uses(tmp_path: Path) -> None:
+    row = _schedule(tmp_path)
+    (game,) = rf.load_results(tmp_path)
     used = ("event_id", "date", "start_utc", "season_year", "season_type", "home_id", "away_id")
     assert [game[k] for k in used] == [
         "1",
@@ -325,7 +349,16 @@ def test_real_results_and_root_are_the_ones_the_runner_uses(
         "2",
     ]
     assert (game["home_score"], game["away_score"]) == (101, 99)
+    assert (game["home_name"], game["away_name"]) == ("A", "B")  # what a dropped game is named by
     assert rf.default_root is run.default_root
+
+
+@pytest.mark.parametrize("name", rf.RESULT_FILES)
+@pytest.mark.parametrize("state", ["absent", "empty"])
+def test_missing_results_data_has_its_own_refusal(world: World, name: str, state: str) -> None:
+    _schedule(world.data)
+    (world.data / name).unlink() if state == "absent" else (world.data / name).write_text("")
+    _refuses(world, "results data is missing or empty", results=rf.load_results)
 
 
 def test_exclusions_are_counted_by_reason(tmp_path: Path) -> None:
@@ -365,7 +398,9 @@ def test_games_before_the_first_sealed_forecast_are_not_test_games(tmp_path: Pat
 
 def test_command_line_has_no_override() -> None:
     options = {s for a in rf.parser()._actions for s in a.option_strings}
-    assert options == {"-h", "--help", "--manifest-sha256"}
+    assert options == {
+        "-h", "--help", "--manifest-sha256", "--results-data", "--missing", "--list-missing", "--copy", "--heads",
+    }  # fmt: skip
     assert rf.NOT_BEFORE == datetime(2028, 6, 1, tzinfo=UTC)
 
 
@@ -384,10 +419,11 @@ def test_manifest_must_list_the_scoring_code(world: World) -> None:
 def test_halted_or_dry_run_logs_are_not_read(world: World, tmp_path: Path) -> None:
     (world.root / "HALT.txt").write_text("changed")
     _refuses(world, "halted")
-    dry = tmp_path / "dry"
+    (world.root / "HALT.txt").unlink()
+    (world.root / chainlog.CHAIN).unlink()
     start = {"freeze_manifest_sha256": world.frozen, "in_test": False}
-    chainlog.append(dry, "start", None, start, now=TIP)
-    _refuses(world, "dry run", root=dry)
+    chainlog.append(world.root, "start", None, start, now=TIP)
+    _refuses(world, "dry run")
 
 
 class _Forecaster:
@@ -418,7 +454,7 @@ class _Forecaster:
 
 def test_reads_what_the_runner_writes(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     w = World(tmp_path)
-    shutil.rmtree(w.root)
+    (w.root / chainlog.CHAIN).unlink()
     monkeypatch.setattr(run, "REPO", w.repo)
     frozen = tmp_path / "FROZEN.json"
     frozen.write_text("{}")
@@ -428,7 +464,7 @@ def test_reads_what_the_runner_writes(tmp_path: Path, monkeypatch: pytest.Monkey
         now[0] += timedelta(seconds=1)
         return now[0]
 
-    run.start(w.root, frozen, w.manifest, approved_by="test", in_test=True, clock=clock)
+    run.start(w.root, frozen, w.manifest, approved_by="test", in_test=True, copy=w.copy, clock=clock)
     game = w.results[0]
     slate = [run.Game(game["event_id"], game["date"], datetime.fromisoformat(game["start_utc"]))]
     args = (w.root, frozen, w.manifest, _Forecaster(), lambda d: [g for g in slate if g.date_et == d])
@@ -436,7 +472,328 @@ def test_reads_what_the_runner_writes(tmp_path: Path, monkeypatch: pytest.Monkey
     run.morning_pass(*args, clock=clock)
     now[0] = TIP - timedelta(minutes=40)
     run.tip_pass(*args, clock=clock)
-    report = w.read()
+    run.record_pass(w.root, "tip", now[0], 0, w.heads)
+    _damage(w.root, game["event_id"])  # only the runner's own second copy can supply it now
+    assert rf.logged_copy(w.root) == w.copy
+    report = w.read(copy=rf.logged_copy(w.root))
     assert report["games_scored"] == 1
+    assert report["chain_heads"] == {
+        "file_found": True,
+        "log_lines_after_last_head": 0,
+        "unreadable_rows": 0,
+    }
     assert report["flags_on_scored_games"] == {"form stale: 1 earlier games": 1}
     assert report["comparisons"][0]["above_zero"] is True
+
+
+def _stops_after_marker(world: World, monkeypatch: pytest.MonkeyPatch) -> None:
+    def crash(*args: Any) -> None:
+        raise MemoryError
+
+    with monkeypatch.context() as patch:
+        patch.setattr(rf, "score", crash)
+        with pytest.raises(MemoryError):
+            world.read()
+    assert (world.root / rf.MARKER).exists()
+    assert not (world.root / rf.RESULT).exists()
+
+
+def test_a_read_that_stopped_after_its_marker_resumes(world: World, monkeypatch: pytest.MonkeyPatch) -> None:
+    _stops_after_marker(world, monkeypatch)
+    later = NOW + timedelta(days=1)
+    report = world.read(now=later)
+    assert (report["utc"], report["resumed_utc"]) == (NOW.isoformat(), later.isoformat())
+    assert report["games_scored"] == 6
+
+
+def test_an_unwritten_result_file_leaves_nothing_and_resumes(
+    world: World, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    link = rf.os.link
+
+    def full(source: Path, target: Path) -> None:
+        if Path(target).name == rf.RESULT:
+            raise OSError("disk full")
+        link(source, target)
+
+    with monkeypatch.context() as patch:
+        patch.setattr(rf.os, "link", full)
+        with pytest.raises(OSError, match="disk full"):
+            world.read()
+    assert not (world.root / rf.RESULT).exists()
+    assert world.read()["games_scored"] == 6
+
+
+def _other_result(world: World) -> None:
+    world.results[0] |= {"home_score": 120}
+
+
+def _longer_log(world: World) -> None:
+    world.note("versions", "", {"python": "x"})
+
+
+def _listed_game(world: World) -> None:
+    world.results.pop(0)
+
+
+@pytest.mark.parametrize("change", [_other_result, _longer_log, _listed_game])
+def test_no_resume_on_other_inputs(world: World, monkeypatch: pytest.MonkeyPatch, change: Any) -> None:
+    _stops_after_marker(world, monkeypatch)
+    change(world)
+    extra = {"missing": _missing(world, {"g0": "lost"})} if change is _listed_game else {}
+    with pytest.raises(rf.Refused, match="cannot resume"):
+        world.read(**extra)
+
+
+def test_an_unreadable_marker_is_not_resumed(world: World) -> None:
+    (world.root / rf.MARKER).write_text("")
+    with pytest.raises(rf.Refused, match="marker is unreadable"):
+        world.read()
+
+
+def _without_key() -> bytes:
+    out = io.BytesIO()
+    np.savez(out, model=np.array(rf.MODELS))
+    return out.getvalue()
+
+
+@pytest.mark.parametrize("blob", [b"", b"PK\x03\x04 cut short", _without_key()], ids=["eof", "zip", "key"])
+def test_an_unreadable_distribution_costs_only_its_game(world: World, blob: bytes) -> None:
+    game = _game("g9", TIP + timedelta(days=9), 2027, "regular-season", "1", "2", (113, 108))
+    world.results.append(game)
+    world.save(game, blob=blob)
+    report = world.read()
+    assert report["games_scored"] == 6
+    assert report["excluded_by_reason"]["BAD_DISTRIBUTION"] == 1
+
+
+def _has_git(world: World, monkeypatch: pytest.MonkeyPatch) -> dict[str, Any]:
+    (world.repo / ".git").mkdir()
+    return {}
+
+
+def _outside_root(world: World, monkeypatch: pytest.MonkeyPatch) -> dict[str, Any]:
+    elsewhere = world.data.parent / "elsewhere"
+    shutil.copytree(world.repo, elsewhere)
+    return {"repo": elsewhere}
+
+
+def _other_python(world: World, monkeypatch: pytest.MonkeyPatch) -> dict[str, Any]:
+    monkeypatch.setattr(sys, "prefix", sys.base_prefix)
+    return {}
+
+
+def _other_packages(world: World, monkeypatch: pytest.MonkeyPatch) -> dict[str, Any]:
+    monkeypatch.setattr(rf.guard, "env_differences", lambda freeze_list: ["numpy"])
+    return {}
+
+
+def _no_package_list(world: World, monkeypatch: pytest.MonkeyPatch) -> dict[str, Any]:
+    def unreadable(freeze_list: Path) -> list[str]:
+        raise FileNotFoundError(freeze_list)
+
+    monkeypatch.setattr(rf.guard, "env_differences", unreadable)
+    return {}
+
+
+def _stray_code(world: World, monkeypatch: pytest.MonkeyPatch) -> dict[str, Any]:
+    monkeypatch.setattr(rf.guard, "strays", STRAYS)  # the real one: this process runs the working tree
+    return {}
+
+
+@pytest.mark.parametrize(
+    ("break_it", "match"),
+    [
+        (_has_git, "frozen snapshot"),
+        (_outside_root, "frozen snapshot"),
+        (_other_python, "own Python"),
+        (_stray_code, "outside the frozen copy"),
+        (_other_packages, "packages differ"),
+        (_no_package_list, "package list is unreadable"),
+    ],
+)
+def test_only_the_snapshot_may_read(
+    world: World, monkeypatch: pytest.MonkeyPatch, break_it: Any, match: str
+) -> None:
+    _refuses(world, match, **break_it(world, monkeypatch))
+
+
+def test_reading_loads_no_project_code_the_freeze_did_not_see(tmp_path: Path) -> None:
+    """The freeze lists what importing the reader loads; a later import would fail the stray check."""
+    _schedule(tmp_path)
+    code = (
+        "import sys\n"
+        "from pathlib import Path\n"
+        "from scripts.nba_research.pure_prob_forward import read_forward as rf\n"
+        "seen = set(sys.modules)\n"
+        "rf.load_results(Path(sys.argv[1]))\n"
+        "rf.default_root()\n"
+        "print([m for m in set(sys.modules) - seen if m.split('.')[0] in ('scripts', 'model_prediction')])\n"
+    )
+    env = os.environ | {"MODEL_PREDICTION_RUNTIME_ROOT": str(tmp_path)}
+    done = subprocess.run(
+        [sys.executable, "-c", code, str(tmp_path)],
+        cwd=rf.REPO, env=env, capture_output=True, text=True, check=True,
+    )  # fmt: skip
+    assert done.stdout.strip() == "[]"
+
+
+def _damage(base: Path, event: str) -> None:
+    (base / chainlog.GAMES / event / "distribution.npz").write_bytes(b"flipped")
+
+
+def test_a_damaged_save_is_read_from_its_second_copy(world: World) -> None:
+    world.second_copy()
+    _damage(world.root, "g0")
+    shutil.rmtree(world.root / chainlog.GAMES / "g1")
+    report = world.read()
+    assert report["games_scored"] == 6
+    assert report["damaged_saves"] == []
+
+
+def test_a_game_with_both_copies_damaged_is_dropped_and_named(world: World) -> None:
+    copies = world.second_copy()
+    _damage(world.root, "g0")
+    _damage(copies, "g0")
+    world.results[0] |= {"home_name": "A", "away_name": "B"}
+    report = world.read()
+    assert report["games_scored"] == 5
+    assert all(c["measures"]["log_likelihood"]["games"] == 5 for c in report["comparisons"])
+    assert report["excluded_by_reason"]["DAMAGED_SAVE"] == 1
+    tip = world.results[0]["start_utc"]
+    assert report["damaged_saves"] == [{"event_id": "g0", "tip_utc": tip, "home_name": "A", "away_name": "B"}]
+
+
+@pytest.mark.parametrize("damage", ["broken", "cut", "gone"])
+def test_the_second_copy_of_the_log_is_used(world: World, damage: str) -> None:
+    world.second_copy()
+    log = world.root / chainlog.CHAIN
+    if damage == "broken":
+        _change_log(world)
+    elif damage == "cut":
+        log.write_bytes(b"".join(log.read_bytes().splitlines(keepends=True)[:-1]))
+    else:
+        log.unlink()
+    assert world.read()["games_scored"] == 6
+
+
+def test_both_copies_of_the_log_broken_refuses(world: World) -> None:
+    copies = world.second_copy()
+    _change_log(world)
+    (copies / chainlog.CHAIN).write_text("{}\n")
+    _refuses(world, "both copies of the log")
+
+
+def _missing(world: World, listed: dict[str, str]) -> Path:
+    path = world.data.parent / "missing.json"
+    path.write_text(json.dumps(listed))
+    return path
+
+
+@pytest.mark.parametrize("gap", ["absent", "tie"])
+def test_a_results_gap_refuses_before_the_marker(world: World, gap: str) -> None:
+    if gap == "absent":
+        world.results.pop(0)
+    else:
+        world.results[0] |= {"home_score": 100, "away_score": 100}
+    _refuses(world, "1 saved games have no final result.*g0")
+    path = _missing(world, {"g0": "never played"})
+    report = world.read(missing=path)
+    assert report["games_scored"] == 5
+    assert report["listed_without_result"] == {"g0": "never played"}
+    assert report["missing_list_sha256"] == chainlog.sha256_file(path)
+
+
+@pytest.mark.parametrize(
+    ("listed", "match"),
+    [
+        ({"g0": "x", "g1": "it went badly"}, "not a saved game without a result"),
+        ({"g0": " "}, "not a readable list"),
+        (["g0"], "not a readable list"),
+    ],
+)
+def test_the_missing_list_cannot_drop_a_game_with_a_result(world: World, listed: Any, match: str) -> None:
+    world.results.pop(0)
+    _refuses(world, match, missing=_missing(world, listed))
+
+
+def test_list_missing_shows_ids_and_no_figure(world: World) -> None:
+    gone = world.results.pop(0)
+    report = rf.list_missing(**world.args())
+    assert report == {
+        "saved_games": 6,
+        "without_result": [{"event_id": "g0", "tip_utc": gone["start_utc"]}],
+        "damaged_saves": [],
+        "chain_heads": {
+            "file_found": False,
+            "log_lines_after_last_head": 7,
+            "unreadable_rows": 0,
+        },
+    }
+    assert not (world.root / rf.MARKER).exists()
+
+
+def test_backward_clock_steps_are_reported_and_exclude_nothing(world: World) -> None:
+    chainlog.append(world.root, "versions", None, {}, now=TIP - timedelta(days=1))
+    report = world.read()
+    assert report["games_scored"] == 6
+    (step,) = report["clock_steps_back"]
+    assert step["log_line"] == 7
+    assert step["seconds"] > 0
+
+
+def _row(length: int, head: str, at: datetime = TIP) -> str:
+    return f"{at.isoformat()},tip,0,{head},{length},0\n"
+
+
+def _record_heads(world: World, *lines: int, extra: str = "") -> None:
+    records = chainlog.verify(world.root)
+    text = "utc,pass,exit,chain_head,chain_length,saved_rows\n"
+    for n in lines:
+        text += _row(n, records[n - 1]["hash"])
+    world.heads.write_text(text + extra)
+
+
+def _cut_last_line(base: Path) -> None:
+    log = base / chainlog.CHAIN
+    log.write_bytes(b"".join(log.read_bytes().splitlines(keepends=True)[:-1]))
+
+
+def test_lines_cut_from_the_end_of_the_log_refuse(world: World) -> None:
+    _record_heads(world, 3, 7)
+    _cut_last_line(world.root)
+    _refuses(world, "heads file is ahead of the log")
+
+
+def test_the_second_copy_supplies_cut_lines(world: World) -> None:
+    _record_heads(world, 7)
+    world.second_copy()
+    _cut_last_line(world.root)
+    assert world.read()["games_scored"] == 6
+
+
+def test_a_rewritten_line_refuses(world: World) -> None:
+    _record_heads(world, extra=_row(3, "0" * 64))
+    _refuses(world, "heads file is ahead of the log")
+
+
+@pytest.mark.parametrize(("lines", "behind"), [(None, 7), ((3,), 4), ((3, 7), 0)])
+def test_a_missing_or_lagging_heads_file_is_only_reported(
+    world: World, lines: tuple[int, ...] | None, behind: int
+) -> None:
+    if lines:
+        # A pass before the test began, the runner's mark for a broken log, a spoiled and an unfinished row.
+        extra = _row(40, "0" * 64, TIP - timedelta(days=9)) + f"{TIP.isoformat()},tip,1,broken,,\nspoiled\n"
+        _record_heads(world, *lines, extra=extra + f"{TIP.isoformat()},tip,0,abc,9")
+    report = world.read()
+    assert report["games_scored"] == 6
+    assert report["chain_heads"] == {
+        "file_found": lines is not None,
+        "log_lines_after_last_head": behind,
+        "unreadable_rows": 1 if lines else 0,
+    }
+
+
+def test_a_broken_log_leaves_the_usual_place_for_the_copy(world: World) -> None:
+    _change_log(world)
+    assert rf.logged_copy(world.root) == chainlog.copy_root(world.root, world.root) == chainlog.COPY_ROOT

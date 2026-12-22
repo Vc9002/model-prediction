@@ -1,15 +1,33 @@
 """The one sealed read of the forward test (outputs/nba/pure_prob_v2/FORWARD_TEST_PLAN.md, section 4).
 
-  python -m scripts.nba_research.pure_prob_forward.read_forward --manifest-sha256 <hash>    # once
+Run from the frozen snapshot, with its own Python:
 
-There is no override. It refuses before the fixed date below, before the 2027-28 playoffs are over, on any
-changed file or log line, and after it has been started once. Refusals name no figure. Order: marker, date,
-freeze manifest, chained log and saved files, results, every check that can fail, the started marker, figures.
+  python read_forward.py --manifest-sha256 <hash> --results-data <data> --heads <chain_heads.csv> --list-missing
+  python read_forward.py --manifest-sha256 <hash> --results-data <data> --heads <chain_heads.csv>   # once
+  (--missing <file.json> {"event_id": "reason"}: saved games never played or with no recoverable result)
 
-Additions to the plan (neither looks at a result):
+There is no override. It refuses before the fixed date below, before the 2027-28 playoffs are over, on a
+broken or changed log, while a saved game lacks a result, and after it has written its result. Refusals name
+no figure. Order: result file, date, freeze manifest, snapshot, chained log and saved files, results, every
+check that can fail, the started marker, figures.
+
+Additions to the plan (none looks at a result):
 - the earliest date the read may run, 2028-06-01 (NOT_BEFORE);
 - a saved game whose final start is more than 6 hours from the tip it was saved against is excluded as
   TIP_MOVED (MOVED).
+Final-read rules added before any test forecast existed (project decision #39):
+- every save is written twice; the read uses the copy matching the logged hash, and a game with neither is
+  dropped from every comparison and named (DAMAGED_SAVE);
+- the read refuses before its marker while an eligible saved game has no final result, unless that game is in
+  the hashed --missing list, which is reported; --list-missing shows the IDs and no score;
+- a read that stopped after its marker resumes only if no result file exists and the manifest, the log head,
+  the saved games' results and the missing list match the marker;
+- one marker and one result, beside the log; only the frozen snapshot and its own Python may read;
+- backward steps of the log's clock are reported and exclude nothing;
+- a game a model calls impossible follows v1's rule and is reported.
+Added from the runner's review, also before any test forecast existed (not in decision #39):
+- the log must hold every head in the runner's --heads file, so lines cut from its end are caught, after
+  trying the second copy of the log; a missing or lagging heads file is only reported.
 """
 
 from __future__ import annotations
@@ -22,9 +40,12 @@ import argparse
 import hashlib
 import json
 import sys
+import zipfile
+import zlib
 from collections import Counter
 from collections.abc import Callable, Mapping, Sequence
 from datetime import UTC, datetime, timedelta
+from itertools import pairwise
 from pathlib import Path
 from typing import Any
 
@@ -33,16 +54,22 @@ import pandas as pd
 
 HERE = Path(__file__).resolve().parent
 REPO = HERE.parents[2]
-if str(REPO) not in sys.path:
-    sys.path.insert(0, str(REPO))
+if __package__ in (None, ""):
+    # Ahead of the editable install, which would load model_prediction from the live tree.
+    sys.path[:0] = [str(REPO), str(REPO / "src")]
 
+# Everything the read needs is imported here, none of it later: the freeze lists the modules loaded by
+# importing this file, and the stray-code check below refuses any other.
+from model_prediction.nba_v10_forward import _schedule_after_holdout
+from model_prediction.runtime_paths import RuntimePaths  # noqa: F401 - default_root imports it
 from scripts.nba_research.overhaul_261221.joint import MARGIN_MAX, MARGINS, TOTAL_MIN, TOTALS
-from scripts.nba_research.pure_prob_forward import chainlog
+from scripts.nba_research.pure_prob_forward import chainlog, guard
 from scripts.nba_research.pure_prob_forward.run_forward import default_root
 from scripts.nba_research.pure_prob_v1 import evaluate
 from scripts.nba_research.pure_prob_v1.shape import ScoreDistribution
 
 OUT = REPO / "outputs" / "nba" / "pure_prob_forward"
+RESULT_FILES = ("research/nba_v10/games/scoreboard_index.jsonl", "historical/nba_games_all.jsonl")
 MARKER = "forward_read_started.json"
 RESULT = "forward_read.json"
 MANIFEST = OUT / "FREEZE_MANIFEST.json"
@@ -58,12 +85,15 @@ COMPARISONS = (("idea2", "v1"), ("combined", "v1"), ("combined", "idea2"))
 REQUIRED = (
     "scripts/nba_research/pure_prob_forward/read_forward.py",
     "scripts/nba_research/pure_prob_forward/chainlog.py",
+    "scripts/nba_research/pure_prob_forward/guard.py",
     "scripts/nba_research/pure_prob_forward/run_forward.py",
     "scripts/nba_research/pure_prob_v1/evaluate.py",
+    guard.PIP_FREEZE,
 )
 WITNESS = (
     "Local chained log only, on this machine's clock. It shows order and later edits of the lines kept; "
-    "it is not an outside witness, and lines cut from its end cannot be detected."
+    "it is not an outside witness. Lines cut from its end are caught only up to the last head in the "
+    "heads file."
 )
 
 # (idea 2 - v1 passes, combination - v1 passes, combination - idea 2 is above zero) -> what follows.
@@ -86,15 +116,18 @@ class Refused(Exception):
     """The read may not happen, or not yet."""
 
 
-Results = Callable[[], Sequence[Mapping[str, Any]]]
+Results = Callable[[Path], Sequence[Mapping[str, Any]]]
 
 
-def load_results() -> list[dict[str, Any]]:
-    """Completed non-preseason games: event_id, date, start_utc, season, teams and scores."""
-    from model_prediction.nba_v10_forward import _schedule_after_holdout
-    from scripts.nba_research.pure_prob_v1.inputs import DATA
-
-    return _schedule_after_holdout(DATA, "2028-10-01")
+def load_results(data: Path) -> list[dict[str, Any]]:
+    """Completed non-preseason games under the data folder: event_id, date, start_utc, season, scores."""
+    for name in RESULT_FILES:
+        if not (data / name).is_file() or not (data / name).stat().st_size:
+            raise Refused(f"results data is missing or empty: {data / name}")
+    games = _schedule_after_holdout(data, "2028-10-01")
+    if not games:
+        raise Refused(f"results data holds no completed game: {data}")
+    return games
 
 
 class Saved(ScoreDistribution):
@@ -134,25 +167,106 @@ def check_manifest(path: Path, expected: str, repo: Path = REPO) -> None:
         raise Refused(f"frozen files changed: {changed}")
 
 
-def check_log(root: Path, expected: str) -> list[dict[str, Any]]:
-    """The chain, its start line and every saved game's files. Any fault stops the read."""
+def check_snapshot(root: Path, repo: Path = REPO) -> None:
+    """This process runs the frozen copy under the test's root, on its own Python and listed packages."""
+    if not guard.in_snapshot(repo) or not repo.resolve().is_relative_to(root.resolve()):
+        raise Refused(f"the read runs only from the frozen snapshot under {root}")
+    if not guard.on_test_venv(root):
+        raise Refused(f"the read runs only with the snapshot's own Python: {root / 'venv'}")
+    try:
+        differs = guard.env_differences(repo / guard.PIP_FREEZE)
+    except OSError as error:
+        raise Refused(f"the snapshot's package list is unreadable: {error}") from error
+    if differs:
+        raise Refused(f"installed packages differ from the frozen list: {', '.join(differs[:5])}")
+
+
+def check_code(repo: Path, manifest: Path) -> None:
+    listed = set(json.loads(manifest.read_text(encoding="utf-8"))["files"])
+    if outside := guard.strays(sys.modules, repo.resolve(), listed):
+        raise Refused(f"code outside the frozen copy was loaded: {', '.join(outside[:5])}")
+
+
+def read_heads(path: Path) -> tuple[list[tuple[datetime, int, str]], int] | None:
+    """The runner's outside record of the log: (time, length, head) a pass, and the rows that made no sense."""
+    try:
+        text = path.read_text(encoding="utf-8", errors="replace")
+    except FileNotFoundError:
+        return None
+    rows, unreadable = [], 0
+    for line in text.split("\n")[:-1]:  # what follows the last newline was never finished
+        fields = line.strip().split(",")
+        if fields == [""] or fields[0] == "utc" or (len(fields) == 6 and fields[3] == "broken"):
+            continue
+        try:
+            utc, length, head = _utc(fields[0]), int(fields[4]), fields[3]
+        except (ValueError, IndexError):
+            unreadable += 1
+            continue
+        if length > 0:
+            rows.append((utc, length, head))
+    return rows, unreadable
+
+
+def _holds(records: Sequence[Mapping[str, Any]], rows: Sequence[tuple[datetime, int, str]]) -> bool:
+    """Every head recorded since this log began is a line of it, so nothing was cut or rewritten."""
+    began = _utc(records[0]["utc"])
+    return all(
+        length <= len(records) and records[length - 1]["hash"] == head
+        for utc, length, head in rows
+        if utc >= began
+    )
+
+
+def load_chain(root: Path, copy: Path, rows: Sequence[tuple[datetime, int, str]]) -> list[dict[str, Any]]:
+    """The log, or its second copy when the first is broken, shorter or does not hold the recorded heads."""
+    usable, faults = [], []
+    for base in (root, copy):
+        try:
+            if records := chainlog.verify(base):
+                usable.append(records)
+        except (chainlog.ChainError, OSError) as error:
+            faults.append(error)
+    if not usable:
+        raise Refused(f"both copies of the log are unusable: {faults}")
+    if len(usable) == 2 and len(usable[1]) > len(usable[0]) and usable[1][: len(usable[0])] == usable[0]:
+        usable.reverse()
+    for records in usable:
+        if _holds(records, rows):
+            return records
+    raise Refused("the chain heads file is ahead of the log: lines were cut or rewritten")
+
+
+def saved_folder(root: Path, copy: Path, record: Mapping[str, Any], expected: str) -> Path | None:
+    """The first copy of a saved game that is what the log says; None when neither is."""
+    for base in (root, copy):
+        try:
+            folder = chainlog.verify_game(base, record)
+            meta = json.loads((folder / "meta.json").read_text(encoding="utf-8"))
+            if meta.get("freeze_manifest_sha256") == expected and str(meta.get("event_id")) == str(
+                record["event_id"]
+            ):
+                return folder
+        except (chainlog.ChainError, OSError, ValueError, KeyError, AttributeError):
+            continue
+    return None
+
+
+def check_log(
+    root: Path, copy: Path, expected: str, rows: Sequence[tuple[datetime, int, str]]
+) -> tuple[list[dict[str, Any]], dict[str, Path | None]]:
+    """The chain, its start line, and where each saved game can be read from (None: nowhere)."""
     if (root / "HALT.txt").exists():
         raise Refused("the runner halted the test (HALT.txt): the person decides first")
-    records = chainlog.verify(root)
+    records = load_chain(root, copy, rows)
     if records and records[0]["data"].get("in_test") is not True:
         raise Refused("this log is a dry run, not the test")
     if not records or records[0]["data"].get("freeze_manifest_sha256") != expected:
         raise Refused("the log does not start with this freeze manifest")
-    for record in records:
-        if record["kind"] != "saved":
-            continue
-        folder = chainlog.verify_game(root, record)
-        meta = json.loads((folder / "meta.json").read_text(encoding="utf-8"))
-        if meta.get("freeze_manifest_sha256") != expected or str(meta.get("event_id")) != str(
-            record["event_id"]
-        ):
-            raise Refused(f"saved game {record['event_id']}: meta.json does not match the log")
-    return records
+    saves = {
+        str(r["event_id"]): saved_folder(root, copy, r, expected) for r in records if r["kind"] == "saved"
+    }
+    return records, saves
 
 
 def check_playoffs_over(results: Sequence[Mapping[str, Any]]) -> None:
@@ -199,15 +313,18 @@ def _joints(folder: Path, event_id: str) -> dict[str, np.ndarray] | str:
 
     A file that was saved wrong can never be mended, so it costs its game, not the whole read.
     """
-    with np.load(folder / "distribution.npz", allow_pickle=False) as blob:
-        names = [str(n) for n in blob["model"]]
-        if not set(MODELS) <= set(names):
-            return "MODEL_MISSING"
-        if not (np.array_equal(blob["margins"], MARGINS) and np.array_equal(blob["totals"], TOTALS)):
-            return "BAD_DISTRIBUTION"
-        if [str(e) for e in blob["event_id"]] != [event_id]:
-            return "BAD_DISTRIBUTION"
-        stack = np.asarray(blob["joint"], dtype=float)
+    try:
+        with np.load(folder / "distribution.npz", allow_pickle=False) as blob:
+            names = [str(n) for n in blob["model"]]
+            if not set(MODELS) <= set(names):
+                return "MODEL_MISSING"
+            if not (np.array_equal(blob["margins"], MARGINS) and np.array_equal(blob["totals"], TOTALS)):
+                return "BAD_DISTRIBUTION"
+            if [str(e) for e in blob["event_id"]] != [event_id]:
+                return "BAD_DISTRIBUTION"
+            stack = np.asarray(blob["joint"], dtype=float)
+    except (EOFError, KeyError, ValueError, TypeError, zipfile.BadZipFile, zlib.error):
+        return "BAD_DISTRIBUTION"  # the hashes match, so it was saved unreadable and can never be read
     if stack.shape != (len(names), len(MARGINS), len(TOTALS)):
         return "BAD_DISTRIBUTION"
     for joint in stack:
@@ -222,8 +339,72 @@ def _joints(folder: Path, event_id: str) -> dict[str, np.ndarray] | str:
     return {name: stack[names.index(name)] for name in MODELS}
 
 
+def _final(game: Mapping[str, Any] | None) -> bool:
+    return game is not None and int(game["home_score"]) != int(game["away_score"])
+
+
+def missing_results(
+    records: Sequence[Mapping[str, Any]],
+    saves: Mapping[str, Path | None],
+    results: Sequence[Mapping[str, Any]],
+) -> list[dict[str, str]]:
+    """Saved games that would be scored but have no final result: identity only, never a score."""
+    games = {str(g["event_id"]): g for g in results}
+    out = []
+    for record in records:
+        event_id = str(record["event_id"])
+        if record["kind"] != "saved" or saves.get(event_id) is None or _final(games.get(event_id)):
+            continue
+        tip = _utc(record["data"]["tip_utc"])
+        if max(_utc(record["data"]["saved_utc"]), _utc(record["utc"])) >= tip:
+            continue  # excluded whatever its result
+        out.append({"event_id": event_id, "tip_utc": record["data"]["tip_utc"]})
+    return out
+
+
+def read_missing(path: Path | None, gaps: Sequence[Mapping[str, str]]) -> tuple[dict[str, str], str | None]:
+    """The listed games with their reasons, and the file's hash. Only a game with no result may be listed."""
+    listed: dict[str, str] = {}
+    digest = None
+    if path is not None:
+        try:
+            blob = path.read_bytes()
+            listed = json.loads(blob)
+            good = isinstance(listed, dict) and all(isinstance(v, str) and v.strip() for v in listed.values())
+        except (OSError, ValueError):
+            good = False
+        if not good:
+            raise Refused(f"{path} is not a readable list of event IDs with reasons")
+        digest = hashlib.sha256(blob).hexdigest()
+    lacking = {g["event_id"] for g in gaps}
+    if extra := sorted(set(listed) - lacking):
+        raise Refused(f"listed as missing but not a saved game without a result: {extra}")
+    if unlisted := sorted(lacking - set(listed)):
+        raise Refused(f"{len(unlisted)} saved games have no final result (see --list-missing): {unlisted}")
+    return listed, digest
+
+
+def results_hash(saves: Mapping[str, Any], results: Sequence[Mapping[str, Any]]) -> str:
+    """Of every saved game's result, whether or not it is scored."""
+    keys = ("event_id", "date", "start_utc", "season_year", "home_score", "away_score")
+    used = sorted([str(g[k]) for k in keys] for g in results if str(g["event_id"]) in saves)
+    return hashlib.sha256(json.dumps(used).encode()).hexdigest()
+
+
+def clock_steps_back(records: Sequence[Mapping[str, Any]]) -> list[dict[str, Any]]:
+    out = []
+    for before, after in pairwise(records):
+        step = (_utc(before["utc"]) - _utc(after["utc"])).total_seconds()
+        if step > 0:
+            out.append({"log_line": after["seq"], "seconds": step})
+    return out
+
+
 def collect(
-    root: Path, records: Sequence[Mapping[str, Any]], results: Sequence[Mapping[str, Any]]
+    records: Sequence[Mapping[str, Any]],
+    saves: Mapping[str, Path | None],
+    results: Sequence[Mapping[str, Any]],
+    listed: Mapping[str, str],
 ) -> tuple[pd.DataFrame, dict[str, Saved], dict[str, Any]]:
     """The games all three forecast before tip, their saved distributions, and the counts of the rest."""
     lines = _lines_by_game(records)
@@ -231,21 +412,26 @@ def collect(
     if not saved_at:
         raise Refused("no forecast was ever saved")
     first = min(saved_at)
+    damaged = sorted(event_id for event_id, folder in saves.items() if folder is None)
+    named = {str(g["event_id"]): g for g in results}
+    out_of_play = set(damaged) | set(listed)  # counted here, whatever the results say
     played = {
         str(g["event_id"]): g
         for g in results
         if int(g["season_year"]) <= LAST_SEASON
         and str(g["date"]) > TEST_AFTER
         and _utc(g["start_utc"]) > first
+        and str(g["event_id"]) not in out_of_play
     }
     # A logged game with no final result (cancelled, or never ingested) is counted, not forgotten.
-    finished = {str(g["event_id"]) for g in results}
+    finished = set(named) | out_of_play
     unplayed = 0
     for event_id, kinds in lines.items():
         tips = [r["data"]["tip_utc"] for r in kinds.values() if "tip_utc" in r["data"]]
         if event_id not in finished and (not tips or _utc(tips[-1]) > first):
             unplayed += 1
-    excluded: Counter[str] = Counter({"NO_FINAL_RESULT": unplayed} if unplayed else {})
+    counted = {"NO_FINAL_RESULT": unplayed, "DAMAGED_SAVE": len(damaged), "LISTED_NO_RESULT": len(listed)}
+    excluded: Counter[str] = Counter({reason: n for reason, n in counted.items() if n})
     flags: Counter[str] = Counter()
     rows: list[dict[str, Any]] = []
     parts: dict[str, list[tuple[np.ndarray, np.ndarray, float]]] = {name: [] for name in MODELS}
@@ -270,7 +456,7 @@ def collect(
         if home == away:
             excluded["NO_FINAL_RESULT"] += 1
             continue
-        joints = _joints(root / chainlog.GAMES / event_id, event_id)
+        joints = _joints(saves[event_id], event_id)
         if isinstance(joints, str):
             excluded[joints] += 1
             continue
@@ -303,8 +489,16 @@ def collect(
         "games_excluded": int(sum(excluded.values())),
         "excluded_by_reason": dict(sorted(excluded.items())),
         "flags_on_scored_games": dict(sorted(flags.items())),
+        "damaged_saves": [_identity(e, lines[e]["saved"], named.get(e)) for e in damaged],
+        "listed_without_result": dict(sorted(listed.items())),
+        "clock_steps_back": clock_steps_back(records),
     }
     return frame, distributions, counts
+
+
+def _identity(event_id: str, record: Mapping[str, Any], game: Mapping[str, Any] | None) -> dict[str, str]:
+    teams = {k: str(game[k]) for k in ("home_name", "away_name") if game and k in game}
+    return {"event_id": event_id, "tip_utc": record["data"]["tip_utc"], **teams}
 
 
 def _passes(comparison: Mapping[str, Any]) -> bool:
@@ -329,58 +523,158 @@ def score(frame: pd.DataFrame, distributions: Mapping[str, Saved]) -> dict[str, 
     return out
 
 
+def _write_once(path: Path, blob: bytes) -> None:
+    """All of the file or none of it, and never over an existing one."""
+    temp = path.with_name(f".tmp-{path.name}")
+    with open(temp, "wb") as handle:
+        handle.write(blob)
+        handle.flush()
+        os.fsync(handle.fileno())
+    try:
+        os.link(temp, path)
+    except FileExistsError as error:
+        raise Refused(f"the read was already made: {path}") from error
+    finally:
+        temp.unlink()
+
+
+def _started(marker: Path, now: datetime, inputs: Mapping[str, Any]) -> dict[str, Any]:
+    """Write the marker, or take up the one a stopped read left if it was made from the same inputs."""
+    if not marker.exists():
+        started = {"utc": now.isoformat(), **inputs}
+        _write_once(marker, json.dumps(started).encode())
+        return started
+    try:
+        started = json.loads(marker.read_text(encoding="utf-8"))
+        changed = [key for key, value in inputs.items() if started[key] != value]
+    except (OSError, ValueError, KeyError, TypeError) as error:
+        raise Refused(f"the read was already started and its marker is unreadable: {marker}") from error
+    if changed:
+        raise Refused(f"the read was already started and cannot resume: {changed} changed")
+    return {**started, "resumed_utc": now.isoformat()}
+
+
+def _checked(
+    manifest_sha256: str,
+    root: Path,
+    copy: Path,
+    heads: Path,
+    data: Path,
+    results: Results,
+    manifest: Path,
+    repo: Path,
+) -> tuple[list[dict[str, Any]], dict[str, Path | None], Sequence[Mapping[str, Any]], dict[str, Any]]:
+    check_manifest(manifest, manifest_sha256, repo)
+    check_snapshot(root, repo)
+    recorded = read_heads(heads)
+    rows, unreadable = recorded or ([], 0)
+    records, saves = check_log(root, copy, manifest_sha256, rows)
+    last = max((length for utc, length, _ in rows if utc >= _utc(records[0]["utc"])), default=0)
+    state = {
+        "file_found": recorded is not None,
+        "log_lines_after_last_head": len(records) - last,
+        "unreadable_rows": unreadable,
+    }
+    games = results(data)
+    check_code(repo, manifest)
+    return records, saves, games, state
+
+
+def list_missing(
+    *,
+    manifest_sha256: str,
+    root: Path,
+    copy: Path,
+    heads: Path,
+    data: Path,
+    results: Results = load_results,
+    manifest: Path = MANIFEST,
+    repo: Path = REPO,
+) -> dict[str, Any]:
+    """Counts and IDs only, at any time: what still lacks a result before the read can run."""
+    records, saves, games, state = _checked(manifest_sha256, root, copy, heads, data, results, manifest, repo)
+    gaps = missing_results(records, saves, games)
+    damaged = sorted(e for e, folder in saves.items() if folder is None)
+    return {
+        "saved_games": len(saves),
+        "without_result": gaps,
+        "damaged_saves": damaged,
+        "chain_heads": state,
+    }
+
+
 def read(
     *,
     manifest_sha256: str,
     now: datetime,
     root: Path,
+    copy: Path,
+    heads: Path,
+    data: Path,
+    missing: Path | None = None,
     results: Results = load_results,
     manifest: Path = MANIFEST,
     repo: Path = REPO,
-    out: Path = OUT,
 ) -> dict[str, Any]:
-    """The keyword arguments beyond the hash are for tests; the command line exposes none of them."""
-    marker = out / MARKER
-    if marker.exists():
-        raise Refused(f"the read was already started: {marker}")
+    """The keyword arguments from `results` on are for tests; the command line exposes none of them."""
+    marker, result = root / MARKER, root / RESULT
+    if result.exists():
+        raise Refused(f"the read was already made: {result}")
     if now < NOT_BEFORE:
         raise Refused(f"sealed until the 2027-28 playoffs are over (not before {NOT_BEFORE.date()})")
-    check_manifest(manifest, manifest_sha256, repo)
-    records = check_log(root, manifest_sha256)
-    games = results()
+    records, saves, games, state = _checked(manifest_sha256, root, copy, heads, data, results, manifest, repo)
     check_playoffs_over(games)
-    frame, distributions, counts = collect(root, records, games)
-    head = records[-1]["hash"]
-    out.mkdir(parents=True, exist_ok=True)
-    started = {"utc": now.isoformat(), "freeze_manifest_sha256": manifest_sha256, "chain_head": head}
-    try:
-        with open(marker, "x", encoding="utf-8") as handle:
-            json.dump(started, handle)
-            handle.flush()
-            os.fsync(handle.fileno())
-    except FileExistsError as error:
-        raise Refused(f"the read was already started: {marker}") from error
-    report = {**started, "time_witness": WITNESS, **counts, **score(frame, distributions)}
+    listed, listed_sha256 = read_missing(missing, missing_results(records, saves, games))
+    frame, distributions, counts = collect(records, saves, games, listed)
+    inputs = {
+        "freeze_manifest_sha256": manifest_sha256,
+        "chain_head": records[-1]["hash"],
+        "results_sha256": results_hash(saves, games),
+        "missing_list_sha256": listed_sha256,
+    }
+    started = _started(marker, now, inputs)
+    report = {**started, "time_witness": WITNESS, "chain_heads": state, **counts}
+    report |= score(frame, distributions)
     blob = json.dumps(report, indent=2).encode()
-    (out / RESULT).write_bytes(blob)
+    _write_once(result, blob)
     report["result_sha256"] = hashlib.sha256(blob).hexdigest()
     return report
+
+
+def logged_copy(root: Path) -> Path:
+    """The second copy the runner wrote to, as its start line names it; the usual place if the log is broken."""
+    try:
+        return Path(chainlog.verify(root)[0]["data"]["copy_root"])
+    except (chainlog.ChainError, OSError, IndexError, KeyError, TypeError):
+        return chainlog.copy_root(root, root)
 
 
 def parser() -> argparse.ArgumentParser:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--manifest-sha256", required=True, help="hash of the freeze manifest")
+    ap.add_argument("--results-data", required=True, type=Path, help="the data folder holding the results")
+    ap.add_argument("--heads", required=True, type=Path, help="chain_heads.csv, from the working tree")
+    ap.add_argument("--copy", type=Path, help="where the second copy is now, if it has moved")
+    ap.add_argument("--missing", type=Path, help="JSON {event_id: reason} of saved games with no result")
+    ap.add_argument("--list-missing", action="store_true", help="IDs without a result; no score is shown")
     return ap
 
 
 def main(argv: Sequence[str] | None = None) -> int:
     args = parser().parse_args(argv)
     try:
-        report = read(
-            manifest_sha256=args.manifest_sha256,
-            now=datetime.now(UTC),
-            root=default_root(),  # the one root the runner marks as the test
-        )
+        root = default_root()  # the one root the runner marks as the test
+        common = {
+            "manifest_sha256": args.manifest_sha256,
+            "root": root,
+            "heads": args.heads.resolve(),
+            "copy": args.copy or logged_copy(root),
+            "data": args.results_data.resolve(),
+        }
+        if args.list_missing:
+            report = list_missing(**common)
+        else:
+            report = read(**common, now=datetime.now(UTC), missing=args.missing)
     except (Refused, chainlog.ChainError) as error:
         print(f"refused: {error}", file=sys.stderr)
         return 1
