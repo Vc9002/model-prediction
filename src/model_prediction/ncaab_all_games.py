@@ -45,6 +45,7 @@ from .data_sources.espn import ESPNClient
 from .domain import parse_utc, utc_now
 from .features.base import FeatureStore, GameRecord
 from .models.basketball import UpcomingGame
+from .models.ncaab_spread_v8 import LocalFeedCache
 from .production_registry import ProductionModelRegistry
 from .runtime_paths import rerouted_data_root
 
@@ -174,6 +175,29 @@ def _identities(spread_model: Any, total_model: Any) -> dict[str, tuple[str, str
     }
 
 
+def _share_feed_cache(spread_model: Any, total_model: Any) -> None:
+    """Let the total champion read through the box-score cache the spread champion fills.
+
+    Each cache parses the same box and player-box folders, about 9,000 files each, so a second one only
+    repeats that read. Both caches are left alone unless they read the same sources.
+    """
+
+    def sources(cache: LocalFeedCache) -> tuple[Any, ...]:
+        return (
+            cache._box_roots,
+            cache._pb_roots,
+            cache._arenas_path,
+            cache._sb_stats.raw_root.resolve(),
+            cache.archive.stats,
+        )
+
+    donor = getattr(spread_model, "feeds", None)
+    engine = getattr(total_model, "_core", None)
+    own = getattr(engine, "_feeds", None)
+    if isinstance(donor, LocalFeedCache) and isinstance(own, LocalFeedCache) and sources(donor) == sources(own):
+        engine._feeds = donor
+
+
 def serving_calibrators(data_root: Path | str, registry: ProductionModelRegistry | None = None) -> dict:
     """The calibrator per market that the forecast prices with, as the files stand now."""
     resolved = registry or ProductionModelRegistry.load(PROJECT_ROOT)
@@ -213,6 +237,7 @@ def build_rows(
     spread_model = _ncaab_serving_spread_model(registry)
     total_model = _ncaab_serving_total_model(registry, default_factory=ncaab_total_model)
     _check_champions(registry, spread_model, total_model)
+    _share_feed_cache(spread_model, total_model)
     identities = _identities(spread_model, total_model)
     if calibrators is None:
         calibrators = serving_calibrators(data_root, registry)

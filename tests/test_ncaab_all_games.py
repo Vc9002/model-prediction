@@ -19,6 +19,7 @@ from test_ncaab_tier1_guardrails import _run_full
 from model_prediction import ncaab_all_games as store
 from model_prediction.cli import daily
 from model_prediction.features.base import GameRecord
+from model_prediction.models.ncaab_spread_v8 import LocalFeedCache
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
 from ncaab_all_games_coverage import coverage, default_first, stored_pregame
@@ -419,3 +420,38 @@ def test_real_champions_give_the_same_margin_alone_and_inside_a_batch(tmp_path, 
     for key in ("margin_mean", "margin_scale", "home_win_probability_raw", "total_mean", "total_raw_mean"):
         assert alone[key] == batched[key], key
     assert alone["moneyline_model_id"] == "ncaab-spread-v11"
+
+
+def _feed_cache(tmp_path, *, boxes="boxes", players="players", arenas="arenas.json", root="root", stats=()):
+    return LocalFeedCache(
+        SimpleNamespace(stats=dict(stats)),
+        stats_root=tmp_path / root,
+        boxscores_roots=[tmp_path / boxes],
+        player_boxes_roots=[tmp_path / players],
+        arenas_path=tmp_path / arenas,
+    )
+
+
+@pytest.mark.parametrize(
+    "differs",
+    [{}, {"boxes": "b2"}, {"players": "p2"}, {"arenas": "a2"}, {"root": "r2"}, {"stats": {"1": None}}],
+)
+def test_the_total_champion_reads_the_spread_cache_only_when_both_read_the_same_files(tmp_path, differs):
+    donor = _feed_cache(tmp_path)
+    own = _feed_cache(tmp_path, **differs)
+    total = SimpleNamespace(_core=SimpleNamespace(_feeds=own))
+
+    store._share_feed_cache(SimpleNamespace(feeds=donor), total)
+
+    assert total._core._feeds is (own if differs else donor)
+
+
+def test_a_capture_shares_the_spread_champions_feed_cache(tmp_path, monkeypatch):
+    donor = _feed_cache(tmp_path)
+    core = SimpleNamespace(_feeds=_feed_cache(tmp_path))
+    monkeypatch.setattr(_Spread, "feeds", donor, raising=False)
+    monkeypatch.setattr(_Total, "_core", core, raising=False)
+
+    _capture(tmp_path, monkeypatch, [_espn("1", "Duke Blue Devils", "Kansas Jayhawks")])
+
+    assert core._feeds is donor
