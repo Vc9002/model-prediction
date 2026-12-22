@@ -42,6 +42,17 @@ Operator request, 2026-12-21: "recreate a model that uses pure probabilities", "
   model's own past errors.
 - One distribution gives every number: P(home win), P(cover x) and P(over x) for any x.
 
+## Added 2026-12-21, before any candidate was scored
+
+- **P**: player strengths refitted season by season (`player_refit.py`), so choose seasons use box priors
+  and play-chance tables from earlier seasons only. If it lands, every candidate uses it for the choose
+  seasons.
+- **C4**: C2 plus shot-luck-adjusted team form (`shot_form.py`): shot volume, free throws, rebounds and
+  turnovers per possession, with three-point and free-throw makes pulled toward each shooter's own long-run rate.
+- C4 competes in the same choose seasons under the same rule. No further candidate may be added.
+- The comparison window is read only after the choice is frozen, the leak audit has passed, and @Chief
+  says go. One read.
+
 ## Fitting and choosing
 
 - Walk forward by season. Each season uses parameters fitted on earlier seasons only.
