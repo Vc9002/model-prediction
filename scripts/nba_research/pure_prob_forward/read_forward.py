@@ -31,8 +31,8 @@ Added from the runner's review, also before any test forecast existed (not in de
 Added from the review of this reader, also before any test forecast existed (not in decision #39):
 - a log or a needed save that cannot be opened (other than not found), a damaged save while the second
   copy's folder is absent, and two sound logs that disagree all refuse before the marker;
-- a resume also needs the same scored games, the same dropped games with their reasons and the same scored
-  files, all recorded in the marker;
+- a resume also needs the same scored games, the same saved games dropped for the same reasons and the same
+  scored files, all recorded in the marker; a change in the drops of never-saved games is reported, not refused;
 - a heads row older than the log that names no line of it shows another log was there: that refuses;
 - the report names the log copy used, both lengths, what was wrong with either, and the older heads.
 """
@@ -614,20 +614,35 @@ def _write_once(path: Path, blob: bytes) -> None:
         temp.unlink()
 
 
-def _started(marker: Path, now: datetime, inputs: Mapping[str, Any]) -> dict[str, Any]:
-    """Write the marker, or take up the one a stopped read left if it was made from the same inputs."""
+def _started(
+    marker: Path, now: datetime, inputs: Mapping[str, Any], saves: Mapping[str, Any]
+) -> dict[str, Any]:
+    """Write the marker, or take up the one a stopped read left if it was made from the same inputs.
+
+    A game that was never saved cannot be scored, so a feed that gains or changes one must not cost the read.
+    """
     if not marker.exists():
         started = {"utc": now.isoformat(), **inputs}
         _write_once(marker, json.dumps(started).encode())
         return started
     try:
         started = json.loads(marker.read_text(encoding="utf-8"))
-        changed = [key for key, value in inputs.items() if started[key] != value]
-    except (OSError, ValueError, KeyError, TypeError) as error:
+        changed = [key for key, value in inputs.items() if key != "dropped_games" and started[key] != value]
+        then, today = started["dropped_games"], inputs["dropped_games"]
+        differing = sorted(e for e in {*then, *today} if then.get(e) != today.get(e))
+    except (OSError, ValueError, KeyError, TypeError, AttributeError) as error:
         raise Refused(f"the read was already started and its marker is unreadable: {marker}") from error
+    if any(e in saves for e in differing):
+        changed.append("dropped_games")
     if changed:
         raise Refused(f"the read was already started and cannot resume: {changed} changed")
-    return {**started, "resumed_utc": now.isoformat()}
+    unsaved = {e: {"marker": then.get(e), "now": today.get(e)} for e in differing}
+    return {
+        **started,
+        "dropped_games": today,
+        "resumed_utc": now.isoformat(),
+        "unsaved_drops_changed": unsaved,
+    }
 
 
 def _checked(
@@ -714,7 +729,7 @@ def read(
         "missing_list_sha256": listed_sha256,
         **fingerprint,
     }
-    started = _started(marker, now, inputs)
+    started = _started(marker, now, inputs, saves)
     report = {**started, "time_witness": WITNESS, **state, **counts}
     report |= score(frame, distributions)
     blob = json.dumps(report, indent=2).encode()

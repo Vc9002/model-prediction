@@ -546,6 +546,29 @@ def test_no_resume_on_other_inputs(world: World, monkeypatch: pytest.MonkeyPatch
         world.read(**extra)
 
 
+def test_a_resume_reports_changes_in_never_saved_games(world: World, monkeypatch: pytest.MonkeyPatch) -> None:
+    world.note("excluded", "x1", {"reason": "MODEL_NO_CALL"})
+    _stops_after_marker(world, monkeypatch)
+    for event in ("x1", "x2"):  # the feed gains a result for one logged game and one the log never saw
+        start = TIP + timedelta(days=8)
+        world.results.append(_game(event, start, 2027, "regular-season", "1", "2", (101, 99)))
+    report = world.read()
+    assert report["games_scored"] == 6
+    assert report["unsaved_drops_changed"] == {
+        "x1": {"marker": "NO_FINAL_RESULT", "now": "MODEL_NO_CALL"},
+        "x2": {"marker": None, "now": "NOT_IN_LOG"},
+    }
+    assert report["dropped_games"]["x2"] == "NOT_IN_LOG"
+
+
+def test_no_resume_when_a_saved_game_is_now_dropped(world: World, monkeypatch: pytest.MonkeyPatch) -> None:
+    _stops_after_marker(world, monkeypatch)
+    moved = datetime.fromisoformat(world.results[0]["start_utc"]) + timedelta(hours=7)
+    world.results[0] |= {"start_utc": moved.isoformat()}
+    with pytest.raises(rf.Refused, match="cannot resume.*'dropped_games'"):
+        world.read()
+
+
 def test_an_unreadable_marker_is_not_resumed(world: World) -> None:
     (world.root / rf.MARKER).write_text("")
     with pytest.raises(rf.Refused, match="marker is unreadable"):
