@@ -10,6 +10,7 @@ import contextlib
 import copy
 import hashlib
 import json
+import math
 import pickle
 import shutil
 import sys
@@ -23,6 +24,13 @@ from typing import Any
 import numpy as np
 import pandas as pd
 
+from model_prediction.features.nba_player_ratings import (
+    HOLDOUT_START,
+    PlayerLayerState,
+    RatingParams,
+    by_date,
+    game_features,
+)
 from scripts.nba_research.pure_prob_v1 import centres as ce
 from scripts.nba_research.pure_prob_v1 import fit, inputs, player_refit, shot_form, slate
 from scripts.nba_research.pure_prob_v1 import model as md
@@ -94,6 +102,31 @@ def guarded(*also: Path) -> Iterator[None]:
             yield
         finally:
             regulation.CACHE_DIR, shot_form.ProcessPoolExecutor = theirs, pool
+
+
+@contextlib.contextmanager
+def kept_caches() -> Iterator[None]:
+    """Inside `guarded`: parsed captures stay parsed from one morning to the next.
+
+    `guarded` throws v1's cache writes away and copies v1's shot cache over ours each time, so every capture
+    newer than v1's own caches would be parsed again each morning, more of them every day.
+    """
+    theirs, shots = inputs.CACHE, shot_form.CACHE
+    mine = CACHE / "inputs"
+    mine.mkdir(parents=True, exist_ok=True)
+    for path in theirs.glob("*"):
+        # history-*.pkl is keyed by a digest of all its inputs, so an old copy is never read again.
+        wanted = path.is_file() and not path.name.startswith("history-") and path.suffix != ".tmp"
+        if wanted and not (mine / path.name).exists():
+            shutil.copy2(path, mine / path.name)
+    own = CACHE / "shot_capture_cache.jsonl"
+    if not own.exists() and shots.exists():
+        shutil.copyfile(shots, own)
+    inputs.CACHE, shot_form.CACHE = mine, own
+    try:
+        yield
+    finally:
+        inputs.CACHE, shot_form.CACHE = theirs, shots
 
 
 # ---- the freeze ------------------------------------------------------------------------------------------
@@ -260,6 +293,101 @@ def predict(pure: md.PureModel, row: pd.DataFrame, form: pd.DataFrame) -> tuple[
     return centres, facts, distribution
 
 
+# ---- ratings on the morning of the slate -----------------------------------------------------------------
+#
+# Everything a tip needs from the games of earlier days is the same for the whole slate, so it is walked
+# once. These repeat the loops of `inputs.build_slate`, `player_refit.walk_seasons` and
+# `player_settings.walk_season`, solving on the same days, because the solver starts from its last answer.
+
+
+def v1_ratings(games: Sequence[Any], date_et: str) -> dict[str, PlayerLayerState]:
+    """`inputs.build_slate`'s two states as of `date_et`."""
+    states = inputs._new_states()
+    for day, day_games in by_date(games):
+        for state in states.values():
+            state.begin_day(day, solve=False)
+            state.add_games(day_games)
+    for state in states.values():
+        state.begin_day(date_et, solve=True)
+    return _slim(states)
+
+
+def later_ratings(
+    model: str, games: Sequence[Any], season: int, date_et: str, frozen: dict[str, Any]
+) -> dict[str, PlayerLayerState]:
+    """The states `later_strengths` reaches on `date_et`, for a slate of `season`."""
+    values = frozen["fits"][model]
+    fits = fits_of(values)
+    games = sorted(games, key=lambda g: (g.date, g.start_utc, g.event_id))
+    if model == "combined":
+        targets = {season}
+        chosen = chosen_of(values)
+        (margin_set, margin_prior), (total_set, total_prior) = chosen["margin"], chosen["total"]
+        margin = RatingParams(
+            margin_set.half_life, (margin_set.ridge,), (math.inf,), prior_minutes=margin_set.prior_minutes
+        )
+        total = RatingParams(
+            total_set.half_life, (math.inf,), (total_set.ridge,), prior_minutes=total_set.prior_minutes
+        )
+    else:
+        targets = {g.season_year for g in games if g.season_year > LAST_PAST_SEASON} | {season}
+        margin = RatingParams(player_refit.MARGIN_H, (player_refit.RIDGE,), (math.inf,))
+        total = RatingParams(player_refit.TOTAL_H, (math.inf,), (player_refit.RIDGE,))
+        margin_prior, total_prior = fits.priors[player_refit.MARGIN_H], fits.priors[player_refit.TOTAL_H]
+    states = {
+        "m": PlayerLayerState(margin, margin_prior, fits.minutes),
+        "t": PlayerLayerState(total, total_prior, fits.minutes),
+    }
+    for day, day_games in by_date(games):
+        live = any(g.season_year in targets for g in day_games)
+        played = [g for g in day_games if not player_refit.unplayed(g)]
+        for state in states.values():
+            state.begin_day(day, solve=live)
+            state.add_games(played)
+    for state in states.values():
+        state.begin_day(date_et, solve=True)
+    return _slim(states)
+
+
+def _slim(states: dict[str, PlayerLayerState]) -> dict[str, PlayerLayerState]:
+    """Drop what only further days would need; the history must pickle."""
+    for state in states.values():
+        state.team_pace = dict(state.team_pace)  # its default factory is a lambda
+        state._S = state._b = None
+        state._warm = {}
+    return states
+
+
+def later_row(
+    model: str,
+    states: dict[str, PlayerLayerState],
+    game: Any,
+    frozen: dict[str, Any],
+    reports: Any,
+    past_reports: Any,
+):
+    """`later_strengths`'s row of one unplayed game."""
+    has_table = fits_of(frozen["fits"][model]).has_report_table
+    source = player_refit._Reports(past_reports, reports) if has_table else None  # None: none before 2021
+    row = player_refit._row(
+        game_features(states["m"], game, source), game_features(states["t"], game, source)
+    )
+    return pd.DataFrame([row], columns=list(player_refit.COLUMNS))
+
+
+def shot_rows(known: Sequence[Any], games: Sequence[Any], season: int, date_et: str, neutral: dict) -> list:
+    """`known` plus one unplayed shot row per game of `games`, in form order."""
+    added = [
+        shot_form.Game(
+            str(g.event_id), date_et, season, str(g.home_id), str(g.away_id), neutral.get(g.event_id, False)
+        )
+        for g in games
+    ]
+    ids = {g.event_id for g in added}
+    kept = [g for g in known if g.event_id not in ids]
+    return sorted([*kept, *added], key=lambda g: (g.date_et, g.event_id))
+
+
 # ---- history ---------------------------------------------------------------------------------------------
 
 
@@ -280,6 +408,10 @@ class History:
     _neutral: dict[str, bool] = field(repr=False, default_factory=dict)
     _shot_games: list[Any] = field(repr=False, default_factory=list)
     _models: dict[str, md.PureModel] = field(repr=False, default_factory=dict)
+    _ratings: dict[str, Any] = field(repr=False, default_factory=dict)
+    _forms: dict[str, pd.DataFrame] = field(repr=False, default_factory=dict)
+    _last_tip: datetime | None = field(repr=False, default=None)
+    _past_reports: Any = field(repr=False, default=None)  # only for slates the research index covers
 
     def game_ids(self) -> list[str]:
         return [g["event_id"] for g in self.schedule]
@@ -312,7 +444,7 @@ def build_history(as_of_date: str, *, freeze: Path | str | None = None, rebuild:
         if hashlib.sha256(blob).hexdigest() != stamp.read_text(encoding="utf-8").strip():
             raise FrozenMismatch(f"{saved} does not match its hash")
         return pickle.loads(blob)
-    with guarded():
+    with guarded(), kept_caches():
         stored = stored_rows(Path(freeze or FREEZE), frozen)
         history = _build(as_of_date, frozen, freeze_sha, stored)
         folder.mkdir(parents=True, exist_ok=True)
@@ -354,6 +486,22 @@ def _build(as_of_date: str, frozen: dict[str, Any], freeze_sha: str, stored: pd.
         history = pd.concat([learning, later], ignore_index=True)
         digests[f"history_rows_{model}"] = fit.rows_digest(history, None)
         models[model] = learn(frozen, model, history, form_for(form, history))
+    season = season_of(as_of_date)
+    seasons = {g.season_year for g in schedule}
+    ratings: dict[str, Any] = {}
+    forms: dict[str, pd.DataFrame] = {}
+    if schedule:
+        ratings["v1"] = v1_ratings(sources.games, as_of_date)
+        for model in ("idea2", "combined"):
+            ratings[model] = {
+                s: later_ratings(model, sources.of(model), s, as_of_date, frozen) for s in seasons
+            }
+        shots = shot_rows(known, schedule, season, as_of_date, neutral)
+        ids = {str(g.event_id) for g in schedule}
+        for model in MODELS:
+            # v1 and idea 2 read the same form settings.
+            table = forms["v1"] if model == "idea2" else form_table(model, shots, frozen)
+            forms[model] = table[table["event_id"].astype(str).isin(ids)].reset_index(drop=True)
     missing = slate.missing_boxes(as_of_date, sources.games)
     flags = []
     unlined = sum(
@@ -366,7 +514,7 @@ def _build(as_of_date: str, frozen: dict[str, Any], freeze_sha: str, stored: pd.
     return History(
         as_of_date=as_of_date,
         built_utc=datetime.now(UTC).isoformat(),
-        season=season_of(as_of_date),
+        season=season,
         schedule=[
             {
                 "event_id": str(g.event_id),
@@ -374,8 +522,8 @@ def _build(as_of_date: str, frozen: dict[str, Any], freeze_sha: str, stored: pd.
                 "tip_utc": inputs.tip_of(g).isoformat(),
                 "home_id": str(g.home_id),
                 "away_id": str(g.away_id),
-                "home_team": g.home_team,
-                "away_team": g.away_team,
+                "home_team": g.home_name,
+                "away_team": g.away_name,
                 "neutral": bool(neutral.get(g.event_id, False)),
             }
             for g in sorted(schedule, key=lambda g: (g.start_utc, g.event_id))
@@ -391,6 +539,10 @@ def _build(as_of_date: str, frozen: dict[str, Any], freeze_sha: str, stored: pd.
         _neutral=neutral,
         _shot_games=known,
         _models=models,
+        _ratings=ratings,
+        _forms=forms,
+        _last_tip=max(map(inputs.tip_of, sources.games), default=None),
+        _past_reports=player_refit.pf._injuries() if as_of_date < HOLDOUT_START else None,
     )
 
 
@@ -439,19 +591,64 @@ class GameForecast:
         return copy.deepcopy(out)
 
 
+def _morning_inputs(history: History, game: Any, as_of: datetime, reports: Any) -> tuple:
+    """(v1's row, why, {model: row}, {model: form}) from the states and forms built in the morning."""
+    frozen = history._frozen
+    if history._last_tip is not None and as_of < history._last_tip + inputs.FINISH_LAG:
+        raise ValueError(f"as_of {as_of.isoformat()} is before the earlier days' games had finished")
+    unplayed = inputs._unplayed(game)
+    row, reasons = inputs._row(
+        history._ratings["v1"], unplayed, reports, history._neutral.get(game.event_id, False), scores=False
+    )
+    base = inputs._frame([row])[list(slate.ROW_COLUMNS)].copy()
+    rows = {"v1": base}
+    for model in ("idea2", "combined"):
+        states = history._ratings[model][game.season_year]
+        rows[model] = fit.swap_strengths(
+            base, later_row(model, states, unplayed, frozen, reports, history._past_reports)
+        )
+    forms = {model: form_for(history._forms[model], rows[model]) for model in MODELS}
+    return base, reasons, rows, forms
+
+
+def _walked_inputs(history: History, game: Any, as_of: datetime, reports: Any) -> tuple:
+    """The same, walking all games again for this one game. Slow; what `_morning_inputs` is checked against."""
+    sources = history._sources
+    assert sources is not None
+    frozen, day = history._frozen, history.as_of_date
+    base = slate.build_rows(
+        day, as_of, games=sources.games, schedule=[game], neutral=history._neutral, reports=reports
+    )
+    unplayed = inputs._unplayed(game)
+    shots = shot_rows(history._shot_games, [game], history.season, day, history._neutral)
+    rows, forms = {}, {}
+    for model in MODELS:
+        row = base
+        if model != "v1":  # v1's own live row carries the artifact's strengths already
+            table = later_strengths(model, [*sources.of(model), unplayed], frozen, reports)
+            row = fit.swap_strengths(base, table)
+        rows[model] = row
+        forms[model] = form_for(form_table(model, shots, frozen), row)
+    return base, base.attrs.get("why", {}).get(game.event_id, {}), rows, forms
+
+
 def forecast_game(
-    game_id: str, history: History, report: Any = None, *, tip_utc: datetime | str | None = None
+    game_id: str,
+    history: History,
+    report: Any = None,
+    *,
+    tip_utc: datetime | str | None = None,
+    walked: bool = False,
 ) -> GameForecast:
     """All three models for one game, as it stood 60 minutes before its tip.
 
-    `tip_utc` is the live tip when it has moved since the history was built.
+    `tip_utc` is the live tip when it has moved since the history was built. `walked` takes the slow route
+    that walks every earlier game again, to check the fast one.
     """
     game = next((g for g in history._slate if str(g.event_id) == str(game_id)), None)
     if game is None:
         raise UnknownGame(f"{game_id} is not on {history.as_of_date}")
-    sources = history._sources
-    assert sources is not None
-    frozen, day = history._frozen, history.as_of_date
+    day = history.as_of_date
     if tip_utc is None:
         tip = inputs.tip_of(game)
     else:
@@ -461,27 +658,14 @@ def forecast_game(
         tip = tip.astimezone(UTC)
         game = replace(game, start_utc=tip.isoformat())
     as_of = tip - BEFORE_TIP
-    with guarded():
+    with guarded(), kept_caches():
         reports = inputs._as_of(inputs.injury_reports() if report is None else report, as_of)
-        base = slate.build_rows(
-            day, as_of, games=sources.games, schedule=[game], neutral=history._neutral, reports=reports
-        )
-        why = base.attrs.get("why", {}).get(game.event_id, {})
-        unplayed = inputs._unplayed(game)
-        shot_row = shot_form.Game(
-            str(game.event_id), day, history.season, str(game.home_id), str(game.away_id),
-            history._neutral.get(game.event_id, False),
-        )  # fmt: skip
-        shots = [g for g in history._shot_games if g.event_id != shot_row.event_id]
-        shots = sorted([*shots, shot_row], key=lambda g: (g.date_et, g.event_id))
+        route = _walked_inputs if walked else _morning_inputs
+        base, why, rows, forms = route(history, game, as_of, reports)
         made: dict[str, ModelForecast] = {}
         hashes = {"freeze": history.freeze_sha256} | dict(history.sha256)
         for model in MODELS:
-            row = base
-            if model != "v1":  # v1's own live row carries the artifact's strengths already
-                table = later_strengths(model, [*sources.of(model), unplayed], frozen, reports)
-                row = fit.swap_strengths(base, table)
-            form = form_for(form_table(model, shots, frozen), row)
+            row, form = rows[model], forms[model]
             try:
                 centres, facts, dist = predict(history._models[model], row, form)
             except ValueError as error:
@@ -508,7 +692,8 @@ def forecast_game(
     published = base["report_published_utc"].iloc[0]
     published = None if pd.isna(published) or published == "" else str(published)
     hashes["report"] = hashlib.sha256(f"{published}|{hashes['row_v1']}".encode()).hexdigest()
-    fetched = slate.fetched_times(day).get(published) if published else None
+    # fetched_times is keyed by datetime, not by the text stored above.
+    fetched = slate.fetched_times(day).get(pd.Timestamp(published).to_pydatetime()) if published else None
     flags = list(history.flags)
     if why.get("injury"):
         flags.append(f"no injury report: {why['injury']}")

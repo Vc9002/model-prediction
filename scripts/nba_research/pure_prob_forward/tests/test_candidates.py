@@ -65,7 +65,8 @@ def test_later_strengths_ignore_that_games_and_later_box_scores(model, games, ch
     before = cd.later_strengths(model, games, frozen, [])
     after = cd.later_strengths(model, changed, frozen, [])
     kept_before, kept_after = upto(before, games, TARGET_DAY), upto(after, games, TARGET_DAY)
-    assert (kept_before["season"] == 2025).any() if "season" in kept_before else len(kept_before)
+    wanted = {str(g.event_id) for g in games if g.season_year == 2025 and g.date <= TARGET_DAY}
+    assert wanted and set(kept_before["event_id"].astype(str)) == wanted
     pd.testing.assert_frame_equal(kept_before, kept_after, check_exact=True)
     assert not before.equals(after), "the alteration never reaches a later game, so the test proves nothing"
 

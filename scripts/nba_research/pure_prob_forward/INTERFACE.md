@@ -12,6 +12,7 @@ from scripts.nba_research.pure_prob_forward import candidates as cd
 
 history = cd.build_history(as_of_date, *, freeze=None, rebuild=False)   # -> cd.History
 one = cd.forecast_game(game_id, history, report, tip_utc=None)          # -> cd.GameForecast; tip_utc = live tip if moved (as_of = tip-60)
+                                                                        # walked=True: the slow route, only to check the fast one
 cd.write_joint(path, one)                                               # -> dict of hashes
 cd.load_joint(path)                                                     # -> dict, checks sums
 ```
@@ -19,7 +20,9 @@ cd.load_joint(path)                                                     # -> dic
 - `as_of_date`: str `YYYY-MM-DD`, the ET date of the games to forecast. Scores through the day before.
   Raises if the earlier days' games have not finished (v1's rule).
 - `freeze`: path of a freeze file. Default `outputs/nba/pure_prob_forward/FROZEN.json` (does not exist
-  until review and go). For a dry run pass the trial file written by `freeze_candidates.py --trial`.
+  until review and go). A trial freeze (`freeze_candidates.py --trial`) works only from its own trial
+  snapshot, as that copy's `outputs/nba/pure_prob_forward/FROZEN.json`, not with `--working-tree`: the
+  manifest names files relative to the copy.
 - `rebuild=False`: a history already saved for this date and freeze is loaded, not rebuilt. It is saved at
   `<RUNTIME>/research/nba_pure_forward/history/<as_of_date>_<freeze sha256[:12]>/history.pkl` with its SHA256 beside it, so the
   morning pass and each tip pass (separate processes) see the same one. `RUNTIME` is
@@ -29,7 +32,18 @@ cd.load_joint(path)                                                     # -> dic
   `forecast_game` itself clamps it to tip minus 60 minutes, so passing a fresh one cannot leak.
 - All three models come back, or the call raises. Never a partial result. All three get the same report.
 - The caller enforces "saved before tip" and "saved once". `forecast_game` writes nothing.
-- Run both on one thread. `forecast_game` fits nothing (it walks with the frozen fits), so it works at any hour. `build_history` also fits no player model.
+- Run both on one thread. `build_history` does the work shared by the slate (player states and form rows
+  for every game); `forecast_game` only adds the game's own row and its tip-60 report, fits nothing and
+  works at any hour.
+- `build_history` can refit v1's player model when v1's cache key changes (the key includes the hash of the
+  injuries file under `data/`), and v1's fitting code exits from 00:20 to 01:20 ET. Do not start the
+  morning build in that window. Refitted rows are still checked against the freeze's digests.
+- Rows after 2024-25 come from the live `data/` and are not covered by the freeze's digests; they are only
+  logged, as `history_rows_<model>`. Rows through 2024-25 are checked (`PastRowsChanged`).
+- Trial, final and dry runs share `<RUNTIME>/research/nba_pure_forward/cache`; idea 7's `idea7_select` and
+  `idea7_held` files there are rewritten by each freeze run.
+- If `--final` dies after writing `FROZEN.json` and before its snapshot is complete, a rerun refuses until
+  that file, its manifest and the partial snapshot folder are removed by hand.
 
 ## `History`
 
