@@ -67,8 +67,12 @@ MANIFEST = FREEZE.with_name("FREEZE_MANIFEST.json")
 # The manifest must list these, so neither the runner nor the scorer can change during the test.
 GUARDED = tuple(
     f"scripts/nba_research/{name}.py"
-    for name in ("pure_prob_forward/chainlog", "pure_prob_forward/run_forward",
-                 "pure_prob_forward/read_forward", "pure_prob_v1/evaluate")
+    for name in (
+        "pure_prob_forward/chainlog",
+        "pure_prob_forward/run_forward",
+        "pure_prob_forward/read_forward",
+        "pure_prob_v1/evaluate",
+    )
 )
 PACKAGES = ("numpy", "pandas", "scipy", "scikit-learn", "xgboost", "httpx", "pydantic")
 HALT = "HALT.txt"
@@ -487,7 +491,9 @@ def status(root: Path) -> dict[str, Any]:
         "games_open": len(state.tips.keys() - closed),
         "failed_attempts": dict(Counter(r["data"]["reason"] for r in records if r["kind"] == "failed")),
         # The part before the colon: what follows names games and reasons, one key per game.
-        "flags": dict(Counter(f.split(":")[0] for line in state.saved.values() for f in line["data"]["flags"])),
+        "flags": dict(
+            Counter(f.split(":")[0] for line in state.saved.values() for f in line["data"]["flags"])
+        ),
     }
 
 
@@ -615,7 +621,9 @@ class Candidates:
 
     def load(self, date_et: str, built: Mapping[str, Any]) -> Any:
         saved = self._history_file(date_et)
-        if not (saved.is_file() and saved.with_name("history.sha256").is_file()):  # it would rebuild in the window
+        if not (
+            saved.is_file() and saved.with_name("history.sha256").is_file()
+        ):  # it would rebuild in the window
             raise FileNotFoundError("the morning history is gone")
         history = self._history(date_et)
         if dict(history.sha256) != built["history_sha256"]:

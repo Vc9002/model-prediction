@@ -40,6 +40,7 @@ class Stub:
     def forecast(self, game: rf.Game, history: dict[str, str]) -> rf.Made:
         self.calls += 1
         self.clock.now += self.takes
+
         def table(**columns) -> pd.DataFrame:
             return pd.DataFrame([{"model": m, **columns} for m in rf.MODELS])
 
@@ -274,8 +275,17 @@ def fake_candidates(tmp_path, monkeypatch):
             raise getattr(cd, cd.raises)("made up")
         cd.tips.append(tip_utc)
         frame = pd.DataFrame([{"games": 1}])
-        keys = ("margin_centre", "total_centre", "margin_var", "total_var", "p_home",
-                "margin_mean", "total_mean", "margin_sd", "total_sd")
+        keys = (
+            "margin_centre",
+            "total_centre",
+            "margin_var",
+            "total_var",
+            "p_home",
+            "margin_mean",
+            "total_mean",
+            "margin_sd",
+            "total_sd",
+        )
         model = SimpleNamespace(row=frame, form=frame, facts=[1.0], **dict.fromkeys(keys, 1.0))
         times = dict.fromkeys(("as_of_utc", "made_utc", "report_published_utc", "report_fetched_utc"))
         times["as_of_utc"] = (tip_utc - rf.WINDOW_MAX + cd.late).isoformat()
@@ -341,7 +351,10 @@ def test_crash_and_halt_leave_a_record_without_messages(tmp_path):
         raise KeyError("margin secretvalue")
 
     assert rf.run_logged(tmp_path, "tip", crash) == 1
-    assert "KeyError" in (tmp_path / "run.log").read_text() and "secretvalue" not in (tmp_path / "run.log").read_text()
+    assert (
+        "KeyError" in (tmp_path / "run.log").read_text()
+        and "secretvalue" not in (tmp_path / "run.log").read_text()
+    )
 
     def halt() -> None:
         raise rf.Halt("a frozen file changed")
@@ -413,7 +426,9 @@ def test_health(tmp_path):
     assert "no completed morning pass" in check(run, TIP - timedelta(minutes=30))
     run.clock.now = TIP - timedelta(hours=9)
     run.morning()
-    assert check(run, TIP - timedelta(minutes=2)) == "no tip pass inside the window of 1 game(s) on 2027-01-04"
+    assert (
+        check(run, TIP - timedelta(minutes=2)) == "no tip pass inside the window of 1 game(s) on 2027-01-04"
+    )
     ran(run, TIP - timedelta(minutes=30))
     assert check(run, TIP + timedelta(minutes=30)) is None
     run.slate = games() + [rf.Game("402", "2027-01-04", TIP)]
