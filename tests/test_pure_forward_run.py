@@ -10,7 +10,7 @@ import numpy as np
 import pandas as pd
 import pytest
 
-from scripts.nba_research.pure_prob_forward import chainlog
+from scripts.nba_research.pure_prob_forward import chainlog, guard
 from scripts.nba_research.pure_prob_forward import run_forward as rf
 
 TIP = datetime(2027, 1, 5, 0, 30, tzinfo=UTC)  # 19:30 ET on the 4th
@@ -64,6 +64,7 @@ def games(tip: datetime = TIP, **kwargs: str) -> list[rf.Game]:
 class Test:
     def __init__(self, tmp_path, start_at: datetime) -> None:
         self.root = tmp_path / "root"
+        self.copy = tmp_path / "root_copy"
         self.freeze = tmp_path / "FROZEN.json"
         self.freeze.write_text("{}")
         self.frozen = tmp_path / "scorer.py"
@@ -123,7 +124,7 @@ def test_second_save_refused(run):
     before = (run.root / "games" / "401" / "meta.json").read_bytes()
     made = run.stub.forecast(run.slate[0], {})
     with pytest.raises(rf.AlreadySaved):
-        rf.save_game(run.root, run.slate[0], made, freeze_sha256="x", clock=run.clock)
+        rf.save_game(run.root, run.copy, run.slate[0], made, freeze_sha256="x", clock=run.clock)
     assert (run.root / "games" / "401" / "meta.json").read_bytes() == before
 
 
@@ -132,7 +133,8 @@ def test_late_save_refused(run):
     run.tip(TIP - timedelta(minutes=6))
     assert not list((run.root / "games").iterdir())
     assert rf.status(run.root)["games_excluded"] == {"TIP_PASSED_AT_SAVE": 1}
-    run.tip(TIP - timedelta(minutes=30))  # an excluded game is never tried again
+    run.slate = games(TIP + timedelta(hours=1))  # a new window, without turning the clock back
+    run.tip(TIP + timedelta(minutes=10))  # an excluded game is never tried again
     assert run.stub.calls == 1
 
 
@@ -373,15 +375,93 @@ def test_code_outside_the_frozen_copy_is_found(tmp_path):
         "model_prediction.live": SimpleNamespace(__file__=str(tmp_path.parent / "live.py")),
         "numpy": SimpleNamespace(__file__=str(tmp_path.parent / "numpy.py")),
     }
-    assert rf.strays(modules, tmp_path, {"scripts/a.py"}) == ["model_prediction.live", "scripts.unlisted"]
+    assert guard.strays(modules, tmp_path, {"scripts/a.py"}) == ["model_prediction.live", "scripts.unlisted"]
 
 
-def test_version_change_is_logged_once(run, monkeypatch):
-    monkeypatch.setattr(rf, "versions", lambda: {"python": "9"})
+def test_any_environment_difference_is_named(tmp_path):
+    listed = tmp_path / "pip_freeze.txt"
+    listed.write_text("# python==3.12.10\nPyYAML==6.0.3\nnumpy==2.5.2\n")
+    same = {"python": "3.12.10", "pyyaml": "6.0.3", "numpy": "2.5.2"}
+    assert guard.env_differences(listed, same) == []
+    other = {"python": "3.12.11", "numpy": "2.5.3", "extra": "1"}
+    assert guard.env_differences(listed, other) == ["extra", "numpy", "python", "pyyaml"]
+
+
+@pytest.mark.parametrize("differs", [True, False])
+def test_a_snapshot_pass_needs_its_own_python_and_packages(tmp_path, monkeypatch, differs):
+    real = tmp_path / "real"
+    root = tmp_path / "dry"
+    monkeypatch.setattr(rf, "default_root", lambda: real)
+    monkeypatch.setattr("model_prediction.stealth_runtime.enable_background_priority", lambda: True)
+    monkeypatch.setattr(guard, "in_snapshot", lambda repo: True)
+    monkeypatch.setattr(guard, "on_test_venv", lambda folder: differs)
+    monkeypatch.setattr(guard, "env_differences", lambda listed: ["numpy"])
+    argv = ["start", "--root", str(root), "--approved-by", "x"]
+    if differs:  # the right python with a changed package halts
+        assert rf.main(argv) == rf.EXIT_HALTED
+        assert "numpy" in (root / rf.HALT).read_text()
+    else:  # the wrong python is refused and leaves nothing
+        with pytest.raises(SystemExit):
+            rf.main(argv)
+        assert not root.exists()
+
+
+def saved_line(run) -> dict:
+    return rf.read_state(chainlog.verify(run.root)).saved["401"]
+
+
+def test_save_and_log_are_written_twice(run):
     run.tip(TIP - timedelta(minutes=40))
-    run.tip(TIP - timedelta(minutes=30))
-    assert run.kinds().count("versions") == 1
-    assert rf.status(run.root)["version_changes"] == 1
+    chainlog.verify_game(run.copy, saved_line(run))
+    assert (run.copy / chainlog.CHAIN).read_bytes() == (run.root / chainlog.CHAIN).read_bytes()
+
+
+def test_a_failed_second_copy_keeps_the_save_and_is_reported_then_repaired(tmp_path, monkeypatch):
+    run = Test(tmp_path, TIP - timedelta(hours=9))
+    run.morning()
+
+    def full(*args):
+        raise OSError("disk full")
+
+    with monkeypatch.context() as patch:
+        patch.setattr(chainlog, "copy_game", full)
+        ran(run, TIP - timedelta(minutes=30))
+    assert rf.status(run.root)["games_saved"] == 1
+    assert "second copy of 1 saved game(s)" in check(run, TIP + timedelta(minutes=30))
+    run.morning()
+    chainlog.verify_game(run.copy, saved_line(run))
+
+
+def test_lines_lost_from_the_log_halt_and_the_copy_is_not_overwritten(run):
+    run.tip(TIP - timedelta(minutes=40))
+    path = run.root / chainlog.CHAIN
+    path.write_bytes(b"".join(path.read_bytes().splitlines(keepends=True)[:-1]))
+    before = (run.copy / chainlog.CHAIN).read_bytes()
+    with pytest.raises(chainlog.CopyAhead):
+        run.tip(TIP - timedelta(minutes=30))
+    assert (run.copy / chainlog.CHAIN).read_bytes() == before
+
+
+def test_a_clock_behind_the_log_saves_and_logs_nothing(run):
+    run.tip(TIP - timedelta(minutes=70))  # outside the window: only "seen"
+    before = (run.root / chainlog.CHAIN).read_bytes()
+    chainlog.append(run.root, "seen", "x", {"tip_utc": TIP.isoformat()}, now=TIP - timedelta(minutes=10))
+    after = (run.root / chainlog.CHAIN).read_bytes()
+    assert before != after
+    with pytest.raises(rf.ClockBehind):
+        run.tip(TIP - timedelta(minutes=30))
+    assert run.stub.calls == 0 and (run.root / chainlog.CHAIN).read_bytes() == after
+    assert "behind the last log line" in check(run, TIP - timedelta(minutes=30))
+    assert rf.run_logged(run.root, "tip", lambda: run.tip(TIP - timedelta(minutes=30))) == rf.EXIT_CLOCK
+    assert not (run.root / rf.HALT).exists()
+
+
+def test_nothing_is_logged_once_the_read_has_started(run):
+    (run.root / chainlog.READ_STARTED).write_text("{}")
+    before = (run.root / chainlog.CHAIN).read_bytes()
+    assert rf.run_logged(run.root, "tip", lambda: run.tip(TIP - timedelta(minutes=30))) == 0
+    assert run.stub.calls == 0 and (run.root / chainlog.CHAIN).read_bytes() == before
+    assert check(run, TIP + timedelta(days=1)) is None
 
 
 def test_adapter_refuses_inputs_later_than_tip_minus_60(tmp_path, monkeypatch):

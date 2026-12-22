@@ -10,8 +10,12 @@
 folder. It is a .csv because the sync leaves new .jsonl and .log files untracked.
 
 The real test runs from its frozen copy of the code (a snapshot under the runtime root with this file's repo
-layout): every pass checks the manifest's hashes, halts if project code loaded from anywhere else, and logs a
-change of Python or package versions.
+layout) on its own venv, ``<root>/venv``, as ``python -I -B``: every pass checks the manifest's hashes and
+halts if project code loaded from anywhere else or Python or any package differs from ``pip_freeze.txt``.
+
+Every save and the log are written a second time on another drive (``chainlog.COPY_ROOT``). A failed copy
+never costs the first save: ``check`` reports it and the morning pass writes a missing game copy again.
+A clock more than 5 minutes behind the last log line saves and logs nothing (exit 3).
 
 Each pass appends to ``run.log`` under the root and leaves ``last_<pass>.json`` (time, exit code, seconds,
 peak memory), which ``status`` shows.
@@ -24,11 +28,9 @@ Exit 75 is a skip because another pass holds the lock. Touches no ledger, config
 from __future__ import annotations
 
 import argparse
-import importlib.metadata
 import json
 import logging
 import os
-import platform
 import shutil
 import sys
 import time
@@ -52,7 +54,7 @@ if __package__ in (None, ""):
     # Ahead of the editable install, which would load model_prediction from the live tree.
     sys.path[:0] = [str(REPO), str(REPO / "src")]
 
-from scripts.nba_research.pure_prob_forward import chainlog
+from scripts.nba_research.pure_prob_forward import chainlog, guard
 
 _logger = logging.getLogger(__name__)
 
@@ -69,17 +71,20 @@ GUARDED = tuple(
     f"scripts/nba_research/{name}.py"
     for name in (
         "pure_prob_forward/chainlog",
+        "pure_prob_forward/guard",
         "pure_prob_forward/run_forward",
         "pure_prob_forward/read_forward",
         "pure_prob_v1/evaluate",
     )
-)
-PACKAGES = ("numpy", "pandas", "scipy", "scikit-learn", "xgboost", "httpx", "pydantic")
+) + (guard.PIP_FREEZE,)
+CLOCK_SLACK = timedelta(minutes=5)
+COPY_LAG = timedelta(minutes=15)  # a pass still running may not have copied its newest lines yet
 HALT = "HALT.txt"
 PASSES = "passes.jsonl"
 MORNING_DUE_HOUR = 13  # ET; earlier if the first game's window opens first
 CANCELLED_STATUS = ("STATUS_POSTPONED", "STATUS_CANCELED")
 EXIT_HALTED = 2
+EXIT_CLOCK = 3
 EXIT_LOCKED = 75
 
 Clock = Callable[[], datetime]
@@ -99,6 +104,14 @@ class TooLate(Exception):
 
 class AlreadySaved(Exception):
     pass
+
+
+class ClockBehind(Exception):
+    """The clock cannot be trusted. Nothing is logged: a bad time must not be written into the chain."""
+
+
+class ReadStarted(Exception):
+    """The sealed read began: a new log line would change the head it recorded."""
 
 
 @dataclass(frozen=True)
@@ -179,53 +192,53 @@ def check_frozen(freeze: Path, manifest: Path, first: Mapping[str, Any]) -> None
             raise Halt(f"{name} changed after the freeze")
 
 
-def versions() -> dict[str, str]:
-    found = {"python": platform.python_version()}
-    for name in PACKAGES:
-        try:
-            found[name] = importlib.metadata.version(name)
-        except importlib.metadata.PackageNotFoundError:
-            found[name] = "absent"
-    return found
+def behind(records: Sequence[Mapping[str, Any]], now: datetime) -> timedelta | None:
+    """How far the clock is behind the last log line, once that is more than the slack."""
+    lag = datetime.fromisoformat(records[-1]["utc"]) - now
+    return lag if lag > CLOCK_SLACK else None
 
 
-def note_versions(root: Path, records: Sequence[Mapping[str, Any]], clock: Clock) -> None:
-    """Flag a change of Python or a package: it is logged and counted, not a halt."""
-    seen = [r["data"]["versions"] for r in records if r["kind"] in ("start", "versions")]
-    now = versions()
-    if now != seen[-1]:
-        chainlog.append(root, "versions", None, {"versions": now}, now=clock())
+def mirror(root: Path, copy: Path) -> None:
+    """Copy the log. A copy that cannot be written is logged; one with more lines than the log halts."""
+    try:
+        chainlog.mirror_log(root, copy)
+    except OSError as error:
+        _logger.warning("second copy of the log not written: %s", type(error).__name__)
 
 
-def strays(modules: Mapping[str, Any], repo: Path, listed: set[str]) -> list[str]:
-    """Loaded project modules that are not the frozen copy's own."""
-    found = []
-    for name, module in list(modules.items()):
-        if name.split(".")[0] not in ("scripts", "model_prediction"):
-            continue
-        file = getattr(module, "__file__", None)
-        if file is None:  # a namespace package has no code of its own
-            continue
-        path = Path(file).resolve()
-        if not path.is_relative_to(repo) or path.relative_to(repo).as_posix() not in listed:
-            found.append(name)
-    return sorted(found)
+def mirror_save(root: Path, copy: Path, event_id: str, files_sha256: str) -> None:
+    try:
+        chainlog.copy_game(root, copy, event_id, files_sha256)
+    except (OSError, chainlog.ChainError) as error:  # the first save is kept either way
+        _logger.warning("second copy of game %s not written: %s", event_id, type(error).__name__)
 
 
-def open_log(root: Path, freeze: Path, manifest: Path) -> list[dict[str, Any]]:
-    """The checked log of a started, unhalted test whose frozen files are unchanged."""
+def open_log(root: Path, freeze: Path, manifest: Path, clock: Clock) -> list[dict[str, Any]]:
+    """The checked log of a started, unhalted, unread test whose frozen files are unchanged."""
     if (root / HALT).exists():
         raise Halt(f"halted earlier: {(root / HALT).read_text(encoding='utf-8').strip()}")
     records = chainlog.verify(root)
     if not records:
         raise SystemExit(f"{root} is not started: run `start` first")
     check_frozen(freeze, manifest, records[0]["data"])
+    if (root / chainlog.READ_STARTED).exists():
+        raise ReadStarted
+    if behind(records, clock()):
+        raise ClockBehind
     return records
 
 
 def start(
-    root: Path, freeze: Path, manifest: Path, *, approved_by: str, in_test: bool, clock: Clock = utc_now
+    root: Path,
+    freeze: Path,
+    manifest: Path,
+    *,
+    approved_by: str,
+    in_test: bool,
+    copy: Path | None = None,
+    clock: Clock = utc_now,
 ) -> dict[str, Any]:
+    copy = copy or root.with_name(f"{root.name}_copy")
     with pass_lock(root):
         listed = json.loads(manifest.read_text(encoding="utf-8"))["files"]
         if absent := sorted(set(GUARDED) - set(listed)):
@@ -235,10 +248,12 @@ def start(
             "freeze_manifest_sha256": chainlog.sha256_file(manifest),
             "approved_by": approved_by,
             "in_test": in_test,
-            "versions": versions(),
+            "copy_root": str(copy),
         }
         check_frozen(freeze, manifest, data)
-        return chainlog.append(root, "start", None, data, now=clock())
+        line = chainlog.append(root, "start", None, data, now=clock())
+        mirror(root, copy)
+        return line
 
 
 # ------------------------------------------------------------------ what the log says
@@ -308,21 +323,15 @@ def finalize(root: Path, clock: Clock) -> None:
 # ------------------------------------------------------------------ saving
 
 
-def _write(path: Path, blob: bytes) -> None:
-    with open(path, "wb") as handle:
-        handle.write(blob)
-        handle.flush()
-        os.fsync(handle.fileno())
-
-
 def _csv(frame: pd.DataFrame) -> bytes:
     return frame.to_csv(index=False, lineterminator="\n").encode()
 
 
-def save_game(root: Path, game: Game, made: Made, *, freeze_sha256: str, clock: Clock) -> None:
-    """Write one game's folder and its ``saved`` line, once and only while the clock is before tip."""
+def save_game(root: Path, copy: Path, game: Game, made: Made, *, freeze_sha256: str, clock: Clock) -> None:
+    """Write one game's folder twice and its ``saved`` line, once and only while the clock is before tip."""
     final = root / chainlog.GAMES / game.event_id
-    if final.exists() or game.event_id in read_state(chainlog.verify(root)).saved:
+    records = chainlog.verify(root)
+    if final.exists() or game.event_id in read_state(records).saved:
         raise AlreadySaved(game.event_id)
     if any(sorted(t["model"]) != sorted(MODELS) for t in (made.rows, made.forms, made.forecasts)):
         raise ValueError("a save needs all three models")
@@ -331,9 +340,9 @@ def save_game(root: Path, game: Game, made: Made, *, freeze_sha256: str, clock: 
     temp.mkdir(parents=True)
     try:
         rows = made.rows.drop(columns=["home_score", "away_score"], errors="ignore")
-        _write(temp / "rows.csv", _csv(rows))
-        _write(temp / "form.csv", _csv(made.forms))
-        _write(temp / "forecasts.csv", _csv(made.forecasts))
+        chainlog._write(temp / "rows.csv", _csv(rows))
+        chainlog._write(temp / "form.csv", _csv(made.forms))
+        chainlog._write(temp / "forecasts.csv", _csv(made.forecasts))
         joint_hashes = dict(made.write_joint(temp / "distribution.npz"))
         with open(temp / "distribution.npz", "r+b") as handle:
             os.fsync(handle.fileno())
@@ -348,10 +357,13 @@ def save_game(root: Path, game: Game, made: Made, *, freeze_sha256: str, clock: 
             "distribution_sha256": joint_hashes,
             "freeze_manifest_sha256": freeze_sha256,
         }
-        _write(temp / "meta.json", json.dumps(meta, indent=1, sort_keys=True, allow_nan=False).encode())
+        blob = json.dumps(meta, indent=1, sort_keys=True, allow_nan=False).encode()
+        chainlog._write(temp / "meta.json", blob)
         sums = chainlog.write_sums(temp)
         if clock() >= game.tip_utc:  # the last look at the clock before the forecast becomes real
             raise TooLate(game.event_id)
+        if behind(records, clock()):
+            raise ClockBehind
         os.rename(temp, final)  # not os.replace: an existing save must never be overwritten
     finally:
         shutil.rmtree(temp, ignore_errors=True)
@@ -361,7 +373,10 @@ def save_game(root: Path, game: Game, made: Made, *, freeze_sha256: str, clock: 
         "files_sha256": sums,
         "flags": list(made.flags),
     }
+    chainlog.verify_game(root, {"event_id": game.event_id, "data": data})  # read back
+    mirror_save(root, copy, game.event_id, sums)
     chainlog.append(root, "saved", game.event_id, data, now=clock())
+    mirror(root, copy)
 
 
 # ------------------------------------------------------------------ passes
@@ -378,28 +393,34 @@ def morning_pass(
     forecaster: Forecaster,
     schedule: Callable[[str], list[Game]],
     *,
+    copy: Path | None = None,
     clock: Clock = utc_now,
 ) -> None:
     """Check every past save, record today's slate, and build the history the tip passes read."""
     with pass_lock(root):
-        records = open_log(root, freeze, manifest)
-        note_versions(root, records, clock)
+        records = open_log(root, freeze, manifest, clock)
+        copy = copy or Path(records[0]["data"]["copy_root"])
+        mirror(root, copy)  # before any new line: a longer copy means lines were lost
         for line in read_state(records).saved.values():
             chainlog.verify_game(root, line)
+            mirror_save(root, copy, line["event_id"], line["data"]["files_sha256"])
         date_et = _et(clock())
         games = schedule(date_et)
         observe(root, games, clock)
         finalize(root, clock)
         if not games or date_et in read_state(chainlog.verify(root)).morning:
+            mirror(root, copy)
             return
         began = time.monotonic()
         try:
             built = forecaster.build(date_et)
         except NotReady:
             _logger.warning("earlier games have not finished: run the morning pass again later")
+            mirror(root, copy)
             return
         data = {**built, "date_et": date_et, "seconds": round(time.monotonic() - began, 1)}
         chainlog.append(root, "morning", None, data, now=clock())
+        mirror(root, copy)
 
 
 def tip_pass(
@@ -409,12 +430,14 @@ def tip_pass(
     forecaster: Forecaster,
     schedule: Callable[[str], list[Game]],
     *,
+    copy: Path | None = None,
     clock: Clock = utc_now,
 ) -> None:
     with pass_lock(root):
-        records = open_log(root, freeze, manifest)
+        records = open_log(root, freeze, manifest, clock)
         freeze_sha256 = records[0]["data"]["freeze_manifest_sha256"]
-        note_versions(root, records, clock)
+        copy = copy or Path(records[0]["data"]["copy_root"])
+        mirror(root, copy)
         now = clock()
         games = [g for d in sorted({_et(now), _et(now + WINDOW_MAX)}) for g in schedule(d)]
         observe(root, games, clock)
@@ -439,8 +462,8 @@ def tip_pass(
                 if game.date_et not in histories:
                     histories[game.date_et] = forecaster.load(game.date_et, built)
                 made = forecaster.forecast(game, histories[game.date_et])
-                save_game(root, game, made, freeze_sha256=freeze_sha256, clock=clock)
-            except (Halt, chainlog.ChainError):
+                save_game(root, copy, game, made, freeze_sha256=freeze_sha256, clock=clock)
+            except (Halt, ClockBehind, chainlog.ChainError):
                 raise
             except TooLate:
                 chainlog.append(
@@ -451,6 +474,7 @@ def tip_pass(
                 reason = f"ERROR_{type(error).__name__}"
                 _logger.warning("game %s not saved: %s", game.event_id, reason)
                 chainlog.append(root, "failed", game.event_id, {"reason": reason}, now=clock())
+        mirror(root, copy)
 
 
 def peak_memory_mb() -> dict[str, float] | None:
@@ -485,7 +509,6 @@ def status(root: Path) -> dict[str, Any]:
         "started_utc": records[0]["utc"] if records else None,
         "in_test": records[0]["data"]["in_test"] if records else None,
         "halted": (root / HALT).exists(),
-        "version_changes": sum(r["kind"] == "versions" for r in records),
         "games_saved": len(state.saved),
         "games_excluded": dict(Counter(state.excluded.values())),
         "games_open": len(state.tips.keys() - closed),
@@ -537,7 +560,29 @@ def _ran(root: Path) -> list[datetime]:
     return found
 
 
-def health(root: Path, schedule: Callable[[str], list[Game]], *, clock: Clock = utc_now) -> str | None:
+def copy_problem(root: Path, copy: Path, records: Sequence[Mapping[str, Any]], now: datetime) -> str | None:
+    try:
+        first, second = (root / chainlog.CHAIN).read_bytes(), (copy / chainlog.CHAIN).read_bytes()
+        whole = first[: first.rfind(b"\n") + 1]
+        have = second.count(b"\n")
+        if not whole.startswith(second) or (second and not second.endswith(b"\n")):
+            return "the second copy of the log differs from the log"
+        if have < len(records) and now - datetime.fromisoformat(records[have]["utc"]) > COPY_LAG:
+            return f"the second copy of the log is {len(records) - have} line(s) behind"
+        bad = 0
+        for line in read_state(records).saved.values():
+            try:
+                chainlog.verify_game(copy, line)
+            except chainlog.ChainError:
+                bad += 1
+    except OSError as error:
+        return f"the second copy cannot be read: {type(error).__name__}"
+    return f"the second copy of {bad} saved game(s) is missing or changed" if bad else None
+
+
+def health(
+    root: Path, schedule: Callable[[str], list[Game]], *, copy: Path | None = None, clock: Clock = utc_now
+) -> str | None:
     """None when healthy, else one line. Looks at yesterday and today (ET). Writes nothing."""
     if (root / HALT).exists():
         return f"HALT: {(root / HALT).read_text(encoding='utf-8').strip()}"
@@ -547,8 +592,14 @@ def health(root: Path, schedule: Callable[[str], list[Game]], *, clock: Clock = 
         return f"the log is broken: {error}"
     if not records:
         return f"the test is not started under {root}"
+    if (root / chainlog.READ_STARTED).exists():
+        return None  # the test is over: there is nothing left to watch
     state, started = read_state(records), datetime.fromisoformat(records[0]["utc"])
     now, ran = clock(), _ran(root)
+    if lag := behind(records, now):
+        return f"the clock is {int(lag.total_seconds() // 60)} minutes behind the last log line"
+    if problem := copy_problem(root, copy or Path(records[0]["data"]["copy_root"]), records, now):
+        return problem
     today = now.astimezone(EASTERN)
     for day in (today.date() - timedelta(days=1), today.date()):
         date_et = day.isoformat()
@@ -600,7 +651,7 @@ class Candidates:
         self.listed = listed  # the manifest's files; None for a dry run from the working tree
 
     def _check_code(self) -> None:
-        if self.listed is not None and (outside := strays(sys.modules, REPO, self.listed)):
+        if self.listed is not None and (outside := guard.strays(sys.modules, REPO, self.listed)):
             raise Halt(f"code outside the frozen copy was loaded: {', '.join(outside[:5])}")
 
     def _history_file(self, date_et: str) -> Path:
@@ -683,6 +734,7 @@ def main(argv: Sequence[str] | None = None) -> int:
     parser.add_argument("command", choices=("start", "morning", "tip", "status", "check"))
     parser.add_argument("--heads", type=Path, help="the chain-head file in the working tree (.csv)")
     parser.add_argument("--root", type=Path, help="a separate folder, outside the test (dry run)")
+    parser.add_argument("--copy", type=Path, help="the second copy, if its drive moved since the start")
     parser.add_argument("--freeze", type=Path, default=FREEZE, help="a trial freeze for a dry run")
     parser.add_argument("--manifest", type=Path, default=MANIFEST)
     parser.add_argument("--approved-by", help="required by start")
@@ -693,7 +745,7 @@ def main(argv: Sequence[str] | None = None) -> int:
     if args.command == "check":
         logging.getLogger().setLevel(logging.ERROR)  # one line out
         try:
-            reason = health(args.root or default_root(), espn_games)
+            reason = environment_problem() or health(args.root or default_root(), espn_games, copy=args.copy)
         except Exception as error:  # noqa: BLE001 - a check that cannot run is not healthy
             reason = f"the check failed: {type(error).__name__}"
         print(reason or "healthy")
@@ -715,21 +767,37 @@ def main(argv: Sequence[str] | None = None) -> int:
     # halt the test for good after the first edit of a live file, so only the frozen copy may write there.
     if root.resolve() == real.resolve() and not REPO.is_relative_to(real.resolve()):
         parser.error(f"the real test runs only from the frozen copy under {real}")
+    # Refused, not halted: a pass started with the wrong python says nothing about the test itself.
+    if guard.in_snapshot(REPO) and not guard.on_test_venv(real):
+        parser.error(f"run this with the test's own python under {real / 'venv'}")
 
     def work() -> None:
         freeze, manifest = args.freeze.resolve(), args.manifest.resolve()
+        if guard.in_snapshot(REPO) and (differs := guard.env_differences(REPO / guard.PIP_FREEZE)):
+            raise Halt(f"the environment is not the frozen one: {', '.join(differs[:5])}")
         if args.command == "start":
             in_test = root.resolve() == real.resolve()
-            start(root, freeze, manifest, approved_by=args.approved_by, in_test=in_test)
+            copy = args.copy or chainlog.copy_root(root, real)
+            start(root, freeze, manifest, approved_by=args.approved_by, in_test=in_test, copy=copy)
         else:
             run = morning_pass if args.command == "morning" else tip_pass
             # Any copy that is not a git working tree is a frozen copy, a trial one included.
             listed = None
-            if not (REPO / ".git").exists():
+            if guard.in_snapshot(REPO):
                 listed = set(json.loads(manifest.read_text(encoding="utf-8"))["files"])
-            run(root, freeze, manifest, Candidates(freeze, listed), espn_games)
+            run(root, freeze, manifest, Candidates(freeze, listed), espn_games, copy=args.copy)
 
     return run_logged(root, args.command, work, args.heads.resolve() if args.heads else None)
+
+
+def environment_problem() -> str | None:
+    """For ``check``: the frozen copy's python and packages, read without writing anything."""
+    if not guard.in_snapshot(REPO):
+        return None
+    if not guard.on_test_venv(default_root()):
+        return "not running on the test's own python"
+    differs = guard.env_differences(REPO / guard.PIP_FREEZE)
+    return f"the environment is not the frozen one: {', '.join(differs[:5])}" if differs else None
 
 
 def run_logged(root: Path, command: str, work: Callable[[], None], heads: Path | None = None) -> int:
@@ -746,6 +814,12 @@ def run_logged(root: Path, command: str, work: Callable[[], None], heads: Path |
         code = 0
     except Locked:
         code = EXIT_LOCKED
+    except ReadStarted:
+        code = 0
+        _logger.info("the sealed read has started: nothing more is saved or logged")
+    except ClockBehind:
+        code = EXIT_CLOCK
+        _logger.error("the clock is behind the last log line: nothing saved, tell the person")
     except (Halt, chainlog.ChainError) as error:
         code = EXIT_HALTED
         if not (root / HALT).exists():
