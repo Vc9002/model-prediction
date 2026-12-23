@@ -88,6 +88,15 @@ test's window; if it was run, date it and say so before that test's read.
 - Run: counts `.venv/Scripts/python.exe scripts/nba_research/dec26_accuracy/forward.py counts`; read `.venv/Scripts/python.exe scripts/nba_research/dec26_accuracy/score.py --model winner` (or `total`), with `MODEL_PREDICTION_RUNTIME_ROOT` set. Below the trigger `score.py` prints counts only.
 - Contamination: the cohort overlaps A2's and A1's. **Each read prints outcome figures on games that are also in A2's cohort** (v13 and v14 both sit on v10 basketball features), and the winner read scores moneyline accuracy on games also in A1's; date and log whichever read comes first for the other. A change to nba-ml-v13, the v14 engine, or the shared v10 state mid-cohort changes a base.
 
+**A10. NBA no-line new-games test (`nba-pure-v1` against idea 2, overtime out of pace, and the 2+8+7 combination)**
+- Plan `outputs/nba/pure_prob_v2/FORWARD_TEST_PLAN.md`; code and data contract `scripts/nba_research/pure_prob_forward/` (`INTERFACE.md`). Operator approved the test on 2026-12-22, paused it that day, and restarted it on 2026-12-23.
+- Status 2026-12-23: **not started**. The trial freeze and rehearsal are running; the final manifest hash and the first counted slate are added here at the start.
+- Population: NBA games with all three forecasts saved before the actual tip, from the first sealed forecast on. Never backfilled. Never counted: anything before that forecast, including the ten games of 2026-12-21.
+- Read once: after the 2027-28 playoffs, whatever the count. Primary: idea 2 minus v1 on mean joint log likelihood of margin and total, passing if the 95% interval is above zero. Combination minus v1 is second; combination minus idea 2 is reported only.
+- Before: saved-row counts, chain hashes and missed-game reasons only. No forecast graded, no error or outcome figure.
+- Read command: `scripts/nba_research/pure_prob_forward/read_forward.py`, which refuses while a saved game lacks a final. A past-row hash mismatch writes `HALT.txt`; only the operator clears it.
+- Contamination: its 2026-27 games overlap the A1, A2 and A9 cohorts, whose reads print outcome figures on the same games. Research only: no line or price goes in, nothing is served.
+
 ## B. Dropped, superseded or dormant, never finally read (running one is still a look)
 
 | Test and spec | Trigger | State, command, hazard |
@@ -158,6 +167,7 @@ still applies.
 | about mid-March `[I]` | A9 at 500 games from 12-31, one read per model |
 | mid-April to 05-01 `[I]` | A2 at 850 games, else on or after 05-01 |
 | after the last 2027 bowl | A8 |
+| after the 2027-28 playoffs | A10, once |
 | about 2030 | A7 |
 
 ## Incidental looks logged 2026-12-04
