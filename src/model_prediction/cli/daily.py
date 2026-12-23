@@ -315,6 +315,42 @@ def _run_cfb_pregame_capture(config, data_root, game_date: str) -> dict[str, Any
         return {"status": "error"}
 
 
+def _run_mlb_starter_snapshot_capture(config, data_root, game_date: str) -> dict[str, Any]:
+    if not is_sport_daily_enabled(config, "MLB"):
+        logger.info("MLB season concluded; skipping MLB starter snapshots capture.")
+        return {"status": "off_season", "reason": "season_concluded"}
+    # Keeps data/mlb_statsapi/game_snapshots.jsonl current --
+    # features/starter_history.py's live starter_era_gap provider
+    # (added 2026-08-04) reads real per-starter innings/earned-runs
+    # history from this file. Before this capture step existed,
+    # the file was a one-time static dump (last refreshed
+    # 2026-07-20) that would have gone stale the instant a live
+    # provider started depending on it -- same silent-staleness
+    # bug class as the NPB destructive-overwrite incident.
+    # Looks back 3 days, and further when finished games since then
+    # are missing. 2026-07-20..31 was lost because the file was a
+    # one-off download made 07-20 and this step was added 08-04, so
+    # its 3-day window never reached back that far. A long gap is
+    # filled over several runs, newest first (capped per run).
+    try:
+        from ..data_sources.mlb_statsapi import MLBStatsAPIClient, catch_up_game_snapshots
+
+        result = catch_up_game_snapshots(
+            MLBStatsAPIClient(),
+            game_date,
+            data_root / "mlb_statsapi" / "game_snapshots.jsonl",
+        )
+        return {
+            "status": "captured",
+            "scheduled": result.scheduled,
+            "written": result.written,
+            "skipped": len(result.skipped),
+        }
+    except Exception:
+        logger.warning("MLB starter snapshot capture failed for %s", game_date, exc_info=True)
+        return {"status": "error"}
+
+
 def _run_ncaaf_v7_pbp_update(config, data_root) -> dict[str, Any]:
     """Incremental ESPN play-by-play for cfb-structural-v7 (quick 261121-v7l): scoreboard discovery (FBS and
     FCS feeds), new final games' summaries, new team-game rows, under the runtime root's ncaaf_v7 tree.
@@ -1014,41 +1050,7 @@ def run_daily(args, config, registry, bans, ledger, audit, data_root) -> dict:
 
     def _capture_mlb_starter_snapshots():
         nonlocal mlb_starter_snapshot_result
-        if not is_sport_daily_enabled(config, "MLB"):
-            logger.info("MLB season concluded; skipping MLB starter snapshots capture.")
-            mlb_starter_snapshot_result = {"status": "off_season", "reason": "season_concluded"}
-            return
-        # Keeps data/mlb_statsapi/game_snapshots.jsonl current --
-        # features/starter_history.py's live starter_era_gap provider
-        # (added 2026-08-04) reads real per-starter innings/earned-runs
-        # history from this file. Before this capture step existed,
-        # the file was a one-time static dump (last refreshed
-        # 2026-07-20) that would have gone stale the instant a live
-        # provider started depending on it -- same silent-staleness
-        # bug class as the NPB destructive-overwrite incident.
-        # 3-day lookback (not just yesterday) so one skipped/failed
-        # run auto-heals on the next, matching the historical-game
-        # ingestion step's own reasoning above.
-        try:
-            from ..data_sources.mlb_statsapi import MLBStatsAPIClient, collect_game_snapshots
-
-            lookback_start = (datetime.fromisoformat(args.date).date() - timedelta(days=3)).isoformat()
-            result = collect_game_snapshots(
-                MLBStatsAPIClient(),
-                lookback_start,
-                args.date,
-                data_root / "mlb_statsapi" / "game_snapshots.jsonl",
-                progress_every=0,
-            )
-            mlb_starter_snapshot_result = {
-                "status": "captured",
-                "scheduled": result.scheduled,
-                "written": result.written,
-                "skipped": len(result.skipped),
-            }
-        except Exception:
-            logger.warning("MLB starter snapshot capture failed for %s", args.date, exc_info=True)
-            mlb_starter_snapshot_result = {"status": "error"}
+        mlb_starter_snapshot_result = _run_mlb_starter_snapshot_capture(config, data_root, args.date)
 
     capture_task_seconds: dict[str, float] = {}
 

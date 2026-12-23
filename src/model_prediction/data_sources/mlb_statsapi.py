@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import logging
 import subprocess
 import time
 import urllib.parse
@@ -11,10 +12,21 @@ from dataclasses import dataclass
 from datetime import UTC, date, datetime, timedelta
 from pathlib import Path
 from typing import Any
+from zoneinfo import ZoneInfo
 
 from model_prediction.filelock import lock_exclusive, unlock
 
+_logger = logging.getLogger(__name__)
+
 STATS_API_BASE = "https://statsapi.mlb.com/api"
+# Most game feeds one catch-up run fetches. A normal 3-day window is under 70 games; the
+# cap must stay well above one day's games or a catch-up could not advance.
+SNAPSHOT_CATCH_UP_MAX_GAMES = 100
+# A game whose feed fails on this many different capture days, in runs where another feed
+# worked or it was the only failure, is given up on so it cannot hold the window open.
+SNAPSHOT_FEED_FAILURE_DAYS = 5
+# Behind every MLB venue's clock, so a start's date here is never after its official date.
+_PACIFIC = ZoneInfo("America/Los_Angeles")
 SNAPSHOT_SCHEMA_VERSION = "mlb-statsapi-game-v1"
 _BATTING_FIELDS = (
     "plateAppearances",
@@ -62,7 +74,9 @@ class MLBStatsAPIClient:
         self.base_url = base_url.rstrip("/")
         self.timeout = timeout
 
-    def schedule(self, start_date: str, end_date: str) -> list[dict[str, Any]]:
+    def schedule(
+        self, start_date: str, end_date: str, *, require_dates: bool = False
+    ) -> list[dict[str, Any]]:
         start = date.fromisoformat(start_date)
         end = date.fromisoformat(end_date)
         games: dict[int, dict[str, Any]] = {}
@@ -85,6 +99,8 @@ class MLBStatsAPIClient:
                 chunks,
             )
             for payload in payloads:
+                if require_dates and "dates" not in payload:
+                    raise ValueError(f"MLB schedule response for {start_date}..{end_date} has no 'dates' key")
                 for day in payload.get("dates", []):
                     for game in day.get("games", []):
                         games[int(game["gamePk"])] = game
@@ -158,36 +174,248 @@ def collect_game_snapshots(
     else:
         now = datetime.now(UTC)
         games = [game for game in games if _parse_utc(game["gameDate"]) > now]
+    written, skipped = _fetch_and_store(
+        client,
+        games,
+        output_path,
+        snapshot_type=snapshot_type,
+        workers=workers,
+        progress_every=progress_every,
+        checkpoint_every=checkpoint_every,
+    )
+    return SnapshotCollectionResult(
+        scheduled=len(games),
+        written=len(written),
+        skipped=tuple(skipped),
+        output_path=str(Path(output_path)),
+    )
 
+
+def _fetch_and_store(
+    client: MLBStatsAPIClient,
+    games: list[dict[str, Any]],
+    output_path: str | Path,
+    *,
+    snapshot_type: str,
+    workers: int,
+    progress_every: int,
+    checkpoint_every: int,
+) -> tuple[set[int], list[dict[str, str]]]:
+    """Fetch these schedule games and merge them into the store: captured game_pks and failures."""
     store = MLBGameSnapshotStore(output_path)
     snapshots: list[dict[str, Any]] = []
     skipped: list[dict[str, str]] = []
-    written = 0
+    written: set[int] = set()
     with ThreadPoolExecutor(max_workers=max(1, workers)) as pool:
         futures = {pool.submit(client.snapshot, game, snapshot_type=snapshot_type): game for game in games}
         for index, future in enumerate(as_completed(futures), start=1):
             game = futures[future]
             try:
                 snapshots.append(future.result())
-            except (KeyError, RuntimeError, TypeError, ValueError) as error:
+                written.add(int(game["gamePk"]))
+            except (AttributeError, KeyError, RuntimeError, TypeError, ValueError) as error:
                 skipped.append({"game_pk": str(game.get("gamePk", "unknown")), "reason": str(error)})
             if checkpoint_every and len(snapshots) >= checkpoint_every:
                 store.merge(snapshots)
-                written += len(snapshots)
                 snapshots.clear()
             if progress_every and (index % progress_every == 0 or index == len(futures)):
                 print(
-                    f"MLB snapshot progress {index}/{len(futures)} "
-                    f"ok={written + len(snapshots)} skipped={len(skipped)}",
+                    f"MLB snapshot progress {index}/{len(futures)} ok={len(written)} skipped={len(skipped)}",
                     flush=True,
                 )
 
     if snapshots:
         store.merge(snapshots)
-        written += len(snapshots)
+    return written, skipped
+
+
+@dataclass
+class _CaptureProgress:
+    """What the catch-up keeps between runs, in a small file beside the snapshot store."""
+
+    complete_through: date | None
+    failures: dict[int, list[str]]  # game_pk -> the capture days its feed failed on
+    dropped: set[int]
+
+
+def _progress_path(output_path: str | Path) -> Path:
+    path = Path(output_path)
+    return path.with_name(f"{path.stem}_complete_through.json")
+
+
+def _read_progress(path: Path) -> _CaptureProgress:
+    try:
+        saved = json.loads(path.read_text(encoding="utf-8"))
+        return _CaptureProgress(
+            date.fromisoformat(saved["complete_through"]),
+            {int(game_pk): list(days) for game_pk, days in saved["failures"].items()},
+            {int(game_pk) for game_pk in saved["dropped"]},
+        )
+    except FileNotFoundError:
+        pass
+    except (OSError, ValueError, KeyError, TypeError, AttributeError):
+        _logger.warning(
+            "MLB snapshot marker %s is unreadable; starting again from the newest captured date",
+            path,
+            exc_info=True,
+        )
+    return _CaptureProgress(None, {}, set())
+
+
+def _write_progress(path: Path, progress: _CaptureProgress) -> None:
+    if progress.complete_through is None:
+        return
+    saved = {
+        "complete_through": progress.complete_through.isoformat(),
+        "failures": progress.failures,
+        "dropped": sorted(progress.dropped),
+    }
+    path.parent.mkdir(parents=True, exist_ok=True)
+    temporary = path.with_suffix(path.suffix + ".tmp")
+    temporary.write_text(json.dumps(saved) + "\n", encoding="utf-8")
+    temporary.replace(path)
+
+
+def _captured_games(path: str | Path, not_after: date) -> tuple[set[int], set[int], date | None]:
+    """One pass over the store: game_pks with a row, those without a box score, newest date.
+
+    The newest date needs a box score, and ignores rows dated after ``not_after``:
+    either could start the marker past games never captured.
+    """
+    path = Path(path)
+    captured: set[int] = set()
+    no_box_score: set[int] = set()
+    newest: date | None = None
+    if not path.exists():
+        return captured, no_box_score, newest
+    with path.open(encoding="utf-8") as handle:
+        for line in handle:
+            if not line.strip():
+                continue
+            row = json.loads(line)
+            if row.get("snapshot_type") == "forward_pregame":
+                continue
+            captured.add(int(row["game_pk"]))
+            if not (row["away"].get("pitcher_order") or row["home"].get("pitcher_order")):
+                no_box_score.add(int(row["game_pk"]))
+                continue
+            played = _parse_utc(row["game_start_utc"]).astimezone(_PACIFIC).date()
+            if played <= not_after and (newest is None or played > newest):
+                newest = played
+    return captured, no_box_score, newest
+
+
+def _official_date(game: dict[str, Any]) -> date:
+    return date.fromisoformat(game.get("officialDate") or game["gameDate"][:10])
+
+
+def _is_final(game: dict[str, Any]) -> bool:
+    return game.get("status", {}).get("abstractGameState") == "Final"
+
+
+def catch_up_game_snapshots(
+    client: MLBStatsAPIClient,
+    end_date: str,
+    output_path: str | Path,
+    *,
+    lookback_days: int = 3,
+    max_games: int = SNAPSHOT_CATCH_UP_MAX_GAMES,
+) -> SnapshotCollectionResult:
+    """Capture finished games missing from the store, and refresh the last ``lookback_days``.
+
+    A marker beside the store holds the date through which every finished game is
+    captured. It only moves forward, and never past a game that is unplayed or still
+    missing, so failed feeds and outages are fetched later. Missing games go newest
+    first: the starter and bullpen features have no staleness check.
+    """
+    end = date.fromisoformat(end_date)
+    recent = end - timedelta(days=lookback_days)
+    progress_path = _progress_path(output_path)
+    progress = _read_progress(progress_path)
+    captured, no_box_score, newest = _captured_games(output_path, end)
+    if progress.complete_through is None and newest is not None:
+        # The day before: the newest captured date may itself be only part captured.
+        progress.complete_through = newest - timedelta(days=1)
+        # Saved before any fetch: fetching is newest first, so a run killed after the store
+        # write would otherwise start the next marker above games it had not reached.
+        _write_progress(progress_path, progress)
+    start = recent
+    if progress.complete_through is not None:
+        start = min(start, progress.complete_through + timedelta(days=1))
+
+    schedule = client.schedule(start.isoformat(), end_date, require_dates=True)
+    season = [game for game in schedule if game.get("gameType") == "R"]
+    # A row without a box score does not cover a game since played (a makeup under the same
+    # game_pk). A postponed or cancelled entry never gets one, so its row still counts.
+    captured -= {
+        int(game["gamePk"])
+        for game in season
+        if int(game["gamePk"]) in no_box_score
+        and _is_final(game)
+        and not (game["status"].get("detailedState") or "").startswith(("Postponed", "Cancelled"))
+    }
+    finals = [
+        game for game in reversed(season) if _is_final(game) and int(game["gamePk"]) not in progress.dropped
+    ]
+    missing = [game for game in finals if int(game["gamePk"]) not in captured]
+    refresh = [game for game in finals if int(game["gamePk"]) in captured and _official_date(game) >= recent]
+    if len(missing) > max_games:
+        dates = sorted(_official_date(game) for game in missing[max_games:])
+        _logger.warning(
+            "MLB snapshot capture capped at %d games: %d games from %s through %s wait for a later run",
+            max_games,
+            len(dates),
+            dates[0],
+            dates[-1],
+        )
+
+    games = (missing + refresh)[:max_games]
+    written, skipped = _fetch_and_store(
+        client,
+        games,
+        output_path,
+        snapshot_type="historical_reconstruction",
+        workers=12,
+        progress_every=0,
+        # Each merge rewrites the whole store, so write it once.
+        checkpoint_every=0,
+    )
+    captured |= written
+    for game_pk in written:
+        progress.failures.pop(game_pk, None)
+    failed = {int(item["game_pk"]) for item in skipped}
+    if failed:
+        _logger.warning("MLB snapshot capture failed for game_pk %s", ", ".join(map(str, sorted(failed))))
+    # Several feeds failing with none working is an outage, not evidence against any one game.
+    # A lone failure still counts, or the last game left could never be given up on.
+    countable = sorted(failed - captured) if written or len(failed) == 1 else []
+    for game_pk in countable:
+        days = sorted({*progress.failures.get(game_pk, []), end_date})
+        if len(days) < SNAPSHOT_FEED_FAILURE_DAYS:
+            progress.failures[game_pk] = days
+            continue
+        progress.failures.pop(game_pk, None)
+        progress.dropped.add(game_pk)
+        _logger.warning(
+            "MLB snapshot capture gave up on game_pk %s: its feed failed on %d different days. "
+            "It will not be fetched again",
+            game_pk,
+            len(days),
+        )
+
+    waiting = [
+        _official_date(game)
+        for game in season
+        if not _is_final(game) or int(game["gamePk"]) not in captured | progress.dropped
+    ]
+    through = min(end, min(waiting) - timedelta(days=1)) if waiting else end
+    if progress.complete_through is None or through > progress.complete_through:
+        progress.complete_through = through
+    # Written after the store, so a run killed in between only repeats work.
+    _write_progress(progress_path, progress)
     return SnapshotCollectionResult(
         scheduled=len(games),
-        written=written,
+        written=len(written),
         skipped=tuple(skipped),
         output_path=str(Path(output_path)),
     )

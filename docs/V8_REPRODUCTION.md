@@ -24,7 +24,7 @@ or serving decisions are made from anything in this file.
 | train window | `2024-04-06 .. 2025-07-22` — recorded 3,814 rows |
 | validation window | `2025-07-23 .. 2026-04-10` — recorded 1,082 rows |
 | holdout window | `2026-04-11 .. 2026-07-29` — recorded 1,391 rows |
-| missingness policy | artifact carries NONE; harness drops rows with unavailable features |
+| missingness policy | artifact carries NONE; rows are kept, a missing bullpen value is fitted as 0.0 (finding 6) |
 | decision horizon | game-day walk-forward (ET game dates) |
 
 **Known PIT defect, preserved deliberately:** v8's `park_factor` comes
@@ -98,9 +98,34 @@ parity numbers are unchanged; only the games-file source hash moved.
 
 ### 5. Missingness policy is undocumented
 
-The artifact stores no missingness policy; `build_walk_forward_rows`
-silently drops rows with unavailable features. For the frozen table,
-availability flags per feature per row make this explicit (layer J).
+The artifact stores no missingness policy. `build_walk_forward_rows` does
+not drop a row for an unavailable feature (an earlier text here said it
+did): the row keeps the default, 0.0 for the bullpen gap, and the fit reads
+it as a real value. For the frozen table, availability flags per feature per
+row make this explicit (layer J).
+
+### 6. Bullpen input: 5 games in training, 10 at serving (found 2026-12-23)
+
+`bullpen_weakness_gap` has two definitions. Training averages each team's
+last **5** games (`validation.py::_load_bullpen_map`, `prior[-5:]`); serving
+uses the last **10** (`features/bullpen.py::DEFAULT_LOOKBACK_GAMES`). v7 and
+v8 have been served an input they were not fitted on. The parity PASS below
+did not cover it: the sample file has no bullpen entry, and
+`test_train_serve_parity_for_v9_features` does not list the feature.
+
+Measured on the 5,974 walk-forward rows with a value (2024-04-06 to
+2026-07-29), in probability points at a 50% game from v8's coefficient:
+median 0.55, 90th percentile 1.40, largest 3.86; over 1 point on 23.3%.
+
+Of the 6,316 rows built over that window, 342 have no bullpen value and were
+given 0.0: 129 of 3,814 training rows, 59 of 1,082 validation, 154 of 1,420
+holdout (the recorded 1,391 plus the 31 net-new rows of finding 1, less the
+2 lost). 232 have no box-score snapshot that day (132 of them 2026-07-20..29)
+and 110 have one whose start minute differs from the game's. Counted with the
+2026-12-23 files; freeze-time counts cannot be rebuilt.
+
+v8's code and artifact are left as they are. A successor needs one window for
+both sides under a new feature name, with a parity test.
 
 ## Parity status
 
@@ -113,8 +138,8 @@ availability flags per feature per row make this explicit (layer J).
 | A cohort identity | PARTIAL — 31 net-new identified and excluded; 2 freeze-time rows unidentifiable (no snapshot) |
 | Coefficients | FAIL (drift ≤ 0.0107) — freeze-time features unrecoverable |
 | Row probability | BOUNDED — max Δp 0.0006 vs refit; calls 148/148 |
-| D–I per-feature train/serve parity | PASS (40-game sample, 2026-08-15): elo/trend/park 40/40 exact; weather ≤0.029 source-drift (archive recompute vs build-time value, no definition skew); starter ≤5e-4 (map stores rounded gaps, live computes raw) — see outputs/research/mlb_v8_parity/feature_parity_sample.json |
-| J missing-feature | NOTED — no NaN features in holdout; policy undocumented |
+| D–I per-feature train/serve parity | PASS (40-game sample, 2026-08-15): elo/trend/park 40/40 exact; weather ≤0.029 source-drift (archive recompute vs build-time value, no definition skew); starter ≤5e-4 (map stores rounded gaps, live computes raw) — see outputs/research/mlb_v8_parity/feature_parity_sample.json. Bullpen was NOT compared and does differ (finding 6) |
+| J missing-feature | NOTED — no NaN features in holdout (missing values are stored as defaults, finding 6); policy undocumented |
 
 ## What this means for the v8 reproduction decision
 

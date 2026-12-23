@@ -8,6 +8,8 @@ open items here; do not start a second planning document. Dated next actions are
 ## 1. Operating facts
 
 - **Scope:** NBA, NCAAF, NFL, MLB, WNBA, NCAAB (root `CLAUDE.md`, "Scope").
+- **NCAAF games:** history and forecasts cover games with at least one FBS team only, by choice.
+  FCS-only games are not a gap (2026-12-23).
 - **Goal:** accurate prediction. Work is judged on the models' own results (margin and total error,
   winner rate, Brier and log loss, calibration), not on beating the market (operator, 2026-11-28).
 - **What serves, what buys and what runs:** `docs/PROJECT_STATUS.md` (the one current-state page).
@@ -80,6 +82,7 @@ It also lists the NBA log-odds moneyline test frozen on 12-03 and gaps in severa
 | NCAAF v7 pre-registered 2027 gate; availability and red-zone features | 2027 season | `docs/DEBUG.md` 2026-11-21 |
 | Total (`tsc-`) position key on the exchange | first stored live total position snapshot | dedup handles the full slug meanwhile |
 | Manual spread sync grades every `asc-` spread as home | one real away-side synced payload | |
+| MLB July 2026 backfill: box-score snapshots 07-20..31 and the games of 07-23 | after `mlb-pa-runs-v1` finishes, and an operator OK to download | open; the daily catch-up's saved complete-through date is first set from the newest snapshot, so it does not fill this |
 
 ## 4. Engineering still open
 
@@ -185,6 +188,10 @@ Quality and platform:
 Switched-off sports (esports overhaul evidence gaps, hockey, tennis and others) have no open work here;
 see `docs/ESPORTS_OVERHAUL_2026-10.md` and root `CLAUDE.md` before re-enabling.
 
+MLB (data check, 2026-12-23):
+- The next MLB model needs one shared bullpen window for training and serving, under a new feature
+  name, plus a parity test. v8 trains on 5 games and is served 10, and stays as it is
+  (`docs/V8_REPRODUCTION.md`, finding 6).
 - **Fix before MLB is switched back on** (box-score catch-up, `data_sources/mlb_statsapi.py`; it cannot
   run while MLB daily is off):
   - `_read_progress` treats any read failure, such as a brief file lock, as "no marker" and starts again
@@ -195,6 +202,7 @@ see `docs/ESPORTS_OVERHAUL_2026-10.md` and root `CLAUDE.md` before re-enabling.
     out, every run fails, because the window spans the winter.
   - Smaller: a finished game whose feed has no box score counts as captured; dropped games are never
     retried; no test has one makeup game listed as both Postponed and Final.
+
 ## 4A. Accuracy plan: NBA, NCAAB, NCAAF (added 2026-12-04)
 
 Added at the operator's request. Nothing here is approved to serve; most items were studied on 12-04 (status
