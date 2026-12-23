@@ -192,6 +192,21 @@ The same session also saw:
 2026-12-08 00:40 ET, an NBA record query for the operator also returned, and did not report:
 - Rule 8.5: `nba-elo-logit-v11` and `nba-elo-topband-v5.1` Flat win/loss counts, all settled games through 12-06.
 
+## Final read logged 2026-12-23 (mlb-pa-runs-v1, MLB 2021-2023)
+
+- Read once on 2026-12-23 about 08:40 ET. 2021 was warm-up; 4,860 games of 2022 and 2023 were scored. **These seasons are spent for this model: no retuning, no second read.**
+- Files sit outside the repo in `C:/Users/Vince/mp-overnight/`: plan `design/MLB_PREREG.md` (SHA-256 `7bb7d5b7...b6e4`), `mlb_pa_runs_v1/CLARIFICATIONS.md` (`92ed7e63...ec3c`), code-and-settings hash `2713e9e7...f63796c`, output `mlb_pa_runs_v1/output/read/`, write-up `mlb_pa_runs_v1/RESULT.md`.
+- Gain is the comparison's error minus the new model's, with a 99.58% interval (12 comparisons share 5%). The comparison is a refit of the public inputs behind what served, not the listed champions.
+
+| Version | Margin MAE | Total MAE | Moneyline log loss |
+|---|---|---|---|
+| S, projected starter | +0.0720 (0.0438 to 0.1002) **pass** | +0.0013 (-0.0244 to 0.0275) fail | +0.00166 (-0.00275 to 0.00614) fail |
+| P, actual starter | +0.0764 (0.0454 to 0.1071) **conditional pass** | -0.0009 (-0.0283 to 0.0267) fail | +0.00249 (-0.00222 to 0.00725) fail |
+
+- A pass earns a forward shadow run only, not a promotion. P also needs the starter captured before each game. That run is not registered yet; add it to section A before its first game.
+- Limits: the structure was chosen knowing 2024-26 baseball, and an odds file already on disk held most of these scores (no recorded use found).
+- WNBA 2015-2023 (`mp-overnight/history_fetch/wnba/`) is still sealed: counts only.
+
 ## Gaps found
 
 1. **No way to read:** A6 and A8. (A3, A4, A5 and rule 8.5 got read commands on 12-04. They have run on synthetic or counts-only inputs; none has scored its real sample.)

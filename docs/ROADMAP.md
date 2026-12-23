@@ -185,6 +185,16 @@ Quality and platform:
 Switched-off sports (esports overhaul evidence gaps, hockey, tennis and others) have no open work here;
 see `docs/ESPORTS_OVERHAUL_2026-10.md` and root `CLAUDE.md` before re-enabling.
 
+- **Fix before MLB is switched back on** (box-score catch-up, `data_sources/mlb_statsapi.py`; it cannot
+  run while MLB daily is off):
+  - `_read_progress` treats any read failure, such as a brief file lock, as "no marker" and starts again
+    from the newest box score. Older games still waiting are then skipped for good. Start again only on
+    `FileNotFoundError`, otherwise stop before writing, and change
+    `test_unreadable_marker_starts_again_from_the_newest_box_score`, which pins today's behaviour.
+  - Check that the live schedule API returns `"dates": []` for a week with no games. If it leaves the key
+    out, every run fails, because the window spans the winter.
+  - Smaller: a finished game whose feed has no box score counts as captured; dropped games are never
+    retried; no test has one makeup game listed as both Postponed and Final.
 ## 4A. Accuracy plan: NBA, NCAAB, NCAAF (added 2026-12-04)
 
 Added at the operator's request. Nothing here is approved to serve; most items were studied on 12-04 (status
