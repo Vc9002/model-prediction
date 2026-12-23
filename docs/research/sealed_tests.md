@@ -216,6 +216,7 @@ The same session also saw:
 - A pass earns a forward shadow run only, not a promotion. P also needs the starter captured before each game. That run is not registered yet; add it to section A before its first game.
 - Limits: the structure was chosen knowing 2024-26 baseball, and an odds file already on disk held most of these scores (no recorded use found).
 - WNBA 2015-2023 (`mp-overnight/history_fetch/wnba/`) is still sealed: counts only.
+- **MLB 2021-2023 first-inning runs are reserved** for `mlb-first-inning-line-v1` (plan frozen 2026-12-23, `mp-overnight/new_idea/PREREG_DRAFT.md`, SHA-256 `3ae555fd...f95b0`). Final scores of those seasons are spent, but no recorded run has used the first innings. Counts only, in every file under `mp-overnight/history_fetch/mlb/` (including `raw/`), until its one read. Not opened yet.
 
 ## Gaps found
 
