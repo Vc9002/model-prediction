@@ -50,6 +50,7 @@ from model_prediction.auto_buyer_split import (
     live_pass_split_problem,
     live_pass_split_requested,
 )
+from model_prediction.buyer_timing import timed_step
 from model_prediction.calibration_pipeline import calibrate_for_serving
 from model_prediction.daily_lock import acquire_lock, release_lock
 from model_prediction.data_sources.polymarket_execute import (
@@ -1518,14 +1519,17 @@ def read_open_trial_picks(read_all: Callable[[], list[dict[str, Any]]]) -> list[
         try:
             from model_prediction.dashboard_cache import read_sqlite_authority_picks
 
-            return [
-                row
-                for tier in ("main", "flat")
-                for row in read_sqlite_authority_picks(tier, status="open", full_read_order=True)
-            ]
+            with timed_step("trial_open_rows_read"):
+                return [
+                    row
+                    for tier in ("main", "flat")
+                    for row in read_sqlite_authority_picks(tier, status="open", full_read_order=True)
+                ]
         except Exception:
             logger.warning("open-row ledger read failed; reading the full ledgers", exc_info=True)
-    return [row for row in read_all() if row.get("status") == "open"]
+    # Under the sqlite authority these readers refresh the dashboard cache first; the step includes it.
+    with timed_step("trial_full_read_with_cache_refresh"):
+        return [row for row in read_all() if row.get("status") == "open"]
 
 
 def _read_paper_cohort_fallback_picks() -> list[dict[str, Any]]:
