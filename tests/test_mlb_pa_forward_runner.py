@@ -892,6 +892,24 @@ def test_postponed_and_suspended_games_are_read_from_the_right_morning(trial: ma
     assert [(r["pk"], r["date"]) for r in rows] == [(moved, second), (halted, first)]
 
 
+@pytest.mark.parametrize(("abstract", "score"), [("Live", None), ("Final", (1, 0))])
+def test_a_game_left_suspended_is_left_out_and_does_not_hold_the_read(
+    trial: made.Trial, abstract: str, score: tuple | None
+) -> None:
+    """Plan section 3: never finished means no result. The status text has not been seen on a live reply."""
+    _windowed(trial)
+    trial.f.runner.extend(trial.root, date(2028, 9, 30), **SIGNED, clock=trial.clock)
+    halted = made.game(801000, date(2027, 5, 1), 101, 102, state="Final", score=score)
+    halted["status"] = {"abstractGameState": abstract, "detailedState": "Suspended: Rain"}
+    trial.world.games = [halted]
+
+    assert _read(trial, date(2028, 10, 16)) == 0
+
+    counts = json.loads(trial.printed[-2].removeprefix("counts: "))
+    assert counts["suspended_never_finished"] == 1
+    assert counts["seasons"] == {} and counts["misses"] == {}
+
+
 # --- the pass rule ------------------------------------------------------------------------------
 
 MONDAY = date(2027, 4, 5)  # so that each block of seven dates is one calendar week

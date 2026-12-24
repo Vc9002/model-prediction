@@ -33,6 +33,7 @@ INTERVAL = (2.5, 97.5)
 AFTER_END = timedelta(days=14)  # also asked for: a game moved past the recorded last day
 AVERAGED = ("S_hit_avg", "S_pit_avg", "P_hit_avg", "P_pit_avg")
 RESULT = "read/result.json"
+SUSPENDED = "Suspended"  # how a game stopped part way is listed until it is finished
 SCORES = "read/season.json"
 
 
@@ -111,13 +112,17 @@ def sample(root: Path, records: list[dict], games: dict[int, dict]) -> tuple[lis
     void, failed = runner.voided(records), runner.failed_mornings(records)
     played: dict[int, list] = {}
     misses: Counter = Counter()
-    open_games, rows, left_out = [], [], 0
+    open_games, rows, left_out, never_finished = [], [], 0, 0
     for pk, game in sorted(games.items()):
         if str(game.get("status", {}).get("detailedState") or "").startswith(runner.NOT_PLAYED):
             left_out += 1
             continue
         causes, forecasts = saved.get(game["officialDate"], ({}, {}))
         if _listed_early(game, causes):
+            continue
+        # The read comes after the season: a game still suspended then has no result (plan section 3).
+        if runner._state(game).startswith(SUSPENDED):
+            never_finished += 1
             continue
         scores = [game.get("teams", {}).get(side, {}).get("score") for side in ("home", "away")]
         if not runner._finished(game) or None in scores:
@@ -148,6 +153,7 @@ def sample(root: Path, records: list[dict], games: dict[int, dict]) -> tuple[lis
         "pairs": len(rows),
         "pairs_p": with_p,
         "cancelled_or_postponed": left_out,
+        "suspended_never_finished": never_finished,
         "misses": dict(sorted(misses.items())),
     }
     return rows, counts
