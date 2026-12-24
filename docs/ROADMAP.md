@@ -196,6 +196,10 @@ MLB (data check, 2026-12-23):
   fixes needed before MLB is switched back on are done (2026-12-23): a progress file that is there but
   unreadable now stops the run before anything is written, and the live schedule API returns
   `"dates": []` for a week with no games (checked on one past and one future week).
+  - **Open, before MLB is switched back on:** a progress file that stays unreadable now stops capture on
+    every run, but the daily report still says ok, because `step5d_mlb_starter_snapshots` is not in
+    `_material_daily_errors` (`cli/daily.py`) and the starter and bullpen features have no check on how old
+    the box-score file is. It needs a visible alert.
   - Smaller, still open: a finished game whose feed has no box score counts as captured; dropped games are
     never retried; no test has one makeup game listed as both Postponed and Final.
 - MLB first-inning model v4 (`mlb-nrfi-v4`), three faults found 2026-12-23 while building
