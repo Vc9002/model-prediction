@@ -162,7 +162,6 @@ from .orders import (  # noqa: F401 -- re-export for compat
     _team_name_index,
     archive_action,
     bets_view,
-    dashboard_flat_picks,
     dashboard_picks,
     dedupe_ledger,
     history_picks,

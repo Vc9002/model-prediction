@@ -589,15 +589,6 @@ def dashboard_picks() -> list[dict]:
     ]
 
 
-def dashboard_flat_picks() -> list[dict]:
-    """The /api/flat-picks rows. The route and its warmer share this: the route serves whatever
-    was cached under the key, so a warmer building bare ledger rows reached the page."""
-    flat = read_flat_picks()
-    orders, portfolio_history = _load_orders(), _load_portfolio_history()
-    archived = set(_load_archive().get("pick_ids", []))
-    return [_decorate_pick(row, orders, portfolio_history, archived_ids=archived) for row in flat]
-
-
 def preview_order(payload: dict) -> dict:
     action = str(payload.get("action") or "buy").lower()
     if action not in ("buy", "sell"):

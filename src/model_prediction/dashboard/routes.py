@@ -79,7 +79,6 @@ from model_prediction.dashboard.orders import (
     _safe_sport,
     archive_action,
     bets_view,
-    dashboard_flat_picks,
     dashboard_picks,
     dedupe_ledger,
     history_picks,
@@ -320,7 +319,15 @@ class Handler(BaseHTTPRequestHandler):
             elif route == "/api/picks":
                 self._send(_cached("picks", 30, dashboard_picks))
             elif route == "/api/flat-picks":
-                self._send(_cached("flat-picks", 30, dashboard_flat_picks))
+
+                def _flat_picks_decorated():
+                    flat = read_flat_picks()
+                    orders = _load_orders()
+                    portfolio = _load_portfolio_history()
+                    archived = set(_load_archive().get("pick_ids", []))
+                    return [_decorate_pick(row, orders, portfolio, archived_ids=archived) for row in flat]
+
+                self._send(_cached("flat-picks", 30, _flat_picks_decorated))
             elif route == "/api/v9-picks":
 
                 def _v9_picks_decorated():
