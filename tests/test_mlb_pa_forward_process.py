@@ -135,7 +135,7 @@ def test_one_morning_through_the_real_processes(monkeypatch: pytest.MonkeyPatch,
         root, data = tmp_path / "test", tmp_path / "design.jsonl"
         data.write_text("".join(json.dumps(r) + "\n" for r in synth.rows()), encoding="utf-8")
         clock = made.Clock(made.at(DAY - timedelta(days=3), 12))
-        forward.runner.start(root, data, clock=clock)
+        forward.runner.start(root, data, tmp_path / "test_copy", clock=clock)
         printed: list[str] = []
 
         # The fake clock is in 2027 and the worker stamps real time, so its stamps are never ahead.

@@ -169,18 +169,26 @@ def check_saved(root: Path, records: list[dict[str, Any]]) -> None:
         raise ChainError("the frozen pre-2027 rows are missing or changed")
 
 
+def check_not_ahead(root: Path, copy: Path) -> None:
+    """A sound second copy with a line this log lacks means the log lost it, so nothing more may be added.
+
+    A copy that is only behind, missing, unreachable or itself damaged says nothing against the log.
+    """
+    whole = _complete(root)[0]
+    try:
+        theirs = _complete(copy)[0]
+    except (OSError, ChainError):
+        return
+    if not whole.startswith(theirs):
+        raise ChainError("the second copy of the log has lines the log does not")
+
+
 def mirror(root: Path, copy: Path) -> None:
     """Bring the second copy up to the first. Never overwrites a sound copy with something shorter or other."""
+    check_not_ahead(root, copy)
     whole, records = _complete(root)
     path = copy / CHAIN
     old = path.read_bytes() if path.exists() else b""
-    if old != whole and not whole.startswith(old):
-        try:
-            verify(copy)
-        except ChainError:
-            pass  # a damaged copy is rewritten from the checked first log
-        else:
-            raise ChainError("the second copy of the log has lines the log does not")
     if records and not (copy / HISTORY).exists():
         write_file(copy / HISTORY, (root / HISTORY).read_bytes())
     for record in runs(records):

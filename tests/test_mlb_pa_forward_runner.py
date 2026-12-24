@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import json
 import re
+import shutil
 import subprocess
 import sys
 from datetime import date, timedelta
@@ -49,14 +50,14 @@ def test_start_keeps_only_the_design_rows_and_runs_once(forward, tmp_path: Path)
     data = tmp_path / "design.jsonl"
     data.write_text("".join(json.dumps(r) + "\n" for r in [early, *rows, unplayed, late]), encoding="utf-8")
 
-    found = forward.runner.start(tmp_path / "root", data)
+    found = forward.runner.start(tmp_path / "root", data, tmp_path / "root_copy")
 
     assert found["history_rows"] == len(rows) + 1
     assert found["played_by_season"] == {"2024": 300, "2025": 80, "2026": 40}
     with pytest.raises(forward.runner.Refused):
-        forward.runner.start(tmp_path / "root", data)
+        forward.runner.start(tmp_path / "root", data, tmp_path / "root_copy")
     with pytest.raises(forward.runner.Refused):
-        forward.runner.start(tmp_path / "other", tmp_path / "missing.jsonl")
+        forward.runner.start(tmp_path / "other", tmp_path / "missing.jsonl", tmp_path / "other_copy")
     assert not (tmp_path / "other" / "chain.jsonl").exists()
 
 
@@ -390,18 +391,92 @@ def test_counts_show_no_forecast_and_count_changed_starters(trial: made.Trial) -
     assert not re.search(r"\d\.\d{4}", json.dumps(found))
 
 
-def test_a_second_copy_that_diverged_is_reported_and_left(trial: made.Trial) -> None:
+def _drop_last_line(chain: Path) -> None:
+    chain.write_bytes(b"".join(chain.read_bytes().splitlines(keepends=True)[:-1]))
+
+
+def _saved(folder: Path) -> dict[str, bytes]:
+    return {p.relative_to(folder).as_posix(): p.read_bytes() for p in folder.rglob("*") if p.is_file()}
+
+
+@pytest.mark.parametrize("fault", ["log_lost_its_last_line", "log_is_gone", "copy_has_another_line"])
+def test_a_morning_does_nothing_when_the_second_copy_has_more(trial: made.Trial, fault: str) -> None:
+    trial.clean_mornings(1)
+    if fault == "log_lost_its_last_line":
+        _drop_last_line(trial.root / "chain.jsonl")
+    elif fault == "log_is_gone":
+        (trial.root / "chain.jsonl").unlink()
+    else:
+        trial.f.mlb_log.append(trial.copy, "void", "2027-04-01", {}, now=trial.clock())
+    before = _saved(trial.root), _saved(trial.copy), len(trial.world.requests)
+
+    with pytest.raises(trial.f.mlb_log.ChainError, match="lines the log does not"):
+        trial.morning(made.OPENING, hour=9, minute=30)
+
+    assert (_saved(trial.root), _saved(trial.copy), len(trial.world.requests)) == before
+
+
+@pytest.mark.parametrize("state", ["behind", "missing", "unreachable", "torn", "damaged"])
+def test_a_copy_that_says_nothing_against_the_log_does_not_stop_a_morning(
+    trial: made.Trial, state: str
+) -> None:
     trial.clean_mornings(1)
     other = trial.copy / "chain.jsonl"
-    whole = other.read_bytes()
-    trial.f.mlb_log.append(trial.copy, "void", "2027-04-01", {}, now=trial.clock())
-    longer = other.read_bytes()
-    assert longer != whole
+    if state == "behind":
+        _drop_last_line(other)
+    elif state == "missing":
+        shutil.rmtree(trial.copy)
+    elif state == "unreachable":
+        other.unlink()
+        other.mkdir()  # reading it is an OSError, as a drive that is gone would be
+    elif state == "torn":
+        other.write_bytes(other.read_bytes() + b'{"seq":')
+    else:
+        other.write_bytes(other.read_bytes().replace(b'"seq":1', b'"seq":7'))
+    trial.a_day(DAY, 800100)
+    trial.finish(DAY)
 
     assert trial.morning(DAY) == 0
 
-    assert any(line.startswith("second copy failed") for line in trial.printed)
-    assert other.read_bytes() == longer
+    assert trial.last_run()["forecast"] == [800100]
+    if state == "unreachable":
+        assert any(line.startswith("second copy failed") for line in trial.printed)
+    else:
+        assert other.read_bytes() == (trial.root / "chain.jsonl").read_bytes()
+
+
+def test_start_refuses_when_a_second_copy_is_there(trial: made.Trial) -> None:
+    trial.clean_mornings(1)
+    shutil.rmtree(trial.root)
+    before = _saved(trial.copy)
+
+    with pytest.raises(trial.f.runner.Refused, match="second copy"):
+        trial.f.runner.start(trial.root, trial.data, trial.copy, clock=trial.clock)
+
+    assert not (trial.root / "chain.jsonl").exists() and _saved(trial.copy) == before
+
+
+@windows_only
+def test_command_line_halts_when_the_second_copy_has_more(forward, tmp_path: Path, monkeypatch) -> None:
+    command = forward.run_forward
+    monkeypatch.setattr(command, "quiet", lambda: None)
+    monkeypatch.setattr(forward.runner, "check_versions", lambda: None)
+    trial = made.Trial(forward, tmp_path)
+    trial.clean_mornings(1)
+    real = forward.runner.morning
+    fakes = {"clock": trial.clock, "sleep": trial.clock.sleep, "out": trial.printed.append}
+    fakes |= {"capture": trial.world.capture, "forecaster": trial.world.forecaster}
+    monkeypatch.setattr(forward.runner, "morning", lambda root, copy, **more: real(root, copy, **fakes))
+    _drop_last_line(trial.root / "chain.jsonl")
+    log_before = (trial.root / "chain.jsonl").read_bytes()
+    halted = trial.root / "HALT.txt"
+
+    signed = ["--approver", "made up", "--reason", "made up"]
+    for added in (["morning"], ["void", "2027-04-01", *signed], ["accept-code", *signed]):
+        assert command.main(["--root", str(trial.root), *added]) == command.runner.EXIT_HALTED
+        assert "lines the log does not" in halted.read_text(encoding="utf-8")
+        assert (trial.root / "chain.jsonl").read_bytes() == log_before
+        halted.unlink()
 
 
 # --- health -------------------------------------------------------------------------------------

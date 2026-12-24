@@ -247,7 +247,7 @@ class Trial:
         self.world = World(self.clock)
         self.world.error = forward.runner.ChildFailed
         self.printed: list[str] = []
-        forward.runner.start(self.root, self.data, clock=self.clock)
+        forward.runner.start(self.root, self.data, self.copy, clock=self.clock)
 
     def morning(self, day: date, hour: int = 9, minute: int = 0, heads: Path | None = None) -> int:
         self.clock.now = at(day, hour, minute)

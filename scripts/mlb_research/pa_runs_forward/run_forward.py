@@ -80,7 +80,7 @@ def _run(args: argparse.Namespace, root: Path, copy: Path, real: bool) -> int:
     if args.command == "counts":
         result = runner.counts(root)
     elif args.command == "start":
-        result = runner.start(root, Path(args.data))
+        result = runner.start(root, Path(args.data), copy)
     elif args.command == "set-window":
         result = runner.set_window(root, args.first, args.season_end)
     elif args.command == "extend":
@@ -108,6 +108,8 @@ def main(argv: list[str] | None = None) -> int:
         if args.command in UNLOCKED:
             return _run(args, root, copy, copy == log.COPY_ROOT)
         with runner.run_lock(root):
+            if args.command not in ("start", "morning"):  # start refuses any copy; morning checks itself
+                log.check_not_ahead(root, copy)
             return _run(args, root, copy, copy == log.COPY_ROOT)
     except (runner.Halt, log.ChainError, hashes.HashMismatch) as error:
         # HALT.txt stops every later morning, so a command that only looks reports and leaves it unwritten.

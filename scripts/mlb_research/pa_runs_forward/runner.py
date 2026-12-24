@@ -166,10 +166,12 @@ def checked_records(root: Path) -> list[dict]:
     return records
 
 
-def start(root: Path, data_file: Path, *, clock: Clock = utc_now) -> dict:
+def start(root: Path, data_file: Path, copy: Path, *, clock: Clock = utc_now) -> dict:
     """Freeze the pre-2027 box scores and write the first line."""
     if log.verify(root):
         raise Refused("the log already has a start line")
+    if (copy / log.CHAIN).exists():
+        raise Refused("there is already a second copy of a log; a new start would write over its test")
     hashes.check(hashes.MODEL_FILES, HERE, "frozen")
     hashes.check(RUNNER_FILES, HERE, "capture")
     kept, played = [], Counter()
@@ -350,6 +352,7 @@ def morning(
     heads: Path | None = None,
     out: Callable[[str], None] = print,
 ) -> int:
+    log.check_not_ahead(root, copy)  # before anything is collected or saved
     records = checked_records(root)
     started = clock()
     today = eastern(started).date()
