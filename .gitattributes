@@ -25,3 +25,6 @@ scripts/nba_research/pure_prob_forward/** -text
 outputs/nba/pure_prob_v1/** -text
 outputs/nba/pure_prob_v2/** -text
 outputs/nba/pure_prob_forward/** -text
+
+# The MLB 2027 new-games test runs a byte-for-byte frozen copy, checked by SHA256.
+scripts/mlb_research/pa_runs_forward/** -text

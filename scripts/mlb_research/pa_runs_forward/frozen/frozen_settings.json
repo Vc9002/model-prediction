@@ -1,0 +1,25 @@
+{
+ "comparison_half_life": 90.0,
+ "design_missing_rates": {
+  "2025": {
+   "hitters_outside_lineup": 0.01472799138407037,
+   "starts_by_non_candidates": 0.10534979423868313
+  },
+  "2026": {
+   "hitters_outside_lineup": 0.015850423211353014,
+   "starts_by_non_candidates": 0.12746972594008923
+  }
+ },
+ "gates_open": true,
+ "moneyline_form": {
+  "P": "logit_win",
+  "S": "logit_win"
+ },
+ "settings": {
+  "hitter_half_life": 365.0,
+  "league_half_life": 90.0,
+  "pitcher_half_life": 365.0,
+  "s": 1.0
+ },
+ "tally": 12
+}
