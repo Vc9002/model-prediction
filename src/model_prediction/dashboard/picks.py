@@ -146,7 +146,8 @@ def _read_split_picks(paths: list[Path], cache: dict[str, object]) -> list[dict]
             tier = first.parent.name
     if dc is not None and paths and str(paths[0]).startswith(str(ROOT / "data")) and tier in canonical_tiers:
         try:
-            dc.refresh()  # no-op if mtimes unchanged, fast SQLite otherwise
+            # Only this tier: any ledger event makes all four stale, and this caller reads one.
+            dc.refresh(tiers=(tier,))  # no-op if unchanged
             rows = _read_tier_rows(dc, tier)
             # Under SQLite authority, an empty tier is an authoritative empty
             # result. Falling through would resurrect stale XLSX projection

@@ -17,6 +17,7 @@ from zoneinfo import ZoneInfo
 import yaml
 
 from .domain import RETIRED_STATUSES
+from .runtime_ledger_store import live_rowid_clause
 from .runtime_paths import RuntimePaths
 
 ROUTES: dict[tuple[str, str], tuple[str, str | None]] = {
@@ -52,6 +53,27 @@ for _sport in ("HOCKEY", "TENNIS", "SOCCER", "CS2", "DOTA2", "LOL", "VALORANT", 
         ROUTES[(_sport, _market)] = (_sport.lower(), None)
 
 
+def _live_records(connection: sqlite3.Connection) -> list[dict]:
+    """Every row that is not retired, in rowid order.
+
+    Retired rows are most of the table and nothing in the report uses them. Rowid order is the
+    order of the full table scan this replaces; the key order of the report's counts follows it.
+    """
+    retired = sorted(RETIRED_STATUSES)
+    query = (
+        "SELECT model_id,market_type,event_start_utc,event_id,selection,line,ledger_tier,status,"
+        "reason_code,created_at_utc,decision FROM ledger_records WHERE {} ORDER BY rowid"
+    )
+    try:
+        rows = connection.execute(query.format(live_rowid_clause(len(retired))), retired)
+    except sqlite3.OperationalError as exc:
+        if "no such index" not in str(exc).lower():
+            raise
+        # A database that predates the index: this read-only connection cannot add it.
+        rows = connection.execute(query.format(f"status NOT IN ({','.join('?' * len(retired))})"), retired)
+    return [dict(row) for row in rows]
+
+
 def build_report(root: Path, database: Path, day: str, run: dict) -> dict:
     production = yaml.safe_load((root / "config/production.yaml").read_text(encoding="utf-8"))
     configured = yaml.safe_load((root / "config/model.yaml").read_text(encoding="utf-8"))["models"]
@@ -63,12 +85,7 @@ def build_report(root: Path, database: Path, day: str, run: dict) -> dict:
     connection = sqlite3.connect(database.resolve().as_uri() + "?mode=ro", uri=True)
     connection.row_factory = sqlite3.Row
     try:
-        records = [
-            dict(r)
-            for r in connection.execute(
-                "SELECT model_id,market_type,event_start_utc,event_id,selection,line,ledger_tier,status,reason_code,created_at_utc,decision FROM ledger_records"
-            )
-        ]
+        records = _live_records(connection)
     finally:
         connection.close()
     today = []

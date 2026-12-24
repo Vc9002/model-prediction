@@ -16,6 +16,7 @@ import json
 import os
 import sqlite3
 import threading
+from collections.abc import Collection
 from pathlib import Path
 from typing import Any
 from zipfile import BadZipFile
@@ -113,10 +114,11 @@ class DashboardCache:
 
     # ── public API ──────────────────────────────────────────────────────
 
-    def refresh(self, *, force: bool = False) -> dict[str, int]:
+    def refresh(self, *, force: bool = False, tiers: Collection[str] | None = None) -> dict[str, int]:
         """Re-parse Excel ledgers if mtimes changed. Returns counts per tier.
 
-        Set ``force=True`` to re-parse even if mtimes are unchanged.
+        Set ``force=True`` to re-parse even if mtimes are unchanged. ``tiers`` limits the work to
+        those tiers; the others keep their old state key and are rebuilt when next asked for.
         """
         with self._lock:
             conn = sqlite3.connect(str(self.db_path))
@@ -127,11 +129,13 @@ class DashboardCache:
                 counts: dict[str, int] = {}
 
                 if self.authority == "sqlite":
-                    counts.update(self._refresh_from_canonical_store(conn, force=force))
+                    counts.update(self._refresh_from_canonical_store(conn, force=force, tiers=tiers))
                     conn.commit()
                     return counts
 
                 for tier, paths in self._all_tiers().items():
+                    if tiers is not None and tier not in tiers:
+                        continue
                     mtimes = self._compute_mtime_key(paths)
                     if not force and self._is_fresh(conn, tier, mtimes):
                         continue
@@ -149,6 +153,7 @@ class DashboardCache:
         conn: sqlite3.Connection,
         *,
         force: bool,
+        tiers: Collection[str] | None = None,
     ) -> dict[str, int]:
         store = self._ledger_store
         owned_store = store is None
@@ -162,6 +167,8 @@ class DashboardCache:
             counts: dict[str, int] = {}
             column_key = hashlib.sha256("\0".join(DASHBOARD_COLUMNS).encode()).hexdigest()[:12]
             for tier in ("main", "flat", "research", "gated_research"):
+                if tiers is not None and tier not in tiers:
+                    continue
                 state_key = f"sqlite-events:{event_count}:tier:{tier}:columns:{column_key}"
                 # Check freshness before materialising: building all four tiers'
                 # rows on every no-op refresh cost ~11 s CPU in the profile, and

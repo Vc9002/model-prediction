@@ -99,6 +99,21 @@ _TRANSIENT_READ_ERRORS = ("disk i/o error", "database is locked")
 # monkeypatch this to zeros.
 _RETRY_DELAYS = (0.5, 1.5, 3.0)
 
+
+def live_rowid_clause(excluded: int) -> str:
+    """SQL condition that skips rows in ``excluded`` bound statuses before the table row is read.
+
+    Superseded rows are about 80% of the table, and no index a tier or sport read uses holds
+    ``status``, so ``status NOT IN`` alone fetches each of them only to drop it. The per-model
+    count index does hold ``status``; reading it end to end gives the rowids worth fetching. It
+    only filters: the outer query keeps its own index, and with it its row order.
+    """
+    return (
+        "rowid IN (SELECT rowid FROM ledger_records INDEXED BY idx_ledger_records_model_status"
+        f" WHERE status NOT IN ({','.join('?' * excluded)}))"
+    )
+
+
 _SCHEMA = """
 CREATE TABLE IF NOT EXISTS ledger_records (
     pick_id                 TEXT NOT NULL,
@@ -658,6 +673,7 @@ class RuntimeLedgerStore:
             columns = f"rowid AS _rowid, {columns}"
         clauses: list[str] = []
         params: list[Any] = []
+        live_clause = ""
         if tier is not None:
             clauses.append("ledger_tier = ?")
             params.append(tier)
@@ -690,6 +706,12 @@ class RuntimeLedgerStore:
             excluded = sorted(exclude_statuses)
             clauses.append(f"status NOT IN ({','.join('?' * len(excluded))})")
             params.extend(excluded)
+            # Only for whole-slice reads: one scoped to an event, pick, status or start time is already narrow.
+            # The unary plus keeps the planner on the index it used before, so tied rows keep their order.
+            if event_id is None and pick_id is None and status is None and created_since is None:
+                live_clause = f"+{live_rowid_clause(len(excluded))}"
+                clauses.append(live_clause)
+                params.extend(excluded)
         # An event-scoped read (not of open rows) that wants the stable order is served by
         # idx_ledger_records_event. Given the tier and sport as well, the planner preferred
         # idx_ledger_records_tier_sport (it satisfies ORDER BY) and walked the whole tier-and-sport slice for a
@@ -733,6 +755,12 @@ class RuntimeLedgerStore:
                     # A database that predates the event index: the plain query answers the same rows.
                     index_hint = ""
                     query = query.replace(" INDEXED BY idx_ledger_records_event", "", 1)
+                    continue
+                if live_clause and "no such index" in message:
+                    # The same for the status index. Its parameters are the last ones bound.
+                    query = query.replace(f" AND {live_clause}", "", 1)
+                    params = params[: -len(excluded)]
+                    live_clause = ""
                     continue
                 transient = any(marker in message for marker in _TRANSIENT_READ_ERRORS)
                 if not transient or attempt >= len(_RETRY_DELAYS):

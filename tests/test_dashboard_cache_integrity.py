@@ -134,7 +134,7 @@ def test_empty_sqlite_cache_tier_does_not_fall_back_to_stale_xlsx(tmp_path, monk
     class _EmptyCanonicalCache:
         authority = "sqlite"
 
-        def refresh(self) -> dict[str, int]:
+        def refresh(self, *, tiers=None) -> dict[str, int]:
             return {"main": 0}
 
         def read_picks(self, tier: str) -> list[dict]:
@@ -160,7 +160,7 @@ def test_special_xlsx_ledgers_are_not_misrouted_to_main_cache(tmp_path, monkeypa
     class _CanonicalCache:
         authority = "sqlite"
 
-        def refresh(self) -> dict[str, int]:
+        def refresh(self, *, tiers=None) -> dict[str, int]:
             raise AssertionError("special XLSX ledger must not use the canonical cache")
 
     monkeypatch.setattr(picks, "ROOT", tmp_path)
