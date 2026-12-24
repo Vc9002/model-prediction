@@ -463,6 +463,60 @@ def test_window_needs_seven_clean_mornings_and_is_fixed_once(
         runner.extend(trial.root, date(2028, 9, 30), **SIGNED, clock=trial.clock)
 
 
+@pytest.mark.parametrize(
+    ("needed", "unforecast", "runs_on"),
+    [(3, 0, False), (4, 0, True), (3, 1, True)],
+    ids=["enough pairs", "too few pairs", "under 90% of the season"],
+)
+def test_a_window_of_2027_alone_runs_on_only_when_2027_falls_short(
+    trial: made.Trial, monkeypatch: pytest.MonkeyPatch, needed: int, unforecast: int, runs_on: bool
+) -> None:
+    first = trial.clean_mornings(7) + timedelta(days=1)
+    season = [made.game(pk, first, 101, 102) for pk in range(2112)]  # enough games for 2027 alone
+    trial.f.runner.set_window(
+        trial.root, first, date(2027, 9, 26), clock=trial.clock, capture=lambda request: {"games": season}
+    )
+    assert trial.records()[-1]["data"]["seasons"] == [2027]
+    for number in range(3):
+        day = first + timedelta(days=number)
+        trial.a_day(day, 800700 + number)
+        trial.finish(day)
+        assert trial.morning(day) == 0
+    trial.finish(first + timedelta(days=3))
+    for listed in trial.world.games:
+        for side in listed["teams"].values():
+            side["score"] = 2
+    # One game still to come, and `unforecast` that were played with no morning run.
+    later = first + timedelta(days=40)
+    trial.world.games.append(made.game(800800, later, 101, 102))
+    for number in range(unforecast):
+        trial.world.games.append(made.game(800900 + number, later, 103, 104, state="Final", score=(1, 0)))
+    monkeypatch.setattr(trial.f.read_forward, "MIN_PAIRS", needed)
+
+    def extend() -> None:
+        trial.f.runner.extend(
+            trial.root, date(2028, 9, 30), **SIGNED, clock=trial.clock, capture=trial.world.capture
+        )
+
+    if runs_on:
+        extend()
+        assert trial.records()[-1]["kind"] == "extend"
+    else:
+        with pytest.raises(trial.f.runner.Refused, match="3 pairs.*does not run on"):
+            extend()
+        assert trial.records()[-1]["kind"] != "extend"
+
+
+def test_a_window_through_2028_takes_its_last_day_without_a_count(trial: made.Trial) -> None:
+    _windowed(trial)
+
+    def none(request: dict) -> dict:
+        raise AssertionError(request)
+
+    trial.f.runner.extend(trial.root, date(2028, 9, 30), **SIGNED, clock=trial.clock, capture=none)
+    assert [r["kind"] for r in trial.records()].count("extend") == 1
+
+
 def test_the_seven_start_with_the_first_full_day(trial: made.Trial) -> None:
     runner = trial.f.runner
     opening_night = made.OPENING

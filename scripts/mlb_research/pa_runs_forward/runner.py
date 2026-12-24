@@ -781,14 +781,40 @@ def set_window(
     return data
 
 
-def extend(root: Path, season_end_2028: date, *, approver: str, reason: str, clock: Clock = utc_now) -> dict:
+def _refuse_if_2027_is_enough(root: Path, records: list[dict], window: dict, capture: Callable) -> None:
+    """A window of 2027 alone runs on only when 2027 falls short (plan section 1). Counts only."""
+    import read_forward  # it imports this module, so it cannot be imported at the top
+
+    first = date.fromisoformat(window["first_counted_date"])
+    ends = {first.year: date.fromisoformat(window["season_end"])}
+    games, _ = read_forward._season_games(first, ends, capture)
+    _, found = read_forward.sample(root, records, games, refuse_open=False)
+    if found["pairs"] >= read_forward.MIN_PAIRS:
+        raise Refused(
+            f"2027 has {found['pairs']} pairs and the read needs {read_forward.MIN_PAIRS}: "
+            "the window does not run on"
+        )
+
+
+def extend(
+    root: Path,
+    season_end_2028: date,
+    *,
+    approver: str,
+    reason: str,
+    clock: Clock = utc_now,
+    capture: Callable[[dict], dict] = capture_process,
+) -> dict:
     """Record the 2028 season's last day when the window runs on."""
     signed = _signed(approver, reason)
     records = checked_records(root)
-    if not any(r["kind"] == "window" for r in records) or any(r["kind"] == "extend" for r in records):
+    window = next((r["data"] for r in records if r["kind"] == "window"), None)
+    if window is None or any(r["kind"] == "extend" for r in records):
         raise Refused("there is no window to extend, or it is already extended")
     if (root / log.READ_STARTED).exists() or season_end_2028.year != 2028:
         raise Refused("not after the read, and only to a date in 2028")
+    if 2028 not in window["seasons"]:
+        _refuse_if_2027_is_enough(root, records, window, capture)
     data = {"season_end": season_end_2028.isoformat(), **signed}
     log.append(root, "extend", None, data, now=clock())
     return data

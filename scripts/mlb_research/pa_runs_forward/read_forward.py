@@ -106,8 +106,13 @@ def _miss(pk: int, day: str, saved: dict, void: set[str], failed: dict[str, str]
     return causes.get(str(pk)) or ("NO_S_FORECAST" if str(pk) in forecasts else "NOT_ON_SLATE")
 
 
-def sample(root: Path, records: list[dict], games: dict[int, dict]) -> tuple[list[dict], dict]:
-    """The games with an S pair and a final, and the counts that decide whether anything is scored."""
+def sample(
+    root: Path, records: list[dict], games: dict[int, dict], *, refuse_open: bool = True
+) -> tuple[list[dict], dict]:
+    """The games with an S pair and a final, and the counts that decide whether anything is scored.
+
+    `extend` counts a season that may still have games to play, so it leaves those out instead.
+    """
     saved = _saved(root, records, {g["officialDate"] for g in games.values()})
     void, failed = runner.voided(records), runner.failed_mornings(records)
     played: dict[int, list] = {}
@@ -136,7 +141,7 @@ def sample(root: Path, records: list[dict], games: dict[int, dict]) -> tuple[lis
             rows.append({"pk": pk, "date": day, "score": tuple(scores), "versions": versions})
         else:
             misses[_miss(pk, game["officialDate"], saved, void, failed)] += 1
-    if open_games:
+    if open_games and refuse_open:
         raise runner.Refused(f"{len(open_games)} games lack a final; the read waits for them")
     seasons = {
         season: {
