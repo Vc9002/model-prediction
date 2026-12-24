@@ -202,6 +202,11 @@ MLB (data check, 2026-12-23):
     out, every run fails, because the window spans the winter.
   - Smaller: a finished game whose feed has no box score counts as captured; dropped games are never
     retried; no test has one makeup game listed as both Postponed and Final.
+- MLB first-inning model v4 (`mlb-nrfi-v4`), three faults found 2026-12-23 while building
+  `mlb-first-inning-line-v1`; effect on accuracy not measured. Any change is a new model version:
+  - `models/mlb_first_inning.py:1086-1088` adds both teams' batters to each team's recent-batter list.
+  - Cancelled game 746577 was fitted as a scoreless first inning.
+  - Records are keyed by team name, so Cleveland starts from nothing in 2022.
 
 ## 4A. Accuracy plan: NBA, NCAAB, NCAAF (added 2026-12-04)
 

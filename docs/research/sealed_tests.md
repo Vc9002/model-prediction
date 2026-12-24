@@ -216,7 +216,7 @@ The same session also saw:
 - A pass earns a forward shadow run only, not a promotion. P also needs the starter captured before each game. That run is not registered yet; add it to section A before its first game.
 - Limits: the structure was chosen knowing 2024-26 baseball, and an odds file already on disk held most of these scores (no recorded use found).
 - WNBA 2015-2023 was read later the same day; see the next section.
-- **MLB 2021-2023 first-inning runs are reserved** for `mlb-first-inning-line-v1` (plan frozen 2026-12-23, `mp-overnight/new_idea/PREREG_DRAFT.md`, SHA-256 `3ae555fd...f95b0`). Final scores of those seasons are spent, but no recorded run has used the first innings. Counts only, in every file under `mp-overnight/history_fetch/mlb/` (including `raw/`), until its one read. Not opened yet.
+- MLB 2021-2023 first-inning runs were reserved for `mlb-first-inning-line-v1` and are now **spent too**; see its section below.
 
 ## Final read logged 2026-12-23 (wnba-lineup-ratings-v1, WNBA 2015-2023)
 
@@ -234,6 +234,23 @@ The same session also saw:
 - **Most of the total's gain is not from knowing who played.** Against the same model without its player ratings the total gain is only +0.077 (-0.017 to 0.173, described only). By the plan's wording the finding is mostly better bookkeeping, with a lineup effect not shown on totals.
 - Before the read, the gates on the design games had opened for the total only. All three markets were scored and reported anyway.
 - A pass earns a forward shadow run on the 2027 season only, not a promotion. That run is not registered yet; add it to section A before its first game.
+
+## Final read logged 2026-12-23 (mlb-first-inning-line-v1, MLB 2021-2023 first innings)
+
+- Read once on 2026-12-23, 23:47 to 23:53 ET, exit 0. 2021 was warm-up; 4,704 games of 2022 and 2023 were scored. **Result: FAIL, model dropped. These first innings are spent: no retuning, no second read.** A new first-inning test needs games not yet played.
+- Files sit outside the repo in `C:/Users/Vince/mp-overnight/`: plan `new_idea/PREREG_DRAFT.md` (SHA-256 `3ae555fd...f95b0`), `mlb_first_inning_line_v1/CLARIFICATIONS.md` (`c1ac4474...`), `frozen.json` (`b5858ece...`), output `mlb_first_inning_line_v1/output/results.json` (`ed96ce09...69ed`), write-up `BUILD_REPORT.md` step 8.
+- Gain is the comparison's game log loss minus the new model's. All four conditions had to pass.
+
+| Condition | Gain | Interval | Result |
+|---|---|---|---|
+| 1. Against served v4: at least 0.0010 and 99.58% interval above 0 | +0.003905 | -0.000951 to 0.008772 | **fail** (interval includes 0) |
+| 2. Against toned-down v4: 95% interval above 0 | +0.004419 | 0.001234 to 0.007600 | pass |
+| 3. Against the league rate: average above 0 | +0.009196 | none required | pass |
+| 4. NRFI log loss: average above 0 against served v4 and league rate | +0.001545, +0.003243 | none required | pass |
+
+- "Served v4" here has a level correction added; raw v4, which is what serves, scored 1.192657 against the new model's 1.187469.
+- The betting line alone scored 1.187863, only 0.000394 behind the new model. So most of the gain probably comes from the line (inferred, not tested; no interval was computed).
+- One of the 12 shared comparisons was used.
 
 ## Gaps found
 
