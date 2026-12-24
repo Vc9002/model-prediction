@@ -197,3 +197,55 @@ def test_one_settle_pass_reads_a_slates_snapshot_file_once_for_all_its_picks(tmp
     assert [float(row["closing_implied_probability"]) for row in ledger.rows()] == [0.52] * 3
     # One pass to index the file, then one short read per pick, and no text-mode scan.
     assert modes == ["rb"] * (1 + len(models))
+
+
+def test_run_settle_shares_the_snapshot_stores_across_all_its_ledgers(tmp_path, monkeypatch):
+    """Main, flat, research and gated ledgers hold the same slates: one index per file for the run."""
+    folder = tmp_path / "odds" / "ncaab" / "2026-11-14"
+    folder.mkdir(parents=True)
+    quote = {
+        "market_slug": SLUG,
+        "market_type": "total",
+        "line": 145.5,
+        "observed_at_utc": "2026-11-14T22:00:00+00:00",
+        "long": {"description": "Over", "ask": 0.52},
+        "short": {"description": "Under", "ask": 0.50},
+    }
+    folder.joinpath("polymarket_snapshots.jsonl").write_text(json.dumps(quote) + "\n", encoding="utf-8")
+    builds = []
+    real_build = settle_module.PolymarketSnapshotStore._build_slug_index
+    monkeypatch.setattr(
+        settle_module.PolymarketSnapshotStore,
+        "_build_slug_index",
+        lambda self: builds.append(self.path) or real_build(self),
+    )
+    closes = []
+
+    def one_ledger(args, config, ledger, **shared):
+        probability, _ = settle_module._closing_probability_for_moneyline_pick(
+            tmp_path,
+            "ncaab",
+            SLUG,
+            "2026-11-14T23:00:00+00:00",
+            "Bbbb",
+            "Aaaa",
+            "over",
+            line=145.5,
+            snapshot_stores=shared["snapshot_stores"],
+        )
+        closes.append(probability)
+        return {}
+
+    sport_ledger = SimpleNamespace(path=Path("ncaab.xlsx"))
+    monkeypatch.setattr(settle_module, "_settle_all_unsettled", one_ledger)
+    monkeypatch.setattr(settle_module, "ESPNClient", SimpleNamespace)
+    monkeypatch.setattr(settle_module, "MultiSportPickLedger", lambda *a, **k: sport_ledger)
+    monkeypatch.setattr(settle_module, "existing_research_ledgers", lambda *a, **k: [sport_ledger])
+    monkeypatch.setattr(settle_module, "_settle_auto_buyer_books", lambda *_: {})
+    config = {"project": {"ledger_path": str(tmp_path / "picks.xlsx")}}
+    settle_module.run_settle(
+        SimpleNamespace(all_unsettled=True), config, None, None, sport_ledger, None, tmp_path
+    )
+
+    assert closes == [0.52] * 4  # main, flat, research, gated
+    assert len(builds) == 1

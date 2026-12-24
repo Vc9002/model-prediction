@@ -5,6 +5,7 @@ import logging
 import math
 import os
 import random
+import threading
 import time
 from collections import Counter
 from collections.abc import Callable, Iterable, Iterator, Mapping, Sequence
@@ -1077,7 +1078,8 @@ class PolymarketSnapshotStore:
         # Size of the file as this store's last append left it, newline-terminated; see append_many.
         self._clean_size: int | None = None
         # (file signature, {market_slug: byte offsets of its rows}); see ``_slug_offsets``.
-        self._slug_index: tuple[tuple[int, int, int], dict[Any, list[int]]] | None = None
+        self._slug_index: tuple[tuple[int, int, int], dict[Any, list[int]] | None] | None = None
+        self._slug_index_lock = threading.Lock()
 
     @classmethod
     def for_sport_date(cls, data_root: str | Path, sport: str, game_date: str) -> PolymarketSnapshotStore:
@@ -1157,31 +1159,41 @@ class PolymarketSnapshotStore:
 
         Same contract as ``MarketOddsSnapshotStore._closing_offsets``: held on this instance, rebuilt when
         the file's (mtime, size, inode) changes, offsets only. ``None`` means "scan the file yourself": a
-        line this pass cannot split or decode exactly as the text-mode scan would leaves it unbuilt.
+        line this pass cannot split or decode exactly as the text-mode scan would leaves it unbuilt, and
+        that verdict is held for the unchanged file too, so the failed pass is not repeated per question.
         """
-        try:
-            stat = self.path.stat()
-            signature = (stat.st_mtime_ns, stat.st_size, stat.st_ino)
-            if self._slug_index is not None and self._slug_index[0] == signature:
-                return self._slug_index[1]
-            index: dict[Any, list[int]] = {}
-            with self.path.open("rb") as handle:
-                position = 0
-                for raw in handle:
-                    start, position = position, position + len(raw)
-                    if b"\r" in raw.rstrip(b"\r\n"):
-                        return None
-                    try:
-                        item = json.loads(raw.decode("utf-8"))
-                    except json.JSONDecodeError:
-                        continue  # the scan skips it too
+        # The daily run settles its sport ledgers on threads that share this instance: one builds, the rest wait.
+        with self._slug_index_lock:
+            try:
+                stat = self.path.stat()
+                signature = (stat.st_mtime_ns, stat.st_size, stat.st_ino)
+                if self._slug_index is not None and self._slug_index[0] == signature:
+                    return self._slug_index[1]
+                index = self._build_slug_index()
+                after = self.path.stat()
+            except Exception:  # noqa: BLE001 - the plain scan decides what is raised; may pass, so not held
+                return None
+            if (after.st_mtime_ns, after.st_size, after.st_ino) != signature:
+                return None  # the file moved under the pass: do not keep an index of a mixed read
+            self._slug_index = (signature, index)
+            return index
+
+    def _build_slug_index(self) -> dict[Any, list[int]] | None:
+        """One pass for ``_slug_offsets``; None when the file's content cannot be indexed."""
+        index: dict[Any, list[int]] = {}
+        with self.path.open("rb") as handle:
+            position = 0
+            for raw in handle:
+                start, position = position, position + len(raw)
+                if b"\r" in raw.rstrip(b"\r\n"):
+                    return None
+                try:
+                    item = json.loads(raw.decode("utf-8"))
                     index.setdefault(item.get("market_slug"), []).append(start)
-            after = self.path.stat()
-        except Exception:  # noqa: BLE001 - the plain scan decides what is raised
-            return None
-        if (after.st_mtime_ns, after.st_size, after.st_ino) != signature:
-            return None  # the file moved under the pass: do not keep an index of a mixed read
-        self._slug_index = (signature, index)
+                except json.JSONDecodeError:
+                    continue  # the scan skips it too
+                except (UnicodeDecodeError, AttributeError, TypeError):
+                    return None  # undecodable, not an object, or an unhashable slug
         return index
 
     def _slug_lines(self, slug: str) -> list[str] | None:

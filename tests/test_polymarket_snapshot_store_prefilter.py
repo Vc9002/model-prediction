@@ -1,6 +1,9 @@
 """The raw-substring prefilter must not change what latest()/closing_snapshot() return."""
 
 import json
+import time
+from concurrent.futures import ThreadPoolExecutor
+from pathlib import Path
 
 import pytest
 
@@ -104,4 +107,54 @@ def test_a_file_the_index_cannot_split_like_the_scan_is_scanned(tmp_path):
     )
     store = PolymarketSnapshotStore(path)
     assert store.closing_snapshot("s", _START, use_index=True)["n"] == 2
-    assert store._slug_index is None
+    assert store._slug_offsets() is None
+
+
+@pytest.mark.parametrize(
+    "bad",
+    [b'{"market_slug":"x"}\r{"market_slug":"y"}\n', b'{"market_slug":["s"]}\n'],
+    ids=["lone-carriage-return", "unhashable-slug"],
+)
+def test_a_failed_index_build_is_not_repeated_while_the_file_is_unchanged(tmp_path, monkeypatch, bad):
+    path = tmp_path / "snaps.jsonl"
+    good = b'{"market_slug":"s","observed_at_utc":"2026-11-01T00:00:00Z","n":1}\n'
+    path.write_bytes(good + bad)
+    modes = []
+    real_open = Path.open
+
+    def counting_open(self, mode="r", *args, **kwargs):
+        if self == path and "w" not in mode:
+            modes.append(mode)
+        return real_open(self, mode, *args, **kwargs)
+
+    monkeypatch.setattr(Path, "open", counting_open)
+    store = PolymarketSnapshotStore(path)
+    for _ in range(3):
+        assert store.closing_snapshot("s", _START, use_index=True)["n"] == 1
+    assert modes == ["rb", "r", "r", "r"]  # one failed build, then only the scan each question needs
+
+    # A changed file is a new question: it is tried again, and indexed when it can be.
+    path.write_bytes(good + good.replace(b"-01T", b"-02T").replace(b'"n":1', b'"n":2'))
+    modes.clear()
+    assert store.closing_snapshot("s", _START, use_index=True)["n"] == 2
+    assert modes == ["rb", "rb"]
+
+
+def test_threads_sharing_a_store_build_its_index_once(tmp_path, monkeypatch):
+    # The daily run settles its sport ledgers on a thread pool that shares the stores.
+    path = tmp_path / "snaps.jsonl"
+    _write(path, _index_rows())
+    store = PolymarketSnapshotStore(path)
+    builds = []
+    real_build = store._build_slug_index
+
+    def slow_build():
+        builds.append(1)
+        time.sleep(0.05)
+        return real_build()
+
+    monkeypatch.setattr(store, "_build_slug_index", slow_build)
+    with ThreadPoolExecutor(max_workers=8) as pool:
+        found = list(pool.map(lambda _: store.closing_snapshot("nba-a-b", _START, use_index=True), range(8)))
+    assert found == [store.closing_snapshot("nba-a-b", _START)] * 8
+    assert len(builds) == 1
