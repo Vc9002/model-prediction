@@ -653,9 +653,7 @@ def set_window(
     return data
 
 
-def extend(
-    root: Path, season_end_2028: date, *, approver: str, reason: str, clock: Clock = utc_now
-) -> dict:
+def extend(root: Path, season_end_2028: date, *, approver: str, reason: str, clock: Clock = utc_now) -> dict:
     """Record the 2028 season's last day when the window runs on."""
     signed = _signed(approver, reason)
     records = checked_records(root)

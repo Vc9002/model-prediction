@@ -231,7 +231,9 @@ def read(
 ) -> int:
     records = runner.checked_records(root)
     spent = (root / log.READ_STARTED).exists()
-    if any(r["kind"] == "result" for r in records) or (not spent and any(r["kind"] == "read" for r in records)):
+    if any(r["kind"] == "result" for r in records) or (
+        not spent and any(r["kind"] == "read" for r in records)
+    ):
         raise runner.Refused("the read has already been run; it runs once")
     if spent:
         out("the read is spent and unfinished: finishing it from the saved finals")
