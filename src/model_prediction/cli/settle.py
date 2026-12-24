@@ -94,6 +94,7 @@ def _settle_all_unsettled(
     data_root = Path(ledger_path(config)).parent
     settled, voided, pending, failures = [], [], [], []
     bo3_client = None
+    snapshot_stores: dict[Path, PolymarketSnapshotStore] = {}
     # Wall time per league: the daily settlement step took 226-576s with no
     # way to tell which provider (ESPN, Polymarket resolution, Bo3) owned it.
     league_seconds: dict[str, float] = {}
@@ -383,6 +384,7 @@ def _settle_all_unsettled(
                         row.get("away_team", ""),
                         row.get("selection", ""),
                         line=row.get("line"),
+                        snapshot_stores=snapshot_stores,
                         **closing_kwargs,
                     )
                 except (OSError, ValueError):
@@ -781,6 +783,7 @@ def _closing_probability_for_moneyline_pick(
     *,
     line: Any = None,
     not_before_utc: str | None = None,
+    snapshot_stores: dict[Path, PolymarketSnapshotStore] | None = None,
 ) -> tuple[float | None, int | None]:
     """Best-effort closing (last pregame) probability for a pick, read from
     the same per-sport-date Polymarket snapshot history the forecast pipeline
@@ -796,6 +799,9 @@ def _closing_probability_for_moneyline_pick(
     row's ``line``, a spread/total close must also be quoted at that line. With
     ``not_before_utc`` (the decision's quote time) the close must be observed strictly
     after it, so a row's own decision quote is never recorded as its close.
+
+    ``snapshot_stores`` is one settle pass's stores by file. Every pick used to rescan its slate's whole
+    snapshot files (40 MB a day for NCAAB); with it each file is indexed once for the pass.
     """
     from datetime import timedelta
 
@@ -820,10 +826,11 @@ def _closing_probability_for_moneyline_pick(
             continue
         seen_dates.add(d)
         store = PolymarketSnapshotStore.for_sport_date(data_root, sport_dir, d)
-        if not_before_utc:
-            snapshot = store.closing_snapshot(slug, event_start_utc, after_utc=parse_utc(not_before_utc))
-        else:
-            snapshot = store.closing_snapshot(slug, event_start_utc)
+        kwargs: dict[str, Any] = {"after_utc": parse_utc(not_before_utc)} if not_before_utc else {}
+        if snapshot_stores is not None:
+            store = snapshot_stores.setdefault(store.path, store)
+            kwargs["use_index"] = True
+        snapshot = store.closing_snapshot(slug, event_start_utc, **kwargs)
         if snapshot is not None:
             break
 

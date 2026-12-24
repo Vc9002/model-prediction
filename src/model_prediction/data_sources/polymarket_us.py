@@ -9,7 +9,7 @@ import time
 from collections import Counter
 from collections.abc import Callable, Iterable, Iterator, Mapping, Sequence
 from concurrent.futures import FIRST_COMPLETED, Future, ThreadPoolExecutor, wait
-from contextlib import contextmanager, suppress
+from contextlib import contextmanager, nullcontext, suppress
 from contextvars import ContextVar
 from dataclasses import dataclass, field
 from datetime import UTC, date, datetime, timedelta
@@ -1076,6 +1076,8 @@ class PolymarketSnapshotStore:
         self.path = Path(path)
         # Size of the file as this store's last append left it, newline-terminated; see append_many.
         self._clean_size: int | None = None
+        # (file signature, {market_slug: byte offsets of its rows}); see ``_slug_offsets``.
+        self._slug_index: tuple[tuple[int, int, int], dict[Any, list[int]]] | None = None
 
     @classmethod
     def for_sport_date(cls, data_root: str | Path, sport: str, game_date: str) -> PolymarketSnapshotStore:
@@ -1150,8 +1152,60 @@ class PolymarketSnapshotStore:
                     latest = item
         return latest
 
+    def _slug_offsets(self) -> dict[Any, list[int]] | None:
+        """Byte offsets of every readable row by ``market_slug``, built by one pass over the file.
+
+        Same contract as ``MarketOddsSnapshotStore._closing_offsets``: held on this instance, rebuilt when
+        the file's (mtime, size, inode) changes, offsets only. ``None`` means "scan the file yourself": a
+        line this pass cannot split or decode exactly as the text-mode scan would leaves it unbuilt.
+        """
+        try:
+            stat = self.path.stat()
+            signature = (stat.st_mtime_ns, stat.st_size, stat.st_ino)
+            if self._slug_index is not None and self._slug_index[0] == signature:
+                return self._slug_index[1]
+            index: dict[Any, list[int]] = {}
+            with self.path.open("rb") as handle:
+                position = 0
+                for raw in handle:
+                    start, position = position, position + len(raw)
+                    if b"\r" in raw.rstrip(b"\r\n"):
+                        return None
+                    try:
+                        item = json.loads(raw.decode("utf-8"))
+                    except json.JSONDecodeError:
+                        continue  # the scan skips it too
+                    index.setdefault(item.get("market_slug"), []).append(start)
+            after = self.path.stat()
+        except Exception:  # noqa: BLE001 - the plain scan decides what is raised
+            return None
+        if (after.st_mtime_ns, after.st_size, after.st_ino) != signature:
+            return None  # the file moved under the pass: do not keep an index of a mixed read
+        self._slug_index = (signature, index)
+        return index
+
+    def _slug_lines(self, slug: str) -> list[str] | None:
+        """The rows of ``slug`` in file order through the index, or None to scan the file."""
+        offsets = self._slug_offsets()
+        if offsets is None:
+            return None
+        lines = []
+        try:
+            with self.path.open("rb") as handle:
+                for offset in offsets.get(slug, ()):
+                    handle.seek(offset)
+                    lines.append(handle.readline().decode("utf-8"))
+        except (OSError, UnicodeDecodeError):
+            return None
+        return lines
+
     def closing_snapshot(
-        self, slug: str, event_start_utc: str, *, after_utc: datetime | None = None
+        self,
+        slug: str,
+        event_start_utc: str,
+        *,
+        after_utc: datetime | None = None,
+        use_index: bool = False,
     ) -> dict[str, Any] | None:
         """Latest quote of ``slug`` observed strictly before kickoff, or None.
 
@@ -1166,13 +1220,17 @@ class PolymarketSnapshotStore:
         contract, and its 17:03Z in-play book became their close). A row whose
         ``market_state`` says the book is not open (halted, closed, expired) is
         never a close either.
+
+        ``use_index`` is for a caller asking this same instance about many contracts: one pass indexes
+        the file instead of one scan per question. A single question is cheaper as a scan.
         """
         if not self.path.exists():
             return None
         event_start = parse_utc(event_start_utc)
         candidates = []
         prefilter = _slug_prefilter(slug)
-        with self.path.open(encoding="utf-8") as handle:
+        indexed = self._slug_lines(slug) if use_index else None
+        with self.path.open(encoding="utf-8") if indexed is None else nullcontext(indexed) as handle:
             for line in handle:
                 if prefilter and slug not in line:
                     continue

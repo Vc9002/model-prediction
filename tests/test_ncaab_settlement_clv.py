@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import json
 from datetime import UTC, datetime, timedelta
+from pathlib import Path
 from types import SimpleNamespace
 
 from model_prediction.cli import settle as settle_module
@@ -28,7 +29,14 @@ CLOSING_FIELDS = (
 )
 
 
-def _settle_fixture(tmp_path, monkeypatch, *, archive: bool, at_decision: str | None = None):
+def _settle_fixture(
+    tmp_path,
+    monkeypatch,
+    *,
+    archive: bool,
+    at_decision: str | None = None,
+    models: tuple[str, ...] = ("ncaab-total-v6",),
+):
     runtime = tmp_path / "runtime"
     runtime.mkdir()
     monkeypatch.setenv("MODEL_PREDICTION_RUNTIME_ROOT", str(runtime))
@@ -68,32 +76,39 @@ def _settle_fixture(tmp_path, monkeypatch, *, archive: bool, at_decision: str | 
             encoding="utf-8",
         )
     ledger = PickLedger(tmp_path / "picks.xlsx", tmp_path / "events.jsonl")
-    request = PickRequest(
-        event_start_utc=start.isoformat(),
-        event_id="g1",
-        league=League.NCAAB,
-        away_team="Aaaa",
-        home_team="Bbbb",
-        market_type=MarketType.TOTAL,
-        selection="over",
-        line=145.5,
-        sportsbook="polymarket_us_indicative",
-        american_odds=-110,
-        model_probability=0.6,
-        model_uncertainty=0.05,
-        model_version="ncaab-total-v6",
-        rationale=f"fixture market_slug={SLUG}",
-        risks="",
-        model_origin=ModelOrigin.STATISTICAL_MODEL,
-        model_enabled=True,
-    )
+    requests = {
+        model: PickRequest(
+            event_start_utc=start.isoformat(),
+            event_id="g1",
+            league=League.NCAAB,
+            away_team="Aaaa",
+            home_team="Bbbb",
+            market_type=MarketType.TOTAL,
+            selection="over",
+            line=145.5,
+            sportsbook="polymarket_us_indicative",
+            american_odds=-110,
+            model_probability=0.6,
+            model_uncertainty=0.05,
+            model_version=model,
+            rationale=f"fixture market_slug={SLUG}",
+            risks="",
+            model_origin=ModelOrigin.STATISTICAL_MODEL,
+            model_enabled=True,
+        )
+        for model in models
+    }
     away = CanonicalTeam("Aaaa", League.NCAAB, "Aaaa", "AAA", True, None, None, ())
     home = CanonicalTeam("Bbbb", League.NCAAB, "Bbbb", "BBB", True, None, None, ())
-    row = ledger.append_evaluated(
-        request,
-        EligibilityResult(False, "CALL", "PAPER_CALL_MODEL_UNVALIDATED", 1.0, 60, 0.05, 0.05, away, home),
-        now=start - timedelta(hours=5),
-    )
+    rows = [
+        ledger.append_evaluated(
+            item,
+            EligibilityResult(False, "CALL", "PAPER_CALL_MODEL_UNVALIDATED", 1.0, 60, 0.05, 0.05, away, home),
+            now=start - timedelta(hours=5),
+        )
+        for item in requests.values()
+    ]
+    row = rows[0]
     monkeypatch.setattr(
         settle_module,
         "_find_espn_result",
@@ -114,7 +129,7 @@ def _settle_fixture(tmp_path, monkeypatch, *, archive: bool, at_decision: str | 
     outcome = settle_module._settle_all_unsettled(
         SimpleNamespace(), config, ledger, espn=SimpleNamespace(), scoreboard_cache={}
     )
-    assert [item["pick_id"] for item in outcome["settled"]] == [row["pick_id"]], outcome
+    assert [item["pick_id"] for item in outcome["settled"]] == [item["pick_id"] for item in rows], outcome
     return ledger, row["pick_id"], config
 
 
@@ -163,3 +178,22 @@ def test_only_the_decision_quote_leaves_empty_strings_not_a_fake_zero_clv(tmp_pa
     assert row["status"] == "settled"
     for field in CLOSING_FIELDS:
         assert row[field] == "", field
+
+
+def test_one_settle_pass_reads_a_slates_snapshot_file_once_for_all_its_picks(tmp_path, monkeypatch):
+    """Every pick used to rescan the whole file: 1,046 s for one NCAAB night (2026-12-23)."""
+    modes = []
+    real_open = Path.open
+
+    def counting_open(self, mode="r", *args, **kwargs):
+        if self.name == "polymarket_snapshots.jsonl" and "w" not in mode:
+            modes.append(mode)
+        return real_open(self, mode, *args, **kwargs)
+
+    monkeypatch.setattr(Path, "open", counting_open)
+    models = ("ncaab-total-v6", "ncaab-total-v7", "ncaab-total-v8")
+    ledger, _, _ = _settle_fixture(tmp_path, monkeypatch, archive=True, models=models)
+
+    assert [float(row["closing_implied_probability"]) for row in ledger.rows()] == [0.52] * 3
+    # One pass to index the file, then one short read per pick, and no text-mode scan.
+    assert modes == ["rb"] * (1 + len(models))
