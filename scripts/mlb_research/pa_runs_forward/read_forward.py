@@ -1,0 +1,276 @@
+"""The one sealed read of the MLB new-games test (plan sections 1 and 7).
+
+It refuses before its date, while a counted game lacks a final, and a second time. With too few games it
+prints counts and scores nothing, so the read is not used up. The pass rule and every measure come from the
+frozen scoring code.
+"""
+
+from __future__ import annotations
+
+import json
+import sys
+from collections.abc import Callable
+from datetime import date, timedelta
+from pathlib import Path
+
+import mlb_log as log
+import runner
+
+# The published 2027 schedule gives this date; no data can make the read come sooner.
+READ_FLOOR = date(2027, 10, 11)
+SEASON_COVERAGE = 0.90
+MIN_PAIRS = 1900
+MIN_P_PAIRS = 1500
+MIN_P_DESCRIBED = 100  # fewer pairs with P are only counted
+MINIMUM_GAIN = 0.010
+INTERVAL = (2.5, 97.5)
+AFTER_END = timedelta(days=14)  # also asked for: a game moved past the recorded last day
+AVERAGED = ("S_hit_avg", "S_pit_avg", "P_hit_avg", "P_pit_avg")
+RESULT = "read/result.json"
+SCORES = "read/season.json"
+
+
+def read_date(season_end: date) -> date:
+    """The first Monday at least 14 days after the last regular-season game, never before the floor."""
+    day = season_end + timedelta(days=14)
+    day += timedelta(days=(7 - day.weekday()) % 7)
+    return max(day, READ_FLOOR)
+
+
+def _window(records: list[dict]) -> tuple[date, dict[int, date]]:
+    """The first counted date and each window season's recorded last day."""
+    window = next((r["data"] for r in records if r["kind"] == "window"), None)
+    if window is None:
+        raise runner.Refused("the window has not been set")
+    first = date.fromisoformat(window["first_counted_date"])
+    ends = {first.year: date.fromisoformat(window["season_end"])}
+    for record in records:
+        if record["kind"] == "extend":
+            ends[2028] = date.fromisoformat(record["data"]["season_end"])
+    if 2028 in window["seasons"] and 2028 not in ends:
+        raise runner.Refused("the window runs through 2028: record that season's last day with `extend`")
+    return first, ends
+
+
+def _season_games(first: date, ends: dict[int, date], capture: Callable) -> tuple[dict[int, dict], list]:
+    games, stamps = {}, []
+    for season, end in sorted(ends.items()):
+        start = first if season == first.year else date(season, *runner.SEASON_OPENS)
+        reply = capture(
+            {"op": "season", "start_date": start.isoformat(), "end_date": (end + AFTER_END).isoformat()}
+        )
+        stamps.append(reply["observed_at_utc"])
+        for game in reply["games"]:
+            day = str(game.get("officialDate") or "")
+            if game.get("gameType") == "R" and day >= first.isoformat() and day.startswith(f"{season}-"):
+                games[int(game["gamePk"])] = game
+    return games, stamps
+
+
+def _saved(root: Path, records: list[dict], days: set[str]) -> dict[str, tuple[dict, dict]]:
+    """For each wanted date with a morning that counts: its causes and its forecasts."""
+    void = runner.voided(records)
+    found = {}
+    for run in log.runs(records):
+        day = run["event_id"]
+        if day not in days or day in void:
+            continue
+        saved = json.loads((root / log.DAYS / day / "forecasts.json").read_bytes())
+        found[day] = (run["data"]["causes"], saved["games"])
+    return found
+
+
+def _listed_early(game: dict, causes: dict) -> bool:
+    """Left out by the schedule, never by the result."""
+    cause = causes.get(str(game["gamePk"]))
+    if cause is not None:
+        return cause == "BEFORE_10_ET"
+    listed = game.get("gameDate")
+    return bool(listed) and runner.eastern(runner.instant(listed)).time() < runner.EARLIEST_START
+
+
+def sample(root: Path, records: list[dict], games: dict[int, dict]) -> tuple[list[dict], dict]:
+    """The games with an S pair and a final, and the counts that decide whether anything is scored."""
+    saved = _saved(root, records, {g["officialDate"] for g in games.values()})
+    played: dict[int, list] = {}
+    open_games, rows, left_out = [], [], 0
+    for pk, game in sorted(games.items()):
+        if str(game.get("status", {}).get("detailedState") or "").startswith(runner.NOT_PLAYED):
+            left_out += 1
+            continue
+        causes, forecasts = saved.get(game["officialDate"], ({}, {}))
+        if _listed_early(game, causes):
+            continue
+        scores = [game.get("teams", {}).get(side, {}).get("score") for side in ("home", "away")]
+        if not runner._finished(game) or None in scores:
+            open_games.append(pk)
+            continue
+        day = date.fromisoformat(game["officialDate"])
+        versions = forecasts.get(str(pk), {})
+        pair = "S" in versions and "comparison_S" in versions
+        played.setdefault(day.year, []).append(pair)
+        if pair:
+            rows.append({"pk": pk, "date": day, "score": tuple(scores), "versions": versions})
+    if open_games:
+        raise runner.Refused(f"{len(open_games)} games lack a final; the read waits for them")
+    seasons = {
+        season: {
+            "played": len(pairs),
+            "pairs": sum(pairs),
+            "scored": sum(pairs) >= SEASON_COVERAGE * len(pairs),
+        }
+        for season, pairs in sorted(played.items())
+    }
+    rows = [row for row in rows if seasons[row["date"].year]["scored"]]
+    with_p = sum("P" in r["versions"] and "comparison_P" in r["versions"] for r in rows)
+    counts = {"seasons": seasons, "pairs": len(rows), "pairs_p": with_p, "cancelled_or_postponed": left_out}
+    return rows, counts
+
+
+def _frozen():
+    """The frozen scoring code and forecast record, from the frozen copy only."""
+    from forecast_worker import check_imports  # puts the frozen copy first on the path
+    from mlbpa import scoring
+    from mlbpa.forecast import Forecast
+
+    check_imports()
+    return scoring, Forecast
+
+
+def judge(rows: list[dict]) -> dict:
+    """S, then P only if S passes; everything else is described."""
+    scoring, Forecast = _frozen()
+
+    def forecasts(picked: list[dict], name: str) -> list:
+        return [
+            Forecast(pk=r["pk"], season=r["date"].year, date=r["date"], **r["versions"][name]) for r in picked
+        ]
+
+    def compared(gain, days: list) -> dict:
+        low, high = scoring.interval(gain, days, INTERVAL)
+        week = scoring.interval(gain, [scoring.week_of(d) for d in days], INTERVAL)
+        return {"gain": float(gain.mean()), "interval_95": [low, high], "week_interval_95": list(week)}
+
+    def one(version: str) -> dict:
+        picked = [r for r in rows if version in r["versions"] and f"comparison_{version}" in r["versions"]]
+        new, base = forecasts(picked, version), forecasts(picked, f"comparison_{version}")
+        results = {r["pk"]: r["score"] for r in picked}
+        days = [r["date"] for r in picked]
+        # The comparison's moneyline is the form its inputs give; the new model's is its own grid.
+        ours = scoring.errors(new, results, "win")
+        theirs = scoring.errors(base, results, "logit_win")
+        margin = compared(theirs["margin"] - ours["margin"], days)
+        squared = float((theirs["margin_squared"] - ours["margin_squared"]).mean())
+        passed = margin["interval_95"][0] > 0 and margin["gain"] >= MINIMUM_GAIN and squared > 0
+        rescaled = compared(_rescaled_gain(new, base, results), days)
+        if rescaled["interval_95"][0] > 0:
+            label = "not only bolder numbers"
+        elif rescaled["gain"] > 0:
+            label = "not settled"
+        else:
+            label = "may be bolder numbers only"
+        return {
+            "games": len(picked),
+            "margin": {
+                **margin,
+                "squared_error_gain": squared,
+                "passes": bool(passed),
+                "fragile": bool(passed and margin["week_interval_95"][0] <= 0),
+            },
+            "rescaled_margin": {**rescaled, "label": label},
+            "total": compared(theirs["total"] - ours["total"], days),
+            "moneyline": compared(theirs["moneyline"] - ours["moneyline"], days),
+            "new": scoring.describe(new, results, "win"),
+            "comparison": scoring.describe(base, results, "logit_win"),
+        }
+
+    out = {"S": one("S")}
+    with_p = sum("P" in r["versions"] and "comparison_P" in r["versions"] for r in rows)
+    # A handful of games cannot be calibrated, and a failure here would come after the read is spent.
+    described = with_p >= MIN_P_DESCRIBED
+    out["P"] = {**one("P"), "role": "second"} if described else {"games": with_p}
+    judged = out["S"]["margin"]["passes"] and with_p >= MIN_P_PAIRS
+    if described:
+        out["P"]["judged"] = judged
+        if not judged:
+            del out["P"]["margin"]["passes"], out["P"]["margin"]["fragile"]
+    results = {r["pk"]: r["score"] for r in rows}
+    out["averaged"] = {}
+    for name in AVERAGED:
+        picked = [r for r in rows if name in r["versions"]]
+        if picked:
+            errors = scoring.errors(forecasts(picked, name), results, "win")
+            out["averaged"][name] = {"games": len(picked), "margin_mae": float(errors["margin"].mean())}
+    return out
+
+
+def _rescaled_gain(new: list, base: list, results: dict):
+    """Per game, the margin gain once the new model has the comparison's average and spread."""
+    import numpy as np
+
+    ours = np.array([f.margin for f in new])
+    theirs = np.array([f.margin for f in base])
+    truth = np.array([results[f.pk][0] - results[f.pk][1] for f in new], dtype=float)
+    scale = theirs.std() / ours.std() if ours.std() > 0 else 0.0
+    moved = theirs.mean() + (ours - ours.mean()) * scale
+    return np.abs(theirs - truth) - np.abs(moved - truth)
+
+
+def read(
+    root: Path,
+    copy: Path,
+    *,
+    clock: runner.Clock = runner.utc_now,
+    capture: Callable[[dict], dict] = runner.capture_process,
+    out: Callable[[str], None] = print,
+) -> int:
+    records = runner.checked_records(root)
+    if (root / log.READ_STARTED).exists() or any(r["kind"] == "read" for r in records):
+        raise runner.Refused("the read has already been run; it runs once")
+    first, ends = _window(records)
+    today = runner.eastern(clock()).date()
+    due = read_date(max(ends.values()))
+    if today < due:
+        raise runner.Refused(f"the read date is {due}")
+    log.mirror(root, copy)
+    log.check_copy(root, copy)
+
+    games, stamps = _season_games(first, ends, capture)
+    last = max((date.fromisoformat(g["officialDate"]) for g in games.values()), default=max(ends.values()))
+    if today < read_date(last):
+        raise runner.Refused(f"the read date is {read_date(last)}")
+    rows, counts = sample(root, records, games)
+    out("counts: " + json.dumps(counts, sort_keys=True))
+    if counts["pairs"] < MIN_PAIRS:
+        out(
+            f"too few games: {counts['pairs']} of {MIN_PAIRS} pairs. Nothing is scored and the read is not used."
+        )
+        return runner.EXIT_OK
+
+    _frozen()  # an import that fails must fail while the read is still unused
+    scores = {str(r["pk"]): r["score"] for r in rows}
+    log.write_file(root / SCORES, log.canonical({"observed_at_utc": stamps, "scores": scores}))
+    # From here the read is spent, even if the scoring below fails.
+    log.write_file(root / log.READ_STARTED, log.canonical({"started_utc": clock().isoformat()}))
+    log.append(root, "read", None, {**_text_keys(counts), "scores_sha256": _sha(root / SCORES)}, now=clock())
+    result = {"counts": _text_keys(counts), **judge(rows)}
+    log.write_file(root / RESULT, log.canonical(result))
+    log.append(root, "result", None, {"result_sha256": _sha(root / RESULT)}, now=clock())
+    log.mirror(root, copy)
+    out(json.dumps(result, indent=2, sort_keys=True))
+    return runner.EXIT_OK
+
+
+def _text_keys(counts: dict) -> dict:
+    return {**counts, "seasons": {str(season): value for season, value in counts["seasons"].items()}}
+
+
+def _sha(path: Path) -> str:
+    return log.sha256_bytes(path.read_bytes())
+
+
+if __name__ == "__main__":
+    sys.path.insert(0, str(Path(__file__).resolve().parent))
+    import run_forward
+
+    sys.exit(run_forward.main(["read", *sys.argv[1:]]))

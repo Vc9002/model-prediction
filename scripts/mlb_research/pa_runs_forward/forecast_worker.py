@@ -50,7 +50,7 @@ def forecast(request: dict) -> dict:
     from mlbpa.comparison import build_materials, comparison_rows
     from mlbpa.context import SlateGame, build_days, slate_of
     from mlbpa.forecast import quiet_fits, run_model, targets_of
-    from mlbpa.loader import _design_game, _finish, _rows, eastern_date, is_played, write_copy
+    from mlbpa.loader import LoaderError, _design_game, _finish, _rows, eastern_date, is_played, write_copy
     from mlbpa.model import Settings, new_model_rows, self_test
 
     check_imports()
@@ -59,9 +59,17 @@ def forecast(request: dict) -> dict:
     deadline = env.Deadline()
     frozen = json.loads((FROZEN / "frozen_settings.json").read_text(encoding="utf-8"))
 
-    history = _finish(
-        [_design_game(row) for row in _rows(Path(request["history"])) if is_played(row["status"])], None
-    )[0]
+    # A game may have several versions, oldest first: the newest one that loads is used.
+    games_known, bad = {}, set()
+    for row in _rows(Path(request["history"])):
+        if not is_played(row["status"]):
+            continue
+        try:
+            games_known[int(row["game_pk"])] = _design_game(row)
+        except (LoaderError, AttributeError, KeyError, TypeError, ValueError):
+            bad.add(int(row["game_pk"]))
+    unusable = sorted(bad - set(games_known))
+    history = _finish(list(games_known.values()), None)[0]
     slate, not_named = [], set()
     for game in request["slate"]:
         day = eastern_date(game["game_start_utc"])
@@ -109,7 +117,7 @@ def forecast(request: dict) -> dict:
             values = asdict(found[game.pk])
             games[game.pk][name] = {key: float(values[key]) for key in VALUES}
     check_imports()
-    return {"games": games, "reasons": {pk: NOT_NAMED for pk in sorted(not_named)}}
+    return {"games": games, "reasons": {pk: NOT_NAMED for pk in sorted(not_named)}, "unusable": unusable}
 
 
 def safe_message(error: BaseException) -> str:

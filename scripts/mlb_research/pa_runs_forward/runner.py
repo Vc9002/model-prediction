@@ -1,0 +1,663 @@
+"""The morning run of the MLB new-games test (plan section 3), and the lines that set it up.
+
+Everything printed is a count, a time, a hash or a cause. Forecast values are written to files only.
+"""
+
+from __future__ import annotations
+
+import json
+import msvcrt
+import subprocess
+import sys
+import tempfile
+from collections import Counter
+from collections.abc import Callable, Iterable
+from contextlib import contextmanager
+from datetime import UTC, date, datetime, time, timedelta
+from importlib.metadata import version
+from itertools import chain
+from pathlib import Path
+from zoneinfo import ZoneInfo
+
+import hashes
+import mlb_log as log
+
+HERE = Path(__file__).resolve().parent
+RUNNER_FILES = HERE / "runner_files.sha256"
+HEADS = HERE.parents[2] / "outputs" / "mlb" / "pa_runs_forward" / "heads.csv"
+EASTERN = ZoneInfo("America/New_York")
+TEST_FOLDER = Path("research") / "mlb_pa_runs_forward"
+CAPTURE_STORE = "capture/boxscores.jsonl"
+HALT = "HALT.txt"
+
+RUN_AT = time(9, 0)
+RETRY_AT = (time(9, 15), time(9, 30), time(9, 45))
+LATE_AFTER = time(9, 5)
+EARLIEST_START = time(10, 0)  # Eastern; a game listed before this is outside the test
+LEAD = timedelta(minutes=10)
+CLOCK_SLACK = timedelta(minutes=5)
+SCHEDULE_DAYS_BACK = 7
+SEASON_OPENS = (3, 1)  # earlier than any regular-season game
+# The design run starts on 2024-03-20; rows from 2027 on come from the test's own log.
+HISTORY_FROM, HISTORY_BEFORE = date(2024, 3, 20), date(2027, 1, 1)
+PLAYED_PREFIXES = ("Final", "Game Over", "Completed")  # as the frozen loader has them
+NOT_PLAYED = ("Postponed", "Cancelled")
+PINNED = {  # requirements.txt says the same; a test holds them together
+    "numpy": "2.5.2",
+    "scipy": "1.18.0",
+    "scikit-learn": "1.9.0",
+    "joblib": "1.5.3",
+    "threadpoolctl": "3.6.0",
+    "narwhals": "2.24.0",
+    "PyYAML": "6.0.3",
+    "tzdata": "2026.3",
+}
+PINNED_PYTHON = (3, 12, 10)
+
+EXIT_OK, EXIT_FAILED, EXIT_HALTED, EXIT_CLOCK, EXIT_LOCKED = 0, 1, 2, 3, 75
+
+Clock = Callable[[], datetime]
+
+
+class Halt(RuntimeError):
+    """Something that only the operator may clear."""
+
+
+class Refused(RuntimeError):
+    """The command does not apply now; nothing was written."""
+
+
+def eastern(moment: datetime) -> datetime:
+    return moment.astimezone(EASTERN)
+
+
+def instant(text: str) -> datetime:
+    return datetime.fromisoformat(text)
+
+
+def is_played(status: object) -> bool:
+    return str(status).startswith(PLAYED_PREFIXES)
+
+
+def utc_now() -> datetime:
+    return datetime.now(UTC)
+
+
+def check_versions() -> None:
+    found = {name: version(name) for name in PINNED}
+    if found != PINNED or sys.version_info[:3] != PINNED_PYTHON:
+        raise Refused(f"wrong versions: python {sys.version.split()[0]}, {found}")
+
+
+def capture_process(request: dict) -> dict:
+    """One capture step in its own process, from the test's own copy of the code."""
+    return _child("capture_worker.py", request, timeout=600)
+
+
+def forecast_process(request: dict) -> dict:
+    return _child("forecast_worker.py", request, timeout=1200)
+
+
+def _child(worker: str, request: dict, *, timeout: int) -> dict:
+    with tempfile.TemporaryDirectory(prefix="mlbpa-") as temp:
+        out, asked = Path(temp) / "out.json", Path(temp) / "request.json"
+        asked.write_text(json.dumps({**request, "out": str(out)}), encoding="utf-8")
+        done = subprocess.run(
+            [sys.executable, "-I", "-B", str(HERE / worker), str(asked)],
+            capture_output=True,
+            text=True,
+            timeout=timeout,
+            check=False,
+        )
+        if done.returncode:
+            # The worker's last line is its own filtered message.
+            lines = done.stderr.strip().splitlines()
+            raise ChildFailed(lines[-1] if lines else f"exit {done.returncode}")
+        return json.loads(out.read_text(encoding="utf-8"))
+
+
+class ChildFailed(RuntimeError):
+    pass
+
+
+@contextmanager
+def run_lock(root: Path):
+    root.mkdir(parents=True, exist_ok=True)
+    with open(root / "lock", "a+b") as handle:
+        handle.seek(0)
+        try:
+            msvcrt.locking(handle.fileno(), msvcrt.LK_NBLCK, 1)
+        except OSError as error:
+            raise BlockingIOError("another pass holds the lock") from error
+        try:
+            yield
+        finally:
+            handle.seek(0)
+            msvcrt.locking(handle.fileno(), msvcrt.LK_UNLCK, 1)
+
+
+def halt(root: Path, reason: str) -> None:
+    root.mkdir(parents=True, exist_ok=True)
+    with open(root / HALT, "a", encoding="utf-8") as handle:
+        handle.write(f"{utc_now().isoformat()} {reason}\n")
+
+
+def check_code(records: list[dict]) -> None:
+    """The files are those on their lists, and the lists are those the log was started with."""
+    hashes.check(hashes.MODEL_FILES, HERE, "frozen")
+    hashes.check(RUNNER_FILES, HERE, "capture")
+    model = records[0]["data"]["model_list_sha256"]
+    if hashes.sha256(hashes.MODEL_FILES) != model:
+        raise Halt("the model-file list is not the one the test was started with")
+    accepted = [r["data"]["runner_list_sha256"] for r in records if r["kind"] in ("start", "code")]
+    if hashes.sha256(RUNNER_FILES) != accepted[-1]:
+        raise Halt("the runner and capture list is not the accepted one")
+
+
+def checked_records(root: Path) -> list[dict]:
+    """The log, after every check that must hold before anything is added to it."""
+    if (root / HALT).exists():
+        raise Halt("HALT.txt is there; only the operator clears it")
+    records = log.verify(root)
+    if not records:
+        raise Refused("the test has not been started in this folder")
+    log.check_saved(root, records)
+    check_code(records)
+    return records
+
+
+def start(root: Path, data_file: Path, *, clock: Clock = utc_now) -> dict:
+    """Freeze the pre-2027 box scores and write the first line."""
+    if log.verify(root):
+        raise Refused("the log already has a start line")
+    hashes.check(hashes.MODEL_FILES, HERE, "frozen")
+    hashes.check(RUNNER_FILES, HERE, "capture")
+    kept, played = [], Counter()
+    for row in log.read_rows(data_file):
+        day = eastern(instant(str(row["game_start_utc"]))).date()
+        if HISTORY_FROM <= day < HISTORY_BEFORE:
+            kept.append(log.canonical(row) + b"\n")
+            if is_played(row["status"]):
+                played[day.year] += 1
+    if not kept:
+        raise Refused("the data file has no rows from before 2027")
+    blob = b"".join(kept)
+    log.write_file(root / log.HISTORY, blob)
+    data = {
+        "history_sha256": log.sha256_bytes(blob),
+        "history_rows": len(kept),
+        "played_by_season": {str(year): count for year, count in sorted(played.items())},
+        "model_list_sha256": hashes.sha256(hashes.MODEL_FILES),
+        "runner_list_sha256": hashes.sha256(RUNNER_FILES),
+    }
+    log.append(root, "start", None, data, now=clock())
+    return data
+
+
+# --- the slate ----------------------------------------------------------------------------------
+
+
+def schedule_games(reply: dict) -> list[dict]:
+    return [game for day in reply.get("dates", []) for game in day.get("games", [])]
+
+
+def _state(game: dict) -> str:
+    return str(game.get("status", {}).get("detailedState") or "")
+
+
+def _finished(game: dict) -> bool:
+    return game.get("status", {}).get("abstractGameState") == "Final" and not _state(game).startswith(
+        NOT_PLAYED
+    )
+
+
+def with_box_score(rows: Iterable[dict]) -> set[int]:
+    return {int(row["game_pk"]) for row in rows if log.has_box_score(row) and is_played(row["status"])}
+
+
+def missing_box_scores(reply: dict, saved: set[int]) -> list[int]:
+    """Regular-season games listed as finished for which no box score is saved."""
+    finished = {int(g["gamePk"]) for g in schedule_games(reply) if g.get("gameType") == "R" and _finished(g)}
+    return sorted(finished - saved)
+
+
+def still_missing(reply: dict, saved: set[int], before: list[int]) -> list[int]:
+    """What this reply shows as missing, and what was asked for before and has left its date range.
+
+    Without the second part a game whose feed keeps failing would be forgotten after a week.
+    """
+    listed = {int(g["gamePk"]) for g in schedule_games(reply)}
+    return sorted((set(missing_box_scores(reply, saved)) | (set(before) - listed)) - saved)
+
+
+def slate_of(reply: dict, today: date, cutoff: datetime) -> tuple[list[dict], dict[int, str], list[int]]:
+    """Today's games to forecast, today's games not forecast with the cause, and all listed ids."""
+    listed: dict[int, dict] = {}
+    for game in schedule_games(reply):
+        if game.get("gameType") == "R" and game.get("officialDate") == today.isoformat():
+            listed[int(game["gamePk"])] = game
+    eligible, causes = [], {}
+    for pk, game in sorted(listed.items()):
+        sides = {side: game.get("teams", {}).get(side, {}) for side in ("home", "away")}
+        ids = {
+            "venue_id": game.get("venue", {}).get("id"),
+            **{f"{side}_team_id": s.get("team", {}).get("id") for side, s in sides.items()},
+        }
+        if _state(game).startswith(NOT_PLAYED):
+            causes[pk] = "POSTPONED_OR_CANCELLED"
+        elif (
+            game.get("status", {}).get("startTimeTBD")
+            or not game.get("gameDate")
+            or eastern(instant(game["gameDate"])).date() != today
+        ):
+            causes[pk] = "START_TIME_UNSET"
+        elif eastern(instant(game["gameDate"])).time() < EARLIEST_START:
+            causes[pk] = "BEFORE_10_ET"
+        elif instant(game["gameDate"]) < cutoff + LEAD:
+            causes[pk] = "STARTS_TOO_SOON"
+        elif None in ids.values():
+            causes[pk] = "BAD_SLATE_ROW"
+        else:
+            eligible.append(
+                {
+                    "game_pk": pk,
+                    "game_start_utc": game["gameDate"],
+                    **ids,
+                    **{
+                        f"{side}_starter": s.get("probablePitcher", {}).get("id") for side, s in sides.items()
+                    },
+                }
+            )
+    return eligible, causes, sorted(listed)
+
+
+# --- the morning run ----------------------------------------------------------------------------
+
+
+def _why(error: Exception) -> str:
+    """The worker's own filtered message; a timeout's text would only repeat the command."""
+    return str(error)[:80] if isinstance(error, ChildFailed) else type(error).__name__
+
+
+def _collect(
+    root: Path,
+    today: date,
+    *,
+    clock: Clock,
+    sleep: Callable,
+    capture: Callable,
+    logged: set[int],
+    missing: list[int],
+    days_back: int,
+):
+    """Box scores then schedule, again at 09:15, 09:30 and 09:45 while anything is missing."""
+    waits = [at for at in RETRY_AT if at > eastern(clock()).time()]
+    store = root / CAPTURE_STORE
+    replies: list[dict] = []
+    errors: list[str] = []
+    attempts = 0
+    while True:
+        attempts += 1
+        failed = False
+        try:
+            capture({"op": "boxscores", "end_date": today.isoformat(), "store": str(store), "again": missing})
+        except (ChildFailed, subprocess.TimeoutExpired) as error:
+            errors.append(f"boxscores: {_why(error)}")
+            failed = True
+        try:
+            replies.append(
+                capture(
+                    {
+                        "op": "schedule",
+                        "start_date": (today - timedelta(days=days_back)).isoformat(),
+                        "end_date": today.isoformat(),
+                    }
+                )
+            )
+        except (ChildFailed, subprocess.TimeoutExpired) as error:
+            errors.append(f"schedule: {_why(error)}")
+            failed = True
+        if replies:
+            saved = logged | with_box_score(log.read_rows(store))
+            missing = still_missing(replies[-1]["reply"], saved, missing)
+        if (replies and not missing and not failed) or not waits:
+            return replies, missing, errors, attempts
+        moment = eastern(clock())
+        wake = datetime.combine(today, waits.pop(0), EASTERN)
+        sleep(max(0.0, (wake - moment).total_seconds()))
+
+
+def new_versions(latest: dict[int, str], fetched: Iterable[dict]) -> list[dict]:
+    """The fetched box scores that say something the log does not."""
+    return [row for row in fetched if latest.get(int(row["game_pk"])) != log.version_of(row)]
+
+
+def _write_history(path: Path, rows: Iterable[dict], today: date) -> None:
+    """What the forecast process sees: games that began before today, every version, oldest first."""
+    with open(path, "wb") as handle:
+        for row in rows:
+            if eastern(instant(str(row["game_start_utc"]))).date() < today:
+                handle.write(log.canonical(row) + b"\n")
+
+
+def morning(
+    root: Path,
+    copy: Path,
+    *,
+    clock: Clock = utc_now,
+    sleep: Callable[[float], None],
+    capture: Callable[[dict], dict] = capture_process,
+    forecaster: Callable[[dict], dict] = forecast_process,
+    heads: Path | None = None,
+    out: Callable[[str], None] = print,
+) -> int:
+    records = checked_records(root)
+    started = clock()
+    today = eastern(started).date()
+    if started < instant(records[-1]["utc"]) - CLOCK_SLACK:
+        out("the clock is behind the last log line")
+        return EXIT_CLOCK
+    if eastern(started).time() < RUN_AT:
+        raise Refused("the morning run starts at 09:00 ET")
+    if (root / log.READ_STARTED).exists():
+        raise Refused("the sealed read has begun; nothing more is added")
+    if any(r["event_id"] == today.isoformat() for r in log.runs(records)):
+        _second_copy(root, copy, out)
+        out(f"{today} is already saved")
+        return EXIT_OK
+
+    latest, logged = {}, set()
+    for row in log.logged_rows(root, records):
+        latest[int(row["game_pk"])] = log.version_of(row)
+        logged |= with_box_score([row])
+    before = log.runs(records)
+    days_back = SCHEDULE_DAYS_BACK
+    if not before:  # an empty capture file starts only three days back: ask about the whole season
+        days_back = max(days_back, (today - date(today.year, *SEASON_OPENS)).days)
+    replies, missing, errors, attempts = _collect(
+        root,
+        today,
+        clock=clock,
+        sleep=sleep,
+        capture=capture,
+        logged=logged,
+        missing=before[-1]["data"]["missing_box"] if before else [],  # asked for again at once
+        days_back=days_back,
+    )
+    if not replies:
+        out(f"no schedule after {attempts} attempts; nothing saved ({'; '.join(sorted(set(errors)))})")
+        return EXIT_FAILED
+
+    cutoff = clock()
+    added = new_versions(latest, log.read_rows(root / CAPTURE_STORE))
+    stamps = [r["observed_at_utc"] for r in replies] + [r["observed_at_utc"] for r in added]
+    if any(instant(stamp) > cutoff for stamp in stamps):
+        out("an input is stamped later than the cut-off; nothing saved")
+        return EXIT_CLOCK
+
+    eligible, causes, listed = slate_of(replies[-1]["reply"], today, cutoff)
+    forecasts, reasons, unusable = {}, {}, []
+    if eligible:
+        with tempfile.TemporaryDirectory(prefix="mlbpa-") as temp:
+            history_file, work = Path(temp) / "history.jsonl", Path(temp) / "work"
+            work.mkdir()
+            _write_history(history_file, chain(log.logged_rows(root, records), added), today)
+            try:
+                result = forecaster({"history": str(history_file), "slate": eligible, "work": str(work)})
+            except (ChildFailed, subprocess.TimeoutExpired) as error:
+                out(f"the forecast failed; nothing saved ({_why(error)})")
+                return EXIT_FAILED
+        forecasts, reasons = result["games"], result["reasons"]
+        unusable = result.get("unusable", [])
+
+    saved_at = clock()
+    begun = {g["game_pk"] for g in eligible if instant(g["game_start_utc"]) <= saved_at}
+    for pk in sorted(begun):
+        causes[pk] = "STARTED_BEFORE_SAVE"
+        forecasts.pop(str(pk), None)
+    starters = Counter(
+        "saved" if g[f"{side}_starter"] is not None else "not_named"
+        for g in eligible
+        if g["game_pk"] not in begun
+        for side in ("home", "away")
+    )
+    # Games first seen after the morning that follows them. The first run has no morning before it.
+    late_box = sorted(
+        int(r["game_pk"])
+        for r in added
+        if before
+        and int(r["game_pk"]) not in latest
+        and eastern(instant(str(r["game_start_utc"]))).date() < today - timedelta(days=1)
+    )
+    late = eastern(started).time() > LATE_AFTER
+    run = {
+        "started_utc": started.isoformat(),
+        "cutoff_utc": cutoff.isoformat(),
+        "saved_utc": saved_at.isoformat(),
+        "late": late,
+        "attempts": attempts,
+        "listed": listed,
+        "forecast": sorted(int(pk) for pk in forecasts),
+        "pairs_p": sum("P" in versions for versions in forecasts.values()),
+        "causes": {str(pk): cause for pk, cause in sorted(causes.items())},
+        "starters_saved": starters["saved"],
+        "starters_not_named": starters["not_named"],
+        "missing_box": missing,
+        "late_box": late_box,
+        "new_box_versions": len(added),
+        "unusable_rows": unusable,
+        "capture_errors": errors,
+    }
+    files = {
+        "schedule.json": log.canonical(replies),
+        log.BOXSCORES: b"".join(log.canonical(r) + b"\n" for r in added),
+        "slate.json": log.canonical({"games": eligible, "causes": run["causes"]}),
+        "forecasts.json": log.canonical({"games": forecasts, "reasons": reasons}),
+    }
+    digest = log.write_day(root, today.isoformat(), files)
+    record = log.append(root, "run", today.isoformat(), {**run, "files_sha256": digest}, now=clock())
+    _second_copy(root, copy, out)
+    if heads is not None:
+        _add_head(heads, today, record)
+
+    out(
+        f"{today}: listed {len(listed)}, forecast {len(forecasts)}, pairs with P {run['pairs_p']}, "
+        f"not forecast {dict(sorted(Counter(causes.values()).items()))}"
+    )
+    out(
+        f"starters saved {starters['saved']}, not named {starters['not_named']}; box scores added "
+        f"{len(added)}, late {len(late_box)}, still missing {len(missing)}, unusable {len(unusable)}; "
+        f"attempts {attempts}{', late run' if late else ''}; log line {record['seq']} {record['hash'][:16]}"
+    )
+    if errors:
+        out("capture errors: " + "; ".join(sorted(set(errors))))
+    return EXIT_OK
+
+
+def _second_copy(root: Path, copy: Path, out: Callable[[str], None]) -> None:
+    """A copy that fails is reported; the next pass and the health check try again."""
+    try:
+        log.mirror(root, copy)
+    except (OSError, log.ChainError) as error:
+        out(f"second copy failed: {type(error).__name__}: {error}")
+
+
+def _add_head(path: Path, day: date, record: dict) -> None:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    new = not path.exists()
+    with open(path, "a", encoding="utf-8", newline="") as handle:
+        if new:
+            handle.write("date,seq,hash\n")
+        handle.write(f"{day},{record['seq']},{record['hash']}\n")
+
+
+# --- counts, window, code -----------------------------------------------------------------------
+
+
+def clean(run: dict) -> bool:
+    """On time, every game it could cover forecast, no box score missing."""
+    d = run["data"]
+    faults = {c for c in d["causes"].values()} - {"POSTPONED_OR_CANCELLED", "BEFORE_10_ET"}
+    return not d["late"] and not faults and not d["missing_box"] and not d["unusable_rows"]
+
+
+def clean_in_a_row(records: list[dict]) -> int:
+    """Clean mornings on consecutive dates, up to the latest saved one."""
+    bad = voided(records)
+    count, after = 0, None
+    for run in reversed(log.runs(records)):
+        day = date.fromisoformat(run["event_id"])
+        if (
+            not clean(run)
+            or run["event_id"] in bad
+            or (after is not None and after - day != timedelta(days=1))
+        ):
+            break
+        count, after = count + 1, day
+    return count
+
+
+def voided(records: list[dict]) -> set[str]:
+    return {r["event_id"] for r in records if r["kind"] == "void"}
+
+
+def void(root: Path, day: date, reason: str, *, clock: Clock = utc_now) -> None:
+    """A morning that used wrong inputs counts as misses for both models. Nothing saved is touched."""
+    records = checked_records(root)
+    name = day.isoformat()
+    if (root / log.READ_STARTED).exists():
+        raise Refused("the sealed read has begun")
+    if name in voided(records) or all(r["event_id"] != name for r in log.runs(records)):
+        raise Refused(f"there is no saved morning to void for {name}")
+    log.append(root, "void", name, {"reason": reason}, now=clock())
+
+
+def starter_changes(records: list[dict], root: Path) -> int:
+    """Saved starters that were not the first pitcher in the box score seen later."""
+    first: dict[tuple[int, str], int] = {}
+    for row in log.logged_rows(root, records):
+        for side in ("home", "away"):
+            order = (row.get(side) or {}).get("pitcher_order")
+            if order:
+                first[int(row["game_pk"]), side] = int(order[0])
+    changed = 0
+    for run in log.runs(records):
+        slate = json.loads((root / log.DAYS / run["event_id"] / "slate.json").read_bytes())
+        forecast = set(run["data"]["forecast"])
+        for game in slate["games"]:
+            if game["game_pk"] not in forecast:
+                continue
+            for side in ("home", "away"):
+                saved, seen = game[f"{side}_starter"], first.get((game["game_pk"], side))
+                changed += saved is not None and seen is not None and saved != seen
+    return changed
+
+
+def counts(root: Path) -> dict:
+    records = log.verify(root)
+    if not records:
+        raise Refused("the test has not been started in this folder")
+    log.check_saved(root, records)
+    check_code(records)
+    made = log.runs(records)
+    days = [date.fromisoformat(r["event_id"]) for r in made]
+    causes = Counter(c for r in made for c in r["data"]["causes"].values())
+    total = lambda key: sum(r["data"][key] for r in made)
+    size = lambda key: sum(len(r["data"][key]) for r in made)
+    return {
+        "history_games_by_season": records[0]["data"]["played_by_season"],
+        "runs": len(made),
+        "voided_mornings": sorted(voided(records)),
+        "first_run": str(min(days)) if days else None,
+        "last_run": str(max(days)) if days else None,
+        "dates_without_a_run": (max(days) - min(days)).days + 1 - len(days) if days else 0,
+        "late_runs": sum(r["data"]["late"] for r in made),
+        "games_listed": size("listed"),
+        "games_forecast": size("forecast"),
+        "games_with_p": total("pairs_p"),
+        "not_forecast": dict(sorted(causes.items())),
+        "starters_saved": total("starters_saved"),
+        "starters_not_named": total("starters_not_named"),
+        "starters_changed": starter_changes(records, root),
+        "box_versions_added": total("new_box_versions"),
+        "late_box_scores": size("late_box"),
+        "runs_with_missing_box": sum(bool(r["data"]["missing_box"]) for r in made),
+        "runs_with_capture_errors": sum(bool(r["data"]["capture_errors"]) for r in made),
+        "run_minutes_longest": max(
+            (
+                round((instant(r["data"]["saved_utc"]) - instant(r["data"]["started_utc"])).seconds / 60, 1)
+                for r in made
+            ),
+            default=0,
+        ),
+        "clean_mornings_in_a_row": clean_in_a_row(records),
+        "window": next((r["data"] for r in records if r["kind"] == "window"), None),
+        "hash_checks": "files, lists and saved folders match",
+        "halted": (root / HALT).exists(),
+    }
+
+
+def set_window(
+    root: Path,
+    first: date,
+    season_end: date,
+    *,
+    clock: Clock = utc_now,
+    capture: Callable[[dict], dict] = capture_process,
+) -> dict:
+    """Fix the first counted date, once, after seven clean mornings and before that day."""
+    records = checked_records(root)
+    today = eastern(clock()).date()
+    if any(r["kind"] == "window" for r in records):
+        raise Refused("the window is already set; it never moves")
+    if first <= today:
+        raise Refused("the first counted date must be after today")
+    if clean_in_a_row(records) < 7 or date.fromisoformat(
+        log.runs(records)[-1]["event_id"]
+    ) < today - timedelta(days=1):
+        raise Refused(
+            f"seven clean mornings up to now are needed; there are {clean_in_a_row(records)} "
+            "up to the last saved one"
+        )
+    games = capture({"op": "season", "start_date": first.isoformat(), "end_date": season_end.isoformat()})
+    scheduled = {
+        int(g["gamePk"])
+        for g in games["games"]
+        if g.get("gameType") == "R" and not _state(g).startswith("Cancelled")
+    }
+    data = {
+        "first_counted_date": first.isoformat(),
+        "season_end": season_end.isoformat(),
+        "games_scheduled": len(scheduled),
+        "seasons": [2027] if len(scheduled) >= 2112 else [2027, 2028],
+    }
+    log.append(root, "window", None, data, now=clock())
+    return data
+
+
+def extend(root: Path, season_end_2028: date, *, clock: Clock = utc_now) -> dict:
+    """Record the 2028 season's last day when the window runs on."""
+    records = checked_records(root)
+    if not any(r["kind"] == "window" for r in records) or any(r["kind"] == "extend" for r in records):
+        raise Refused("there is no window to extend, or it is already extended")
+    if (root / log.READ_STARTED).exists() or season_end_2028.year != 2028:
+        raise Refused("not after the read, and only to a date in 2028")
+    data = {"season_end": season_end_2028.isoformat()}
+    log.append(root, "extend", None, data, now=clock())
+    return data
+
+
+def accept_code(root: Path, approval: str, *, clock: Clock = utc_now) -> dict:
+    """Record a changed runner or capture list after @Chief approved it. The model list cannot change."""
+    if (root / HALT).exists():
+        raise Halt("HALT.txt is there; only the operator clears it")
+    records = log.verify(root)
+    if not records:
+        raise Refused("the test has not been started in this folder")
+    hashes.check(hashes.MODEL_FILES, HERE, "frozen")
+    hashes.check(RUNNER_FILES, HERE, "capture")
+    if hashes.sha256(hashes.MODEL_FILES) != records[0]["data"]["model_list_sha256"]:
+        raise Halt("the model-file list is not the one the test was started with")
+    data = {"runner_list_sha256": hashes.sha256(RUNNER_FILES), "approval": approval}
+    log.append(root, "code", None, data, now=clock())
+    return data

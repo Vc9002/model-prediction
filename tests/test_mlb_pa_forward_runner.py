@@ -1,0 +1,465 @@
+"""The 2027 MLB new-games test's runner, counts, health check and read refusals. Made-up games only."""
+
+from __future__ import annotations
+
+import json
+import re
+import subprocess
+import sys
+from datetime import date, timedelta
+from pathlib import Path
+
+import mlb_pa_forward_synth as synth
+import mlb_pa_forward_world as made
+import pytest
+
+DAY = made.OPENING + timedelta(days=1)
+windows_only = pytest.mark.skipif(
+    sys.platform != "win32", reason="the lock and the priority call are Windows"
+)
+
+
+@pytest.fixture
+def forward(monkeypatch: pytest.MonkeyPatch):
+    yield made.load(monkeypatch)
+    made.unload()
+
+
+@pytest.fixture
+def trial(forward, tmp_path: Path) -> made.Trial:
+    return made.Trial(forward, tmp_path)
+
+
+def test_pinned_versions_and_hash_list_match_the_files(forward) -> None:
+    lines = (made.FORWARD / "requirements.txt").read_text(encoding="utf-8").splitlines()
+    assert lines[0] == "# Python " + ".".join(map(str, forward.runner.PINNED_PYTHON))
+    assert dict(line.split("==") for line in lines[1:]) == forward.runner.PINNED
+
+    forward.hashes.check(forward.runner.RUNNER_FILES, made.FORWARD, "capture")
+    listed = set(forward.hashes.listed(forward.runner.RUNNER_FILES))
+    assert {p.name for p in made.FORWARD.glob("*.py")} <= listed
+
+
+def test_start_keeps_only_the_design_rows_and_runs_once(forward, tmp_path: Path) -> None:
+    rows = synth.rows()
+    early = {**rows[0], "game_pk": 1, "game_start_utc": "2023-09-30T23:05:00Z"}
+    late = {**rows[0], "game_pk": 2, "game_start_utc": "2027-01-02T23:05:00Z"}
+    unplayed = {**rows[0], "game_pk": 3, "status": "Postponed"}
+    data = tmp_path / "design.jsonl"
+    data.write_text("".join(json.dumps(r) + "\n" for r in [early, *rows, unplayed, late]), encoding="utf-8")
+
+    found = forward.runner.start(tmp_path / "root", data)
+
+    assert found["history_rows"] == len(rows) + 1
+    assert found["played_by_season"] == {"2024": 300, "2025": 80, "2026": 40}
+    with pytest.raises(forward.runner.Refused):
+        forward.runner.start(tmp_path / "root", data)
+    with pytest.raises(forward.runner.Refused):
+        forward.runner.start(tmp_path / "other", tmp_path / "missing.jsonl")
+    assert not (tmp_path / "other" / "chain.jsonl").exists()
+
+
+def test_a_morning_saves_the_slate_and_prints_counts_only(trial: made.Trial) -> None:
+    yesterday = DAY - timedelta(days=1)
+    trial.world.boxes[800000] = made.box_row(800000, yesterday)
+    trial.world.games = [
+        made.game(800000, yesterday, 101, 102, state="Final", score=(917, 913)),
+        made.game(800001, DAY, 101, 102),
+        made.game(800002, DAY, 103, 104, starters=(True, False)),
+        made.game(800003, DAY, 105, 106, hour=9),
+        made.game(800004, DAY, 107, 108, state="Postponed"),
+        made.game(800005, DAY, 101, 103, startTimeTBD=True),
+        made.game(800006, DAY, 102, 104, kind="S"),
+    ]
+
+    assert trial.morning(DAY) == 0
+
+    run = trial.last_run()
+    assert run["listed"] == [800001, 800002, 800003, 800004, 800005]
+    assert run["forecast"] == [800001, 800002]
+    assert run["pairs_p"] == 1
+    assert run["causes"] == {
+        "800003": "BEFORE_10_ET",
+        "800004": "POSTPONED_OR_CANCELLED",
+        "800005": "START_TIME_UNSET",
+    }
+    assert (run["starters_saved"], run["starters_not_named"]) == (3, 1)
+    assert run["missing_box"] == [] and run["late_box"] == [] and run["late"] is False
+    seen = {row["game_pk"] for row in trial.world.histories[-1]}
+    assert 800000 in seen and not seen & set(run["listed"])
+
+    saved = json.loads((trial.root / "days" / DAY.isoformat() / "forecasts.json").read_bytes())
+    assert sorted(saved["games"]) == ["800001", "800002"]
+    trial.f.mlb_log.check_copy(trial.root, trial.copy)
+    text = "\n".join(trial.printed)
+    assert not re.search(r"91[37]|\d\.\d{4}", text), text
+
+    # A second pass the same day adds nothing and asks nothing.
+    lines, asked = len(trial.records()), len(trial.world.requests)
+    assert trial.morning(DAY, 9, 45) == 0
+    assert (len(trial.records()), len(trial.world.requests)) == (lines, asked)
+
+
+def test_missing_box_score_is_retried_at_each_quarter_hour(trial: made.Trial) -> None:
+    trial.clean_mornings(1)
+    trial.a_day(DAY, 800100)
+    trial.finish(DAY + timedelta(days=1))
+    trial.world.broken = {800100}
+    trial.clock.slept.clear()
+
+    assert trial.morning(DAY + timedelta(days=1)) == 0
+
+    run = trial.last_run()
+    assert run["attempts"] == 4 and run["missing_box"] == [800100]
+    assert len(trial.clock.slept) == 3 and sum(trial.clock.slept) == pytest.approx(45 * 60, abs=30)
+    assert not trial.f.runner.clean(trial.f.mlb_log.runs(trial.records())[-1])
+
+
+def test_a_box_score_stays_wanted_after_its_game_leaves_the_schedule_reply(trial: made.Trial) -> None:
+    trial.clean_mornings(1)
+    trial.a_day(DAY, 800100)
+    trial.finish(DAY + timedelta(days=1))
+    trial.world.broken = {800100}
+    assert trial.morning(DAY + timedelta(days=1)) == 0
+
+    later = DAY + timedelta(days=12)
+    assert trial.morning(later) == 0
+    assert trial.last_run()["missing_box"] == [800100]
+
+    trial.world.broken = set()
+    after = later + timedelta(days=1)
+    assert trial.morning(after) == 0
+    assert trial.world.requests[-2]["again"] == [800100]
+    assert trial.last_run()["missing_box"] == []
+
+
+def test_a_morning_without_a_schedule_or_a_forecast_saves_nothing(trial: made.Trial) -> None:
+    trial.world.games = [made.game(800001, DAY, 101, 102)]
+    trial.world.schedule_fails = True
+    assert trial.morning(DAY) == trial.f.runner.EXIT_FAILED
+    assert len(trial.clock.slept) == 3
+
+    trial.world.schedule_fails, trial.world.forecast_fails = False, True
+    assert trial.morning(DAY, 9, 50) == trial.f.runner.EXIT_FAILED
+    assert [r["kind"] for r in trial.records()] == ["start"]
+    assert not (trial.root / "days").exists()
+
+
+def test_clock_guards(trial: made.Trial) -> None:
+    trial.world.games = [made.game(800001, DAY, 101, 102)]
+    with pytest.raises(trial.f.runner.Refused):
+        trial.morning(DAY, 8, 30)
+    assert trial.morning(made.OPENING - timedelta(days=30)) == trial.f.runner.EXIT_CLOCK
+
+    real = trial.world.capture
+
+    def stamped_ahead(request: dict) -> dict:
+        reply = real(request)
+        if request["op"] == "schedule":
+            reply["observed_at_utc"] = made.at(DAY, 23).isoformat()
+        return reply
+
+    trial.world.capture = stamped_ahead
+    assert trial.morning(DAY) == trial.f.runner.EXIT_CLOCK
+    assert [r["kind"] for r in trial.records()] == ["start"]
+
+
+def test_a_game_that_begins_before_the_save_is_not_kept(trial: made.Trial) -> None:
+    trial.world.games = [made.game(800001, DAY, 101, 102, hour=11), made.game(800002, DAY, 103, 104)]
+    real = trial.world.forecaster
+
+    def slow(request: dict) -> dict:
+        trial.clock.now = made.at(DAY, 11, 1)
+        return real(request)
+
+    trial.world.forecaster = slow
+    assert trial.morning(DAY) == 0
+
+    run = trial.last_run()
+    assert run["forecast"] == [800002] and run["causes"] == {"800001": "STARTED_BEFORE_SAVE"}
+    saved = json.loads((trial.root / "days" / DAY.isoformat() / "forecasts.json").read_bytes())
+    assert list(saved["games"]) == ["800002"]
+
+
+@pytest.mark.parametrize(
+    ("victim", "old", "new"),
+    [
+        ("days/2027-04-01/forecasts.json", b"4.111111", b"4.211111"),
+        ("history/pre2027.jsonl", b"101", b"109"),
+        ("chain.jsonl", b'"late":false', b'"late":true'),
+    ],
+)
+def test_a_changed_saved_file_stops_the_next_morning(
+    trial: made.Trial, victim: str, old: bytes, new: bytes
+) -> None:
+    trial.clean_mornings(1)
+    path = trial.root / victim
+    assert old in path.read_bytes()
+    path.write_bytes(path.read_bytes().replace(old, new, 1))
+    with pytest.raises(trial.f.mlb_log.ChainError):
+        trial.morning(DAY)
+
+
+def test_halt_file_and_changed_code_stop_the_runner(trial: made.Trial, tmp_path: Path, monkeypatch) -> None:
+    changed = tmp_path / "list.sha256"
+    changed.write_bytes(trial.f.runner.RUNNER_FILES.read_bytes() + b"\n")
+    monkeypatch.setattr(trial.f.runner, "RUNNER_FILES", changed)
+    with pytest.raises(trial.f.runner.Halt, match="not the accepted one"):
+        trial.morning(made.OPENING)
+
+    trial.f.runner.accept_code(trial.root, "made-up approval", clock=trial.clock)
+    trial.world.games = []
+    assert trial.morning(made.OPENING) == 0
+
+    trial.f.runner.halt(trial.root, "made up")
+    with pytest.raises(trial.f.runner.Halt):
+        trial.morning(DAY)
+
+
+@pytest.mark.parametrize(("games", "seasons"), [(2112, [2027]), (2111, [2027, 2028])])
+def test_window_needs_seven_clean_mornings_and_is_fixed_once(
+    trial: made.Trial, games: int, seasons: list
+) -> None:
+    runner = trial.f.runner
+    first, end = date(2027, 4, 20), date(2027, 9, 26)
+
+    def season(request: dict) -> dict:
+        assert request == {"op": "season", "start_date": first.isoformat(), "end_date": end.isoformat()}
+        listed = [made.game(pk, first, 101, 102) for pk in range(games)]
+        return {"games": [*listed, made.game(999999, first, 101, 102, state="Cancelled")]}
+
+    last = trial.clean_mornings(6)
+    with pytest.raises(runner.Refused, match="there are 6"):
+        runner.set_window(trial.root, first, end, clock=trial.clock, capture=season)
+    day = last + timedelta(days=1)
+    trial.a_day(day, 800500)
+    trial.finish(day)
+    assert trial.morning(day) == 0
+
+    with pytest.raises(runner.Refused, match="after today"):
+        runner.set_window(trial.root, day, end, clock=trial.clock, capture=season)
+    found = runner.set_window(trial.root, first, end, clock=trial.clock, capture=season)
+    assert (found["games_scheduled"], found["seasons"]) == (games, seasons)
+    with pytest.raises(runner.Refused, match="already set"):
+        runner.set_window(trial.root, first, end, clock=trial.clock, capture=season)
+    if 2028 in seasons:
+        with pytest.raises(runner.Refused):
+            runner.extend(trial.root, date(2029, 9, 30), clock=trial.clock)
+        runner.extend(trial.root, date(2028, 9, 30), clock=trial.clock)
+
+
+def test_void_breaks_the_run_of_clean_mornings(trial: made.Trial) -> None:
+    runner = trial.f.runner
+    last = trial.clean_mornings(3)
+    assert runner.clean_in_a_row(trial.records()) == 3
+    runner.void(trial.root, last - timedelta(days=1), "made-up wrong input", clock=trial.clock)
+    assert runner.clean_in_a_row(trial.records()) == 1
+    for day in (last - timedelta(days=1), last + timedelta(days=5)):
+        with pytest.raises(runner.Refused):
+            runner.void(trial.root, day, "again", clock=trial.clock)
+
+
+def test_counts_show_no_forecast_and_count_changed_starters(trial: made.Trial) -> None:
+    trial.clean_mornings(1)
+    # The box score of the first game has another starter than the one the schedule named.
+    swapped = made.box_row(800000, made.OPENING)
+    order = [101 * 100 + 61, *swapped["home"]["pitcher_order"]]
+    trial.world.boxes[800000] = {**swapped, "home": {**swapped["home"], "pitcher_order": order}}
+    trial.finish(DAY)
+    assert trial.morning(DAY) == 0
+
+    found = trial.f.runner.counts(trial.root)
+
+    assert found["runs"] == 2 and found["games_forecast"] == 1 and found["starters_changed"] >= 1
+    assert found["history_games_by_season"] == {"2024": 300, "2025": 80, "2026": 40}
+    assert not re.search(r"\d\.\d{4}", json.dumps(found))
+
+
+def test_a_second_copy_that_diverged_is_reported_and_left(trial: made.Trial) -> None:
+    trial.clean_mornings(1)
+    other = trial.copy / "chain.jsonl"
+    whole = other.read_bytes()
+    trial.f.mlb_log.append(trial.copy, "void", "2027-04-01", {}, now=trial.clock())
+    longer = other.read_bytes()
+    assert longer != whole
+
+    assert trial.morning(DAY) == 0
+
+    assert any(line.startswith("second copy failed") for line in trial.printed)
+    assert other.read_bytes() == longer
+
+
+# --- health -------------------------------------------------------------------------------------
+
+
+def _health(trial: made.Trial, day: date, hour: int = 11) -> list[str]:
+    trial.clock.now = made.at(day, hour)
+    return trial.f.health.check(trial.root, trial.copy, clock=trial.clock, capture=trial.world.capture)
+
+
+def test_health_is_quiet_after_a_clean_morning(trial: made.Trial) -> None:
+    last = trial.clean_mornings(3)
+    assert _health(trial, last) == []
+    trial.clock.now = made.at(last, 11)
+    said: list[str] = []
+    args = {"clock": trial.clock, "capture": trial.world.capture, "out": said.append}
+    assert trial.f.health.run(trial.root, trial.copy, **args) == 0
+    assert said == ["health: 0 alerts"] and not (trial.root / "ALERT.txt").exists()
+
+
+def test_health_sees_a_morning_that_never_ran(trial: made.Trial) -> None:
+    last = trial.clean_mornings(1)
+    missed = [last + timedelta(days=i) for i in range(1, 5)]
+    for i, day in enumerate(missed):
+        trial.world.games.append(made.game(800900 + i, day, 101, 102))
+
+    # Before 10:30 the day itself is not yet due.
+    assert missed[-1].isoformat() not in " ".join(_health(trial, missed[-1], hour=10))
+
+    said: list[str] = []
+    trial.clock.now = made.at(missed[-1], 11)
+    args = {"clock": trial.clock, "capture": trial.world.capture, "out": said.append}
+    assert trial.f.health.run(trial.root, trial.copy, **args) == 1
+
+    text = "\n".join(said)
+    assert f"dates with games and no saved run: {', '.join(d.isoformat() for d in missed)}" in text
+    assert "4 game dates in a row without a forecast" in text
+    assert (trial.root / "ALERT.txt").read_text(encoding="utf-8").count("\n") == len(said) - 1
+
+
+def test_health_reports_a_stop_a_lost_copy_and_no_schedule(trial: made.Trial) -> None:
+    last = trial.clean_mornings(1)
+    trial.f.runner.halt(trial.root, "made up")
+    (trial.copy / "chain.jsonl").unlink()
+    trial.world.capture = lambda request: (_ for _ in ()).throw(subprocess.TimeoutExpired("x", 1))
+
+    text = "\n".join(_health(trial, last))
+
+    assert "HALT.txt is there" in text and "second copy" in text and "no schedule" in text
+
+
+def test_health_reports_a_test_never_started(forward, tmp_path: Path) -> None:
+    found = forward.health.check(tmp_path, tmp_path / "copy", clock=made.Clock(made.at(DAY)), capture=None)
+    assert found == ["the test has not been started"]
+
+
+# --- the read's refusals ------------------------------------------------------------------------
+
+
+def _windowed(trial: made.Trial) -> None:
+    last = trial.clean_mornings(7)
+    listed = list(trial.world.games)
+    trial.f.runner.set_window(
+        trial.root,
+        last + timedelta(days=1),
+        date(2027, 9, 26),
+        clock=trial.clock,
+        capture=lambda request: {"games": listed * 302},
+    )
+
+
+def _read(trial: made.Trial, day: date) -> int:
+    trial.clock.now = made.at(day, 12)
+    return trial.f.read_forward.read(
+        trial.root, trial.copy, clock=trial.clock, capture=trial.world.capture, out=trial.printed.append
+    )
+
+
+def test_read_date_is_the_first_monday_two_weeks_on_and_never_early(forward) -> None:
+    read_date = forward.read_forward.read_date
+    assert read_date(date(2027, 9, 26)) == date(2027, 10, 11)
+    assert read_date(date(2027, 9, 1)) == date(2027, 10, 11)
+    assert read_date(date(2028, 9, 26)) == date(2028, 10, 16)
+
+
+def test_read_refuses_without_a_window_early_and_with_a_game_open(trial: made.Trial) -> None:
+    refused = trial.f.runner.Refused
+    with pytest.raises(refused, match="window"):
+        _read(trial, date(2027, 10, 11))
+    _windowed(trial)
+    # Seven distinct games stand in for the season's 2,114, so the window is 2027 and 2028.
+    with pytest.raises(refused, match="2028"):
+        _read(trial, date(2027, 10, 11))
+    trial.f.runner.extend(trial.root, date(2028, 9, 30), clock=trial.clock)
+    with pytest.raises(refused, match="2028-10-16"):
+        _read(trial, date(2028, 10, 15))
+
+    trial.world.games.append(made.game(801000, date(2027, 5, 1), 101, 102))
+    with pytest.raises(refused, match="1 games lack a final"):
+        _read(trial, date(2028, 10, 16))
+    assert not (trial.root / "forward_read_started.json").exists()
+
+
+def test_read_with_too_few_games_scores_nothing_and_is_not_used(trial: made.Trial) -> None:
+    _windowed(trial)
+    trial.f.runner.extend(trial.root, date(2028, 9, 30), clock=trial.clock)
+    trial.world.games = [made.game(801000, date(2027, 5, 1), 101, 102, state="Final", score=(3, 2))]
+
+    assert _read(trial, date(2028, 10, 16)) == 0
+
+    assert "too few games: 0 of 1900 pairs" in trial.printed[-1]
+    assert not (trial.root / "forward_read_started.json").exists()
+    assert not (trial.root / "read").exists()
+    assert not [r for r in trial.records() if r["kind"] in ("read", "result")]
+
+
+def test_sample_leaves_out_by_schedule_and_drops_a_thin_season(trial: made.Trial) -> None:
+    last = trial.clean_mornings(3)
+    games = {
+        g["gamePk"]: {**g, "teams": {s: {**t, "score": 2} for s, t in g["teams"].items()}}
+        for g in trial.world.games
+    }
+    for listed in games.values():
+        listed["status"] = {"abstractGameState": "Final", "detailedState": "Final"}
+    off_slate = made.game(801001, last, 103, 104, state="Final", score=(1, 0))
+    morning = made.game(801002, last, 105, 106, hour=9, state="Final", score=(1, 0))
+    called_off = made.game(801003, last, 107, 108, state="Postponed")
+    read = trial.f.read_forward
+
+    rows, counts = read.sample(trial.root, trial.records(), {**games, 801002: morning, 801003: called_off})
+    assert [r["pk"] for r in rows] == sorted(games)
+    assert counts["seasons"] == {2027: {"played": 3, "pairs": 3, "scored": True}}
+    assert (counts["pairs"], counts["pairs_p"], counts["cancelled_or_postponed"]) == (3, 3, 1)
+
+    # A game that was not on a morning's slate is a miss, and 3 of 4 is under 90%.
+    rows, counts = read.sample(trial.root, trial.records(), {**games, 801001: off_slate})
+    assert rows == [] and counts["seasons"][2027] == {"played": 4, "pairs": 3, "scored": False}
+
+    trial.f.runner.void(trial.root, last, "made up", clock=trial.clock)
+    rows, counts = read.sample(trial.root, trial.records(), games)
+    assert counts["seasons"][2027] == {"played": 3, "pairs": 2, "scored": False}
+
+
+# --- the command line ---------------------------------------------------------------------------
+
+
+@windows_only
+def test_command_line_refuses_halts_and_locks(forward, tmp_path: Path, monkeypatch, capsys) -> None:
+    command = forward.run_forward
+    monkeypatch.setattr(command, "quiet", lambda: None)
+    root = str(tmp_path / "root")
+    assert command.main(["counts"]) == 1
+    assert command.main(["--root", root, "counts"]) == 1
+    assert capsys.readouterr().err.count("refused") == 2
+
+    (tmp_path / "started").mkdir()
+    trial = made.Trial(forward, tmp_path / "started")
+    assert command.main(["--root", str(trial.root), "counts"]) == 0
+    assert json.loads(capsys.readouterr().out)["runs"] == 0
+    with forward.runner.run_lock(trial.root):
+        assert command.main(["--root", str(trial.root), "morning"]) == command.runner.EXIT_LOCKED
+
+    (trial.root / "history" / "pre2027.jsonl").write_bytes(b"{}\n")
+    assert command.main(["--root", str(trial.root), "counts"]) == 2
+    assert (trial.root / "HALT.txt").read_text(encoding="utf-8").count("\n") == 1
+    assert command.main(["--root", str(trial.root), "counts"]) == 2
+    assert (trial.root / "HALT.txt").read_text(encoding="utf-8").count("\n") == 1
+
+
+@windows_only
+def test_a_second_pass_is_refused_the_lock(forward, tmp_path: Path) -> None:
+    held, second = forward.runner.run_lock(tmp_path), forward.runner.run_lock(tmp_path)
+    with held, pytest.raises(BlockingIOError), second:
+        pass
+    with forward.runner.run_lock(tmp_path):
+        pass
