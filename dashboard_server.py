@@ -200,6 +200,7 @@ from model_prediction.dashboard.orders import (  # noqa: F401 -- re-export for c
     _team_name_index,
     archive_action,
     bets_view,
+    dashboard_flat_picks,
     dashboard_picks,
     dedupe_ledger,
     history_picks,
@@ -358,7 +359,7 @@ def _warm_caches(forever: bool = False) -> None:
         ("production-evidence", 30, production_evidence),
         ("model-ledgers", 30, model_ledger_comparison),
         ("picks", 120, dashboard_picks),
-        ("flat-picks", 120, read_flat_picks),
+        ("flat-picks", 120, dashboard_flat_picks),
         # Same key and builder as /api/performance (routes.py); performance()
         # itself needs a picks list, so the bare function can never be warmed.
         (

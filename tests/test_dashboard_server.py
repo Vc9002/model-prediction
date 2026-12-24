@@ -2480,7 +2480,7 @@ def test_cache_warmer_builds_every_entry_without_failures(monkeypatch):
         "production_evidence",
         "model_ledger_comparison",
         "dashboard_picks",
-        "read_flat_picks",
+        "dashboard_flat_picks",
     ):
         monkeypatch.setattr(dashboard_server, name, dict)
     monkeypatch.setattr(dashboard_server, "read_picks", list)
@@ -2490,6 +2490,30 @@ def test_cache_warmer_builds_every_entry_without_failures(monkeypatch):
 
     assert messages == []
     assert "performance:all" in dashboard_server._CACHE
+    dashboard_server._CACHE.clear()
+
+
+def test_warmed_flat_picks_are_decorated_like_the_route(monkeypatch, patch_dash):
+    # /api/flat-picks serves whatever the warmer cached, so bare ledger rows there show the
+    # Flat tab archived picks as live ones and every open pick as blocked.
+    monkeypatch.setattr(dashboard_server, "_log", lambda message: None)
+    for name in ("status", "matrix", "production_evidence", "model_ledger_comparison", "dashboard_picks"):
+        monkeypatch.setattr(dashboard_server, name, dict)
+    patch_dash("read_picks", list)
+    patch_dash("read_flat_picks", lambda: [{"pick_id": "flat-1", "status": "settled", "result": "win"}])
+    patch_dash("_load_orders", lambda: {"orders": []})
+    patch_dash("_load_portfolio_history", lambda: {"activities": []})
+    patch_dash("_load_archive", lambda: {"pick_ids": ["flat-1"]})
+    dashboard_server._CACHE.clear()
+
+    dashboard_server._warm_caches()
+
+    def not_again():
+        raise AssertionError("the warmed entry should have been served")
+
+    (row,) = dashboard_server._cached("flat-picks", 30, not_again)
+    assert row["archived"] is True
+    assert row["buy_block_reason"] == "pick is not open"
     dashboard_server._CACHE.clear()
 
 
@@ -2518,7 +2542,7 @@ def test_warm_builds_never_overlap(monkeypatch):
         "production_evidence",
         "model_ledger_comparison",
         "dashboard_picks",
-        "read_flat_picks",
+        "dashboard_flat_picks",
         "performance_for_sport",
     ):
         monkeypatch.setattr(dashboard_server, name, _tracking_builder)
@@ -2607,7 +2631,7 @@ _FOREVER_WARMER_CHILD = textwrap.dedent(
         "production_evidence",
         "model_ledger_comparison",
         "dashboard_picks",
-        "read_flat_picks",
+        "dashboard_flat_picks",
         "performance_for_sport",
     ):
         setattr(d, name, lambda *args, **kwargs: {})
