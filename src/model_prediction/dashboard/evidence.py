@@ -873,7 +873,8 @@ _MODEL_LEDGER_MEMO: dict[Path, tuple[tuple[int, int, int], dict, list[tuple[str,
 def _model_ledger_digest(path: Path) -> tuple[dict, list[tuple[str, dict]]]:
     """One workbook's evidence and its open (event_id, prediction) pairs, parsed only on change."""
     stat = path.stat()
-    # The inode catches a file swapped in with the old size and time (a restore, a copy).
+    # The inode catches another file renamed into place with the old size and time. It does not catch
+    # one overwritten where it is (copy2 onto it) with the size and time unchanged.
     signature = (stat.st_mtime_ns, stat.st_size, stat.st_ino)
     held = _MODEL_LEDGER_MEMO.get(path)
     if held is not None and held[0] == signature:
