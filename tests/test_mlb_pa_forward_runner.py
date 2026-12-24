@@ -338,6 +338,27 @@ def test_health_reports_a_stop_a_lost_copy_and_no_schedule(trial: made.Trial) ->
     assert "HALT.txt is there" in text and "second copy" in text and "no schedule" in text
 
 
+def test_health_alerts_when_no_morning_has_ever_run(trial: made.Trial) -> None:
+    days = [made.OPENING + timedelta(days=i) for i in range(4)]
+    trial.world.games = [made.game(800900 + i, day, 101, 102) for i, day in enumerate(days)]
+
+    text = "\n".join(_health(trial, days[-1]))
+
+    assert f"dates with games and no saved run: {', '.join(d.isoformat() for d in days)}" in text
+    assert "4 game dates in a row without a forecast" in text
+
+
+@pytest.mark.parametrize("name", ["days/2027-04-01/forecasts.json", "history/pre2027.jsonl"])
+def test_health_compares_the_second_copy_by_hash(trial: made.Trial, name: str) -> None:
+    last = trial.clean_mornings(1)
+    path = trial.copy / name
+    path.write_bytes(path.read_bytes() + b" ")
+
+    found = _health(trial, last)
+
+    assert len(found) == 1 and found[0].startswith("second copy: "), found
+
+
 def test_health_reports_a_test_never_started(forward, tmp_path: Path) -> None:
     found = forward.health.check(tmp_path, tmp_path / "copy", clock=made.Clock(made.at(DAY)), capture=None)
     assert found == ["the test has not been started"]

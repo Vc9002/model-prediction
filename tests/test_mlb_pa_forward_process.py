@@ -156,6 +156,9 @@ def test_one_morning_through_the_real_processes(monkeypatch: pytest.MonkeyPatch,
         assert run["missing_box"] == [] and run["unusable_rows"] == [] and run["capture_errors"] == []
         saved = json.loads((root / "days" / DAY.isoformat() / "forecasts.json").read_bytes())
         assert set(saved["games"]["800001"]) == set(made.VERSIONS)
+        # The read builds its records from these keys, and the fake forecaster must save the same ones.
+        for values in saved["games"]["800001"].values():
+            assert set(values) == set(made.forecast_values(0))
         assert set(saved["games"]["800002"]) == {
             n for n in made.VERSIONS if n.startswith(("S", "comparison_S"))
         }
