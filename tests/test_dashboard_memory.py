@@ -265,3 +265,93 @@ def test_production_evidence_reads_only_the_workbooks_its_models_use_one_model_a
     assert {p.relative_to(evidence.ROOT).as_posix() for p in read} <= set(all_ledgers)
     assert len(read) <= 3 * payload["configured_production_models"]
     assert threads <= {threading.get_ident()}
+
+
+def _lines_read_one_at_a_time(path) -> tuple[int, str | None]:
+    """What the status page used to compute: every line counted, the last non-blank one kept."""
+    with path.open("rb") as handle:
+        count = sum(1 for _ in handle)
+    last = None
+    with path.open(encoding="utf-8") as handle:
+        for line in handle:
+            if line.strip():
+                last = line.strip()
+    return count, last
+
+
+def test_count_lines_and_last_line_match_reading_every_line(tmp_path, monkeypatch):
+    monkeypatch.setattr(common, "_LINE_COUNTS", {})
+    monkeypatch.setattr(common, "_LINE_COUNT_CHUNK", 7)
+    path = tmp_path / "events.jsonl"
+
+    def check() -> None:
+        count, last = _lines_read_one_at_a_time(path)
+        assert common._count_lines(path) == count
+        found = common._last_line(path)
+        assert (found.strip() if found else None) == last
+
+    assert common._count_lines(path) == 0
+    assert common._last_line(path) is None
+    for content in (b"", b"\n\n", b'{"a":1}', b'{"a":1}\n', b'{"a":1}\r\n{"b":2}\r\n\r\n  \n'):
+        path.write_bytes(content)
+        check()
+    path.write_bytes(b'{"n":0}\n' * 20)
+    check()
+    with path.open("ab") as handle:
+        handle.write(b'{"n":1}\n{"n":2')  # a line still being written
+    check()
+    with path.open("ab") as handle:
+        handle.write(b"}\n" + "{\"long\":\"é".encode() + b"x" * 200_000 + b'"}\n')
+    check()
+    path.write_bytes(b'{"m":0}\n')  # shorter
+    check()
+    path.write_bytes(b"\n" * 5 + b'{"rewritten":true}\n' * 3)  # longer, different bytes before the old end
+    check()
+    replacement = tmp_path / "other"
+    replacement.write_bytes(b'{"z":1}\n' * 40)
+    replacement.replace(path)
+    check()
+
+
+def test_status_reads_only_what_was_appended_to_the_audit_log(tmp_path, monkeypatch):
+    status_module = importlib.import_module("model_prediction.dashboard.status")
+    monkeypatch.setattr(common, "_LINE_COUNTS", {})
+    monkeypatch.setattr(status_module, "DATA", tmp_path)
+    path = tmp_path / "events.jsonl"
+    path.write_bytes(b'{"event_type":"old","payload":"' + b"x" * 1000 + b'"}\n')
+    with path.open("ab") as handle:
+        for _ in range(2000):
+            handle.write(b'{"event_type":"older","payload":"' + b"y" * 1000 + b'"}\n')
+    assert status_module._audit_log_summary() == (2001, "older")
+    with path.open("ab") as handle:
+        handle.write(b'{"event_type":"newest"}\n')
+
+    taken: list[int] = []
+    real_open = type(path).open
+
+    class Counted:
+        def __init__(self, handle):
+            self.handle = handle
+
+        def __enter__(self):
+            return self
+
+        def __exit__(self, *exc):
+            self.handle.close()
+
+        def __iter__(self):
+            for line in self.handle:
+                taken.append(len(line))
+                yield line
+
+        def seek(self, *args):
+            return self.handle.seek(*args)
+
+        def read(self, *args):
+            block = self.handle.read(*args)
+            taken.append(len(block))
+            return block
+
+    monkeypatch.setattr(type(path), "open", lambda self, *a, **k: Counted(real_open(self, *a, **k)))
+    assert status_module._audit_log_summary() == (2002, "newest")
+    assert sum(taken) < 200_000  # the file is over 2 MB

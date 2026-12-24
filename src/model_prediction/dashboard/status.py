@@ -31,6 +31,7 @@ from model_prediction.dashboard.common import (
     SPORTS,
     _cached,
     _count_lines,
+    _last_line,
     _read_json,
     _unit_value_usd,
 )
@@ -140,6 +141,18 @@ def _data_inventory() -> tuple[dict[str, int], dict[str, str | None], dict[str, 
     return data_counts, last_ingest, data_sources
 
 
+def _audit_log_summary() -> tuple[int, str | None]:
+    """The audit log's line count and the type of its last event, without reading the whole file."""
+    path = DATA / "events.jsonl"
+    count = _count_lines(path)
+    last_line = _last_line(path)
+    try:
+        last_event: dict[str, Any] | None = json.loads(last_line) if last_line else None
+    except json.JSONDecodeError:
+        last_event = None
+    return count, last_event.get("event_type") if last_event else None
+
+
 def status() -> dict:
     validation, _source = _newest_validation()
     termination = _read_json(OUTPUTS / "termination-audit-2026-07-17.json") or {}
@@ -148,19 +161,7 @@ def status() -> dict:
         termination = _read_json(audits[-1]) or termination
     models = sorted(path.name for path in (ROOT / "config" / "models").glob("*.json"))
     data_counts, last_ingest, data_sources = _data_inventory()
-    audit_events = _count_lines(DATA / "events.jsonl")
-    last_event: dict[str, Any] | None = None
-    events_path = DATA / "events.jsonl"
-    if events_path.exists():
-        last_line: str | None = None
-        with events_path.open(encoding="utf-8") as handle:
-            for line in handle:
-                if line.strip():
-                    last_line = line
-        try:
-            last_event = json.loads(last_line) if last_line else None
-        except json.JSONDecodeError:
-            last_event = None
+    audit_events, last_audit_event = _audit_log_summary()
     alerts = []
     today = datetime.now(UTC).astimezone(EASTERN).date()
     for sport, day in last_ingest.items():
@@ -269,7 +270,7 @@ def status() -> dict:
         "last_ingest": last_ingest,
         "data_sources": data_sources,
         "audit_events": audit_events,
-        "last_audit_event": (last_event or {}).get("event_type") if last_event else None,
+        "last_audit_event": last_audit_event,
         "daily_pipeline": daily_pipeline,
         "alerts": alerts,
         "tests": tests or {"status": "not_run_this_session"},

@@ -421,11 +421,67 @@ def _cached(key: str, ttl: float, builder):
 # ---------------------------------------------------------------------------
 
 
+# path -> ((mtime_ns, size, inode), newlines counted, the last bytes counted)
+_LINE_COUNTS: dict[Path, tuple[tuple[int, int, int], int, bytes]] = {}
+_LINE_COUNTS_LOCK = threading.Lock()
+_LINE_COUNT_CHUNK = 1 << 20
+_LINE_COUNT_SEAM = 64
+
+
 def _count_lines(path: Path) -> int:
-    if not path.exists():
+    """Lines in ``path``, reading only what the last count has not seen.
+
+    Every status rebuild counts the 1.3 GB audit log. An unchanged file is not read again; a grown one is
+    read from its old end, once the bytes just before that point are still the ones counted then (audit
+    events and snapshots carry ids and times, so a rewritten file does not match and is counted whole).
+    """
+    try:
+        stat = path.stat()
+    except FileNotFoundError:
         return 0
+    signature = (stat.st_mtime_ns, stat.st_size, stat.st_ino)
+    with _LINE_COUNTS_LOCK:
+        known = _LINE_COUNTS.get(path)
+    if known is not None and known[0] == signature:
+        newlines, seam = known[1], known[2]
+    else:
+        newlines, seam = 0, b""
+        with path.open("rb") as handle:
+            position = 0
+            if known is not None and known[0][2] == stat.st_ino and known[0][1] < stat.st_size:
+                handle.seek(known[0][1] - len(known[2]))
+                if handle.read(len(known[2])) == known[2]:
+                    position, newlines, seam = known[0][1], known[1], known[2]
+            handle.seek(position)
+            while position < stat.st_size:
+                chunk = handle.read(min(_LINE_COUNT_CHUNK, stat.st_size - position))
+                if not chunk:
+                    break
+                position += len(chunk)
+                newlines += chunk.count(b"\n")
+                seam = (seam + chunk[-_LINE_COUNT_SEAM:])[-_LINE_COUNT_SEAM:]
+        with _LINE_COUNTS_LOCK:
+            _LINE_COUNTS[path] = (signature, newlines, seam)
+    return newlines + (1 if seam and not seam.endswith(b"\n") else 0)
+
+
+def _last_line(path: Path) -> str | None:
+    """The last line of ``path`` that is not blank, read from the end."""
+    if not path.exists():
+        return None
     with path.open("rb") as handle:
-        return sum(1 for _ in handle)
+        position = handle.seek(0, os.SEEK_END)
+        tail = b""
+        while position > 0:
+            step = min(65536, position)
+            position -= step
+            handle.seek(position)
+            tail = handle.read(step) + tail
+            body = tail.rstrip()
+            cut = body.rfind(b"\n")
+            if body and (cut >= 0 or position == 0):
+                return body[cut + 1 :].decode("utf-8")
+    return None
 
 
 _JSON_FILE_CACHE: dict[Path, tuple[float, object]] = {}
