@@ -12,7 +12,7 @@ import sys
 import tempfile
 from collections import Counter
 from collections.abc import Callable, Iterable
-from contextlib import contextmanager
+from contextlib import contextmanager, suppress
 from datetime import UTC, date, datetime, time, timedelta
 from importlib.metadata import version
 from itertools import chain
@@ -341,6 +341,21 @@ def _write_history(path: Path, rows: Iterable[dict], today: date) -> None:
                 handle.write(log.canonical(row) + b"\n")
 
 
+def _failed(
+    root: Path,
+    copy: Path,
+    today: date,
+    cause: str,
+    detail: str,
+    *,
+    clock: Clock,
+    out: Callable[[str], None],
+) -> None:
+    """A morning that saved nothing still leaves its cause in the log, where the read counts its misses."""
+    log.append(root, "failed", today.isoformat(), {"cause": cause, "detail": detail[:200]}, now=clock())
+    _second_copy(root, copy, out)
+
+
 def morning(
     root: Path,
     copy: Path,
@@ -356,13 +371,17 @@ def morning(
     records = checked_records(root)
     started = clock()
     today = eastern(started).date()
-    if started < instant(records[-1]["utc"]) - CLOCK_SLACK:
+    if (root / log.READ_STARTED).exists():
+        raise Refused("the sealed read has begun; nothing more is added")
+    # The newest stamp, not the last line's: a failed morning's line may itself carry a slow clock.
+    newest = max(instant(r["utc"]) for r in records)
+    if started < newest - CLOCK_SLACK:
         out("the clock is behind the last log line")
+        if today >= eastern(newest).date():  # an earlier date than that is not to be trusted at all
+            _failed(root, copy, today, "CLOCK_BEHIND", "", clock=clock, out=out)
         return EXIT_CLOCK
     if eastern(started).time() < RUN_AT:
         raise Refused("the morning run starts at 09:00 ET")
-    if (root / log.READ_STARTED).exists():
-        raise Refused("the sealed read has begun; nothing more is added")
     if any(r["event_id"] == today.isoformat() for r in log.runs(records)):
         _second_copy(root, copy, out)
         if heads is not None:
@@ -370,6 +389,43 @@ def morning(
         out(f"{today} is already saved")
         return EXIT_OK
 
+    try:
+        return _save_morning(
+            root,
+            copy,
+            records,
+            started,
+            clock=clock,
+            sleep=sleep,
+            capture=capture,
+            forecaster=forecaster,
+            heads=heads,
+            out=out,
+        )
+    except (Halt, log.ChainError):  # the log itself is in doubt
+        raise
+    except Exception as error:
+        with suppress(OSError, log.ChainError):  # the first error is the one to report
+            if all(r["event_id"] != today.isoformat() for r in log.runs(log.verify(root))):
+                _failed(root, copy, today, "ERROR", type(error).__name__, clock=clock, out=out)
+        raise
+
+
+def _save_morning(
+    root: Path,
+    copy: Path,
+    records: list[dict],
+    started: datetime,
+    *,
+    clock: Clock,
+    sleep: Callable[[float], None],
+    capture: Callable[[dict], dict],
+    forecaster: Callable[[dict], dict],
+    heads: Path | None,
+    out: Callable[[str], None],
+) -> int:
+    """Collect, forecast and save one morning that is not saved yet."""
+    today = eastern(started).date()
     latest, logged = {}, set()
     for row in log.logged_rows(root, records):
         latest[int(row["game_pk"])] = log.version_of(row)
@@ -389,7 +445,9 @@ def morning(
         days_back=days_back,
     )
     if not replies:
-        out(f"no schedule after {attempts} attempts; nothing saved ({'; '.join(sorted(set(errors)))})")
+        why = "; ".join(sorted(set(errors)))
+        out(f"no schedule after {attempts} attempts; nothing saved ({why})")
+        _failed(root, copy, today, "NO_SCHEDULE", why, clock=clock, out=out)
         return EXIT_FAILED
 
     cutoff = clock()
@@ -397,6 +455,7 @@ def morning(
     stamps = [r["observed_at_utc"] for r in replies] + [r["observed_at_utc"] for r in added]
     if any(instant(stamp) > cutoff for stamp in stamps):
         out("an input is stamped later than the cut-off; nothing saved")
+        _failed(root, copy, today, "INPUT_STAMPED_LATE", "", clock=clock, out=out)
         return EXIT_CLOCK
 
     used = replies[-1]  # an earlier attempt's, when a later request failed
@@ -418,6 +477,7 @@ def morning(
                 result = forecaster({"history": str(history_file), "slate": eligible, "work": str(work)})
             except (ChildFailed, subprocess.TimeoutExpired) as error:
                 out(f"the forecast failed; nothing saved ({_why(error)})")
+                _failed(root, copy, today, "FORECAST_FAILED", _why(error), clock=clock, out=out)
                 return EXIT_FAILED
         forecasts, reasons = result["games"], result["reasons"]
         unusable = result.get("unusable", [])
@@ -544,6 +604,11 @@ def voided(records: list[dict]) -> set[str]:
     return {r["event_id"] for r in records if r["kind"] == "void"}
 
 
+def failed_mornings(records: list[dict]) -> dict[str, str]:
+    """For each date with a morning that saved nothing, the cause its last try logged."""
+    return {r["event_id"]: r["data"]["cause"] for r in records if r["kind"] == "failed"}
+
+
 def _signed(approver: str, reason: str) -> dict:
     """Who approved an added command and why. Both go into its log line."""
     data = {"approver": approver.strip(), "reason": reason.strip()}
@@ -594,12 +659,15 @@ def counts(root: Path) -> dict:
     made = log.runs(records)
     days = [date.fromisoformat(r["event_id"]) for r in made]
     causes = Counter(c for r in made for c in r["data"]["causes"].values())
+    saved = {r["event_id"] for r in made}
+    failed = {day: cause for day, cause in failed_mornings(records).items() if day not in saved}
     total = lambda key: sum(r["data"][key] for r in made)
     size = lambda key: sum(len(r["data"][key]) for r in made)
     return {
         "history_games_by_season": records[0]["data"]["played_by_season"],
         "runs": len(made),
         "voided_mornings": sorted(voided(records)),
+        "failed_mornings": dict(sorted(Counter(failed.values()).items())),
         "first_run": str(min(days)) if days else None,
         "last_run": str(max(days)) if days else None,
         "dates_without_a_run": (max(days) - min(days)).days + 1 - len(days) if days else 0,

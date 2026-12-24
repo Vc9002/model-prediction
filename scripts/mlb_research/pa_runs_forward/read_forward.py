@@ -13,6 +13,7 @@ from __future__ import annotations
 import json
 import os
 import sys
+from collections import Counter
 from collections.abc import Callable
 from datetime import date, timedelta
 from pathlib import Path
@@ -94,10 +95,22 @@ def _listed_early(game: dict, causes: dict) -> bool:
     return bool(listed) and runner.eastern(runner.instant(listed)).time() < runner.EARLIEST_START
 
 
+def _miss(pk: int, day: str, saved: dict, void: set[str], failed: dict[str, str]) -> str:
+    """Why a game that was played has no S pair."""
+    if day in void:
+        return "VOIDED_MORNING"
+    if day not in saved:
+        return failed.get(day, "NO_MORNING_RUN")
+    causes, forecasts = saved[day]
+    return causes.get(str(pk)) or ("NO_S_FORECAST" if str(pk) in forecasts else "NOT_ON_SLATE")
+
+
 def sample(root: Path, records: list[dict], games: dict[int, dict]) -> tuple[list[dict], dict]:
     """The games with an S pair and a final, and the counts that decide whether anything is scored."""
     saved = _saved(root, records, {g["officialDate"] for g in games.values()})
+    void, failed = runner.voided(records), runner.failed_mornings(records)
     played: dict[int, list] = {}
+    misses: Counter = Counter()
     open_games, rows, left_out = [], [], 0
     for pk, game in sorted(games.items()):
         if str(game.get("status", {}).get("detailedState") or "").startswith(runner.NOT_PLAYED):
@@ -116,6 +129,8 @@ def sample(root: Path, records: list[dict], games: dict[int, dict]) -> tuple[lis
         played.setdefault(day.year, []).append(pair)
         if pair:
             rows.append({"pk": pk, "date": day, "score": tuple(scores), "versions": versions})
+        else:
+            misses[_miss(pk, game["officialDate"], saved, void, failed)] += 1
     if open_games:
         raise runner.Refused(f"{len(open_games)} games lack a final; the read waits for them")
     seasons = {
@@ -128,7 +143,13 @@ def sample(root: Path, records: list[dict], games: dict[int, dict]) -> tuple[lis
     }
     rows = [row for row in rows if seasons[row["date"].year]["scored"]]
     with_p = sum("P" in r["versions"] and "comparison_P" in r["versions"] for r in rows)
-    counts = {"seasons": seasons, "pairs": len(rows), "pairs_p": with_p, "cancelled_or_postponed": left_out}
+    counts = {
+        "seasons": seasons,
+        "pairs": len(rows),
+        "pairs_p": with_p,
+        "cancelled_or_postponed": left_out,
+        "misses": dict(sorted(misses.items())),
+    }
     return rows, counts
 
 

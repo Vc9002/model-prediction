@@ -220,8 +220,35 @@ def test_a_morning_without_a_schedule_or_a_forecast_saves_nothing(trial: made.Tr
 
     trial.world.schedule_fails, trial.world.forecast_fails = False, True
     assert trial.morning(DAY, 9, 50) == trial.f.runner.EXIT_FAILED
-    assert [r["kind"] for r in trial.records()] == ["start"]
+    assert [r["kind"] for r in trial.records()] == ["start", "failed", "failed"]
     assert not (trial.root / "days").exists()
+    first, second = trial.records()[1:]
+    assert first["event_id"] == second["event_id"] == DAY.isoformat()
+    assert (first["data"]["cause"], second["data"]["cause"]) == ("NO_SCHEDULE", "FORECAST_FAILED")
+    assert first["data"]["detail"].startswith("schedule: ")
+    assert trial.f.mlb_log.verify(trial.copy) == trial.records()  # the second copy keeps up
+    assert trial.f.runner.counts(trial.root)["failed_mornings"] == {"FORECAST_FAILED": 1}
+
+    # The day can still be saved; then it is not a failed morning, and a failed line never counts as one.
+    trial.world.forecast_fails = False
+    assert trial.morning(DAY, 9, 55) == 0
+    assert trial.f.runner.counts(trial.root)["failed_mornings"] == {}
+    assert trial.f.runner.counts(trial.root)["runs"] == 1
+
+
+def test_an_unexpected_error_leaves_its_cause_and_still_surfaces(trial: made.Trial) -> None:
+    trial.world.games = [made.game(800001, DAY, 101, 102)]
+
+    def broken(request: dict) -> dict:
+        raise KeyError("a value that must not be logged")
+
+    trial.world.forecaster = broken
+    with pytest.raises(KeyError):
+        trial.morning(DAY)
+
+    last = trial.records()[-1]
+    assert (last["kind"], last["data"]) == ("failed", {"cause": "ERROR", "detail": "KeyError"})
+    assert trial.f.runner.clean_in_a_row(trial.records()) == 0
 
 
 def test_clock_guards(trial: made.Trial) -> None:
@@ -240,7 +267,31 @@ def test_clock_guards(trial: made.Trial) -> None:
 
     trial.world.capture = stamped_ahead
     assert trial.morning(DAY) == trial.f.runner.EXIT_CLOCK
-    assert [r["kind"] for r in trial.records()] == ["start"]
+    assert [(r["kind"], r["data"].get("cause")) for r in trial.records()] == [
+        ("start", None),
+        ("failed", "INPUT_STAMPED_LATE"),
+    ]
+
+
+def test_a_slow_clock_is_logged_without_lowering_the_bar(trial: made.Trial) -> None:
+    last = trial.clean_mornings(3)
+    kinds = [r["kind"] for r in trial.records()]
+
+    # A date before the newest line's: nothing is filed under it.
+    assert trial.morning(last - timedelta(days=1)) == trial.f.runner.EXIT_CLOCK
+    assert [r["kind"] for r in trial.records()] == kinds
+
+    # The right date, hours behind the newest line. Twice: the first try's line must not hide the second.
+    day = last + timedelta(days=1)
+    trial.a_day(day, 800500)
+    assert trial.morning(day, 12) == 0
+    later = day + timedelta(days=1)
+    trial.clock.now = made.at(later, 15)
+    trial.f.runner.void(trial.root, day, **SIGNED, clock=trial.clock)
+    trial.a_day(later, 800600)
+    for minute in (0, 1):
+        assert trial.morning(later, 9, minute) == trial.f.runner.EXIT_CLOCK
+    assert [r["data"]["cause"] for r in trial.records()[-2:]] == ["CLOCK_BEHIND", "CLOCK_BEHIND"]
 
 
 def test_a_game_that_begins_before_the_save_is_not_kept(trial: made.Trial) -> None:
@@ -630,15 +681,43 @@ def test_sample_leaves_out_by_schedule_and_drops_a_thin_season(trial: made.Trial
     rows, counts = read.sample(trial.root, trial.records(), {**games, 801002: morning, 801003: called_off})
     assert [r["pk"] for r in rows] == sorted(games)
     assert counts["seasons"] == {2027: {"played": 3, "pairs": 3, "scored": True}}
+    assert counts["misses"] == {}
     assert (counts["pairs"], counts["pairs_p"], counts["cancelled_or_postponed"]) == (3, 3, 1)
 
     # A game that was not on a morning's slate is a miss, and 3 of 4 is under 90%.
     rows, counts = read.sample(trial.root, trial.records(), {**games, 801001: off_slate})
     assert rows == [] and counts["seasons"][2027] == {"played": 4, "pairs": 3, "scored": False}
+    assert counts["misses"] == {"NOT_ON_SLATE": 1}
 
     trial.f.runner.void(trial.root, last, **SIGNED, clock=trial.clock)
     rows, counts = read.sample(trial.root, trial.records(), games)
     assert counts["seasons"][2027] == {"played": 3, "pairs": 2, "scored": False}
+    assert counts["misses"] == {"VOIDED_MORNING": 1}
+
+
+def test_the_read_counts_misses_by_cause(trial: made.Trial) -> None:
+    def day(n: int) -> date:
+        return made.OPENING + timedelta(days=n)
+
+    def played(pk: int, n: int, **listing) -> dict:
+        return made.game(pk, day(n), 101, 102, state="Final", score=(3, 2), **listing)
+
+    # A morning with one game it could not time, a morning that failed, and a date with no try at all.
+    trial.world.games = [
+        made.game(802000, day(0), 101, 102),
+        made.game(802001, day(0), 103, 104, startTimeTBD=True),
+    ]
+    assert trial.morning(day(0)) == 0
+    trial.world.games = [made.game(802002, day(1), 101, 102)]
+    trial.world.schedule_fails = True
+    assert trial.morning(day(1)) == trial.f.runner.EXIT_FAILED
+
+    games = {g["gamePk"]: g for g in (played(802000, 0), played(802001, 0), played(802002, 1))}
+    games[802003] = played(802003, 2)
+    _, counts = trial.f.read_forward.sample(trial.root, trial.records(), games)
+
+    assert counts["misses"] == {"NO_MORNING_RUN": 1, "NO_SCHEDULE": 1, "START_TIME_UNSET": 1}
+    assert counts["seasons"][2027]["played"] - counts["seasons"][2027]["pairs"] == 3
 
 
 def test_postponed_and_suspended_games_are_read_from_the_right_morning(trial: made.Trial) -> None:
