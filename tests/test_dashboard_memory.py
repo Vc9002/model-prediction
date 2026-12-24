@@ -5,15 +5,17 @@ from __future__ import annotations
 import gzip
 import importlib
 import json
+import os
 import pickle
 import sqlite3
 import threading
 import time
 from datetime import UTC, datetime
 
+import openpyxl
 import pytest
 
-from model_prediction.dashboard import common, picks, routes
+from model_prediction.dashboard import common, evidence, picks, routes
 from model_prediction.dashboard_cache import DashboardCache
 
 # `model_prediction.dashboard.backtests` is shadowed in the package namespace by the re-exported function.
@@ -355,3 +357,56 @@ def test_status_reads_only_what_was_appended_to_the_audit_log(tmp_path, monkeypa
     monkeypatch.setattr(type(path), "open", lambda self, *a, **k: Counted(real_open(self, *a, **k)))
     assert status_module._audit_log_summary() == (2002, "newest")
     assert sum(taken) < 200_000  # the file is over 2 MB
+
+
+def _write_workbook(path, rows: list[dict]) -> None:
+    fields = ["prediction_id", "event_id", "market_type", "selection", "status", "event_start_utc"]
+    book = openpyxl.Workbook()
+    sheet = book.active
+    sheet.title = "Predictions"
+    sheet.append(fields)
+    for row in rows:
+        sheet.append([row.get(field) for field in fields])
+    path.parent.mkdir(parents=True, exist_ok=True)
+    book.save(path)
+
+
+def _open_prediction(index: int) -> dict:
+    return {
+        "prediction_id": f"p{index}",
+        "event_id": f"e{index}",
+        "market_type": "moneyline",
+        "selection": "home",
+        "status": "open",
+        "event_start_utc": "2026-08-03T00:00:00Z",
+    }
+
+
+def test_model_workbooks_are_parsed_again_only_after_they_change(tmp_path, monkeypatch, patch_dash):
+    patch_dash("DATA", tmp_path)
+    kept, changed = (tmp_path / "model_ledgers" / name for name in ("kept.xlsx", "changed.xlsx"))
+    _write_workbook(kept, [_open_prediction(1), _open_prediction(2)])
+    _write_workbook(changed, [_open_prediction(3)])
+    parsed: list[str] = []
+    real_read = evidence._read_model_ledger_rows
+    monkeypatch.setattr(
+        evidence, "_read_model_ledger_rows", lambda path: parsed.append(path.stem) or real_read(path)
+    )
+
+    first = evidence.model_ledger_comparison()
+    again = evidence.model_ledger_comparison()
+    assert sorted(parsed) == ["changed", "kept"]
+    assert (again["events"], again["models"]) == (first["events"], first["models"])
+    rows = [p for event in first["events"] for p in event["predictions"] if p["model_id"] == "kept"]
+    assert rows[0]["market_type"] is rows[1]["market_type"]  # shared within one workbook
+
+    _write_workbook(changed, [_open_prediction(3), _open_prediction(4)])
+    os.utime(changed, ns=(changed.stat().st_atime_ns, changed.stat().st_mtime_ns + 1_000_000))
+    parsed.clear()
+    after = evidence.model_ledger_comparison()
+    assert parsed == ["changed"]
+    assert after["models"]["changed"]["open"] == 2
+    assert [event["event_id"] for event in after["events"]] == ["e3", "e4", "e1", "e2"]
+
+    kept.unlink()
+    assert set(evidence.model_ledger_comparison()["models"]) == {"changed"}

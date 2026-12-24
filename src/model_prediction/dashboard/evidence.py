@@ -864,6 +864,50 @@ def _model_evidence_from_rows(model_id: str, rows: list[dict]) -> dict:
     }
 
 
+# (mtime_ns, size) -> evidence and open predictions, per workbook. The comparison is rebuilt whenever
+# any watched ledger changes, and these workbooks are not among the watched ones, so without this
+# every rebuild re-parsed all of them.
+_MODEL_LEDGER_MEMO: dict[Path, tuple[tuple[int, int], dict, list[tuple[str, dict]]]] = {}
+
+
+def _model_ledger_digest(path: Path) -> tuple[dict, list[tuple[str, dict]]]:
+    """One workbook's evidence and its open (event_id, prediction) pairs, parsed only on change."""
+    stat = path.stat()
+    signature = (stat.st_mtime_ns, stat.st_size)
+    held = _MODEL_LEDGER_MEMO.get(path)
+    if held is not None and held[0] == signature:
+        return held[1], held[2]
+    model_id = path.stem
+    rows = _read_model_ledger_rows(path)
+    evidence = _model_evidence_from_rows(model_id, rows)
+    # Each cell is its own string object, and market type, selection, start time and the like repeat
+    # across tens of thousands of open rows that stay cached, so equal values are shared.
+    pool: dict[str, str] = {}
+    open_predictions = []
+    for row in rows:
+        if row.get("status") != "open":
+            continue  # open predictions only -- settled history lives in the model's own evidence
+        prediction = {
+            "model_id": model_id,
+            "prediction_id": row.get("prediction_id"),
+            "market_type": row.get("market_type"),
+            "selection": row.get("selection"),
+            "line": row.get("line") or None,
+            "model_probability": _number(row.get("model_probability"), None),
+            "decision_price": _number(row.get("decision_price"), None),
+            "model_market_difference": _number(row.get("model_market_difference"), None),
+            "input_availability": row.get("input_availability") or None,
+            "event_start_utc": row.get("event_start_utc"),
+            "operator_decision": row.get("operator_decision") or None,
+        }
+        for key, value in prediction.items():
+            if type(value) is str:
+                prediction[key] = pool.setdefault(value, value)
+        open_predictions.append((pool.setdefault(row["event_id"], row["event_id"]), prediction))
+    _MODEL_LEDGER_MEMO[path] = (signature, evidence, open_predictions)
+    return evidence, open_predictions
+
+
 def model_ledger_comparison() -> dict:
     """One row per event, one column per applicable model -- the
     operator's dashboard design spec. No qualified/research classification
@@ -875,30 +919,13 @@ def model_ledger_comparison() -> dict:
         return {"generated_at": datetime.now(UTC).isoformat(), "events": [], "models": {}}
     evidence_by_model: dict[str, dict] = {}
     predictions_by_event: dict[str, list[dict]] = {}
-    for path in sorted(ledgers_dir.glob("*.xlsx")):
-        if _is_model_ledger_backup(path):
-            continue
-        model_id = path.stem
-        rows = _read_model_ledger_rows(path)
-        evidence_by_model[model_id] = _model_evidence_from_rows(model_id, rows)
-        for row in rows:
-            if row.get("status") != "open":
-                continue  # open predictions only -- settled history lives in the model's own evidence
-            predictions_by_event.setdefault(row["event_id"], []).append(
-                {
-                    "model_id": model_id,
-                    "prediction_id": row.get("prediction_id"),
-                    "market_type": row.get("market_type"),
-                    "selection": row.get("selection"),
-                    "line": row.get("line") or None,
-                    "model_probability": _number(row.get("model_probability"), None),
-                    "decision_price": _number(row.get("decision_price"), None),
-                    "model_market_difference": _number(row.get("model_market_difference"), None),
-                    "input_availability": row.get("input_availability") or None,
-                    "event_start_utc": row.get("event_start_utc"),
-                    "operator_decision": row.get("operator_decision") or None,
-                }
-            )
+    paths = [path for path in sorted(ledgers_dir.glob("*.xlsx")) if not _is_model_ledger_backup(path)]
+    for path in set(_MODEL_LEDGER_MEMO).difference(paths):
+        _MODEL_LEDGER_MEMO.pop(path, None)
+    for path in paths:
+        evidence_by_model[path.stem], open_predictions = _model_ledger_digest(path)
+        for event_id, prediction in open_predictions:
+            predictions_by_event.setdefault(event_id, []).append(prediction)
     events = [
         {"event_id": event_id, "predictions": predictions}
         for event_id, predictions in sorted(
