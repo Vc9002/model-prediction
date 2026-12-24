@@ -59,6 +59,10 @@ _PITCHING_FIELDS = (
 )
 
 
+class SnapshotMarkerError(Exception):
+    """The catch-up's progress file exists but cannot be read."""
+
+
 @dataclass(frozen=True)
 class SnapshotCollectionResult:
     scheduled: int
@@ -244,6 +248,11 @@ def _progress_path(output_path: str | Path) -> Path:
 
 
 def _read_progress(path: Path) -> _CaptureProgress:
+    """The saved marker, or an empty one only when the file does not exist.
+
+    A marker that is there but cannot be read (a brief file lock, a cut write) must stop the
+    run: starting again from the newest box score skips older waiting games for good.
+    """
     try:
         saved = json.loads(path.read_text(encoding="utf-8"))
         return _CaptureProgress(
@@ -252,14 +261,13 @@ def _read_progress(path: Path) -> _CaptureProgress:
             {int(game_pk) for game_pk in saved["dropped"]},
         )
     except FileNotFoundError:
-        pass
-    except (OSError, ValueError, KeyError, TypeError, AttributeError):
-        _logger.warning(
-            "MLB snapshot marker %s is unreadable; starting again from the newest captured date",
-            path,
-            exc_info=True,
-        )
-    return _CaptureProgress(None, {}, set())
+        return _CaptureProgress(None, {}, set())
+    except (OSError, ValueError, KeyError, TypeError, AttributeError) as error:
+        raise SnapshotMarkerError(
+            f"MLB snapshot marker {path} is there but unreadable, so nothing was captured or written. "
+            "If it is still unreadable on the next run, repair it by hand: deleting it skips any older "
+            "game still waiting"
+        ) from error
 
 
 def _write_progress(path: Path, progress: _CaptureProgress) -> None:
