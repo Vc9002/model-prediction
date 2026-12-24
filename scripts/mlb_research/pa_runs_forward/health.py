@@ -16,7 +16,6 @@ import hashes
 import mlb_log as log
 import runner
 
-ALERTS = "ALERT.txt"
 CHECK_AT = time(10, 30)  # Eastern
 DAYS_BACK = 7
 
@@ -102,7 +101,7 @@ def run(
     alerts = check(root, copy, clock=clock, capture=capture)
     if alerts:
         root.mkdir(parents=True, exist_ok=True)
-        with open(root / ALERTS, "a", encoding="utf-8") as handle:
+        with open(root / runner.ALERTS, "a", encoding="utf-8") as handle:
             handle.writelines(f"{clock().isoformat()} {alert}\n" for alert in alerts)
     for alert in alerts:
         out(f"ALERT: {alert}")

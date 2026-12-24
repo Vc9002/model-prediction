@@ -279,6 +279,7 @@ def read(
         not spent and any(r["kind"] == "read" for r in records)
     ):
         raise runner.Refused("the read has already been run; it runs once")
+    runner.alert_if_copy_lost(root, copy, records, at=clock(), out=out)
     if spent:
         out("the read is spent and unfinished: finishing it from the saved finals")
         return _finish(root, copy, records, clock, out)

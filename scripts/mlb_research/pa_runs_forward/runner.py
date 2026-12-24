@@ -28,6 +28,7 @@ HEADS = HERE.parents[2] / "outputs" / "mlb" / "pa_runs_forward" / "heads.csv"
 EASTERN = ZoneInfo("America/New_York")
 TEST_FOLDER = Path("research") / "mlb_pa_runs_forward"
 CAPTURE_STORE = "capture/boxscores.jsonl"
+ALERTS = "ALERT.txt"  # in the root; the health check adds to it too
 HALT = "HALT.txt"
 
 RUN_AT = time(9, 0)
@@ -407,6 +408,7 @@ def morning(
     records = checked_records(root)
     started = clock()
     today = eastern(started).date()
+    alert_if_copy_lost(root, copy, records, at=started, out=out)
     if (root / log.READ_STARTED).exists():
         raise Refused("the sealed read has begun; nothing more is added")
     # The newest stamp, not the last line's: a failed morning's line may itself carry a slow clock.
@@ -586,6 +588,26 @@ def _save_morning(
     if errors:
         out("capture errors: " + "; ".join(sorted(set(errors))))
     return EXIT_OK
+
+
+def alert_if_copy_lost(
+    root: Path, copy: Path, records: list[dict], *, at: datetime, out: Callable[[str], None]
+) -> None:
+    """The first morning writes the second copy. Not there after that, it was lost or is out of reach.
+
+    Call it before the next write, which puts the copy back and hides that it was gone.
+    """
+    if not any(r["kind"] in ("run", "failed") for r in records):
+        return
+    try:
+        if log.verify(copy):
+            return
+    except (OSError, log.ChainError):
+        return  # unreadable or damaged: writing the copy reports that
+    words = "the second copy of the log was missing"
+    with open(root / ALERTS, "a", encoding="utf-8") as handle:
+        handle.write(f"{at.isoformat()} {words}\n")
+    out(f"ALERT: {words}")
 
 
 def _second_copy(root: Path, copy: Path, out: Callable[[str], None]) -> None:

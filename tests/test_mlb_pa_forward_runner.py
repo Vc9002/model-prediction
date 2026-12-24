@@ -722,6 +722,23 @@ def test_a_damaged_second_copy_is_left_as_it_is(trial: made.Trial) -> None:
     assert (_saved(trial.root), _saved(trial.copy), len(trial.world.requests)) == before
 
 
+def test_a_morning_alerts_on_a_lost_second_copy_before_writing_it_again(trial: made.Trial) -> None:
+    trial.clean_mornings(1)
+    alerts = trial.root / "ALERT.txt"
+    assert not alerts.exists()  # the first morning had no copy to lose
+    shutil.rmtree(trial.copy)
+    trial.a_day(DAY, 800100)
+    trial.finish(DAY)
+
+    assert trial.morning(DAY) == 0
+
+    said = alerts.read_text(encoding="utf-8")
+    assert "ALERT: the second copy of the log was missing" in trial.printed
+    assert "the second copy of the log was missing" in said
+    assert (trial.copy / "chain.jsonl").read_bytes() == (trial.root / "chain.jsonl").read_bytes()
+    assert trial.morning(DAY, 9, 30) == 0 and alerts.read_text(encoding="utf-8") == said
+
+
 def test_start_refuses_when_a_second_copy_is_there(trial: made.Trial) -> None:
     trial.clean_mornings(1)
     shutil.rmtree(trial.root)
@@ -915,6 +932,18 @@ def test_read_with_too_few_games_scores_nothing_and_is_not_used(trial: made.Tria
     assert not (trial.root / "forward_read_started.json").exists()
     assert not (trial.root / "read").exists()
     assert not [r for r in trial.records() if r["kind"] in ("read", "result")]
+
+
+def test_the_read_alerts_on_a_lost_second_copy(trial: made.Trial) -> None:
+    _windowed(trial)
+    trial.f.runner.extend(trial.root, date(2028, 9, 30), **SIGNED, clock=trial.clock)
+    trial.world.games = [made.game(801000, date(2027, 5, 1), 101, 102, state="Final", score=(3, 2))]
+    shutil.rmtree(trial.copy)
+
+    assert _read(trial, date(2028, 10, 16)) == 0
+
+    assert "ALERT: the second copy of the log was missing" in trial.printed
+    assert "the second copy of the log was missing" in (trial.root / "ALERT.txt").read_text(encoding="utf-8")
 
 
 def test_sample_leaves_out_by_schedule_and_drops_a_thin_season(trial: made.Trial) -> None:
