@@ -508,8 +508,8 @@ def test_a_window_of_2027_alone_is_not_run_on_before_its_last_day_has_passed(
 
 @pytest.mark.parametrize(
     ("abstract", "state", "holds"),
-    [("Preview", "Scheduled", True), ("Live", "Suspended", False)],
-    ids=["still to be finished", "never finished"],
+    [("Preview", "Scheduled", True), ("Live", "Suspended", False), ("Final", "Postponed", False)],
+    ids=["still to be finished", "never finished", "called off"],
 )
 def test_a_saved_forecast_without_a_final_holds_a_2027_window(
     trial: made.Trial, monkeypatch: pytest.MonkeyPatch, abstract: str, state: str, holds: bool
