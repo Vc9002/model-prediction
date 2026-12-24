@@ -9,6 +9,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
 import pytest
+from mlb_pa_forward_world import capture_copy
 
 from model_prediction.data_sources import mlb_statsapi
 from model_prediction.features.starter_history import _normalize_name, load_starter_index
@@ -51,9 +52,10 @@ def _stored_start(path: Path, name: str) -> None:
 
 
 @pytest.mark.parametrize("name", NAMES)
-def test_a_fetched_starter_name_finds_the_stored_starter(serve, tmp_path: Path, name: str) -> None:
+@pytest.mark.parametrize("which", [lambda: mlb_statsapi, capture_copy], ids=["served", "capture-copy"])
+def test_a_fetched_starter_name_finds_the_stored_starter(serve, tmp_path: Path, which, name: str) -> None:
     store = tmp_path / "snapshots.jsonl"
     _stored_start(store, name)
-    reply = mlb_statsapi.curl_get_json(serve({"fullName": name}), timeout=5)
+    reply = which().curl_get_json(serve({"fullName": name}), timeout=5)
     assert reply["fullName"] == name
     assert _normalize_name(reply["fullName"]) in load_starter_index(store)
