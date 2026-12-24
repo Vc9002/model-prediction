@@ -215,8 +215,25 @@ The same session also saw:
 
 - A pass earns a forward shadow run only, not a promotion. P also needs the starter captured before each game. That run is not registered yet; add it to section A before its first game.
 - Limits: the structure was chosen knowing 2024-26 baseball, and an odds file already on disk held most of these scores (no recorded use found).
-- WNBA 2015-2023 (`mp-overnight/history_fetch/wnba/`) is still sealed: counts only.
+- WNBA 2015-2023 was read later the same day; see the next section.
 - **MLB 2021-2023 first-inning runs are reserved** for `mlb-first-inning-line-v1` (plan frozen 2026-12-23, `mp-overnight/new_idea/PREREG_DRAFT.md`, SHA-256 `3ae555fd...f95b0`). Final scores of those seasons are spent, but no recorded run has used the first innings. Counts only, in every file under `mp-overnight/history_fetch/mlb/` (including `raw/`), until its one read. Not opened yet.
+
+## Final read logged 2026-12-23 (wnba-lineup-ratings-v1, WNBA 2015-2023)
+
+- Read once on 2026-12-23, finished 21:18 ET, exit 0. 1,316 games scored, 995 of them never used in this project before. **These seasons are spent for this model: no retuning, no second read.**
+- Files sit outside the repo in `C:/Users/Vince/mp-overnight/`: plan `design/WNBA_PREREG.md` (SHA-256 `ddbe8535...5e8e`), `wnba_lineup_ratings_v1/CLARIFICATIONS.md` (`1565da83...`), code-and-settings hash `b39e0447...ae5522`, output `wnba_lineup_ratings_v1/output/read/results.json` (`b98f769f...1c6f`).
+- Gain is the error of the comparison (B1 in the plan) minus the new model's, with a 99.58% interval (12 comparisons share 5%). A pass also needs the minimum average gain and a gain above 0 on the 995 never-used games.
+
+| Market | Gain | Minimum | Never-used games | Result |
+|---|---|---|---|---|
+| Margin MAE | +0.0993 (-0.057 to 0.259) | 0.10 | +0.0755 | fail |
+| Total MAE | +0.4501 (0.187 to 0.715) | 0.12 | +0.5503 | **pass**, not fragile (95% week interval 0.266 to 0.640) |
+| Moneyline log loss | +0.0041 (-0.0056 to 0.0141) | 0.004 | +0.0025 | fail |
+
+- Levels, new model against B1: total MAE 12.95 against 13.40, margin MAE 9.80 against 9.90, winner correct 67.9% against 66.6%. The new total MAE was lower in all seven seasons scored.
+- **Most of the total's gain is not from knowing who played.** Against the same model without its player ratings the total gain is only +0.077 (-0.017 to 0.173, described only). By the plan's wording the finding is mostly better bookkeeping, with a lineup effect not shown on totals.
+- Before the read, the gates on the design games had opened for the total only. All three markets were scored and reported anyway.
+- A pass earns a forward shadow run on the 2027 season only, not a promotion. That run is not registered yet; add it to section A before its first game.
 
 ## Gaps found
 
