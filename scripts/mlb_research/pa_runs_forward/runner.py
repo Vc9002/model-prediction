@@ -781,14 +781,23 @@ def set_window(
     return data
 
 
-def _refuse_if_2027_is_enough(root: Path, records: list[dict], window: dict, capture: Callable) -> None:
-    """A window of 2027 alone runs on only when 2027 falls short (plan section 1). Counts only."""
+def _refuse_unless_2027_fell_short(
+    root: Path, records: list[dict], window: dict, capture: Callable, today: date
+) -> None:
+    """A window of 2027 alone runs on only when 2027 is over and short (plan section 1). Counts only."""
     import read_forward  # it imports this module, so it cannot be imported at the top
 
     first = date.fromisoformat(window["first_counted_date"])
-    ends = {first.year: date.fromisoformat(window["season_end"])}
-    games, _ = read_forward._season_games(first, ends, capture)
+    last = date.fromisoformat(window["season_end"])
+    if today <= last:
+        raise Refused(f"2027's last day, {last}, has not passed: the window does not run on yet")
+    games, _ = read_forward._season_games(first, {first.year: last}, capture)
     _, found = read_forward.sample(root, records, games, refuse_open=False)
+    if found["forecasts_waiting"]:
+        raise Refused(
+            f"saved 2027 forecasts still waiting for a final: {found['forecasts_waiting']}. "
+            "The window does not run on yet"
+        )
     if found["pairs"] >= read_forward.MIN_PAIRS:
         raise Refused(
             f"2027 has {found['pairs']} pairs and the read needs {read_forward.MIN_PAIRS}: "
@@ -814,7 +823,7 @@ def extend(
     if (root / log.READ_STARTED).exists() or season_end_2028.year != 2028:
         raise Refused("not after the read, and only to a date in 2028")
     if 2028 not in window["seasons"]:
-        _refuse_if_2027_is_enough(root, records, window, capture)
+        _refuse_unless_2027_fell_short(root, records, window, capture, eastern(clock()).date())
     data = {"season_end": season_end_2028.isoformat(), **signed}
     log.append(root, "extend", None, data, now=clock())
     return data

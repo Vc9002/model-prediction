@@ -16,6 +16,7 @@ import pytest
 
 DAY = made.OPENING + timedelta(days=1)
 SIGNED = {"approver": "made-up approver", "reason": "made up"}
+LAST_2027 = date(2027, 9, 26)  # the recorded last day of a window of 2027
 windows_only = pytest.mark.skipif(
     sys.platform != "win32", reason="the lock and the priority call are Windows"
 )
@@ -471,40 +472,61 @@ def test_window_needs_seven_clean_mornings_and_is_fixed_once(
 def test_a_window_of_2027_alone_runs_on_only_when_2027_falls_short(
     trial: made.Trial, monkeypatch: pytest.MonkeyPatch, needed: int, unforecast: int, runs_on: bool
 ) -> None:
-    first = trial.clean_mornings(7) + timedelta(days=1)
-    season = [made.game(pk, first, 101, 102) for pk in range(2112)]  # enough games for 2027 alone
-    trial.f.runner.set_window(
-        trial.root, first, date(2027, 9, 26), clock=trial.clock, capture=lambda request: {"games": season}
-    )
-    assert trial.records()[-1]["data"]["seasons"] == [2027]
-    for number in range(3):
-        day = first + timedelta(days=number)
-        trial.a_day(day, 800700 + number)
-        trial.finish(day)
-        assert trial.morning(day) == 0
-    trial.finish(first + timedelta(days=3))
-    for listed in trial.world.games:
-        for side in listed["teams"].values():
-            side["score"] = 2
-    # One game still to come, and `unforecast` that were played with no morning run.
+    first = _window_of_2027(trial)
+    # One game without a final and no saved forecast, and `unforecast` played with no morning run.
     later = first + timedelta(days=40)
     trial.world.games.append(made.game(800800, later, 101, 102))
     for number in range(unforecast):
         trial.world.games.append(made.game(800900 + number, later, 103, 104, state="Final", score=(1, 0)))
     monkeypatch.setattr(trial.f.read_forward, "MIN_PAIRS", needed)
 
-    def extend() -> None:
-        trial.f.runner.extend(
-            trial.root, date(2028, 9, 30), **SIGNED, clock=trial.clock, capture=trial.world.capture
-        )
-
+    trial.clock.now = made.at(LAST_2027 + timedelta(days=1), 12)
     if runs_on:
-        extend()
+        _extend(trial)
         assert trial.records()[-1]["kind"] == "extend"
     else:
         with pytest.raises(trial.f.runner.Refused, match="3 pairs.*does not run on"):
-            extend()
+            _extend(trial)
         assert trial.records()[-1]["kind"] != "extend"
+
+
+def test_a_window_of_2027_alone_is_not_run_on_before_its_last_day_has_passed(
+    trial: made.Trial, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    _window_of_2027(trial)
+    monkeypatch.setattr(trial.f.read_forward, "MIN_PAIRS", 4)  # 2027 falls short
+
+    trial.clock.now = made.at(LAST_2027, 23)  # already the next date in UTC
+    with pytest.raises(trial.f.runner.Refused, match="has not passed"):
+        _extend(trial)
+    assert trial.records()[-1]["kind"] != "extend"
+
+    trial.clock.now = made.at(LAST_2027 + timedelta(days=1), 0, 1)
+    _extend(trial)
+    assert trial.records()[-1]["kind"] == "extend"
+
+
+@pytest.mark.parametrize(
+    ("abstract", "state", "holds"),
+    [("Preview", "Scheduled", True), ("Live", "Suspended", False)],
+    ids=["still to be finished", "never finished"],
+)
+def test_a_saved_forecast_without_a_final_holds_a_2027_window(
+    trial: made.Trial, monkeypatch: pytest.MonkeyPatch, abstract: str, state: str, holds: bool
+) -> None:
+    _window_of_2027(trial)
+    monkeypatch.setattr(trial.f.read_forward, "MIN_PAIRS", 4)  # 2027 falls short
+    forecast = next(listed for listed in trial.world.games if listed["gamePk"] == 800700)
+    forecast["status"] = {"abstractGameState": abstract, "detailedState": state}
+    trial.clock.now = made.at(LAST_2027 + timedelta(days=1), 12)
+
+    if holds:
+        with pytest.raises(trial.f.runner.Refused, match="waiting for a final: 1"):
+            _extend(trial)
+        assert trial.records()[-1]["kind"] != "extend"
+        forecast["status"] = {"abstractGameState": "Final", "detailedState": "Final"}
+    _extend(trial)
+    assert trial.records()[-1]["kind"] == "extend"
 
 
 def test_a_window_through_2028_takes_its_last_day_without_a_count(trial: made.Trial) -> None:
@@ -786,6 +808,32 @@ def _windowed(trial: made.Trial) -> None:
         date(2027, 9, 26),
         clock=trial.clock,
         capture=lambda request: {"games": listed * 302},
+    )
+
+
+def _window_of_2027(trial: made.Trial) -> date:
+    """A window of 2027 alone with three saved forecasts, their games finished; returns its first date."""
+    first = trial.clean_mornings(7) + timedelta(days=1)
+    season = [made.game(pk, first, 101, 102) for pk in range(2112)]  # enough games for 2027 alone
+    trial.f.runner.set_window(
+        trial.root, first, LAST_2027, clock=trial.clock, capture=lambda request: {"games": season}
+    )
+    assert trial.records()[-1]["data"]["seasons"] == [2027]
+    for number in range(3):
+        day = first + timedelta(days=number)
+        trial.a_day(day, 800700 + number)
+        trial.finish(day)
+        assert trial.morning(day) == 0
+    trial.finish(first + timedelta(days=3))
+    for listed in trial.world.games:
+        for side in listed["teams"].values():
+            side["score"] = 2
+    return first
+
+
+def _extend(trial: made.Trial) -> None:
+    trial.f.runner.extend(
+        trial.root, date(2028, 9, 30), **SIGNED, clock=trial.clock, capture=trial.world.capture
     )
 
 

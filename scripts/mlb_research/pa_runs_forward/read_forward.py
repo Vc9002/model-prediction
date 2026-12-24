@@ -111,7 +111,8 @@ def sample(
 ) -> tuple[list[dict], dict]:
     """The games with an S pair and a final, and the counts that decide whether anything is scored.
 
-    `extend` counts a season that may still have games to play, so it leaves those out instead.
+    `extend` does not wait: it leaves out games without a final and is told how many of them have a
+    saved forecast.
     """
     saved = _saved(root, records, {g["officialDate"] for g in games.values()})
     void, failed = runner.voided(records), runner.failed_mornings(records)
@@ -161,6 +162,10 @@ def sample(
         "suspended_never_finished": never_finished,
         "misses": dict(sorted(misses.items())),
     }
+    if not refuse_open:
+        counts["forecasts_waiting"] = sum(
+            str(pk) in saved.get(games[pk]["officialDate"], ({}, {}))[1] for pk in open_games
+        )
     return rows, counts
 
 
