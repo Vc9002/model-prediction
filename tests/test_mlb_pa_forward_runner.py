@@ -214,6 +214,88 @@ def test_a_game_without_a_start_time_is_a_miss_with_its_reason(trial: made.Trial
     assert counts["seasons"][2027] == {"played": 5, "pairs": 4, "scored": False}
 
 
+def _doubleheader(day, first: dict | None = None, second: dict | None = None) -> list[dict]:
+    """Two games of one pair of clubs; the second has no time of its own unless `second` gives one."""
+    one = made.game(801300, day, 103, 104, hour=13)
+    two = made.game(801301, day, 103, 104, startTimeTBD=True)
+    one.update({"doubleHeader": "Y", "gameNumber": 1, **(first or {})})
+    two.update({"doubleHeader": "Y", "gameNumber": 2, **(second or {})})
+    return [one, two]
+
+
+def _status(**extra) -> dict:
+    return {"abstractGameState": "Preview", "detailedState": "Scheduled", **extra}
+
+
+# The three shapes an unset time could take. None has been seen on a live reply.
+UNSET = {
+    "marked to be decided": {},
+    "no time at all": {"status": _status(), "gameDate": None},
+    "a time on another date": {"status": _status(), "gameDate": "2027-01-01T03:33:00Z"},
+}
+
+
+@pytest.mark.parametrize("second", UNSET.values(), ids=UNSET)
+def test_the_second_game_of_a_doubleheader_goes_by_the_first(trial: made.Trial, second: dict) -> None:
+    games = _doubleheader(DAY, second=second)
+    trial.world.games = games
+    assert trial.morning(DAY) == 0
+
+    run = trial.last_run()
+    assert run["forecast"] == [801300, 801301] and run["causes"] == {}
+    slate = json.loads((trial.root / "days" / DAY.isoformat() / "slate.json").read_bytes())["games"]
+    assert [g["game_start_utc"] for g in slate] == [games[0]["gameDate"]] * 2
+    assert [g.get("start_is_game_one") for g in slate] == [None, 801300]
+
+
+@pytest.mark.parametrize(
+    ("first", "second", "expected"),
+    [
+        ({"status": _status(startTimeTBD=True)}, {}, ["START_TIME_UNSET", "START_TIME_UNSET"]),
+        ({"status": _status(detailedState="Postponed")}, {}, ["POSTPONED_OR_CANCELLED", "START_TIME_UNSET"]),
+        ({}, {"doubleHeader": "N"}, [None, "START_TIME_UNSET"]),
+        ({}, {"gameNumber": 1}, [None, "START_TIME_UNSET"]),
+        ({"gameNumber": 2}, {}, [None, "START_TIME_UNSET"]),
+        ({"doubleHeader": "N"}, {}, [None, "START_TIME_UNSET"]),
+        ({"teams": made.game(0, DAY, 105, 106)["teams"]}, {}, [None, "START_TIME_UNSET"]),
+        ({"doubleHeader": "S"}, {"doubleHeader": "S"}, [None, None]),
+    ],
+)
+def test_which_second_games_can_go_by_a_first(
+    trial: made.Trial, first: dict, second: dict, expected: list
+) -> None:
+    reply = {"dates": [{"games": _doubleheader(DAY, first, second)}]}
+    _, causes, _ = trial.f.runner.slate_of(reply, DAY, made.at(DAY))
+    assert [causes.get(801300), causes.get(801301)] == expected
+
+
+def test_a_second_game_must_be_saved_before_the_first_one_starts(trial: made.Trial) -> None:
+    trial.world.games = _doubleheader(DAY)
+    real = trial.world.forecaster
+
+    def slow(request: dict) -> dict:
+        trial.clock.now = made.at(DAY, 13, 1)
+        return real(request)
+
+    trial.world.forecaster = slow
+    assert trial.morning(DAY) == 0
+    assert trial.last_run()["causes"] == {"801300": "STARTED_BEFORE_SAVE", "801301": "STARTED_BEFORE_SAVE"}
+    assert trial.last_run()["forecast"] == []
+
+    # A run that comes too close to the first game leaves both out.
+    reply = {"dates": [{"games": _doubleheader(DAY)}]}
+    _, causes, _ = trial.f.runner.slate_of(reply, DAY, made.at(DAY, 12, 55))
+    assert causes == {801300: "STARTS_TOO_SOON", 801301: "STARTS_TOO_SOON"}
+
+
+def test_a_second_game_is_not_outside_the_test_because_the_first_is_early(trial: made.Trial) -> None:
+    games = _doubleheader(DAY)
+    games[0]["gameDate"] = made.game(801300, DAY, 103, 104, hour=9)["gameDate"]
+    eligible, causes, _ = trial.f.runner.slate_of({"dates": [{"games": games}]}, DAY, made.at(DAY, 8))
+    assert causes == {801300: "BEFORE_10_ET"}
+    assert [g["game_pk"] for g in eligible] == [801301]
+
+
 def test_a_morning_without_a_schedule_or_a_forecast_saves_nothing(trial: made.Trial) -> None:
     trial.world.games = [made.game(800001, DAY, 101, 102)]
     trial.world.schedule_fails = True

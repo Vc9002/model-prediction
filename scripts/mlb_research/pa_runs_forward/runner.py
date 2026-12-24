@@ -35,6 +35,7 @@ RETRY_AT = (time(9, 15), time(9, 30), time(9, 45))
 LATE_AFTER = time(9, 5)
 EARLIEST_START = time(10, 0)  # Eastern; a game listed before this is outside the test
 LEAD = timedelta(minutes=10)
+DOUBLEHEADER = ("Y", "S")  # the schedule's marks: the two games follow each other, or are sold apart
 FULL_DAY_GAMES = 10  # games listed: Opening Night and an overseas series have one or two
 CLOCK_SLACK = timedelta(minutes=5)
 SCHEDULE_DAYS_BACK = 7
@@ -233,6 +234,36 @@ def still_missing(reply: dict, saved: set[int], before: list[int]) -> list[int]:
     return sorted((set(missing_box_scores(reply, saved)) | (set(before) - listed)) - saved)
 
 
+def _time_unset(game: dict, today: date) -> bool:
+    return bool(
+        game.get("status", {}).get("startTimeTBD")
+        or not game.get("gameDate")
+        or eastern(instant(game["gameDate"])).date() != today
+    )
+
+
+def _clubs(game: dict) -> frozenset:
+    return frozenset(
+        game.get("teams", {}).get(side, {}).get("team", {}).get("id") for side in ("home", "away")
+    )
+
+
+def _first_of_doubleheader(game: dict, listed: dict[int, dict], today: date) -> int | None:
+    """If `game` is the second of a doubleheader, the first one, provided its own start is set."""
+    if game.get("gameNumber") != 2 or game.get("doubleHeader") not in DOUBLEHEADER or None in _clubs(game):
+        return None
+    firsts = [
+        pk
+        for pk, other in listed.items()
+        if other.get("gameNumber") == 1
+        and other.get("doubleHeader") in DOUBLEHEADER
+        and _clubs(other) == _clubs(game)
+        and not _state(other).startswith(NOT_PLAYED)
+        and not _time_unset(other, today)
+    ]
+    return firsts[0] if len(firsts) == 1 else None
+
+
 def slate_of(reply: dict, today: date, cutoff: datetime) -> tuple[list[dict], dict[int, str], list[int]]:
     """Today's games to forecast, today's games not forecast with the cause, and all listed ids."""
     listed: dict[int, dict] = {}
@@ -246,17 +277,20 @@ def slate_of(reply: dict, today: date, cutoff: datetime) -> tuple[list[dict], di
             "venue_id": game.get("venue", {}).get("id"),
             **{f"{side}_team_id": s.get("team", {}).get("id") for side, s in sides.items()},
         }
+        # A doubleheader's second game often has no time of its own. It is still forecast, against the
+        # first game's start: the forecast must be saved before that. The 10:00 rule is about a game's
+        # own listed time, which this one does not have.
+        start, first = game.get("gameDate"), None
+        if _time_unset(game, today):
+            first = _first_of_doubleheader(game, listed, today)
+            start = None if first is None else listed[first]["gameDate"]
         if _state(game).startswith(NOT_PLAYED):
             causes[pk] = "POSTPONED_OR_CANCELLED"
-        elif (
-            game.get("status", {}).get("startTimeTBD")
-            or not game.get("gameDate")
-            or eastern(instant(game["gameDate"])).date() != today
-        ):
+        elif start is None:
             causes[pk] = "START_TIME_UNSET"
-        elif eastern(instant(game["gameDate"])).time() < EARLIEST_START:
+        elif first is None and eastern(instant(start)).time() < EARLIEST_START:
             causes[pk] = "BEFORE_10_ET"
-        elif instant(game["gameDate"]) < cutoff + LEAD:
+        elif instant(start) < cutoff + LEAD:
             causes[pk] = "STARTS_TOO_SOON"
         elif None in ids.values():
             causes[pk] = "BAD_SLATE_ROW"
@@ -264,7 +298,8 @@ def slate_of(reply: dict, today: date, cutoff: datetime) -> tuple[list[dict], di
             eligible.append(
                 {
                     "game_pk": pk,
-                    "game_start_utc": game["gameDate"],
+                    "game_start_utc": start,
+                    **({} if first is None else {"start_is_game_one": first}),
                     **ids,
                     **{
                         f"{side}_starter": s.get("probablePitcher", {}).get("id") for side, s in sides.items()
