@@ -106,7 +106,8 @@ def main(argv: list[str] | None = None) -> int:
         with runner.run_lock(root):
             return _run(args, root, copy, copy == log.COPY_ROOT)
     except (runner.Halt, log.ChainError, hashes.HashMismatch) as error:
-        if not (root / runner.HALT).exists():
+        # HALT.txt stops every later morning, so a command that only looks reports and leaves it unwritten.
+        if args.command not in UNLOCKED and not (root / runner.HALT).exists():
             runner.halt(root, f"{type(error).__name__}: {error}")
         print(f"halted: {error}", file=sys.stderr)
         return runner.EXIT_HALTED

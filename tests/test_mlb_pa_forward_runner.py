@@ -497,10 +497,16 @@ def test_command_line_refuses_halts_and_locks(forward, tmp_path: Path, monkeypat
     with forward.runner.run_lock(trial.root):
         assert command.main(["--root", str(trial.root), "morning"]) == command.runner.EXIT_LOCKED
 
+    # counts reports a mismatch and leaves the test able to run; the morning run is what halts it.
+    monkeypatch.setattr(forward.runner, "check_versions", lambda: None)
     (trial.root / "history" / "pre2027.jsonl").write_bytes(b"{}\n")
+    capsys.readouterr()
     assert command.main(["--root", str(trial.root), "counts"]) == 2
+    assert "halted:" in capsys.readouterr().err
+    assert not (trial.root / "HALT.txt").exists()
+    assert command.main(["--root", str(trial.root), "morning"]) == 2
     assert (trial.root / "HALT.txt").read_text(encoding="utf-8").count("\n") == 1
-    assert command.main(["--root", str(trial.root), "counts"]) == 2
+    assert command.main(["--root", str(trial.root), "morning"]) == 2
     assert (trial.root / "HALT.txt").read_text(encoding="utf-8").count("\n") == 1
 
 
