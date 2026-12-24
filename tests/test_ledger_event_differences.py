@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import os
 import sqlite3
 from pathlib import Path
 
@@ -362,6 +363,126 @@ def test_expand_leaves_a_damaged_copy_alone(paths, monkeypatch, tmp_path, sequen
     with pytest.raises(ValueError, match="nothing was changed"):
         expand(copy)
     assert copy.read_bytes() == before
+
+
+def test_expand_refuses_a_file_without_ledger_events(tmp_path) -> None:
+    from scripts.expand_ledger_events import expand
+
+    wrong = tmp_path / "wrong.db"
+    conn = sqlite3.connect(wrong)
+    conn.execute("CREATE TABLE something_else (x)")
+    conn.commit()
+    with pytest.raises(ValueError, match="no ledger_events table"):
+        expand(wrong)
+    conn.execute(OLD_EVENTS_TABLE)
+    conn.commit()
+    conn.close()
+    with pytest.raises(ValueError, match="holds no ledger events"):
+        expand(wrong)
+
+
+def test_expand_checks_the_chain_of_a_copy_without_the_new_columns(paths, monkeypatch, tmp_path) -> None:
+    from scripts.expand_ledger_events import expand
+
+    _switch(monkeypatch, False)
+    with RuntimeLedgerStore(paths) as store:
+        _replace_forecast(store, range(1, 3))
+    old_columns = (
+        "sequence, event_id, pick_id, event_type, event_time_utc, payload_json, previous_hash, event_hash"
+    )
+    copy = tmp_path / "copy.db"
+    conn = sqlite3.connect(copy)
+    conn.execute(OLD_EVENTS_TABLE)
+    conn.execute("ATTACH ? AS ledger", (str(paths.ledgers_db),))
+    conn.execute(f"INSERT INTO main.ledger_events SELECT {old_columns} FROM ledger.ledger_events")
+    conn.commit()
+    before = copy.read_bytes()
+    assert expand(copy) == 0
+    assert copy.read_bytes() == before
+
+    conn.execute("UPDATE main.ledger_events SET payload_json = '{}' WHERE sequence = 2")
+    conn.commit()
+    conn.close()
+    with pytest.raises(ValueError, match="hash chain breaks at event 2"):
+        expand(copy)
+
+
+def test_expand_refuses_the_configured_ledger_under_another_folder_name(paths, monkeypatch, tmp_path) -> None:
+    from scripts.expand_ledger_events import expand
+
+    # The runtime root's ledgers folder is a link, so the file's real folder is not called "ledgers" and only the
+    # comparison with the configured path can recognise it.
+    real_folder = tmp_path / "moved"
+    real_folder.mkdir()
+    paths.runtime_root.mkdir(parents=True, exist_ok=True)
+    if os.name == "nt":
+        import _winapi
+
+        _winapi.CreateJunction(
+            str(real_folder), str(paths.ledgers_root)
+        )  # a symlink needs extra rights on Windows
+    else:
+        paths.ledgers_root.symlink_to(real_folder, target_is_directory=True)
+    monkeypatch.setenv("MODEL_PREDICTION_RUNTIME_ROOT", str(paths.runtime_root))
+    _switch(monkeypatch, True)
+    with RuntimeLedgerStore(paths) as store:
+        _replace_forecast(store, range(1, 3))
+    before = _rows(paths)
+    assert any(_is_small(row) for row in before)
+    for name in (real_folder / "ledgers.db", paths.ledgers_db):
+        with pytest.raises(ValueError, match="refusing to rewrite a runtime ledger"):
+            expand(name)
+    assert _rows(paths) == before
+
+
+def test_expand_refuses_a_hard_link_to_a_ledger(paths, monkeypatch, tmp_path) -> None:
+    from scripts.expand_ledger_events import expand
+
+    _switch(monkeypatch, True)
+    with RuntimeLedgerStore(paths) as store:
+        _replace_forecast(store, range(1, 3))
+    before = _rows(paths)
+    assert any(_is_small(row) for row in before)
+    looks_like_a_copy = tmp_path / "copy.db"
+    os.link(paths.ledgers_db, looks_like_a_copy)
+    with pytest.raises(ValueError, match="hard-linked"):
+        expand(looks_like_a_copy)
+    assert _rows(paths) == before
+
+
+@pytest.mark.parametrize("on", [False, True])
+@pytest.mark.parametrize(
+    ("damage", "problem"),
+    [
+        (
+            "UPDATE ledger_records SET model_probability = 0.99 WHERE pick_id = 'pick-2'",
+            "projection_mismatch:('pick-2', 'flat'):model_probability",
+        ),
+        (
+            "UPDATE ledger_records SET feature_payload_json = '{}' WHERE pick_id = 'pick-2'",
+            "projection_mismatch:('pick-2', 'flat'):feature_payload_json",
+        ),
+        (
+            "DELETE FROM ledger_events WHERE sequence = (SELECT MAX(sequence) FROM ledger_events)",
+            "projection_rows_without_events:('pick-3', 'flat')",
+        ),
+        (
+            "DELETE FROM ledger_records WHERE pick_id = 'pick-3'",
+            "events_without_projection_rows:('pick-3', 'flat')",
+        ),
+    ],
+    ids=["tampered-pick", "tampered-pick-payload", "pick-without-events", "events-without-pick"],
+)
+def test_a_pick_that_disagrees_with_its_events_is_reported(paths, monkeypatch, on, damage, problem) -> None:
+    _switch(monkeypatch, on)
+    with RuntimeLedgerStore(paths) as store:
+        _replace_forecast(store, range(1, 3))
+        store.apply(_forecast(3))
+    assert [_is_small(row) for row in _rows(paths)] == [False, on, on, on, on]
+    assert _problems(paths) == ([], [])
+    _change(paths, damage)
+    # The hash chain itself is still sound, so only the comparison with the picks can notice.
+    assert _problems(paths) == ([], [problem])
 
 
 def test_an_unexpected_primary_key_raises_and_keeps_both_tables(paths) -> None:

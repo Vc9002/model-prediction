@@ -841,7 +841,12 @@ class RuntimeLedgerStore:
         return int(row["n"])
 
     def verify_integrity(self) -> tuple[bool, list[str]]:
-        """Replay the hash chain; report the first break (I2 precursor)."""
+        """Replay the hash chain; report the first break (I2 precursor).
+
+        Run it on a copy, or in a quiet period. It reads the log row by row, so one read stays open for the whole
+        scan (about 200 seconds on the full ledger), and until it ends SQLite cannot reset the write-ahead file:
+        every write made meanwhile makes that file longer.
+        """
         problems: list[str] = []
         previous_hash: str | None = None
         # One row at a time: the log is several GB of text.

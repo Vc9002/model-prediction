@@ -40,17 +40,21 @@ def expand(db_path: Path) -> int:
     conn.row_factory = sqlite3.Row
     try:
         columns = {row["name"] for row in conn.execute("PRAGMA table_info(ledger_events)")}
-        if "payload_delta" not in columns:
-            return 0
+        if not columns:
+            raise ValueError(f"{db_path} has no ledger_events table, so it is not a copy of the ledger")
         with conn:  # one transaction: a failure leaves the copy as it was
             conn.execute("BEGIN IMMEDIATE")
-            small = [
-                row[0]
-                for row in conn.execute(
-                    "SELECT sequence FROM ledger_events "
-                    "WHERE payload_base IS NOT NULL OR payload_delta IS NOT NULL ORDER BY sequence"
-                )
-            ]
+            small = []
+            # A copy made before the two columns existed has nothing to expand. Its chain is still checked below, so
+            # that "expanded 0 events" always means a sound file.
+            if {"payload_base", "payload_delta"} <= columns:
+                small = [
+                    row[0]
+                    for row in conn.execute(
+                        "SELECT sequence FROM ledger_events "
+                        "WHERE payload_base IS NOT NULL OR payload_delta IS NOT NULL ORDER BY sequence"
+                    )
+                ]
             for sequence in small:
                 row = conn.execute("SELECT * FROM ledger_events WHERE sequence = ?", (sequence,)).fetchone()
                 payload = event_payload(conn, row)
@@ -78,6 +82,8 @@ def expand(db_path: Path) -> int:
                 ):
                     raise ValueError(f"hash chain breaks at event {row['sequence']}; nothing was changed")
                 previous_hash = row["event_hash"]
+            if previous_hash is None:
+                raise ValueError(f"{db_path} holds no ledger events; nothing was changed")
         return len(small)
     finally:
         conn.close()
