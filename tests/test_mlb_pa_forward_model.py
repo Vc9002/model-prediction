@@ -125,6 +125,49 @@ def test_changed_model_file_stops_the_forecast(tmp_path: Path) -> None:
     assert done.stderr.startswith("HashMismatch: changed, missing or extra files: frozen/mlbpa/model.py")
 
 
+# Takes one game out of one version's fit and gives another a value that is not a number.
+BROKEN_GAMES = """
+import dataclasses
+from mlbpa import env
+import mlbpa.forecast as made_by
+real, calls = made_by.run_model, []
+def run_model(*args):
+    found, first_fit = real(*args)
+    calls.append(1)
+    if len(calls) == 2:
+        found.pop(900002)
+        found[900003] = dataclasses.replace(found[900003], margin=float("nan"))
+    return found, first_fit
+made_by.run_model = run_model
+"""
+
+
+def test_a_game_that_cannot_be_forecast_is_left_out_and_named(tmp_path: Path, named: dict) -> None:
+    already = synth.rows()[0]["game_pk"]
+    unread = {**synth.slate()[0], "game_pk": 900005, "game_start_utc": "made up"}
+    slate = [*synth.slate(), {**synth.slate()[0], "game_pk": already}, unread]
+    done, result = _run(tmp_path / "run", synth.rows(), slate, setup=BROKEN_GAMES)
+
+    assert done.returncode == 0, done.stderr
+    assert {pk: cause for pk, (cause, _) in result["failed"].items()} == {
+        "900002": "NO_FITTED_FORECAST",
+        "900003": "GAME_ERROR",
+        "900005": "GAME_ERROR",
+        str(already): "ALREADY_IN_HISTORY",
+    }
+    assert "not a finite number" in result["failed"]["900003"][1]
+    assert result["failed"]["900005"][1].startswith("ValueError at ")
+    # Every version of a failed game is gone, and the games beside it are as they were.
+    assert result["games"] == {pk: named["games"][pk] for pk in ("900001", "900004")}
+
+
+def test_a_slate_with_no_forecast_at_all_is_a_failed_process(tmp_path: Path) -> None:
+    slate = [{**synth.slate()[0], "game_pk": synth.rows()[0]["game_pk"]}]
+    done, result = _run(tmp_path / "run", synth.rows(), slate)
+    assert done.returncode == 1 and result is None
+    assert done.stderr.startswith("NoForecast: no game has a forecast (ALREADY_IN_HISTORY)")
+
+
 @pytest.mark.parametrize("name", ["filelock", "data_sources.mlb_statsapi"])
 def test_a_module_from_outside_the_copy_stops_the_forecast(tmp_path: Path, name: str) -> None:
     setup = (

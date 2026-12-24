@@ -8,6 +8,7 @@ and `out`. Forecasts go to `out` only; nothing about them is printed.
 from __future__ import annotations
 
 import json
+import math
 import sys
 from dataclasses import asdict
 from pathlib import Path
@@ -26,6 +27,10 @@ VALUES = ("home_mean", "away_mean", "margin", "total", "win", "logit_win")
 
 class OutsideCopy(RuntimeError):
     pass
+
+
+class NoForecast(RuntimeError):
+    """Not one game of the slate has a forecast: the morning failed, whatever the reason per game."""
 
 
 def check_imports() -> None:
@@ -70,29 +75,40 @@ def forecast(request: dict) -> dict:
             bad.add(int(row["game_pk"]))
     unusable = sorted(bad - set(games_known))
     history = _finish(list(games_known.values()), None)[0]
+    pks = [game["game_pk"] for game in request["slate"]]
+    if len(set(pks)) != len(pks):
+        raise ValueError("a slate game is listed twice")
+    # One game that cannot be forecast is a miss with its cause; the others are still saved. A failure
+    # inside the frozen model's own build or fit names no game, so it still fails the whole morning.
+    failed: dict[int, tuple[str, str]] = {}
+    played = {game.pk for game in history}
     slate, not_named = [], set()
     for game in request["slate"]:
-        day = eastern_date(game["game_start_utc"])
-        starters = {side: game[f"{side}_starter"] for side in ("home", "away")}
-        if None in starters.values():
-            not_named.add(game["game_pk"])
-            starters = {s: PLACEHOLDER[s] if pid is None else pid for s, pid in starters.items()}
-        slate.append(
-            SlateGame(
-                game["game_pk"],
-                day.year,
-                day,
-                str(game["venue_id"]),
-                9,
-                game["home_team_id"],
-                game["away_team_id"],
-                starters["home"],
-                starters["away"],
+        pk = game["game_pk"]
+        if pk in played:
+            failed[pk] = ("ALREADY_IN_HISTORY", "")
+            continue
+        try:
+            day = eastern_date(game["game_start_utc"])
+            starters = {side: game[f"{side}_starter"] for side in ("home", "away")}
+            if None in starters.values():
+                not_named.add(pk)
+                starters = {s: PLACEHOLDER[s] if pid is None else pid for s, pid in starters.items()}
+            slate.append(
+                SlateGame(
+                    pk,
+                    day.year,
+                    day,
+                    str(game["venue_id"]),
+                    9,
+                    game["home_team_id"],
+                    game["away_team_id"],
+                    starters["home"],
+                    starters["away"],
+                )
             )
-        )
-    pks = [game.pk for game in slate]
-    if len(set(pks)) != len(pks) or set(pks) & {game.pk for game in history}:
-        raise ValueError("a slate game is listed twice or is already in the history")
+        except Exception as error:  # noqa: BLE001 - recorded against its game
+            failed[pk] = ("GAME_ERROR", safe_message(error))
 
     days = build_days(history, [slate_of(g) for g in history] + slate)
     copy = write_copy(history, Path(request["work"]) / "history_copy.jsonl")
@@ -105,24 +121,44 @@ def forecast(request: dict) -> dict:
     inputs = {name: (rows, None) for name, rows in new.items()}
     inputs.update({"comparison_" + v: (comparison.rows[v], comparison.v8[v]) for v in ("S", "P")})
 
-    games: dict[int, dict] = {pk: {} for pk in pks}
+    games: dict[int, dict] = {game.pk: {} for game in slate}
     for name, (rows, v8) in inputs.items():
         found, first_fit = run_model(targets, rows, results, deadline, v8)
         uses_starter = name.removeprefix("comparison_").startswith("P")
         for game in slate:
-            if uses_starter and game.pk in not_named:
+            if game.pk in failed or (uses_starter and game.pk in not_named):
                 continue
-            if first_fit is None or game.date < first_fit or game.pk not in found:
-                raise ValueError(f"game {game.pk}: no fitted forecast")
-            values = asdict(found[game.pk])
-            games[game.pk][name] = {key: float(values[key]) for key in VALUES}
+            try:
+                if first_fit is None or game.date < first_fit or game.pk not in found:
+                    failed[game.pk] = ("NO_FITTED_FORECAST", name)
+                    continue
+                values = asdict(found[game.pk])
+                numbers = {key: float(values[key]) for key in VALUES}
+                if all(map(math.isfinite, numbers.values())):
+                    games[game.pk][name] = numbers
+                else:
+                    failed[game.pk] = ("GAME_ERROR", f"{name}: a value is not a finite number")
+            except Exception as error:  # noqa: BLE001 - recorded against its game
+                failed[game.pk] = ("GAME_ERROR", safe_message(error))
+    for pk in failed:
+        games.pop(pk, None)  # no version of a failed game is kept
+    if request["slate"] and not games:
+        raise NoForecast(f"no game has a forecast ({', '.join(sorted({c for c, _ in failed.values()}))})")
     check_imports()
-    return {"games": games, "reasons": {pk: NOT_NAMED for pk in sorted(not_named)}, "unusable": unusable}
+    reasons = {pk: NOT_NAMED for pk in sorted(not_named - set(failed))}
+    return {"games": games, "reasons": reasons, "unusable": unusable, "failed": failed}
 
 
 def safe_message(error: BaseException) -> str:
     """Only messages written by this test's own checks are shown: a library's message can quote data."""
-    if type(error).__name__ in ("LoaderError", "ChanceRange", "TimeLimit", "HashMismatch", "OutsideCopy"):
+    if type(error).__name__ in (
+        "LoaderError",
+        "ChanceRange",
+        "TimeLimit",
+        "HashMismatch",
+        "OutsideCopy",
+        "NoForecast",
+    ):
         return f"{type(error).__name__}: {error}"
     frame = error.__traceback__
     while frame and frame.tb_next:

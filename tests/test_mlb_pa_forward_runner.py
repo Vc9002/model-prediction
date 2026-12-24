@@ -695,6 +695,36 @@ def test_sample_leaves_out_by_schedule_and_drops_a_thin_season(trial: made.Trial
     assert counts["misses"] == {"VOIDED_MORNING": 1}
 
 
+def test_one_game_the_forecast_cannot_do_is_a_miss_and_the_rest_are_saved(trial: made.Trial) -> None:
+    good, bad = 802100, 802101
+    trial.world.games = [made.game(good, DAY, 101, 102), made.game(bad, DAY, 103, 104)]
+
+    def one_fails(request: dict) -> dict:
+        result = trial.world.forecaster(request)
+        del result["games"][str(bad)]
+        return {**result, "failed": {str(bad): ["GAME_ERROR", "KeyError at made_up.py:1"]}}
+
+    trial.clock.now = made.at(DAY)
+    code = trial.f.runner.morning(
+        trial.root,
+        trial.copy,
+        clock=trial.clock,
+        sleep=trial.clock.sleep,
+        capture=trial.world.capture,
+        forecaster=one_fails,
+        out=trial.printed.append,
+    )
+
+    assert code == 0, trial.printed
+    run = trial.last_run()
+    assert run["forecast"] == [good] and run["causes"] == {str(bad): "GAME_ERROR"}
+    assert run["game_errors"] == {str(bad): "KeyError at made_up.py:1"}
+    assert run["starters_saved"] + run["starters_not_named"] == 2
+    assert not trial.f.runner.clean(trial.f.mlb_log.runs(trial.records())[-1])
+    saved = json.loads((trial.root / "days" / DAY.isoformat() / "forecasts.json").read_bytes())
+    assert sorted(saved["games"]) == [str(good)]
+
+
 def test_the_read_counts_misses_by_cause(trial: made.Trial) -> None:
     def day(n: int) -> date:
         return made.OPENING + timedelta(days=n)

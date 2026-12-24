@@ -467,7 +467,7 @@ def _save_morning(
         "sha256": used["sha256"],
         "age_seconds": round((cutoff - instant(used["observed_at_utc"])).total_seconds(), 1),
     }
-    forecasts, reasons, unusable = {}, {}, []
+    forecasts, reasons, unusable, errored = {}, {}, [], {}
     if eligible:
         with tempfile.TemporaryDirectory(prefix="mlbpa-") as temp:
             history_file, work = Path(temp) / "history.jsonl", Path(temp) / "work"
@@ -481,6 +481,9 @@ def _save_morning(
                 return EXIT_FAILED
         forecasts, reasons = result["games"], result["reasons"]
         unusable = result.get("unusable", [])
+        errored = result.get("failed", {})  # games it could not forecast, each with why
+    for pk, (cause, _) in errored.items():
+        causes[int(pk)] = cause
 
     saved_at = clock()
     begun = {g["game_pk"] for g in eligible if instant(g["game_start_utc"]) <= saved_at}
@@ -490,7 +493,7 @@ def _save_morning(
     starters = Counter(
         "saved" if g[f"{side}_starter"] is not None else "not_named"
         for g in eligible
-        if g["game_pk"] not in begun
+        if g["game_pk"] not in causes
         for side in ("home", "away")
     )
     # Games first seen after the morning that follows them. The first run has no morning before it.
@@ -518,6 +521,7 @@ def _save_morning(
         "late_box": late_box,
         "new_box_versions": len(added),
         "unusable_rows": unusable,
+        "game_errors": {pk: detail for pk, (_, detail) in sorted(errored.items()) if detail},
         "capture_errors": errors,
     }
     files = {
