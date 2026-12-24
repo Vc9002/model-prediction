@@ -101,6 +101,26 @@ def test_a_morning_saves_the_slate_and_prints_counts_only(trial: made.Trial) -> 
     assert (len(trial.records()), len(trial.world.requests)) == (lines, asked)
 
 
+def test_a_final_from_earlier_today_stays_out_of_the_history(trial: made.Trial) -> None:
+    trial.clean_mornings(1)
+    tonight, early = made.box_row(800200, DAY), made.box_row(800201, DAY)
+    tonight["game_start_utc"] = f"{DAY}T03:05:00Z"  # 23:05 Eastern yesterday
+    early["game_start_utc"] = f"{DAY}T10:05:00Z"  # 06:05 Eastern today, over before the run
+    store = trial.root / trial.f.runner.CAPTURE_STORE
+    with store.open("a", encoding="utf-8") as handle:
+        for row in (tonight, early):
+            box = trial.world.copy.compact_game_snapshot(made.feed(row), snapshot_type="made_up")
+            box["observed_at_utc"] = made.at(DAY, 8).isoformat()
+            handle.write(json.dumps(box) + "\n")
+    trial.a_day(DAY, 800100)
+    trial.finish(DAY)
+
+    assert trial.morning(DAY) == 0
+
+    seen = {row["game_pk"] for row in trial.world.histories[-1]}
+    assert 800200 in seen and 800201 not in seen
+
+
 def test_missing_box_score_is_retried_at_each_quarter_hour(trial: made.Trial) -> None:
     trial.clean_mornings(1)
     trial.a_day(DAY, 800100)
@@ -571,6 +591,122 @@ def test_postponed_and_suspended_games_are_read_from_the_right_morning(trial: ma
     games, _ = read._season_games(first, {2027: second}, trial.world.capture)
     rows, _ = read.sample(trial.root, trial.records(), games)
     assert [(r["pk"], r["date"]) for r in rows] == [(moved, second), (halted, first)]
+
+
+# --- the pass rule ------------------------------------------------------------------------------
+
+MONDAY = date(2027, 4, 5)  # so that each block of seven dates is one calendar week
+
+
+@pytest.fixture
+def judge(forward, monkeypatch: pytest.MonkeyPatch):
+    """The read's own rule on the frozen scoring code. `_frozen` is stood in for: it refuses a process
+    that holds anything from the live checkout, which a test process does."""
+    for name in ("OPENBLAS_NUM_THREADS", "OMP_NUM_THREADS", "MKL_NUM_THREADS"):
+        monkeypatch.setenv(name, "1")
+    monkeypatch.setattr(sys, "dont_write_bytecode", True)  # the frozen folder is checked for extra files
+    monkeypatch.syspath_prepend(str(made.FORWARD / "frozen"))
+    before = set(sys.modules)
+    from mlbpa import scoring
+    from mlbpa.forecast import Forecast
+
+    monkeypatch.setattr(forward.read_forward, "_frozen", lambda: (scoring, Forecast))
+    yield forward.read_forward.judge
+    for name in set(sys.modules) - before:
+        if name.split(".")[0] == "mlbpa":
+            del sys.modules[name]
+
+
+def _rows(dates: int, per_date: int, errors, p_errors=None, with_p: int = 0) -> list[dict]:
+    """Made-up pairs. `errors(date, game)` is (new, comparison) margin error in runs; `p_errors` is the
+    same for P, on the first `with_p` games."""
+    rows = []
+    for d in range(dates):
+        for g in range(per_date):
+            number = len(rows)
+            score = (5, 4) if (d + g) % 2 else (4, 5)
+            win = 0.40 + 0.02 * (number % 11)
+            versions = {}
+            for name, found in (("S", errors), ("P", p_errors)):
+                if found is None or (name == "P" and number >= with_p):
+                    continue
+                for label, error in zip((name, f"comparison_{name}"), found(d, g), strict=True):
+                    margin = score[0] - score[1] + error
+                    versions[label] = {
+                        "home_mean": 4.5 + margin / 2,
+                        "away_mean": 4.5 - margin / 2,
+                        "margin": margin,
+                        "total": 9.0,
+                        "win": win,
+                        "logit_win": win,
+                    }
+            day = MONDAY + timedelta(days=d)
+            rows.append({"pk": number, "date": day, "score": score, "versions": versions})
+    return rows
+
+
+def _better(by: float):
+    return lambda d, g: (1.0 - by, 1.0)
+
+
+def test_the_pass_rules_numbers_are_the_plans(forward) -> None:
+    read = forward.read_forward
+    assert (read.MINIMUM_GAIN, read.INTERVAL, read.SEASON_COVERAGE) == (0.010, (2.5, 97.5), 0.90)
+    assert (read.MIN_PAIRS, read.MIN_P_PAIRS, read.MIN_P_DESCRIBED) == (1900, 1500, 100)
+    assert read.READ_FLOOR == date(2027, 10, 11)
+
+
+def test_a_steady_gain_passes(judge) -> None:
+    margin = judge(_rows(35, 10, _better(0.5)))["S"]["margin"]
+    assert margin["passes"] is True and margin["fragile"] is False
+    assert margin["gain"] == pytest.approx(0.5) and margin["squared_error_gain"] == pytest.approx(0.75)
+
+
+def test_a_sure_gain_under_the_floor_fails(judge) -> None:
+    for gain, passes in ((0.008, False), (0.012, True)):
+        margin = judge(_rows(35, 10, _better(gain)))["S"]["margin"]
+        assert margin["interval_95"][0] > 0 and margin["squared_error_gain"] > 0
+        assert margin["passes"] is passes
+
+
+def test_a_gain_that_loses_on_squared_error_fails(judge) -> None:
+    # Nine games a date gain half a run and the tenth loses two.
+    margin = judge(_rows(35, 10, lambda d, g: (3.0, 1.0) if g == 9 else (0.5, 1.0)))["S"]["margin"]
+    assert margin["gain"] == pytest.approx(0.25) and margin["interval_95"][0] > 0
+    assert margin["squared_error_gain"] == pytest.approx(-0.125)
+    assert margin["passes"] is False
+
+
+def test_a_gain_whose_interval_reaches_zero_fails(judge) -> None:
+    margin = judge(_rows(40, 10, lambda d, g: (1.4, 0.5) if d % 2 else (0.5, 1.5)))["S"]["margin"]
+    assert margin["gain"] == pytest.approx(0.05) and margin["squared_error_gain"] > 0
+    assert margin["interval_95"][0] <= 0
+    assert margin["passes"] is False
+
+
+def test_a_pass_that_rests_on_the_dates_is_marked_fragile(judge) -> None:
+    # Four weeks gain half a run and the fifth loses more than that.
+    margin = judge(_rows(35, 10, lambda d, g: (1.8, 1.0) if d >= 28 else (0.5, 1.0)))["S"]["margin"]
+    assert margin["passes"] is True and margin["week_interval_95"][0] <= 0
+    assert margin["fragile"] is True
+
+
+def test_p_is_judged_only_after_s_passes_and_on_enough_pairs(judge) -> None:
+    good, short_of_the_floor = _better(0.5), _better(0.008)
+    for s_errors, with_p, judged in (
+        (good, 1500, True),
+        (good, 1499, False),
+        (short_of_the_floor, 1500, False),
+    ):
+        out = judge(_rows(50, 30, s_errors, good, with_p))
+        assert out["P"]["judged"] is judged and out["P"]["games"] == with_p
+        assert ("passes" in out["P"]["margin"]) is judged and ("fragile" in out["P"]["margin"]) is judged
+
+
+def test_p_with_a_handful_of_pairs_is_only_counted(judge) -> None:
+    rows = _rows(35, 10, _better(0.5), _better(0.5), with_p=99)
+    assert judge(rows)["P"] == {"games": 99}
+    assert "margin" in judge(_rows(35, 10, _better(0.5), _better(0.5), with_p=100))["P"]
 
 
 # --- a read that died after the mark ------------------------------------------------------------
