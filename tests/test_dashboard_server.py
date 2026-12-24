@@ -2708,6 +2708,50 @@ def test_forever_warmer_saves_the_snapshot_once_per_burst(tmp_path):
     assert "SAVES 1 7" in result.stdout, result.stdout
 
 
+_SNAPSHOT_RETRY_CHILD = _FOREVER_WARMER_CHILD.replace(
+    "threading.Thread(\n",
+    """attempts = []
+def save(keys):
+    attempts.append(time.monotonic())
+    if len(attempts) <= int(sys.argv[2]):
+        raise OSError("disk full")
+d._cache_snapshot_save = save
+d._SNAPSHOT_QUIET_SECONDS = 1.0
+d._warm_sleep = lambda seconds, seen_wake=None: time.sleep(0.05)
+
+threading.Thread(
+""",
+    1,
+) + """time.sleep(4)
+print("ATTEMPTS", len(attempts), min((b - a for a, b in zip(attempts, attempts[1:])), default=0.0))
+"""
+
+
+@pytest.mark.parametrize("failures", [1, 1000])
+def test_a_failed_snapshot_save_is_retried_after_the_quiet_interval(tmp_path, failures):
+    root = Path(__file__).resolve().parents[1]
+    env = {k: v for k, v in os.environ.items() if not k.startswith("MODEL_PREDICTION_")}
+    env["MODEL_PREDICTION_SKIP_DOTENV"] = "1"
+    env["PYTHONPATH"] = os.pathsep.join([str(root), str(root / "src")])
+    result = subprocess.run(
+        [sys.executable, "-c", _SNAPSHOT_RETRY_CHILD, str(tmp_path), str(failures)],
+        cwd=root,
+        env=env,
+        capture_output=True,
+        text=True,
+        timeout=60,
+        check=False,
+    )
+
+    assert result.returncode == 0, f"stdout: {result.stdout!r}\nstderr: {result.stderr!r}"
+    attempts, gap = result.stdout.split("ATTEMPTS")[1].split()[:2]
+    if failures == 1:
+        assert int(attempts) == 2, result.stdout  # one retry, then nothing left to save
+    else:
+        assert int(attempts) >= 2, result.stdout
+    assert float(gap) >= 0.9, result.stdout  # waits out the quiet interval, no spinning
+
+
 def test_snapshot_is_saved_after_the_builds_stop_and_no_later_than_the_cap():
     saves = dashboard_server._SnapshotSaves()
     quiet = dashboard_server._SNAPSHOT_QUIET_SECONDS

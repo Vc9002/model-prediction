@@ -471,6 +471,9 @@ def _warm_caches(forever: bool = False) -> None:
                     _cache_snapshot_save([k for k, _t, _b in warmers])
                 except Exception as exc:  # noqa: BLE001
                     _log(f"cache snapshot save failed (non-fatal): {exc!r}")
+                    # The claim is already spent, so without this nothing retries until another
+                    # build, which with no viewer can be a long time.
+                    saves.built(time.monotonic())
             _warm_sleep(30, seen_wake)
 
     # concurrent.futures registers an atexit hook (threading._register_atexit)
