@@ -682,7 +682,7 @@ def test_a_morning_does_nothing_when_the_second_copy_has_more(trial: made.Trial,
     assert (_saved(trial.root), _saved(trial.copy), len(trial.world.requests)) == before
 
 
-@pytest.mark.parametrize("state", ["behind", "missing", "unreachable", "torn", "damaged"])
+@pytest.mark.parametrize("state", ["behind", "missing", "unreachable", "torn"])
 def test_a_copy_that_says_nothing_against_the_log_does_not_stop_a_morning(
     trial: made.Trial, state: str
 ) -> None:
@@ -695,10 +695,8 @@ def test_a_copy_that_says_nothing_against_the_log_does_not_stop_a_morning(
     elif state == "unreachable":
         other.unlink()
         other.mkdir()  # reading it is an OSError, as a drive that is gone would be
-    elif state == "torn":
-        other.write_bytes(other.read_bytes() + b'{"seq":')
     else:
-        other.write_bytes(other.read_bytes().replace(b'"seq":1', b'"seq":7'))
+        other.write_bytes(other.read_bytes() + b'{"seq":')
     trial.a_day(DAY, 800100)
     trial.finish(DAY)
 
@@ -709,6 +707,19 @@ def test_a_copy_that_says_nothing_against_the_log_does_not_stop_a_morning(
         assert any(line.startswith("second copy failed") for line in trial.printed)
     else:
         assert other.read_bytes() == (trial.root / "chain.jsonl").read_bytes()
+
+
+def test_a_damaged_second_copy_is_left_as_it_is(trial: made.Trial) -> None:
+    trial.clean_mornings(2)
+    other = trial.copy / "chain.jsonl"
+    other.write_bytes(other.read_bytes().replace(b'"seq":1', b'"seq":7'))
+    _drop_last_line(trial.root / "chain.jsonl")  # the copy may be all that still holds that line
+    before = _saved(trial.root), _saved(trial.copy), len(trial.world.requests)
+
+    with pytest.raises(trial.f.mlb_log.ChainError, match="second copy of the log is damaged"):
+        trial.morning(made.OPENING + timedelta(days=1), hour=9, minute=30)
+
+    assert (_saved(trial.root), _saved(trial.copy), len(trial.world.requests)) == before
 
 
 def test_start_refuses_when_a_second_copy_is_there(trial: made.Trial) -> None:

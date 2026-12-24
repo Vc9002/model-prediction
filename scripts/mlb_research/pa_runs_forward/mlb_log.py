@@ -172,19 +172,22 @@ def check_saved(root: Path, records: list[dict[str, Any]]) -> None:
 def check_not_ahead(root: Path, copy: Path) -> None:
     """A sound second copy with a line this log lacks means the log lost it, so nothing more may be added.
 
-    A copy that is only behind, missing, unreachable or itself damaged says nothing against the log.
+    A damaged copy stops the same way: it may hold what the log lost, so it is not written over. A copy
+    that is only behind, missing or unreachable says nothing against the log.
     """
     whole = _complete(root)[0]
     try:
         theirs = _complete(copy)[0]
-    except (OSError, ChainError):
+    except OSError:
         return
+    except ChainError as error:
+        raise ChainError(f"the second copy of the log is damaged and is left as it is: {error}") from None
     if not whole.startswith(theirs):
         raise ChainError("the second copy of the log has lines the log does not")
 
 
 def mirror(root: Path, copy: Path) -> None:
-    """Bring the second copy up to the first. Never overwrites a sound copy with something shorter or other."""
+    """Bring the second copy up to the first. Never writes over a damaged copy, or a sound one with something shorter or other."""
     check_not_ahead(root, copy)
     whole, records = _complete(root)
     path = copy / CHAIN
