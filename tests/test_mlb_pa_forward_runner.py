@@ -14,6 +14,7 @@ import mlb_pa_forward_world as made
 import pytest
 
 DAY = made.OPENING + timedelta(days=1)
+SIGNED = {"approver": "made-up approver", "reason": "made up"}
 windows_only = pytest.mark.skipif(
     sys.platform != "win32", reason="the lock and the priority call are Windows"
 )
@@ -133,6 +134,63 @@ def test_a_box_score_stays_wanted_after_its_game_leaves_the_schedule_reply(trial
     assert trial.last_run()["missing_box"] == []
 
 
+def _slate(trial: made.Trial, day: date) -> dict:
+    return json.loads((trial.root / "days" / day.isoformat() / "slate.json").read_bytes())
+
+
+def test_the_slate_records_which_schedule_reply_made_it_and_its_age(trial: made.Trial) -> None:
+    trial.clean_mornings(1)
+    used = _slate(trial, made.OPENING)["schedule_reply"]
+    assert (used["attempt"], used["attempts"]) == (1, 1) and 0 <= used["age_seconds"] < 60
+
+    # A missing box score keeps the morning asking, and every schedule request after the first fails.
+    trial.a_day(DAY, 800100)
+    trial.finish(DAY + timedelta(days=1))
+    trial.world.broken = {800100}
+    morning = DAY + timedelta(days=1)
+    trial.world.games.append(made.game(800101, morning, 101, 102))
+    real, asked = trial.world.capture, []
+
+    def once(request: dict) -> dict:
+        if request["op"] == "schedule":
+            asked.append(request)
+            trial.world.schedule_fails = len(asked) > 1
+        return real(request)
+
+    trial.world.capture = once
+    assert trial.morning(morning) == 0
+
+    used = _slate(trial, morning)["schedule_reply"]
+    assert (used["attempt"], used["attempts"]) == (1, 4)
+    assert used["age_seconds"] == pytest.approx(45 * 60, abs=60)
+    assert used["observed_at_utc"] < trial.last_run()["saved_utc"] and used["sha256"] == "x"
+
+
+def test_a_game_without_a_start_time_is_a_miss_with_its_reason(trial: made.Trial) -> None:
+    last = trial.clean_mornings(3)
+    day = last + timedelta(days=1)
+    trial.a_day(day, 800500)
+    trial.finish(day)
+    trial.world.games.append(made.game(801200, day, 103, 104, startTimeTBD=True))
+    assert trial.morning(day) == 0
+
+    assert trial.last_run()["causes"] == {"801200": "START_TIME_UNSET"}
+    assert trial.f.runner.counts(trial.root)["not_forecast"] == {"START_TIME_UNSET": 1}
+    assert trial.f.runner.clean_in_a_row(trial.records()) == 0
+
+    games = {}
+    for listed in trial.world.games:
+        teams = {side: {**team, "score": 2} for side, team in listed["teams"].items()}
+        status = {"abstractGameState": "Final", "detailedState": "Final"}
+        games[listed["gamePk"]] = {**listed, "teams": teams, "status": status}
+    # Played before 10:00 ET after all: the morning had no start time, so it is still a miss.
+    games[801200]["gameDate"] = made.game(801200, day, 103, 104, hour=9)["gameDate"]
+    rows, counts = trial.f.read_forward.sample(trial.root, trial.records(), games)
+
+    assert 801200 not in [r["pk"] for r in rows]
+    assert counts["seasons"][2027] == {"played": 5, "pairs": 4, "scored": False}
+
+
 def test_a_morning_without_a_schedule_or_a_forecast_saves_nothing(trial: made.Trial) -> None:
     trial.world.games = [made.game(800001, DAY, 101, 102)]
     trial.world.schedule_fails = True
@@ -207,7 +265,7 @@ def test_halt_file_and_changed_code_stop_the_runner(trial: made.Trial, tmp_path:
     with pytest.raises(trial.f.runner.Halt, match="not the accepted one"):
         trial.morning(made.OPENING)
 
-    trial.f.runner.accept_code(trial.root, "made-up approval", clock=trial.clock)
+    trial.f.runner.accept_code(trial.root, **SIGNED, clock=trial.clock)
     trial.world.games = []
     assert trial.morning(made.OPENING) == 0
 
@@ -244,19 +302,56 @@ def test_window_needs_seven_clean_mornings_and_is_fixed_once(
         runner.set_window(trial.root, first, end, clock=trial.clock, capture=season)
     if 2028 in seasons:
         with pytest.raises(runner.Refused):
-            runner.extend(trial.root, date(2029, 9, 30), clock=trial.clock)
-        runner.extend(trial.root, date(2028, 9, 30), clock=trial.clock)
+            runner.extend(trial.root, date(2029, 9, 30), **SIGNED, clock=trial.clock)
+        runner.extend(trial.root, date(2028, 9, 30), **SIGNED, clock=trial.clock)
 
 
 def test_void_breaks_the_run_of_clean_mornings(trial: made.Trial) -> None:
     runner = trial.f.runner
     last = trial.clean_mornings(3)
     assert runner.clean_in_a_row(trial.records()) == 3
-    runner.void(trial.root, last - timedelta(days=1), "made-up wrong input", clock=trial.clock)
+    runner.void(trial.root, last - timedelta(days=1), **SIGNED, clock=trial.clock)
     assert runner.clean_in_a_row(trial.records()) == 1
     for day in (last - timedelta(days=1), last + timedelta(days=5)):
         with pytest.raises(runner.Refused):
-            runner.void(trial.root, day, "again", clock=trial.clock)
+            runner.void(trial.root, day, **SIGNED, clock=trial.clock)
+
+
+def test_added_commands_need_a_name_and_a_reason_and_change_no_saved_forecast(
+    trial: made.Trial,
+) -> None:
+    _windowed(trial)
+    runner = trial.f.runner
+
+    def saved() -> dict:
+        return {
+            str(path): path.read_bytes()
+            for folder in (trial.root, trial.copy)
+            for path in (folder / "days").rglob("*")
+            if path.is_file()
+        }
+
+    before, chain = saved(), (trial.root / "chain.jsonl").read_bytes()
+    assert before
+    added = (
+        (runner.void, (trial.root, made.OPENING)),
+        (runner.extend, (trial.root, date(2028, 9, 30))),
+        (runner.accept_code, (trial.root,)),
+    )
+    for command, args in added:
+        for approver, reason in (("", "made up"), ("made-up approver", "  ")):
+            with pytest.raises(runner.Refused, match="both needed"):
+                command(*args, approver=approver, reason=reason, clock=trial.clock)
+    assert (trial.root / "chain.jsonl").read_bytes() == chain
+
+    for command, args in added:
+        command(*args, **SIGNED, clock=trial.clock)
+
+    lines = trial.records()[-3:]
+    assert [r["kind"] for r in lines] == ["void", "extend", "code"]
+    assert all({k: r["data"][k] for k in SIGNED} == SIGNED for r in lines)
+    assert saved() == before
+    assert (trial.root / "chain.jsonl").read_bytes().startswith(chain)
 
 
 def test_counts_show_no_forecast_and_count_changed_starters(trial: made.Trial) -> None:
@@ -401,7 +496,7 @@ def test_read_refuses_without_a_window_early_and_with_a_game_open(trial: made.Tr
     # Seven distinct games stand in for the season's 2,114, so the window is 2027 and 2028.
     with pytest.raises(refused, match="2028"):
         _read(trial, date(2027, 10, 11))
-    trial.f.runner.extend(trial.root, date(2028, 9, 30), clock=trial.clock)
+    trial.f.runner.extend(trial.root, date(2028, 9, 30), **SIGNED, clock=trial.clock)
     with pytest.raises(refused, match="2028-10-16"):
         _read(trial, date(2028, 10, 15))
 
@@ -413,7 +508,7 @@ def test_read_refuses_without_a_window_early_and_with_a_game_open(trial: made.Tr
 
 def test_read_with_too_few_games_scores_nothing_and_is_not_used(trial: made.Trial) -> None:
     _windowed(trial)
-    trial.f.runner.extend(trial.root, date(2028, 9, 30), clock=trial.clock)
+    trial.f.runner.extend(trial.root, date(2028, 9, 30), **SIGNED, clock=trial.clock)
     trial.world.games = [made.game(801000, date(2027, 5, 1), 101, 102, state="Final", score=(3, 2))]
 
     assert _read(trial, date(2028, 10, 16)) == 0
@@ -446,7 +541,7 @@ def test_sample_leaves_out_by_schedule_and_drops_a_thin_season(trial: made.Trial
     rows, counts = read.sample(trial.root, trial.records(), {**games, 801001: off_slate})
     assert rows == [] and counts["seasons"][2027] == {"played": 4, "pairs": 3, "scored": False}
 
-    trial.f.runner.void(trial.root, last, "made up", clock=trial.clock)
+    trial.f.runner.void(trial.root, last, **SIGNED, clock=trial.clock)
     rows, counts = read.sample(trial.root, trial.records(), games)
     assert counts["seasons"][2027] == {"played": 3, "pairs": 2, "scored": False}
 
@@ -478,6 +573,125 @@ def test_postponed_and_suspended_games_are_read_from_the_right_morning(trial: ma
     assert [(r["pk"], r["date"]) for r in rows] == [(moved, second), (halted, first)]
 
 
+# --- a read that died after the mark ------------------------------------------------------------
+
+
+def _spendable(trial: made.Trial, monkeypatch: pytest.MonkeyPatch) -> tuple[list[dict], list]:
+    """A window, made-up pairs and a stand-in for the scoring. Returns the pairs and what gets scored."""
+    _windowed(trial)
+    trial.f.runner.extend(trial.root, date(2028, 9, 30), **SIGNED, clock=trial.clock)
+    trial.world.games = []
+    rows = [
+        {"pk": pk, "date": DAY, "score": (3, pk % 3), "versions": {"S": {"margin": pk / 7}}}
+        for pk in (5, 6, 7)
+    ]
+    counts = {"seasons": {2027: {"played": 3, "pairs": 3, "scored": True}}, "pairs": 3}
+    scored: list = []
+
+    def judge(found: list[dict]) -> dict:
+        scored.append(found)
+        return {"total": sum(r["versions"]["S"]["margin"] for r in found)}
+
+    read = trial.f.read_forward
+    monkeypatch.setattr(read, "sample", lambda *a: (rows, counts))
+    monkeypatch.setattr(read, "judge", judge)
+    monkeypatch.setattr(read, "_frozen", lambda: None)
+    monkeypatch.setattr(read, "MIN_PAIRS", 3)
+    return rows, scored
+
+
+def _no_fetch(request: dict) -> dict:
+    raise AssertionError("a resumed read asked for something")
+
+
+def _dies_at(trial: made.Trial, monkeypatch: pytest.MonkeyPatch, window: str) -> None:
+    """The first read dies at `window`; everything works again afterwards."""
+    with monkeypatch.context() as broken:
+        if window == "scoring":
+
+            def judge(rows: list[dict]) -> dict:
+                raise MemoryError("made up")
+
+            broken.setattr(trial.f.read_forward, "judge", judge)
+        else:
+            real = trial.f.mlb_log.append
+
+            def append(root, kind, *args, **kwargs):
+                if kind == window:
+                    raise MemoryError("made up")
+                return real(root, kind, *args, **kwargs)
+
+            broken.setattr(trial.f.mlb_log, "append", append)
+        with pytest.raises(MemoryError):
+            _read(trial, date(2028, 10, 16))
+
+
+def _finish_read(trial: made.Trial) -> int:
+    return trial.f.read_forward.read(
+        trial.root, trial.copy, clock=trial.clock, capture=_no_fetch, out=trial.printed.append
+    )
+
+
+@pytest.mark.parametrize("window", ["read", "scoring", "result"])
+def test_a_read_that_dies_after_the_mark_is_finished_from_the_saved_finals(
+    trial: made.Trial, monkeypatch: pytest.MonkeyPatch, window: str
+) -> None:
+    rows, scored = _spendable(trial, monkeypatch)
+    _dies_at(trial, monkeypatch, window)
+    assert (trial.root / "forward_read_started.json").exists()
+    scored.clear()
+    monkeypatch.setattr(trial.f.read_forward, "sample", _no_fetch)
+
+    assert _finish_read(trial) == 0
+
+    assert scored == [rows]  # dates and score tuples come back from the saved file as they were
+    result = json.loads((trial.root / "read" / "result.json").read_bytes())
+    assert result == {
+        "counts": {"seasons": {"2027": {"played": 3, "pairs": 3, "scored": True}}, "pairs": 3},
+        "total": pytest.approx(18 / 7),
+    }
+    assert [r["kind"] for r in trial.records()][-2:] == ["read", "result"]
+    assert [r["kind"] for r in trial.records()].count("read") == 1
+    trial.f.mlb_log.check_copy(trial.root, trial.copy)
+    with pytest.raises(trial.f.runner.Refused, match="runs once"):
+        _finish_read(trial)
+
+
+def test_a_spent_read_takes_no_other_finals_code_or_result(
+    trial: made.Trial, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    _, scored = _spendable(trial, monkeypatch)
+    _dies_at(trial, monkeypatch, "result")
+    runner, refused = trial.f.runner, trial.f.runner.Refused
+    scored.clear()
+
+    for command, args in (
+        (runner.void, (trial.root, made.OPENING)),
+        (runner.accept_code, (trial.root,)),
+        (runner.extend, (trial.root, date(2028, 9, 30))),
+    ):
+        with pytest.raises(refused):
+            command(*args, **SIGNED, clock=trial.clock)
+
+    mark, saved = trial.root / "forward_read_started.json", trial.root / "read" / "season.json"
+    result = trial.root / "read" / "result.json"
+    for path, old, new, why in (
+        (saved, b'"score":[3,2]', b'"score":[2,3]', "saved finals"),
+        (mark, b'"runner_list_sha256":"', b'"runner_list_sha256":"0', "other code"),
+        (mark, b'"model_list_sha256":"', b'"model_list_sha256":"0', "other code"),
+        (result, b'"total":', b'"total":1', "saved result differs"),
+    ):
+        whole = path.read_bytes()
+        assert old in whole
+        path.write_bytes(whole.replace(old, new, 1))
+        with pytest.raises(refused, match=why):
+            _finish_read(trial)
+        assert path.read_bytes() == whole.replace(old, new, 1)  # nothing is written over
+        path.write_bytes(whole)
+    assert "result" not in [r["kind"] for r in trial.records()]
+    assert _finish_read(trial) == 0
+
+
 # --- the command line ---------------------------------------------------------------------------
 
 
@@ -496,6 +710,13 @@ def test_command_line_refuses_halts_and_locks(forward, tmp_path: Path, monkeypat
     assert json.loads(capsys.readouterr().out)["runs"] == 0
     with forward.runner.run_lock(trial.root):
         assert command.main(["--root", str(trial.root), "morning"]) == command.runner.EXIT_LOCKED
+
+    # The added commands will not run without an approver's name and a reason.
+    for added in (["void", "2027-04-01"], ["extend", "2028-09-30"], ["accept-code"]):
+        for alone in (["--approver", "made up"], ["--reason", "made up"]):
+            with pytest.raises(SystemExit):
+                command.main(["--root", str(trial.root), *added, *alone])
+    assert [r["kind"] for r in trial.records()] == ["start"]
 
     # counts reports a mismatch and leaves the test able to run; the morning run is what halts it.
     monkeypatch.setattr(forward.runner, "check_versions", lambda: None)

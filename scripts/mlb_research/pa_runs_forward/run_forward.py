@@ -55,10 +55,11 @@ def parser() -> argparse.ArgumentParser:
     longer = commands.add_parser("extend", help="record the 2028 season's last day")
     longer.add_argument("season_end", type=date.fromisoformat)
     code = commands.add_parser("accept-code", help="record an approved change to the runner or capture files")
-    code.add_argument("--approval", required=True)
     void = commands.add_parser("void", help="count one morning's forecasts as misses")
     void.add_argument("date", type=date.fromisoformat)
-    void.add_argument("--reason", required=True)
+    for added in (longer, code, void):
+        added.add_argument("--approver", required=True, help="who approved this")
+        added.add_argument("--reason", required=True)
     commands.add_parser("read", help="the one sealed read")
     commands.add_parser("health", help="alert when something needs a person")
     return top
@@ -80,11 +81,11 @@ def _run(args: argparse.Namespace, root: Path, copy: Path, real: bool) -> int:
     elif args.command == "set-window":
         result = runner.set_window(root, args.first, args.season_end)
     elif args.command == "extend":
-        result = runner.extend(root, args.season_end)
+        result = runner.extend(root, args.season_end, approver=args.approver, reason=args.reason)
     elif args.command == "accept-code":
-        result = runner.accept_code(root, args.approval)
+        result = runner.accept_code(root, approver=args.approver, reason=args.reason)
     else:
-        runner.void(root, args.date, args.reason)
+        runner.void(root, args.date, approver=args.approver, reason=args.reason)
         result = {"voided": str(args.date)}
     print(json.dumps(result, indent=2, sort_keys=True))
     return runner.EXIT_OK

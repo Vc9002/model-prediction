@@ -3,16 +3,21 @@
 It refuses before its date, while a counted game lacks a final, and a second time. With too few games it
 prints counts and scores nothing, so the read is not used up. The pass rule and every measure come from the
 frozen scoring code.
+
+The finals are saved, then the read is marked spent. A read that dies after the mark is finished by running
+it again: from the saved finals and with the same code only. Nothing is fetched again.
 """
 
 from __future__ import annotations
 
 import json
+import os
 import sys
 from collections.abc import Callable
 from datetime import date, timedelta
 from pathlib import Path
 
+import hashes
 import mlb_log as log
 import runner
 
@@ -225,8 +230,12 @@ def read(
     out: Callable[[str], None] = print,
 ) -> int:
     records = runner.checked_records(root)
-    if (root / log.READ_STARTED).exists() or any(r["kind"] == "read" for r in records):
+    spent = (root / log.READ_STARTED).exists()
+    if any(r["kind"] == "result" for r in records) or (not spent and any(r["kind"] == "read" for r in records)):
         raise runner.Refused("the read has already been run; it runs once")
+    if spent:
+        out("the read is spent and unfinished: finishing it from the saved finals")
+        return _finish(root, copy, records, clock, out)
     first, ends = _window(records)
     today = runner.eastern(clock()).date()
     due = read_date(max(ends.values()))
@@ -248,17 +257,60 @@ def read(
         return runner.EXIT_OK
 
     _frozen()  # an import that fails must fail while the read is still unused
-    scores = {str(r["pk"]): r["score"] for r in rows}
-    log.write_file(root / SCORES, log.canonical({"observed_at_utc": stamps, "scores": scores}))
-    # From here the read is spent, even if the scoring below fails.
-    log.write_file(root / log.READ_STARTED, log.canonical({"started_utc": clock().isoformat()}))
-    log.append(root, "read", None, {**_text_keys(counts), "scores_sha256": _sha(root / SCORES)}, now=clock())
-    result = {"counts": _text_keys(counts), **judge(rows)}
-    log.write_file(root / RESULT, log.canonical(result))
+    saved = [{**row, "date": row["date"].isoformat(), "score": list(row["score"])} for row in rows]
+    _write_whole(
+        root / SCORES,
+        log.canonical({"observed_at_utc": stamps, "counts": _text_keys(counts), "rows": saved}),
+    )
+    # From here the read is spent. A failure below is finished by `_finish`, never by a second fetch.
+    mark = {"started_utc": clock().isoformat(), "scores_sha256": _sha(root / SCORES), **_code_hashes()}
+    _write_whole(root / log.READ_STARTED, log.canonical(mark))
+    return _finish(root, copy, records, clock, out)
+
+
+def _finish(
+    root: Path, copy: Path, records: list[dict], clock: runner.Clock, out: Callable[[str], None]
+) -> int:
+    """Score the saved finals. The first pass and a resumed one both come through here."""
+    mark = json.loads((root / log.READ_STARTED).read_bytes())
+    if {name: mark.get(name) for name in _code_hashes()} != _code_hashes():
+        raise runner.Refused("the read was started with other code; it is not scored again with this code")
+    logged = next((r["data"] for r in records if r["kind"] == "read"), None)
+    wanted = {mark.get("scores_sha256"), (logged or mark).get("scores_sha256")}
+    if not (root / SCORES).is_file() or wanted != {_sha(root / SCORES)}:
+        raise runner.Refused("the saved finals are not the ones the read was spent on; nothing is fetched")
+    saved = json.loads((root / SCORES).read_bytes())
+    rows = [
+        {**row, "date": date.fromisoformat(row["date"]), "score": tuple(row["score"])}
+        for row in saved["rows"]
+    ]
+    if logged is None:
+        data = {**saved["counts"], "scores_sha256": mark["scores_sha256"]}
+        log.append(root, "read", None, data, now=clock())
+    result = {"counts": saved["counts"], **judge(rows)}
+    blob = log.canonical(result)
+    if not (root / RESULT).exists():
+        _write_whole(root / RESULT, blob)
+    elif (root / RESULT).read_bytes() != blob:
+        raise runner.Refused("a saved result differs from this scoring; it is not overwritten")
     log.append(root, "result", None, {"result_sha256": _sha(root / RESULT)}, now=clock())
     log.mirror(root, copy)
     out(json.dumps(result, indent=2, sort_keys=True))
     return runner.EXIT_OK
+
+
+def _code_hashes() -> dict:
+    return {
+        "model_list_sha256": hashes.sha256(hashes.MODEL_FILES),
+        "runner_list_sha256": hashes.sha256(runner.RUNNER_FILES),
+    }
+
+
+def _write_whole(path: Path, blob: bytes) -> None:
+    """The file is whole or it is not there, whenever the process dies."""
+    part = path.with_name(path.name + ".part")
+    log.write_file(part, blob)
+    os.replace(part, path)
 
 
 def _text_keys(counts: dict) -> dict:

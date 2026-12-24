@@ -224,15 +224,28 @@ counts = {"seasons": {2027: {"played": 200, "pairs": 200, "scored": True}}, "pai
           "pairs_p": 200, "cancelled_or_postponed": 0}
 read_forward.sample = lambda *a: (rows(200, 200), counts)
 clock = made.Clock(made.at(made.OPENING.replace(month=10, day=11), 12))
-printed, outcomes = [], []
-for attempt in range(2):
+# The first pass dies after the mark, once the real scoring is done; the second finishes it.
+scoring_of = read_forward.judge
+expected = log.canonical({"counts": read_forward._text_keys(counts), **scoring_of(rows(200, 200))})
+def dies(found):
+    scoring_of(found)
+    read_forward.judge = scoring_of
+    raise MemoryError("made up")
+read_forward.judge = dies
+asked, printed, outcomes = [], [], []
+def capture(request):
+    asked.append(request)
+    return {"observed_at_utc": "x", "games": []}
+for attempt in range(3):
     try:
-        outcomes.append(read_forward.read(root, copy, clock=clock, out=printed.append,
-                        capture=lambda request: {"observed_at_utc": "x", "games": []}))
-    except runner.Refused as error:
+        outcomes.append(read_forward.read(root, copy, clock=clock, out=printed.append, capture=capture))
+    except (MemoryError, runner.Refused) as error:
         outcomes.append(str(error))
+    asked.append(attempt)
 log.check_copy(root, copy)
 print(json.dumps({"judged": judged, "outcomes": outcomes, "printed": printed,
+                  "asked_after_the_first_pass": asked[asked.index(0) + 1:],
+                  "same_bytes": (root / "read" / "result.json").read_bytes() == expected,
                   "kinds": [r["kind"] for r in log.verify(root)]}))
 """
 
@@ -252,7 +265,8 @@ def test_scoring_and_the_one_read(tmp_path: Path) -> None:
     assert judged["0"]["P"] == {"games": 0} and judged["99"]["P"] == {"games": 99}
     assert judged["120"]["P"]["judged"] is False and "passes" not in judged["120"]["P"]["margin"]
     assert judged["200"]["P"]["judged"] is True and judged["200"]["P"]["margin"]["passes"]
-    assert found["outcomes"] == [0, "the read has already been run; it runs once"]
+    assert found["outcomes"] == ["made up", 0, "the read has already been run; it runs once"]
+    assert found["asked_after_the_first_pass"] == [1, 2] and found["same_bytes"]
     assert found["kinds"] == ["start", "window", "read", "result"]
     assert (root / "forward_read_started.json").exists() and (root / "read" / "result.json").exists()
     assert found["printed"][0].startswith("counts: ")

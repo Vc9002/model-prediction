@@ -305,15 +305,14 @@ def _collect(
             errors.append(f"boxscores: {_why(error)}")
             failed = True
         try:
-            replies.append(
-                capture(
-                    {
-                        "op": "schedule",
-                        "start_date": (today - timedelta(days=days_back)).isoformat(),
-                        "end_date": today.isoformat(),
-                    }
-                )
+            reply = capture(
+                {
+                    "op": "schedule",
+                    "start_date": (today - timedelta(days=days_back)).isoformat(),
+                    "end_date": today.isoformat(),
+                }
             )
+            replies.append({**reply, "attempt": attempts})
         except (ChildFailed, subprocess.TimeoutExpired) as error:
             errors.append(f"schedule: {_why(error)}")
             failed = True
@@ -395,7 +394,15 @@ def morning(
         out("an input is stamped later than the cut-off; nothing saved")
         return EXIT_CLOCK
 
-    eligible, causes, listed = slate_of(replies[-1]["reply"], today, cutoff)
+    used = replies[-1]  # an earlier attempt's, when a later request failed
+    eligible, causes, listed = slate_of(used["reply"], today, cutoff)
+    schedule_used = {
+        "attempt": used["attempt"],
+        "attempts": attempts,
+        "observed_at_utc": used["observed_at_utc"],
+        "sha256": used["sha256"],
+        "age_seconds": round((cutoff - instant(used["observed_at_utc"])).total_seconds(), 1),
+    }
     forecasts, reasons, unusable = {}, {}, []
     if eligible:
         with tempfile.TemporaryDirectory(prefix="mlbpa-") as temp:
@@ -451,7 +458,9 @@ def morning(
     files = {
         "schedule.json": log.canonical(replies),
         log.BOXSCORES: b"".join(log.canonical(r) + b"\n" for r in added),
-        "slate.json": log.canonical({"games": eligible, "causes": run["causes"]}),
+        "slate.json": log.canonical(
+            {"games": eligible, "causes": run["causes"], "schedule_reply": schedule_used}
+        ),
         "forecasts.json": log.canonical({"games": forecasts, "reasons": reasons}),
     }
     digest = log.write_day(root, today.isoformat(), files)
@@ -521,15 +530,24 @@ def voided(records: list[dict]) -> set[str]:
     return {r["event_id"] for r in records if r["kind"] == "void"}
 
 
-def void(root: Path, day: date, reason: str, *, clock: Clock = utc_now) -> None:
+def _signed(approver: str, reason: str) -> dict:
+    """Who approved an added command and why. Both go into its log line."""
+    data = {"approver": approver.strip(), "reason": reason.strip()}
+    if not all(data.values()):
+        raise Refused("an approver's name and a reason are both needed")
+    return data
+
+
+def void(root: Path, day: date, *, approver: str, reason: str, clock: Clock = utc_now) -> None:
     """A morning that used wrong inputs counts as misses for both models. Nothing saved is touched."""
+    signed = _signed(approver, reason)
     records = checked_records(root)
     name = day.isoformat()
     if (root / log.READ_STARTED).exists():
         raise Refused("the sealed read has begun")
     if name in voided(records) or all(r["event_id"] != name for r in log.runs(records)):
         raise Refused(f"there is no saved morning to void for {name}")
-    log.append(root, "void", name, {"reason": reason}, now=clock())
+    log.append(root, "void", name, signed, now=clock())
 
 
 def starter_changes(records: list[dict], root: Path) -> int:
@@ -635,29 +653,35 @@ def set_window(
     return data
 
 
-def extend(root: Path, season_end_2028: date, *, clock: Clock = utc_now) -> dict:
+def extend(
+    root: Path, season_end_2028: date, *, approver: str, reason: str, clock: Clock = utc_now
+) -> dict:
     """Record the 2028 season's last day when the window runs on."""
+    signed = _signed(approver, reason)
     records = checked_records(root)
     if not any(r["kind"] == "window" for r in records) or any(r["kind"] == "extend" for r in records):
         raise Refused("there is no window to extend, or it is already extended")
     if (root / log.READ_STARTED).exists() or season_end_2028.year != 2028:
         raise Refused("not after the read, and only to a date in 2028")
-    data = {"season_end": season_end_2028.isoformat()}
+    data = {"season_end": season_end_2028.isoformat(), **signed}
     log.append(root, "extend", None, data, now=clock())
     return data
 
 
-def accept_code(root: Path, approval: str, *, clock: Clock = utc_now) -> dict:
-    """Record a changed runner or capture list after @Chief approved it. The model list cannot change."""
+def accept_code(root: Path, *, approver: str, reason: str, clock: Clock = utc_now) -> dict:
+    """Record a changed runner or capture list after its approval. The model list cannot change."""
+    signed = _signed(approver, reason)
     if (root / HALT).exists():
         raise Halt("HALT.txt is there; only the operator clears it")
     records = log.verify(root)
     if not records:
         raise Refused("the test has not been started in this folder")
+    if (root / log.READ_STARTED).exists():
+        raise Refused("the sealed read has begun; it finishes with the code it started with")
     hashes.check(hashes.MODEL_FILES, HERE, "frozen")
     hashes.check(RUNNER_FILES, HERE, "capture")
     if hashes.sha256(hashes.MODEL_FILES) != records[0]["data"]["model_list_sha256"]:
         raise Halt("the model-file list is not the one the test was started with")
-    data = {"runner_list_sha256": hashes.sha256(RUNNER_FILES), "approval": approval}
+    data = {"runner_list_sha256": hashes.sha256(RUNNER_FILES), **signed}
     log.append(root, "code", None, data, now=clock())
     return data
