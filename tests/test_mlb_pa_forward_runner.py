@@ -936,6 +936,50 @@ def test_sample_leaves_out_by_schedule_and_drops_a_thin_season(trial: made.Trial
     assert counts["misses"] == {"VOIDED_MORNING": 1}
 
 
+def _played_at_a_placeholder(pk: int, day: date, **listing) -> dict:
+    """A played game the schedule shows at 07:33Z, which is before 10:00 ET."""
+    listed = made.game(pk, day, 105, 106, state="Final", score=(3, 2))
+    return {**listed, "gameDate": f"{day.isoformat()}T07:33:00Z", **listing}
+
+
+@pytest.mark.parametrize(
+    "listing", [{"doubleHeader": "Y", "gameNumber": 2}, {}], ids=["second game", "any game"]
+)
+def test_the_clock_rule_never_leaves_out_a_game_with_a_saved_forecast(
+    trial: made.Trial, listing: dict
+) -> None:
+    if listing:
+        trial.world.games = _doubleheader(DAY)
+    else:
+        trial.world.games = [made.game(801300, DAY, 103, 104), made.game(801301, DAY, 105, 106)]
+    assert trial.morning(DAY) == 0
+    assert trial.last_run()["forecast"] == [801300, 801301]
+
+    games = {801301: _played_at_a_placeholder(801301, DAY, **listing)}
+    rows, counts = trial.f.read_forward.sample(trial.root, trial.records(), games)
+
+    assert [r["pk"] for r in rows] == [801301]
+    assert counts["seasons"][2027] == {"played": 1, "pairs": 1, "scored": True}
+
+
+@pytest.mark.parametrize(
+    "listing",
+    [
+        {"doubleHeader": "Y", "gameNumber": 2},
+        {"status": {"abstractGameState": "Final", "detailedState": "Final", "startTimeTBD": True}},
+    ],
+    ids=["second game", "time to be decided"],
+)
+def test_a_missed_morning_counts_a_game_without_a_time_of_its_own(trial: made.Trial, listing: dict) -> None:
+    trial.clean_mornings(1)
+    games = {801301: _played_at_a_placeholder(801301, DAY, **listing)}  # no morning ran that day
+
+    rows, counts = trial.f.read_forward.sample(trial.root, trial.records(), games)
+
+    assert rows == [] and counts["misses"] == {"NO_MORNING_RUN": 1}
+    assert counts["seasons"][2027]["played"] == 1
+
+
 def test_one_game_the_forecast_cannot_do_is_a_miss_and_the_rest_are_saved(trial: made.Trial) -> None:
     good, bad = 802100, 802101
     trial.world.games = [made.game(good, DAY, 101, 102), made.game(bad, DAY, 103, 104)]

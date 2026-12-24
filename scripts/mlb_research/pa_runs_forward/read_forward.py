@@ -87,11 +87,18 @@ def _saved(root: Path, records: list[dict], days: set[str]) -> dict[str, tuple[d
     return found
 
 
-def _listed_early(game: dict, causes: dict) -> bool:
-    """Left out by the schedule, never by the result."""
-    cause = causes.get(str(game["gamePk"]))
+def _listed_early(game: dict, causes: dict, forecasts: dict) -> bool:
+    """Left out by the schedule, never by the result. A game with a saved forecast was not left out."""
+    pk = str(game["gamePk"])
+    if pk in forecasts:
+        return False
+    cause = causes.get(pk)
     if cause is not None:
         return cause == "BEFORE_10_ET"
+    # As the morning run has it: an unset time is only a placeholder, and game two goes by game one.
+    second = game.get("gameNumber") == 2 and game.get("doubleHeader") in runner.DOUBLEHEADER
+    if second or game.get("status", {}).get("startTimeTBD"):
+        return False
     listed = game.get("gameDate")
     return bool(listed) and runner.eastern(runner.instant(listed)).time() < runner.EARLIEST_START
 
@@ -124,7 +131,7 @@ def sample(
             left_out += 1
             continue
         causes, forecasts = saved.get(game["officialDate"], ({}, {}))
-        if _listed_early(game, causes):
+        if _listed_early(game, causes, forecasts):
             continue
         # The read comes after the season: a game still suspended then has no result (plan section 3).
         if runner._state(game).startswith(SUSPENDED):
