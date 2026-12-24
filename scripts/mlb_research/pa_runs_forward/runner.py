@@ -362,6 +362,8 @@ def morning(
         raise Refused("the sealed read has begun; nothing more is added")
     if any(r["event_id"] == today.isoformat() for r in log.runs(records)):
         _second_copy(root, copy, out)
+        if heads is not None:
+            _add_heads(heads, records, out)
         out(f"{today} is already saved")
         return EXIT_OK
 
@@ -467,7 +469,7 @@ def morning(
     record = log.append(root, "run", today.isoformat(), {**run, "files_sha256": digest}, now=clock())
     _second_copy(root, copy, out)
     if heads is not None:
-        _add_head(heads, today, record)
+        _add_heads(heads, [*records, record], out)
 
     out(
         f"{today}: listed {len(listed)}, forecast {len(forecasts)}, pairs with P {run['pairs_p']}, "
@@ -491,13 +493,22 @@ def _second_copy(root: Path, copy: Path, out: Callable[[str], None]) -> None:
         out(f"second copy failed: {type(error).__name__}: {error}")
 
 
-def _add_head(path: Path, day: date, record: dict) -> None:
-    path.parent.mkdir(parents=True, exist_ok=True)
-    new = not path.exists()
-    with open(path, "a", encoding="utf-8", newline="") as handle:
-        if new:
-            handle.write("date,seq,hash\n")
-        handle.write(f"{day},{record['seq']},{record['hash']}\n")
+def _add_heads(path: Path, records: list[dict], out: Callable[[str], None]) -> None:
+    """One line per saved morning in the tracked file. A line a failed write lost is added next time."""
+    try:
+        written = path.read_text(encoding="utf-8", errors="replace") if path.exists() else ""
+        have = set(written.splitlines())
+        lines = [f"{r['event_id']},{r['seq']},{r['hash']}" for r in log.runs(records)]
+        new = [line for line in lines if line not in have]
+        if not new:
+            return
+        path.parent.mkdir(parents=True, exist_ok=True)
+        # A write cut off part way leaves no newline; the next line must not run into it.
+        lead = "date,seq,hash\n" if not written else "" if written.endswith("\n") else "\n"
+        with open(path, "a", encoding="utf-8", newline="") as handle:
+            handle.write(lead + "".join(f"{line}\n" for line in new))
+    except OSError as error:
+        out(f"chain heads not written: {type(error).__name__}: {error}")
 
 
 # --- counts, window, code -----------------------------------------------------------------------

@@ -249,7 +249,7 @@ class Trial:
         self.printed: list[str] = []
         forward.runner.start(self.root, self.data, clock=self.clock)
 
-    def morning(self, day: date, hour: int = 9, minute: int = 0) -> int:
+    def morning(self, day: date, hour: int = 9, minute: int = 0, heads: Path | None = None) -> int:
         self.clock.now = at(day, hour, minute)
         return self.f.runner.morning(
             self.root,
@@ -258,6 +258,7 @@ class Trial:
             sleep=self.clock.sleep,
             capture=self.world.capture,
             forecaster=self.world.forecaster,
+            heads=heads,
             out=self.printed.append,
         )
 

@@ -692,6 +692,45 @@ def test_a_spent_read_takes_no_other_finals_code_or_result(
     assert _finish_read(trial) == 0
 
 
+def test_the_tracked_file_takes_each_mornings_chain_head(trial: made.Trial, tmp_path: Path) -> None:
+    heads = tmp_path / "tracked" / "heads.csv"
+    days = [made.OPENING + timedelta(days=i) for i in range(4)]
+    for pk, day in enumerate(days, 800000):
+        trial.a_day(day, pk)
+
+    def expected() -> list[str]:
+        runs = trial.f.mlb_log.runs(trial.records())
+        return ["date,seq,hash", *(f"{r['event_id']},{r['seq']},{r['hash']}" for r in runs)]
+
+    def written() -> list[str]:
+        return heads.read_text(encoding="utf-8").splitlines()
+
+    assert trial.morning(days[0], heads=heads) == 0
+    assert written() == expected()
+
+    # The drive refuses the write: the morning still stands, and the line is added by the next pass.
+    kept = heads.read_bytes()
+    heads.unlink()
+    heads.mkdir()
+    trial.finish(days[1])
+    assert trial.morning(days[1], heads=heads) == 0
+    assert any(line.startswith("chain heads not written") for line in trial.printed)
+    heads.rmdir()
+    heads.write_bytes(kept)
+    assert trial.morning(days[1], 9, 15, heads=heads) == 0
+    assert written() == expected()
+
+    # A line cut off part way is left as it is, and the whole line goes on the next one.
+    trial.finish(days[2])
+    assert trial.morning(days[2]) == 0
+    cut = heads.read_bytes() + b"2027-"
+    heads.write_bytes(cut)
+    trial.finish(days[3])
+    assert trial.morning(days[3], heads=heads) == 0
+    assert heads.read_bytes().startswith(cut + b"\n")
+    assert [line for line in written() if line != "2027-"] == expected()
+
+
 # --- the command line ---------------------------------------------------------------------------
 
 
@@ -729,6 +768,23 @@ def test_command_line_refuses_halts_and_locks(forward, tmp_path: Path, monkeypat
     assert (trial.root / "HALT.txt").read_text(encoding="utf-8").count("\n") == 1
     assert command.main(["--root", str(trial.root), "morning"]) == 2
     assert (trial.root / "HALT.txt").read_text(encoding="utf-8").count("\n") == 1
+
+
+@windows_only
+def test_the_heads_path_is_used_for_the_real_root_only(forward, tmp_path: Path, monkeypatch) -> None:
+    command = forward.run_forward
+    monkeypatch.setattr(command, "quiet", lambda: None)
+    monkeypatch.setenv("MODEL_PREDICTION_RUNTIME_ROOT", str(tmp_path / "runtime"))
+    monkeypatch.setattr(forward.mlb_log, "COPY_ROOT", tmp_path / "copy")
+    monkeypatch.setattr(forward.runner, "HEADS", tmp_path / "default.csv")
+    used: list[Path | None] = []
+    monkeypatch.setattr(forward.runner, "morning", lambda root, copy, **more: used.append(more["heads"]) or 0)
+    given = tmp_path / "given.csv"
+
+    assert command.main(["morning", "--heads", str(given)]) == 0
+    assert command.main(["morning"]) == 0
+    assert command.main(["--root", str(tmp_path / "dry"), "morning", "--heads", str(given)]) == 0
+    assert used == [given, tmp_path / "default.csv", None]
 
 
 @windows_only

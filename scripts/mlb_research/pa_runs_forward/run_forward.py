@@ -47,7 +47,8 @@ def parser() -> argparse.ArgumentParser:
     commands = top.add_subparsers(dest="command", required=True)
     start = commands.add_parser("start", help="freeze the pre-2027 box scores and write the first line")
     start.add_argument("--data", default=str(DATA))
-    commands.add_parser("morning", help="the 09:00 ET run")
+    morning = commands.add_parser("morning", help="the 09:00 ET run")
+    morning.add_argument("--heads", type=Path, help="the tracked file that takes the chain heads")
     commands.add_parser("counts", help="what has been saved, as counts")
     window = commands.add_parser("set-window", help="fix the first counted date, once")
     window.add_argument("first", type=date.fromisoformat)
@@ -69,7 +70,9 @@ def _run(args: argparse.Namespace, root: Path, copy: Path, real: bool) -> int:
     if args.command in COMPUTING:
         runner.check_versions()
     if args.command == "morning":
-        return runner.morning(root, copy, sleep=time.sleep, heads=runner.HEADS if real else None)
+        return runner.morning(
+            root, copy, sleep=time.sleep, heads=(args.heads or runner.HEADS) if real else None
+        )
     if args.command == "read":
         return read_forward.read(root, copy)
     if args.command == "health":
