@@ -184,3 +184,36 @@ def test_monitor_queries_are_answered_from_their_indexes(tmp_path):
     MarketQuoteWarehouse(db_path=quotes).close()
     with sqlite3.connect(quotes) as conn:
         assert "idx_market_quotes_with_depth" in plan(conn, monitor.QUOTES_WITH_DEPTH_SQL)
+
+
+def test_warehouse_audit_counts_quotes_without_a_second_scan(monkeypatch, tmp_path):
+    paths = RuntimePaths(tmp_path / "repo", tmp_path / "runtime")
+    paths.market_quotes_db.parent.mkdir(parents=True)
+    with sqlite3.connect(paths.market_quotes_db) as conn:
+        conn.execute(
+            "CREATE TABLE market_quotes (sport TEXT, observed_at_utc TEXT, depth_liquidity_usd REAL)"
+        )
+    empty = monitor.audit_market_quotes_warehouse(paths)
+    assert (empty["status"], empty["total_quotes"], empty["depth_coverage_pct"]) == ("EMPTY", 0, 0.0)
+    with sqlite3.connect(paths.market_quotes_db) as conn:
+        conn.executemany(
+            "INSERT INTO market_quotes VALUES (?, '2026-10-24T20:00:00Z', ?)",
+            [("nba", 100), ("nba", None), ("nfl", 100), (None, 100)],
+        )
+
+    statements: list[str] = []
+    connect = sqlite3.connect
+
+    def traced(*args, **kwargs):
+        conn = connect(*args, **kwargs)
+        conn.set_trace_callback(statements.append)
+        return conn
+
+    monkeypatch.setattr(monitor.sqlite3, "connect", traced)
+    # A row with no sport is still a quote; is_sport_off_season only sees the label.
+    monkeypatch.setattr(monitor, "is_sport_off_season", lambda sport, today: (True, ""))
+    result = monitor.audit_market_quotes_warehouse(paths)
+    assert (result["total_quotes"], result["quotes_with_depth"]) == (4, 3)
+    # The live table's index is 300 MB; the plain count walked all of it again.
+    assert [s for s in statements if s.strip().lower() == "select count(*) from market_quotes"] == []
+    assert len([s for s in statements if "GROUP BY sport" in s]) == 1

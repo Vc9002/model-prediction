@@ -198,19 +198,19 @@ def audit_market_quotes_warehouse(runtime_paths: RuntimePaths) -> dict[str, Any]
 
     conn = sqlite3.connect(str(db_path))
     cur = conn.cursor()
-    cur.execute("SELECT count(*) FROM market_quotes")
-    total_quotes = cur.fetchone()[0]
-
     cur.execute(QUOTES_WITH_DEPTH_SQL)
     with_depth = cur.fetchone()[0]
 
     cur.execute("SELECT sport, count(*), max(observed_at_utc) FROM market_quotes GROUP BY sport")
+    sport_rows = cur.fetchall()
+    # Every row is in exactly one group; a separate count(*) would walk the same index a second time.
+    total_quotes = sum(count for _, count, _ in sport_rows)
     sports_breakdown = {}
     today = datetime.now(ZoneInfo("America/New_York")).date()
     yesterday_iso = (today - timedelta(days=1)).isoformat()
     stale_active_sports = []
     switched_off = switched_off_labels()
-    for r in cur.fetchall():
+    for r in sport_rows:
         sport, count, latest = r
         off_season, _ = is_sport_off_season(sport, today)
         quiet = not latest or str(latest)[:10] < yesterday_iso
