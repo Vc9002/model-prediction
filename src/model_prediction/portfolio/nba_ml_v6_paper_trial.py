@@ -42,6 +42,7 @@ from .auto_executor import (
     _base_auto_execution_kwargs_from_state,
     load_auto_buyer_state,
     parse_state_switch,
+    read_open_trial_picks,
     write_versioned_state_file,
 )
 from .ncaab_paper_trial import _paper_position_keys
@@ -329,7 +330,7 @@ def run_nba_ml_v6_paper_trial(
     if state.get("enabled") is not True:
         return {"status": "disabled", "reason": "auto_buyer_disabled"}
     now = utc_now()
-    source = pick_source or (lambda: read_picks() + read_flat_picks())
+    source = pick_source or (lambda: read_open_trial_picks(lambda: read_picks() + read_flat_picks()))
     templates = _template_games(source(), now=now, lookahead_hours=float(state["max_event_lookahead_hours"]))
     # One buy per game: a game the trial already holds is not priced again.
     already = _bought_keys(paper_root)

@@ -399,7 +399,11 @@ class DashboardCache:
 
 
 def read_sqlite_authority_picks(
-    tier: str, *, paths: RuntimePaths | None = None, status: str | None = None
+    tier: str,
+    *,
+    paths: RuntimePaths | None = None,
+    status: str | None = None,
+    full_read_order: bool = False,
 ) -> list[dict[str, Any]]:
     """One tier's rows straight from the canonical SQLite ledger, in the cache's row shape.
 
@@ -410,19 +414,28 @@ def read_sqlite_authority_picks(
 
     ``status`` reads one lifecycle state only (the buyer's fresh look at open rows: tens of rows in
     well under a second, against the full read's 15-60 s). Retired rows are filtered in SQL.
+
+    ``full_read_order`` lists rows that share a ``created_at_utc`` the way a full tier read does (by
+    sport, then insertion): a ``status`` read walks other indexes and would tie them differently.
     """
     resolved = paths if paths is not None else RuntimePaths.resolve()
     if not resolved.ledgers_db.is_file():
         raise FileNotFoundError(f"canonical ledger database is missing: {resolved.ledgers_db}")
     store = RuntimeLedgerStore(resolved)
     try:
-        return [
-            json.loads(json.dumps(DashboardCache._dashboard_row(row)))
-            for row in store.pick_rows(tier=tier, status=status, exclude_statuses=RETIRED_STATUSES)
-            if row.get("status") not in RETIRED_STATUSES
-        ]
+        rows = store.pick_rows(
+            tier=tier, status=status, exclude_statuses=RETIRED_STATUSES, stable_order=full_read_order
+        )
     finally:
         store.close()
+    if full_read_order:
+        # Stable, so rows equal on both keys keep the insertion order ``stable_order`` gave them.
+        rows.sort(key=lambda row: (row["created_at_utc"], row["sport"]))
+    return [
+        json.loads(json.dumps(DashboardCache._dashboard_row(row)))
+        for row in rows
+        if row.get("status") not in RETIRED_STATUSES
+    ]
 
 
 def _row_to_dict(row: sqlite3.Row) -> dict[str, Any]:

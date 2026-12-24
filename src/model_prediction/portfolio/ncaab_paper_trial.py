@@ -28,6 +28,7 @@ from .auto_executor import (
     AutoPolymarketBuyer,
     load_auto_buyer_state,
     parse_state_switch,
+    read_open_trial_picks,
     write_versioned_state_file,
 )
 
@@ -272,7 +273,7 @@ def run_ncaab_spread_paper_trial() -> dict[str, Any]:
     already_recorded = _recorded_paper_dedup_keys(paper_root)
     seen: set[tuple[str, ...]] = set()
     picks: list[dict[str, Any]] = []
-    for row in read_picks() + read_flat_picks():
+    for row in read_open_trial_picks(lambda: read_picks() + read_flat_picks()):
         if row.get("status") != "open":
             continue
         if not eligible_trial_pick(row, min_edge=min_edge, max_edge=max_edge, model_id=model_id):
