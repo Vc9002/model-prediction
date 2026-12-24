@@ -422,15 +422,29 @@ def read_sqlite_authority_picks(
     if not resolved.ledgers_db.is_file():
         raise FileNotFoundError(f"canonical ledger database is missing: {resolved.ledgers_db}")
     store = RuntimeLedgerStore(resolved)
+    column_times: dict[str, str] = {}
     try:
         rows = store.pick_rows(
             tier=tier, status=status, exclude_statuses=RETIRED_STATUSES, stable_order=full_read_order
         )
+        if full_read_order:
+            # ``pick_rows`` answers with the decision payload's created_at_utc, which can differ from the
+            # column a full read is ordered by.
+            column_times = {
+                record["pick_id"]: record["created_at_utc"]
+                for record in store.records(
+                    tier=tier,
+                    status=status,
+                    exclude_statuses=RETIRED_STATUSES,
+                    without_feature_payload=True,
+                )
+            }
     finally:
         store.close()
     if full_read_order:
-        # Stable, so rows equal on both keys keep the insertion order ``stable_order`` gave them.
-        rows.sort(key=lambda row: (row["created_at_utc"], row["sport"]))
+        # Stable, so rows equal on both keys keep the insertion order ``stable_order`` gave them. A row
+        # that left this status between the two reads raises: the caller then does the full read.
+        rows.sort(key=lambda row: (column_times[row["pick_id"]], row["sport"]))
     return [
         json.loads(json.dumps(DashboardCache._dashboard_row(row)))
         for row in rows

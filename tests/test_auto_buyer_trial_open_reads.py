@@ -89,6 +89,43 @@ def test_open_read_matches_the_full_readers_rows_and_order(full_rows):
     assert len(rows) == 12
 
 
+def test_open_read_orders_by_the_records_own_time_not_the_payloads(tmp_path, monkeypatch):
+    """A row whose saved decision carries a later time than its record keeps the record's place."""
+    monkeypatch.setenv("MODEL_PREDICTION_RUNTIME_ROOT", str(tmp_path))
+    monkeypatch.setenv("MODEL_PREDICTION_LEDGER_AUTHORITY", "sqlite")
+    store = RuntimeLedgerStore(RuntimePaths.resolve(require_external_runtime=False))
+    try:
+        for pick_id, column_time, payload_time in (
+            ("a", "2026-11-29T10:00:00Z", "2026-11-29T12:00:00Z"),
+            ("b", "2026-11-29T11:00:00Z", "2026-11-29T11:00:00Z"),
+        ):
+            assert store.apply(
+                LedgerMutation(
+                    pick_id=pick_id,
+                    operation_id=f"op-{pick_id}",
+                    ledger_tier="main",
+                    sport="ncaab",
+                    event_type="append",
+                    created_at_utc=column_time,
+                    event_id=f"ev-{pick_id}",
+                    market_type="spread",
+                    selection="away",
+                    line=-3.5,
+                    model_id="ncaab-spread-v6",
+                    decision_payload={"pick_id": pick_id, "created_at_utc": payload_time},
+                )
+            )
+        cache = DashboardCache(tmp_path / "data", db_path=tmp_path / "cache.db", ledger_store=store)
+        cache.refresh()
+        full = cache.read_picks("main")
+    finally:
+        store.close()
+    rows = auto_executor.read_open_trial_picks(_must_not_read)
+    assert [row["pick_id"] for row in full] == ["a", "b"]
+    assert rows == full
+    assert rows[0]["created_at_utc"] == "2026-11-29T12:00:00Z"
+
+
 @pytest.mark.parametrize("authority", ["xlsx", "sqlite"])
 def test_the_full_readers_stay_the_source_without_a_canonical_ledger(tmp_path, monkeypatch, authority):
     monkeypatch.setenv("MODEL_PREDICTION_RUNTIME_ROOT", str(tmp_path / "empty"))
