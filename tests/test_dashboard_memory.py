@@ -7,6 +7,7 @@ import importlib
 import json
 import os
 import pickle
+import shutil
 import sqlite3
 import threading
 import time
@@ -476,3 +477,26 @@ def test_model_workbooks_are_parsed_again_only_after_they_change(tmp_path, monke
 
     kept.unlink()
     assert set(evidence.model_ledger_comparison()["models"]) == {"changed"}
+
+
+def test_a_workbook_replaced_at_the_same_size_and_time_is_parsed_again(tmp_path, monkeypatch, patch_dash):
+    patch_dash("DATA", tmp_path)
+    path = tmp_path / "model_ledgers" / "swapped.xlsx"
+    _write_workbook(path, [_open_prediction(1)])
+    evidence.model_ledger_comparison()
+    before = path.stat()
+
+    replacement = tmp_path / "replacement.xlsx"
+    shutil.copy2(path, replacement)
+    os.utime(replacement, ns=(before.st_atime_ns, before.st_mtime_ns))
+    os.replace(replacement, path)
+    after = path.stat()
+    assert (after.st_mtime_ns, after.st_size) == (before.st_mtime_ns, before.st_size)
+
+    parsed: list[str] = []
+    real_read = evidence._read_model_ledger_rows
+    monkeypatch.setattr(
+        evidence, "_read_model_ledger_rows", lambda path: parsed.append(path.stem) or real_read(path)
+    )
+    evidence.model_ledger_comparison()
+    assert parsed == ["swapped"]
