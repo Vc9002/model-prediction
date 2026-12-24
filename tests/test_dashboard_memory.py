@@ -67,6 +67,26 @@ def _cache_with_rows(tmp_path, tier: str, rows: list[dict]) -> DashboardCache:
     return dc
 
 
+def test_interrupted_snapshot_save_leaves_the_previous_file_loadable(tmp_path, monkeypatch):
+    monkeypatch.setattr(common, "_SNAPSHOT_FILE", tmp_path / "snap.pkl")
+    monkeypatch.setattr(common, "_CACHE", {"a": (1.0, {"n": 1}), "b": (2.0, [2])})
+    common._cache_snapshot_save(["a", "b"])
+    good = (tmp_path / "snap.pkl").read_bytes()
+
+    # A save that dies with the first entry already written.
+    monkeypatch.setattr(common, "_CACHE", {"a": (3.0, {"n": "x" * 200_000}), "b": (4.0, threading.Lock())})
+    with pytest.raises(TypeError):
+        common._cache_snapshot_save(["a", "b"])
+    assert (tmp_path / "snap.pkl").read_bytes() == good
+    assert not list(tmp_path.glob("*.tmp"))
+
+    # What a killed process leaves: a cut-off temporary file beside the last complete one.
+    (tmp_path / "snap.pkl.123_456.tmp").write_bytes(good[: len(good) // 2])
+    monkeypatch.setattr(common, "_CACHE", {})
+    assert common._cache_snapshot_load() == 2
+    assert common._CACHE["a"][1] == {"n": 1}
+
+
 def test_tier_replacement_serialises_one_row_at_a_time(tmp_path, monkeypatch):
     dumped: list[int] = []
     at_insert: list[int] = []

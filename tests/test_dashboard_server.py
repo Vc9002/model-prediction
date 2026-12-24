@@ -2697,6 +2697,63 @@ def test_forever_warmer_does_not_block_interpreter_exit(tmp_path: Path) -> None:
         assert "failed" not in log.read_text(encoding="utf-8")
 
 
+_SNAPSHOT_BURST_CHILD = _FOREVER_WARMER_CHILD.replace(
+    "threading.Thread(\n",
+    """saved = []
+d._cache_snapshot_save = lambda keys: saved.append(sorted(keys))
+d._SNAPSHOT_QUIET_SECONDS = 1.0
+d._warm_sleep = lambda seconds, seen_wake=None: time.sleep(0.05)
+
+threading.Thread(
+""",
+    1,
+) + """time.sleep(3)
+print("SAVES", len(saved), len(saved[0]) if saved else 0)
+"""
+
+
+def test_forever_warmer_saves_the_snapshot_once_per_burst(tmp_path):
+    root = Path(__file__).resolve().parents[1]
+    env = {k: v for k, v in os.environ.items() if not k.startswith("MODEL_PREDICTION_")}
+    env["MODEL_PREDICTION_SKIP_DOTENV"] = "1"
+    env["PYTHONPATH"] = os.pathsep.join([str(root), str(root / "src")])
+    result = subprocess.run(
+        [sys.executable, "-c", _SNAPSHOT_BURST_CHILD, str(tmp_path)],
+        cwd=root,
+        env=env,
+        capture_output=True,
+        text=True,
+        timeout=60,
+        check=False,
+    )
+
+    assert result.returncode == 0, f"stdout: {result.stdout!r}\nstderr: {result.stderr!r}"
+    assert "WARMED" in result.stdout
+    assert "SAVES 1 7" in result.stdout, result.stdout
+
+
+def test_snapshot_is_saved_after_the_builds_stop_and_no_later_than_the_cap():
+    saves = dashboard_server._SnapshotSaves()
+    quiet = dashboard_server._SNAPSHOT_QUIET_SECONDS
+    cap = dashboard_server._SNAPSHOT_MAX_DELAY
+    assert not saves.claim(1000.0, building=False)  # nothing built yet
+
+    saves.built(1000.0)
+    assert not saves.claim(1000.0 + quiet - 1, building=False)
+    assert not saves.claim(1000.0 + quiet, building=True)  # more of the burst is coming
+    assert saves.claim(1000.0 + quiet, building=False)
+    assert not saves.claim(1000.0 + quiet, building=False)  # one caller only
+
+    # Builds that never stop for long still reach the disk.
+    start = 2000.0
+    at = start
+    while at < start + cap:
+        saves.built(at)
+        assert not saves.claim(at + 1, building=False)
+        at += quiet / 2
+    assert saves.claim(start + cap, building=True)
+
+
 def test_warm_fingerprint_changes_when_canonical_ledger_appends(monkeypatch, tmp_path):
     from model_prediction.runtime_ledger_store import RuntimeLedgerStore
     from model_prediction.runtime_paths import RuntimePaths

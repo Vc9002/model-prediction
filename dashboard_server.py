@@ -346,12 +346,47 @@ def _warm_sleep(seconds: float, seen_wake: float | None = None) -> None:
         cooperative_sleep(0.5)
 
 
+# A source change rebuilds all 7 keys, and saving after each one rewrote the whole
+# snapshot (~40 MB, all keys) 7 times over. It only has to be there for the next
+# start, so one save once the builds stop is enough; the cap covers builds that
+# never stop long enough (a daily run changes the ledgers for half an hour).
+_SNAPSHOT_QUIET_SECONDS = 60.0
+_SNAPSHOT_MAX_DELAY = 300.0
+
+
+class _SnapshotSaves:
+    """Which warmer builds the snapshot on disk does not have yet."""
+
+    def __init__(self) -> None:
+        self._lock = _threading.Lock()
+        self._first: float | None = None
+        self._last = 0.0
+
+    def built(self, now: float) -> None:
+        with self._lock:
+            self._last = now
+            if self._first is None:
+                self._first = now
+
+    def claim(self, now: float, building: bool) -> bool:
+        """True for the one caller that should save now."""
+        with self._lock:
+            if self._first is None:
+                return False
+            quiet = not building and now - self._last >= _SNAPSHOT_QUIET_SECONDS
+            if not quiet and now - self._first < _SNAPSHOT_MAX_DELAY:
+                return False
+            self._first = None
+            return True
+
+
 def _warm_caches(forever: bool = False) -> None:
     """Pre-compute all expensive endpoints in parallel background threads.
 
     One pass by default, so the first browser request hits the cache instead of
     blocking on cold Excel/JSONL reads. With forever=True (the server) each entry
-    is then kept fresh and snapshotted to disk whenever its source files change.
+    is then kept fresh, and the cache is snapshotted to disk after a burst of
+    rebuilds.
     """
     warmers = [
         ("status", 30, status),
@@ -372,6 +407,7 @@ def _warm_caches(forever: bool = False) -> None:
     ]
 
     first_pass: set[str] = set()
+    saves = _SnapshotSaves()
     if forever:
         for key, _ttl, _builder in warmers:
             _TTL_OVERRIDE[key] = _warm_max_age(key) + 60
@@ -422,11 +458,7 @@ def _warm_caches(forever: bool = False) -> None:
                     first_pass.add(key)
                     if forever and len(first_pass) == len(warmers):
                         _WARMING["on"] = False
-                    if forever:
-                        try:
-                            _cache_snapshot_save([k for k, _t, _b in warmers])
-                        except Exception as exc:  # noqa: BLE001
-                            _log(f"cache snapshot save failed (non-fatal): {exc!r}")
+                    saves.built(built_at)
             except Exception as exc:  # noqa: BLE001
                 _log(f"cache warmer: {key} failed (non-fatal): {exc!r}")
                 built_at = time.monotonic()  # back off instead of hot-looping on errors
@@ -435,6 +467,11 @@ def _warm_caches(forever: bool = False) -> None:
                     _WARMING["on"] = False
             if not forever:
                 return
+            if saves.claim(time.monotonic(), _WARM_BUILD_LOCK.locked()):
+                try:
+                    _cache_snapshot_save([k for k, _t, _b in warmers])
+                except Exception as exc:  # noqa: BLE001
+                    _log(f"cache snapshot save failed (non-fatal): {exc!r}")
             _warm_sleep(30, seen_wake)
 
     # concurrent.futures registers an atexit hook (threading._register_atexit)
