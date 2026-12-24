@@ -464,6 +464,30 @@ def test_window_needs_seven_clean_mornings_and_is_fixed_once(
         runner.extend(trial.root, date(2028, 9, 30), **SIGNED, clock=trial.clock)
 
 
+@pytest.mark.parametrize("eighth", ["failed", "not run yet"])
+def test_window_is_refused_on_a_morning_with_no_saved_run(trial: made.Trial, eighth: str) -> None:
+    runner = trial.f.runner
+    day = trial.clean_mornings(7) + timedelta(days=1)
+    trial.a_day(day, 800500)
+    trial.finish(day)
+    if eighth == "failed":
+        trial.world.forecast_fails = True
+        assert trial.morning(day) == runner.EXIT_FAILED
+    else:
+        trial.clock.now = made.at(day)
+
+    with pytest.raises(runner.Refused, match="this morning has no saved run"):
+        runner.set_window(
+            trial.root,
+            day + timedelta(days=1),
+            date(2027, 9, 26),
+            clock=trial.clock,
+            capture=lambda request: {"games": []},
+        )
+
+    assert not any(r["kind"] == "window" for r in trial.records())
+
+
 @pytest.mark.parametrize(
     ("needed", "unforecast", "runs_on"),
     [(3, 0, False), (4, 0, True), (3, 1, True)],

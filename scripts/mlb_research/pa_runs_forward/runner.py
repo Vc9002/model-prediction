@@ -758,13 +758,13 @@ def set_window(
         raise Refused("the window is already set; it never moves")
     if first != today + timedelta(days=1):
         raise Refused("the first counted date must be the next date after today")
-    if clean_in_a_row(records) < 7 or date.fromisoformat(
-        log.runs(records)[-1]["event_id"]
-    ) < today - timedelta(days=1):
+    if clean_in_a_row(records) < 7:
         raise Refused(
             f"seven clean mornings up to now are needed; there are {clean_in_a_row(records)} "
             "up to the last saved one"
         )
+    if log.runs(records)[-1]["event_id"] != today.isoformat():  # a failed or skipped morning ends nothing
+        raise Refused("this morning has no saved run: the seven clean mornings have to end today")
     games = capture({"op": "season", "start_date": first.isoformat(), "end_date": season_end.isoformat()})
     scheduled = {
         int(g["gamePk"])
