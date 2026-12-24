@@ -451,6 +451,33 @@ def test_sample_leaves_out_by_schedule_and_drops_a_thin_season(trial: made.Trial
     assert counts["seasons"][2027] == {"played": 3, "pairs": 2, "scored": False}
 
 
+def test_postponed_and_suspended_games_are_read_from_the_right_morning(trial: made.Trial) -> None:
+    """Plan section 3: a postponed game takes the morning it is played, a suspended one the morning it began."""
+    first, second = made.OPENING, made.OPENING + timedelta(days=1)
+    moved, halted = 801100, 801101
+    trial.world.games = [made.game(moved, first, 101, 102), made.game(halted, first, 103, 104)]
+    assert trial.morning(first) == 0
+    assert trial.last_run()["forecast"] == [moved, halted]
+
+    # One is put off to the next day. The other stopped part way: it resumes that day under its first date.
+    def resumed(**listing) -> dict:
+        return {**made.game(halted, second, 103, 104, **listing), "officialDate": first.isoformat()}
+
+    trial.world.games = [made.game(moved, second, 101, 102), resumed()]
+    assert trial.morning(second) == 0
+    assert trial.last_run()["forecast"] == [moved]
+
+    trial.world.games = [
+        made.game(moved, first, 101, 102, state="Postponed"),
+        made.game(moved, second, 101, 102, state="Final", score=(3, 2)),
+        resumed(state="Final", score=(5, 4)),
+    ]
+    read = trial.f.read_forward
+    games, _ = read._season_games(first, {2027: second}, trial.world.capture)
+    rows, _ = read.sample(trial.root, trial.records(), games)
+    assert [(r["pk"], r["date"]) for r in rows] == [(moved, second), (halted, first)]
+
+
 # --- the command line ---------------------------------------------------------------------------
 
 
