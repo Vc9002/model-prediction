@@ -28,8 +28,6 @@ Closed since 12-12 (this session, dropped/noted): `nba_pretip_reprice` journal n
    - Two `not_bought_check` nits, each can only cause a false not-bought alarm: a pass longer than 3 min loses its own
      refusals (`since` in `_reason_for`), and a `rejected_tip_time_mismatch` in the last 20 s replaces an earlier
      deliberate refusal.
-   - Stale: `health_watch.GAP_WATCH` has `nba-pretip-capture` at a 10.0 min cadence (5 tests pin it) but the task
-     runs every 5 min, so a gap alarm fires at 30 min, not 15.
    - Open operator decisions from 12-12 review: whether `ncaab-spread-v8` spread (`35–59` paper, Brier `0.2614`,
      slope `0.0775`) should join `SHADOW_ONLY_CALIBRATIONS`/`BEST_OOF_FALLBACK_GROUPS` or pause its paper cohort;
      and whether `nba-elo-trend-lr-v5` (`temperature=1.7` fit on disk, unused because `auto_executor.py` reads

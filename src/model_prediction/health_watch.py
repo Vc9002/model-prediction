@@ -88,7 +88,7 @@ NOT_WATCHED_WORKERS = frozenset({"rebuild-shadow"})  # frozen tree, its task is 
 # window come from scripts/register_windows_tasks.ps1.
 GAP_FACTOR = 3.0
 GAP_WATCH: dict[str, tuple[float, tuple[int, int] | None, tuple[int, int] | None]] = {
-    "nba-pretip-capture": (10.0, (11, 0), (2, 0)),
+    "nba-pretip-capture": (5.0, (11, 0), (2, 0)),
     "ncaaf-prekickoff-capture": (10.0, (9, 5), (1, 5)),
     "production": (180.0, None, None),
     # Triggers 01:00 and 06:00, so the longest normal gap is about 19 h: 420 minutes puts the finding at 21 h.

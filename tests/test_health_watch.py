@@ -79,13 +79,15 @@ class Runs:
 
 
 def healthy(root: Path, now: datetime = NOON, *, daily: bool = True) -> Runs:
-    """A quiet system: daily every 90 minutes, captures every 10, production every 3 hours. ``daily=False``
+    """A quiet system: daily every 90 minutes, NBA captures every 5, NCAAF captures every 10,
+    production every 3 hours. ``daily=False``
     leaves the daily history to the test, so a failure streak is not broken by a fixture success."""
     runs = Runs(root)
     for index in range(1, 4 if daily else 0):
         runs.add("daily", now - timedelta(minutes=90 * index + 5), minutes=20)
+    for index in range(1, 19):
+        runs.add("nba-pretip-capture", now - timedelta(minutes=5 * index + 2))
     for index in range(1, 10):
-        runs.add("nba-pretip-capture", now - timedelta(minutes=10 * index + 2))
         runs.add("ncaaf-prekickoff-capture", now - timedelta(minutes=10 * index + 3))
     runs.add("production", now - timedelta(hours=1))
     runs.add("settle", now - timedelta(hours=6))
@@ -446,7 +448,7 @@ def test_a_young_or_healthy_started_row_is_not_stalled(tmp_path: Path) -> None:
 # ------------------------------------------------------------------------------------------ cadence gaps
 def test_a_capture_worker_with_no_completed_run_for_three_cadences_is_a_gap(tmp_path: Path) -> None:
     runs = Runs(tmp_path)
-    runs.add("nba-pretip-capture", NOON - timedelta(minutes=45))
+    runs.add("nba-pretip-capture", NOON - timedelta(minutes=21))  # finished 16 minutes ago
     gap = [f for f in report(tmp_path).actionable() if f.kind == "capture_gap"]
     assert "nba-pretip-capture" in [f.worker for f in gap]
     assert gap[0].run_id is not None
@@ -454,7 +456,7 @@ def test_a_capture_worker_with_no_completed_run_for_three_cadences_is_a_gap(tmp_
 
 def test_a_capture_gap_under_three_cadences_or_outside_the_window_is_not_a_gap(tmp_path: Path) -> None:
     runs = Runs(tmp_path)
-    runs.add("nba-pretip-capture", NOON - timedelta(minutes=25))
+    runs.add("nba-pretip-capture", NOON - timedelta(minutes=19))  # finished 14 minutes ago
     runs.add("ncaaf-prekickoff-capture", NOON - timedelta(minutes=25))
     runs.add("production", NOON - timedelta(hours=2))
     runs.add("settle", NOON - timedelta(hours=11))
@@ -473,10 +475,10 @@ def test_a_capture_gap_under_three_cadences_or_outside_the_window_is_not_a_gap(t
 def test_the_gap_is_counted_from_the_window_opening_not_from_yesterday(tmp_path: Path) -> None:
     runs = Runs(tmp_path)
     runs.add("nba-pretip-capture", datetime(2026, 12, 4, 4, 0, tzinfo=UTC))  # last night
-    opened_ago = datetime(2026, 12, 4, 16, 20, tzinfo=UTC)  # 11:20 ET, the window opened at 11:00
+    opened_ago = datetime(2026, 12, 4, 16, 10, tzinfo=UTC)  # 11:10 ET, the window opened at 11:00
     assert "capture_gap:nba-pretip-capture" not in kinds(report(tmp_path, now=opened_ago))
     assert "capture_gap:nba-pretip-capture" in kinds(
-        report(tmp_path, now=datetime(2026, 12, 4, 17, 0, tzinfo=UTC))
+        report(tmp_path, now=datetime(2026, 12, 4, 16, 20, tzinfo=UTC))
     )
 
 
@@ -675,7 +677,11 @@ def test_each_incident_is_paged_once_then_not_again(tmp_path: Path) -> None:
     runs = healthy(tmp_path)
     run_id = runs.killed("daily", NOON - timedelta(minutes=30), 3600.0)
     mark_summary_done(tmp_path)
-    results = [check(tmp_path, NOON + timedelta(minutes=5 * step)) for step in range(4)]
+    results = []
+    for step in range(4):
+        now = NOON + timedelta(minutes=5 * step)
+        runs.add("nba-pretip-capture", now - timedelta(minutes=6))  # the 5-minute capture keeps running
+        results.append(check(tmp_path, now))
     assert [r["new_alarms"] for r in results] == [1, 0, 0, 0]
     rows = history(tmp_path)
     assert len(rows) == 1 and rows[0]["pass"] == "cohort_live_alarms"
