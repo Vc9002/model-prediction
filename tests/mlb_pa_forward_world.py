@@ -279,10 +279,16 @@ class Trial:
                 listed["status"] = {"abstractGameState": "Final", "detailedState": "Final"}
 
     def clean_mornings(self, count: int, first: date = OPENING) -> date:
-        """`count` mornings in a row with one game each; returns the last one."""
+        """`count` mornings in a row with one game played each; returns the last one.
+
+        The first lists nine put-off games as well, so that it is a full day.
+        """
         for i in range(count):
             day = first + timedelta(days=i)
             self.a_day(day, 800000 + i)
             self.finish(day)
+            put_off = [game(810000 + n, day, 103, 104, state="Postponed") for n in range(9 if i == 0 else 0)]
+            self.world.games += put_off
             assert self.morning(day) == 0
+            self.world.games = [g for g in self.world.games if g not in put_off]
         return first + timedelta(days=count - 1)

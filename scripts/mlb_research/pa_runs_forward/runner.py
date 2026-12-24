@@ -35,6 +35,7 @@ RETRY_AT = (time(9, 15), time(9, 30), time(9, 45))
 LATE_AFTER = time(9, 5)
 EARLIEST_START = time(10, 0)  # Eastern; a game listed before this is outside the test
 LEAD = timedelta(minutes=10)
+FULL_DAY_GAMES = 10  # games listed: Opening Night and an overseas series have one or two
 CLOCK_SLACK = timedelta(minutes=5)
 SCHEDULE_DAYS_BACK = 7
 SEASON_OPENS = (3, 1)  # earlier than any regular-season game
@@ -582,17 +583,23 @@ def _add_heads(path: Path, records: list[dict], out: Callable[[str], None]) -> N
 
 
 def clean(run: dict) -> bool:
-    """On time, every game it could cover forecast, no box score missing."""
+    """On time, at least one forecast saved, every game it could cover forecast, no box score missing."""
     d = run["data"]
     faults = {c for c in d["causes"].values()} - {"POSTPONED_OR_CANCELLED", "BEFORE_10_ET"}
-    return not d["late"] and not faults and not d["missing_box"] and not d["unusable_rows"]
+    return bool(d["forecast"]) and not (d["late"] or faults or d["missing_box"] or d["unusable_rows"])
 
 
 def clean_in_a_row(records: list[dict]) -> int:
-    """Clean mornings on consecutive dates, up to the latest saved one."""
+    """Clean mornings on consecutive dates, up to the latest saved one.
+
+    None before the first full day counts: the seven start there, not with Opening Night. Light days
+    after it count like any other.
+    """
     bad = voided(records)
+    runs = log.runs(records)
+    full = (i for i, run in enumerate(runs) if len(run["data"]["listed"]) >= FULL_DAY_GAMES)
     count, after = 0, None
-    for run in reversed(log.runs(records)):
+    for run in reversed(runs[next(full, len(runs)) :]):
         day = date.fromisoformat(run["event_id"])
         if (
             not clean(run)
@@ -714,8 +721,8 @@ def set_window(
     today = eastern(clock()).date()
     if any(r["kind"] == "window" for r in records):
         raise Refused("the window is already set; it never moves")
-    if first <= today:
-        raise Refused("the first counted date must be after today")
+    if first != today + timedelta(days=1):
+        raise Refused("the first counted date must be the next date after today")
     if clean_in_a_row(records) < 7 or date.fromisoformat(
         log.runs(records)[-1]["event_id"]
     ) < today - timedelta(days=1):

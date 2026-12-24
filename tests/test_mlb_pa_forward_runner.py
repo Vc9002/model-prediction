@@ -196,7 +196,9 @@ def test_a_game_without_a_start_time_is_a_miss_with_its_reason(trial: made.Trial
     assert trial.morning(day) == 0
 
     assert trial.last_run()["causes"] == {"801200": "START_TIME_UNSET"}
-    assert trial.f.runner.counts(trial.root)["not_forecast"] == {"START_TIME_UNSET": 1}
+    # The nine are the put-off games that make the first clean morning a full day.
+    missed = {"START_TIME_UNSET": 1, "POSTPONED_OR_CANCELLED": 9}
+    assert trial.f.runner.counts(trial.root)["not_forecast"] == missed
     assert trial.f.runner.clean_in_a_row(trial.records()) == 0
 
     games = {}
@@ -351,7 +353,7 @@ def test_window_needs_seven_clean_mornings_and_is_fixed_once(
     trial: made.Trial, games: int, seasons: list
 ) -> None:
     runner = trial.f.runner
-    first, end = date(2027, 4, 20), date(2027, 9, 26)
+    first, end = made.OPENING + timedelta(days=7), date(2027, 9, 26)
 
     def season(request: dict) -> dict:
         assert request == {"op": "season", "start_date": first.isoformat(), "end_date": end.isoformat()}
@@ -360,14 +362,15 @@ def test_window_needs_seven_clean_mornings_and_is_fixed_once(
 
     last = trial.clean_mornings(6)
     with pytest.raises(runner.Refused, match="there are 6"):
-        runner.set_window(trial.root, first, end, clock=trial.clock, capture=season)
+        runner.set_window(trial.root, last + timedelta(days=1), end, clock=trial.clock, capture=season)
     day = last + timedelta(days=1)
     trial.a_day(day, 800500)
     trial.finish(day)
     assert trial.morning(day) == 0
 
-    with pytest.raises(runner.Refused, match="after today"):
-        runner.set_window(trial.root, day, end, clock=trial.clock, capture=season)
+    for other in (day, first + timedelta(days=1)):
+        with pytest.raises(runner.Refused, match="next date after today"):
+            runner.set_window(trial.root, other, end, clock=trial.clock, capture=season)
     found = runner.set_window(trial.root, first, end, clock=trial.clock, capture=season)
     assert (found["games_scheduled"], found["seasons"]) == (games, seasons)
     with pytest.raises(runner.Refused, match="already set"):
@@ -376,6 +379,36 @@ def test_window_needs_seven_clean_mornings_and_is_fixed_once(
         with pytest.raises(runner.Refused):
             runner.extend(trial.root, date(2029, 9, 30), **SIGNED, clock=trial.clock)
         runner.extend(trial.root, date(2028, 9, 30), **SIGNED, clock=trial.clock)
+
+
+def test_the_seven_start_with_the_first_full_day(trial: made.Trial) -> None:
+    runner = trial.f.runner
+    opening_night = made.OPENING
+    trial.a_day(opening_night, 800900)
+    assert trial.morning(opening_night) == 0
+    assert runner.clean(trial.f.mlb_log.runs(trial.records())[-1])
+    assert runner.clean_in_a_row(trial.records()) == 0
+
+    # Ten listed games is the full day. The one-game mornings after it count.
+    trial.world.games += [
+        made.game(810100 + n, opening_night + timedelta(days=1), 103, 104, state="Postponed")
+        for n in range(9)
+    ]
+    for i in range(1, 7):
+        day = opening_night + timedelta(days=i)
+        trial.a_day(day, 800900 + i)
+        trial.finish(day)
+        assert trial.morning(day) == 0
+    assert runner.clean_in_a_row(trial.records()) == 6
+
+
+def test_a_morning_that_saved_no_forecast_is_not_clean(trial: made.Trial) -> None:
+    runner = trial.f.runner
+    last = trial.clean_mornings(3)
+    trial.finish(last + timedelta(days=1))
+    assert trial.morning(last + timedelta(days=1)) == 0  # nothing listed
+    assert trial.last_run()["forecast"] == []
+    assert runner.clean_in_a_row(trial.records()) == 0
 
 
 def test_void_breaks_the_run_of_clean_mornings(trial: made.Trial) -> None:
