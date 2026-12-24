@@ -92,12 +92,14 @@ def _listed_early(game: dict, causes: dict, forecasts: dict) -> bool:
     pk = str(game["gamePk"])
     if pk in forecasts:
         return False
+    # Game two has no 10:00 rule, whatever the morning recorded: unsaved, it is a miss.
+    if game.get("gameNumber") == 2 and game.get("doubleHeader") in runner.DOUBLEHEADER:
+        return False
     cause = causes.get(pk)
     if cause is not None:
         return cause == "BEFORE_10_ET"
-    # As the morning run has it: an unset time is only a placeholder, and game two goes by game one.
-    second = game.get("gameNumber") == 2 and game.get("doubleHeader") in runner.DOUBLEHEADER
-    if second or game.get("status", {}).get("startTimeTBD"):
+    # As the morning run has it: an unset time is only a placeholder.
+    if game.get("status", {}).get("startTimeTBD"):
         return False
     listed = game.get("gameDate")
     return bool(listed) and runner.eastern(runner.instant(listed)).time() < runner.EARLIEST_START

@@ -1020,6 +1020,20 @@ def test_a_missed_morning_counts_a_game_without_a_time_of_its_own(trial: made.Tr
     assert counts["seasons"][2027]["played"] == 1
 
 
+def test_a_second_game_the_morning_left_out_by_the_clock_is_counted_as_a_miss(trial: made.Trial) -> None:
+    # A time of its own before 10:00 ET and no TBD flag: the morning run takes it as listed.
+    listed = {"status": _status(), "gameDate": f"{DAY.isoformat()}T07:33:00Z"}
+    trial.world.games = _doubleheader(DAY, second=listed)
+    assert trial.morning(DAY) == 0
+    assert trial.last_run()["causes"] == {"801301": "BEFORE_10_ET"}
+
+    games = {801301: _played_at_a_placeholder(801301, DAY, doubleHeader="Y", gameNumber=2)}
+    rows, counts = trial.f.read_forward.sample(trial.root, trial.records(), games)
+
+    assert rows == [] and counts["misses"] == {"BEFORE_10_ET": 1}
+    assert counts["seasons"][2027]["played"] == 1
+
+
 def test_one_game_the_forecast_cannot_do_is_a_miss_and_the_rest_are_saved(trial: made.Trial) -> None:
     good, bad = 802100, 802101
     trial.world.games = [made.game(good, DAY, 101, 102), made.game(bad, DAY, 103, 104)]
