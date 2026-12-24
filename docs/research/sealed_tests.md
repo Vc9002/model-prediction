@@ -90,7 +90,7 @@ test's window; if it was run, date it and say so before that test's read.
 
 **A10. NBA no-line new-games test (`nba-pure-v1` against idea 2, overtime out of pace, and the 2+8+7 combination)**
 - Plan `outputs/nba/pure_prob_v2/FORWARD_TEST_PLAN.md`; code and data contract `scripts/nba_research/pure_prob_forward/` (`INTERFACE.md`). Operator approved the test on 2026-12-22, paused it that day, and restarted it on 2026-12-23.
-- Status 2026-12-23: **not started**. The trial freeze and rehearsal are running; the final manifest hash and the first counted slate are added here at the start.
+- Status 2026-12-24: **frozen, not started**. The rehearsal passed and the final freeze was made 2026-12-24T07:00:58Z at commit `e05bcd40`: `FREEZE_MANIFEST.json` sha256 `360274773f3451f9495822166c24ad5a888d13bf34e71a6b072fe1f61a0016a3` (1,729 files), `FROZEN.json` sha256 `6e7ae9895725904fea99207d2206b1dffb1da655044338f5bb0e51860ed142dd`, both in `outputs/nba/pure_prob_forward/`. The start waits for the operator to approve registering its two scheduled tasks as administrator; the first counted slate is added here then.
 - Population: NBA games with all three forecasts saved before the actual tip, from the first sealed forecast on. Never backfilled. Never counted: anything before that forecast, including the ten games of 2026-12-21.
 - Read once: after the 2027-28 playoffs, whatever the count. Primary: idea 2 minus v1 on mean joint log likelihood of margin and total, passing if the 95% interval is above zero. Combination minus v1 is second; combination minus idea 2 is reported only.
 - Before: saved-row counts, chain hashes and missed-game reasons only. No forecast graded, no error or outcome figure.
