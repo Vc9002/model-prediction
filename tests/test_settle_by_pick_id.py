@@ -33,7 +33,7 @@ from model_prediction.cli import settle as settle_module
 from model_prediction.ledger import FIELDNAMES, LEDGER_SCHEMA_VERSION, PickLedger, defer_sqlite_xlsx_exports
 from model_prediction.main_ledgers import MAIN_LEDGER_SPORTS, MultiSportPickLedger, ledger_mirror
 from model_prediction.model_ledger import ModelLedger, defer_model_ledger_writes, model_id_for
-from model_prediction.runtime_ledger_store import RuntimeLedgerStore
+from model_prediction.runtime_ledger_store import RuntimeLedgerStore, event_payload
 from model_prediction.runtime_paths import RuntimePaths
 from model_prediction.xlsx_ledger import read_xlsx_rows
 
@@ -441,11 +441,12 @@ class _Slate:
                 for r in conn.execute("SELECT * FROM ledger_records ORDER BY ledger_tier, sport, pick_id")
             ]
             chain = [
-                {key: value for key, value in dict(r).items() if key != "event_id"}
-                for r in conn.execute(
-                    "SELECT sequence, event_id, pick_id, event_type, event_time_utc, payload_json, "
-                    "previous_hash, event_hash FROM ledger_events ORDER BY sequence"
-                )
+                {
+                    **{key: r[key] for key in ("sequence", "pick_id", "event_type", "event_time_utc")},
+                    "payload_json": event_payload(conn, r),
+                    **{key: r[key] for key in ("previous_hash", "event_hash")},
+                }
+                for r in conn.execute("SELECT * FROM ledger_events ORDER BY sequence")
             ]
         finally:
             conn.close()
@@ -733,13 +734,12 @@ def test_settle_and_void_errors_and_idempotence_match_the_full_read(tmp_path) ->
                     except (KeyError, ValueError) as error:
                         outcomes.append((type(error).__name__, str(error)))
             conn = sqlite3.connect(RuntimePaths.for_test(path).ledgers_db)
+            conn.row_factory = sqlite3.Row
             try:
                 outcomes.append(
                     [
-                        tuple(r)
-                        for r in conn.execute(
-                            "SELECT event_type, pick_id, payload_json, event_hash FROM ledger_events ORDER BY sequence"
-                        )
+                        (r["event_type"], r["pick_id"], event_payload(conn, r), r["event_hash"])
+                        for r in conn.execute("SELECT * FROM ledger_events ORDER BY sequence")
                     ]
                 )
             finally:
