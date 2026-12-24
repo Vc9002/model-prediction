@@ -187,7 +187,10 @@ def check_not_ahead(root: Path, copy: Path) -> None:
 
 
 def mirror(root: Path, copy: Path) -> None:
-    """Bring the second copy up to the first. Never writes over a damaged copy, or a sound one with something shorter or other."""
+    """Bring the second copy up to the first.
+
+    Never writes over a damaged copy, or a sound one with something shorter or other.
+    """
     check_not_ahead(root, copy)
     whole, records = _complete(root)
     path = copy / CHAIN

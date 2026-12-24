@@ -236,11 +236,12 @@ def still_missing(reply: dict, saved: set[int], before: list[int]) -> list[int]:
 
 
 def _time_unset(game: dict, today: date) -> bool:
-    return bool(
-        game.get("status", {}).get("startTimeTBD")
-        or not game.get("gameDate")
-        or eastern(instant(game["gameDate"])).date() != today
-    )
+    if game.get("status", {}).get("startTimeTBD") or not game.get("gameDate"):
+        return True
+    listed = eastern(instant(game["gameDate"]))
+    # A second game listed before 10:00 ET carries a placeholder, not a start of its own.
+    second = game.get("gameNumber") == 2 and game.get("doubleHeader") in DOUBLEHEADER
+    return listed.date() != today or (second and listed.time() < EARLIEST_START)
 
 
 def _clubs(game: dict) -> frozenset:
@@ -280,7 +281,7 @@ def slate_of(reply: dict, today: date, cutoff: datetime) -> tuple[list[dict], di
         }
         # A doubleheader's second game often has no time of its own. It is still forecast, against the
         # first game's start: the forecast must be saved before that. The 10:00 rule is about a game's
-        # own listed time, which this one does not have.
+        # own listed time, which this one does not have, so it never applies to a second game.
         start, first = game.get("gameDate"), None
         if _time_unset(game, today):
             first = _first_of_doubleheader(game, listed, today)

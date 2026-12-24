@@ -228,11 +228,15 @@ def _status(**extra) -> dict:
     return {"abstractGameState": "Preview", "detailedState": "Scheduled", **extra}
 
 
-# The three shapes an unset time could take. None has been seen on a live reply.
+# A time of its own before 10:00 ET and no TBD flag: for a second game it is only a placeholder.
+BEFORE_TEN = {"status": _status(), "gameDate": f"{DAY.isoformat()}T07:33:00Z"}
+
+# The shapes an unset time could take. None has been seen on a live reply.
 UNSET = {
     "marked to be decided": {},
     "no time at all": {"status": _status(), "gameDate": None},
     "a time on another date": {"status": _status(), "gameDate": "2027-01-01T03:33:00Z"},
+    "a time before 10:00 ET": BEFORE_TEN,
 }
 
 
@@ -260,6 +264,14 @@ def test_the_second_game_of_a_doubleheader_goes_by_the_first(trial: made.Trial, 
         ({"doubleHeader": "N"}, {}, [None, "START_TIME_UNSET"]),
         ({"teams": made.game(0, DAY, 105, 106)["teams"]}, {}, [None, "START_TIME_UNSET"]),
         ({"doubleHeader": "S"}, {"doubleHeader": "S"}, [None, None]),
+        ({"status": _status(startTimeTBD=True)}, BEFORE_TEN, ["START_TIME_UNSET", "START_TIME_UNSET"]),
+        (
+            {"status": _status(detailedState="Postponed")},
+            BEFORE_TEN,
+            ["POSTPONED_OR_CANCELLED", "START_TIME_UNSET"],
+        ),
+        ({}, {**BEFORE_TEN, "doubleHeader": "S"}, [None, None]),
+        ({}, {**BEFORE_TEN, "doubleHeader": "N"}, [None, "BEFORE_10_ET"]),
     ],
 )
 def test_which_second_games_can_go_by_a_first(
@@ -270,8 +282,9 @@ def test_which_second_games_can_go_by_a_first(
     assert [causes.get(801300), causes.get(801301)] == expected
 
 
-def test_a_second_game_must_be_saved_before_the_first_one_starts(trial: made.Trial) -> None:
-    trial.world.games = _doubleheader(DAY)
+@pytest.mark.parametrize("second", [{}, BEFORE_TEN], ids=["marked to be decided", "a time before 10:00 ET"])
+def test_a_second_game_must_be_saved_before_the_first_one_starts(trial: made.Trial, second: dict) -> None:
+    trial.world.games = _doubleheader(DAY, second=second)
     real = trial.world.forecaster
 
     def slow(request: dict) -> dict:
@@ -284,9 +297,18 @@ def test_a_second_game_must_be_saved_before_the_first_one_starts(trial: made.Tri
     assert trial.last_run()["forecast"] == []
 
     # A run that comes too close to the first game leaves both out.
-    reply = {"dates": [{"games": _doubleheader(DAY)}]}
+    reply = {"dates": [{"games": _doubleheader(DAY, second=second)}]}
     _, causes, _ = trial.f.runner.slate_of(reply, DAY, made.at(DAY, 12, 55))
     assert causes == {801300: "STARTS_TOO_SOON", 801301: "STARTS_TOO_SOON"}
+
+
+def test_a_second_game_listed_from_ten_keeps_its_own_start(trial: made.Trial) -> None:
+    own = f"{DAY.isoformat()}T14:00:00Z"  # 10:00 ET
+    games = _doubleheader(DAY, second={"status": _status(), "gameDate": own})
+    eligible, causes, _ = trial.f.runner.slate_of({"dates": [{"games": games}]}, DAY, made.at(DAY, 8))
+    assert causes == {}
+    assert [g["game_start_utc"] for g in eligible] == [games[0]["gameDate"], own]
+    assert [g.get("start_is_game_one") for g in eligible] == [None, None]
 
 
 def test_a_second_game_is_not_outside_the_test_because_the_first_is_early(trial: made.Trial) -> None:
@@ -1020,10 +1042,29 @@ def test_a_missed_morning_counts_a_game_without_a_time_of_its_own(trial: made.Tr
     assert counts["seasons"][2027]["played"] == 1
 
 
+@pytest.mark.parametrize(
+    ("first", "expected", "misses"),
+    [({}, [801301], {}), ({"status": _status(detailedState="Postponed")}, [], {"START_TIME_UNSET": 1})],
+    ids=["saved against game one", "game one put off"],
+)
+def test_the_read_agrees_on_a_second_game_listed_before_ten(
+    trial: made.Trial, first: dict, expected: list, misses: dict
+) -> None:
+    trial.world.games = _doubleheader(DAY, first, BEFORE_TEN)
+    assert trial.morning(DAY) == 0
+    assert trial.last_run()["forecast"] == ([801300, 801301] if expected else [])
+
+    games = {801301: _played_at_a_placeholder(801301, DAY, doubleHeader="Y", gameNumber=2)}
+    rows, counts = trial.f.read_forward.sample(trial.root, trial.records(), games)
+
+    assert [r["pk"] for r in rows] == expected and counts["misses"] == misses
+    assert counts["seasons"][2027]["played"] == 1
+
+
 def test_a_second_game_the_morning_left_out_by_the_clock_is_counted_as_a_miss(trial: made.Trial) -> None:
-    # A time of its own before 10:00 ET and no TBD flag: the morning run takes it as listed.
-    listed = {"status": _status(), "gameDate": f"{DAY.isoformat()}T07:33:00Z"}
-    trial.world.games = _doubleheader(DAY, second=listed)
+    # The morning list did not yet mark it as a second game, so the 10:00 rule was applied to it.
+    early = {**made.game(801301, DAY, 105, 106), **BEFORE_TEN}
+    trial.world.games = [made.game(801300, DAY, 103, 104), early]
     assert trial.morning(DAY) == 0
     assert trial.last_run()["causes"] == {"801301": "BEFORE_10_ET"}
 
