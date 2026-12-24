@@ -7,8 +7,8 @@ For each reference date the frozen forecast process gets the box rows dated befo
 games, with the starters who did start, as the design run had them. Only differences (new minus reference)
 are printed or saved: never a forecast value, an error or a score. A finished date is not run again.
 
-Exit 0: every reference date compared and clean. 1: a difference. 2: clean so far, not every date
-compared. 3: refused or failed.
+Exit 0: the design run's own two files, all its dates and games compared and clean. 1: a difference.
+2: clean so far, not every date compared. 3: refused or failed, or clean but not the design run.
 """
 
 from __future__ import annotations
@@ -34,6 +34,14 @@ EASTERN = ZoneInfo("America/New_York")
 TOLERANCE = 1e-9
 PLAYED_PREFIXES = ("Final", "Game Over", "Completed")  # as the frozen loader has them
 PASSED, DIFFERED, PARTIAL, FAILED = 0, 1, 2, 3
+# The design run's two files and what they hold. Nothing else can pass, and the command line cannot
+# change this: a shorter or edited reference would otherwise compare cleanly against less.
+DESIGN = {
+    "reference_sha256": "133a977beeb73b8a40fcb931e532d365e0317d0a9ab8be280c98ec15e63cbfd7",
+    "data_sha256": "5b3ce8c81e984429421bd730f296f02ead7b0e1796b3589afe5005baeb92b968",
+    "dates": 304,
+    "games": 3999,
+}
 
 
 class Refused(RuntimeError):
@@ -173,7 +181,9 @@ def compare(
     *,
     dates: list[str] | None = None,
     out: Callable[[str], None] = print,
+    expected: dict | None = None,
 ) -> int:
+    expected = DESIGN if expected is None else expected
     reference = read_reference(reference_path)
     lines, games = read_data(data_path)
     # A date inside the design span with games in the data and none in the reference is compared too.
@@ -190,6 +200,8 @@ def compare(
         _write(meta, {"gated": gated})
     elif json.loads(meta.read_text(encoding="utf-8"))["gated"] != gated:
         raise Refused("this folder holds a comparison of other files; give a new --progress folder")
+    if any(gated[key] != expected[key] for key in ("reference_sha256", "data_sha256")):
+        out("these are not the design run's files: this comparison cannot print PASS")
 
     for day in wanted:
         saved = progress / f"{day}.json"
@@ -213,13 +225,19 @@ def compare(
         if (progress / f"{day}.json").exists()
     ]
     rows = sum(len(found["differences"]) for found in done)
-    compared = f"{len(done)} of {len(every)} dates, {sum(found['games'] for found in done)} games compared"
+    total = sum(found["games"] for found in done)
+    compared = f"{len(done)} of {len(every)} dates, {total} games compared"
     if rows:
         out(f"FAIL: {rows} differences; {compared}")
         return DIFFERED
     if len(done) < len(every):
         out(f"partial: {compared}, no difference so far")
         return PARTIAL
+    held = {**gated, "dates": len(every), "games": total}
+    wrong = [name for name, value in expected.items() if held[name] != value]
+    if wrong:
+        out(f"FAIL: not the design run ({', '.join(wrong)} differ); {compared}")
+        return FAILED
     out(f"PASS: {compared}, no difference above {TOLERANCE:g}")
     return PASSED
 

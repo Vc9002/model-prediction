@@ -6,6 +6,7 @@ design run built its own: one pass over the whole era, every game both history a
 
 from __future__ import annotations
 
+import hashlib
 import importlib.util
 import json
 import math
@@ -89,7 +90,17 @@ class Files:
         self.reference.write_text(json.dumps({"games": self.games}), encoding="utf-8")
         self.data.write_text("".join(json.dumps(r) + "\n" for r in self.rows), encoding="utf-8")
 
+    def pin(self) -> dict:
+        """What the design pin would be if these made-up files were the design run's."""
+        return {
+            "reference_sha256": hashlib.sha256(self.reference.read_bytes()).hexdigest(),
+            "data_sha256": hashlib.sha256(self.data.read_bytes()).hexdigest(),
+            "dates": len(DAYS),
+            "games": 8,
+        }
+
     def compare(self, check, forecaster, **given) -> int:
+        given.setdefault("expected", self.pin())
         return check.compare(
             self.reference, self.data, self.progress, forecaster, out=self.printed.append, **given
         )
@@ -111,6 +122,33 @@ def test_a_clean_run_passes_and_each_date_sees_only_earlier_games(check, tmp_pat
             assert game["home_starter"] == row["home"]["pitcher_order"][0]
             assert game["away_team_id"] == row["away"]["team_id"]
         assert not Path(asked["path"]).exists()
+
+
+def test_the_pin_is_the_design_run(check) -> None:
+    assert check.DESIGN == {
+        "reference_sha256": "133a977beeb73b8a40fcb931e532d365e0317d0a9ab8be280c98ec15e63cbfd7",
+        "data_sha256": "5b3ce8c81e984429421bd730f296f02ead7b0e1796b3589afe5005baeb92b968",
+        "dates": 304,
+        "games": 3999,
+    }
+
+
+@pytest.mark.parametrize("name", ["reference_sha256", "data_sha256", "dates", "games"])
+def test_a_clean_run_that_is_not_the_design_run_does_not_pass(check, tmp_path: Path, name: str) -> None:
+    files = Files(tmp_path)
+    pin = files.pin()
+    pin[name] = "0" * 64 if name.endswith("sha256") else pin[name] + 1
+    assert files.compare(check, Fake(), expected=pin) == check.FAILED
+    assert files.printed[-1] == f"FAIL: not the design run ({name} differ); 2 of 2 dates, 8 games compared"
+    assert not any(line.startswith("PASS") for line in files.printed)
+    warned = "these are not the design run's files: this comparison cannot print PASS"
+    assert (warned in files.printed) == name.endswith("sha256")
+
+
+def test_without_a_pin_of_its_own_a_run_is_held_to_the_design_run(check, tmp_path: Path) -> None:
+    files = Files(tmp_path)
+    assert files.compare(check, Fake(), expected=None) == check.FAILED
+    assert files.printed[-1].startswith("FAIL: not the design run (reference_sha256, data_sha256, ")
 
 
 @pytest.mark.parametrize(
