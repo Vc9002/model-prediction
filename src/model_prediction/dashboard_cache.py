@@ -317,17 +317,19 @@ class DashboardCache:
 
         now = datetime.now(UTC).isoformat()
 
+        # Generators, not lists: a list held every row's JSON beside every row dict (~26k for Flat)
+        # until the insert finished. A row that fails to serialise still raises before the commit.
         if tier.startswith("model:"):
             model_id = tier.split(":", 1)[1]
             conn.execute("DELETE FROM model_picks WHERE model_id = ?", (model_id,))
             conn.executemany(
                 "INSERT INTO model_picks(model_id, row_index, payload_json) VALUES(?, ?, ?)",
-                [(model_id, i, json.dumps(r)) for i, r in enumerate(rows)],
+                ((model_id, i, json.dumps(r)) for i, r in enumerate(rows)),
             )
         else:
             conn.executemany(
                 "INSERT INTO picks(tier, row_index, payload_json) VALUES(?, ?, ?)",
-                [(tier, i, json.dumps(r)) for i, r in enumerate(rows)],
+                ((tier, i, json.dumps(r)) for i, r in enumerate(rows)),
             )
 
         conn.execute(

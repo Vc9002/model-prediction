@@ -67,6 +67,52 @@ def _cache_with_rows(tmp_path, tier: str, rows: list[dict]) -> DashboardCache:
     return dc
 
 
+def test_tier_replacement_serialises_one_row_at_a_time(tmp_path, monkeypatch):
+    dumped: list[int] = []
+    at_insert: list[int] = []
+    real_dumps = json.dumps
+
+    def counting_dumps(value, *args, **kwargs):
+        dumped.append(1)
+        return real_dumps(value, *args, **kwargs)
+
+    class Watching:
+        def __init__(self, conn):
+            self._conn = conn
+
+        def execute(self, *args):
+            return self._conn.execute(*args)
+
+        def executemany(self, sql, params):
+            at_insert.append(len(dumped))
+            return self._conn.executemany(sql, params)
+
+    rows = _rows(20)
+    dc = _cache_with_rows(tmp_path, "flat", _rows(3))
+    conn = sqlite3.connect(str(dc.db_path))
+    try:
+        monkeypatch.setattr(json, "dumps", counting_dumps)
+        dc._replace_tier(Watching(conn), "flat", rows, "k2")
+        monkeypatch.undo()
+        conn.commit()
+    finally:
+        conn.close()
+    assert at_insert == [0]  # nothing was serialised ahead of the insert
+    assert dc.read_picks("flat") == rows
+
+
+def test_tier_replacement_that_fails_partway_keeps_the_old_rows(tmp_path):
+    old = _rows(3)
+    dc = _cache_with_rows(tmp_path, "flat", old)
+    conn = sqlite3.connect(str(dc.db_path))
+    try:
+        with pytest.raises(TypeError):
+            dc._replace_tier(conn, "flat", [*_rows(5), {"pick_id": "bad", "value": object()}], "k2")
+    finally:
+        conn.close()  # as refresh() does: no commit
+    assert dc.read_picks("flat") == old
+
+
 def test_streamed_tier_read_matches_the_cache_read_exactly(tmp_path):
     rows = _rows(40)
     dc = _cache_with_rows(tmp_path, "flat", rows)
