@@ -4,6 +4,17 @@ import time
 from datetime import timedelta
 from types import SimpleNamespace
 
+# At the top on purpose: REAL_REFRESH is read when that file is first imported. Inside a test, conftest has already
+# swapped in its stub, so the test then ran the stub unless pytest had collected the other file first.
+from test_auto_buyer_live_split import (
+    REAL_REFRESH,
+    _cycle_harness,
+    _open_rows,
+    _paper_twin_cohorts,
+    _rows,
+    _split_state,
+)
+
 from model_prediction import auto_buyer_worker
 from model_prediction.domain import utc_now
 from model_prediction.ledger import iso_utc
@@ -98,15 +109,6 @@ def test_paper_run_budget_leaves_room_inside_four_minutes():
 
 
 def test_paper_role_skips_a_legacy_pass_that_can_buy_nothing(monkeypatch, tmp_path):
-    from test_auto_buyer_live_split import (
-        REAL_REFRESH,
-        _cycle_harness,
-        _open_rows,
-        _paper_twin_cohorts,
-        _rows,
-        _split_state,
-    )
-
     state = {**_split_state(True, _paper_twin_cohorts()), "whitelist_models": []}
     _cycle_harness(monkeypatch, tmp_path, state, _rows())
     monkeypatch.setattr(auto_executor, "_refresh_open_cohort_picks", REAL_REFRESH)
