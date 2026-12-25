@@ -252,6 +252,24 @@ The same session also saw:
 - The betting line alone scored 1.187863, only 0.000394 behind the new model. So most of the gain probably comes from the line (inferred, not tested; no interval was computed).
 - One of the 12 shared comparisons was used.
 
+## Incidental look logged 2026-12-25 (A1, A2, A7)
+
+Just after midnight ET the operator asked how the models are doing. The space-wide chief agent ran one read-only
+count on the live ledger and reported it for this log. Seen: settled Flat and Main win/loss and units, in total
+and by week, for
+
+- `nba-ml-v13` (Flat only, total only), `nba-spread-v13` and `nba-total-v14`;
+- `ncaab-spread-v11`, moneyline and spread, not split by tip time;
+- `cfb-structural-v5.2`;
+- `nfl-spread-structural-v7.2` and `nfl-total-structural-v7.1`, games before 2026-12-19 only.
+
+Not looked at, as reported: NFL from 12-19 on, NCAAB totals, any challenger or shadow, any Brier or error figure.
+
+What it touches: the NBA counts include games in the A1 and A2 cohorts (tips from 12-04 on), and the football
+counts include games after the A7 cutoff. The NCAAB counts are 2026-27 games, so they add to the exposure already
+noted under A3 to A6. A9 (cutoffs from 12-31) and A10 (not started) had no games yet. No registered statistic was
+computed, no registered scorer ran, and nothing was chosen or changed from it.
+
 ## Gaps found
 
 1. **No way to read:** A6 and A8. (A3, A4, A5 and rule 8.5 got read commands on 12-04. They have run on synthetic or counts-only inputs; none has scored its real sample.)
