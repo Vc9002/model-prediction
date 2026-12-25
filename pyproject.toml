@@ -94,7 +94,13 @@ target-version = "py311"
 # Archived incumbent source copies are evidence: their bytes are pinned by the
 # sha256 values in each research manifest, so lint/format must never rewrite them.
 # force-exclude makes this hold for files pre-commit passes explicitly.
-extend-exclude = ["outputs/esports_overhaul/**/incumbent_sources"]
+extend-exclude = [
+    "outputs/esports_overhaul/**/incumbent_sources",
+    # MLB 2027 new-games test: a frozen byte copy, never linted or reformatted.
+    "scripts/mlb_research/pa_runs_forward/frozen/mlbpa/[!e]*.py",
+    "scripts/mlb_research/pa_runs_forward/frozen/model_prediction",
+    "scripts/mlb_research/pa_runs_forward/capture/model_prediction",
+]
 force-exclude = true
 
 [tool.mypy]

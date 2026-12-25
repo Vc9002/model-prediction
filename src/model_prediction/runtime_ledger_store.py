@@ -18,7 +18,9 @@ migration plan:
 Tables:
   ledger_records  — canonical, highly-queried fields in real columns;
                     long-tail snapshots as versioned JSON
-  ledger_events   — hash-linked audit chain, one row per mutation
+  ledger_events   — hash-linked audit chain, one row per mutation. A row
+                    may hold only its difference from an earlier full
+                    row; read payloads through ``event_payload``
   ledger_runs     — dual-write cycle bookkeeping (parity markers)
 """
 
@@ -26,15 +28,28 @@ from __future__ import annotations
 
 import hashlib
 import json
+import logging
 import sqlite3
 import threading
 import time
 import uuid
+import zlib
 from collections.abc import Collection
 from dataclasses import dataclass, field
 from typing import Any, Self
 
 from .runtime_paths import RuntimePaths
+
+_logger = logging.getLogger(__name__)
+
+# Store a new event as its difference from an earlier full event. Reading works either way, so turning this off
+# only makes new events full text again. Keep it off until every checkout that opens the live ledger can read
+# differences: older verifiers report a small event as a broken hash.
+_STORE_EVENT_DIFFERENCES = False
+# What ``payload_json`` holds for a small event. The column is NOT NULL on existing files, and this is not valid JSON,
+# so a reader that skips ``event_payload`` fails at once instead of using a wrong payload. The format is named here
+# because ``user_version`` cannot name it: older code resets that to 3 on every open.
+_DIFFERENCE_MARKER = "DIFFERENCE v1: see payload_base and payload_delta"
 
 # Every ledger_records column except the long-tail ``feature_payload_json`` (37 MB against 95 MB of decision payload
 # for the live Flat tier's settled rows). ``pick_rows`` never reads it, yet ``SELECT *`` carried it through SQLite's
@@ -160,7 +175,9 @@ CREATE TABLE IF NOT EXISTS ledger_events (
     event_time_utc TEXT NOT NULL,
     payload_json   TEXT NOT NULL,
     previous_hash  TEXT,
-    event_hash     TEXT NOT NULL
+    event_hash     TEXT NOT NULL,
+    payload_base   INTEGER, -- sequence of the full event this one differs from; NULL when payload_json is the text
+    payload_delta  BLOB     -- the difference; NULL when payload_json is the text
 );
 CREATE INDEX IF NOT EXISTS idx_ledger_events_pick
     ON ledger_events (pick_id, sequence);
@@ -235,6 +252,14 @@ class RuntimeLedgerDuplicateError(ValueError):
         super().__init__(f"active contract/model already logged as {pick_id}")
 
 
+class RuntimeLedgerSchemaError(RuntimeError):
+    """The ledger file's tables do not have the shape this code writes."""
+
+
+class LedgerPayloadError(ValueError):
+    """A small event cannot be turned back into its full payload."""
+
+
 def new_pick_ids() -> tuple[str, str]:
     """Generate (pick_id, operation_id) ONCE at the mutation boundary.
 
@@ -250,6 +275,75 @@ def _hash_event(event_type: str, pick_id: str, payload_json: str, previous_hash:
     for part in (event_type, pick_id, payload_json, previous_hash or ""):
         digest.update(part.encode())
     return digest.hexdigest()
+
+
+def _shrink_payload(payload: str, base: str) -> bytes | None:
+    """``payload`` as its difference from ``base``, or None when full text should be stored."""
+    # The base is zlib's preset dictionary: text the two share is stored as short references into it.
+    compressor = zlib.compressobj(level=9, zdict=base.encode())
+    delta = compressor.compress(payload.encode()) + compressor.flush()
+    # Over a third of the full text saves too little to be worth depending on another event.
+    if len(delta) * 3 > len(payload.encode()):
+        return None
+    if _rebuild_payload(delta, base) != payload:
+        _logger.warning("ledger event difference did not rebuild to the same text; storing full text")
+        return None
+    return delta
+
+
+def _rebuild_payload(delta: bytes, base: str) -> str:
+    """The full payload text from a difference and the full text it was taken from."""
+    try:
+        # zlib checks both the dictionary and the result, so a damaged base or difference raises here.
+        decompressor = zlib.decompressobj(zdict=base.encode())
+        text = decompressor.decompress(delta) + decompressor.flush()
+        if not decompressor.eof or decompressor.unused_data:
+            raise LedgerPayloadError("event difference is cut short or has extra bytes")
+        return text.decode()
+    except (zlib.error, UnicodeDecodeError, TypeError) as error:
+        raise LedgerPayloadError(f"event difference cannot be rebuilt: {error}") from error
+
+
+def event_payload(conn: sqlite3.Connection, row: sqlite3.Row) -> str:
+    """Full payload text of one ``SELECT *`` row of ``ledger_events``, exactly as it was hashed."""
+    # Files and backups from before the two columns existed hold only full text.
+    if "payload_delta" not in row.keys():  # noqa: SIM118 - ``in row`` searches the values
+        return row["payload_json"]
+    base_sequence, delta = row["payload_base"], row["payload_delta"]
+    is_small = row["payload_json"] == _DIFFERENCE_MARKER
+    if not is_small and base_sequence is None and delta is None:
+        return row["payload_json"]
+    if not is_small or not isinstance(base_sequence, int) or delta is None:
+        raise LedgerPayloadError(f"event {row['sequence']} is neither full text nor a complete difference")
+    base = conn.execute(
+        "SELECT payload_json, payload_delta FROM ledger_events WHERE sequence = ? AND sequence < ?",
+        (base_sequence, row["sequence"]),
+    ).fetchone()
+    # A base is always full text. Following a second difference would let one damaged event spread further.
+    if base is None or base[1] is not None or base[0] == _DIFFERENCE_MARKER:
+        raise LedgerPayloadError(f"event {row['sequence']} has no full event at {base_sequence}")
+    return _rebuild_payload(delta, base[0])
+
+
+def _event_payload_or_none(conn: sqlite3.Connection, row: sqlite3.Row) -> str | None:
+    """For the verifiers: an event that cannot be rebuilt is a broken link to report, not a crash."""
+    try:
+        return event_payload(conn, row)
+    except LedgerPayloadError:
+        return None
+
+
+def _add_missing_columns(conn: sqlite3.Connection, table: str, columns: dict[str, str]) -> None:
+    present = {row[1] for row in conn.execute(f"PRAGMA table_info({table})")}
+    for column, sql_type in columns.items():
+        if column in present:
+            continue
+        try:
+            conn.execute(f"ALTER TABLE {table} ADD COLUMN {column} {sql_type}")
+        except sqlite3.OperationalError as error:
+            # Another process opening the same file added it after the check above.
+            if "duplicate column name" not in str(error):
+                raise
 
 
 class RuntimeLedgerStore:
@@ -274,27 +368,24 @@ class RuntimeLedgerStore:
             schema_row = conn.execute(
                 "SELECT sql FROM sqlite_master WHERE name = 'ledger_records'"
             ).fetchone()
-            pk_matches = schema_row is not None and "PRIMARY KEY (pick_id, ledger_tier)" in (
-                schema_row[0] or ""
-            )
-            if schema_row is not None and not pk_matches:
-                # Schema change on a mirror: drop + rebuild. This is safe
-                # because the mirror is fully reconstructible from the
-                # authoritative XLSX via ledger_parity backfill (deterministic
-                # operation ids) — never do this to a canonical store. The
-                # check is STRUCTURAL (the table's own declared key), not a
-                # version pragma — a pragma can be stamped by a half-run but
-                # the table can't lie about its shape.
-                conn.executescript("DROP TABLE IF EXISTS ledger_records; DROP TABLE IF EXISTS ledger_events;")
+            if schema_row is not None and "PRIMARY KEY (pick_id, ledger_tier)" not in (schema_row[0] or ""):
+                # This used to drop both tables, from when the XLSX files were the authority and could refill them.
+                # SQLite is the authority now, so dropping them would destroy the only full history.
+                raise RuntimeLedgerSchemaError(
+                    f"{paths.ledgers_db}: ledger_records does not have PRIMARY KEY (pick_id, ledger_tier); "
+                    "refusing to open it. Nothing was changed."
+                )
             conn.executescript(_SCHEMA)
-            columns = {row[1] for row in conn.execute("PRAGMA table_info(ledger_records)")}
-            for column in (
-                "market_snapshot_hash",
-                "market_snapshot_archive_path",
-                "market_snapshot_record_id",
-            ):
-                if column not in columns:
-                    conn.execute(f"ALTER TABLE ledger_records ADD COLUMN {column} TEXT")
+            _add_missing_columns(
+                conn,
+                "ledger_records",
+                {
+                    "market_snapshot_hash": "TEXT",
+                    "market_snapshot_archive_path": "TEXT",
+                    "market_snapshot_record_id": "TEXT",
+                },
+            )
+            _add_missing_columns(conn, "ledger_events", {"payload_base": "INTEGER", "payload_delta": "BLOB"})
             conn.execute(f"PRAGMA user_version = {_SCHEMA_VERSION}")
 
     @property
@@ -471,21 +562,71 @@ class RuntimeLedgerStore:
             ).fetchone()
             previous_hash = previous["event_hash"] if previous else None
             event_hash = _hash_event(mutation.event_type, mutation.pick_id, payload, previous_hash)
+            event = {
+                "event_id": f"evt-{uuid.uuid4().hex}",
+                "pick_id": mutation.pick_id,
+                "event_type": mutation.event_type,
+                "event_time_utc": mutation.created_at_utc,
+                "payload_json": payload,
+                "previous_hash": previous_hash,
+                "event_hash": event_hash,
+            }
+            if _STORE_EVENT_DIFFERENCES:
+                event |= self._small_event_columns(mutation, payload)
             self._conn.execute(
-                "INSERT INTO ledger_events (event_id, pick_id, event_type, "
-                "event_time_utc, payload_json, previous_hash, event_hash) "
-                "VALUES (?, ?, ?, ?, ?, ?, ?)",
-                (
-                    f"evt-{uuid.uuid4().hex}",
-                    mutation.pick_id,
-                    mutation.event_type,
-                    mutation.created_at_utc,
-                    payload,
-                    previous_hash,
-                    event_hash,
-                ),
+                f"INSERT INTO ledger_events ({', '.join(event)}) VALUES ({', '.join('?' * len(event))})",
+                tuple(event.values()),
             )
         return True
+
+    def _small_event_columns(self, mutation: LedgerMutation, payload: str) -> dict[str, Any]:
+        """Columns that store this event as a difference, or {} to store full text.
+
+        Called inside the write transaction, so the base cannot change before the event is saved. Saving space must
+        never cost a ledger write: any failure here means full text.
+        """
+        try:
+            base = self._difference_base(mutation)
+            delta = _shrink_payload(payload, base["payload_json"]) if base is not None else None
+            if base is None or delta is None:
+                return {}
+            return {
+                "payload_json": _DIFFERENCE_MARKER,
+                "payload_base": base["sequence"],
+                "payload_delta": delta,
+            }
+        except Exception:
+            # SQLite can end the transaction itself on a disk or memory error. Going on would then save the event
+            # without its pick, so that failure has to reach the caller.
+            if not self._conn.in_transaction:
+                raise
+            _logger.warning("could not shrink ledger event; storing full text", exc_info=True)
+            return {}
+
+    def _difference_base(self, mutation: LedgerMutation) -> sqlite3.Row | None:
+        """The full event most like this one: the pick's first, else the first for its game, market, model and tier.
+
+        This only affects size. Whatever it returns, the event is rebuilt and compared before it is saved.
+        """
+        conn = self._conn
+        first = conn.execute(
+            "SELECT MIN(sequence) FROM ledger_events WHERE pick_id = ?", (mutation.pick_id,)
+        ).fetchone()[0]
+        if first is None and mutation.event_id is not None:
+            # CROSS JOIN fixes the order: this game's few picks first, then each one's events, both by index.
+            first = conn.execute(
+                "SELECT MIN(e.sequence) FROM ledger_records r CROSS JOIN ledger_events e ON e.pick_id = r.pick_id "
+                "WHERE r.event_id = ? AND r.ledger_tier = ? AND r.market_type IS ? AND r.model_id IS ?",
+                (mutation.event_id, mutation.ledger_tier, mutation.market_type, mutation.model_id),
+            ).fetchone()[0]
+        sql = (
+            "SELECT sequence, payload_json, payload_base, payload_delta FROM ledger_events WHERE sequence = ?"
+        )
+        base = conn.execute(sql, (first,)).fetchone()
+        if base is not None and base["payload_delta"] is not None:
+            # That event is small itself, so use the full one it came from.
+            base = conn.execute(sql, (base["payload_base"],)).fetchone()
+        return base if base is not None and base["payload_delta"] is None else None
 
     # ------------------------------------------------------------- reading
 
@@ -700,13 +841,21 @@ class RuntimeLedgerStore:
         return int(row["n"])
 
     def verify_integrity(self) -> tuple[bool, list[str]]:
-        """Replay the hash chain; report the first break (I2 precursor)."""
-        rows = self._conn.execute("SELECT * FROM ledger_events ORDER BY sequence").fetchall()
+        """Replay the hash chain; report the first break (I2 precursor).
+
+        Run it on a copy, or in a quiet period. It reads the log row by row, so one read stays open for the whole
+        scan (about 200 seconds on the full ledger), and until it ends SQLite cannot reset the write-ahead file:
+        every write made meanwhile makes that file longer.
+        """
         problems: list[str] = []
         previous_hash: str | None = None
-        for row in rows:
-            expected = _hash_event(row["event_type"], row["pick_id"], row["payload_json"], previous_hash)
-            if expected != row["event_hash"]:
+        # One row at a time: the log is several GB of text.
+        for row in self._conn.execute("SELECT * FROM ledger_events ORDER BY sequence"):
+            payload = _event_payload_or_none(self._conn, row)
+            if (
+                payload is None
+                or _hash_event(row["event_type"], row["pick_id"], payload, previous_hash) != row["event_hash"]
+            ):
                 problems.append(f"hash break at sequence {row['sequence']}")
                 break
             previous_hash = row["event_hash"]
@@ -747,8 +896,26 @@ _REPLAY_FIELDS_V3 = (
 _PROJECTION_FIELDS = _REPLAY_FIELDS_V3
 
 
+def _projected_row(payload: dict[str, Any], pick_id: str, created_at_utc: str | None) -> dict[str, Any]:
+    """The pick row that an event's payload says should exist."""
+    projected = {field: payload.get(field) for field in _PROJECTION_FIELDS}
+    if payload.get("event_schema_version", 2) == 2:
+        decision_payload = payload.get("decision_payload")
+        decision_payload = decision_payload if isinstance(decision_payload, dict) else {}
+        projected["canonical_event_id"] = decision_payload.get("canonical_event_id") or None
+        projected["event_start_utc"] = decision_payload.get("event_start_utc") or None
+        projected["market_snapshot_hash"] = None
+        projected["market_snapshot_archive_path"] = None
+        projected["market_snapshot_record_id"] = None
+    projected["pick_id"] = pick_id
+    projected["created_at_utc"] = created_at_utc
+    projected["decision_payload"] = payload.get("decision_payload")
+    projected["feature_payload"] = payload.get("feature_payload")
+    return projected
+
+
 def verify_runtime_ledger_connection(conn: sqlite3.Connection) -> dict[str, Any]:
-    """Verify one caller-owned read-transaction snapshot."""
+    """Verify one caller-owned read-transaction snapshot, holding one row's text at a time."""
     conn.row_factory = sqlite3.Row
     tables = {
         row["name"]
@@ -763,29 +930,34 @@ def verify_runtime_ledger_connection(conn: sqlite3.Connection) -> dict[str, Any]
             "status": "failed",
             "problems": [f"missing_table:{name}" for name in sorted(missing_tables)],
         }
-    events = conn.execute("SELECT * FROM ledger_events ORDER BY sequence").fetchall()
-    records = conn.execute("SELECT * FROM ledger_records").fetchall()
-    if not events:
+    event_count = conn.execute("SELECT COUNT(*) FROM ledger_events").fetchone()[0]
+    record_count = conn.execute("SELECT COUNT(*) FROM ledger_records").fetchone()[0]
+    if not event_count:
         return {
             "status": "failed",
             "event_count": 0,
-            "record_count": len(records),
+            "record_count": record_count,
             "problems": ["missing_ledger_event_chain"],
         }
 
     problems: list[str] = []
     previous_hash: str | None = None
-    replay: dict[tuple[str, str], dict[str, Any]] = {}
-    for row in events:
+    # Per pick and tier: its last event and first creation time. That event is read again below, because keeping every
+    # payload here would hold most of the log in memory.
+    replay: dict[tuple[str, str], tuple[int, str | None]] = {}
+    for row in conn.execute("SELECT * FROM ledger_events ORDER BY sequence"):
         if row["previous_hash"] != previous_hash:
             problems.append(f"previous_hash_break_at_sequence:{row['sequence']}")
             break
-        expected = _hash_event(row["event_type"], row["pick_id"], row["payload_json"], previous_hash)
-        if expected != row["event_hash"]:
+        text = _event_payload_or_none(conn, row)
+        if (
+            text is None
+            or _hash_event(row["event_type"], row["pick_id"], text, previous_hash) != row["event_hash"]
+        ):
             problems.append(f"event_hash_break_at_sequence:{row['sequence']}")
             break
         try:
-            payload = json.loads(row["payload_json"])
+            payload = json.loads(text)
         except json.JSONDecodeError:
             problems.append(f"invalid_event_payload_json_at_sequence:{row['sequence']}")
             break
@@ -819,36 +991,32 @@ def verify_runtime_ledger_connection(conn: sqlite3.Connection) -> dict[str, Any]
         prior = replay.get(key)
         decision_payload = payload.get("decision_payload")
         decision_payload = decision_payload if isinstance(decision_payload, dict) else {}
-        projected = {field: payload.get(field) for field in _PROJECTION_FIELDS}
-        if event_schema_version == 2:
-            projected["canonical_event_id"] = decision_payload.get("canonical_event_id") or None
-            projected["event_start_utc"] = decision_payload.get("event_start_utc") or None
-            projected["market_snapshot_hash"] = None
-            projected["market_snapshot_archive_path"] = None
-            projected["market_snapshot_record_id"] = None
-        projected["pick_id"] = row["pick_id"]
-        projected["created_at_utc"] = (
-            prior["created_at_utc"]
+        created_at_utc = (
+            prior[1]
             if prior is not None
             else payload.get("created_at_utc") or decision_payload.get("created_at_utc")
         )
-        projected["decision_payload"] = payload.get("decision_payload")
-        projected["feature_payload"] = payload.get("feature_payload")
-        replay[key] = projected
+        replay[key] = (row["sequence"], created_at_utc)
         previous_hash = row["event_hash"]
 
     if not problems:
-        projected_rows = {(row["pick_id"], row["ledger_tier"]): row for row in records}
-        if set(projected_rows) != set(replay):
-            missing_events = sorted(set(projected_rows) - set(replay))
-            missing_records = sorted(set(replay) - set(projected_rows))
+        record_keys = {
+            (row[0], row[1]) for row in conn.execute("SELECT pick_id, ledger_tier FROM ledger_records")
+        }
+        if record_keys != set(replay):
+            missing_events = sorted(record_keys - set(replay))
+            missing_records = sorted(set(replay) - record_keys)
             if missing_events:
                 problems.append(f"projection_rows_without_events:{missing_events[0]}")
             if missing_records:
                 problems.append(f"events_without_projection_rows:{missing_records[0]}")
-        for key in sorted(set(projected_rows) & set(replay)):
-            record = projected_rows[key]
-            expected_row = replay[key]
+        for key in sorted(record_keys & set(replay)):
+            record = conn.execute(
+                "SELECT * FROM ledger_records WHERE pick_id = ? AND ledger_tier = ?", key
+            ).fetchone()
+            sequence, created_at_utc = replay[key]
+            event = conn.execute("SELECT * FROM ledger_events WHERE sequence = ?", (sequence,)).fetchone()
+            expected_row = _projected_row(json.loads(event_payload(conn, event)), key[0], created_at_utc)
             record_fields = set(record.keys())
             for field in ("pick_id", "created_at_utc", *_PROJECTION_FIELDS):
                 actual = record[field] if field in record_fields else None
@@ -871,8 +1039,8 @@ def verify_runtime_ledger_connection(conn: sqlite3.Connection) -> dict[str, Any]
                 break
     return {
         "status": "verified" if not problems else "failed",
-        "event_count": len(events),
-        "record_count": len(records),
+        "event_count": event_count,
+        "record_count": record_count,
         "chain_tip": previous_hash,
         "problems": problems,
     }

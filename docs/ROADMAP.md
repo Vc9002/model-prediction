@@ -192,16 +192,21 @@ MLB (data check, 2026-12-23):
 - The next MLB model needs one shared bullpen window for training and serving, under a new feature
   name, plus a parity test. v8 trains on 5 games and is served 10, and stays as it is
   (`docs/V8_REPRODUCTION.md`, finding 6).
-- **Fix before MLB is switched back on** (box-score catch-up, `data_sources/mlb_statsapi.py`; it cannot
-  run while MLB daily is off):
-  - `_read_progress` treats any read failure, such as a brief file lock, as "no marker" and starts again
-    from the newest box score. Older games still waiting are then skipped for good. Start again only on
-    `FileNotFoundError`, otherwise stop before writing, and change
-    `test_unreadable_marker_starts_again_from_the_newest_box_score`, which pins today's behaviour.
-  - Check that the live schedule API returns `"dates": []` for a week with no games. If it leaves the key
-    out, every run fails, because the window spans the winter.
-  - Smaller: a finished game whose feed has no box score counts as captured; dropped games are never
-    retried; no test has one makeup game listed as both Postponed and Final.
+- **Box-score catch-up** (`data_sources/mlb_statsapi.py`; it cannot run while MLB daily is off). The two
+  fixes needed before MLB is switched back on are done (2026-12-23): a progress file that is there but
+  unreadable now stops the run before anything is written, and the live schedule API returns
+  `"dates": []` for a week with no games (checked on one past and one future week).
+  - **Open, before MLB is switched back on:** a progress file that stays unreadable now stops capture on
+    every run, but the daily report still says ok, because `step5d_mlb_starter_snapshots` is not in
+    `_material_daily_errors` (`cli/daily.py`) and the starter and bullpen features have no check on how old
+    the box-score file is. It needs a visible alert.
+  - Smaller, still open: a finished game whose feed has no box score counts as captured; dropped games are
+    never retried; no test has one makeup game listed as both Postponed and Final.
+- MLB first-inning model v4 (`mlb-nrfi-v4`), three faults found 2026-12-23 while building
+  `mlb-first-inning-line-v1`; effect on accuracy not measured. Any change is a new model version:
+  - `models/mlb_first_inning.py:1086-1088` adds both teams' batters to each team's recent-batter list.
+  - Cancelled game 746577 was fitted as a scoreless first inning.
+  - Records are keyed by team name, so Cleveland starts from nothing in 2022.
 
 ## 4A. Accuracy plan: NBA, NCAAB, NCAAF (added 2026-12-04)
 

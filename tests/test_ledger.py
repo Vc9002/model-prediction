@@ -130,7 +130,7 @@ def test_settled_row_requires_explicit_reasoned_correction_to_void(tmp_path) -> 
     import json
     import sqlite3
 
-    from model_prediction.runtime_ledger_store import RuntimeLedgerStore
+    from model_prediction.runtime_ledger_store import RuntimeLedgerStore, event_payload
     from model_prediction.runtime_paths import RuntimePaths
 
     paths = RuntimePaths.for_test(tmp_path)
@@ -167,16 +167,15 @@ def test_settled_row_requires_explicit_reasoned_correction_to_void(tmp_path) -> 
     assert corrected["void_reason"] == "invalid derivative settlement"
     assert store.event_count() == event_count_before + 1
     conn = sqlite3.connect(paths.ledgers_db)
+    conn.row_factory = sqlite3.Row
     try:
-        [payload_json] = conn.execute(
-            "SELECT payload_json FROM ledger_events ORDER BY sequence DESC LIMIT 1"
-        ).fetchone()
+        last_event = conn.execute("SELECT * FROM ledger_events ORDER BY sequence DESC LIMIT 1").fetchone()
+        payload = json.loads(event_payload(conn, last_event))
     finally:
         conn.close()
-    event_payload = json.loads(payload_json)
-    assert event_payload["event_type"] == "void"
-    assert event_payload["note"] == "winner-only source cannot settle totals"
-    assert event_payload["decision_payload"]["void_reason"] == "invalid derivative settlement"
+    assert payload["event_type"] == "void"
+    assert payload["note"] == "winner-only source cannot settle totals"
+    assert payload["decision_payload"]["void_reason"] == "invalid derivative settlement"
 
     repeated = ledger.void(
         logged["pick_id"],

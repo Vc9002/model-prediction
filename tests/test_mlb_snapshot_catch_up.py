@@ -14,6 +14,7 @@ from model_prediction.data_sources.mlb_statsapi import (
     SNAPSHOT_CATCH_UP_MAX_GAMES,
     SNAPSHOT_FEED_FAILURE_DAYS,
     MLBStatsAPIClient,
+    SnapshotMarkerError,
     catch_up_game_snapshots,
 )
 
@@ -334,19 +335,46 @@ def test_empty_dates_list_is_a_normal_answer(tmp_path):
     assert _through(path) == "2026-06-10"
 
 
-def test_unreadable_marker_starts_again_from_the_newest_box_score(tmp_path, caplog):
+@pytest.mark.parametrize(
+    "content",
+    [
+        "{cut",
+        "",
+        "[]",
+        '{"complete_through": "2026-06-01"}',
+        '{"complete_through": "June", "failures": {}, "dropped": []}',
+    ],
+    ids=["cut", "empty", "wrong-shape", "missing-key", "bad-date"],
+)
+def test_corrupt_marker_stops_the_run_before_anything_is_written(tmp_path, content):
     path = tmp_path / "game_snapshots.jsonl"
     _season_file(path, _days("2026-06-01", "2026-06-05"))
-    path.with_name("game_snapshots_complete_through.json").write_text("{cut", encoding="utf-8")
+    store = path.read_bytes()
+    marker = path.with_name("game_snapshots_complete_through.json")
+    marker.write_text(content, encoding="utf-8")
     client = FakeClient(_days("2026-06-01", "2026-06-10"))
 
-    with caplog.at_level(logging.WARNING):
+    with pytest.raises(SnapshotMarkerError, match="unreadable"):
         catch_up_game_snapshots(client, "2026-06-10", path)
 
-    assert "unreadable" in caplog.text
-    assert min(client.schedule_requests) == "2026-06-05"
-    assert _captured(path) == set(client.games)
-    assert _through(path) == "2026-06-10"
+    assert client.schedule_requests == []
+    assert client.feeds == []
+    assert path.read_bytes() == store
+    assert marker.read_text(encoding="utf-8") == content
+
+
+def test_marker_that_cannot_be_opened_stops_the_run(tmp_path):
+    path = tmp_path / "game_snapshots.jsonl"
+    _season_file(path, _days("2026-06-01", "2026-06-05"))
+    store = path.read_bytes()
+    path.with_name("game_snapshots_complete_through.json").mkdir()  # an OSError on every platform
+    client = FakeClient(_days("2026-06-01", "2026-06-10"))
+
+    with pytest.raises(SnapshotMarkerError):
+        catch_up_game_snapshots(client, "2026-06-10", path)
+
+    assert client.schedule_requests == []
+    assert path.read_bytes() == store
 
 
 def test_run_killed_after_the_store_write_leaves_no_hole(tmp_path, monkeypatch):
