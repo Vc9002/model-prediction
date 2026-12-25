@@ -1154,8 +1154,8 @@ class PolymarketSnapshotStore:
                     latest = item
         return latest
 
-    def _slug_offsets(self) -> dict[Any, list[int]] | None:
-        """Byte offsets of every readable row by ``market_slug``, built by one pass over the file.
+    def _slug_offsets(self) -> tuple[tuple[int, int, int], dict[Any, list[int]]] | None:
+        """File signature and byte offsets of readable rows by ``market_slug``.
 
         Same contract as ``MarketOddsSnapshotStore._closing_offsets``: held on this instance, rebuilt when
         the file's (mtime, size, inode) changes, offsets only. ``None`` means "scan the file yourself": a
@@ -1165,18 +1165,21 @@ class PolymarketSnapshotStore:
         # The daily run settles its sport ledgers on threads that share this instance: one builds, the rest wait.
         with self._slug_index_lock:
             try:
-                stat = self.path.stat()
-                signature = (stat.st_mtime_ns, stat.st_size, stat.st_ino)
+                signature = self._file_signature(self.path.stat())
                 if self._slug_index is not None and self._slug_index[0] == signature:
-                    return self._slug_index[1]
-                index = self._build_slug_index()
-                after = self.path.stat()
+                    index = self._slug_index[1]
+                else:
+                    index = self._build_slug_index()
+                    if self._file_signature(self.path.stat()) != signature:
+                        return None  # the file moved under the pass: do not keep an index of a mixed read
+                    self._slug_index = (signature, index)
             except Exception:  # noqa: BLE001 - the plain scan decides what is raised; may pass, so not held
                 return None
-            if (after.st_mtime_ns, after.st_size, after.st_ino) != signature:
-                return None  # the file moved under the pass: do not keep an index of a mixed read
-            self._slug_index = (signature, index)
-            return index
+            return (signature, index) if index is not None else None
+
+    @staticmethod
+    def _file_signature(stat: os.stat_result) -> tuple[int, int, int]:
+        return stat.st_mtime_ns, stat.st_size, stat.st_ino
 
     def _build_slug_index(self) -> dict[Any, list[int]] | None:
         """One pass for ``_slug_offsets``; None when the file's content cannot be indexed."""
@@ -1198,15 +1201,20 @@ class PolymarketSnapshotStore:
 
     def _slug_lines(self, slug: str) -> list[str] | None:
         """The rows of ``slug`` in file order through the index, or None to scan the file."""
-        offsets = self._slug_offsets()
-        if offsets is None:
+        indexed = self._slug_offsets()
+        if indexed is None:
             return None
+        signature, offsets = indexed
         lines = []
         try:
             with self.path.open("rb") as handle:
+                if self._file_signature(os.fstat(handle.fileno())) != signature:
+                    return None
                 for offset in offsets.get(slug, ()):
                     handle.seek(offset)
                     lines.append(handle.readline().decode("utf-8"))
+                if self._file_signature(os.fstat(handle.fileno())) != signature:
+                    return None
         except (OSError, UnicodeDecodeError):
             return None
         return lines

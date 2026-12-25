@@ -711,15 +711,16 @@ def _wal_findings(runtime_root: Path, now: datetime) -> tuple[list[Finding], dic
 def _backup_findings(runtime_root: Path, now: datetime) -> tuple[list[Finding], dict[str, Any]]:
     """Is there a recent compressed ledger copy, and did a night leave an unpacked copy behind?
 
-    File names only: no copy is opened. The age is the name's stamp (when the copy was started), because a
+    Only regular files count, and no copy is opened. The age is the name's stamp (when the copy was started), because a
     file time changes when a copy is moved or restored. A missing folder is a missing copy, not a skipped check."""
     try:
-        names = [entry.name for entry in os.scandir(Path(runtime_root) / BACKUP_DIR)]
+        with os.scandir(Path(runtime_root) / BACKUP_DIR) as entries:
+            names = [entry.name for entry in entries if entry.is_file(follow_symlinks=False)]
     except FileNotFoundError:
         names = []
     today = now.astimezone(ET).date().isoformat()
     newest: tuple[datetime, str] | None = None
-    left_behind: list[tuple[datetime, str]] = []
+    left_behind: list[str] = []
     for name in sorted(names):
         match = BACKUP_NAME.fullmatch(name)
         if match is None:
@@ -732,7 +733,7 @@ def _backup_findings(runtime_root: Path, now: datetime) -> tuple[list[Finding], 
             continue
         if not match["packed"]:
             if now - made > timedelta(hours=BACKUP_RAW_GRACE_HOURS):
-                left_behind.append((made, name))
+                left_behind.append(name)
         elif match["store"] == BACKUP_LEDGER_STORE:
             newest = max(newest or (made, name), (made, name))
     age_hours = round((now - newest[0]).total_seconds() / 3600.0, 1) if newest else None
@@ -740,7 +741,7 @@ def _backup_findings(runtime_root: Path, now: datetime) -> tuple[list[Finding], 
         "newest_ledger_copy": newest[1] if newest else None,
         "age_hours": age_hours,
         "warn_over_hours": BACKUP_STALE_HOURS,
-        "left_unpacked": [name for _, name in left_behind],
+        "left_unpacked": left_behind,
     }
     findings = []
     if newest is None or now - newest[0] > timedelta(hours=BACKUP_STALE_HOURS):
@@ -755,16 +756,19 @@ def _backup_findings(runtime_root: Path, now: datetime) -> tuple[list[Finding], 
                 extra={"age_hours": age_hours},
             )
         )
-    for made, name in left_behind:
+    if left_behind:
+        paths = ", ".join(f"{BACKUP_DIR}/{name}" for name in left_behind)
+        if len(left_behind) == 1:
+            detail = f"{paths} was never packed: its integrity check or compression failed, or the backup run was killed"
+        else:
+            detail = f"{paths} were never packed: integrity checks or compression failed, or backup runs were killed"
         findings.append(
             Finding(
                 kind="backup_left_unpacked",
                 severity="warn",
-                detail=f"{BACKUP_DIR}/{name} was never packed: its integrity check or compression failed, "
-                "or the backup run was killed",
-                key=f"backup_left_unpacked|{name}|{today}",
+                detail=detail,
+                key=f"backup_left_unpacked|{today}",
                 event_utc=_stamp(now),
-                extra={"made_at_utc": _stamp(made)},
             )
         )
     return findings, info
@@ -1108,6 +1112,7 @@ def run_check(
         quiet_before = moment - timedelta(hours=SEED_QUIET_HOURS)
 
         new: list[Finding] = []
+        new_backups: list[Finding] = []
         for finding in report.actionable():
             if any(k in paged for k in (finding.key, *finding.aliases)):
                 # a growing episode learns its new members, so it is still "paged" after its oldest runs leave
@@ -1118,10 +1123,15 @@ def run_check(
             if first_run and event is not None and event < quiet_before:
                 _mark_paged(paged, finding, moment)  # an old incident at first sight: recorded, not paged
                 continue
-            new.append(finding)
+            if finding.kind.startswith("backup_"):
+                new_backups.append(finding)
+            else:
+                new.append(finding)
 
-        alarms = [f.alarm(moment) for f in new[:MAX_ALARMS_PER_CHECK]]
-        for finding in new[:MAX_ALARMS_PER_CHECK]:
+        # Backup warnings use spare slots. Leave any deferred warnings pending for the next check.
+        to_page = (new + new_backups)[:MAX_ALARMS_PER_CHECK]
+        alarms = [f.alarm(moment) for f in to_page]
+        for finding in to_page:
             _mark_paged(paged, finding, moment)
         overflow = new[MAX_ALARMS_PER_CHECK:]
         if overflow:

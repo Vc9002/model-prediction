@@ -785,6 +785,7 @@ class RuntimeLedgerStore:
         status: str | None = None,
         exclude_statuses: Collection[str] | None = None,
         stable_order: bool = False,
+        full_read_order: bool = False,
     ) -> list[dict[str, Any]]:
         """Project canonical records back into the rich PickLedger row shape.
 
@@ -793,9 +794,12 @@ class RuntimeLedgerStore:
         for lifecycle fields, so a stale payload can never resurrect an open or
         unsettled state.  This is the single projection used by PickLedger and
         dashboard consumers after the SQLite authority cutover.
+
+        ``full_read_order`` matches a full tier read for a status-filtered query:
+        record timestamp, then sport, then insertion order. Sort the records before
+        projecting so a saved decision's own timestamp and identity stay intact.
         """
-        projected: list[dict[str, Any]] = []
-        for record in self.records(
+        records = self.records(
             tier=tier,
             sport=sport,
             event_id=event_id,
@@ -804,10 +808,14 @@ class RuntimeLedgerStore:
             created_before=created_before,
             status=status,
             exclude_statuses=exclude_statuses,
-            stable_order=stable_order,
+            stable_order=stable_order or full_read_order,
             # The projection below never reads the feature payload.
             without_feature_payload=True,
-        ):
+        )
+        if full_read_order:
+            records.sort(key=lambda record: (record["created_at_utc"], record["sport"]))
+        projected: list[dict[str, Any]] = []
+        for record in records:
             payload: dict[str, Any] = {}
             raw_payload = record.get("decision_payload_json")
             if isinstance(raw_payload, str) and raw_payload:

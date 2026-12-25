@@ -14,7 +14,7 @@ from typing import Any
 
 import pytest
 
-from model_prediction.dashboard_cache import DashboardCache
+from model_prediction.dashboard_cache import DashboardCache, read_sqlite_authority_picks
 from model_prediction.portfolio import auto_executor
 from model_prediction.portfolio import nba_ml_v6_paper_trial as nba_trial
 from model_prediction.portfolio import ncaab_paper_trial as ncaab_trial
@@ -89,7 +89,8 @@ def test_open_read_matches_the_full_readers_rows_and_order(full_rows):
     assert len(rows) == 12
 
 
-def test_open_read_orders_by_the_records_own_time_not_the_payloads(tmp_path, monkeypatch):
+@pytest.mark.parametrize("legacy_id", [False, True])
+def test_open_read_orders_by_the_records_own_time_not_the_payloads(tmp_path, monkeypatch, legacy_id):
     """A row whose saved decision carries a later time than its record keeps the record's place."""
     monkeypatch.setenv("MODEL_PREDICTION_RUNTIME_ROOT", str(tmp_path))
     monkeypatch.setenv("MODEL_PREDICTION_LEDGER_AUTHORITY", "sqlite")
@@ -112,7 +113,10 @@ def test_open_read_orders_by_the_records_own_time_not_the_payloads(tmp_path, mon
                     selection="away",
                     line=-3.5,
                     model_id="ncaab-spread-v6",
-                    decision_payload={"pick_id": pick_id, "created_at_utc": payload_time},
+                    decision_payload={
+                        "pick_id": f"legacy-{pick_id}" if legacy_id else pick_id,
+                        "created_at_utc": payload_time,
+                    },
                 )
             )
         cache = DashboardCache(tmp_path / "data", db_path=tmp_path / "cache.db", ledger_store=store)
@@ -120,10 +124,19 @@ def test_open_read_orders_by_the_records_own_time_not_the_payloads(tmp_path, mon
         full = cache.read_picks("main")
     finally:
         store.close()
-    rows = auto_executor.read_open_trial_picks(_must_not_read)
-    assert [row["pick_id"] for row in full] == ["a", "b"]
+    real_records = RuntimeLedgerStore.records
+    reads = []
+
+    def count_records(self, **kwargs):
+        reads.append(kwargs["tier"])
+        return real_records(self, **kwargs)
+
+    monkeypatch.setattr(RuntimeLedgerStore, "records", count_records)
+    rows = read_sqlite_authority_picks("main", status="open", full_read_order=True)
+    assert [row["pick_id"] for row in full] == (["legacy-a", "legacy-b"] if legacy_id else ["a", "b"])
     assert rows == full
     assert rows[0]["created_at_utc"] == "2026-11-29T12:00:00Z"
+    assert reads == ["main"]
 
 
 @pytest.mark.parametrize("authority", ["xlsx", "sqlite"])

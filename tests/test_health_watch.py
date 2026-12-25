@@ -1076,6 +1076,34 @@ def test_only_a_packed_nightly_ledger_copy_counts_as_one(tmp_path: Path) -> None
     assert [f.kind for f in backup_findings(tmp_path)] == ["backup_stale"]
 
 
+def test_backup_shaped_directories_are_ignored(tmp_path: Path) -> None:
+    old = backup(tmp_path, NOON - timedelta(hours=40))
+    folder = tmp_path / "backups"
+    (folder / "ledgers.20261204T160000Z.db.xz").mkdir()
+    (folder / "runs.20261204T100000Z.db").mkdir()
+    rep = report(tmp_path)
+    assert rep.backups["newest_ledger_copy"] == old
+    assert rep.backups["left_unpacked"] == []
+    assert [f.kind for f in rep.actionable() if f.kind.startswith("backup_")] == ["backup_stale"]
+
+
+def test_an_unreadable_backup_folder_keeps_its_section_error(tmp_path: Path, monkeypatch) -> None:
+    healthy(tmp_path)
+    real_scandir = os.scandir
+
+    def scandir(path):
+        if path == tmp_path / "backups":
+            raise PermissionError("backup folder access denied")
+        return real_scandir(path)
+
+    with monkeypatch.context() as scoped:
+        scoped.setattr(hw.os, "scandir", scandir)
+        rep = report(tmp_path)
+    assert rep.runs_db_readable
+    assert rep.errors == ["backups: PermissionError: backup folder access denied"]
+    assert not rep.backups
+
+
 def test_the_age_is_the_stamp_in_the_name_not_the_file_time(tmp_path: Path) -> None:
     name = backup(tmp_path, NOON - timedelta(hours=40))
     os.utime(tmp_path / "backups" / name, (NOON.timestamp(), NOON.timestamp()))  # moved or restored today
@@ -1089,6 +1117,60 @@ def test_an_unpacked_copy_is_a_finding_once_the_run_must_be_over(tmp_path: Path,
     assert backup_findings(tmp_path) == []  # a normal night holds it for a few minutes
     found = backup_findings(tmp_path, NOON + timedelta(hours=1, minutes=1))
     assert [f.kind for f in found] == ["backup_left_unpacked"] and name in found[0].detail
+
+
+def test_unpacked_copies_share_one_daily_alarm_even_when_another_appears(tmp_path: Path, no_gaps) -> None:
+    healthy(tmp_path)
+    mark_summary_done(tmp_path)
+    names = [
+        backup(tmp_path, NOON - timedelta(hours=9), store=store, suffix=".db") for store in ("ledgers", "runs")
+    ]
+    found = backup_findings(tmp_path)
+    assert len(found) == 1
+    first = found[0]
+    assert first.kind == "backup_left_unpacked"
+    assert all(name in first.detail for name in names)
+    check(tmp_path)
+
+    later = NOON + timedelta(minutes=5)
+    new = backup(tmp_path, NOON - timedelta(hours=8), store="production", suffix=".db")
+    [updated] = backup_findings(tmp_path, later)
+    assert new in updated.detail and updated.key == first.key
+    check(tmp_path, later)
+    assert [a["alarm"] for a in alarms(tmp_path)] == ["host_health_backup_left_unpacked"]
+
+
+@pytest.mark.parametrize("run_failures", [3, 4, 5])
+def test_backup_alarms_use_only_spare_slots_and_are_retried(tmp_path: Path, no_gaps, monkeypatch, run_failures):
+    runs = healthy(tmp_path)
+    for index in range(run_failures):
+        runs.killed("daily", NOON - timedelta(minutes=50 - 5 * index), 60.0)
+        runs.add("daily", NOON - timedelta(minutes=48 - 5 * index), minutes=1)
+    mark_summary_done(tmp_path)
+    (tmp_path / "runs.db-wal").write_bytes(b"\0" * 1024)
+    monkeypatch.setattr(hw, "WAL_WARN_MB", 0.0001)
+    old = backup(tmp_path, NOON - timedelta(hours=9), suffix=".db")
+    (tmp_path / "backups" / (old + ".xz")).unlink()
+
+    findings = report(tmp_path).actionable()
+    regular = [f for f in findings if not f.kind.startswith("backup_")]
+    backups = [f for f in findings if f.kind.startswith("backup_")]
+    assert [f.kind for f in regular] == ["run_failed"] * run_failures + ["wal_large"]
+    assert [f.kind for f in backups] == ["backup_left_unpacked", "backup_stale"]
+    cap = hw.MAX_ALARMS_PER_CHECK
+    expected = [f.alarm(NOON) for f in (regular + backups)[:cap]]
+
+    check(tmp_path)
+    first = alarms(tmp_path)
+    assert list(map(widget_identity, first[:cap])) == list(map(widget_identity, expected))
+    assert [a["alarm"] for a in first[cap:]] == (["host_health_burst"] if len(regular) > cap else [])
+    status = json.loads(tmp_path.joinpath(*hw.STATUS_FILE).read_text(encoding="utf-8"))
+    deferred = backups[max(0, cap - len(regular)):]
+    assert {f.key for f in deferred}.isdisjoint(status["paged"])
+
+    check(tmp_path, NOON + timedelta(minutes=5))
+    later = alarms(tmp_path)[len(first):]
+    assert [a["alarm"] for a in later] == [f.alarm_name for f in deferred]
 
 
 def test_backup_alarms_reach_the_history_the_widget_reads_once_a_day(tmp_path: Path, no_gaps) -> None:

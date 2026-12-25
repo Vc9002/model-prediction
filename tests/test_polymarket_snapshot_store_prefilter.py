@@ -98,6 +98,57 @@ def test_index_is_rebuilt_when_the_file_grows(tmp_path):
     assert store.closing_snapshot("s", _START, use_index=True)["n"] == 2
 
 
+@pytest.mark.parametrize("when", ["before_seek", "after_read"])
+def test_indexed_close_falls_back_when_a_capture_appends_during_the_lookup(tmp_path, monkeypatch, when):
+    path = tmp_path / "snaps.jsonl"
+    _write(path, [{"market_slug": "s", "observed_at_utc": "2026-11-01T00:00:00Z", "n": 1}])
+    store = PolymarketSnapshotStore(path)
+    assert store.closing_snapshot("s", _START, use_index=True)["n"] == 1
+    real_open = Path.open
+    appended = False
+    seeks = []
+
+    def append_quote():
+        nonlocal appended
+        with real_open(path, "ab") as handle:
+            handle.write(b'{"market_slug":"s","observed_at_utc":"2026-11-02T00:00:00Z","n":2}\n')
+        appended = True
+
+    class IndexedReader:
+        def __init__(self, handle):
+            self.handle = handle
+
+        def __enter__(self):
+            return self
+
+        def __exit__(self, *exc):
+            self.handle.close()
+
+        def fileno(self):
+            return self.handle.fileno()
+
+        def seek(self, offset):
+            seeks.append(offset)
+            return self.handle.seek(offset)
+
+        def readline(self):
+            line = self.handle.readline()
+            if when == "after_read" and not appended:
+                append_quote()
+            return line
+
+    def interleaved_open(self, mode="r", *args, **kwargs):
+        if self != path or mode != "rb":
+            return real_open(self, mode, *args, **kwargs)
+        if when == "before_seek" and not appended:
+            append_quote()
+        return IndexedReader(real_open(self, mode, *args, **kwargs))
+
+    monkeypatch.setattr(Path, "open", interleaved_open)
+    assert store.closing_snapshot("s", _START, use_index=True)["n"] == 2
+    assert appended and seeks == ([0] if when == "after_read" else [])
+
+
 def test_a_file_the_index_cannot_split_like_the_scan_is_scanned(tmp_path):
     # Text mode ends a line at a lone carriage return; a byte pass does not.
     path = tmp_path / "snaps.jsonl"

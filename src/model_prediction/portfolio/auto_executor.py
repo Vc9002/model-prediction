@@ -1511,9 +1511,9 @@ def _refresh_open_cohort_picks(snapshot: list[dict[str, Any]]) -> list[dict[str,
 def read_open_trial_picks(read_all: Callable[[], list[dict[str, Any]]]) -> list[dict[str, Any]]:
     """The open Main rows, then the open Flat rows, in the order the full readers list them.
 
-    The paper trials only use open rows, but finding them through ``read_all`` loaded both whole
-    ledgers (37,000 rows) for each trial on every buyer cycle. ``read_all`` stays the source under
-    any other ledger authority, and when the canonical read fails.
+    The paper trials read the open rows directly under SQLite authority, including when the dashboard
+    cache cannot refresh. ``read_all`` stays the source under any other ledger authority and when the
+    canonical read fails.
     """
     if ledger_authority() == "sqlite":
         try:
