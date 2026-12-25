@@ -1,4 +1,5 @@
 import os
+from collections.abc import Iterator
 from pathlib import Path
 
 import pytest
@@ -76,9 +77,50 @@ def _open_picks_refresh_follows_the_stubbed_read(monkeypatch: pytest.MonkeyPatch
     monkeypatch.setattr(auto_executor, "_refresh_open_cohort_picks", lambda snapshot: snapshot)
 
 
+@pytest.fixture(autouse=True)
+def _real_ledger_locks_refused(
+    request: pytest.FixtureRequest, monkeypatch: pytest.MonkeyPatch
+) -> Iterator[list[str]]:
+    """Fail any test that locks a ledger under this checkout's own data folder.
+
+    Run from the live folder, such a test takes the lock the scheduled jobs wait on and can rewrite the
+    workbook: test_cmd_calibrate_cli read every live Main and Flat ledger this way until 2026-12-24.
+    The refusal comes before the lock file or its folder is made. It is an AssertionError because callers
+    such as the calibration pipeline skip a ledger on OSError or ValueError; a caller that swallows this
+    too is still caught at teardown. Not covered: a ledger opened in a subprocess.
+    """
+    from model_prediction.ledger import PickLedger
+    from model_prediction.model_ledger import ModelLedger
+
+    real_data = (PROJECT_ROOT / "data").resolve()
+    refused: list[str] = []
+
+    def _guard(ledger_class: type) -> None:
+        real_lock = ledger_class._lock
+
+        def _lock(self):
+            # A retired ledger's lock never touches the disk.
+            if not getattr(self, "retired", False) and self.lock_path.resolve().is_relative_to(real_data):
+                message = (
+                    f"{request.node.nodeid} tried to lock a real ledger: {self.lock_path.resolve()}. "
+                    "Point the test at tmp_path."
+                )
+                refused.append(message)
+                raise AssertionError(message)
+            return real_lock(self)
+
+        monkeypatch.setattr(ledger_class, "_lock", _lock)
+
+    _guard(PickLedger)
+    _guard(ModelLedger)
+    yield refused
+    if refused:
+        pytest.fail(refused[0], pytrace=False)
+
+
 @pytest.fixture(scope="session", autouse=True)
 def _dashboard_live_files_redirected(tmp_path_factory: pytest.TempPathFactory) -> None:
-    """Keep the whole test session off the live dashboard/server.log and cache_snapshot.pkl.
+    """Keep the whole test session off the live server.log, cache_snapshot.pkl and dashboard_cache.db.
 
     On 2026-11-22 a test's leaked forever warmer appended to the live server.log
     and overwrote the live cache_snapshot.pkl. A leak like that is a thread that
@@ -95,6 +137,14 @@ def _dashboard_live_files_redirected(tmp_path_factory: pytest.TempPathFactory) -
     sink = tmp_path_factory.mktemp("dashboard-live-guard")
     common.LOG_FILE = sink / "server.log"
     common._SNAPSHOT_FILE = sink / "cache_snapshot.pkl"
+
+    # The shared dashboard cache is built once per process, by whichever test reads picks first.
+    from model_prediction import dashboard_cache
+
+    real_get_cache = dashboard_cache.get_cache
+    dashboard_cache.get_cache = lambda data_root=None, *, db_path=None: real_get_cache(
+        data_root, db_path=sink / "dashboard_cache.db"
+    )
 
 
 @pytest.fixture
