@@ -78,9 +78,18 @@ class Runs:
         )
 
 
+def backup(root: Path, made: datetime, store: str = "ledgers", suffix: str = ".db.xz") -> str:
+    """One nightly copy, named the way scripts/backup_runtime_databases.py names it."""
+    folder = root / "backups"
+    folder.mkdir(parents=True, exist_ok=True)
+    name = f"{store}.{made.strftime('%Y%m%dT%H%M%SZ')}{suffix}"
+    (folder / name).write_bytes(b"")
+    return name
+
+
 def healthy(root: Path, now: datetime = NOON, *, daily: bool = True) -> Runs:
     """A quiet system: daily every 90 minutes, NBA captures every 5, NCAAF captures every 10,
-    production every 3 hours. ``daily=False``
+    production every 3 hours, last night's ledger copy. ``daily=False``
     leaves the daily history to the test, so a failure streak is not broken by a fixture success."""
     runs = Runs(root)
     for index in range(1, 4 if daily else 0):
@@ -91,6 +100,7 @@ def healthy(root: Path, now: datetime = NOON, *, daily: bool = True) -> Runs:
         runs.add("ncaaf-prekickoff-capture", now - timedelta(minutes=10 * index + 3))
     runs.add("production", now - timedelta(hours=1))
     runs.add("settle", now - timedelta(hours=6))
+    backup(root, now - timedelta(hours=9))
     return runs
 
 
@@ -856,7 +866,7 @@ def test_an_unwritable_status_file_never_raises(tmp_path: Path) -> None:
 def test_a_section_over_the_time_budget_is_skipped_and_named(tmp_path: Path) -> None:
     healthy(tmp_path)
     rep = hw.build_report(tmp_path, now=NOON, budget_seconds=-1.0, disk_usage=PLENTY)
-    assert rep.findings == [] and len(rep.errors) == 4 and all("time budget" in e for e in rep.errors)
+    assert rep.findings == [] and len(rep.errors) == 5 and all("time budget" in e for e in rep.errors)
 
 
 def test_runs_db_is_opened_read_only(tmp_path: Path) -> None:
@@ -1030,6 +1040,78 @@ def test_cli_needs_a_runtime_root_and_a_readable_as_of(tmp_path: Path, monkeypat
     assert hw.main([]) == 2
     assert hw.main(["--runtime-root", str(tmp_path), "--as-of", "not a time"]) == 2
     capsys.readouterr()
+
+
+# ---------------------------------------------------------------------------------------- nightly backups
+def backup_findings(root: Path, now: datetime = NOON) -> list[hw.Finding]:
+    return [f for f in report(root, now).actionable() if f.kind.startswith("backup_")]
+
+
+@pytest.mark.parametrize(("hours", "expected"), [(29.9, []), (30.1, ["backup_stale"])])
+def test_the_newest_compressed_ledger_copy_may_be_30_hours_old(
+    tmp_path: Path, hours: float, expected
+) -> None:
+    backup(tmp_path, NOON - timedelta(hours=hours + 24))
+    newest = backup(tmp_path, NOON - timedelta(hours=hours))
+    assert [f.kind for f in backup_findings(tmp_path)] == expected
+    assert report(tmp_path).backups["newest_ledger_copy"] == newest
+
+
+@pytest.mark.parametrize("folder_exists", [False, True])
+def test_no_ledger_copy_at_all_is_a_finding(tmp_path: Path, folder_exists: bool) -> None:
+    if folder_exists:
+        (tmp_path / "backups").mkdir()
+    found = backup_findings(tmp_path)
+    assert [f.kind for f in found] == ["backup_stale"] and "newest: none" in found[0].detail
+
+
+def test_only_a_packed_nightly_ledger_copy_counts_as_one(tmp_path: Path) -> None:
+    recent = NOON - timedelta(hours=1)
+    backup(tmp_path, NOON - timedelta(hours=40))
+    backup(tmp_path, recent, store="runs")  # another store
+    backup(tmp_path, recent, suffix=".db")  # not packed yet
+    backup(tmp_path, recent, suffix=".db.xz.tmp")  # half written
+    (tmp_path / "backups" / "ledgers-pre-settle-20261204-160000.db.xz").write_bytes(b"")  # made by hand
+    (tmp_path / "backups" / "ledgers").mkdir()
+    assert [f.kind for f in backup_findings(tmp_path)] == ["backup_stale"]
+
+
+def test_the_age_is_the_stamp_in_the_name_not_the_file_time(tmp_path: Path) -> None:
+    name = backup(tmp_path, NOON - timedelta(hours=40))
+    os.utime(tmp_path / "backups" / name, (NOON.timestamp(), NOON.timestamp()))  # moved or restored today
+    assert [f.kind for f in backup_findings(tmp_path)] == ["backup_stale"]
+
+
+@pytest.mark.parametrize("store", ["ledgers", "runs", "production"])
+def test_an_unpacked_copy_is_a_finding_once_the_run_must_be_over(tmp_path: Path, store: str) -> None:
+    backup(tmp_path, NOON - timedelta(hours=9))
+    name = backup(tmp_path, NOON - timedelta(hours=1), store=store, suffix=".db")
+    assert backup_findings(tmp_path) == []  # a normal night holds it for a few minutes
+    found = backup_findings(tmp_path, NOON + timedelta(hours=1, minutes=1))
+    assert [f.kind for f in found] == ["backup_left_unpacked"] and name in found[0].detail
+
+
+def test_backup_alarms_reach_the_history_the_widget_reads_once_a_day(tmp_path: Path, no_gaps) -> None:
+    healthy(tmp_path)
+    mark_summary_done(tmp_path)
+    left = backup(tmp_path, NOON - timedelta(hours=9), suffix=".db")
+    # The night's check failed, so nothing was packed.
+    (tmp_path / "backups" / left.replace(".db", ".db.xz")).unlink()
+    for step in range(3):
+        check(tmp_path, NOON + timedelta(minutes=5 * step))
+    sent = [a for a in alarms(tmp_path) if a["alarm"].startswith("host_health_backup_")]
+    assert sorted(a["alarm"] for a in sent) == [
+        "host_health_backup_left_unpacked",
+        "host_health_backup_stale",
+    ]
+
+
+def test_a_backup_alarm_keeps_its_identity_while_the_problem_lasts(tmp_path: Path) -> None:
+    backup(tmp_path, NOON - timedelta(hours=40))
+    backup(tmp_path, NOON - timedelta(hours=9), suffix=".db")
+    first, later = backup_findings(tmp_path), backup_findings(tmp_path, NOON + timedelta(hours=3))
+    assert len(first) == 2
+    assert [(f.key, f.detail) for f in first] == [(f.key, f.detail) for f in later]
 
 
 # --------------------------------------------------------------------------------- the chores-worker hook
