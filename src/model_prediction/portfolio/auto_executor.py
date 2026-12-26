@@ -50,6 +50,7 @@ from model_prediction.auto_buyer_split import (
     live_pass_split_problem,
     live_pass_split_requested,
 )
+from model_prediction.buyer_timing import timed_step
 from model_prediction.calibration_pipeline import calibrate_for_serving
 from model_prediction.daily_lock import acquire_lock, release_lock
 from model_prediction.data_sources.polymarket_execute import (
@@ -60,6 +61,7 @@ from model_prediction.data_sources.polymarket_execute import (
     classify_gate_refusal,
 )
 from model_prediction.domain import iso_utc, parse_utc, utc_now
+from model_prediction.main_ledgers import ledger_authority
 from model_prediction.polymarket_matching import (
     TIP_TIME_TOLERANCE_SECONDS,  # noqa: F401 -- re-export for compat
 )
@@ -1504,6 +1506,30 @@ def _refresh_open_cohort_picks(snapshot: list[dict[str, Any]]) -> list[dict[str,
         if row.get("status") != "open" and str(row.get("pick_id") or "") not in fresh_ids
     ]
     return _merge_auto_buyer_pick_sources(kept, fresh)
+
+
+def read_open_trial_picks(read_all: Callable[[], list[dict[str, Any]]]) -> list[dict[str, Any]]:
+    """The open Main rows, then the open Flat rows, in the order the full readers list them.
+
+    The paper trials read the open rows directly under SQLite authority, including when the dashboard
+    cache cannot refresh. ``read_all`` stays the source under any other ledger authority and when the
+    canonical read fails.
+    """
+    if ledger_authority() == "sqlite":
+        try:
+            from model_prediction.dashboard_cache import read_sqlite_authority_picks
+
+            with timed_step("trial_open_rows_read"):
+                return [
+                    row
+                    for tier in ("main", "flat")
+                    for row in read_sqlite_authority_picks(tier, status="open", full_read_order=True)
+                ]
+        except Exception:
+            logger.warning("open-row ledger read failed; reading the full ledgers", exc_info=True)
+    # Under the sqlite authority these readers refresh the dashboard cache first; the step includes it.
+    with timed_step("trial_full_read_with_cache_refresh"):
+        return [row for row in read_all() if row.get("status") == "open"]
 
 
 def _read_paper_cohort_fallback_picks() -> list[dict[str, Any]]:

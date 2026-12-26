@@ -198,19 +198,19 @@ def audit_market_quotes_warehouse(runtime_paths: RuntimePaths) -> dict[str, Any]
 
     conn = sqlite3.connect(str(db_path))
     cur = conn.cursor()
-    cur.execute("SELECT count(*) FROM market_quotes")
-    total_quotes = cur.fetchone()[0]
-
     cur.execute(QUOTES_WITH_DEPTH_SQL)
     with_depth = cur.fetchone()[0]
 
     cur.execute("SELECT sport, count(*), max(observed_at_utc) FROM market_quotes GROUP BY sport")
+    sport_rows = cur.fetchall()
+    # Every row is in exactly one group; a separate count(*) would walk the same index a second time.
+    total_quotes = sum(count for _, count, _ in sport_rows)
     sports_breakdown = {}
     today = datetime.now(ZoneInfo("America/New_York")).date()
     yesterday_iso = (today - timedelta(days=1)).isoformat()
     stale_active_sports = []
     switched_off = switched_off_labels()
-    for r in cur.fetchall():
+    for r in sport_rows:
         sport, count, latest = r
         off_season, _ = is_sport_off_season(sport, today)
         quiet = not latest or str(latest)[:10] < yesterday_iso
@@ -324,9 +324,13 @@ def auto_heal_data_gaps(
     """Execute automated self-healing procedures for detected data gaps."""
     healed_actions = []
     healing_failures: list[dict[str, Any]] = []
+    # Named before each repair starts, so one that writes nothing or fails still counts. healed_actions
+    # cannot answer "was anything touched": it also carries the read-only soccer check.
+    repairs_attempted: list[str] = []
 
     # 1. Self-heal Market Quotes Warehouse depth if needed
     if (warehouse_report or {}).get("status") in {"MISSING", "EMPTY", "STALE"}:
+        repairs_attempted.append("market_quotes_backfill")
         logger.info("Executing automatic multi-sport quote backfill...")
         from scripts.backfill_multi_sport_market_quotes import backfill_multi_sport_quotes
 
@@ -355,6 +359,7 @@ def auto_heal_data_gaps(
             today = datetime.now(ZoneInfo("America/New_York")).date()
             today_str = today.isoformat()
             for sp in stale_sports:
+                repairs_attempted.append(f"odds_capture:{sp}")
                 try:
                     import httpx
 
@@ -391,8 +396,17 @@ def auto_heal_data_gaps(
     return {
         "healed_actions": healed_actions,
         "healing_failures": healing_failures,
+        "repairs_attempted": repairs_attempted,
         "timestamp_utc": datetime.now(UTC).isoformat(),
     }
+
+
+def heal_changed_nothing(healing_report: dict[str, Any]) -> bool:
+    """True only when the heal step itself reports no repair attempted and no failure.
+
+    A missing or odd field is an unknown result, which reads as "may have changed something".
+    """
+    return healing_report.get("repairs_attempted") == [] and healing_report.get("healing_failures") == []
 
 
 def run_health_and_data_gap_monitor(auto_heal: bool = False) -> dict[str, Any]:
@@ -403,8 +417,8 @@ def run_health_and_data_gap_monitor(auto_heal: bool = False) -> dict[str, Any]:
     audit_seconds: dict[str, float] = {}
 
     def _timed(name: str, audit: Any) -> dict[str, Any]:
-        # Summed over the before- and after-heal passes. The step took 26-138 s on 2026-12-07 and the
-        # report could not say which audit it was.
+        # Summed over the before-heal pass and, when it runs, the after-heal pass. The step took
+        # 26-138 s on 2026-12-07 and the report could not say which audit it was.
         started = time.monotonic()
         try:
             return audit(runtime_paths)
@@ -422,9 +436,21 @@ def run_health_and_data_gap_monitor(auto_heal: bool = False) -> dict[str, Any]:
             runtime_paths, odds_report=odds_report, warehouse_report=warehouse_report
         )
         audit_seconds["heal"] = round(time.monotonic() - heal_started, 1)
-        odds_report = _timed("odds", audit_odds_freshness)
-        warehouse_report = _timed("warehouse", audit_market_quotes_warehouse)
+        if heal_changed_nothing(healing_report):
+            second_audit = {
+                "rerun": False,
+                "note": "Second audit not rerun: the heal step attempted no repair. "
+                "The after-heal odds and quote figures repeat the first audit.",
+            }
+        else:
+            odds_report = _timed("odds", audit_odds_freshness)
+            warehouse_report = _timed("warehouse", audit_market_quotes_warehouse)
+            second_audit = {
+                "rerun": True,
+                "note": "Odds and quote figures were audited again after the heal step.",
+            }
     else:
+        second_audit = {"rerun": False, "note": "Auto-heal disabled: odds and quotes were audited once."}
         healing_report = {
             "status": "skipped",
             "message": "Auto-heal disabled. Pass --auto-heal to execute write-remediation routines.",
@@ -449,6 +475,7 @@ def run_health_and_data_gap_monitor(auto_heal: bool = False) -> dict[str, Any]:
         "models_and_ledgers": models_report,
         "daily_worker": daily_worker,
         "self_healing": healing_report,
+        "second_audit": second_audit,
         "audit_seconds": audit_seconds,
     }
 
@@ -456,6 +483,7 @@ def run_health_and_data_gap_monitor(auto_heal: bool = False) -> dict[str, Any]:
     out_file.parent.mkdir(parents=True, exist_ok=True)
     out_file.write_text(json.dumps(summary, indent=2) + "\n", encoding="utf-8")
 
+    logger.info(second_audit["note"])
     logger.info("Health monitor finished with status: %s", overall_status)
     logger.info("Report written to: %s", out_file)
     return summary

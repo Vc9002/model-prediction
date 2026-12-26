@@ -3,8 +3,8 @@
 Why this exists: in 14 days (to 2026-12-06) six daily runs were killed at the 60 minute limit and 17 NBA
 pre-tip and 19 NCAAF pre-kickoff captures failed, and nothing told anyone. ``system_health`` has no scheduled
 caller and the Telegram widget only watches the four buyer workers. This module looks at everything else:
-``runs.db`` (opened ``mode=ro``, bounded), free disk space, the live buyer's last cash reading, and the sizes of
-a few WAL files (``os.stat`` only). It never opens ``ledgers.db``, never writes a database, never touches the
+``runs.db`` (opened ``mode=ro``, bounded), free disk space, the live buyer's last cash reading, the sizes of
+a few WAL files (``os.stat`` only), and the file names of the nightly database copies. It never opens ``ledgers.db``, never writes a database, never touches the
 buy path, and never raises out of ``run_check``.
 
 Two layers:
@@ -31,6 +31,7 @@ import json
 import logging
 import math
 import os
+import re
 import shutil
 import sqlite3
 import sys
@@ -109,6 +110,14 @@ LIVE_CASH_WARN_USD = 25.0
 LIVE_CASH_STALE_HOURS = 6.0  # an older reading says nothing about now
 WAL_WARN_MB = 256.0  # a WAL this large means checkpoints are not happening
 WAL_FILES = (("runs.db-wal",), ("ledgers", "ledgers.db-wal"), ("market_quotes.db-wal",))
+# Nightly copies (scripts/backup_runtime_databases.py, 03:00 ET): ``<store>.<UTC stamp>.db``, packed to ``.db.xz``
+# once its integrity check passed. A failed check or a failed or killed pack leaves the unpacked copy behind, and
+# until this check nothing told anyone. Hand-made copies carry other names and never count as a nightly one.
+BACKUP_DIR = "backups"
+BACKUP_NAME = re.compile(r"(?P<store>[^.]+)\.(?P<stamp>\d{8}T\d{6}Z)\.db(?P<packed>\.xz)?")
+BACKUP_LEDGER_STORE = "ledgers"
+BACKUP_STALE_HOURS = 30.0  # one missed night shows by 09:00 ET
+BACKUP_RAW_GRACE_HOURS = 2.0  # a normal night holds the unpacked copy for a few minutes
 
 SEVERITIES = ("info", "warn", "critical")
 STATUS_FILE = ("logs", "health_watch_status.json")
@@ -170,6 +179,7 @@ class HealthReport:
     disk: dict[str, Any] = field(default_factory=dict)
     live_cash: dict[str, Any] = field(default_factory=dict)
     wal: dict[str, Any] = field(default_factory=dict)
+    backups: dict[str, Any] = field(default_factory=dict)
     stall_windows: list[dict[str, Any]] = field(default_factory=list)
     errors: list[str] = field(default_factory=list)
     runs_db_readable: bool = False
@@ -698,6 +708,72 @@ def _wal_findings(runtime_root: Path, now: datetime) -> tuple[list[Finding], dic
     return findings, sizes
 
 
+def _backup_findings(runtime_root: Path, now: datetime) -> tuple[list[Finding], dict[str, Any]]:
+    """Is there a recent compressed ledger copy, and did a night leave an unpacked copy behind?
+
+    Only regular files count, and no copy is opened. The age is the name's stamp (when the copy was started), because a
+    file time changes when a copy is moved or restored. A missing folder is a missing copy, not a skipped check."""
+    try:
+        with os.scandir(Path(runtime_root) / BACKUP_DIR) as entries:
+            names = [entry.name for entry in entries if entry.is_file(follow_symlinks=False)]
+    except FileNotFoundError:
+        names = []
+    today = now.astimezone(ET).date().isoformat()
+    newest: tuple[datetime, str] | None = None
+    left_behind: list[str] = []
+    for name in sorted(names):
+        match = BACKUP_NAME.fullmatch(name)
+        if match is None:
+            continue
+        try:
+            made = datetime.strptime(match["stamp"], "%Y%m%dT%H%M%SZ").replace(tzinfo=UTC)
+        except ValueError:
+            continue
+        if made > now:  # a replay of a past moment, or a wrong clock: says nothing about now
+            continue
+        if not match["packed"]:
+            if now - made > timedelta(hours=BACKUP_RAW_GRACE_HOURS):
+                left_behind.append(name)
+        elif match["store"] == BACKUP_LEDGER_STORE:
+            newest = max(newest or (made, name), (made, name))
+    age_hours = round((now - newest[0]).total_seconds() / 3600.0, 1) if newest else None
+    info = {
+        "newest_ledger_copy": newest[1] if newest else None,
+        "age_hours": age_hours,
+        "warn_over_hours": BACKUP_STALE_HOURS,
+        "left_unpacked": left_behind,
+    }
+    findings = []
+    if newest is None or now - newest[0] > timedelta(hours=BACKUP_STALE_HOURS):
+        findings.append(
+            Finding(
+                kind="backup_stale",
+                severity="warn",
+                detail=f"no compressed ledger copy from the last {BACKUP_STALE_HOURS:g} hours in {BACKUP_DIR} "
+                f"(newest: {newest[1] if newest else 'none'})",
+                key=f"backup_stale|{today}",
+                event_utc=_stamp(now),
+                extra={"age_hours": age_hours},
+            )
+        )
+    if left_behind:
+        paths = ", ".join(f"{BACKUP_DIR}/{name}" for name in left_behind)
+        if len(left_behind) == 1:
+            detail = f"{paths} was never packed: its integrity check or compression failed, or the backup run was killed"
+        else:
+            detail = f"{paths} were never packed: integrity checks or compression failed, or backup runs were killed"
+        findings.append(
+            Finding(
+                kind="backup_left_unpacked",
+                severity="warn",
+                detail=detail,
+                key=f"backup_left_unpacked|{today}",
+                event_utc=_stamp(now),
+            )
+        )
+    return findings, info
+
+
 def _stall_windows(rows_by_worker: dict[str, list[dict[str, Any]]]) -> list[dict[str, Any]]:
     """Clusters of failures across workers within 30 minutes of each other: a host stall, not many faults.
     ``host_stall_findings`` turns each into one page and folds the high-cadence workers' streaks into it."""
@@ -821,7 +897,7 @@ def build_report(
 
     Each section is its own try block: one failing source (a locked runs.db, an unreadable state file) is
     named in ``errors`` and never hides the others. ``budget_seconds`` is the deadline of the runs section alone:
-    a slow runs.db must not use up the time of the disk, cash and WAL checks. A budget of zero or less skips them all.
+    a slow runs.db must not use up the time of the disk, cash, WAL and backup checks. A budget of zero or less skips them all.
     ``as_of_replay`` judges ``now`` as a past moment (``read_runs(until=...)``): later runs are left out and
     runs that had not finished yet are shown open. Production passes the real clock and leaves it off."""
     started = time.monotonic()
@@ -880,10 +956,15 @@ def build_report(
         found, report.wal = _wal_findings(root, moment)
         report.findings += found
 
+    def backups() -> None:
+        found, report.backups = _backup_findings(root, moment)
+        report.findings += found
+
     section("runs", runs)
     section("disk", disk)
     section("live_cash", cash)
     section("wal", wal)
+    section("backups", backups)
     order = {"critical": 0, "warn": 1, "info": 2}
     report.findings.sort(key=lambda f: (order.get(f.severity, 3), f.kind, f.worker or "", f.run_id or ""))
     report.elapsed_seconds = round(time.monotonic() - started, 3)
@@ -1031,6 +1112,7 @@ def run_check(
         quiet_before = moment - timedelta(hours=SEED_QUIET_HOURS)
 
         new: list[Finding] = []
+        new_backups: list[Finding] = []
         for finding in report.actionable():
             if any(k in paged for k in (finding.key, *finding.aliases)):
                 # a growing episode learns its new members, so it is still "paged" after its oldest runs leave
@@ -1041,10 +1123,15 @@ def run_check(
             if first_run and event is not None and event < quiet_before:
                 _mark_paged(paged, finding, moment)  # an old incident at first sight: recorded, not paged
                 continue
-            new.append(finding)
+            if finding.kind.startswith("backup_"):
+                new_backups.append(finding)
+            else:
+                new.append(finding)
 
-        alarms = [f.alarm(moment) for f in new[:MAX_ALARMS_PER_CHECK]]
-        for finding in new[:MAX_ALARMS_PER_CHECK]:
+        # Backup warnings use spare slots. Leave any deferred warnings pending for the next check.
+        to_page = (new + new_backups)[:MAX_ALARMS_PER_CHECK]
+        alarms = [f.alarm(moment) for f in to_page]
+        for finding in to_page:
             _mark_paged(paged, finding, moment)
         overflow = new[MAX_ALARMS_PER_CHECK:]
         if overflow:
@@ -1179,6 +1266,8 @@ def format_report(report: HealthReport) -> str:
     lines.append(f"Live cash: {json.dumps(report.live_cash, default=str)}")
     if report.wal:
         lines.append(f"WAL files (MB): {json.dumps(report.wal)}")
+    if report.backups:
+        lines.append(f"Backups: {json.dumps(report.backups)}")
     for window in report.stall_windows:
         lines.append(
             f"Host-stall window {window['start_utc']} to {window['end_utc']}: "

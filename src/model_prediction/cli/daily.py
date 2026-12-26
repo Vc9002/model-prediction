@@ -1918,6 +1918,7 @@ def run_daily(args, config, registry, bans, ledger, audit, data_root) -> dict:
         # resolution; only a manually-run `settle --void-postponed`
         # would ever clear it. Auto-void in the unattended daily run.
         from ..data_sources.espn import ESPNClient
+        from ..data_sources.polymarket_us import PolymarketSnapshotStore
 
         settle_args = argparse.Namespace(
             all_unsettled=True,
@@ -1925,12 +1926,14 @@ def run_daily(args, config, registry, bans, ledger, audit, data_root) -> dict:
         )
         espn_settle = ESPNClient()
         scoreboard_cache: dict[tuple[str, str], dict | Exception] = {}
+        snapshot_stores: dict[Path, PolymarketSnapshotStore] = {}
         settlement = _settle_all_unsettled(
             settle_args,
             config,
             ledger,
             espn=espn_settle,
             scoreboard_cache=scoreboard_cache,
+            snapshot_stores=snapshot_stores,
         )
         flat_settlement = _settle_all_unsettled(
             settle_args,
@@ -1938,6 +1941,7 @@ def run_daily(args, config, registry, bans, ledger, audit, data_root) -> dict:
             flat_ledger,
             espn=espn_settle,
             scoreboard_cache=scoreboard_cache,
+            snapshot_stores=snapshot_stores,
         )
         research_ledgers_list = list(existing_research_ledgers(data_directory))
         gated_ledgers_list = list(existing_research_ledgers(data_directory, gated=True))
@@ -1949,6 +1953,7 @@ def run_daily(args, config, registry, bans, ledger, audit, data_root) -> dict:
                 sport_ledger,
                 espn=espn_settle,
                 scoreboard_cache=scoreboard_cache,
+                snapshot_stores=snapshot_stores,
             )
 
         with ThreadPoolExecutor(max_workers=min(8, max(1, len(research_ledgers_list)))) as pool:

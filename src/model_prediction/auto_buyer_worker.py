@@ -15,6 +15,7 @@ from zoneinfo import ZoneInfo
 
 from .auto_buyer_chores import CHORE_TAKEOVER_SECONDS, CLOSE_CAPTURE_CHORE, chore_done_within
 from .auto_buyer_lock import AUTO_BUYER_LOCK_WAIT_SECONDS, LOCK_BUSY_EXIT, auto_buyer_lock_path
+from .buyer_timing import timed_step
 from .daily_lock import acquire_lock
 from .domain import utc_now
 from .portfolio import auto_executor
@@ -69,7 +70,8 @@ def main() -> int:
     started = time.monotonic()
     enable_background_priority()
     paths = RuntimePaths.resolve(require_external_runtime=False)
-    lock = acquire_lock(auto_buyer_lock_path(paths), wait_seconds=LOCK_WAIT_SECONDS)
+    with timed_step("lock_wait"):
+        lock = acquire_lock(auto_buyer_lock_path(paths), wait_seconds=LOCK_WAIT_SECONDS)
     if lock is None:
         # Exit 75 so the supervisor records `skipped` and system_health counts the streak; an exit 0
         # here made every lock-wait timeout read as a completed cycle.
@@ -80,16 +82,19 @@ def main() -> int:
         eastern_date = utc_now().astimezone(ZoneInfo("America/New_York")).date().isoformat()
         live_error = None
         try:
-            result = run_auto_buyer_cycle(forecast_date=eastern_date)
+            with timed_step("cycle"):
+                result = run_auto_buyer_cycle(forecast_date=eastern_date)
         except (OSError, ValueError, KeyError, TypeError, RuntimeError) as exc:
             live_error = str(exc)
             result = {"live_auto_buyer": {"status": "error", "reason": live_error}}
         try:
-            result["ncaab_spread_paper_trial"] = run_ncaab_spread_paper_trial()
+            with timed_step("ncaab_spread_paper_trial"):
+                result["ncaab_spread_paper_trial"] = run_ncaab_spread_paper_trial()
         except (OSError, ValueError, KeyError, TypeError, RuntimeError) as exc:
             result["ncaab_spread_paper_trial"] = {"status": "error", "reason": str(exc)}
         try:
-            result["nba_ml_v6_paper_trial"] = run_nba_ml_v6_paper_trial()
+            with timed_step("nba_ml_v6_paper_trial"):
+                result["nba_ml_v6_paper_trial"] = run_nba_ml_v6_paper_trial()
         except (OSError, ValueError, KeyError, TypeError, RuntimeError) as exc:
             result["nba_ml_v6_paper_trial"] = {"status": "error", "reason": str(exc)}
         failed = (
@@ -101,7 +106,8 @@ def main() -> int:
         if chore_done_within(auto_executor.DATA, CLOSE_CAPTURE_CHORE, CHORE_TAKEOVER_SECONDS):
             result["pretip_close_capture"] = {"status": "delegated_to_chores_worker"}
         else:
-            result["pretip_close_capture"] = _pretip_close_capture(paths, started, work_started)
+            with timed_step("pretip_close_capture"):
+                result["pretip_close_capture"] = _pretip_close_capture(paths, started, work_started)
         print(json.dumps({"status": "error" if failed else "ok", **result}, default=str), flush=True)
         return 1 if failed else 0
     finally:

@@ -149,3 +149,96 @@ def test_refresh_excludes_retired_rows_in_sql_and_keeps_every_other_row_in_order
             assert cache.read_picks(tier) == expected
             assert counts[tier] == len(expected) > 0
         assert counts["gated_research"] == 0
+
+
+def _traced(connection, read):
+    """``read()`` and the SELECTs on ledger_records it ran on ``connection``."""
+    statements: list[str] = []
+    connection.set_trace_callback(statements.append)
+    try:
+        result = read()
+    finally:
+        connection.set_trace_callback(None)
+    return result, [sql for sql in statements if "FROM ledger_records" in sql]
+
+
+def _mixed_store(tmp_path) -> RuntimeLedgerStore:
+    """Two tiers and two sports, two of every three rows retired, equal timestamps throughout."""
+    store = RuntimeLedgerStore(RuntimePaths.for_test(tmp_path))
+    statuses = ("superseded", "open", "archived", "settled", "removed", "superseded")
+    for index in range(48):
+        store.apply(
+            _mutation(
+                index,
+                tier=("flat", "main")[index // 6 % 2],
+                sport=("nba", "ncaab")[index // 12 % 2],
+                status=statuses[index % len(statuses)],
+                created_at_utc=(_BASE + timedelta(minutes=(48 - index) // 12)).isoformat(),
+            )
+        )
+    return store
+
+
+def test_live_reads_skip_retired_rows_by_index_and_keep_the_row_order(tmp_path) -> None:
+    with _mixed_store(tmp_path) as store:
+        for scope in ({"tier": "flat"}, {"tier": "main", "sport": "nba"}, {"sport": "ncaab"}, {}):
+            wide = [row for row in store.records(**scope) if row["status"] not in RETIRED_STATUSES]
+            live, [sql] = _traced(
+                store._conn, lambda scope=scope: store.records(**scope, exclude_statuses=RETIRED_STATUSES)
+            )
+            assert wide and live == wide, scope
+            plan = [row[3] for row in store._conn.execute("EXPLAIN QUERY PLAN " + sql)]
+            assert any("COVERING INDEX idx_ledger_records_model_status" in step for step in plan), plan
+
+
+def test_live_reads_without_the_status_index_return_the_same_rows(tmp_path) -> None:
+    with _mixed_store(tmp_path) as store:
+        expected = store.records(tier="flat", exclude_statuses=RETIRED_STATUSES)
+        store._conn.execute("DROP INDEX idx_ledger_records_model_status")
+        assert store.records(tier="flat", exclude_statuses=RETIRED_STATUSES) == expected
+        assert expected
+
+
+def test_coverage_reads_live_rows_only_in_table_order(tmp_path) -> None:
+    from model_prediction.ledger_coverage import _live_records
+
+    with _mixed_store(tmp_path) as store:
+        table_order = [
+            row["event_id"]
+            for row in store._conn.execute("SELECT * FROM ledger_records ORDER BY rowid")
+            if row["status"] not in RETIRED_STATUSES
+        ]
+        live, [sql] = _traced(store._conn, lambda: _live_records(store._conn))
+        assert [row["event_id"] for row in live] == table_order
+        plan = [row[3] for row in store._conn.execute("EXPLAIN QUERY PLAN " + sql)]
+        assert not any(step == "SCAN ledger_records" for step in plan), plan
+
+
+def test_reading_one_dashboard_tier_leaves_the_other_tiers_unbuilt(tmp_path, monkeypatch) -> None:
+    from model_prediction.dashboard import picks
+
+    with _mixed_store(tmp_path / "store") as store:
+        built: list[str] = []
+        original = store.pick_rows
+
+        def counted(*, tier, **kwargs):
+            built.append(tier)
+            return original(tier=tier, **kwargs)
+
+        monkeypatch.setattr(store, "pick_rows", counted)
+        cache = DashboardCache(
+            tmp_path / "data", db_path=tmp_path / "cache.db", authority="sqlite", ledger_store=store
+        )
+        monkeypatch.setattr(picks, "ROOT", tmp_path)
+        monkeypatch.setattr(picks, "_get_dashboard_cache", lambda: cache)
+        read = {
+            tier: picks._read_split_picks(
+                [tmp_path / "data" / tier / "nba.xlsx"], {"mtime": None, "rows": []}
+            )
+            for tier in ("main", "flat", "main")
+        }
+        assert built == ["main", "flat"]
+        # A tier left out earlier is still rebuilt when it is asked for, and matches a full refresh.
+        cache.refresh(force=True)
+        assert read == {tier: cache.read_picks(tier) for tier in ("main", "flat")}
+        assert read["main"] and read["flat"]

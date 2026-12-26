@@ -313,18 +313,34 @@ class BetaCalibrator:
 
         log_p = [math.log(p) for p in clipped]
         log_1mp = [math.log(1.0 - p) for p in clipped]
+        samples = list(zip(log_p, log_1mp, outcomes_f, strict=True))
+        exp, log, p_max = math.exp, math.log, 1.0 - 1e-12
 
+        # The optimizer calls this hundreds of times over every row, so the clamps are plain comparisons, not
+        # min/max calls. ``not z < 50.0`` sends NaN where ``min(50.0, z)`` did. Keep the result bit-for-bit:
+        # numpy's exp and log round differently, which would move the fitted parameters.
         def loss(params: Any) -> float:
             a, b, c = float(params[0]), float(params[1]), float(params[2])
             if a <= 0 or b <= 0:
                 return 1e12
             total_ll = 0.0
-            for lp, l1mp, y in zip(log_p, log_1mp, outcomes_f, strict=True):
+            for lp, l1mp, y in samples:
                 z = a * lp - b * l1mp + c
-                z_clamped = max(-50.0, min(50.0, z))
-                p_cal = 1.0 / (1.0 + math.exp(-z_clamped))
-                p_cal = min(1.0 - 1e-12, max(1e-12, p_cal))
-                total_ll += -(y * math.log(p_cal) + (1.0 - y) * math.log(1.0 - p_cal))
+                if not z < 50.0:
+                    z = 50.0
+                elif not z > -50.0:
+                    z = -50.0
+                p_cal = 1.0 / (1.0 + exp(-z))
+                if not p_cal > 1e-12:
+                    p_cal = 1e-12
+                elif not p_cal < p_max:
+                    p_cal = p_max
+                if y == 1.0:
+                    total_ll -= log(p_cal)
+                elif y == 0.0:
+                    total_ll -= log(1.0 - p_cal)
+                else:
+                    total_ll += -(y * log(p_cal) + (1.0 - y) * log(1.0 - p_cal))
             reg = 1e-4 * ((a - 1.0) ** 2 + (b - 1.0) ** 2 + c**2)
             return float((total_ll / n) + reg)
 

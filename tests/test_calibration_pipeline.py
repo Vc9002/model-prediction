@@ -97,14 +97,22 @@ def test_run_full_calibration_pipeline_end_to_end(tmp_path: Path):
     assert "calibration_drift" in health
 
 
-def test_cmd_calibrate_cli(capsys):
+def test_cmd_calibrate_cli(capsys, tmp_path, monkeypatch):
     from model_prediction.cli.main import main
 
-    main(["calibrate", "--all", "--min-sample", "100"])
+    # Every ledger root, the health file and the audit log follow these two; the reports follow --output.
+    data_root = tmp_path / "data"
+    report = tmp_path / "outputs" / "calibration" / "latest.json"
+    monkeypatch.setenv("MODEL_PREDICTION_LEDGER", str(data_root / "picks.xlsx"))
+    monkeypatch.setenv("MODEL_PREDICTION_AUDIT", str(data_root / "events.jsonl"))
+
+    main(["calibrate", "--all", "--min-sample", "100", "--output", str(report)])
     captured = capsys.readouterr()
     assert "system_status" in captured.out
     assert "total_evaluated_models" in captured.out
     assert '"models": [' not in captured.out  # the per-model list goes to the report files only
+    assert report.is_file()
+    assert (data_root / "calibration" / "calibration_health.json").is_file()
 
 
 def _ncaab_row(
